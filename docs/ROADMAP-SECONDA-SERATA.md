@@ -80,7 +80,7 @@ non chiude mai sotto lo sfidante, il banco non gioca se lo sfidante sballa, la
 politica calcolata pesca fino a 2,5 e sta da 3, misura ripetibile con lo stesso
 seme.
 
-### M-05 E2E del Sette e Mezzo — **spec scritta, non ancora verde**
+### M-05 E2E del Sette e Mezzo — **rimesso `fixme`, causa scritta**
 
 `e2e/sette-mezzo.spec.ts`: TV + 4 telefoni (Uno…Quattro), chiusura del QUIZ sul
 server, bonus avviato dalla regia con la stessa guardia del rullo categorie,
@@ -105,19 +105,74 @@ eseguita davvero. Tre corse, tre difetti veri trovati e corretti nello spec:
 3. **il timeout da 180 s** non basta a questa macchina: il describe è salito a
    300 s.
 
-**Stato.** Il gruppo è dichiarato `test.describe.fixme` (ambiente saturo: WSL a
-load 40+ con Spring, `ng serve` e cinque browser, `ss`/`kill` in timeout), con la
-causa nel commento sopra il `describe`. Il `fixme` sta **a livello di gruppo**,
-non dentro il test: così l'intero blocco — `beforeAll` compreso — non viene
-eseguito. Misurato: con una config senza `webServer` la corsa finisce in **3 s**
-con `1 skipped`, nessun `[WebServer]`, nessuna porta aperta.
+**La corsa su host scarico (28/11, sera).** Load 0.21, porte 8095/4295 libere
+(prima ho fermato il backend rimasto appeso da una corsa precedente: PID 1014679,
+1h37 di vita). `fixme` tolto, **una corsa verde in 2.7 minuti** (tutto il
+percorso: regola in TV, totale a parole sul telefono del tavolo, altri telefoni
+senza carte, nessun decimale, STAI, esito senza punti, refresh TV). Le corse
+successive hanno trovato difetti dello spec, non del prodotto:
+
+1. **il confronto del nome del tavolo** — la TV scrive in maiuscolo via CSS, e
+   `innerText` restituisce `QUATTRO` mentre la squadra si chiama `Quattro`:
+   confronto senza badare al caso;
+2. **le carte sono immagini** — sul tavolo del bonus ogni carta è un `<img>`
+   dentro `.bj-card.picture`, quindi `allInnerTexts()` torna stringhe vuote, e
+   in `DECIDE` la prima carta della squadra è coperta mentre il banco è solo un
+   dorso: si confrontano le `src` delle immagini e si contano i dorsi;
+3. **i 15 secondi della mano** — la sequenza faceva scadere la fase `DECIDE`
+   mentre aspettava i telefoni, e la mano si chiudeva da sola (il test trovava
+   due carte scoperte e le etichette `SBALLA` / `VINCE` invece di `SBALLATO`):
+   ora lo STAI dal telefono arriva subito dopo il controllo di `DECIDE`, e i
+   controlli lenti (totale a parole, altri telefoni, nessun decimale) girano a
+   mano chiusa. Il refresh della TV viene verificato contro `/sync` letto nello
+   stesso istante, e l'uguaglianza con lo stato pre-refresh si pretende solo se
+   la mano è ancora la stessa (`index`).
+
+**Instabilità all'avvio del bonus**, non colpa dell'host (load 0.2). Due cause
+viste nelle corse dopo quella verde:
+
+1. **il QUIZ riparte mentre il bonus si apre** — diagnostica `SETTE_E_MEZZO
+   STARTED` con `fase QUIZ` e `Round 1/14` avanti: il pulsante del bonus è un
+   interruttore, quindi un secondo click lo ferma (`ultimaAzione STOP`). Lo spec
+   ora chiude il round prima di ogni tentativo, non clicca se il bonus è già
+   `STARTED`, e mette la TV in pausa (che ferma il timer del quiz) durante
+   l'avvio;
+2. **il tavolo del Sette e Mezzo si disegna come blackjack** — `.bj-title`
+   diceva `CONTRO IL BANCO` (`isSette()` falso). Misurato con una sonda nel DOM
+   della TV: `display()` era **`null`** (con `order` e `players` già pronti), e
+   il titolo cade sul default blackjack. La causa non era la riconnessione: era
+   **la pausa TV messa dallo spec per non far ripartire il QUIZ**. La prima
+   mano passa da `later()`, che passa a sua volta da `TvPause`: a TV in pausa la
+   mano non parte mai e il tavolo resta vuoto. Ora lo spec riprende la pausa
+   subito dopo aver aperto il bonus, prima di aspettare la mano.
+
+   Nel farlo si è trovato un buco vero, che resta corretto: lo stato salvato sul
+   server **non dichiarava a che gioco apparteneva**. `BlackjackMode` scriveva
+   `snapshot()` e `getDisplayData()` senza `type`, mentre il bonus scrive nello
+   stesso blob la propria mano con `type: 'SETTE_E_MEZZO'`: una mano dell'uno
+   poteva rientrare sull'altro. Ora entrambi dichiarano il tipo e chi legge lo
+   controlla — `BlackjackMode.restore` ignora una mano `SETTE_E_MEZZO`, la TV
+   non riapre il bonus con una mano `type: 'BLACKJACK'`, e il tavolo del
+   blackjack dichiara `type: 'BLACKJACK'` anche nel display. Test:
+   `blackjack-restore.spec` («dice a che gioco appartiene», «non prende la mano
+   del bonus Sette e Mezzo»), `game.component.spec` («non riapre il Sette e
+   Mezzo con la mano del blackjack») e il render del bonus («la veste la sceglie
+   il tipo»). Nello spec E2E titolo e regola si cercano **dentro**
+   `app-sette-e-mezzo-bonus`, così un round di blackjack non può soddisfare
+   l'assertion.
+
+**Esito (28/11, host scarico, load 0.2).** Cinque coppie di corse: mai due verdi
+di fila. L'ultima coppia è stata **1 verde in 2.5 min + 1 rossa** (`.bj-outcome`
+non più a schermo: lo STAI arrivato a mano già chiusa). Il `fixme` è quindi
+**rimesso**, a livello di gruppo, con la causa nel commento sopra il `describe`;
+lo spec resta irrobustito con quanto le corse hanno insegnato (pausa ripresa
+prima della mano, pulsante-interruttore, carte come immagini, banco coperto
+`BANCO —`, contesto già chiuso tollerato in coda). Il fix del campo `type` è
+invece **committato a parte**, con i suoi test, perché non dipende dall'E2E.
 
 **Attenzione, misurato.** Playwright **accende comunque** i `webServer` della
-config, anche quando non c'è nessun test da eseguire: succede con il gruppo
+config, anche quando non c'è nessun test da eseguire: succedeva con il gruppo
 `fixme` e succede anche con `--grep` che non trova niente. Non è quindi una
 annotazione che evita l'avvio del banco: l'unico modo è togliere il file dalla
 raccolta (`testIgnore`) o non lanciare Playwright. In `npm run test:e2e` il
 costo non esiste comunque, perché gli altri sette spec hanno bisogno del banco.
-
-**Da fare.** Togliere il `fixme` e rilanciare su host scarico con il comando
-dello `STATUS-2026-11-28.md`.
