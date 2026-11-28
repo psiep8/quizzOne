@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BlackjackMode, BlackjackPhase, BlackjackSnapshot } from './blackjack.mode';
 
 const savedHand: BlackjackSnapshot = {
+  type: 'BLACKJACK',
   players: ['Ada', 'Bruno'],
   deck: ['2♠', '3♥', '4♦'],
   bankCards: ['10♣', '9♠'],
@@ -37,6 +38,35 @@ describe('BlackjackMode.restore', () => {
     expect(display.phase).toBe(BlackjackPhase.DECIDE);
     expect(display.cards).toEqual(['K♠', '7♥']);
     expect(display.secondsLeft).toBe(9);
+    mode.stop();
+  });
+
+  it('dice a che gioco appartiene: blackjack, non Sette e Mezzo', () => {
+    const mode = newMode();
+
+    expect(mode.getDisplayData().type).toBe('BLACKJACK');
+    expect(mode.snapshot().type).toBe('BLACKJACK');
+    mode.stop();
+  });
+
+  it('non prende la mano del bonus Sette e Mezzo', () => {
+    vi.useFakeTimers();
+    const mode = newMode();
+
+    // Il bonus scrive nello stesso blob del server: la mano ha order/hand/bank
+    // e dichiara il suo tipo. Il tavolo di blackjack non deve farla sua.
+    mode.restore(9, {
+      type: 'SETTE_E_MEZZO',
+      order: ['Anna'],
+      index: 0,
+      hand: ['7-COPPE', '7-DENARI'],
+      bank: ['4-SPADE', '5-SPADE'],
+      phase: 'DECIDE',
+    });
+
+    const display = mode.getDisplayData();
+    expect(display.cards).toEqual([]);
+    expect(display.currentTable).toBe('');
     mode.stop();
   });
 

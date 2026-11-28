@@ -562,6 +562,7 @@ describe('GameComponent', () => {
     rounds.restoreRound(8);
     component.currentGameId.set(1);
     const hand = {
+      type: 'SETTE_E_MEZZO',
       order: ['Anna', 'Bruno'],
       index: 1,
       hand: ['A♥', 'K♥'],
@@ -580,6 +581,37 @@ describe('GameComponent', () => {
 
     expect(component.bonusResume()).toEqual(hand);
     expect(component.bonusEntrance()).toBe('SETTE_E_MEZZO');
+  });
+
+  it('non riapre il Sette e Mezzo con la mano del blackjack', () => {
+    const rounds = TestBed.inject(RoundManagerService);
+    rounds.restoreRound(8);
+    component.currentGameId.set(1);
+    // Stesso blob sul server: la mano del blackjack dichiara il suo tipo e non
+    // deve finire nel tavolo del bonus.
+    const blackjackHand = {
+      type: 'BLACKJACK',
+      players: ['Ada'],
+      deck: ['2♠'],
+      bankCards: ['10♣', '9♠'],
+      handIndex: 0,
+      round: 1,
+      tableIndex: 0,
+      phase: 'DECIDE',
+      cards: ['K♠', '7♥'],
+      choice: null,
+      rows: [],
+      result: null,
+    };
+
+    const tv = component as unknown as { applyAuthoritativeState(snapshot: any): void };
+    tv.applyAuthoritativeState({
+      hasState: true, status: 'CREATED', roundIndex: 8,
+      bonusAct: { act: 0, type: 'SETTE_E_MEZZO', status: 'STARTED' },
+      blackjackState: blackjackHand,
+    });
+
+    expect(component.bonusResume()).toBeNull();
   });
 
   it('riapre il bonus Cavallo dal checkpoint salvato', () => {

@@ -29,6 +29,12 @@ export interface BlackjackRow {
 
 /** Stato serializzato della mano: il server lo conserva per la ripresa. */
 export interface BlackjackSnapshot {
+  /**
+   * Gioco a cui appartiene la mano. Lo stesso blob sul server tiene sia la
+   * mano del blackjack sia quella del bonus Sette e Mezzo: senza questo campo
+   * una mano del bonus poteva rientrare su un tavolo di blackjack (e viceversa).
+   */
+  type: 'BLACKJACK';
   players: string[];
   deck: string[];
   bankCards: string[];
@@ -340,6 +346,7 @@ export class BlackjackMode extends GameModeBase {
   /** Stato completo della mano: basta a riprendere il tavolo dove era. */
   snapshot(): BlackjackSnapshot {
     return {
+      type: 'BLACKJACK',
       players: [...this.players],
       deck: [...this.deck],
       bankCards: [...this.bankCards],
@@ -362,6 +369,9 @@ export class BlackjackMode extends GameModeBase {
   restore(secondsLeft: number, snapshot?: unknown): void {
     const saved = snapshot as BlackjackSnapshot | undefined;
     if (!saved || !Array.isArray(saved.players)) return;
+    // Mano di un altro gioco (il bonus Sette e Mezzo scrive nello stesso blob):
+    // il tavolo non la prende, altrimenti si disegna una mano che non è sua.
+    if (String((saved as any).type ?? '') === 'SETTE_E_MEZZO') return;
 
     this.clearClock();
     this.players = [...saved.players];
@@ -431,6 +441,9 @@ export class BlackjackMode extends GameModeBase {
     const currentTable = this.players[this.tableIndex()] ?? '';
 
     return {
+      // La TV sceglie la veste dal tipo: senza questo campo un tavolo di
+      // blackjack si presenta come Sette e Mezzo (e si prende la regola sbagliata).
+      type: 'BLACKJACK',
       phase: this.phase(),
       secondsLeft: this.secondsLeft(),
       round: this.round(),

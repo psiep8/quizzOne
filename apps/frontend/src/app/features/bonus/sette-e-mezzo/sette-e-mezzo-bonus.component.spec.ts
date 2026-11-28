@@ -54,6 +54,9 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     expect(display.bank.hidden).toBe(true);
     // La TV riceve solo il dorso: la prima carta del banco non viaggia.
     expect(display.bank.cards).toEqual([]);
+    // E il tavolo si presenta col suo nome: la veste la sceglie il tipo.
+    const title = (fixture.nativeElement.querySelector('.bj-title')?.textContent ?? '').trim();
+    expect(title).toBe('IL BANCO DEVE BATTERVI');
 
     fixture.destroy();
   });

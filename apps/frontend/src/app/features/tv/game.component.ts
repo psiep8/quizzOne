@@ -3318,7 +3318,10 @@ export class GameComponent implements OnInit, OnDestroy {
     const mode = String(checkpoint?.mode ?? '');
     const resume = checkpoint?.state && mode.startsWith('BONUS_') ? checkpoint.state : null;
     // Il Sette e Mezzo non usa il checkpoint TV: riprende la mano del server.
-    const blackjackHand = snapshot?.blackjackState ?? null;
+    // Il blob è condiviso con il blackjack, che ora dichiara `type: 'BLACKJACK'`:
+    // una mano di blackjack non deve riaprire il bonus del Sette e Mezzo.
+    const savedHand = snapshot?.blackjackState ?? null;
+    const blackjackHand = savedHand && String(savedHand.type ?? '') !== 'BLACKJACK' ? savedHand : null;
 
     let type: BonusType | null = null;
     if (this.serverBonus?.status === 'STARTED'
@@ -4364,7 +4367,11 @@ export class GameComponent implements OnInit, OnDestroy {
     this.startRoundSuspense(mode.type);
     if (mode.restore) {
       try {
-        await mode.restore(pending.secondsLeft, tvCheckpoint ?? this.recoveredBlackjackState);
+        // Una mano del bonus Sette e Mezzo non è un tavolo di blackjack.
+        const restoreHand = String(this.recoveredBlackjackState?.type ?? '') === 'SETTE_E_MEZZO'
+          ? null
+          : this.recoveredBlackjackState;
+        await mode.restore(pending.secondsLeft, tvCheckpoint ?? restoreHand);
       } catch {
         // Checkpoint non valido: si torna al pannello, senza lasciare la TV
         // su un round vuoto che nessuno potrebbe più chiudere.
