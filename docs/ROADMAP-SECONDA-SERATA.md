@@ -86,10 +86,19 @@ eseguita davvero. Tre corse, tre difetti veri trovati e corretti nello spec:
 3. **il timeout da 180 s** non basta a questa macchina: il describe è salito a
    300 s.
 
-**Stato.** La prova è dichiarata `test.fixme` con la causa scritta
-nell'etichetta (ambiente saturo: WSL a load 40+ con Spring, `ng serve` e cinque
-browser, `ss`/`kill` in timeout). Non è verde e non è fatta: la suite non
-resta rossa, ma la voce resta aperta nello STATUS.
+**Stato.** Il gruppo è dichiarato `test.describe.fixme` (ambiente saturo: WSL a
+load 40+ con Spring, `ng serve` e cinque browser, `ss`/`kill` in timeout), con la
+causa nel commento sopra il `describe`. Il `fixme` sta **a livello di gruppo**,
+non dentro il test: così l'intero blocco — `beforeAll` compreso — non viene
+eseguito. Misurato: con una config senza `webServer` la corsa finisce in **3 s**
+con `1 skipped`, nessun `[WebServer]`, nessuna porta aperta.
 
-**Da fare.** Togliere il `test.fixme` e rilanciare su host scarico con il
-comando dello `STATUS-2026-11-28.md`.
+**Attenzione, misurato.** Playwright **accende comunque** i `webServer` della
+config, anche quando non c'è nessun test da eseguire: succede con il gruppo
+`fixme` e succede anche con `--grep` che non trova niente. Non è quindi una
+annotazione che evita l'avvio del banco: l'unico modo è togliere il file dalla
+raccolta (`testIgnore`) o non lanciare Playwright. In `npm run test:e2e` il
+costo non esiste comunque, perché gli altri sette spec hanno bisogno del banco.
+
+**Da fare.** Togliere il `fixme` e rilanciare su host scarico con il comando
+dello `STATUS-2026-11-28.md`.

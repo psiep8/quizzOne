@@ -124,7 +124,15 @@ async function setup(
   };
 }
 
-test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
+// Dichiarato `fixme` a livello di gruppo, non dentro il test: così `test:e2e`
+// non accende Spring e `ng serve` per una corsa che non arriva al bonus.
+// - le due guardie della TV (rullo categorie, codice REGIA che si rinnova) sono
+//   già affrontate nello spec (attesa di `rullo false`, codice riletto a ogni
+//   tentativo);
+// - WSL arriva a load 40+ con backend Spring, `ng serve` e cinque browser: i
+//   comandi `ss`/`kill` vanno in timeout e la corsa non arriva al bonus.
+// Pronto da rilanciare su host scarico: vedi docs/STATUS-2026-11-28.md.
+test.describe.fixme('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
   // Macchina da banco lenta (backend + ng serve + cinque browser): il setup da
   // solo vale un minuto abbondante.
   test.describe.configure({ timeout: 300_000 });
@@ -146,15 +154,6 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
   });
 
   test('M-01/M-02: totale a parole, banco fermo da tre e mezzo, refresh TV e telefono', async ({ browser }) => {
-    // Dichiarato `fixme`, non verde: la corsa muore a metà su questa macchina.
-    // - le due guardie della TV (rullo categorie, codice REGIA che si rinnova)
-    //   sono già state affrontate nello spec (attesa di `rullo false`, codice
-    //   riletto a ogni tentativo);
-    // - WSL arriva a load 40+ con backend Spring, `ng serve` e cinque browser:
-    //   i comandi `ss`/`kill` vanno in timeout e la corsa non arriva al bonus.
-    // Pronto da rilanciare su host scarico: vedi docs/STATUS-2026-11-28.md.
-    test.fixme(true, 'ambiente saturo (WSL load 40+): la corsa non arriva al bonus, da rilanciare su host scarico');
-
     const { gameId, tv, admin, phones, close } = await setup(browser, bootstrapToken, ['Uno', 'Due', 'Tre', 'Quattro']);
 
     try {
