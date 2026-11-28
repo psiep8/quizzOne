@@ -33,5 +33,12 @@ public class Category {
     /** Colore identificativo usato dalle bolle e dalle card della TV. */
     private String color;
 
+    /**
+     * True per le categorie che esistono solo nel Quiz (es. «Domande su
+     * Palata»): le altre modalità non le estraggono né le offrono ai telefoni.
+     */
+    @Column(name = "quiz_only")
+    private boolean quizOnly;
+
     private boolean active;
 }

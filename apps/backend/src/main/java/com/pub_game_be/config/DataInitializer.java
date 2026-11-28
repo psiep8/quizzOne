@@ -17,7 +17,12 @@ import java.util.stream.Collectors;
 public class DataInitializer implements CommandLineRunner {
 
     private record CategorySeed(String name, String emoji, String description,
-            boolean timeline, String color) {
+            boolean timeline, String color, boolean quizOnly) {
+
+        /** Le sedici categorie della serata valgono per tutti i giochi. */
+        CategorySeed(String name, String emoji, String description, boolean timeline, String color) {
+            this(name, emoji, description, timeline, color, false);
+        }
     }
 
     /**
@@ -72,7 +77,12 @@ public class DataInitializer implements CommandLineRunner {
                     true, "#0891b2"),
             new CategorySeed("Curiosità", "💡",
                     "Record del mondo, stranezze, domande bizzarre e cultura generale",
-                    false, "#d97706")
+                    false, "#d97706"),
+            // Categoria locale, spenta per gli altri giochi: la banca di
+            // questions/palata-it.json vive solo nei round Quiz.
+            new CategorySeed("Domande su Palata", "🏘️",
+                    "Storia, luoghi e curiosità di Palata (CB): la categoria del Quiz dedicata al paese",
+                    false, "#3f6212", true)
     );
 
     private final GameRepository gameRepository;
@@ -115,6 +125,7 @@ public class DataInitializer implements CommandLineRunner {
             category.setTimeline(seed.timeline());
             category.setSortOrder(index + 1);
             category.setColor(seed.color());
+            category.setQuizOnly(seed.quizOnly());
             category.setActive(true);
             categoryRepository.save(category);
         }

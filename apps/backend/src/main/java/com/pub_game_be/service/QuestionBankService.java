@@ -1523,10 +1523,27 @@ public class QuestionBankService {
         return payload.toString();
     }
 
+    /**
+     * Banca della serata: il tabellone delle sedici categorie più la banca
+     * locale del Quiz («Domande su Palata»). I due file si sommano, così la
+     * banca locale si può aggiornare senza toccare quella curata.
+     */
     private List<BankQuestion> loadBank() {
-        ClassPathResource resource = new ClassPathResource("questions/questions-it.json");
-        if (!resource.exists()) {
+        List<BankQuestion> loaded = new ArrayList<>(loadBankFile("questions/questions-it.json", false));
+        loaded.addAll(loadBankFile("questions/palata-it.json", true));
+        if (loaded.isEmpty()) {
             System.out.println("⚠️ Banca domande assente: il gioco usa solo le domande di emergenza.");
+            return List.of();
+        }
+        System.out.println("Banca domande caricata: " + loaded.size() + " domande.");
+        return List.copyOf(loaded);
+    }
+
+    /** Un file della banca; `optional` evita l'avviso quando è una banca locale. */
+    private List<BankQuestion> loadBankFile(String path, boolean optional) {
+        ClassPathResource resource = new ClassPathResource(path);
+        if (!resource.exists()) {
+            System.out.println((optional ? "Banca locale assente: " : "⚠️ Banca domande assente: ") + path);
             return List.of();
         }
         try (InputStream stream = resource.getInputStream()) {
@@ -1558,10 +1575,9 @@ public class QuestionBankService {
                             item.optString("explanation", null)));
                 }
             }
-            System.out.println("Banca domande caricata: " + loaded.size() + " domande.");
             return List.copyOf(loaded);
         } catch (Exception error) {
-            System.out.println("⚠️ Banca domande illeggibile (" + error.getMessage() + "): uso le domande di emergenza.");
+            System.out.println("⚠️ Banca illeggibile " + path + " (" + error.getMessage() + ").");
             return List.of();
         }
     }

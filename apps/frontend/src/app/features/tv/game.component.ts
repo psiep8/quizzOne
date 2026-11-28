@@ -410,11 +410,25 @@ export class GameComponent implements OnInit, OnDestroy {
     return this.round()?.status !== GamePhase.REVEAL;
   });
 
+  /**
+   * Tabellone della modalità in onda. «Domande su Palata» è una categoria
+   * riservata al Quiz: le altre modalità non la estraggono né la propongono.
+   */
+  private playableCategories(includeQuizOnly: boolean): any[] {
+    const categories = this.allCategories();
+    if (includeQuizOnly) return categories;
+    const withoutQuizOnly = categories.filter((category) => !category.quizOnly);
+    return withoutQuizOnly.length > 0 ? withoutQuizOnly : categories;
+  }
+
+  /** Tabellone senza le categorie riservate al Quiz (bonus Cavallo e simili). */
+  readonly standardCategories = computed(() => this.playableCategories(false));
+
   /** Nomi del rullo che si ferma sulla categoria estratta. */
   slotNames = computed(() => {
     const categories = this.currentMode()?.type === 'MUSIC'
       ? this.bubbleCategories()
-      : this.allCategories();
+      : this.playableCategories(this.currentMode()?.type === 'QUIZ');
     if (!categories.length) return [];
     const selectedId = this.selectedCategoryId();
     const index = Math.max(0, categories.findIndex((category) => category.id === selectedId));
@@ -440,7 +454,7 @@ export class GameComponent implements OnInit, OnDestroy {
         }));
       }
     }
-    const categories = this.allCategories();
+    const categories = this.playableCategories(this.currentMode()?.type === 'QUIZ');
     if (this.currentMode()?.type !== 'TIMELINE') return categories;
     const allowed = categories.filter((category) => category.timeline);
     return allowed.length > 0 ? allowed : categories;
@@ -2012,8 +2026,9 @@ export class GameComponent implements OnInit, OnDestroy {
     switch (type) {
       case 'QUIZ':
         // Il Quiz usa davvero la categoria estratta: la banca ha 10 domande
-        // per ognuna delle 16 categorie ufficiali.
-        return this.pickCategoryName();
+        // per ognuna delle 16 categorie ufficiali, più la banca locale (che
+        // esiste solo qui: «Domande su Palata»).
+        return this.pickCategoryName(true);
       case 'MUSIC':
         // I temi musicali non sono le categorie del Quiz: li sceglie il server
         // e arrivano nel payload (theme/themes).
@@ -2052,8 +2067,8 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   private categoryUses = new Map<string, number>();
 
-  private pickCategoryName(): string {
-    return this.pickFairCategory(this.allCategories());
+  private pickCategoryName(includeQuizOnly = false): string {
+    return this.pickFairCategory(this.playableCategories(includeQuizOnly));
   }
 
   private pickTimelineCategoryName(): string {

@@ -642,7 +642,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
     this.gameService.getCategories().subscribe({
       next: (cats) => {
-        this.categories.set(cats.filter(c => c.active));
+        // «Domande su Palata» è riservata al Quiz: qui (Arena) resta fuori.
+        this.categories.set(cats.filter(c => c.active && !c.quizOnly));
       }
     });
 

@@ -514,7 +514,7 @@
       <app-cavallo-bonus
         [gameId]="currentGameId()"
         [players]="bonusPlayers()"
-        [categories]="allCategories()"
+        [categories]="standardCategories()"
         [resume]="bonusResume()"
         [paused]="isPaused()"
         (checkpoint)="onBonusCheckpoint('CAVALLO', $event)"
