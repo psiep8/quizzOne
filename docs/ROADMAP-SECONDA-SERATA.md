@@ -60,3 +60,26 @@ mezzo» e «il banco non pesca mai sul 7» (5,5 · 6 · 6,5 · 7 · 7,5 non pesc
 `scripts/sim/sette-mezzo.test.mjs` (8): tabella 6×8 con percentuali valide,
 distribuzione del banco che somma a 1 e non sta mai sotto soglia, strategia
 ottimale che pesca fino a 3,5 e sta da 4, misura ripetibile con lo stesso seme.
+
+### M-05 E2E del Sette e Mezzo — **spec scritta, non ancora verde**
+
+`e2e/sette-mezzo.spec.ts`: TV + 4 telefoni (Uno…Quattro), chiusura del QUIZ sul
+server, bonus avviato dalla regia con la stessa guardia del rullo categorie,
+verifica che la TV dica «IL BANCO SI FERMA DA TRE E MEZZO», che il telefono del
+tavolo mostri il totale **a parole** (nessun `/\d[.,]5/`, nessun `½`), che gli
+altri telefoni non abbiano carte, che nessun totale TV sia un decimale, refresh
+della TV a metà mano con le stesse carte lette da `/sync`, STAI dal telefono ed
+esito senza punti.
+
+**Cosa è stato verificato.** Il banco parte: backend Spring su 8095 con JDK 25
+(SDKMAN) e `ng serve` su 4295, Chromium Playwright presente. La prima stesura è
+arrivata al primo AVANTI e lì si è fermata: la guardia della TV rifiuta AVANTI
+mentre il rullo delle categorie gira (`rullo true` nella diagnostica), e la
+prova è andata in timeout. La seconda stesura riprova AVANTI fino a otto volte,
+ma la macchina WSL si è saturata durante il giro (comandi `ss` e `kill` in
+timeout) e la prova è stata interrotta: **non è dichiarata fatta**.
+
+**Da fare.** Rilanciare su host scarico il comando dello
+`STATUS-2026-11-28.md`; se il primo round non parte ancora, aprire il QUIZ
+dalla regia invece che dalla dock e leggere la diagnostica `rullo`/`guardia`
+della TV.
