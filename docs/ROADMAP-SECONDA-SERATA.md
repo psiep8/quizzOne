@@ -1,53 +1,50 @@
-### M-02 la regola del banco — **Fatto**
+### M-02 la regola del banco — **Rifatto: il banco gioca dopo**
 
-**Causa trovata.** `BANCO_SOGLIA = 7.25` faceva pescare il banco **sul 7**: con
-i totali a mezzo punto la soglia 7,25 e la soglia 7,5 si comportano allo stesso
-modo (pesca a 7, sta a 7,5). Il numero era stato scelto per far cadere la
-squadra nella forbice 42–45% misurando **una sola strategia** («sta a 5,5»), non
-perché fosse una regola di gioco. Misurando anche le altre strategie il quadro
-cambia: il banco a 7,25 **sballa il 79,6%** delle mani e una squadra che si
-limita a **stare ferma vince il 57,1%**. Il 42,2% che giustificava la soglia era
-l'effetto di una strategia che pesca troppo, non di un banco equilibrato.
+**Causa trovata (doppia).** La prima: `BANCO_SOGLIA = 7.25` faceva pescare il
+banco **sul 7** e lo gonfiava fino al 79,6% di sballi. La seconda, più grave e
+scoperta dopo: il banco era modellato con una **soglia fissa**, come se giocasse
+alla cieca contro una distribuzione. Nel Sette e Mezzo vero non è così — il
+banco parla **dopo** lo sfidante e deve batterlo. Un banco che si ferma a 3 e
+mezzo mentre lo sfidante sta su 6 non sta giocando: sta perdendo apposta.
 
-**Misura.** `scripts/sim/sette-mezzo.mjs` è stato esteso: sei soglie del banco,
-sei strategie dichiarate più la **strategia ottimale** calcolata (mazzo
-infinito: a ogni totale si confronta la vincita attesa dello stare con quella
-del pescare contro la distribuzione esatta del banco di quella riga), 100 000
-mani per cella, seme 2026, vittorie della squadra (naturale compreso), pareggio
-al banco. Si riproduce con `node scripts/sim/sette-mezzo.mjs`:
+**Regola nuova.** `bankShouldDraw(bankTotal, playerTotal)`: il banco chiama
+finché il suo totale è **sotto** quello dello sfidante, e si ferma appena lo
+raggiunge perché **il pareggio è suo**. Se lo sfidante ha sballato il banco
+incassa senza nemmeno scoprire la carta. `BANCO_SOGLIA` non esiste più: la
+stringa che TV, manuale e demo stampano è `BANCO_REGOLA = 'CHIAMA FINO A
+BATTERVI'`.
 
-| Banco | sta sempre | sta a 3 | sta a 4 | sta a 5,5 | sta a 6 | sta a 6,5 | casuale | ottimale | sballo banco |
-| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| **pesca sotto 3,5** (fermo da 3 e mezzo) | 40,6% | 42,8% | **43,2%** | 39,8% | 37,2% | 33,3% | 34,6% | **43,2%** | 35,8% |
-| pesca sotto 4,5 | 40,8% | 41,8% | 41,4% | 38,7% | 36,3% | 32,7% | 34,5% | 41,8% | 41,1% |
-| pesca sotto 5,5 | 42,6% | 42,2% | 41,0% | 36,9% | 35,2% | 31,8% | 35,4% | 42,7% | 49,5% |
-| pesca sotto 6 | 44,6% | 43,6% | 41,9% | 36,6% | 34,1% | 31,3% | 36,6% | 44,6% | 55,2% |
-| pesca sotto 6,5 | 47,5% | 45,8% | 43,6% | 37,3% | 34,3% | 30,6% | 38,5% | 47,5% | 62,0% |
-| pesca sotto 7,5 (**oggi 7,25**) | 57,1% | 54,1% | 50,8% | 42,2% | 37,8% | 32,7% | 44,4% | 57,1% | 79,6% |
+**Misura** (`scripts/sim/sette-mezzo.mjs`, 100 000 mani per strategia, seme
+2026, con il banco che reagisce al totale dello sfidante):
 
-**Cosa dicono i numeri.**
+| Strategia squadra | Vittorie | Naturali | Squadra sballa | Banco sballa |
+| --- | --: | --: | --: | --: |
+| sta sempre | 35,8% | 7,2% | 27,7% | 37,9% |
+| **sta a 3** | **37,7%** | 7,2% | 31,2% | 40,8% |
+| sta a 4 | 37,6% | 7,2% | 35,1% | 41,8% |
+| sta a 5,5 | 34,7% | 7,2% | 45,6% | 42,2% |
+| sta a 6 | 32,6% | 7,2% | 50,9% | 41,8% |
+| sta a 6,5 | 29,6% | 7,2% | 57,0% | 40,6% |
+| random | 30,9% | 7,1% | 43,0% | 37,4% |
+| **ottimale (calcolata)** | **37,7%** | 7,2% | 31,2% | 40,8% |
 
-1. La forbice 42–45% **non richiede un banco poco naturale**: si ottiene con
-   soglie da gioco vero. Il banco che pesca sul 7 non serve più.
-2. Con il banco a 6 la squadra arriva al 44,6%, ma **solo restando sempre
-   ferma**: la strategia ottimale coincide con «non pescare mai», il pulsante
-   CARTA diventa un tranello e il bonus perde la sua decisione.
-3. Con il banco **fermo da 3 e mezzo** la forbice sta al centro (43,2%), il
-   banco sballa il **35,8%** (il valore più realistico delle sei soglie) e la
-   scelta conta davvero: stare sempre 40,6%, stare a 3 42,8%, stare a 4 43,2%,
-   stare a 5,5 39,8%. La strategia ottimale **è** «sta a 4», cioè una regola che
-   si può spiegare in una riga sul manuale.
+**Cosa dicono i numeri.** La strategia migliore è **fermarsi da 3 in su**: la
+politica calcolata pesca solo fino a 2,5 e poi sta, perché sotto 3 il banco
+arriva comunque e l'unica speranza è mettersi in piedi. Il banco sballa il
+40,8% delle mani quando lo si costringe a inseguire un totale vero, e la scelta
+conta: stare sempre rende il 35,8%, stare a 6 scende al 32,6%.
 
-**Regola scelta.** `BANCO_SOGLIA = 3.5`: **il banco pesca fino a 3 e si ferma da
-3 e mezzo**, e vince i pareggi. Il naturale del banco resta possibile solo sulle
-prime due carte (7 + figura in mano), quindi il confronto dei naturali resta
-valido.
+**La forbice 42–45% non si raggiunge più, ed è giusto così.** Quel numero era
+stato misurato su un banco cieco: con un banco che gioca per ultimo il vantaggio
+del banco è reale, e la squadra vince al massimo il 37,7%. Il naturale (7,2%)
+paga il doppio e resta la vera vincita della serata. Se in sala serve un gioco
+più generoso, la leva sono i punti (250 / 500), non le probabilità: cambiare le
+probabilità significherebbe far sbagliare il banco apposta.
 
-**Perché non le altre.** A 6 la forbice c'è ma il gioco è «stai sempre»; a 5,5
-l'ottimale è 42,7% ma il banco sballa il 49,5%; a 4,5 l'ottimale scende a 41,8%
-(sotto la forbice); a 7,25 il banco sballa l'80% e chi sta fermo vince il 57%.
-Se in sala si preferisce un banco che pesca più alto, il numero da cambiare è
-uno solo (`BANCO_SOGLIA`) e la tabella dice già cosa succede.
+**Dove sta la regola.** `bankShouldDraw` in `sette-e-mezzo-rules.ts`, usata dal
+motore della scena autonoma (`sette-e-mezzo-game.ts`) e dal bonus
+(`sette-e-mezzo-bonus.component.ts`, che rivela il banco dopo la scelta del
+tavolo); la simulazione la replica in `scripts/sim/sette-mezzo.mjs`.
 
 **Testi allineati alla stessa regola.** `BANCO_REGOLA` in
 `sette-e-mezzo-rules.ts` è l'unica stringa: la usano TV, tabella del bonus,
@@ -55,17 +52,22 @@ manuale della regia, demo, ingresso del bonus, punteggi, scena autonoma,
 `README`, `DESCRIZIONE-GIOCO`, `PRESENTAZIONE-*` e `docs/MANUALE-TELEFONO.md`.
 Nessun testo dice più «7,25».
 
-**Test.** `sette-e-mezzo-rules.spec.ts` → «pesca fino a tre e si ferma da tre e
-mezzo» e «il banco non pesca mai sul 7» (5,5 · 6 · 6,5 · 7 · 7,5 non pescano).
-`scripts/sim/sette-mezzo.test.mjs` (8): tabella 6×8 con percentuali valide,
-distribuzione del banco che somma a 1 e non sta mai sotto soglia, strategia
-ottimale che pesca fino a 3,5 e sta da 4, misura ripetibile con lo stesso seme.
+**Test.** `sette-e-mezzo-rules.spec.ts` → «chiama finché non batte lo
+sfidante» (2→6 pesca, 6→6 sta, 6→5 sta, 8→7 sta), «se lo sfidante sballa il
+banco non scopre la carta», «un banco già sballato non chiama altre carte».
+`sette-e-mezzo-game.spec.ts` → «il banco chiama carte finché non batte lo
+sfidante» e «a parità il banco si ferma e vince la mano». Il vecchio test «il
+banco non pesca mai sul 7» non esiste più: non c'è più una soglia.
+`scripts/sim/sette-mezzo.test.mjs` (8): la distribuzione del banco somma a 1 e
+non chiude mai sotto lo sfidante, il banco non gioca se lo sfidante sballa, la
+politica calcolata pesca fino a 2,5 e sta da 3, misura ripetibile con lo stesso
+seme.
 
 ### M-05 E2E del Sette e Mezzo — **spec scritta, non ancora verde**
 
 `e2e/sette-mezzo.spec.ts`: TV + 4 telefoni (Uno…Quattro), chiusura del QUIZ sul
 server, bonus avviato dalla regia con la stessa guardia del rullo categorie,
-verifica che la TV dica «IL BANCO SI FERMA DA TRE E MEZZO», che il telefono del
+verifica che la TV dica «IL BANCO DEVE BATTERVI», che il telefono del
 tavolo mostri il totale **a parole** (nessun `/\d[.,]5/`, nessun `½`), che gli
 altri telefoni non abbiano carte, che nessun totale TV sia un decimale, refresh
 della TV a metà mano con le stesse carte lette da `/sync`, STAI dal telefono ed

@@ -22,7 +22,7 @@ import {
     <div class="bj-wrap">
       <header class="bj-head">
         <div class="bj-kicker">{{ isSette() ? '🃏 SETTE E MEZZO' : '🃏 BLACK JACK' }}</div>
-        <h2 class="bj-title">{{ isSette() ? 'IL BANCO SI FERMA DA TRE E MEZZO' : 'CONTRO IL BANCO' }}</h2>
+        <h2 class="bj-title">{{ isSette() ? 'IL BANCO DEVE BATTERVI' : 'CONTRO IL BANCO' }}</h2>
         <div class="bj-meta">
           <span class="bj-progress">TAVOLO {{ displayData?.index ?? 0 }} / {{ displayData?.total ?? 0 }}</span>
         </div>
@@ -48,7 +48,7 @@ import {
       } @else {
         <div class="bj-table">
           <section class="bj-side bank">
-            <span class="bj-label">{{ isSette() ? 'IL BANCO · FERMO DA TRE E MEZZO' : 'IL BANCO · TV' }}</span>
+            <span class="bj-label">{{ isSette() ? 'IL BANCO · CHIAMA FINO A BATTERVI' : 'IL BANCO · TV' }}</span>
             <div class="bj-cards">
               @if (isSette()) {
                 @for (card of displayData?.bank?.cards ?? []; track $index) {

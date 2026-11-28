@@ -15,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { Blackjack } from '../../games/blackjack/blackjack.component';
 import {
-  BANCO_SOGLIA,
+  BANCO_REGOLA,
   SETTE_E_MEZZO_TARGET,
   SetteEMezzoOutcome,
   bankShouldDraw,
@@ -277,11 +277,12 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     if (!this.display() || this.display().phase !== 'DECIDE') return;
     this.pause.clearClock();
 
-    while (bankShouldDraw(handTotal(this.bank))) {
+    // Il banco gioca dopo lo sfidante: chiama finché non lo batte.
+    const playerTotal = handTotal(this.hand);
+    while (bankShouldDraw(handTotal(this.bank), playerTotal)) {
       this.bank = [...this.bank, this.draw()];
     }
 
-    const playerTotal = handTotal(this.hand);
     const bankTotal = handTotal(this.bank);
     const settlement = settleHand(this.hand, this.bank);
     const outcome = settlement.outcome;
@@ -330,7 +331,7 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
         hidden: phase !== 'REVEAL' && phase !== 'FINALE',
       },
       target: SETTE_E_MEZZO_TARGET,
-      bankThreshold: BANCO_SOGLIA,
+      bankRule: BANCO_REGOLA,
       choice,
       result,
       rows: this.rows,

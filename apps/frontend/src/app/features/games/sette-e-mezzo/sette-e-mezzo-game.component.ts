@@ -44,8 +44,8 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
           <b>{{ formatSetteEMezzo(state().target) }}</b>
         </div>
         <div class="score-cell">
-          <span class="score-key">BANCO FERMO A</span>
-          <b>{{ thresholdLabel(state().bankThreshold) }}</b>
+          <span class="score-key">REGOLA DEL BANCO</span>
+          <b>{{ state().bankRule }}</b>
         </div>
       </div>
 
@@ -53,7 +53,7 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
         <div class="side bank">
           <div class="side-head">
             <span class="side-label">IL BANCO</span>
-            <span class="side-tag">PESCA FINO A TRE · FERMO DA {{ thresholdLabel(state().bankThreshold) }}</span>
+            <span class="side-tag">{{ state().bankRule }} · A PARITÀ VINCE IL BANCO</span>
           </div>
           <div class="cards">
             @for (card of state().bank; track $index) {
@@ -144,7 +144,7 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
           </article>
           <article class="rule">
             <h3>IL BANCO</h3>
-            <p>Pesca fino a <b>TRE</b> e si ferma da <b>TRE E MEZZO</b>. Il <b>pareggio vince al banco</b>.</p>
+            <p>Chiama carte finché non vi batte: <b>a parità vince il banco</b>. Fermarsi alti lo costringe a rischiare.</p>
           </article>
           <article class="rule">
             <h3>NATURALE</h3>
@@ -255,9 +255,6 @@ export class SetteEMezzoGameComponent {
   readonly formatSetteEMezzo = formatSetteEMezzo;
 
   /** Soglia del banco: «SEI», con lo stesso formattatore dei totali. */
-  thresholdLabel(value: number | null | undefined): string {
-    return formatSetteEMezzo(value);
-  }
 
   /** Le figure valgono MEZZO, la matta si chiama MATTA: niente ½ in carta. */
   valueLabel(card: string): string {

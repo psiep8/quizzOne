@@ -1,5 +1,5 @@
 import {
-  BANCO_SOGLIA,
+  BANCO_REGOLA,
   SETTE_E_MEZZO_TARGET,
   SetteEMezzoOutcome,
   bankShouldDraw,
@@ -41,7 +41,7 @@ export interface SetteEMezzoSnapshot {
   bankHidden: boolean;
   result: SetteEMezzoResult | null;
   target: number;
-  bankThreshold: number;
+  bankRule: string;
 }
 
 /** Mazzo napoletano da 40 carte, nell'ordine canonico. */
@@ -150,7 +150,7 @@ export class SetteEMezzoGame {
       bankHidden: this.bankHidden,
       result: this.result ? { ...this.result } : null,
       target: SETTE_E_MEZZO_TARGET,
-      bankThreshold: BANCO_SOGLIA,
+      bankRule: BANCO_REGOLA,
     };
   }
 
@@ -166,7 +166,8 @@ export class SetteEMezzoGame {
   }
 
   private reveal(): void {
-    while (bankShouldDraw(handTotal(this.bank))) this.bank.push(this.draw());
+    // Il banco gioca dopo: deve arrivare almeno al totale della squadra.
+    while (bankShouldDraw(handTotal(this.bank), this.playerTotal)) this.bank.push(this.draw());
 
     const settlement = settleHand(this.player, this.bank, Math.max(0, this.score));
     this.score = Math.max(0, this.score + settlement.points);

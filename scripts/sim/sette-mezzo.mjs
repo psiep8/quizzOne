@@ -1,15 +1,17 @@
 /**
  * Simulazione del Sette e Mezzo.
  *
- * <p>Serve a una cosa sola: scegliere la soglia del banco. Il banco pesca
- * finché è sotto la soglia; le squadre giocano una strategia dichiarata. Si
- * misura la percentuale di mani vinte dalla squadra (naturale compreso) per
- * ogni coppia strategia × soglia, come chiede il foglio della serata.</p>
+ * <p>Serve a due cose: misurare quanto spesso vince la squadra contro il banco
+ * vero e scegliere la strategia migliore da suggerire al tavolo.</p>
  *
- * <p>Le regole sono le stesse di
- * `apps/frontend/src/app/features/games/sette-e-mezzo/sette-e-mezzo-rules.ts`:
- * Asso 1, numeri il loro valore, figure 0,5, Re di denari matta al valore
- * migliore sotto 7,5, banco che vince i pareggi.</p>
+ * <p>Il banco non ha una soglia fissa: gioca **dopo** lo sfidante e chiama
+ * carte finché non lo batte (a parità vince il banco, quindi si ferma appena
+ * arriva al suo totale). Se lo sfidante ha sballato il banco incassa senza
+ * scoprirsi. È la regola della variante uno-contro-uno, la stessa di
+ * `apps/frontend/src/app/features/games/sette-e-mezzo/sette-e-mezzo-rules.ts`.</p>
+ *
+ * <p>Le regole delle carte sono le stesse del gioco: Asso 1, numeri il loro
+ * valore, figure 0,5, Re di denari matta al valore migliore sotto 7,5.</p>
  */
 
 import { pathToFileURL } from 'node:url';
@@ -93,8 +95,15 @@ export function isNatural(cards) {
   return false;
 }
 
-export function bankShouldDraw(total, soglia) {
-  return total <= TARGET && total < soglia;
+/**
+ * Il banco chiama carte finché non ha raggiunto lo sfidante. Pareggio al banco,
+ * quindi si ferma appena arriva al totale avversario; se lo sfidante ha
+ * sballato non scopre nemmeno la carta.
+ */
+export function bankShouldDraw(bankTotal, playerTotal) {
+  if (bankTotal > TARGET) return false;
+  if (playerTotal > TARGET) return false;
+  return bankTotal < playerTotal;
 }
 
 export function settleHand(hand, bank) {
@@ -138,43 +147,53 @@ const CARD_MIX = (() => {
   return [...counts.entries()].map(([key, count]) => ({ key, probability: count / 40 }));
 })();
 
-/** Distribuzione finale del banco: totale → probabilità, più lo sballo. */
-export function bankDistribution(soglia) {
-  let pending = new Map([['0', 1]]);
-  let dealt = 0;
-  // Due carte di partenza.
-  while (dealt < 2) {
+function add(map, key, probability) {
+  map.set(key, (map.get(key) ?? 0) + probability);
+}
+
+/**
+ * Come finisce la mano del banco quando deve battere `playerTotal`: totale
+ * finale → probabilità, più `BUST`. Se lo sfidante ha sballato il banco non
+ * gioca e la distribuzione è vuota.
+ */
+export function bankDistribution(playerTotal) {
+  if (playerTotal > TARGET) return new Map();
+
+  const deal = (pending) => {
     const next = new Map();
     for (const [total, probability] of pending) {
       for (const { key, probability: cardProbability } of CARD_MIX) {
         const value = key === 'MATTA' ? totalWithCard(Number(total), MATTA) : round(Number(total) + key);
-        next.set(String(value), (next.get(String(value)) ?? 0) + probability * cardProbability);
+        add(next, String(value), probability * cardProbability);
       }
     }
-    pending = next;
-    dealt += 1;
-  }
+    return next;
+  };
 
+  let pending = deal(deal(new Map([['0', 1]])));
   const final = new Map();
+
   while (pending.size) {
     const next = new Map();
     for (const [total, probability] of pending) {
       const value = Number(total);
       if (value > TARGET) {
-        final.set('BUST', (final.get('BUST') ?? 0) + probability);
+        add(final, 'BUST', probability);
         continue;
       }
-      if (value >= soglia) {
-        final.set(total, (final.get(total) ?? 0) + probability);
+      // Il banco si ferma appena arriva allo sfidante: il pareggio è suo.
+      if (!(value < playerTotal)) {
+        add(final, total, probability);
         continue;
       }
       for (const { key, probability: cardProbability } of CARD_MIX) {
         const after = key === 'MATTA' ? totalWithCard(value, MATTA) : round(value + key);
-        next.set(String(after), (next.get(String(after)) ?? 0) + probability * cardProbability);
+        add(next, String(after), probability * cardProbability);
       }
     }
     pending = next;
   }
+
   return final;
 }
 
@@ -189,19 +208,29 @@ function standWin(total, bank) {
 }
 
 /**
- * Strategia ottimale: a ogni totale si sceglie pesca o stai confrontando la
- * vincita attesa (mazzo infinito, naturale trascurato perché raro). Restituisce
- * il predicato «pesca».
+ * Strategia ottimale contro un banco che reagisce: a ogni totale si confronta
+ * la vincita attesa dello stare (contro il banco che deve battere *quel*
+ * totale) con quella del pescare. Restituisce il predicato «pesca».
  */
-export function optimalPolicy(soglia = 6) {
-  const bank = bankDistribution(soglia);
+export function optimalPolicy() {
   const totals = [];
   for (let half = 1; half <= 15; half += 1) totals.push(half / 2);
 
   const value = new Map();
   const hit = new Map();
-  for (const total of [...totals].reverse()) {
-    const stay = standWin(total, bank);
+
+  for (const total of [...totals].sort((a, b) => b - a)) {
+    if (total > TARGET) {
+      value.set(total, 0);
+      hit.set(total, false);
+      continue;
+    }
+    const stay = standWin(total, bankDistribution(total));
+    if (total === TARGET) {
+      value.set(total, stay);
+      hit.set(total, false);
+      continue;
+    }
     let draw = 0;
     for (const { key, probability } of CARD_MIX) {
       const after = key === 'MATTA' ? totalWithCard(total, MATTA) : round(total + key);
@@ -210,12 +239,20 @@ export function optimalPolicy(soglia = 6) {
     value.set(total, Math.max(stay, draw));
     hit.set(total, draw > stay + 1e-12);
   }
+
   return (total) => hit.get(total) ?? false;
 }
 
-/** Una mano: mazzo rimescolato, due carte a testa, poi le pescate. */
-export function playHand(random, soglia, strategy = 'sta a 5,5') {
-  const shouldHit = typeof strategy === 'function' ? strategy : PLAYER_STRATEGIES[strategy];
+function policyOf(strategy) {
+  return typeof strategy === 'function' ? strategy : PLAYER_STRATEGIES[strategy];
+}
+
+/**
+ * Una mano giocata per intero: prima la squadra, poi il banco che deve
+ * batterla. Restituisce esito, sballo del banco e totale della squadra.
+ */
+export function playHandDetail(random, strategy = 'sta a 5,5') {
+  const shouldHit = policyOf(strategy);
   const deck = shuffle(buildDeck(), random);
   const hand = [deck.pop(), deck.pop()];
   const bank = [deck.pop(), deck.pop()];
@@ -226,90 +263,86 @@ export function playHand(random, soglia, strategy = 'sta a 5,5') {
       hand.push(deck.pop());
       if (handTotal(hand) > TARGET) break;
     }
-    while (bankShouldDraw(handTotal(bank), soglia) && bank.length < 10) {
+  }
+
+  // Il banco scopre e chiama solo se lo sfidante è rimasto in piedi.
+  const playerTotal = handTotal(hand);
+  if (playerTotal <= TARGET && !isNatural(hand)) {
+    while (bankShouldDraw(handTotal(bank), playerTotal) && bank.length < 10) {
       bank.push(deck.pop());
       if (handTotal(bank) > TARGET) break;
     }
   }
 
-  return settleHand(hand, bank);
+  return {
+    outcome: settleHand(hand, bank),
+    playerTotal,
+    bankTotal: handTotal(bank),
+    bankBust: handTotal(bank) > TARGET,
+  };
+}
+
+/** Solo l'esito, come prima: comodo per i test e per chi confronta stringhe. */
+export function playHand(random, strategy = 'sta a 5,5') {
+  return playHandDetail(random, strategy).outcome;
 }
 
 /**
- * Frequenze su `hands` mani. `seed` rende la misura ripetibile: due giri con
- * lo stesso seme danno lo stesso numero, anche su macchine diverse.
+ * Frequenze su `hands` mani con la strategia indicata. `seed` rende la misura
+ * ripetibile: due giri con lo stesso seme danno lo stesso numero.
  */
-export function simulate(soglia, hands = 200_000, seed = 2026, strategy = 'sta a 5,5') {
+export function simulate(strategy = 'sta a 5,5', hands = 200_000, seed = 2026) {
   const random = seededRandom(seed);
   let wins = 0;
   let naturals = 0;
   let busts = 0;
+  let bankBusts = 0;
 
   for (let index = 0; index < hands; index += 1) {
-    const outcome = playHand(random, soglia, strategy);
-    if (outcome === 'WIN') wins += 1;
-    if (outcome === 'NATURAL') {
+    const hand = playHandDetail(random, strategy);
+    if (hand.outcome === 'WIN') wins += 1;
+    if (hand.outcome === 'NATURAL') {
       wins += 1;
       naturals += 1;
     }
-    if (outcome === 'BUST') busts += 1;
+    if (hand.outcome === 'BUST') busts += 1;
+    if (hand.bankBust) bankBusts += 1;
   }
 
   return {
-    soglia,
+    strategy: typeof strategy === 'string' ? strategy : 'calcolata',
     hands,
+    seed,
     wins,
     winRate: wins / hands,
     naturalRate: naturals / hands,
     bustRate: busts / hands,
+    bankBustRate: bankBusts / hands,
   };
 }
 
-const THRESHOLDS = [3.5, 4.5, 5.5, 6, 6.5, 7.5];
-
-/**
- * Sceglie la soglia con la vittoria delle squadre fra 42% e 45%, la più vicina
- * al centro della forbice. Se nessuna ci cade, restituisce la più vicina.
- */
-export function chooseThreshold(hands = 200_000, strategy = 'sta a 5,5') {
-  const rows = THRESHOLDS.map((soglia) => simulate(soglia, hands, 2026, strategy));
-
-  const inRange = rows.filter((row) => row.winRate >= 0.42 && row.winRate <= 0.45);
-  const pool = inRange.length ? inRange : rows;
-  const best = pool.reduce((chosen, row) =>
-    Math.abs(row.winRate - 0.435) < Math.abs(chosen.winRate - 0.435) ? row : chosen);
-
-  return { best, rows };
-}
-
-/** Tabella completa: righe le soglie, colonne le strategie, più lo sballo del banco. */
+/** Tabella delle strategie: vittorie della squadra e sballo del banco. */
 export function matrix(hands = 60_000, seed = 2026) {
-  const strategies = [...Object.keys(PLAYER_STRATEGIES), 'ottimale'];
-
-  return THRESHOLDS.map((soglia) => {
-    // L'ottimale si calcola contro il banco di quella riga, non contro uno solo.
-    const policies = { ...PLAYER_STRATEGIES, ottimale: optimalPolicy(soglia) };
-    const row = { soglia, bankBust: bankDistribution(soglia).get('BUST') ?? 0, rates: {} };
-    for (const name of strategies) {
-      row.rates[name] = simulate(soglia, hands, seed, policies[name]).winRate;
-    }
-    return row;
-  });
+  const policies = { ...PLAYER_STRATEGIES, ottimale: optimalPolicy() };
+  return Object.entries(policies).map(([name, policy]) => ({
+    ...simulate(policy, hands, seed),
+    // Il nome della riga vince su quello interno di `simulate`.
+    strategy: name,
+  }));
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const hands = Number(process.env.SIM_HANDS ?? 100_000);
-  const table = matrix(hands);
-  const strategies = [...Object.keys(PLAYER_STRATEGIES), 'ottimale'];
-  const width = 14;
+  const rows = matrix(hands);
+  const width = 12;
 
-  console.log(`MANI PER CELLA ${hands.toLocaleString('it-IT')} · seme 2026 · vittorie squadra`);
-  console.log(`${'BANCO'.padEnd(10)}${strategies.map((name) => name.padStart(width)).join('')}${'SBALLO'.padStart(10)}`);
-  for (const row of table) {
-    const cells = strategies
-      .map((name) => `${(row.rates[name] * 100).toFixed(1)}%`.padStart(width))
+  console.log(`MANI PER CELLA ${hands.toLocaleString('it-IT')} · seme 2026 · il banco chiama per battere`);
+  console.log(`${'SQUADRA'.padEnd(12)}${'VITTORIE'.padStart(width)}${'NATURALI'.padStart(width)}${'SBALLA'.padStart(width)}${'BANCO SBALLA'.padStart(14)}`);
+  for (const row of rows) {
+    const cells = [row.winRate, row.naturalRate, row.bustRate, row.bankBustRate]
+      .map((rate) => `${(rate * 100).toFixed(1)}%`.padStart(width))
       .join('');
-    console.log(`${`< ${row.soglia}`.padEnd(10)}${cells}${`${(row.bankBust * 100).toFixed(1)}%`.padStart(10)}`);
+    console.log(`${row.strategy.padEnd(12)}${cells}`);
   }
 }

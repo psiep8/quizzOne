@@ -66,7 +66,7 @@ presentatore per sapere che ogni telefono è pronto.
 | **Ultima spiaggia** | Scegli il livello (100–500), poi rispondi alla domanda. |
 | **Biglie** | Scegli la tua biglia: una scelta sola, vale per le due gare del round. |
 | **Bonus Casino 5 manche** | Tocca la casella della manche: colore, dozzina, parità, alto/basso o numero secco. |
-| **Bonus Sette e Mezzo** | Al tuo turno: **CARTA** o **STAI** contro il banco che pesca fino a 3 e si ferma da 3 e mezzo; la prima carta resta coperta. |
+| **Bonus Sette e Mezzo** | Al tuo turno: **CARTA** o **STAI** contro il banco che gioca dopo e chiama finché non vi batte; la prima carta resta coperta. |
 | **Bonus Cavallo** | Scegli la categoria, poi rispondi alle otto domande flash. |
 
 ---

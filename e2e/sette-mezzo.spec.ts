@@ -189,8 +189,8 @@ test.describe.fixme('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () =>
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
 
       // M-02: la TV dice la stessa regola del codice.
-      await expect(tv.locator('.bj-title')).toContainText('TRE E MEZZO');
-      await expect(tv.locator('.bj-side.bank .bj-label')).toContainText('FERMO DA TRE E MEZZO');
+      await expect(tv.locator('.bj-title')).toContainText('DEVE BATTERVI');
+      await expect(tv.locator('.bj-side.bank .bj-label')).toContainText('CHIAMA FINO A BATTERVI');
 
       // Il tavolo chiamato è l'ultimo arrivato: la mano è la sua.
       const current = (await tv.locator('.bj-side.table .bj-label').innerText()).trim();

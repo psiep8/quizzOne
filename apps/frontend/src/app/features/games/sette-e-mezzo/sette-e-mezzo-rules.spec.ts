@@ -1,5 +1,4 @@
 import {
-  BANCO_SOGLIA,
   MATTA_ATTIVA,
   SETTE_E_MEZZO_LOSS,
   SETTE_E_MEZZO_NATURAL_WIN,
@@ -190,20 +189,23 @@ describe('Sette e Mezzo — esiti', () => {
   });
 });
 
-describe('Sette e Mezzo — banco automatico', () => {
-  it('pesca fino a tre e si ferma da tre e mezzo [M-02]', () => {
-    expect(BANCO_SOGLIA).toBe(3.5);
-    expect(bankShouldDraw(2, BANCO_SOGLIA)).toBe(true);
-    expect(bankShouldDraw(3, BANCO_SOGLIA)).toBe(true);
-    expect(bankShouldDraw(3.5, BANCO_SOGLIA)).toBe(false);
-    expect(bankShouldDraw(4, BANCO_SOGLIA)).toBe(false);
-    expect(bankShouldDraw(7.5, BANCO_SOGLIA)).toBe(false);
+describe('Sette e Mezzo — banco che gioca dopo', () => {
+  it('chiama finché non batte lo sfidante [M-02]', () => {
+    expect(bankShouldDraw(2, 6)).toBe(true);
+    expect(bankShouldDraw(5.5, 6)).toBe(true);
+    // Pareggio: vince il banco, quindi si ferma appena arriva allo sfidante.
+    expect(bankShouldDraw(6, 6)).toBe(false);
+    expect(bankShouldDraw(6, 5)).toBe(false);
+    expect(bankShouldDraw(7.5, 7.5)).toBe(false);
   });
 
-  it('il banco non pesca mai sul 7: non è più una soglia da trucco [M-02]', () => {
-    for (const total of [5.5, 6, 6.5, 7, 7.5]) {
-      expect(bankShouldDraw(total, BANCO_SOGLIA), `totale ${total}`).toBe(false);
-    }
+  it('se lo sfidante sballa il banco non scopre la carta [M-02]', () => {
+    expect(bankShouldDraw(1, 8.5)).toBe(false);
+    expect(bankShouldDraw(1, 9)).toBe(false);
+  });
+
+  it('un banco già sballato non chiama altre carte', () => {
+    expect(bankShouldDraw(8, 7)).toBe(false);
   });
 });
 

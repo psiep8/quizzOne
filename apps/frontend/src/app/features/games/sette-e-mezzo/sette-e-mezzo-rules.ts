@@ -7,9 +7,10 @@
  * porta la mano più vicino a 7,5 senza superarlo (da 0,5 a 7, a passi di mezzo
  * punto), come nel gioco vero.</p>
  *
- * <p>Il banco gioca da solo: pesca finché non raggiunge la soglia scelta dalla
- * simulazione (`BANCO_SOGLIA`), poi sta. Il banco vince i pareggi; il naturale
- * (7 + figura) vince subito, salvo il naturale del banco.</p>
+ * <p>Il banco gioca da solo, ma gioca **dopo** lo sfidante: chiama carte finché
+ * non lo batte e si ferma appena lo raggiunge, perché i pareggi sono suoi. Se lo
+ * sfidante ha sballato incassa senza scoprirsi. Il naturale (7 + figura) vince
+ * subito, salvo il naturale del banco.</p>
  */
 
 export type SetteEMezzoOutcome = 'WIN' | 'NATURAL' | 'BUST' | 'LOSE';
@@ -40,23 +41,14 @@ export const SETTE_E_MEZZO_NATURAL_WIN = 500;
 export const SETTE_E_MEZZO_LOSS = 250;
 
 /**
- * Soglia del banco: pesca finché il totale è sotto questo valore, quindi pesca
- * fino a 3 e si ferma da 3 e mezzo.
+ * La regola del banco a parole: una sola stringa per TV, manuale e demo.
  *
- * <p>È una regola da gioco vero, non un numero scelto per far tornare i conti.
- * Nella simulazione `scripts/sim/sette-mezzo.mjs` (100 000 mani per cella):
- * con questa soglia le squadre vincono il 43,2% giocando la strategia migliore
- * («sta a 4») — il centro della forbice 42–45% — il banco sballa il 35,8%
- * delle mani (il valore più realistico delle sei soglie misurate) e la scelta
- * fra CARTA e STAI cambia davvero l'esito: stare sempre dà 40,6%, stare a 3
- * dà 42,8%, stare a 4 dà 43,2%, stare a 5,5 dà 39,8%. La soglia 7,25 di prima
- * faceva pescare il banco sul 7 e gonfiava il banco fino al 79,6% di sballi:
- * bastava stare fermi per vincere.</p>
+ * <p>Il banco non ha una soglia fissa. Nella variante uno-contro-uno gioca dopo
+ * ogni sfidante e deve batterlo: chiama carte finché il suo totale non arriva a
+ * quello avversario, e lì si ferma perché il pareggio è suo. Fermarsi alti è
+ * quindi una mossa vera: obbliga il banco a rischiare.</p>
  */
-export const BANCO_SOGLIA = 3.5;
-
-/** La regola del banco a parole: una sola stringa per TV, manuale e demo. */
-export const BANCO_REGOLA = 'PESCA FINO A TRE E SI FERMA DA TRE E MEZZO';
+export const BANCO_REGOLA = 'CHIAMA FINO A BATTERVI';
 
 const FIGURES = new Set(['FANTE', 'CAVALLO', 'RE']);
 
@@ -184,7 +176,15 @@ export function settleHand(
   return { outcome: 'LOSE', points: loss };
 }
 
-/** Il banco pesca finché è sotto soglia e non ha sballato. */
-export function bankShouldDraw(total: number, soglia = BANCO_SOGLIA): boolean {
-  return !isBust(total) && total < soglia;
+/**
+ * Il banco chiama carta? Sì finché non ha raggiunto lo sfidante.
+ *
+ * <p>`bankTotal >= playerTotal` significa che il banco ha già vinto (pareggio
+ * compreso), quindi si ferma. Se lo sfidante ha sballato il banco non scopre
+ * nemmeno la carta: la sfida è già chiusa.</p>
+ */
+export function bankShouldDraw(bankTotal: number, playerTotal: number): boolean {
+  if (isBust(bankTotal)) return false;
+  if (isBust(playerTotal)) return false;
+  return bankTotal < playerTotal;
 }

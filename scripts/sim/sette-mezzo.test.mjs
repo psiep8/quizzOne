@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bankDistribution,
+  bankShouldDraw,
   buildDeck,
-  chooseThreshold,
   handTotal,
   isNatural,
   matrix,
@@ -30,53 +30,66 @@ test('le regole della simulazione sono quelle del gioco', () => {
   assert.equal(handTotal(['7-COPPE', 'ASSO-SPADE', '2-DENARI']), 10);
 });
 
+test('il banco gioca dopo: chiama finché non batte lo sfidante [M-02]', () => {
+  assert.equal(bankShouldDraw(2, 6), true);
+  assert.equal(bankShouldDraw(5.5, 6), true);
+  // Pareggio: vince il banco, quindi si ferma appena arriva allo sfidante.
+  assert.equal(bankShouldDraw(6, 6), false);
+  assert.equal(bankShouldDraw(6, 5), false);
+  assert.equal(bankShouldDraw(7.5, 7.5), false);
+  // Banco già sballato: non chiama altro.
+  assert.equal(bankShouldDraw(8, 7), false);
+  // Sfidante sballato: il banco incassa senza scoprirsi.
+  assert.equal(bankShouldDraw(1, 8.5), false);
+});
+
 test('una mano produce sempre un esito noto', () => {
   const random = seededRandom(7);
   for (let index = 0; index < 500; index += 1) {
-    assert.match(playHand(random, 5.5), /^(WIN|NATURAL|LOSE|BUST)$/);
+    assert.match(playHand(random, 'sta a 5,5'), /^(WIN|NATURAL|LOSE|BUST)$/);
   }
-});
-
-test('la soglia scelta fa vincere le squadre fra il 42% e il 45%', () => {
-  const { best } = chooseThreshold(50_000);
-  assert.ok(best.winRate >= 0.42 && best.winRate <= 0.45, `vittorie ${best.winRate}`);
 });
 
 test('la misura è ripetibile con lo stesso seme', () => {
-  const first = simulate(5.5, 5_000, 42);
-  const second = simulate(5.5, 5_000, 42);
+  const first = simulate('sta a 5,5', 5_000, 42);
+  const second = simulate('sta a 5,5', 5_000, 42);
   assert.equal(first.wins, second.wins);
 });
 
-test('la tabella delle strategie copre sei soglie e sette strategie [M-02]', () => {
-  const rows = matrix(2_000);
-  assert.equal(rows.length, 6);
-
-  const expected = ['random', 'ottimale', 'sta a 3', 'sta a 4', 'sta a 5,5', 'sta a 6', 'sta a 6,5', 'sta sempre'].sort();
-  for (const row of rows) {
-    assert.deepEqual(Object.keys(row.rates).sort(), expected);
-    for (const rate of Object.values(row.rates)) {
-      assert.ok(rate >= 0 && rate <= 1, `vittorie ${rate}`);
-    }
-  }
-});
-
-test('la distribuzione del banco è una probabilità e non sta mai sotto soglia [M-02]', () => {
+test('la distribuzione del banco copre il totale dello sfidante e somma a 1', () => {
   const distribution = bankDistribution(6);
   const total = [...distribution.values()].reduce((sum, probability) => sum + probability, 0);
   assert.ok(Math.abs(total - 1) < 1e-9, `somma ${total}`);
 
+  // Il banco si ferma solo a 6 o più: sotto non può chiudere.
   for (const key of distribution.keys()) {
     if (key === 'BUST') continue;
     assert.ok(Number(key) >= 6, `totale ${key}`);
   }
+
+  // Sfidante sballato: il banco non gioca.
+  assert.equal(bankDistribution(9).size, 0);
 });
 
-test('la strategia ottimale pesca sui totali bassi e sta sui 7 [M-02]', () => {
-  // Banco fermo da 3 e mezzo: la pesca conviene fino a 3 e mezzo, non oltre.
-  const hit = optimalPolicy(3.5);
+test('la strategia ottimale pesca sui totali bassi e sta da 3 in su', () => {
+  // Con il banco che deve battere, fermarsi sotto 3 non serve: il banco arriva
+  // comunque. Si pesca per mettersi in piedi, poi si sta.
+  const hit = optimalPolicy();
   assert.equal(hit(1), true);
-  assert.equal(hit(3.5), true);
-  assert.equal(hit(4), false);
+  assert.equal(hit(2.5), true);
+  assert.equal(hit(3), false);
   assert.equal(hit(7), false);
+});
+
+test('la tabella delle strategie copre tutte le strategie più quella calcolata [M-02]', () => {
+  const rows = matrix(2_000);
+  assert.deepEqual(
+    rows.map((row) => row.strategy).sort(),
+    ['ottimale', 'random', 'sta a 3', 'sta a 4', 'sta a 5,5', 'sta a 6', 'sta a 6,5', 'sta sempre'].sort(),
+  );
+  for (const row of rows) {
+    for (const rate of [row.winRate, row.naturalRate, row.bustRate, row.bankBustRate]) {
+      assert.ok(rate >= 0 && rate <= 1, `frequenza ${rate}`);
+    }
+  }
 });

@@ -269,14 +269,14 @@ const BONUS_COPY: Record<BonusType, EntryCopy> = {
     name: 'SETTE E MEZZO',
     icon: '🃏',
     summary: 'Un turno per tavolo contro il banco della TV: carta o stai, il più vicino a SETTE E MEZZO vince.',
-    objective: 'Fermarsi il più vicino possibile a SETTE E MEZZO senza sballare. Il banco pesca fino a TRE e si ferma da TRE E MEZZO: vince i pareggi; il naturale (7 + figura) batte tutto salvo il naturale del banco.',
+    objective: 'Fermarsi il più vicino possibile a SETTE E MEZZO senza sballare. Il banco chiama carte finché non vi batte: vince i pareggi; il naturale (7 + figura) batte tutto salvo il naturale del banco.',
     phone: [
       'Quando la TV chiama il tuo tavolo scegli CARTA o STAI.',
       'Il Re di denari è la matta: prende da sola il valore che porta la mano a SETTE E MEZZO senza sballare.',
       'La TV apre il banco alla fine della mano.',
       'Chi batte il banco riceve il premio concordato con il bar, non punti. Sconfitte e pareggi non tolgono nulla.',
     ],
-    tip: 'Da QUATTRO in su conviene stare: il banco si accontenta di TRE E MEZZO, quindi chi rischia di più spesso sballa. Il premio lo consegnano barista e presentatore.',
+    tip: 'Fermarsi alti costringe il banco a rischiare: più il vostro totale è alto, più spesso il banco sballa. Il premio lo consegnano barista e presentatore.',
   },
   CASINO_FIVE: {
     name: 'CASINO 5 MANCHE',

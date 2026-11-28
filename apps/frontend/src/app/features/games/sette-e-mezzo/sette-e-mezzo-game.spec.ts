@@ -93,6 +93,36 @@ describe('Sette e Mezzo — motore', () => {
     expect(game.snapshot().score).toBe(500);
   });
 
+  it('il banco chiama carte finché non batte lo sfidante [M-02]', () => {
+    const game = new SetteEMezzoGame(fixedRandom);
+    game.player = ['4-DENARI', 'ASSO-COPPE']; // 5
+    game.bank = ['2-COPPE', '2-DENARI']; // 4, sotto lo sfidante
+    game.deck = ['3-BASTONI', 'FANTE-SPADE', 'ASSO-BASTONI']; // 7 oppure 5
+    game.phase = 'PLAY';
+    game.result = null;
+    game.bankHidden = true;
+    game.stand();
+
+    const state = game.snapshot();
+    expect(state.bankTotal).toBeGreaterThanOrEqual(5);
+    expect(state.result?.outcome).not.toBe('WIN');
+  });
+
+  it('a parità il banco si ferma e vince la mano [M-02]', () => {
+    const game = new SetteEMezzoGame(fixedRandom);
+    game.player = ['4-DENARI', 'ASSO-COPPE']; // 5
+    game.bank = ['2-COPPE', '3-DENARI']; // 5: pareggio, il banco non pesca
+    game.deck = ['ASSO-BASTONI', '2-SPADE'];
+    game.phase = 'PLAY';
+    game.result = null;
+    game.bankHidden = true;
+    game.stand();
+
+    const state = game.snapshot();
+    expect(state.bankTotal).toBe(5);
+    expect(state.result?.outcome).toBe('LOSE');
+  });
+
   it('etichette corte per il tavolo', () => {
     expect(shortRank('ASSO-DENARI')).toBe('A');
     expect(shortRank('RE-COPPE')).toBe('R');

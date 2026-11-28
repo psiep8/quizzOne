@@ -193,7 +193,7 @@ export const BONUS_SCORING: Record<string, ScoringRule> = {
     correct: 'premio del bar a chi batte il banco, nessun punto',
     wrong: '0: la sconfitta non toglie nulla',
     missed: '0; il pareggio è del banco',
-    note: 'Una sola mano, un turno per squadra: il banco pesca fino a TRE e si ferma da TRE E MEZZO, e vince i pareggi. Il premio lo consegnano barista e presentatore; l’app non assegna punti.',
+    note: 'Una sola mano, un turno per squadra: il banco chiama carte finché non vi batte e vince i pareggi. Il premio lo consegnano barista e presentatore; l’app non assegna punti.',
   },
   BONUS_CASINO_PARITY: {
     correct: `+${BONUS_CASINO_PARITY_POINTS} sulla parità giusta`,
