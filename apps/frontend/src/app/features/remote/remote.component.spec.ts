@@ -98,6 +98,47 @@ describe('RemoteComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Domanda di Bruno');
   });
 
+  it('M-02: con la squadra sballata il telefono non riceve né mostra il banco', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+
+    ws.status$.next({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO',
+        phase: 'REVEAL',
+        index: 1,
+        total: 4,
+        currentTable: 'Anna',
+        cards: ['7-COPPE', '7-DENARI', '2-SPADE'],
+        handTotal: 16,
+        // Il server non manda le carte del banco quando la sfida si chiude
+        // sullo sballo: la squadra paga e il mazziere incassa coperto.
+        bank: { cards: [], total: null, hidden: true },
+        result: { outcome: 'BUST', points: 0, round: 1, handTotal: 16, bankTotal: null },
+        rows: [{ playerName: 'Anna', status: 'BUST', points: 0 }],
+      },
+    });
+    fixture.detectChanges();
+
+    const state = component.blackjackState();
+    expect(state?.result?.outcome).toBe('BUST');
+    // Niente banco nel payload: né carte né totale.
+    expect(state?.bank?.cards).toEqual([]);
+    expect(state?.bank?.total).toBeNull();
+    expect(state?.result?.bankTotal).toBeNull();
+
+    // E niente banco a schermo: solo le tre carte della squadra.
+    const dom: HTMLElement = fixture.nativeElement;
+    expect(dom.querySelectorAll('.casino-card.picture')).toHaveLength(3);
+    // Il telefono mostra solo il totale della squadra, e a parole: nessuna
+    // cifra che possa venire dal banco.
+    const total = dom.querySelector('.casino-hand-total')?.textContent?.trim() ?? '';
+    expect(total).toContain('SEDICI');
+    expect(total).not.toMatch(/[0-9]/);
+  });
+
   it('N-03: il via della manche successiva riporta il telefono al voto', () => {
     component.hasAnswered.set(true);
     component.gameState.set(PlayerStatus.LOCKED);

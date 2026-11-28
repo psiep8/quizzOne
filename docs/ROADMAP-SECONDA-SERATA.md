@@ -59,7 +59,9 @@ banco resta coperto e non viaggia» (carte vuote, `hidden` true, `bankTotal`
 null); `blackjack.component.spec.ts` → «con la squadra sballata la TV non
 scopre il banco» (solo il dorso, totale «?»); `sette-e-mezzo-game.spec.ts` →
 «sballare chiude subito la mano» ora controlla anche `bankHidden` e le due
-carte rimaste coperte.
+carte rimaste coperte; `remote.component.spec.ts` → «con la squadra sballata il
+telefono non riceve né mostra il banco» (payload senza carte né totale, tre
+carte della squadra a schermo, totale a parole senza cifre).
 
 **Testi allineati alla stessa regola.** `BANCO_REGOLA` in
 `sette-e-mezzo-rules.ts` è l'unica stringa: la usano TV, tabella del bonus,
