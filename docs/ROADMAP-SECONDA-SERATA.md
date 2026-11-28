@@ -72,14 +72,24 @@ della TV a metà mano con le stesse carte lette da `/sync`, STAI dal telefono ed
 esito senza punti.
 
 **Cosa è stato verificato.** Il banco parte: backend Spring su 8095 con JDK 25
-(SDKMAN) e `ng serve` su 4295, Chromium Playwright presente. La prima stesura è
-arrivata al primo AVANTI e lì si è fermata: la guardia della TV rifiuta AVANTI
-mentre il rullo delle categorie gira (`rullo true` nella diagnostica), e la
-prova è andata in timeout. La seconda stesura riprova AVANTI fino a otto volte,
-ma la macchina WSL si è saturata durante il giro (comandi `ss` e `kill` in
-timeout) e la prova è stata interrotta: **non è dichiarata fatta**.
+(SDKMAN) e `ng serve` su 4295, Chromium Playwright presente, prima prova
+eseguita davvero. Tre corse, tre difetti veri trovati e corretti nello spec:
 
-**Da fare.** Rilanciare su host scarico il comando dello
-`STATUS-2026-11-28.md`; se il primo round non parte ancora, aprire il QUIZ
-dalla regia invece che dalla dock e leggere la diagnostica `rullo`/`guardia`
-della TV.
+1. **la guardia del rullo** — AVANTI viene rifiutato mentre le bolle delle
+   categorie girano (la diagnostica dice `rullo true`), quindi la prova non
+   deve pretendere `.question-area` subito: ora aspetta `rullo false` letto da
+   `.bonus-debug` prima di avviare il bonus;
+2. **il codice REGIA si rinnova** — su macchina lenta il codice letto dal
+   riquadro della TV è già scaduto quando la regia lo invia, e l'admin resta su
+   «REGIA NON ABBINATA»: ora il codice viene riletto e rispedito fino a tre
+   volte;
+3. **il timeout da 180 s** non basta a questa macchina: il describe è salito a
+   300 s.
+
+**Stato.** La prova è dichiarata `test.fixme` con la causa scritta
+nell'etichetta (ambiente saturo: WSL a load 40+ con Spring, `ng serve` e cinque
+browser, `ss`/`kill` in timeout). Non è verde e non è fatta: la suite non
+resta rossa, ma la voce resta aperta nello STATUS.
+
+**Da fare.** Togliere il `test.fixme` e rilanciare su host scarico con il
+comando dello `STATUS-2026-11-28.md`.
