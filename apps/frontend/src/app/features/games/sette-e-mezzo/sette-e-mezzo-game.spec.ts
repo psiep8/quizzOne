@@ -19,10 +19,10 @@ describe('Sette e Mezzo — motore', () => {
     expect(deck).toContain('RE-DENARI');
   });
 
-  it('la matta sceglie il valore che avvicina a 7,5', () => {
+  it('la matta sceglie il valore che porta la mano a 7,5 [M-03]', () => {
     expect(handTotal(['7-DENARI', 'RE-DENARI'])).toBe(7.5);
-    expect(handTotal(['6-DENARI', 'RE-DENARI'])).toBe(7);
-    expect(handTotal(['ASSO-DENARI', 'RE-DENARI'])).toBe(2);
+    expect(handTotal(['6-DENARI', 'RE-DENARI'])).toBe(7.5);
+    expect(handTotal(['ASSO-DENARI', 'RE-DENARI'])).toBe(7.5);
     expect(isNatural(['7-DENARI', 'RE-DENARI'])).toBe(true);
     expect(isNatural(['7-DENARI', 'FANTE-COPPE'])).toBe(true);
   });

@@ -3,8 +3,9 @@
  *
  * <p>Stanno fuori dal componente TV perché sono la parte da testare. Il mazzo è
  * quello napoletano da 40 carte: Asso vale 1, i numeri il loro valore, le
- * figure mezzo punto. Il Re di denari è la matta: vale 1 o 0,5, sempre nel modo
- * che avvicina di più la mano a 7,5 senza sballare.</p>
+ * figure mezzo punto. Il Re di denari è la matta: prende da sola il valore che
+ * porta la mano più vicino a 7,5 senza superarlo (da 0,5 a 7, a passi di mezzo
+ * punto), come nel gioco vero.</p>
  *
  * <p>Il banco gioca da solo: pesca finché non raggiunge la soglia scelta dalla
  * simulazione (`BANCO_SOGLIA`), poi sta. Il banco vince i pareggi; il naturale
@@ -24,6 +25,10 @@ export const MATTA = 'RE-DENARI';
  * dal tavolo: così la regola resta una sola per TV, telefono e simulazione.
  */
 export const MATTA_ATTIVA = true;
+
+/** La matta non può valere più di una carta alta: da mezzo punto a 7. */
+export const MATTA_MIN = 0.5;
+export const MATTA_MAX = 7;
 
 /** Punti di una mano vinta contro il banco. */
 export const SETTE_E_MEZZO_WIN = 250;
@@ -73,27 +78,37 @@ function round(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-/**
- * Totale della mano. La matta vale 1 se ci sta, altrimenti 0,5: è il valore
- * ottimale automatico, non una scelta del giocatore.
- */
-export function handTotal(cards: readonly string[], mattaAttiva = MATTA_ATTIVA): number {
+/** Somma delle carte non matta. */
+function baseTotal(cards: readonly string[], mattaAttiva: boolean): number {
   let total = 0;
-  let matta = false;
-
   for (const card of cards) {
-    if (mattaAttiva && isMatta(card)) {
-      matta = true;
-      continue;
-    }
+    if (mattaAttiva && isMatta(card)) continue;
     total += cardValue(card);
   }
-
-  if (matta) {
-    total += total + 1 <= SETTE_E_MEZZO_TARGET ? 1 : 0.5;
-  }
-
   return round(total);
+}
+
+/**
+ * Valore che la matta prende da sola: il più alto, a passi di mezzo punto, che
+ * tiene la mano dentro 7,5. Se nessuno ci sta prende il minimo (0,5) e la mano
+ * sballa. `null` quando la matta non è in mano o non è attiva.
+ */
+export function mattaValue(cards: readonly string[], mattaAttiva = MATTA_ATTIVA): number | null {
+  if (!mattaAttiva || !cards.some(isMatta)) return null;
+  const base = baseTotal(cards, mattaAttiva);
+  const best = Math.floor((SETTE_E_MEZZO_TARGET - base) * 2 + 1e-9) / 2;
+  if (best < MATTA_MIN) return MATTA_MIN;
+  return Math.min(best, MATTA_MAX);
+}
+
+/**
+ * Totale della mano. La matta non è una scelta del giocatore: prende il valore
+ * migliore, quindi una mano con la matta e una base fino a 7 vale sempre 7,5.
+ */
+export function handTotal(cards: readonly string[], mattaAttiva = MATTA_ATTIVA): number {
+  const base = baseTotal(cards, mattaAttiva);
+  const matta = mattaValue(cards, mattaAttiva);
+  return round(matta === null ? base : base + matta);
 }
 
 export function isBust(total: number): boolean {
@@ -101,14 +116,25 @@ export function isBust(total: number): boolean {
 }
 
 /**
- * Naturale: due carte, 7 + figura, totale 7,5. Il Re di denari conta come
- * figura, quindi 7 + matta è un naturale.
+ * Naturale: due carte, 7 + figura, totale 7,5. La matta fa una delle due parti,
+ * mai tutte e due: 7 + matta e matta + figura sono sette e mezzo reali, matta +
+ * 5 vale 7,5 ma non è un naturale.
  */
 export function isNatural(cards: readonly string[], mattaAttiva = MATTA_ATTIVA): boolean {
   if (cards.length !== 2) return false;
   if (handTotal(cards, mattaAttiva) !== SETTE_E_MEZZO_TARGET) return false;
-  const ranks = cards.map(rankOf);
-  return ranks.includes('7') && ranks.some((rank) => FIGURES.has(rank));
+
+  const [first, second] = cards;
+  const isSeven = (card: string): boolean => rankOf(card) === '7';
+  const isFigure = (card: string): boolean => FIGURES.has(rankOf(card));
+  const isWild = (card: string): boolean => mattaAttiva && isMatta(card);
+
+  if (isSeven(first)) return isFigure(second) || isWild(second);
+  if (isSeven(second)) return isFigure(first) || isWild(first);
+  // Senza un 7 in mano la matta può fare il 7, ma la figura deve essere vera.
+  if (isWild(first)) return isFigure(second);
+  if (isWild(second)) return isFigure(first);
+  return false;
 }
 
 export interface SetteEMezzoSettlement {

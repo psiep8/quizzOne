@@ -140,7 +140,7 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
           </article>
           <article class="rule matta-rule">
             <h3>LA MATTA</h3>
-            <p>Il <b>Re di denari</b> vale <b>UNO o MEZZO</b>, sempre nel modo che avvicina di più la mano a SETTE E MEZZO senza sballare.</p>
+            <p>Il <b>Re di denari</b> è la matta: prende da sola il valore che porta la mano a <b>SETTE E MEZZO</b> senza sballare.</p>
           </article>
           <article class="rule">
             <h3>IL BANCO</h3>

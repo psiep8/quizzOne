@@ -272,7 +272,7 @@ const BONUS_COPY: Record<BonusType, EntryCopy> = {
     objective: 'Fermarsi il più vicino possibile a SETTE E MEZZO senza sballare. Il banco pesca fino a 7,25 e vince i pareggi; il naturale (7 + figura) batte tutto salvo il naturale del banco.',
     phone: [
       'Quando la TV chiama il tuo tavolo scegli CARTA o STAI.',
-      'Il Re di denari è la matta: vale 1 o 0,5 nel modo migliore, senza sballare.',
+      'Il Re di denari è la matta: prende da sola il valore che porta la mano a SETTE E MEZZO senza sballare.',
       'La TV apre il banco alla fine della mano.',
       'Chi batte il banco riceve il premio concordato con il bar, non punti. Sconfitte e pareggi non tolgono nulla.',
     ],

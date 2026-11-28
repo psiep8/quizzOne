@@ -61,25 +61,36 @@ function round(value) {
   return Math.round(value * 10) / 10;
 }
 
+/**
+ * La matta prende il valore più alto, a passi di mezzo punto, che tiene la mano
+ * dentro 7,5: come in `sette-e-mezzo-rules.ts`, con la stessa regola del gioco.
+ */
+export function mattaValue(cards) {
+  if (!cards.includes(MATTA)) return null;
+  const base = round(cards.filter((card) => card !== MATTA).reduce((sum, card) => sum + cardValue(card), 0));
+  const best = Math.floor((TARGET - base) * 2 + 1e-9) / 2;
+  if (best < 0.5) return 0.5;
+  return Math.min(best, 7);
+}
+
 export function handTotal(cards) {
-  let total = 0;
-  let matta = false;
-  for (const card of cards) {
-    if (card === MATTA) {
-      matta = true;
-      continue;
-    }
-    total += cardValue(card);
-  }
-  if (matta) total += total + 1 <= TARGET ? 1 : 0.5;
-  return round(total);
+  const base = round(cards.filter((card) => card !== MATTA).reduce((sum, card) => sum + cardValue(card), 0));
+  const matta = mattaValue(cards);
+  return round(matta === null ? base : base + matta);
 }
 
 export function isNatural(cards) {
   if (cards.length !== 2) return false;
   if (handTotal(cards) !== TARGET) return false;
-  const ranks = cards.map((card) => String(card).split('-')[0]);
-  return ranks.includes('7') && ranks.some((rank) => FIGURES.has(rank));
+
+  const rank = (card) => String(card).split('-')[0];
+  const [first, second] = cards;
+  const isFigure = (card) => FIGURES.has(rank(card));
+  if (rank(first) === '7') return isFigure(second) || second === MATTA;
+  if (rank(second) === '7') return isFigure(first) || first === MATTA;
+  if (first === MATTA) return isFigure(second);
+  if (second === MATTA) return isFigure(first);
+  return false;
 }
 
 export function bankShouldDraw(total, soglia) {

@@ -413,7 +413,7 @@ const BONUS_COPY: Record<BonusType, DemoCopy> = {
     ],
     phone: [
       'Quando la TV chiama il tuo tavolo scegli CARTA o STAI.',
-      'Il Re di denari è la matta: vale 1 o 0,5 nel modo migliore, senza sballare.',
+      'Il Re di denari è la matta: prende da sola il valore che porta la mano a SETTE E MEZZO senza sballare.',
       'La TV apre il banco alla fine della mano.',
     ],
     win: ['Chi batte il banco riceve il premio concordato con il bar, non punti.', 'Premio e consegna li gestiscono barista e presentatore.'],

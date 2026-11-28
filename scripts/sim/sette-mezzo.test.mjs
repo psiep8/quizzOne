@@ -17,9 +17,13 @@ test('il mazzo della simulazione ha 40 carte tutte diverse', () => {
 });
 
 test('le regole della simulazione sono quelle del gioco', () => {
-  assert.equal(handTotal(['6-COPPE', 'RE-DENARI']), 7);
+  // La matta prende il valore migliore: 6 + 1,5 = 7,5.
+  assert.equal(handTotal(['6-COPPE', 'RE-DENARI']), 7.5);
   assert.equal(handTotal(['7-COPPE', 'RE-DENARI']), 7.5);
+  assert.equal(handTotal(['7-COPPE', 'RE-DENARI', 'ASSO-SPADE']), 8.5);
   assert.equal(isNatural(['7-COPPE', 'FANTE-SPADE']), true);
+  assert.equal(isNatural(['RE-DENARI', 'FANTE-SPADE']), true);
+  assert.equal(isNatural(['RE-DENARI', '5-COPPE']), false);
   assert.equal(handTotal(['7-COPPE', 'ASSO-SPADE', '2-DENARI']), 10);
 });
 
