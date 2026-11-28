@@ -2,6 +2,7 @@ import { BlackjackPhase } from './blackjack.mode';
 import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { isBust as isSetteBust, isMatta } from '../sette-e-mezzo/sette-e-mezzo-rules';
+import { formatSetteEMezzo } from '../sette-e-mezzo/sette-e-mezzo-format';
 import {
   CARTE_DORSO,
   cardAlt as napoletanaCardAlt,
@@ -20,7 +21,7 @@ import {
   template: `
     <div class="bj-wrap">
       <header class="bj-head">
-        <div class="bj-kicker">{{ isSette() ? '🃏 SETTE E MEZZO · 7½' : '🃏 BLACK JACK' }}</div>
+        <div class="bj-kicker">{{ isSette() ? '🃏 SETTE E MEZZO' : '🃏 BLACK JACK' }}</div>
         <h2 class="bj-title">{{ isSette() ? 'IL BANCO A 7,25' : 'CONTRO IL BANCO' }}</h2>
         <div class="bj-meta">
           <span class="bj-progress">TAVOLO {{ displayData?.index ?? 0 }} / {{ displayData?.total ?? 0 }}</span>
@@ -73,7 +74,7 @@ import {
                 }
               }
             </div>
-            <b class="bj-total">{{ displayData?.bank?.hidden ? '?' : (displayData?.bank?.total ?? '—') }}</b>
+            <b class="bj-total">{{ displayData?.bank?.hidden ? '?' : formatSetteEMezzo(displayData?.bank?.total) }}</b>
           </section>
 
           <section
@@ -125,7 +126,7 @@ import {
               @if (isSette() && displayData?.phase === BlackjackPhase.DECIDE) {
                 <span class="bj-total-hidden" aria-label="Totale nascosto">—</span>
               } @else {
-                {{ (displayData?.cards ?? []).length ? (displayData?.handTotal ?? 0) : '—' }}
+                {{ (displayData?.cards ?? []).length ? formatSetteEMezzo(displayData?.handTotal) : '—' }}
               }
             </b>
           </section>
@@ -145,7 +146,7 @@ import {
             <span class="bj-outcome" [class.good]="isWinner(result.outcome)" [class.bad]="isLoss(result.outcome)">
               {{ outcomeLabel(result.outcome) }}
             </span>
-            <span class="bj-bank-total">BANCO {{ result.bankTotal }}</span>
+            <span class="bj-bank-total">BANCO {{ formatSetteEMezzo(result.bankTotal) }}</span>
             @if ((result.points ?? 0) !== 0) {
               <span class="bj-points" [class.neg]="result.points < 0">{{ pointsLabel(result.points) }}</span>
             }
@@ -199,7 +200,7 @@ import {
     .bj-rank { font-size: clamp(1rem, 1.8vw, 1.6rem); line-height: 1; }
     .bj-suit { align-self: flex-end; font-size: clamp(1rem, 1.7vw, 1.5rem); line-height: 1; }
     .bj-total { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1; }
-    .bj-total.bust { color: var(--tomato); }
+    .bj-total.bust { color: var(--tomato); font-size: clamp(1rem, 1.9vw, 1.7rem); text-align: center; }
     .bj-call { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 22px); min-height: clamp(34px, 5vh, 54px); }
     .bj-hint { font-family: var(--font-mono); font-size: clamp(.7rem, 1vw, .9rem); letter-spacing: .18em; color: var(--paper); opacity: .8; }
     .bj-stamp { padding: 4px 14px; background: var(--acid); color: var(--coal); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-display); font-size: clamp(1rem, 1.8vw, 1.5rem); letter-spacing: .06em; transform: rotate(-2deg); }
@@ -233,6 +234,9 @@ import {
 export class Blackjack implements OnChanges {
   /** Fasi del gioco, disponibili anche nel template. */
   readonly BlackjackPhase = BlackjackPhase;
+
+  /** M-01: il totale si legge solo dal formattatore unico. */
+  readonly formatSetteEMezzo = formatSetteEMezzo;
 
   @Input() displayData: any;
   @Input() timer = 0;

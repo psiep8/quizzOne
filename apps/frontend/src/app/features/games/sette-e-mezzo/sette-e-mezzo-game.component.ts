@@ -7,6 +7,7 @@ import {
   suitShort as toSuitShort,
 } from './sette-e-mezzo-game';
 import { cardValue, suitOf as cardSuit } from './sette-e-mezzo-rules';
+import { formatSetteEMezzo } from './sette-e-mezzo-format';
 
 /**
  * Sette e Mezzo giocabile, con il manuale in pagina.
@@ -40,11 +41,11 @@ import { cardValue, suitOf as cardSuit } from './sette-e-mezzo-rules';
         </div>
         <div class="score-cell">
           <span class="score-key">OBIETTIVO</span>
-          <b>{{ fmt(state().target) }}</b>
+          <b>{{ formatSetteEMezzo(state().target) }}</b>
         </div>
         <div class="score-cell">
           <span class="score-key">BANCO FERMO A</span>
-          <b>{{ fmt(state().bankThreshold) }}</b>
+          <b>{{ thresholdLabel(state().bankThreshold) }}</b>
         </div>
       </div>
 
@@ -52,7 +53,7 @@ import { cardValue, suitOf as cardSuit } from './sette-e-mezzo-rules';
         <div class="side bank">
           <div class="side-head">
             <span class="side-label">IL BANCO</span>
-            <span class="side-tag">PESCA SOTTO {{ fmt(state().bankThreshold) }}</span>
+            <span class="side-tag">PESCA SOTTO {{ thresholdLabel(state().bankThreshold) }}</span>
           </div>
           <div class="cards">
             @for (card of state().bank; track $index) {
@@ -69,7 +70,7 @@ import { cardValue, suitOf as cardSuit } from './sette-e-mezzo-rules';
           </div>
           <div class="total">
             <span>TOTALE BANCO</span>
-            <b>{{ state().bankHidden ? '?' : fmt(state().bankTotal) }}</b>
+            <b>{{ state().bankHidden ? '?' : formatSetteEMezzo(state().bankTotal) }}</b>
           </div>
         </div>
 
@@ -90,7 +91,7 @@ import { cardValue, suitOf as cardSuit } from './sette-e-mezzo-rules';
           </div>
           <div class="total">
             <span>TOTALE MANO</span>
-            <b [class.bust]="state().playerTotal > state().target">{{ fmt(state().playerTotal) }}</b>
+            <b [class.bust]="state().playerTotal > state().target">{{ formatSetteEMezzo(state().playerTotal) }}</b>
           </div>
         </div>
       </section>
@@ -99,7 +100,7 @@ import { cardValue, suitOf as cardSuit } from './sette-e-mezzo-rules';
         <div class="verdict" [class.good]="isWin(result.outcome)" [class.bad]="isLoss(result.outcome)">
           <span class="verdict-stamp">{{ outcomeLabel(result.outcome) }}</span>
           <span class="verdict-text">
-            Mano {{ fmt(result.playerTotal) }} · banco {{ fmt(result.bankTotal) }}
+            Mano {{ formatSetteEMezzo(result.playerTotal) }} · banco {{ formatSetteEMezzo(result.bankTotal) }}
           </span>
           <span class="verdict-points" [class.neg]="result.points < 0">{{ pointsLabel(result.points) }} PT</span>
         </div>
@@ -131,15 +132,15 @@ import { cardValue, suitOf as cardSuit } from './sette-e-mezzo-rules';
         <div class="manual-grid">
           <article class="rule">
             <h3>OBIETTIVO</h3>
-            <p>Avvicinarsi a <b>7,5</b> senza superarlo. Chi va oltre <b>sballa</b> e perde la mano.</p>
+            <p>Avvicinarsi a <b>SETTE E MEZZO</b> senza superarlo. Chi va oltre <b>sballa</b> e perde la mano.</p>
           </article>
           <article class="rule">
             <h3>VALORI</h3>
-            <p>Asso <b>1</b>; carte da 2 a 7 il <b>valore stampato</b>; Fante, Cavallo e Re <b>0,5</b>.</p>
+            <p>Asso <b>1</b>; carte da 2 a 7 il <b>valore stampato</b>; Fante, Cavallo e Re <b>MEZZO</b>.</p>
           </article>
           <article class="rule matta-rule">
             <h3>LA MATTA</h3>
-            <p>Il <b>Re di denari</b> vale <b>1 o 0,5</b>, sempre nel modo che avvicina di più la mano a 7,5 senza sballare.</p>
+            <p>Il <b>Re di denari</b> vale <b>UNO o MEZZO</b>, sempre nel modo che avvicina di più la mano a SETTE E MEZZO senza sballare.</p>
           </article>
           <article class="rule">
             <h3>IL BANCO</h3>
@@ -250,16 +251,24 @@ export class SetteEMezzoGameComponent {
     this.sync();
   }
 
-  fmt(value: number | null | undefined): string {
+  /** M-01: il totale passa dal formattatore unico, in lettere. */
+  readonly formatSetteEMezzo = formatSetteEMezzo;
+
+  /**
+   * Soglia del banco. Il numero non è un totale e non si formatta come tale:
+   * la regola a parole arriva con la revisione del banco (M-02).
+   */
+  thresholdLabel(value: number | null | undefined): string {
     const number = Number(value);
     if (!Number.isFinite(number)) return '—';
     return String(Number(number.toFixed(2))).replace('.', ',');
   }
 
+  /** Le figure valgono MEZZO, la matta si chiama MATTA: niente ½ in carta. */
   valueLabel(card: string): string {
-    if (this.isMattaCard(card)) return '½/1';
+    if (this.isMattaCard(card)) return 'MATTA';
     const value = cardValue(card);
-    return value === 0.5 ? '½' : String(value);
+    return value === 0.5 ? 'MEZZO' : String(value);
   }
 
   outcomeLabel(outcome: string | null | undefined): string {

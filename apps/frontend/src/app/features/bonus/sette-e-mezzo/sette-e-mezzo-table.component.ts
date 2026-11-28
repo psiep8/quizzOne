@@ -6,6 +6,7 @@ import {
   suitShort,
 } from '../../games/sette-e-mezzo/sette-e-mezzo-game';
 import { suitOf } from '../../games/sette-e-mezzo/sette-e-mezzo-rules';
+import { formatSetteEMezzo } from '../../games/sette-e-mezzo/sette-e-mezzo-format';
 
 /**
  * Tavolo TV del bonus Sette e Mezzo: banco, mano del tavolo chiamato e
@@ -37,7 +38,7 @@ import { suitOf } from '../../games/sette-e-mezzo/sette-e-mezzo-rules';
           }
         </div>
         <div class="st-total">
-          {{ display?.bank?.hidden ? '—' : (display?.bank?.total ?? '—') }}
+          {{ display?.bank?.hidden ? '—' : formatSetteEMezzo(display?.bank?.total) }}
         </div>
       </section>
 
@@ -49,11 +50,11 @@ import { suitOf } from '../../games/sette-e-mezzo/sette-e-mezzo-rules';
             {{ outcomeLabel(display?.result?.outcome) }}
           </span>
           <span class="st-meta">
-            MANO {{ display?.result?.handTotal ?? '—' }} · BANCO {{ display?.result?.bankTotal ?? '—' }}
+            MANO {{ formatSetteEMezzo(display?.result?.handTotal) }} · BANCO {{ formatSetteEMezzo(display?.result?.bankTotal) }}
           </span>
         } @else {
           <span class="st-banner">{{ display?.currentTable || 'TAVOLO' }}</span>
-          <span class="st-meta">CARTA O STAI · {{ display?.handTotal ?? 0 }} PUNTI</span>
+          <span class="st-meta">CARTA O STAI · {{ formatSetteEMezzo(display?.handTotal) }} PUNTI</span>
         }
       </div>
 
@@ -67,7 +68,7 @@ import { suitOf } from '../../games/sette-e-mezzo/sette-e-mezzo-rules';
             </span>
           }
         </div>
-        <div class="st-total">{{ display?.handTotal ?? 0 }}</div>
+        <div class="st-total">{{ formatSetteEMezzo(display?.handTotal) }}</div>
       </section>
 
       <footer class="st-rows">
@@ -167,6 +168,8 @@ import { suitOf } from '../../games/sette-e-mezzo/sette-e-mezzo-rules';
 })
 export class SetteEMezzoTable {
   @Input({ required: true }) display: any = null;
+
+  readonly formatSetteEMezzo = formatSetteEMezzo;
 
   rank(card: string): string {
     return shortRank(card);

@@ -15,6 +15,7 @@ function initialNicknameFromQuery(): string | null {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { shortRank, suitShort } from '../games/sette-e-mezzo/sette-e-mezzo-game';
+import { formatSetteEMezzo } from '../games/sette-e-mezzo/sette-e-mezzo-format';
 import {
   cardAlt as napoletanaCardAlt,
   cardImage as napoletanaCardImage,
@@ -159,7 +160,7 @@ const QUIZ_CHECK_TIMEOUT_MS = 8000;
     .casino-card.red { color: var(--tomato); }
     .casino-card.picture { display: block; padding: 0; overflow: hidden; width: 44px; min-width: 44px; height: 64px; }
     .casino-card.picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .casino-hand-total { font-family: var(--font-display); font-size: 2rem; line-height: 1; }
+    .casino-hand-total { font-family: var(--font-display); font-size: clamp(1rem, 5.2vw, 1.45rem); line-height: 1.05; text-align: center; letter-spacing: .02em; }
     .casino-hand-total.bust { color: var(--tomato); }
     .casino-bj-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .casino-hit, .casino-stand { padding: 20px 10px; border: 3px solid var(--coal); border-radius: 0; box-shadow: 4px 4px 0 var(--coal); font-size: 1rem; font-weight: 900; letter-spacing: .06em; }
@@ -2300,6 +2301,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
   setteCardAlt(card: string): string {
     return napoletanaCardAlt(card);
   }
+
+  /** M-01: il totale della mano sul telefono passa dallo stesso formattatore della TV. */
+  readonly formatSetteEMezzo = formatSetteEMezzo;
 
   setteOutcomeLabel(state: any): string {
     switch (state?.result?.outcome) {

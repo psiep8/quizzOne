@@ -676,7 +676,7 @@
           <span class="casino-card" [class.red]="isRedCard(card)">{{ card }}</span>
           }
         </div>
-        <b class="casino-hand-total" [class.bust]="(blackjackState()?.handTotal ?? 0) > 21">{{ blackjackState()?.handTotal ?? 0 }}</b>
+        <b class="casino-hand-total" [class.bust]="(blackjackState()?.handTotal ?? 0) > 21">{{ formatSetteEMezzo(blackjackState()?.handTotal) }}</b>
       </div>
       <p class="buzz-hint">{{ signedPoints(blackjackState()?.result?.points) }}</p>
       } @else {
@@ -692,7 +692,7 @@
           <span class="casino-card" [class.red]="isRedCard(card)">{{ card }}</span>
           }
         </div>
-        <b class="casino-hand-total" [class.bust]="(blackjackState()?.handTotal ?? 0) > 21">{{ blackjackState()?.handTotal ?? 0 }}</b>
+        <b class="casino-hand-total" [class.bust]="(blackjackState()?.handTotal ?? 0) > 21">{{ formatSetteEMezzo(blackjackState()?.handTotal) }}</b>
       </div>
       <div class="casino-bj-actions">
         <button class="casino-hit" [disabled]="blackjackStand() || (blackjackState()?.handTotal ?? 0) >= 21 || !inputReady()"
@@ -725,7 +725,7 @@
           </span>
           }
         </div>
-        <b class="casino-hand-total" [class.bust]="(blackjackState()?.handTotal ?? 0) > 7.5">{{ blackjackState()?.handTotal ?? 0 }}</b>
+        <b class="casino-hand-total" [class.bust]="(blackjackState()?.handTotal ?? 0) > 7.5">{{ formatSetteEMezzo(blackjackState()?.handTotal) }}</b>
       </div>
       <p class="buzz-hint">{{ setteOutcomeLabel(blackjackState()) }}</p>
       } @else {
@@ -743,7 +743,7 @@
           </span>
           }
         </div>
-        <b class="casino-hand-total" [class.bust]="(blackjackState()?.handTotal ?? 0) > 7.5">{{ blackjackState()?.handTotal ?? 0 }}</b>
+        <b class="casino-hand-total" [class.bust]="(blackjackState()?.handTotal ?? 0) > 7.5">{{ formatSetteEMezzo(blackjackState()?.handTotal) }}</b>
       </div>
       <div class="casino-bj-actions">
         <button class="casino-hit" [disabled]="blackjackStand() || (blackjackState()?.handTotal ?? 0) >= 7.5 || !inputReady()"

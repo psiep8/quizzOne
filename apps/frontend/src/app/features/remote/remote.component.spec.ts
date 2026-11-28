@@ -3488,4 +3488,31 @@ describe('RemoteComponent', () => {
     fixture.detectChanges();
     expect(String(fixture.nativeElement.textContent)).toContain('A♠');
   });
+
+  it('M-01: il totale del Sette e Mezzo sul telefono è a parole, mai «5.5» o ½', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.questionType.set('SETTE_E_MEZZO');
+    component.gameState.set(PlayerStatus.VOTING);
+
+    for (const handTotal of [0.5, 1, 1.5, 5.5, 6.5, 7, 7.5, 8.5]) {
+      component.blackjackState.set({
+        type: 'SETTE_E_MEZZO', phase: 'DECIDE', currentTable: 'Anna',
+        cards: ['5-COPPE', 'RE-DENARI'], handTotal,
+        index: 1, total: 2,
+      });
+      fixture.detectChanges();
+      const text = String(fixture.nativeElement.textContent);
+      expect(text, `totale ${handTotal}`).not.toMatch(/\d[.,]5/);
+      expect(text, `totale ${handTotal}`).not.toContain('½');
+    }
+
+    component.blackjackState.set({
+      type: 'SETTE_E_MEZZO', phase: 'DECIDE', currentTable: 'Anna',
+      cards: ['5-COPPE', 'RE-DENARI'], handTotal: 5.5, index: 1, total: 2,
+    });
+    fixture.detectChanges();
+    expect(String(fixture.nativeElement.textContent)).toContain('CINQUE E MEZZO');
+  });
 });

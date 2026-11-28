@@ -32,7 +32,7 @@ const PREVIEW_CARDS: PreviewCard[] = [
     icon: '🃏',
     title: 'SETTE E MEZZO',
     subtitle: 'UN TURNO PER TAVOLO',
-    note: 'La TV fa il banco, i tavoli scelgono carta o stai: vince chi si avvicina di più a 7,5 senza sballare. Premio del bar, nessun punto.',
+    note: 'La TV fa il banco, i tavoli scelgono carta o stai: vince chi si avvicina di più a SETTE E MEZZO senza sballare. Premio del bar, nessun punto.',
   },
   {
     id: 'casino5',
