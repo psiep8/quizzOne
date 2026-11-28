@@ -31,6 +31,32 @@ describe('Blackjack — esiti del bonus senza punti', () => {
     fixture.destroy();
   });
 
+  it('con la squadra sballata la TV non scopre il banco [M-02]', () => {
+    const fixture = mount({
+      type: 'SETTE_E_MEZZO',
+      phase: 'REVEAL',
+      index: 1,
+      total: 2,
+      currentTable: 'Anna',
+      stake: 0,
+      cards: ['7♥', '7♠', '2♦'],
+      handTotal: 16,
+      // Il payload di una mano sballata non porta carte del banco.
+      bank: { cards: [], total: null, hidden: true },
+      choice: 'HIT',
+      result: { outcome: 'BUST', points: 0, round: 1, handTotal: 16, bankTotal: null },
+      rows: [{ playerName: 'Anna', status: 'BUST', points: 0 }],
+    });
+
+    const bank = fixture.nativeElement.querySelector('.bj-side.bank');
+    expect(bank.querySelector('.bj-total').textContent.trim()).toBe('?');
+    // Solo il dorso: nessuna carta scoperta del banco.
+    expect(bank.querySelectorAll('.bj-card.picture:not(.back)')).toHaveLength(0);
+    expect(bank.querySelectorAll('.bj-card.picture.back')).toHaveLength(1);
+
+    fixture.destroy();
+  });
+
   it('evidenzia il tavolo e l’esito vincente nella mano a zero punti', () => {
     const fixture = mount({
       phase: 'REVEAL',

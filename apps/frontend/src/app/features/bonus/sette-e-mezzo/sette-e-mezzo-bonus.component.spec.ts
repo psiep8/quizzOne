@@ -88,6 +88,40 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     fixture.destroy();
   });
 
+  it('se la squadra sballa il banco resta coperto e non viaggia [M-02]', () => {
+    const { fixture, component } = mount({
+      order: ['Bruno', 'Anna'],
+      index: 0,
+      deck: ['2-SPADE'],
+      // 7 + 7: qualunque carta fa sballare.
+      hand: ['7-COPPE', '7-DENARI'],
+      bank: ['4-BASTONI', '3-COPPE'],
+      rows: [
+        { playerName: 'Bruno', status: 'ACTIVE', points: 0 },
+        { playerName: 'Anna', status: 'WAITING', points: 0 },
+      ],
+      phase: 'DECIDE',
+      choice: null,
+      result: null,
+      secondsLeft: 10,
+      savedAt: Date.now(),
+    });
+    const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+
+    ws.status$.next({ action: 'BLACKJACK_ACTION', playerName: 'Bruno', kind: 'HIT' });
+
+    const display = component.display();
+    expect(display.phase).toBe('REVEAL');
+    expect(display.result.outcome).toBe('BUST');
+    // La regola: il banco incassa senza scoprirsi.
+    expect(display.bank.hidden).toBe(true);
+    expect(display.bank.cards).toEqual([]);
+    expect(display.bank.total).toBeNull();
+    expect(display.result.bankTotal).toBeNull();
+
+    fixture.destroy();
+  });
+
   it('un esito salvato non si rigioca', () => {
     const { component, fixture } = mount({
       order: ['Bruno', 'Anna'],

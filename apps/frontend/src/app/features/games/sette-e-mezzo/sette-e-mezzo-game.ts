@@ -166,8 +166,13 @@ export class SetteEMezzoGame {
   }
 
   private reveal(): void {
-    // Il banco gioca dopo: deve arrivare almeno al totale della squadra.
-    while (bankShouldDraw(handTotal(this.bank), this.playerTotal)) this.bank.push(this.draw());
+    // Il banco gioca dopo, ma solo se la sfida è ancora aperta: se la squadra
+    // ha sballato incassa senza scoprirsi, e contro un 7 e mezzo reale non può
+    // vincere (solo con un proprio naturale, che avrebbe già in mano).
+    const playerBusted = isBust(this.playerTotal);
+    if (!playerBusted && !isNatural(this.player)) {
+      while (bankShouldDraw(handTotal(this.bank), this.playerTotal)) this.bank.push(this.draw());
+    }
 
     const settlement = settleHand(this.player, this.bank, Math.max(0, this.score));
     this.score = Math.max(0, this.score + settlement.points);
@@ -178,7 +183,8 @@ export class SetteEMezzoGame {
       bankTotal: handTotal(this.bank),
       natural: isNatural(this.player),
     };
-    this.bankHidden = false;
+    // Con la squadra sballata il banco resta coperto anche a mano chiusa.
+    this.bankHidden = playerBusted;
     this.phase = 'REVEAL';
   }
 

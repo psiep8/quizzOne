@@ -1,7 +1,7 @@
 import { BlackjackPhase } from './blackjack.mode';
 import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { isBust as isSetteBust, isMatta } from '../sette-e-mezzo/sette-e-mezzo-rules';
+import { BANCO_REGOLA, isBust as isSetteBust, isMatta } from '../sette-e-mezzo/sette-e-mezzo-rules';
 import { formatSetteEMezzo } from '../sette-e-mezzo/sette-e-mezzo-format';
 import {
   CARTE_DORSO,
@@ -48,7 +48,7 @@ import {
       } @else {
         <div class="bj-table">
           <section class="bj-side bank">
-            <span class="bj-label">{{ isSette() ? 'IL BANCO · CHIAMA FINO A BATTERVI' : 'IL BANCO · TV' }}</span>
+            <span class="bj-label">{{ isSette() ? 'IL BANCO · ' + bankRule : 'IL BANCO · TV' }}</span>
             <div class="bj-cards">
               @if (isSette()) {
                 @for (card of displayData?.bank?.cards ?? []; track $index) {
@@ -250,6 +250,9 @@ export class Blackjack implements OnChanges {
   }
 
   /** Il Sette e Mezzo usa i disegni napoletani al posto dei simboli francesi. */
+  /** La regola del banco, dalla stessa costante che usano manuale e simulazione. */
+  readonly bankRule = BANCO_REGOLA;
+
   isSette(): boolean {
     return this.displayData?.type === 'SETTE_E_MEZZO';
   }

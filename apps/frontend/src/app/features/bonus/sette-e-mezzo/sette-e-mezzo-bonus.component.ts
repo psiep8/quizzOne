@@ -101,6 +101,8 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
   private pausedReady = false;
   private readonly pause = new TvPause();
   private destroyed = false;
+  /** La sfida si è chiusa senza che il banco scoprisse le carte. */
+  private bankConcealed = false;
 
   ngOnInit(): void {
     this.pausedReady = true;
@@ -164,6 +166,8 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     }
 
     if (phase === 'REVEAL' && result) {
+      // Una mano chiusa sullo sballo non scopre il banco nemmeno al rientro.
+      this.bankConcealed = String(result?.outcome ?? '') === 'BUST';
       this.publish('REVEAL', choice, result);
       this.later(seconds * 1000, () => {
         this.index += 1;
@@ -210,6 +214,7 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     this.deck = shuffleSetteEMezzoDeck(buildSetteEMezzoDeck());
     this.hand = [this.draw(), this.draw()];
     this.bank = [this.draw(), this.draw()];
+    this.bankConcealed = false;
     this.rows = this.order.map((playerName, position) => {
       const previous = this.rows[position];
       return {
@@ -277,10 +282,15 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     if (!this.display() || this.display().phase !== 'DECIDE') return;
     this.pause.clearClock();
 
-    // Il banco gioca dopo lo sfidante: chiama finché non lo batte.
+    // Il banco gioca dopo lo sfidante, ma solo se c'è ancora una sfida: se il
+    // tavolo ha sballato incassa senza scoprirsi, e contro un 7 e mezzo reale
+    // non può vincere (solo con un proprio naturale, che ha già in mano).
     const playerTotal = handTotal(this.hand);
-    while (bankShouldDraw(handTotal(this.bank), playerTotal)) {
-      this.bank = [...this.bank, this.draw()];
+    this.bankConcealed = isBust(playerTotal);
+    if (!this.bankConcealed && !isNatural(this.hand)) {
+      while (bankShouldDraw(handTotal(this.bank), playerTotal)) {
+        this.bank = [...this.bank, this.draw()];
+      }
     }
 
     const bankTotal = handTotal(this.bank);
@@ -298,7 +308,7 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
       points: 0,
       round: this.index + 1,
       handTotal: playerTotal,
-      bankTotal,
+      bankTotal: this.bankConcealed ? null : bankTotal,
       natural: isNatural(this.hand),
     });
 
@@ -314,6 +324,8 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     result: any = null,
   ): void {
     const playerTotal = handTotal(this.hand);
+    // Le carte del banco viaggiano solo quando la sfida le ha scoperte.
+    const bankShown = (phase === 'REVEAL' || phase === 'FINALE') && !this.bankConcealed;
     this.display.set({
       type: 'SETTE_E_MEZZO',
       phase,
@@ -325,10 +337,11 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
       handTotal: playerTotal,
       bank: {
         // Fino alla rivelazione il banco è solo un dorso: nessuna carta
-        // (nemmeno la prima) viaggia verso TV e telefoni.
-        cards: phase === 'REVEAL' || phase === 'FINALE' ? this.bank : [],
-        total: phase === 'REVEAL' || phase === 'FINALE' ? handTotal(this.bank) : null,
-        hidden: phase !== 'REVEAL' && phase !== 'FINALE',
+        // (nemmeno la prima) viaggia verso TV e telefoni. E se la squadra ha
+        // sballato resta coperto anche alla chiusura della mano.
+        cards: bankShown ? this.bank : [],
+        total: bankShown ? handTotal(this.bank) : null,
+        hidden: !bankShown,
       },
       target: SETTE_E_MEZZO_TARGET,
       bankRule: BANCO_REGOLA,

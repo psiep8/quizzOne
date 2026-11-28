@@ -77,6 +77,9 @@ describe('Sette e Mezzo — motore', () => {
 
     expect(game.snapshot().phase).toBe('REVEAL');
     expect(game.snapshot().result?.outcome).toBe('BUST');
+    // Regola del tavolo: chi sballa paga e il banco non scopre le carte.
+    expect(game.snapshot().bankHidden).toBe(true);
+    expect(game.snapshot().bank).toHaveLength(2);
   });
 
   it('il naturale paga 500 salvo naturale del banco', () => {

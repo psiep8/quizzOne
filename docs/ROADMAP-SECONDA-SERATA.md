@@ -46,6 +46,21 @@ motore della scena autonoma (`sette-e-mezzo-game.ts`) e dal bonus
 (`sette-e-mezzo-bonus.component.ts`, che rivela il banco dopo la scelta del
 tavolo); la simulazione la replica in `scripts/sim/sette-mezzo.mjs`.
 
+**Banco coperto sullo sballo.** Se lo sfidante sballa, il banco incassa senza
+scoprirsi: `reveal()` non pesca e `publish()` manda `bank: { cards: [], total:
+null, hidden: true }`, quindi **né la TV né i telefoni ricevono le carte**. La
+ripresa da checkpoint rimette il banco coperto quando l'esito salvato è `BUST`,
+e la scena autonoma tiene `bankHidden` a true e stampa «banco non scoperto».
+Contro un 7 e mezzo reale il banco non chiama: non può vincere se non con un
+proprio naturale, che avrebbe già in mano.
+
+**Test.** `sette-e-mezzo-bonus.component.spec.ts` → «se la squadra sballa il
+banco resta coperto e non viaggia» (carte vuote, `hidden` true, `bankTotal`
+null); `blackjack.component.spec.ts` → «con la squadra sballata la TV non
+scopre il banco» (solo il dorso, totale «?»); `sette-e-mezzo-game.spec.ts` →
+«sballare chiude subito la mano» ora controlla anche `bankHidden` e le due
+carte rimaste coperte.
+
 **Testi allineati alla stessa regola.** `BANCO_REGOLA` in
 `sette-e-mezzo-rules.ts` è l'unica stringa: la usano TV, tabella del bonus,
 manuale della regia, demo, ingresso del bonus, punteggi, scena autonoma,

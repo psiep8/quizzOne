@@ -100,7 +100,7 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
         <div class="verdict" [class.good]="isWin(result.outcome)" [class.bad]="isLoss(result.outcome)">
           <span class="verdict-stamp">{{ outcomeLabel(result.outcome) }}</span>
           <span class="verdict-text">
-            Mano {{ formatSetteEMezzo(result.playerTotal) }} · banco {{ formatSetteEMezzo(result.bankTotal) }}
+            Mano {{ formatSetteEMezzo(result.playerTotal) }} · banco {{ state().bankHidden ? 'non scoperto' : formatSetteEMezzo(result.bankTotal) }}
           </span>
           <span class="verdict-points" [class.neg]="result.points < 0">{{ pointsLabel(result.points) }} PT</span>
         </div>
