@@ -53,7 +53,7 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
         <div class="side bank">
           <div class="side-head">
             <span class="side-label">IL BANCO</span>
-            <span class="side-tag">PESCA SOTTO {{ thresholdLabel(state().bankThreshold) }}</span>
+            <span class="side-tag">PESCA FINO A TRE · FERMO DA {{ thresholdLabel(state().bankThreshold) }}</span>
           </div>
           <div class="cards">
             @for (card of state().bank; track $index) {
@@ -144,7 +144,7 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
           </article>
           <article class="rule">
             <h3>IL BANCO</h3>
-            <p>Pesca finché sta sotto <b>7,25</b>, poi si ferma. Il <b>pareggio vince al banco</b>.</p>
+            <p>Pesca fino a <b>TRE</b> e si ferma da <b>TRE E MEZZO</b>. Il <b>pareggio vince al banco</b>.</p>
           </article>
           <article class="rule">
             <h3>NATURALE</h3>
@@ -254,14 +254,9 @@ export class SetteEMezzoGameComponent {
   /** M-01: il totale passa dal formattatore unico, in lettere. */
   readonly formatSetteEMezzo = formatSetteEMezzo;
 
-  /**
-   * Soglia del banco. Il numero non è un totale e non si formatta come tale:
-   * la regola a parole arriva con la revisione del banco (M-02).
-   */
+  /** Soglia del banco: «SEI», con lo stesso formattatore dei totali. */
   thresholdLabel(value: number | null | undefined): string {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return '—';
-    return String(Number(number.toFixed(2))).replace('.', ',');
+    return formatSetteEMezzo(value);
   }
 
   /** Le figure valgono MEZZO, la matta si chiama MATTA: niente ½ in carta. */

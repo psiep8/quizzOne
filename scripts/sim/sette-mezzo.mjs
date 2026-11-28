@@ -1,15 +1,15 @@
 /**
  * Simulazione del Sette e Mezzo.
  *
- * <p>Serve a una cosa sola: scegliere la soglia del banco. Le squadre giocano
- * la strategia credibile di chi sta a 5,5 (pesca a 5 o meno); il
- * banco pesca finché è sotto la soglia. Si cerca la soglia che fa vincere le
- * squadre fra il 42% e il 45% delle mani, come chiede il foglio della serata.</p>
+ * <p>Serve a una cosa sola: scegliere la soglia del banco. Il banco pesca
+ * finché è sotto la soglia; le squadre giocano una strategia dichiarata. Si
+ * misura la percentuale di mani vinte dalla squadra (naturale compreso) per
+ * ogni coppia strategia × soglia, come chiede il foglio della serata.</p>
  *
  * <p>Le regole sono le stesse di
  * `apps/frontend/src/app/features/games/sette-e-mezzo/sette-e-mezzo-rules.ts`:
  * Asso 1, numeri il loro valore, figure 0,5, Re di denari matta al valore
- * ottimale, banco che vince i pareggi.</p>
+ * migliore sotto 7,5, banco che vince i pareggi.</p>
  */
 
 import { pathToFileURL } from 'node:url';
@@ -63,7 +63,7 @@ function round(value) {
 
 /**
  * La matta prende il valore più alto, a passi di mezzo punto, che tiene la mano
- * dentro 7,5: come in `sette-e-mezzo-rules.ts`, con la stessa regola del gioco.
+ * dentro 7,5: la stessa regola di `sette-e-mezzo-rules.ts`.
  */
 export function mattaValue(cards) {
   if (!cards.includes(MATTA)) return null;
@@ -109,15 +109,120 @@ export function settleHand(hand, bank) {
   return 'LOSE';
 }
 
+/** Totale dopo una carta, matta compresa: la matta porta a 7,5 se ci sta. */
+export function totalWithCard(total, card) {
+  const next = card === MATTA
+    ? (total + 0.5 <= TARGET ? TARGET : total + 0.5)
+    : total + cardValue(card);
+  return round(next);
+}
+
+/** Le strategie di squadra dichiarate nel foglio della serata. */
+export const PLAYER_STRATEGIES = {
+  'sta sempre': () => false,
+  'sta a 3': (total) => total < 3,
+  'sta a 4': (total) => total < 4,
+  'sta a 5,5': (total) => total < 5.5,
+  'sta a 6': (total) => total < 6,
+  'sta a 6,5': (total) => total < 6.5,
+  random: (total, random) => total < TARGET && random() < 0.5,
+};
+
+/** Distribuzione delle carte per la strategia ottimale (mazzo infinito). */
+const CARD_MIX = (() => {
+  const counts = new Map();
+  for (const card of buildDeck()) {
+    const key = card === MATTA ? 'MATTA' : cardValue(card);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts.entries()].map(([key, count]) => ({ key, probability: count / 40 }));
+})();
+
+/** Distribuzione finale del banco: totale → probabilità, più lo sballo. */
+export function bankDistribution(soglia) {
+  let pending = new Map([['0', 1]]);
+  let dealt = 0;
+  // Due carte di partenza.
+  while (dealt < 2) {
+    const next = new Map();
+    for (const [total, probability] of pending) {
+      for (const { key, probability: cardProbability } of CARD_MIX) {
+        const value = key === 'MATTA' ? totalWithCard(Number(total), MATTA) : round(Number(total) + key);
+        next.set(String(value), (next.get(String(value)) ?? 0) + probability * cardProbability);
+      }
+    }
+    pending = next;
+    dealt += 1;
+  }
+
+  const final = new Map();
+  while (pending.size) {
+    const next = new Map();
+    for (const [total, probability] of pending) {
+      const value = Number(total);
+      if (value > TARGET) {
+        final.set('BUST', (final.get('BUST') ?? 0) + probability);
+        continue;
+      }
+      if (value >= soglia) {
+        final.set(total, (final.get(total) ?? 0) + probability);
+        continue;
+      }
+      for (const { key, probability: cardProbability } of CARD_MIX) {
+        const after = key === 'MATTA' ? totalWithCard(value, MATTA) : round(value + key);
+        next.set(String(after), (next.get(String(after)) ?? 0) + probability * cardProbability);
+      }
+    }
+    pending = next;
+  }
+  return final;
+}
+
+/** Vincita della squadra che sta su `total` contro la distribuzione del banco. */
+function standWin(total, bank) {
+  let win = bank.get('BUST') ?? 0;
+  for (const [key, probability] of bank) {
+    if (key === 'BUST') continue;
+    if (Number(key) < total) win += probability;
+  }
+  return win;
+}
+
+/**
+ * Strategia ottimale: a ogni totale si sceglie pesca o stai confrontando la
+ * vincita attesa (mazzo infinito, naturale trascurato perché raro). Restituisce
+ * il predicato «pesca».
+ */
+export function optimalPolicy(soglia = 6) {
+  const bank = bankDistribution(soglia);
+  const totals = [];
+  for (let half = 1; half <= 15; half += 1) totals.push(half / 2);
+
+  const value = new Map();
+  const hit = new Map();
+  for (const total of [...totals].reverse()) {
+    const stay = standWin(total, bank);
+    let draw = 0;
+    for (const { key, probability } of CARD_MIX) {
+      const after = key === 'MATTA' ? totalWithCard(total, MATTA) : round(total + key);
+      draw += probability * (after > TARGET ? 0 : (value.get(after) ?? 0));
+    }
+    value.set(total, Math.max(stay, draw));
+    hit.set(total, draw > stay + 1e-12);
+  }
+  return (total) => hit.get(total) ?? false;
+}
+
 /** Una mano: mazzo rimescolato, due carte a testa, poi le pescate. */
-export function playHand(random, soglia, standAt = 5.5) {
+export function playHand(random, soglia, strategy = 'sta a 5,5') {
+  const shouldHit = typeof strategy === 'function' ? strategy : PLAYER_STRATEGIES[strategy];
   const deck = shuffle(buildDeck(), random);
   const hand = [deck.pop(), deck.pop()];
   const bank = [deck.pop(), deck.pop()];
 
   // Il naturale non pesca: la mano è già chiusa.
   if (!isNatural(hand) && !isNatural(bank)) {
-    while (handTotal(hand) < standAt && hand.length < 10) {
+    while (shouldHit(handTotal(hand), random) && hand.length < 10) {
       hand.push(deck.pop());
       if (handTotal(hand) > TARGET) break;
     }
@@ -134,14 +239,14 @@ export function playHand(random, soglia, standAt = 5.5) {
  * Frequenze su `hands` mani. `seed` rende la misura ripetibile: due giri con
  * lo stesso seme danno lo stesso numero, anche su macchine diverse.
  */
-export function simulate(soglia, hands = 200_000, seed = 2026, standAt = 5.5) {
+export function simulate(soglia, hands = 200_000, seed = 2026, strategy = 'sta a 5,5') {
   const random = seededRandom(seed);
   let wins = 0;
   let naturals = 0;
   let busts = 0;
 
   for (let index = 0; index < hands; index += 1) {
-    const outcome = playHand(random, soglia, standAt);
+    const outcome = playHand(random, soglia, strategy);
     if (outcome === 'WIN') wins += 1;
     if (outcome === 'NATURAL') {
       wins += 1;
@@ -160,15 +265,14 @@ export function simulate(soglia, hands = 200_000, seed = 2026, standAt = 5.5) {
   };
 }
 
+const THRESHOLDS = [3.5, 4.5, 5.5, 6, 6.5, 7.5];
+
 /**
  * Sceglie la soglia con la vittoria delle squadre fra 42% e 45%, la più vicina
  * al centro della forbice. Se nessuna ci cade, restituisce la più vicina.
  */
-export function chooseThreshold(hands = 200_000, standAt = 5.5) {
-  const rows = [];
-  for (let soglia = 4; soglia <= 7.5001; soglia += 0.25) {
-    rows.push(simulate(Number(soglia.toFixed(2)), hands, 2026, standAt));
-  }
+export function chooseThreshold(hands = 200_000, strategy = 'sta a 5,5') {
+  const rows = THRESHOLDS.map((soglia) => simulate(soglia, hands, 2026, strategy));
 
   const inRange = rows.filter((row) => row.winRate >= 0.42 && row.winRate <= 0.45);
   const pool = inRange.length ? inRange : rows;
@@ -178,16 +282,34 @@ export function chooseThreshold(hands = 200_000, standAt = 5.5) {
   return { best, rows };
 }
 
+/** Tabella completa: righe le soglie, colonne le strategie, più lo sballo del banco. */
+export function matrix(hands = 60_000, seed = 2026) {
+  const strategies = [...Object.keys(PLAYER_STRATEGIES), 'ottimale'];
+
+  return THRESHOLDS.map((soglia) => {
+    // L'ottimale si calcola contro il banco di quella riga, non contro uno solo.
+    const policies = { ...PLAYER_STRATEGIES, ottimale: optimalPolicy(soglia) };
+    const row = { soglia, bankBust: bankDistribution(soglia).get('BUST') ?? 0, rates: {} };
+    for (const name of strategies) {
+      row.rates[name] = simulate(soglia, hands, seed, policies[name]).winRate;
+    }
+    return row;
+  });
+}
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const { best, rows } = chooseThreshold();
-  console.log('SOGLIA  VITTORIE  NATURALI  SBALLI');
-  for (const row of rows) {
-    const mark = row.soglia === best.soglia ? '  ← scelta' : '';
-    console.log(
-      `${row.soglia.toFixed(2).padStart(5)}  ${(row.winRate * 100).toFixed(1).padStart(7)}%  `
-      + `${(row.naturalRate * 100).toFixed(1).padStart(7)}%  ${(row.bustRate * 100).toFixed(1).padStart(6)}%${mark}`,
-    );
+  const hands = Number(process.env.SIM_HANDS ?? 100_000);
+  const table = matrix(hands);
+  const strategies = [...Object.keys(PLAYER_STRATEGIES), 'ottimale'];
+  const width = 14;
+
+  console.log(`MANI PER CELLA ${hands.toLocaleString('it-IT')} · seme 2026 · vittorie squadra`);
+  console.log(`${'BANCO'.padEnd(10)}${strategies.map((name) => name.padStart(width)).join('')}${'SBALLO'.padStart(10)}`);
+  for (const row of table) {
+    const cells = strategies
+      .map((name) => `${(row.rates[name] * 100).toFixed(1)}%`.padStart(width))
+      .join('');
+    console.log(`${`< ${row.soglia}`.padEnd(10)}${cells}${`${(row.bankBust * 100).toFixed(1)}%`.padStart(10)}`);
   }
-  console.log(`\nBANCO_SOGLIA = ${best.soglia.toFixed(2)} → squadre ${(best.winRate * 100).toFixed(1)}%`);
 }

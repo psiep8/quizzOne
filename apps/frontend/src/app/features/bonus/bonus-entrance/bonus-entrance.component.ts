@@ -227,7 +227,7 @@ export class BonusEntrance {
 
   sub(): string {
     switch (this.type) {
-      case 'SETTE_E_MEZZO': return 'Un turno per tavolo, dal fondo della classifica: il banco pesca fino a 7,25 e vince i pareggi.';
+      case 'SETTE_E_MEZZO': return 'Un turno per tavolo, dal fondo della classifica: il banco pesca fino a TRE e si ferma da TRE E MEZZO.';
       case 'CASINO_FIVE': return 'Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso, numero.';
       case 'CAVALLO': return 'Otto domande, un podio: il premio lo consegnano barista e presentatore.';
       case 'CASINO_NUMBER': return 'La finale: una pallina, trentasette caselle, 1000 punti sul numero esatto.';

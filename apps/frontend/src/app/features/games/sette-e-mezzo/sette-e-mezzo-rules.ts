@@ -40,13 +40,23 @@ export const SETTE_E_MEZZO_NATURAL_WIN = 500;
 export const SETTE_E_MEZZO_LOSS = 250;
 
 /**
- * Soglia del banco: pesca finché il totale è sotto questo valore.
+ * Soglia del banco: pesca finché il totale è sotto questo valore, quindi pesca
+ * fino a 3 e si ferma da 3 e mezzo.
  *
- * <p>Il valore è quello che, nella simulazione `scripts/sim/sette-mezzo.mjs`
- * con la strategia credibile «sta a 5,5», porta la vittoria delle squadre fra
- * il 42% e il 45%. A 7,25 il banco pesca sul 7 e sta sul 7,5.</p>
+ * <p>È una regola da gioco vero, non un numero scelto per far tornare i conti.
+ * Nella simulazione `scripts/sim/sette-mezzo.mjs` (100 000 mani per cella):
+ * con questa soglia le squadre vincono il 43,2% giocando la strategia migliore
+ * («sta a 4») — il centro della forbice 42–45% — il banco sballa il 35,8%
+ * delle mani (il valore più realistico delle sei soglie misurate) e la scelta
+ * fra CARTA e STAI cambia davvero l'esito: stare sempre dà 40,6%, stare a 3
+ * dà 42,8%, stare a 4 dà 43,2%, stare a 5,5 dà 39,8%. La soglia 7,25 di prima
+ * faceva pescare il banco sul 7 e gonfiava il banco fino al 79,6% di sballi:
+ * bastava stare fermi per vincere.</p>
  */
-export const BANCO_SOGLIA = 7.25;
+export const BANCO_SOGLIA = 3.5;
+
+/** La regola del banco a parole: una sola stringa per TV, manuale e demo. */
+export const BANCO_REGOLA = 'PESCA FINO A TRE E SI FERMA DA TRE E MEZZO';
 
 const FIGURES = new Set(['FANTE', 'CAVALLO', 'RE']);
 

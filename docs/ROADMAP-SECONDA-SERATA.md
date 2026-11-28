@@ -1,47 +1,62 @@
-### M-03 la matta prende il valore migliore — **Fatto**
+### M-02 la regola del banco — **Fatto**
 
-**Causa trovata.** `handTotal` sceglieva la matta **solo fra 1 e 0,5**: con un 5
-in mano il totale restava 6 (o 5,5) invece del 7,5 che la matta permette, e
-«matta + figura» non poteva mai essere un sette e mezzo reale perché la matta
-non poteva fare il 7. Il commento del modulo diceva «1 o 0,5» e la spec dice
-«valore scelto in automatico nel modo migliore»: la regola del codice non era
-quella scritta.
+**Causa trovata.** `BANCO_SOGLIA = 7.25` faceva pescare il banco **sul 7**: con
+i totali a mezzo punto la soglia 7,25 e la soglia 7,5 si comportano allo stesso
+modo (pesca a 7, sta a 7,5). Il numero era stato scelto per far cadere la
+squadra nella forbice 42–45% misurando **una sola strategia** («sta a 5,5»), non
+perché fosse una regola di gioco. Misurando anche le altre strategie il quadro
+cambia: il banco a 7,25 **sballa il 79,6%** delle mani e una squadra che si
+limita a **stare ferma vince il 57,1%**. Il 42,2% che giustificava la soglia era
+l'effetto di una strategia che pesca troppo, non di un banco equilibrato.
 
-**Regola scelta (questa, da qui in avanti).** La matta (Re di denari) prende il
-valore **più alto, a passi di mezzo punto, fra 0,5 e 7**, che tiene la mano
-dentro 7,5. Se nemmeno 0,5 salva la mano, prende 0,5 e la mano sballa. Il
-naturale resta **7 + figura**, con la matta che può fare una delle due parti ma
-non tutte e due:
+**Misura.** `scripts/sim/sette-mezzo.mjs` è stato esteso: sei soglie del banco,
+sei strategie dichiarate più la **strategia ottimale** calcolata (mazzo
+infinito: a ogni totale si confronta la vincita attesa dello stare con quella
+del pescare contro la distribuzione esatta del banco di quella riga), 100 000
+mani per cella, seme 2026, vittorie della squadra (naturale compreso), pareggio
+al banco. Si riproduce con `node scripts/sim/sette-mezzo.mjs`:
 
-| mano | matta | totale | naturale |
-| --- | --- | --- | --- |
-| 5 + matta | 2,5 | 7,5 | no |
-| 6 + matta | 1,5 | 7,5 | no |
-| 7 + matta | 0,5 | 7,5 | **sì** (matta = figura) |
-| matta + figura | 7 | 7,5 | **sì** (matta = 7) |
-| 7 + matta + asso | 0,5 | 8,5 | no, sballa |
-| matta da sola | 7 | 7 | no |
+| Banco | sta sempre | sta a 3 | sta a 4 | sta a 5,5 | sta a 6 | sta a 6,5 | casuale | ottimale | sballo banco |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| **pesca sotto 3,5** (fermo da 3 e mezzo) | 40,6% | 42,8% | **43,2%** | 39,8% | 37,2% | 33,3% | 34,6% | **43,2%** | 35,8% |
+| pesca sotto 4,5 | 40,8% | 41,8% | 41,4% | 38,7% | 36,3% | 32,7% | 34,5% | 41,8% | 41,1% |
+| pesca sotto 5,5 | 42,6% | 42,2% | 41,0% | 36,9% | 35,2% | 31,8% | 35,4% | 42,7% | 49,5% |
+| pesca sotto 6 | 44,6% | 43,6% | 41,9% | 36,6% | 34,1% | 31,3% | 36,6% | 44,6% | 55,2% |
+| pesca sotto 6,5 | 47,5% | 45,8% | 43,6% | 37,3% | 34,3% | 30,6% | 38,5% | 47,5% | 62,0% |
+| pesca sotto 7,5 (**oggi 7,25**) | 57,1% | 54,1% | 50,8% | 42,2% | 37,8% | 32,7% | 44,4% | 57,1% | 79,6% |
 
-**Intervento.** `mattaValue()` in `sette-e-mezzo-rules.ts` calcola il valore
-(esportato: lo usano test e manuale), `handTotal` somma base e matta,
-`isNatural` assegna le due parti a due carte distinte. La stessa regola è
-replicata nella simulazione `scripts/sim/sette-mezzo.mjs`, che altrimenti
-misurerebbe un altro gioco.
+**Cosa dicono i numeri.**
 
-**Test.** `sette-e-mezzo-rules.spec.ts` → «la matta su tutte le mani [M-03]»:
-**3002 mani** (tutte le combinazioni con ripetizione da 1 a 6 carte di valori
-0,5–7 più la matta), per ognuna il totale è il massimo ottenibile senza
-superare 7,5, sopra il traguardo la matta prende 0,5 e la mano sballa;
-«con la matta in due carte è naturale solo il 7 e la figura» (39 carte, una per
-una); «la matta non viene mai contata due volte». `sette-mezzo-game.spec.ts`
-allineato (6 + matta = 7,5). La simulazione: `node --test
-scripts/sim/sette-mezzo.test.mjs` 5/5, con la matta a 7,5 anche nel motore di
-misura.
+1. La forbice 42–45% **non richiede un banco poco naturale**: si ottiene con
+   soglie da gioco vero. Il banco che pesca sul 7 non serve più.
+2. Con il banco a 6 la squadra arriva al 44,6%, ma **solo restando sempre
+   ferma**: la strategia ottimale coincide con «non pescare mai», il pulsante
+   CARTA diventa un tranello e il bonus perde la sua decisione.
+3. Con il banco **fermo da 3 e mezzo** la forbice sta al centro (43,2%), il
+   banco sballa il **35,8%** (il valore più realistico delle sei soglie) e la
+   scelta conta davvero: stare sempre 40,6%, stare a 3 42,8%, stare a 4 43,2%,
+   stare a 5,5 39,8%. La strategia ottimale **è** «sta a 4», cioè una regola che
+   si può spiegare in una riga sul manuale.
 
-**Verifiche.** `ng test` sul blocco: **62 passati** (regole 18, gioco 8, format
-18, bonus 3, TV 2 + restore 4 + regole blackjack 9). `test:sim` 5/5.
+**Regola scelta.** `BANCO_SOGLIA = 3.5`: **il banco pesca fino a 3 e si ferma da
+3 e mezzo**, e vince i pareggi. Il naturale del banco resta possibile solo sulle
+prime due carte (7 + figura in mano), quindi il confronto dei naturali resta
+valido.
 
-**Effetto dichiarato.** Una mano con la matta e una base fino a 7 vale sempre
-7,5: la matta diventa forte come nel gioco vero. La conseguenza cade sulla
-soglia del banco — la forbice 42–45% va rimisurata con questa regola — ed è il
-primo passo di M-02, non una correzione a parte.
+**Perché non le altre.** A 6 la forbice c'è ma il gioco è «stai sempre»; a 5,5
+l'ottimale è 42,7% ma il banco sballa il 49,5%; a 4,5 l'ottimale scende a 41,8%
+(sotto la forbice); a 7,25 il banco sballa l'80% e chi sta fermo vince il 57%.
+Se in sala si preferisce un banco che pesca più alto, il numero da cambiare è
+uno solo (`BANCO_SOGLIA`) e la tabella dice già cosa succede.
+
+**Testi allineati alla stessa regola.** `BANCO_REGOLA` in
+`sette-e-mezzo-rules.ts` è l'unica stringa: la usano TV, tabella del bonus,
+manuale della regia, demo, ingresso del bonus, punteggi, scena autonoma,
+`README`, `DESCRIZIONE-GIOCO`, `PRESENTAZIONE-*` e `docs/MANUALE-TELEFONO.md`.
+Nessun testo dice più «7,25».
+
+**Test.** `sette-e-mezzo-rules.spec.ts` → «pesca fino a tre e si ferma da tre e
+mezzo» e «il banco non pesca mai sul 7» (5,5 · 6 · 6,5 · 7 · 7,5 non pescano).
+`scripts/sim/sette-mezzo.test.mjs` (8): tabella 6×8 con percentuali valide,
+distribuzione del banco che somma a 1 e non sta mai sotto soglia, strategia
+ottimale che pesca fino a 3,5 e sta da 4, misura ripetibile con lo stesso seme.

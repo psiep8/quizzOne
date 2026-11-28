@@ -191,12 +191,19 @@ describe('Sette e Mezzo — esiti', () => {
 });
 
 describe('Sette e Mezzo — banco automatico', () => {
-  it('pesca sotto la soglia e sta quando la raggiunge', () => {
-    expect(bankShouldDraw(5, BANCO_SOGLIA)).toBe(true);
-    expect(bankShouldDraw(7, BANCO_SOGLIA)).toBe(true);
-    expect(bankShouldDraw(7.25, BANCO_SOGLIA)).toBe(false);
+  it('pesca fino a tre e si ferma da tre e mezzo [M-02]', () => {
+    expect(BANCO_SOGLIA).toBe(3.5);
+    expect(bankShouldDraw(2, BANCO_SOGLIA)).toBe(true);
+    expect(bankShouldDraw(3, BANCO_SOGLIA)).toBe(true);
+    expect(bankShouldDraw(3.5, BANCO_SOGLIA)).toBe(false);
+    expect(bankShouldDraw(4, BANCO_SOGLIA)).toBe(false);
     expect(bankShouldDraw(7.5, BANCO_SOGLIA)).toBe(false);
-    expect(bankShouldDraw(8, BANCO_SOGLIA)).toBe(false);
+  });
+
+  it('il banco non pesca mai sul 7: non è più una soglia da trucco [M-02]', () => {
+    for (const total of [5.5, 6, 6.5, 7, 7.5]) {
+      expect(bankShouldDraw(total, BANCO_SOGLIA), `totale ${total}`).toBe(false);
+    }
   });
 });
 

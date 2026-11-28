@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  bankDistribution,
   buildDeck,
   chooseThreshold,
   handTotal,
   isNatural,
+  matrix,
+  optimalPolicy,
   playHand,
   seededRandom,
   simulate,
@@ -43,4 +46,37 @@ test('la misura è ripetibile con lo stesso seme', () => {
   const first = simulate(5.5, 5_000, 42);
   const second = simulate(5.5, 5_000, 42);
   assert.equal(first.wins, second.wins);
+});
+
+test('la tabella delle strategie copre sei soglie e sette strategie [M-02]', () => {
+  const rows = matrix(2_000);
+  assert.equal(rows.length, 6);
+
+  const expected = ['random', 'ottimale', 'sta a 3', 'sta a 4', 'sta a 5,5', 'sta a 6', 'sta a 6,5', 'sta sempre'].sort();
+  for (const row of rows) {
+    assert.deepEqual(Object.keys(row.rates).sort(), expected);
+    for (const rate of Object.values(row.rates)) {
+      assert.ok(rate >= 0 && rate <= 1, `vittorie ${rate}`);
+    }
+  }
+});
+
+test('la distribuzione del banco è una probabilità e non sta mai sotto soglia [M-02]', () => {
+  const distribution = bankDistribution(6);
+  const total = [...distribution.values()].reduce((sum, probability) => sum + probability, 0);
+  assert.ok(Math.abs(total - 1) < 1e-9, `somma ${total}`);
+
+  for (const key of distribution.keys()) {
+    if (key === 'BUST') continue;
+    assert.ok(Number(key) >= 6, `totale ${key}`);
+  }
+});
+
+test('la strategia ottimale pesca sui totali bassi e sta sui 7 [M-02]', () => {
+  // Banco fermo da 3 e mezzo: la pesca conviene fino a 3 e mezzo, non oltre.
+  const hit = optimalPolicy(3.5);
+  assert.equal(hit(1), true);
+  assert.equal(hit(3.5), true);
+  assert.equal(hit(4), false);
+  assert.equal(hit(7), false);
 });

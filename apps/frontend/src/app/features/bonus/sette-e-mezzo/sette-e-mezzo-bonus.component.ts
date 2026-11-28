@@ -50,7 +50,8 @@ interface Row {
  * BONUS SETTE E MEZZO — un turno per tavolo, dal fondo della classifica.
  *
  * La TV fa il banco una volta per ogni squadra. Il tavolo decide CARTA o STAI
- * dal telefono; il banco pesca fino a 7,25 e vince i pareggi. Il premio del bar
+ * dal telefono; il banco pesca fino a 3 e si ferma da 3 e mezzo, e vince i
+ * pareggi. Il premio del bar
  * lo consegnano presentatore e barista: l'app mostra solo l'esito della mano e
  * non assegna punti. Le sconfitte non tolgono nulla.
  *

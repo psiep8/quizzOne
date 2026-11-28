@@ -21,7 +21,7 @@ import { formatSetteEMezzo } from '../../games/sette-e-mezzo/sette-e-mezzo-forma
   template: `
     <div class="st-shell">
       <header class="st-head">
-        <span class="st-kicker">SETTE E MEZZO · BANCO A 7,25</span>
+        <span class="st-kicker">SETTE E MEZZO · BANCO FERMO DA TRE E MEZZO</span>
         <span class="st-hand" *ngIf="display?.total">
           TAVOLO {{ display?.index }} / {{ display?.total }}
         </span>
