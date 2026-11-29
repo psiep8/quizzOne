@@ -33,10 +33,12 @@ const parseJson = (value, fallback = null) => {
 };
 const iso = (ms) => (ms ? new Date(Number(ms)).toISOString() : null);
 
+// Deck della run archiviata (23/11) senza BLACKJACK: quel round non esiste più,
+// le azioni con label `blackjack` restano fuori dal report.
 const ROUNDS = [
   'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE',
   'TIME_BUZZER', 'BOMBA', 'AIR_HOCKEY_BATTLE', 'ULTIMA_SPIAGGIA',
-  'AZZARDO', 'BLACKJACK', 'ARENA', 'SPEED_RUSH',
+  'AZZARDO', 'ARENA', 'SPEED_RUSH',
 ];
 const BONUSES = ['CASINO', 'BASKET', 'CAVALLO', 'BIGLIE'];
 
@@ -91,13 +93,12 @@ function roundFor(label) {
   if (key.includes('air-hockey')) return 7;
   if (key.includes('ultima')) return 8;
   if (key.includes('azzardo')) return 9;
-  if (key.includes('blackjack')) return 10;
-  if (key.includes('arena')) return 11;
-  if (key.includes('speed-rush')) return 12;
-  if (key.includes('casino')) return 13;
-  if (key.includes('basket')) return 14;
-  if (key.includes('cavallo')) return 15;
-  if (key.includes('biglie')) return 16;
+  if (key.includes('arena')) return 10;
+  if (key.includes('speed-rush')) return 11;
+  if (key.includes('casino')) return 12;
+  if (key.includes('basket')) return 13;
+  if (key.includes('cavallo')) return 14;
+  if (key.includes('biglie')) return 15;
   return -1;
 }
 
@@ -106,8 +107,8 @@ const bonusActions = { CASINO: [], BASKET: [], CAVALLO: [], BIGLIE: [] };
 const preflight = [];
 for (const entry of actions) {
   const index = roundFor(entry.label);
-  if (index >= 0 && index < 13) roundActions[index].push(entry);
-  else if (index >= 13) bonusActions[BONUSES[index - 13]].push(entry);
+  if (index >= 0 && index < 12) roundActions[index].push(entry);
+  else if (index >= 12) bonusActions[BONUSES[index - 12]].push(entry);
   else preflight.push(entry);
 }
 
