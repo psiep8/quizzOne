@@ -1348,6 +1348,33 @@ describe('RemoteComponent', () => {
     }
   });
 
+  it('N-03: la scadenza del Quiz non spegne i pulsanti del gioco dopo', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(1_000_000);
+      component.nickname.set('Anna');
+      component.onStartVoting('QUIZ');
+      ws.status$.next({
+        action: 'QUIZ_STATE',
+        roundStartId: 'quiz-n03',
+        state: { manche: 1, deadlineAt: 1_000_500 },
+      });
+      await vi.advanceTimersByTimeAsync(800);
+      expect(component.quizTimeUp()).toBe(true);
+      expect(component.inputReady()).toBe(false);
+
+      // La TV passa a Indovina chi: la scadenza del Quiz non deve seguirlo,
+      // altrimenti il PRENOTATI resta spento per tutto il resto della serata.
+      ws.status$.next({ action: 'START_VOTING', type: 'IMAGE_BLUR', payload: {} });
+      await vi.advanceTimersByTimeAsync(600);
+      expect(component.questionType()).toBe('IMAGE_BLUR');
+      expect(component.quizTimeUp()).toBe(false);
+      expect(component.inputReady()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('N-14: in pausa la barra Quiz si ferma e alla ripresa non lascia i tasti spenti', async () => {
     vi.useFakeTimers();
     try {

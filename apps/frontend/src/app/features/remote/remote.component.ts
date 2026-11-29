@@ -1618,6 +1618,18 @@ export class RemoteComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Spegne la scadenza del Quiz: senza questo, portata addosso a un round di
+   * un altro gioco, continuava a spegnere ogni pulsante (N-03).
+   */
+  private clearQuizClock(): void {
+    if (this.quizBarTimer) clearInterval(this.quizBarTimer);
+    this.quizBarTimer = undefined;
+    this.quizDeadlineAt = 0;
+    this.quizTimeUp.set(false);
+    this.quizBarPercent.set(100);
+  }
+
   private armQuizDeadline(deadline: number): void {
     if (this.quizBarTimer) clearInterval(this.quizBarTimer);
     this.quizBarTimer = undefined;
@@ -1751,6 +1763,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.roundClosed.set(false);
     this.gameState.set(PlayerStatus.VOTING);
     this.questionType.set(type as any);
+    // La scadenza del Quiz appartiene al Quiz: un round di un altro gioco
+    // arrivato dopo il tempo scaduto nasceva con i pulsanti già spenti.
+    if (type !== 'QUIZ') this.clearQuizClock();
     if (payload?.round) this.roundNumber.set(Number(payload.round));
     if (payload?.roundTotal) this.roundTotal.set(Number(payload.roundTotal));
     this.startTime = Date.now();
