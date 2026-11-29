@@ -126,6 +126,33 @@ test.describe('Musica: cinque manche in un round', () => {
     try {
       const tv = await open();
       await openTv(tv, gameId);
+      // Nella suite piena la manca a volte non avanza: l'errore del browser è
+      // l'unica cosa che dice se il timer del mode è morto o se la TV non ha
+      // ridisegnato. Si raccoglie adesso, non quando serve.
+      const pageErrors: string[] = [];
+      tv.on('pageerror', (error) => pageErrors.push(String(error)));
+      tv.on('console', (message) => {
+        if (message.type() === 'error') pageErrors.push(`console: ${message.text()}`);
+      });
+      const tvState = () => Promise.race([
+        tv.evaluate(() => {
+          const host = document.querySelector('app-game-component');
+          const component: any = (window as any).ng?.getComponent(host);
+          const text = (selector: string): string =>
+            (document.querySelector(selector) as HTMLElement | null)?.innerText?.replace(/\s+/g, ' ').trim() ?? '';
+          return {
+            ledger: Array.from(document.querySelectorAll('.ledger-value')).map((item) => item.textContent?.trim() ?? ''),
+            fase: text('.ledger-stamp'),
+            ascolto: text('.phase-strip .is-on'),
+            phase: component?.phase?.(),
+            paused: component?.isPaused?.(),
+            bonus: component?.bonusActive?.() ? component?.bonusType?.() : null,
+            timer: component?.timer?.(),
+            socket: component?.ws?.connected?.(),
+          };
+        }),
+        new Promise((resolve) => setTimeout(() => resolve({ tv: 'non risponde' }), 5_000)),
+      ]);
       const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
       const admin = await open();
       await pairAdmin(admin, gameId, code);
@@ -153,9 +180,30 @@ test.describe('Musica: cinque manche in un round', () => {
       const titles: string[] = [];
 
       for (let step = 1; step <= MANCHES; step += 1) {
-        await expect(manche, `manca ${step} annunciata`).toHaveText(`${step}/5`, { timeout: 30_000 });
+        try {
+          await expect(manche, `manca ${step} annunciata`).toHaveText(`${step}/5`, { timeout: 30_000 });
+        } catch (error) {
+          const state = await tvState();
+          throw new Error(
+            `manca ${step} non è partita. TV: ${JSON.stringify(state)}`
+            + ` errori del browser: ${pageErrors.slice(-4).join(' | ') || 'nessuno'}\n`
+            + (error as Error).message,
+          );
+        }
         await expect(theme, `tema della manca ${step}`).toHaveText(themeName);
-        await expect(buzz, `prenotazione della manca ${step}`).toBeEnabled({ timeout: 45_000 });
+        try {
+          await expect(buzz, `prenotazione della manca ${step}`).toBeEnabled({ timeout: 45_000 });
+        } catch (error) {
+          const state = await tvState();
+          const phone = (await phone.locator('.remote-content, app-remote-component').innerText().catch(() => ''))
+            .replace(/\s+/g, ' ').trim().slice(0, 300);
+          throw new Error(
+            `prenotazione della manca ${step} assente sul telefono. TV: ${JSON.stringify(state)}`
+            + ` telefono: \"${phone}\"`
+            + ` errori del browser: ${pageErrors.slice(-4).join(' | ') || 'nessuno'}\n`
+            + (error as Error).message,
+          );
+        }
         await buzz.click({ force: true });
 
         await expect(tv.locator('.buzz-alert .alert-name')).toHaveText('MUS-1', { timeout: 20_000 });
