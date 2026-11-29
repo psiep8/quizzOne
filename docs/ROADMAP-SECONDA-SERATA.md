@@ -457,3 +457,21 @@ FINALE si apre anche con index ripartito da 1». Con la guardia spenta i primi
 due sono rossi (153/155), quindi guidano davvero il comportamento.
 E2E `sette-mezzo.spec.ts` con il probe del refresh del telefono a metà mano: due
 corse verdi dopo il fix della scadenza.
+### Suite E2E piena del 29/11, terza corsa — **27 passati, 2 rossi fuori da M-01**
+
+43,7 minuti, un worker. Il bersaglio è verde: **`sette-mezzo` M-01/M-02 passa
+dentro la suite intera** (2,6 minuti, con il probe del refresh del telefono),
+dopo i tre fix della mano stale. I due rossi sono gli stessi flake già visti
+nelle corse precedenti, e da soli tornano verdi subito dopo (**2 passati in
+4,3 minuti**):
+
+- **`ingressi` N-10 «la badge di connessione non sposta la scena» — 300 s.**
+  Timeout mentre `openLobby` aspetta la `.intro-screen` da cliccare: la TV non
+  ha finito di caricare, non è una misura di layout.
+- **`tv-telefoni` N-03 «Indovina chi riarma il pulsante» — `.buzz-button`
+  «element(s) not found».** Primo tasto della manche 1 mai comparso in 45 s, con
+  `ws proxy … ECONNRESET` nel log; è la corsa che già prima del fix N-03
+  falliva una volta su quattro.
+
+Playwright conta anche **1 non eseguito**: il log non dice quale, e `--list`
+conferma 30 test in 8 file.
