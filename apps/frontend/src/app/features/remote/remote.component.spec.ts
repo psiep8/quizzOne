@@ -1637,6 +1637,37 @@ describe('RemoteComponent', () => {
     expect(stand()?.disabled).toBe(false);
   });
 
+  it('M-01: uno snapshot in ritardo non chiude la mano aperta con la scadenza del QUIZ', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    ws.status$.next({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase: 'DECIDE', index: 1, total: 4, currentTable: 'Anna',
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, bank: { cards: [], total: null, hidden: true },
+      },
+    });
+    fixture.detectChanges();
+    const stand = () => fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
+    expect(stand()?.disabled).toBe(false);
+
+    // Rientro del telefono: lo snapshot parla del QUIZ già chiuso, con la sua
+    // scadenza passata. Il watcher locale la userebbe per chiudere la mano.
+    reliability.syncState$.next({
+      hasState: true, status: 'RUNNING', roundType: 'QUIZ', roundKey: 'g1-r9', roundIndex: 9,
+      roundDeadlineAt: Date.now() - 5_000,
+      currentRound: { type: 'QUIZ', roundKey: 'g1-r9' },
+    });
+    await fixture.whenStable();
+
+    expect(component.roundDeadlineAt()).toBe(0);
+    expect(component.roundClosed()).toBe(false);
+    expect(component.blackjackState()?.phase).toBe('DECIDE');
+    expect(stand()?.disabled).toBe(false);
+  });
+
   it('un riallineamento non sostituisce la manca di Musica col gioco del server', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

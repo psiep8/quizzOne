@@ -3284,7 +3284,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (this.paused() && !this.pauseStartedAt) this.pauseStartedAt = performance.now();
 
     const deadline = Number(snapshot.roundDeadlineAt ?? 0);
-    this.roundDeadlineAt.set(deadline);
+    // Il bonus Sette e Mezzo vive fuori dai round: la scadenza del QUIZ
+    // precedente è già passata e il watcher locale (500 ms) chiuderebbe la mano
+    // appena rientrata, lasciando il telefono su «ROUND FINITO» col STAI spento.
+    const bonusInPlay = this.setteEMezzoBonusInPlay();
+    this.roundDeadlineAt.set(bonusInPlay ? 0 : deadline);
     const pausedAt = Number(snapshot.pausedAt ?? 0);
     // Durante la pausa la deadline non si muove: confrontarla con l'ora
     // corrente farebbe chiudere un round che era ancora aperto allo stop.
@@ -3369,7 +3373,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // la chiude con FINALE (o BONUS_ENDED). Anche uno snapshot con un round
     // nuovo non deve rimettere in attesa il tavolo al banco — succedeva a ogni
     // riconnessione, e con essa CARTA e STAI si spegnevano mano aperta.
-    if (this.setteEMezzoBonusInPlay()) return;
+    if (bonusInPlay) return;
 
     // La manca di Musica non è un round del server: la scena la detta la TV.
     // Uno snapshot che riporta il gioco della scaletta del backend (o nessuna

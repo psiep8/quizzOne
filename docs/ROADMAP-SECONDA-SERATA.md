@@ -416,6 +416,15 @@ stato del telefono. La mano la chiude la TV con `FINALE`, la scena con
 `BONUS_ENDED`; è la stessa famiglia delle guardie già presenti su
 `SHOW_QUESTION`/`START_VOTING`.
 
+**Seconda causa, vista dalla seconda corsa E2E.** Con la guardia del round la
+mano reggeva nella prima corsa ma non nella seconda: `applyServerSnapshot`
+scriveva `roundDeadlineAt` con la scadenza del QUIZ chiuso **prima** di uscire
+per il bonus, e il watcher locale (500 ms) chiudeva il round appena il telefono
+rientrava — «ROUND FINITO», nessun STAI, con `blackjackState` ancora `DECIDE`
+(per questo il controllo sulla mano passava e quello sul pulsante no). Ora con
+la mano in scena lo snapshot lascia `roundDeadlineAt` a 0: la mano non ha
+scadenza, la chiude solo la TV.
+
 **Cosa resta aperto.** `applyBlackjackState` non confronta ancora `phase` e
 `index`: uno stato più vecchio può sostituire quello a schermo. Oggi non c'è
 modo di correggerlo dallo snapshot — sui telefoni il backend azzera
@@ -426,6 +435,8 @@ telefono dipende dal republish della TV.
 **Verifica.** Unit `remote.component.spec.ts`: «M-01: la chiusura del QUIZ
 precedente non spegne la mano del Sette e Mezzo aperta» (mano `DECIDE` su Anna,
 poi `ROUND_ENDED` di tipo `QUIZ`: `roundClosed` resta falso, `roundActive` vero e
-la mano resta `DECIDE` con lo STAI premibile) e «M-01: il tavolo N+1 in `DECIDE`
-riarma STAI dopo la mano chiusa del tavolo N», che fissa il percorso sano.
+la mano resta `DECIDE` con lo STAI premibile), «M-01: uno snapshot in ritardo
+non chiude la mano aperta con la scadenza del QUIZ» (`roundDeadlineAt` resta 0,
+il round non si chiude) e «M-01: il tavolo N+1 in `DECIDE` riarma STAI dopo la
+mano chiusa del tavolo N», che fissa il percorso sano.
 E2E `sette-mezzo.spec.ts` con il probe del refresh del telefono a metà mano.
