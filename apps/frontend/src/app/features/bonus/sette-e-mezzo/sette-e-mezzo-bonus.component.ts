@@ -74,6 +74,12 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
   @Input() preview = false;
   /** Mano salvata sul server: se c'è, il bonus riparte da lì. */
   @Input() resume: any | null = null;
+  /**
+   * Mano pilotata dai tavoli: nessun timer chiude la sfida, si aspetta il
+   * telefono. Lo usa solo l'E2E (`?mano=telefono` sulla TV) per non far
+   * scadere la fase DECIDE mentre il test legge schermo e `/sync`.
+   */
+  @Input() manual = false;
   @Input()
   set paused(value: boolean) {
     const was = this.pause.isPaused;
@@ -177,6 +183,7 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     }
 
     this.publish('DECIDE', choice);
+    if (this.manual) return;
     this.startClock(seconds, () => this.reveal(false));
   }
 
@@ -226,6 +233,9 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
 
     this.secondsLeft = DECIDE_SECONDS;
     this.publish('DECIDE');
+
+    // Mano pilotata: la sfida resta aperta finché il tavolo non decide.
+    if (this.manual) return;
 
     // Naturale: la mano si chiude subito, il banco prova a pareggiarlo.
     if (isNatural(this.hand)) {
@@ -312,6 +322,8 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
       natural: isNatural(this.hand),
     });
 
+    // Mano pilotata: l'esito resta a schermo, la scaletta non avanza da sola.
+    if (this.manual) return;
     this.later(this.secondsLeft * 1000, () => {
       this.index += 1;
       this.startHand();

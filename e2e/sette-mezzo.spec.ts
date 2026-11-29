@@ -55,7 +55,8 @@ async function openTv(page: Page, gameId: number): Promise<void> {
     localStorage.setItem('activeGameId', String(id));
     localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
   }, { id: gameId, demos: DEMO_TYPES });
-  await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1&debug=1`);
+  // `mano=telefono`: la mano del bonus non ha timer, la chiude solo il tavolo.
+  await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1&debug=1&mano=telefono`);
   await openLobby(page);
   await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
 }
@@ -126,26 +127,20 @@ async function setup(
   };
 }
 
-// Dichiarato `fixme` a livello di gruppo (così non parte nemmeno `beforeAll`):
-// su questa macchina la corsa non è ripetibile. Misurato il 28/11 sera con host
-// scarico (load 0.2): una corsa verde in 2.5 minuti e la successiva rossa, con
-// il guasto che cambia di posto — il QUIZ che riparte mentre il bonus si apre,
-// lo STAI che arriva dopo la chiusura della mano, `.bj-outcome` già sparito.
+// La TV si apre con `mano=telefono`: la mano del bonus non ha timer, la chiude
+// solo il tavolo (`STAI`). È così che la corsa è diventata ripetibile: prima
+// la fase DECIDE scadeva mentre il test leggeva schermo e `/sync`, e l'esito
+// spariva prima dell'assertion. Lo spec chiude il round prima di ogni
+// tentativo e non riclicca il pulsante-interruttore del bonus se è già
+// `STARTED`; confronta le carte come immagini (sono `<img>`, e in DECIDE la
+// prima è coperta); cerca titolo e regola dentro `app-sette-e-mezzo-bonus`;
+// accetta il banco coperto (`BANCO —`) sullo sballo; tollera un contesto già
+// chiuso in coda.
 //
-// Lo spec è già irrobustito con quello che le corse hanno insegnato: chiude il
-// round prima di ogni tentativo e non riclicca il pulsante-interruttore del
-// bonus se è già `STARTED`; mette in pausa la TV per non far ripartire il QUIZ
-// e la riprende prima della mano (`later` passa da TvPause: in pausa la prima
-// mano non parte, `display()` resta null e il tavolo si veste da blackjack);
-// confronta le carte come immagini (sono `<img>`, e in DECIDE la prima è
-// coperta); cerca titolo e regola dentro `app-sette-e-mezzo-bonus`; accetta il
-// banco coperto (`BANCO —`) sullo sballo; tollera un contesto già chiuso in
-// coda.
-//
-// Per rilanciarlo: togliere il `fixme` e lanciarlo due volte di fila su host
-// scarico con il comando di docs/STATUS-2026-11-28.md.
-test.describe.fixme('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
-  test.describe.configure({ timeout: 300_000 });
+test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
+  // La logica è deterministica (mano pilotata dal tavolo): un retry serve solo
+  // ai crash del browser di questa macchina (`Target page ... has been closed`).
+  test.describe.configure({ timeout: 300_000, retries: 1 });
 
   let bootstrapToken = '';
 
@@ -188,12 +183,6 @@ test.describe.fixme('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () =>
       }, gameId);
       expect(await closeRound(), 'chiusura del round QUIZ').toBe(200);
 
-      // La pausa della TV ferma il timer del QUIZ: senza, il round riparte da
-      // solo mentre si apre il bonus (visto in due corse: `Round 1/14` con il
-      // bonus `STARTED` e nessun tavolo a schermo) e la TV non mostra `.bj-wrap`.
-      const pauseBtn = tv.getByRole('button', { name: 'Pausa' });
-      await pauseBtn.click({ force: true }).catch(() => undefined);
-
       // Il pulsante del bonus è un interruttore: si clicca solo se il bonus non
       // è già partito, altrimenti il secondo click lo ferma (diagnostica:
       // `SETTE_E_MEZZO STARTED` seguito da `STOP`).
@@ -209,10 +198,6 @@ test.describe.fixme('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () =>
         }
         await table.waitFor({ state: 'visible', timeout: 12_000 }).catch(() => undefined);
       }
-      // La pausa ferma anche la prima mano del bonus (`later` passa da TvPause):
-      // il tavolo comparirebbe vuoto, con la veste del blackjack. Si riprende
-      // prima di aspettare la mano.
-      await pauseBtn.click({ force: true }).catch(() => undefined);
       await expect(table).toBeVisible({ timeout: 30_000 });
 
       // M-02: la TV dice la stessa regola del codice. Il titolo va cercato
@@ -231,21 +216,28 @@ test.describe.fixme('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () =>
         return body.snapshot?.blackjackState ?? null;
       }, gameId);
 
-      // Il tavolo al banco dipende dall'ordine di arrivo e da quanto tempo la
-      // regia ha già consumato: lo si prende dalla TV, aspettando che un nome
-      // compaia (la TV scrive in maiuscolo via CSS).
+      // Il tavolo al banco lo dice il telefono che riceve la mano: il totale
+      // compare solo sul telefono del tavolo chiamato. Così non conta l'ordine
+      // di arrivo né quello che la regia ha già consumato.
       const names = ['Uno', 'Due', 'Tre', 'Quattro'];
-      const seatName = async () => {
-        const text = (await tv.locator('.bj-side.table .bj-label').innerText().catch(() => '')).trim().toUpperCase();
-        return names.find((name) => name.toUpperCase() === text) ?? '';
-      };
-      await expect.poll(seatName, { timeout: 45_000 }).not.toBe('');
-      const seat = names.indexOf(await seatName());
-      expect(seat, 'tavolo al banco').toBeGreaterThanOrEqual(0);
-      const opened = await readState();
-      if (opened?.currentTable) {
-        expect(String(opened.currentTable)).toBe(names[seat]);
-      }
+      let own = phones[0];
+      await expect.poll(async () => {
+        for (const phone of phones) {
+          if (await phone.locator('.casino-hand-total').isVisible().catch(() => false)) {
+            own = phone;
+            return true;
+          }
+        }
+        return false;
+      }, { timeout: 60_000 }).toBe(true);
+      const seat = phones.indexOf(own);
+      expect(seat, 'telefono col tavolo al banco').toBeGreaterThanOrEqual(0);
+      const ownName = names[seat];
+      // E la TV deve mostrare lo stesso tavolo (in maiuscolo via CSS).
+      await expect.poll(
+        async () => (await tv.locator('.bj-side.table .bj-label').innerText().catch(() => '')).trim().toUpperCase(),
+        { timeout: 30_000 },
+      ).toBe(ownName.toUpperCase());
 
       // Le carte sul tavolo sono immagini: si confrontano le sorgenti. In
       // DECIDE la prima carta della squadra è coperta e il banco è solo un dorso.
@@ -266,10 +258,19 @@ test.describe.fixme('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () =>
       expect(await countCards('.bj-side.bank', '.back'), 'banco coperto').toBe(1);
       expect(await cardImages('.bj-side.bank'), 'nessuna carta del banco scoperta').toHaveLength(0);
 
-      // STAI dal telefono del tavolo, subito: la mano ha 15 secondi.
-      const own = phones[seat];
-      await expect(own.locator('.casino-hand-total')).toBeVisible({ timeout: 30_000 });
-      await own.getByRole('button', { name: 'STAI' }).click({ force: true });
+      // STAI dal telefono del tavolo: la mano non ha timer, aspetta lui. Il
+      // pulsante può essere ancora disabilitato (`inputReady`), quindi si
+      // riprova finché il server non dice REVEAL.
+      const stand = own.getByRole('button', { name: 'STAI' });
+      const revealed = async () => ['REVEAL', 'FINALE'].includes(String((await readState())?.phase ?? ''));
+      for (let attempt = 0; attempt < 4 && !(await revealed()); attempt += 1) {
+        await expect(stand).toBeEnabled({ timeout: 15_000 }).catch(() => undefined);
+        await stand.click({ force: true }).catch(() => undefined);
+        await expect.poll(async () => (await readState())?.phase, { timeout: 8_000 })
+          .toBe('REVEAL')
+          .catch(() => undefined);
+      }
+      expect((await readState())?.phase, 'la mano si chiude sullo STAI').toBe('REVEAL');
 
       // Il banco si apre e l'esito si legge a parole, senza punti.
       // Le etichette sono quelle di `outcomeLabel` sulla TV.

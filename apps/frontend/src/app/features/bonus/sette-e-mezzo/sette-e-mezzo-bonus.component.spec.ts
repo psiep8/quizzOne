@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { afterEach, vi } from 'vitest';
 import { SetteEMezzoBonus } from './sette-e-mezzo-bonus.component';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { FakeWebSocketService } from '../../../shared/testing/test-doubles';
@@ -11,11 +12,14 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     }).compileComponents();
   });
 
-  function mount(resume: any = null) {
+  afterEach(() => vi.useRealTimers());
+
+  function mount(resume: any = null, manual = false) {
     const fixture = TestBed.createComponent(SetteEMezzoBonus);
     const component = fixture.componentInstance;
     fixture.componentRef.setInput('gameId', 1);
     fixture.componentRef.setInput('players', ['Anna', 'Bruno']);
+    fixture.componentRef.setInput('manual', manual);
     if (resume) fixture.componentRef.setInput('resume', resume);
 
     const checkpoints: any[] = [];
@@ -57,6 +61,25 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     // E il tavolo si presenta col suo nome: la veste la sceglie il tipo.
     const title = (fixture.nativeElement.querySelector('.bj-title')?.textContent ?? '').trim();
     expect(title).toBe('IL BANCO DEVE BATTERVI');
+
+    fixture.destroy();
+  });
+
+  it('con la mano pilotata nessun timer chiude la sfida', () => {
+    vi.useFakeTimers();
+    const { component, fixture } = mount(null, true);
+
+    // Un minuto di orologio: senza timer la mano resta in DECIDE.
+    vi.advanceTimersByTime(60_000);
+    expect(component.display().phase).toBe('DECIDE');
+
+    // La chiude il tavolo.
+    const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+    ws.status$.next({ action: 'BLACKJACK_ACTION', playerName: component.display().currentTable, kind: 'STAND' });
+    expect(component.display().phase).toBe('REVEAL');
+    // E l'esito resta a schermo: la scaletta non avanza da sola.
+    vi.advanceTimersByTime(60_000);
+    expect(component.display().phase).toBe('REVEAL');
 
     fixture.destroy();
   });

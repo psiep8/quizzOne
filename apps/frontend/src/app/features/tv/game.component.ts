@@ -304,6 +304,8 @@ export class GameComponent implements OnInit, OnDestroy {
   bonusType = signal<BonusType | null>(null);
   /** Stato del bonus da riaprire dopo un refresh (per ora solo Casino). */
   bonusResume = signal<any | null>(null);
+  /** `?mano=telefono`: la mano del Sette e Mezzo aspetta il tavolo, niente timer (E2E). */
+  readonly manualHand = signal(false);
   /** Ingresso scenografico in corso: il bonus vero parte alla fine. */
   bonusEntrance = signal<BonusType | null>(null);
   /** L'ingresso a sorpresa scelto per questa partita (uno per bonus). */
@@ -731,6 +733,7 @@ export class GameComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     this.armIntro();
     this.perfMode.set(new URLSearchParams(window.location.search).get('perf') === '1');
+    this.manualHand.set(new URLSearchParams(window.location.search).get('mano') === 'telefono');
     this.startAliveMonitor();
 
     // La simulazione usa una scaletta dedicata: non tocca la serata vera.
