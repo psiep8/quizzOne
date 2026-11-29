@@ -1512,6 +1512,50 @@ describe('RemoteComponent', () => {
     expect(component.inputReady()).toBe(true);
   });
 
+  it('un riallineamento non sostituisce la manca di Musica col gioco del server', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.onStartVoting('MUSIC', { round: 1 });
+    ws.status$.next({
+      action: 'MUSIC_PHASE',
+      state: { phase: 'BUZZ', manche: 4, listen: 1, buzzedPlayer: null, wrongPlayers: [] },
+    });
+    fixture.detectChanges();
+    expect(component.hasAnswered()).toBe(false);
+
+    // La manca non è un round del backend: la sua scaletta, nello stesso round,
+    // ha un altro gioco. Il telefono deve restare sulla Musica aperta.
+    reliability.syncState$.next({
+      hasState: true, status: 'RUNNING', roundType: 'IMAGE_BLUR', roundIndex: 0, roundKey: 'g1-r1',
+      roundDeadlineAt: Date.now() + 60_000,
+      currentRound: { type: 'IMAGE_BLUR', roundKey: 'g1-r1' },
+    });
+    await fixture.whenStable();
+
+    expect(component.questionType()).toBe('MUSIC');
+    expect(component.hasAnswered()).toBe(false);
+    const buzz = fixture.nativeElement.querySelector('.buzz-button.music-theme') as HTMLButtonElement | null;
+    expect(buzz?.disabled).toBe(false);
+
+    // Nemmeno uno snapshot senza fase Musica lo rimette in attesa.
+    reliability.syncState$.next({ hasState: true, status: 'CREATED', roundType: null, roundKey: '' });
+    await fixture.whenStable();
+
+    expect(component.questionType()).toBe('MUSIC');
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+    expect(component.roundClosed()).toBe(false);
+
+    // Un round nuovo invece si riprende: quella manca è finita.
+    reliability.syncState$.next({
+      hasState: true, status: 'RUNNING', roundType: 'QUIZ', roundIndex: 1, roundKey: 'g1-r2',
+      roundDeadlineAt: Date.now() + 60_000,
+      currentRound: { type: 'QUIZ', roundKey: 'g1-r2', payload: { manche: 1 } },
+    });
+    await fixture.whenStable();
+
+    expect(component.questionType()).toBe('QUIZ');
+  });
+
   it('usa lo stato corrente invece dell ultima riga di un round diverso', () => {
     component.nickname.set('Anna');
     reliability.syncState$.next({

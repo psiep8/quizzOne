@@ -2329,6 +2329,20 @@ export class RemoteComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** La manca di Musica è in scena sul telefono: la chiude la TV, non il server. */
+  private musicSceneInPlay(): boolean {
+    return this.questionType() === 'MUSIC' && this.roundActive() && !this.roundClosed();
+  }
+
+  /**
+   * Lo snapshot parla di un round successivo a quello già a schermo: solo
+   * allora la scena della TV può lasciargli il posto.
+   */
+  private snapshotOpensNewerRound(snapshot: any, currentRound: number): boolean {
+    const index = Number(snapshot?.roundIndex);
+    return Number.isInteger(index) && index >= 0 && index + 1 > currentRound;
+  }
+
   /** Il bonus Sette e Mezzo è in scena: i quiz rimasti in volo non lo coprono. */
   private setteEMezzoBonusInPlay(): boolean {
     const state = this.blackjackState();
@@ -3301,6 +3315,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
       if (Number.isFinite(startedAt) && startedAt > 0) this.quizRoundStartedAt = startedAt;
     }
 
+    // Il numero a schermo prima dello snapshot: serve a capire se la
+    // fotografia parla del round in corso o di uno successivo.
+    const roundBeforeSnapshot = this.roundNumber();
     // Dopo un refresh il server è l'unica fonte del numero di round: senza
     // questo il telefono tornava a ROUND 1/40 anche a metà serata.
     const snapshotRoundIndex = Number(snapshot.roundIndex);
@@ -3325,6 +3342,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // nuovo non deve rimettere in attesa il tavolo al banco — succedeva a ogni
     // riconnessione, e con essa CARTA e STAI si spegnevano mano aperta.
     if (this.setteEMezzoBonusInPlay()) return;
+
+    // La manca di Musica non è un round del server: la scena la detta la TV.
+    // Uno snapshot che riporta il gioco della scaletta del backend (o nessuna
+    // fase Musica) non deve sostituire la manca in corso — succedeva a ogni
+    // riallineamento, e il telefono tornava a un altro gioco con la manca
+    // aperta. La manca la chiude l'annuncio della TV.
+    if (this.musicSceneInPlay() && !this.snapshotOpensNewerRound(snapshot, roundBeforeSnapshot)) return;
 
     const bonusVisible = this.questionType().startsWith('BONUS_')
       || !!this.casinoState() || !!this.cavalloState()
