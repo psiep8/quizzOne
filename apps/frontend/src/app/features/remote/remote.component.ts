@@ -3320,6 +3320,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
     // I bonus non sono round backend: uno snapshot del round precedente già
     // chiuso non deve spegnere la loro schermata mentre sono in corso.
+    // La mano del Sette e Mezzo non è un round backend: vive finché la TV non
+    // la chiude con FINALE (o BONUS_ENDED). Anche uno snapshot con un round
+    // nuovo non deve rimettere in attesa il tavolo al banco — succedeva a ogni
+    // riconnessione, e con essa CARTA e STAI si spegnevano mano aperta.
+    if (this.setteEMezzoBonusInPlay()) return;
+
     const bonusVisible = this.questionType().startsWith('BONUS_')
       || !!this.casinoState() || !!this.cavalloState()
       || !!this.biglieState() || !!this.azzardoState();

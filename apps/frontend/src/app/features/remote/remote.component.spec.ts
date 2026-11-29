@@ -1477,6 +1477,41 @@ describe('RemoteComponent', () => {
     expect(component.hasAnswered()).toBe(false);
   });
 
+  it('un riallineamento senza round non spegne la mano del Sette e Mezzo', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    ws.status$.next({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase: 'DECIDE', currentTable: 'Anna', handTotal: 5.5,
+        cards: ['3D', '2C'], bank: { cards: [], total: null, hidden: true },
+      },
+    });
+    expect(component.inputReady()).toBe(true);
+
+    // La riconnessione interroga il server, che un bonus non lo conosce: lo
+    // snapshot dice «nessun round aperto» e non deve chiudere la mano.
+    reliability.syncState$.next({ hasState: true, status: 'CREATED', roundType: null, roundKey: '' });
+    await fixture.whenStable();
+
+    expect(component.roundClosed()).toBe(false);
+    expect(component.roundActive()).toBe(true);
+    expect(component.inputReady()).toBe(true);
+
+    // E nemmeno uno snapshot con un round nuovo: la mano la chiude la TV con
+    // FINALE, non il numero del round del server.
+    reliability.syncState$.next({
+      hasState: true, status: 'RUNNING', roundType: 'QUIZ', roundKey: 'g1-r9', roundIndex: 9,
+      currentRound: { type: 'QUIZ', roundKey: 'g1-r9' },
+    });
+    await fixture.whenStable();
+
+    expect(component.roundClosed()).toBe(false);
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+    expect(component.inputReady()).toBe(true);
+  });
+
   it('usa lo stato corrente invece dell ultima riga di un round diverso', () => {
     component.nickname.set('Anna');
     reliability.syncState$.next({
