@@ -1,4 +1,5 @@
 import { expect, test, type Page } from 'playwright/test';
+import { BACKEND_PORT } from './ports';
 
 /**
  * N-15 — il layout della classifica «da film».
@@ -39,6 +40,57 @@ const SCENARIOS: Scenario[] = [
 ];
 const FILM = 'app-leaderboard-detailed';
 
+const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
+// Deve combaciare con CONTROL_SECRET del backend in playwright.config.ts.
+const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
+
+async function activeGameId(): Promise<number | null> {
+  const response = await fetch(`${BACKEND}/games/active`);
+  if (!response.ok) return null;
+  const body: any = await response.json().catch(() => null);
+  const id = Number(body?.id ?? body?.gameId ?? 0);
+  return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+async function createGame(tvToken: string): Promise<number> {
+  const response = await fetch(`${BACKEND}/games`, {
+    method: 'POST',
+    headers: { 'X-Session-Token': tvToken },
+  });
+  expect(response.ok, `POST /games ha risposto ${response.status}`).toBeTruthy();
+  const body: any = await response.json();
+  const id = Number(body?.id ?? 0);
+  expect(id).toBeGreaterThan(0);
+  return id;
+}
+
+/**
+ * La TV adotta sempre la serata attiva del server. Per misurare il film senza
+ * il seguito della partita degli spec precedenti (un bonus aperto, un round
+ * chiuso che riprende la scena) il file crea una partita propria e la rende
+ * attiva una volta sola: gli altri spec non possono più soffiargli la scena.
+ */
+let filmGameId = 0;
+
+test.beforeAll(async ({ browser }) => {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1`);
+    await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
+    const id = await activeGameId();
+    expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
+    const token = await page.evaluate(
+      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+      id!,
+    );
+    expect(token, 'token TV assente nella lobby').not.toBe('');
+    filmGameId = await createGame(token);
+  } finally {
+    await context.close().catch(() => undefined);
+  }
+});
+
 interface Rect {
   x: number;
   y: number;
@@ -67,6 +119,7 @@ interface LayoutSnapshot {
 }
 
 async function openTv(page: Page): Promise<void> {
+  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), filmGameId);
   await page.goto('/tv?sim=1');
   await page.locator('app-game-component').waitFor({ state: 'attached', timeout: 30_000 });
   await page.waitForFunction(() => {
@@ -89,6 +142,10 @@ async function mountFilm(page: Page, count: number): Promise<void> {
     component.phase?.set('IDLE');
     component.showLeaderboardQuick?.set(false);
     component.isShowingLeaderboard?.set(false);
+    // La coda del round resta fuori anche nella partita propria: qui si misura
+    // il film, non ciò che la serata farebbe dopo un round chiuso.
+    component.startScheduledBonus = () => false;
+    component.roundManager.shouldShowLeaderboard = () => null;
     ng.applyChanges(host);
 
     const names = Array.from({ length: total }, (_, index) =>
