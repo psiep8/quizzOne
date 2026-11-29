@@ -286,7 +286,7 @@ pannello della TV avanza, è il telefono che perde la scena.
 `app-blackjack .bj-wrap` non visibile entro 45 s dopo il refresh. Da riprodurre
 prima di toccarlo: nessuna causa dimostrata.
 
-### Musica N-07 — **stato dell'indagine**
+### Musica N-07 — **il telefono non lascia più la manca allo snapshot**
 
 Due sintomi diversi, stessa famiglia dei bonus: la scena vive nella TV e il
 telefono la ricostruisce dagli annunci.
@@ -303,7 +303,28 @@ telefono la ricostruisce dagli annunci.
 Lo spec ora raccoglie `pageerror` e i `console.error` della TV e, se il ledger
 non avanza o il tasto non c'è, stampa ledger, fase, ascolto, `phase`, `paused`,
 bonus, timer e stato del socket più il testo del telefono, invece di un timeout
-muto. **Prossimo passo:** usare quel dump su una corsa che riproduce il difetto
-(`--repeat-each` sulla musica basta: 1 rosso su 3) e correggere la ripresa dello
-stato Musica in `remote.component.ts` (`if (type === 'MUSIC')` in
-`applySnapshot`), con test unitario.
+muto. Una corsa `--repeat-each=3` non ha riprodotto il difetto (**3 passati in
+7,1 minuti**), quindi la causa è quella che il dump precedente mostrava, non
+un'altra da aspettare.
+
+**Causa del pulsante sparito.** Il testo del telefono (`ROUND 1/40` +
+`🔔 PRENOTATI!`) è la schermata di **Indovina chi**, non quella di base: quel
+`🔔` esiste solo nel caso `IMAGE_BLUR` del template. Il tipo arriva dai soli
+`SHOW_QUESTION`/`START_VOTING` — che la TV, in manca 4, non ha mandato — oppure
+dallo snapshot del server. Ed era lo snapshot: `applySnapshot` prendeva la
+scena Musica solo se `type === 'MUSIC'`, cioè solo se la scaletta del backend
+era Musica; quando il server rispondeva con il proprio gioco dello stesso round
+(`IMAGE_BLUR`, `roundIndex` 0) il telefono cadeva in
+`onStartVoting(type, …, {resumed: true})` e adottava un gioco che la TV non
+stava giocando, con la manca ancora aperta. Stessa famiglia di M-01: una
+fotografia del server che si sovrappone alla scena guidata dalla TV.
+
+**Fix.** `fix(remote)`: una manca in scena (`questionType() === 'MUSIC'`,
+`roundActive`, non chiusa) resta finché lo snapshot non parla di un round
+successivo (`roundIndex + 1 > roundNumber`, letto **prima** che lo snapshot
+lo sovrascriva). Dentro lo stesso round la fase la detta solo `MUSIC_PHASE`,
+come già diceva il commento del ramo Musica; a chiudere la manca è l'annuncio
+della TV. Test: «un riallineamento non sostituisce la manca di Musica col
+gioco del server», che verifica anche il rientro su un round nuovo — unit
+**148/148**. Il primo sintomo (ledger fermo a `3/5`) non si è ripresentato in
+questa corsa (3/3 verdi): resta da osservare, non ha una causa dimostrata.
