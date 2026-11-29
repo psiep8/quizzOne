@@ -510,3 +510,58 @@ nelle corse precedenti, e da soli tornano verdi subito dopo (**2 passati in
 
 Playwright conta anche **1 non eseguito**: il log non dice quale, e `--list`
 conferma 30 test in 8 file.
+
+### Blackjack — **sostituito dal Sette e Mezzo: dove vive ancora e cosa togliere**
+
+Verifica del 29/11 sul flusso vero: scaletta, regia, bonus automatici, canale WS.
+
+**Non è raggiungibile in serata.** La scaletta dei 40 round (`ACT_DECKS`) non ha
+`BLACKJACK`, e il test lo fissa: `round-manager.service.spec.ts` si aspetta `0`
+occorrenze e «keep Black Jack out of the deck». Il pannello regia ha solo
+`BONUS SETTE E MEZZO` (`admin.component.html`), non più `BONUS BLACKJACK`. E i
+bonus automatici non lo prevedono: `BonusType` ha cinque voci, con
+`SETTE_E_MEZZO` al posto del blackjack, quindi `planBonusSlots` non può più
+sorteggiarlo.
+
+**Dove vive ancora.** Solo fuori dalla serata:
+
+- `SIMULATION_DECK` (`round-manager.service.ts`) elenca ancora `BLACKJACK`
+  all'indice 10: con `?sim=1` la TV lo avvia all'undicesimo «AVANTI». È l'unico
+  percorso che lo raggiunge, ed è quello che percorrono gli E2E quando scorrono
+  la scaletta ridotta.
+- `BlackjackMode` è ancora nella factory (`game-mode-factory.service.ts`), con i
+  suoi `case 'BLACKJACK'` in TV (`game.component.ts` e `.html`) e il ramo
+  `BLACKJACK` del backend (`PartyGameService`, `GameType.BLACKJACK`).
+- `BlackjackBonus` (`features/bonus/blackjack/`) non è importata da nessuno:
+  resta solo il suo spec. `scripts/checks/screens.mjs` la cita ancora come
+  `BONUS_BLACKJACK`.
+- Documentazione ferma: `docs/PANNELLO-ADMIN.md` descrive ancora il pulsante
+  `BONUS BLACKJACK` fra i cinque bonus (righe 64 e 157).
+
+**Cosa togliere, in ordine di sicurezza.**
+
+1. `BlackjackBonus` + il suo spec + la voce `BONUS_BLACKJACK` di
+   `scripts/checks/screens.mjs`: nessun altro riferimento.
+2. `'BLACKJACK'` da `SIMULATION_DECK` e da `public/sim-rounds.html` (replica la
+   stessa scaletta): da lì in poi la modalità non è più avviabile da nessuna
+   parte.
+3. Con la modalità fuori dal flusso: `blackjack.mode.ts` +
+   `blackjack-restore.spec.ts`, la voce nella factory, i `case 'BLACKJACK'` di
+   `game.component.ts`/`.html`, `GameModeType.BLACKJACK`, le esclusioni
+   `Exclude<GameModeType, 'BLACKJACK'>` (punteggi, durate, manuale, demo),
+   `bed-map`/`audio-catalog` (`gioco-blackjack`), `tv-timing`,
+   `round-recap-model`, le liste `DEMO_TYPES` degli E2E e i rami `BLACKJACK` di
+   `scripts/sim/*` e del backend.
+
+**Cosa non togliere.** `blackjack.component.ts` e `blackjack-rules.ts` sono il
+tavolo del **Sette e Mezzo** (il bonus li usa nel suo template), e le azioni WS
+`BLACKJACK_STATE`/`BLACKJACK_ACTION`, il blob `blackjack-hand`, il checkpoint
+`blackjackState` e `applyBlackjackState` sul telefono sono il canale del Sette e
+Mezzo. `blackjack-refresh.spec.ts` è il refresh TV del **bonus Sette e Mezzo**,
+non del blackjack.
+
+**Perché non c'è l'E2E del refresh in modalità Blackjack.** Sarebbe la prova di
+un percorso che si sta togliendo: l'unico modo di arrivarci è la scaletta della
+simulazione. Se invece la modalità resta come banco di prova, la prova da
+scrivere è: `?sim=1`, dieci «AVANTI» fino a `BLACKJACK`, mano aperta, refresh
+TV, `sceneStartedAt` uguale nel checkpoint prima e dopo — oggi manca.
