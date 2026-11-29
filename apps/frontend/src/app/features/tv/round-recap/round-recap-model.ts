@@ -57,7 +57,6 @@ export const RECAP_GAMES = [
   'TIME_BUZZER',
   'TENNIS_BATTLE',
   'BOMBA',
-  'BLACKJACK',
 ] as const;
 
 export interface RecapRow {

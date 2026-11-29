@@ -85,7 +85,6 @@ const ROUND_STATE_ACTIONS: Partial<Record<GameModeType, WsAction>> = {
   TENNIS_BATTLE: WsAction.TENNIS_BATTLE_STATE,
   ULTIMA_SPIAGGIA: WsAction.ULTIMA_SPIAGGIA_STATE,
   AZZARDO: WsAction.AZZARDO_STATE,
-  BLACKJACK: WsAction.BLACKJACK_STATE,
   BIGLIE: WsAction.BIGLIE_STATE,
 };
 
@@ -2059,7 +2058,6 @@ export class GameComponent implements OnInit, OnDestroy {
         return this.pickCategoryName();
       case 'TIME_BUZZER':
       case 'AZZARDO':
-      case 'BLACKJACK':
       case 'BOMBA':
       case 'SPEED_RUSH':
       case 'TENNIS_BATTLE':
@@ -2128,8 +2126,6 @@ export class GameComponent implements OnInit, OnDestroy {
         return 'ULTIMA SPIAGGIA';
       case 'AZZARDO':
         return 'AZZARDO';
-      case 'BLACKJACK':
-        return 'BLACK JACK';
       case 'BIGLIE':
         return 'BIGLIE';
       case 'BOMBA':
@@ -3347,11 +3343,10 @@ export class GameComponent implements OnInit, OnDestroy {
     const checkpoint = snapshot?.tvCheckpoint;
     const mode = String(checkpoint?.mode ?? '');
     const resume = checkpoint?.state && mode.startsWith('BONUS_') ? checkpoint.state : null;
-    // Il Sette e Mezzo non usa il checkpoint TV: riprende la mano del server.
-    // Il blob è condiviso con il blackjack, che ora dichiara `type: 'BLACKJACK'`:
-    // una mano di blackjack non deve riaprire il bonus del Sette e Mezzo.
+    // Il Sette e Mezzo non usa il checkpoint TV: riprende la mano del server
+    // (il blob `blackjack-hand` è solo sua, la modalità blackjack non esiste più).
     const savedHand = snapshot?.blackjackState ?? null;
-    const blackjackHand = savedHand && String(savedHand.type ?? '') !== 'BLACKJACK' ? savedHand : null;
+    const blackjackHand = savedHand;
 
     let type: BonusType | null = null;
     if (this.serverBonus?.status === 'STARTED'
@@ -3871,8 +3866,6 @@ export class GameComponent implements OnInit, OnDestroy {
         return 'La TV mostra solo livello scelto ed esito, non le risposte';
       case 'AZZARDO':
         return "La TV svela il valore e l'opzione che paga";
-      case 'BLACKJACK':
-        return 'Mani e banco svelati in TV a ogni tavolo';
       case 'BOMBA':
         return 'Tabellone e bombe in TV; ogni telefono sceglie una casella';
       case 'TENNIS_BATTLE':
@@ -4254,7 +4247,6 @@ export class GameComponent implements OnInit, OnDestroy {
       // Timeline ha le carte nel payload, Blackjack la mano sul server e gli
       // altri giochi un checkpoint TV della stessa modalità del round.
       resumable: (type === 'TIMELINE' && !!this.recoveredPayload)
-        || (type === 'BLACKJACK' && !!snapshot?.blackjackState)
         // Speed Rush tiene le corsie sul server: non serve un checkpoint in TV.
         || type === 'SPEED_RUSH'
         || this.recoveredTvCheckpoint?.type === type,

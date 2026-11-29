@@ -94,9 +94,4 @@ describe('regole dei punteggi', () => {
       expect(rule.wrong.startsWith('0')).toBe(true);
     }
   });
-
-  it('il Blackjack non ha più una voce nei punteggi di gioco', () => {
-    expect('BLACKJACK' in SCORING_RULES).toBe(false);
-    expect(scoringRuleFor('BONUS_SETTE_E_MEZZO')?.correct).toContain('premio del bar');
-  });
 });

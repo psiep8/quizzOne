@@ -1,4 +1,4 @@
-import { BlackjackPhase } from './blackjack.mode';
+import { BlackjackPhase } from './blackjack-rules';
 import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BANCO_REGOLA, isBust as isSetteBust, isMatta } from '../sette-e-mezzo/sette-e-mezzo-rules';

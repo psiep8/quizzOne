@@ -129,7 +129,7 @@ function scenesFor(copy: DemoCopy, rule: ScoringRule): DemoScene[] {
   ];
 }
 
-const GAME_COPY: Record<Exclude<GameModeType, 'BLACKJACK'>, DemoCopy> = {
+const GAME_COPY: Record<GameModeType, DemoCopy> = {
   QUIZ: {
     title: 'QUIZ',
     icon: '🧠',
@@ -553,7 +553,7 @@ const scripts: Record<string, DemoScript> = {
 };
 
 for (const type of scheduledModes()) {
-  scripts[type] = makeGameScript(type, GAME_COPY[type as Exclude<GameModeType, 'BLACKJACK'>]);
+  scripts[type] = makeGameScript(type, GAME_COPY[type]);
 }
 
 for (const type of BONUS_TYPES) {

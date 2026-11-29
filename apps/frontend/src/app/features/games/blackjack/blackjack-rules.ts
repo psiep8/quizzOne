@@ -9,6 +9,14 @@
 
 export type BlackjackOutcome = 'WIN' | 'PUSH' | 'BLACKJACK' | 'BUST' | 'LOSE';
 
+/** Fasi del tavolo: le usa il componente del Sette e Mezzo (e la TV). */
+export const BlackjackPhase = {
+  DECIDE: 'DECIDE',
+  REVEAL: 'REVEAL',
+  FINALE: 'FINALE',
+} as const;
+export type BlackjackPhase = (typeof BlackjackPhase)[keyof typeof BlackjackPhase];
+
 /** Tre round: la TV fa il banco una volta per ogni giocatore. */
 export const BLACKJACK_ROUNDS = 3;
 

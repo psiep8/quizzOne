@@ -94,7 +94,7 @@ export const BONUS_KARAOKE_BUZZ_SECONDS = 30;
 /** Finestra di scelta dei bonus, in secondi. */
 export const BONUS_CHOICE_SECONDS = 10;
 
-export const SCORING_RULES: Record<Exclude<GameModeType, 'BLACKJACK'>, ScoringRule> = {
+export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
   QUIZ: {
     correct: 'fino a +1000 in 3 manches',
     wrong: `−quota × tempo rimasto (fino a −1000 nel round)`,

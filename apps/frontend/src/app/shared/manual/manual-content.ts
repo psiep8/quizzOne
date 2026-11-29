@@ -80,7 +80,7 @@ interface EntryCopy {
   tip: string;
 }
 
-const GAME_COPY: Record<Exclude<GameModeType, 'BLACKJACK'>, EntryCopy> = {
+const GAME_COPY: Record<GameModeType, EntryCopy> = {
   QUIZ: {
     name: 'QUIZ',
     icon: '🧠',
@@ -327,7 +327,7 @@ export const MANUAL_GAMES: readonly ManualGame[] = scheduledModes().map((type) =
   key: type,
   occurrences: occurrencesOf(type),
   scoring: ruleFor(type),
-  ...GAME_COPY[type as Exclude<GameModeType, 'BLACKJACK'>],
+  ...GAME_COPY[type],
 }));
 
 export const MANUAL_BONUSES: readonly ManualBonus[] = BONUS_TYPES.map((type) => {

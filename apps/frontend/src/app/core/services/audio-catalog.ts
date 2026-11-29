@@ -450,7 +450,6 @@ export const AUDIO_EVENT_FOR_METHOD = {
 /** Tipi di bonus che hanno un richiamo d'ingresso proprio. */
 export const BONUS_ENTRANCE_TYPES = [
   'KARAOKE',
-  'BLACKJACK',
   'CASINO_FIVE',
   'CAVALLO',
   'CASINO_NUMBER',

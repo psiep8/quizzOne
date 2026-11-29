@@ -23,7 +23,7 @@ import { ULTIMA_SPIAGGIA_ROUND_SECONDS } from '../../features/games/ultima-spiag
  * <p>Conta il tempo di gioco: intro, classifiche e bonus restano fuori, perché
  * non sono tempi di round e dipendono dalla regia.</p>
  */
-const ROUND_SECONDS: Record<Exclude<GameModeType, 'BOMBA' | 'BLACKJACK'>, number> = {
+const ROUND_SECONDS: Record<Exclude<GameModeType, 'BOMBA'>, number> = {
   QUIZ: QUIZ_ROUND_SECONDS,
   MUSIC: MUSIC_ROUND_SECONDS,
   IMAGE_BLUR: GAME_TIMINGS.IMAGE_BLUR.manches * GAME_TIMINGS.IMAGE_BLUR.seconds,
@@ -50,7 +50,6 @@ export const GAME_LABEL: Record<GameModeType, string> = {
   TENNIS_BATTLE: 'Tennis Battle',
   ULTIMA_SPIAGGIA: 'Ultima spiaggia',
   AZZARDO: 'Azzardo',
-  BLACKJACK: 'Black Jack',
   ARENA: 'Arena Battle Royale',
   SPEED_RUSH: 'Speed Rush',
   BIGLIE: 'Biglie',
@@ -62,7 +61,6 @@ export const GAME_LABEL: Record<GameModeType, string> = {
  */
 export function roundSeconds(mode: GameModeType, teams: number): number {
   if (mode === 'BOMBA') return Math.max(1, Math.round(teams)) * BOMBA_TURN_SECONDS;
-  // Il Black Jack non è nella scaletta: resta solo come bonus.
   return ROUND_SECONDS[mode as keyof typeof ROUND_SECONDS] ?? 0;
 }
 
@@ -93,7 +91,6 @@ export interface TimingRow {
 
 export function roundTimingRows(): TimingRow[] {
   return (Object.keys(GAME_LABEL) as GameModeType[])
-    .filter((mode) => mode !== 'BLACKJACK')
     .map((mode) => ({
       mode,
       label: GAME_LABEL[mode],

@@ -188,7 +188,6 @@ describe('RoundManagerService', () => {
     expect(types.filter((type) => type === 'ARENA')).toHaveLength(2);
     expect(types.filter((type) => type === 'BOMBA')).toHaveLength(2);
     expect(types.filter((type) => type === 'IMAGE_BLUR')).toHaveLength(3);
-    expect(types.filter((type) => type === 'BLACKJACK')).toHaveLength(0);
     expect(types.filter((type) => type === 'BIGLIE')).toHaveLength(4);
     expect(types.filter((type) => type === 'TIMELINE')).toHaveLength(3);
     expect(types.filter((type) => type === 'WHEEL_OF_FORTUNE')).toHaveLength(2);
@@ -198,7 +197,7 @@ describe('RoundManagerService', () => {
     expect(types.filter((type) => type === 'ULTIMA_SPIAGGIA')).toHaveLength(5);
   });
 
-  it('should play the four Biglie races as separate rounds and keep Black Jack out of the deck', () => {
+  it('should play the four Biglie races as separate rounds', () => {
     const types: GameModeType[] = [];
     for (let i = 0; i < 40; i++) types.push(service.startNewRound());
 
@@ -210,7 +209,6 @@ describe('RoundManagerService', () => {
     for (let i = 1; i < races.length; i++) {
       expect(races[i] - races[i - 1]).toBeGreaterThan(1);
     }
-    expect(types).not.toContain('BLACKJACK');
   });
 
   it('should track how many times each mode has been played', () => {

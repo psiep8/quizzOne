@@ -152,7 +152,6 @@ export const QUESTION_GAMES = [
   'TIMELINE',
   'ULTIMA_SPIAGGIA',
   'AZZARDO',
-  'BLACKJACK',
 ] as const;
 
 export function stageFor(type: string, question: string, optionCount: number): StageStep[] {

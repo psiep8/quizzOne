@@ -16,7 +16,6 @@ import { SpeedRushMode } from '../../features/games/speed-rush/speed-rush.mode';
 import { TennisBattleMode } from '../../features/games/tennis-battle/tennis-battle.mode';
 import { UltimaSpiaggiaMode } from '../../features/games/ultima-spiaggia/ultima-spiaggia.mode';
 import { AzzardoMode } from '../../features/games/azzardo/azzardo.mode';
-import { BlackjackMode } from '../../features/games/blackjack/blackjack.mode';
 import { BiglieMode } from '../../features/games/biglie/biglie.mode';
 
 type ModeFactory = (config: GameModeConfig) => IGameMode;
@@ -44,7 +43,6 @@ export class GameModeService {
     TENNIS_BATTLE: (config) => this.withConfig(new TennisBattleMode(), config),
     ULTIMA_SPIAGGIA: (config) => this.withConfig(new UltimaSpiaggiaMode(), config),
     AZZARDO: (config) => this.withConfig(new AzzardoMode(), config),
-    BLACKJACK: (config) => this.withConfig(new BlackjackMode(), config),
     BIGLIE: (config) => this.withConfig(new BiglieMode(), config),
   };
 

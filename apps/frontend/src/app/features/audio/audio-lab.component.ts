@@ -39,7 +39,6 @@ const GAME_NAMES: Record<GameModeType, string> = {
   TENNIS_BATTLE: 'Tennis',
   ULTIMA_SPIAGGIA: 'Ultima spiaggia',
   AZZARDO: 'Azzardo',
-  BLACKJACK: 'Blackjack',
   BIGLIE: 'Biglie',
 };
 

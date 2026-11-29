@@ -62,7 +62,6 @@ const PLANNED: Partial<Record<GameModeType, string>> = {
   TIMELINE: 'loop/gioco-timeline.m4a',
   ULTIMA_SPIAGGIA: 'loop/gioco-ultima-spiaggia.m4a',
   AZZARDO: 'loop/gioco-azzardo.m4a',
-  BLACKJACK: 'loop/gioco-blackjack.m4a',
 };
 
 /** Fra i venti ma fuori dalla scaletta: il rotolamento e il finale di serata. */

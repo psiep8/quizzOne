@@ -116,7 +116,6 @@ describe('Mappa dei sottofondi — giochi', () => {
     expect(bedForGame('BIGLIE')?.id).toBe('gioco-biglie');
 
     expect(bedForGame('AZZARDO')?.id).toBe('gioco-azzardo');
-    expect(bedForGame('BLACKJACK')?.id).toBe('gioco-blackjack');
 
     expect(bedForGame('TIMELINE')?.id).toBe('gioco-timeline');
     expect(bedForGame('ULTIMA_SPIAGGIA')?.id).toBe('gioco-ultima-spiaggia');

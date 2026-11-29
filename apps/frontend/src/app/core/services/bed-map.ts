@@ -87,7 +87,6 @@ export const GAME_BEDS: Record<GameModeType, GameBed> = {
   TENNIS_BATTLE: BED_LOOPS['gioco-tennis'],
   BIGLIE: BED_LOOPS['gioco-biglie'],
   AZZARDO: BED_LOOPS['gioco-azzardo'],
-  BLACKJACK: BED_LOOPS['gioco-blackjack'],
 };
 
 /** Giochi che suonano senza sottofondo: le canzoni hanno il loro brano. */
