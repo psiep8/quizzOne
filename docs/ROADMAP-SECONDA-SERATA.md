@@ -328,3 +328,34 @@ della TV. Test: «un riallineamento non sostituisce la manca di Musica col
 gioco del server», che verifica anche il rientro su un round nuovo — unit
 **148/148**. Il primo sintomo (ledger fermo a `3/5`) non si è ripresentato in
 questa corsa (3/3 verdi): resta da osservare, non ha una causa dimostrata.
+
+### Suite E2E piena del 29/11, seconda corsa — **23 passati, 5 rossi, nessuno nella classifica**
+
+49,2 minuti, un worker, macchina fra `load` 5,7 e 9,2. I tre rossi che contavano
+sono verdi: `classifica-film` (nessuna partita ereditata), `blackjack-refresh` e
+`musica-5-manche` con il fix del telefono. I cinque rossi, con quello che dice
+il dump:
+
+- **`ingressi` N-10 «Musica isolata» — budget aperto, carico.**
+  `framesOver50`: atteso 0, misurato 1. Un frame oltre 50 ms; N-10 resta aperto
+  apposta.
+- **`liste-squadre` 14 squadre — non è layout.** «squadre sovrapposte nella
+  lobby (2/9)». Da solo il file fa **5 passati in 6,0 minuti**; nello stesso
+  tratto il log ha `ws proxy … EPIPE/ECONNRESET`, e il controllo legge i
+  `boundingBox` mentre i telefoni stanno riconnettendosi alle animazioni.
+- **`riepilogo` N-11 matrice — la pausa non è mai arrivata al server.** Dopo
+  ESC il `paused` non torna `false` in 20 s; la TV a schermo dice «Un altro
+  schermo TV è collegato a questa partita», «0 squadre collegate», 7
+  riconnessioni. Il foglio e la matrice non c'entrano.
+- **`sette-mezzo` M-01/M-02 — mano chiusa sul telefono, tavolo a metà.** 600 s.
+  Telefono «LA TUA MANO · SBALLATO · TREDICI CARTA · STAI» con STAI spento,
+  server `DECIDE`, TV `SETTE_E_MEZZO` attivo, telefono con **3 riconnessioni**:
+  il telefono tiene una mano già chiusa mentre il tavolo aspetta la decisione.
+  Da riprodurre: nessuna causa dimostrata, e va tenuto distinto dal fix M-01
+  (quello regge, qui il difetto è lo stato vecchio che resta a schermo).
+- **`tv-telefoni` N-03 manche 3 — `PLAYER_PRENOTATO` senza round.**
+  `.buzz-button` «element(s) not found», telefono su `ROUND 3/14` con «Qualcuno
+  si è prenotato! · Attendi…»: la prenotazione della manche 2 viaggia senza
+  round né manca e, arrivando dopo l'annuncio della 3, spegne il tasto appena
+  riarmato. Stessa famiglia del ledger Musica, lato Indovina chi: **non
+  corretto qui**, serve il round nel messaggio (o la manca) per scartarla.
