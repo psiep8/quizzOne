@@ -960,6 +960,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
         case 'ROUND_ENDED':
         case 'REVEAL':
+          // Il bonus Sette e Mezzo vive fuori dai round backend: la chiusura
+          // del QUIZ precedente, recapitata in ritardo o riletta dal backlog
+          // di `/sync` a ogni riconnessione, non deve spegnere la mano aperta
+          // né il suo STAI. La mano la chiude la TV con FINALE, la scena con
+          // BONUS_ENDED (stessa famiglia delle guardie su SHOW_QUESTION).
+          if (this.setteEMezzoBonusInPlay()) break;
           this.roundClosed.set(true);
           this.roundDeadlineAt.set(0);
           this.endQuizCheck();

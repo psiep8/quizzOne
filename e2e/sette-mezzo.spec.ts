@@ -312,6 +312,27 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       expect(await countCards('.bj-side.bank', '.back'), 'banco coperto').toBe(1);
       expect(await cardImages('.bj-side.bank'), 'nessuna carta del banco scoperta').toHaveLength(0);
 
+      // Il telefono del tavolo si ricarica a mano aperta: rientrando rilegge
+      // il backlog di `/sync`, che contiene il `ROUND_ENDED` del QUIZ chiuso
+      // prima del bonus. Quell'evento non deve spegnere la mano che la TV ha
+      // appena ripubblicato (né il suo STAI).
+      const phoneScene = () => own.evaluate(() => {
+        const cmp: any = (window as any).ng?.getComponent(document.querySelector('app-remote-component'));
+        const hand = cmp?.blackjackState?.();
+        return `${hand?.phase ?? '—'}/${hand?.currentTable ?? '—'}`;
+      }).catch(() => '—');
+      await own.reload();
+      await expect.poll(phoneScene, {
+        timeout: 60_000,
+        message: 'telefono ricaricato a mano aperta: deve ritrovare DECIDE col proprio tavolo',
+      }).toBe(`DECIDE/${ownName}`);
+      // Il rientro è appena avvenuto: un evento arretrato del round chiuso non
+      // deve richiudere la mano nei secondi successivi.
+      await own.waitForTimeout(2_000);
+      const standAfterReload = own.getByRole('button', { name: 'STAI' });
+      await expect(standAfterReload, 'STAI spento dopo il rientro del telefono')
+        .toBeEnabled({ timeout: 20_000 });
+
       // STAI dal telefono del tavolo: la mano non ha timer, aspetta lui. Il
       // pulsante può essere ancora disabilitato (`inputReady`), quindi si
       // riprova finché il server non dice REVEAL.

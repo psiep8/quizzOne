@@ -391,3 +391,41 @@ manche corrente, poi una prenotazione del round precedente — e controlla che i
 pulsante resti premibile dove deve. E2E `tv-telefoni --grep N-03`: **1 passato
 in 2,8 minuti**. Quello spec era già verde in 3 corse su 4 prima del fix,
 quindi la prova è il test unitario, non la corsa.
+
+### Mano stale del Sette e Mezzo — **la chiusura del round non spegne più la mano**
+
+**Causa.** Il case `ROUND_ENDED`/`REVEAL` di `remote.component.ts` chiudeva la
+scena senza guardare il bonus: azzerava `roundClosed`, `blackjackState` e
+`blackjackStand` anche con la mano del Sette e Mezzo aperta. Il bonus vive
+**fuori** dai round backend, quindi la chiusura del QUIZ precedente — recapitata
+in ritardo sul WebSocket o riletta dal backlog di `/sync` a ogni riconnessione
+del telefono — spegneva la mano che la TV aveva appena ripubblicato: telefono su
+«ROUND FINITO · In attesa della prossima sfida», nessun `.casino-stand`, mentre
+TV e server erano in `DECIDE`. È il rosso `sette-mezzo` della seconda suite
+piena (telefono su «SBALLATO» con STAI spento, 3 riconnessioni), e si vede
+netto con un refresh del telefono a metà mano: un rientro su due perdeva la
+mano, l'altro la ritrovava — dipende dall'ordine di arrivo degli eventi.
+
+Il percorso «tavolo N chiuso, poi tavolo N+1 in `DECIDE`» invece è sano, e ora
+lo dice un test: `applyBlackjackState` riarma `blackjackStand` quando cambia la
+chiave `phase:index:currentTable`, e tra due tavoli cambia sempre `index`.
+
+**Fix.** Guardia in testa al case con `setteEMezzoBonusInPlay()`: mentre una
+mano è in scena (`DECIDE`/`REVEAL`), `ROUND_ENDED`/`REVEAL` non toccano più lo
+stato del telefono. La mano la chiude la TV con `FINALE`, la scena con
+`BONUS_ENDED`; è la stessa famiglia delle guardie già presenti su
+`SHOW_QUESTION`/`START_VOTING`.
+
+**Cosa resta aperto.** `applyBlackjackState` non confronta ancora `phase` e
+`index`: uno stato più vecchio può sostituire quello a schermo. Oggi non c'è
+modo di correggerlo dallo snapshot — sui telefoni il backend azzera
+`blackjackState` apposta (carta coperta e mazzo ordinato restano alla regia) — e
+`applyServerSnapshot` esce subito quando il bonus è in scena: il recupero del
+telefono dipende dal republish della TV.
+
+**Verifica.** Unit `remote.component.spec.ts`: «M-01: la chiusura del QUIZ
+precedente non spegne la mano del Sette e Mezzo aperta» (mano `DECIDE` su Anna,
+poi `ROUND_ENDED` di tipo `QUIZ`: `roundClosed` resta falso, `roundActive` vero e
+la mano resta `DECIDE` con lo STAI premibile) e «M-01: il tavolo N+1 in `DECIDE`
+riarma STAI dopo la mano chiusa del tavolo N», che fissa il percorso sano.
+E2E `sette-mezzo.spec.ts` con il probe del refresh del telefono a metà mano.

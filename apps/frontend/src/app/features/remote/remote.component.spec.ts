@@ -1549,6 +1549,94 @@ describe('RemoteComponent', () => {
     expect(component.inputReady()).toBe(true);
   });
 
+  it('M-01: il tavolo N+1 in DECIDE riarma STAI dopo la mano chiusa del tavolo N', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+
+    const standButton = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('.casino-stand');
+    const table = (over: Record<string, unknown>) => ({
+      type: 'SETTE_E_MEZZO',
+      total: 4,
+      stake: 0,
+      target: 7.5,
+      bank: { cards: [], total: null, hidden: true },
+      rows: [],
+      ...over,
+    });
+
+    // Tavolo 1: tocca ad Anna, che decide di stare.
+    ws.status$.next({
+      action: 'BLACKJACK_STATE',
+      state: table({
+        phase: 'DECIDE', index: 1, currentTable: 'Anna',
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5,
+      }),
+    });
+    fixture.detectChanges();
+    expect(standButton()?.disabled).toBe(false);
+    component.blackjackAct('STAND');
+    fixture.detectChanges();
+    expect(standButton()?.disabled).toBe(true);
+
+    // La mano si chiude sullo sballo: il banco resta coperto.
+    ws.status$.next({
+      action: 'BLACKJACK_STATE',
+      state: table({
+        phase: 'REVEAL', index: 1, currentTable: 'Anna', choice: 'STAND',
+        cards: ['5-COPPE', 'DUE-SPADE', 'SEI-BASTONI'], handTotal: 13,
+        result: { outcome: 'BUST', points: 0, round: 1, handTotal: 13, bankTotal: null },
+      }),
+    });
+    fixture.detectChanges();
+    expect(String(fixture.nativeElement.textContent)).toContain('SBALLATO');
+
+    // Tavolo 2: la TV ripassa la mano ad Anna con una mano nuova.
+    ws.status$.next({
+      action: 'BLACKJACK_STATE',
+      state: table({
+        phase: 'DECIDE', index: 2, currentTable: 'Anna',
+        cards: ['RE-COPPE', 'ASSO-DENARI'], handTotal: 5.5,
+      }),
+    });
+    fixture.detectChanges();
+
+    const stand = standButton();
+    expect(stand, 'STAI non è a schermo: il telefono è rimasto sulla mano chiusa').not.toBeNull();
+    expect(stand?.disabled, 'STAI è spento sulla mano nuova del tavolo 2').toBe(false);
+    expect(String(fixture.nativeElement.textContent)).toContain('CINQUE E MEZZO');
+  });
+
+  it('M-01: la chiusura del QUIZ precedente non spegne la mano del Sette e Mezzo aperta', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    ws.status$.next({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase: 'DECIDE', index: 1, total: 4, currentTable: 'Anna',
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, bank: { cards: [], total: null, hidden: true },
+      },
+    });
+    fixture.detectChanges();
+    const stand = () => fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
+    expect(stand()?.disabled).toBe(false);
+
+    // La chiusura del QUIZ precedente arriva dal backlog del server mentre la
+    // mano è aperta (refresh o riconnessione del telefono): il bonus vive fuori
+    // dai round, non la chiude lei.
+    ws.status$.next({ action: 'ROUND_ENDED', type: 'QUIZ' });
+    fixture.detectChanges();
+
+    expect(component.roundClosed()).toBe(false);
+    expect(component.roundActive()).toBe(true);
+    expect(component.blackjackState()?.phase).toBe('DECIDE');
+    expect(stand()?.disabled).toBe(false);
+  });
+
   it('un riallineamento non sostituisce la manca di Musica col gioco del server', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
