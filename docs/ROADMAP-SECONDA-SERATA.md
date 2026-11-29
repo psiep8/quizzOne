@@ -248,3 +248,62 @@ ordine, presenze e i segnali dei telefoni invece di un timeout muto.
 
 **Esito.** `musica-5-manche` + `sette-mezzo` insieme (l'ordine della suite che
 lo rompeva): **2 passati in 6,7 minuti**. Da solo: verde in 2,5 minuti.
+
+### Suite E2E piena del 29/11 — **22 passati, 8 rossi: sette di isolamento, uno di carico**
+
+Corsa intera su macchina scarica all'avvio (`load 0.08`, 4,3 GB liberi), un
+worker, 53,5 minuti. Otto rossi, di cui **sei identici** (`classifica-film`, 2,0
+minuti esatti ciascuno), uno di timeout sotto picco e uno nella Musica.
+
+**`classifica-film` ×6 — non è prodotto né carico: è la partita lasciata dagli
+altri spec.** La TV adotta sempre la serata attiva del server (`fetchActiveGameId`
+in `ngOnInit`), quindi le sei corse si agganciavano alla partita di
+`blackjack-refresh` e ne ereditavano il seguito. Il trace della pagina è
+esplicito: `[BONUS] startBonus {type: SETTE_E_MEZZO, gameId: 2}` — il bonus della
+corsa precedente riprende la scena, smonta il film e il test resta ad aspettare
+cinque timbri che nessuno disegnerà più (snapshot a schermo: lobby, «0 squadre
+collegate», «Versione stato: 3 · Riconnessioni: 1»). Da solo il file passava
+perché non c'era nessun seguito da ereditare.
+**Fix.** `test(e2e)`: il file crea una partita propria nel `beforeAll` (token
+della lobby, `POST /games`) e la rende attiva prima di aprire la TV; la coda del
+round (`startScheduledBonus`, `shouldShowLeaderboard`) resta neutralizzata come
+in `riepilogo.spec.ts`. Nessuna misura di layout toccata. **Verifica:**
+`blackjack-refresh` + `classifica-film` → **6 passati in 7,1 minuti** (prima 6 ×
+2,0 minuti di timeout).
+
+**`ingressi` «la card di Biglie non cambia altezza» — carico.** `Test timeout of
+300000ms`, fermo su `intro.click({force:true})` che non riesce nemmeno a
+risolvere `.intro-screen`. Nello stesso momento la macchina aveva **21 processi
+Chromium, 6,8 GB su 7,9 usati, 1,6 GB di swap e load 23–26**: le altre quattro
+corse di `ingressi` (compresa quella da 9,2 minuti) sono passate. Non è una
+regressione di prodotto.
+
+**`musica-5-manche` — il ledger non è (solo) del ledger.** Vedi sotto: il
+pannello della TV avanza, è il telefono che perde la scena.
+
+**`blackjack-refresh` N-06 — da tenere d'occhio.** Nella corsa piena è verde
+(47 s); in una corsa fredda di due soli file è morto su
+`app-blackjack .bj-wrap` non visibile entro 45 s dopo il refresh. Da riprodurre
+prima di toccarlo: nessuna causa dimostrata.
+
+### Musica N-07 — **stato dell'indagine**
+
+Due sintomi diversi, stessa famiglia dei bonus: la scena vive nella TV e il
+telefono la ricostruisce dagli annunci.
+
+1. **Ledger fermo a `3/5`** (`manca 4 annunciata`, 30 s): visto nella suite
+   piena e in una corsa a due file. In altre due corse lo stesso passo passa.
+2. **Pulsante assente sul telefono** (`prenotazione della manca 4`,
+   `.buzz-button.music-theme` «element(s) not found», 45 s): qui la manca 4 è
+   annunciata (`4/5` sul ledger) e la TV è avanti, ma il telefono è tornato al
+   remote generico — a schermo solo `ROUND 1/40` e `🔔 PRENOTATI!`. È lo stesso
+   difetto di M-01 sul lato telefono: uno snapshot/riallineamento che non conosce
+   la scena Musica la sostituisce con quella di base.
+
+Lo spec ora raccoglie `pageerror` e i `console.error` della TV e, se il ledger
+non avanza o il tasto non c'è, stampa ledger, fase, ascolto, `phase`, `paused`,
+bonus, timer e stato del socket più il testo del telefono, invece di un timeout
+muto. **Prossimo passo:** usare quel dump su una corsa che riproduce il difetto
+(`--repeat-each` sulla musica basta: 1 rosso su 3) e correggere la ripresa dello
+stato Musica in `remote.component.ts` (`if (type === 'MUSIC')` in
+`applySnapshot`), con test unitario.
