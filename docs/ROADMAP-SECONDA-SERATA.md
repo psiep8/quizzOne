@@ -189,3 +189,37 @@ config, anche quando non c'è nessun test da eseguire: succedeva con il gruppo
 annotazione che evita l'avvio del banco: l'unico modo è togliere il file dalla
 raccolta (`testIgnore`) o non lanciare Playwright. In `npm run test:e2e` il
 costo non esiste comunque, perché gli altri sette spec hanno bisogno del banco.
+
+### N-03 il PRENOTATI restava spento dopo la scadenza del Quiz — **Risolto**
+
+**Causa.** La barra del Quiz arma `quizTimeUp` quando la manche arriva a zero e
+nessuno lo riportava giù: `inputReady()` è `… && !quizTimeUp()`, quindi dopo un
+Quiz scaduto **ogni** round di **ogni** gioco nasceva con i pulsanti spenti —
+PRENOTATI di Indovina chi, caselle del Cavallo, carte del Sette e Mezzo. Il
+timer della barra restava armato sulla vecchia scadenza e spegneva il gioco
+anche se il flag fosse stato riazzerato una volta sola.
+
+**Fix.** `fix(remote)` `1395df16`: ogni round che non è Quiz chiude la scadenza
+del Quiz (flag, timer, barra) in `onStartVoting`. Test: «N-03: la scadenza del
+Quiz non spegne i pulsanti del gioco dopo» in `remote.component.spec.ts`
+(146/146 verdi). E2E `tv-telefoni` › «N-03: Indovina chi riarma il pulsante in
+tutte e tre le manche»: **verde** in 3.2 minuti.
+
+### N-06 refresh del bonus a metà mano — **Risolto nello spec (causa: pulsante che non esiste)**
+
+**Causa.** `blackjack-refresh.spec.ts` premeva `BONUS BLACKJACK`, ma il pannello
+regia non ha più quel pulsante: lo slot del bonus è il Sette e Mezzo
+(`BonusType` non contiene `BLACKJACK`). `locator.click` aspetta il pulsante per
+tutti i 180 s del timeout: il test moriva per timeout, non per un difetto del
+prodotto.
+
+**Fix.** `fix(e2e)` `e5582321`: lo spec usa `BONUS SETTE E MEZZO` con un tetto
+sul click (10 s) dentro il solito tentativo, apre la TV con `sim=1&mano=telefono`
+(la mano non scade e il refresh la trova aperta) e confronta le carte come
+`src` delle immagini, non come testo. **Verde** in 1.3 minuti.
+
+**Cosa resta rosso (cause note).** `ingressi` N-10 (`framesOver50` = 2, budget
+di resa: il test deve restare rosso finché non scende) e `sette-mezzo` M-01/M-02
+nella suite intera (nessun telefono mostra `.casino-hand-total` entro 60 s),
+che da solo passa: il prossimo passo è capire cosa cambia quando la suite gira
+con 30 test e cinque contesti per spec sullo stesso host.
