@@ -140,7 +140,11 @@ async function setup(
 // chiuso in coda.
 //
 test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
-  test.describe.configure({ timeout: 300_000 });
+  // La corsa da sola sta nei tre minuti. Nella suite intera, con la macchina
+  // a load 8, ogni attesa tocca il suo massimo (rullo 90 s, bonus 60 s, mano
+  // 60 s, STAI 92 s, esito 60 s) e i cinque minuti non bastano: il budget è
+  // per la macchina carica, non per le asserzioni, che restano identiche.
+  test.describe.configure({ timeout: 600_000 });
 
   let bootstrapToken = '';
 
@@ -207,21 +211,27 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       await expect(bonus.locator('.bj-title')).toContainText('DEVE BATTERVI');
       await expect(bonus.locator('.bj-side.bank .bj-label')).toContainText('CHIAMA FINO A BATTERVI');
 
-      const readState = () => tv.evaluate(async (id) => {
-        const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
-        const response = await fetch(`/games/${id}/sync`, {
-          headers: { 'X-Session-Token': token },
-        });
-        const body = await response.json();
-        return body.snapshot?.blackjackState ?? null;
-      }, gameId);
+      // Un `evaluate` su una pagina TV appesantita può restare appeso e
+      // mangiarsi il budget del test: la lettura scade, il chiamante riprova
+      // (o fallisce con il suo messaggio), l'asserzione non cambia.
+      const readState = () => Promise.race([
+        tv.evaluate(async (id) => {
+          const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+          const response = await fetch(`/games/${id}/sync`, {
+            headers: { 'X-Session-Token': token },
+          });
+          const body = await response.json();
+          return body.snapshot?.blackjackState ?? null;
+        }, gameId),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 5_000)),
+      ]);
 
       // Il tavolo al banco lo dice il telefono che riceve la mano: il totale
       // compare solo sul telefono del tavolo chiamato. Così non conta l'ordine
       // di arrivo né quello che la regia ha già consumato.
       const names = ['Uno', 'Due', 'Tre', 'Quattro'];
       let own = phones[0];
-      await expect.poll(async () => {
+      const handOnAPhone = async () => {
         for (const phone of phones) {
           if (await phone.locator('.casino-hand-total').isVisible().catch(() => false)) {
             own = phone;
@@ -229,7 +239,51 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
           }
         }
         return false;
-      }, { timeout: 60_000 }).toBe(true);
+      };
+      try {
+        await expect.poll(handOnAPhone, { timeout: 60_000 }).toBe(true);
+      } catch (error) {
+        // Se nessun telefono riceve la mano il test deve dire perché: il bonus
+        // con l'ordine vuoto va dritto in `finale()`, senza tavoli da chiamare.
+        const state = await readState().catch(() => null);
+        const debug = await table.innerText().catch(() => '');
+        const tvDebug = await tv.locator('.bonus-debug').innerText().catch(() => '');
+        const phoneSignals = await Promise.all(phones.map((phone) => phone.evaluate(() => {
+          const cmp: any = (window as any).ng?.getComponent(document.querySelector('app-remote-component'));
+          if (!cmp) return 'componente non trovato';
+          const hand = cmp.blackjackState?.();
+          return [
+            `nome=${cmp.nickname?.() ?? '—'}`,
+            `tipo=${cmp.questionType?.() ?? '—'}`,
+            `stato=${cmp.gameState?.() ?? '—'}`,
+            `mano=${hand ? `${hand.phase}/${hand.currentTable ?? '—'}` : 'nessuna'}`,
+            `roundAttivo=${cmp.roundActive?.()} chiuso=${cmp.roundClosed?.()}`,
+            `inputPronto=${cmp.inputReady?.()}`,
+          ].join(' ');
+        }).catch((err) => `lettura fallita: ${err}`)));
+        const presence = await tv.evaluate(async (id) => {
+          const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+          const response = await fetch(`/games/${id}/diagnostics`, {
+            headers: { 'X-Session-Token': token },
+          }).catch(() => null);
+          const body: any = await response?.json().catch(() => null);
+          return Array.isArray(body?.presence)
+            ? body.presence.map((row: any) => `${row.role}:${row.playerName ?? ''}:${row.connected}`)
+            : `presence=${JSON.stringify(body?.presence ?? null)}`;
+        }, gameId).catch((err) => `diagnostica non letta: ${err}`);
+        throw new Error([
+          'nessun telefono ha ricevuto la mano in 60 s',
+          `tavolo chiamato: ${state?.currentTable ?? '—'}`,
+          `fase: ${state?.phase ?? '—'}`,
+          `ordine: ${JSON.stringify(state?.order ?? null)}`,
+          `mano: ${JSON.stringify(state?.hand ?? null)}`,
+          `presenze: ${JSON.stringify(presence)}`,
+          `telefoni:\n${phoneSignals.map((row, index) => `  ${index + 1}. ${row}`).join('\n')}`,
+          `bonus in TV: ${debug.replace(/\s+/g, ' ').slice(0, 120)}`,
+          `diagnostica TV: ${tvDebug.replace(/\s+/g, ' ').slice(0, 200)}`,
+          `errore: ${error}`,
+        ].join('\n'));
+      }
       const seat = phones.indexOf(own);
       expect(seat, 'telefono col tavolo al banco').toBeGreaterThanOrEqual(0);
       const ownName = names[seat];
@@ -263,12 +317,27 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       // riprova finché il server non dice REVEAL.
       const stand = own.getByRole('button', { name: 'STAI' });
       const revealed = async () => ['REVEAL', 'FINALE'].includes(String((await readState())?.phase ?? ''));
+      const phoneBadge = () => own.locator('.conn-badge').getAttribute('title').catch(() => null);
+      const attempts: string[] = [];
       for (let attempt = 0; attempt < 4 && !(await revealed()); attempt += 1) {
+        const enabled = await stand.isEnabled().catch(() => false);
         await expect(stand).toBeEnabled({ timeout: 15_000 }).catch(() => undefined);
         await stand.click({ force: true }).catch(() => undefined);
-        await expect.poll(async () => (await readState())?.phase, { timeout: 8_000 })
+        const phaseAfter = await expect.poll(async () => (await readState())?.phase, { timeout: 8_000 })
           .toBe('REVEAL')
-          .catch(() => undefined);
+          .catch(async () => String((await readState().catch(() => null))?.phase ?? 'letto-male'));
+        attempts.push(`#${attempt + 1} STAI abilitato=${enabled} fase=${phaseAfter ?? 'REVEAL'}`);
+      }
+      if (!(await revealed())) {
+        const phoneText = await own.locator('.bj-remote, .bonus-remote').innerText().catch(() => '');
+        throw new Error([
+          'la mano non si chiude sullo STAI',
+          `tentativi: ${attempts.join(' | ')}`,
+          `fase server: ${String((await readState().catch(() => null))?.phase ?? '—')}`,
+          `badge telefono: ${await phoneBadge()}`,
+          `scena telefono: ${phoneText.replace(/\s+/g, ' ').slice(0, 200)}`,
+          `diagnostica TV: ${(await tv.locator('.bonus-debug').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160)}`,
+        ].join('\n'));
       }
       expect((await readState())?.phase, 'la mano si chiude sullo STAI').toBe('REVEAL');
 
