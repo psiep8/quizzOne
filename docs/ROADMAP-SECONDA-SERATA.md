@@ -457,6 +457,7 @@ FINALE si apre anche con index ripartito da 1». Con la guardia spenta i primi
 due sono rossi (153/155), quindi guidano davvero il comportamento.
 E2E `sette-mezzo.spec.ts` con il probe del refresh del telefono a metà mano: due
 corse verdi dopo il fix della scadenza.
+
 ### Suite E2E piena del 29/11, terza corsa — **27 passati, 2 rossi fuori da M-01**
 
 43,7 minuti, un worker. Il bersaglio è verde: **`sette-mezzo` M-01/M-02 passa
