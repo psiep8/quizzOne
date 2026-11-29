@@ -357,5 +357,37 @@ il dump:
   `.buzz-button` «element(s) not found», telefono su `ROUND 3/14` con «Qualcuno
   si è prenotato! · Attendi…»: la prenotazione della manche 2 viaggia senza
   round né manca e, arrivando dopo l'annuncio della 3, spegne il tasto appena
-  riarmato. Stessa famiglia del ledger Musica, lato Indovina chi: **non
-  corretto qui**, serve il round nel messaggio (o la manca) per scartarla.
+  riarmato. Stessa famiglia del ledger Musica, lato Indovina chi: corretto
+  subito dopo, vedi N-03 qui sotto.
+
+### N-03 — **la prenotazione porta il round e la manca**
+
+**Causa.** `onPlayerBuzz` mandava `PLAYER_PRENOTATO` con nome, tipo, punti e
+soluzione, ma senza dire a quale manca appartenesse. Il backend lo rilancia
+dentro il round — che resta aperto per tutte e tre le manche — e il telefono
+faceva quello che il messaggio diceva: chi non era il prenotato andava in
+`WAITING_FOR_OTHER`, cioè «Qualcuno si è prenotato! · Attendi…». La prenotazione
+della manche 2 consegnata dopo il via della 3 spegneva quindi il tasto appena
+riarmato, e restava spenta per il resto della manca: è il rosso di
+`tv-telefoni` N-03, telefono sull'header già a `ROUND 3/14` e nessun
+`.buzz-button` a schermo.
+
+**Fix.** Su due lati, perché il difetto sta nell'identità del messaggio:
+
+- **TV:** `PLAYER_PRENOTATO` viaggia con `round` e `manche`, presi da
+  `getDisplayData()`, che tutte le modalità a prenotazione hanno (Indovina chi,
+  Ruota, Musica).
+- **telefono:** `prenotatoBelongsToScene()` scarta la prenotazione di un altro
+  round o di un'altra manca. La manca a schermo è `sceneManche`, tenuta da
+  `SHOW_QUESTION`/`START_VOTING` e da `MUSIC_PHASE`, quindi vale anche per i
+  giochi che il telefono ricostruisce da sé. Chi ha già prenotato nella manca
+  corrente vede il proprio blocco come prima; i messaggi senza identità (TV
+  vecchie) restano validi come prima.
+
+**Verifica.** Unit `remote.component.spec.ts` + `game.component.spec.ts`:
+**304/304**, con un test che riproduce l'ordine reale — via della manca 2,
+prenotazione della 1 di un'altra squadra, poi la propria, poi quella della
+manche corrente, poi una prenotazione del round precedente — e controlla che il
+pulsante resti premibile dove deve. E2E `tv-telefoni --grep N-03`: **1 passato
+in 2,8 minuti**. Quello spec era già verde in 3 corse su 4 prima del fix,
+quindi la prova è il test unitario, non la corsa.
