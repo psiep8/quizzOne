@@ -61,7 +61,7 @@ pannello admin e in TV, nei momenti previsti dal gioco.
 | **♻️ RIAVVIA BONUS** | Riavvia il bonus in corso senza toccare la classifica. Compare con `?debug=1`. | Per provare il Cavallo o recuperare un bonus bloccato. |
 | **↺ RIVEDI INTRO** | Riporta in TV la presentazione iniziale. | Per ripetere le regole all'inizio della serata. |
 | **🎄 NATALE ON / OFF** | Attiva o spegne il tema natalizio. | Solo per scelta estetica. Non cambia i punti. |
-| **🎤 BONUS KARAOKE** · **🎰 CASINO 5 MANCHE** · **🃏 BONUS BLACKJACK** · **🐎 BONUS CAVALLO** · **🎯 CASINO NUMERO SECCO** | Avvia il bonus dell’atto. Nel Karaoke, quando un tavolo prenota il microfono, qui compaiono i pulsanti **CORRETTO** e **SBAGLIATO** del pannello KARAOKE · VERDETTO. | La TV lo apre da sola in un round interno dell’atto; qui serve solo per lanciarlo a mano. |
+| **🎤 BONUS KARAOKE** · **🃏 BONUS SETTE E MEZZO** · **🎰 CASINO 5 MANCHE** · **🐎 BONUS CAVALLO** · **🎯 CASINO NUMERO SECCO** | Avvia il bonus dell’atto. Nel Karaoke, quando un tavolo prenota il microfono, qui compaiono i pulsanti **CORRETTO** e **SBAGLIATO** del pannello KARAOKE · VERDETTO. | La TV lo apre da sola in un round interno dell’atto; qui serve solo per lanciarlo a mano. |
 | **✖️ CHIUDI BONUS** | Chiude il bonus in corso. | Per uscire da un bonus. |
 
 > Avanzamento manuale: usa **PARTI** oppure il tasto **AVANTI** in TV. Entrambi fanno
@@ -154,7 +154,7 @@ squadra protesta.
 
 1. Un bonus per atto parte **da solo in un round interno** (2, 3, 5, 6 o 7), mai in apertura né in chiusura: non consuma un round.
 2. Chiuso il bonus, la TV mostra il riepilogo per **otto secondi**, poi dieci di conto alla rovescia: in tutto diciotto secondi prima di ripartire da sola dal round successivo.
-3. **🎰 BONUS CASINO**, **🃏 BONUS BLACKJACK** e **🐎 BONUS CAVALLO** servono solo a lanciarlo a mano; **✖️ CHIUDI BONUS** chiude prima quello in corso e porta allo stesso riepilogo.
+3. **🎰 BONUS CASINO**, **🃏 BONUS SETTE E MEZZO** e **🐎 BONUS CAVALLO** servono solo a lanciarlo a mano; **✖️ CHIUDI BONUS** chiude prima quello in corso e porta allo stesso riepilogo.
 4. Classifica **rapida** dopo i round 4, 12, 20, 28 e 36; **dettagliata** dopo 8, 16, 24, 32 e 40. Premi **🏆 MOSTRA CLASSIFICA** solo per anticiparla.
 
 Fra un round e l'altro l'avanzamento resta manuale: **▶️ PARTI** (o **AVANTI** in TV).

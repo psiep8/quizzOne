@@ -570,5 +570,9 @@ TV, `sceneStartedAt` uguale nel checkpoint prima e dopo — oggi manca.
 via `BONUS_BLACKJACK` da `scripts/checks/screens.mjs`, via `BLACKJACK` da
 `SIMULATION_DECK` e da `public/sim-rounds.html`, con il test della scaletta
 ridotta aggiornato (`PLAYABLE_TYPES` senza Blackjack, nomi dei bonus riportati a
-quelli veri). Resta il punto 3: `BlackjackMode`, la factory, i `case` in TV, il
-ramo backend e le liste di contorno.
+quelli veri). **Punto 3 fatto** nello stesso giro: via `BlackjackMode` e il suo
+spec, la voce nella factory, i `case 'BLACKJACK'` di TV, `GameModeType.BLACKJACK`,
+le esclusioni `Exclude<…>`, i sottofondi, `tv-timing`, `round-recap`, le
+`DEMO_TYPES` degli E2E e i rami backend (`GameType`, `PartyGameService`, il
+tetto finestra di `GameStateService`). Il tavolo (`blackjack.component`),
+`blackjack-rules` e il canale `BLACKJACK_STATE` restano: sono del Sette e Mezzo.
