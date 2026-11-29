@@ -14,11 +14,10 @@ const PLAYABLE_TYPES: GameModeType[] = [
   'TIME_BUZZER',
   'ULTIMA_SPIAGGIA',
   'AZZARDO',
-  'BLACKJACK',
   'BIGLIE',
 ];
 
-const REALTIME_TYPES: GameModeType[] = ['BOMBA', 'ARENA', 'SPEED_RUSH', 'TENNIS_BATTLE', 'BLACKJACK', 'BIGLIE'];
+const REALTIME_TYPES: GameModeType[] = ['BOMBA', 'ARENA', 'SPEED_RUSH', 'TENNIS_BATTLE', 'BIGLIE'];
 
 describe('RoundManagerService', () => {
   let service: RoundManagerService;
@@ -127,9 +126,9 @@ describe('RoundManagerService', () => {
 
   it('plays each bonus inside its act, at the round drawn for that act', () => {
     const expected: string[] = [
-      'CASINO_COLOR',
-      'BLACKJACK',
-      'CASINO_DOZEN',
+      'KARAOKE',
+      'SETTE_E_MEZZO',
+      'CASINO_FIVE',
       'CAVALLO',
       'CASINO_NUMBER',
     ];

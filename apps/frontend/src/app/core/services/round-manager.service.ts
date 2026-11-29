@@ -41,7 +41,6 @@ const SIMULATION_DECK: GameModeType[] = [
   'TENNIS_BATTLE',
   'ULTIMA_SPIAGGIA',
   'AZZARDO',
-  'BLACKJACK',
   'ARENA',
   'SPEED_RUSH',
   'BIGLIE',

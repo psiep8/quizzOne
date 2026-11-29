@@ -565,3 +565,10 @@ un percorso che si sta togliendo: l'unico modo di arrivarci è la scaletta della
 simulazione. Se invece la modalità resta come banco di prova, la prova da
 scrivere è: `?sim=1`, dieci «AVANTI» fino a `BLACKJACK`, mano aperta, refresh
 TV, `sceneStartedAt` uguale nel checkpoint prima e dopo — oggi manca.
+
+**Fatto (29/11).** Punti 1 e 2 eseguiti: via `BlackjackBonus` e il suo spec,
+via `BONUS_BLACKJACK` da `scripts/checks/screens.mjs`, via `BLACKJACK` da
+`SIMULATION_DECK` e da `public/sim-rounds.html`, con il test della scaletta
+ridotta aggiornato (`PLAYABLE_TYPES` senza Blackjack, nomi dei bonus riportati a
+quelli veri). Resta il punto 3: `BlackjackMode`, la factory, i `case` in TV, il
+ramo backend e le liste di contorno.
