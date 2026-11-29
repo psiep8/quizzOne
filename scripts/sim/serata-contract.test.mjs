@@ -9,7 +9,7 @@ import {
 
 const FIVE_BONUSES = [
   'KARAOKE',
-  'BLACKJACK',
+  'SETTE_E_MEZZO',
   'CASINO_FIVE',
   'CAVALLO',
   'CASINO_NUMBER',

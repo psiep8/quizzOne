@@ -82,14 +82,14 @@ async function openRound(type) {
  * whitelist TV_ACTIONS, l'interceptor lo rifiuta e chiude la sessione (1002).
  */
 const BONUS_CON_STATO_SUL_TELEFONO = new Set([
-  'KARAOKE', 'CASINO_FIVE', 'CASINO_NUMBER', 'BLACKJACK', 'CAVALLO', 'BIGLIE',
+  'KARAOKE', 'CASINO_FIVE', 'CASINO_NUMBER', 'SETTE_E_MEZZO', 'CAVALLO', 'BIGLIE',
 ]);
 
 function bonusState(type) {
   if (type === 'KARAOKE') return { manche: 1, phase: 'STEAL', secondsLeft: 30, micPlayer: null, blocked: [] };
   if (type === 'CASINO_FIVE') return { manche: 1, phase: 'PICK', options: ['NERO', 'ROSSO'] };
   if (type === 'CASINO_NUMBER') return { manche: 1, phase: 'PICK', options: Array.from({ length: 37 }, (_, index) => String(index)) };
-  if (type === 'BLACKJACK') return { phase: 'BET' };
+  if (type === 'SETTE_E_MEZZO') return { type: 'SETTE_E_MEZZO', phase: 'DECIDE' };
   if (type === 'CAVALLO') return { phase: 'CATEGORY', categories: ['Cinema'], question: null };
   if (type === 'BIGLIE') {
     return { marbles: Array.from({ length: PLAYER_COUNT }, (_, index) => ({ id: `m${index + 1}`, owner: null })) };
@@ -150,7 +150,7 @@ async function onStatus(message) {
     await closeRound();
     log(`bonus: ${type}`);
     if (BONUS_CON_STATO_SUL_TELEFONO.has(type)) {
-      const action = type === 'BLACKJACK' ? 'BLACKJACK_STATE'
+      const action = type === 'SETTE_E_MEZZO' ? 'BLACKJACK_STATE'
         : type.startsWith('CASINO') ? 'CASINO_STATE'
         : `${type}_STATE`;
       broadcast({ action, state: bonusState(type) });

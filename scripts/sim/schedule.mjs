@@ -1,7 +1,7 @@
 /**
  * Scalette della simulazione, condivise da `full-match.mjs` e `tv-pilot.mjs`.
  *
- * `esercitazione` è la lista corta (13 round, uno per gioco) usata per le prove
+ * `esercitazione` è la lista corta (12 round, uno per gioco) usata per le prove
  * rapide. `serata` è la scaletta vera di `shared/schedule.ts` (`ACT_DECKS`):
  * 40 round, cinque atti, due Arena, cinque Ultima spiaggia.
  *
@@ -10,7 +10,7 @@
 export const ROUNDS_ESERCITAZIONE = [
   'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE',
   'TIME_BUZZER', 'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA',
-  'AZZARDO', 'BLACKJACK', 'ARENA', 'SPEED_RUSH',
+  'AZZARDO', 'ARENA', 'SPEED_RUSH',
 ];
 
 export const ROUNDS_SERATA = [
@@ -24,11 +24,11 @@ export const ROUNDS_SERATA = [
 /** Contratto della serata: se cambia la scaletta, la simulazione non parte. */
 export const EXPECTED_SERATA_ROUNDS = 40;
 export const BONUSES_SERATA = [
-  'KARAOKE', 'BLACKJACK', 'CASINO_FIVE', 'CAVALLO', 'CASINO_NUMBER',
+  'KARAOKE', 'SETTE_E_MEZZO', 'CASINO_FIVE', 'CAVALLO', 'CASINO_NUMBER',
 ];
 // Elenco indipendente: se BONUSES_SERATA perde un bonus, il confronto fallisce.
 const EXPECTED_BONUSES = [
-  'KARAOKE', 'BLACKJACK', 'CASINO_FIVE', 'CAVALLO', 'CASINO_NUMBER',
+  'KARAOKE', 'SETTE_E_MEZZO', 'CASINO_FIVE', 'CAVALLO', 'CASINO_NUMBER',
 ];
 
 /**

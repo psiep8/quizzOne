@@ -235,16 +235,6 @@ async function roundAzzardo(state, clients) {
   }, 'rejected');
 }
 
-async function roundBlackjack(state, clients) {
-  for (let wave = 0; wave < 6; wave += 1) {
-    await Promise.all(TEAMS.map((name) =>
-      stompAction('blackjack-action', clients[name], {
-        action: 'BLACKJACK_ACTION', playerName: name, kind: wave % 2 === 0 ? 'HIT' : 'STAND',
-      })));
-    await sleep(1800);
-  }
-}
-
 async function roundBiglie(state, clients) {
   // Il componente Biglie vero genera le biglie sul client TV; il pilota
   // headless ne pubblica otto, una per tavolo, così i telefoni possono
@@ -369,9 +359,14 @@ async function bonusCasino(state, clients) {
     })));
 }
 
-async function bonusBlackjack(state, clients) {
+/**
+ * Sette e Mezzo: le mani le detta la TV, un tavolo per volta. Il pilota manda
+ * una scelta per ogni squadra come farebbe la sala; quelle fuori turno la TV le
+ * ignora, e le mani che nessuno chiude scadono da sole col timer del tavolo.
+ */
+async function bonusSetteMezzo(state, clients) {
   await Promise.all(TEAMS.map((name) =>
-    stompAction('blackjack-bonus', clients[name], {
+    stompAction('sette-mezzo-bonus', clients[name], {
       action: 'BLACKJACK_ACTION', playerName: name, kind: Math.random() < 0.5 ? 'HIT' : 'STAND',
     })));
 }
@@ -460,7 +455,6 @@ async function run() {
     TENNIS_BATTLE: () => roundTennis(state, clients),
     ULTIMA_SPIAGGIA: () => roundUltima(state, clients),
     AZZARDO: () => roundAzzardo(state, clients),
-    BLACKJACK: () => roundBlackjack(state, clients),
     BIGLIE: () => roundBiglie(state, clients),
     ARENA: () => roundArena(state, clients),
     SPEED_RUSH: () => roundSpeedRush(state, clients),
@@ -509,7 +503,7 @@ async function run() {
     try {
       if (type === 'KARAOKE') await bonusKaraoke(state, clients);
       if (type === 'CASINO_FIVE' || type === 'CASINO_NUMBER') await bonusCasino(state, clients);
-      if (type === 'BLACKJACK') await bonusBlackjack(state, clients);
+      if (type === 'SETTE_E_MEZZO') await bonusSetteMezzo(state, clients);
       if (type === 'BASKET') await bonusBasket(state, clients);
       if (type === 'CAVALLO') await bonusCavallo(state, clients);
       if (type === 'BIGLIE') await bonusBiglie(state, clients);

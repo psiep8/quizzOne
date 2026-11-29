@@ -4,7 +4,7 @@
  *
  * Uso:
  *   node scripts/sim/match.mjs setup   # crea partita/sessioni e stampa l'URL
- *   node scripts/sim/match.mjs run     # 13 round + 4 bonus
+ *   node scripts/sim/match.mjs run     # 12 round + 4 bonus
  *
  * Non stampa mai CONTROL_SECRET. I token di sessione finiscono nell'URL della
  * pagina di prova: è una simulazione locale, non una configurazione da pub.
@@ -19,7 +19,7 @@ const TEAMS = ['Anna', 'Bruno', 'Carla', 'Dario'];
 const ROUNDS = [
   'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE',
   'TIME_BUZZER', 'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA',
-  'AZZARDO', 'BLACKJACK', 'ARENA', 'SPEED_RUSH',
+  'AZZARDO', 'ARENA', 'SPEED_RUSH',
 ];
 const ROUND_MS = Number(process.env.ROUND_MS || 10500);
 const BONUS_MS = Number(process.env.BONUS_MS || 9000);
