@@ -35,6 +35,12 @@ export interface BlackjackSnapshot {
    * una mano del bonus poteva rientrare su un tavolo di blackjack (e viceversa).
    */
   type: 'BLACKJACK';
+  /**
+   * Identità della scena (ms): cambia a ogni partita e resta la stessa nella
+   * ripresa della TV, così il telefono non confonde una ripartenza con un
+   * pacchetto vecchio. Assente nei salvataggi precedenti a questo campo.
+   */
+  sceneStartedAt?: number;
   players: string[];
   deck: string[];
   bankCards: string[];
@@ -103,6 +109,7 @@ export class BlackjackMode extends GameModeBase {
   private result = signal<BlackjackResult | null>(null);
 
   private finished = false;
+  private sceneStartedAt = Date.now();
   private clock?: ReturnType<typeof setInterval>;
 
   /**
@@ -122,6 +129,7 @@ export class BlackjackMode extends GameModeBase {
     // `activePlayers` arriva dopo `initialize`: si rilegge qui, come la Azzardo.
     this.players = [...(this.config.activePlayers ?? [])];
     this.resetRound();
+    this.sceneStartedAt = Date.now();
 
     await this.runPreGameSequence(3000);
     this.startHand(0);
@@ -347,6 +355,7 @@ export class BlackjackMode extends GameModeBase {
   snapshot(): BlackjackSnapshot {
     return {
       type: 'BLACKJACK',
+      sceneStartedAt: this.sceneStartedAt,
       players: [...this.players],
       deck: [...this.deck],
       bankCards: [...this.bankCards],
@@ -374,6 +383,8 @@ export class BlackjackMode extends GameModeBase {
     if (String((saved as any).type ?? '') === 'SETTE_E_MEZZO') return;
 
     this.clearClock();
+    const savedScene = Number(saved.sceneStartedAt);
+    if (Number.isFinite(savedScene) && savedScene > 0) this.sceneStartedAt = savedScene;
     this.players = [...saved.players];
     this.deck = [...saved.deck];
     this.bankCards = [...saved.bankCards];
@@ -444,6 +455,7 @@ export class BlackjackMode extends GameModeBase {
       // La TV sceglie la veste dal tipo: senza questo campo un tavolo di
       // blackjack si presenta come Sette e Mezzo (e si prende la regola sbagliata).
       type: 'BLACKJACK',
+      sceneStartedAt: this.sceneStartedAt,
       phase: this.phase(),
       secondsLeft: this.secondsLeft(),
       round: this.round(),

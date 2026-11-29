@@ -127,6 +127,11 @@ export class BlackjackBonus implements OnInit, OnDestroy {
   private pausedReady = false;
   private readonly pause = new TvPause();
   private destroyed = false;
+  /**
+   * Identità della scena: cambia a ogni bonus e resta la stessa nella ripresa
+   * della TV, così il telefono riconosce una ripartenza senza euristiche.
+   */
+  private sceneStartedAt = Date.now();
 
   ngOnInit(): void {
     this.pausedReady = true;
@@ -150,6 +155,9 @@ export class BlackjackBonus implements OnInit, OnDestroy {
       ? state.order.map((name: any) => String(name).trim()).filter((name: string) => name.length > 0)
       : [];
     if (order.length) this.order = order;
+
+    const savedScene = Number(state?.sceneStartedAt);
+    if (Number.isFinite(savedScene) && savedScene > 0) this.sceneStartedAt = savedScene;
 
     this.index = this.clampIndex(Number(state?.index));
     this.deck = this.cardsOf(state?.deck);
@@ -351,6 +359,7 @@ export class BlackjackBonus implements OnInit, OnDestroy {
   ): void {
     const playerTotal = handTotal(this.hand);
     this.display.set({
+      sceneStartedAt: this.sceneStartedAt,
       phase,
       index: Math.min(this.index + 1, this.order.length),
       total: this.order.length,
@@ -386,6 +395,7 @@ export class BlackjackBonus implements OnInit, OnDestroy {
       bank: [...this.bank],
       rows: this.rows.map((row) => ({ ...row })),
       handPoints: this.handPoints,
+      sceneStartedAt: this.sceneStartedAt,
       phase: display?.phase ?? 'DECIDE',
       choice: display?.choice ?? null,
       result: display?.result ?? null,

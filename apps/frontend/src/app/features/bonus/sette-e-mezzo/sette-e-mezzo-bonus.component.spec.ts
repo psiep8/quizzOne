@@ -65,6 +65,37 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     fixture.destroy();
   });
 
+  it('la mano porta un identificativo di scena e la ripresa lo conserva', () => {
+    const saved = {
+      order: ['Bruno', 'Anna'],
+      index: 0,
+      deck: ['2-SPADE', '3-SPADE'],
+      hand: ['5-COPPE', '2-DENARI'],
+      bank: ['4-BASTONI', '3-COPPE'],
+      rows: [
+        { playerName: 'Bruno', status: 'ACTIVE', points: 0 },
+        { playerName: 'Anna', status: 'WAITING', points: 0 },
+      ],
+      phase: 'DECIDE',
+      choice: null,
+      result: null,
+      secondsLeft: 10,
+      savedAt: Date.now(),
+    };
+
+    // Scena nuova: l'id nasce con la mano e viaggia verso TV e telefoni.
+    const fresh = mount(saved);
+    const id = fresh.component.display()?.sceneStartedAt;
+    expect(typeof id).toBe('number');
+    expect(id).toBeGreaterThan(0);
+    fresh.fixture.destroy();
+
+    // Ripresa dopo un refresh della TV: la scena è la stessa, e l'id pure.
+    const resumed = mount({ ...saved, sceneStartedAt: 1700000000123 });
+    expect(resumed.component.display()?.sceneStartedAt).toBe(1700000000123);
+    resumed.fixture.destroy();
+  });
+
   it('con la mano pilotata nessun timer chiude la sfida', () => {
     vi.useFakeTimers();
     const { component, fixture } = mount(null, true);

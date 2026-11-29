@@ -447,11 +447,20 @@ schermo ha già giocato l'ultimo tavolo (`index === total`) e arriva un `DECIDE`
 da tavolo 1 — la prima mano di quella scena è chiusa da `total` mani, quindi
 non può essere un pacchetto vecchio. A scena non finita l'indice più basso
 resta scartato e, a parità di indice, resta scartata la fase che torna
-indietro: gli stati vecchi non riaprono. Resta fuori il caso in cui il telefono
-si è perso anche l'ultimo tavolo (fermo a `3` di `4`): senza un identificativo
-di scena nel messaggio, la ripartenza non si distingue da un pacchetto vecchio.
-Per chiuderlo servirebbe un `bonusId` (o lo `startedAt` della scena) dentro
-`BLACKJACK_STATE`, da TV ai telefoni.
+indietro: gli stati vecchi non riaprono.
+
+**Quinta causa, chiusa con l'identità di scena.** L'eccezione dell'ultimo
+tavolo lasciava fuori il telefono fermo a metà scena (per esempio a `3` di `4`)
+quando il bonus ripartiva: senza un identificativo, la ripartenza non si
+distingueva da un pacchetto vecchio. Ora `BLACKJACK_STATE` porta
+`sceneStartedAt` (ms), generato quando la scena nasce — bonus Sette e Mezzo,
+bonus Blackjack, modalità Blackjack — e conservato nel checkpoint, così un
+refresh della TV non cambia scena. Il telefono confronta gli id quando ci sono
+entrambi: id diverso e più vecchio → pacchetto scartato **con qualunque indice**
+(chiude anche la coda della scena prima, che poteva arrivare con un indice più
+alto); id diverso e più nuovo → mano nuova, anche se il telefono era indietro
+di due tavoli. Senza id (TV vecchie, salvataggi anteriori) restano le regole di
+indice e fase, eccezione dell'ultimo tavolo compresa.
 
 **Cosa resta aperto.** Il telefono non può ricostruire la mano dallo snapshot:
 il backend azzera `blackjackState` ai REMOTE apposta (carta coperta e mazzo
@@ -473,7 +482,13 @@ FINALE si apre anche con index ripartito da 1». Con la guardia spenta i primi
 due sono rossi (153/155), quindi guidano davvero il comportamento. La
 ripartenza senza `FINALE` ha il suo test, «M-01: una mano nuova si apre anche
 se il telefono non ha visto `FINALE`», e spegnendo l'eccezione si accende lui
-(1 rosso, 155/156).
+(1 rosso, 155/156). L'identità di scena ha i suoi: «M-01: una scena nuova si
+apre anche col telefono fermo a metà tavolo» e «M-01: un pacchetto della scena
+prima non torna anche con un indice più alto»; con il confronto spento in un
+verso o nell'altro si accende l'uno o l'altro (157/158). I produttori hanno il
+loro test: `sceneStartedAt` viaggia nello stato e resta lo stesso nella
+ripresa del bonus Sette e Mezzo, del bonus Blackjack e della modalità
+Blackjack. Suite frontend intera: **978 passati, 2 saltati**.
 E2E `sette-mezzo.spec.ts` con il probe del refresh del telefono a metà mano: due
 corse verdi dopo il fix della scadenza.
 

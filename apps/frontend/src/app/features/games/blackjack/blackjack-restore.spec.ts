@@ -96,6 +96,19 @@ describe('BlackjackMode.restore', () => {
     mode.stop();
   });
 
+  it('la scena conserva il suo identificativo nella ripresa', () => {
+    vi.useFakeTimers();
+    const mode = newMode();
+
+    mode.restore(9, { ...savedHand, sceneStartedAt: 1700000000123 });
+
+    // Stessa scena dopo il refresh della TV: l'id non cambia, così i telefoni
+    // non la scambiano per una ripartenza.
+    expect(mode.getDisplayData().sceneStartedAt).toBe(1700000000123);
+    expect(mode.snapshot().sceneStartedAt).toBe(1700000000123);
+    mode.stop();
+  });
+
   it('senza snapshot non cambia nulla', () => {
     const mode = newMode();
 

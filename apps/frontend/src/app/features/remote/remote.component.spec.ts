@@ -1768,6 +1768,58 @@ describe('RemoteComponent', () => {
     expect(stand?.disabled).toBe(false);
   });
 
+  it('M-01: una scena nuova si apre anche col telefono fermo a metà tavolo', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    const hand = (phase: string, index: number, sceneStartedAt: number) => ({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna', sceneStartedAt,
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5,
+        bank: { cards: [], total: null, hidden: true },
+      },
+    });
+    ws.status$.next(hand('DECIDE', 3, 1_000));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.index).toBe(3);
+
+    // Secondo bonus, id nuovo: il telefono non ha visto né il quarto tavolo né
+    // FINALE, ma la scena è un'altra e si apre lo stesso.
+    ws.status$.next(hand('DECIDE', 1, 2_000));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.index).toBe(1);
+    expect(component.blackjackState()?.sceneStartedAt).toBe(2_000);
+    const stand = fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
+    expect(stand?.disabled).toBe(false);
+  });
+
+  it('M-01: un pacchetto della scena prima non torna anche con un indice più alto', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    const hand = (phase: string, index: number, sceneStartedAt: number) => ({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna', sceneStartedAt,
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5,
+        bank: { cards: [], total: null, hidden: true },
+      },
+    });
+    ws.status$.next(hand('DECIDE', 1, 2_000));
+    fixture.detectChanges();
+
+    // Coda del bonus precedente recapitata tardi: indice più alto, scena
+    // vecchia. L'id dice chi vince, non l'indice.
+    ws.status$.next(hand('REVEAL', 4, 1_000));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.phase).toBe('DECIDE');
+    expect(component.blackjackState()?.index).toBe(1);
+    expect(component.blackjackState()?.sceneStartedAt).toBe(2_000);
+  });
+
   it('un riallineamento non sostituisce la manca di Musica col gioco del server', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

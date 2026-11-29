@@ -65,6 +65,36 @@ describe('BlackjackBonus — ripresa dopo un refresh della TV', () => {
     fixture.destroy();
   });
 
+  it('la mano porta un identificativo di scena e la ripresa lo conserva', () => {
+    const saved = {
+      order: ['Bruno', 'Anna'],
+      index: 1,
+      deck: ['2♠', '3♠'],
+      hand: ['A♥', 'K♥'],
+      bank: ['9♠', '7♠'],
+      rows: [
+        { playerName: 'Bruno', status: 'WIN', points: 150 },
+        { playerName: 'Anna', status: 'ACTIVE', points: 0 },
+      ],
+      handPoints: 0,
+      phase: 'DECIDE',
+      choice: null,
+      result: null,
+      secondsLeft: 10,
+      savedAt: Date.now(),
+    };
+
+    const fresh = mount(saved);
+    const id = fresh.component.display()?.sceneStartedAt;
+    expect(typeof id).toBe('number');
+    expect(id).toBeGreaterThan(0);
+    fresh.fixture.destroy();
+
+    const resumed = mount({ ...saved, sceneStartedAt: 1700000000123 });
+    expect(resumed.component.display()?.sceneStartedAt).toBe(1700000000123);
+    resumed.fixture.destroy();
+  });
+
   it('un esito già calcolato non si rigioca', () => {
     const { component, fixture } = mount({
       order: ['Bruno', 'Anna'],

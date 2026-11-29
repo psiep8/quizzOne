@@ -2384,6 +2384,20 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private isStaleBlackjackState(state: any): boolean {
     const current = this.blackjackState();
     if (!current) return false;
+
+    // Identità della scena: quando entrambe le parti la portano, il confronto
+    // non è più un'euristica. Un pacchetto della scena prima è vecchio con
+    // qualunque indice (anche più alto del nostro), e una scena dopo si apre
+    // anche se il telefono era fermo a metà tavolo e non ha visto FINALE.
+    // Senza id — messaggi vecchi o salvataggi anteriori — si ricade sulle
+    // regole di indice e fase qui sotto.
+    const shownScene = Number(current.sceneStartedAt);
+    const nextScene = Number(state.sceneStartedAt);
+    if (Number.isFinite(shownScene) && shownScene > 0
+        && Number.isFinite(nextScene) && nextScene > 0 && nextScene !== shownScene) {
+      return nextScene < shownScene;
+    }
+
     // Scene diverse (altro gioco, altro numero di tavoli, bonus già chiuso):
     // non c'è un ordine da confrontare.
     if (current.phase === 'FINALE') return false;
