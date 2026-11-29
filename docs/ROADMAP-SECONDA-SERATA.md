@@ -219,7 +219,32 @@ sul click (10 s) dentro il solito tentativo, apre la TV con `sim=1&mano=telefono
 `src` delle immagini, non come testo. **Verde** in 1.3 minuti.
 
 **Cosa resta rosso (cause note).** `ingressi` N-10 (`framesOver50` = 2, budget
-di resa: il test deve restare rosso finché non scende) e `sette-mezzo` M-01/M-02
-nella suite intera (nessun telefono mostra `.casino-hand-total` entro 60 s),
-che da solo passa: il prossimo passo è capire cosa cambia quando la suite gira
-con 30 test e cinque contesti per spec sullo stesso host.
+di resa: il test deve restare rosso finché non scende).
+
+### M-01/M-02 nella suite intera — **Risolto: la mano non è un round e il budget era corto**
+
+**Causa, misurata.** Nella suite piena le socket cadono (badge TV: «Riconnessioni:
+2», e il proxy di `ng serve` logga `ws proxy error: ECONNRESET`). A ogni
+riconnessione il telefono riallinea lo stato dal server — che un bonus non lo
+conosce — e lo snapshot («nessun round aperto», o un round nuovo) rimetteva il
+tavolo in `WAITING`, spegnendo CARTA e STAI mentre la mano era ancora a schermo.
+Il dump lo diceva chiaro: `mano=DECIDE/Quattro` su tutti e quattro i telefoni,
+ma `stato=WAITING` su tre e `inputPronto=false` sul quarto. Da solo il socket non
+cade, quindi non succedeva mai.
+
+**Fix.** `fix(remote)` `9379647b`: la mano del Sette e Mezzo è autorità finché la
+TV non la chiude con `FINALE`/`BONUS_ENDED`, anche contro uno snapshot con un
+round nuovo. `fix(tv)` `04122727`: a ogni connessione riuscita la TV ripete ai
+telefoni l'ultimo stato del bonus in scena (lo stato vive solo nella sua scheda).
+Test unitari: «un riallineamento senza round non spegne la mano del Sette e
+Mezzo» (147/147) e «se il socket torna, la TV ripete ai telefoni la mano del
+bonus aperta» (155/155).
+
+**Budget.** Restava il tempo: da solo il test sta in 2,5 minuti, con la macchina
+a load 8 ognuna delle sue attese tocca il massimo e i 300 s non bastavano. Lo
+spec ora ha 600 s (asserzioni identiche), legge `/sync` con scadenza invece di
+restare appeso a una pagina congelata, e se qualcosa non torna stampa tavolo,
+ordine, presenze e i segnali dei telefoni invece di un timeout muto.
+
+**Esito.** `musica-5-manche` + `sette-mezzo` insieme (l'ordine della suite che
+lo rompeva): **2 passati in 6,7 minuti**. Da solo: verde in 2,5 minuti.
