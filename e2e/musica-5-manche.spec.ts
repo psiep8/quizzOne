@@ -109,7 +109,7 @@ test.describe('Musica: cinque manche in un round', () => {
       )) || '';
       expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
     } finally {
-      await context.close();
+      await context.close().catch(() => undefined);
     }
   });
 
@@ -180,7 +180,7 @@ test.describe('Musica: cinque manche in un round', () => {
       // Il round dopo è Quiz: la Musica ha lasciato la scena al momento giusto.
       await expect(tv.locator('.question-area')).toBeVisible({ timeout: 120_000 });
     } finally {
-      for (const context of contexts) await context.close();
+      for (const context of contexts) await context.close().catch(() => undefined);
     }
   });
 });

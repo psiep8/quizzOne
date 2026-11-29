@@ -284,7 +284,7 @@ async function bootstrapToken(browser: Browser): Promise<string> {
     id!,
   )) || '';
   expect(token, 'token TV assente nella lobby').not.toBe('');
-  await context.close();
+  await context.close().catch(() => undefined);
   return token;
 }
 
@@ -368,7 +368,7 @@ async function measureGame(
       natural: { w: img.naturalWidth, h: img.naturalHeight },
     };
   }).catch(() => null);
-  await Promise.all([...phoneContexts.map((each) => each.close()), context.close()]);
+  await Promise.all([...phoneContexts.map((each) => each.close().catch(() => undefined)), context.close().catch(() => undefined)]);
   return { game: target.game, round: target.round, pressed, scene: type, frame, ...metrics };
 }
 
@@ -500,7 +500,7 @@ test.describe('N-10: Musica isolata', () => {
     // N-10 resta aperto: un frame oltre 50 ms non si chiude togliendo
     // l'asserzione. Il test deve restare rosso finché il budget non scende.
     expect(metrics.framesOver50).toBe(0);
-    await context.close();
+    await context.close().catch(() => undefined);
   });
 });
 
@@ -565,7 +565,7 @@ test.describe('N-10: bonus Cavallo', () => {
     await tv.waitForTimeout(MEASURE_MS);
 
     const metrics = await readMetrics(tv);
-    await context.close();
+    await context.close().catch(() => undefined);
 
     console.log(
       `N-10 CAVALLO cls=${metrics.cls} shift=${metrics.shifts} `
@@ -674,7 +674,7 @@ test.describe('N-10: rullo categorie', () => {
     }
 
     const metrics = await readMetrics(tv);
-    await Promise.all([...phoneContexts.map((each) => each.close()), context.close()]);
+    await Promise.all([...phoneContexts.map((each) => each.close().catch(() => undefined)), context.close().catch(() => undefined)]);
 
     const reel = metrics.nodes.filter((node) => node.node.includes('slot-row'));
     console.log(

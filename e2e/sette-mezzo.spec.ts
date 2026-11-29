@@ -155,7 +155,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       id!,
     )) || '';
     expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
-    await context.close();
+    await context.close().catch(() => undefined);
   });
 
   test('M-01/M-02: totale a parole, banco che chiama fino a battere, refresh TV e telefono', async ({ browser }) => {

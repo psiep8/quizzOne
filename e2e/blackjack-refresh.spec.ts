@@ -106,7 +106,8 @@ async function setup(
     tv,
     admin,
     close: async () => {
-      for (const context of contexts) await context.close();
+      // Un contesto già chiuso dal browser non deve nascondere l'errore vero.
+      for (const context of contexts) await context.close().catch(() => undefined);
     },
   };
 }
@@ -125,7 +126,7 @@ test.describe('Blackjack: refresh TV a metà mano', () => {
       id!,
     )) || '';
     expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
-    await context.close();
+    await context.close().catch(() => undefined);
   });
 
   test('N-06: la TV riprende le carte e la fase dopo un refresh', async ({ browser }) => {

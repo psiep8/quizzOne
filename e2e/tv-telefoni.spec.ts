@@ -123,7 +123,7 @@ async function setup(
     admin,
     phones,
     close: async () => {
-      await Promise.all(contexts.map((context) => context.close()));
+      await Promise.all(contexts.map((context) => context.close().catch(() => undefined)));
     },
   };
 }
@@ -143,7 +143,7 @@ test.describe.serial('TV + 3 telefoni', () => {
       id!,
     )) || '';
     expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
-    await context.close();
+    await context.close().catch(() => undefined);
   });
 
   test('N-05: dopo ROUND_ENDED i telefoni non votano più', async ({ browser }) => {
@@ -300,7 +300,7 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
       id!,
     )) || '';
     expect(token, 'token TV assente nella lobby').not.toBe('');
-    await context.close();
+    await context.close().catch(() => undefined);
   });
 
   /** La fotografia che in sala si legge dietro `?audiodebug=1`. */

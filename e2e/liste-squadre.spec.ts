@@ -124,7 +124,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
       id!,
     )) || '';
     expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
-    await context.close();
+    await context.close().catch(() => undefined);
   });
 
   for (const size of SIZES) {
@@ -235,7 +235,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
           }
         }
       } finally {
-        await Promise.all(contexts.map((context) => context.close()));
+        await Promise.all(contexts.map((context) => context.close().catch(() => undefined)));
       }
     });
   }
