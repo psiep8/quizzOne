@@ -425,12 +425,23 @@ rientrava — «ROUND FINITO», nessun STAI, con `blackjackState` ancora `DECIDE
 la mano in scena lo snapshot lascia `roundDeadlineAt` a 0: la mano non ha
 scadenza, la chiude solo la TV.
 
-**Cosa resta aperto.** `applyBlackjackState` non confronta ancora `phase` e
-`index`: uno stato più vecchio può sostituire quello a schermo. Oggi non c'è
-modo di correggerlo dallo snapshot — sui telefoni il backend azzera
-`blackjackState` apposta (carta coperta e mazzo ordinato restano alla regia) — e
-`applyServerSnapshot` esce subito quando il bonus è in scena: il recupero del
-telefono dipende dal republish della TV.
+**Terza causa, chiusa con la guardia d'identità.** `applyBlackjackState`
+accettava qualunque `BLACKJACK_STATE`: un pacchetto del tavolo precedente
+consegnato in ritardo dal radiosveglio poteva riportare indietro la mano a
+schermo, e con essa spegnere lo STAI (il tasto si riarma quando cambia la chiave
+`phase:index:currentTable`, e tornando indietro la chiave cambia). Ora lo stato
+si confronta con quello a schermo: a parità di `type` e `total`, se `index` è
+minore si scarta; a parità di `index` si scarta la fase che torna indietro
+(`REVEAL` → `DECIDE`, `FINALE` → `REVEAL`). Scene diverse non si confrontano:
+tutto si accetta quando lo schermo è in `FINALE` (la mano dopo), quando cambia
+il tipo o il numero di tavoli, e quando `index` manca — i messaggi vecchi
+restano validi come prima.
+
+**Cosa resta aperto.** Il telefono non può ricostruire la mano dallo snapshot:
+il backend azzera `blackjackState` ai REMOTE apposta (carta coperta e mazzo
+ordinato restano alla regia) e `applyServerSnapshot` esce quando il bonus è in
+scena. Il rientro continua a dipendere dal republish della TV: se la TV resta
+zitta (o è chiusa), il telefono tiene la mano che ha già in memoria.
 
 **Verifica.** Unit `remote.component.spec.ts`: «M-01: la chiusura del QUIZ
 precedente non spegne la mano del Sette e Mezzo aperta» (mano `DECIDE` su Anna,
@@ -438,5 +449,11 @@ poi `ROUND_ENDED` di tipo `QUIZ`: `roundClosed` resta falso, `roundActive` vero 
 la mano resta `DECIDE` con lo STAI premibile), «M-01: uno snapshot in ritardo
 non chiude la mano aperta con la scadenza del QUIZ» (`roundDeadlineAt` resta 0,
 il round non si chiude) e «M-01: il tavolo N+1 in `DECIDE` riarma STAI dopo la
-mano chiusa del tavolo N», che fissa il percorso sano.
-E2E `sette-mezzo.spec.ts` con il probe del refresh del telefono a metà mano.
+mano chiusa del tavolo N», che fissa il percorso sano, più la guardia
+d'identità: «M-01: uno stato del tavolo già superato non torna indietro»
+(`index` 2 a schermo, arriva la 1: resta la 2 e lo STAI resta premibile),
+«M-01: una REVEAL già vista non torna DECIDE» e «M-01: una mano nuova dopo
+FINALE si apre anche con index ripartito da 1». Con la guardia spenta i primi
+due sono rossi (153/155), quindi guidano davvero il comportamento.
+E2E `sette-mezzo.spec.ts` con il probe del refresh del telefono a metà mano: due
+corse verdi dopo il fix della scadenza.

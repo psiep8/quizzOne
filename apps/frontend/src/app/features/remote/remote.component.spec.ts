@@ -1668,6 +1668,77 @@ describe('RemoteComponent', () => {
     expect(stand()?.disabled).toBe(false);
   });
 
+  it('M-01: uno stato del tavolo già superato non torna indietro', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    const hand = (index: number, phase: string) => ({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna',
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, bank: { cards: [], total: null, hidden: true },
+      },
+    });
+    ws.status$.next(hand(2, 'DECIDE'));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.index).toBe(2);
+
+    // Il radiosveglio consegna in ritardo la mano 1: quella a schermo resta la 2.
+    ws.status$.next(hand(1, 'DECIDE'));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.index).toBe(2);
+    const stand = () => fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
+    expect(stand()?.disabled).toBe(false);
+  });
+
+  it('M-01: una REVEAL già vista non torna DECIDE', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    const hand = (phase: string) => ({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase, index: 1, total: 4, currentTable: 'Anna',
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, choice: 'STAND',
+        bank: { cards: ['7-DENARI'], total: 7, hidden: false },
+      },
+    });
+    ws.status$.next(hand('REVEAL'));
+    fixture.detectChanges();
+
+    ws.status$.next(hand('DECIDE'));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.phase).toBe('REVEAL');
+  });
+
+  it('M-01: una mano nuova dopo FINALE si apre anche con index ripartito da 1', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    const hand = (phase: string, index: number) => ({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna',
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, bank: { cards: [], total: null, hidden: false },
+      },
+    });
+    ws.status$.next(hand('REVEAL', 3));
+    ws.status$.next(hand('FINALE', 4));
+    fixture.detectChanges();
+
+    // Seconda manche del bonus: la scena riparte da tavolo 1 e su uno schermo
+    // in FINALE non c'è nulla da confrontare.
+    ws.status$.next(hand('DECIDE', 1));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.phase).toBe('DECIDE');
+    expect(component.blackjackState()?.index).toBe(1);
+    const stand = fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
+    expect(stand?.disabled).toBe(false);
+  });
+
   it('un riallineamento non sostituisce la manca di Musica col gioco del server', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

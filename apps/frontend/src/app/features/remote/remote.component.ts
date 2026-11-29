@@ -2365,8 +2365,45 @@ export class RemoteComponent implements OnInit, OnDestroy {
     return !!state && state.type === 'SETTE_E_MEZZO' && state.phase !== 'FINALE';
   }
 
+  /** Ordine delle fasi del tavolo: DECIDE < REVEAL < FINALE. */
+  private blackjackPhaseRank(phase: unknown): number {
+    switch (String(phase)) {
+      case 'DECIDE': return 0;
+      case 'REVEAL': return 1;
+      case 'FINALE': return 2;
+      default: return -1;
+    }
+  }
+
+  /**
+   * Stato di un tavolo già superato: `index` minore, o stessa mano tornata a una
+   * fase precedente. Il radiosveglio dei telefoni può consegnare un
+   * BLACKJACK_STATE vecchio dopo uno nuovo: senza questo la mano a schermo
+   * tornava indietro e, cambiando la chiave, si spegneva lo STAI.
+   */
+  private isStaleBlackjackState(state: any): boolean {
+    const current = this.blackjackState();
+    if (!current) return false;
+    // Scene diverse (altro gioco, altro numero di tavoli, bonus già chiuso):
+    // non c'è un ordine da confrontare.
+    if (current.phase === 'FINALE') return false;
+    if (state.type !== current.type) return false;
+    if (Number(state.total) !== Number(current.total)) return false;
+    const shownIndex = Number(current.index);
+    const nextIndex = Number(state.index);
+    // I messaggi vecchi, senza indice, valgono come prima.
+    if (!Number.isInteger(shownIndex) || shownIndex <= 0) return false;
+    if (!Number.isInteger(nextIndex) || nextIndex <= 0) return false;
+    if (nextIndex !== shownIndex) return nextIndex < shownIndex;
+    const shownRank = this.blackjackPhaseRank(current.phase);
+    const nextRank = this.blackjackPhaseRank(state.phase);
+    if (shownRank < 0 || nextRank < 0) return false;
+    return nextRank < shownRank;
+  }
+
   private applyBlackjackState(state: any): void {
     if (!state) return;
+    if (this.isStaleBlackjackState(state)) return;
 
     // Lo stato del tavolo è l'autorità del bonus: se il SHOW_QUESTION si è
     // perso (refresh, passaggio dalla prova pulsanti, telefono in background)
