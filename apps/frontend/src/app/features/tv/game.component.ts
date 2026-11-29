@@ -787,6 +787,16 @@ export class GameComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((snapshot: any) => this.applyAuthoritativeState(snapshot));
 
+    // Il socket cade e torna (o si apre per la prima volta): lo stato di un
+    // bonus vive solo in questa scheda, quindi un annuncio perso mentre era
+    // giù non lo rimanda nessuno. Senza questa ripetizione la TV mostrava la
+    // mano del Sette e Mezzo e i telefoni restavano senza, incapaci di STAI.
+    this.ws.connectedAt$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.bonusActive()) this.republishLiveState();
+      });
+
     // La serata in corso è quella del server, non quella rimasta nello storage
     // del browser: si risolve prima di chiedere il codice, altrimenti una TV
     // con un vecchio token si ferma sulla partita sbagliata con 401.

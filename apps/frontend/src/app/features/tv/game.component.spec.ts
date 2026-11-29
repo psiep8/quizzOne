@@ -401,6 +401,25 @@ describe('GameComponent', () => {
     expect(actions).toContain('CAVALLO_STATE');
   });
 
+  it('se il socket torna, la TV ripete ai telefoni la mano del bonus aperta', () => {
+    component.currentGameId.set(1);
+    component.bonusActive.set(true);
+    component.bonusType.set('SETTE_E_MEZZO');
+    ws.broadcastStatus(1, {
+      action: 'BLACKJACK_STATE',
+      state: { type: 'SETTE_E_MEZZO', phase: 'DECIDE', currentTable: 'Quattro', cards: ['3S', '5D'] },
+    });
+    ws.broadcasted.length = 0;
+
+    // La riconnessione riparte da zero: chi non ha visto l'annuncio (o l'ha
+    // perso mentre il socket era giù) deve ritrovare il tavolo al banco.
+    ws.connectedAt$.next(Date.now());
+
+    const hand = ws.broadcasted.find((entry) => entry.body.action === 'BLACKJACK_STATE');
+    expect(hand?.body.state.currentTable).toBe('Quattro');
+    expect(hand?.body.state.phase).toBe('DECIDE');
+  });
+
   it('mette il loop della classifica e chiude sul gioco, o sulla lobby a serata finita', () => {
     const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
     const rounds = TestBed.inject(RoundManagerService);
