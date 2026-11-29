@@ -2394,6 +2394,16 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // I messaggi vecchi, senza indice, valgono come prima.
     if (!Number.isInteger(shownIndex) || shownIndex <= 0) return false;
     if (!Number.isInteger(nextIndex) || nextIndex <= 0) return false;
+
+    // Il telefono non ha ricevuto FINALE (disconnesso, in background, o il
+    // pacchetto si è perso) ma la scena a schermo ha già giocato l'ultimo
+    // tavolo: una mano che riparte da tavolo 1 in DECIDE è il bonus dopo. La
+    // prima mano di questa scena è chiusa da `total` mani, quindi non è un
+    // pacchetto vecchio; è l'unica ripartenza ammessa, e a scena non finita
+    // ogni indice più basso continua a essere scartato.
+    const sceneFinished = shownIndex === Number(current.total);
+    if (sceneFinished && nextIndex === 1 && String(state.phase) === 'DECIDE') return false;
+
     if (nextIndex !== shownIndex) return nextIndex < shownIndex;
     const shownRank = this.blackjackPhaseRank(current.phase);
     const nextRank = this.blackjackPhaseRank(state.phase);

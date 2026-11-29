@@ -1713,6 +1713,35 @@ describe('RemoteComponent', () => {
     expect(component.blackjackState()?.phase).toBe('REVEAL');
   });
 
+  it('M-01: una mano nuova si apre anche se il telefono non ha visto FINALE', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.onStartVoting('SETTE_E_MEZZO', {});
+    const hand = (phase: string, index: number) => ({
+      action: 'BLACKJACK_STATE',
+      state: {
+        type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna',
+        cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, choice: phase === 'REVEAL' ? 'STAND' : null,
+        bank: { cards: phase === 'DECIDE' ? [] : ['7-DENARI'], total: phase === 'DECIDE' ? null : 7, hidden: phase === 'DECIDE' },
+      },
+    });
+    // Ultimo tavolo del bonus a schermo; il FINALE non arriva (telefono in
+    // background o disconnesso giusto in quel momento).
+    ws.status$.next(hand('REVEAL', 4));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.index).toBe(4);
+
+    // Il bonus dopo riparte da tavolo 1 con la stessa rosa: deve aprirsi, non
+    // restare bloccato sulla coda della scena precedente.
+    ws.status$.next(hand('DECIDE', 1));
+    fixture.detectChanges();
+    expect(component.blackjackState()?.phase).toBe('DECIDE');
+    expect(component.blackjackState()?.index).toBe(1);
+    const stand = fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
+    expect(stand?.disabled).toBe(false);
+  });
+
   it('M-01: una mano nuova dopo FINALE si apre anche con index ripartito da 1', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

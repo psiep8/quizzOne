@@ -437,6 +437,22 @@ tutto si accetta quando lo schermo è in `FINALE` (la mano dopo), quando cambia
 il tipo o il numero di tavoli, e quando `index` manca — i messaggi vecchi
 restano validi come prima.
 
+**Quarta causa, vista dalla guardia stessa.** La guardia poteva affamare la
+scena dopo: perso il `FINALE` (telefono in background, o disconnesso
+nell'istante sbagliato), il primo stato del bonus nuovo — `DECIDE`, `index` 1,
+stessa rosa e stesso `total` — somigliava alla mano 1 della scena precedente e
+veniva scartato; il telefono restava sulla coda della scena vecchia mentre il
+tavolo era già ripartito. L'uscita è stretta: si riapre **solo** quando lo
+schermo ha già giocato l'ultimo tavolo (`index === total`) e arriva un `DECIDE`
+da tavolo 1 — la prima mano di quella scena è chiusa da `total` mani, quindi
+non può essere un pacchetto vecchio. A scena non finita l'indice più basso
+resta scartato e, a parità di indice, resta scartata la fase che torna
+indietro: gli stati vecchi non riaprono. Resta fuori il caso in cui il telefono
+si è perso anche l'ultimo tavolo (fermo a `3` di `4`): senza un identificativo
+di scena nel messaggio, la ripartenza non si distingue da un pacchetto vecchio.
+Per chiuderlo servirebbe un `bonusId` (o lo `startedAt` della scena) dentro
+`BLACKJACK_STATE`, da TV ai telefoni.
+
 **Cosa resta aperto.** Il telefono non può ricostruire la mano dallo snapshot:
 il backend azzera `blackjackState` ai REMOTE apposta (carta coperta e mazzo
 ordinato restano alla regia) e `applyServerSnapshot` esce quando il bonus è in
@@ -454,7 +470,10 @@ d'identità: «M-01: uno stato del tavolo già superato non torna indietro»
 (`index` 2 a schermo, arriva la 1: resta la 2 e lo STAI resta premibile),
 «M-01: una REVEAL già vista non torna DECIDE» e «M-01: una mano nuova dopo
 FINALE si apre anche con index ripartito da 1». Con la guardia spenta i primi
-due sono rossi (153/155), quindi guidano davvero il comportamento.
+due sono rossi (153/155), quindi guidano davvero il comportamento. La
+ripartenza senza `FINALE` ha il suo test, «M-01: una mano nuova si apre anche
+se il telefono non ha visto `FINALE`», e spegnendo l'eccezione si accende lui
+(1 rosso, 155/156).
 E2E `sette-mezzo.spec.ts` con il probe del refresh del telefono a metà mano: due
 corse verdi dopo il fix della scadenza.
 
