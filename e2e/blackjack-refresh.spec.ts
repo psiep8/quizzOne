@@ -219,6 +219,10 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
       expect(after.bank).toEqual(before.bank);
       expect(after.index).toBe(before.index);
       expect(after.phase).toBe('DECIDE');
+      // L'identità di scena vive nel checkpoint: il refresh non è una scena
+      // nuova, e il telefono non deve vedere un id che cambia sotto la mano.
+      expect(typeof before.sceneStartedAt).toBe('number');
+      expect(after.sceneStartedAt).toBe(before.sceneStartedAt);
     } finally {
       await close();
     }
