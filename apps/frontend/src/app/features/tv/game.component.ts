@@ -2338,10 +2338,17 @@ export class GameComponent implements OnInit, OnDestroy {
     // Anteprima per il presentatore: i punti dipendono dal tempo congelato
     // dal buzz, quindi il valore mostrato è quello che verrà applicato.
     const elapsedMs = (mode.timerDuration * 1000) - (this.timer() * 1000);
+    // La prenotazione viaggia con il round e la manca a cui appartiene: senza,
+    // quella della manche precedente arrivata in ritardo spegne il tasto che
+    // la manca nuova ha appena riarmato (N-03).
+    const display = mode.getDisplayData();
+    const manche = Number(display?.manche ?? 0);
     this.ws.broadcastStatus(this.currentGameId()!, {
       action: WsAction.PLAYER_PRENOTATO,
       name: playerName,
       type: mode.type,
+      round: this.roundManager.getCurrentRound(),
+      ...(manche > 0 ? { manche } : {}),
       correctPoints: mode.pointsFor(true, elapsedMs),
       wrongPoints: mode.pointsFor(false, elapsedMs),
       solution: this.solutionForMode(mode),

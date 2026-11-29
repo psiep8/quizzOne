@@ -201,6 +201,43 @@ describe('RemoteComponent', () => {
     expect(component.roundActive()).toBe(true);
   });
 
+  it('N-03: la prenotazione della manche precedente non spegne il tasto riarmato', () => {
+    component.nickname.set('Anna');
+    ws.status$.next({
+      action: 'START_VOTING', type: 'IMAGE_BLUR', round: 7, manche: 2,
+      payload: JSON.stringify({ manche: 2, mancheTotal: 3 }),
+    });
+    fixture.detectChanges();
+    const buzz = () => fixture.nativeElement.querySelector('.buzz-button') as HTMLButtonElement | null;
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+    expect(buzz()?.disabled).toBe(false);
+
+    // La prenotazione della manche 1 arriva dopo il via della 2 (viaggiava
+    // senza identità): il telefono finiva su «Qualcuno si è prenotato!» e il
+    // tasto spariva per tutta la manca.
+    ws.status$.next({ action: 'PLAYER_PRENOTATO', name: 'Bruno', type: 'IMAGE_BLUR', round: 7, manche: 1 });
+    fixture.detectChanges();
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+    expect(buzz()?.disabled).toBe(false);
+
+    // Nemmeno la propria prenotazione vecchia blocca la manca nuova.
+    ws.status$.next({ action: 'PLAYER_PRENOTATO', name: 'Anna', type: 'IMAGE_BLUR', round: 7, manche: 1 });
+    expect(component.hasAnswered()).toBe(false);
+
+    // Quella della manca corrente vale invece come prima.
+    ws.status$.next({ action: 'PLAYER_PRENOTATO', name: 'Bruno', type: 'IMAGE_BLUR', round: 7, manche: 2 });
+    expect(component.gameState()).toBe(PlayerStatus.WAITING_FOR_OTHER);
+
+    // E una prenotazione del round precedente non tocca il round nuovo.
+    ws.status$.next({
+      action: 'START_VOTING', type: 'IMAGE_BLUR', round: 8, manche: 1,
+      payload: JSON.stringify({ manche: 1, mancheTotal: 3 }),
+    });
+    ws.status$.next({ action: 'PLAYER_PRENOTATO', name: 'Bruno', type: 'IMAGE_BLUR', round: 7, manche: 1 });
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+    expect(component.hasAnswered()).toBe(false);
+  });
+
   it('ordina le corsie live: prima chi è arrivato, poi chi ha più strada', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

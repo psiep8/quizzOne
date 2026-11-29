@@ -269,6 +269,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   /** Indovina chi: manche e round a cui appartiene il pulsante PRENOTATI. */
   imageManche = signal(0);
   private imageRound = 0;
+  /** La manca a cui appartiene la scena a schermo: la porta la prenotazione. */
+  private sceneManche = 0;
   answeredManche = signal(0);
   private quizRoundStartId = '';
   /** Istante server dell'apertura Quiz: ordina un annuncio recapitato in ritardo. */
@@ -720,6 +722,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
             // prenotazione il telefono restava bloccato per tutto il round.
             const manche = Number(status.manche) || 1;
             const round = Number(status.round) || this.roundNumber();
+            this.sceneManche = manche;
             if (round !== this.imageRound || manche !== this.imageManche()) {
               this.imageRound = round;
               this.imageManche.set(manche);
@@ -779,6 +782,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
             // un annuncio in ritardo la scambi per una nuova e riarmi il voto.
             this.imageRound = Number(status.round) || this.roundNumber();
             this.imageManche.set(Number(status.manche) || 1);
+            this.sceneManche = Number(status.manche) || 1;
           }
           this.onStartVoting(status.type, status.payload);
           break;
@@ -1031,6 +1035,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
           break;
 
         case 'PLAYER_PRENOTATO':
+          // La prenotazione viaggia con round e manca: quella consegnata in
+          // ritardo da una manca precedente non deve spegnere il tasto appena
+          // riarmato (N-03). I messaggi vecchi, senza identità, valgono come prima.
+          if (!this.prenotatoBelongsToScene(status)) break;
           if (status.name === this.nickname()) {
             // Chi si è prenotato vede subito lo stato definitivo, non il
             // pulsante ancora attivo.
@@ -1685,6 +1693,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private applyMusicState(state: any): void {
     const data = (state ?? {}) as any;
     const phase = String(data.phase ?? '').toUpperCase();
+    // La manca della scena: la cercano le prenotazioni in arrivo.
+    this.sceneManche = Number(data.manche) || this.sceneManche;
     const me = (this.nickname() ?? '').trim().toLowerCase();
     const wrong = Array.isArray(data.wrongPlayers)
       && data.wrongPlayers.some((name: unknown) => String(name).trim().toLowerCase() === me);
@@ -3150,6 +3160,18 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * cambio round è proprio il caso che lasciava la schermata vecchia a video.
    * Senza numero di round nel messaggio l'annuncio resta valido come prima.
    */
+  /**
+   * La prenotazione appartiene al round e alla manca a schermo? Senza
+   * identità nel messaggio non si può distinguere un ritardo da un buzz
+   * nuovo, quindi resta valida come prima.
+   */
+  private prenotatoBelongsToScene(status: any): boolean {
+    const round = Number(status?.round);
+    if (Number.isInteger(round) && round > 0 && this.roundNumber() !== round) return false;
+    const manche = Number(status?.manche);
+    return !(Number.isInteger(manche) && manche > 0 && this.sceneManche > 0 && manche !== this.sceneManche);
+  }
+
   private acceptRoundAnnouncement(status: any): boolean {
     const announced = Number(status?.round);
     if (!Number.isInteger(announced) || announced <= 0) return true;
