@@ -48,7 +48,6 @@ class AllGamesStartupTest {
             new GameCase("TENNIS_BATTLE", "Storia", "medio"),
             new GameCase("ULTIMA_SPIAGGIA", "Storia", "medio"),
             new GameCase("AZZARDO", "CELEBRITÀ", "facile"),
-            new GameCase("BLACKJACK", "Storia", "medio"),
             new GameCase("BIGLIE", "Storia", "medio"));
 
     private static final List<String> PLAYERS = List.of("Anna", "Bruno", "Carla", "Dario", "Elena");

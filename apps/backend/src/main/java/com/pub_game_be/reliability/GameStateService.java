@@ -829,12 +829,6 @@ public class GameStateService {
             return props.getAnswerWindowSeconds();
         }
         String key = type.toUpperCase(Locale.ROOT);
-        // Tre giri su tutti i tavoli: il round deve restare aperto per
-        // l'intera partita, altrimenti dopo un refresh lo snapshot risulta
-        // scaduto e il telefono non ritrova il Black Jack.
-        if ("BLACKJACK".equals(key)) {
-            return 900;
-        }
         Integer seconds = ROUND_SECONDS.get(key);
         if (seconds == null) {
             return props.getAnswerWindowSeconds();
