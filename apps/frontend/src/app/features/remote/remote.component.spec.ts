@@ -3920,28 +3920,31 @@ describe('RemoteComponent', () => {
     vi.useRealTimers();
   });
 
-  it('F-28: in Blackjack ogni telefono vede solo la propria mano', async () => {
+  it('F-28: nel Sette e Mezzo ogni telefono vede solo la propria mano', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
-    component.questionType.set('BLACKJACK');
+    component.questionType.set('SETTE_E_MEZZO');
     component.gameState.set(PlayerStatus.VOTING);
 
+    const cards = ['A♠', 'K♥'];
     component.blackjackState.set({
-      phase: 'REVEAL', currentTable: 'Bruno', cards: ['A♠', 'K♥'], handTotal: 21,
+      phase: 'REVEAL', currentTable: 'Bruno', cards, handTotal: 21,
       result: { points: 100 },
     });
     fixture.detectChanges();
-    const other = String(fixture.nativeElement.textContent);
-    expect(other).not.toContain('A♠');
-    expect(other).not.toContain('21');
-    expect(other).toContain('Mano di Bruno');
+    const other = fixture.nativeElement as HTMLElement;
+    expect(other.querySelectorAll('.casino-cards img').length).toBe(0);
+    expect(other.textContent).not.toContain('VENTUNO');
+    expect(other.textContent).toContain('Mano di Bruno');
 
     component.blackjackState.set({
-      phase: 'REVEAL', currentTable: 'Anna', cards: ['A♠', 'K♥'], handTotal: 21,
+      phase: 'REVEAL', currentTable: 'Anna', cards, handTotal: 21,
       result: { points: 100 },
     });
     fixture.detectChanges();
-    expect(String(fixture.nativeElement.textContent)).toContain('A♠');
+    const alts = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.casino-cards img'))
+      .map((image) => (image as HTMLImageElement).alt);
+    expect(alts).toEqual(cards.map((card) => component.setteCardAlt(card)));
   });
 
   it('M-01: il totale del Sette e Mezzo sul telefono è a parole, mai «5.5» o ½', async () => {

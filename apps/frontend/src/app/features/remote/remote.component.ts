@@ -256,7 +256,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   startTime: number = 0;
 
   gameState = signal<PlayerStatus>(PlayerStatus.WAITING);
-  questionType = signal<'QUIZ' | 'MUSIC' | 'IMAGE_BLUR' | 'WHEEL_OF_FORTUNE' | 'ARENA' | 'TIMELINE' | 'TIME_BUZZER' | 'BOMBA' | 'SPEED_RUSH' | 'TENNIS_BATTLE' | 'CAVALLO' | 'ULTIMA_SPIAGGIA' | 'AZZARDO' | 'BLACKJACK' | 'SETTE_E_MEZZO' | 'BIGLIE' | 'BONUS_CASINO' | 'BONUS_KARAOKE' | 'BONUS_CAVALLO' | 'BONUS_BIGLIE'>('QUIZ');
+  questionType = signal<'QUIZ' | 'MUSIC' | 'IMAGE_BLUR' | 'WHEEL_OF_FORTUNE' | 'ARENA' | 'TIMELINE' | 'TIME_BUZZER' | 'BOMBA' | 'SPEED_RUSH' | 'TENNIS_BATTLE' | 'CAVALLO' | 'ULTIMA_SPIAGGIA' | 'AZZARDO' | 'SETTE_E_MEZZO' | 'BIGLIE' | 'BONUS_CASINO' | 'BONUS_KARAOKE' | 'BONUS_CAVALLO' | 'BONUS_BIGLIE'>('QUIZ');
   hasAnswered = signal(false);
   /** Manche Quiz in corso e ultima manche già votata. */
   quizManche = signal(0);
@@ -731,7 +731,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
             }
           }
           this.isBlocked.set(false);
-          if (status.type === 'BLACKJACK' || status.type === 'SETTE_E_MEZZO') {
+          if (status.type === 'SETTE_E_MEZZO') {
             this.blackjackState.set(null);
             this.blackjackStand.set(false);
             this.blackjackKey = '';
@@ -739,7 +739,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           if (status.type === 'BONUS_CASINO' || status.type === 'BONUS_KARAOKE' || status.type === 'BONUS_CAVALLO'
               || status.type === 'BONUS_BIGLIE'
               || status.type === 'ULTIMA_SPIAGGIA' || status.type === 'AZZARDO' || status.type === 'CAVALLO'
-              || status.type === 'BLACKJACK' || status.type === 'SETTE_E_MEZZO') {
+              || status.type === 'SETTE_E_MEZZO') {
             this.gameState.set(PlayerStatus.VOTING);
             this.hasAnswered.set(false);
             this.selectedAnswer.set(null);
@@ -1533,7 +1533,6 @@ export class RemoteComponent implements OnInit, OnDestroy {
       TENNIS_BATTLE: 'Tennis',
       ARENA: '🏟️ Arena',
       AZZARDO: '🎲 Azzardo',
-      BLACKJACK: '🃏 Blackjack',
       BIGLIE: '🎱 Biglie',
       ULTIMA_SPIAGGIA: '🏝️ Ultima spiaggia',
       CAVALLO: '🐎 Cavallo',
@@ -1847,11 +1846,6 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.ultimaSpiaggiaLevel.set(null);
       this.ultimaSpiaggiaChoice.set(null);
       this.ultimaSpiaggiaKey = '';
-    } else if (type === 'BLACKJACK') {
-      // Lo stato non si azzera qui: il primo BLACKJACK_STATE arriva prima di
-      // START_VOTING e cancellarlo lascerebbe il tavolo 1 senza carte per un
-      // secondo, proprio mentre deve decidere.
-      this.blackjackStand.set(false);
     } else if (type === 'SPEED_RUSH') {
       this.startSpeedRush();
     } else if (type === 'TENNIS_BATTLE') {
@@ -2444,7 +2438,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     }
 
     this.blackjackState.set(state);
-    this.questionType.set(state.type === 'SETTE_E_MEZZO' ? 'SETTE_E_MEZZO' : 'BLACKJACK');
+    this.questionType.set('SETTE_E_MEZZO');
     this.gameState.set(state.phase === GamePhase.FINALE ? PlayerStatus.WAITING : PlayerStatus.VOTING);
   }
 
@@ -3521,13 +3515,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Black Jack e Air Tennis hanno lo stato (tavolo o campo) solo nella TV.
-    // Senza averlo ricevuto non c'è nulla da mostrare: meglio restare in
+    // Il Sette e Mezzo e Air Tennis hanno lo stato (tavolo o campo) solo nella
+    // TV. Senza averlo ricevuto non c'è nulla da mostrare: meglio restare in
     // attesa che disegnare un tavolo/campo vuoto con "0/0" dopo un refresh.
     // Durante il gioco la TV ripubblica lo stato, quindi il telefono che si
     // ricollega a partita in corso lo riceve subito dopo.
-    if ((type === 'BLACKJACK' && !this.blackjackState())
-      || (type === 'TENNIS_BATTLE' && !this.tennisStateReady())) return;
+    if (type === 'TENNIS_BATTLE' && !this.tennisStateReady()) return;
 
     // Musica: la fase vive nel checkpoint della TV. Uno snapshot senza fase
     // (o con fase di ascolto/reveal) non deve armare il tasto: il riarmo è
