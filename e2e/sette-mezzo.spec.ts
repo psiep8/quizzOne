@@ -55,7 +55,8 @@ async function openTv(page: Page, gameId: number): Promise<void> {
     localStorage.setItem('activeGameId', String(id));
     localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
   }, { id: gameId, demos: DEMO_TYPES });
-  // `mano=telefono`: la mano del bonus non ha timer, la chiude solo il tavolo.
+  // `sim=1&mano=telefono`: la mano del bonus non ha timer, la chiude solo il
+  // tavolo. Vale solo insieme a `sim=1`, così una TV vera non può restarci.
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1&debug=1&mano=telefono`);
   await openLobby(page);
   await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
@@ -127,8 +128,9 @@ async function setup(
   };
 }
 
-// La TV si apre con `mano=telefono`: la mano del bonus non ha timer, la chiude
-// solo il tavolo (`STAI`). È così che la corsa è diventata ripetibile: prima
+// La TV si apre con `sim=1&mano=telefono`: la mano del bonus non ha timer, la
+// chiude solo il tavolo (`STAI`). Senza `sim=1` il parametro è ignorato, quindi
+// una TV vera non può restare con una mano che nessuno chiude. È così che la corsa è diventata ripetibile: prima
 // la fase DECIDE scadeva mentre il test leggeva schermo e `/sync`, e l'esito
 // spariva prima dell'assertion. Lo spec chiude il round prima di ogni
 // tentativo e non riclicca il pulsante-interruttore del bonus se è già
@@ -138,9 +140,7 @@ async function setup(
 // chiuso in coda.
 //
 test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
-  // La logica è deterministica (mano pilotata dal tavolo): un retry serve solo
-  // ai crash del browser di questa macchina (`Target page ... has been closed`).
-  test.describe.configure({ timeout: 300_000, retries: 1 });
+  test.describe.configure({ timeout: 300_000 });
 
   let bootstrapToken = '';
 

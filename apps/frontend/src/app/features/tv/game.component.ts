@@ -304,7 +304,7 @@ export class GameComponent implements OnInit, OnDestroy {
   bonusType = signal<BonusType | null>(null);
   /** Stato del bonus da riaprire dopo un refresh (per ora solo Casino). */
   bonusResume = signal<any | null>(null);
-  /** `?mano=telefono`: la mano del Sette e Mezzo aspetta il tavolo, niente timer (E2E). */
+  /** Mano del Sette e Mezzo senza timer: solo in simulazione (`?sim=1&mano=telefono`). */
   readonly manualHand = signal(false);
   /** Ingresso scenografico in corso: il bonus vero parte alla fine. */
   bonusEntrance = signal<BonusType | null>(null);
@@ -730,10 +730,20 @@ export class GameComponent implements OnInit, OnDestroy {
     return `${minutes}:${String(seconds).padStart(2, '0')}`;
   }
 
+  /**
+   * La mano senza timer serve ai test, non alla serata: vale solo se la TV è
+   * già in simulazione (`sim=1`). Senza quel flag `mano=telefono` è ignorato,
+   * così una TV vera non può restare con una mano che nessuno chiude.
+   */
+  private manualHandFromSearch(search: string): boolean {
+    const params = new URLSearchParams(search);
+    return params.get('sim') === '1' && params.get('mano') === 'telefono';
+  }
+
   async ngOnInit() {
     this.armIntro();
     this.perfMode.set(new URLSearchParams(window.location.search).get('perf') === '1');
-    this.manualHand.set(new URLSearchParams(window.location.search).get('mano') === 'telefono');
+    this.manualHand.set(this.manualHandFromSearch(window.location.search));
     this.startAliveMonitor();
 
     // La simulazione usa una scaletta dedicata: non tocca la serata vera.

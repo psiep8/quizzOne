@@ -583,6 +583,16 @@ describe('GameComponent', () => {
     expect(component.bonusEntrance()).toBe('SETTE_E_MEZZO');
   });
 
+  it('la mano senza timer vale solo in simulazione', () => {
+    const tv = component as unknown as { manualHandFromSearch(search: string): boolean };
+
+    expect(tv.manualHandFromSearch('?sim=1&mano=telefono')).toBe(true);
+    // Una TV vera non può restare con una mano che nessuno chiude.
+    expect(tv.manualHandFromSearch('?mano=telefono')).toBe(false);
+    expect(tv.manualHandFromSearch('?sim=1')).toBe(false);
+    expect(tv.manualHandFromSearch('')).toBe(false);
+  });
+
   it('non riapre il Sette e Mezzo con la mano del blackjack', () => {
     const rounds = TestBed.inject(RoundManagerService);
     rounds.restoreRound(8);

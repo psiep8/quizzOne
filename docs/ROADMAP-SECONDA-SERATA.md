@@ -164,12 +164,13 @@ viste nelle corse dopo quella verde:
 **Come è diventato deterministico (28/11).** Il timer della mano era la fonte
 di ogni rosso: la fase `DECIDE` dura 15 secondi e scadeva mentre il test
 leggeva schermo e `/sync`, e l'esito spariva prima dell'assertion. Ora la mano
-si **pilota dal tavolo**: la TV accetta `?mano=telefono`, il bonus riceve
+si **pilota dal tavolo**: la TV accetta `?sim=1&mano=telefono`, il bonus riceve
 `[manual]` e in quella modalità nessun timer chiude la sfida — la chiude solo
 `STAI` del telefono, e l'esito resta a schermo (la scaletta non avanza da
-sola). È un interruttore esplicito, non un'accorciatura del gioco: senza il
-parametro la serata funziona come prima. Lo spec E2E apre la TV con quel
-parametro e non ha più bisogno di pause.
+sola). Il parametro vale **solo in simulazione** (`sim=1` è il flag esistente
+della scaletta demo): senza, `mano=telefono` è ignorato e una TV vera non può
+restare con una mano che nessuno chiude. Lo spec E2E apre la TV con
+`sim=1&mano=telefono` e non ha più bisogno di pause.
 
 Altre due cause tolte nello stesso giro: l'avvio del bonus (pulsante-
 interruttore: si clicca solo se non è già `STARTED`, e si richiude il round
@@ -177,11 +178,10 @@ prima di ogni tentativo) e la scelta del tavolo, che ora viene dal telefono che
 riceve davvero la mano, non dall'ordine di arrivo. Il `STAI` si ripete finché
 il server non dice `REVEAL` (il pulsante può essere ancora disabilitato).
 
-**Esito.** Due corse consecutive **verdi** (3.5 min e 2.5 min) con il gruppo
-tornato `test.describe` — niente `fixme`. Resta un `retries: 1`, che serve solo
-i crash del browser (`Target page ... has been closed`) visti su questa
-macchina: la logica non ha più scadenze, quindi un retry non maschera
-flakiness di gioco.
+**Esito.** Quattro corse consecutive **verdi** con il gruppo tornato
+`test.describe` — niente `fixme`. Le ultime due (2.5 e 2.6 min) sono girate
+anche **senza `retries`**: il retry che avevo messo per i crash del browser non
+serve, quindi è stato tolto.
 
 **Attenzione, misurato.** Playwright **accende comunque** i `webServer` della
 config, anche quando non c'è nessun test da eseguire: succedeva con il gruppo
