@@ -8,7 +8,7 @@ const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 
 const DEMO_TYPES = [
   'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE', 'TIME_BUZZER',
-  'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'BLACKJACK', 'ARENA',
+  'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'SETTE_E_MEZZO', 'ARENA',
   'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
 ];
 
@@ -54,7 +54,9 @@ async function openTv(page: Page, gameId: number): Promise<void> {
     // E2E la saltiamo, come una serata in cui i giochi sono già stati visti.
     localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
   }, { id: gameId, demos: DEMO_TYPES });
-  await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1&debug=1`);
+  // `mano=telefono`: la mano non ha timer, la chiude solo il tavolo, così il
+  // refresh la trova ancora aperta (vale solo insieme a `sim=1`).
+  await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1&debug=1&mano=telefono`);
   await openLobby(page);
   await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
 }
@@ -112,7 +114,9 @@ async function setup(
   };
 }
 
-test.describe('Blackjack: refresh TV a metà mano', () => {
+// Lo slot del bonus non è più il Blackjack ma il Sette e Mezzo: la mano e il
+// canale BLACKJACK_STATE sono gli stessi, il pulsante della regia no.
+test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
   let bootstrapToken = '';
 
   test.beforeAll(async ({ browser }) => {
@@ -154,8 +158,11 @@ test.describe('Blackjack: refresh TV a metà mano', () => {
       // La TV può essere a metà rullo categorie: la guardia rifiuta il comando,
       // come in sala. Si riprova finché la scena è libera.
       const blackjack = tv.locator('app-blackjack .bj-wrap');
+      const startBonus = admin.getByRole('button', { name: /BONUS SETTE E MEZZO/ });
       for (let attempt = 0; attempt < 3 && !(await blackjack.isVisible().catch(() => false)); attempt += 1) {
-        await admin.getByRole('button', { name: /BONUS BLACKJACK/ }).click();
+        // Il click ha un tetto: se la scena è occupata il pulsante non arriva
+        // mai e senza timeout il test ci restava appeso fino ai 180 s.
+        await startBonus.click({ timeout: 10_000 }).catch(() => undefined);
         await blackjack.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
       }
       await expect(blackjack).toBeVisible({ timeout: 45_000 });
@@ -179,15 +186,17 @@ test.describe('Blackjack: refresh TV a metà mano', () => {
       expect(before.choice ?? null).toBeNull();
       expect(before.result ?? null).toBeNull();
 
-      const cards = async (selector: string) =>
-        (await tv.locator(`${selector} .bj-card:not(.back)`).allInnerTexts())
-          .map((text) => text.replace(/\s+/g, ' ').trim());
-      const tableBefore = await cards('.bj-side.table');
-      const bankBefore = await cards('.bj-side.bank');
+      // Nel Sette e Mezzo le carte sono immagini: il testo della carta non
+      // esiste, e la prima della squadra è coperta (dorso).
+      const cardSrcs = (selector: string) =>
+        tv.locator(`${selector} .bj-card img`).evaluateAll((nodes) =>
+          nodes.map((node) => (node as HTMLImageElement).getAttribute('src') ?? ''));
+      const tableBefore = await cardSrcs('.bj-side.table');
+      const bankBefore = await cardSrcs('.bj-side.bank');
       const progressBefore = (await tv.locator('.bj-progress').innerText()).trim();
       const nameBefore = (await tv.locator('.bj-side.table .bj-label').innerText()).trim();
-      expect(tableBefore).toHaveLength(2);
-      expect(bankBefore).toHaveLength(1);
+      expect(tableBefore).toHaveLength(before.hand.length);
+      expect(bankBefore.length).toBeGreaterThanOrEqual(1);
 
       await tv.reload();
       const intro = tv.locator('.intro-screen');
@@ -200,8 +209,8 @@ test.describe('Blackjack: refresh TV a metà mano', () => {
       // salvata: stesse carte, stesso tavolo, stessa fase.
       await expect(blackjack).toBeVisible({ timeout: 45_000 });
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
-      expect(await cards('.bj-side.table')).toEqual(tableBefore);
-      expect(await cards('.bj-side.bank')).toEqual(bankBefore);
+      expect(await cardSrcs('.bj-side.table')).toEqual(tableBefore);
+      expect(await cardSrcs('.bj-side.bank')).toEqual(bankBefore);
       expect((await tv.locator('.bj-progress').innerText()).trim()).toBe(progressBefore);
       expect((await tv.locator('.bj-side.table .bj-label').innerText()).trim()).toBe(nameBefore);
 
