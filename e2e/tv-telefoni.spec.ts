@@ -33,17 +33,69 @@ const DEMO_TYPES = [
 ];
 
 /** Intro e "APRI LOBBY": la TV non mostra il codice finché la lobby non è aperta. */
+/**
+ * Intro e "APRI LOBBY": ogni click ha il suo timeout, così una pagina che non
+ * si lascia cliccare costa dieci secondi e non il budget dell'intero test.
+ */
 async function openLobby(page: Page): Promise<void> {
   const intro = page.locator('.intro-screen');
   await intro.waitFor({ state: 'visible', timeout: 8_000 }).catch(() => undefined);
   if (await intro.isVisible().catch(() => false)) {
-    await intro.click({ force: true });
-    await page.keyboard.press('Enter');
+    await intro.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+    await page.keyboard.press('Enter').catch(() => undefined);
   }
   const lobby = page.getByRole('button', { name: /APRI LOBBY/ });
   await lobby.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
   if (await lobby.isVisible().catch(() => false)) {
-    await lobby.click();
+    await lobby.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+  }
+}
+
+/** Tipo e manche della scena che la TV sta mostrando (componente vero, non DOM). */
+function sceneState(tv: Page): Promise<{ type: string | null; manche: number }> {
+  return tv.evaluate(() => {
+    const component: any = (window as any).ng?.getComponent(
+      document.querySelector('app-game-component'),
+    );
+    const mode = component?.currentMode?.() ?? null;
+    const data = mode?.getDisplayData?.() ?? null;
+    return {
+      type: (mode?.type as string) ?? null,
+      manche: Number(data?.manche ?? mode?.manche ?? 0) || 0,
+    };
+  }).catch(() => ({ type: null, manche: 0 }));
+}
+
+/**
+ * Preme AVANTI una volta per round e aspetta che la scena entri davvero.
+ *
+ * Due trappole, entrambe già viste: la dock si spegne durante i passaggi e un
+ * click dato in quel momento si perde (il test restava in lobby), ma cliccare
+ * a raffica mentre il rullo categorie sta aprendo la scena manda avanti di un
+ * altro round (`currentMode` è ancora nullo), e il test finiva a Indovina chi
+ * aspettando i pulsanti del Quiz. Quindi un click per volta, e il successivo
+ * solo se dopo dieci secondi la scena non è cambiata: un rullo lento rientra
+ * nel budget, un click perso si ripete.
+ */
+async function advanceTo(tv: Page, type: string, timeout = 60_000): Promise<void> {
+  const deadline = Date.now() + timeout;
+  let lastClick = 0;
+  for (;;) {
+    const scene = await sceneState(tv);
+    if (scene.type === type) return;
+    const now = Date.now();
+    if (now >= deadline) {
+      throw new Error(`la TV è su ${scene.type ?? 'nessuna scena'}, non su ${type} (manche ${scene.manche})`);
+    }
+    if (now - lastClick > 10_000) {
+      const advance = tv.locator('.dock-btn.advance');
+      const ready = await advance.evaluate((el) => !(el as HTMLButtonElement).disabled).catch(() => false);
+      if (ready) {
+        await advance.evaluate((el) => (el as HTMLButtonElement).click()).catch(() => undefined);
+        lastClick = now;
+      }
+    }
+    await tv.waitForTimeout(400);
   }
 }
 
@@ -169,17 +221,23 @@ test.describe.serial('TV + 3 telefoni', () => {
   });
 
   test('N-03: Indovina chi riarma il pulsante in tutte e tre le manche', async ({ browser }) => {
+    // Il flusso ha tre manche con verdetto (3s l'una), tre passaggi di scena e
+    // tre attese da 45s: sotto carico i 180 s globali non bastavano, e il test
+    // moriva con "Test ended" mentre aspettava la manche 2. Il budget qui è
+    // quello delle altre prove della suite (240-300 s), con il margine per le
+    // attese lunghe.
+    test.setTimeout(360_000);
     const { tv, admin, phones, close } = await setup(browser, bootstrapToken, 'N03');
 
     // Scaletta simulata: QUIZ, MUSIC, IMAGE_BLUR. La dock TV (debug) è il
     // percorso del presentatore e non dipende dalla socket della regia.
     const advance = tv.locator('.dock-btn.advance');
     await expect(advance).toBeVisible();
-    await advance.click(); // QUIZ
+    await advanceTo(tv, 'QUIZ');
     await expect(phones[0].locator('.vote-btn').first()).toBeVisible({ timeout: 45_000 });
-    await advance.click(); // MUSIC
+    await advanceTo(tv, 'MUSIC');
     await expect(phones[0].locator('.buzz-button.music-theme')).toBeVisible({ timeout: 30_000 });
-    await advance.click(); // IMAGE_BLUR
+    await advanceTo(tv, 'IMAGE_BLUR');
 
     // Solo il pulsante di Indovina chi: dopo il passaggio da Musica il DOM del
     // telefono tiene per un attimo il pulsante del gioco precedente, ancora
@@ -187,18 +245,58 @@ test.describe.serial('TV + 3 telefoni', () => {
     // scarta: il test aspetta il pulsante giusto.
     const buzz = (index: number) =>
       phones[index].locator('.buzz-container .buzz-button', { hasText: 'PRENOTATI!' });
-    await expect(buzz(0)).toBeEnabled({ timeout: 45_000 });
+
+    /** Stato interno del telefono: dice chi ha chiuso il round, non solo il DOM. */
+    const phoneState = (index: number) => phones[index].evaluate(() => {
+      const component: any = (window as any).ng?.getComponent(
+        document.querySelector('app-remote-component'),
+      );
+      if (!component) return null;
+      return {
+        type: component.questionType?.(),
+        stato: component.gameState?.(),
+        chiuso: component.roundClosed?.(),
+        attivo: component.roundActive?.(),
+        round: component.roundNumber?.(),
+        manche: component.imageManche?.(),
+        risposto: component.hasAnswered?.(),
+        inputReady: component.inputReady?.(),
+        scadenza: component.roundDeadlineAt?.(),
+      };
+    }).catch(() => null);
+
+    /** Aspetta il PRENOTATI; se non arriva, l'errore porta scena TV e stato telefono. */
+    const waitBuzz = async (index: number, label: string): Promise<void> => {
+      try {
+        await expect(buzz(index), label).toBeEnabled({ timeout: 45_000 });
+      } catch (error) {
+        const scene = await sceneState(tv);
+        const state = await phoneState(index);
+        const text = await phones[index].locator('body').innerText().catch(() => '—');
+        throw new Error([
+          `${label} mai armato`,
+          `scena TV: ${scene.type ?? 'nessuna'} manche ${scene.manche}`,
+          `stato telefono: ${JSON.stringify(state)}`,
+          `telefono: ${text.replace(/\s+/g, ' ').slice(0, 220)}`,
+          (error as Error).message,
+        ].join('\n'));
+      }
+    };
+
+    await waitBuzz(0, 'pulsante della manche 1');
 
     for (let manche = 1; manche <= 3; manche += 1) {
-      await expect(buzz(manche - 1), `pulsante della manche ${manche}`).toBeEnabled({ timeout: 30_000 });
+      await waitBuzz(manche - 1, `pulsante della manche ${manche}`);
       await buzz(manche - 1).click();
       await expect(admin.locator('.buzzed-player-name')).toContainText(`N03-${manche}`, { timeout: 20_000 });
       await admin.locator('.decision-btn.btn-correct').click();
       await expect(admin.locator('.buzzed-player-name')).toBeHidden({ timeout: 20_000 });
-      // Il verdetto resta 3s, poi la TV apre la manche successiva.
-      if (manche < 3) {
-        await expect(buzz(manche), `pulsante della manche ${manche + 1}`).toBeEnabled({ timeout: 20_000 });
-      }
+      // Il verdetto resta 3s, poi la TV apre la manche successiva. La
+      // manche dura 45 s: sotto carico il telefono può armarsi a ridosso
+      // della scadenza, quindi si aspetta il pulsante con lo stesso budget
+      // della manche e, se non arriva, l'errore dice dove si è fermato il
+      // flusso (scena e manche della TV, stato del telefono).
+      if (manche < 3) await waitBuzz(manche, `pulsante della manche ${manche + 1}`);
     }
 
     await close();

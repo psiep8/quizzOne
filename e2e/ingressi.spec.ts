@@ -68,16 +68,24 @@ async function createGame(tvToken: string): Promise<number> {
   return Number(body?.id ?? 0);
 }
 
+/**
+ * Intro e "APRI LOBBY". I click hanno un timeout proprio: con quello di
+ * default (pari al budget del test) un'intro che non si lascia cliccare si
+ * mangiava i 300 s della misura, che finiva in timeout dentro questa funzione
+ * senza dire niente del gioco. Se il click non passa si prosegue con Enter.
+ */
 async function openLobby(page: Page): Promise<void> {
   const intro = page.locator('.intro-screen');
   await intro.waitFor({ state: 'visible', timeout: 8_000 }).catch(() => undefined);
   if (await intro.isVisible().catch(() => false)) {
-    await intro.click({ force: true });
-    await page.keyboard.press('Enter');
+    await intro.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+    await page.keyboard.press('Enter').catch(() => undefined);
   }
   const lobby = page.getByRole('button', { name: /APRI LOBBY/ });
   await lobby.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
-  if (await lobby.isVisible().catch(() => false)) await lobby.click();
+  if (await lobby.isVisible().catch(() => false)) {
+    await lobby.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+  }
 }
 
 /**
