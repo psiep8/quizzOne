@@ -204,11 +204,17 @@ python -m http.server 8754 --bind 127.0.0.1
 La demo non parla con il server: serve a guardare movimento, scala e leggibilità
 dello sprite. Telefono, gruzzoli e multiplayer arrivano nelle fasi successive.
 
-Nell'app la stessa cosa è la route **`/caccia`**
-(`apps/frontend/src/app/features/caccia-tesoro/palata-walk.component.ts`): canvas,
-frecce/WASD e D-pad touch, asset letti da `/assets/palata/`. Su **`/caccia/tv`**
-lo stesso componente è in modalità TV: niente comandi, solo mappa, puntini
-delle squadre e pallini delle monete già raccolte. Quella cartella
+Nell'app non è una pagina a parte: il gioco è
+`apps/frontend/src/app/features/caccia-tesoro/palata-game.component.ts` e lo
+montano **`remote` (`/play`)** sul telefono e **`game` (`/tv`)** sulla TV, come gli
+altri bonus.
+
+- **Telefono:** si tiene di traverso; la finestra è 23×13 celle da 32 px (736×416)
+  con il joystick in basso a sinistra. In verticale compare «gira il telefono».
+- **TV:** mappa intera a 9 m/tile, puntini delle squadre e pallini delle monete.
+
+Per provarlo prima che il backend mandi lo stato del bonus si aggiunge
+`?bonus=caccia` all'URL: `/play?quad=1&bonus=caccia` e `/tv?bonus=caccia`. Quella cartella
 (`apps/frontend/public/assets/palata/`) resta **fuori da Git** finché la licenza
 ODbL non è decisa: si popola copiando i tre file da `godot/generated/`.
 

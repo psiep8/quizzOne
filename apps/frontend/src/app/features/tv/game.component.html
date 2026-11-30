@@ -4,6 +4,10 @@
   [class.stage-options-on]="stagePhase() === 'options'"
   [class.alive-calm]="isPaused()">
 
+@if (cacciaOpen()) {
+<app-palata-game mode="tv" />
+}
+
 <div class="alive-bubbles" aria-hidden="true">
   @for (bubble of visibleBubbles(); track $index) {
   <span class="alive-bubble" [ngStyle]="bubble.style"></span>

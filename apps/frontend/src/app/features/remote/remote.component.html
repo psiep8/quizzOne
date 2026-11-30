@@ -59,6 +59,10 @@
 
 <div class="remote-container">
 
+  @if (cacciaOpen()) {
+  <app-palata-game mode="remote" (closed)="cacciaOpen.set(false)" />
+  }
+
   @if (manualOpen()) {
   <section class="manual-overlay" role="dialog" aria-modal="true" aria-labelledby="manual-title">
     <header class="manual-head">

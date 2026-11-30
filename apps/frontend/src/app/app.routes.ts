@@ -1,8 +1,6 @@
 import { Routes } from '@angular/router';
 import { DesktopOnlyGuard } from './core/guards/desktop-only.guard';
 import { MobileOnlyGuard } from './core/guards/mobile-only.guard';
-import { PALATA_ACTORS_SOURCE } from './features/caccia-tesoro/palata-actors';
-import { PalataDemoActors } from './features/caccia-tesoro/palata-demo-actors';
 
 /**
  * Route lazy: ogni schermata arriva nel suo chunk, quindi la TV non scarica
@@ -18,10 +16,6 @@ const credits = () => import('./features/credits/credits.component').then((modul
 const setteEMezzo = () =>
   import('./features/games/sette-e-mezzo/sette-e-mezzo-game.component')
     .then((module) => module.SetteEMezzoGameComponent);
-const palataWalk = () =>
-  import('./features/caccia-tesoro/palata-walk.component').then(
-    (module) => module.PalataWalkComponent,
-  );
 
 export const routes: Routes = [
   {
@@ -53,18 +47,6 @@ export const routes: Routes = [
   {
     path: 'bonus-preview',
     loadComponent: bonusPreview
-  },
-  {
-    path: 'caccia',
-    loadComponent: palataWalk
-  },
-  {
-    path: 'caccia/tv',
-    loadComponent: palataWalk,
-    data: { mode: 'tv' },
-    providers: [
-      { provide: PALATA_ACTORS_SOURCE, useClass: PalataDemoActors }
-    ]
   },
   {
     path: 'bonus-preview/:type',

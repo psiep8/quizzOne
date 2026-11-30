@@ -8,37 +8,28 @@ import {
   computed,
   effect,
   inject,
+  input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 
-import {
-  Cell,
-  EMPTY_SNAPSHOT,
-  PALATA_ACTORS_SOURCE,
-  PALATA_GENDERS,
-  PALATA_TEAMS,
-  PalataGender,
-  spriteRow,
-} from './palata-actors';
+import { Cell, PalataActorsSource, PALATA_ACTORS_SOURCE } from './palata-actors';
+import { PalataDemoActors } from './palata-demo-actors';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
 const TILE = 16;
-/** Il telefono cammina su celle da 4,5 m: un passo ogni 200 ms, non 140. */
+const STEP_MS_REMOTE = 200;
 const STEP_MS_TV = 140;
-const STEP_MS_PHONE = 200;
 const WALKABLE = new Set(['R', 'G']);
-/**
- * Finestra del telefono in verticale: 13x23 celle da 32 px = 416x736, cioe' 9:16
- * (per il 9:21 basta 12x28). La TV resta 16:9.
- */
-const VIEW_COLS = 13;
-const VIEW_ROWS = 23;
+
+/** Remoto: il telefono si tiene di traverso, 23x13 celle da 32 px = 736x416. */
+const REMOTE_COLS = 23;
+const REMOTE_ROWS = 13;
+/** TV: 13x23 servono solo in verticale, qui resta il PNG intero. */
 const PAD_CELL = 32;
 
-/** Ordine dell'atlante telefono (`tools/palata_phone_atlas.py`). */
 const PHONE_TILE: Record<string, number> = {
   '.': 0,
   R: 1,
@@ -58,15 +49,8 @@ const DIR_VECTORS: Record<Dir, readonly [number, number]> = {
   right: [1, 0],
 };
 
-/** Riga dello sprite: down, left, right, up (2 frame ciascuna). */
 const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
-
-const DIR_LABEL: Record<Dir, string> = {
-  up: 'su',
-  down: 'giù',
-  left: 'sinistra',
-  right: 'destra',
-};
+const DIR_LABEL: Record<Dir, string> = { up: 'su', down: 'giù', left: 'sinistra', right: 'destra' };
 
 const KEY_DIR: Record<string, Dir> = {
   arrowup: 'up',
@@ -79,10 +63,27 @@ const KEY_DIR: Record<string, Dir> = {
   d: 'right',
 };
 
+const GENDERS = [
+  { id: 'donna', label: 'DONNA' },
+  { id: 'uomo', label: 'UOMO' },
+] as const;
+type Gender = (typeof GENDERS)[number]['id'];
+
+const TEAMS = [
+  { name: 'ROSSI', color: '#ff4d2e' },
+  { name: 'GIALLI', color: '#ffc53d' },
+  { name: 'BLU', color: '#2f5bff' },
+  { name: 'VERDI', color: '#8be3c4' },
+];
+
+/** Riga della sheet: 4 uomini poi 4 donne, stesso ordine delle squadre. */
+function spriteRow(gender: Gender, teamIndex: number): number {
+  return (gender === 'donna' ? TEAMS.length : 0) + teamIndex;
+}
+
 interface PalataGrid {
   grid: string[];
   start?: { cell: [number, number] };
-  pois?: { id: string; name: string; cell: [number, number] }[];
   tile_counts?: Record<string, number>;
 }
 
@@ -96,336 +97,324 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Bonus "Caccia al tesoro": la mappa pre-renderizzata di Palata col personaggio
- * che cammina una cella alla volta. Sul telefono si vede una finestra 11x11
- * centrata su di lui; la TV (`/caccia/tv`) mostra tutta la mappa coi puntini
- * delle squadre, che arrivano da `PALATA_ACTORS_SOURCE`. Gli asset stanno in
- * `public/assets/palata` e sono derivati OSM: finché la licenza non è decisa
- * restano fuori da Git.
+ * Caccia al tesoro di Palata: il gioco vero. Lo monta `remote` sul telefono
+ * (di traverso, col joystick) e `game` sulla TV (mappa intera coi puntini).
+ * La TV riceve gli attori da `PALATA_ACTORS_SOURCE`; finché il backend non
+ * pubblica le posizioni vere, la sorgente fornita è la demo.
  */
 @Component({
-  selector: 'app-palata-walk',
+  selector: 'app-palata-game',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: PALATA_ACTORS_SOURCE, useClass: PalataDemoActors }],
   template: `
-    <main class="pw">
-      <header class="pw-head">
-        <div class="pw-top">
-          <span class="pw-stamp">BONUS · CACCIA AL TESORO</span>
-          <h1>Palata</h1>
-        </div>
-        <p class="pw-readout">{{ readout() }}</p>
-      </header>
+    <div class="pg" [class.pg-tv]="tv()">
+      <div class="pg-stage">
+        <canvas #canvas width="736" height="416" [attr.aria-label]="canvasLabel()"></canvas>
 
-      <div class="pw-stage">
-        <canvas #canvas width="416" height="736" [attr.aria-label]="canvasLabel()"></canvas>
-
-        @if (!tv && !playing()) {
-          <div class="pw-pick" role="dialog" aria-label="Scelta del personaggio">
-            <p class="pw-pick-title">CHI SEI?</p>
-            <div class="pw-genders">
+        @if (isRemote() && !playing()) {
+          <div class="pg-pick" role="dialog" aria-label="Scelta del personaggio">
+            <p class="pg-kicker">CACCIA AL TESORO · PALATA</p>
+            <p class="pg-title">CHI SEI?</p>
+            <div class="pg-row">
               @for (gender of genders; track gender.id) {
                 <button
                   type="button"
-                  class="pw-gender"
+                  class="pg-chip"
                   [class.on]="choice() === gender.id"
                   (click)="chooseGender(gender.id)"
                 >{{ gender.label }}</button>
               }
             </div>
-
-            <p class="pw-pick-title">COLORE SQUADRA</p>
-            <div class="pw-teams">
+            <p class="pg-title">COLORE SQUADRA</p>
+            <div class="pg-row">
               @for (team of teams; track team.name; let index = $index) {
                 <button
                   type="button"
-                  class="pw-team"
+                  class="pg-team"
                   [class.on]="teamIndex() === index"
                   [style.--team]="team.color"
                   (click)="chooseTeam(index)"
                 >{{ team.name }}</button>
               }
             </div>
-
-            <button type="button" class="pw-start" (click)="begin()">ENTRA IN MAPPA ▶</button>
+            <button type="button" class="pg-start" (click)="begin()">ENTRA IN MAPPA ▶</button>
           </div>
         }
+
+        @if (isRemote() && playing()) {
+          <div class="pg-hud">
+            <span class="pg-badge" [style.--team]="teamColor()">{{ teamName() }}</span>
+            <span class="pg-cell">{{ readout() }}</span>
+          </div>
+
+          <div
+            class="pg-stick"
+            role="application"
+            aria-label="Joystick: trascina col pollice per camminare"
+            (pointerdown)="stickDown($event)"
+            (pointermove)="stickMove($event)"
+            (pointerup)="stickUp($event)"
+            (pointercancel)="stickUp($event)"
+          >
+            <span class="pg-stick-ring" aria-hidden="true"></span>
+            <span
+              class="pg-stick-knob"
+              aria-hidden="true"
+              [style.transform]="'translate(' + knob().x + 'px, ' + knob().y + 'px)'"
+            ></span>
+          </div>
+        }
+
+        <div class="pg-rotate" role="status">
+          <b>GIRA IL TELEFONO</b>
+          <span>La caccia si gioca in orizzontale</span>
+        </div>
       </div>
 
-      @if (!tv && playing()) {
-        <div
-          class="pw-stick"
-          role="application"
-          aria-label="Joystick: trascina col pollice per camminare"
-          (pointerdown)="stickDown($event)"
-          (pointermove)="stickMove($event)"
-          (pointerup)="stickUp($event)"
-          (pointercancel)="stickUp($event)"
-        >
-          <span class="pw-stick-ring" aria-hidden="true"></span>
-          <span
-            class="pw-stick-knob"
-            aria-hidden="true"
-            [style.transform]="'translate(' + knob().x + 'px, ' + knob().y + 'px)'"
-          ></span>
-        </div>
+      @if (isRemote()) {
+        <button type="button" class="pg-close" (click)="closed.emit()" aria-label="Chiudi la caccia">✕</button>
       }
-
-      <footer class="pw-foot">
-        <span>{{ hint() }}</span>
-        <span class="pw-credits">© OpenStreetMap contributors · dati ODbL</span>
-      </footer>
-    </main>
+    </div>
   `,
   styles: `
     :host {
       display: block;
-      height: 100dvh;
-      background-color: var(--bg-0);
-      background-image: radial-gradient(
-        color-mix(in srgb, var(--paper) 8%, transparent) 1px,
-        transparent 1px
-      );
-      background-size: 16px 16px;
+      position: fixed;
+      inset: 0;
+      /* sopra la lobby della TV (9999) e il resto del palco */
+      z-index: 99990;
+      background: var(--bg-0);
       color: var(--paper);
       font-family: var(--font);
     }
-    .pw {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      height: 100%;
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 14px clamp(12px, 2vw, 24px) 16px;
-    }
-    .pw-head {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px 14px 10px;
-      background: var(--paper);
-      color: var(--coal);
-      border: 4px solid var(--coal);
-      box-shadow: 8px 8px 0 var(--tomato);
-    }
-    .pw-top {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px 14px;
-    }
-    .pw-stamp {
-      padding: 3px 8px;
-      background: var(--acid);
-      color: var(--coal);
-      border: 2px solid var(--coal);
-      box-shadow: 3px 3px 0 var(--coal);
-      font-family: var(--font-mono);
-      font-size: 0.6rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      white-space: nowrap;
-      transform: rotate(-1.4deg);
-    }
-    h1 {
-      margin: 0;
-      color: var(--coal);
-      font-family: var(--font-display);
-      font-size: clamp(1.1rem, 2.1vw, 1.85rem);
-      font-weight: 400;
-      line-height: 0.92;
-      text-transform: uppercase;
-      text-shadow: 3px 3px 0 var(--tomato);
-    }
-    .pw-readout {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: clamp(0.6rem, 0.9vw, 0.72rem);
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-    .pw-stage {
+    .pg {
       position: relative;
-      flex: 1 1 0;
-      min-height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 4px solid var(--paper);
-      box-shadow: 10px 10px 0 var(--acid);
-      background: var(--coal);
+      width: 100%;
+      height: 100%;
       overflow: hidden;
+      background: var(--coal);
+    }
+    .pg-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     canvas {
       display: block;
       max-width: 100%;
-      max-height: 100%;
       width: auto;
-      height: auto;
+      height: 100%;
       image-rendering: pixelated;
     }
-    .pw-pick {
+    .pg-hud {
+      position: absolute;
+      top: 48px;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+    }
+    .pg-badge {
+      --team: var(--paper);
+      padding: 3px 8px;
+      border: 2px solid var(--coal);
+      background: var(--team);
+      color: var(--coal);
+      font-weight: 700;
+      box-shadow: 2px 2px 0 var(--coal);
+    }
+    .pg-cell {
+      padding: 3px 8px;
+      background: color-mix(in srgb, var(--coal) 75%, transparent);
+      border: 2px solid var(--paper);
+    }
+    .pg-pick {
       position: absolute;
       inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       padding: 16px;
-      background: color-mix(in srgb, var(--coal) 82%, transparent);
       text-align: center;
+      background: color-mix(in srgb, var(--coal) 88%, transparent);
     }
-    .pw-pick-title {
+    .pg-kicker {
       margin: 0;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      color: var(--mint);
+    }
+    .pg-title {
+      margin: 4px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       color: var(--acid);
     }
-    .pw-genders,
-    .pw-teams {
+    .pg-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
     }
-    .pw-gender,
-    .pw-start {
+    .pg-chip,
+    .pg-start {
       border: 3px solid var(--paper);
       background: var(--coal);
       color: var(--paper);
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.1em;
-      padding: 8px 16px;
-      box-shadow: 4px 4px 0 var(--paper);
+      padding: 6px 14px;
+      box-shadow: 3px 3px 0 var(--paper);
       cursor: pointer;
     }
-    .pw-gender.on {
+    .pg-chip.on {
       background: var(--acid);
       color: var(--coal);
     }
-    .pw-team {
+    .pg-team {
       --team: var(--paper);
       border: 3px solid var(--coal);
       background: var(--team);
       color: var(--coal);
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.62rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      padding: 8px 12px;
-      box-shadow: 4px 4px 0 var(--coal);
-      cursor: pointer;
+      padding: 6px 10px;
+      box-shadow: 3px 3px 0 var(--coal);
       outline: 3px solid transparent;
+      cursor: pointer;
     }
-    .pw-team.on {
+    .pg-team.on {
       outline-color: var(--paper);
-      box-shadow: 4px 4px 0 var(--paper);
     }
-    .pw-start {
-      margin-top: 4px;
+    .pg-start {
+      margin-top: 6px;
       background: var(--acid);
       color: var(--coal);
       border-color: var(--coal);
-      box-shadow: 4px 4px 0 var(--tomato);
+      box-shadow: 3px 3px 0 var(--tomato);
     }
-    /* Joystick: cerchi leciti, è un oggetto fisico come una fiche. */
-    .pw-stick {
-      position: relative;
-      width: 136px;
-      height: 136px;
-      margin: 0 auto;
-      flex: 0 0 auto;
-      border-radius: 50%;
-      border: 4px solid var(--paper);
-      background: var(--coal);
-      touch-action: none;
-      cursor: grab;
-      user-select: none;
-    }
-    .pw-stick-ring {
+    /* Joystick: cerchio lecito, è un oggetto fisico. */
+    .pg-stick {
       position: absolute;
-      inset: 22px;
+      left: 18px;
+      bottom: 18px;
+      width: 124px;
+      height: 124px;
       border-radius: 50%;
-      border: 2px dashed color-mix(in srgb, var(--paper) 35%, transparent);
+      border: 3px solid var(--paper);
+      background: color-mix(in srgb, var(--coal) 62%, transparent);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
     }
-    .pw-stick-knob {
+    .pg-stick-ring {
+      position: absolute;
+      inset: 20px;
+      border-radius: 50%;
+      border: 2px dashed color-mix(in srgb, var(--paper) 40%, transparent);
+    }
+    .pg-stick-knob {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 60px;
-      height: 60px;
-      margin: -30px 0 0 -30px;
+      width: 52px;
+      height: 52px;
+      margin: -26px 0 0 -26px;
       border-radius: 50%;
       border: 3px solid var(--coal);
       background: var(--acid);
-      box-shadow: 0 4px 0 color-mix(in srgb, var(--coal) 70%, transparent);
       pointer-events: none;
     }
-    .pw-stick:active { cursor: grabbing; }
-    .pw-foot {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px 18px;
-      flex-wrap: wrap;
-      padding-top: 8px;
-      border-top: 2px dashed color-mix(in srgb, var(--paper) 35%, transparent);
+    .pg-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--paper);
+      background: var(--coal);
+      color: var(--paper);
       font-family: var(--font-mono);
-      font-size: 0.64rem;
-      letter-spacing: 0.1em;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
-    .pw-credits { color: var(--mint); }
-    @media (max-width: 720px) {
-      .pw { gap: 8px; padding: 8px 8px 10px; }
-      .pw-head { box-shadow: 5px 5px 0 var(--tomato); padding: 6px 8px 8px; }
-      .pw-stage { box-shadow: 5px 5px 0 var(--acid); }
-      h1 { text-shadow: 2px 2px 0 var(--tomato); }
-      .pw-foot { font-size: 0.58rem; }
-      .pw-gender, .pw-team, .pw-start { box-shadow: 3px 3px 0 var(--coal); }
-      .pw-stick { width: 108px; height: 108px; }
-      .pw-stick-ring { inset: 18px; }
-      .pw-stick-knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+    .pg-rotate {
+      display: none;
+      position: absolute;
+      inset: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--coal);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      text-align: center;
+    }
+    .pg-rotate b {
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      color: var(--acid);
+    }
+    .pg-rotate span {
+      font-size: 0.7rem;
+    }
+    @media (orientation: portrait) {
+      .pg-stage canvas,
+      .pg-stick,
+      .pg-hud {
+        display: none;
+      }
+      .pg-rotate {
+        display: flex;
+      }
     }
   `,
 })
-export class PalataWalkComponent {
+export class PalataGame {
+  readonly mode = input<'remote' | 'tv'>('remote');
+  readonly closed = output<void>();
+
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly route = inject(ActivatedRoute);
-  /** Solo la route TV la fornisce: i dati arrivano da fuori, il disegno è qui. */
-  private readonly actorsSource = inject(PALATA_ACTORS_SOURCE, { optional: true });
+  private readonly actorsSource = inject<PalataActorsSource>(PALATA_ACTORS_SOURCE);
 
-  /** `/caccia/tv` non ha comandi: mostra solo mappa, squadre e monete prese. */
-  readonly tv = this.route.snapshot.data['mode'] === 'tv';
-  readonly genders = PALATA_GENDERS;
-  readonly teams = PALATA_TEAMS;
+  readonly tv = computed(() => this.mode() === 'tv');
+  readonly isRemote = computed(() => this.mode() === 'remote');
+  readonly genders = GENDERS;
+  readonly teams = TEAMS;
 
-  readonly choice = signal<PalataGender>('donna');
+  readonly choice = signal<Gender>('donna');
   readonly teamIndex = signal(0);
   readonly playing = signal(false);
   readonly readout = signal('carico la mappa…');
-
+  readonly teamName = computed(() => TEAMS[this.teamIndex()].name);
+  readonly teamColor = computed(() => TEAMS[this.teamIndex()].color);
+  readonly knob = signal({ x: 0, y: 0 });
   readonly canvasLabel = computed(() =>
-    this.tv
+    this.tv()
       ? 'Mappa di Palata con i puntini delle squadre e le monete raccolte'
       : 'Mappa di Palata con il personaggio',
   );
-  readonly hint = computed(() => {
-    if (this.tv) {
-      return 'TV · SOLO MAPPA E SQUADRE';
-    }
-    if (!this.playing()) {
-      return 'SCEGLI PERSONAGGIO E SQUADRA, POI ENTRA';
-    }
-    const team = PALATA_TEAMS[this.teamIndex()].name;
-    return `${team} · POLLICE SUL JOYSTICK · SI ENTRA SOLO SU STRADE E PIAZZE`;
-  });
 
   private grid: string[] = [];
   private walkableCells = 0;
@@ -436,11 +425,14 @@ export class PalataWalkComponent {
   private frame = 0;
   private readonly held = new Set<Dir>();
   private stepTimer: ReturnType<typeof setInterval> | null = null;
+  private stickOrigin: { x: number; y: number } | null = null;
 
   constructor() {
+    // La TV non ha pulsanti: parte subito e disegna quello che arriva dalla sorgente.
+    this.playing.set(this.tv());
+
     effect(() => {
-      // La sorgente TV cambia posizioni e monete: ridisegna a ogni emissione.
-      this.actorsSource?.snapshot();
+      this.actorsSource.snapshot();
       this.draw();
     });
 
@@ -453,14 +445,14 @@ export class PalataWalkComponent {
 
     this.destroyRef.onDestroy(() => {
       this.stopStepping();
-      this.actorsSource?.stop();
+      this.actorsSource.stop();
       window.removeEventListener('keydown', this.onKeyDown);
       window.removeEventListener('keyup', this.onKeyUp);
       window.removeEventListener('blur', this.onBlur);
     });
   }
 
-  chooseGender(gender: PalataGender): void {
+  chooseGender(gender: Gender): void {
     this.choice.set(gender);
     this.draw();
   }
@@ -475,10 +467,6 @@ export class PalataWalkComponent {
     this.updateReadout();
     this.draw();
   }
-
-  /** Posizione del pomello rispetto al centro (px, massimo 40). */
-  readonly knob = signal({ x: 0, y: 0 });
-  private stickOrigin: { x: number; y: number } | null = null;
 
   stickDown(event: PointerEvent): void {
     event.preventDefault();
@@ -496,15 +484,13 @@ export class PalataWalkComponent {
     const dx = event.clientX - this.stickOrigin.x;
     const dy = event.clientY - this.stickOrigin.y;
     const distance = Math.hypot(dx, dy) || 1;
-    const scale = Math.min(1, 40 / distance);
+    const scale = Math.min(1, 38 / distance);
     this.knob.set({ x: Math.round(dx * scale), y: Math.round(dy * scale) });
-
-    if (distance < 12) {
+    if (distance < 10) {
       this.held.clear();
       this.stopStepping();
       return;
     }
-    // Griglia: si cammina su quattro direzioni, vince l'asse più inclinato.
     const dir: Dir =
       Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
     this.held.clear();
@@ -513,8 +499,7 @@ export class PalataWalkComponent {
   }
 
   stickUp(event: PointerEvent): void {
-    const target = event.currentTarget as HTMLElement;
-    target?.releasePointerCapture?.(event.pointerId);
+    (event.currentTarget as HTMLElement)?.releasePointerCapture?.(event.pointerId);
     this.stickOrigin = null;
     this.knob.set({ x: 0, y: 0 });
     this.held.clear();
@@ -523,11 +508,9 @@ export class PalataWalkComponent {
 
   private async load(): Promise<void> {
     try {
-      const [grid, map, sprite] = await Promise.all([
-        // Il telefono ha una griglia sua, a 4,5 m/tile: case da 3-5 celle e
-        // strade da 2, come in una vista ravvicinata. La TV resta a 9 m/tile.
+      const [grid, art, sprite] = await Promise.all([
         fetch(
-          this.tv
+          this.tv()
             ? '/assets/palata/palata-grid.json'
             : '/assets/palata/palata-grid-phone.json',
         ).then((response) => {
@@ -536,35 +519,31 @@ export class PalataWalkComponent {
           }
           return response.json() as Promise<PalataGrid>;
         }),
-        // La TV usa il PNG pre-renderizzato; il telefono disegna i suoi tile da
-        // un atlante a 32 px, cella per cella (niente zoom della mappa TV).
-        loadImage(
-          this.tv ? '/assets/palata/palata-map.png' : '/assets/palata/palata-atlas-phone.png',
-        ),
+        loadImage(this.tv() ? '/assets/palata/palata-map.png' : '/assets/palata/palata-atlas-phone.png'),
         loadImage('/assets/palata/palata-characters.png'),
       ]);
       this.grid = grid.grid;
       this.walkableCells = (grid.tile_counts?.['R'] ?? 0) + (grid.tile_counts?.['G'] ?? 0);
-      this.mapImage = map;
+      this.mapImage = art;
       this.spriteImage = sprite;
 
       const canvas = this.canvasRef()?.nativeElement;
-      if (!canvas) {
-        return;
-      }
-      if (this.tv) {
-        canvas.width = map.width;
-        canvas.height = map.height;
-      } else {
-        canvas.width = VIEW_COLS * PAD_CELL;
-        canvas.height = VIEW_ROWS * PAD_CELL;
+      if (canvas) {
+        if (this.tv()) {
+          canvas.width = art.width;
+          canvas.height = art.height;
+        } else {
+          canvas.width = REMOTE_COLS * PAD_CELL;
+          canvas.height = REMOTE_ROWS * PAD_CELL;
+        }
       }
 
       const start = grid.start?.cell ?? [0, 0];
       this.cell = { x: start[0], y: start[1] };
-      this.actorsSource?.start(this.grid, start as Cell);
-
-      this.updateReadout();
+      if (this.tv()) {
+        this.actorsSource.start(this.grid, start as Cell);
+        this.updateReadout();
+      }
       this.draw();
     } catch (error) {
       this.readout.set(`mappa non caricata: ${String(error)}`);
@@ -572,7 +551,7 @@ export class PalataWalkComponent {
   }
 
   private listen(): void {
-    if (this.tv) {
+    if (this.tv()) {
       return;
     }
     window.addEventListener('keydown', this.onKeyDown);
@@ -603,12 +582,14 @@ export class PalataWalkComponent {
     this.stopStepping();
   };
 
-  /** Un passo subito, poi uno ogni STEP_MS finché il tasto resta premuto. */
   private syncStepping(): void {
     if (this.held.size > 0 && this.playing()) {
       if (this.stepTimer === null) {
         this.step();
-        this.stepTimer = setInterval(() => this.step(), this.tv ? STEP_MS_TV : STEP_MS_PHONE);
+        this.stepTimer = setInterval(
+          () => this.step(),
+          this.tv() ? STEP_MS_TV : STEP_MS_REMOTE,
+        );
       }
       return;
     }
@@ -650,20 +631,17 @@ export class PalataWalkComponent {
       return;
     }
     context.imageSmoothingEnabled = false;
-    if (this.tv) {
+    if (this.tv()) {
       this.drawTv(context, canvas);
       return;
     }
-    this.drawPhone(context, canvas);
+    this.drawRemote(context, canvas);
   }
 
-  /** TV: tutta la mappa, puntini delle squadre e monete già raccolte. */
   private drawTv(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
-    const map = this.mapImage!;
-    context.drawImage(map, 0, 0, canvas.width, canvas.height);
+    context.drawImage(this.mapImage!, 0, 0, canvas.width, canvas.height);
     const unit = canvas.width / 1280;
-    const snapshot = this.actorsSource?.snapshot() ?? EMPTY_SNAPSHOT;
-
+    const snapshot = this.actorsSource.snapshot();
     for (const [x, y] of snapshot.coins) {
       const centreX = x * TILE + TILE / 2;
       const centreY = y * TILE + TILE / 2;
@@ -677,16 +655,11 @@ export class PalataWalkComponent {
       this.dot(context, centreX, centreY, 5 * unit, actor.color);
     }
     this.readout.set(
-      `${snapshot.actors.length} squadre in campo · ${snapshot.coins.length} monete raccolte · ${this.walkableCells} celle camminabili`,
+      `${snapshot.actors.length} squadre in campo · ${snapshot.coins.length} monete raccolte`,
     );
   }
 
-  /**
-   * Telefono: finestra 13x23 (9:16) disegnata cella per cella dall'atlante a 32 px.
-   * Gli edifici prendono muri, porte e finestre sul lato sud, cosi' una casa si
-   * legge come una casa e non come una macchia di tetto.
-   */
-  private drawPhone(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
+  private drawRemote(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
     const atlas = this.mapImage;
     const sprite = this.spriteImage;
     const rows = this.grid.length;
@@ -694,13 +667,13 @@ export class PalataWalkComponent {
     if (!atlas || !rows || !columns) {
       return;
     }
-    const halfX = Math.floor(VIEW_COLS / 2);
-    const halfY = Math.floor(VIEW_ROWS / 2);
-    const cameraX = Math.min(Math.max(this.cell.x - halfX, 0), Math.max(0, columns - VIEW_COLS));
-    const cameraY = Math.min(Math.max(this.cell.y - halfY, 0), Math.max(0, rows - VIEW_ROWS));
+    const halfX = Math.floor(REMOTE_COLS / 2);
+    const halfY = Math.floor(REMOTE_ROWS / 2);
+    const cameraX = Math.min(Math.max(this.cell.x - halfX, 0), Math.max(0, columns - REMOTE_COLS));
+    const cameraY = Math.min(Math.max(this.cell.y - halfY, 0), Math.max(0, rows - REMOTE_ROWS));
 
-    for (let viewY = 0; viewY < VIEW_ROWS; viewY += 1) {
-      for (let viewX = 0; viewX < VIEW_COLS; viewX += 1) {
+    for (let viewY = 0; viewY < REMOTE_ROWS; viewY += 1) {
+      for (let viewX = 0; viewX < REMOTE_COLS; viewX += 1) {
         const x = cameraX + viewX;
         const y = cameraY + viewY;
         const code = this.grid[y]?.[x] ?? '.';
@@ -710,8 +683,6 @@ export class PalataWalkComponent {
         context.drawImage(atlas, index * PAD_CELL, 0, PAD_CELL, PAD_CELL, px, py, PAD_CELL, PAD_CELL);
 
         if (code === 'B') {
-          // Ogni isolato ha il suo bordo scuro: senza, i tetti adiacenti
-          // diventano un'unica macchia rossa.
           context.fillStyle = '#6d2f20';
           if (this.grid[y - 1]?.[x] !== 'B') {
             context.fillRect(px, py, PAD_CELL, 2);
@@ -751,7 +722,6 @@ export class PalataWalkComponent {
     );
   }
 
-  /** Codice dell'atlante per una cella: gli edifici mostrano il muro a sud. */
   private phoneTile(code: string, x: number, y: number): string {
     if (code !== 'B') {
       return code;
@@ -777,17 +747,16 @@ export class PalataWalkComponent {
   }
 
   private updateReadout(): void {
-    if (this.tv) {
+    if (this.tv()) {
       return;
     }
     if (!this.playing()) {
-      this.readout.set('scegli chi sei e il colore della squadra');
+      this.readout.set('scegli chi sei');
       return;
     }
-    const team = PALATA_TEAMS[this.teamIndex()].name;
     const who = this.choice() === 'donna' ? 'donna' : 'uomo';
     this.readout.set(
-      `${who} ${team} · cella ${this.cell.x},${this.cell.y} · direzione ${DIR_LABEL[this.dir]} · ${this.walkableCells} celle camminabili`,
+      `${who} · cella ${this.cell.x},${this.cell.y} · ${DIR_LABEL[this.dir]} · ${this.walkableCells} celle`,
     );
   }
 }

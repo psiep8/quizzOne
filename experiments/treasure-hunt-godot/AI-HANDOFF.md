@@ -138,6 +138,11 @@ python tools/palata_sprites.py
 python -m unittest discover -s tests -v
 ```
 
+Il gioco non ha route proprie: `PalataGame` è montato dentro `remote` (`/play`,
+`mode="remote"`, finestra 23×13 in orizzontale col joystick) e dentro `game`
+(`/tv`, `mode="tv"`, mappa intera). Per la demo si passa `?bonus=caccia`; quando
+il backend pubblica lo stato del bonus il signal `cacciaOpen` seguirà quello.
+
 La scala della TV è **fissa a 9 m/tile**: 160×90 tile da 16 px = 2560×1440,
 1440×810 m. Il telefono ha invece una griglia a **4,5 m/tile** (320×180,
 `palata-grid-phone.json`) e disegna i tile da `palata-atlas-phone.png` a 32 px:

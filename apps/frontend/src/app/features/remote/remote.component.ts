@@ -39,6 +39,7 @@ import { ConnectionBadge } from '../../shared/components/connection-badge/connec
 import { SentStateComponent } from '../../shared/components/sent-state/sent-state.component';
 import { ButtonTestComponent } from './button-test/button-test.component';
 import { KaraokeRemote } from '../bonus/karaoke/karaoke-remote.component';
+import { PalataGame } from '../caccia-tesoro/palata-game.component';
 import {
   MANUAL_BONUSES,
   MANUAL_ENTRIES,
@@ -56,7 +57,7 @@ const QUIZ_CHECK_TIMEOUT_MS = 8000;
 @Component({
   selector: 'app-remote-component',
   standalone: true,
-  imports: [CommonModule, FormsModule, ConnectionBadge, SentStateComponent, ButtonTestComponent, KaraokeRemote],
+  imports: [CommonModule, FormsModule, ConnectionBadge, SentStateComponent, ButtonTestComponent, KaraokeRemote, PalataGame],
   templateUrl: './remote.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./remote.component.css', './restyle.css', './manual.css'],
@@ -323,6 +324,14 @@ export class RemoteComponent implements OnInit, OnDestroy {
   /** `?manuale=` è un'anteprima: i cambi di round non devono chiuderla. */
   private manualPreview = false;
   readonly manualGames = MANUAL_GAMES;
+  /**
+   * Caccia al tesoro a tutto schermo. `?bonus=caccia` per provarla ora; quando
+   * il backend manderà lo stato `BONUS_CACCIA` questo signal lo seguirà.
+   */
+  readonly cacciaOpen = signal(
+    typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('bonus') === 'caccia',
+  );
   readonly manualBonuses = MANUAL_BONUSES;
   readonly manualSections = MANUAL_SECTIONS;
   readonly canOpenManual = computed(() =>
