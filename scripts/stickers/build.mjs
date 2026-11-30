@@ -15,6 +15,7 @@
  *   node build.mjs --diff <dir>    # confronto visivo con gli SVG originali
  */
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -415,16 +416,12 @@ const LOGHI = {
       <path d="M300 52l42 74h-84Z" fill="${p.second}" stroke="${p.ink}" stroke-width="14" stroke-linejoin="miter"/>`;
     },
   },
+  // Le due carte del Sette e Mezzo: il 7 di denari dietro e la **matta** (Re di
+  // denari) davanti, con il disegno vero delle carte napoletane del progetto.
   setteMezzo: {
-    box: { x0: 120, y0: 110, x1: 550, y1: 500 },
-    disegna: (p) => `<g transform="rotate(-12 300 320)">
-      <rect x="126" y="150" width="204" height="292" rx="18" fill="${p.paper}" stroke="${p.ink}" stroke-width="16"/>
-      <path d="M228 246c-46 54-70 80-70 104a34 34 0 0 0 52 29l-12 33h60l-12-33a34 34 0 0 0 52-29c0-24-24-50-70-104Z" fill="${p.accent}" stroke="${p.ink}" stroke-width="10"/>
-    </g>
-      <g transform="rotate(10 400 300)">
-        <rect x="330" y="130" width="204" height="292" rx="18" fill="${p.paper}" stroke="${p.ink}" stroke-width="16"/>
-        <path d="M432 250c0-30 40-30 40 0 0 26-40 44-40 74 0-30-40-48-40-74 0-30 40-30 40 0Z" fill="${p.second}" stroke="${p.ink}" stroke-width="10"/>
-      </g>`,
+    box: { x0: 86, y0: 92, x1: 526, y1: 516 },
+    disegna: (p) => `${disegnaCarta(p, { nome: 'denari-07', x: 206, y: 280, larghezza: 226, altezza: 351, rotazione: -14 })}
+      ${disegnaCarta(p, { nome: 'denari-re', x: 398, y: 320, larghezza: 242, altezza: 376, rotazione: 9 })}`,
   },
   cavallo: {
     scala: 1.5,
@@ -527,6 +524,43 @@ const LOGHI = {
     }),
   },
 };
+
+/**
+ * Le carte napoletane vere del progetto.
+ *
+ * <p>Il logo dello sticker non ridisegna la carta: prende il disegno interno
+ * dell'SVG usato in TV (`apps/frontend/public/assets/carte-napoletane/colori`)
+ * e lo incastra nella cornice che disegna lo sticker, così la matta è davvero
+ * il Re di denari del gioco.</p>
+ */
+const CARTE_DIR = path.join(ROOT, 'apps/frontend/public/assets/carte-napoletane/colori');
+const carteCache = new Map();
+
+function cartaNapoletana(nome) {
+  if (carteCache.has(nome)) return carteCache.get(nome);
+  const src = readFileSync(path.join(CARTE_DIR, `${nome}.svg`), 'utf8');
+  // L'arte è l'<svg> annidato (quello con x/y/width/height): il resto è la
+  // cornice della carta vera, che qui ridisegniamo nello stile dello sticker.
+  const trovata = src.match(
+    /<svg\s+x="[^"]*"\s+y="[^"]*"\s+width="[^"]*"\s+height="[^"]*"\s+viewBox="([^"]+)"([^>]*)>([\s\S]*?)<\/svg>/,
+  );
+  if (!trovata) throw new Error(`carta ${nome}: disegno interno non trovato`);
+  const carta = { viewBox: trovata[1], attributi: trovata[2], corpo: trovata[3] };
+  carteCache.set(nome, carta);
+  return carta;
+}
+
+/** Una carta nello stile del logo: cornice cream, filo oro, contorno d'inchiostro. */
+function disegnaCarta(p, { nome, x, y, larghezza, altezza, rotazione }) {
+  const carta = cartaNapoletana(nome);
+  const arte = larghezza - 26;
+  const arteAltezza = Math.round((arte * 388) / 250);
+  return `<g transform="translate(${x} ${y}) rotate(${rotazione})">
+        <rect x="${-larghezza / 2}" y="${-altezza / 2}" width="${larghezza}" height="${altezza}" rx="14" fill="${p.paper}" stroke="${p.ink}" stroke-width="10"/>
+        <rect x="${-larghezza / 2 + 10}" y="${-altezza / 2 + 10}" width="${larghezza - 20}" height="${altezza - 20}" rx="8" fill="none" stroke="${p.second}" stroke-width="5"/>
+        <svg x="${-arte / 2}" y="${-arteAltezza / 2}" width="${arte}" height="${arteAltezza}" viewBox="${carta.viewBox}"${carta.attributi}>${carta.corpo}</svg>
+      </g>`;
+}
 
 const tinteLogo = (palette) => ({
   paper: palette.alone,

@@ -733,3 +733,27 @@ protocollo, non da `mvn test`. Va rilanciata appena c'è il JDK.
 non esiste un client vecchio da servire. Il test di protocollo è la garanzia
 che i tre lati non divergano; un nome sbagliato in `WebSocketConfig` farebbe
 scartare i frame senza errore visibile.
+
+## B5 — lo sticker del Sette e Mezzo — **Risolto**
+
+**Causa.** `docs/stickers/quizzone-blackjack.svg` era uno sticker **logo**:
+disegnava due carte ma il testo esisteva solo nel `<title>`/`<desc>`, quindi su
+carta non c'era nessuna scritta «Blackjack» da correggere — e nessuna scritta
+«7 E MEZZO» da leggere. Il file e lo slug erano rimasti al gioco vecchio.
+
+**Fix (secondo giro, su indicazione del committente).** Lo sticker deve essere
+**tondo come gli altri giochi**, non un badge con le scritte. Slug
+`quizzone-sette-mezzo`, titolo `7 E MEZZO`, formato `logo`: dentro il cerchio
+Premium Gold ci sono **due carte napoletane vere del progetto** — il **7 di
+denari dietro** e **la matta (Re di denari) davanti**, ruotate di −14° e +9°.
+L'arte non è ridisegnata: `build.mjs` legge l'`<svg>` interno di
+`apps/frontend/public/assets/carte-napoletane/colori/{denari-07,denari-re}.svg`
+e lo incastra nella cornice cream/oro/contorno d'inchiostro dello sticker, così
+resta vettoriale (SVG 554 KB, PNG 300 dpi 187 KB). Il pittogramma `blackjack`
+di `build.mjs` diventa `setteMezzo`. Rimossi SVG/PNG vecchi, rigenerati SVG,
+PNG 300 dpi e i quattro PDF (fogli 90×42, 180×84, loghi, pack completo: 5,0
+MB). Resta dentro la **tappa 2** già approvata: nessuno sticker nuovo.
+
+**Test.** `node scripts/stickers/build.mjs --tappa 2` → 33 SVG e 33 PNG
+scritti, quattro PDF rigenerati, nessun errore. Controllo visivo sul PNG: due
+carte leggibili, la matta davanti.
