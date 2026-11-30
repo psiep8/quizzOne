@@ -41,7 +41,7 @@ import { CommonModule } from '@angular/common';
         </div>
       </div>
       } @else {
-      <div class="sr-board">
+      <div class="sr-board" [class.is-packed]="(displayData?.lanes?.length ?? 0) > 8">
         <div class="sr-board-head">
           <span>POS</span>
           <span>SQUADRA</span>
@@ -51,7 +51,7 @@ import { CommonModule } from '@angular/common';
 
         <div class="sr-lanes">
           @for (lane of displayData?.lanes; track lane.playerName; let i = $index) {
-            <div class="sr-lane" [class.finished]="lane.finished">
+            <div class="sr-lane" [class.finished]="lane.finished" [style.--i]="i">
               <span class="sr-pos">{{ lane.finished ? lane.position : i + 1 }}</span>
               <span class="sr-name">
                 <span class="sr-player">{{ lane.playerName }}</span>
@@ -70,6 +70,13 @@ import { CommonModule } from '@angular/common';
             <div class="sr-empty">IN ATTESA DELLE SQUADRE…</div>
           }
         </div>
+
+        @if (!displayData?.started) {
+        <div class="sr-ready" role="status">
+          <span class="sr-ready-kicker">GRIGLIA DI PARTENZA</span>
+          <strong>AL VIA CON LA PRIMA RISPOSTA</strong>
+        </div>
+        }
       </div>
       }
     </div>
@@ -107,6 +114,7 @@ import { CommonModule } from '@angular/common';
     .sr-clock.hot { background: var(--tomato); color: var(--paper-hi); border-color: var(--coal); box-shadow: 6px 6px 0 var(--coal); }
 
     .sr-board {
+      position: relative;
       flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px;
       padding: clamp(10px, 1.6vh, 18px) clamp(12px, 1.8vw, 24px);
       background: var(--paper); color: var(--coal);
@@ -153,6 +161,9 @@ import { CommonModule } from '@angular/common';
       display: grid; grid-template-columns: 52px minmax(120px, 220px) 1fr 78px;
       align-items: center; gap: clamp(10px, 1.4vw, 20px);
       padding: 6px 8px; border: 2px solid var(--coal); background: var(--paper-hi);
+      /* N-33: le corsie entrano a scalare, senza rimbalzi né glow. */
+      animation: srLaneIn .32s var(--ease-out) backwards;
+      animation-delay: calc(var(--i, 0) * 45ms);
     }
     .sr-lane.finished { background: var(--acid); }
 
@@ -210,9 +221,56 @@ import { CommonModule } from '@angular/common';
 
     .sr-empty { font-family: var(--font-mono); letter-spacing: .14em; text-align: center; opacity: .6; }
 
+    /* Targa della griglia: sta dentro il tabellone, non sposta le corsie. */
+    .sr-ready {
+      position: absolute; right: clamp(10px, 1.6vw, 20px); bottom: clamp(10px, 1.6vh, 18px);
+      z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      padding: 8px 12px; background: var(--mustard); color: var(--coal);
+      border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal);
+      transform: rotate(-1.4deg); animation: srReadyIn .3s var(--ease-out) backwards;
+    }
+    .sr-ready-kicker {
+      font-family: var(--font-mono); font-size: clamp(.5rem, .72vw, .62rem);
+      font-weight: 700; letter-spacing: .16em;
+    }
+    .sr-ready strong {
+      font-family: var(--font-mono); font-size: clamp(.58rem, .86vw, .74rem);
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    @keyframes srLaneIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes srReadyIn {
+      from { opacity: 0; transform: translateY(6px) rotate(-1.4deg); }
+      to { opacity: 1; transform: translateY(0) rotate(-1.4deg); }
+    }
+    @media (max-width: 800px) {
+      .sr-ready { right: 8px; bottom: 8px; padding: 6px 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sr-lane, .sr-ready { animation: none; }
+    }
+
+    /* Oltre otto squadre le corsie passano a due colonne: a 720p una colonna
+       sola perdeva le ultime righe già a dieci squadre. */
+    .sr-board.is-packed .sr-board-head { display: none; }
+    .sr-board.is-packed .sr-lanes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-content: center;
+      gap: 6px 14px;
+    }
+    .sr-board.is-packed .sr-lane { padding: 3px 6px; }
+    .sr-board.is-packed .sr-pos { width: 26px; height: 26px; font-size: .76rem; }
+    .sr-board.is-packed .sr-track { height: clamp(22px, 3vh, 32px); }
+    .sr-board.is-packed .sr-player { font-size: clamp(.82rem, 1.1vw, 1.05rem); }
+    .sr-board.is-packed .sr-pct { font-size: clamp(.72rem, 1vw, .95rem); }
+
     @media (max-width: 800px) {
       .sr-board-head, .sr-lane { grid-template-columns: 40px minmax(84px, 130px) 1fr 58px; }
       .sr-pos { width: 26px; height: 26px; font-size: .8rem; }
+      .sr-board.is-packed .sr-lanes { grid-template-columns: 1fr; }
     }
   `]
 })

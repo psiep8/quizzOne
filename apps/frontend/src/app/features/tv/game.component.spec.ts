@@ -2436,6 +2436,20 @@ describe('GameComponent', () => {
     alert.mockRestore();
   });
 
+  it('N-33: fra il reveal e la scena la TV mostra la targa, non il vuoto', () => {
+    component.openingRoundType.set('SPEED_RUSH');
+    fixture.detectChanges();
+
+    const standby = fixture.nativeElement.querySelector('.round-standby') as HTMLElement | null;
+    expect(standby).toBeTruthy();
+    expect(standby!.textContent).toContain('SPEED RUSH');
+    expect(standby!.textContent).toContain('GRIGLIA DI PARTENZA');
+
+    component.openingRoundType.set(null);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.round-standby')).toBeNull();
+  });
+
   it('N-42: la scaletta lascia una traccia datata del round aperto', async () => {
     const diag = TestBed.inject(DiagnosticLog);
     diag.clear();

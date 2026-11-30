@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import { devices, expect, test, type Browser, type Page } from 'playwright/test';
+import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
 
 /**
@@ -693,5 +693,140 @@ test.describe('N-10: rullo categorie', () => {
     expect(names.size, 'il nastro non ha cambiato nome').toBeGreaterThan(4);
     expect(reel.map((node) => `${node.node}=${node.value}`).join(' ')).toBe('');
     expect(metrics.cls).toBeLessThan(0.005);
+  });
+});
+
+/**
+ * N-33 — la griglia di Speed Rush a tutte le misure della sala.
+ *
+ * Il tabellone è una riga per squadra: con venti squadre a 720p le corsie
+ * devono stringersi e passare a due colonne, altrimenti l'ultima esce dal
+ * foglio. La targa «GRIGLIA DI PARTENZA» resta finché non arriva la prima
+ * risposta, così non c'è una schermata vuota in attesa della gara.
+ */
+test.describe('N-33: griglia Speed Rush a 4/8/10/14/20 squadre', () => {
+  for (const size of [4, 8, 10, 14, 20]) {
+    test(`${size} corsie restano dentro il tabellone a 720p`, async ({ browser }) => {
+      test.setTimeout(180_000);
+      const token = await bootstrapToken(browser);
+      const gameId = await createGame(token);
+      const context = await browser.newContext({ viewport: VIEWPORT });
+      const tv = await context.newPage();
+      await openTv(tv, gameId);
+      await tv.waitForTimeout(1_200);
+
+      await tv.evaluate((count) => {
+        const component: any = (window as any).ng?.getComponent(
+          document.querySelector('app-game-component'),
+        );
+        const lanes = Array.from({ length: count }, (_, index) => ({
+          playerName: `S${String(index + 1).padStart(2, '0')}`,
+          progress: 0,
+          finished: false,
+          position: null,
+          streak: 0,
+          multiplier: 1,
+          finishedAt: null,
+        }));
+        const display = {
+          lanes,
+          started: false,
+          revealed: false,
+          results: [],
+          isReading: false,
+        };
+        component.currentMode.set({
+          type: 'SPEED_RUSH',
+          requiresBubbles: false,
+          timerDuration: 90,
+          getDisplayData: () => display,
+          isRevealed: () => false,
+          getIsReading: () => false,
+          pointsFor: () => 0,
+        });
+        component.phase.set('QUESTION');
+        component.showQuestion.set(true);
+      }, size);
+
+      await expect(tv.locator('.sr-board')).toBeVisible({ timeout: 20_000 });
+      await expect(tv.locator('.sr-lane')).toHaveCount(size);
+      await expect(tv.locator('.sr-ready')).toBeVisible();
+      await expect(tv.locator('.sr-ready')).toContainText('AL VIA CON LA PRIMA RISPOSTA');
+
+      const overflow = await tv.evaluate(() => {
+        const board = document.querySelector('.sr-board')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.sr-lane')].filter((element) => {
+          const row = element.getBoundingClientRect();
+          return row.top < board.top - 1 || row.bottom > board.bottom + 1;
+        }).length;
+      });
+      expect(overflow, `corsie fuori dal tabellone con ${size} squadre`).toBe(0);
+
+      await context.close().catch(() => undefined);
+    });
+  }
+
+  test('20 squadre vere: la griglia è già a schermo quando parte il round', async ({ browser }) => {
+    test.setTimeout(900_000);
+    const token = await bootstrapToken(browser);
+    const gameId = await createGame(token);
+    const context = await browser.newContext({ viewport: VIEWPORT });
+    const tv = await context.newPage();
+    await seedRound(tv, 6);
+    await openTv(tv, gameId);
+
+    const phones: BrowserContext[] = [];
+    const names = Array.from({ length: 20 }, (_, index) => `SR${String(index + 1).padStart(2, '0')}`);
+    try {
+      for (let start = 0; start < names.length; start += 5) {
+        await Promise.all(names.slice(start, start + 5).map(async (name) => {
+          const phoneContext = await browser.newContext({ ...devices['iPhone 14'] });
+          phones.push(phoneContext);
+          await joinPhone(await phoneContext.newPage(), gameId, name);
+        }));
+        console.log(`[SR20] telefoni ${Math.min(start + 5, names.length)}/20`);
+      }
+
+      await expect.poll(
+        () => tv.locator('.lobby-teams .lobby-team').count(),
+        { timeout: 120_000, message: 'la lobby non mostra le 20 squadre vere' },
+      ).toBe(20);
+      // L'ultima entrata muove la lobby: si lascia finire prima del via.
+      await tv.waitForTimeout(1_500);
+
+      await seekRound(tv, 6);
+      const startedAt = Date.now();
+      expect(await pressAdvance(tv), 'AVANTI non era disponibile').toBe(true);
+
+      // La scena deve comparire da sola, senza schermata bianca: la griglia è
+      // l'ingresso di Speed Rush, non un'attesa vuota.
+      await expect(tv.locator('.sr-board')).toBeVisible({ timeout: 30_000 });
+      const entranceMs = Date.now() - startedAt;
+      await expect(tv.locator('.sr-lane')).toHaveCount(20, { timeout: 60_000 });
+      await expect(tv.locator('.sr-ready')).toBeVisible();
+      await expect(tv.locator('.sr-ready')).toContainText('AL VIA CON LA PRIMA RISPOSTA');
+      await expect(tv.locator('.round-standby')).toHaveCount(0);
+
+      const overflow = await tv.evaluate(() => {
+        const board = document.querySelector('.sr-board')!.getBoundingClientRect();
+        const viewport = { width: window.innerWidth, height: window.innerHeight };
+        return {
+          outsideBoard: [...document.querySelectorAll('.sr-lane')].filter((element) => {
+            const row = element.getBoundingClientRect();
+            return row.top < board.top - 1 || row.bottom > board.bottom + 1;
+          }).length,
+          outsideViewport: board.top < -1 || board.left < -1
+            || board.right > viewport.width + 1 || board.bottom > viewport.height + 1,
+        };
+      });
+      console.log(`[SR20] griglia in ${entranceMs}ms, corsie fuori=${overflow.outsideBoard}`);
+      expect(overflow.outsideBoard, 'corsie fuori dal tabellone con 20 squadre vere').toBe(0);
+      expect(overflow.outsideViewport, 'tabellone fuori dallo schermo a 720p').toBe(false);
+    } finally {
+      await Promise.all([
+        ...phones.map((phone) => phone.close().catch(() => undefined)),
+        context.close().catch(() => undefined),
+      ]);
+    }
   });
 });

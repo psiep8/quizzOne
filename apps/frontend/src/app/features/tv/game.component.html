@@ -218,6 +218,22 @@
   </div>
   }
 
+  <!-- N-33: fra il reveal della modalità e il montaggio della scena non resta
+       un buco nero/ bianco. La targa dice che cosa sta per aprire e, per Speed
+       Rush, che la griglia aspetta la prima risposta. -->
+  @if (openingRoundType() && !showTypeReveal() && !currentMode()) {
+  <section class="round-standby" aria-live="polite">
+    <div class="round-standby-card">
+      <span class="round-standby-kicker">PREPARAZIONE</span>
+      <strong class="round-standby-name">{{ getModeName(openingRoundType()!) }}</strong>
+      <span class="round-standby-note">
+        @if (openingRoundType() === 'SPEED_RUSH') { GRIGLIA DI PARTENZA · SI PARTE ALLA PRIMA RISPOSTA }
+        @else { LA SCENA STA PER APRIRE }
+      </span>
+    </div>
+  </section>
+  }
+
 
   @if (currentMode(); as mode) {
   @if (slotRolling()) {

@@ -243,6 +243,8 @@ export class SpeedRushMode extends GameModeBase {
       lanes: [...this.lanes()].sort((a, b) => b.progress - a.progress),
       isReading: this.isReading(),
       revealed: this.revealed(),
+      /** N-33: la griglia resta fino alla prima risposta, poi parte la corsa. */
+      started: this.clockStarted,
       results: this.results(),
       correctAnswer: null,
     };

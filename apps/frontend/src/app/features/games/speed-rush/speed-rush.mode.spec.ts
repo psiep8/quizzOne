@@ -28,6 +28,23 @@ function setup(overrides: Partial<GameModeConfig> = {}) {
 
 const summary = (players: any[]) => ({ active: true, startedAt: 1, deadlineAt: 90_001, players });
 
+describe('SpeedRushMode — entrata in griglia (N-33)', () => {
+  it('la griglia resta finché non arriva la prima risposta', () => {
+    const { mode } = setup();
+
+    expect(mode.getDisplayData().started).toBe(false);
+    mode.handlePartyEvent({
+      action: 'SPEED_RUSH_PROGRESS',
+      playerName: 'Anna',
+      progress: 5,
+      streak: 1,
+      multiplier: 1,
+    });
+    expect(mode.getDisplayData().started).toBe(true);
+    mode.cleanup();
+  });
+});
+
 describe('SpeedRushMode — ripresa dopo un refresh della TV', () => {
   it('rilegge le corsie dal server e riparte dal tempo che resta', async () => {
     const startSpeedRush = vi.fn().mockResolvedValue(summary([

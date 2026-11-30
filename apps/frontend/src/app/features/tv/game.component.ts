@@ -310,6 +310,8 @@ export class GameComponent implements OnInit, OnDestroy {
   /** Registro datato della voce N-07b (console: `quizzOneDiag()`). */
   private readonly diagnostic = inject(DiagnosticLog);
   private audioDiagnosticTimer?: ReturnType<typeof setInterval>;
+  /** Tipo estratto in attesa che la scena sia montata (N-33). */
+  readonly openingRoundType = signal<GameModeType | null>(null);
   /** Q-01: pannello diagnostico del bonus, nascosto dietro `?debug=1`. */
   readonly bonusDebug = signal(
     new URLSearchParams(window.location.search).get('debug') === '1',
@@ -1667,6 +1669,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
   /** Corpo di `startNewRound`, separato per delimitare la finestra di apertura. */
   private async startNewRoundNow() {
+    this.openingRoundType.set(null);
     if (this.phase() === GamePhase.INTRO) this.dismissIntro();
     // N-13: il primo round non parte mentre i telefoni stanno ancora
     // entrando. Si aspetta che la lista delle presenze si fermi, con un
@@ -1709,6 +1712,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
 
     const extractedType = this.roundManager.startNewRound();
+    this.openingRoundType.set(extractedType);
     this.traceRound('round aperto', { type: extractedType });
 
     // Il round appena aperto è il proprietario dei loop che stanno per partire:
@@ -1836,6 +1840,7 @@ export class GameComponent implements OnInit, OnDestroy {
       );
 
       this.currentMode.set(mode);
+      this.openingRoundType.set(null);
       this.traceRound('modalità montata', { type: mode.type, players: activePlayers.length });
       // L'atto decide la base e i file da tenere in memoria; il gioco, se ha
       // un loop suo, prende il posto della base.
@@ -1880,6 +1885,7 @@ export class GameComponent implements OnInit, OnDestroy {
       const arrived = await this.runStage(mode.type, question, optionCount);
       if (!arrived || this.currentMode() !== mode) {
         // Scena cancellata: la pausa dell'introduzione non resta appesa.
+        this.openingRoundType.set(null);
         this.releaseRoundDeadline();
         return;
       }
@@ -1940,6 +1946,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
     } catch (err) {
       console.error('❌ Errore nuovo round:', err);
+      this.openingRoundType.set(null);
       this.traceRound('apertura fallita', {
         type: extractedType,
         error: String((err as Error)?.message ?? err),
