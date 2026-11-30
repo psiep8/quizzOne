@@ -59,7 +59,7 @@ class CelebrityClueBankTest {
             assertThat(nome).as("nome della persona").isNotBlank();
 
             int ambito = persona.path("ambito").asInt(0);
-            if (ambito < 1 || ambito > 3) {
+            if (ambito < 1 || ambito > 4) {
                 problems.add(nome + ": ambito " + ambito);
             }
             if (!SOTTO_AMBITI.contains(persona.path("sottoAmbito").asText(""))) {

@@ -44,7 +44,8 @@ describe('M-04: tempi per atto', () => {
       ),
     );
     expect(roundSeconds('IMAGE_BLUR', 8)).toBe(
-      GAME_TIMINGS.IMAGE_BLUR.manches * GAME_TIMINGS.IMAGE_BLUR.seconds,
+      GAME_TIMINGS.IMAGE_BLUR.manches
+        * (GAME_TIMINGS.IMAGE_BLUR.seconds + GAME_TIMINGS.IMAGE_BLUR.revealSeconds),
     );
   });
 

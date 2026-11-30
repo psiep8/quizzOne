@@ -17,7 +17,7 @@ e fallisce se questo documento non combacia più.
 | --- | --- | --- |
 | Quiz | 1'26" | 4 manche da 15 s più 3 s di reveal e 4,5 s di respiro fra le manche |
 | Musica | 2'50" | 5 manche: 4 s + prenotazione 5 s + 12 s + prenotazione 5 s + reveal 8 s |
-| Indovina chi | 2'15" | 3 manche da 45 s, un indizio ogni 15 s |
+| Indovina chi | 4'00" | 4 manche da 45 s più 15 s di reveal, un indizio ogni 15 s |
 | Ruota della fortuna | 1'15" | un timer per round |
 | Timeline | 0'45" | un timer per round |
 | Time Buzzer | 1'45" | 3 manche: 5 s di slot, 20 s di bersaglio, 5 s di respiro, 5 s di countdown |
@@ -35,11 +35,11 @@ Con otto squadre in sala e con venti, per vedere quanto pesa la Bomba:
 
 | Atto | Con 8 squadre | Con 20 squadre |
 | --- | --- | --- |
-| 1 | 12'23" | 12'23" |
+| 1 | 14'08" | 14'08" |
 | 2 | 17'32" | 17'32" |
-| 3 | 17'34" | 17'34" |
+| 3 | 19'19" | 19'19" |
 | 4 | 15'27" | 19'27" |
-| 5 | 19'49" | 23'49" |
+| 5 | 21'34" | 25'34" |
 
 L'atto 1 apre con la Musica e chiude con l'Ultima spiaggia; l'atto 5 è il più
 lungo perché ha Tennis, Biglie, Arena e la seconda Bomba.
@@ -48,11 +48,11 @@ lungo perché ha Tennis, Biglie, Arena e la seconda Bomba.
 
 | Squadre | Quaranta round |
 | --- | --- |
-| 4 | 80'03" |
-| 8 | 82'43" |
-| 10 | 84'03" |
-| 14 | 86'43" |
-| 20 | 90'43" |
+| 4 | 85'18" |
+| 8 | 87'58" |
+| 10 | 89'18" |
+| 14 | 91'58" |
+| 20 | 95'58" |
 
 Solo la Bomba dipende dalla sala: 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno
@@ -61,7 +61,7 @@ cinque classifiche rapide e le cinque dettagliate.
 
 ## Come si legge in regia
 
-- Un atto sta fra i **12 e i 20 minuti** di gioco con otto squadre: se la
+- Un atto sta fra i **14 e i 22 minuti** di gioco con otto squadre: se la
   scaletta si allunga, il tempo si perde nelle pause, non nei round.
 - Il respiro fra le manche è già contato: 4,5 s nel Quiz e 5 s nell'Azzardo. La
   domanda dopo è a schermo e leggibile con il cronometro fermo, e il 3-2-1 non
