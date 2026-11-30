@@ -10,7 +10,8 @@
  *     suo («il più abile talent scout») non è una candidata, mentre
  *     un'enumerazione che nomina già la professione della persona resta;
  *  6. un episodio di sanzione o incidente («Ritenuto responsabile…, fu multato»)
- *     non è un fatto d'epoca.
+ *     non è un fatto d'epoca, mentre una responsabilità positiva («responsabile
+ *     della rinascita del genere») resta.
  *
  * Ogni prova lavora su una banca finta in una cartella temporanea, con cache
  * finta: nessuna richiesta a Wikipedia e nessun tocco alla banca vera.
@@ -96,6 +97,13 @@ const soloSanzione = [
     epoca: 'Nel 1833 conobbe Charles Babbage.',
     datata: true,
     intro: "Ritenuto responsabile dell'accaduto, gli venne tolto il risultato ottenuto, fu multato di 50.000 dollari e venne messo sotto osservazione fino al termine del campionato.",
+  },
+  {
+    nome: 'Mary Shelley',
+    titolo: 'Mary Shelley',
+    epoca: 'Nel 1818 pubblicò Frankenstein.',
+    datata: true,
+    intro: 'Considerato responsabile della rinascita del genere.',
   },
 ];
 
@@ -215,8 +223,10 @@ conCartella((cartella) => {
   const { banca, cache } = prepara(cartella, soloSanzione);
   const prima = sha(banca);
   const uscita = giro(banca, cache);
-  if (sha(banca) !== prima) errori.push('una frase su una sanzione ha cambiato la banca');
-  if (!/con candidato: 0/.test(uscita)) errori.push(`la frase sulla sanzione è stata accettata:\n${uscita}`);
+  const dopo = JSON.parse(readFileSync(banca, 'utf8')).persone.map((p) => p.indizi[1].testo);
+  if (dopo[0] !== soloSanzione[0].epoca) errori.push(`la frase sulla sanzione ha cambiato la banca: ${dopo[0]}`);
+  if (!/con candidato: 1; già uguali: 0; senza: 1/.test(uscita)) errori.push(`la frase sulla sanzione è stata accettata:\n${uscita}`);
+  if (dopo[1] !== soloSanzione[1].intro) errori.push(`la responsabilità positiva è stata scartata: ${dopo[1]}`);
 });
 
 conCartella((cartella) => {
