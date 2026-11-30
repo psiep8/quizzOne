@@ -321,8 +321,9 @@ function conClausole(frase) {
 }
 
 // Un giudizio su un'opera, un progetto, una corsa o un incontro non descrive la
-// persona: la frase va scartata anche quando sembra di standing.
-const OGGETTO = /\b(opera|opere|album|disco|dischi|brano|brani|canzone|canzoni|singolo|singoli|film|serie|romanzo|romanzi|libro|libri|progetto|progetti|corsa|corse|gara|gare|partita|partite|incontro|incontri|torneo|tornei|concerto|concerti|tour|programma|programmi|spettacolo|spettacoli|festival|classifica|classifiche|tormentone|tormentoni|vertice)\b/i;
+// persona: la frase va scartata anche quando sembra di standing. Conta solo se
+// l'oggetto cade nelle prime otto parole (soggetto giudicato).
+const OGGETTO = /\b(oper[ae]|album|disc(?:o|hi)|bran[oi]|canzon[ei]|singol[oi]|film|serie|romanz[oi]|libr[oi]|progett[oi]|cors[ae]|gar[ae]|partit[ae]|incontr[oi]|torne[oi]|concert[oi]|tour|programm[ai]|spettacol[oi]|festival|classific(?:a|he)|tormenton[ei]|vertice)\b/i;
 
 const ERA = new Set(['Rinascimento', 'Barocco', 'Illuminismo', 'Romanticismo', 'Neoclassicismo', 'Verismo', 'Naturalismo', 'Simbolismo', 'Decadentismo', 'Futurismo', 'Cubismo', 'Surrealismo', 'Impressionismo', 'Espressionismo', 'Risorgimento', 'Novecento', 'Ottocento', 'Settecento', 'Seicento', 'Cinquecento', 'Quattrocento', 'Trecento', 'Duemila', 'Medioevo']);
 
@@ -425,7 +426,7 @@ for (const persona of scelte) {
     // Solo se l'oggetto è il soggetto giudicato: «Considerato uno tra i progetti
     // più ambiziosi». Più avanti nella frase un «romanzo» può essere un dettaglio
     // della persona, non il soggetto.
-    if (OGGETTO.test(frase.split(/\s+/).slice(0, 8).join(' '))) return true;
+    if (OGGETTO.test(frase.split(/\s+/, 8).join(' '))) return true;
     if (/\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase) && !CONTESTO_FORTE.test(frase)) return true;
     if (dalCorpo ? !CONTESTO_FORTE.test(frase) : !CONTESTO.test(frase)) return true;
     if (dalCorpo && parlaDAltri(frase)) return true;
