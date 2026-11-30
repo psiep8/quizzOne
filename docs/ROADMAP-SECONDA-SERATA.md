@@ -576,3 +576,83 @@ le esclusioni `Exclude<…>`, i sottofondi, `tv-timing`, `round-recap`, le
 `DEMO_TYPES` degli E2E e i rami backend (`GameType`, `PartyGameService`, il
 tetto finestra di `GameStateService`). Il tavolo (`blackjack.component`),
 `blackjack-rules` e il canale `BLACKJACK_STATE` restano: sono del Sette e Mezzo.
+
+---
+
+# Giro del 30/11 — blocco B (Sette e Mezzo)
+
+## B1 — la regola del banco nei testi — **Risolto** (`7b77bed5`)
+
+**Causa.** Il codice era già giusto dal 29/11 (`bankShouldDraw`: il banco chiama
+finché non raggiunge lo sfidante, il pareggio è suo), ma i testi non erano stati
+riallineati tutti: `CHANGELOG.md` riga 9 diceva ancora «banco a 7,25»,
+`PRESENTAZIONE-PUBGAME.md` riga 197 «pesca fino a 3 e si ferma da 3 e mezzo» e
+il commento di testa di `sette-e-mezzo-bonus.component.ts` ripeteva la soglia.
+Due regole diverse nei documenti sono un difetto vero: in sala il presentatore
+legge una cosa e la TV ne fa un'altra.
+
+**Fix.** La frase unica — «il banco gioca dopo e chiama finché non vi batte, il
+pareggio è suo» — è ora in CHANGELOG, DESCRIZIONE-GIOCO, README, PRESENTAZIONE,
+PRESENTATORE, MANUALE-TELEFONO, manuale TV (`manual-content.ts`) e demo
+(`demo-scripts.ts`). `docs/STATUS-2026-11-28.md` porta in testa il timbro
+«documento storico». `docs/PRESENTATORE.md` diceva anche «BLACKJACK nel 2»: ora
+dice SETTE E MEZZO, con la regola e il premio del bar.
+
+**Test.** `scripts/checks/regola-banco.mjs` + `scripts/checks/regola-banco.test.mjs`
+(4 casi): nessun file vivo contiene `7,25`, «pesca fino a 3» o «si ferma da 3 e
+mezzo»; ogni documento che parla al giocatore contiene le due parti della frase
+(con l'enfasi Markdown normalizzata); due casi negativi dimostrano che il
+controllo si accende davvero su una soglia finta e su un documento senza regola.
+Aggiunto a `npm run test:sim`.
+
+**Cosa resta fuori apposta.** `docs/fix/**`, `docs/ROADMAP-SECONDA-SERATA.md`,
+`docs/STATUS-2026-11-28.md` e `docs/archive/**` sono registri storici e possono
+citare il 7,25: raccontano una tappa superata, non la regola vigente.
+
+## B2 — le alternative al banco, 100 000 mani — **in attesa della scelta**
+
+**Causa della domanda.** La regola vera (banco che gioca dopo, pareggio suo) dà
+alla squadra **37,7%** con la strategia migliore: la forbice 42–45% del primo
+progetto apparteneva a un banco cieco. Non è un difetto da correggere, è un
+numero da accettare o da compensare con una leva esplicita.
+
+**Misura.** `scripts/sim/sette-mezzo-alternative.mjs`, 100 000 mani per riga,
+seme 2026, strategia **ricalcolata per ogni regola** (non una strategia comune:
+sarebbe un confronto finto).
+
+| Alternativa | Vittorie | Naturali | Squadra sballa | Banco sballa | EV 250/500 | EV 500/1000 |
+| --- | --: | --: | --: | --: | --: | --: |
+| **A · regola attuale** (pareggio al banco) | **37,7%** | 7,2% | 31,2% | 40,8% | **−43,5** | +68,8 |
+| **B · pareggio alla squadra** (il banco deve superare) | 41,7% | 7,6% | 32,7% | 44,8% | −22,3 | +101,1 |
+| **C · banco fermo da 5,5** (soglia fissa, anche se non batte) | 42,7% | 7,2% | 29,1% | 39,7% | −18,6 | +106,1 |
+| **D · banco fermo da 6** (soglia fissa) | **44,6%** | 7,2% | 27,7% | 43,8% | −9,1 | +120,3 |
+
+Controllo con strategie fisse (vittorie): la scelta conta.
+
+| Alternativa | sta sempre | sta a 3 | sta a 5,5 | migliore |
+| --- | --: | --: | --: | --: |
+| A · attuale | 35,8% | 37,7% | 34,7% | 37,7% |
+| B · pareggio alla squadra | 39,1% | 41,7% | 38,9% | 41,7% |
+| C · banco fermo da 5,5 | 42,6% | 42,2% | 36,9% | 42,7% |
+| D · banco fermo da 6 | 44,6% | 43,6% | 36,6% | 44,6% |
+
+**Le tre strade, in chiaro.**
+
+1. **Tenere la regola vera e alzare i punti (A con 500/1000).** Probabilità
+   invariate, regola onesta, EV da −43,5 a +68,8 punti a mano. La TV e il
+   manuale non cambiano di una riga; cambiano `SETTE_E_MEZZO_WIN` e
+   `SETTE_E_MEZZO_NATURAL_WIN` (e la perdita resta 250). È la strada che non
+   tocca la regola appena approvata.
+2. **Pareggio alla squadra (B).** 41,7%, appena sotto la forbice; il banco deve
+   superare, quindi la regola diventa «chiama finché non ti supera». Un solo
+   test da cambiare (`bankShouldDraw`), ma il pareggio non è più «suo» e va
+   riscritta la frase unica in tutti i documenti.
+3. **Soglia fissa da 6 (D) — o da 5,5 (C).** 44,6% / 42,7%: dentro la forbice
+   senza toccare i punti. Il banco però torna a essere cieco (si ferma anche se
+   sta perdendo), cioè esattamente il difetto che il 29/11 era stato tolto. In
+   cambio è una regola che il tavolo capisce al volo: «il banco si ferma da 6».
+
+**Raccomandazione dell'AI:** strada 1 (regola vera + punti 500/1000). Se il
+committente vuole per forza il 42–45% di vittorie, la meno artificiale è la D
+(banco fermo da 6), da dichiarare però come regola fissa, non come «chiama fino
+a battervi». **Nessuna delle tre è applicata: serve la scelta del committente.**
