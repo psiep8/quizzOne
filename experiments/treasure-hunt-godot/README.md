@@ -48,7 +48,7 @@ piccoli vengono rappresentati almeno da un tile.
 Le strade non pedonali non entrano nella griglia: sono escluse `highway`
 motorway/trunk e affini, e le vie con `access` o `foot` uguali a `no` o
 `private`. Con `--bounds` il ritaglio può essere costruito da `bounds_for_grid`
-(es. 80x45 tile a 18 m/tile = 1440x810 m, 16:9 esatto). Il parser OSM gestisce ways chiuse e relazioni
+(es. 160x90 tile a 9 m/tile = 1440x810 m, 16:9 esatto). Il parser OSM gestisce ways chiuse e relazioni
 `type=multipolygon`, unendo gli anelli esterni/interni anche quando sono
 spezzati in più ways. Le relazioni non valide o con membri mancanti producono
 un errore esplicito.
@@ -112,15 +112,21 @@ mappe accidentali eccessive. Copiare il JSON generato in
 ## Fase 0 — ritaglio 16:9, atlas e pre-render
 
 La TV mostra un PNG pre-renderizzato (alternativa A della spec), non un progetto
-Godot. Il ritaglio è **80x45 tile da 16 px = 1280x720 esatti**: si mostra a 1:1
-senza scale frazionarie e il telefono ritaglia lo stesso PNG.
+Godot. Il ritaglio è **160x90 tile da 16 px = 2560x1440** (a 9 m/tile, il doppio
+di prima): le strade diventano continue e il paese si legge, e il telefono
+ritaglia lo stesso PNG per la sua finestra.
+
+**Due mappe:** `palata-map.png` ha pin ed etichette dei luoghi e va in TV;
+`palata-map-phone.png` è la stessa mappa senza etichette, perché a 48 px per
+cella le scritte coprirebbero mezza finestra. Le celle dei luoghi restano nel
+JSON in entrambi i casi.
 
 **Grafica:** i tile sono colorati come si vede dalla satellite (prato e campi
 verdi, strade beige, tetti in cotto, bosco scuro, acqua blu) e la mappa è
 **ruotata di 180°** (`--rotate 180`, il default): griglia, partenza e celle dei
 luoghi ruotano insieme, così TV e telefono vedono la stessa cosa.
 
-**Scala scelta: 18 m/tile** (1440x810 m): è l'unica che tiene dentro sia il campo
+**Scala scelta: 9 m/tile** (1440x810 m): è l'unica che tiene dentro sia il campo
 sportivo a ovest sia il nucleo con campo/tennis a est, cioè la Palata intera.
 A 8-14 m/tile il bordo destro resta fuori; a 21 m/tile il paese si rimpicciolisce
 troppo. Il confronto 4/8/16 m/tile resta come riferimento storico
@@ -133,7 +139,7 @@ Per rifare tutto da zero (dalla cartella `experiments/treasure-hunt-godot/`):
 curl.exe -A "quizzOne-treasure-hunt/0.1" -o godot/generated/palata.osm `
   "https://api.openstreetmap.org/api/0.6/map?bbox=14.770,41.880,14.800,41.900"
 
-# 2. rigenera atlas, mappa 1x/2x con le etichette e griglia a 18 m/tile
+# 2. rigenera atlas, mappa con etichette, mappa senza etichette e griglia a 9 m/tile
 python tools/palata_atlas.py godot/generated/palata-atlas.png
 python tools/render_palata.py godot/generated/palata.osm `
   --pois data/pois.json --meters-per-tile 8 --compare
@@ -149,15 +155,17 @@ senza le celle dei luoghi.
 Il bbox `14.770,41.880,14.800,41.900` contiene il ritaglio di gioco
 (`14.7823–14.7997 / 41.8849–41.8923`) con margine. Su macOS e Linux il comando
 e `curl` senza `.exe`. Il ritaglio non ha bisogno di `--bounds`: centro, scala e
-celle 80x45 bastano e lo script calcola i limiti da sé. La mappa generata deve
-riportare `80x45 tile, 18 m/tile` e circa **723 celle strada, 472 tetti, 26 di
-prato e 9 di bosco** (749 celle camminabili in tutto); se i numeri cambiano di
+celle 160x90 bastano e lo script calcola i limiti da sé. La mappa generata deve
+riportare `160x90 tile, 9 m/tile` e circa **1533 celle strada, 1863 tetti, 110 di
+prato e 20 di bosco** (1643 celle camminabili in tutto); se i numeri cambiano di
 molto, OSM è stato aggiornato o il bbox è diverso.
 
 - `palata-atlas.png` — 7 tile da 16 px su una rampa unica di quattro verdi.
-- `palata-map.png` / `palata-map@2x.png` — 1280x720 e 2560x1440, con i pin e le
-  etichette dei luoghi (partenza, due chiese, piazza San Rocco, municipio, bar)
-  e «© OpenStreetMap contributors» in basso a destra.
+- `palata-map.png` — 2560x1440, con i pin e le etichette dei luoghi (partenza,
+  due chiese, piazza San Rocco, municipio, bar) e «© OpenStreetMap contributors»
+  in basso a destra.
+- `palata-map-phone.png` — la stessa mappa senza etichette, per la finestra del
+  telefono.
 - `palata-grid.json` — griglia, metadati, cella di partenza e celle dei luoghi.
 - `palata-compare-4m/8m/16m.png` — le tre scale a confronto.
 

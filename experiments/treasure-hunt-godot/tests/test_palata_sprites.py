@@ -38,12 +38,24 @@ class SpriteTests(unittest.TestCase):
         self.assertEqual(palata_sprites.SHEET_ORDER[-1], "up-1")
         self.assertEqual(sheet.mode, "RGBA")
 
-    def test_frames_use_only_the_four_map_tones(self):
-        allowed = {
-            tuple(int(tone[index : index + 2], 16) for index in (1, 3, 5)) + (255,)
-            for tone in palata_atlas.TONES
-        }
-        self.assertLessEqual(_opaque_colours(palata_sprites.build_sheet()), allowed)
+    def test_each_character_uses_only_its_palette(self):
+        sheet = palata_sprites.build_sheets()
+        for row, (gender, (team, colour)) in enumerate(palata_sprites.CHARACTERS):
+            block = sheet.crop(
+                (0, row * 16, 16 * len(palata_sprites.SHEET_ORDER), row * 16 + 16)
+            )
+            allowed = {
+                tuple(int(tone[index : index + 2], 16) for index in (1, 3, 5)) + (255,)
+                for tone in palata_sprites.palette_for(colour)
+            }
+            self.assertLessEqual(_opaque_colours(block), allowed, f"{gender}/{team}")
+
+    def test_sheet_has_two_genders_and_four_teams(self):
+        sheet = palata_sprites.build_sheets()
+        self.assertEqual(sheet.size, (128, 16 * len(palata_sprites.CHARACTERS)))
+        self.assertEqual(len(palata_sprites.CHARACTERS), 8)
+        self.assertEqual(palata_sprites.CHARACTERS[0][0], "uomo")
+        self.assertEqual(palata_sprites.CHARACTERS[-1][0], "donna")
 
     def test_walk_frames_differ_and_side_frames_are_mirrored(self):
         sheet = palata_sprites.build_sheet()

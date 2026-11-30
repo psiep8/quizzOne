@@ -114,12 +114,12 @@ Un clone nuovo deve scaricarli di nuovo.
   il place node del paese è `67283902`, circa `41.8905148 N, 14.7853570 E`.
 - Il bounding box amministrativo era troppo ampio per una prima partita:
   a 16 m/tile dava 635×628 celle, di cui circa il 95% vuote.
-- Il ritaglio di gioco è **80×45 tile da 16 px** (1280×720) a **18 m/tile**:
+- Il ritaglio di gioco è **160×90 tile da 16 px** (2560×1440) a **9 m/tile**:
   `west=14.7823, south=41.8849, east=14.7997, north=41.8923`, centro
   `14.7910, 41.8885`. Va dal campo sportivo a ovest al nucleo con campo/tennis a
   est: è la Palata intera, non solo il centro.
-- Nel ritaglio: **723 celle strada, 472 tetti, 26 di prato, 9 di bosco** (749
-  camminabili). I campi sportivi sono prato `G`, i boschi `natural=wood` sono
+- Nel ritaglio: **1533 celle strada, 1863 tetti, 110 di prato, 20 di bosco**
+  (1643 camminabili). I campi sportivi sono prato `G`, i boschi `natural=wood` sono
   alberi `T` (bloccanti). La mappa è **ruotata di 180°** (`--rotate 180`): la TV
   la guarda dall'altro lato e griglia, partenza e celle dei luoghi ruotano
   insieme.
@@ -138,7 +138,7 @@ python tools/palata_sprites.py
 python -m unittest discover -s tests -v
 ```
 
-La scala è **fissa a 18 m/tile**: 80×45 tile da 16 px = 1280×720, 1440×810 m.
+La scala è **fissa a 9 m/tile**: 160×90 tile da 16 px = 2560×1440, 1440×810 m.
 È la scala che contiene il paese intero; più stretta taglia il bordo est, più
 larga lascia mezzo schermo di campagna. `--compare` genera ancora 4/8/16 m/tile
 solo come riferimento; `--tile-meters`/`--compression` restano nel convertitore
@@ -257,7 +257,7 @@ Non fissare autonomamente queste regole:
 
 **Deciso dal proprietario (30/11/2026):** niente domande e niente tesori; si
 cammina e si raccolgono gruzzoli, più punti per gruzzolo; bonus manuale; scala
-18 m/tile (paese intero, campo ovest → nucleo est); TV con il PNG; sprite a 4
+9 m/tile (paese intero, campo ovest → nucleo est); TV con il PNG; personaggi a 4
 direzioni.
 
 **Ancora aperto:**

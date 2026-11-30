@@ -21,10 +21,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import osm_to_grid  # noqa: E402
 from palata_atlas import TILE_INDEX, TILE_ORDER, TILE_SIZE, TONES, write_atlas  # noqa: E402
 
-# Ritaglio 16:9 definitivo: a 18 m/tile gli 80x45 tile coprono 1440x810 m e
-# vanno dal campo sportivo a ovest fino al nucleo con campo/tennis a est, con il
-# paese intero dentro il frame.
+# Ritaglio 16:9 definitivo: 160x90 celle da 16 px a 9 m/tile coprono 1440x810 m
+# (2560x1440 px, il doppio di prima): paese piu' leggibile e sprite a 16 px che
+# restano proporzionati.
 PALATA_CENTER = (14.7910, 41.8885)
+PALATA_GRID = (160, 90)
+PALATA_METERS = 9.0
 DEFAULT_ATTRIBUTION = "© OpenStreetMap contributors"
 WALKABLE = frozenset("RG")
 FONT_CANDIDATES = (
@@ -102,10 +104,11 @@ def resolve_pois(
     resolved = []
     for poi in pois:
         requested = osm_to_grid.lonlat_to_cell(grid_data, poi["lon"], poi["lat"])
-        cell = nearest_walkable(grid, requested, max_tiles)
+        tolerance = poi.get("max_snap_tiles", max_tiles)
+        cell = nearest_walkable(grid, requested, tolerance)
         if cell is None:
             raise ValueError(
-                f"POI {poi['id']!r}: nessuna cella camminabile entro {max_tiles} tile da {requested}."
+                f"POI {poi['id']!r}: nessuna cella camminabile entro {tolerance} tile da {requested}."
             )
         if cell not in reachable:
             raise ValueError(
@@ -119,6 +122,7 @@ def resolve_pois(
                 "cell": [cell[0], cell[1]],
                 "requested_cell": [requested[0], requested[1]],
                 "snap_tiles": max(abs(cell[0] - requested[0]), abs(cell[1] - requested[1])),
+                "max_snap_tiles": tolerance,
             }
         )
     return resolved
@@ -144,13 +148,15 @@ def draw_places(
         return []
 
     draw = ImageDraw.Draw(image, "RGBA")
-    font = _font(10 * scale)
+    # Il carattere segue la larghezza dell'immagine: 10 px su 1280, 20 su 2560.
+    font = _font(max(9, round(image.width / 128)) * scale)
     drawn: list[tuple[int, int, int, int]] = []
     # A 18 m/tile due luoghi possono cadere sulla stessa cella: il secondo pin
     # sale di qualche pixel e prende la sua etichetta, invece di sparire.
     uses: dict[tuple[int, int], int] = {}
-    margin = 4 * scale
-    pin = 2 * scale
+    unit = max(1, round(image.width / 640))
+    margin = 4 * scale * unit
+    pin = 2 * scale * unit
 
     for place in places:
         cell = place.get("cell")
@@ -224,7 +230,7 @@ def render_map(
 
     draw = ImageDraw.Draw(image)
     if banner:
-        font = _font(10 * scale)
+        font = _font(max(10, round(image.width / 128)) * scale)
         _, _, right, bottom = draw.textbbox((0, 0), banner, font=font)
         draw.rectangle(
             [8 * scale, 8 * scale, 16 * scale + right, 16 * scale + bottom],
@@ -234,7 +240,7 @@ def render_map(
         )
         draw.text((12 * scale, 12 * scale), banner, font=font, fill=_rgba(TONES[3]))
     if attribution:
-        font = _font(9 * scale)
+        font = _font(max(9, round(image.width / 142)) * scale)
         _, _, right, bottom = draw.textbbox((0, 0), attribution, font=font)
         padding = 4 * scale
         draw.rectangle(
@@ -311,8 +317,12 @@ def main(argv: list[str] | None = None) -> int:
         "--pois", type=Path, help="pois.json scritto a mano (es. data/pois.json)"
     )
     parser.add_argument("--out-dir", type=Path, default=Path("godot/generated"))
-    parser.add_argument("--meters-per-tile", type=float, default=18.0)
-    parser.add_argument("--grid", default="80x45", help="Celle del ritaglio (default 80x45)")
+    parser.add_argument("--meters-per-tile", type=float, default=PALATA_METERS)
+    parser.add_argument(
+        "--grid",
+        default=f"{PALATA_GRID[0]}x{PALATA_GRID[1]}",
+        help="Celle del ritaglio (default 160x90)",
+    )
     parser.add_argument(
         "--center",
         default="14.7910,41.8885",
@@ -322,6 +332,11 @@ def main(argv: list[str] | None = None) -> int:
         "--no-labels",
         action="store_true",
         help="Non disegnare pin ed etichette dei luoghi sulla mappa",
+    )
+    parser.add_argument(
+        "--image-name",
+        default="palata-map.png",
+        help="Nome del PNG dentro out-dir (es. palata-map-phone.png)",
     )
     parser.add_argument(
         "--compare",
@@ -391,15 +406,10 @@ def main(argv: list[str] | None = None) -> int:
     image = render_map(data, atlas, 1, banner, args.attribution)
     if not args.no_labels:
         draw_places(image, data, 1)
-    image.save(out_dir / "palata-map.png")
-    image_2x = render_map(data, atlas, 2, banner, args.attribution)
-    if not args.no_labels:
-        draw_places(image_2x, data, 2)
-    image_2x.save(out_dir / "palata-map@2x.png")
+    image.save(out_dir / args.image_name)
 
     data["render"] = {
         "image": "palata-map.png",
-        "image_2x": "palata-map@2x.png",
         "width_px": image.width,
         "height_px": image.height,
         "tile_source": "palata-atlas.png",

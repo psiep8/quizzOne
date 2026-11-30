@@ -5,17 +5,32 @@ import {
   ElementRef,
   NgZone,
   afterNextRender,
+  computed,
+  effect,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
+import {
+  Cell,
+  EMPTY_SNAPSHOT,
+  PALATA_ACTORS_SOURCE,
+  PALATA_GENDERS,
+  PALATA_TEAMS,
+  PalataGender,
+  spriteRow,
+} from './palata-actors';
+
 type Dir = 'up' | 'down' | 'left' | 'right';
 
 const TILE = 16;
 const STEP_MS = 140;
 const WALKABLE = new Set(['R', 'G']);
+/** Finestra del telefono: 13x13 celle, disegnate a 48 px l'una. */
+const VIEW_CELLS = 13;
+const PAD_CELL = 48;
 
 const DIR_VECTORS: Record<Dir, readonly [number, number]> = {
   up: [0, -1],
@@ -45,16 +60,6 @@ const KEY_DIR: Record<string, Dir> = {
   d: 'right',
 };
 
-/** Colori delle squadre: sono gli accenti del tema, non tinte inventate. */
-const TEAMS = [
-  { name: 'ROSSI', color: '#ff4d2e' },
-  { name: 'GIALLI', color: '#ffc53d' },
-  { name: 'BLU', color: '#2f5bff' },
-  { name: 'VERDI', color: '#8be3c4' },
-];
-const BOT_MS = 340;
-const COIN_CHANCE = 0.35;
-
 interface PalataGrid {
   grid: string[];
   start?: { cell: [number, number] };
@@ -72,9 +77,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Bonus "Caccia al tesoro": la mappa pre-renderizzata di Palata con l'omino che
- * cammina una cella alla volta. Gli asset stanno in `public/assets/palata` e
- * sono derivati OSM: finché la licenza non è decisa restano fuori da Git.
+ * Bonus "Caccia al tesoro": la mappa pre-renderizzata di Palata col personaggio
+ * che cammina una cella alla volta. Sul telefono si vede una finestra 11x11
+ * centrata su di lui; la TV (`/caccia/tv`) mostra tutta la mappa coi puntini
+ * delle squadre, che arrivano da `PALATA_ACTORS_SOURCE`. Gli asset stanno in
+ * `public/assets/palata` e sono derivati OSM: finché la licenza non è decisa
+ * restano fuori da Git.
  */
 @Component({
   selector: 'app-palata-walk',
@@ -91,52 +99,83 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       </header>
 
       <div class="pw-stage">
-        <canvas #canvas width="1280" height="720" aria-label="Mappa di Palata con l'omino"></canvas>
+        <canvas #canvas width="1280" height="720" [attr.aria-label]="canvasLabel()"></canvas>
+
+        @if (!tv && !playing()) {
+          <div class="pw-pick" role="dialog" aria-label="Scelta del personaggio">
+            <p class="pw-pick-title">CHI SEI?</p>
+            <div class="pw-genders">
+              @for (gender of genders; track gender.id) {
+                <button
+                  type="button"
+                  class="pw-gender"
+                  [class.on]="choice() === gender.id"
+                  (click)="chooseGender(gender.id)"
+                >{{ gender.label }}</button>
+              }
+            </div>
+
+            <p class="pw-pick-title">COLORE SQUADRA</p>
+            <div class="pw-teams">
+              @for (team of teams; track team.name; let index = $index) {
+                <button
+                  type="button"
+                  class="pw-team"
+                  [class.on]="teamIndex() === index"
+                  [style.--team]="team.color"
+                  (click)="chooseTeam(index)"
+                >{{ team.name }}</button>
+              }
+            </div>
+
+            <button type="button" class="pw-start" (click)="begin()">ENTRA IN MAPPA ▶</button>
+          </div>
+        }
       </div>
 
-      @if (!tv) {
-      <div class="pw-pad" role="group" aria-label="Comandi di movimento">
-        <button
-          type="button"
-          class="pw-up"
-          aria-label="Su"
-          (pointerdown)="press('up', $event)"
-          (pointerup)="release('up', $event)"
-          (pointercancel)="release('up', $event)"
-          (pointerleave)="release('up', $event)"
-        >▲</button>
-        <button
-          type="button"
-          class="pw-left"
-          aria-label="Sinistra"
-          (pointerdown)="press('left', $event)"
-          (pointerup)="release('left', $event)"
-          (pointercancel)="release('left', $event)"
-          (pointerleave)="release('left', $event)"
-        >◀</button>
-        <button
-          type="button"
-          class="pw-down"
-          aria-label="Giù"
-          (pointerdown)="press('down', $event)"
-          (pointerup)="release('down', $event)"
-          (pointercancel)="release('down', $event)"
-          (pointerleave)="release('down', $event)"
-        >▼</button>
-        <button
-          type="button"
-          class="pw-right"
-          aria-label="Destra"
-          (pointerdown)="press('right', $event)"
-          (pointerup)="release('right', $event)"
-          (pointercancel)="release('right', $event)"
-          (pointerleave)="release('right', $event)"
-        >▶</button>
-      </div>
+      @if (!tv && playing()) {
+        <div class="pw-pad" role="group" aria-label="Comandi di movimento">
+          <button
+            type="button"
+            class="pw-up"
+            aria-label="Su"
+            (pointerdown)="press('up', $event)"
+            (pointerup)="release('up', $event)"
+            (pointercancel)="release('up', $event)"
+            (pointerleave)="release('up', $event)"
+          >▲</button>
+          <button
+            type="button"
+            class="pw-left"
+            aria-label="Sinistra"
+            (pointerdown)="press('left', $event)"
+            (pointerup)="release('left', $event)"
+            (pointercancel)="release('left', $event)"
+            (pointerleave)="release('left', $event)"
+          >◀</button>
+          <button
+            type="button"
+            class="pw-down"
+            aria-label="Giù"
+            (pointerdown)="press('down', $event)"
+            (pointerup)="release('down', $event)"
+            (pointercancel)="release('down', $event)"
+            (pointerleave)="release('down', $event)"
+          >▼</button>
+          <button
+            type="button"
+            class="pw-right"
+            aria-label="Destra"
+            (pointerdown)="press('right', $event)"
+            (pointerup)="release('right', $event)"
+            (pointercancel)="release('right', $event)"
+            (pointerleave)="release('right', $event)"
+          >▶</button>
+        </div>
       }
 
       <footer class="pw-foot">
-        <span>{{ tv ? 'TV · SOLO MAPPA E SQUADRE' : 'FRECCE O WASD · SI ENTRA SOLO SU STRADE E PIAZZE' }}</span>
+        <span>{{ hint() }}</span>
         <span class="pw-credits">© OpenStreetMap contributors · dati ODbL</span>
       </footer>
     </main>
@@ -210,6 +249,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       letter-spacing: 0.02em;
     }
     .pw-stage {
+      position: relative;
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
@@ -218,6 +258,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       border: 4px solid var(--paper);
       box-shadow: 10px 10px 0 var(--acid);
       background: var(--coal);
+      overflow: hidden;
     }
     canvas {
       display: block;
@@ -226,6 +267,75 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       height: 100%;
       width: auto;
       image-rendering: pixelated;
+    }
+    .pw-pick {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      background: color-mix(in srgb, var(--coal) 82%, transparent);
+      text-align: center;
+    }
+    .pw-pick-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--acid);
+    }
+    .pw-genders,
+    .pw-teams {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .pw-gender,
+    .pw-start {
+      border: 3px solid var(--paper);
+      background: var(--coal);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 8px 16px;
+      box-shadow: 4px 4px 0 var(--paper);
+      cursor: pointer;
+    }
+    .pw-gender.on {
+      background: var(--acid);
+      color: var(--coal);
+    }
+    .pw-team {
+      --team: var(--paper);
+      border: 3px solid var(--coal);
+      background: var(--team);
+      color: var(--coal);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 8px 12px;
+      box-shadow: 4px 4px 0 var(--coal);
+      cursor: pointer;
+      outline: 3px solid transparent;
+    }
+    .pw-team.on {
+      outline-color: var(--paper);
+      box-shadow: 4px 4px 0 var(--paper);
+    }
+    .pw-start {
+      margin-top: 4px;
+      background: var(--acid);
+      color: var(--coal);
+      border-color: var(--coal);
+      box-shadow: 4px 4px 0 var(--tomato);
     }
     .pw-pad {
       display: grid;
@@ -272,18 +382,43 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       .pw-stage { box-shadow: 5px 5px 0 var(--acid); }
       h1 { text-shadow: 2px 2px 0 var(--tomato); }
       .pw-foot { font-size: 0.58rem; }
+      .pw-gender, .pw-team, .pw-start { box-shadow: 3px 3px 0 var(--coal); }
     }
   `,
 })
 export class PalataWalkComponent {
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly route = inject(ActivatedRoute);
+  /** Solo la route TV la fornisce: i dati arrivano da fuori, il disegno è qui. */
+  private readonly actorsSource = inject(PALATA_ACTORS_SOURCE, { optional: true });
 
   /** `/caccia/tv` non ha comandi: mostra solo mappa, squadre e monete prese. */
   readonly tv = this.route.snapshot.data['mode'] === 'tv';
+  readonly genders = PALATA_GENDERS;
+  readonly teams = PALATA_TEAMS;
+
+  readonly choice = signal<PalataGender>('donna');
+  readonly teamIndex = signal(0);
+  readonly playing = signal(false);
   readonly readout = signal('carico la mappa…');
+
+  readonly canvasLabel = computed(() =>
+    this.tv
+      ? 'Mappa di Palata con i puntini delle squadre e le monete raccolte'
+      : 'Mappa di Palata con il personaggio',
+  );
+  readonly hint = computed(() => {
+    if (this.tv) {
+      return 'TV · SOLO MAPPA E SQUADRE';
+    }
+    if (!this.playing()) {
+      return 'SCEGLI PERSONAGGIO E SQUADRA, POI ENTRA';
+    }
+    const team = PALATA_TEAMS[this.teamIndex()].name;
+    return `${team} · FRECCE O WASD · SI ENTRA SOLO SU STRADE E PIAZZE`;
+  });
 
   private grid: string[] = [];
   private walkableCells = 0;
@@ -294,26 +429,44 @@ export class PalataWalkComponent {
   private frame = 0;
   private readonly held = new Set<Dir>();
   private stepTimer: ReturnType<typeof setInterval> | null = null;
-  private bots: { x: number; y: number; color: string }[] = [];
-  private readonly coins = new Set<string>();
-  private botTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
+    effect(() => {
+      // La sorgente TV cambia posizioni e monete: ridisegna a ogni emissione.
+      this.actorsSource?.snapshot();
+      this.draw();
+    });
+
     afterNextRender(() => {
       this.zone.runOutsideAngular(() => {
         this.listen();
         void this.load();
       });
     });
+
     this.destroyRef.onDestroy(() => {
       this.stopStepping();
-      if (this.botTimer !== null) {
-        clearInterval(this.botTimer);
-      }
+      this.actorsSource?.stop();
       window.removeEventListener('keydown', this.onKeyDown);
       window.removeEventListener('keyup', this.onKeyUp);
       window.removeEventListener('blur', this.onBlur);
     });
+  }
+
+  chooseGender(gender: PalataGender): void {
+    this.choice.set(gender);
+    this.draw();
+  }
+
+  chooseTeam(index: number): void {
+    this.teamIndex.set(index);
+    this.draw();
+  }
+
+  begin(): void {
+    this.playing.set(true);
+    this.updateReadout();
+    this.draw();
   }
 
   press(dir: Dir, event: PointerEvent): void {
@@ -337,19 +490,34 @@ export class PalataWalkComponent {
           }
           return response.json() as Promise<PalataGrid>;
         }),
-        loadImage('/assets/palata/palata-map.png'),
+        // Sulla mappa del telefono le etichette dei luoghi non ci sono: a questa
+        // scala coprirebbero mezzo schermo. Le celle dei luoghi restano nel JSON.
+        loadImage(
+          this.tv ? '/assets/palata/palata-map.png' : '/assets/palata/palata-map-phone.png',
+        ),
         loadImage('/assets/palata/palata-characters.png'),
       ]);
       this.grid = grid.grid;
       this.walkableCells = (grid.tile_counts?.['R'] ?? 0) + (grid.tile_counts?.['G'] ?? 0);
       this.mapImage = map;
       this.spriteImage = sprite;
+
+      const canvas = this.canvasRef()?.nativeElement;
+      if (!canvas) {
+        return;
+      }
+      if (this.tv) {
+        canvas.width = map.width;
+        canvas.height = map.height;
+      } else {
+        canvas.width = VIEW_CELLS * PAD_CELL;
+        canvas.height = VIEW_CELLS * PAD_CELL;
+      }
+
       const start = grid.start?.cell ?? [0, 0];
       this.cell = { x: start[0], y: start[1] };
-      if (this.tv) {
-        this.spawnBots(start[0], start[1]);
-        this.botTimer = setInterval(() => this.moveBots(), BOT_MS);
-      }
+      this.actorsSource?.start(this.grid, start as Cell);
+
       this.updateReadout();
       this.draw();
     } catch (error) {
@@ -366,69 +534,9 @@ export class PalataWalkComponent {
     window.addEventListener('blur', this.onBlur);
   }
 
-  private spawnBots(startX: number, startY: number): void {
-    const offsets = [
-      [0, 0],
-      [2, 0],
-      [0, 2],
-      [-2, 0],
-    ];
-    this.bots = TEAMS.map((team, index) => {
-      const [dx, dy] = offsets[index % offsets.length];
-      const cell = this.nearestWalkable(startX + dx, startY + dy) ?? { x: startX, y: startY };
-      return { x: cell.x, y: cell.y, color: team.color };
-    });
-  }
-
-  private moveBots(): void {
-    if (!this.grid.length) {
-      return;
-    }
-    for (const bot of this.bots) {
-      const options = [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ].filter(([dx, dy]) => this.isWalkable(bot.x + dx, bot.y + dy));
-      if (options.length === 0) {
-        continue;
-      }
-      const [dx, dy] = options[Math.floor(Math.random() * options.length)];
-      bot.x += dx;
-      bot.y += dy;
-      if (Math.random() < COIN_CHANCE) {
-        this.coins.add(`${bot.x},${bot.y}`);
-      }
-    }
-    this.updateReadout();
-    this.draw();
-  }
-
-  private isWalkable(x: number, y: number): boolean {
-    const row = this.grid[y];
-    return Boolean(row && WALKABLE.has(row[x]));
-  }
-
-  private nearestWalkable(x: number, y: number): { x: number; y: number } | null {
-    for (let radius = 0; radius <= 4; radius += 1) {
-      for (let dy = -radius; dy <= radius; dy += 1) {
-        for (let dx = -radius; dx <= radius; dx += 1) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) {
-            continue;
-          }
-          if (this.isWalkable(x + dx, y + dy)) {
-            return { x: x + dx, y: y + dy };
-          }
-        }
-      }
-    }
-    return null;
-  }
-
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     const dir = KEY_DIR[event.key.toLowerCase()];
-    if (!dir) {
+    if (!dir || !this.playing()) {
       return;
     }
     event.preventDefault();
@@ -451,7 +559,7 @@ export class PalataWalkComponent {
 
   /** Un passo subito, poi uno ogni STEP_MS finché il tasto resta premuto. */
   private syncStepping(): void {
-    if (this.held.size > 0) {
+    if (this.held.size > 0 && this.playing()) {
       if (this.stepTimer === null) {
         this.step();
         this.stepTimer = setInterval(() => this.step(), STEP_MS);
@@ -487,37 +595,84 @@ export class PalataWalkComponent {
   }
 
   private draw(): void {
-    const canvas = this.canvasRef().nativeElement;
+    const canvas = this.canvasRef()?.nativeElement;
+    if (!canvas) {
+      return;
+    }
     const context = canvas.getContext('2d');
-    if (!context || !this.mapImage || !this.spriteImage) {
+    if (!context || !this.mapImage) {
       return;
     }
     context.imageSmoothingEnabled = false;
-    context.drawImage(this.mapImage, 0, 0, canvas.width, canvas.height);
     if (this.tv) {
-      // Monete già raccolte: pallino mustard con anello scuro.
-      for (const key of this.coins) {
-        const [x, y] = key.split(',').map(Number);
-        this.dot(context, x * TILE + 8, y * TILE + 8, 5, '#15150f');
-        this.dot(context, x * TILE + 8, y * TILE + 8, 3.5, '#ffc53d');
-      }
-      for (const bot of this.bots) {
-        this.dot(context, bot.x * TILE + 8, bot.y * TILE + 8, 7, '#15150f');
-        this.dot(context, bot.x * TILE + 8, bot.y * TILE + 8, 5, bot.color);
-      }
+      this.drawTv(context, canvas);
       return;
     }
+    this.drawPhone(context, canvas);
+  }
+
+  /** TV: tutta la mappa, puntini delle squadre e monete già raccolte. */
+  private drawTv(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
+    const map = this.mapImage!;
+    context.drawImage(map, 0, 0, canvas.width, canvas.height);
+    const unit = canvas.width / 1280;
+    const snapshot = this.actorsSource?.snapshot() ?? EMPTY_SNAPSHOT;
+
+    for (const [x, y] of snapshot.coins) {
+      const centreX = x * TILE + TILE / 2;
+      const centreY = y * TILE + TILE / 2;
+      this.dot(context, centreX, centreY, 5 * unit, '#15150f');
+      this.dot(context, centreX, centreY, 3.5 * unit, '#ffc53d');
+    }
+    for (const actor of snapshot.actors) {
+      const centreX = actor.cell[0] * TILE + TILE / 2;
+      const centreY = actor.cell[1] * TILE + TILE / 2;
+      this.dot(context, centreX, centreY, 7 * unit, '#15150f');
+      this.dot(context, centreX, centreY, 5 * unit, actor.color);
+    }
+    this.readout.set(
+      `${snapshot.actors.length} squadre in campo · ${snapshot.coins.length} monete raccolte · ${this.walkableCells} celle camminabili`,
+    );
+  }
+
+  /** Telefono: finestra 13x13 centrata sul personaggio, sprite a 48 px. */
+  private drawPhone(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
+    const map = this.mapImage!;
+    const sprite = this.spriteImage;
+    const rows = this.grid.length;
+    const columns = this.grid[0]?.length ?? 0;
+    if (!rows || !columns) {
+      return;
+    }
+    const half = Math.floor(VIEW_CELLS / 2);
+    const cameraX = Math.min(Math.max(this.cell.x - half, 0), Math.max(0, columns - VIEW_CELLS));
+    const cameraY = Math.min(Math.max(this.cell.y - half, 0), Math.max(0, rows - VIEW_CELLS));
+    context.drawImage(
+      map,
+      cameraX * TILE,
+      cameraY * TILE,
+      VIEW_CELLS * TILE,
+      VIEW_CELLS * TILE,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
+    if (!sprite) {
+      return;
+    }
+    const row = spriteRow(this.choice(), this.teamIndex());
     const frame = DIR_ROW[this.dir] * 2 + this.frame;
     context.drawImage(
-      this.spriteImage,
+      sprite,
       frame * TILE,
-      0,
+      row * TILE,
       TILE,
       TILE,
-      this.cell.x * TILE,
-      this.cell.y * TILE,
-      TILE,
-      TILE,
+      (this.cell.x - cameraX) * PAD_CELL,
+      (this.cell.y - cameraY) * PAD_CELL,
+      PAD_CELL,
+      PAD_CELL,
     );
   }
 
@@ -536,13 +691,16 @@ export class PalataWalkComponent {
 
   private updateReadout(): void {
     if (this.tv) {
-      this.readout.set(
-        `${this.bots.length} squadre in campo · ${this.coins.size} monete raccolte · ${this.walkableCells} celle camminabili`,
-      );
       return;
     }
+    if (!this.playing()) {
+      this.readout.set('scegli chi sei e il colore della squadra');
+      return;
+    }
+    const team = PALATA_TEAMS[this.teamIndex()].name;
+    const who = this.choice() === 'donna' ? 'donna' : 'uomo';
     this.readout.set(
-      `cella ${this.cell.x},${this.cell.y} · direzione ${DIR_LABEL[this.dir]} · ${this.walkableCells} celle camminabili`,
+      `${who} ${team} · cella ${this.cell.x},${this.cell.y} · direzione ${DIR_LABEL[this.dir]} · ${this.walkableCells} celle camminabili`,
     );
   }
 }

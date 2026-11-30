@@ -192,9 +192,15 @@ class RealPalataTests(unittest.TestCase):
         excluded = []
         features = osm_to_grid.read_osm(DATA / "palata.osm", excluded)
         data = render_palata.build_grid(
-            features, 18, (80, 45), render_palata.PALATA_CENTER, "OSM"
+            features,
+            render_palata.PALATA_METERS,
+            render_palata.PALATA_GRID,
+            render_palata.PALATA_CENTER,
+            "OSM",
         )
-        self.assertEqual((data["grid_width"], data["grid_height"]), (80, 45))
+        self.assertEqual(
+            (data["grid_width"], data["grid_height"]), render_palata.PALATA_GRID
+        )
         joined = "".join(data["grid"])
         self.assertGreater(joined.count("R"), 50)
         self.assertGreater(joined.count("B"), 50)
@@ -209,7 +215,8 @@ class RealPalataTests(unittest.TestCase):
         self.assertEqual(len(resolved), len(pois_file["pois"]))
         self.assertEqual(len(resolved), 9)
         for poi in resolved:
-            self.assertLessEqual(poi["snap_tiles"], 4, poi["id"])
+            self.assertLessEqual(poi["snap_tiles"], poi["max_snap_tiles"], poi["id"])
+            self.assertLessEqual(poi["max_snap_tiles"], 8, poi["id"])
 
 
 if __name__ == "__main__":

@@ -59,16 +59,18 @@ def _road() -> list[str]:
 
 
 def _building() -> list[str]:
-    """Dark block with a lit top-left edge and a roof ridge."""
+    """Tetto in cotto quasi piatto: due file di coppi appena accennate, senza
+    bordi per tile. Con un riquadro su ogni cella i tetti sembravano una griglia
+    di mattonelle; cosi' un isolato si legge come un tetto solo."""
     overlay = {}
-    for x in range(TILE_SIZE):
-        overlay[(x, 0)] = "2"
-        overlay[(x, TILE_SIZE - 1)] = "1"
-    for y in range(1, TILE_SIZE):
-        overlay[(0, y)] = "2"
-        overlay[(TILE_SIZE - 1, y)] = "1"
-    for step in range(5, 12):
-        overlay[(step, step)] = "1"
+    for x in range(3, 13):
+        overlay[(x, 4)] = "1"
+        overlay[(x, 11)] = "1"
+    for x in (5, 9, 12):
+        overlay[(x, 4)] = "2"
+    for x in (4, 7, 12):
+        overlay[(x, 11)] = "2"
+    overlay[(8, 8)] = "1"
     return _ground("0", overlay)
 
 

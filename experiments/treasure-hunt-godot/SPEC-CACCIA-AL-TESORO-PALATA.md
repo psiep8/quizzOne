@@ -19,7 +19,7 @@ raccogliere gruzzoli: vince chi ne prende di più entro la fine del bonus.
 
 | # | Domanda | Stato |
 |---|---|---|
-| G1 | Cosa si vede in TV | **deciso**: solo la mappa, i puntini delle squadre che si muovono e i pallini dei posti dove sono state raccolte le monete. Nessun comando sulla TV. |
+| G1 | Cosa si vede in TV | **deciso**: solo la mappa, i puntini delle squadre che si muovono e i pallini dei posti dove sono state raccolte le monete. Nessun comando sulla TV; i dati arrivano da `PALATA_ACTORS_SOURCE` (oggi `PalataDemoActors`). |
 | G2 | Partenza | proposta: tutti sulla piazza, stessa cella, nessuna collisione fra squadre |
 | G3 | Come si prende un gruzzolo | **deciso**: camminando sulla sua cella |
 | G4 | Quanti e quanto valgono | **aperto**: numero, valore, eventuale bonus |
@@ -28,7 +28,7 @@ raccogliere gruzzoli: vince chi ne prende di più entro la fine del bonus.
 | G7 | Erba e incontri | **eliminato**: nei dati non c'è erba e non ci sono incontri |
 | G8 | Dove sta nella serata | **deciso**: bonus manuale dalla regia, fuori da `planBonusSlots` |
 | G9 | Telefoni | proposta: un telefono per squadra |
-| G10 | Scala | **deciso**: 18 m/tile, 80×45 tile da 16 px = 1280×720 (1440×810 m) |
+| G10 | Scala | **deciso**: 9 m/tile, 160×90 tile da 16 px = 2560×1440 (1440×810 m) |
 
 I punti passano dal registro punteggi esistente (nessun sistema parallelo).
 
@@ -39,15 +39,18 @@ Godot/WASM in serata. Gli script GDScript in `godot/` restano come prototipo
 storico, non sono la strada scelta.
 
 ## 4. Grafica (fase 0–1)
-1. **Ritaglio 16:9**: 80×45 tile da 16 px, scala **18 m/tile** (1440×810 m),
+1. **Ritaglio 16:9**: 160×90 tile da 16 px, scala **9 m/tile** (1440×810 m),
    centro `14.7910, 41.8885`: dal campo sportivo a ovest al nucleo con
    campo/tennis a est, cioè la Palata intera. Il confronto 4/8/16 resta come
    riferimento.
 2. **Atlas originale 16×16** su quattro verdi (`#0b2416 #17492a #2f7a43
    #9ecf86`): strada, edificio, erba, acqua, vuoto, albero, panchina.
-3. **Omino 16×16** originale, 4 direzioni × 2 frame di cammino, contorno scuro
-   per leggersi anche sulle strade chiare (`palata-characters.png`).
-4. **Pre-render**: `palata-map.png` (1280×720), `@2x` (2560×1440) e
+3. **Personaggi 16×16** originali: 2 generi (donna con capelli lunghi e gonna,
+   uomo con pantaloni) × 4 colori squadra, 4 direzioni × 2 frame di cammino,
+   contorno scuro per leggersi anche sulle strade chiare. Stanno tutti in
+   `palata-characters.png`, una riga per personaggio.
+4. **Pre-render**: `palata-map.png` (2560×1440, con etichette per la TV),
+   `palata-map-phone.png` (senza etichette, per la finestra 13×13 del telefono) e
    `palata-grid.json` (celle camminabili, partenza, celle dei luoghi). I colori
    seguono la satellite (prato, campi, strade beige, tetti in cotto, bosco) e la
    mappa è **ruotata di 180°** (`--rotate 180`). Sulla
