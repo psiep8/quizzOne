@@ -116,10 +116,12 @@ Godot. Il ritaglio è **160x90 tile da 16 px = 2560x1440** (a 9 m/tile, il doppi
 di prima): le strade diventano continue e il paese si legge, e il telefono
 ritaglia lo stesso PNG per la sua finestra.
 
-**Due mappe:** `palata-map.png` ha pin ed etichette dei luoghi e va in TV;
-`palata-map-phone.png` è la stessa mappa senza etichette, perché a 48 px per
-cella le scritte coprirebbero mezza finestra. Le celle dei luoghi restano nel
-JSON in entrambi i casi.
+**Due mappe, non una zoomata.** La TV usa `palata-map.png` (pin ed etichette).
+Il telefono **non** ingrandisce quel PNG: ha una griglia sua a **4,5 m/tile**
+(`palata-grid-phone.json`, 320×180) e disegna la finestra 20×20 cella per cella
+dall'atlante `palata-atlas-phone.png` (32 px, `tools/palata_phone_atlas.py`):
+sabbia, prato, strada lastricata, tetti a coppi e, sul lato sud degli edifici,
+muri con porta e finestra. Così una casa ha 3-5 celle e si legge come una casa.
 
 **Grafica:** i tile sono colorati come si vede dalla satellite (prato e campi
 verdi, strade beige, tetti in cotto, bosco scuro, acqua blu) e la mappa è
@@ -164,8 +166,9 @@ molto, OSM è stato aggiornato o il bbox è diverso.
 - `palata-map.png` — 2560x1440, con i pin e le etichette dei luoghi (partenza,
   due chiese, piazza San Rocco, municipio, bar) e «© OpenStreetMap contributors»
   in basso a destra.
-- `palata-map-phone.png` — la stessa mappa senza etichette, per la finestra del
-  telefono.
+- `palata-atlas-phone.png` — 9 tile da 32 px disegnati per la vista ravvicinata
+  del telefono.
+- `palata-grid-phone.json` — griglia a 4,5 m/tile per il telefono (senza luoghi).
 - `palata-grid.json` — griglia, metadati, cella di partenza e celle dei luoghi.
 - `palata-compare-4m/8m/16m.png` — le tre scale a confronto.
 

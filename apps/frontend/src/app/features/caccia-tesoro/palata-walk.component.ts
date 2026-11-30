@@ -26,11 +26,26 @@ import {
 type Dir = 'up' | 'down' | 'left' | 'right';
 
 const TILE = 16;
-const STEP_MS = 140;
+/** Il telefono cammina su celle da 4,5 m: un passo ogni 200 ms, non 140. */
+const STEP_MS_TV = 140;
+const STEP_MS_PHONE = 200;
 const WALKABLE = new Set(['R', 'G']);
-/** Finestra del telefono: 13x13 celle, disegnate a 48 px l'una. */
-const VIEW_CELLS = 13;
-const PAD_CELL = 48;
+/** Finestra del telefono: 20x20 celle, disegnate a 32 px l'una (atlante 32 px). */
+const VIEW_CELLS = 20;
+const PAD_CELL = 32;
+
+/** Ordine dell'atlante telefono (`tools/palata_phone_atlas.py`). */
+const PHONE_TILE: Record<string, number> = {
+  '.': 0,
+  R: 1,
+  B: 2,
+  G: 3,
+  T: 4,
+  W: 5,
+  F: 6,
+  D: 7,
+  V: 8,
+};
 
 const DIR_VECTORS: Record<Dir, readonly [number, number]> = {
   up: [0, -1],
@@ -134,43 +149,21 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       </div>
 
       @if (!tv && playing()) {
-        <div class="pw-pad" role="group" aria-label="Comandi di movimento">
-          <button
-            type="button"
-            class="pw-up"
-            aria-label="Su"
-            (pointerdown)="press('up', $event)"
-            (pointerup)="release('up', $event)"
-            (pointercancel)="release('up', $event)"
-            (pointerleave)="release('up', $event)"
-          >▲</button>
-          <button
-            type="button"
-            class="pw-left"
-            aria-label="Sinistra"
-            (pointerdown)="press('left', $event)"
-            (pointerup)="release('left', $event)"
-            (pointercancel)="release('left', $event)"
-            (pointerleave)="release('left', $event)"
-          >◀</button>
-          <button
-            type="button"
-            class="pw-down"
-            aria-label="Giù"
-            (pointerdown)="press('down', $event)"
-            (pointerup)="release('down', $event)"
-            (pointercancel)="release('down', $event)"
-            (pointerleave)="release('down', $event)"
-          >▼</button>
-          <button
-            type="button"
-            class="pw-right"
-            aria-label="Destra"
-            (pointerdown)="press('right', $event)"
-            (pointerup)="release('right', $event)"
-            (pointercancel)="release('right', $event)"
-            (pointerleave)="release('right', $event)"
-          >▶</button>
+        <div
+          class="pw-stick"
+          role="application"
+          aria-label="Joystick: trascina col pollice per camminare"
+          (pointerdown)="stickDown($event)"
+          (pointermove)="stickMove($event)"
+          (pointerup)="stickUp($event)"
+          (pointercancel)="stickUp($event)"
+        >
+          <span class="pw-stick-ring" aria-hidden="true"></span>
+          <span
+            class="pw-stick-knob"
+            aria-hidden="true"
+            [style.transform]="'translate(' + knob().x + 'px, ' + knob().y + 'px)'"
+          ></span>
         </div>
       }
 
@@ -337,33 +330,40 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       border-color: var(--coal);
       box-shadow: 4px 4px 0 var(--tomato);
     }
-    .pw-pad {
-      display: grid;
-      grid-template-columns: repeat(3, 54px);
-      grid-template-rows: repeat(2, 46px);
-      gap: 6px;
-      justify-content: center;
-    }
-    .pw-pad button {
-      border: 3px solid var(--coal);
-      background: var(--paper);
-      color: var(--coal);
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 700;
-      box-shadow: 3px 3px 0 var(--coal);
+    /* Joystick: cerchi leciti, è un oggetto fisico come una fiche. */
+    .pw-stick {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      margin: 0 auto;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      border: 4px solid var(--paper);
+      background: var(--coal);
       touch-action: none;
-      cursor: pointer;
+      cursor: grab;
+      user-select: none;
     }
-    .pw-pad button:active {
+    .pw-stick-ring {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      border: 2px dashed color-mix(in srgb, var(--paper) 35%, transparent);
+    }
+    .pw-stick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 60px;
+      height: 60px;
+      margin: -30px 0 0 -30px;
+      border-radius: 50%;
+      border: 3px solid var(--coal);
       background: var(--acid);
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--coal);
+      box-shadow: 0 4px 0 color-mix(in srgb, var(--coal) 70%, transparent);
+      pointer-events: none;
     }
-    .pw-up { grid-column: 2; grid-row: 1; }
-    .pw-left { grid-column: 1; grid-row: 2; }
-    .pw-down { grid-column: 2; grid-row: 2; }
-    .pw-right { grid-column: 3; grid-row: 2; }
+    .pw-stick:active { cursor: grabbing; }
     .pw-foot {
       display: flex;
       justify-content: space-between;
@@ -417,7 +417,7 @@ export class PalataWalkComponent {
       return 'SCEGLI PERSONAGGIO E SQUADRA, POI ENTRA';
     }
     const team = PALATA_TEAMS[this.teamIndex()].name;
-    return `${team} · FRECCE O WASD · SI ENTRA SOLO SU STRADE E PIAZZE`;
+    return `${team} · POLLICE SUL JOYSTICK · SI ENTRA SOLO SU STRADE E PIAZZE`;
   });
 
   private grid: string[] = [];
@@ -469,31 +469,70 @@ export class PalataWalkComponent {
     this.draw();
   }
 
-  press(dir: Dir, event: PointerEvent): void {
+  /** Posizione del pomello rispetto al centro (px, massimo 40). */
+  readonly knob = signal({ x: 0, y: 0 });
+  private stickOrigin: { x: number; y: number } | null = null;
+
+  stickDown(event: PointerEvent): void {
     event.preventDefault();
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture?.(event.pointerId);
+    const rect = target.getBoundingClientRect();
+    this.stickOrigin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    this.stickMove(event);
+  }
+
+  stickMove(event: PointerEvent): void {
+    if (!this.stickOrigin) {
+      return;
+    }
+    const dx = event.clientX - this.stickOrigin.x;
+    const dy = event.clientY - this.stickOrigin.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    const scale = Math.min(1, 40 / distance);
+    this.knob.set({ x: Math.round(dx * scale), y: Math.round(dy * scale) });
+
+    if (distance < 12) {
+      this.held.clear();
+      this.stopStepping();
+      return;
+    }
+    // Griglia: si cammina su quattro direzioni, vince l'asse più inclinato.
+    const dir: Dir =
+      Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+    this.held.clear();
     this.held.add(dir);
     this.syncStepping();
   }
 
-  release(dir: Dir, event: PointerEvent): void {
-    event.preventDefault();
-    this.held.delete(dir);
-    this.syncStepping();
+  stickUp(event: PointerEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    target?.releasePointerCapture?.(event.pointerId);
+    this.stickOrigin = null;
+    this.knob.set({ x: 0, y: 0 });
+    this.held.clear();
+    this.stopStepping();
   }
 
   private async load(): Promise<void> {
     try {
       const [grid, map, sprite] = await Promise.all([
-        fetch('/assets/palata/palata-grid.json').then((response) => {
+        // Il telefono ha una griglia sua, a 4,5 m/tile: case da 3-5 celle e
+        // strade da 2, come in una vista ravvicinata. La TV resta a 9 m/tile.
+        fetch(
+          this.tv
+            ? '/assets/palata/palata-grid.json'
+            : '/assets/palata/palata-grid-phone.json',
+        ).then((response) => {
           if (!response.ok) {
             throw new Error(`griglia ${response.status}`);
           }
           return response.json() as Promise<PalataGrid>;
         }),
-        // Sulla mappa del telefono le etichette dei luoghi non ci sono: a questa
-        // scala coprirebbero mezzo schermo. Le celle dei luoghi restano nel JSON.
+        // La TV usa il PNG pre-renderizzato; il telefono disegna i suoi tile da
+        // un atlante a 32 px, cella per cella (niente zoom della mappa TV).
         loadImage(
-          this.tv ? '/assets/palata/palata-map.png' : '/assets/palata/palata-map-phone.png',
+          this.tv ? '/assets/palata/palata-map.png' : '/assets/palata/palata-atlas-phone.png',
         ),
         loadImage('/assets/palata/palata-characters.png'),
       ]);
@@ -562,7 +601,7 @@ export class PalataWalkComponent {
     if (this.held.size > 0 && this.playing()) {
       if (this.stepTimer === null) {
         this.step();
-        this.stepTimer = setInterval(() => this.step(), STEP_MS);
+        this.stepTimer = setInterval(() => this.step(), this.tv ? STEP_MS_TV : STEP_MS_PHONE);
       }
       return;
     }
@@ -635,29 +674,57 @@ export class PalataWalkComponent {
     );
   }
 
-  /** Telefono: finestra 13x13 centrata sul personaggio, sprite a 48 px. */
+  /**
+   * Telefono: finestra 20x20 disegnata cella per cella dall'atlante a 32 px.
+   * Gli edifici prendono muri, porte e finestre sul lato sud, cosi' una casa si
+   * legge come una casa e non come una macchia di tetto.
+   */
   private drawPhone(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
-    const map = this.mapImage!;
+    const atlas = this.mapImage;
     const sprite = this.spriteImage;
     const rows = this.grid.length;
     const columns = this.grid[0]?.length ?? 0;
-    if (!rows || !columns) {
+    if (!atlas || !rows || !columns) {
       return;
     }
     const half = Math.floor(VIEW_CELLS / 2);
     const cameraX = Math.min(Math.max(this.cell.x - half, 0), Math.max(0, columns - VIEW_CELLS));
     const cameraY = Math.min(Math.max(this.cell.y - half, 0), Math.max(0, rows - VIEW_CELLS));
-    context.drawImage(
-      map,
-      cameraX * TILE,
-      cameraY * TILE,
-      VIEW_CELLS * TILE,
-      VIEW_CELLS * TILE,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
+
+    for (let viewY = 0; viewY < VIEW_CELLS; viewY += 1) {
+      for (let viewX = 0; viewX < VIEW_CELLS; viewX += 1) {
+        const x = cameraX + viewX;
+        const y = cameraY + viewY;
+        const code = this.grid[y]?.[x] ?? '.';
+        const index = PHONE_TILE[this.phoneTile(code, x, y)] ?? 0;
+        const px = viewX * PAD_CELL;
+        const py = viewY * PAD_CELL;
+        context.drawImage(atlas, index * PAD_CELL, 0, PAD_CELL, PAD_CELL, px, py, PAD_CELL, PAD_CELL);
+
+        if (code === 'B') {
+          // Ogni isolato ha il suo bordo scuro: senza, i tetti adiacenti
+          // diventano un'unica macchia rossa.
+          context.fillStyle = '#6d2f20';
+          if (this.grid[y - 1]?.[x] !== 'B') {
+            context.fillRect(px, py, PAD_CELL, 2);
+          }
+          if (this.grid[y]?.[x - 1] !== 'B') {
+            context.fillRect(px, py, 2, PAD_CELL);
+          }
+          if (this.grid[y]?.[x + 1] !== 'B') {
+            context.fillRect(px + PAD_CELL - 2, py, 2, PAD_CELL);
+          }
+          if (this.grid[y + 1]?.[x] !== 'B') {
+            context.fillRect(px, py + PAD_CELL - 2, PAD_CELL, 2);
+          }
+          if ((x * 3 + y * 5) % 7 === 0) {
+            context.fillStyle = 'rgba(0, 0, 0, 0.06)';
+            context.fillRect(px, py, PAD_CELL, PAD_CELL);
+          }
+        }
+      }
+    }
+
     if (!sprite) {
       return;
     }
@@ -674,6 +741,18 @@ export class PalataWalkComponent {
       PAD_CELL,
       PAD_CELL,
     );
+  }
+
+  /** Codice dell'atlante per una cella: gli edifici mostrano il muro a sud. */
+  private phoneTile(code: string, x: number, y: number): string {
+    if (code !== 'B') {
+      return code;
+    }
+    if (this.grid[y + 1]?.[x] === 'B') {
+      return 'B';
+    }
+    const roll = (x * 7 + y * 3 + ((x * y) % 5)) % 6;
+    return roll === 0 ? 'D' : roll === 3 ? 'V' : 'F';
   }
 
   private dot(

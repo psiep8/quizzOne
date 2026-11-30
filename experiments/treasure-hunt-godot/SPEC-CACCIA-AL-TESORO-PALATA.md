@@ -27,7 +27,7 @@ raccogliere gruzzoli: vince chi ne prende di più entro la fine del bonus.
 | G6 | Squadra disconnessa | proposta: resta fermo, riparte dallo stato del server |
 | G7 | Erba e incontri | **eliminato**: nei dati non c'è erba e non ci sono incontri |
 | G8 | Dove sta nella serata | **deciso**: bonus manuale dalla regia, fuori da `planBonusSlots` |
-| G9 | Telefoni | proposta: un telefono per squadra |
+| G9 | Telefoni | proposta: un telefono per squadra; la route `/caccia` è la vista remoto (finestra 20×20 su griglia a 4,5 m/tile, joystick col pollice) |
 | G10 | Scala | **deciso**: 9 m/tile, 160×90 tile da 16 px = 2560×1440 (1440×810 m) |
 
 I punti passano dal registro punteggi esistente (nessun sistema parallelo).

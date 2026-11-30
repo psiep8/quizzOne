@@ -138,7 +138,11 @@ python tools/palata_sprites.py
 python -m unittest discover -s tests -v
 ```
 
-La scala è **fissa a 9 m/tile**: 160×90 tile da 16 px = 2560×1440, 1440×810 m.
+La scala della TV è **fissa a 9 m/tile**: 160×90 tile da 16 px = 2560×1440,
+1440×810 m. Il telefono ha invece una griglia a **4,5 m/tile** (320×180,
+`palata-grid-phone.json`) e disegna i tile da `palata-atlas-phone.png` a 32 px:
+non è lo zoom della mappa TV, è un render diverso con muri, porte e finestre
+sul lato sud degli edifici.
 È la scala che contiene il paese intero; più stretta taglia il bordo est, più
 larga lascia mezzo schermo di campagna. `--compare` genera ancora 4/8/16 m/tile
 solo come riferimento; `--tile-meters`/`--compression` restano nel convertitore

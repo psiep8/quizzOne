@@ -339,6 +339,27 @@ def main(argv: list[str] | None = None) -> int:
         help="Nome del PNG dentro out-dir (es. palata-map-phone.png)",
     )
     parser.add_argument(
+        "--no-pois",
+        action="store_true",
+        help="Non cercare le celle dei luoghi (griglia del telefono: non le usa)",
+    )
+    parser.add_argument(
+        "--poi-snap",
+        type=int,
+        default=4,
+        help="Tolleranza in celle per agganciare un luogo a una cella camminabile",
+    )
+    parser.add_argument(
+        "--grid-name",
+        default="palata-grid.json",
+        help="Nome del JSON della griglia (es. palata-grid-phone.json)",
+    )
+    parser.add_argument(
+        "--no-image",
+        action="store_true",
+        help="Scrive solo la griglia, senza PNG (per la vista telefono a tile)",
+    )
+    parser.add_argument(
         "--compare",
         action="store_true",
         help="Genera anche le tre immagini 4/8/16 m/tile",
@@ -396,7 +417,12 @@ def main(argv: list[str] | None = None) -> int:
         if snapped_start is None:
             raise SystemExit(f"Partenza {start['name']!r} non su una cella camminabile.")
         data["start"] = {"id": start["id"], "name": start["name"], "cell": list(snapped_start)}
-        data["pois"] = resolve_pois(data, pois_file["pois"], snapped_start)
+        if args.no_pois:
+            data["pois"] = []
+        else:
+            data["pois"] = resolve_pois(
+                data, pois_file["pois"], snapped_start, max_tiles=args.poi_snap
+            )
 
     if args.rotate:
         rotate_180(data)
@@ -406,7 +432,8 @@ def main(argv: list[str] | None = None) -> int:
     image = render_map(data, atlas, 1, banner, args.attribution)
     if not args.no_labels:
         draw_places(image, data, 1)
-    image.save(out_dir / args.image_name)
+    if not args.no_image:
+        image.save(out_dir / args.image_name)
 
     data["render"] = {
         "image": "palata-map.png",
@@ -416,7 +443,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     data["tile_counts"] = counts
     data["excluded_roads"] = excluded
-    (out_dir / "palata-grid.json").write_text(
+    (out_dir / args.grid_name).write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )
 
