@@ -30,8 +30,12 @@ const TILE = 16;
 const STEP_MS_TV = 140;
 const STEP_MS_PHONE = 200;
 const WALKABLE = new Set(['R', 'G']);
-/** Finestra del telefono: 20x20 celle, disegnate a 32 px l'una (atlante 32 px). */
-const VIEW_CELLS = 20;
+/**
+ * Finestra del telefono in verticale: 13x23 celle da 32 px = 416x736, cioe' 9:16
+ * (per il 9:21 basta 12x28). La TV resta 16:9.
+ */
+const VIEW_COLS = 13;
+const VIEW_ROWS = 23;
 const PAD_CELL = 32;
 
 /** Ordine dell'atlante telefono (`tools/palata_phone_atlas.py`). */
@@ -114,7 +118,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       </header>
 
       <div class="pw-stage">
-        <canvas #canvas width="1280" height="720" [attr.aria-label]="canvasLabel()"></canvas>
+        <canvas #canvas width="416" height="736" [attr.aria-label]="canvasLabel()"></canvas>
 
         @if (!tv && !playing()) {
           <div class="pw-pick" role="dialog" aria-label="Scelta del personaggio">
@@ -243,7 +247,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     }
     .pw-stage {
       position: relative;
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-height: 0;
       display: flex;
       align-items: center;
@@ -257,8 +261,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       display: block;
       max-width: 100%;
       max-height: 100%;
-      height: 100%;
       width: auto;
+      height: auto;
       image-rendering: pixelated;
     }
     .pw-pick {
@@ -383,6 +387,9 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       h1 { text-shadow: 2px 2px 0 var(--tomato); }
       .pw-foot { font-size: 0.58rem; }
       .pw-gender, .pw-team, .pw-start { box-shadow: 3px 3px 0 var(--coal); }
+      .pw-stick { width: 108px; height: 108px; }
+      .pw-stick-ring { inset: 18px; }
+      .pw-stick-knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
     }
   `,
 })
@@ -549,8 +556,8 @@ export class PalataWalkComponent {
         canvas.width = map.width;
         canvas.height = map.height;
       } else {
-        canvas.width = VIEW_CELLS * PAD_CELL;
-        canvas.height = VIEW_CELLS * PAD_CELL;
+        canvas.width = VIEW_COLS * PAD_CELL;
+        canvas.height = VIEW_ROWS * PAD_CELL;
       }
 
       const start = grid.start?.cell ?? [0, 0];
@@ -675,7 +682,7 @@ export class PalataWalkComponent {
   }
 
   /**
-   * Telefono: finestra 20x20 disegnata cella per cella dall'atlante a 32 px.
+   * Telefono: finestra 13x23 (9:16) disegnata cella per cella dall'atlante a 32 px.
    * Gli edifici prendono muri, porte e finestre sul lato sud, cosi' una casa si
    * legge come una casa e non come una macchia di tetto.
    */
@@ -687,12 +694,13 @@ export class PalataWalkComponent {
     if (!atlas || !rows || !columns) {
       return;
     }
-    const half = Math.floor(VIEW_CELLS / 2);
-    const cameraX = Math.min(Math.max(this.cell.x - half, 0), Math.max(0, columns - VIEW_CELLS));
-    const cameraY = Math.min(Math.max(this.cell.y - half, 0), Math.max(0, rows - VIEW_CELLS));
+    const halfX = Math.floor(VIEW_COLS / 2);
+    const halfY = Math.floor(VIEW_ROWS / 2);
+    const cameraX = Math.min(Math.max(this.cell.x - halfX, 0), Math.max(0, columns - VIEW_COLS));
+    const cameraY = Math.min(Math.max(this.cell.y - halfY, 0), Math.max(0, rows - VIEW_ROWS));
 
-    for (let viewY = 0; viewY < VIEW_CELLS; viewY += 1) {
-      for (let viewX = 0; viewX < VIEW_CELLS; viewX += 1) {
+    for (let viewY = 0; viewY < VIEW_ROWS; viewY += 1) {
+      for (let viewX = 0; viewX < VIEW_COLS; viewX += 1) {
         const x = cameraX + viewX;
         const y = cameraY + viewY;
         const code = this.grid[y]?.[x] ?? '.';
