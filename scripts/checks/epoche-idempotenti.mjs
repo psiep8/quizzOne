@@ -3,7 +3,9 @@
  *  1. è idempotente: due giri consecutivi danno un file identico byte per byte;
  *  2. un'epoca che rispetta già la regola non viene sostituita;
  *  3. una frase che giudica un'opera o un progetto, non la persona, non è una
- *     candidata: la voce resta com'è anche se la frase «sembra» di standing.
+ *     candidata: la voce resta com'è anche se la frase «sembra» di standing;
+ *  4. una clausola appositiva che giudica un altro (un nome proprio seguito da
+ *     «considerato…») non diventa un'epoca della persona.
  *
  * Ogni prova lavora su una banca finta in una cartella temporanea, con cache
  * finta: nessuna richiesta a Wikipedia e nessun tocco alla banca vera.
@@ -53,6 +55,18 @@ const soloProgetto = [
     epoca: 'Nel 1833 conobbe Charles Babbage.',
     datata: true,
     intro: 'Considerato uno tra i progetti più ambiziosi del Novecento.',
+  },
+];
+
+// La clausola dopo la virgola descrive John Hammond, non la persona: alzandone
+// l'iniziale sembra un giudizio di standing e non nomina nessun'opera.
+const soloAltro = [
+  {
+    nome: 'Ada Lovelace',
+    titolo: 'Ada Lovelace',
+    epoca: 'Nel 1833 conobbe Charles Babbage.',
+    datata: true,
+    intro: "Poiché questi non era disponibile, egli chiamò John Hammond, considerato il più abile talent scout dell'industria discografica, colui che aveva scoperto Bob Dylan e in precedenza aveva ingaggiato artisti come Billie Holiday.",
   },
 ];
 
@@ -140,8 +154,16 @@ conCartella((cartella) => {
   if (!/con candidato: 0/.test(uscita)) errori.push(`la frase su un progetto è stata accettata:\n${uscita}`);
 });
 
+conCartella((cartella) => {
+  const { banca, cache } = prepara(cartella, soloAltro);
+  const prima = sha(banca);
+  const uscita = giro(banca, cache);
+  if (sha(banca) !== prima) errori.push("una frase su un'altra persona ha cambiato la banca");
+  if (!/con candidato: 0/.test(uscita)) errori.push(`la frase su un'altra persona è stata accettata:\n${uscita}`);
+});
+
 if (errori.length) {
   for (const errore of errori) console.error(`EPOCHE — no: ${errore}`);
   process.exit(1);
 }
-console.log('EPOCHE — ok: due giri identici, epoca valida lasciata, frase su un progetto scartata');
+console.log('EPOCHE — ok: due giri identici, epoca valida lasciata, frasi su un progetto e su un altro scartate');

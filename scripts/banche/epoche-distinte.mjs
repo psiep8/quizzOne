@@ -314,6 +314,7 @@ function conClausole(frase) {
   return frase
     .split(/,\s+/)
     .map((pezzo) => pezzo.replace(/^[\s,;:–—-]+/, '').replace(/[\s,;:–—-]+$/, '').trim())
+    .filter((pezzo, indice) => indice === 0 || !PARTICIPIO.test(pezzo))
     .filter((pezzo) => pezzo.length >= 40 && pezzo.length <= 178)
     .filter((pezzo) => !/^(Che|Il quale|La quale|I quali|Le quali|Cui|Ne |Ma |Anche se|Dopo che|Quando|Poiché|Infatti|Tuttavia|Inoltre|Pertanto|Quindi|Per questo|Perciò|Nonostante|Mentre|Se )/i.test(pezzo))
     .map((pezzo) => `${pezzo.charAt(0).toUpperCase()}${pezzo.slice(1)}`)
@@ -324,6 +325,12 @@ function conClausole(frase) {
 // persona: la frase va scartata anche quando sembra di standing. Conta solo se
 // l'oggetto cade nelle prime otto parole (soggetto giudicato).
 const OGGETTO = /\b(oper[ae]|album|disc(?:o|hi)|bran[oi]|canzon[ei]|singol[oi]|film|serie|romanz[oi]|libr[oi]|progett[oi]|cors[ae]|gar[ae]|partit[ae]|incontr[oi]|torne[oi]|concert[oi]|tour|programm[ai]|spettacol[oi]|festival|classific(?:a|he)|tormenton[ei]|vertice)\b/i;
+
+// Dopo la virgola un participio descrive ciò che lo precede: «John Hammond,
+// considerato il più abile talent scout dell'industria discografica…». Alzandone
+// l'iniziale sembra un giudizio sulla persona, ma parla d'altri e non nomina
+// nessun'opera: la clausola non si stacca.
+const PARTICIPIO = /^(considerat[oaie]|ritenut[oaie]|annoverat[oaie]|definit[oaie]|ricordat[oaie]|descrit[toe]|indicat[oaie]|nominat[oaie]|chiamat[oaie]|conosciut[oaie]|not[oaie]|famigerat[oaie]|acclamat[oaie]|celebrat[oaie]|apprezzat[oaie]|stimat[oaie]|insignit[oaie]|premiat[oaie]|eletto|eletta)\b/i;
 
 const ERA = new Set(['Rinascimento', 'Barocco', 'Illuminismo', 'Romanticismo', 'Neoclassicismo', 'Verismo', 'Naturalismo', 'Simbolismo', 'Decadentismo', 'Futurismo', 'Cubismo', 'Surrealismo', 'Impressionismo', 'Espressionismo', 'Risorgimento', 'Novecento', 'Ottocento', 'Settecento', 'Seicento', 'Cinquecento', 'Quattrocento', 'Trecento', 'Duemila', 'Medioevo']);
 
