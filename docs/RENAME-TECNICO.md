@@ -8,6 +8,18 @@ identificatori tecnici portano ancora il nome vecchio: `pubgame`, `pub_game`,
 tre di queste stringhe toccano dati o il server che proietta e vanno cambiate
 con una finestra di fermo, non in un commit di passaggio.
 
+## Stato del remote (verificato il 30/11/2026)
+
+Il repository GitHub **è già rinominato**: `git remote -v` risponde
+`https://github.com/psiep8/quizzOne.git` (fetch e push), e l'API risponde `200`
+con `"full_name": "psiep8/quizzOne"`. Il vecchio indirizzo
+`psiep8/pub_game_FE` viene reindirizzato da GitHub: non è più la fonte, ma non
+rompe i link storici.
+
+Aggiornati di conseguenza: il link «Repository» in `README.md` (era ancora
+`pub_game_FE`). Non restano badge né altri link al nome vecchio: l'unica
+occorrenza viva è la riga sotto, che è storia dei crediti audio.
+
 ## Cosa resta
 
 | Identificatore | Dove | Rischio |
@@ -19,7 +31,7 @@ con una finestra di fermo, non in un commit di passaggio.
 | `PUBGAME_TAG` | variabile del compose e del README | medio: chi ha un `.env` sul server si trova il tag vuoto |
 | `pubgame-data` | volume Docker | **alto**: un volume nuovo parte vuoto |
 | `/app/data/pubgame` | file H2 nel container | **alto**: è il database della serata |
-| `psiep8/pub_game_FE` | link nei crediti audio | nessuno: è la storia del repository |
+| `psiep8/pub_game_FE` | citazione storica nei crediti audio | nessuno: il remote è già `psiep8/quizzOne` e GitHub reindirizza |
 
 ## Ordine proposto (quando c'è una finestra)
 
@@ -37,8 +49,8 @@ con una finestra di fermo, non in un commit di passaggio.
    `/app/data/quizzone`, riavvio, verifica che la classifica della serata
    precedente ci sia ancora. Se il file H2 viene rinominato senza copiarlo, il
    server riparte con un database vuoto: è l'unico passo che può perdere dati.
-5. **Link nei crediti**: si aggiornano solo se il repository GitHub viene
-   rinominato; fino ad allora restano.
+5. **Link nei crediti**: fatti. Il repository GitHub è già `psiep8/quizzOne`,
+il link del README è aggiornato e il vecchio indirizzo reindirizza.
 
 ## Perché non ora
 

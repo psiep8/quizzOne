@@ -357,7 +357,7 @@ Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con 
 
 Nessun file di licenza è incluso: l'uso è riservato al proprietario del repository, salvo accordi diversi.
 
-Repository: [github.com/psiep8/pub_game_FE](https://github.com/psiep8/pub_game_FE)
+Repository: [github.com/psiep8/quizzOne](https://github.com/psiep8/quizzOne)
 
 Per segnalazioni o proposte: apri una issue nel repository.
 
