@@ -29,7 +29,8 @@ export interface TreasureHuntPlayer {
 /** Pixel di una cella nella mappa della TV. */
 const TV_CELL = 16;
 const STEP_MS_REMOTE = 200;
-const WALKABLE = new Set(['R', 'G']);
+/** Strada, prato e campo sportivo: sono le celle dove si cammina. */
+const WALKABLE = new Set(['R', 'G', 'P']);
 
 /** Remoto: telefono di traverso, celle da 32 px quante ne stanno nello schermo. */
 const REMOTE_COLS = 23;
@@ -49,6 +50,8 @@ const PHONE_TILE: Record<string, number> = {
   F: 6,
   D: 7,
   V: 8,
+  // Il campo parte dal prato: righe e aree le disegna il gioco sopra.
+  P: 3,
 };
 
 /** La griglia del telefono è più fine di quella della TV: due celle per una. */
@@ -93,8 +96,44 @@ function spriteRow(gender: Gender, teamIndex: number): number {
 
 interface TreasureGrid {
   grid: string[];
-  start?: { cell: [number, number] };
+  start?: { id?: string; name?: string; short?: string; cell: [number, number] };
   tile_counts?: Record<string, number>;
+  pois?: { id?: string; name?: string; short?: string; cell: [number, number] }[];
+}
+
+/** Un posto con un nome: avvicinandosi compare la targhetta. */
+interface TreasurePlace {
+  readonly name: string;
+  readonly cell: TreasureHuntCell;
+}
+
+interface PitchBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Rettangolo che racchiude le celle `P` del campo sportivo. */
+function pitchBounds(grid: readonly string[]): PitchBounds | null {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -1;
+  let maxY = -1;
+  grid.forEach((row, y) => {
+    for (let x = 0; x < row.length; x += 1) {
+      if (row[x] === 'P') {
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+  });
+  if (maxX < 0) {
+    return null;
+  }
+  return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -441,6 +480,8 @@ export class TreasureHuntGame {
   );
 
   private grid: string[] = [];
+  private places: TreasurePlace[] = [];
+  private pitch: PitchBounds | null = null;
   private mapImage: HTMLImageElement | null = null;
   private spriteImage: HTMLImageElement | null = null;
   private cell = { x: 0, y: 0 };
@@ -536,17 +577,33 @@ export class TreasureHuntGame {
   private async load(): Promise<void> {
     const base = this.map().assets;
     try {
-      const [grid, art, sprite] = await Promise.all([
-        fetch(this.tv() ? `${base}/grid.json` : `${base}/phone-grid.json`).then((response) => {
+      const readGrid = (url: string): Promise<TreasureGrid> =>
+        fetch(url).then((response) => {
           if (!response.ok) {
             throw new Error(`griglia ${response.status}`);
           }
           return response.json() as Promise<TreasureGrid>;
-        }),
+        });
+      const [tvGrid, art, sprite] = await Promise.all([
+        readGrid(`${base}/grid.json`),
         loadImage(this.tv() ? `${base}/map.png` : `${base}/phone-atlas.png`),
         loadImage(`${base}/characters.png`),
       ]);
+      const grid = this.tv() ? tvGrid : await readGrid(`${base}/phone-grid.json`);
       this.grid = grid.grid;
+      // I posti sono nella griglia della TV: sul telefono le celle sono doppie.
+      const scale = this.tv() ? 1 : PHONE_SCALE;
+      const landmarks = [
+        ...(tvGrid.start?.name ? [{ name: tvGrid.start.name, cell: tvGrid.start.cell }] : []),
+        ...(tvGrid.pois ?? []),
+      ];
+      this.places = landmarks
+        .filter((place) => Boolean(place.name || (place as { short?: string }).short))
+        .map((place) => ({
+          name: ((place as { short?: string }).short || place.name || '').toUpperCase(),
+          cell: [place.cell[0] * scale, place.cell[1] * scale] as TreasureHuntCell,
+        }));
+      this.pitch = pitchBounds(this.grid);
       this.mapImage = art;
       this.spriteImage = sprite;
 
@@ -697,6 +754,8 @@ export class TreasureHuntGame {
   private drawTv(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
     context.drawImage(this.mapImage!, 0, 0, canvas.width, canvas.height);
     const unit = canvas.width / 1280;
+    const columns = this.grid[0]?.length || 1;
+    this.drawPitch(context, 0, 0, canvas.width / columns);
     for (const [x, y] of this.coins()) {
       const centreX = x * TV_CELL + TV_CELL / 2;
       const centreY = y * TV_CELL + TV_CELL / 2;
@@ -758,6 +817,8 @@ export class TreasureHuntGame {
       }
     }
 
+    this.drawPitch(context, -cameraX * PAD_CELL, -cameraY * PAD_CELL, PAD_CELL);
+
     // Monete del bonus: si disegnano sul centro del blocco 2x2 che coprono.
     for (const [tvX, tvY] of this.coins()) {
       if (this.taken.has(`${tvX},${tvY}`)) {
@@ -791,6 +852,102 @@ export class TreasureHuntGame {
       size,
       size,
     );
+    this.drawPlacePlate(context, canvas, originX + size / 2, originY - 14);
+  }
+
+  /** Targhetta del posto quando ci si avvicina: carta, bordo e ombra piena. */
+  private drawPlacePlate(
+    context: CanvasRenderingContext2D,
+    canvas: HTMLCanvasElement,
+    centreX: number,
+    bottomY: number,
+  ): void {
+    const place = this.nearestPlace();
+    if (!place) {
+      return;
+    }
+    context.font = '700 15px "Space Mono", ui-monospace, monospace';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    const width = Math.ceil(context.measureText(place.name).width) + 20;
+    const height = 28;
+    const left = Math.round(Math.min(Math.max(centreX - width / 2, 6), canvas.width - width - 6));
+    const top = Math.round(Math.max(bottomY - height, 6));
+
+    context.fillStyle = '#ff4d2e';
+    context.fillRect(left + 4, top + 4, width, height);
+    context.fillStyle = '#f7f0dc';
+    context.fillRect(left, top, width, height);
+    context.lineWidth = 3;
+    context.strokeStyle = '#15150f';
+    context.strokeRect(left + 1.5, top + 1.5, width - 3, height - 3);
+    context.fillStyle = '#15150f';
+    context.fillText(place.name, left + width / 2, top + height / 2 + 1);
+  }
+
+  /** Il posto più vicino, se il personaggio gli è abbastanza sotto. */
+  private nearestPlace(): TreasurePlace | null {
+    let best: TreasurePlace | null = null;
+    let bestDistance = 9;
+    for (const place of this.places) {
+      const distance = Math.max(
+        Math.abs(place.cell[0] - this.cell.x),
+        Math.abs(place.cell[1] - this.cell.y),
+      );
+      if (distance <= bestDistance) {
+        best = place;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  /** Il campo sportivo: erba a strisce e righe bianche sopra le celle `P`. */
+  private drawPitch(
+    context: CanvasRenderingContext2D,
+    offsetX: number,
+    offsetY: number,
+    cell: number,
+  ): void {
+    const pitch = this.pitch;
+    if (!pitch) {
+      return;
+    }
+    const x = Math.round(pitch.x * cell + offsetX);
+    const y = Math.round(pitch.y * cell + offsetY);
+    const width = Math.round(pitch.width * cell);
+    const height = Math.round(pitch.height * cell);
+    if (width <= 0 || height <= 0) {
+      return;
+    }
+
+    context.save();
+    context.beginPath();
+    context.rect(x, y, width, height);
+    context.clip();
+    // Erba tagliata a strisce, come un campo vero.
+    const band = Math.max(4, Math.round(cell * 2));
+    for (let index = 0; index * band < width; index += 1) {
+      context.fillStyle = index % 2 === 0 ? '#82bd5c' : '#77b052';
+      context.fillRect(x + index * band, y, band, height);
+    }
+    const line = Math.max(2, Math.round(cell / 8));
+    context.strokeStyle = '#fbf6e6';
+    context.lineWidth = line;
+    const inset = line * 3;
+    context.strokeRect(x + inset, y + inset, width - inset * 2, height - inset * 2);
+    context.beginPath();
+    context.moveTo(x + width / 2, y + inset);
+    context.lineTo(x + width / 2, y + height - inset);
+    context.stroke();
+    context.beginPath();
+    context.arc(x + width / 2, y + height / 2, height * 0.16, 0, Math.PI * 2);
+    context.stroke();
+    const boxWidth = width * 0.14;
+    const boxHeight = height * 0.52;
+    context.strokeRect(x + inset, y + (height - boxHeight) / 2, boxWidth, boxHeight);
+    context.strokeRect(x + width - inset - boxWidth, y + (height - boxHeight) / 2, boxWidth, boxHeight);
+    context.restore();
   }
 
   private phoneTile(code: string, x: number, y: number): string {
