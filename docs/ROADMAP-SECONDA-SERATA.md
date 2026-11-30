@@ -1008,3 +1008,33 @@ del gruppo).
 - `tv-telefoni › N-03 Indovina chi` — rosso dopo 2,9 minuti.
 I dettagli dei quattro rossi vanno letti nel run completo: il processo stava
 ancora chiudendo i server quando il giro è stato interrotto.
+
+## D — N-10b, prima causa: il contesto audio creato senza brano
+
+**Causa trovata.** `Song.ngOnInit` armava `setTimeout(100 ms)` che chiamava
+`AudioEngine.context()` → `ensure()`: crea il contesto, il master e il
+**riverbero di stanza** (coda 1,25 s). Il task lungo cadeva a **106 ms** dal
+reset, cioè sul timer, anche nella scena isolata dove non c'è nulla da suonare.
+
+**Fix.** Il contesto si prepara solo se `displayData.previewUrl` esiste (o al
+primo gesto, che è anche quello che sblocca l'audio). Test unitario in
+`song.component.spec.ts` («N-10b: senza brano non crea il contesto audio
+all'ingresso», 10/10 verdi nel file).
+
+**Misure (stessa macchina, CPU 4×, 1280×720).**
+
+| Condizione | long task | massimo | frame > 50 ms |
+| --- | --: | --: | --: |
+| Prima, isolata | 2 | 179 ms | 8 |
+| Prima, suite piena | 3 | 384 ms | 5 |
+| Dopo, isolata | 4 | 305 ms | 11 |
+
+**Conclusione onesta: il numero non scende.** La varianza fra run è più grande
+dell'effetto e il costo dominante non è l'audio: il task cade sul **primo render
+della scena** (`@if (showQuestion())` monta `app-song`), e nella stessa suite
+piena tutte le scene hanno task simili — Timeline 346 ms, Ultima spiaggia
+570 ms, Speed Rush 214 ms, Cavallo 200 ms — anche se solo la Musica isolata ha
+l'asserzione `framesOver50 === 0`. Non è un difetto della Musica: è il costo di
+primo render a CPU 4× in build di sviluppo. Servono strade strutturali (scene
+preparate prima del reveal, budget misurato su build di produzione, o un lavoro
+scena per scena sul primo render), non una micro-ottimizzazione.
