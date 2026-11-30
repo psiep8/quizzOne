@@ -117,7 +117,7 @@
 
       @if (confettiAt(); as position) {
         <div class="paper-confetti" aria-hidden="true" [attr.data-position]="position">
-          @for (scrap of paperConfetti; track scrap.index) {
+          @for (scrap of paperConfetti; track $index) {
             <i class="paper-scrap" [style]="scrap.style"></i>
           }
         </div>

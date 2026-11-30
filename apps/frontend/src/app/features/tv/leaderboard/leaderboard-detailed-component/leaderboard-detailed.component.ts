@@ -157,10 +157,9 @@ export class LeaderboardDetailed implements OnInit {
    * quinto posto: con quattro squadre il podio è già tutto e non c'è sorpresa.
    */
   paperConfettiFor(position: number): boolean {
-    if (this.totalPlayers() <= 5) return false;
-    if (position !== 4 && position !== 5) return false;
-    this.confettiAt.set(position);
-    return true;
+    const fires = this.totalPlayers() > 5 && (position === 4 || position === 5);
+    if (fires) this.confettiAt.set(position);
+    return fires;
   }
 
   private getDelay(position: number): number {

@@ -13,7 +13,6 @@ describe('buildPaperConfetti', () => {
 
     expect(first).toHaveLength(28);
     expect(second).toEqual(first);
-    expect(first.map((scrap) => scrap.index)).toEqual([...Array(28).keys()]);
   });
 
   it('resta dentro la copertina e usa solo i token del tema', () => {

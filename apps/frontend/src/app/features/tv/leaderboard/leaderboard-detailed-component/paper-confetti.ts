@@ -7,7 +7,6 @@
  */
 
 export interface PaperScrap {
-  index: number;
   /** Proprietà CSS pronte per l'attributo `style`: posizione, forma e caduta. */
   style: string;
 }
@@ -39,18 +38,8 @@ export function buildPaperConfetti(count = 28, seed = 15): PaperScrap[] {
     const color = COLORS[Math.floor(roll() * COLORS.length)];
 
     scraps.push({
-      index,
-      style: [
-        `--x:${x.toFixed(1)}%`,
-        `--y:${y.toFixed(1)}%`,
-        `--w:${width}px`,
-        `--h:${height}px`,
-        `--r:${rotate}deg`,
-        `--dx:${drift}px`,
-        `--dur:${duration}ms`,
-        `--delay:${delay}ms`,
-        `--c:var(${color})`,
-      ].join(';'),
+      style: `--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--w:${width}px;--h:${height}px;`
+        + `--r:${rotate}deg;--dx:${drift}px;--dur:${duration}ms;--delay:${delay}ms;--c:var(${color})`,
     });
   }
 

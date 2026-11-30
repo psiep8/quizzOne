@@ -1486,7 +1486,7 @@ senza animazione.
 dentro la copertina); `leaderboard-detailed.component.spec.ts` 10/10
 (accensione al 5° e al 4°, rifiuto al 3° e con quattro squadre, spegnimento, e
 `confettiAt` verificato dentro il reveal vero); e2e `classifica-film.spec.ts`
-«N-15 coriandoli di carta, 4/8/20 squadre a 720p» 3/3: ventotto ritagli dentro
+«N-15 coriandoli di carta, 4/8/20 squadre a 720p e 1080p» 6/6: ventotto ritagli dentro
 la copertina, `pointer-events: none`, animazione `paper-scrap-fall`, bordo 1 px,
 `box-shadow` e `filter` a `none`, colori tutti nella palette, ritagli
 5–9 × 7–16 px; con reduced-motion animazione `none` e ritagli fermi dentro la

@@ -478,10 +478,16 @@ for (const scenario of SCENARIOS) {
 /* ---------------------------------------------------------------------------
  * N-15 — coriandoli di carta dal quinto e dal quarto posto.
  *
- * Il banco monta il film con 4, 8 e 20 squadre a 1280×720 e chiede al componente
- * lo stesso gesto del reveal: `paperConfettiFor(5)` e `paperConfettiFor(4)`.
- * Con quattro squadre il quinto posto non esiste e il gesto deve rifiutarsi.
+ * Il banco monta il film con 4, 8 e 20 squadre a 720p e a 1080p e chiede al
+ * componente lo stesso gesto del reveal: `paperConfettiFor(5)` e
+ * `paperConfettiFor(4)`. Con quattro squadre il quinto posto non esiste e il
+ * gesto deve rifiutarsi.
  * ------------------------------------------------------------------------- */
+
+const CONFETTI_VIEWPORTS = [
+  { label: '720p', width: 1280, height: 720 },
+  { label: '1080p', width: 1920, height: 1080 },
+];
 
 async function drivePaperConfetti(page: Page, position: number): Promise<boolean> {
   return page.evaluate((wanted) => {
@@ -550,68 +556,73 @@ async function readConfetti(page: Page): Promise<ConfettiReport> {
   });
 }
 
-for (const teams of [4, 8, 20]) {
-  test(`N-15 coriandoli di carta, ${teams} squadre a 720p`, async ({ page }) => {
-    test.setTimeout(180_000);
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await openTv(page);
-    await snapshotAt(page, null);
-    await mountFilm(page, teams);
-    // Il reveal continua in background: fermiamo i suoi timer, altrimenti il
-    // posto successivo spegnerebbe i coriandoli a metà misura.
-    await freezeRevealTimers(page);
+for (const viewport of CONFETTI_VIEWPORTS) {
+  for (const teams of [4, 8, 20]) {
+    test(`N-15 coriandoli di carta, ${teams} squadre a ${viewport.label}`, async ({ page }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await openTv(page);
+      await snapshotAt(page, null);
+      await mountFilm(page, teams);
+      // Il reveal continua in background: fermiamo i suoi timer, altrimenti il
+      // posto successivo spegnerebbe i coriandoli a metà misura.
+      await freezeRevealTimers(page);
 
-    if (teams <= 5) {
-      expect(await drivePaperConfetti(page, 4), `${teams} squadre: nessun quinto posto`).toBe(false);
+      if (teams <= 5) {
+        expect(
+          await drivePaperConfetti(page, 4),
+          `${teams} squadre a ${viewport.label}: nessun quinto posto`,
+        ).toBe(false);
+        await expect(page.locator(`${FILM} .paper-confetti`)).toHaveCount(0);
+        return;
+      }
+
+      for (const position of [5, 4]) {
+        expect(
+          await drivePaperConfetti(page, position),
+          `${teams} squadre a ${viewport.label}: coriandoli attesi al ${position}° posto`,
+        ).toBe(true);
+        await expect(page.locator(`${FILM} .paper-confetti`)).toHaveCount(1);
+        await expect(page.locator(`${FILM} .paper-confetti`))
+          .toHaveAttribute('data-position', String(position));
+
+        const report = await readConfetti(page);
+        expect(report.count, 'ventotto ritagli').toBe(28);
+        expect(report.insideShowcase, 'coriandoli fuori dalla copertina').toBe(true);
+        expect(report.pointerEvents, 'i coriandoli non devono fermare i tocchi').toBe('none');
+        expect(report.animationName, 'caduta di carta').toContain('paper-scrap-fall');
+        expect(report.borderWidth).toBe('1px');
+        expect(report.boxShadow, 'niente ombre morbide').toBe('none');
+        expect(report.filter, 'niente glow').toBe('none');
+        for (const color of report.colors) {
+          expect(report.paletteColors, `colore fuori palette: ${color}`).toContain(color);
+        }
+        for (const size of report.sizes) {
+          expect(size.width).toBeGreaterThanOrEqual(5);
+          expect(size.width).toBeLessThanOrEqual(9);
+          expect(size.height).toBeGreaterThan(size.width);
+          expect(size.height).toBeLessThanOrEqual(16);
+        }
+      }
+
+      // Il posto successivo li spegne.
+      await page.evaluate(() => {
+        const ng = (window as any).ng;
+        const host = document.querySelector('app-leaderboard-detailed');
+        const film: any = ng.getComponent(host);
+        film.confettiAt.set(null);
+        ng.applyChanges(host);
+      });
       await expect(page.locator(`${FILM} .paper-confetti`)).toHaveCount(0);
-      return;
-    }
 
-    for (const position of [5, 4]) {
-      expect(
-        await drivePaperConfetti(page, position),
-        `${teams} squadre: coriandoli attesi al ${position}° posto`,
-      ).toBe(true);
-      await expect(page.locator(`${FILM} .paper-confetti`)).toHaveCount(1);
-      await expect(page.locator(`${FILM} .paper-confetti`))
-        .toHaveAttribute('data-position', String(position));
-
-      const report = await readConfetti(page);
-      expect(report.count, 'ventotto ritagli').toBe(28);
-      expect(report.insideShowcase, 'coriandoli fuori dalla copertina').toBe(true);
-      expect(report.pointerEvents, 'i coriandoli non devono fermare i tocchi').toBe('none');
-      expect(report.animationName, 'caduta di carta').toContain('paper-scrap-fall');
-      expect(report.borderWidth).toBe('1px');
-      expect(report.boxShadow, 'niente ombre morbide').toBe('none');
-      expect(report.filter, 'niente glow').toBe('none');
-      for (const color of report.colors) {
-        expect(report.paletteColors, `colore fuori palette: ${color}`).toContain(color);
-      }
-      for (const size of report.sizes) {
-        expect(size.width).toBeGreaterThanOrEqual(5);
-        expect(size.width).toBeLessThanOrEqual(9);
-        expect(size.height).toBeGreaterThan(size.width);
-        expect(size.height).toBeLessThanOrEqual(16);
-      }
-    }
-
-    // Il posto successivo li spegne.
-    await page.evaluate(() => {
-      const ng = (window as any).ng;
-      const host = document.querySelector('app-leaderboard-detailed');
-      const film: any = ng.getComponent(host);
-      film.confettiAt.set(null);
-      ng.applyChanges(host);
+      // prefers-reduced-motion: carta già posata, nessuna caduta.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      expect(await drivePaperConfetti(page, 4)).toBe(true);
+      const reduced = await readConfetti(page);
+      expect(reduced.count).toBe(28);
+      expect(reduced.animationName, 'con reduced-motion nessuna caduta').toBe('none');
+      expect(reduced.scrapInside, 'con reduced-motion i ritagli restano nella copertina').toBe(true);
+      await page.emulateMedia({ reducedMotion: null });
     });
-    await expect(page.locator(`${FILM} .paper-confetti`)).toHaveCount(0);
-
-    // prefers-reduced-motion: carta già posata, nessuna caduta.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await drivePaperConfetti(page, 4)).toBe(true);
-    const reduced = await readConfetti(page);
-    expect(reduced.count).toBe(28);
-    expect(reduced.animationName, 'con reduced-motion nessuna caduta').toBe('none');
-    expect(reduced.scrapInside, 'con reduced-motion i ritagli restano nella copertina').toBe(true);
-    await page.emulateMedia({ reducedMotion: null });
-  });
+  }
 }
