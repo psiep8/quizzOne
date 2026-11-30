@@ -59,7 +59,6 @@ import { TennisBattle } from '../games/tennis-battle/tennis-battle.component';
 import { UltimaSpiaggia } from '../games/ultima-spiaggia/ultima-spiaggia.component';
 import { Azzardo } from '../games/azzardo/azzardo.component';
 import { levelForOccurrence } from '../games/azzardo/azzardo-rules';
-import { Blackjack } from '../games/blackjack/blackjack.component';
 import { preloadSetteCards } from '../games/sette-e-mezzo/carte-napoletane';
 import { DemoScript, demoScriptFor } from './demo-scripts';
 import { StageRunner } from './stage-runner';
@@ -91,7 +90,7 @@ const ROUND_STATE_ACTIONS: Partial<Record<GameModeType, WsAction>> = {
 /** Stato del bonus: Casino 5 manche e numero secco condividono la stessa ruota. */
 const BONUS_STATE_ACTIONS: Record<BonusType, WsAction> = {
   KARAOKE: WsAction.KARAOKE_STATE,
-  SETTE_E_MEZZO: WsAction.BLACKJACK_STATE,
+  SETTE_E_MEZZO: WsAction.SETTE_MEZZO_STATE,
   CASINO_FIVE: WsAction.CASINO_STATE,
   CAVALLO: WsAction.CAVALLO_STATE,
   CASINO_NUMBER: WsAction.CASINO_STATE,
@@ -151,7 +150,6 @@ const MUSIC_THEME_LAYOUT = [
     TennisBattle,
     UltimaSpiaggia,
     Azzardo,
-    Blackjack,
     CasinoBonus,
     KaraokeBonus,
     CavalloBonus,
@@ -366,7 +364,7 @@ export class GameComponent implements OnInit, OnDestroy {
   } | null>(null);
   private recoveredPayload: any = null;
   private recoveredQuizRoundStartId = '';
-  private recoveredBlackjackState: any = null;
+  private recoveredSetteMezzoState: any = null;
     /** Checkpoint TV del round precedente: uno solo, con la modalità che lo ha scritto. */
   private recoveredTvCheckpoint: { type: GameModeType; value: any } | null = null;
   /** Stato del round Biglie da riprendere, letto dal checkpoint del server. */
@@ -995,7 +993,7 @@ export class GameComponent implements OnInit, OnDestroy {
       }
 
       // 🆕 Giochi simultanei: risultati dal server e progressi dai telefoni.
-      if (mode && ['TIMELINE_RESULT', 'TIME_BUZZER_ANSWER', 'SPEED_RUSH_PROGRESS', 'SPEED_RUSH_RESULT', 'TENNIS_BATTLE_ANSWER', 'ULTIMA_SPIAGGIA_ACTION', 'AZZARDO_ACTION', 'BLACKJACK_ACTION'].includes(status.action)) {
+      if (mode && ['TIMELINE_RESULT', 'TIME_BUZZER_ANSWER', 'SPEED_RUSH_PROGRESS', 'SPEED_RUSH_RESULT', 'TENNIS_BATTLE_ANSWER', 'ULTIMA_SPIAGGIA_ACTION', 'AZZARDO_ACTION', 'SETTE_MEZZO_ACTION'].includes(status.action)) {
         mode.handlePartyEvent?.(status);
         this.cdr.detectChanges();
       }
@@ -1941,7 +1939,7 @@ export class GameComponent implements OnInit, OnDestroy {
         this.phoneSafeState(event.action === WsAction.QUIZ_STATE
           ? { ...event, roundStartId: quizRoundStartId }
           : event))),
-      onBlackjackState: guard((state: unknown | null) => this.reliability.saveBlackjackState(state)),
+      onSetteMezzoState: guard((state: unknown | null) => this.reliability.saveSetteMezzoState(state)),
       onUltimaSpiaggiaLevel: guard((playerName: string, level: number) => {
         // Il livello è consumato per tutta la partita, non solo per la manche:
         // la prossima occorrenza lo legge dal backend e non lo ripropone.
@@ -3120,7 +3118,7 @@ export class GameComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Il bonus Sette e Mezzo riusa il tavolo della TV e lo stato BLACKJACK_STATE:
+    // Il bonus Sette e Mezzo riusa il tavolo della TV e lo stato SETTE_MEZZO_STATE:
     // un solo turno per tavolo, dal fondo della classifica.
     if (type === 'SETTE_E_MEZZO') {
       const publicPayload = JSON.stringify({ type: 'SETTE_E_MEZZO', question: BONUS_LABELS[type] });
@@ -3256,7 +3254,7 @@ export class GameComponent implements OnInit, OnDestroy {
       // Pagato: nemmeno uno snapshot vecchio deve riaprirlo.
       this.rememberClosedBonus(this.currentGameId(), this.roundManager.bonusActIndex());
       // La mano del Sette e Mezzo non deve tornare sul tavolo chiuso.
-      if (closed === 'SETTE_E_MEZZO') this.reliability.saveBlackjackState(null);
+      if (closed === 'SETTE_E_MEZZO') this.reliability.saveSetteMezzoState(null);
     }
     this.bonusResume.set(null);
 
@@ -3264,7 +3262,7 @@ export class GameComponent implements OnInit, OnDestroy {
       .map(([playerName, score]) => ({ playerName, score }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 6);
-    // Blackjack e Cavallo non assegnano punti: la loro schermata finale è già
+    // Sette e Mezzo e Cavallo non assegnano punti: la loro schermata finale è già
     // stata mostrata, quindi non serve una classifica vuota dopo la chiusura.
     const hasRanking = ranking.length > 0;
 
@@ -3310,7 +3308,7 @@ export class GameComponent implements OnInit, OnDestroy {
   /** La mano del Sette e Mezzo vive sul server: un refresh non la perde. */
   onSetteEMezzoBonusCheckpoint(state: any): void {
     if (!state) return;
-    this.reliability.saveBlackjackState(state);
+    this.reliability.saveSetteMezzoState(state);
   }
 
   /** Il Casino salva voti e numero uscito: un refresh non li perde. */
@@ -3344,9 +3342,9 @@ export class GameComponent implements OnInit, OnDestroy {
     const mode = String(checkpoint?.mode ?? '');
     const resume = checkpoint?.state && mode.startsWith('BONUS_') ? checkpoint.state : null;
     // Il Sette e Mezzo non usa il checkpoint TV: riprende la mano del server
-    // (il blob `blackjack-hand` è solo sua, la modalità blackjack non esiste più).
-    const savedHand = snapshot?.blackjackState ?? null;
-    const blackjackHand = savedHand;
+    // (il blob `sette-mezzo-hand` è solo sua, la modalità sette-e-mezzo non esiste più).
+    const savedHand = snapshot?.setteMezzoState ?? null;
+    const setteMezzoHand = savedHand;
 
     let type: BonusType | null = null;
     if (this.serverBonus?.status === 'STARTED'
@@ -3361,7 +3359,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!type) return;
     const state = resume && mode === `BONUS_${type}`
       ? resume
-      : (type === 'SETTE_E_MEZZO' ? blackjackHand : null);
+      : (type === 'SETTE_E_MEZZO' ? setteMezzoHand : null);
     // La pausa era nella sala al momento del refresh: si torna con la sala ferma.
     if (snapshot?.paused === true || state?.paused === true) this.isPaused.set(true);
     void this.startBonus(type, state);
@@ -4225,7 +4223,7 @@ export class GameComponent implements OnInit, OnDestroy {
     const rawRecoveredPayload = snapshot.currentRound?.payload ?? snapshot.payload ?? null;
     this.recoveredPayload = this.parseRecoveredPayload(rawRecoveredPayload);
     this.recoveredQuizRoundStartId = type === 'QUIZ' ? String(snapshot.roundStartId ?? '') : '';
-    this.recoveredBlackjackState = snapshot.blackjackState ?? null;
+    this.recoveredSetteMezzoState = snapshot.setteMezzoState ?? null;
     // Solo un checkpoint del round corrente e della sua modalità: il server
     // scarta gli altri, ma uno stato estraneo non deve essere interpretato.
     const checkpoint = snapshot.tvCheckpoint?.state ? snapshot.tvCheckpoint : null;
@@ -4244,7 +4242,7 @@ export class GameComponent implements OnInit, OnDestroy {
       secondsLeft: paused && pausedAt > 0
         ? Math.max(0, Math.ceil((deadline - pausedAt) / 1000))
         : Math.max(0, Math.ceil((deadline - this.reliability.serverNow()) / 1000)),
-      // Timeline ha le carte nel payload, Blackjack la mano sul server e gli
+      // Timeline ha le carte nel payload, Sette e Mezzo la mano sul server e gli
       // altri giochi un checkpoint TV della stessa modalità del round.
       resumable: (type === 'TIMELINE' && !!this.recoveredPayload)
         // Speed Rush tiene le corsie sul server: non serve un checkpoint in TV.
@@ -4389,10 +4387,10 @@ export class GameComponent implements OnInit, OnDestroy {
     this.startRoundSuspense(mode.type);
     if (mode.restore) {
       try {
-        // Una mano del bonus Sette e Mezzo non è un tavolo di blackjack.
-        const restoreHand = String(this.recoveredBlackjackState?.type ?? '') === 'SETTE_E_MEZZO'
+        // Una mano del bonus Sette e Mezzo non è un tavolo di sette-e-mezzo.
+        const restoreHand = String(this.recoveredSetteMezzoState?.type ?? '') === 'SETTE_E_MEZZO'
           ? null
-          : this.recoveredBlackjackState;
+          : this.recoveredSetteMezzoState;
         await mode.restore(pending.secondsLeft, tvCheckpoint ?? restoreHand);
       } catch {
         // Checkpoint non valido: si torna al pannello, senza lasciare la TV
@@ -4426,10 +4424,10 @@ export class GameComponent implements OnInit, OnDestroy {
     this.settleRoundWinner();
     this.recoveredRound.set(null);
     this.recoveredPayload = null;
-    this.recoveredBlackjackState = null;
+    this.recoveredSetteMezzoState = null;
     this.recoveredTvCheckpoint = null;
     this.biglieResume.set(null);
-    this.reliability.saveBlackjackState(null);
+    this.reliability.saveSetteMezzoState(null);
     this.gameService.closeRound(this.currentGameId(), 'recovered').subscribe({
       next: () => {
         if (advance) void this.startNewRound();

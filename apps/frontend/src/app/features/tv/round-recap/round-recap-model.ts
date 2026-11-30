@@ -25,7 +25,7 @@
  * | Time Buzzer      | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
  * | Tennis           | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
  * | Bomba            | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Blackjack        | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Sette e Mezzo        | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
  *
  * <p>Fine atto: fra riepilogo e gioco dopo c'è la classifica dettagliata e la
  * pausa d'atto, che restano le uniche eccezioni alla ripartenza automatica.</p>

@@ -66,8 +66,8 @@ export interface GameModeConfig {
   loadQuizAnswers?: () => Promise<any>;
   /** Identità dell'apertura Quiz recuperata dallo snapshot. */
   quizRoundStartId?: string;
-  /** Blackjack: la TV salva lo stato della mano sul server a ogni cambio. */
-  onBlackjackState?: (state: unknown | null) => void;
+  /** Sette e Mezzo: la TV salva lo stato della mano sul server a ogni cambio. */
+  onSetteMezzoState?: (state: unknown | null) => void;
   /** Checkpoint TV del round aperto: la modalità dichiara il proprio tipo. */
   onTvCheckpoint?: (checkpoint: { type: GameModeType; revision: number; state: unknown }) => void;
   /**

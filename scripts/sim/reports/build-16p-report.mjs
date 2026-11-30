@@ -33,8 +33,8 @@ const parseJson = (value, fallback = null) => {
 };
 const iso = (ms) => (ms ? new Date(Number(ms)).toISOString() : null);
 
-// Deck della run archiviata (23/11) senza BLACKJACK: quel round non esiste più,
-// le azioni con label `blackjack` restano fuori dal report.
+// Deck della run archiviata (23/11) senza il round a 21: quel round non esiste più,
+// le azioni con label `sette-e-mezzo` restano fuori dal report.
 const ROUNDS = [
   'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE',
   'TIME_BUZZER', 'BOMBA', 'AIR_HOCKEY_BATTLE', 'ULTIMA_SPIAGGIA',

@@ -23,7 +23,7 @@ export type BedLoopId =
   | 'gioco-timeline'
   | 'gioco-ultima-spiaggia'
   | 'gioco-azzardo'
-  | 'gioco-blackjack'
+  | 'gioco-sette-e-mezzo'
   | 'gioco-casino-finale';
 
 export interface BedLoop {
@@ -51,7 +51,7 @@ export const BED_LOOPS: Record<BedLoopId, BedLoop> = {
     file: 'loop/gioco-ultima-spiaggia.m4a',
   },
   'gioco-azzardo': { id: 'gioco-azzardo', label: 'Azzardo', file: 'loop/gioco-azzardo.m4a' },
-  'gioco-blackjack': { id: 'gioco-blackjack', label: 'Blackjack', file: 'loop/gioco-blackjack.m4a' },
+  'gioco-sette-e-mezzo': { id: 'gioco-sette-e-mezzo', label: 'Sette e Mezzo', file: 'loop/gioco-sette-e-mezzo.m4a' },
   'gioco-casino-finale': {
     id: 'gioco-casino-finale',
     label: 'Finale di serata',

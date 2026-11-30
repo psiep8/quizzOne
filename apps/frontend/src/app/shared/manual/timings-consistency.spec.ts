@@ -35,7 +35,6 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
   TENNIS_BATTLE: [12],
   ARENA: [],
   AZZARDO: [15],
-  BLACKJACK: [15],
   ULTIMA_SPIAGGIA: [15],
   BIGLIE: [],
   BONUS_KARAOKE: [BONUS_KARAOKE_SECONDS, BONUS_CHOICE_SECONDS],

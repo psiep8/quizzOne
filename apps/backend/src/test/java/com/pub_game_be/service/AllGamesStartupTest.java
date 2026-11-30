@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * davvero il primo round; per i bonus verifica i servizi che hanno bisogno del
  * server (Bomba, Speed Rush, Basket, Karaoke, Cavallo, Tennis).
  *
- * <p>Casino, Blackjack e Biglie sono guidati dalla TV: il backend apre il loro
+ * <p>Casino, Sette e Mezzo e Biglie sono guidati dalla TV: il backend apre il loro
  * round/configurazione, mentre la mano o la gara vive nel mode della TV. Casino
  * non ha un endpoint di avvio BE separato.</p>
  */

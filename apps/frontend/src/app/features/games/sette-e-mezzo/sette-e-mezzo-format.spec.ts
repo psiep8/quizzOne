@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { formatSetteEMezzo } from './sette-e-mezzo-format';
-import { Blackjack } from '../blackjack/blackjack.component';
+import { SetteEMezzoTavolo } from '../sette-e-mezzo-tavolo/sette-e-mezzo-tavolo.component';
 
 /**
  * M-01 — un solo formattatore del totale.
@@ -63,11 +63,11 @@ describe('formatSetteEMezzo — il totale si legge a parole [M-01]', () => {
 
   describe('la TV', () => {
     beforeEach(async () => {
-      await TestBed.configureTestingModule({ imports: [Blackjack] }).compileComponents();
+      await TestBed.configureTestingModule({ imports: [SetteEMezzoTavolo] }).compileComponents();
     });
 
     function render(total: number): string {
-      const fixture = TestBed.createComponent(Blackjack);
+      const fixture = TestBed.createComponent(SetteEMezzoTavolo);
       fixture.componentInstance.displayData = {
         type: 'SETTE_E_MEZZO',
         phase: 'REVEAL',

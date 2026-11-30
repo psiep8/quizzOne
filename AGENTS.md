@@ -6,7 +6,7 @@
 Vale per TV, telefono, schermate bonus, classifiche, overlay, demo e componenti nuovi.
 Nessuna eccezione: prima di scrivere CSS o markup, leggere i token in
 `apps/frontend/src/styles.css` e guardare una schermata già allineata (per esempio
-`blackjack.ts`, `leaderboard-quick-component/restyle.css`,
+`sette-e-mezzo-tavolo.component.ts`, `leaderboard-quick-component/restyle.css`,
 `leaderboard-detailed-component/restyle.css`).
 
 ### Linguaggio visivo

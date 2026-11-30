@@ -366,8 +366,8 @@ public class GameStateService {
                     state.setStatus("WAITING");
                     state.setRoundDeadlineAt(System.currentTimeMillis());
                 });
-        // Round chiuso: la mano Blackjack non va più ripresa.
-        forgetBlackjackState(gameId);
+        // Round chiuso: la mano Sette e Mezzo non va più ripresa.
+        forgetSetteMezzoState(gameId);
         return change;
     }
 
@@ -436,10 +436,10 @@ public class GameStateService {
         return appendEvent(gameId, type, payload, null, null, null);
     }
 
-    // -------------------------------------------------- Mano Blackjack
+    // -------------------------------------------------- Mano Sette e Mezzo
 
-    /** Chiave del blob con la mano Blackjack in corso (una per partita). */
-    public static final String BLACKJACK_BLOB = "blackjack-hand";
+    /** Chiave del blob con la mano Sette e Mezzo in corso (una per partita). */
+    public static final String SETTE_MEZZO_BLOB = "sette-mezzo-hand";
 
     /** Checkpoint TV del round aperto: uno solo, con la modalità che lo ha scritto. */
     public static final String TV_CHECKPOINT_BLOB = "tv-checkpoint";
@@ -528,18 +528,18 @@ public class GameStateService {
     }
 
     /** Salva lo snapshot della mano: la TV lo riscrive a ogni cambio di fase. */
-    public void saveBlackjackState(long gameId, String json) {
-        stateBlobs.save(gameId, BLACKJACK_BLOB, json);
+    public void saveSetteMezzoState(long gameId, String json) {
+        stateBlobs.save(gameId, SETTE_MEZZO_BLOB, json);
     }
 
     /** Snapshot salvato della mano, se la TV ne ha lasciato uno. */
-    public Optional<JSONObject> blackjackState(long gameId) {
-        return stateBlobs.load(gameId, BLACKJACK_BLOB).map(JSONObject::new);
+    public Optional<JSONObject> setteMezzoState(long gameId) {
+        return stateBlobs.load(gameId, SETTE_MEZZO_BLOB).map(JSONObject::new);
     }
 
     /** Cancella la mano salvata quando il round si chiude. */
-    public void forgetBlackjackState(long gameId) {
-        stateBlobs.forget(gameId, BLACKJACK_BLOB);
+    public void forgetSetteMezzoState(long gameId) {
+        stateBlobs.forget(gameId, SETTE_MEZZO_BLOB);
     }
 
     // -------------------------------------------------- Snapshot e sincronizzazione
@@ -591,8 +591,8 @@ public class GameStateService {
 
         Optional<GameRound> current = rounds.findFirstByGameIdOrderByRoundIndexDesc(gameId);
         out.put("currentRound", current.map(this::roundJson).orElse(null));
-        // Mano Blackjack salvata dalla TV: serve a riprenderla dopo un refresh.
-        out.put("blackjackState", blackjackState(gameId).orElse(null));
+        // Mano Sette e Mezzo salvata dalla TV: serve a riprenderla dopo un refresh.
+        out.put("setteMezzoState", setteMezzoState(gameId).orElse(null));
         out.put("tvCheckpoint", tvCheckpoint(gameId).orElse(null));
         // Bonus dell'atto: dopo un refresh la TV lo riapre o sa che è chiuso.
         out.put("bonusAct", bonusAct(gameId).orElse(null));

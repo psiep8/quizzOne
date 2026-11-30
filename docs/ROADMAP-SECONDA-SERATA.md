@@ -656,3 +656,80 @@ Controllo con strategie fisse (vittorie): la scelta conta.
 committente vuole per forza il 42–45% di vittorie, la meno artificiale è la D
 (banco fermo da 6), da dichiarare però come regola fissa, non come «chiama fino
 a battervi». **Nessuna delle tre è applicata: serve la scelta del committente.**
+
+## B4 — la rinomina del tavolo e del canale — **Risolto**
+
+**Causa.** Il gioco in serata è il Sette e Mezzo dal 28/11, ma il codice
+conservava il nome del Blackjack in tre punti che si toccano: la **cartella**
+del tavolo (`features/games/blackjack/`), la **spec E2E** del refresh
+(`blackjack-refresh.spec.ts`) e il **protocollo** WebSocket/REST
+(`BLACKJACK_STATE`, `BLACKJACK_ACTION`, blob `blackjack-hand`, endpoint
+`/blackjack-state`, campo `snapshot.blackjackState`). Non era un difetto
+visibile, era un difetto di manutenzione: chi cerca il Sette e Mezzo non lo
+trova, e chi trova «blackjack» non sa se è vivo o morto.
+
+**Classificazione dei 41 file che contenevano «blackjack»** (misurati su
+`add876d2`, prima della rinomina; i 29 del v4 erano un sottoinsieme senza
+backend e script).
+
+| Classe | File | Azione |
+| --- | --- | --- |
+| **Canale / protocollo** | `backend/config/WebSocketConfig.java` | whitelist → `SETTE_MEZZO_ACTION` / `SETTE_MEZZO_STATE` |
+| | `backend/reliability/GameStateService.java` | blob `sette-mezzo-hand`, `save/setteMezzo/forgetSetteMezzoState`, campo `setteMezzoState` |
+| | `backend/reliability/ReliabilityController.java` | endpoint `/sette-mezzo-state`, campo `setteMezzoState` |
+| | `backend/test/.../ReliabilityIntegrationTest.java` | endpoint, campo e nomi dei test allineati |
+| | `frontend/shared/enums/ws-action.ts` | chiavi e valori `SETTE_MEZZO_*` |
+| | `frontend/core/services/reliability.service.ts` | `saveSetteMezzoState`, URL `/sette-mezzo-state` |
+| | `frontend/shared/models/game-mode-type.ts` | `onSetteMezzoState` |
+| | `frontend/shared/testing/test-doubles.ts` | `setteMezzoStates`, `saveSetteMezzoState` |
+| | `frontend/features/remote/remote.component.{ts,html,spec.ts}` | `setteMezzoState/Stand/Act/Key`, `applySetteMezzoState` |
+| | `frontend/features/bonus/sette-e-mezzo/*.{ts,spec.ts}` | emette `SETTE_MEZZO_STATE`, ascolta `SETTE_MEZZO_ACTION` |
+| | `frontend/features/tv/game.component.{ts,spec.ts}` | `setteMezzoState`, checkpoint, guardie |
+| | `e2e/sette-mezzo-refresh.spec.ts` | legge `snapshot.setteMezzoState` |
+| | `e2e/sette-mezzo.spec.ts` | legge `setteMezzoState` dal componente |
+| | `scripts/sim/{full-match,tv-pilot}.mjs` | scalette e nomi allineati |
+| **Nome di file / cartella** | `frontend/features/games/blackjack/blackjack.component.ts` | → `features/games/sette-e-mezzo-tavolo/sette-e-mezzo-tavolo.component.ts`, classe `SetteEMezzoTavolo` |
+| | `frontend/.../blackjack.component.spec.ts` | → `sette-e-mezzo-tavolo.component.spec.ts` |
+| | `frontend/.../blackjack-rules.ts` + `.spec.ts` | **cancellati**: regole del 21 senza chiamanti (il tavolo usa `sette-e-mezzo-rules`) |
+| | `e2e/blackjack-refresh.spec.ts` | → `e2e/sette-mezzo-refresh.spec.ts` |
+| | `public/assets/audio/loop/gioco-blackjack.m4a` | → `gioco-sette-e-mezzo.m4a` (`bed-loops.ts` e `generate-loops.mjs` allineati) |
+| | `docs/stickers/quizzone-blackjack.svg` | → `quizzone-sette-mezzo.svg` (vedi B5) |
+| **Testo / etichetta** | `public/assets/audio/FONTI.txt` | «Sette e Mezzo — Jazz lento» |
+| | `public/assets/demos/README.md` | «Sette e Mezzo» fra i cinque bonus |
+| | `frontend/core/services/bed-loops.ts` | etichetta `Sette e Mezzo` |
+| | `frontend/features/tv/demo-scripts.ts` | premio di Sette e Mezzo e Cavallo |
+| | `frontend/features/tv/round-recap/round-recap-model.ts` | riga della tabella riepiloghi |
+| | `frontend/features/bonus/bonus-entrance/*.ts` | commento dell'ingresso |
+| | `frontend/core/services/round-manager.service.ts` | elenco dei cinque bonus |
+| | `frontend/features/games/sette-e-mezzo/neapolitan-deck.ts` | commento del mazzo |
+| | `frontend/features/games/sette-e-mezzo/sette-e-mezzo-format.spec.ts` | import del tavolo rinominato |
+| | `frontend/shared/manual/timings-consistency.spec.ts` | via la voce morta `BLACKJACK: [15]` |
+| | `backend/test/.../AllGamesStartupTest.java` | commento |
+| | `scripts/checks/azzardo-shot.mjs` | slot bonus `SETTE_E_MEZZO` al posto di un tipo inesistente |
+| | `scripts/sim/reports/build-{16p,game129,game161}-report.mjs` | commento «il round a 21» |
+| | `scripts/stickers/{sticker.json,build.mjs}` | slug, titolo e logo (vedi B5) |
+
+**Rinomina.** `git mv` della cartella e dei file; protocollo allineato in 39
+file con una sostituzione ordinata (gli identificatori lunghi prima, così
+`saveBlackjackState` non diventa `saveSetteMezzoState` a metà). Le regole del 21
+(`blackjack-rules.ts`) sono state **cancellate**: non avevano chiamanti, il
+tavolo importa `sette-e-mezzo-rules.ts`.
+
+**Test.** `scripts/checks/protocollo-sette-mezzo.test.mjs` (3 casi): enum del
+frontend, whitelist del server, endpoint e blob del checkpoint, produttore
+(bonus) e consumatore (telefono, TV) devono dire tutti `SETTE_MEZZO_*`. In più
+`sette-e-mezzo-bonus.component.spec.ts` → «parla SETTE_MEZZO_STATE in uscita e
+ascolta SETTE_MEZZO_ACTION in entrata»: il frame viene prodotto e applicato
+davvero. `git grep -i blackjack -- apps e2e scripts` = **0**.
+
+**Verifiche eseguite.** `ng build` verde (solo gli avvisi preesistenti su
+`qrcode`/`matter-js`); suite frontend **948 passati, 2 saltati** (85 file);
+mirati: tavolo 3, formato 18, bonus 8, remote+game 312. **Backend non
+compilato**: su questa macchina non c'è un JDK (`scripts/mvn.mjs` → «Nessun JDK
+trovato»), quindi la rinomina Java è verificata a lettura e dal test di
+protocollo, non da `mvn test`. Va rilanciata appena c'è il JDK.
+
+**Compatibilità.** TV, telefono e server si aggiornano insieme (stessa build):
+non esiste un client vecchio da servire. Il test di protocollo è la garanzia
+che i tre lati non divergano; un nome sbagliato in `WebSocketConfig` farebbe
+scartare i frame senza errore visibile.

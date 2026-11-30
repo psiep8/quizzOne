@@ -106,7 +106,7 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
 
     // La chiude il tavolo.
     const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
-    ws.status$.next({ action: 'BLACKJACK_ACTION', playerName: component.display().currentTable, kind: 'STAND' });
+    ws.status$.next({ action: 'SETTE_MEZZO_ACTION', playerName: component.display().currentTable, kind: 'STAND' });
     expect(component.display().phase).toBe('REVEAL');
     // E l'esito resta a schermo: la scaletta non avanza da sola.
     vi.advanceTimersByTime(60_000);
@@ -124,6 +124,24 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     expect(component.display().phase).toBe('DECIDE');
 
     vi.advanceTimersByTime(2_000);
+    expect(component.display().phase).toBe('REVEAL');
+
+    fixture.destroy();
+  });
+
+  it('B4: parla SETTE_MEZZO_STATE in uscita e ascolta SETTE_MEZZO_ACTION in entrata', () => {
+    vi.useFakeTimers();
+    const { component, fixture } = mount(null, true);
+    const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+    vi.advanceTimersByTime(600);
+
+    expect(ws.broadcasted.some((entry) => entry.body.action === 'SETTE_MEZZO_STATE')).toBe(true);
+
+    ws.status$.next({
+      action: 'SETTE_MEZZO_ACTION',
+      playerName: component.display().currentTable,
+      kind: 'STAND',
+    });
     expect(component.display().phase).toBe('REVEAL');
 
     fixture.destroy();
@@ -148,7 +166,7 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     });
     const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
 
-    ws.status$.next({ action: 'BLACKJACK_ACTION', playerName: 'Bruno', kind: 'STAND' });
+    ws.status$.next({ action: 'SETTE_MEZZO_ACTION', playerName: 'Bruno', kind: 'STAND' });
 
     const display = component.display();
     expect(display.phase).toBe('REVEAL');
@@ -179,7 +197,7 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     });
     const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
 
-    ws.status$.next({ action: 'BLACKJACK_ACTION', playerName: 'Bruno', kind: 'HIT' });
+    ws.status$.next({ action: 'SETTE_MEZZO_ACTION', playerName: 'Bruno', kind: 'HIT' });
 
     const display = component.display();
     expect(display.phase).toBe('REVEAL');
