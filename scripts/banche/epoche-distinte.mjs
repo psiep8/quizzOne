@@ -349,6 +349,11 @@ function condivideRadice(testo, radiciProfessione) {
   return radiciProfessione.some((radice) => mie.includes(radice));
 }
 
+// Una sanzione o un incidente non sono un fatto d'epoca: «Ritenuto responsabile
+// dell'accaduto, gli venne tolto il risultato ottenuto, fu multato…». L'apertura
+// di standing è vera, il soggetto è la persona, ma la frase racconta un episodio.
+const SANZIONE = /^(?:Ritenut|Considerat|Giudicat|Dichiarat|Accusat)[oaie]\s+(?:responsabil|colpevol|re[oaie]\b|corresponsabil|coinvolt)/i;
+
 const ERA = new Set(['Rinascimento', 'Barocco', 'Illuminismo', 'Romanticismo', 'Neoclassicismo', 'Verismo', 'Naturalismo', 'Simbolismo', 'Decadentismo', 'Futurismo', 'Cubismo', 'Surrealismo', 'Impressionismo', 'Espressionismo', 'Risorgimento', 'Novecento', 'Ottocento', 'Settecento', 'Seicento', 'Cinquecento', 'Quattrocento', 'Trecento', 'Duemila', 'Medioevo']);
 
 /** Nel corpo una frase con un nome proprio altrui parla d'altro: fuori. */
@@ -443,6 +448,7 @@ for (const persona of scelte) {
   const scarta = (frase, dalCorpo = false) => {
     // Un anno va bene solo dentro una frase di contesto: da solo è un evento.
     if (!APERTURA.test(frase)) return true;
+    if (SANZIONE.test(frase)) return true;
     // Solo se l'oggetto è il soggetto giudicato: «Considerato uno tra i progetti
     // più ambiziosi». Più avanti nella frase un «romanzo» può essere un dettaglio
     // della persona, non il soggetto.

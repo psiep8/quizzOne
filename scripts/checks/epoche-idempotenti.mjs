@@ -8,7 +8,9 @@
  *     «considerato…») non diventa un'epoca della persona;
  *  5. una frase autonoma che attribuisce alla persona un mestiere che non è il
  *     suo («il più abile talent scout») non è una candidata, mentre
- *     un'enumerazione che nomina già la professione della persona resta.
+ *     un'enumerazione che nomina già la professione della persona resta;
+ *  6. un episodio di sanzione o incidente («Ritenuto responsabile…, fu multato»)
+ *     non è un fatto d'epoca.
  *
  * Ogni prova lavora su una banca finta in una cartella temporanea, con cache
  * finta: nessuna richiesta a Wikipedia e nessun tocco alla banca vera.
@@ -82,6 +84,18 @@ const soloMestiere = [
     epoca: 'Nel 1833 conobbe Charles Babbage.',
     datata: true,
     intro: "Considerato il più abile talent scout dell'industria discografica.",
+  },
+];
+
+// Un episodio è un fatto puntuale, non un'epoca: la frase apre con un giudizio
+// di responsabilità ma racconta una sanzione.
+const soloSanzione = [
+  {
+    nome: 'Ada Lovelace',
+    titolo: 'Ada Lovelace',
+    epoca: 'Nel 1833 conobbe Charles Babbage.',
+    datata: true,
+    intro: "Ritenuto responsabile dell'accaduto, gli venne tolto il risultato ottenuto, fu multato di 50.000 dollari e venne messo sotto osservazione fino al termine del campionato.",
   },
 ];
 
@@ -198,6 +212,14 @@ conCartella((cartella) => {
 });
 
 conCartella((cartella) => {
+  const { banca, cache } = prepara(cartella, soloSanzione);
+  const prima = sha(banca);
+  const uscita = giro(banca, cache);
+  if (sha(banca) !== prima) errori.push('una frase su una sanzione ha cambiato la banca');
+  if (!/con candidato: 0/.test(uscita)) errori.push(`la frase sulla sanzione è stata accettata:\n${uscita}`);
+});
+
+conCartella((cartella) => {
   const { banca, cache } = prepara(cartella, mestiereEnumerato);
   const uscita = giro(banca, cache);
   const dopo = JSON.parse(readFileSync(banca, 'utf8')).persone[0].indizi[1].testo;
@@ -209,4 +231,4 @@ if (errori.length) {
   for (const errore of errori) console.error(`EPOCHE — no: ${errore}`);
   process.exit(1);
 }
-console.log("EPOCHE — ok: due giri identici, epoca valida lasciata, frasi su un progetto, su un altro e su un mestiere altrui scartate, enumerazione con la professione giusta tenuta");
+console.log("EPOCHE — ok: due giri identici, epoca valida lasciata, frasi su un progetto, su un altro, su un mestiere altrui e su una sanzione scartate, enumerazione con la professione giusta tenuta");
