@@ -97,6 +97,71 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }
 
+interface Box { x: number; y: number; width: number; height: number }
+
+interface LobbySnapshot {
+  count: number;
+  names: string[];
+  container: Box | null;
+  boxes: Array<Box | null>;
+}
+
+/**
+ * Una fotografia sola della lobby, letta dentro un unico frame.
+ *
+ * `locator.boundingBox()` risolve il locator ogni volta: se una squadra entra
+ * o rientra (una riconnessione durante la lobby) fra la lettura della riga 2 e
+ * quella della riga 9, l'elenco si riordina e le due scatole vengono da due
+ * layout diversi — con la lista centrata verticalmente bastano 46 px di
+ * differenza perché due celle distinte sembrino sovrapposte. Qui le scatole
+ * sono lette tutte nello stesso frame insieme al numero di righe e ai nomi.
+ */
+function readLobby(page: Page): Promise<LobbySnapshot> {
+  return page.evaluate(() => {
+    const rect = (element: Element | null) => {
+      if (!element) return null;
+      const box = element.getBoundingClientRect();
+      return { x: box.x, y: box.y, width: box.width, height: box.height };
+    };
+    const container = document.querySelector('.lobby-teams');
+    const items = [...document.querySelectorAll('.lobby-teams .lobby-team')];
+    return {
+      count: items.length,
+      names: items.map((item) => item.querySelector('b')?.textContent?.trim() ?? ''),
+      container: rect(container),
+      boxes: items.map((item) => rect(item)),
+    };
+  });
+}
+
+/**
+ * Aspetta una lobby ferma: stesso numero di righe e stessi nomi per due letture
+ * consecutive. Solo allora le scatole si possono confrontare fra loro.
+ */
+async function stableLobby(page: Page, size: number): Promise<LobbySnapshot> {
+  let previous: LobbySnapshot | null = null;
+  let current = await readLobby(page);
+  await expect.poll(async () => {
+    if (current.count !== size) {
+      previous = null;
+      current = await readLobby(page);
+      return false;
+    }
+    const signature = current.names.join('|');
+    if (previous?.names.join('|') !== signature) {
+      previous = current;
+      current = await readLobby(page);
+      return false;
+    }
+    return true;
+  }, {
+    timeout: 90_000,
+    intervals: [400, 600, 800],
+    message: `la lobby non si ferma su ${size} squadre`,
+  }).toBe(true);
+  return current;
+}
+
 /** Due riquadri si sovrappongono solo se si accavallano su entrambi gli assi. */
 function overlaps(
   a: { x: number; y: number; width: number; height: number },
@@ -170,28 +235,24 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
         await expect(tv.locator('.lobby-sub')).toContainText(`${size} squadre collegate`);
         step('lobby');
 
-        const lobbyTeams = tv.locator('.lobby-teams');
-        const lobbyBox = await lobbyTeams.boundingBox();
-        const lobbyItems = await tv.locator('.lobby-teams .lobby-team').all();
-        expect(lobbyBox).toBeTruthy();
-        for (const item of lobbyItems) {
-          const box = await item.boundingBox();
+        const lobby = await stableLobby(tv, size);
+        expect(lobby.container, 'la lobby non ha un riquadro').toBeTruthy();
+        for (const box of lobby.boxes) {
           expect(box, 'una squadra della lobby non è visibile').toBeTruthy();
           expect(box!.y + box!.height, 'una squadra esce dalla lobby').toBeLessThanOrEqual(
-            lobbyBox!.y + lobbyBox!.height + 1,
+            lobby.container!.y + lobby.container!.height + 1,
           );
         }
-        for (let left = 0; left < lobbyItems.length; left += 1) {
-          for (let right = left + 1; right < lobbyItems.length; right += 1) {
-            const a = await lobbyItems[left].boundingBox();
-            const b = await lobbyItems[right].boundingBox();
-            expect(a && b, 'due squadre della lobby senza posizione').toBeTruthy();
-            expect(overlaps(a!, b!), `squadre sovrapposte nella lobby (${left}/${right})`).toBe(false);
+        for (let left = 0; left < lobby.boxes.length; left += 1) {
+          for (let right = left + 1; right < lobby.boxes.length; right += 1) {
+            expect(
+              overlaps(lobby.boxes[left]!, lobby.boxes[right]!),
+              `squadre sovrapposte nella lobby (${left}/${right})`,
+            ).toBe(false);
           }
         }
         // I nomi veri, non segnaposto ripetuti.
-        const lobbyNames = await tv.locator('.lobby-teams .lobby-team b').allInnerTexts();
-        expect(lobbyNames.sort()).toEqual([...names].sort());
+        expect(lobby.names.sort()).toEqual([...names].sort());
 
         // 2. Classifica rapida: una riga per squadra, compatta oltre dieci e
         //    oltre sedici, senza righe che si accavallano.

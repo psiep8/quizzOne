@@ -1038,3 +1038,47 @@ l'asserzione `framesOver50 === 0`. Non è un difetto della Musica: è il costo d
 primo render a CPU 4× in build di sviluppo. Servono strade strutturali (scene
 preparate prima del reveal, budget misurato su build di produzione, o un lavoro
 scena per scena sul primo render), non una micro-ottimizzazione.
+
+---
+
+# Giro del 30/11 (terzo) — §C: i rossi della prima suite
+
+## C1 — «14 squadre»: il rosso era la misura, non la lobby — **Risolto nello spec**
+
+**Causa, misurata.** La lobby a 14 squadre **si completa** e il layout è corretto:
+una griglia a due colonne con sette righe da 40 px, nessuna sovrapposizione. La
+prova sta in due misure separate:
+
+1. **Sonda statica sul DOM vero** (`/tv` con 14 e 20 nomi nel segnale
+   `presencePlayers`, animazioni ferme, 1280×720): a 14 le righe stanno a
+   346, 392, 438, 484, 530, 576, 621 e il riquadro finisce a 661; a 20 le righe
+   arrivano a 730. **Zero coppie sovrapposte in entrambe le dimensioni.**
+2. **Corsa vera con 14 telefoni** dopo il fix dello spec: lobby completa in
+   24 s, classifica in 40 s, **verde in 42,9 s**. La corsa da 8 squadre è verde
+   in 35,0 s. Le due insieme: **2 passati in 2,1 minuti**.
+
+**Il meccanismo che spiega «sovrapposte (2/9)».** (Coerente con i log di
+quella corsa — `ws proxy … ECONNRESET` e 14,5 minuti sotto carico — ma il
+tracciato delle presenze non è stato salvato: questa parte è dedotta dal modo
+della rottura, non da un dump.) Lo spec leggeva le scatole una
+per volta con `locator.boundingBox()`, che risolve il locator a ogni chiamata.
+La lobby è centrata verticalmente: se una squadra rientra (una riconnessione,
+`ws proxy … ECONNRESET`) fra la lettura della riga 2 e quella della riga 9,
+tutta la lista si sposta di una riga — 46 px — e le due scatole vengono da due
+layout diversi. Con 14,5 minuti di lobby sotto carico (21 Chromium, swap pieno)
+le riconnessioni sono la norma, non l'eccezione. Il conteggio era già arrivato a
+14: la lobby si era completata, era la *fotografia* a essere presa a pezzi.
+
+**Fix.** `test(e2e)` in `liste-squadre.spec.ts`: una sola `page.evaluate` legge
+in un unico frame il riquadro, tutte le scatole e i nomi (`readLobby`), e
+`stableLobby` aspetta che numero di righe e nomi restino identici per due
+letture consecutive prima di confrontare. Niente asserzioni allentate: il
+controllo «nessuna riga esce» e «nessuna coppia si sovrappone» è lo stesso, ma
+adesso misura una lobby ferma.
+
+**Cosa resta da guardare (non corretto, serve una scelta di design).** A 20
+squadre, a 720p, il riquadro della lobby arriva a 730 px su una scena che ne ha
+720 e `.lobby` ha `overflow: hidden`: l'ultima riga è **ritagliata**. Il test non
+lo vede perché confronta le righe con `.lobby-teams`, non con la scena. Non è il
+rosso dei 14 e non l'ho toccato (niente fix collaterali): va deciso se a 20
+squadre la lista passa a tre colonne, si stringe, o la lobby scorre.
