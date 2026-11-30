@@ -1417,3 +1417,5 @@ Pella il 20 o 21 luglio 356 a.C.»).
 
 **Test.** `CelebrityClueBankTest` 3/3 e backend 240/240; `npm run check:docs`
 31 documenti vivi.
+
+Un'epoca che rispetta già la regola resta: la banca è un punto fisso (85 candidati, 85 già uguali, sha256 invariato in sola lettura).

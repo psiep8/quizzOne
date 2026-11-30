@@ -435,6 +435,13 @@ for (const persona of scelte) {
   const manuale = EPOCHE_MANUALI.get(persona.nome);
   if (manuale && !altri.some((altro) => ripete(manuale, altro))) candidati = [{ frase: manuale, punti: 99 }, ...candidati];
 
+  // Un'epoca che rispetta già la regola resta: sostituirla con un'altra frase
+  // valida è un cambiamento gratuito e romperebbe il punto fisso della banca.
+  const attuale = persona.indizi[1].testo;
+  if (!manuale && !scarta(attuale) && !altri.some((altro) => ripete(attuale, altro))) {
+    candidati = [{ frase: attuale, punti: 98 }, ...candidati];
+  }
+
   const scelta = candidati[0];
   // La punteggiatura finale non deve dipendere dal ramo che ha prodotto la
   // frase (frase intera, clausola, fatto scritto a mano): senza punto, due
