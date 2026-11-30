@@ -73,7 +73,13 @@ export class Song implements OnInit, OnDestroy, OnChanges {
 
     window.addEventListener('click', autoUnlock);
     window.addEventListener('keydown', autoUnlock);
-    setTimeout(() => this.unlockAudioContext(), 100);
+    // N-10b: senza un brano non serve un AudioContext. Crearlo qui costa un
+    // task lungo (contesto, master e riverbero della stanza) e la scena della
+    // Musica non ha ancora niente da suonare: si crea al primo brano o al
+    // primo gesto, che è anche quello che sblocca l'audio.
+    if (String(this.displayData?.previewUrl ?? '')) {
+      setTimeout(() => this.unlockAudioContext(), 100);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {

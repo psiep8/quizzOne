@@ -179,6 +179,23 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(status.classList.contains('playing')).toBe(false);
   });
 
+  it('N-10b: senza brano non crea il contesto audio all’ingresso', () => {
+    vi.useFakeTimers();
+    const song = component as any;
+    const context = vi.spyOn(song.audioEngine, 'context');
+
+    vi.advanceTimersByTime(500);
+    expect(context, 'contesto creato senza un brano da suonare').not.toHaveBeenCalled();
+
+    // Con un brano l'ingresso prepara il contesto come prima.
+    const conBrano = TestBed.createComponent(Song);
+    conBrano.componentInstance.displayData = { previewUrl: '/media/music/a.m4a' };
+    conBrano.detectChanges();
+    vi.advanceTimersByTime(150);
+    expect(context, 'contesto non preparato con un brano').toHaveBeenCalled();
+    conBrano.destroy();
+  });
+
   it('mostra l’etichetta mono con round, manca, ascolto e valore', () => {
     component.displayData = {
       round: 2,
