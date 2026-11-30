@@ -34,6 +34,7 @@ import { PlayerAvatarService } from '../../core/services/player-avatar.service';
 import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/button-test.service';
 import { AppTheme, ThemeService } from '../../core/services/theme.service';
 import { ReliabilityService } from '../../core/services/reliability.service';
+import { DiagnosticLog, stuckTickLoops } from '../../core/services/diagnostic-log';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
 
 import { ImageBlur } from '../games/image-blur/image-blur.component';
@@ -306,6 +307,9 @@ export class GameComponent implements OnInit, OnDestroy {
     new URLSearchParams(window.location.search).get('audiodebug') === '1',
   );
   readonly audioDebugRows = signal<Array<{ channel: string; label: string; owner: string }>>([]);
+  /** Registro datato della voce N-07b (console: `quizzOneDiag()`). */
+  private readonly diagnostic = inject(DiagnosticLog);
+  private audioDiagnosticTimer?: ReturnType<typeof setInterval>;
   /** Q-01: pannello diagnostico del bonus, nascosto dietro `?debug=1`. */
   readonly bonusDebug = signal(
     new URLSearchParams(window.location.search).get('debug') === '1',
@@ -660,6 +664,34 @@ export class GameComponent implements OnInit, OnDestroy {
       if (this.audioDebug()) {
         this.audioDebugRows.set(this.audioService.channelSnapshot());
       }
+    });
+
+    // N-07b: campione ogni 5 s, solo con il pannello audio aperto. Il tick
+    // infinito non si riproduce, ma se ricapita resta scritto con orario.
+    if (this.audioDebug()) {
+      this.audioDiagnosticTimer = setInterval(() => this.sampleAudioDiagnostics(), 5000);
+    }
+  }
+
+  /**
+   * N-07b — un tick o un orologio acceso senza il suo conto alla rovescia
+   * finisce nel registro con fase, round, tempo e proprietario dei loop.
+   */
+  private sampleAudioDiagnostics(): void {
+    const rows = this.audioService.channelSnapshot();
+    const stuck = stuckTickLoops(rows, {
+      countdownActive: this.showQuestion() && !this.isPaused() && this.timer() > 0,
+      leaderboardVisible: this.isShowingLeaderboard(),
+    });
+    if (!stuck.length) return;
+    this.diagnostic.record('audio', 'N-07b', 'loop di ticchettio acceso senza countdown', {
+      phase: this.phase(),
+      mode: this.currentMode()?.type ?? null,
+      round: this.roundManager.getCurrentRound(),
+      timer: this.timer(),
+      paused: this.isPaused(),
+      question: this.showQuestion(),
+      loops: stuck.map((row) => `${row.event}:${row.owner}:${row.label}`),
     });
   }
 
@@ -1115,6 +1147,10 @@ export class GameComponent implements OnInit, OnDestroy {
     this.gameModeService.cleanup();
     if (this.displayDataInterval) {
       clearInterval(this.displayDataInterval);
+    }
+    if (this.audioDiagnosticTimer) {
+      clearInterval(this.audioDiagnosticTimer);
+      this.audioDiagnosticTimer = undefined;
     }
     this.clearActPauseTimer();
     this.stopDemoTimer();
