@@ -415,7 +415,7 @@ const LOGHI = {
       <path d="M300 52l42 74h-84Z" fill="${p.second}" stroke="${p.ink}" stroke-width="14" stroke-linejoin="miter"/>`;
     },
   },
-  blackjack: {
+  setteMezzo: {
     box: { x0: 120, y0: 110, x1: 550, y1: 500 },
     disegna: (p) => `<g transform="rotate(-12 300 320)">
       <rect x="126" y="150" width="204" height="292" rx="18" fill="${p.paper}" stroke="${p.ink}" stroke-width="16"/>
