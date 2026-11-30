@@ -45,33 +45,66 @@ for (const persona of banca.persone ?? []) {
   ];
 }
 
-// L'epoca generica («Novecento: un cantautore italiano») è uguale per molte
-// persone: chi la condivide prende il fatto di carriera, che è unico.
-const epoche = new Map();
-for (const persona of banca.persone ?? []) {
-  const testo = persona.indizi[1]?.testo?.trim();
-  if (!testo) continue;
-  epoche.set(testo, (epoche.get(testo) ?? 0) + 1);
-}
-for (const persona of banca.persone ?? []) {
-  const epoca = persona.indizi[1]?.testo?.trim();
-  if (!epoca || epoche.get(epoca) < 2) continue;
-  const secolo = epoca.split(':')[0];
-  persona.indizi[1].testo = `${secolo}: ${persona.indizi[2].testo}`.slice(0, 220).trimEnd();
-}
+// Chi aveva un'epoca generica ripeteva la carriera. Qui c'è un fatto distinto,
+// preso dalla stessa voce Wikipedia, per ognuna delle persone toccate.
+const FATTI_DISTINTI = new Map([
+  ['Achille Lauro', "Nel 2022 ha rappresentato San Marino all'Eurovision Song Contest dopo aver vinto Una voce per San Marino con il brano Stripper."],
+  ['Annalisa', 'Tra il 2001 e il 2003 ha preso parte a svariati concorsi letterari, vincendone tre.'],
+  ['Biagio Antonacci', 'Il secondo album viene pubblicato nel 1991.'],
+  ['Elodie', 'Nel 2008, a diciotto anni, ha fatto un provino per X Factor, ma è stata esclusa prima dei live show.'],
+  ['Emma Marrone', "Nel 2014 è stata scelta come rappresentante dell'Italia all'Eurovision Song Contest con il brano La mia città."],
+  ['Fabrizio De André', "In quasi quarant'anni di attività ha inciso quattordici album in studio, più canzoni pubblicate solo come singoli."],
+  ['Gianna Nannini', 'Nel 1987 ha venduto oltre un milione di copie con la compilation Maschi e altri.'],
+  ['Laura Pausini', 'Ha collaborato con i più grandi artisti di fama internazionale.'],
+  ['Marco Mengoni', "Nel 2014 è stato eletto Miglior cantante italiano ai Nickelodeon Kids' Choice Awards."],
+  ['Max Pezzali', "Nel 1993 ha scritto Aeroplano per Caterina Rappoccio e L'ultimo bicchiere per Nikki."],
+  ['Miley Cyrus', 'Alla fine del 2009 Billboard la inserisce al quarto posto tra le artiste più remunerate.'],
+  ['Renato Zero', 'Ha scritto più di cinquecento canzoni, oltre a numerosi testi e musiche per altri interpreti.'],
+  ['Sabrina Carpenter', "Il sesto album Short n' Sweet (2024) ha raggiunto la vetta della Billboard 200 e vinto due Grammy Awards."],
+  ['Tananai', 'Nel febbraio 2023 ha partecipato per la seconda volta al Festival di Sanremo con il brano Tango, classificandosi quinto.'],
+  ['Tiziano Ferro', 'Nel corso della carriera ha venduto oltre 20 milioni di dischi, soprattutto in Europa e in America Latina.'],
+  ['Ultimo', 'Nel 2018 ha vinto il Festival di Sanremo nella sezione Nuove Proposte con Il ballo delle incertezze.'],
+  ['Vasco Rossi', 'Definitosi «provocautore», è considerato uno dei più rappresentativi esponenti del rock italiano.'],
+  ['Zucchero', "Nel 1987 ha pubblicato l'album Blue's, prodotto da Corrado Rustici."],
+  ['Brad Pitt', "Ha ricevuto altre due candidature all'Oscar come miglior film per La grande scommessa e F1 - Il film."],
+  ['Denzel Washington', 'È stato un frequente collaboratore di registi come Spike Lee, Antoine Fuqua e Tony Scott.'],
+  ['Dwayne Johnson', 'Ha vinto diciannove titoli in WWE, di cui dieci mondiali.'],
+  ['Johnny Depp', "Nel 1987 è stato scelto per il ruolo dell'agente Tom Hanson ne I quattro della scuola di polizia."],
+  ['Meryl Streep', 'Nel 1980 ha vinto il suo primo Premio Oscar come miglior attrice non protagonista per Kramer contro Kramer.'],
+  ['Scarlett Johansson', "Si è imposta all'attenzione internazionale nel 1998 con il ruolo della giovane Grace ne L'uomo che sussurrava ai cavalli."],
+  ['Sydney Sweeney', 'Ha ricevuto due candidature agli Emmy per la serie Euphoria.'],
+  ['Tom Cruise', 'Ha raggiunto la fama internazionale nel 1986 con il ruolo in Top Gun.'],
+  ['Vin Diesel', 'Nel 1994 ha scritto e diretto il cortometraggio Multi-Facial, presentato al Festival di Cannes nel 1995.'],
+  ['Zendaya', 'Nel 2010 è stata tra le protagoniste della sitcom A tutto ritmo su Disney Channel.'],
+  ['Andrea Pirlo', 'Soprannominato il Maestro e il Metronomo, è considerato uno dei più grandi centrocampisti di tutti i tempi.'],
+  ['Francesco Totti', "Con le nazionali giovanili ha segnato 18 gol e vinto l'Europeo Under-21 nel 1996."],
+  ['Gianluigi Buffon', 'Detiene il record di imbattibilità in Serie A: 974 minuti nella stagione 2015-2016.'],
+  ['Paolo Maldini', 'Con la maglia azzurra ha detenuto i record di presenze totali (126) e da capitano (74).'],
+  ['Roberto Baggio', 'Occupa la 16ª posizione, primo italiano, nella classifica dei migliori calciatori del XX secolo di World Soccer.'],
+  ['Amadeus', 'Per cinque edizioni consecutive, dal 2020 al 2024, è stato conduttore e direttore artistico del Festival di Sanremo.'],
+  ['Carlo Conti', 'Ha condotto il Festival di Sanremo nel 2016, nel 2017 e nel 2025.'],
+  ['Gerry Scotti', 'Ha condotto Chi vuol essere milionario? dal 2000 al 2011.'],
+  ['Fabio Cannavaro', 'Campione del mondo nel 2006 con la nazionale italiana, della quale è stato capitano.'],
+  ['Federica Brignone', 'Nel 2020 ha vinto la Coppa del Mondo generale di sci alpino.'],
+]);
 
-// Stessa cosa per la professione: due ex calciatori hanno la stessa frase.
-// Chi la ripete prende in coda un fatto di carriera, che è unico.
-const professioneVista = new Map();
+// Due ex calciatori avevano la stessa professione: Cannavaro è un difensore.
+const PROFESSIONI_DISTINTE = new Map([
+  ['Fabio Cannavaro', 'Un allenatore ed ex difensore italiano.'],
+  ['Federica Brignone', 'Una sciatrice alpina italiana, specialista di supergigante e slalom gigante.'],
+]);
+
+const CARRIERE_DISTINTE = new Map([
+  ['Federica Brignone', 'Campionessa olimpica nel supergigante e nello slalom gigante a Milano Cortina 2026.'],
+]);
+
 for (const persona of banca.persone ?? []) {
-  const indizio = persona.indizi[0];
-  const testo = indizio?.testo?.trim();
-  if (!testo) continue;
-  if (!professioneVista.has(testo)) {
-    professioneVista.set(testo, persona.nome);
-    continue;
-  }
-  indizio.testo = `${testo} ${persona.indizi[2].testo}`.slice(0, 220).trimEnd();
+  const fatto = FATTI_DISTINTI.get(persona.nome);
+  if (fatto) persona.indizi[1].testo = fatto;
+  const professione = PROFESSIONI_DISTINTE.get(persona.nome);
+  if (professione) persona.indizi[0].testo = professione;
+  const carriera = CARRIERE_DISTINTE.get(persona.nome);
+  if (carriera) persona.indizi[2].testo = carriera;
 }
 
 banca.version = 3;

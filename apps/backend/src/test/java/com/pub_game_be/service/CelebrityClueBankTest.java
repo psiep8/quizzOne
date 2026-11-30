@@ -102,6 +102,18 @@ class CelebrityClueBankTest {
                     problems.add(nome + ": indizio ripetuto in un'altra persona");
                 }
             }
+
+            // N-22: epoca e professione non possono raccontare lo stesso fatto
+            // della carriera. L'epoca costruita incollando la carriera lo
+            // ripete per intero; il controllo guarda il testo, non l'uguaglianza.
+            String carriera = indizi.get(2).path("testo").asText("").trim();
+            for (int indice = 0; indice < 2; indice++) {
+                String altro = indizi.get(indice).path("testo").asText("").trim();
+                if (ripeteLoStessoFatto(altro, carriera)) {
+                    problems.add(nome + ": indizio " + (indice + 1)
+                            + " ripete il fatto della carriera");
+                }
+            }
         }
 
         assertThat(problems).as("banca indizi interrogabile").isEmpty();
@@ -123,6 +135,14 @@ class CelebrityClueBankTest {
         try (InputStream stream = resource.getInputStream()) {
             return mapper.readTree(stream);
         }
+    }
+
+    /** Un indizio contiene per intero un altro: è lo stesso fatto, non due. */
+    private static boolean ripeteLoStessoFatto(String primo, String secondo) {
+        String a = fold(primo).replaceAll("[^\\p{L}0-9]+", " ").trim();
+        String b = fold(secondo).replaceAll("[^\\p{L}0-9]+", " ").trim();
+        if (a.length() < 25 || b.length() < 25) return false;
+        return a.contains(b) || b.contains(a);
     }
 
     /** Stesse regole di CelebrityImageService: nome, cognome e nomi corti svelano. */
