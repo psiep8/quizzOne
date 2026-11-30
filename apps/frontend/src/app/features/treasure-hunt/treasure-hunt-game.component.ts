@@ -16,7 +16,15 @@ import {
 
 import { DEFAULT_TREASURE_MAP, TreasureMap } from './treasure-map';
 
-type Dir = 'up' | 'down' | 'left' | 'right';
+type Dir =
+  | 'up'
+  | 'down'
+  | 'left'
+  | 'right'
+  | 'up-left'
+  | 'up-right'
+  | 'down-left'
+  | 'down-right';
 
 export type TreasureHuntCell = readonly [number, number];
 
@@ -39,6 +47,8 @@ const PAD_CELL = 32;
 /** Il personaggio è più grande della cella: si vede da lontano. */
 const SPRITE_FRAME = 32;
 const SPRITE_SCALE = 1.45;
+/** Cordolo della strada: si vede dove il nastro non arriva, e la strada resta definita. */
+const ROAD_EDGE = '#8f8569';
 
 const PHONE_TILE: Record<string, number> = {
   '.': 0,
@@ -62,9 +72,31 @@ const DIR_VECTORS: Record<Dir, readonly [number, number]> = {
   down: [0, 1],
   left: [-1, 0],
   right: [1, 0],
+  'up-left': [-1, -1],
+  'up-right': [1, -1],
+  'down-left': [-1, 1],
+  'down-right': [1, 1],
 };
-const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
-const DIR_LABEL: Record<Dir, string> = { up: 'su', down: 'giù', left: 'sinistra', right: 'destra' };
+const DIR_ROW: Record<Dir, number> = {
+  down: 0,
+  'down-left': 1,
+  left: 1,
+  'up-left': 1,
+  right: 2,
+  'down-right': 2,
+  'up-right': 2,
+  up: 3,
+};
+const DIR_LABEL: Record<Dir, string> = {
+  up: 'su',
+  down: 'giù',
+  left: 'sinistra',
+  right: 'destra',
+  'up-left': 'su-sinistra',
+  'up-right': 'su-destra',
+  'down-left': 'giù-sinistra',
+  'down-right': 'giù-destra',
+};
 
 const KEY_DIR: Record<string, Dir> = {
   arrowup: 'up',
@@ -484,6 +516,7 @@ export class TreasureHuntGame {
   private pitch: PitchBounds | null = null;
   private mapImage: HTMLImageElement | null = null;
   private spriteImage: HTMLImageElement | null = null;
+  private roadPattern: CanvasPattern | null = null;
   private cell = { x: 0, y: 0 };
   private viewCols = REMOTE_COLS;
   private viewRows = REMOTE_ROWS;
@@ -559,8 +592,18 @@ export class TreasureHuntGame {
       this.stopStepping();
       return;
     }
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
     const dir: Dir =
-      Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+      absX > distance * 0.4 && absY > distance * 0.4
+        ? (`${dy > 0 ? 'down' : 'up'}-${dx > 0 ? 'right' : 'left'}` as Dir)
+        : absX >= absY
+          ? dx > 0
+            ? 'right'
+            : 'left'
+          : dy > 0
+            ? 'down'
+            : 'up';
     this.held.clear();
     this.held.add(dir);
     this.syncStepping();
@@ -606,6 +649,7 @@ export class TreasureHuntGame {
       this.pitch = pitchBounds(this.grid);
       this.mapImage = art;
       this.spriteImage = sprite;
+      this.roadPattern = this.buildRoadPattern(art);
 
       const canvas = this.canvasRef()?.nativeElement;
       if (canvas) {
@@ -698,24 +742,51 @@ export class TreasureHuntGame {
     }
   }
 
+  /** Direzione voluta: il joystick manda anche le diagonali, i tasti si sommano. */
+  private desiredDir(): Dir | null {
+    const dirs = Array.from(this.held);
+    if (!dirs.length) {
+      return null;
+    }
+    if (dirs.length === 1) {
+      return dirs[0];
+    }
+    const horizontal = this.held.has('left') ? 'left' : this.held.has('right') ? 'right' : '';
+    const vertical = this.held.has('up') ? 'up' : this.held.has('down') ? 'down' : '';
+    if (horizontal && vertical) {
+      return `${vertical}-${horizontal}` as Dir;
+    }
+    return dirs.at(-1) ?? null;
+  }
+
   private step(): void {
-    const dir = Array.from(this.held).at(-1);
+    const dir = this.desiredDir();
     if (!dir) {
       return;
     }
     this.dir = dir;
     const [dx, dy] = DIR_VECTORS[dir];
-    const x = this.cell.x + dx;
-    const y = this.cell.y + dy;
-    const row = this.grid[y];
-    if (row && WALKABLE.has(row[x])) {
-      this.cell = { x, y };
+    // In diagonale si prova la diagonale, poi i due lati: niente angoli bloccati.
+    const moved =
+      this.walk(dx, dy) || (dx !== 0 && dy !== 0 && (this.walk(dx, 0) || this.walk(0, dy)));
+    if (moved) {
       this.frame = this.frame === 0 ? 1 : 0;
       this.moved.emit([this.cell.x, this.cell.y]);
       this.checkCoin();
       this.updateReadout();
     }
     this.draw();
+  }
+
+  private walk(dx: number, dy: number): boolean {
+    const x = this.cell.x + dx;
+    const y = this.cell.y + dy;
+    const row = this.grid[y];
+    if (!row || !WALKABLE.has(row[x])) {
+      return false;
+    }
+    this.cell = { x, y };
+    return true;
   }
 
   /** Una moneta della TV copre 2x2 celle del telefono: basta entrarci. */
@@ -790,9 +861,15 @@ export class TreasureHuntGame {
         const x = cameraX + viewX;
         const y = cameraY + viewY;
         const code = this.grid[y]?.[x] ?? '.';
-        const index = PHONE_TILE[this.phoneTile(code, x, y)] ?? 0;
         const px = viewX * PAD_CELL;
         const py = viewY * PAD_CELL;
+        if (code === 'R') {
+          // Le strade non si disegnano a quadretti: sotto solo cordolo, sopra il nastro.
+          context.fillStyle = ROAD_EDGE;
+          context.fillRect(px, py, PAD_CELL, PAD_CELL);
+          continue;
+        }
+        const index = PHONE_TILE[this.phoneTile(code, x, y)] ?? 0;
         context.drawImage(atlas, index * PAD_CELL, 0, PAD_CELL, PAD_CELL, px, py, PAD_CELL, PAD_CELL);
 
         if (code === 'B') {
@@ -817,6 +894,7 @@ export class TreasureHuntGame {
       }
     }
 
+    this.drawRoads(context, cameraX, cameraY, cols, linee);
     this.drawPitch(context, -cameraX * PAD_CELL, -cameraY * PAD_CELL, PAD_CELL);
 
     // Monete del bonus: si disegnano sul centro del blocco 2x2 che coprono.
@@ -900,6 +978,94 @@ export class TreasureHuntGame {
       }
     }
     return best;
+  }
+
+  /** Il lastricato come tessera ripetuta del nastro stradale. */
+  private buildRoadPattern(atlas: HTMLImageElement): CanvasPattern | null {
+    const tile = document.createElement('canvas');
+    tile.width = PAD_CELL;
+    tile.height = PAD_CELL;
+    const context = tile.getContext('2d');
+    if (!context) {
+      return null;
+    }
+    context.imageSmoothingEnabled = false;
+    const index = PHONE_TILE['R'];
+    context.drawImage(
+      atlas,
+      index * PAD_CELL,
+      0,
+      PAD_CELL,
+      PAD_CELL,
+      0,
+      0,
+      PAD_CELL,
+      PAD_CELL,
+    );
+    return tile.getContext('2d')?.createPattern(tile, 'repeat') ?? null;
+  }
+
+  /**
+   * Strade e curve come un nastro unico: una linea spessa che passa per il
+   * centro di ogni cella e unisce anche le diagonali, invece di tanti
+   * quadretti che fanno la scaletta. Il cordolo più scuro resta sotto.
+   */
+  private drawRoads(
+    context: CanvasRenderingContext2D,
+    cameraX: number,
+    cameraY: number,
+    cols: number,
+    rows: number,
+  ): void {
+    const isRoad = (x: number, y: number): boolean => this.grid[y]?.[x] === 'R';
+    const path = new Path2D();
+    const steps: readonly (readonly [number, number])[] = [
+      [0, -1],
+      [1, -1],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+      [-1, 1],
+      [-1, 0],
+      [-1, -1],
+    ];
+    for (let viewY = -1; viewY <= rows; viewY += 1) {
+      for (let viewX = -1; viewX <= cols; viewX += 1) {
+        const x = cameraX + viewX;
+        const y = cameraY + viewY;
+        if (!isRoad(x, y)) {
+          continue;
+        }
+        const centreX = (x - cameraX) * PAD_CELL + PAD_CELL / 2;
+        const centreY = (y - cameraY) * PAD_CELL + PAD_CELL / 2;
+        for (const [dx, dy] of steps) {
+          if (!isRoad(x + dx, y + dy)) {
+            continue;
+          }
+          path.moveTo(centreX, centreY);
+          path.lineTo(centreX + dx * PAD_CELL, centreY + dy * PAD_CELL);
+        }
+      }
+    }
+
+    context.save();
+    context.lineJoin = 'round';
+    context.lineCap = 'round';
+    // Cordolo: un filo più scuro, così la strada si stacca dall'erba.
+    context.strokeStyle = ROAD_EDGE;
+    context.lineWidth = PAD_CELL * 1.44;
+    context.stroke(path);
+
+    const pattern = this.roadPattern;
+    if (pattern?.setTransform) {
+      const shiftX = (cameraX * PAD_CELL) % PAD_CELL;
+      const shiftY = (cameraY * PAD_CELL) % PAD_CELL;
+      pattern.setTransform(new DOMMatrix([1, 0, 0, 1, -shiftX, -shiftY]));
+    }
+    context.strokeStyle = pattern ?? '#c4bba0';
+    context.lineWidth = PAD_CELL * 1.3;
+    context.stroke(path);
+    context.restore();
   }
 
   /** Il campo sportivo: erba a strisce e righe bianche sopra le celle `P`. */
