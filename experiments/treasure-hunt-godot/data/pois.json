@@ -1,0 +1,77 @@
+{
+  "format_version": 2,
+  "attribution": "© OpenStreetMap contributors",
+  "source": "Nomi verificati su fonti pubbliche (parrocchia Santa Maria La Nova, chieseitaliane, visitmolise, Wikipedia) e su OSM; coordinate lette da OSM. Nessuna domanda: i gruzzoli stanno sulla mappa.",
+  "start": {
+    "id": "piazza-del-popolo",
+    "name": "Piazza del Popolo",
+    "lat": 41.8906906,
+    "lon": 14.7854288
+  },
+  "pois": [
+    {
+      "id": "santa-maria-la-nova",
+      "name": "Chiesa di Santa Maria La Nova",
+      "short": "S. MARIA LA NOVA",
+      "lat": 41.8904513,
+      "lon": 14.7857791
+    },
+    {
+      "id": "san-rocco",
+      "name": "Chiesa di San Rocco",
+      "short": "S. ROCCO",
+      "lat": 41.8891465,
+      "lon": 14.7843955
+    },
+    {
+      "id": "piazza-san-rocco",
+      "name": "Piazza San Rocco",
+      "short": "P. SAN ROCCO",
+      "lat": 41.8892526,
+      "lon": 14.7844083
+    },
+    {
+      "id": "municipio",
+      "name": "Municipio",
+      "short": "MUNICIPIO",
+      "lat": 41.888083,
+      "lon": 14.7867158
+    },
+    {
+      "id": "bar-pinti",
+      "name": "Bar Pinti",
+      "short": "BAR PINTI",
+      "lat": 41.8908127,
+      "lon": 14.785365
+    },
+    {
+      "id": "bar-el-rancho",
+      "name": "Bar El Rancho",
+      "short": "BAR EL RANCHO",
+      "lat": 41.8888813,
+      "lon": 14.7849313
+    },
+    {
+      "id": "san-michaelion",
+      "name": "Bar Paninoteca S. Michaelion",
+      "short": "S. MICHAELION",
+      "lat": 41.8850248,
+      "lon": 14.7884077
+    },
+    {
+      "id": "neri-arredamenti",
+      "name": "Neri Arredamenti",
+      "short": "NERI ARREDAMENTI",
+      "lat": 41.8858686,
+      "lon": 14.7884764
+    },
+    {
+      "id": "boschetto",
+      "name": "Boschetto",
+      "short": "BOSCHETTO",
+      "lat": 41.8850527,
+      "lon": 14.7948951,
+      "max_snap_tiles": 8
+    }
+  ]
+}
