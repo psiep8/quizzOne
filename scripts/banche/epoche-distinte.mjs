@@ -20,13 +20,23 @@
  *   node scripts/banche/epoche-distinte.mjs --scrivi
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const bancaPath = join(root, 'apps', 'backend', 'src', 'main', 'resources', 'questions', 'celebrita-indizi.json');
 
 const args = process.argv.slice(2);
+const opzione = (nome) => {
+  const unito = args.find((argomento) => argomento.startsWith(`--${nome}=`));
+  if (unito) return unito.slice(nome.length + 3);
+  const indice = args.indexOf(`--${nome}`);
+  return indice >= 0 ? args[indice + 1] : '';
+};
+// Banca e cache fuori dal repository servono alla verifica di idempotenza.
+const bancaPath = opzione('banca')
+  ? resolve(opzione('banca'))
+  : join(root, 'apps', 'backend', 'src', 'main', 'resources', 'questions', 'celebrita-indizi.json');
+
 const scrivi = args.includes('--scrivi');
 const soloReport = args.includes('--report') || !scrivi;
 const onlyIndex = args.indexOf('--only');
@@ -196,7 +206,7 @@ function clausoleContesto(extract, nome) {
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Cache locale: un giro interrotto non rifà le richieste già spese.
-const cachePath = join(root, '.tmp-epoche-cache.json');
+const cachePath = opzione('cache') ? resolve(opzione('cache')) : join(root, '.tmp-epoche-cache.json');
 let cache = {};
 try {
   cache = JSON.parse(readFileSync(cachePath, 'utf8'));
@@ -350,9 +360,15 @@ for (let i = 0; i < senzaCorpo.length; i += 50) {
   await wait(1500);
 }
 
-const testiUnici = new Set((banca.persone ?? []).flatMap((p) => p.indizi.map((c) => loose(c.testo))));
+// Il seme non contiene le epoche: sono proprio quelle che stiamo per
+// sostituire. Se ci restassero, un secondo giro rifiuterebbe la frase che ha
+// appena scritto e sceglierebbe un'altra candidata (giro non idempotente).
+const testiUnici = new Set(
+  (banca.persone ?? []).flatMap((p) => (p.indizi ?? []).filter((_, indice) => indice !== 1).map((c) => loose(c.testo))),
+);
 const risultati = [];
 let sostituite = 0;
+let invarianti = 0;
 let senzaCandidato = 0;
 
 // Chi non ha una frase utile nella voce: il fatto è scritto a mano sulla voce
@@ -420,6 +436,10 @@ for (const persona of scelte) {
   if (manuale && !altri.some((altro) => ripete(manuale, altro))) candidati = [{ frase: manuale, punti: 99 }, ...candidati];
 
   const scelta = candidati[0];
+  // La punteggiatura finale non deve dipendere dal ramo che ha prodotto la
+  // frase (frase intera, clausola, fatto scritto a mano): senza punto, due
+  // giri sembrano diversi solo per il punto.
+  if (scelta && !/[.!?]$/.test(scelta.frase)) scelta.frase = `${scelta.frase}.`;
   risultati.push({ nome: persona.nome, vecchia: persona.indizi[1].testo, nuova: scelta?.frase ?? '', punti: scelta?.punti ?? 0 });
   if (scelta) {
     if (EPOCHE_MANUALI.has(persona.nome)) {
@@ -427,16 +447,21 @@ for (const persona of scelte) {
       scelta.verificata = senzaNomeLoose(fonte, persona.nome).includes(words(scelta.frase));
       if (!scelta.verificata) process.stderr.write(`  ATTENZIONE non trovata nella voce: ${persona.nome}\n`);
     }
-    if (scrivi) {
+    const giaUguale = persona.indizi[1].testo === scelta.frase;
+    if (scrivi && !giaUguale) {
       persona.indizi[1] = {
         ...persona.indizi[1],
         testo: scelta.frase,
         verificato: scelta.verificata !== undefined ? scelta.verificata : true,
         tipo: 'epoca',
       };
-      testiUnici.add(loose(scelta.frase));
     }
+    // Anche quando il testo è già quello giusto: il seme deve contenere le
+    // scelte del giro, altrimenti al secondo giro un'altra persona potrebbe
+    // prendersi la stessa frase e il risultato cambierebbe.
+    testiUnici.add(loose(scelta.frase));
     sostituite += 1;
+    if (giaUguale) invarianti += 1;
   } else {
     senzaCandidato += 1;
   }
@@ -448,7 +473,7 @@ if (soloReport) {
   }
 }
 
-console.log(`\nepoche da sostituire: ${scelte.length}; con candidato: ${sostituite}; senza: ${senzaCandidato}`);
+console.log(`\nepoche da sostituire: ${scelte.length}; con candidato: ${sostituite}; già uguali: ${invarianti}; senza: ${senzaCandidato}`);
 
 if (scrivi) {
   writeFileSync(bancaPath, `${JSON.stringify(banca, null, 2)}\n`, 'utf8');
