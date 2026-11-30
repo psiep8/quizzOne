@@ -100,6 +100,29 @@ Se non vuoi installare il JDK nel sistema, scompatta un pacchetto Temurin 25 in
 primo `jdk*` che parte davvero e lo usa per Maven, per `npm run dev` e per i test
 Playwright, senza toccare `JAVA_HOME` né il `PATH` della macchina.
 
+Ripristino provato da zero su Windows x64 (Git Bash), senza JDK nel `PATH`:
+
+```bash
+mkdir -p .tools
+curl -fL -o .tools/temurin25.zip \
+  "https://api.adoptium.net/v3/binary/latest/25/ga/windows/x64/jdk/hotspot/normal/eclipse"
+unzip -q .tools/temurin25.zip -d .tools
+rm .tools/temurin25.zip
+```
+
+Su Linux x64 cambia solo l'ultimo pezzo dell'URL in `linux/x64/jdk/...`; su macOS
+`mac/x64` (o `mac/aarch64` sui Mac Apple Silicon). La verifica che il resolver
+scelga davvero `.tools` e non il JDK di sistema:
+
+```bash
+JAVA_HOME= node scripts/mvn.mjs -v
+# prima riga attesa: JDK: <progetto>/.tools/jdk-25...
+# poi: Java version: 25..., vendor: Eclipse Adoptium
+```
+
+Il backend parte con lo stesso resolver (`node scripts/e2e/backend.mjs` o
+`npm run dev`); se `.tools` manca, `scripts/java-home.mjs` usa `JAVA_HOME`.
+
 ```bash
 npm install
 cp .env.example .env      # compila CONTROL_SECRET (almeno 32 caratteri casuali)
