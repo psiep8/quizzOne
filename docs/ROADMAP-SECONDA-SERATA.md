@@ -1272,3 +1272,68 @@ le sei prove N-33: cinque griglie finte a 4/8/10/14/20 e la prova d'ingresso con
 0 fuori dal tabellone). `ingressi.spec.ts` è il file più lento (12,4 min), poi
 `sette-mezzo` (2,2 min), `musica-5-manche` (2,1 min) e il N-07 del tick (1,9 min).
 Nessun rosso, nessun tag creato.
+
+---
+
+# Giro del 30/11 (sesto) — §D gruppo 2 (Quiz)
+
+## N-17 — quattro manche da 15 s e quote 1/2/3 — **Fatto** (`3986a67e`)
+
+**Stato prima del fix.** `QuizService` chiudeva a `MANCHE_MS = 20_000` e
+`MAX_QUESTIONS = 3`; `GameStateService` dichiarava `3 * (15 + 3)`; la banca
+generava tre domande e `GAME_TIMINGS.QUIZ.manches` era 3. Il server e la TV
+usavano quindi due durate diverse (20 s contro 15 s) e le quote erano tre
+scaglioni fissi (200/350/450 o 250/resto).
+
+**Cosa cambia.** Quattro manches da 15 s (60 s di gioco), `MANCHE_MS =
+15_000`, `MAX_QUESTIONS = 4`, banca a quattro domande e cinque pattern di
+difficoltà. I 1000 punti si ripartiscono sul peso 1/2/3 e l'ultima manche
+prende il resto: la somma resta esattamente 1000 e il round resta ±1000.
+
+**Test.** `quiz-points.spec` (quote e somma massimo/minimo), `QuizMode`
+quattro manches, `QuizManchePointsTest`, `QuizServiceTest` (finestra 15 s),
+`QuestionBankCoverageTest` (quattro domande), `RoundWindowTest` (87 s),
+`round-durations` e `TEMPI-SERATA` ricalcolati.
+
+## N-41 — la sbagliata costa il livello intero — **Fatto** (`4197df8c`)
+
+**Stato prima del fix.** `ultima-spiaggia.mode.ts` calcolava
+`correct ? level : -Math.round(level / 2)`: il livello 500 pagava +500 ma
+costava −250, e `PUNTEGGI` dichiarava −250 come minimo. La mancata risposta
+seguiva la stessa metà.
+
+**Cosa cambia.** Una funzione pura `ultimaPoints(correct, level)` restituisce
+`+level` o `−level`, zero senza livello; il motore la usa anche quando la
+risposta non arriva. La sbagliata non è più meno cara della giusta: il minimo
+del round passa da −250 a −500.
+
+**Test.** `ultima-points.spec` (±500, ±100, zero senza livello),
+`ultima-spiaggia.mode.spec` (due telefoni che non rispondono: −200 e −100),
+`PUNTEGGI` e i testi di manuale/demo allineati.
+
+## N-18 — barra del tempo e respiro — **Fatto** (`34339369`)
+
+**Stato prima del fix.** `quiz.component.html` mostrava solo il numero del
+countdown; non c'era una barra e il respiro fra le manche non aveva un segno
+visivo. La scena restava identica per l'intera manche.
+
+**Cosa cambia.** Una barra `role="progressbar"` con `aria-valuemax` preso da
+`mancheSeconds` (15) e larghezza percentuale sul timer; resta visibile solo
+durante la domanda e sparisce in lettura/respiro. Il componente espone
+`timerPercent` e `getDisplayData` porta `mancheSeconds`.
+
+**Test.** `quiz.component.spec` (60% a 9 s, barra assente in lettura),
+Playwright `quiz-quattro-manche` con **4/8/10/14/20 squadre vere**: manche
+1/4, barra a 15 s, nessuna parte fuori schermo a 1280×720.
+
+## Esito del gruppo
+
+| Voce | Commit | Test |
+| --- | --- | --- |
+| N-17 | `3986a67e` | frontend 979/981 (2 skip), backend 236/236, Playwright Quiz 1/1 |
+| N-41 | `4197df8c` | `ultima-points` 3/3, `ultima-spiaggia.mode` 11/11 |
+| N-18 | `34339369` | `quiz.component` 5/5, Playwright 4/8/10/14/20 **1/1** (5,2 min) |
+
+Playwright del gruppo: un solo test, cinque dimensioni reali, tutte passate;
+la barra è partita a 15 s in ognuna. Il test dura 4,5–5,2 minuti perché crea
+56 telefoni in cinque partite nuove.
