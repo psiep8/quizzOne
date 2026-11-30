@@ -1405,16 +1405,16 @@ gruppo 3 ha chiuso **39/39 in 36,9 minuti** (uscita 0), N-10b e N-41 compresi.
 ### N-22, seconda passata: epoche di contesto
 
 **Stato prima del fix.** Delle 209 epoche riscritte il 30/11, 153 contenevano un
-anno: spesso un traguardo di carriera o una curiositÃ , non un fatto d'epoca.
+anno: spesso un traguardo di carriera o una curiosità, non un fatto d'epoca.
 
 **Cosa cambia.** `epoche-distinte.mjs` accetta solo frasi che aprono con un
-giudizio di standing o d'epoca (Â«Ãˆ consideratoÂ», Â«FiguraÂ», Â«CaposaldoÂ»,
-Â«ProtagonistaÂ», Â«EsponenteÂ») e scarta quelle che aprono con un evento
-(Â«Nel/Durante/TraÂ»). Le frasi lunghe si spezzano in clausole; il corpo della
-voce Ã¨ ammesso solo con marcatori forti e senza nomi propri altrui. Restano
+giudizio di standing o d'epoca («È considerato», «Figura», «Caposaldo»,
+«Protagonista», «Esponente») e scarta quelle che aprono con un evento
+(«Nel/Durante/Tra»). Le frasi lunghe si spezzano in clausole; il corpo della
+voce è ammesso solo con marcatori forti e senza nomi propri altrui. Restano
 fuori le voci senza una frase di contesto: 116 epoche su 248 hanno ancora un
-anno. L'anagrafica di Alessandro Magno passa alla data di nascita (Â«Nasce a
-Pella il 20 o 21 luglio 356 a.C.Â»).
+anno. L'anagrafica di Alessandro Magno passa alla data di nascita («Nasce a
+Pella il 20 o 21 luglio 356 a.C.»).
 
 **Test.** `CelebrityClueBankTest` 3/3 e backend 240/240; `npm run check:docs`
 31 documenti vivi.
