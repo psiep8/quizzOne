@@ -4,11 +4,10 @@
  *
  * Legge la riclassificazione (`celebrita-ambiti.json`) e la banca locale dei
  * volti (`media-it.json`, non versionata) e scrive
- * `questions/celebrita-indizi.json`: per ogni persona quattro indizi, i primi
- * due ampi (professione e nazionalità, secolo e luogo di nascita) e gli ultimi
- * due specifici (data e luogo di nascita, un evento, un'opera, un premio,
- * un anno), ognuno con la fonte — la voce di it.wikipedia da cui è preso — e
- * `verificato`.
+ * `questions/celebrita-indizi.json`: per ogni persona quattro indizi di tipi
+ * diversi — professione, epoca, un fatto di carriera e al massimo un dato
+ * anagrafico — ognuno con la fonte (la voce di it.wikipedia da cui è preso) e
+ * `verificato`. Data e luogo di nascita non stanno mai nei primi due indizi.
  *
  * `verificato: true` significa una cosa sola e precisa: il testo dell'indizio è
  * ricavato dalla voce citata e vi compare, dopo la normalizzazione. Non è una
@@ -544,13 +543,10 @@ function buildPerson(name, ambito, sottoAmbito, page, descrizioneLocale) {
   // 1 — ampio: professione e nazionalità.
   push('ampio', definition, { verificato: true, nota: 'descrizione breve di Wikipedia' });
 
-  // 2 — ampio: secolo e luogo di nascita, con la professione: resta unico.
+  // 2 — ampio: secolo e professione. Il luogo di nascita resta fuori dai primi
+  // due indizi: l'anagrafica vive solo nel quarto, quando c'è.
   const secolo = secoloOf(nascita.annoNum, nascita.avantiCristo);
-  if (nascita.luogo && secolo) {
-    push('ampio', `${nascita.luogo}, ${secolo}: ${descrizioneBase}.`, {
-      verificato: verifica(nascita.luogo),
-    });
-  } else if (secolo) {
+  if (secolo) {
     push('ampio', `${secolo}: ${descrizioneBase}.`, {
       verificato: true,
     });
@@ -624,7 +620,9 @@ function buildPerson(name, ambito, sottoAmbito, page, descrizioneLocale) {
 
   return {
     persona: {
-      nome: name, ambito, sottoAmbito, pagina: url, indizi: clues.slice(0, 4),
+      nome: name, ambito, sottoAmbito, pagina: url,       indizi: clues.slice(0, 4).map((clue, index) => ({
+        ...clue, tipo: ['professione', 'epoca', 'anagrafica', 'carriera'][index],
+      })),
       // Servono solo alle fasi finali: non finiscono nel file.
       _nascita: { luogo: nascita.luogo, anno: nascita.anno },
       _titolo: title,
