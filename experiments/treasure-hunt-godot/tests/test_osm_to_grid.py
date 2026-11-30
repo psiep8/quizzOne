@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -200,6 +201,104 @@ class OSMToGridTests(unittest.TestCase):
         result = osm_to_grid.build_map([feature], bounds, 16, 20, 0, "OSM")
         center = result["grid"][result["grid_height"] // 2][result["grid_width"] // 2]
         self.assertEqual(center, ".")
+
+    def test_pedestrian_filter_excludes_motorway_and_private_access(self):
+        source = """<?xml version="1.0"?>
+        <osm version="0.6">
+          <node id="1" lat="41.9000" lon="14.8000"/>
+          <node id="2" lat="41.9000" lon="14.8004"/>
+          <way id="10"><nd ref="1"/><nd ref="2"/><tag k="highway" v="residential"/></way>
+          <way id="11"><nd ref="1"/><nd ref="2"/><tag k="highway" v="motorway"/></way>
+          <way id="12">
+            <nd ref="1"/><nd ref="2"/>
+            <tag k="highway" v="service"/><tag k="access" v="private"/>
+          </way>
+          <way id="13">
+            <nd ref="1"/><nd ref="2"/>
+            <tag k="highway" v="footway"/><tag k="foot" v="no"/>
+          </way>
+          <way id="14"><nd ref="1"/><nd ref="2"/><tag k="highway" v="footway"/></way>
+        </osm>"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "roads.osm"
+            path.write_text(source, encoding="utf-8")
+            excluded = []
+            features = osm_to_grid.read_osm(path, excluded)
+
+        self.assertEqual(len(features), 2)
+        self.assertTrue(all(feature.tile == "R" for feature in features))
+        reasons = {way["id"]: way["reason"] for way in excluded}
+        self.assertEqual(set(reasons), {"11", "12", "13"})
+        self.assertEqual(reasons["11"], "highway=motorway")
+        self.assertEqual(reasons["12"], "access=private")
+        self.assertEqual(reasons["13"], "foot=no")
+
+    def test_diagonal_street_stays_four_connected(self):
+        feature = osm_to_grid.Feature(
+            "LineString", [[14.7840, 41.8890], [14.7860, 41.8910]], "R"
+        )
+        result = osm_to_grid.build_map(
+            [feature], (14.7835, 41.8885, 14.7865, 41.8915), 16, 8, 0, "OSM"
+        )
+        grid = result["grid"]
+        cells = {
+            (x, y)
+            for y, row in enumerate(grid)
+            for x, code in enumerate(row)
+            if code == "R"
+        }
+        self.assertGreater(len(cells), 10)
+        start = min(cells, key=lambda cell: (cell[1], cell[0]))
+        seen = {start}
+        stack = [start]
+        while stack:
+            x, y = stack.pop()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                neighbour = (x + dx, y + dy)
+                if neighbour in cells and neighbour not in seen:
+                    seen.add(neighbour)
+                    stack.append(neighbour)
+        self.assertEqual(seen, cells)
+
+    def test_street_crossing_a_building_stays_walkable(self):
+        road = osm_to_grid.Feature(
+            "LineString", [[14.7840, 41.8900], [14.7860, 41.8900]], "R"
+        )
+        building = osm_to_grid.Feature(
+            "Polygon",
+            [
+                [
+                    [14.7845, 41.8895],
+                    [14.7855, 41.8895],
+                    [14.7855, 41.8905],
+                    [14.7845, 41.8905],
+                    [14.7845, 41.8895],
+                ]
+            ],
+            "B",
+        )
+        result = osm_to_grid.build_map(
+            [road, building], (14.7835, 41.8885, 14.7865, 41.8915), 16, 8, 0, "OSM"
+        )
+        column, row = osm_to_grid.lonlat_to_cell(result, 14.7850, 41.8900)
+        self.assertEqual(result["grid"][row][column], "R")
+
+    def test_16_9_bounds_give_exactly_80x45_tiles_at_every_scale(self):
+        for meters in (4, 8, 16):
+            bounds = osm_to_grid.bounds_for_grid(14.7853570, 41.8905148, 80, 45, meters)
+            result = osm_to_grid.build_map(
+                [], bounds, 16, meters, 0, "OSM", grid_size=(80, 45)
+            )
+            self.assertEqual(
+                (result["grid_width"], result["grid_height"]), (80, 45), meters
+            )
+            west, south, east, north = bounds
+            lat0 = math.radians((south + north) / 2)
+            width_m = osm_to_grid.EARTH_RADIUS_M * math.radians(east - west) * math.cos(lat0)
+            height_m = osm_to_grid.EARTH_RADIUS_M * math.radians(north - south)
+            self.assertAlmostEqual(width_m / height_m, 16 / 9, places=6)
+            self.assertAlmostEqual(width_m, 80 * meters, places=3)
+            self.assertAlmostEqual(height_m, 45 * meters, places=3)
 
 
 if __name__ == "__main__":

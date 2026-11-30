@@ -34,9 +34,16 @@ Legenda della griglia:
 | `W` | `natural=water`, `waterway=riverbank` | acqua, bloccata |
 | `.` | nessuna delle classi sopra | vuoto, bloccato |
 
-Acqua ed edifici prevalgono su strade ed erba quando i dati si sovrappongono.
-Le strade sono linee rasterizzate; poligoni piccoli vengono rappresentati
-almeno da un tile. Il parser OSM gestisce ways chiuse e relazioni
+Ordine di prevalenza: acqua, strada, edificio, erba, vuoto. Le strade vincono
+sugli edifici perché il movimento è a celle: un edificio rasterizzato che copre
+una via la renderebbe impraticabile. Le strade sono linee rasterizzate a
+4 connessioni (un passo diagonale lascia un angolo calpestabile) e i poligoni
+piccoli vengono rappresentati almeno da un tile.
+
+Le strade non pedonali non entrano nella griglia: sono escluse `highway`
+motorway/trunk e affini, e le vie con `access` o `foot` uguali a `no` o
+`private`. Con `--bounds` il ritaglio può essere costruito da `bounds_for_grid`
+(es. 80x45 tile a 8 m/tile = 640x360 m, 16:9 esatto). Il parser OSM gestisce ways chiuse e relazioni
 `type=multipolygon`, unendo gli anelli esterni/interni anche quando sono
 spezzati in più ways. Le relazioni non valide o con membri mancanti producono
 un errore esplicito.

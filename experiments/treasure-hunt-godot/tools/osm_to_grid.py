@@ -20,7 +20,23 @@ TILE_CODES = {
     "grass": "G",
     "water": "W",
 }
-PRIORITY = {".": 0, "G": 1, "R": 2, "B": 3, "W": 4}
+# Le strade vincono sugli edifici: il movimento è a celle e una street
+# interrotta da un edificio rasterizzato rende il paese non percorribile.
+PRIORITY = {".": 0, "G": 1, "B": 2, "R": 3, "W": 4}
+# Strade che non si possono percorrere a piedi in sicurezza: escluse dalla griglia.
+NON_PEDESTRIAN_HIGHWAYS = {
+    "motorway",
+    "motorway_link",
+    "trunk",
+    "trunk_link",
+    "raceway",
+    "bus_guideway",
+    "construction",
+    "proposed",
+    "abandoned",
+    "no",
+}
+NON_PEDESTRIAN_ACCESS = {"no", "private"}
 
 
 @dataclass(frozen=True)
@@ -40,9 +56,25 @@ def classify(tags: dict[str, Any]) -> str | None:
         return "G"
     if tags.get("natural") == "grass" or tags.get("landcover") == "grass":
         return "G"
-    if "highway" in tags and tags["highway"] not in ("", "no", "proposed", "construction"):
-        return "R"
+    if tags.get("highway"):
+        pedestrian, _ = pedestrian_status(tags)
+        if pedestrian:
+            return "R"
     return None
+
+
+def pedestrian_status(tags: dict[str, Any]) -> tuple[bool, str | None]:
+    """Return (walkable, reason when not) for a way's access tags."""
+    highway = str(tags.get("highway", "")).strip().lower()
+    if not highway:
+        return False, None
+    if highway in NON_PEDESTRIAN_HIGHWAYS:
+        return False, f"highway={highway}"
+    for key in ("access", "foot"):
+        value = str(tags.get(key, "")).strip().lower()
+        if value in NON_PEDESTRIAN_ACCESS:
+            return False, f"{key}={value}"
+    return True, None
 
 
 def _assemble_relation_rings(
@@ -104,7 +136,9 @@ def _point_in_ring(point: tuple[float, float], ring: list[tuple[float, float]]) 
     return inside
 
 
-def read_osm(path: Path) -> list[Feature]:
+def read_osm(
+    path: Path, excluded: list[dict[str, Any]] | None = None
+) -> list[Feature]:
     nodes: dict[str, tuple[float, float]] = {}
     way_nodes: dict[str, list[str]] = {}
     ways: list[tuple[str, Feature]] = []
@@ -125,6 +159,28 @@ def read_osm(path: Path) -> list[Feature]:
                 way_nodes[way_id] = refs
                 tags = {tag.get("k", ""): tag.get("v", "") for tag in element.findall("tag")}
                 tile = classify(tags)
+                if tile is None and excluded is not None and "highway" in tags:
+                    pedestrian, reason = pedestrian_status(tags)
+                    if not pedestrian and reason:
+                        known = [nodes[ref] for ref in refs if ref in nodes]
+                        excluded.append(
+                            {
+                                "id": way_id,
+                                "name": tags.get("name", ""),
+                                "highway": tags.get("highway", ""),
+                                "reason": reason,
+                                "longitude": (
+                                    sum(point[0] for point in known) / len(known)
+                                    if known
+                                    else None
+                                ),
+                                "latitude": (
+                                    sum(point[1] for point in known) / len(known)
+                                    if known
+                                    else None
+                                ),
+                            }
+                        )
                 if tile:
                     if any(ref not in nodes for ref in refs):
                         raise ValueError(f"Way OSM {way_id}: nodi mancanti nell'estratto.")
@@ -290,6 +346,7 @@ def _line_cells(
     points: list[tuple[float, float]], width: int, height: int
 ) -> set[tuple[int, int]]:
     cells: set[tuple[int, int]] = set()
+    previous: tuple[int, int] | None = None
     for start, end in zip(points, points[1:]):
         x0, y0 = start
         x1, y1 = end
@@ -298,8 +355,15 @@ def _line_cells(
             fraction = step / steps
             col = round(x0 + (x1 - x0) * fraction)
             row = round(y0 + (y1 - y0) * fraction)
+            if previous is not None and col != previous[0] and row != previous[1]:
+                # Movement is cell by cell, so a diagonal step must leave a
+                # 4-connected corner instead of touching only at a corner.
+                corner = (previous[0], row)
+                if 0 <= corner[0] < width and 0 <= corner[1] < height:
+                    cells.add(corner)
             if 0 <= col < width and 0 <= row < height:
                 cells.add((col, row))
+                previous = (col, row)
     return cells
 
 
@@ -327,6 +391,62 @@ def _ring_cells(
     return cells
 
 
+def bounds_for_grid(
+    center_lon: float,
+    center_lat: float,
+    tiles_x: int,
+    tiles_y: int,
+    meters_per_tile: float,
+) -> tuple[float, float, float, float]:
+    """Bounds whose projected extent is exactly tiles_x x tiles_y cells."""
+    if tiles_x <= 0 or tiles_y <= 0 or meters_per_tile <= 0:
+        raise ValueError("Tile e metri per tile devono essere positivi.")
+    lat0 = math.radians(center_lat)
+    half_height = tiles_y * meters_per_tile / 2
+    half_width = tiles_x * meters_per_tile / 2
+    delta_lat = math.degrees(half_height / EARTH_RADIUS_M)
+    delta_lon = math.degrees(half_width / (EARTH_RADIUS_M * math.cos(lat0)))
+    return (
+        center_lon - delta_lon,
+        center_lat - delta_lat,
+        center_lon + delta_lon,
+        center_lat + delta_lat,
+    )
+
+
+def lonlat_to_cell(
+    grid_data: dict[str, Any], lon: float, lat: float
+) -> tuple[int, int]:
+    """Inverse of the converter projection: geographic point to grid cell."""
+    bounds = grid_data["bounds_wgs84"]
+    lon0 = (bounds["west"] + bounds["east"]) / 2
+    lat0 = math.radians((bounds["south"] + bounds["north"]) / 2)
+    meters = float(grid_data["meters_per_tile"])
+    min_x, _ = _project(bounds["west"], bounds["south"], lon0, lat0)
+    _, max_y = _project(bounds["east"], bounds["north"], lon0, lat0)
+    x, y = _project(lon, lat, lon0, lat0)
+    col = int(round((x - min_x) / meters - 0.5))
+    row = int(round((max_y - y) / meters - 0.5))
+    return col, row
+
+
+def cell_to_lonlat(
+    grid_data: dict[str, Any], col: int, row: int
+) -> tuple[float, float]:
+    """Center of a grid cell in WGS84 (inverse of lonlat_to_cell)."""
+    bounds = grid_data["bounds_wgs84"]
+    lon0 = (bounds["west"] + bounds["east"]) / 2
+    lat0 = math.radians((bounds["south"] + bounds["north"]) / 2)
+    meters = float(grid_data["meters_per_tile"])
+    min_x, _ = _project(bounds["west"], bounds["south"], lon0, lat0)
+    _, max_y = _project(bounds["east"], bounds["north"], lon0, lat0)
+    x = min_x + (col + 0.5) * meters
+    y = max_y - (row + 0.5) * meters
+    lon = lon0 + math.degrees(x / (EARTH_RADIUS_M * math.cos(lat0)))
+    lat = math.degrees(y / EARTH_RADIUS_M)
+    return lon, lat
+
+
 def build_map(
     features: list[Feature],
     bounds: tuple[float, float, float, float] | None,
@@ -334,6 +454,7 @@ def build_map(
     meters_per_tile: float,
     road_radius: int,
     attribution: str,
+    grid_size: tuple[int, int] | None = None,
 ) -> dict[str, Any]:
     coordinates = [point for feature in features for point in _iter_points(feature)]
     if bounds is None:
@@ -358,6 +479,10 @@ def build_map(
     min_y, max_y = southwest[1], northeast[1]
     width = max(1, math.ceil((max_x - min_x) / meters_per_tile))
     height = max(1, math.ceil((max_y - min_y) / meters_per_tile))
+    if grid_size is not None:
+        width, height = grid_size
+        max_x = min_x + width * meters_per_tile
+        max_y = min_y + height * meters_per_tile
     if width * height > 2_000_000:
         raise ValueError(
             f"La griglia {width}x{height} supera 2 milioni di tile; "
