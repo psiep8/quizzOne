@@ -52,26 +52,40 @@ describe('CacciaBonus — monete e pausa', () => {
     vi.restoreAllMocks();
   });
 
-  async function mount(paused: boolean) {
+  async function mount(paused: boolean, seconds = 90, players = ['Anna', 'Luca']) {
     const fixture = TestBed.createComponent(CacciaBonus);
     fixture.componentRef.setInput('gameId', 1);
-    fixture.componentRef.setInput('players', ['Anna', 'Luca']);
+    fixture.componentRef.setInput('players', players);
     fixture.componentRef.setInput('paused', paused);
+    fixture.componentRef.setInput('seconds', seconds);
     fixture.detectChanges();
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve, 0));
     return fixture;
   }
 
-  function collect(fixture: ReturnType<typeof TestBed.createComponent<CacciaBonus>>): void {
-    const coin = fixture.componentInstance.coins()[0];
+  function take(
+    fixture: ReturnType<typeof TestBed.createComponent<CacciaBonus>>,
+    player: string,
+    coin: readonly [number, number],
+  ): void {
     ws.status$.next({
       action: WsAction.CACCIA_ACTION,
-      playerName: 'Anna',
+      playerName: player,
       cell: [coin[0], coin[1]],
       type: 'COIN',
     });
     fixture.detectChanges();
+  }
+
+  function collect(fixture: ReturnType<typeof TestBed.createComponent<CacciaBonus>>): void {
+    take(fixture, 'Anna', fixture.componentInstance.coins()[0]);
+  }
+
+  function rows(fixture: ReturnType<typeof TestBed.createComponent<CacciaBonus>>): string[][] {
+    return Array.from(
+      fixture.nativeElement.querySelectorAll('.cb-table tbody tr') as NodeListOf<HTMLElement>,
+    ).map((row) => Array.from(row.children).map((cell) => cell.textContent?.trim() ?? ''));
   }
 
   it('con il gioco in pausa il telefono non incassa le monete', async () => {
@@ -94,6 +108,40 @@ describe('CacciaBonus — monete e pausa', () => {
 
     expect(points).toEqual([{ name: 'Anna', points: BONUS_CACCIA_COIN_POINTS }]);
     expect(fixture.componentInstance.coins()).toHaveLength(before.length - 1);
+    fixture.destroy();
+  });
+
+  it('a fine caccia mostra il tabellone con monete e punti per squadra', async () => {
+    const fixture = await mount(false, 1, ['Anna', 'Bruno', 'Carla', 'Dario']);
+    const [first, second, third] = fixture.componentInstance.coins();
+    expect(fixture.componentInstance.coins()).toHaveLength(3);
+
+    take(fixture, 'Anna', first);
+    take(fixture, 'Anna', second);
+    take(fixture, 'Bruno', third);
+
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.phase()).toBe('FINALE');
+    expect(
+      fixture.nativeElement.querySelector('.cb-final-title')?.textContent?.trim(),
+    ).toBe('CACCIA CHIUSA');
+    // A caccia finita la mappa non è più "in attesa del via".
+    expect(fixture.nativeElement.querySelector('.th-wait')).toBeNull();
+    expect(rows(fixture)).toEqual([
+      ['Anna', '2', `+${BONUS_CACCIA_COIN_POINTS * 2}`],
+      ['Bruno', '1', `+${BONUS_CACCIA_COIN_POINTS}`],
+      ['Carla', '0', '+0'],
+      ['Dario', '0', '+0'],
+    ]);
+    fixture.destroy();
+  });
+
+  it('il tabellone compare solo nel finale', async () => {
+    const fixture = await mount(false);
+
+    expect(fixture.nativeElement.querySelector('.cb-final')).toBeNull();
     fixture.destroy();
   });
 

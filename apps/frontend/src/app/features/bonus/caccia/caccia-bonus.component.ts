@@ -57,15 +57,38 @@ interface PalataGridFile {
       [players]="dots()"
       [coins]="coins()"
       [secondsLeft]="secondsLeft()"
-      [started]="phase() === 'PLAY'" />
+      [started]="phase() !== 'INTRO'" />
     <div class="cb-hud">
       <span class="cb-tag">CACCIA AL TESORO</span>
       <span class="cb-time">{{ secondsLeft() }}s</span>
       <span class="cb-coins">{{ coins().length }} monete in giro</span>
-      @if (phase() === 'FINALE') {
-        <span class="cb-end">CACCIA CHIUSA</span>
-      }
     </div>
+    @if (phase() === 'FINALE') {
+      <section class="cb-final" role="status" aria-label="Risultato della caccia">
+        <p class="cb-final-title">CACCIA CHIUSA</p>
+        <table class="cb-table">
+          <thead>
+            <tr>
+              <th scope="col">SQUADRA</th>
+              <th scope="col">MONETE</th>
+              <th scope="col">PUNTI</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of results(); track row.name) {
+              <tr>
+                <th scope="row">{{ row.name }}</th>
+                <td>{{ row.coins }}</td>
+                <td class="cb-points">+{{ row.points }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="cb-final-note">
+          {{ takenCoins() }} monete su {{ placedCoins() }} raccolte in {{ seconds() }}s
+        </p>
+      </section>
+    }
   `,
   styles: `
     :host {
@@ -94,17 +117,77 @@ interface PalataGridFile {
       font-weight: 700;
     }
     .cb-time,
-    .cb-coins,
-    .cb-end {
+    .cb-coins {
       padding: 4px 10px;
       background: var(--paper);
       color: var(--coal);
       border: 2px solid var(--coal);
       box-shadow: 3px 3px 0 var(--tomato);
     }
-    .cb-end {
-      background: var(--tomato);
+    /* Risultato finale: tabella stampata sopra la mappa, non una card. */
+    .cb-final {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(760px, 84vw);
+      padding: clamp(16px, 2.4vh, 26px) clamp(18px, 2.6vw, 32px);
+      background: var(--paper);
+      color: var(--coal);
+      border: 4px solid var(--coal);
+      box-shadow: 12px 12px 0 var(--tomato);
+      /* Sopra la mappa del gioco, che ha un suo z-index. */
+      z-index: 99992;
+    }
+    .cb-final-title {
+      margin: 0 0 clamp(10px, 1.6vh, 16px);
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4.6vh, 2.8rem);
+      line-height: 0.9;
+      letter-spacing: 0.01em;
+      border-bottom: 4px solid var(--coal);
+      padding-bottom: clamp(8px, 1.2vh, 12px);
+    }
+    .cb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: clamp(0.72rem, 1.9vh, 1rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .cb-table th,
+    .cb-table td {
+      padding: clamp(6px, 1.1vh, 10px) 10px;
+      text-align: left;
+      border-bottom: 2px solid var(--coal);
+    }
+    .cb-table thead th {
+      background: var(--coal);
       color: var(--paper);
+      font-weight: 700;
+    }
+    .cb-table tbody th {
+      font-weight: 700;
+    }
+    .cb-table tbody tr:nth-child(even) {
+      background: var(--paper-hi);
+    }
+    .cb-table tbody tr:last-child th,
+    .cb-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .cb-table .cb-points,
+    .cb-table thead th:not(:first-child) {
+      text-align: right;
+    }
+    .cb-final-note {
+      margin: clamp(10px, 1.6vh, 16px) 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--coal) 68%, transparent);
     }
   `,
 })
@@ -124,6 +207,20 @@ export class CacciaBonus implements OnInit {
   readonly phase = signal<Phase>('INTRO');
   readonly secondsLeft = signal(BONUS_CACCIA_SECONDS);
   readonly coins = signal<readonly TreasureHuntCell[]>([]);
+  /** Monete prese da ognuno: è il tabellone del finale. */
+  private readonly tally = signal<ReadonlyMap<string, number>>(new Map());
+  readonly placedCoins = signal(0);
+  readonly takenCoins = computed(() =>
+    Array.from(this.tally().values()).reduce((total, count) => total + count, 0),
+  );
+  /** Righe del finale: prima chi ha preso di più, a pari merito l'ordine di gioco. */
+  readonly results = computed(() => {
+    const tally = this.tally();
+    return this.names()
+      .map((name, index) => ({ name, index, coins: tally.get(name) ?? 0 }))
+      .sort((a, b) => b.coins - a.coins || a.index - b.index)
+      .map(({ name, coins }) => ({ name, coins, points: coins * BONUS_CACCIA_COIN_POINTS }));
+  });
   private readonly positions = signal<ReadonlyMap<string, TreasureHuntCell>>(new Map());
   private grid: string[] = [];
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -168,6 +265,7 @@ export class CacciaBonus implements OnInit {
     this.startCell = this.randomWalkable();
     // Tre monete ogni quattro partecipanti, solo dove si può camminare.
     this.coins.set(pickCoins(phoneGrid, coinCountFor(this.names().length)));
+    this.placedCoins.set(this.coins().length);
 
     this.ws.status$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -227,6 +325,9 @@ export class CacciaBonus implements OnInit {
       if (present) {
         this.coins.set(this.coins().filter(([x, y]) => `${x},${y}` !== key));
         this.leaderboard.addPoints(name, BONUS_CACCIA_COIN_POINTS, true);
+        const tally = new Map(this.tally());
+        tally.set(name, (tally.get(name) ?? 0) + 1);
+        this.tally.set(tally);
       }
     }
     this.publish();
