@@ -1,10 +1,12 @@
 /**
- * Prova che `epoche-distinte.mjs` è idempotente: due giri consecutivi sulla
- * stessa banca danno un file identico byte per byte, e un'epoca che rispetta
- * già la regola non viene sostituita.
+ * Prove su `epoche-distinte.mjs`:
+ *  1. è idempotente: due giri consecutivi danno un file identico byte per byte;
+ *  2. un'epoca che rispetta già la regola non viene sostituita;
+ *  3. una frase che giudica un'opera o un progetto, non la persona, non è una
+ *     candidata: la voce resta com'è anche se la frase «sembra» di standing.
  *
- * Lavora su una copia in una cartella temporanea, con banca e cache finte:
- * nessuna richiesta a Wikipedia e nessun tocco alla banca vera.
+ * Ogni prova lavora su una banca finta in una cartella temporanea, con cache
+ * finta: nessuna richiesta a Wikipedia e nessun tocco alla banca vera.
  */
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -15,9 +17,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const script = join(root, 'scripts', 'banche', 'epoche-distinte.mjs');
+const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
-// Due epoche datate da sostituire, una già di standing da lasciare com'è.
-const persone = [
+const scrittrici = [
   {
     nome: 'Ada Lovelace',
     titolo: 'Ada Lovelace',
@@ -42,6 +44,18 @@ const persone = [
   },
 ];
 
+// La frase contiene un marcatore d'epoca («Novecento») e un'apertura di
+// standing: senza il controllo sull'oggetto passerebbe.
+const soloProgetto = [
+  {
+    nome: 'Ada Lovelace',
+    titolo: 'Ada Lovelace',
+    epoca: 'Nel 1833 conobbe Charles Babbage.',
+    datata: true,
+    intro: 'Considerato uno tra i progetti più ambiziosi del Novecento.',
+  },
+];
+
 const indizi = (persona, titolo) => [
   { livello: 'ampio', testo: 'Una scrittrice britannica.', fonte: `https://it.wikipedia.org/wiki/${titolo}`, verificato: true, tipo: 'professione' },
   { livello: 'ampio', testo: persona.epoca, fonte: `https://it.wikipedia.org/wiki/${titolo}`, verificato: true, tipo: 'epoca' },
@@ -49,12 +63,9 @@ const indizi = (persona, titolo) => [
   { livello: 'specifico', testo: 'Nasce in Inghilterra nel XIX secolo.', fonte: `https://it.wikipedia.org/wiki/${titolo}`, verificato: true, tipo: 'anagrafica' },
 ];
 
-const cartella = mkdtempSync(join(tmpdir(), 'epoche-idempotenti-'));
-const banca = join(cartella, 'banca.json');
-const cache = join(cartella, 'cache.json');
-const sha = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-
-function prepara() {
+function prepara(cartella, persone) {
+  const banca = join(cartella, 'banca.json');
+  const cache = join(cartella, 'cache.json');
   writeFileSync(
     banca,
     `${JSON.stringify(
@@ -78,9 +89,10 @@ function prepara() {
     dati[`body:${persona.titolo}`] = 'Corpo della voce, senza altre frasi utili.';
   }
   writeFileSync(cache, JSON.stringify(dati), 'utf8');
+  return { banca, cache };
 }
 
-function giro() {
+function giro(banca, cache) {
   const esito = spawnSync(
     process.execPath,
     [script, '--scrivi', '--tutte', `--banca=${banca}`, `--cache=${cache}`],
@@ -92,33 +104,44 @@ function giro() {
   return esito.stdout;
 }
 
-let errore = '';
-try {
-  prepara();
+function conCartella(prova) {
+  const cartella = mkdtempSync(join(tmpdir(), 'epoche-idempotenti-'));
+  try {
+    return prova(cartella);
+  } finally {
+    rmSync(cartella, { recursive: true, force: true });
+  }
+}
+
+const errori = [];
+
+conCartella((cartella) => {
+  const { banca, cache } = prepara(cartella, scrittrici);
   const prima = sha(banca);
-  const primoGiro = giro();
+  const primoGiro = giro(banca, cache);
   const dopoPrimo = sha(banca);
-  const secondoGiro = giro();
+  const secondoGiro = giro(banca, cache);
   const dopoSecondo = sha(banca);
 
   const dopo = JSON.parse(readFileSync(banca, 'utf8')).persone.map((p) => p.indizi[1].testo);
-  const datateRimaste = persone.some((persona, indice) => persona.datata && dopo[indice] === persona.epoca);
-  const validaCambiata = persone.some((persona, indice) => !persona.datata && dopo[indice] !== persona.epoca);
+  if (dopoPrimo === prima) errori.push('il primo giro non ha cambiato nessuna epoca');
+  if (dopoSecondo !== dopoPrimo) errori.push('il secondo giro ha cambiato il file');
+  if (scrittrici.some((persona, indice) => persona.datata && dopo[indice] === persona.epoca)) errori.push('una epoca datata è rimasta');
+  if (scrittrici.some((persona, indice) => !persona.datata && dopo[indice] !== persona.epoca)) errori.push("un'epoca già valida è stata sostituita");
+  if (!/già uguali: 3/.test(secondoGiro)) errori.push(`il secondo giro non riconosce le epoche già a posto:\n${secondoGiro}`);
+  if (!/già uguali: 1/.test(primoGiro)) errori.push(`il primo giro non lascia stare l'epoca valida:\n${primoGiro}`);
+});
 
-  if (dopoPrimo === prima) errore = 'il primo giro non ha cambiato nessuna epoca';
-  else if (dopoSecondo !== dopoPrimo) errore = 'il secondo giro ha cambiato il file';
-  else if (datateRimaste) errore = 'una epoca datata è rimasta';
-  else if (validaCambiata) errore = "un'epoca già valida è stata sostituita";
-  else if (!/già uguali: 3/.test(secondoGiro)) errore = `il secondo giro non riconosce le epoche già a posto:\n${secondoGiro}`;
-  else if (!/già uguali: 1/.test(primoGiro)) errore = `il primo giro non lascia stare l'epoca valida:\n${primoGiro}`;
-} catch (e) {
-  errore = e instanceof Error ? e.message : String(e);
-} finally {
-  rmSync(cartella, { recursive: true, force: true });
-}
+conCartella((cartella) => {
+  const { banca, cache } = prepara(cartella, soloProgetto);
+  const prima = sha(banca);
+  const uscita = giro(banca, cache);
+  if (sha(banca) !== prima) errori.push('una frase su un progetto ha cambiato la banca');
+  if (!/con candidato: 0/.test(uscita)) errori.push(`la frase su un progetto è stata accettata:\n${uscita}`);
+});
 
-if (errore) {
-  console.error(`EPOCHE — no: ${errore}`);
+if (errori.length) {
+  for (const errore of errori) console.error(`EPOCHE — no: ${errore}`);
   process.exit(1);
 }
-console.log('EPOCHE — ok: due giri consecutivi danno la stessa banca (2 epoche sostituite, 1 valida lasciata, testo invariato al secondo giro)');
+console.log('EPOCHE — ok: due giri identici, epoca valida lasciata, frase su un progetto scartata');

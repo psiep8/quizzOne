@@ -320,6 +320,10 @@ function conClausole(frase) {
     .map((pezzo) => (/[.!?]$/.test(pezzo) ? pezzo : `${pezzo}.`));
 }
 
+// Un giudizio su un'opera, un progetto, una corsa o un incontro non descrive la
+// persona: la frase va scartata anche quando sembra di standing.
+const OGGETTO = /\b(opera|opere|album|disco|dischi|brano|brani|canzone|canzoni|singolo|singoli|film|serie|romanzo|romanzi|libro|libri|progetto|progetti|corsa|corse|gara|gare|partita|partite|incontro|incontri|torneo|tornei|concerto|concerti|tour|programma|programmi|spettacolo|spettacoli|festival|classifica|classifiche|tormentone|tormentoni|vertice)\b/i;
+
 const ERA = new Set(['Rinascimento', 'Barocco', 'Illuminismo', 'Romanticismo', 'Neoclassicismo', 'Verismo', 'Naturalismo', 'Simbolismo', 'Decadentismo', 'Futurismo', 'Cubismo', 'Surrealismo', 'Impressionismo', 'Espressionismo', 'Risorgimento', 'Novecento', 'Ottocento', 'Settecento', 'Seicento', 'Cinquecento', 'Quattrocento', 'Trecento', 'Duemila', 'Medioevo']);
 
 /** Nel corpo una frase con un nome proprio altrui parla d'altro: fuori. */
@@ -418,6 +422,10 @@ for (const persona of scelte) {
   const scarta = (frase, dalCorpo = false) => {
     // Un anno va bene solo dentro una frase di contesto: da solo è un evento.
     if (!APERTURA.test(frase)) return true;
+    // Solo se l'oggetto è il soggetto giudicato: «Considerato uno tra i progetti
+    // più ambiziosi». Più avanti nella frase un «romanzo» può essere un dettaglio
+    // della persona, non il soggetto.
+    if (OGGETTO.test(frase.split(/\s+/).slice(0, 8).join(' '))) return true;
     if (/\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase) && !CONTESTO_FORTE.test(frase)) return true;
     if (dalCorpo ? !CONTESTO_FORTE.test(frase) : !CONTESTO.test(frase)) return true;
     if (dalCorpo && parlaDAltri(frase)) return true;
