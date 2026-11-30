@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -105,7 +106,8 @@ class CelebrityClueBankTest {
 
             // N-22: epoca e professione non possono raccontare lo stesso fatto
             // della carriera. L'epoca costruita incollando la carriera lo
-            // ripete per intero; il controllo guarda il testo, non l'uguaglianza.
+            // ripete per intero; il controllo guarda il testo, non l'uguaglianza,
+            // e riconosce anche le copie parziali (vedi ripeteLoStessoFatto).
             String carriera = indizi.get(2).path("testo").asText("").trim();
             for (int indice = 0; indice < 2; indice++) {
                 String altro = indizi.get(indice).path("testo").asText("").trim();
@@ -137,13 +139,85 @@ class CelebrityClueBankTest {
         }
     }
 
-    /** Un indizio contiene per intero un altro: è lo stesso fatto, non due. */
-    private static boolean ripeteLoStessoFatto(String primo, String secondo) {
-        String a = fold(primo).replaceAll("[^\\p{L}0-9]+", " ").trim();
-        String b = fold(secondo).replaceAll("[^\\p{L}0-9]+", " ").trim();
+    /**
+     * Il controllo di N-22 non si ferma all'uguaglianza: due indizi ripetono lo
+     * stesso fatto quando uno contiene l'altro, quando condividono un passaggio
+     * di almeno sei parole consecutive, o quando condividono almeno quattro
+     * parole piene e il 60 per cento delle parole dell'indizio più breve. Il
+     * conteggio ignora le parole vuote, così un'inserzione («della quale») non
+     * nasconde la copia; il solo lessico di ruolo («calciatore svedese»,
+     * «nuotatore italiano») non arriva alla soglia: serve un fatto in comune.
+     *
+     * <p>Una parafrasi che cambia tutte le parole resta fuori dalla portata di un
+     * controllo sul contenuto: per quella vale la revisione a campione.</p>
+     */
+    static boolean ripeteLoStessoFatto(String primo, String secondo) {
+        String a = parole(primo);
+        String b = parole(secondo);
         if (a.length() < 25 || b.length() < 25) return false;
-        return a.contains(b) || b.contains(a);
+        if (a.contains(b) || b.contains(a)) return true;
+
+        List<String> pieneA = parolePiene(a);
+        List<String> pieneB = parolePiene(b);
+        int comuni = 0;
+        for (String parola : pieneA) {
+            if (pieneB.contains(parola)) comuni += 1;
+        }
+        int minimo = Math.min(pieneA.size(), pieneB.size());
+        if (comuni >= 4 && minimo > 0 && (double) comuni / minimo >= 0.6) return true;
+
+        return passaggioComune(a.split(" "), b.split(" ")) >= 6;
     }
+
+    @Test
+    void ilControlloRiconosceLeSovrapposizioniParziali() {
+        String carriera = "Campione del mondo nel 2006 con la nazionale italiana, della quale è stato capitano.";
+
+        assertThat(ripeteLoStessoFatto(carriera, carriera)).as("copia integrale").isTrue();
+        assertThat(ripeteLoStessoFatto(
+                "Nel 2006 è diventato campione del mondo con la nazionale italiana, di cui è stato capitano.",
+                carriera)).as("stessa frase con parole cambiate").isTrue();
+        assertThat(ripeteLoStessoFatto(
+                "Un dirigente sportivo ed ex calciatore svedese.",
+                "Vincitore del Golden Foot nel 2012, è stato eletto calciatore svedese dell'anno in 12 occasioni."))
+                .as("lessico di ruolo condiviso, fatto diverso").isFalse();
+        assertThat(ripeteLoStessoFatto(
+                "Nel 2020 ha vinto la Coppa del Mondo generale di sci alpino.",
+                "Campionessa olimpica nel supergigante e nello slalom gigante a Milano Cortina 2026."))
+                .as("fatti distinti").isFalse();
+    }
+
+    private static List<String> parolePiene(String testo) {
+        Set<String> piene = new LinkedHashSet<>();
+        for (String parola : testo.split(" ")) {
+            if (parola.length() >= 4 && !PAROLE_VUOTE.contains(parola)) piene.add(parola);
+        }
+        return List.copyOf(piene);
+    }
+
+    private static int passaggioComune(String[] a, String[] b) {
+        int migliore = 0;
+        for (int i = 0; i < a.length; i++) {
+            for (int j = 0; j < b.length; j++) {
+                int k = 0;
+                while (i + k < a.length && j + k < b.length && a[i + k].equals(b[j + k])) k += 1;
+                migliore = Math.max(migliore, k);
+            }
+        }
+        return migliore;
+    }
+
+    private static String parole(String value) {
+        return fold(value).replaceAll("[^\\p{L}0-9]+", " ").trim();
+    }
+
+    private static final Set<String> PAROLE_VUOTE = Set.of(
+            "di", "a", "da", "in", "con", "su", "per", "tra", "fra", "il", "lo", "la", "i", "gli", "le",
+            "un", "uno", "una", "e", "ed", "che", "chi", "cui", "ha", "hanno", "nel", "nella", "nelle", "nei",
+            "negli", "del", "della", "delle", "dei", "degli", "al", "alla", "alle", "allo", "ai", "agli", "si",
+            "sono", "piu", "come", "dopo", "anche", "ma", "non", "o", "anni", "anno", "suo", "sua", "suoi",
+            "sue", "fu", "essere", "stato", "stata", "stati", "state", "viene", "venne", "dalla", "dal", "dell",
+            "all", "nell", "sull");
 
     /** Stesse regole di CelebrityImageService: nome, cognome e nomi corti svelano. */
     private static boolean mentionsName(String text, String name) {
