@@ -26,6 +26,6 @@ describe(`versione ${VERSION} coerente`, () => {
 
   it(`README e presentazione dichiarano ${VERSION}`, () => {
     expect(read('../../README.md')).toContain(`**${VERSION}**`);
-    expect(read('../../PRESENTAZIONE-PUBGAME.md')).toContain(`VERSIONE ${VERSION}`);
+    expect(read('../../PRESENTAZIONE-QUIZZONE.md')).toContain(`VERSIONE ${VERSION}`);
   });
 });

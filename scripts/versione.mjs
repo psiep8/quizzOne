@@ -25,6 +25,13 @@ export const VERSION_TARGETS = [
   // apps/frontend) e `version.spec.ts` la confronta con VERSION: se resta
   // indietro, `npm test` è rosso anche quando i package.json sono giusti.
   'package-lock.json',
+  // L'esempio di build nel Dockerfile porta il tag: se resta indietro,
+  // `version.spec.ts` lo vede e chi copia quel comando costruisce il tag
+  // sbagliato.
+  'Dockerfile',
+  // L'avvio del backend sulla 8090 lancia un jar col numero di versione nel
+  // nome: se resta indietro, il comando parte e non trova il file.
+  'apps/backend/start-8090.cmd',
   'apps/frontend/package.json',
   'apps/backend/pom.xml',
   'deploy/docker-compose.service.yml',
@@ -57,6 +64,12 @@ export function applyVersion(path, text, version) {
       if (lock.packages?.['apps/frontend']) lock.packages['apps/frontend'].version = version;
       return JSON.stringify(lock, null, 2) + '\n';
     }
+
+    case 'Dockerfile':
+      return text.replace(/pubgame:\d+\.\d+\.\d+/g, `pubgame:${version}`);
+
+    case 'apps/backend/start-8090.cmd':
+      return text.replace(/pub_game_BE-\d+\.\d+\.\d+\.jar/g, `pub_game_BE-${version}.jar`);
 
     case 'apps/backend/pom.xml':
       // Solo la versione del progetto: quella del parent Spring resta sua.

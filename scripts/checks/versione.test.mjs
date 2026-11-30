@@ -42,6 +42,21 @@ test('E: il lock porta la stessa versione in radice e nei due workspace', () => 
   assert.equal(next.includes('3.1.1'), false);
 });
 
+test('E: il Dockerfile aggiorna il tag di esempio, non i nomi delle immagini', () => {
+  const dockerfile = '# docker build -t pubgame:3.1.1 .\n# docker build -t pubgame:test .';
+  const next = applyVersion('Dockerfile', dockerfile, '3.2.0');
+  assert.match(next, /pubgame:3\.2\.0/);
+  assert.match(next, /pubgame:test/);
+  assert.equal(next.includes('3.1.1'), false);
+});
+
+test('E: l\'avvio 8090 lancia il jar della versione giusta', () => {
+  const script = 'javaw.exe -jar target\\pub_game_BE-3.1.1.jar --server.port=%PORT%';
+  const next = applyVersion('apps/backend/start-8090.cmd', script, '3.2.0');
+  assert.match(next, /pub_game_BE-3\.2\.0\.jar/);
+  assert.equal(next.includes('3.1.1'), false);
+});
+
 test('E: README e documenti seguono la versione senza toccare la data', () => {
   const readme = 'La versione è **3.1.1**.\nPUBGAME_TAG=3.1.1 docker compose up -d';
   const nextReadme = applyVersion('README.md', readme, '3.2.0');

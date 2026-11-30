@@ -1132,3 +1132,37 @@ invisibile. In sala il rullo gira sul compositore, quindi il colpo da ~80 ms
 reali (a CPU 1×) può al massimo produrre un singolo frame lungo *prima* del
 reveal, non sul reveal. Se anche quello dà fastidio, la strada è alleggerire il
 template della scena (registro, striscia fasi), non il portello.
+
+## E — la versione arriva anche a lock, Dockerfile e avvio 8090 — **Risolto**
+
+**Causa.** `check:versione` copriva otto file, ma la versione era copiata a mano
+in altri tre che nessun controllo guardava, e `version.spec.ts` (il test
+frontend) li leggeva:
+
+1. **`package-lock.json`** — radice, workspace `""` e `apps/frontend` erano
+   fermi a **3.1.1** mentre `VERSION` diceva 3.2.0: il test rosso appena la
+   catena `npm test` include i controlli;
+2. **`Dockerfile`** — l'esempio di build diceva `pubgame:3.1.1`, quindi chi
+   copiava quel comando costruiva il tag vecchio;
+3. **`apps/backend/start-8090.cmd`** — lanciava `pub_game_BE-3.1.1.jar`, un
+   file che dopo il bump non esiste più: il comando partiva e non trovava il
+   jar.
+
+In più lo stesso `version.spec.ts` leggeva ancora
+`PRESENTAZIONE-PUBGAME.md`, rinominato in `PRESENTAZIONE-QUIZZONE.md` nel giro
+E: il test era rosso per un file che non c'è più.
+
+**Fix.** `VERSION_TARGETS` passa da 8 a **11 file**. `applyVersion` sa
+riscrivere i tre punti nuovi: il lock (radice + i due workspace, con
+`JSON.stringify(…, 2)` che riproduce il formato di npm), il tag di esempio del
+Dockerfile (`pubgame:x.y.z`, senza toccare `pubgame:test`) e il nome del jar
+nell'avvio 8090. Lo spec legge la presentazione col nome vero.
+
+**Verifica.** `npm test` completo: **951 passati, 2 saltati, 0 falliti** (84
+file, 1 saltato), poi `check:docs` **ok, 30 documenti** e `check:versione`
+**ok, 3.2.0 in 11 file**; uscita **0**. `scripts/checks/versione.test.mjs`:
+**6/6** (un caso per lock, Dockerfile e avvio 8090). `version.spec.ts`: **4/4**.
+
+**Nota onesta.** Il registro diceva «948 passati»: quel numero era la misura
+prima del bump a 3.2.0. Lo stato vero, appena la suite ha potuto girare, era
+**2 rossi** in `version.spec.ts`; adesso sono chiusi.
