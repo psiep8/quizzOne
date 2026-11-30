@@ -175,13 +175,8 @@
       "titolo": "7 E MEZZO",
       "tema": "premium-gold",
       "tappa": 2,
-      "formato": "badge",
-      "testo": {
-        "righe": [
-          [["7 E MEZZO", "testo"]],
-          [["BATTI IL BANCO", "accento"]]
-        ]
-      }
+      "formato": "logo",
+      "logo": "setteMezzo"
     },
     {
       "slug": "quizzone-cavallo-di-battaglia",
