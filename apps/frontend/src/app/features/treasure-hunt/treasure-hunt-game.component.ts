@@ -15,12 +15,7 @@ import {
 } from '@angular/core';
 
 import { DEFAULT_TREASURE_MAP, TreasureMap } from './treasure-map';
-import {
-  ROAD_HALF,
-  RoadPoint,
-  buildRoadSegments,
-  canStandOn,
-} from './treasure-roads';
+import { ROAD_HALF, RoadSegment, buildRoadSegments, canStandOn } from './treasure-roads';
 
 type Dir =
   | 'up'
@@ -526,7 +521,7 @@ export class TreasureHuntGame {
   private spriteImage: HTMLImageElement | null = null;
   private roadPattern: CanvasPattern | null = null;
   /** Sentieri delle strade già semplificati: si calcolano al caricamento. */
-  private roadSegments: RoadPoint[][] = [];
+  private roadSegments: RoadSegment[] = [];
   private cell = { x: 0, y: 0 };
   private viewCols = REMOTE_COLS;
   private viewRows = REMOTE_ROWS;
@@ -876,7 +871,7 @@ export class TreasureHuntGame {
         // nastro lo disegna drawRoads (dritto, anche sulle vie oblique).
         context.drawImage(
           atlas,
-          (PHONE_TILE['G'] ?? 0) * PAD_CELL,
+                      PHONE_TILE['G'] * PAD_CELL,
           0,
           PAD_CELL,
           PAD_CELL,
@@ -1047,41 +1042,23 @@ export class TreasureHuntGame {
   }
 
   /**
-   * Strade e curve come un nastro unico: una linea spessa che passa per il
-   * centro di ogni cella e unisce anche le diagonali, invece di tanti
-   * quadretti che fanno la scaletta. Il cordolo più scuro resta sotto.
-   *
-   * In una via obliqua la griglia fa i gradini: il gioco ricava i sentieri
-   * cella per cella e li semplifica (Douglas-Peucker), così il nastro segue
-   * una rampa dritta invece del contorno a scaletta delle celle. Il corridoio
-   * calpestabile non cambia: resta il cerchio attorno al centro di ogni cella.
+   * Strade e curve come un nastro unico: una linea spessa sui sentieri già
+   * raddrizzati (vedi treasure-roads.ts), col cordolo più scuro sotto.
    */
-  /** Nastro delle strade: i sentieri raddrizzati, non il contorno delle celle. */
-  private roadPath(cameraX: number, cameraY: number): Path2D {
-    const path = new Path2D();
-    const pixelX = (x: number): number => (x - cameraX) * PAD_CELL + PAD_CELL / 2;
-    const pixelY = (y: number): number => (y - cameraY) * PAD_CELL + PAD_CELL / 2;
-    for (const line of this.roadSegments) {
-      if (line.length < 2) {
-        continue;
-      }
-      line.forEach(([x, y], index) => {
-        if (index === 0) {
-          path.moveTo(pixelX(x), pixelY(y));
-        } else {
-          path.lineTo(pixelX(x), pixelY(y));
-        }
-      });
-    }
-    return path;
-  }
-
   private drawRoads(
     context: CanvasRenderingContext2D,
     cameraX: number,
     cameraY: number,
   ): void {
-    const path = this.roadPath(cameraX, cameraY);
+    const pixelX = (x: number): number => (x - cameraX) * PAD_CELL + PAD_CELL / 2;
+    const pixelY = (y: number): number => (y - cameraY) * PAD_CELL + PAD_CELL / 2;
+    const path = new Path2D();
+    for (const [first, ...rest] of this.roadSegments) {
+      path.moveTo(pixelX(first[0]), pixelY(first[1]));
+      for (const [x, y] of rest) {
+        path.lineTo(pixelX(x), pixelY(y));
+      }
+    }
 
     context.save();
     context.lineJoin = 'round';

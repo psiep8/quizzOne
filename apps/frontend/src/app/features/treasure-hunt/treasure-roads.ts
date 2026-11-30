@@ -38,6 +38,17 @@ function roadAt(grid: readonly string[], x: number, y: number): boolean {
   return cellAt(grid, x, y) === 'R';
 }
 
+/** Quante celle strada ci sono attorno: le estremità ne hanno una sola. */
+function roadNeighbourCount(grid: readonly string[], x: number, y: number): number {
+  let count = 0;
+  for (const [dx, dy] of STEPS) {
+    if (roadAt(grid, x + dx, y + dy)) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
 /** C'è una cella strada a meno di una cella da lì? */
 export function roadNear(grid: readonly string[], x: number, y: number): boolean {
   for (let oy = -ROAD_REACH; oy <= ROAD_REACH; oy += 1) {
@@ -75,9 +86,9 @@ export function simplifyRoad(
     return [...points];
   }
   const keep = new Set<number>([0, points.length - 1]);
-  const pending: RoadPoint[] = [[0, points.length - 1]];
+  const pending: Array<readonly [number, number]> = [[0, points.length - 1]];
   while (pending.length > 0) {
-    const [start, end] = pending.pop() as RoadPoint;
+    const [start, end] = pending.pop() as readonly [number, number];
     if (end - start < 2) {
       continue;
     }
@@ -118,7 +129,7 @@ export function simplifyRoad(
 export function buildRoadSegments(
   grid: readonly string[],
   tolerance: number = ROAD_TOLERANCE,
-): RoadPoint[][] {
+): RoadSegment[] {
   const rows = grid.length;
   const columns = grid[0]?.length ?? 0;
   const near = (x: number, y: number): RoadPoint[] =>
@@ -136,8 +147,10 @@ export function buildRoadSegments(
     }
   }
   // Prima le estremità (una sola cella vicina): i sentieri escono dritti.
-  starts.sort((a, b) => near(a[0], a[1]).length - near(b[0], b[1]).length);
-  const segments: RoadPoint[][] = [];
+  starts.sort(
+    (a, b) => roadNeighbourCount(grid, a[0], a[1]) - roadNeighbourCount(grid, b[0], b[1]),
+  );
+  const segments: RoadSegment[] = [];
   for (const start of starts) {
     if (seen.has(key(start[0], start[1]))) {
       continue;

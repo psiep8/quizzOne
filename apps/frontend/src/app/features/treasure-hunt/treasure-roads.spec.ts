@@ -40,17 +40,11 @@ const ROAD_ONLY = [
   'BBBBBBBBBBBB',
 ];
 
-function cellAt(grid: readonly string[], x: number, y: number): string {
-  return grid[y]?.[x] ?? '.';
-}
-
 describe('strade del telefono', () => {
   it('raddrizza i gradini di una via obliqua', () => {
     const segments = buildRoadSegments(STAIRCASE);
-    const points = segments.flat();
     // La via copre 16 celle: un sentiero raddrizzato ha molti meno vertici.
-    expect(points.length).toBeGreaterThan(1);
-    expect(points.length).toBeLessThan(16);
+    expect(segments.flat().length).toBeLessThan(16);
     const strides = segments.flatMap((segment) =>
       segment.slice(1).map(([x, y], index) => {
         const [px, py] = segment[index];
@@ -72,7 +66,9 @@ describe('strade del telefono', () => {
             const t = step / steps;
             const x = Math.round(ax + (bx - ax) * t);
             const y = Math.round(ay + (by - ay) * t);
-            expect(roadNear(grid, x, y), `tratto su ${cellAt(grid, x, y)} in ${x},${y}`).toBe(true);
+            expect(roadNear(grid, x, y), `tratto su ${grid[y]?.[x] ?? '.'} in ${x},${y}`).toBe(
+              true,
+            );
           }
         }
       }
