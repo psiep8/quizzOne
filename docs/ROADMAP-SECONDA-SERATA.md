@@ -1462,3 +1462,33 @@ scegliere un effetto piatto (coriandoli di carta), non riaccendere il glow.
 
 **Test.** `classifica-film.spec.ts` (preannunci e timbri, su partita propria),
 `leaderboard-film.spec.ts` e `admin-stats.spec.ts` 2/2.
+
+### N-15 chiusa: coriandoli di carta dal 5° e dal 4° posto
+
+**Causa.** L'effetto non esisteva: i vecchi `.particles` e `.crown-glow` della
+classifica dettagliata sono ancora nel template ma il restyle li spegne, perché
+l'edizione a carta e inchiostro vieta i bagliori. Suono (`playRankReveal` per il
+4° e il 5°) e avanzamento in regia («CHIUDI RIEPILOGO») c'erano già: restava
+solo la parte visiva.
+
+**Cosa cambia.** `paper-confetti.ts` costruisce 28 ritagli deterministici (seme
+fisso, nessun `Math.random`) con posizione, forma, colore dai soli token
+(`--acid`, `--tomato`, `--mustard`, `--cobalt`, `--mint`), rotazione, deriva e
+caduta di 2–2,7 s. `paperConfettiFor(position)` li accende **solo** al quinto e
+al quarto posto e **solo con più di cinque squadre**: con quattro il podio è già
+tutto e non c'è sorpresa. Caduta in `transform` dentro la copertina
+(`overflow: hidden`), ritagli piatti da 5–9 × 7–16 px, bordo 1 px `--coal`,
+`border-radius: 0`, nessuna ombra e nessun filtro. Con
+`prefers-reduced-motion: reduce` i coriandoli restano posati sulla copertina,
+senza animazione.
+
+**Test.** `paper-confetti.spec.ts` 4/4 (determinismo, palette, misure, x/y
+dentro la copertina); `leaderboard-detailed.component.spec.ts` 10/10
+(accensione al 5° e al 4°, rifiuto al 3° e con quattro squadre, spegnimento, e
+`confettiAt` verificato dentro il reveal vero); e2e `classifica-film.spec.ts`
+«N-15 coriandoli di carta, 4/8/20 squadre a 720p» 3/3: ventotto ritagli dentro
+la copertina, `pointer-events: none`, animazione `paper-scrap-fall`, bordo 1 px,
+`box-shadow` e `filter` a `none`, colori tutti nella palette, ritagli
+5–9 × 7–16 px; con reduced-motion animazione `none` e ritagli fermi dentro la
+copertina. Suite frontend 986/986, `ng build` ok, `audit:design` senza note
+nuove.

@@ -16,6 +16,7 @@ import {
   type FilmStory,
   type RoundScoreHistory,
 } from './leaderboard-film';
+import {buildPaperConfetti} from './paper-confetti';
 
 @Component({
   selector: 'app-leaderboard-detailed',
@@ -73,6 +74,10 @@ export class LeaderboardDetailed implements OnInit {
   });
   /** Posizione che sta per entrare in scena: il preavviso è parte del film. */
   readonly podiumSoon = signal<number | null>(null);
+  /** Ritagli di carta della scena: fissi, così il test li conta uno per uno. */
+  readonly paperConfetti = buildPaperConfetti();
+  /** Posto che ha appena fatto cadere i coriandoli, null quando cambia la scena. */
+  readonly confettiAt = signal<number | null>(null);
 
   ngOnInit() {
     
@@ -119,8 +124,13 @@ export class LeaderboardDetailed implements OnInit {
         this.audio.playTick();
       }
 
+      // N-15: i coriandoli di carta cadono quando entra il quinto e il quarto
+      // posto, cioè quando la sala capisce che il podio è questione di poco.
+      const confetti = this.paperConfettiFor(player.position);
+
       const delay = this.getDelay(player.position);
       await new Promise(resolve => setTimeout(resolve, delay));
+      if (confetti) this.confettiAt.set(null);
     }
 
     // F-12/Q-05: almeno 30 secondi di permanenza, anche con poche squadre.
@@ -140,6 +150,17 @@ export class LeaderboardDetailed implements OnInit {
 
   comebackLabel(comeback: number): string {
     return comeback > 0 ? `+${comeback}` : '—';
+  }
+
+  /**
+   * Coriandoli solo dal quinto e dal quarto posto, e solo quando c'è davvero un
+   * quinto posto: con quattro squadre il podio è già tutto e non c'è sorpresa.
+   */
+  paperConfettiFor(position: number): boolean {
+    if (this.totalPlayers() <= 5) return false;
+    if (position !== 4 && position !== 5) return false;
+    this.confettiAt.set(position);
+    return true;
   }
 
   private getDelay(position: number): number {

@@ -284,6 +284,45 @@
   transform: rotate(-1deg);
 }
 
+/* N-15 — coriandoli di carta dal 5° e dal 4° posto: ritagli piatti dai token
+   del tema, bordati a inchiostro, che cadono dentro la copertina. Niente
+   bagliori e niente tela: la festa la fanno i colori, non la luce. */
+.grand-leaderboard .paper-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.grand-leaderboard .paper-scrap {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--w);
+  height: var(--h);
+  background: var(--c);
+  border: 1px solid var(--coal);
+  border-radius: 0;
+  opacity: 0.95;
+  transform: rotate(var(--r));
+  animation: paper-scrap-fall var(--dur) linear var(--delay) both;
+}
+
+@keyframes paper-scrap-fall {
+  from { transform: rotate(var(--r)) translate3d(0, -60vh, 0); }
+  to { transform: rotate(calc(var(--r) + 210deg)) translate3d(var(--dx), 0, 0); }
+}
+
+/* Chi ha chiesto meno movimento vede i coriandoli già posati sulla copertina:
+   nessuna caduta, nessuna rotazione, solo carta colorata. */
+@media (prefers-reduced-motion: reduce) {
+  .grand-leaderboard .paper-scrap {
+    animation: none;
+    transform: rotate(var(--r));
+  }
+}
+
 /* Schermi bassi e zoom 125%: la copertina del vincitore non deve mai
    tagliare le statistiche. Stringiamo solo spazi e respiro verticale. */
 @media (max-height: 680px) {

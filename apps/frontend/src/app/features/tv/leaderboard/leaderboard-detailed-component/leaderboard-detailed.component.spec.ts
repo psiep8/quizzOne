@@ -12,6 +12,17 @@ const players: PlayerScore[] = [
   { playerName: 'Carla', totalPoints: 100, correctAnswers: 1, wrongAnswers: 2, position: 3 },
 ];
 
+/** Classifica finta di `count` squadre, già in ordine: serve ai test dei coriandoli. */
+function teamsOf(count: number): PlayerScore[] {
+  return Array.from({ length: count }, (_, index) => ({
+    playerName: `S${String(index + 1).padStart(2, '0')}`,
+    totalPoints: (count - index) * 100,
+    correctAnswers: count - index,
+    wrongAnswers: index,
+    position: index + 1,
+  }));
+}
+
 describe('LeaderboardDetailed', () => {
   let fixture: ComponentFixture<LeaderboardDetailed>;
   let component: LeaderboardDetailed;
@@ -166,6 +177,7 @@ describe('LeaderboardDetailed', () => {
     await vi.advanceTimersByTimeAsync(1600);
     expect(component.currentPlayer()?.position).toBe(5);
     expect(reveal).toHaveBeenCalledWith(5);
+    expect(component.confettiAt()).toBe(5);
 
     await vi.advanceTimersByTimeAsync(2400);
     expect(component.podiumSoon()).toBe(4);
@@ -174,6 +186,38 @@ describe('LeaderboardDetailed', () => {
     await vi.advanceTimersByTimeAsync(1600);
     expect(component.currentPlayer()?.position).toBe(4);
     expect(reveal).toHaveBeenCalledWith(4);
+    expect(component.confettiAt()).toBe(4);
+  });
+
+  it('fa cadere i coriandoli di carta al quinto e al quarto posto', () => {
+    vi.useFakeTimers();
+    create(teamsOf(8));
+
+    expect(component.paperConfettiFor(5)).toBe(true);
+    fixture.detectChanges();
+    expect(component.confettiAt()).toBe(5);
+    expect(fixture.nativeElement.querySelectorAll('.paper-confetti .paper-scrap').length)
+      .toBe(component.paperConfetti.length);
+    expect(fixture.nativeElement.querySelector('.paper-confetti')?.getAttribute('aria-hidden'))
+      .toBe('true');
+
+    // Al terzo posto non c'è nessun coriandolo: il podio ha già il suo rullo.
+    expect(component.paperConfettiFor(3)).toBe(false);
+
+    component.confettiAt.set(null);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.paper-confetti')).toBeNull();
+  });
+
+    it('con quattro squadre non ci sono coriandoli: manca il quinto posto', () => {
+    vi.useFakeTimers();
+    create(teamsOf(4));
+
+    expect(component.paperConfettiFor(4)).toBe(false);
+    expect(component.paperConfettiFor(5)).toBe(false);
+
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.paper-confetti')).toBeNull();
   });
 
   it('should notify the parent once the winner has been shown', async () => {
