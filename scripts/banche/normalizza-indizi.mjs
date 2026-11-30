@@ -8,6 +8,9 @@
  * posto. Il secondo indizio perde il luogo di nascita e tiene secolo e ruolo.
  * Riscrive anche il campione di 30 persone in `docs/DOMANDE-DA-REVISIONARE.md`.
  *
+ * Dopo questo passaggio, `epoche-distinte.mjs` sostituisce le epoche costruite
+ * come «Secolo: professione» con fatti d'epoca presi dalla stessa voce.
+ *
  * Uso: node scripts/banche/normalizza-indizi.mjs
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -86,6 +89,8 @@ const FATTI_DISTINTI = new Map([
   ['Gerry Scotti', 'Ha condotto Chi vuol essere milionario? dal 2000 al 2011.'],
   ['Fabio Cannavaro', 'Campione del mondo nel 2006 con la nazionale italiana, della quale è stato capitano.'],
   ['Federica Brignone', 'Nel 2020 ha vinto la Coppa del Mondo generale di sci alpino.'],
+  ['Alessandro Magno', 'Uno dei più geniali strateghi e valorosi condottieri della storia, con tattiche tutt\'ora studiate.'],
+  ['Cristoforo Colombo', 'Fu tra i più importanti protagonisti delle grandi scoperte geografiche europee a cavallo tra il XV e il XVI secolo.'],
 ]);
 
 // Due ex calciatori avevano la stessa professione: Cannavaro è un difensore.
@@ -105,6 +110,13 @@ for (const persona of banca.persone ?? []) {
   if (professione) persona.indizi[0].testo = professione;
   const carriera = CARRIERE_DISTINTE.get(persona.nome);
   if (carriera) persona.indizi[2].testo = carriera;
+}
+
+// Lo spazio prima della punteggiatura arriva dal testo di Wikipedia: via.
+for (const persona of banca.persone ?? []) {
+  for (const indizio of persona.indizi ?? []) {
+    indizio.testo = indizio.testo.replace(/\s+([.,;:!?])/g, '$1');
+  }
 }
 
 banca.version = 3;

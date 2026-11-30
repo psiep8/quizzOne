@@ -20,7 +20,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un artista, pittore, regista.",
+          "testo": "Nel 1964 ottenne dal film Culture Magazine il premio per il miglior film indipendente.",
           "fonte": "https://it.wikipedia.org/wiki/Andy_Warhol",
           "verificato": true,
           "tipo": "epoca"
@@ -57,7 +57,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un pittore francese, considerato uno dei fondatori dell'Impressionismo francese.",
+          "testo": "I suoi lavori si distinguono per la rappresentazione della sua immediata percezione dei soggetti, in modo particolare per quanto riguarda la paesaggistica e la pittura en plein air.",
           "fonte": "https://it.wikipedia.org/wiki/Claude_Monet",
           "verificato": true,
           "tipo": "epoca"
@@ -94,7 +94,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una pittrice messicana.",
+          "testo": "Per un breve periodo nelle sue opere gli elementi della tradizione messicana classica si uniscono a quelli della produzione surrealista.",
           "fonte": "https://it.wikipedia.org/wiki/Frida_Kahlo",
           "verificato": true,
           "tipo": "epoca"
@@ -131,7 +131,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Quattrocento: uno scienziato, inventore e artista italiano.",
+          "testo": "Uomo d'ingegno e talento universale del Rinascimento, considerato uno dei più grandi geni dell'umanità.",
           "fonte": "https://it.wikipedia.org/wiki/Leonardo_da_Vinci",
           "verificato": true,
           "tipo": "epoca"
@@ -168,7 +168,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Quattrocento: uno scultore, pittore, architetto e poeta italiano.",
+          "testo": "Verso il 1539 iniziò forse il Bruto per il cardinale Niccolò Ridolfi, opera dai significati politici legata ai fuorusciti fiorentini.",
           "fonte": "https://it.wikipedia.org/wiki/Michelangelo_Buonarroti",
           "verificato": true,
           "tipo": "epoca"
@@ -205,7 +205,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un pittore, scultore e litografo spagnolo.",
+          "testo": "Tra le sue opere universalmente conosciute vi sono Les demoiselles d'Avignon e Guernica.",
           "fonte": "https://it.wikipedia.org/wiki/Pablo_Picasso",
           "verificato": true,
           "tipo": "epoca"
@@ -242,7 +242,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pittore, scultore, saggista.",
+          "testo": "Il suo peculiare tocco fu attribuito all'influenza che ebbero su di lui i maestri del Rinascimento.",
           "fonte": "https://it.wikipedia.org/wiki/Salvador_Dal%C3%AD",
           "verificato": true,
           "tipo": "epoca"
@@ -279,7 +279,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un pittore olandese.",
+          "testo": "Iniziò a dipingere all'età di 28 anni realizzando molte delle sue opere più note nel corso degli ultimi due anni di vita.",
           "fonte": "https://it.wikipedia.org/wiki/Vincent_van_Gogh",
           "verificato": true,
           "tipo": "epoca"
@@ -316,7 +316,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Settecento: uno scrittore, poeta, drammaturgo e politico italiano.",
+          "testo": "Passato dalla temperie neoclassica a quella romantica.",
           "fonte": "https://it.wikipedia.org/wiki/Alessandro_Manzoni",
           "verificato": true,
           "tipo": "epoca"
@@ -353,7 +353,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Trecento: un poeta, scrittore e politico italiano.",
+          "testo": "La sua fama è dovuta alla paternità della Comedìa, divenuta celebre come Divina Commedia.",
           "fonte": "https://it.wikipedia.org/wiki/Dante_Alighieri",
           "verificato": true,
           "tipo": "epoca"
@@ -390,7 +390,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: uno scrittore e giornalista statunitense.",
+          "testo": "Raggiunse già in vita una non comune popolarità e fama che lo elevarono a mito delle nuove generazioni.",
           "fonte": "https://it.wikipedia.org/wiki/Ernest_Hemingway",
           "verificato": true,
           "tipo": "epoca"
@@ -427,7 +427,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: uno scrittore francese.",
+          "testo": "È tra i più importanti autori di storie per ragazzi, e grazie ai suoi romanzi scientifici è considerato, assieme a H G Wells, l'iniziatore della moderna fantascienza.",
           "fonte": "https://it.wikipedia.org/wiki/Jules_Verne",
           "verificato": true,
           "tipo": "epoca"
@@ -464,7 +464,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Cinquecento: un drammaturgo e poeta inglese.",
+          "testo": "Le sue opere teatrali sono state tradotte in tutte le maggiori lingue del mondo e sono state rappresentate più spesso di qualsiasi altra opera.",
           "fonte": "https://it.wikipedia.org/wiki/William_Shakespeare",
           "verificato": true,
           "tipo": "epoca"
@@ -501,7 +501,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un fisico tedesco naturalizzato svizzero e statunitense.",
+          "testo": "In questo articolo previde, tra l'altro, l'esistenza delle onde gravitazionali, osservate per la prima volta esattamente un secolo dopo.",
           "fonte": "https://it.wikipedia.org/wiki/Albert_Einstein",
           "verificato": true,
           "tipo": "epoca"
@@ -538,14 +538,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un biologo, naturalista, geologo ed esploratore britannico.",
+          "testo": "Inoltre egli raccolse molti dei dati su cui basò la sua teoria durante un viaggio intorno al mondo sulla nave HMS Beagle, e in particolare durante la sua sosta alle Galápagos.",
           "fonte": "https://it.wikipedia.org/wiki/Charles_Darwin",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Pubblicò la sua teoria sull'evoluzione delle specie nel libro L'origine delle specie , che è il suo lavoro più noto.",
+          "testo": "Pubblicò la sua teoria sull'evoluzione delle specie nel libro L'origine delle specie, che è il suo lavoro più noto.",
           "fonte": "https://it.wikipedia.org/wiki/Charles_Darwin",
           "verificato": true,
           "tipo": "carriera"
@@ -575,7 +575,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Cinquecento: un fisico, astronomo, filosofo.",
+          "testo": "L'osservazione delle fasi di Venere, incompatibili con il modello geocentrico di Tolomeo, costituì una forte evidenza contro il sistema tolemaico.",
           "fonte": "https://it.wikipedia.org/wiki/Galileo_Galilei",
           "verificato": true,
           "tipo": "epoca"
@@ -612,14 +612,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Seicento: un matematico, fisico, astronomo.",
+          "testo": "L'Opticks, del 1704, sarà un altro testo scientifico di riferimento per tutto il XVIII secolo.",
           "fonte": "https://it.wikipedia.org/wiki/Isaac_Newton",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Considerato uno dei più grandi scienziati di tutti i tempi, ha anche ricoperto i ruoli di presidente della Royal Society , direttore della Zecca inglese e membro del Parlamento .",
+          "testo": "Considerato uno dei più grandi scienziati di tutti i tempi, ha anche ricoperto i ruoli di presidente della Royal Society, direttore della Zecca inglese e membro del Parlamento.",
           "fonte": "https://it.wikipedia.org/wiki/Isaac_Newton",
           "verificato": true,
           "tipo": "carriera"
@@ -649,7 +649,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: una fisica, chimica e matematica polacca naturalizzata francese.",
+          "testo": "Nel dicembre del 1897 iniziò a compiere gli studi sulle sostanze radioattive, che da allora rimarranno al centro dei suoi interessi.",
           "fonte": "https://it.wikipedia.org/wiki/Marie_Curie",
           "verificato": true,
           "tipo": "epoca"
@@ -686,7 +686,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un inventore, fisico e ingegnere elettrotecnico serbo.",
+          "testo": "Negli Stati Uniti d'America fu tra gli scienziati e inventori più famosi, anche nella cultura di massa.",
           "fonte": "https://it.wikipedia.org/wiki/Nikola_Tesla",
           "verificato": true,
           "tipo": "epoca"
@@ -723,7 +723,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cosmologo, fisico, astrofisico.",
+          "testo": "Nel periodo che va dal 1965 al 1970 elaborò alcune teorie che spiegano l'evoluzione dell'universo.",
           "fonte": "https://it.wikipedia.org/wiki/Stephen_Hawking",
           "verificato": true,
           "tipo": "epoca"
@@ -760,7 +760,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un inventore e imprenditore statunitense.",
+          "testo": "Diede origine alla Motion Picture Patents Company, compagnia formata dall'unione delle nove maggiori case di produzione cinematografiche dell'epoca.",
           "fonte": "https://it.wikipedia.org/wiki/Thomas_Edison",
           "verificato": true,
           "tipo": "epoca"
@@ -797,7 +797,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un politico, avvocato e militare statunitense.",
+          "testo": "Nelle elezioni di medio termine del 1858 si candidò alla carica di senatore.",
           "fonte": "https://it.wikipedia.org/wiki/Abraham_Lincoln",
           "verificato": true,
           "tipo": "epoca"
@@ -834,7 +834,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Primo secolo a.C.: una regina egizia appartenente al periodo tolemaico.",
+          "testo": "Non detenne quindi mai nominalmente il potere da sola, ma in realtà fu sempre lei a comandare sul proprio regno.",
           "fonte": "https://it.wikipedia.org/wiki/Cleopatra",
           "verificato": true,
           "tipo": "epoca"
@@ -871,7 +871,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Quattrocento: un navigatore ed esploratore italiano della Repubblica di Genova.",
+          "testo": "Fu tra i più importanti protagonisti delle grandi scoperte geografiche europee a cavallo tra il XV e il XVI secolo.",
           "fonte": "https://it.wikipedia.org/wiki/Cristoforo_Colombo",
           "verificato": true,
           "tipo": "epoca"
@@ -908,7 +908,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Primo secolo a.C.: un politico, militare, scrittore e oratore romano.",
+          "testo": "Fu dictator di Roma alla fine del 49 a.C., nel 47 a.C., nel 46 a.C.",
           "fonte": "https://it.wikipedia.org/wiki/Gaio_Giulio_Cesare",
           "verificato": true,
           "tipo": "epoca"
@@ -945,7 +945,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un patriota, militare, politico e scrittore italiano.",
+          "testo": "Figura di spicco del Risorgimento, fu uno dei personaggi storici più celebrati della sua epoca.",
           "fonte": "https://it.wikipedia.org/wiki/Giuseppe_Garibaldi",
           "verificato": true,
           "tipo": "epoca"
@@ -982,7 +982,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un politico statunitense, 35º presidente degli Stati Uniti d'America dal 1961 al 1963.",
+          "testo": "Fu il primo cattolico, nonché il primo nato nel XX secolo, a diventare presidente.",
           "fonte": "https://it.wikipedia.org/wiki/John_Fitzgerald_Kennedy",
           "verificato": true,
           "tipo": "epoca"
@@ -1019,14 +1019,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un attivista, politico, filosofo ed avvocato indiano.",
+          "testo": "In India, il giorno della sua nascita, ossia il 2 ottobre, è un giorno festivo.",
           "fonte": "https://it.wikipedia.org/wiki/Mahatma_Gandhi",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Il satyagraha è fondato sulla satya e sull'ahiṃsā .",
+          "testo": "Il satyagraha è fondato sulla satya e sull'ahiṃsā.",
           "fonte": "https://it.wikipedia.org/wiki/Mahatma_Gandhi",
           "verificato": true,
           "tipo": "carriera"
@@ -1056,7 +1056,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attivista, politico e pastore protestante statunitense.",
+          "testo": "Leader del movimento per i diritti civili degli afroamericani.",
           "fonte": "https://it.wikipedia.org/wiki/Martin_Luther_King",
           "verificato": true,
           "tipo": "epoca"
@@ -1093,7 +1093,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Settecento: un politico e generale francese.",
+          "testo": "La sua riforma del sistema giuridico introdusse chiarezza e semplicità delle norme e pose le basi per il moderno diritto civile.",
           "fonte": "https://it.wikipedia.org/wiki/Napoleone_Bonaparte",
           "verificato": true,
           "tipo": "epoca"
@@ -1130,7 +1130,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un politico e attivista sudafricano.",
+          "testo": "Attivista per i diritti civili e avvocato, aveva scontato 27 anni di carcere per la sua lotta al segregazionismo razziale.",
           "fonte": "https://it.wikipedia.org/wiki/Nelson_Mandela",
           "verificato": true,
           "tipo": "epoca"
@@ -1167,7 +1167,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un politico, storico, giornalista.",
+          "testo": "È stato inoltre membro del Parlamento dal 1900 al 1922 e dal 1924 al 1964, rappresentando nel corso della sua carriera cinque diversi collegi.",
           "fonte": "https://it.wikipedia.org/wiki/Winston_Churchill",
           "verificato": true,
           "tipo": "epoca"
@@ -1241,7 +1241,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice britannica.",
+          "testo": "Alla cerimonia dei Premi Oscar 2013 si è aggiudicata la statuetta per la migliore canzone con Skyfall, tratta dall'omonimo film.",
           "fonte": "https://it.wikipedia.org/wiki/Adele_(cantante)",
           "verificato": true,
           "tipo": "epoca"
@@ -1278,7 +1278,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantante, showman, attore, regista.",
+          "testo": "Tra i suoi successi più noti figurano 24mila baci, Prisencolinensinainciusol e Il ragazzo della via Gluck, quest'ultima celebre per la sua denuncia socio-ambientalista.",
           "fonte": "https://it.wikipedia.org/wiki/Adriano_Celentano",
           "verificato": true,
           "tipo": "epoca"
@@ -1315,7 +1315,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantante e tenore italiano.",
+          "testo": "Nel 1994 vince il Festival di Sanremo nella categoria Nuove Proposte con Il mare calmo della sera, scritto dallo stesso Zucchero e da Gloria Nuti.",
           "fonte": "https://it.wikipedia.org/wiki/Andrea_Bocelli",
           "verificato": true,
           "tipo": "epoca"
@@ -1352,7 +1352,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Duemila: una cantautrice italiana.",
+          "testo": "Nel febbraio 2024 ha gareggiato alla 74ª edizione del Festival di Sanremo con il brano La noia.",
           "fonte": "https://it.wikipedia.org/wiki/Angelina_Mango",
           "verificato": true,
           "tipo": "epoca"
@@ -1426,7 +1426,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice, attrice, produttrice discografica e imprenditrice statunitense.",
+          "testo": "È considerata una delle artiste pop di maggiore successo della sua epoca con più di 100 milioni di dischi a livello globale.",
           "fonte": "https://it.wikipedia.org/wiki/Ariana_Grande",
           "verificato": true,
           "tipo": "epoca"
@@ -1463,7 +1463,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice, attrice, produttrice discografica.",
+          "testo": "Nel 2019 prende parte al remake live-action del campione d'incassi Il re leone, curando la colonna sonora The Lion King: The Gift.",
           "fonte": "https://it.wikipedia.org/wiki/Beyonc%C3%A9",
           "verificato": true,
           "tipo": "epoca"
@@ -1537,7 +1537,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Duemila: una cantautrice statunitense.",
+          "testo": "Nel 2020 è risultata essere la più giovane tra le cento celebrità presente nella classifica annuale di Forbes, con un fatturato pari a 53 milioni di dollari.",
           "fonte": "https://it.wikipedia.org/wiki/Billie_Eilish",
           "verificato": true,
           "tipo": "epoca"
@@ -1574,7 +1574,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Duemila: un cantautore e rapper italiano.",
+          "testo": "Nel novembre 2021 viene estratto come singolo radiofonico Finché non mi seppelliscono.",
           "fonte": "https://it.wikipedia.org/wiki/Blanco_(cantante)",
           "verificato": true,
           "tipo": "epoca"
@@ -1611,7 +1611,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore statunitense.",
+          "testo": "Il 13 ottobre 2016, gli è stato conferito il Premio Nobel per la letteratura.",
           "fonte": "https://it.wikipedia.org/wiki/Bob_Dylan",
           "verificato": true,
           "tipo": "epoca"
@@ -1648,7 +1648,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore e chitarrista statunitense.",
+          "testo": "In più di quarant'anni di carriera ha venduto più di 65 milioni di dischi nel suo paese e, secondo alcune stime, circa 120 milioni nel mondo.",
           "fonte": "https://it.wikipedia.org/wiki/Bruce_Springsteen",
           "verificato": true,
           "tipo": "epoca"
@@ -1685,7 +1685,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore e produttore discografico statunitense di origini portoricane e filippine.",
+          "testo": "Nel 2021, insieme ad Anderson Paak, ha inoltre fondato i Silk Sonic, dei quali è il cantante.",
           "fonte": "https://it.wikipedia.org/wiki/Bruno_Mars",
           "verificato": true,
           "tipo": "epoca"
@@ -1722,7 +1722,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore, musicista e compositore italiano.",
+          "testo": "Nell'estate del 1998 è il primo artista al mondo ad esibirsi in concerto sulla nave Amerigo Vespucci in occasione dell'Expo 1998.",
           "fonte": "https://it.wikipedia.org/wiki/Claudio_Baglioni",
           "verificato": true,
           "tipo": "epoca"
@@ -1759,7 +1759,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore, polistrumentista e attore britannico.",
+          "testo": "Significative e proficue furono le sue collaborazioni con Tony Visconti e Brian Eno, con i quali instaurò anche solide e durature amicizie.",
           "fonte": "https://it.wikipedia.org/wiki/David_Bowie",
           "verificato": true,
           "tipo": "epoca"
@@ -1796,7 +1796,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantante e compositrice britannica di etnia kosovaro-albanese.",
+          "testo": "Formatasi culturalmente e musicalmente tra Londra e Priština, si fece conoscere intorno ai 14 anni con cover di brani noti diffuse tramite YouTube.",
           "fonte": "https://it.wikipedia.org/wiki/Dua_Lipa",
           "verificato": true,
           "tipo": "epoca"
@@ -1833,7 +1833,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore britannico.",
+          "testo": "Nell'aprile 2017 è stato invece inserito dal settimanale Time fra le 100 personalità più influenti del pianeta.",
           "fonte": "https://it.wikipedia.org/wiki/Ed_Sheeran",
           "verificato": true,
           "tipo": "epoca"
@@ -1870,14 +1870,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice e produttrice discografica italiana.",
+          "testo": "Nel corso della sua carriera ha avviato anche progetti in qualità di regista di videoclip, attrice teatrale, fotografa, scrittrice e doppiatrice.",
           "fonte": "https://it.wikipedia.org/wiki/Elisa_(cantante_1977)",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha cantato anche in spagnolo , francese , sloveno , curdo e sardo , oltre che in italiano.",
+          "testo": "Ha cantato anche in spagnolo, francese, sloveno, curdo e sardo, oltre che in italiano.",
           "fonte": "https://it.wikipedia.org/wiki/Elisa_(cantante_1977)",
           "verificato": true,
           "tipo": "carriera"
@@ -1944,7 +1944,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantante, compositore e pianista britannico.",
+          "testo": "Con la sua intensa attività musicale ha infatti contribuito notevolmente alla diffusione del piano rock e negli anni settanta è stato tra i principali esponenti del movimento.",
           "fonte": "https://it.wikipedia.org/wiki/Elton_John",
           "verificato": true,
           "tipo": "epoca"
@@ -2018,7 +2018,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore, musicista e produttore discografico italiano.",
+          "testo": "Durante l'estate del 1999 partecipa ad alcuni festival in Germania.",
           "fonte": "https://it.wikipedia.org/wiki/Eros_Ramazzotti",
           "verificato": true,
           "tipo": "epoca"
@@ -2092,7 +2092,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice e attrice italiana, classe 1954.",
+          "testo": "Nel 1992 ha ricevuto il Telegatto di TV Sorrisi e Canzoni alla manifestazione Vota la voce.",
           "fonte": "https://it.wikipedia.org/wiki/Fiorella_Mannoia",
           "verificato": true,
           "tipo": "epoca"
@@ -2129,7 +2129,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore e compositore britannico di origini parsi.",
+          "testo": "Nel 1970, insieme al chitarrista Brian May e al batterista Roger Taylor, fondò i Queen, ai quali un anno più tardi si aggiunse il bassista John Deacon.",
           "fonte": "https://it.wikipedia.org/wiki/Freddie_Mercury",
           "verificato": true,
           "tipo": "epoca"
@@ -2166,14 +2166,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un rapper e cantautore italiano di origini tunisine.",
+          "testo": "Nel 2023 ha preso parte ai brani Alo Alo di Noizy e Tiffany di Baby Gang, oltre al singolo Puta di Sixpm e Guè.",
           "fonte": "https://it.wikipedia.org/wiki/Ghali",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Nel 2011 ha fondato i Troupe D'Elite, gruppo nel quale erano presenti anche il rapper Er Nyah , la cantante Maite e il produttore Fonzie .",
+          "testo": "Nel 2011 ha fondato i Troupe D'Elite, gruppo nel quale erano presenti anche il rapper Er Nyah, la cantante Maite e il produttore Fonzie.",
           "fonte": "https://it.wikipedia.org/wiki/Ghali",
           "verificato": true,
           "tipo": "carriera"
@@ -2210,7 +2210,7 @@
         },
         {
           "livello": "specifico",
-          "testo": "Nelle tematiche trattate si avverte una forte componente femminista , motivo per cui viene infatti invitata a molti festival organizzati dal movimento.",
+          "testo": "Nelle tematiche trattate si avverte una forte componente femminista, motivo per cui viene infatti invitata a molti festival organizzati dal movimento.",
           "fonte": "https://it.wikipedia.org/wiki/Gianna_Nannini",
           "verificato": true,
           "tipo": "carriera"
@@ -2240,7 +2240,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice, produttrice discografica e conduttrice televisiva italiana.",
+          "testo": "Nel 2025 ha ottenuto la candidatura al David di Donatello per la migliore canzone originale con il brano Diamanti, tratto dal film omonimo di Ferzan Özpetek.",
           "fonte": "https://it.wikipedia.org/wiki/Giorgia_(cantante_1971)",
           "verificato": true,
           "tipo": "epoca"
@@ -2277,7 +2277,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore e attore britannico.",
+          "testo": "Come artista solista è stato riconosciuto con tre Grammy Award, sei BRIT Award, quattro MTV Video Music Awards e tre MTV Europe Music Awards.",
           "fonte": "https://it.wikipedia.org/wiki/Harry_Styles",
           "verificato": true,
           "tipo": "epoca"
@@ -2314,7 +2314,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore, rapper e disc jockey italiano.",
+          "testo": "Nel 2017 ha ricevuto una seconda candidatura per il brano L'estate addosso, tratto dall'omonimo film sempre di Muccino.",
           "fonte": "https://it.wikipedia.org/wiki/Jovanotti",
           "verificato": true,
           "tipo": "epoca"
@@ -2351,7 +2351,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore canadese.",
+          "testo": "One Time, il suo primo singolo, fu pubblicato a livello mondiale sempre nel 2009 e raggiunse la top ten in Canada e in altri trenta paesi.",
           "fonte": "https://it.wikipedia.org/wiki/Justin_Bieber",
           "verificato": true,
           "tipo": "epoca"
@@ -2388,7 +2388,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice e personaggio televisivo statunitense.",
+          "testo": "Nel 2017 pubblica Witness, promosso dai singoli Chained to the Rhythm, Bon appétit e Swish Swish.",
           "fonte": "https://it.wikipedia.org/wiki/Katy_Perry",
           "verificato": true,
           "tipo": "epoca"
@@ -2425,14 +2425,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice, compositrice e attrice statunitense.",
+          "testo": "Il successivo Born This Way ha raggiunto il primo posto in oltre venti Paesi, stabilendo storici record di vendita digitali.",
           "fonte": "https://it.wikipedia.org/wiki/Lady_Gaga",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Nel 2008 debutta con l'album The Fame, trainato dalle hit mondiali Just Dance e Poker Face, a cui ha fatto seguito l'EP The Fame Monster , contenente il successo Bad Romance.",
+          "testo": "Nel 2008 debutta con l'album The Fame, trainato dalle hit mondiali Just Dance e Poker Face, a cui ha fatto seguito l'EP The Fame Monster, contenente il successo Bad Romance.",
           "fonte": "https://it.wikipedia.org/wiki/Lady_Gaga",
           "verificato": true,
           "tipo": "carriera"
@@ -2462,7 +2462,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice statunitense.",
+          "testo": "Grazie a quest'album la cantante ha ricevuto la sua prima candidatura nella categoria di album dell'anno nell'ambito dei Grammy Awards 2020.",
           "fonte": "https://it.wikipedia.org/wiki/Lana_Del_Rey",
           "verificato": true,
           "tipo": "epoca"
@@ -2506,7 +2506,7 @@
         },
         {
           "livello": "specifico",
-          "testo": "Ha ricevuto numerosi premi e riconoscimenti tra i più importanti a livello internazionale: un Grammy Award , sei Latin Grammy Awards .",
+          "testo": "Ha ricevuto numerosi premi e riconoscimenti tra i più importanti a livello internazionale: un Grammy Award, sei Latin Grammy Awards.",
           "fonte": "https://it.wikipedia.org/wiki/Laura_Pausini",
           "verificato": true,
           "tipo": "carriera"
@@ -2536,7 +2536,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore, regista, scrittore, sceneggiatore.",
+          "testo": "Per dodici anni, dal 2005 al 2017, ha anche detenuto il primato europeo di spettatori paganti al concerto di un singolo artista.",
           "fonte": "https://it.wikipedia.org/wiki/Luciano_Ligabue",
           "verificato": true,
           "tipo": "epoca"
@@ -2573,7 +2573,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore, compositore, polistrumentista.",
+          "testo": "Alcune sue canzoni raggiunsero una vasta notorietà anche all'estero.",
           "fonte": "https://it.wikipedia.org/wiki/Lucio_Dalla",
           "verificato": true,
           "tipo": "epoca"
@@ -2610,7 +2610,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice, produttrice discografica e attrice statunitense.",
+          "testo": "Insieme a Whitney Houston, è la cantante con più dischi venduti negli anni ottanta, con 355 settimane nella Billboard Hot 100 e 21 hit certificate.",
           "fonte": "https://it.wikipedia.org/wiki/Madonna_(cantante)",
           "verificato": true,
           "tipo": "epoca"
@@ -2647,7 +2647,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore e paroliere italiano.",
+          "testo": "Al 2021 e al 2024 risalgono la pubblicazione rispettivamente del secondo e terzo album Ghettolimpo e Nei letti degli altri.",
           "fonte": "https://it.wikipedia.org/wiki/Mahmood",
           "verificato": true,
           "tipo": "epoca"
@@ -2758,7 +2758,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore, compositore, ballerino.",
+          "testo": "A partire dall'album Thriller, nel 1982, iniziò a co-produrre i suoi album e singoli, assieme al produttore Quincy Jones.",
           "fonte": "https://it.wikipedia.org/wiki/Michael_Jackson",
           "verificato": true,
           "tipo": "epoca"
@@ -2802,7 +2802,7 @@
         },
         {
           "livello": "specifico",
-          "testo": "Nel 2008 è la volta del suo secondo album da solista, Breakout e gira il film Hannah Montana: The Movie .",
+          "testo": "Nel 2008 è la volta del suo secondo album da solista, Breakout e gira il film Hannah Montana: The Movie.",
           "fonte": "https://it.wikipedia.org/wiki/Miley_Cyrus",
           "verificato": true,
           "tipo": "carriera"
@@ -2832,7 +2832,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantante, produttrice discografica.",
+          "testo": "Possiede una voce caratterizzata da grande ampiezza ed estensione, nonché da notevoli potenza e duttilità, sostenute da una tecnica saldissima.",
           "fonte": "https://it.wikipedia.org/wiki/Mina_(cantante)",
           "verificato": true,
           "tipo": "epoca"
@@ -2869,7 +2869,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Duemila: una cantautrice e attrice statunitense di origini filippine.",
+          "testo": "Nel 2019 è stata invece scelta per il ruolo di Nini Salazar-Roberts nella serie targata Disney+ intitolata High School Musical: The Musical - La serie.",
           "fonte": "https://it.wikipedia.org/wiki/Olivia_Rodrigo",
           "verificato": true,
           "tipo": "epoca"
@@ -2943,7 +2943,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantante, imprenditrice, attrice e diplomatica barbadiana.",
+          "testo": "Figura preminente nella cultura popolare contemporanea, è stata inserita dal Time all'interno della sua lista delle cento persone più influenti al mondo nel 2012 e nel 2018.",
           "fonte": "https://it.wikipedia.org/wiki/Rihanna",
           "verificato": true,
           "tipo": "epoca"
@@ -2980,7 +2980,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice, produttrice discografica e attrice spagnola.",
+          "testo": "La consacrazione commerciale avviene a partire dal 2019 con la pubblicazione dei fortunati singoli reggaeton Con altura e Yo x ti, tú x mí.",
           "fonte": "https://it.wikipedia.org/wiki/Rosal%C3%ADa_(cantante)",
           "verificato": true,
           "tipo": "epoca"
@@ -3024,7 +3024,7 @@
         },
         {
           "livello": "specifico",
-          "testo": "Entrata a far parte della Island Records nel 2021, pubblicando il suo quinto album, Emails I Can't Send , che include i singoli multi-platino Nonsense e Feather.",
+          "testo": "Entrata a far parte della Island Records nel 2021, pubblicando il suo quinto album, Emails I Can't Send, che include i singoli multi-platino Nonsense e Feather.",
           "fonte": "https://it.wikipedia.org/wiki/Sabrina_Carpenter",
           "verificato": true,
           "tipo": "carriera"
@@ -3054,7 +3054,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un rapper, cantautore e produttore discografico italiano.",
+          "testo": "Verso la fine del 2014 ha curato la regia del video del singolo Sabato di Jovanotti insieme agli YouNuts!.",
           "fonte": "https://it.wikipedia.org/wiki/Salmo_(rapper)",
           "verificato": true,
           "tipo": "epoca"
@@ -3091,7 +3091,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice, cantante, imprenditrice e produttrice televisiva statunitense.",
+          "testo": "Dal 2007 al 2012 ha interpretato il ruolo della protagonista Alex Russo nella serie I maghi di Waverly.",
           "fonte": "https://it.wikipedia.org/wiki/Selena_Gomez",
           "verificato": true,
           "tipo": "epoca"
@@ -3128,7 +3128,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un rapper italiano.",
+          "testo": "Nel 2020 è risultato essere l'artista ad aver venduto più dischi in Italia nel decennio 2010-2019, con più di 4,2 milioni di copie tra album e singoli digitali.",
           "fonte": "https://it.wikipedia.org/wiki/Sfera_Ebbasta",
           "verificato": true,
           "tipo": "epoca"
@@ -3165,7 +3165,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice, ballerina, produttrice discografica e attrice colombiana con cittadinanza statunitense.",
+          "testo": "Il successo internazionale è arrivato nel 2001 con l'album Laundry Service, sostenuto dal singolo Whenever, Wherever.",
           "fonte": "https://it.wikipedia.org/wiki/Shakira",
           "verificato": true,
           "tipo": "epoca"
@@ -3239,7 +3239,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una cantautrice, produttrice discografica.",
+          "testo": "È stata l'artista più ascoltata sia nel 2023, con oltre 29 miliardi di riproduzioni, che nel 2024, con oltre 26 miliardi di riproduzioni.",
           "fonte": "https://it.wikipedia.org/wiki/Taylor_Swift",
           "verificato": true,
           "tipo": "epoca"
@@ -3276,7 +3276,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cantautore, produttore discografico e attore canadese.",
+          "testo": "Nel 2023 anche i brani Can't Feel My Face e Blinding Lights hanno raggiunto tale traguardo, facendolo entrare nel Guinness dei primati.",
           "fonte": "https://it.wikipedia.org/wiki/The_Weeknd",
           "verificato": true,
           "tipo": "epoca"
@@ -3394,7 +3394,7 @@
         },
         {
           "livello": "specifico",
-          "testo": "Dal 1977 ha pubblicato 37 album, di cui 18 in studio, 13 dal vivo e 6 raccolte ufficiali , e 192 canzoni, oltre ad aver scritto numerosi testi e musiche per altri interpreti.",
+          "testo": "Dal 1977 ha pubblicato 37 album, di cui 18 in studio, 13 dal vivo e 6 raccolte ufficiali, e 192 canzoni, oltre ad aver scritto numerosi testi e musiche per altri interpreti.",
           "fonte": "https://it.wikipedia.org/wiki/Vasco_Rossi",
           "verificato": true,
           "tipo": "carriera"
@@ -3461,7 +3461,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore statunitense.",
+          "testo": "Dagli anni sessanta rappresentò inoltre opere di Bertolt Brecht, Eugene O'Neill, Oscar Wilde e David Mamet.",
           "fonte": "https://it.wikipedia.org/wiki/Al_Pacino",
           "verificato": true,
           "tipo": "epoca"
@@ -3498,7 +3498,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore italiano.",
+          "testo": "Nell'ottobre 2017 è protagonista di Suburra - La serie, prodotta da Netflix e prequel dell'omonimo film del 2015, tornando ad interpretare il ruolo di Aureliano Adami.",
           "fonte": "https://it.wikipedia.org/wiki/Alessandro_Borghi_(attore)",
           "verificato": true,
           "tipo": "epoca"
@@ -3535,7 +3535,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice e modella cubana naturalizzata spagnola.",
+          "testo": "Per Knives Out ha ricevuto la sua prima candidatura al Golden Globe.",
           "fonte": "https://it.wikipedia.org/wiki/Ana_de_Armas",
           "verificato": true,
           "tipo": "epoca"
@@ -3572,14 +3572,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice, produttrice cinematografica.",
+          "testo": "Nel 2009 ha ricevuto una seconda candidatura agli Oscar alla miglior attrice per la sua interpretazione in Changeling.",
           "fonte": "https://it.wikipedia.org/wiki/Angelina_Jolie",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha raggiunto notorietà internazionale interpretando l'eroina dei videogiochi Lara Croft nei film Lara Croft: Tomb Raider e Lara Croft: Tomb Raider - La culla della vita .",
+          "testo": "Ha raggiunto notorietà internazionale interpretando l'eroina dei videogiochi Lara Croft nei film Lara Croft: Tomb Raider e Lara Croft: Tomb Raider - La culla della vita.",
           "fonte": "https://it.wikipedia.org/wiki/Angelina_Jolie",
           "verificato": true,
           "tipo": "carriera"
@@ -3609,7 +3609,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice ed ex modella statunitense con cittadinanza britannica.",
+          "testo": "Nel 2016 ha recitato nel film di fantascienza Morgan.",
           "fonte": "https://it.wikipedia.org/wiki/Anya_Taylor-Joy",
           "verificato": true,
           "tipo": "epoca"
@@ -3683,7 +3683,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice e produttrice cinematografica australiana con cittadinanza statunitense.",
+          "testo": "Nel 2020 è stata presidente della giuria del Festival del Cinema di Venezia.",
           "fonte": "https://it.wikipedia.org/wiki/Cate_Blanchett",
           "verificato": true,
           "tipo": "epoca"
@@ -3720,7 +3720,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un comico, sceneggiatore, attore, imitatore e cantante italiano.",
+          "testo": "Nel maggio 2009 iniziano le riprese, effettuate tra Milano e Polignano a Mare, del film che prese poi il titolo di Cado dalle nubi.",
           "fonte": "https://it.wikipedia.org/wiki/Checco_Zalone",
           "verificato": true,
           "tipo": "epoca"
@@ -3757,7 +3757,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore australiano, noto al grande pubblico per aver interpretato il ruolo di Thor nei film del Marvel.",
+          "testo": "Nel 2009 recita nel primo film della Kelvin Timeline, reboot della saga di Star Trek, per opera di J.J Abrams.",
           "fonte": "https://it.wikipedia.org/wiki/Chris_Hemsworth",
           "verificato": true,
           "tipo": "epoca"
@@ -3794,7 +3794,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore e produttore cinematografico irlandese.",
+          "testo": "Nel 2020 The Irish Times lo ha nominato uno dei più grandi attori cinematografici irlandesi.",
           "fonte": "https://it.wikipedia.org/wiki/Cillian_Murphy",
           "verificato": true,
           "tipo": "epoca"
@@ -3905,7 +3905,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore e regista italiano, attivo in campo teatrale.",
+          "testo": "Per l'interpretazione del pittore Antonio Ligabue nel film Volevo nascondermi ha ricevuto anche l'Orso d'argento per il miglior attore al Festival di Berlino 2020.",
           "fonte": "https://it.wikipedia.org/wiki/Elio_Germano",
           "verificato": true,
           "tipo": "epoca"
@@ -3942,14 +3942,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice statunitense, vincitrice di due Premi Oscar.",
+          "testo": "Per i quali si è aggiudicata il suo primo e secondo Premio Oscar alla miglior attrice.",
           "fonte": "https://it.wikipedia.org/wiki/Emma_Stone",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha inoltre recitato sul piccolo schermo nella miniserie Maniac e nella serie televisiva The Curse .",
+          "testo": "Ha inoltre recitato sul piccolo schermo nella miniserie Maniac e nella serie televisiva The Curse.",
           "fonte": "https://it.wikipedia.org/wiki/Emma_Stone",
           "verificato": true,
           "tipo": "carriera"
@@ -3979,7 +3979,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice e attivista britannica.",
+          "testo": "Nel 2012 è protagonista assieme a Logan Lerman di Noi siamo infinito, pellicola basata sul romanzo Ragazzo da parete.",
           "fonte": "https://it.wikipedia.org/wiki/Emma_Watson",
           "verificato": true,
           "tipo": "epoca"
@@ -4016,14 +4016,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice britannica.",
+          "testo": "Nel 2018 ottiene la sua prima candidatura ai British Academy Film Awards nella sezione miglior stella emergente.",
           "fonte": "https://it.wikipedia.org/wiki/Florence_Pugh",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha ottenuto il riconoscimento pubblico per i suoi ruoli nei film Lady Macbeth , Una famiglia al tappeto , Midsommar - Il villaggio dei dannati e Don't Worry Darling .",
+          "testo": "Ha ottenuto il riconoscimento pubblico per i suoi ruoli nei film Lady Macbeth, Una famiglia al tappeto, Midsommar - Il villaggio dei dannati e Don't Worry Darling.",
           "fonte": "https://it.wikipedia.org/wiki/Florence_Pugh",
           "verificato": true,
           "tipo": "carriera"
@@ -4053,7 +4053,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore spagnolo.",
+          "testo": "Nel 2017 veste i panni del boss Pablo Escobar nel film Escobar - Il fascino del male, diretto da Fernando León de Aranoa e in cui recita accanto a Penélope Cruz.",
           "fonte": "https://it.wikipedia.org/wiki/Javier_Bardem",
           "verificato": true,
           "tipo": "epoca"
@@ -4090,14 +4090,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Duemila: un'attrice statunitense.",
+          "testo": "Ha inoltre doppiato il personaggio di Brooklynn nella serie animata Jurassic World - Nuove avventure.",
           "fonte": "https://it.wikipedia.org/wiki/Jenna_Ortega",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "È nota per aver interpretato Harley Diaz nella serie Disney Channel Harley in mezzo , Ellie Alves nella serie You e Tara Carpenter nei film horror Scream e Scream VI .",
+          "testo": "È nota per aver interpretato Harley Diaz nella serie Disney Channel Harley in mezzo, Ellie Alves nella serie You e Tara Carpenter nei film horror Scream e Scream VI.",
           "fonte": "https://it.wikipedia.org/wiki/Jenna_Ortega",
           "verificato": true,
           "tipo": "carriera"
@@ -4164,7 +4164,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice e produttrice cinematografica statunitense.",
+          "testo": "La sua quota per il 1990 di Pretty Woman è stata di $ 300.000.",
           "fonte": "https://it.wikipedia.org/wiki/Julia_Roberts",
           "verificato": true,
           "tipo": "epoca"
@@ -4201,7 +4201,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore, produttore cinematografico e ambientalista statunitense.",
+          "testo": "Nel 2016 ha vinto l'Oscar come miglior attore per la sua interpretazione di Hugh Glass in Revenant - Redivivo di Alejandro Iñárritu.",
           "fonte": "https://it.wikipedia.org/wiki/Leonardo_DiCaprio",
           "verificato": true,
           "tipo": "epoca"
@@ -4238,7 +4238,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore italiano, vincitore di un David di Donatello.",
+          "testo": "Nel 2021 incarna il re del crimine, nato dalla penna delle sorelle Angela e Luciana Giussani, nel film Diabolik, diretto dai Manetti Bros.",
           "fonte": "https://it.wikipedia.org/wiki/Luca_Marinelli",
           "verificato": true,
           "tipo": "epoca"
@@ -4275,14 +4275,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice, produttrice cinematografica e televisiva australiana.",
+          "testo": "Nel 2013 ha ricevuto l'attenzione internazionale con il ruolo di Naomi Lapaglia nel film biografico The Wolf of Wall Street di Martin Scorsese.",
           "fonte": "https://it.wikipedia.org/wiki/Margot_Robbie",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha iniziato la sua carriera apparendo in film indipendenti australiani, venendo in seguito lanciata nella soap opera Neighbours .",
+          "testo": "Ha iniziato la sua carriera apparendo in film indipendenti australiani, venendo in seguito lanciata nella soap opera Neighbours.",
           "fonte": "https://it.wikipedia.org/wiki/Margot_Robbie",
           "verificato": true,
           "tipo": "carriera"
@@ -4349,7 +4349,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Duemila: un'attrice britannica.",
+          "testo": "Nel 2018 la rivista la inserisce fra le cento persone più influenti del mondo.",
           "fonte": "https://it.wikipedia.org/wiki/Millie_Bobby_Brown",
           "verificato": true,
           "tipo": "epoca"
@@ -4386,7 +4386,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice, conduttrice televisiva ed ex modella italiana.",
+          "testo": "Divenuta popolare con la vittoria del noto concorso di bellezza, si è rapidamente affermata come conduttrice televisiva, intraprendendo poi la carriera di attrice.",
           "fonte": "https://it.wikipedia.org/wiki/Miriam_Leone",
           "verificato": true,
           "tipo": "epoca"
@@ -4423,7 +4423,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice ed ex modella italiana.",
+          "testo": "Nel 2004 diventa la prima personalità non francese scelta per attivare l'illuminazione degli Champs Élysees nella tradizionale cerimonia natalizia.",
           "fonte": "https://it.wikipedia.org/wiki/Monica_Bellucci",
           "verificato": true,
           "tipo": "epoca"
@@ -4460,7 +4460,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice, produttrice cinematografica e produttrice televisiva australiana con cittadinanza statunitense.",
+          "testo": "Nel 2006 è stata insignita del titolo di Compagno dell'Ordine dell'Australia.",
           "fonte": "https://it.wikipedia.org/wiki/Nicole_Kidman",
           "verificato": true,
           "tipo": "epoca"
@@ -4497,7 +4497,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice, comica, sceneggiatrice e regista italiana.",
+          "testo": "Negli anni Novanta lavora a teatro e in televisione, si afferma come comica e dai primi anni 2000 anche come attrice cinematografica.",
           "fonte": "https://it.wikipedia.org/wiki/Paola_Cortellesi",
           "verificato": true,
           "tipo": "epoca"
@@ -4534,7 +4534,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore irlandese.",
+          "testo": "Nel 2022 recita in due film in concorso al Festival di Cannes, Aftersun e Creature di Dio, ed interpreta il co-protagonista Aiden nel film Carmen.",
           "fonte": "https://it.wikipedia.org/wiki/Paul_Mescal",
           "verificato": true,
           "tipo": "epoca"
@@ -4571,14 +4571,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore cileno naturalizzato statunitense.",
+          "testo": "Ha inoltre ricevuto altre tre candidature agli Emmy.",
           "fonte": "https://it.wikipedia.org/wiki/Pedro_Pascal",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "È noto per aver interpretato Oberyn Martell nell'acclamata serie televisiva Il Trono di Spade , Javier F.",
+          "testo": "È noto per aver interpretato Oberyn Martell nell'acclamata serie televisiva Il Trono di Spade, Javier F.",
           "fonte": "https://it.wikipedia.org/wiki/Pedro_Pascal",
           "verificato": true,
           "tipo": "carriera"
@@ -4608,14 +4608,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice e modella spagnola.",
+          "testo": "Nel 2001 ha ricevuto l'attenzione internazionale per i suoi ruoli nei film Blow, Il mandolino del capitano Corelli e Vanilla Sky.",
           "fonte": "https://it.wikipedia.org/wiki/Pen%C3%A9lope_Cruz",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha debuttato sul grande schermo a 17 anni con la pellicola spagnola Prosciutto prosciutto , a cui seguono Apri gli occhi e La niña dei tuoi sogni .",
+          "testo": "Ha debuttato sul grande schermo a 17 anni con la pellicola spagnola Prosciutto prosciutto, a cui seguono Apri gli occhi e La niña dei tuoi sogni.",
           "fonte": "https://it.wikipedia.org/wiki/Pen%C3%A9lope_Cruz",
           "verificato": true,
           "tipo": "carriera"
@@ -4645,7 +4645,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore, produttore cinematografico e regista teatrale italiano.",
+          "testo": "Nel 2013 torna a lavorare con Ron Howard in Rush, pellicola incentrata sulla Formula 1 degli anni settanta, impersonando Clay Regazzoni.",
           "fonte": "https://it.wikipedia.org/wiki/Pierfrancesco_Favino",
           "verificato": true,
           "tipo": "epoca"
@@ -4682,14 +4682,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore e produttore cinematografico statunitense con cittadinanza italiana.",
+          "testo": "Nel 2002 ha fondato il Tribeca Film Festival con Jane Rosenthal.",
           "fonte": "https://it.wikipedia.org/wiki/Robert_De_Niro",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha inoltre sperimentato la regia, dirigendosi nei film Bronx e The Good Shepherd - L'ombra del potere .",
+          "testo": "Ha inoltre sperimentato la regia, dirigendosi nei film Bronx e The Good Shepherd - L'ombra del potere.",
           "fonte": "https://it.wikipedia.org/wiki/Robert_De_Niro",
           "verificato": true,
           "tipo": "carriera"
@@ -4719,14 +4719,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore britannico.",
+          "testo": "Ha infatti recitato, fra gli altri film, in Cosmopolis e in Maps to the Stars, entrambi diretti da David Cronenberg.",
           "fonte": "https://it.wikipedia.org/wiki/Robert_Pattinson",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha iniziato la sua carriera cinematografica interpretando Cedric Diggory nel film Harry Potter e il calice di fuoco .",
+          "testo": "Ha iniziato la sua carriera cinematografica interpretando Cedric Diggory nel film Harry Potter e il calice di fuoco.",
           "fonte": "https://it.wikipedia.org/wiki/Robert_Pattinson",
           "verificato": true,
           "tipo": "carriera"
@@ -4756,14 +4756,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore, comico, cabarettista, regista.",
+          "testo": "Nel 2021 ha ricevuto alla Mostra del cinema di Venezia Il Leone d'oro alla carriera.",
           "fonte": "https://it.wikipedia.org/wiki/Roberto_Benigni",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "È stato l'unico interprete maschile italiano a ricevere il Premio Oscar al miglior attore recitando nel ruolo principale in un film in lingua straniera .",
+          "testo": "È stato l'unico interprete maschile italiano a ricevere il Premio Oscar al miglior attore recitando nel ruolo principale in un film in lingua straniera.",
           "fonte": "https://it.wikipedia.org/wiki/Roberto_Benigni",
           "verificato": true,
           "tipo": "carriera"
@@ -4793,7 +4793,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore e produttore cinematografico canadese.",
+          "testo": "Nel 2006 riceve le lodi dalla critica sua interpretazione in Half Nelson, per il quale è stato candidato al Premio Oscar al miglior attore.",
           "fonte": "https://it.wikipedia.org/wiki/Ryan_Gosling",
           "verificato": true,
           "tipo": "epoca"
@@ -4867,7 +4867,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice, produttrice televisiva e modella colombiana naturalizzata statunitense.",
+          "testo": "Nel 2005 ha fatto parte del cast del film Four Brothers - Quattro fratelli per la regia di John Singleton.",
           "fonte": "https://it.wikipedia.org/wiki/Sof%C3%ADa_Vergara",
           "verificato": true,
           "tipo": "epoca"
@@ -4904,7 +4904,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice italiana con cittadinanza francese.",
+          "testo": "Nel 1999 l'American Film Institute l'ha classificata al ventunesimo posto fra le maggiori attrici del cinema statunitense.",
           "fonte": "https://it.wikipedia.org/wiki/Sophia_Loren",
           "verificato": true,
           "tipo": "epoca"
@@ -4978,7 +4978,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore statunitense con cittadinanza francese.",
+          "testo": "Nel 2019 ha collaborato con Woody Allen in Un giorno di pioggia a New York e nuovamente con Greta Gerwig in Piccole Donne.",
           "fonte": "https://it.wikipedia.org/wiki/Timoth%C3%A9e_Chalamet",
           "verificato": true,
           "tipo": "epoca"
@@ -5052,7 +5052,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore, regista, sceneggiatore, produttore cinematografico e televisivo statunitense.",
+          "testo": "Tra gli incarichi dal lui svolti c'è, a partire dal 2005, quello di vicepresidente dell'Academy, la società che ogni anno assegna i premi Oscar.",
           "fonte": "https://it.wikipedia.org/wiki/Tom_Hanks",
           "verificato": true,
           "tipo": "epoca"
@@ -5089,7 +5089,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore britannico, classe 1996.",
+          "testo": "Nel 2017 ha ricevuto il Premio BAFTA alla miglior stella emergente, vincendo il Saturn Award per il miglior attore emergente per il film Captain America: Civil War.",
           "fonte": "https://it.wikipedia.org/wiki/Tom_Holland_(attore)",
           "verificato": true,
           "tipo": "epoca"
@@ -5126,7 +5126,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un attore e regista teatrale italiano.",
+          "testo": "Nel 2020 il quotidiano The New York Times lo ha inserito nella lista dei migliori attori del secolo.",
           "fonte": "https://it.wikipedia.org/wiki/Toni_Servillo",
           "verificato": true,
           "tipo": "epoca"
@@ -5163,7 +5163,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'attrice, regista ed ex modella italiana.",
+          "testo": "Nel 2013 ha esordito nella regia cinematografica con il film Miele, presentato al Festival di Cannes 2013 nella sezione Un Certain Regard.",
           "fonte": "https://it.wikipedia.org/wiki/Valeria_Golino",
           "verificato": true,
           "tipo": "epoca"
@@ -5274,7 +5274,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'imprenditrice e blogger italiana.",
+          "testo": "Nel 2020 partecipa al singolo Non mi basta più della rapper Baby K.",
           "fonte": "https://it.wikipedia.org/wiki/Chiara_Ferragni",
           "verificato": true,
           "tipo": "epoca"
@@ -5311,7 +5311,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una ballerina, insegnante di danza classica e direttrice artistica italiana.",
+          "testo": "Nel 2007 esordisce come attrice nel film Il 7 e l'8 di Ficarra e Picone.",
           "fonte": "https://it.wikipedia.org/wiki/Eleonora_Abbagnato",
           "verificato": true,
           "tipo": "epoca"
@@ -5348,7 +5348,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una comica, attrice, conduttrice radiofonica.",
+          "testo": "Nel 2019 appare nella serie tv Romolo + Giuly: La guerra mondiale italiana, in cui interpreta Dio.",
           "fonte": "https://it.wikipedia.org/wiki/Luciana_Littizzetto",
           "verificato": true,
           "tipo": "epoca"
@@ -5385,7 +5385,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ballerino italiano.",
+          "testo": "Nel 1995 consegue il Premio Danza e Danza e il Premio Positano Léonide Massine.",
           "fonte": "https://it.wikipedia.org/wiki/Roberto_Bolle",
           "verificato": true,
           "tipo": "epoca"
@@ -5422,7 +5422,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una comica, imitatrice e attrice italiana.",
+          "testo": "Nel 2019 il direttore artistico Claudio Baglioni la sceglie come conduttrice del Festival di Sanremo, insieme a Claudio Bisio.",
           "fonte": "https://it.wikipedia.org/wiki/Virginia_Raffaele",
           "verificato": true,
           "tipo": "epoca"
@@ -5459,7 +5459,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex sciatore alpino italiano.",
+          "testo": "Si aggiudicò inoltre due ori iridati, in slalom gigante e in slalom speciale, a Sierra Nevada 1996.",
           "fonte": "https://it.wikipedia.org/wiki/Alberto_Tomba",
           "verificato": true,
           "tipo": "epoca"
@@ -5496,7 +5496,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex calciatore italiano, di ruolo attaccante.",
+          "testo": "Inoltre è stato eletto dall'AIC il migliore calciatore italiano nel 1998 e nel 2008.",
           "fonte": "https://it.wikipedia.org/wiki/Alessandro_Del_Piero",
           "verificato": true,
           "tipo": "epoca"
@@ -5570,7 +5570,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Duemila: un tennista spagnolo.",
+          "testo": "Si è inoltre aggiudicato la medaglia d'argento ai Giochi olimpici di Parigi 2024.",
           "fonte": "https://it.wikipedia.org/wiki/Carlos_Alcaraz",
           "verificato": true,
           "tipo": "epoca"
@@ -5607,14 +5607,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pilota automobilistico monegasco.",
+          "testo": "Nel fine settimana del Gran Premio di Gran Bretagna 2021, in cui otterrà il suo unico podio stagionale.]].",
           "fonte": "https://it.wikipedia.org/wiki/Charles_Leclerc",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Ha inoltre vinto due volte il Trofeo Pole FIA .",
+          "testo": "Ha inoltre vinto due volte il Trofeo Pole FIA.",
           "fonte": "https://it.wikipedia.org/wiki/Charles_Leclerc",
           "verificato": true,
           "tipo": "carriera"
@@ -5644,7 +5644,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un calciatore portoghese, attaccante dell'Al-Nassr.",
+          "testo": "La stessa IFFHS lo ha eletto miglior marcatore del mondo del decennio 2011-2020.",
           "fonte": "https://it.wikipedia.org/wiki/Cristiano_Ronaldo",
           "verificato": true,
           "tipo": "epoca"
@@ -5681,7 +5681,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un calciatore, allenatore di calcio e dirigente sportivo argentino.",
+          "testo": "Nel 2020 fu incluso da France Football nel Ballon d'Or Dream Team, la formazione ideale dei migliori calciatori della storia secondo la rivista francese.",
           "fonte": "https://it.wikipedia.org/wiki/Diego_Armando_Maradona",
           "verificato": true,
           "tipo": "epoca"
@@ -5718,7 +5718,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un calciatore norvegese, attaccante del Manchester City e della nazionale norvegese.",
+          "testo": "Nel 2020 passa al Borussia Dortmund, con cui conquista una Coppa di Germania.",
           "fonte": "https://it.wikipedia.org/wiki/Erling_Haaland",
           "verificato": true,
           "tipo": "epoca"
@@ -5755,7 +5755,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un personaggio televisivo ed ex nuotatrice italiana.",
+          "testo": "Alle Olimpiadi di Tokyo 2020 diventa la prima nuotatrice della storia a partecipare a cinque diverse finali olimpiche di una stessa specialità.",
           "fonte": "https://it.wikipedia.org/wiki/Federica_Pellegrini",
           "verificato": true,
           "tipo": "epoca"
@@ -5866,7 +5866,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un altista italiano, campione olimpico ai Giochi di Tokyo 2020.",
+          "testo": "Campione del mondo ai Mondiali di Budapest 2023 e quattro volte campione europeo.",
           "fonte": "https://it.wikipedia.org/wiki/Gianmarco_Tamberi",
           "verificato": true,
           "tipo": "epoca"
@@ -5903,7 +5903,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cestista greco con cittadinanza nigeriana.",
+          "testo": "Nella stagione regolare è il più giovane di sempre a superare i 17.000 punti, 7.000 rimbalzi e 3.000 assist, primato che spettava a Kevin Garnett.",
           "fonte": "https://it.wikipedia.org/wiki/Giann%C4%ABs_Antetokounmpo",
           "verificato": true,
           "tipo": "epoca"
@@ -5940,7 +5940,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Duemila: un tennista italiano.",
+          "testo": "Oltre ai già citati 5 Slam, nell'arco della sua carriera si è aggiudicato 2 ATP Finals, 10 titoli Masters 1000, 7 tornei ATP 500 e 6 ATP 250.",
           "fonte": "https://it.wikipedia.org/wiki/Jannik_Sinner",
           "verificato": true,
           "tipo": "epoca"
@@ -5977,7 +5977,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un calciatore francese, attaccante del Real Madrid e della nazionale francese.",
+          "testo": "Al 2026 è il miglior marcatore della storia dei mondiali di calcio e il terzo miglior marcatore in una singola edizione dei mondiali di calcio.",
           "fonte": "https://it.wikipedia.org/wiki/Kylian_Mbapp%C3%A9",
           "verificato": true,
           "tipo": "epoca"
@@ -6014,14 +6014,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cestista statunitense, ala dei Philadelphia 76ers.",
+          "testo": "È stata la prima scelta assoluta al Draft NBA 2003.",
           "fonte": "https://it.wikipedia.org/wiki/LeBron_James",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "È nelle classifiche dei migliori 100 giocatori NBA di tutte le statistiche principali , sia in regular season che nei playoff che nelle Finals .",
+          "testo": "È nelle classifiche dei migliori 100 giocatori NBA di tutte le statistiche principali, sia in regular season che nei playoff che nelle Finals.",
           "fonte": "https://it.wikipedia.org/wiki/LeBron_James",
           "verificato": true,
           "tipo": "carriera"
@@ -6051,14 +6051,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pilota automobilistico britannico.",
+          "testo": "Inoltre, è l'unico pilota nella storia della Formula 1 ad aver conquistato il titolo iridato in 3 decenni diversi.",
           "fonte": "https://it.wikipedia.org/wiki/Lewis_Hamilton",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Inoltre, detiene diversi altri record assoluti in Formula 1 tra cui il maggior numero di vittorie , di podi e di pole position .",
+          "testo": "Inoltre, detiene diversi altri record assoluti in Formula 1 tra cui il maggior numero di vittorie, di podi e di pole position.",
           "fonte": "https://it.wikipedia.org/wiki/Lewis_Hamilton",
           "verificato": true,
           "tipo": "carriera"
@@ -6088,7 +6088,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un calciatore argentino, attaccante o centrocampista dell'Inter Miami.",
+          "testo": "Rientra, inoltre, nella lista dei calciatori con almeno 1000 presenze in carriera.",
           "fonte": "https://it.wikipedia.org/wiki/Lionel_Messi",
           "verificato": true,
           "tipo": "epoca"
@@ -6125,7 +6125,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un velocista ed ex lunghista italiano con cittadinanza statunitense.",
+          "testo": "In virtù dei suoi successi e dei suoi record, è considerato da molti il più grande velocista italiano di tutti i tempi, insieme all'azzurro Pietro Mennea.",
           "fonte": "https://it.wikipedia.org/wiki/Marcell_Jacobs",
           "verificato": true,
           "tipo": "epoca"
@@ -6162,7 +6162,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pilota automobilistico olandese.",
+          "testo": "Dal 2015 al 2021, il suo numero di gara è stato il 33, mentre ha utilizzato il numero 1 dal 2022 al 2025, in quanto campione del mondo in carica.",
           "fonte": "https://it.wikipedia.org/wiki/Max_Verstappen",
           "verificato": true,
           "tipo": "epoca"
@@ -6199,7 +6199,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un imprenditore, ex cestista ed ex giocatore di baseball statunitense.",
+          "testo": "Contribuì in maniera determinante alla diffusione della pallacanestro e della NBA a livello mondiale negli anni ottanta e novanta.",
           "fonte": "https://it.wikipedia.org/wiki/Michael_Jordan",
           "verificato": true,
           "tipo": "epoca"
@@ -6236,7 +6236,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex pilota automobilistico tedesco.",
+          "testo": "È al secondo posto per numero di gare vinte, podi e pole position, in tutte e tre le graduatorie dietro al solo Hamilton.",
           "fonte": "https://it.wikipedia.org/wiki/Michael_Schumacher",
           "verificato": true,
           "tipo": "epoca"
@@ -6273,7 +6273,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un calciatore brasiliano, attaccante del Santos.",
+          "testo": "Ha inoltre vinto la Bola de Ouro 2011, dopo essere stato inserito nella miglior squadra della Bola de Prata.",
           "fonte": "https://it.wikipedia.org/wiki/Neymar",
           "verificato": true,
           "tipo": "epoca"
@@ -6310,14 +6310,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un tennista serbo.",
+          "testo": "È inoltre l'unico tennista della storia, insieme ad Andre Agassi, ad aver completato il Career Super Slam.",
           "fonte": "https://it.wikipedia.org/wiki/Novak_%C4%90okovi%C4%87",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Nei suddetti tornei ha un record di 11 finali consecutive, da Parigi 2014 a Miami 2016 .",
+          "testo": "Nei suddetti tornei ha un record di 11 finali consecutive, da Parigi 2014 a Miami 2016.",
           "fonte": "https://it.wikipedia.org/wiki/Novak_%C4%90okovi%C4%87",
           "verificato": true,
           "tipo": "carriera"
@@ -6384,14 +6384,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex tennista spagnolo.",
+          "testo": "Oltre ai già citati 22 Slam, ha vinto 36 Masters 1000 e l'oro olimpico in singolare a Pechino 2008.",
           "fonte": "https://it.wikipedia.org/wiki/Rafael_Nadal",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Nel suo palmarès vanta 14 Roland Garros , 4 US Open, 2 Wimbledon e 2 Australian Open.",
+          "testo": "Nel suo palmarès vanta 14 Roland Garros, 4 US Open, 2 Wimbledon e 2 Australian Open.",
           "fonte": "https://it.wikipedia.org/wiki/Rafael_Nadal",
           "verificato": true,
           "tipo": "carriera"
@@ -6458,14 +6458,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex tennista svizzero.",
+          "testo": "Il 29 agosto 2026 è stato inserito nella International Tennis Hall of Fame.",
           "fonte": "https://it.wikipedia.org/wiki/Roger_Federer",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Nello specifico, ha vinto 8 Wimbledon , 6 Australian Open, 5 US Open e 1 Roland Garros.",
+          "testo": "Nello specifico, ha vinto 8 Wimbledon, 6 Australian Open, 5 US Open e 1 Roland Garros.",
           "fonte": "https://it.wikipedia.org/wiki/Roger_Federer",
           "verificato": true,
           "tipo": "carriera"
@@ -6495,7 +6495,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una tennista statunitense.",
+          "testo": "A questi successi vanno sommate altre tre medaglie d'oro alle Olimpiadi, tutte vinte insieme a Venus, una Federation Cup e due Hopman Cup.",
           "fonte": "https://it.wikipedia.org/wiki/Serena_Williams",
           "verificato": true,
           "tipo": "epoca"
@@ -6532,7 +6532,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una ginnasta statunitense, due volte campionessa olimpica all-around.",
+          "testo": "È la prima e unica ginnasta nella storia ad aver vinto più di tre titoli mondiali nel concorso individuale.",
           "fonte": "https://it.wikipedia.org/wiki/Simone_Biles",
           "verificato": true,
           "tipo": "epoca"
@@ -6569,7 +6569,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una sciatrice alpina italiana, campionessa olimpica nella discesa libera a Pyeongchang 2018.",
+          "testo": "In carriera è, inoltre, vincitrice di quattro Coppe del Mondo di discesa libera, una di supergigante e due medaglie mondiali.",
           "fonte": "https://it.wikipedia.org/wiki/Sofia_Goggia",
           "verificato": true,
           "tipo": "epoca"
@@ -6606,7 +6606,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ciclista su strada sloveno.",
+          "testo": "È considerato il miglior corridore della sua generazione e uno dei migliori di ogni epoca, venendo equiparato ai più grandi campioni della storia tra cui Eddy Merckx.",
           "fonte": "https://it.wikipedia.org/wiki/Tadej_Poga%C4%8Dar",
           "verificato": true,
           "tipo": "epoca"
@@ -6643,7 +6643,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex velocista giamaicano, primatista mondiale dei 100 metri piani.",
+          "testo": "Gli ex primatisti mondiali Pietro Mennea e Michael Johnson lo hanno definito il più grande velocista di tutti i tempi.",
           "fonte": "https://it.wikipedia.org/wiki/Usain_Bolt",
           "verificato": true,
           "tipo": "epoca"
@@ -6680,7 +6680,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pilota automobilistico, dirigente sportivo ed ex pilota motociclistico italiano.",
+          "testo": "Nel 1995 vince il Campionato Italiano Velocità della classe 125, e si classifica terzo nell'Europeo della stessa categoria.",
           "fonte": "https://it.wikipedia.org/wiki/Valentino_Rossi",
           "verificato": true,
           "tipo": "epoca"
@@ -6717,14 +6717,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un dirigente sportivo ed ex calciatore svedese.",
+          "testo": "Considerato uno degli attaccanti più forti e completi della sua generazione e della storia del calcio, rientra tra i marcatori più prolifici di tutti i tempi.",
           "fonte": "https://it.wikipedia.org/wiki/Zlatan_Ibrahimovi%C4%87",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Vincitore del Golden Foot nel 2012 e del FIFA Puskás Award nel 2013 , è stato eletto calciatore svedese dell'anno in 12 occasioni e per quattro volte sportivo svedese dell'anno .",
+          "testo": "Vincitore del Golden Foot nel 2012 e del FIFA Puskás Award nel 2013, è stato eletto calciatore svedese dell'anno in 12 occasioni e per quattro volte sportivo svedese dell'anno.",
           "fonte": "https://it.wikipedia.org/wiki/Zlatan_Ibrahimovi%C4%87",
           "verificato": true,
           "tipo": "carriera"
@@ -6754,7 +6754,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un giornalista, conduttore televisivo.",
+          "testo": "Nel 2019 sempre per il Festival Puccini a Torre del Lago dirige ancora La bohème.",
           "fonte": "https://it.wikipedia.org/wiki/Alfonso_Signorini",
           "verificato": true,
           "tipo": "epoca"
@@ -6828,7 +6828,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una modella, conduttrice televisiva.",
+          "testo": "Tra il 2010 e il 2011 è ospite in molti programmi e si segnala la conduzione del Festival di Sanremo 2011 insieme a Gianni Morandi ed Elisabetta Canalis.",
           "fonte": "https://it.wikipedia.org/wiki/Bel%C3%A9n_Rodr%C3%ADguez",
           "verificato": true,
           "tipo": "epoca"
@@ -6902,7 +6902,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una giornalista e conduttrice televisiva italiana.",
+          "testo": "Cronista parlamentare e consigliera dell'Ordine dei giornalisti del Lazio.",
           "fonte": "https://it.wikipedia.org/wiki/Federica_Sciarelli",
           "verificato": true,
           "tipo": "epoca"
@@ -6939,14 +6939,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: uno showman, comico, cabarettista, imitatore.",
+          "testo": "Nel 2001 e nel 2002 è ospite in due edizioni del Festival di Sanremo condotti rispettivamente da Raffaella Carrà e Pippo Baudo.",
           "fonte": "https://it.wikipedia.org/wiki/Fiorello",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Nel 1976, all'età di 16 anni, comincia a fare radio nella sua città a Radio Master Sound con la sua prima trasmissione Summer sound, passando pochi mesi dopo a Radio Marte .",
+          "testo": "Nel 1976, all'età di 16 anni, comincia a fare radio nella sua città a Radio Master Sound con la sua prima trasmissione Summer sound, passando pochi mesi dopo a Radio Marte.",
           "fonte": "https://it.wikipedia.org/wiki/Fiorello",
           "verificato": true,
           "tipo": "carriera"
@@ -7013,7 +7013,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una conduttrice televisiva, showgirl ed ex modella italiana.",
+          "testo": "Nel 2006 ha affiancato al Festival di Sanremo Giorgio Panariello e Victoria Cabello, poi, nell'estate ha presentato con il Mago Forest e Cristina Chiabotto il Festivalbar.",
           "fonte": "https://it.wikipedia.org/wiki/Ilary_Blasi",
           "verificato": true,
           "tipo": "epoca"
@@ -7050,7 +7050,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una conduttrice televisiva, autrice televisiva e produttrice televisiva italiana.",
+          "testo": "Insieme a Paolo Bonolis e Gerry Scotti è considerata una dei volti di punta di Mediaset.",
           "fonte": "https://it.wikipedia.org/wiki/Maria_De_Filippi",
           "verificato": true,
           "tipo": "epoca"
@@ -7087,7 +7087,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una conduttrice televisiva, autrice televisiva ed ex attrice italiana.",
+          "testo": "Tra il 1986 e il 1999 ha condotto anche diverse edizioni del Gran Premio Internazionale dello spettacolo.",
           "fonte": "https://it.wikipedia.org/wiki/Milly_Carlucci",
           "verificato": true,
           "tipo": "epoca"
@@ -7124,7 +7124,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un conduttore televisivo, showman e autore televisivo italiano.",
+          "testo": "Tra i volti più noti della televisione italiana, ha iniziato la sua carriera negli anni ottanta conducendo programmi per bambini, come 3, 2, 1...",
           "fonte": "https://it.wikipedia.org/wiki/Paolo_Bonolis",
           "verificato": true,
           "tipo": "epoca"
@@ -7161,7 +7161,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un conduttore televisivo, autore televisivo e conduttore radiofonico italiano.",
+          "testo": "Nel 1967 partecipò al Carnevale di Oleggio come presentatore, considerato un periodo d'oro del carnevale oleggese.",
           "fonte": "https://it.wikipedia.org/wiki/Pippo_Baudo",
           "verificato": true,
           "tipo": "epoca"
@@ -7198,7 +7198,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un conduttore televisivo e ballerino italiano.",
+          "testo": "Nel 2009-2010 partecipa come concorrente alla nona edizione del talent show Amici di Maria De Filippi.",
           "fonte": "https://it.wikipedia.org/wiki/Stefano_De_Martino",
           "verificato": true,
           "tipo": "epoca"
@@ -7235,7 +7235,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Cinquecento: un pittore italiano.",
+          "testo": "La principale componente del suo stile consiste nel realizzare la prospettiva e la tridimensionalità attraverso l'uso drammatico e teatrale della tecnica del chiaroscuro.",
           "fonte": "https://it.wikipedia.org/wiki/Caravaggio",
           "verificato": true,
           "tipo": "epoca"
@@ -7272,7 +7272,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Cinquecento: un pittore spagnolo, l'artista più importante tra quelli presenti alla corte di Filippo IV.",
+          "testo": "Fu uno degli artisti più rappresentativi dell'epoca barocca e un grande ritrattista.",
           "fonte": "https://it.wikipedia.org/wiki/Diego_Vel%C3%A1zquez",
           "verificato": true,
           "tipo": "epoca"
@@ -7309,7 +7309,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Settecento: un pittore e incisore spagnolo.",
+          "testo": "Alla fine del 1799, su incarico di Godoy, completò la sua Maja desnuda, un nudo straordinariamente audace per l'epoca e chiaramente ispirato allo stile di Diego Velázquez.",
           "fonte": "https://it.wikipedia.org/wiki/Francisco_Goya",
           "verificato": true,
           "tipo": "epoca"
@@ -7346,7 +7346,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un pittore, grafico, disegnatore e scultore francese.",
+          "testo": "Insieme a Pablo Picasso, è considerato uno dei più importanti artisti del modernismo classico.",
           "fonte": "https://it.wikipedia.org/wiki/Henri_Matisse",
           "verificato": true,
           "tipo": "epoca"
@@ -7383,7 +7383,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Seicento: un pittore olandese, esponente di spicco del secolo d'oro olandese.",
+          "testo": "Il 29 dicembre 1653 divenne membro della Gilda di San Luca.",
           "fonte": "https://it.wikipedia.org/wiki/Jan_Vermeer",
           "verificato": true,
           "tipo": "epoca"
@@ -7420,7 +7420,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Trecento: un pittore e architetto italiano.",
+          "testo": "Verso il 1503 l'artista dovette intraprendere una serie di brevi viaggi che lo portarono ai primi contatti con importanti realtà artistiche.",
           "fonte": "https://it.wikipedia.org/wiki/Raffaello_Sanzio",
           "verificato": true,
           "tipo": "epoca"
@@ -7457,7 +7457,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Seicento: un pittore e incisore olandese.",
+          "testo": "Il suo periodo di attività coincide con quello che gli storici definiscono l'età dell'oro olandese.",
           "fonte": "https://it.wikipedia.org/wiki/Rembrandt",
           "verificato": true,
           "tipo": "epoca"
@@ -7494,7 +7494,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: uno scrittore ebreo boemo di lingua tedesca.",
+          "testo": "Il termine kafkiano è entrato nel lessico per descrivere situazioni come quelle descritte nei suoi scritti.",
           "fonte": "https://it.wikipedia.org/wiki/Franz_Kafka",
           "verificato": true,
           "tipo": "epoca"
@@ -7531,7 +7531,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: uno scrittore, giornalista e saggista colombiano naturalizzato messicano.",
+          "testo": "All'opera è stata infatti anteposta soltanto il celeberrimo Don Chisciotte della Mancia di Miguel de Cervantes.",
           "fonte": "https://it.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez",
           "verificato": true,
           "tipo": "epoca"
@@ -7568,7 +7568,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: uno scrittore, giornalista, saggista.",
+          "testo": "La sua grande fama è dovuta in particolar modo a due romanzi, scritti verso la fine della sua vita negli anni quaranta.",
           "fonte": "https://it.wikipedia.org/wiki/George_Orwell",
           "verificato": true,
           "tipo": "epoca"
@@ -7605,7 +7605,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Settecento: un poeta, filosofo, scrittore e filologo italiano.",
+          "testo": "La qualità lirica della sua poesia lo ha reso un protagonista centrale nel panorama letterario e culturale internazionale, con ricadute che vanno molto oltre la sua epoca.",
           "fonte": "https://it.wikipedia.org/wiki/Giacomo_Leopardi",
           "verificato": true,
           "tipo": "epoca"
@@ -7642,7 +7642,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: uno scrittore e paroliere italiano.",
+          "testo": "Inoltre, come componente dei Cantacronache, fu anche autore di testi di canzoni: alcune di esse, come Dove vola l'avvoltoio?",
           "fonte": "https://it.wikipedia.org/wiki/Italo_Calvino",
           "verificato": true,
           "tipo": "epoca"
@@ -7679,7 +7679,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Settecento: una scrittrice britannica, figura di spicco della narrativa neoclassica del periodo della reggenza inglese.",
+          "testo": "Nel 1795 lavorò anche a un racconto epistolare, Lady Susan, e scrisse, appunto, il suo primo romanzo Elinor e Marianne.",
           "fonte": "https://it.wikipedia.org/wiki/Jane_Austen",
           "verificato": true,
           "tipo": "epoca"
@@ -7716,7 +7716,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: uno scrittore, filosofo, educatore e attivista sociale russo.",
+          "testo": "Divenuto celebre in patria grazie a una serie di racconti giovanili sulla realtà della guerra.",
           "fonte": "https://it.wikipedia.org/wiki/Lev_Tolstoj",
           "verificato": true,
           "tipo": "epoca"
@@ -7753,7 +7753,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: una nobildonna e matematica britannica.",
+          "testo": "Fin da giovane s'interessò alle scienze matematiche e in particolare al lavoro di Babbage sulla macchina analitica.",
           "fonte": "https://it.wikipedia.org/wiki/Ada_Lovelace",
           "verificato": true,
           "tipo": "epoca"
@@ -7790,7 +7790,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un matematico, logico, crittografo e filosofo britannico.",
+          "testo": "Tra queste, si distinse l'utilizzo di una macchina elettromeccanica denominata Bomba in grado di decodificare i messaggi cifrati dalla macchina crittografica Enigma.",
           "fonte": "https://it.wikipedia.org/wiki/Alan_Turing",
           "verificato": true,
           "tipo": "epoca"
@@ -7827,7 +7827,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un medico, biologo e farmacologo scozzese.",
+          "testo": "Universalmente noto per avere scoperto l'enzima lisozima nel 1922 e la penicillina nel 1928.",
           "fonte": "https://it.wikipedia.org/wiki/Alexander_Fleming",
           "verificato": true,
           "tipo": "epoca"
@@ -7864,7 +7864,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un fisico italiano naturalizzato statunitense.",
+          "testo": "Dopo l'attività di ricerca alla guida del gruppo dei cosiddetti «ragazzi di via Panisperna» a Roma, si trasferì negli Stati Uniti.",
           "fonte": "https://it.wikipedia.org/wiki/Enrico_Fermi",
           "verificato": true,
           "tipo": "epoca"
@@ -7901,7 +7901,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un biologo, matematico e abate agostiniano ceco di lingua tedesca.",
+          "testo": "Considerato il precursore della moderna genetica per le sue osservazioni sui caratteri ereditari.",
           "fonte": "https://it.wikipedia.org/wiki/Gregor_Mendel",
           "verificato": true,
           "tipo": "epoca"
@@ -7938,7 +7938,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un inventore, imprenditore e politico italiano.",
+          "testo": "È considerato uno dei principali protagonisti dello sviluppo delle telecomunicazioni moderne.",
           "fonte": "https://it.wikipedia.org/wiki/Guglielmo_Marconi",
           "verificato": true,
           "tipo": "epoca"
@@ -7975,7 +7975,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: una neurologa italiana.",
+          "testo": "È stata socia nazionale dell'Accademia dei Lincei per la classe delle scienze fisiche e socia-fondatrice della Fondazione Idis-Città della Scienza.",
           "fonte": "https://it.wikipedia.org/wiki/Rita_Levi-Montalcini",
           "verificato": true,
           "tipo": "epoca"
@@ -8012,7 +8012,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "un condottiero e sovrano macedone antico: il suo nome è legato al mondo del storia.",
+          "testo": "Uno dei più geniali strateghi e valorosi condottieri della storia, con tattiche tutt'ora studiate.",
           "fonte": "https://it.wikipedia.org/wiki/Alessandro_Magno",
           "verificato": true,
           "nota": "ambito di gioco",
@@ -8050,7 +8050,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Quattrocento: un'eroina nazionale francese.",
+          "testo": "Questi la sottoposero a processo per eresia, al termine del quale fu condannata al rogo e arsa viva il 30 maggio 1431.",
           "fonte": "https://it.wikipedia.org/wiki/Giovanna_d'Arco",
           "verificato": true,
           "tipo": "epoca"
@@ -8087,7 +8087,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un rivoluzionario, politico, filosofo e scrittore russo.",
+          "testo": "Rientra nella politica leninista di tale periodo anche la presa di posizione a favore dell'Afghanistan contro gli inglesi in ritirata nel 1919.",
           "fonte": "https://it.wikipedia.org/wiki/Lenin",
           "verificato": true,
           "tipo": "epoca"
@@ -8124,7 +8124,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Trecento: un viaggiatore, scrittore, ambasciatore e mercante italiano.",
+          "testo": "Durante la ricostruzione alla fine del XVI secolo, i suoi resti andarono perduti.",
           "fonte": "https://it.wikipedia.org/wiki/Marco_Polo",
           "verificato": true,
           "tipo": "epoca"
@@ -8161,7 +8161,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Quinto secolo a.C.: un militare, politico e oratore ateniese attivo durante il periodo d'oro della città.",
+          "testo": "Sostenne la democrazia a tal punto che i critici contemporanei lo definiscono un populista.",
           "fonte": "https://it.wikipedia.org/wiki/Pericle",
           "verificato": true,
           "tipo": "epoca"
@@ -8198,7 +8198,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Trecento: un faraone egizio, il terzo della XIX dinastia.",
+          "testo": "Morì all'età, sorprendente per la sua epoca, di 90 o 91 anni e fu sepolto in una grande tomba della Valle dei Re.",
           "fonte": "https://it.wikipedia.org/wiki/Ramses_II",
           "verificato": true,
           "tipo": "epoca"
@@ -8235,7 +8235,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Settecento: un generale, patriota e rivoluzionario venezuelano.",
+          "testo": "Fu insignito del titolo onorifico di Libertador in ragione del suo decisivo contributo all'indipendenza di Bolivia, Colombia, Perù e Venezuela.",
           "fonte": "https://it.wikipedia.org/wiki/Sim%C3%B3n_Bol%C3%ADvar",
           "verificato": true,
           "tipo": "epoca"
@@ -8272,7 +8272,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pilota automobilistico e paraciclista italiano.",
+          "testo": "Nel paraciclismo ha conquistato quattro medaglie d'oro nei Giochi paralimpici di Londra 2012 e Rio 2016 e dodici titoli ai campionati mondiali su strada.",
           "fonte": "https://it.wikipedia.org/wiki/Alex_Zanardi",
           "verificato": true,
           "tipo": "epoca"
@@ -8309,7 +8309,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pilota automobilistico brasiliano.",
+          "testo": "Abile in particolare nei circuiti cittadini, detiene il record di vittorie sul prestigioso circuito di Monte Carlo, sei, di cui cinque consecutive fra il 1989 e il 1993.",
           "fonte": "https://it.wikipedia.org/wiki/Ayrton_Senna",
           "verificato": true,
           "tipo": "epoca"
@@ -8346,7 +8346,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex velocista e lunghista statunitense.",
+          "testo": "Avendo vinto dieci medaglie olimpiche, delle quali nove d'oro e una d'argento, in quattro edizioni consecutive dei Giochi dal 1984 al 1996.",
           "fonte": "https://it.wikipedia.org/wiki/Carl_Lewis",
           "verificato": true,
           "tipo": "epoca"
@@ -8383,7 +8383,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex ciclista su strada, pistard, ciclocrossista e dirigente sportivo belga.",
+          "testo": "Con 34 trionfi al Tour, è preceduto solamente da Mark Cavendish nella classifica dei ciclisti con più tappe vinte.",
           "fonte": "https://it.wikipedia.org/wiki/Eddy_Merckx",
           "verificato": true,
           "tipo": "epoca"
@@ -8420,7 +8420,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un maratoneta e mezzofondista keniota.",
+          "testo": "Il 12 ottobre 2019 a Vienna corre per primo la distanza di una maratona in meno di due ore.",
           "fonte": "https://it.wikipedia.org/wiki/Eliud_Kipchoge",
           "verificato": true,
           "tipo": "epoca"
@@ -8494,7 +8494,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un velocista italiano, campione olimpico della staffetta 4×100 metri ai Giochi di Tokyo 2020.",
+          "testo": "Primo italiano capace di scendere sotto i 10 secondi sui 100 metri piani.",
           "fonte": "https://it.wikipedia.org/wiki/Filippo_Tortu",
           "verificato": true,
           "tipo": "epoca"
@@ -8531,7 +8531,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ciclista su strada e dirigente sportivo italiano.",
+          "testo": "Nel 2013 è stato dichiarato Giusto tra le nazioni per la sua attività a favore degli ebrei durante la seconda guerra mondiale.",
           "fonte": "https://it.wikipedia.org/wiki/Gino_Bartali",
           "verificato": true,
           "tipo": "epoca"
@@ -8568,14 +8568,14 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un nuotatore italiano specializzato nello stile libero.",
+          "testo": "Nel finale di stagione realizzò un'altra importante prestazione nei 1500&nbsp;m quando, in occasione degli Europei in vasca corta di Chartres, vinse la medaglia d'oro.",
           "fonte": "https://it.wikipedia.org/wiki/Gregorio_Paltrinieri",
           "verificato": true,
           "tipo": "epoca"
         },
         {
           "livello": "specifico",
-          "testo": "Insieme a Massimiliano Rosolino e Thomas Ceccon è l'unico nuotatore italiano a detenere una medaglia olimpica per ciascun metallo .",
+          "testo": "Insieme a Massimiliano Rosolino e Thomas Ceccon è l'unico nuotatore italiano a detenere una medaglia olimpica per ciascun metallo.",
           "fonte": "https://it.wikipedia.org/wiki/Gregorio_Paltrinieri",
           "verificato": true,
           "tipo": "carriera"
@@ -8605,7 +8605,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un dirigente sportivo ed ex calciatore argentino.",
+          "testo": "La rivista FourFourTwo lo ha inserito al 42º posto nella classifica dei 101 calciatori più forti del periodo 1994-2019.",
           "fonte": "https://it.wikipedia.org/wiki/Javier_Zanetti",
           "verificato": true,
           "tipo": "epoca"
@@ -8642,7 +8642,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un velocista e lunghista statunitense.",
+          "testo": "Vincitore di quattro medaglie d'oro ai Giochi olimpici di Berlino 1936.",
           "fonte": "https://it.wikipedia.org/wiki/Jesse_Owens",
           "verificato": true,
           "tipo": "epoca"
@@ -8679,7 +8679,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex ginnasta e personaggio televisivo italiano.",
+          "testo": "Durante le Olimpiadi di Londra 2012 lavora per Sky Sport come commentatore.",
           "fonte": "https://it.wikipedia.org/wiki/Jury_Chechi",
           "verificato": true,
           "tipo": "epoca"
@@ -8716,7 +8716,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un cestista statunitense.",
+          "testo": "Il 4 aprile 2020 è stato inserito tra i membri del Naismith Memorial Basketball Hall of Fame.",
           "fonte": "https://it.wikipedia.org/wiki/Kobe_Bryant",
           "verificato": true,
           "tipo": "epoca"
@@ -8753,7 +8753,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ciclista su strada italiano.",
+          "testo": "Vinse inoltre la medaglia di bronzo ai Mondiali in linea del 1995.",
           "fonte": "https://it.wikipedia.org/wiki/Marco_Pantani",
           "verificato": true,
           "tipo": "epoca"
@@ -8790,7 +8790,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'ex calciatrice statunitense, di ruolo centrocampista.",
+          "testo": "Nel 2007 incassa nuovamente il medesimo infortunio, dopo appena due giornate di campionato, perdendo l'intera stagione.",
           "fonte": "https://it.wikipedia.org/wiki/Megan_Rapinoe",
           "verificato": true,
           "tipo": "epoca"
@@ -8827,7 +8827,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un'ex ginnasta rumena, campionessa olimpica nel 1976 e nel 1980.",
+          "testo": "Nella sua carriera ha vinto nove medaglie alle Olimpiadi, quattro ai Mondiali e dodici agli Europei.",
           "fonte": "https://it.wikipedia.org/wiki/Nadia_Com%C4%83neci",
           "verificato": true,
           "tipo": "epoca"
@@ -8864,7 +8864,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un calciatore e dirigente sportivo brasiliano.",
+          "testo": "È l'unico calciatore al mondo ad aver vinto tre edizioni del campionato mondiale di calcio, evento avvenuto con la nazionale brasiliana nel 1958, 1962 e 1970.",
           "fonte": "https://it.wikipedia.org/wiki/Pel%C3%A9",
           "verificato": true,
           "tipo": "epoca"
@@ -8901,7 +8901,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un dirigente sportivo, allenatore di calcio ed ex calciatore francese.",
+          "testo": "La BBC lo ha definito il miglior giocatore europeo dell'intera storia calcistica e nel 2009 è stato inserito nella Squadra ideale del decennio dal periodico britannico Sun.",
           "fonte": "https://it.wikipedia.org/wiki/Zin%C3%A9dine_Zidane",
           "verificato": true,
           "tipo": "epoca"
@@ -8938,7 +8938,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pilota automobilistico e pilota motociclistico italiano.",
+          "testo": "Prese parte anche alla 24 Ore di Le Mans del 1952 e 1953 guidando una Ferrari e realizzando in entrambe le occasioni il giro più veloce in gara.",
           "fonte": "https://it.wikipedia.org/wiki/Alberto_Ascari",
           "verificato": true,
           "tipo": "epoca"
@@ -8975,7 +8975,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un giocatore di baseball statunitense nella Major League Baseball.",
+          "testo": "Si ritirò nel 1935 dopo un breve periodo con i Boston Braves.",
           "fonte": "https://it.wikipedia.org/wiki/Babe_Ruth",
           "verificato": true,
           "tipo": "epoca"
@@ -9012,7 +9012,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un ex pugile e imprenditore statunitense.",
+          "testo": "Ha vinto anche per sei volte il Best Fighter ESPY Award dal 2007 al 2008, nel 2010 e dal 2012 al 2014.",
           "fonte": "https://it.wikipedia.org/wiki/Floyd_Mayweather_Jr.",
           "verificato": true,
           "tipo": "epoca"
@@ -9049,7 +9049,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Ottocento: un mezzofondista e siepista finlandese.",
+          "testo": "Nell'edizione del 1924, realizzò un'impresa straordinaria: nello spazio di una sola ora vinse 1500 m e 5000 m.",
           "fonte": "https://it.wikipedia.org/wiki/Paavo_Nurmi",
           "verificato": true,
           "tipo": "epoca"
@@ -9086,7 +9086,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un calciatore belga, centrocampista del Napoli e della nazionale belga.",
+          "testo": "Dal 2025 gioca per il Napoli, con cui ha vinto una Supercoppa italiana.",
           "fonte": "https://it.wikipedia.org/wiki/Kevin_De_Bruyne",
           "verificato": true,
           "tipo": "epoca"
@@ -9123,7 +9123,7 @@
         },
         {
           "livello": "ampio",
-          "testo": "Novecento: un pugile statunitense.",
+          "testo": "La sua battaglia come obiettore di coscienza lo rese un'icona degli anni sessanta.",
           "fonte": "https://it.wikipedia.org/wiki/Muhammad_Ali",
           "verificato": true,
           "tipo": "epoca"

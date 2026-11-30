@@ -104,10 +104,17 @@ class CelebrityClueBankTest {
                 }
             }
 
-            // N-22: epoca e professione non possono raccontare lo stesso fatto
-            // della carriera. L'epoca costruita incollando la carriera lo
-            // ripete per intero; il controllo guarda il testo, non l'uguaglianza,
-            // e riconosce anche le copie parziali (vedi ripeteLoStessoFatto).
+            // N-22: i primi due indizi non possono raccontare lo stesso fatto,
+            // né fra loro né rispetto alla carriera. L'epoca costruita come
+            // «Secolo: professione» ripete il primo indizio; quella incollata
+            // alla carriera ripete il terzo. Il controllo guarda il testo, non
+            // l'uguaglianza, e riconosce anche le copie parziali (vedi
+            // ripeteLoStessoFatto).
+            String professione = indizi.get(0).path("testo").asText("").trim();
+            String epoca = indizi.get(1).path("testo").asText("").trim();
+            if (ripeteLoStessoFatto(epoca, professione)) {
+                problems.add(nome + ": epoca e professione raccontano lo stesso fatto");
+            }
             String carriera = indizi.get(2).path("testo").asText("").trim();
             for (int indice = 0; indice < 2; indice++) {
                 String altro = indizi.get(indice).path("testo").asText("").trim();
@@ -174,6 +181,13 @@ class CelebrityClueBankTest {
         String carriera = "Campione del mondo nel 2006 con la nazionale italiana, della quale è stato capitano.";
 
         assertThat(ripeteLoStessoFatto(carriera, carriera)).as("copia integrale").isTrue();
+        assertThat(ripeteLoStessoFatto(
+                "Novecento: un artista, pittore, regista.",
+                "Un artista, pittore, regista.")).as("secolo più la professione").isTrue();
+        assertThat(ripeteLoStessoFatto(
+                "Ottocento: una pittrice messicana, celebre per i suoi autoritratti.",
+                "Una pittrice messicana, celebre per i suoi autoritratti."))
+                .as("epoca costruita sulla professione").isTrue();
         assertThat(ripeteLoStessoFatto(
                 "Nel 2006 è diventato campione del mondo con la nazionale italiana, di cui è stato capitano.",
                 carriera)).as("stessa frase con parole cambiate").isTrue();
