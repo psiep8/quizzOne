@@ -54,6 +54,40 @@ describe('Quiz', () => {
     expect(buttons[1].disabled).toBe(true);
   });
 
+  it('N-18: la barra scende con il timer e sparisce nel respiro', async () => {
+    fixture.componentRef.setInput('displayData', {
+      question: 'Qual è la capitale d’Italia?',
+      options: ['Roma', 'Milano'],
+      isReading: false,
+      answersLocked: false,
+      revealed: false,
+      mancheSeconds: 15,
+      totalManches: 4,
+    });
+    fixture.componentRef.setInput('timer', 9);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const bar = element.querySelector('.quiz-timer') as HTMLElement;
+    expect(bar.getAttribute('aria-valuenow')).toBe('9');
+    expect((element.querySelector('.quiz-timer-fill') as HTMLElement).style.width).toBe('60%');
+    expect(element.querySelector('.quiz-timer-label')?.textContent).toContain('9s');
+
+    fixture.componentRef.setInput('displayData', {
+      question: 'Qual è la capitale d’Italia?',
+      options: ['Roma', 'Milano'],
+      isReading: true,
+      answersLocked: false,
+      revealed: false,
+      mancheSeconds: 15,
+      totalManches: 4,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element.querySelector('.quiz-timer')).toBeNull();
+  });
+
   it('should label the options from A to D', () => {
     expect(component.getLetter(0)).toBe('A');
     expect(component.getLetter(2)).toBe('C');

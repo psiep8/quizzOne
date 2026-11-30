@@ -40,6 +40,13 @@ export class Quiz implements OnChanges {
     return ['A', 'B', 'C', 'D'][index];
   }
 
+  /** Percentuale della barra: 100 all'apertura, 0 alla scadenza. */
+  get timerPercent(): number {
+    const total = Math.max(1, Number(this.displayData?.mancheSeconds) || 15);
+    const left = Math.max(0, Math.min(total, Number(this.timer) || 0));
+    return Math.round((left / total) * 100);
+  }
+
   /** A manche chiusa la TV accende la risposta giusta in acido. */
   isCorrectOption(index: number): boolean {
     return this.displayData?.answerIndex === index;
