@@ -396,6 +396,9 @@ class ReliabilityIntegrationTest {
                 "{\"sessionToken\":\"" + admin + "\"}").statusCode()).isEqualTo(403);
         var adminDiagnostics = json.readTree(request("GET", base + "/diagnostics", admin, null, null).body());
         assertThat(adminDiagnostics.get("recentEventsHidden").asBoolean()).isFalse();
+        assertThat(adminDiagnostics.get("recentEvents").size()).isLessThanOrEqualTo(20);
+        assertThat(adminDiagnostics.has("inputReady")).isTrue();
+        assertThat(adminDiagnostics.get("inputBlockReason").asText()).isNotBlank();
         // Regia non ancora abbinata: la diagnostica resta leggibile, ma senza gli eventi
         // recenti, che contengono le soluzioni delle domande.
         var guestDiagnostics = json.readTree(request("GET", base + "/diagnostics", null, null, null).body());

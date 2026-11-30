@@ -607,6 +607,41 @@
   gap: 6px 12px;
   font-size: 0.76rem;
 }
+.diag-download {
+  margin-left: auto;
+  padding: 5px 9px;
+  border: 2px solid var(--coal);
+  background: var(--paper);
+  color: var(--coal);
+  font: inherit;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.diag-download:hover { background: var(--acid); }
+.diag-events {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border: 2px dashed var(--coal);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+.diag-events-title {
+  margin-bottom: 3px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.diag-event {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+}
+.diag-event b { overflow-wrap: anywhere; }
+.diag-event small { color: color-mix(in srgb, var(--coal) 65%, transparent); }
 .diag-devices {
   display: flex;
   flex-direction: column;

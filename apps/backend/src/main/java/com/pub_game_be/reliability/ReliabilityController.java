@@ -455,7 +455,19 @@ public class ReliabilityController {
         out.put("roundIndex", snapshot.optInt("roundIndex", 0));
         out.put("roundType", snapshot.opt("roundType"));
         out.put("roundDeadlineAt", snapshot.opt("roundDeadlineAt"));
-        out.put("roundOpen", gameState.hasOpenRound(gameId));
+        boolean roundOpen = gameState.hasOpenRound(gameId);
+        boolean paused = snapshot.optBoolean("paused", false);
+        // Stessa lettura del telefono (N-43), lato server: la regia deve poter
+        // dire perché un input è chiuso senza indovinare. Lo stato fine delle
+        // fasi vive in TV; qui restano le cause che il server conosce davvero.
+        String inputBlockReason = paused ? "paused"
+                : !"RUNNING".equals(snapshot.optString("status")) ? "round-ended"
+                : !roundOpen ? "round-closed"
+                : "ready";
+        out.put("roundOpen", roundOpen);
+        out.put("paused", paused);
+        out.put("inputReady", "ready".equals(inputBlockReason));
+        out.put("inputBlockReason", inputBlockReason);
         out.put("lastSnapshotAt", snapshot.opt("updatedAt"));
 
         Optional<com.pub_game_be.reliability.domain.GameEventEntity> last = gameState.lastEvent(gameId);
@@ -463,7 +475,7 @@ public class ReliabilityController {
         out.put("lastEventType", last.map(e -> e.getType()).orElse(null));
         out.put("events", gameState.eventCount(gameId));
         out.put("recentEvents", paired
-                ? JsonSupport.toList(gameState.recentEvents(gameId, 8))
+                ? JsonSupport.toList(gameState.recentEvents(gameId, 20))
                 : java.util.List.of());
         out.put("recentEventsHidden", !paired);
         out.put("devices", JsonSupport.toMap(devices));

@@ -10,7 +10,9 @@ import { ThemeService } from '../../core/services/theme.service';
 import { scoringRuleFor, ScoringRule } from '../../shared/models/scoring-rules';
 import { BonusType } from '../../shared/models/bonus-type';
 import { ReliabilityService } from '../../core/services/reliability.service';
+import { AudioService } from '../../core/services/audio.service';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
+import { buildDiagnosticsExport } from './admin-diagnostics';
 import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/button-test.service';
 import { DEMO_ORDER, DEMO_SCRIPTS } from '../tv/demo-scripts';
 import { buildAdminStats } from './admin-stats';
@@ -87,6 +89,7 @@ export class Admin implements OnInit, OnDestroy {
   private ws = inject(WebSocketService);
   private games = inject(GameService);
   readonly reliability = inject(ReliabilityService);
+  private audio = inject(AudioService);
   private buttonTests = inject(ButtonTestService);
   diagnostics = signal<any | null>(null);
   /** Storico server dei round: alimenta la pagina statistiche della regia. */
@@ -569,6 +572,41 @@ export class Admin implements OnInit, OnDestroy {
   async refreshDiagnostics(): Promise<void> {
     const data = await this.reliability.diagnostics(this.activeGameId());
     this.diagnostics.set(data);
+  }
+
+  /**
+   * N-07b/N-42/N-43: scarica la fotografia della serata in JSON. Il file
+   * contiene inputReady col motivo e i loop audio della regia, ma non i
+   * payload degli eventi (soluzioni) né i token di sessione.
+   */
+  async downloadDiagnostics(): Promise<void> {
+    const data = await this.reliability.diagnostics(this.activeGameId());
+    this.diagnostics.set(data);
+    if (!data) return;
+    const payload = buildDiagnosticsExport({
+      now: new Date(),
+      gameId: this.activeGameId(),
+      round: this.roundLabel(data),
+      phase: this.gameState(),
+      mode: this.currentQuestionType(),
+      audioLoops: this.audio.channelSnapshot(),
+      diagnostics: data,
+    });
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `diagnostica-${this.activeGameId()}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /** Orario locale compatto per il riquadro eventi dietro `?debug=1`. */
+  eventTime(event: { createdAt?: number }): string {
+    const at = Number(event?.createdAt);
+    return Number.isFinite(at) && at > 0
+      ? new Date(at).toLocaleTimeString('it-IT', { hour12: false })
+      : '—';
   }
 
   /** Legge lo storico server: la pagina regia non inventa numeri. */

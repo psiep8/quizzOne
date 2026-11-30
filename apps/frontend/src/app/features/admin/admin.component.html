@@ -57,6 +57,10 @@
     <div class="diag-title">
       <span>📡 CONNESSIONI & SALVATAGGIO</span>
       <app-connection-badge role="admin"></app-connection-badge>
+      <button class="diag-download" type="button" (click)="downloadDiagnostics()"
+        title="Scarica un JSON con stato, inputReady e ultimi eventi: niente soluzioni né token">
+        ⬇ SCARICA DIAGNOSTICA
+      </button>
     </div>
     @if (diagnostics(); as d) {
       <div class="diag-grid">
@@ -69,6 +73,18 @@
         <span>Dispositivi online: <b>{{ d.devices?.connected }}</b></span>
         <span>Ultimo evento: {{ d.lastEventType || "—" }}</span>
       </div>
+      @if (debug() && (d.recentEvents ?? []).length) {
+        <div class="diag-events">
+          <div class="diag-events-title">ULTIMI {{ d.recentEvents.length }} EVENTI</div>
+          @for (event of d.recentEvents.slice(0, 20); track event.seq ?? $index) {
+            <div class="diag-event">
+              <span>#{{ event.seq }}</span>
+              <b>{{ event.type }}</b>
+              <small>{{ eventTime(event) }}</small>
+            </div>
+          }
+        </div>
+      }
       <div class="diag-devices">
         @for (dev of (d.presence ?? []); track dev.deviceId + dev.role) {
           @if (dev.connected) {
