@@ -334,16 +334,26 @@ const PARTICIPIO = /^(considerat[oaie]|ritenut[oaie]|annoverat[oaie]|definit[oai
 
 // Stessa cosa per un mestiere che non è quello della persona: «Considerato il
 // più abile talent scout dell'industria discografica» non può parlare di un
-// cantautore. Se il mestiere compare fra le professioni della persona
-// («considerato il più grande produttore» per un produttore) la frase resta.
-const MESTIERI_ALTRI = /\b(talent scout|scout|scopritor[ei]|produttor[ei]|manager|impresari[oi]|agent[ei]|editor[ei]|dirigent[ei]|discografic[hi]|amministrator[ei]|mecenat[ei]|procurator[ei])\b/i;
+// cantautore. Resta se il mestiere è fra le professioni della persona
+// («considerato il più grande produttore» per un produttore) o se una
+// professione è già nominata prima, come in «cantautori e produttori».
+const MESTIERI_ALTRI = /\b(scout|scopritor[ei]|produttor[ei]|manager|impresari[oi]|agent[ei]|editor[ei]|dirigent[ei]|amministrator[ei]|mecenat[ei]|procurator[ei])\b/i;
 const radice = (parola) => fold(parola).slice(0, 5);
+const radiciProfessione = (professione) => fold(professione)
+  .split(/[^a-z0-9]+/)
+  .filter((parola) => parola.length >= 4)
+  .map(radice);
 
 function mestiereCompatibile(ruolo, professione) {
-  return fold(professione)
+  return radiciProfessione(professione).includes(radice(ruolo));
+}
+
+function parlaDiProfessione(testo, professione) {
+  const radici = radiciProfessione(professione);
+  return fold(testo)
     .split(/[^a-z0-9]+/)
     .filter((parola) => parola.length >= 4)
-    .some((parola) => radice(parola) === radice(ruolo));
+    .some((parola) => radici.includes(radice(parola)));
 }
 
 const ERA = new Set(['Rinascimento', 'Barocco', 'Illuminismo', 'Romanticismo', 'Neoclassicismo', 'Verismo', 'Naturalismo', 'Simbolismo', 'Decadentismo', 'Futurismo', 'Cubismo', 'Surrealismo', 'Impressionismo', 'Espressionismo', 'Risorgimento', 'Novecento', 'Ottocento', 'Settecento', 'Seicento', 'Cinquecento', 'Quattrocento', 'Trecento', 'Duemila', 'Medioevo']);
@@ -439,6 +449,7 @@ const EPOCHE_MANUALI = new Map([
 for (const persona of scelte) {
   const titolo = titoloDi(persona);
   const altri = persona.indizi.filter((_, indice) => indice !== 1).map((c) => c.testo);
+  const professione = persona.indizi[0]?.testo ?? '';
   // Solo contesto: niente eventi datati. Una frase con un anno è un traguardo
   // di carriera o una curiosità, non un fatto d'epoca.
   const scarta = (frase, dalCorpo = false) => {
@@ -448,8 +459,9 @@ for (const persona of scelte) {
     // più ambiziosi». Più avanti nella frase un «romanzo» può essere un dettaglio
     // della persona, non il soggetto.
     if (OGGETTO.test(frase.split(/\s+/, 8).join(' '))) return true;
-    const ruolo = frase.split(/\s+/, 8).join(' ').match(MESTIERI_ALTRI)?.[0];
-    if (ruolo && !mestiereCompatibile(ruolo, persona.indizi[0]?.testo ?? '')) return true;
+    const finestra = frase.split(/\s+/, 8).join(' ');
+    const ruolo = finestra.match(MESTIERI_ALTRI);
+    if (ruolo && !mestiereCompatibile(ruolo[0], professione) && !parlaDiProfessione(finestra.slice(0, ruolo.index), professione)) return true;
     if (/\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase) && !CONTESTO_FORTE.test(frase)) return true;
     if (dalCorpo ? !CONTESTO_FORTE.test(frase) : !CONTESTO.test(frase)) return true;
     if (dalCorpo && parlaDAltri(frase)) return true;
