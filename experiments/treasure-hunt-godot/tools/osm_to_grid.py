@@ -169,7 +169,11 @@ def read_osm(
                     points = [nodes[ref] for ref in refs]
                     if len(points) >= 2:
                         closed = points[0] == points[-1]
-                        is_area = closed and tile in ("B", "G", "W")
+                        # Una piazza (`area=yes`) è un poligono: riempirla, altrimenti
+                        # resta un anello di strada con il centro impraticabile.
+                        is_area = closed and (
+                            tile in ("B", "G", "W") or tags.get("area") == "yes"
+                        )
                         geometry = [points] if is_area else points
                         ways.append(
                             (way_id, Feature("Polygon" if is_area else "LineString", geometry, tile))

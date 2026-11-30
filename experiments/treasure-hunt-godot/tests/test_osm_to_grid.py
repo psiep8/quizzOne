@@ -260,6 +260,26 @@ class OSMToGridTests(unittest.TestCase):
                     stack.append(neighbour)
         self.assertEqual(seen, cells)
 
+    def test_area_yes_highway_fills_the_square_instead_of_a_ring(self):
+        square = osm_to_grid.Feature(
+            "Polygon",
+            [
+                [
+                    [14.7845, 41.8895],
+                    [14.7855, 41.8895],
+                    [14.7855, 41.8905],
+                    [14.7845, 41.8905],
+                    [14.7845, 41.8895],
+                ]
+            ],
+            "R",
+        )
+        result = osm_to_grid.build_map(
+            [square], (14.7835, 41.8885, 14.7865, 41.8915), 16, 8, 0, "OSM"
+        )
+        column, row = osm_to_grid.lonlat_to_cell(result, 14.7850, 41.8900)
+        self.assertEqual(result["grid"][row][column], "R")
+
     def test_street_crossing_a_building_stays_walkable(self):
         road = osm_to_grid.Feature(
             "LineString", [[14.7840, 41.8900], [14.7860, 41.8900]], "R"
