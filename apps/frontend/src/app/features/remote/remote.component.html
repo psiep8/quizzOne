@@ -937,16 +937,20 @@
       <div class="game-head"><span class="game-tag arena">ARENA</span><span class="game-tip">Rispondi per restare dentro</span></div>
       <div class="arena-question-card">
         <h3>{{ arenaQuestion()?.text }}</h3>
+        @if (arenaAwaitingNext()) {
+        <span class="arena-next" role="status">RISPOSTA INVIATA · PROSSIMA DOMANDA…</span>
+        }
       </div>
       @if (arenaQuestion()?.isTrueFalse) {
       <div class="voting-grid tf-layout arena-grid">
-        <button (click)="sendArenaAnswer(0)" class="vote-btn btn-true pulse-anim">VERO</button>
-        <button (click)="sendArenaAnswer(1)" class="vote-btn btn-false pulse-anim">FALSO</button>
+        <button (click)="sendArenaAnswer(0)" class="vote-btn btn-true pulse-anim" [disabled]="arenaAwaitingNext()">VERO</button>
+        <button (click)="sendArenaAnswer(1)" class="vote-btn btn-false pulse-anim" [disabled]="arenaAwaitingNext()">FALSO</button>
       </div>
       } @else {
       <div class="voting-grid arena-grid">
         @for (opt of arenaQuestion()?.options; track opt; let i = $index) {
-        <button (click)="sendArenaAnswer(i)" class="vote-btn" [ngClass]="'btn-' + ['a','b','c','d'][i]">
+        <button (click)="sendArenaAnswer(i)" class="vote-btn" [disabled]="arenaAwaitingNext()"
+          [ngClass]="'btn-' + ['a','b','c','d'][i]">
           {{ opt }}
         </button>
         }

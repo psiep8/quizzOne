@@ -864,9 +864,10 @@ describe('RemoteComponent', () => {
     }
   });
 
-  it('una vecchia risposta Arena non blocca né sblocca il nuovo round', () => {
+  it('una vecchia risposta Arena non blocca né sblocca il nuovo round', async () => {
     component.nickname.set('Anna');
     component.roundActive.set(true);
+    component.questionType.set('ARENA');
     const game = TestBed.inject(GameService) as unknown as FakeGameService;
     const oldAnswer = new Subject<any>();
     const newAnswer = new Subject<any>();
@@ -888,7 +889,40 @@ describe('RemoteComponent', () => {
     expect(answer).toHaveBeenCalledTimes(2);
     expect(component.arenaQuestion()?.questionId).toBe('new');
     newAnswer.next({ correct: true });
-    expect(component.arenaQuestion()).toBeNull();
+    // N-46: la domanda risposta resta a schermo finché non arriva la successiva.
+    expect(component.arenaQuestion()?.questionId).toBe('new');
+    expect(component.arenaAwaitingNext()).toBe(true);
+    await vi.waitFor(() => expect(component.arenaQuestion()?.questionId).toBe('q-test'));
+    expect(component.arenaAwaitingNext()).toBe(false);
+  });
+
+  it('N-46: prenota la domanda seguente e la mostra subito dopo la risposta', async () => {
+    vi.useFakeTimers();
+    try {
+      component.nickname.set('Anna');
+      component.roundActive.set(true);
+      component.questionType.set('ARENA');
+      const game = TestBed.inject(GameService) as unknown as FakeGameService;
+      const questions = vi.spyOn(game, 'getArenaQuestion')
+        .mockReturnValueOnce(of({ question: 'Prima', options: ['A', 'B'], questionId: 'q1' }))
+        .mockReturnValueOnce(of({ question: 'Seconda', options: ['A', 'B'], questionId: 'q2' }));
+      vi.spyOn(game, 'answerArenaQuestion').mockReturnValue(of({ correct: true }));
+
+      component.generateNextArenaQuestion();
+      expect(component.arenaQuestion()?.questionId).toBe('q1');
+
+      // Dopo la lettura la seconda domanda è già stata prenotata.
+      await vi.advanceTimersByTimeAsync(1200);
+      expect(questions).toHaveBeenCalledTimes(2);
+
+      component.sendArenaAnswer(0);
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(component.arenaQuestion()?.questionId).toBe('q2');
+      expect(component.arenaAwaitingNext()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('N-43: registra con orario perché l’input è aperto o chiuso', () => {

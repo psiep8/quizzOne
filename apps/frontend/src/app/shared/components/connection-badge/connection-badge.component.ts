@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, Input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReliabilityService } from '../../../core/services/reliability.service';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
+
+/** N-46: dopo un distacco breve la badge non deve lampeggiare. */
+export const RECONNECT_GRACE_MS = 2500;
 
 /**
  * Indicatore di connessione: dice subito se il dispositivo è online, se sta
@@ -16,9 +19,9 @@ import { WebSocketService } from '../../../core/websocket/web-socket.service';
   template: `
     <div
       class="conn-badge"
-      [class.online]="reliability.online() && !reliability.syncing()"
-      [class.reconnecting]="!reliability.online() && ws.connectionState() !== 'offline'"
-      [class.offline]="!reliability.online() && ws.connectionState() === 'offline'"
+      [class.online]="reliability.online() || !waitingForReconnect()"
+      [class.reconnecting]="!reliability.online() && waitingForReconnect() && ws.connectionState() !== 'offline'"
+      [class.offline]="!reliability.online() && waitingForReconnect() && ws.connectionState() === 'offline'"
       [attr.title]="detail()"
     >
       <span class="dot"></span>
@@ -94,9 +97,33 @@ export class ConnectionBadge {
 
   @Input() role = 'REMOTE';
 
+  /**
+   * N-46 — «Riconnessione» non è un flash: si mostra solo se il distacco dura
+   * almeno 2,5 s. Un heartbeat lento o un sync che si incrocia non deve
+   * cambiare l'etichetta per un fotogramma.
+   */
+  readonly waitingForReconnect = signal(false);
+  private graceTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    effect(() => {
+      if (this.reliability.online()) {
+        this.clearGrace();
+        this.waitingForReconnect.set(false);
+        return;
+      }
+      if (this.graceTimer || this.waitingForReconnect()) return;
+      this.graceTimer = setTimeout(() => {
+        this.graceTimer = undefined;
+        if (!this.reliability.online()) this.waitingForReconnect.set(true);
+      }, RECONNECT_GRACE_MS);
+    });
+    inject(DestroyRef).onDestroy(() => this.clearGrace());
+  }
+
   readonly label = computed(() => {
     if (this.reliability.syncing()) return 'Sincronizzo';
-    if (this.reliability.online()) return this.role;
+    if (this.reliability.online() || !this.waitingForReconnect()) return this.role;
     return this.ws.connectionState() === 'offline' ? 'Offline' : 'Riconnessione';
   });
 
@@ -115,4 +142,9 @@ export class ConnectionBadge {
     }
     return parts.join(' · ');
   });
+
+  private clearGrace(): void {
+    if (this.graceTimer) clearTimeout(this.graceTimer);
+    this.graceTimer = undefined;
+  }
 }

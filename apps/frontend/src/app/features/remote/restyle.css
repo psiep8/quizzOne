@@ -1573,3 +1573,20 @@
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -1px; }
 }
+
+/* N-46 — la domanda risposta resta leggibile mentre arriva la successiva:
+   timbro mono sul cartoncino, niente schermata vuota fra due domande. */
+.arena-next {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 8px;
+  background: var(--acid);
+  color: var(--coal);
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--coal);
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+}

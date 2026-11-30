@@ -53,6 +53,8 @@ import {
 const QUIZ_CHECK_ERROR = 'Quiz non verificato: tocca «Riprova verifica» o attendi il riallineamento.';
 /** Oltre questo tempo il riepilogo è dato per non arrivato: il retry si sblocca. */
 const QUIZ_CHECK_TIMEOUT_MS = 8000;
+/** N-46: dopo la lettura della domanda si prenota già la successiva. */
+const ARENA_PREFETCH_DELAY_MS = 1200;
 
 @Component({
   selector: 'app-remote-component',
@@ -465,6 +467,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private dragId: number | null = null;
 
   arenaEliminated = signal(false);
+  /** N-46 — domanda risposta, in attesa della successiva: la card resta a schermo. */
+  readonly arenaAwaitingNext = signal(false);
+  /** Domanda già prenotata per il turno seguente, con la sequenza che l'ha chiesta. */
+  private arenaPrefetch: { question: any; parentSeq: number } | null = null;
+  private arenaPrefetchTimer?: ReturnType<typeof setTimeout>;
   /** Ignora risposte HTTP superate: una prova vecchia non deve coprire quella nuova. */
   private arenaLoadSeq = 0;
   /** Un solo invio per domanda: il doppio tocco non deve saltare la successiva. */
@@ -3096,6 +3103,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.arenaAnswerGeneration++;
     this.arenaAnswerPending = false;
     this.arenaUnconfirmedAnswer = null;
+    this.clearArenaPrefetch();
+    this.arenaAwaitingNext.set(false);
     if (this.reliability.lastError()?.startsWith('Risposta Arena non confermata')) this.reliability.lastError.set(null);
     this.isFetchingQuestion.set(false);
     this.arenaQuestion.set(null);
@@ -3109,33 +3118,79 @@ export class RemoteComponent implements OnInit, OnDestroy {
     }
   }
 
+  private clearArenaPrefetch(): void {
+    if (this.arenaPrefetchTimer) clearTimeout(this.arenaPrefetchTimer);
+    this.arenaPrefetchTimer = undefined;
+    this.arenaPrefetch = null;
+  }
+
+  private arenaCategory(): string {
+    const cats = this.categories();
+    if (cats && cats.length > 0) {
+      return cats[Math.floor(Math.random() * cats.length)].name;
+    }
+    return 'Scienza e Spazio';
+  }
+
+  private applyArenaQuestion(question: any, seq: number): void {
+    if (seq !== this.arenaLoadSeq || this.gameState() === PlayerStatus.ELIMINATED) return;
+    this.arenaQuestion.set({
+      text: question.question,
+      options: question.options,
+      isTrueFalse: question.options && question.options.length === 2
+        && (question.options.includes('VERO') || question.options.includes('FALSO')),
+      // Serve al server per sapere a quale domanda stiamo rispondendo.
+      questionId: question.questionId,
+    });
+    this.isFetchingQuestion.set(false);
+    this.arenaAwaitingNext.set(false);
+    this.scheduleArenaPrefetch(seq);
+  }
+
+  /**
+   * N-46 — la domanda seguente si prenota mentre il giocatore legge quella
+   * corrente. Il server assegna per `questionId`: rispondere a quella a schermo
+   * resta valido anche con una prenotazione già in mano.
+   */
+  private scheduleArenaPrefetch(parentSeq: number): void {
+    if (this.arenaPrefetch || this.arenaPrefetchTimer || this.arenaEliminated()) return;
+    const round = this.roundNumber();
+    this.arenaPrefetchTimer = setTimeout(() => {
+      this.arenaPrefetchTimer = undefined;
+      if (parentSeq !== this.arenaLoadSeq || this.arenaEliminated()
+        || !this.roundActive() || this.questionType() !== 'ARENA' || this.paused()
+        || this.roundNumber() !== round) return;
+      this.gameService.getArenaQuestion(this.gameId(), this.arenaCategory(), this.nickname() ?? '')
+        .subscribe({
+          next: (question: any) => {
+            if (parentSeq !== this.arenaLoadSeq || this.arenaEliminated()
+              || !this.roundActive() || this.questionType() !== 'ARENA' || this.paused()) return;
+            this.arenaPrefetch = { question, parentSeq };
+          },
+          error: () => undefined,
+        });
+    }, ARENA_PREFETCH_DELAY_MS);
+  }
+
   generateNextArenaQuestion() {
     const playerId = this.nickname();
     if (!playerId || this.arenaEliminated() || this.gameState() === PlayerStatus.ELIMINATED) return;
-    const seq = ++this.arenaLoadSeq;
-    this.isFetchingQuestion.set(true);
-    this.arenaQuestion.set(null); // Show loading state if template supports it
 
-    const cats = this.categories();
-    let selectedCategory = "Scienza e Spazio"; // fallback
-    if (cats && cats.length > 0) {
-      const idx = Math.floor(Math.random() * cats.length);
-      selectedCategory = cats[idx].name;
+    // Una domanda già prenotata evita il viaggio in rete fra due domande.
+    const prefetched = this.arenaPrefetch;
+    this.clearArenaPrefetch();
+    const seq = ++this.arenaLoadSeq;
+    if (prefetched && prefetched.parentSeq === seq - 1) {
+      this.applyArenaQuestion(prefetched.question, seq);
+      return;
     }
 
-    this.gameService.getArenaQuestion(this.gameId(), selectedCategory, playerId).subscribe({
+    this.isFetchingQuestion.set(true);
+    this.gameService.getArenaQuestion(this.gameId(), this.arenaCategory(), playerId).subscribe({
       next: (q: any) => {
         // Una richiesta partita prima può arrivare dopo: la sua domanda è
         // vecchia e non deve sostituire quella già a schermo.
-        if (seq !== this.arenaLoadSeq || this.gameState() === PlayerStatus.ELIMINATED) return;
-        this.arenaQuestion.set({
-          text: q.question,
-          options: q.options,
-          isTrueFalse: q.options && q.options.length === 2 && (q.options.includes('VERO') || q.options.includes('FALSO')),
-          // Serve al server per sapere a quale domanda stiamo rispondendo.
-          questionId: q.questionId
-        });
-        this.isFetchingQuestion.set(false);
+        this.applyArenaQuestion(q, seq);
       },
       error: (err: any) => {
         if (seq !== this.arenaLoadSeq) return;
@@ -3149,8 +3204,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
         }
         console.error('❌ Fallito recupero domanda arena:', err);
         // Senza questionId il server non può validare la risposta: meglio
-        // restare in attesa che mandare in giro un esito calcolato qui.
-        this.arenaQuestion.set(null);
+        // restare in attesa che mandare in giro un esito calcolato qui. La
+        // domanda già a schermo resta visibile (N-46), così non lampeggia.
         this.isFetchingQuestion.set(false);
 
         // Un telefono che si ricollega o perde un pacchetto non deve restare
@@ -3164,7 +3219,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
             if (seq === this.arenaLoadSeq && this.roundActive() && this.questionType() === 'ARENA'
               && this.gameState() === PlayerStatus.VOTING
               && !this.paused()
-              && !this.arenaQuestion()
+              && (this.arenaAwaitingNext() || !this.arenaQuestion())
               && !this.arenaEliminated()) {
               this.generateNextArenaQuestion();
             }
@@ -3177,7 +3232,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   sendArenaAnswer(index: number) {
     const q = this.arenaQuestion();
     const playerName = this.nickname();
-    if (!q || !q.options || !playerName || !this.inputReady() || this.arenaEliminated() || this.arenaAnswerPending) return;
+    if (!q || !q.options || !playerName || !this.inputReady() || this.arenaEliminated()
+      || this.arenaAnswerPending || this.arenaAwaitingNext()) return;
 
     // Il telefono manda solo la risposta scelta: giusto/sbagliato lo decide il backend.
     // La chiave di idempotenza è stabile: se il Wi-Fi cade e il telefono
@@ -3205,7 +3261,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
           // Se nel frattempo è arrivata una domanda nuova, questa risposta non
           // deve cancellarla: sarebbe un salto mentre il giocatore la legge.
           if (this.arenaQuestion()?.questionId !== questionId) return;
-          this.arenaQuestion.set(null);
+          // N-46: la card resta a schermo con lo stato «prossima domanda»,
+          // invece di lasciare il telefono senza nulla da leggere.
+          this.arenaAwaitingNext.set(true);
           // Un errore costa una pausa breve: rispondere a caso non conviene,
           // ma la domanda successiva deve arrivare subito.
           setTimeout(() => {
