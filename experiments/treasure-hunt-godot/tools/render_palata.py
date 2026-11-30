@@ -9,7 +9,6 @@ by the phone view. Nothing here runs during the evening.
 from __future__ import annotations
 
 import argparse
-import html
 import json
 import sys
 from pathlib import Path
@@ -22,13 +21,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import osm_to_grid  # noqa: E402
 from palata_atlas import TILE_INDEX, TILE_ORDER, TILE_SIZE, TONES, write_atlas  # noqa: E402
 
-# Place node OSM 67283902: 14.7853570, 41.8905148. Il ritaglio 16:9 è centrato
-# sul gruppo di luoghi (piazza, chiese, municipio, bar) così che entrino tutti
+# Il place node OSM è 14.7853570, 41.8905148; il ritaglio 16:9 è centrato sul
+# gruppo di luoghi (piazza, chiese, municipio, bar) così che entrino tutti
 # negli 80x45 tile a 8 m/tile.
-PALATA_PLACE_NODE = (14.7853570, 41.8905148)
 PALATA_CENTER = (14.7855557, 41.8894479)
 DEFAULT_ATTRIBUTION = "© OpenStreetMap contributors"
-DEFAULT_GRID = (80, 45)
 WALKABLE = frozenset("RG")
 FONT_CANDIDATES = (
     "C:/Windows/Fonts/consola.ttf",
@@ -150,7 +147,7 @@ def render_map(
     draw = ImageDraw.Draw(image)
     if banner:
         font = _font(10 * scale)
-        left, top, right, bottom = draw.textbbox((0, 0), banner, font=font)
+        _, _, right, bottom = draw.textbbox((0, 0), banner, font=font)
         draw.rectangle(
             [8 * scale, 8 * scale, 16 * scale + right, 16 * scale + bottom],
             fill=_rgba(TONES[0], 235),
@@ -160,7 +157,7 @@ def render_map(
         draw.text((12 * scale, 12 * scale), banner, font=font, fill=_rgba(TONES[3]))
     if attribution:
         font = _font(9 * scale)
-        left, top, right, bottom = draw.textbbox((0, 0), attribution, font=font)
+        _, _, right, bottom = draw.textbbox((0, 0), attribution, font=font)
         padding = 4 * scale
         draw.rectangle(
             [
@@ -180,87 +177,6 @@ def render_map(
             fill=_rgba(TONES[3]),
         )
     return image
-
-
-def render_pois(
-    grid_data: dict[str, Any], atlas: Image.Image, scale: int = 1
-) -> Image.Image:
-    """Review aid only: marks the start (acid) and the POIs (tomato) on the map."""
-    meters = float(grid_data["meters_per_tile"])
-    image = render_map(
-        grid_data,
-        atlas,
-        scale,
-        f"POI · {meters:g} m/tile · {grid_data.get('pois') and len(grid_data['pois'])} luoghi",
-        grid_data.get("attribution", DEFAULT_ATTRIBUTION),
-    )
-    draw = ImageDraw.Draw(image)
-    cell = int(grid_data["tile_size_px"]) * scale
-    font = _font(9 * scale)
-    size = 14 * scale
-
-    def marker(point: list[int], colour: str, label: str) -> None:
-        left = point[0] * cell + (cell - size) // 2
-        top = point[1] * cell + (cell - size) // 2
-        draw.rectangle(
-            [left - 2 * scale, top - 2 * scale, left + size + 2 * scale, top + size + 2 * scale],
-            fill=_rgba(TONES[0]),
-        )
-        draw.rectangle([left, top, left + size, top + size], fill=_rgba(colour))
-        text_left, text_top, text_right, text_bottom = draw.textbbox((0, 0), label, font=font)
-        padding = 3 * scale
-        plate = [
-            left + size + 4 * scale,
-            top - padding,
-            left + size + 8 * scale + text_right,
-            top + text_bottom + padding,
-        ]
-        if plate[2] > image.width:
-            shift = plate[2] - image.width + padding
-            plate[0] -= shift + size + 12 * scale
-            plate[2] -= shift + size + 12 * scale
-        draw.rectangle(plate, fill=_rgba(TONES[0]), outline=_rgba(colour))
-        draw.text((plate[0] + padding, plate[1] + padding), label, font=font, fill=_rgba("#f1e4c9"))
-
-    if grid_data.get("start"):
-        marker(grid_data["start"]["cell"], "#d9ff43", "P")
-    for index, poi in enumerate(grid_data.get("pois", []), start=1):
-        marker(poi["cell"], "#ff4d2e", f"{index} {poi['name']}")
-    return image
-
-
-def _write_html(path: Path, entries: list[tuple[str, str, str]]) -> None:
-    rows = "\n".join(
-        f'<figure><figcaption><b>{html.escape(title)}</b><span>{html.escape(note)}</span>'
-        f'</figcaption><img src="{html.escape(source)}" alt="{html.escape(title)}"></figure>'
-        for title, note, source in entries
-    )
-    path.write_text(
-        f"""<!doctype html>
-<html lang="it"><meta charset="utf-8">
-<title>Palata · 80x45 · confronto scala</title>
-<style>
- body{{margin:0;padding:24px;background:#0b2416;color:#9ecf86;
-      font-family:Consolas,monospace}}
- h1{{font-size:18px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 18px}}
- figure{{margin:0 0 22px}}
- img{{display:block;width:100%;max-width:1280px;image-rendering:pixelated;
-      border:2px solid #9ecf86;background:#17492a}}
- figcaption{{display:flex;gap:12px;align-items:baseline;margin-bottom:6px;font-size:13px}}
- span{{opacity:.75}}
-</style>
-<h1>Palata · ritaglio 80x45 tile da 16 px · 1280x720</h1>
-{rows}
-</html>
-""",
-        encoding="utf-8",
-    )
-
-
-def load_pois(path: Path | None) -> dict[str, Any] | None:
-    if path is None:
-        return None
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def build_grid(
@@ -307,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--compare",
         action="store_true",
-        help="Genera anche le tre immagini 4/8/16 m/tile e la pagina di confronto",
+        help="Genera anche le tre immagini 4/8/16 m/tile",
     )
     parser.add_argument("--attribution", default=DEFAULT_ATTRIBUTION)
     args = parser.parse_args(argv)
@@ -330,28 +246,22 @@ def main(argv: list[str] | None = None) -> int:
     atlas = Image.open(atlas_path)
 
     if args.compare:
-        entries = []
         for meters in (4, 8, 16):
             data = build_grid(features, meters, (width, height), center, args.attribution)
-            banner = f"PALATA · {meters} m/tile · {width}x{height} · {data['grid_width']}x{data['grid_height']}"
-            image = render_map(data, atlas, 1, banner, args.attribution)
-            name = f"palata-compare-{meters}m.png"
-            image.save(out_dir / name)
-            entries.append(
-                (
-                    f"{meters} m/tile",
-                    f"{meters * width} x {meters * height} m · {_count(data['grid'])}",
-                    name,
-                )
+            banner = (
+                f"PALATA · {meters} m/tile · {width}x{height} · "
+                f"{data['grid_width']}x{data['grid_height']}"
             )
-        _write_html(out_dir / "palata-compare.html", entries)
-        print(f"Confronto scale in {out_dir / 'palata-compare.html'}")
+            render_map(data, atlas, 1, banner, args.attribution).save(
+                out_dir / f"palata-compare-{meters}m.png"
+            )
+            print(f"  {meters} m/tile · {meters * width}x{meters * height} m · {_count(data['grid'])}")
 
     data = build_grid(features, args.meters_per_tile, (width, height), center, args.attribution)
     if (data["grid_width"], data["grid_height"]) != (width, height):
         raise SystemExit(f"Griglia inattesa: {data['grid_width']}x{data['grid_height']}")
 
-    pois_file = load_pois(args.pois)
+    pois_file = json.loads(args.pois.read_text(encoding="utf-8")) if args.pois else None
     if pois_file is not None:
         start = pois_file["start"]
         start_cell = osm_to_grid.lonlat_to_cell(data, start["lon"], start["lat"])
@@ -366,8 +276,6 @@ def main(argv: list[str] | None = None) -> int:
     image = render_map(data, atlas, 1, banner, args.attribution)
     image.save(out_dir / "palata-map.png")
     render_map(data, atlas, 2, banner, args.attribution).save(out_dir / "palata-map@2x.png")
-    if data.get("pois"):
-        render_pois(data, atlas).save(out_dir / "palata-pois.png")
 
     data["render"] = {
         "image": "palata-map.png",
@@ -387,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{image.width}x{image.height} px in {out_dir}"
     )
     for way in excluded:
-        print(f"  esclusa way {way['id']} ({way['reason']}) {way['name']!r}")
+        print(f"  esclusa way {way['id']} ({way['reason']})")
     if data.get("pois"):
         for poi in data["pois"]:
             print(f"  POI {poi['id']:<16} cella {poi['cell']} snap {poi['snap_tiles']}")

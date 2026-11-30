@@ -112,7 +112,8 @@ senza scale frazionarie e il telefono ritaglia lo stesso PNG.
 
 **Scala scelta: 8 m/tile** (640x360 m). A 4 m/tile si vedono solo 320x180 m e
 metà dei luoghi resta fuori; a 16 m/tile le vie diventano scalinate e metà
-schermo è periferia vuota. Confronto in `godot/generated/palata-compare.html`.
+schermo è periferia vuota. Confronto: `godot/generated/palata-compare-4m.png`,
+`-8m.png`, `-16m.png`.
 
 ```powershell
 # dalla cartella experiments/treasure-hunt-godot
@@ -126,7 +127,6 @@ python -m unittest discover -s tests -v
 - `palata-map.png` / `palata-map@2x.png` — 1280x720 e 2560x1440, con
   «© OpenStreetMap contributors» stampato in basso a destra.
 - `palata-grid.json` — griglia, metadati, cella di partenza e celle dei luoghi.
-- `palata-pois.png` — solo revisione: segna partenza (acido) e luoghi (tomato).
 - `palata-compare-4m/8m/16m.png` — le tre scale a confronto.
 
 I luoghi stanno in `godot/generated/pois.json` (nome, coordinate, domanda, tre

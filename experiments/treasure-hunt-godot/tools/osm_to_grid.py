@@ -162,25 +162,7 @@ def read_osm(
                 if tile is None and excluded is not None and "highway" in tags:
                     pedestrian, reason = pedestrian_status(tags)
                     if not pedestrian and reason:
-                        known = [nodes[ref] for ref in refs if ref in nodes]
-                        excluded.append(
-                            {
-                                "id": way_id,
-                                "name": tags.get("name", ""),
-                                "highway": tags.get("highway", ""),
-                                "reason": reason,
-                                "longitude": (
-                                    sum(point[0] for point in known) / len(known)
-                                    if known
-                                    else None
-                                ),
-                                "latitude": (
-                                    sum(point[1] for point in known) / len(known)
-                                    if known
-                                    else None
-                                ),
-                            }
-                        )
+                        excluded.append({"id": way_id, "reason": reason})
                 if tile:
                     if any(ref not in nodes for ref in refs):
                         raise ValueError(f"Way OSM {way_id}: nodi mancanti nell'estratto.")
