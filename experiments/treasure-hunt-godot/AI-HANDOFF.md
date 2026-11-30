@@ -52,6 +52,10 @@ movimento locale, non un gioco multiplayer pronto per la serata.
   non committate in:
   - `apps/frontend/src/app/features/games/song/song.component.ts`
   - `apps/frontend/src/app/features/games/song/song.component.spec.ts`
+- Una verifica successiva, dopo la pubblicazione iniziale di questo handoff, ha
+  rilevato anche `docs/ROADMAP-SECONDA-SERATA.md` modificato nel checkout
+  principale. Trattare tutti questi file come lavoro in corso: non aprirli per
+  editarli, non ripristinarli e non portarli in questo branch.
 - Questo stato può cambiare: ricontrollalo, ma non modificarlo. Il branch
   treasure-hunt e il suo worktree separato sono il solo ambito di lavoro.
 
