@@ -84,3 +84,7 @@ tmp-audio-test/
 
 # Screenshot di lavoro lasciati in radice: le immagini vive stanno in docs/screenshots/readme/.
 /screenshot-*.png
+
+# Report Playwright: si salvano per la diagnosi di una corsa, non sono codice.
+playwright-report/
+test-results/
