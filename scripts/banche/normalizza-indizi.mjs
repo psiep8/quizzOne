@@ -45,6 +45,35 @@ for (const persona of banca.persone ?? []) {
   ];
 }
 
+// L'epoca generica («Novecento: un cantautore italiano») è uguale per molte
+// persone: chi la condivide prende il fatto di carriera, che è unico.
+const epoche = new Map();
+for (const persona of banca.persone ?? []) {
+  const testo = persona.indizi[1]?.testo?.trim();
+  if (!testo) continue;
+  epoche.set(testo, (epoche.get(testo) ?? 0) + 1);
+}
+for (const persona of banca.persone ?? []) {
+  const epoca = persona.indizi[1]?.testo?.trim();
+  if (!epoca || epoche.get(epoca) < 2) continue;
+  const secolo = epoca.split(':')[0];
+  persona.indizi[1].testo = `${secolo}: ${persona.indizi[2].testo}`.slice(0, 220).trimEnd();
+}
+
+// Stessa cosa per la professione: due ex calciatori hanno la stessa frase.
+// Chi la ripete prende in coda un fatto di carriera, che è unico.
+const professioneVista = new Map();
+for (const persona of banca.persone ?? []) {
+  const indizio = persona.indizi[0];
+  const testo = indizio?.testo?.trim();
+  if (!testo) continue;
+  if (!professioneVista.has(testo)) {
+    professioneVista.set(testo, persona.nome);
+    continue;
+  }
+  indizio.testo = `${testo} ${persona.indizi[2].testo}`.slice(0, 220).trimEnd();
+}
+
 banca.version = 3;
 banca.nota = 'Quattro indizi per persona, di tipi diversi: professione, epoca, carriera e al massimo un dato anagrafico, mai nei primi due. `verificato` dice che il testo è ricavato dalla voce citata e vi compare; la revisione umana resta a campione su trenta persone.';
 writeFileSync(bancaPath, `${JSON.stringify(banca, null, 2)}\n`, 'utf8');
