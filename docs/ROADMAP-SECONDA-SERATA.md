@@ -1166,3 +1166,24 @@ file, 1 saltato), poi `check:docs` **ok, 30 documenti** e `check:versione`
 **Nota onesta.** Il registro diceva «948 passati»: quel numero era la misura
 prima del bump a 3.2.0. Lo stato vero, appena la suite ha potuto girare, era
 **2 rossi** in `version.spec.ts`; adesso sono chiusi.
+
+## Suite E2E piena del 30/11 (terza) — **30 passati, 0 falliti, 28,3 minuti**
+
+Un worker, `npx playwright test --reporter=list,html`, report salvato in
+`playwright-report/index.html` (ignorato da git). È la prima corsa piena senza
+rossi: i quattro della mattina sono chiusi o non riprodotti.
+
+| File | Esito |
+| --- | --- |
+| `classifica-film` (6) | verdi, 28–38 s |
+| `ingressi` (7) | verdi; **Musica isolata `frame=17ms/0`**, la misura N-10b |
+| `liste-squadre` (5) | 4/8/10/14/20 verdi, 27–50 s; il 14 in 40,6 s |
+| `musica-5-manche` | verde, 2,1 min |
+| `riepilogo` (5) | verdi |
+| `sette-mezzo-refresh` | verde, 47,9 s |
+| `sette-mezzo` M-01/M-02 | verde, 2,2 min |
+| `tv-telefoni` (4) | verdi, N-03 compreso (1,6 min) |
+
+Le tre corse mirate chieste dal §C: **Sette e Mezzo 3/3** (2,2 min ciascuna) e
+**N-03 3/3** (1,5 min ciascuna). Il rosso dei 14 non si è più visto; la lobby
+completa in 24 s e la classifica in 40 s, non in 14,5 minuti.
