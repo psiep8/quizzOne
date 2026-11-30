@@ -1090,7 +1090,8 @@ describe('RemoteComponent', () => {
     expect(ws.broadcasted.filter((entry) => entry.body.action === 'ULTIMA_SPIAGGIA_ACTION')).toHaveLength(1);
   });
 
-    it('resta sul pannello Ultima Spiaggia al reveal, per leggere la penalità', () => {
+  it('resta sul pannello Ultima Spiaggia al reveal, per leggere la penalità', () => {
+    component.nickname.set('Anna');
     component.tempNickname = 'Anna';
     component.onStartVoting('ULTIMA_SPIAGGIA');
 
