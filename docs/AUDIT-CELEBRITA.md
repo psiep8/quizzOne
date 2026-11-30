@@ -16,11 +16,8 @@ Totale: **249** persone, ognuna con un solo ambito primario.
 
 ## Incoerenze da rivedere
 
-| Persona | Dichiarato | Wikidata dice | Sotto-ambito |
+| Persona | Dichiarato | Wikipedia dice | Sotto-ambito |
 | --- | ---: | ---: | --- |
-| **Elton John** | 2 (Musica) | 1 (Arte, Letteratura, Storia, Scienza) | musica |
 | **Harry Styles** | 2 (Musica) | 3 (Cinema, TV, Spettacolo, Attualità) | musica |
+| **Luciano Ligabue** | 2 (Musica) | 3 (Cinema, TV, Spettacolo, Attualità) | musica |
 | **Selena Gomez** | 2 (Musica) | 3 (Cinema, TV, Spettacolo, Attualità) | musica |
-| **Checco Zalone** | 3 (Cinema, TV, Spettacolo, Attualità) | 1 (Arte, Letteratura, Storia, Scienza) | cinema |
-| **Federica Pellegrini** | 4 (Sport, Motori) | 3 (Cinema, TV, Spettacolo, Attualità) | sport |
-| **Novak Djokovic** | 4 (Sport, Motori) | 2 (Musica) | sport |

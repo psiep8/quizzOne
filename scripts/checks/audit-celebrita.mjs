@@ -46,6 +46,7 @@ const TITOLI = new Map([
   ['tom holland', 'Tom Holland (attore)'],
   ['achille lauro', 'Achille Lauro (cantante)'],
   ['alessandro borghi', 'Alessandro Borghi (attore)'],
+  ['novak djokovic', 'Novak Đoković'],
 ]);
 
 const RUOLI = [
@@ -63,8 +64,9 @@ function fold(value) {
 
 function gruppoDaTesto(extract) {
   const inizio = String(extract ?? '').slice(0, 900);
-  const verbo = inizio.search(/\b(è|fu|era)\s+(un|una|uno|il|la|i|gli|le)\b/i);
-  const predicato = (verbo >= 0 ? inizio.slice(verbo) : inizio).split('.')[0];
+  // \b non vede l'accento iniziale di «è»: si ancora a inizio o spazio.
+  const verbo = inizio.search(/(?:^|[\s,;])(è|fu|era)\s+(un|una|uno|il|la|i|gli|le)\b/i);
+  const predicato = (verbo >= 0 ? inizio.slice(verbo).trim() : inizio).split('.')[0];
   // L'occupazione prevalente è la prima del predicato: «drammaturgo, poeta e
   // attore» è letteratura, non cinema; «cantante, attrice» è musica, non TV.
   const segmenti = predicato.split(/,|\be\b|\bed\b/).map((parte) => parte.trim()).filter(Boolean);
@@ -150,7 +152,7 @@ const righe = [
 if (!incoerenze.length) {
   righe.push('Nessuna: l\'ambito dichiarato coincide con l\'occupazione prevalente.');
 } else {
-  righe.push('| Persona | Dichiarato | Wikidata dice | Sotto-ambito |');
+  righe.push('| Persona | Dichiarato | Wikipedia dice | Sotto-ambito |');
   righe.push('| --- | ---: | ---: | --- |');
   for (const row of incoerenze) {
     righe.push(`| **${row.nome}** | ${row.dichiarato} (${GRUPPI[row.dichiarato]}) | ${row.atteso} (${GRUPPI[row.atteso]}) | ${row.sottoAmbito} |`);
