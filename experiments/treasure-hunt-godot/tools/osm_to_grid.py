@@ -45,9 +45,70 @@ def classify(tags: dict[str, Any]) -> str | None:
     return None
 
 
+def _assemble_relation_rings(
+    relation_id: str,
+    members: dict[str, list[str]],
+    role: str,
+    way_nodes: dict[str, list[str]],
+    nodes: dict[str, tuple[float, float]],
+) -> list[list[tuple[float, float]]]:
+    segments: list[list[str]] = []
+    for way_id in members[role]:
+        refs = way_nodes.get(way_id)
+        if refs is None:
+            raise ValueError(
+                f"Relazione multipoligono {relation_id}: way membro {way_id} mancante."
+            )
+        if any(ref not in nodes for ref in refs):
+            raise ValueError(
+                f"Relazione multipoligono {relation_id}: nodi mancanti nella way {way_id}."
+            )
+        if len(refs) >= 2:
+            segments.append(refs.copy())
+
+    rings: list[list[tuple[float, float]]] = []
+    while segments:
+        ring = segments.pop(0)
+        while ring[0] != ring[-1]:
+            joined = False
+            for index, segment in enumerate(segments):
+                if ring[-1] == segment[0]:
+                    ring.extend(segment[1:])
+                elif ring[-1] == segment[-1]:
+                    ring.extend(reversed(segment[:-1]))
+                elif ring[0] == segment[-1]:
+                    ring = segment[:-1] + ring
+                elif ring[0] == segment[0]:
+                    ring = list(reversed(segment[1:])) + ring
+                else:
+                    continue
+                segments.pop(index)
+                joined = True
+                break
+            if not joined:
+                raise ValueError(
+                    f"Relazione multipoligono {relation_id}: anello '{role}' aperto o disconnesso."
+                )
+        rings.append([nodes[ref] for ref in ring])
+    return rings
+
+
+def _point_in_ring(point: tuple[float, float], ring: list[tuple[float, float]]) -> bool:
+    x, y = point
+    inside = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        if (y1 > y) != (y2 > y):
+            crossing_x = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            if x < crossing_x:
+                inside = not inside
+    return inside
+
+
 def read_osm(path: Path) -> list[Feature]:
     nodes: dict[str, tuple[float, float]] = {}
-    ways: list[Feature] = []
+    way_nodes: dict[str, list[str]] = {}
+    ways: list[tuple[str, Feature]] = []
+    multipolygons: list[tuple[str, str, dict[str, list[str]]]] = []
 
     with path.open("rb") as source:
         for _, element in ET.iterparse(source, events=("end",)):
@@ -59,22 +120,67 @@ def read_osm(path: Path) -> list[Feature]:
                     nodes[node_id] = (float(lon), float(lat))
                 element.clear()
             elif element.tag == "way":
+                way_id = element.get("id", "")
+                refs = [nd.get("ref", "") for nd in element.findall("nd")]
+                way_nodes[way_id] = refs
                 tags = {tag.get("k", ""): tag.get("v", "") for tag in element.findall("tag")}
                 tile = classify(tags)
                 if tile:
-                    points = [
-                        nodes[ref]
-                        for ref in (nd.get("ref", "") for nd in element.findall("nd"))
-                        if ref in nodes
-                    ]
+                    if any(ref not in nodes for ref in refs):
+                        raise ValueError(f"Way OSM {way_id}: nodi mancanti nell'estratto.")
+                    points = [nodes[ref] for ref in refs]
                     if len(points) >= 2:
                         closed = points[0] == points[-1]
                         is_area = closed and tile in ("B", "G", "W")
                         geometry = [points] if is_area else points
-                        ways.append(Feature("Polygon" if is_area else "LineString", geometry, tile))
+                        ways.append(
+                            (way_id, Feature("Polygon" if is_area else "LineString", geometry, tile))
+                        )
+                element.clear()
+            elif element.tag == "relation":
+                tags = {tag.get("k", ""): tag.get("v", "") for tag in element.findall("tag")}
+                tile = classify(tags)
+                if tags.get("type") == "multipolygon" and tile:
+                    members = {"outer": [], "inner": []}
+                    for member in element.findall("member"):
+                        if member.get("type") != "way":
+                            continue
+                        role = member.get("role", "")
+                        if role in members:
+                            members[role].append(member.get("ref", ""))
+                    multipolygons.append((element.get("id", ""), tile, members))
                 element.clear()
 
-    return ways
+    relation_features: list[Feature] = []
+    relation_way_ids: set[str] = set()
+    for relation_id, tile, members in multipolygons:
+        outer_rings = _assemble_relation_rings(
+            relation_id, members, "outer", way_nodes, nodes
+        )
+        if not outer_rings:
+            raise ValueError(f"Relazione multipoligono {relation_id}: nessun anello esterno.")
+        inner_rings = _assemble_relation_rings(
+            relation_id, members, "inner", way_nodes, nodes
+        )
+        assigned_holes: set[int] = set()
+        for outer in outer_rings:
+            holes = []
+            for index, inner in enumerate(inner_rings):
+                if _point_in_ring(inner[0], outer):
+                    holes.append(inner)
+                    assigned_holes.add(index)
+            relation_features.append(Feature("Polygon", [outer, *holes], tile))
+        if len(assigned_holes) != len(inner_rings):
+            raise ValueError(
+                f"Relazione multipoligono {relation_id}: un anello interno non appartiene "
+                "ad alcun anello esterno."
+            )
+        relation_way_ids.update(members["outer"])
+        relation_way_ids.update(members["inner"])
+
+    return relation_features + [
+        feature for way_id, feature in ways if way_id not in relation_way_ids
+    ]
 
 
 def _feature_tags(properties: dict[str, Any]) -> dict[str, Any]:

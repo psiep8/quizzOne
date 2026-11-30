@@ -36,8 +36,10 @@ Legenda della griglia:
 
 Acqua ed edifici prevalgono su strade ed erba quando i dati si sovrappongono.
 Le strade sono linee rasterizzate; poligoni piccoli vengono rappresentati
-almeno da un tile. Il parser OSM gestisce nodi e ways, non le relazioni
-multipoligono: per feature complesse, esportare un GeoJSON GIS già normalizzato.
+almeno da un tile. Il parser OSM gestisce ways chiuse e relazioni
+`type=multipolygon`, unendo gli anelli esterni/interni anche quando sono
+spezzati in più ways. Le relazioni non valide o con membri mancanti producono
+un errore esplicito.
 
 ## 1. Procurarsi l'estratto di Palata
 
@@ -56,6 +58,7 @@ query per ways taggati nell'area:
   way["natural"="grass"](area.a);
   way["natural"="water"](area.a);
   way["waterway"="riverbank"](area.a);
+  relation["type"="multipolygon"](area.a);
 );
 out body;
 >;
