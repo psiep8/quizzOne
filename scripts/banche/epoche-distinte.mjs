@@ -332,6 +332,20 @@ const OGGETTO = /\b(oper[ae]|album|disc(?:o|hi)|bran[oi]|canzon[ei]|singol[oi]|f
 // nessun'opera: la clausola non si stacca.
 const PARTICIPIO = /^(considerat[oaie]|ritenut[oaie]|annoverat[oaie]|definit[oaie]|ricordat[oaie]|descrit[toe]|indicat[oaie]|nominat[oaie]|chiamat[oaie]|conosciut[oaie]|not[oaie]|famigerat[oaie]|acclamat[oaie]|celebrat[oaie]|apprezzat[oaie]|stimat[oaie]|insignit[oaie]|premiat[oaie]|eletto|eletta)\b/i;
 
+// Stessa cosa per un mestiere che non è quello della persona: «Considerato il
+// più abile talent scout dell'industria discografica» non può parlare di un
+// cantautore. Se il mestiere compare fra le professioni della persona
+// («considerato il più grande produttore» per un produttore) la frase resta.
+const MESTIERI_ALTRI = /\b(talent scout|scout|scopritor[ei]|produttor[ei]|manager|impresari[oi]|agent[ei]|editor[ei]|dirigent[ei]|discografic[hi]|amministrator[ei]|mecenat[ei]|procurator[ei])\b/i;
+const radice = (parola) => fold(parola).slice(0, 5);
+
+function mestiereCompatibile(ruolo, professione) {
+  return fold(professione)
+    .split(/[^a-z0-9]+/)
+    .filter((parola) => parola.length >= 4)
+    .some((parola) => radice(parola) === radice(ruolo));
+}
+
 const ERA = new Set(['Rinascimento', 'Barocco', 'Illuminismo', 'Romanticismo', 'Neoclassicismo', 'Verismo', 'Naturalismo', 'Simbolismo', 'Decadentismo', 'Futurismo', 'Cubismo', 'Surrealismo', 'Impressionismo', 'Espressionismo', 'Risorgimento', 'Novecento', 'Ottocento', 'Settecento', 'Seicento', 'Cinquecento', 'Quattrocento', 'Trecento', 'Duemila', 'Medioevo']);
 
 /** Nel corpo una frase con un nome proprio altrui parla d'altro: fuori. */
@@ -434,6 +448,8 @@ for (const persona of scelte) {
     // più ambiziosi». Più avanti nella frase un «romanzo» può essere un dettaglio
     // della persona, non il soggetto.
     if (OGGETTO.test(frase.split(/\s+/, 8).join(' '))) return true;
+    const ruolo = frase.split(/\s+/, 8).join(' ').match(MESTIERI_ALTRI)?.[0];
+    if (ruolo && !mestiereCompatibile(ruolo, persona.indizi[0]?.testo ?? '')) return true;
     if (/\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase) && !CONTESTO_FORTE.test(frase)) return true;
     if (dalCorpo ? !CONTESTO_FORTE.test(frase) : !CONTESTO.test(frase)) return true;
     if (dalCorpo && parlaDAltri(frase)) return true;

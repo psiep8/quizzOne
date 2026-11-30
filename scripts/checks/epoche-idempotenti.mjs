@@ -5,7 +5,9 @@
  *  3. una frase che giudica un'opera o un progetto, non la persona, non è una
  *     candidata: la voce resta com'è anche se la frase «sembra» di standing;
  *  4. una clausola appositiva che giudica un altro (un nome proprio seguito da
- *     «considerato…») non diventa un'epoca della persona.
+ *     «considerato…») non diventa un'epoca della persona;
+ *  5. una frase autonoma che attribuisce alla persona un mestiere che non è il
+ *     suo («il più abile talent scout») non è una candidata.
  *
  * Ogni prova lavora su una banca finta in una cartella temporanea, con cache
  * finta: nessuna richiesta a Wikipedia e nessun tocco alla banca vera.
@@ -67,6 +69,18 @@ const soloAltro = [
     epoca: 'Nel 1833 conobbe Charles Babbage.',
     datata: true,
     intro: "Poiché questi non era disponibile, egli chiamò John Hammond, considerato il più abile talent scout dell'industria discografica, colui che aveva scoperto Bob Dylan e in precedenza aveva ingaggiato artisti come Billie Holiday.",
+  },
+];
+
+// Frase intera, senza il nome di nessuno: il mestiere giudicato non è quello
+// della persona, quindi parla d'altri anche se non nomina nessun'opera.
+const soloMestiere = [
+  {
+    nome: 'Ada Lovelace',
+    titolo: 'Ada Lovelace',
+    epoca: 'Nel 1833 conobbe Charles Babbage.',
+    datata: true,
+    intro: "Considerato il più abile talent scout dell'industria discografica.",
   },
 ];
 
@@ -162,8 +176,16 @@ conCartella((cartella) => {
   if (!/con candidato: 0/.test(uscita)) errori.push(`la frase su un'altra persona è stata accettata:\n${uscita}`);
 });
 
+conCartella((cartella) => {
+  const { banca, cache } = prepara(cartella, soloMestiere);
+  const prima = sha(banca);
+  const uscita = giro(banca, cache);
+  if (sha(banca) !== prima) errori.push('una frase su un mestiere altrui ha cambiato la banca');
+  if (!/con candidato: 0/.test(uscita)) errori.push(`la frase sul mestiere altrui è stata accettata:\n${uscita}`);
+});
+
 if (errori.length) {
   for (const errore of errori) console.error(`EPOCHE — no: ${errore}`);
   process.exit(1);
 }
-console.log('EPOCHE — ok: due giri identici, epoca valida lasciata, frasi su un progetto e su un altro scartate');
+console.log('EPOCHE — ok: due giri identici, epoca valida lasciata, frasi su un progetto, su un altro e su un mestiere altrui scartate');
