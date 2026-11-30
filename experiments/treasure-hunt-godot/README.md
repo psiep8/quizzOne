@@ -11,7 +11,7 @@ experiments/treasure-hunt-godot/
   tools/osm_to_grid.py
   tests/test_osm_to_grid.py
   godot/
-    generated/                 # JSON generato localmente, non versionato
+    generated/                 # JSON generato localmente, ignorato da Git
     scripts/osm_map_layer.gd
     scripts/grid_player.gd
 ```
@@ -76,8 +76,13 @@ Da questa cartella:
 
 ```powershell
 python tools/osm_to_grid.py palata.osm godot/generated/palata_grid.json `
-  --tile-size 16 --tile-meters 4 --compression 4 --road-radius 0
+  --tile-size 16 --tile-meters 4 --compression 4 --road-radius 0 `
+  --bounds 14.779,41.8855,14.792,41.8955
 ```
+
+Il ritaglio d'esempio è centrato sul place node OSM di Palata e copre circa
+1,1 x 1,1 km attorno al centro abitato. Cambiare i limiti per includere una
+zona di gioco più ampia.
 
 Per un GeoJSON:
 
