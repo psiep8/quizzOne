@@ -31,7 +31,7 @@ class RoundWindowTest {
     /** Durata dichiarata del round, come nel gioco. */
     private static Map<String, Long> roundSeconds() {
         Map<String, Long> rounds = new LinkedHashMap<>();
-        rounds.put("QUIZ", 3 * (15 + 3L));
+        rounds.put("QUIZ", 4 * (15 + 3L) + 3 * 5);
         rounds.put("MUSIC", 200L);
         // Indovina chi: tre manche da 45 s più reveal e respiro (N-03).
         rounds.put("IMAGE_BLUR", 3 * (45 + 15L));

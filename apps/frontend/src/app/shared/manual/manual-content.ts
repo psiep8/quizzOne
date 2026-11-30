@@ -84,8 +84,8 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   QUIZ: {
     name: 'QUIZ',
     icon: '🧠',
-    summary: 'Tre manche da quindici secondi a scelta multipla: il tempo decide quanto vale la risposta.',
-    objective: 'Rispondere correttamente a tre domande con quattro opzioni; la TV mostra domanda e countdown.',
+    summary: 'Quattro manche da quindici secondi a scelta multipla: il tempo decide quanto vale la risposta.',
+    objective: 'Rispondere correttamente a quattro domande con quattro opzioni; la TV mostra domanda e countdown.',
     phone: [
       'Tocca A, B, C o D: un solo invio per manche.',
       'Non c’è una prenotazione: rispondi e attendi la TV.',
@@ -219,7 +219,7 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
     phone: [
       'Scegli un livello non ancora usato, da 100 a 500.',
       'Rispondi alla domanda del tuo livello.',
-      'Giusta +livello; sbagliata o scaduta −metà del livello.',
+      'Giusta +livello; sbagliata o scaduta −livello.',
     ],
     tip: 'Conserva i livelli alti per quando sei sicuro: non tornano disponibili.',
   },

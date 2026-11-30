@@ -141,13 +141,13 @@ class QuestionBankCoverageTest {
         }
     }
 
-    /** Quiz: il round parte già con tre domande e quattro opzioni. */
+    /** Quiz: il round parte già con quattro domande e quattro opzioni. */
     @Test
-    void ilQuizHaTreDomandePronteAllAvvio() {
+    void ilQuizHaQuattroDomandePronteAllAvvio() {
         JSONObject payload = new JSONObject(bank.generateQuestionJson("Storia", "QUIZ", "medio"));
         JSONArray questions = payload.getJSONArray("questions");
 
-        assertThat(questions).hasSize(3);
+        assertThat(questions).hasSize(4);
         for (int index = 0; index < questions.length(); index++) {
             JSONObject question = questions.getJSONObject(index);
             assertThat(question.getString("question")).isNotBlank();

@@ -7,7 +7,7 @@
  */
 export const GAME_TIMINGS = {
   QUIZ: {
-    manches: 3,
+    manches: 4,
     mancheSeconds: 15,
   },
   MUSIC: {

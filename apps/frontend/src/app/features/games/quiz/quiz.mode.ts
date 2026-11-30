@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
 import { GameModeBase } from '../../../shared/models/game-mode-base.class';
 import { REVEAL_DELAY_MS } from '../../../shared/models/scoring-rules';
+import { quizManchePoints } from '../../../shared/models/quiz-points';
 
 interface QuizManche {
   question: string;
@@ -25,18 +26,17 @@ export const QUIZ_ROUND_SECONDS =
   MANCHES * (MANCHE_SECONDS + REVEAL_SECONDS) + (MANCHES - 1) * (MANCHE_BREATH_MS / 1000);
 
 /**
- * Quiz — tre manches da venti secondi.
+ * Quiz — quattro manches da quindici secondi.
  *
- * Il round vale 1000 punti in tutto, divisi tra le tre domande in base al mix
- * di difficolta: tre diverse valgono 200 / 350 / 450, due uguali piu una
- * lasciano 250 alle piu facili e il resto alle altre, tre uguali 333 / 333 /
- * 334. Dentro la
- * manche il tempo taglia il valore della risposta esatta: rispondere subito
- * vale il tetto della domanda, rispondere all'ultimo secondo vale zero. Il voto
- * lo arbitra il server (`QuizService`) con la stessa regola: la sbagliata toglie
- * la quota della domanda scalata dal tempo, quindi il round va da −1000 a
- * +1000. `calculatePoints` resta solo per i vecchi test: in partita il
- * punteggio arriva da `applyServerAnswer`.
+ * Il round vale 1000 punti in tutto, divisi fra le quattro domande dal peso
+ * della difficolta (facile 1, media 2, difficile 3): l'ultima manche prende il
+ * resto, cosi la somma resta esattamente 1000. Dentro la manche il tempo taglia
+ * il valore della risposta esatta: rispondere subito vale il tetto della
+ * domanda, rispondere all'ultimo secondo vale zero. Il voto lo arbitra il
+ * server (`QuizService`) con la stessa regola: la sbagliata toglie la quota
+ * della domanda scalata dal tempo, quindi il round va da −1000 a +1000.
+ * `calculatePoints` resta solo per i vecchi test: in partita il punteggio
+ * arriva da `applyServerAnswer`.
  */
 export class QuizMode extends GameModeBase {
   readonly type: GameModeType = 'QUIZ';
@@ -157,17 +157,11 @@ export class QuizMode extends GameModeBase {
 
     if (!questions.length) return [];
 
-    const totalWeight = questions.reduce((sum, row) => sum + this.weight(row.difficulty), 0);
-    let assigned = 0;
-    return questions.map((row, index) => {
-      const maxPoints = row.maxPoints > 0
-        ? row.maxPoints
-        : index === questions.length - 1
-          ? Math.max(0, 1000 - assigned)
-          : Math.round((1000 * this.weight(row.difficulty)) / totalWeight);
-      assigned += maxPoints;
-      return { ...row, maxPoints };
-    });
+    const fallback = quizManchePoints(questions.map((row) => row.difficulty));
+    return questions.map((row, index) => ({
+      ...row,
+      maxPoints: row.maxPoints > 0 ? row.maxPoints : fallback[index],
+    }));
   }
 
   private normalizeDifficulty(value: any): 'facile' | 'medio' | 'difficile' {
@@ -528,6 +522,7 @@ export class QuizMode extends GameModeBase {
       currentManche: current,
       manche: Math.min(this.mancheIndex() + 1, Math.max(1, this.questions.length)),
       totalManches: this.questions.length || MANCHES,
+      mancheSeconds: MANCHE_SECONDS,
       maxPoints: current?.maxPoints ?? 0,
       difficulty: current?.difficulty ?? 'medio',
       revealed: this.revealed(),

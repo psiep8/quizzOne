@@ -796,7 +796,7 @@ public class GameStateService {
      * gioco e non una proprietà globale uguale per tutti.
      */
     private static final Map<String, Integer> ROUND_SECONDS = Map.ofEntries(
-            Map.entry("QUIZ", 3 * (15 + 3)),
+            Map.entry("QUIZ", 4 * (15 + 3) + 3 * 5),
             Map.entry("MUSIC", 200),
             // Indovina chi: tre manche da 45 s più il reveal e il respiro fra
             // una e l'altra. Con 60 s la finestra si chiudeva a metà manche 2:

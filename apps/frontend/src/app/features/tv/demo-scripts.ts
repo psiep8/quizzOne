@@ -134,7 +134,7 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
     title: 'QUIZ',
     icon: '🧠',
     objective: [
-      'Tre domande a scelta multipla, una per manche da 15 secondi.',
+      'Quattro domande a scelta multipla, una per manche da 15 secondi.',
       'La TV mostra la domanda e il countdown: contano la risposta esatta e il tempo.',
     ],
     phone: [
@@ -144,13 +144,13 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
     ],
     win: [
       'Risposta esatta: il valore pieno della domanda, ridotto dal tempo.',
-      'Il massimo complessivo delle tre manches è 1000.',
+      'Il massimo complessivo delle quattro manches è 1000.',
     ],
     lose: [
       'Risposta sbagliata: toglie la quota della domanda, ridotta dal tempo.',
       'Il round va da −1000 a +1000; chi non risponde resta a 0.',
     ],
-    example: 'Tre risposte esatte a tempo zero valgono 1000 in totale; a metà tempo valgono circa la metà. Tre errori subito valgono −1000.',
+    example: 'Quattro risposte esatte a tempo zero valgono 1000 in totale; a metà tempo valgono circa la metà. Quattro errori subito valgono −1000.',
   },
   IMAGE_BLUR: {
     title: 'INDOVINA CHI',
@@ -338,14 +338,14 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
     phone: [
       'Scegli un livello non ancora usato.',
       'Rispondi alla domanda del tuo livello.',
-      'Giusta +livello; sbagliata o scaduta −metà.',
+      'Giusta +livello; sbagliata o scaduta −livello.',
     ],
     win: ['Ogni livello pagato intero: +100, +200, +300, +400 o +500.'],
     lose: [
-      'La risposta sbagliata costa metà: −50, −100, −150, −200 o −250.',
+      'La risposta sbagliata costa tutto il livello: −100, −200, −300, −400 o −500.',
       'Il livello resta consumato anche se sbagli.',
     ],
-    example: 'Livello 500 giusto: +500; sbagliato: −250. Livello 100 sbagliato: −50.',
+    example: 'Livello 500 giusto: +500; sbagliato: −500. Livello 100 sbagliato: −100.',
   },
   AZZARDO: {
     title: 'AZZARDO',

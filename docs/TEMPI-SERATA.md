@@ -15,7 +15,7 @@ e fallisce se questo documento non combacia più.
 
 | Gioco | Durata | Come nasce |
 | --- | --- | --- |
-| Quiz | 1'03" | 3 manche da 15 s più 3 s di reveal e 4,5 s di respiro fra le manche |
+| Quiz | 1'26" | 4 manche da 15 s più 3 s di reveal e 4,5 s di respiro fra le manche |
 | Musica | 2'50" | 5 manche: 4 s + prenotazione 5 s + 12 s + prenotazione 5 s + reveal 8 s |
 | Indovina chi | 2'15" | 3 manche da 45 s, un indizio ogni 15 s |
 | Ruota della fortuna | 1'15" | un timer per round |
@@ -35,11 +35,11 @@ Con otto squadre in sala e con venti, per vedere quanto pesa la Bomba:
 
 | Atto | Con 8 squadre | Con 20 squadre |
 | --- | --- | --- |
-| 1 | 12'00" | 12'00" |
-| 2 | 17'09" | 17'09" |
-| 3 | 17'11" | 17'11" |
-| 4 | 15'04" | 19'04" |
-| 5 | 19'26" | 23'26" |
+| 1 | 12'23" | 12'23" |
+| 2 | 17'32" | 17'32" |
+| 3 | 17'34" | 17'34" |
+| 4 | 15'27" | 19'27" |
+| 5 | 19'49" | 23'49" |
 
 L'atto 1 apre con la Musica e chiude con l'Ultima spiaggia; l'atto 5 è il più
 lungo perché ha Tennis, Biglie, Arena e la seconda Bomba.
@@ -48,11 +48,11 @@ lungo perché ha Tennis, Biglie, Arena e la seconda Bomba.
 
 | Squadre | Quaranta round |
 | --- | --- |
-| 4 | 78'10" |
-| 8 | 80'50" |
-| 10 | 82'10" |
-| 14 | 84'50" |
-| 20 | 88'50" |
+| 4 | 80'03" |
+| 8 | 82'43" |
+| 10 | 84'03" |
+| 14 | 86'43" |
+| 20 | 90'43" |
 
 Solo la Bomba dipende dalla sala: 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno

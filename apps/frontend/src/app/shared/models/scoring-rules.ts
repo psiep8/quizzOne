@@ -96,10 +96,10 @@ export const BONUS_CHOICE_SECONDS = 10;
 
 export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
   QUIZ: {
-    correct: 'fino a +1000 in 3 manches',
+    correct: 'fino a +1000 in 4 manches',
     wrong: `−quota × tempo rimasto (fino a −1000 nel round)`,
     missed: '0 (nessun malus)',
-    note: `Il round vale 1000 punti in tutto, divisi fra le tre manches dal mix di difficoltà: tre diverse pagano 200 / 350 / 450, due uguali più una lasciano 250 alle più facili e il resto alle altre, tre uguali valgono 333 / 333 / 334. Ogni manche dura 15 secondi e la quota scala col tempo: rispondere subito vale il tetto, all'ultimo secondo zero. La sbagliata toglie la stessa quota scalata, quindi il round va da −1000 a +1000; chi non risponde prende 0. Il voto lo registra il server (QuizService).`,
+    note: `Il round vale 1000 punti in tutto, divisi fra le quattro manches dal peso della difficoltà (facile 1, media 2, difficile 3): l'ultima manche prende il resto, così la somma resta esattamente 1000. Ogni manche dura 15 secondi e la quota scala col tempo: rispondere subito vale il tetto, all'ultimo secondo zero. La sbagliata toglie la stessa quota scalata, quindi il round va da −1000 a +1000; chi non risponde prende 0. Il voto lo registra il server (QuizService).`,
   },
   IMAGE_BLUR: {
     correct: `+${IMAGE_BLUR_MANCHE_POINTS[0]} / +${IMAGE_BLUR_MANCHE_POINTS[1]} / +${IMAGE_BLUR_MANCHE_POINTS[2]} secondo la manche`,
@@ -157,9 +157,9 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
   },
   ULTIMA_SPIAGGIA: {
     correct: '+100 / +200 / +300 / +400 / +500',
-    wrong: '−50 / −100 / −150 / −200 / −250',
-    missed: '−metà del livello scelto',
-    note: 'Ultima spiaggia: una categoria per occorrenza, ogni livello 100-500 si consuma una volta per squadra in tutta la partita; la sbagliata costa metà.',
+    wrong: '−100 / −200 / −300 / −400 / −500',
+    missed: '−livello scelto (anche senza risposta)',
+    note: 'Ultima spiaggia: una categoria per occorrenza, ogni livello 100-500 si consuma una volta per squadra in tutta la partita; la sbagliata costa tutto il livello, come la giusta lo paga. Chi non sceglie il livello resta a 0.',
   },
   BIGLIE: {
     correct: `${signedPoints(BIGLIE_FIRST)} al primo di gara, poi a scalare`,

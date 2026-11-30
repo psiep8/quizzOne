@@ -28,6 +28,26 @@ describe('QuizMode', () => {
     correctAnswer: 'Roma',
   };
 
+  it('N-17: quattro manches da 15 s con la somma delle quote a 1000', () => {
+    const quattro = {
+      category: 'Storia',
+      questions: [
+        { question: 'Q1', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
+        { question: 'Q2', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
+        { question: 'Q3', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
+        { question: 'Q4', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'medio' },
+      ],
+    };
+    const { mode } = setup(quattro);
+
+    const data = mode.getDisplayData();
+    expect(data.totalManches).toBe(4);
+    expect(data.mancheSeconds).toBe(15);
+    const questions = (mode as any).questions as Array<{ maxPoints: number }>;
+    expect(questions.map((row) => row.maxPoints)).toEqual([200, 200, 200, 400]);
+    expect(questions.reduce((sum, row) => sum + row.maxPoints, 0)).toBe(1000);
+  });
+
   it('non calcola punti in TV: il voto lo arbitra il server', () => {
     const { mode, received } = setup(payload);
 

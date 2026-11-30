@@ -159,15 +159,15 @@ public class QuestionBankService {
      */
     private static final String[] ULTIMA_SPIAGGIA_BANDS =
             { "facile", "medio-facile", "media", "medio-difficile", "difficile" };
-    private static final int QUIZ_QUESTIONS = 3;
+    private static final int QUIZ_QUESTIONS = 4;
 
     /** Le cinque combinazioni di difficolta del Quiz, una per round. */
     private static final String[][] QUIZ_PATTERNS = {
-            { "facile", "facile", "medio" },
-            { "facile", "medio", "medio" },
-            { "facile", "medio", "difficile" },
-            { "medio", "medio", "difficile" },
-            { "medio", "difficile", "difficile" }
+            { "facile", "facile", "facile", "medio" },
+            { "facile", "facile", "medio", "medio" },
+            { "facile", "medio", "medio", "difficile" },
+            { "facile", "facile", "medio", "difficile" },
+            { "facile", "medio", "difficile", "difficile" }
     };
 
     /** Banca di Azzardo: una domanda numerica per categoria e livello. */
@@ -1302,10 +1302,10 @@ public class QuestionBankService {
     }
 
     /**
-     * Quiz a tre manches: tre domande della stessa categoria con la
+     * Quiz a quattro manches: quattro domande della stessa categoria con la
      * combinazione di difficolta del round. Ogni domanda porta con se il tetto
-     * punti del mix (vedi {@link QuizService#manchePoints}), cosi tre risposte
-     * esatte a tempo zero valgono esattamente 1000 punti.
+     * punti del mix (vedi {@link QuizService#manchePoints}), cosi quattro
+     * risposte esatte a tempo zero valgono esattamente 1000 punti.
      */
     private String quizPayload(String category, Predicate<String> isAvailable) {
         String[] pattern = QUIZ_PATTERNS[random.nextInt(QUIZ_PATTERNS.length)];
@@ -1368,7 +1368,7 @@ public class QuestionBankService {
         payload.put("difficulty", normalizeQuizDifficulty(picked.get(0).difficulty()));
         payload.put("questions", questions);
         payload.put("manches", questions.length());
-        payload.put("explain", "Tre manches: ogni domanda vale fino a 1000 diviso per il peso "
+        payload.put("explain", "Quattro manches: ogni domanda vale fino a 1000 diviso per il peso "
                 + "della sua difficolta. Rispondere subito vale il massimo, il tempo taglia i punti.");
         return payload.toString();
     }
