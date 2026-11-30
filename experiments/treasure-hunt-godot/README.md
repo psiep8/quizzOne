@@ -104,6 +104,42 @@ tile per lato. Il programma limita l'output a due milioni di celle per evitare
 mappe accidentali eccessive. Copiare il JSON generato in
 `godot/generated/palata_grid.json` nel progetto Godot.
 
+## Fase 0 — ritaglio 16:9, atlas e pre-render
+
+La TV mostra un PNG pre-renderizzato (alternativa A della spec), non un progetto
+Godot. Il ritaglio è **80x45 tile da 16 px = 1280x720 esatti**: si mostra a 1:1
+senza scale frazionarie e il telefono ritaglia lo stesso PNG.
+
+**Scala scelta: 8 m/tile** (640x360 m). A 4 m/tile si vedono solo 320x180 m e
+metà dei luoghi resta fuori; a 16 m/tile le vie diventano scalinate e metà
+schermo è periferia vuota. Confronto in `godot/generated/palata-compare.html`.
+
+```powershell
+# dalla cartella experiments/treasure-hunt-godot
+python tools/palata_atlas.py godot/generated/palata-atlas.png
+python tools/render_palata.py godot/generated/palata.osm `
+  --pois godot/generated/pois.json --meters-per-tile 8 --compare
+python -m unittest discover -s tests -v
+```
+
+- `palata-atlas.png` — 7 tile da 16 px su una rampa unica di quattro verdi.
+- `palata-map.png` / `palata-map@2x.png` — 1280x720 e 2560x1440, con
+  «© OpenStreetMap contributors» stampato in basso a destra.
+- `palata-grid.json` — griglia, metadati, cella di partenza e celle dei luoghi.
+- `palata-pois.png` — solo revisione: segna partenza (acido) e luoghi (tomato).
+- `palata-compare-4m/8m/16m.png` — le tre scale a confronto.
+
+I luoghi stanno in `godot/generated/pois.json` (nome, coordinate, domanda, tre
+risposte, tesoro), separato dall'estratto OSM: lo script li aggancia alla cella
+calpestabile più vicina e fallisce se non è raggiungibile dalla piazza.
+Nell'estratto attuale l'unica via esclusa è il driveway privato way 414505945;
+le `track` e le `service` restano calpestabili (da confermare).
+
+**Licenza prima di versionare gli output.** `palata-grid.json` è un database
+derivato da OSM (ODbL) e il PNG è un'opera prodotta da quei dati: restano
+ignorati da Git finché non c'è una decisione esplicita. L'attribuzione è sul PNG
+e va ripetuta nei crediti della TV.
+
 ## 3. Configurare il progetto e il TileSet in Godot 4
 
 1. Creare un progetto 2D Godot 4 nella cartella `godot/` e aggiungere
