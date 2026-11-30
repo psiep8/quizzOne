@@ -6,9 +6,10 @@ Il bonus dell'atto 2 passa dal Blackjack al **Sette e Mezzo**; le carte della
 TV sono napoletane a colori, con dorso a inchiostro. Nessuna release e nessun
 tag: la build è pronta, manca la prova in sala.
 
-- **Sette e Mezzo.** Tavolo 1v1 al banco a 7,25, prima carta coperta, telefono
-  con CARTA/STAI; il Blackjack resta nel codice ma fuori dal flusso. Preview
-  `/bonus-preview/sette?capture`, screenshot `screenshot-sette-table-2.png`.
+- **Sette e Mezzo.** Tavolo 1v1: **il banco gioca dopo di voi e chiama finché
+  non vi batte, il pareggio è suo**; prima carta coperta, telefono con
+  CARTA/STAI. Il Blackjack resta nel codice ma fuori dal flusso. Preview
+  `/bonus-preview/sette?capture`.
 - **Carte.** 40 facce CC0 da `SONDLecT/woodcut-napoletane/colori/` e dorso
   `cards/dorso.svg`, con `LICENZE.md` file-per-file e script
   `scripts/carte/scarica-napoletane.mjs --check` (41 file OK). Bordi **4 px** in
