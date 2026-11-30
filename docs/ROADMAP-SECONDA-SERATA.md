@@ -1420,4 +1420,4 @@ Pella il 20 o 21 luglio 356 a.C.»).
 
 Un'epoca che rispetta già la regola resta: la banca è un punto fisso (85 candidati, 85 già uguali, sha256 invariato in sola lettura).
 
-Corrette a mano otto epoche che il cancello lasciava passare perché già «valide» ma vuote o riferite a un altro soggetto: Bruce Springsteen, Claudio Baglioni, Luciano Ligabue, The Weeknd, Rafael Nadal, Gabriel García Márquez, Enrico Fermi, Eddy Merckx. Restano Vermeer, Sciarelli, De Martino e Zanardi: la voce non contiene una frase di standing da usare.
+Corrette a mano otto epoche che il cancello lasciava passare perché già «valide» ma vuote o riferite a un altro soggetto: Bruce Springsteen, Claudio Baglioni, Luciano Ligabue, The Weeknd, Rafael Nadal, Gabriel García Márquez, Enrico Fermi, Eddy Merckx. Anche le quattro che restavano sono state corrette con un contesto preso dalla voce: Vermeer («Fu maestro nel ritrarre ambienti della vita quotidiana borghese»), Sciarelli (l'attività parlamentare e di inviata), De Martino (i primi passi nella danza), Zanardi (la passione per i motori nata a Castel Maggiore).

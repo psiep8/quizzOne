@@ -404,6 +404,10 @@ const EPOCHE_MANUALI = new Map([
   ['Gabriel García Márquez', 'Tra i più celebri scrittori in lingua spagnola.'],
   ['Enrico Fermi', "Noto principalmente per gli studi teorici e sperimentali nell'ambito della meccanica quantistica e della fisica nucleare."],
   ['Eddy Merckx', "È universalmente considerato il più forte ciclista di tutti i tempi."],
+  ['Johannes Vermeer', "Fu maestro nel ritrarre ambienti della vita quotidiana borghese."],
+  ['Federica Sciarelli', "Segue i maggiori partiti politici, i lavori parlamentari, poi diventa inviata."],
+  ['Stefano De Martino', "Ha fatto i primi passi nel settore della danza all'età di dieci anni."],
+  ['Alex Zanardi', "Da bambino si trasferì con la famiglia a Castel Maggiore, a pochi chilometri dal capoluogo emiliano: qui sviluppò la passione per i motori, appassionandosi alla Formula 1."],
 ]);
 
 for (const persona of scelte) {
