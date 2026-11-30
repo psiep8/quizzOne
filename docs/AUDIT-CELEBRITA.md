@@ -1,5 +1,7 @@
 # Audit Celebrità — ambito primario
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Generato da `scripts/checks/audit-celebrita.mjs` il 2026-11-30.
 Fonte: introduzione della voce su it.wikipedia; l'occupazione nominata per prima decide il gruppo.
 
@@ -21,3 +23,4 @@ Totale: **249** persone, ognuna con un solo ambito primario.
 | **Harry Styles** | 2 (Musica) | 3 (Cinema, TV, Spettacolo, Attualità) | musica |
 | **Luciano Ligabue** | 2 (Musica) | 3 (Cinema, TV, Spettacolo, Attualità) | musica |
 | **Selena Gomez** | 2 (Musica) | 3 (Cinema, TV, Spettacolo, Attualità) | musica |
+| **Federica Pellegrini** | 4 (Sport, Motori) | 3 (Cinema, TV, Spettacolo, Attualità) | sport |

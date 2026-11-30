@@ -135,6 +135,8 @@ for (const persona of persone) {
 const righe = [
   '# Audit Celebrità — ambito primario',
   '',
+  '> **Versione di gioco 3.2.0 — 30 novembre 2026.**',
+  '',
   `Generato da \`scripts/checks/audit-celebrita.mjs\` il ${new Date().toISOString().slice(0, 10)}.`,
   'Fonte: introduzione della voce su it.wikipedia; l\'occupazione nominata per prima decide il gruppo.',
   '',
