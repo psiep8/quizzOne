@@ -396,6 +396,14 @@ const EPOCHE_MANUALI = new Map([
   ['Filippo Tortu', 'Primo italiano capace di scendere sotto i 10 secondi sui 100 metri piani.'],
   ['Jesse Owens', 'È stato il primo atleta della storia a superare la barriera degli otto metri nel salto in lungo.'],
   ['Alessandro Magno', "È considerato uno dei principali condottieri della storia e uno dei più geniali strateghi e valorosi condottieri, con tattiche tutt'ora studiate e valorizzate in quanto grandi esempi di genio militare."],
+  ['Bruce Springsteen', "È uno degli artisti più conosciuti e rappresentativi nell'ambito della musica rock."],
+  ['Claudio Baglioni', "Annoverato fra gli esponenti di maggior successo commerciale della musica leggera italiana."],
+  ['Luciano Ligabue', "È uno tra gli artisti italiani contemporanei più amati e di maggior successo."],
+  ['The Weeknd', "È stato definito «l'artista più popolare al mondo» dal Guinness World Records."],
+  ['Rafael Nadal', "In virtù dei record, dei titoli conseguiti e del completo repertorio di gioco, è riconosciuto come uno dei migliori tennisti di tutti i tempi, nonché uno dei più grandi atleti nella storia dello sport."],
+  ['Gabriel García Márquez', 'Tra i più celebri scrittori in lingua spagnola.'],
+  ['Enrico Fermi', "Noto principalmente per gli studi teorici e sperimentali nell'ambito della meccanica quantistica e della fisica nucleare."],
+  ['Eddy Merckx', "È universalmente considerato il più forte ciclista di tutti i tempi."],
 ]);
 
 for (const persona of scelte) {
