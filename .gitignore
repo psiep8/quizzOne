@@ -27,6 +27,7 @@ playwright-report/
 # --- Caccia al tesoro: mappa e griglia derivate da OSM (ODbL). Finché la
 # licenza non è decisa restano locali; nel repo c'è solo il codice. ---
 apps/frontend/public/assets/palata/
+apps/frontend/public/assets/treasure-hunt/
 
 # --- Audio grezzo: i file scelti a mano, non vanno versionati ---
 apps/frontend/public/assets/audio/_src/

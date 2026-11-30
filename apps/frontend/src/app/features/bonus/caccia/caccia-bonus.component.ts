@@ -11,7 +11,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { PalataCell, PalataGame, PalataPlayerDot } from '../../caccia-tesoro/palata-game.component';
+import {
+  TreasureHuntCell,
+  TreasureHuntGame,
+  TreasureHuntPlayer,
+} from '../../treasure-hunt/treasure-hunt-game.component';
+import { DEFAULT_TREASURE_MAP, TreasureMap } from '../../treasure-hunt/treasure-map';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { LeaderboardService } from '../../../core/services/leaderboard.service';
 import { WsAction } from '../../../shared/enums/ws-action';
@@ -43,11 +48,12 @@ interface PalataGridFile {
 @Component({
   selector: 'app-caccia-bonus',
   standalone: true,
-  imports: [PalataGame],
+  imports: [TreasureHuntGame],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-palata-game
+    <app-treasure-hunt-game
       mode="tv"
+      [map]="map()"
       [players]="dots()"
       [coins]="coins()"
       [secondsLeft]="secondsLeft()"
@@ -104,6 +110,8 @@ interface PalataGridFile {
 })
 export class CacciaBonus implements OnInit {
   readonly gameId = input.required<number>();
+  /** La mappa da giocare: cambia solo la config, non il componente. */
+  readonly map = input<TreasureMap>(DEFAULT_TREASURE_MAP);
   readonly players = input<readonly (string | BonusPlayer)[]>([]);
   readonly paused = input(false);
   readonly seconds = input(BONUS_CACCIA_SECONDS);
@@ -115,13 +123,13 @@ export class CacciaBonus implements OnInit {
 
   readonly phase = signal<Phase>('INTRO');
   readonly secondsLeft = signal(BONUS_CACCIA_SECONDS);
-  readonly coins = signal<readonly PalataCell[]>([]);
-  private readonly positions = signal<ReadonlyMap<string, PalataCell>>(new Map());
+  readonly coins = signal<readonly TreasureHuntCell[]>([]);
+  private readonly positions = signal<ReadonlyMap<string, TreasureHuntCell>>(new Map());
   private grid: string[] = [];
   private timer: ReturnType<typeof setInterval> | null = null;
   private readonly colors = new Map<string, string>();
 
-  readonly dots = computed<PalataPlayerDot[]>(() => {
+  readonly dots = computed<TreasureHuntPlayer[]>(() => {
     const positions = this.positions();
     return this.names().map((name) => ({
       name,
@@ -130,7 +138,7 @@ export class CacciaBonus implements OnInit {
     }));
   });
 
-  private startCell: PalataCell = [0, 0];
+  private startCell: TreasureHuntCell = [0, 0];
 
   private names(): string[] {
     return this.players().map((player) =>
@@ -144,7 +152,7 @@ export class CacciaBonus implements OnInit {
     });
 
     try {
-      const grid = (await fetch('/assets/palata/palata-grid.json').then((response) =>
+      const grid = (await fetch(`${this.map().assets}/grid.json`).then((response) =>
         response.json(),
       )) as PalataGridFile;
       this.grid = grid.grid;
@@ -228,7 +236,7 @@ export class CacciaBonus implements OnInit {
   }
 
   private spawnCoins(): void {
-    const coins: PalataCell[] = [];
+    const coins: TreasureHuntCell[] = [];
     const seen = new Set<string>();
     let guard = 0;
     while (coins.length < COINS && guard < COINS * 40) {
@@ -244,7 +252,7 @@ export class CacciaBonus implements OnInit {
     this.coins.set(coins);
   }
 
-  private randomWalkable(): PalataCell {
+  private randomWalkable(): TreasureHuntCell {
     const rows = this.grid.length;
     const columns = this.grid[0]?.length ?? 0;
     if (!rows || !columns) {

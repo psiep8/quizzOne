@@ -39,7 +39,7 @@ import { ConnectionBadge } from '../../shared/components/connection-badge/connec
 import { SentStateComponent } from '../../shared/components/sent-state/sent-state.component';
 import { ButtonTestComponent } from './button-test/button-test.component';
 import { KaraokeRemote } from '../bonus/karaoke/karaoke-remote.component';
-import { PalataGame } from '../caccia-tesoro/palata-game.component';
+import { TreasureHuntGame } from '../treasure-hunt/treasure-hunt-game.component';
 import {
   MANUAL_BONUSES,
   MANUAL_ENTRIES,
@@ -57,7 +57,7 @@ const QUIZ_CHECK_TIMEOUT_MS = 8000;
 @Component({
   selector: 'app-remote-component',
   standalone: true,
-  imports: [CommonModule, FormsModule, ConnectionBadge, SentStateComponent, ButtonTestComponent, KaraokeRemote, PalataGame],
+  imports: [CommonModule, FormsModule, ConnectionBadge, SentStateComponent, ButtonTestComponent, KaraokeRemote, TreasureHuntGame],
   templateUrl: './remote.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./remote.component.css', './restyle.css', './manual.css'],

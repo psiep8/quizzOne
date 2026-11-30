@@ -14,17 +14,20 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { DEFAULT_TREASURE_MAP, TreasureMap } from './treasure-map';
+
 type Dir = 'up' | 'down' | 'left' | 'right';
 
-export type PalataCell = readonly [number, number];
+export type TreasureHuntCell = readonly [number, number];
 
-export interface PalataPlayerDot {
+export interface TreasureHuntPlayer {
   readonly name: string;
   readonly color: string;
-  readonly cell: PalataCell;
+  readonly cell: TreasureHuntCell;
 }
 
-const TILE = 16;
+/** Pixel di una cella nella mappa della TV. */
+const TV_CELL = 16;
 const STEP_MS_REMOTE = 200;
 const WALKABLE = new Set(['R', 'G']);
 
@@ -32,6 +35,9 @@ const WALKABLE = new Set(['R', 'G']);
 const REMOTE_COLS = 23;
 const REMOTE_ROWS = 13;
 const PAD_CELL = 32;
+/** Il personaggio è più grande della cella: si vede da lontano. */
+const SPRITE_FRAME = 32;
+const SPRITE_SCALE = 1.45;
 
 const PHONE_TILE: Record<string, number> = {
   '.': 0,
@@ -45,7 +51,7 @@ const PHONE_TILE: Record<string, number> = {
   V: 8,
 };
 
-/** La griglia del telefono è 4,5 m/tile, quella della TV 9: due celle per una. */
+/** La griglia del telefono è più fine di quella della TV: due celle per una. */
 const PHONE_SCALE = 2;
 
 const DIR_VECTORS: Record<Dir, readonly [number, number]> = {
@@ -85,7 +91,7 @@ function spriteRow(gender: Gender, teamIndex: number): number {
   return (gender === 'donna' ? TEAMS.length : 0) + teamIndex;
 }
 
-interface PalataGrid {
+interface TreasureGrid {
   grid: string[];
   start?: { cell: [number, number] };
   tile_counts?: Record<string, number>;
@@ -101,31 +107,34 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Caccia al tesoro di Palata: il gioco vero. Lo monta `CacciaBonus` sulla TV
- * (mappa intera, puntini e monete dallo stato del bonus) e il remote sul
- * telefono (finestra 23x13 di traverso, joystick, monete da raccogliere).
+ * Caccia al tesoro: il gioco vero, sulla mappa scelta in `map`.
+ *
+ * Lo monta il bonus sulla TV (mappa intera, puntini e monete dallo stato del
+ * bonus) e il remote sul telefono (finestra 23x13 di traverso, joystick,
+ * monete da raccogliere). Le misure della mappa arrivano da `TreasureMap`:
+ * stessa classe per Palata o per un altro paese, cambia solo la cartella.
  */
 @Component({
-  selector: 'app-palata-game',
+  selector: 'app-treasure-hunt-game',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="pg" [class.pg-tv]="tv()">
-      <div class="pg-stage">
+    <div class="th" [class.th-tv]="tv()">
+      <div class="th-stage">
         <canvas #canvas width="736" height="416" [attr.aria-label]="canvasLabel()"></canvas>
 
         @if (!tv()) {
-          <div class="pg-hud">
-            <span class="pg-badge" [style.--team]="teamColor()">{{ teamName() }}</span>
-            <span class="pg-cell">{{ readout() }}</span>
+          <div class="th-hud">
+            <span class="th-badge" [style.--team]="teamColor()">{{ teamName() }}</span>
+            <span class="th-cell">{{ readout() }}</span>
             @if (secondsLeft() !== null) {
-              <span class="pg-cell">{{ secondsLeft() }}s</span>
+              <span class="th-cell">{{ secondsLeft() }}s</span>
             }
-            <span class="pg-cell">{{ collectedCount() }} monete</span>
+            <span class="th-cell">{{ collectedCount() }} monete</span>
           </div>
 
           <div
-            class="pg-stick"
+            class="th-stick"
             role="application"
             aria-label="Joystick: trascina col pollice per camminare"
             (pointerdown)="stickDown($event)"
@@ -133,9 +142,9 @@ function loadImage(src: string): Promise<HTMLImageElement> {
             (pointerup)="stickUp($event)"
             (pointercancel)="stickUp($event)"
           >
-            <span class="pg-stick-ring" aria-hidden="true"></span>
+            <span class="th-stick-ring" aria-hidden="true"></span>
             <span
-              class="pg-stick-knob"
+              class="th-stick-knob"
               aria-hidden="true"
               [style.transform]="'translate(' + knob().x + 'px, ' + knob().y + 'px)'"
             ></span>
@@ -143,40 +152,40 @@ function loadImage(src: string): Promise<HTMLImageElement> {
         }
 
         @if (!tv() && !playing()) {
-          <div class="pg-pick" role="dialog" aria-label="Scelta del personaggio">
-            <p class="pg-kicker">CACCIA AL TESORO · PALATA</p>
-            <p class="pg-title">CHI SEI?</p>
-            <div class="pg-row">
+          <div class="th-pick" role="dialog" aria-label="Scelta del personaggio">
+            <p class="th-kicker">CACCIA AL TESORO · {{ map().name }}</p>
+            <p class="th-title">CHI SEI?</p>
+            <div class="th-row">
               @for (gender of genders; track gender.id) {
                 <button
                   type="button"
-                  class="pg-chip"
+                  class="th-chip"
                   [class.on]="choice() === gender.id"
                   (click)="chooseGender(gender.id)"
                 >{{ gender.label }}</button>
               }
             </div>
-            <p class="pg-title">COLORE SQUADRA</p>
-            <div class="pg-row">
+            <p class="th-title">COLORE SQUADRA</p>
+            <div class="th-row">
               @for (team of teams; track team.name; let index = $index) {
                 <button
                   type="button"
-                  class="pg-team"
+                  class="th-team"
                   [class.on]="teamIndex() === index"
                   [style.--team]="team.color"
                   (click)="chooseTeam(index)"
                 >{{ team.name }}</button>
               }
             </div>
-            <button type="button" class="pg-start" (click)="begin()">ENTRA IN MAPPA ▶</button>
+            <button type="button" class="th-start" (click)="begin()">ENTRA IN MAPPA ▶</button>
           </div>
         }
 
         @if (tv() && !started()) {
-          <div class="pg-wait">IN ATTESA DEL VIA</div>
+          <div class="th-wait">IN ATTESA DEL VIA</div>
         }
 
-        <div class="pg-rotate" role="status">
+        <div class="th-rotate" role="status">
           <b>GIRA IL TELEFONO</b>
           <span>La caccia si gioca in orizzontale</span>
         </div>
@@ -194,7 +203,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       color: var(--paper);
       font-family: var(--font);
     }
-    .pg {
+    .th {
       position: relative;
       display: flex;
       align-items: center;
@@ -204,7 +213,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       overflow: hidden;
       background: var(--coal);
     }
-    .pg-stage {
+    .th-stage {
       position: relative;
       width: 100%;
       height: 100%;
@@ -219,7 +228,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       height: 100%;
       image-rendering: pixelated;
     }
-    .pg-hud {
+    .th-hud {
       position: absolute;
       top: 44px;
       left: 14px;
@@ -230,7 +239,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       font-size: 0.58rem;
       letter-spacing: 0.05em;
     }
-    .pg-badge {
+    .th-badge {
       --team: var(--paper);
       padding: 3px 8px;
       border: 2px solid var(--coal);
@@ -239,12 +248,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       font-weight: 700;
       box-shadow: 2px 2px 0 var(--coal);
     }
-    .pg-cell {
+    .th-cell {
       padding: 3px 8px;
       background: color-mix(in srgb, var(--coal) 78%, transparent);
       border: 2px solid var(--paper);
     }
-    .pg-pick {
+    .th-pick {
       position: absolute;
       inset: 0;
       display: flex;
@@ -256,14 +265,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       text-align: center;
       background: color-mix(in srgb, var(--coal) 88%, transparent);
     }
-    .pg-kicker {
+    .th-kicker {
       margin: 0;
       font-family: var(--font-mono);
       font-size: 0.6rem;
       letter-spacing: 0.18em;
       color: var(--mint);
     }
-    .pg-title {
+    .th-title {
       margin: 4px 0 0;
       font-family: var(--font-mono);
       font-size: 0.66rem;
@@ -271,14 +280,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       letter-spacing: 0.14em;
       color: var(--acid);
     }
-    .pg-row {
+    .th-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
     }
-    .pg-chip,
-    .pg-start {
+    .th-chip,
+    .th-start {
       border: 3px solid var(--paper);
       background: var(--coal);
       color: var(--paper);
@@ -290,11 +299,11 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       box-shadow: 3px 3px 0 var(--paper);
       cursor: pointer;
     }
-    .pg-chip.on {
+    .th-chip.on {
       background: var(--acid);
       color: var(--coal);
     }
-    .pg-team {
+    .th-team {
       --team: var(--paper);
       border: 3px solid var(--coal);
       background: var(--team);
@@ -307,10 +316,10 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       outline: 3px solid transparent;
       cursor: pointer;
     }
-    .pg-team.on {
+    .th-team.on {
       outline-color: var(--paper);
     }
-    .pg-start {
+    .th-start {
       margin-top: 6px;
       background: var(--acid);
       color: var(--coal);
@@ -318,7 +327,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       box-shadow: 3px 3px 0 var(--tomato);
     }
     /* Joystick: cerchio lecito, è un oggetto fisico. */
-    .pg-stick {
+    .th-stick {
       position: absolute;
       left: 18px;
       bottom: 18px;
@@ -331,13 +340,13 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       user-select: none;
       cursor: grab;
     }
-    .pg-stick-ring {
+    .th-stick-ring {
       position: absolute;
       inset: 20px;
       border-radius: 50%;
       border: 2px dashed color-mix(in srgb, var(--paper) 40%, transparent);
     }
-    .pg-stick-knob {
+    .th-stick-knob {
       position: absolute;
       left: 50%;
       top: 50%;
@@ -349,7 +358,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       background: var(--acid);
       pointer-events: none;
     }
-    .pg-wait {
+    .th-wait {
       position: absolute;
       bottom: 18px;
       right: 18px;
@@ -361,7 +370,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       letter-spacing: 0.16em;
       color: var(--acid);
     }
-    .pg-rotate {
+    .th-rotate {
       display: none;
       position: absolute;
       inset: 0;
@@ -374,39 +383,41 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       font-family: var(--font-mono);
       text-align: center;
     }
-    .pg-rotate b {
+    .th-rotate b {
       font-size: 1rem;
       letter-spacing: 0.12em;
       color: var(--acid);
     }
-    .pg-rotate span {
+    .th-rotate span {
       font-size: 0.7rem;
     }
     @media (orientation: portrait) {
-      .pg-stage canvas,
-      .pg-stick,
-      .pg-hud {
+      .th-stage canvas,
+      .th-stick,
+      .th-hud {
         display: none;
       }
-      .pg-rotate {
+      .th-rotate {
         display: flex;
       }
     }
   `,
 })
-export class PalataGame {
+export class TreasureHuntGame {
+  /** La mappa da giocare: Palata o un altro paese, cambia solo la config. */
+  readonly map = input<TreasureMap>(DEFAULT_TREASURE_MAP);
   readonly mode = input<'remote' | 'tv'>('remote');
   /** Puntini della TV: stato del bonus, non più demo. */
-  readonly players = input<readonly PalataPlayerDot[]>([]);
-  /** Monete da raccogliere, in celle da 9 m (quelle della TV). */
-  readonly coins = input<readonly PalataCell[]>([]);
+  readonly players = input<readonly TreasureHuntPlayer[]>([]);
+  /** Monete da raccogliere, in celle della mappa TV. */
+  readonly coins = input<readonly TreasureHuntCell[]>([]);
   readonly secondsLeft = input<number | null>(null);
   readonly started = input(false);
   readonly playerName = input('');
 
   /** Il telefono segnala dove si trova e quale moneta ha preso. */
-  readonly moved = output<PalataCell>();
-  readonly collected = output<PalataCell>();
+  readonly moved = output<TreasureHuntCell>();
+  readonly collected = output<TreasureHuntCell>();
 
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
@@ -426,8 +437,8 @@ export class PalataGame {
   readonly collectedCount = signal(0);
   readonly canvasLabel = computed(() =>
     this.tv()
-      ? 'Mappa di Palata con i puntini delle squadre e le monete'
-      : 'Mappa di Palata con il personaggio',
+      ? `Mappa di ${this.map().name} con i puntini delle squadre e le monete`
+      : `Mappa di ${this.map().name} con il personaggio`,
   );
 
   private grid: string[] = [];
@@ -521,18 +532,17 @@ export class PalataGame {
   }
 
   private async load(): Promise<void> {
+    const base = this.map().assets;
     try {
       const [grid, art, sprite] = await Promise.all([
-        fetch(this.tv() ? '/assets/palata/palata-grid.json' : '/assets/palata/palata-grid-phone.json').then(
-          (response) => {
-            if (!response.ok) {
-              throw new Error(`griglia ${response.status}`);
-            }
-            return response.json() as Promise<PalataGrid>;
-          },
-        ),
-        loadImage(this.tv() ? '/assets/palata/palata-map.png' : '/assets/palata/palata-atlas-phone.png'),
-        loadImage('/assets/palata/palata-characters.png'),
+        fetch(this.tv() ? `${base}/grid.json` : `${base}/phone-grid.json`).then((response) => {
+          if (!response.ok) {
+            throw new Error(`griglia ${response.status}`);
+          }
+          return response.json() as Promise<TreasureGrid>;
+        }),
+        loadImage(this.tv() ? `${base}/map.png` : `${base}/phone-atlas.png`),
+        loadImage(`${base}/characters.png`),
       ]);
       this.grid = grid.grid;
       this.mapImage = art;
@@ -665,14 +675,14 @@ export class PalataGame {
     context.drawImage(this.mapImage!, 0, 0, canvas.width, canvas.height);
     const unit = canvas.width / 1280;
     for (const [x, y] of this.coins()) {
-      const centreX = x * TILE + TILE / 2;
-      const centreY = y * TILE + TILE / 2;
+      const centreX = x * TV_CELL + TV_CELL / 2;
+      const centreY = y * TV_CELL + TV_CELL / 2;
       this.dot(context, centreX, centreY, 5 * unit, '#15150f');
       this.dot(context, centreX, centreY, 3.5 * unit, '#ffc53d');
     }
     for (const player of this.players()) {
-      const centreX = player.cell[0] * TILE + TILE / 2;
-      const centreY = player.cell[1] * TILE + TILE / 2;
+      const centreX = player.cell[0] * TV_CELL + TV_CELL / 2;
+      const centreY = player.cell[1] * TV_CELL + TV_CELL / 2;
       this.dot(context, centreX, centreY, 7 * unit, '#15150f');
       this.dot(context, centreX, centreY, 5 * unit, player.color);
     }
@@ -742,16 +752,19 @@ export class PalataGame {
     }
     const row = spriteRow(this.choice(), this.teamIndex());
     const frame = DIR_ROW[this.dir] * 2 + this.frame;
+    const size = Math.round(PAD_CELL * SPRITE_SCALE);
+    const originX = (this.cell.x - cameraX) * PAD_CELL + (PAD_CELL - size) / 2;
+    const originY = (this.cell.y - cameraY) * PAD_CELL + PAD_CELL - size + 6;
     context.drawImage(
       sprite,
-      frame * TILE,
-      row * TILE,
-      TILE,
-      TILE,
-      (this.cell.x - cameraX) * PAD_CELL,
-      (this.cell.y - cameraY) * PAD_CELL,
-      PAD_CELL,
-      PAD_CELL,
+      frame * SPRITE_FRAME,
+      row * SPRITE_FRAME,
+      SPRITE_FRAME,
+      SPRITE_FRAME,
+      originX,
+      originY,
+      size,
+      size,
     );
   }
 

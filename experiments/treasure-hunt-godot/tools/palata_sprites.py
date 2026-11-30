@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-"""Original 16x16 walker for the Palata map: four directions, two frames each.
+"""Walker sheet della mappa: quattro direzioni, due frame, 32 px per frame.
 
-The sheet has one block of eight 16 px frames per character, in the order the
-viewer expects:
+Il foglio ha un blocco di otto frame da 32 px per personaggio, nell'ordine che
+il visualizzatore si aspetta:
 
-    down-0 · down-1 · left-0 · left-1 · right-0 · right-1 · up-0 · up-1
+    giù-0 · giù-1 · sinistra-0 · sinistra-1 · destra-0 · destra-1 · su-0 · su-1
 
-Rows are the characters, in this order (see `CHARACTERS`):
+Le righe sono i personaggi, in quest'ordine (`CHARACTERS`):
 
     uomo/rossi · uomo/gialli · uomo/blu · uomo/verdi
     donna/rossi · donna/gialli · donna/blu · donna/verdi
 
-Il vestito prende il colore della squadra, il cappello la sua versione scura, la
-pelle resta chiara e pantaloni/capelli sono scuri; la donna ha i capelli lunghi e
-la gonna. Right is the horizontal mirror of left. Nothing comes from another game.
+A 32 px la figura può permettersi il dettaglio che a 16 px non c'era: capelli,
+occhi con il bianco, naso, colletto, camicia con luce e ombra, cintura, scarpe
+di cuoio. Il vestito prende il colore della squadra, il cappello la sua versione
+scura, la pelle resta chiara e pantaloni/capelli sono scuri; la donna ha i
+capelli lunghi e la gonna. Destra è lo specchio di sinistra.
 """
 
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 from PIL import Image
 
-TILE = 16
+TILE = 32
 DIRECTIONS = ("down", "left", "right", "up")
 FRAMES_PER_DIRECTION = 2
 SHEET_ORDER = tuple(
@@ -42,19 +43,39 @@ TEAMS = (
 )
 GENDERS = ("uomo", "donna")
 CHARACTERS = tuple((gender, team) for gender in GENDERS for team in TEAMS)
+
+# Toni: 0 contorno · 1 cappello · 2 vestito · 3 pelle · 4 capelli/pantaloni
+# · 5 ombra pelle · 6 luce vestito · 7 carta (colletto, bianco occhi)
+# · 8 cuoio (scarpe, cintura) · 9 luce cappello
 OUTLINE = "#15150f"
 SKIN = "#f1e4c9"
-NEUTRAL = "#3a3a30"
+SKIN_SHADOW = "#d8bf99"
+HAIR = "#332a22"
+LEATHER = "#6b4a2f"
+PAPER = "#fff6e3"
 
 
-def _darken(hex_color: str, factor: float = 0.55) -> str:
-    red, green, blue = (int(hex_color[index : index + 2], 16) for index in (1, 3, 5))
-    return "#" + "".join(f"{max(0, round(value * factor)):02x}" for value in (red, green, blue))
+def _mix(hex_color: str, other: str, amount: float) -> str:
+    left = [int(hex_color[index : index + 2], 16) for index in (1, 3, 5)]
+    right = [int(other[index : index + 2], 16) for index in (1, 3, 5)]
+    return "#" + "".join(
+        f"{round(a + (b - a) * amount):02x}" for a, b in zip(left, right)
+    )
 
 
-def palette_for(team_color: str) -> tuple[str, str, str, str, str]:
-    """tone 0 outline · 1 cappello · 2 vestito · 3 pelle · 4 pantaloni/capelli."""
-    return (OUTLINE, _darken(team_color), team_color, SKIN, NEUTRAL)
+def palette_for(team_color: str) -> tuple[str, ...]:
+    return (
+        OUTLINE,
+        _mix(team_color, "#000000", 0.45),
+        team_color,
+        SKIN,
+        HAIR,
+        SKIN_SHADOW,
+        _mix(team_color, "#ffffff", 0.35),
+        PAPER,
+        LEATHER,
+        _mix(team_color, "#ffffff", 0.6),
+    )
 
 
 def _blank() -> list[list[str]]:
@@ -78,67 +99,100 @@ def _mirror(pixels: list[list[str]]) -> list[list[str]]:
 
 
 def _outline(pixels: list[list[str]]) -> list[list[str]]:
-    """One dark pixel around the figure: invisible on grass, clear on paving."""
+    """Un pixel scuro intorno alla figura: si stacca da prato e lastricato."""
     outlined = [row[:] for row in pixels]
     for y in range(TILE):
         for x in range(TILE):
             if pixels[y][x] != ".":
                 continue
-            neighbours = ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
-            if any(0 <= nx < TILE and 0 <= ny < TILE and pixels[ny][nx] != "." for nx, ny in neighbours):
+            neighbours = (
+                (x + 1, y),
+                (x - 1, y),
+                (x, y + 1),
+                (x, y - 1),
+            )
+            if any(
+                0 <= nx < TILE and 0 <= ny < TILE and pixels[ny][nx] != "."
+                for nx, ny in neighbours
+            ):
                 outlined[y][x] = "0"
     return outlined
 
 
-def _hat(pixels: list[list[str]]) -> None:
-    _rect(pixels, 5, 1, 6, 1, "1")    # cupola
-    _rect(pixels, 4, 2, 8, 1, "1")    # fascia
-    _rect(pixels, 3, 3, 10, 1, "1")   # visiera
+def _cap(pixels: list[list[str]], wide: bool = False) -> None:
+    _rect(pixels, 10, 2, 12, 1, "1")
+    _rect(pixels, 9, 3, 14, 2, "1")
+    _rect(pixels, 12, 3, 6, 1, "9")      # luce sul cocuzzolo
+    _rect(pixels, 8, 5, 16, 1, "1")      # visiera
+    if wide:
+        _rect(pixels, 7, 5, 18, 1, "1")
 
 
-def _legs(pixels: list[list[str]], frame: int, left: int = 5, right: int = 9) -> None:
+def _legs(pixels: list[list[str]], frame: int, shift: int = 0) -> None:
     if frame == 0:
-        _rect(pixels, left, 12, 2, 3, "4")
-        _rect(pixels, right, 12, 2, 3, "4")
-        _rect(pixels, left, 15, 2, 1, "0")
-        _rect(pixels, right, 15, 2, 1, "0")
+        _rect(pixels, 12 + shift, 23, 3, 6, "4")
+        _rect(pixels, 17 + shift, 23, 3, 6, "4")
+        _rect(pixels, 11 + shift, 29, 4, 2, "8")
+        _rect(pixels, 17 + shift, 29, 4, 2, "8")
     else:
-        _rect(pixels, left, 12, 2, 2, "4")
-        _rect(pixels, left - 1, 14, 3, 1, "0")
-        _rect(pixels, right, 13, 2, 2, "4")
-        _rect(pixels, right, 15, 2, 1, "0")
+        _rect(pixels, 11 + shift, 23, 3, 5, "4")
+        _rect(pixels, 10 + shift, 28, 4, 2, "8")
+        _rect(pixels, 18 + shift, 24, 3, 4, "4")
+        _rect(pixels, 18 + shift, 28, 4, 2, "8")
 
 
 def _skirt(pixels: list[list[str]], frame: int) -> None:
-    """Gonna al posto dei pantaloni: la sagoma resta riconoscibile."""
-    _rect(pixels, 3, 11, 10, 3, "2")
-    _rect(pixels, 5, 14, 2, 1, "4")
-    _rect(pixels, 9, 14, 2, 1, "4")
+    _rect(pixels, 10, 21, 12, 4, "2")
+    _rect(pixels, 11, 21, 10, 1, "6")    # luce sul fianco
+    _rect(pixels, 12, 25, 2, 4, "3")     # gambe
+    _rect(pixels, 18, 25, 2, 4, "3")
     if frame == 0:
-        _rect(pixels, 5, 15, 2, 1, "0")
-        _rect(pixels, 9, 15, 2, 1, "0")
+        _rect(pixels, 11, 29, 4, 2, "8")
+        _rect(pixels, 17, 29, 4, 2, "8")
     else:
-        _rect(pixels, 4, 15, 3, 1, "0")
-        _rect(pixels, 9, 15, 3, 1, "0")
+        _rect(pixels, 10, 29, 4, 2, "8")
+        _rect(pixels, 18, 28, 4, 2, "8")
 
 
-def _body(pixels: list[list[str]]) -> None:
-    _rect(pixels, 4, 9, 8, 3, "2")    # torso
-    _rect(pixels, 4, 11, 8, 1, "4")   # cintura
-    _rect(pixels, 3, 9, 1, 2, "3")    # mani
-    _rect(pixels, 12, 9, 1, 2, "3")
+def _torso(pixels: list[list[str]], frame: int) -> None:
+    _rect(pixels, 11, 14, 10, 8, "2")    # camicia
+    _rect(pixels, 13, 15, 3, 6, "6")     # luce
+    _rect(pixels, 20, 15, 1, 7, "1")     # ombra sul fianco
+    _rect(pixels, 13, 14, 6, 1, "7")     # colletto
+    _rect(pixels, 16, 15, 1, 6, "1")     # abbottonatura
+    _rect(pixels, 11, 22, 10, 1, "8")    # cintura
+    swing = 1 if frame == 1 else 0
+    _rect(pixels, 9, 15, 2, 4 + swing, "2")
+    _put(pixels, 9, 19 + swing, "3")
+    _put(pixels, 10, 19 + swing, "3")
+    _rect(pixels, 21, 15, 2, 5 - swing, "2")
+    _put(pixels, 21, 20 - swing, "3")
+    _put(pixels, 22, 20 - swing, "3")
 
 
 def _front(frame: int, donna: bool = False) -> list[list[str]]:
     pixels = _blank()
-    _hat(pixels)
-    _rect(pixels, 4, 4, 8, 4, "3")    # viso
+    _cap(pixels)
+    _rect(pixels, 11, 6, 10, 7, "3")     # viso
+    _rect(pixels, 20, 7, 1, 6, "5")      # ombra sul lato destro
+    _rect(pixels, 10, 8, 1, 4, "4")      # basette / capelli
+    _rect(pixels, 21, 8, 1, 4, "4")
+    _rect(pixels, 12, 8, 3, 1, "4")      # sopracciglia
+    _rect(pixels, 17, 8, 3, 1, "4")
+    _rect(pixels, 13, 9, 2, 2, "7")      # occhi
+    _rect(pixels, 17, 9, 2, 2, "7")
+    _put(pixels, 14, 10, "0")
+    _put(pixels, 18, 10, "0")
+    _rect(pixels, 15, 11, 2, 1, "5")     # naso
+    _rect(pixels, 15, 12, 2, 1, "5")     # bocca
+    _rect(pixels, 10, 10, 1, 2, "3")     # orecchie
+    _rect(pixels, 21, 10, 1, 2, "3")
+    _rect(pixels, 14, 13, 4, 1, "5")     # collo
     if donna:
-        _rect(pixels, 3, 4, 1, 6, "4")
-        _rect(pixels, 12, 4, 1, 6, "4")
-    _put(pixels, 6, 5, "0")
-    _put(pixels, 9, 5, "0")           # occhi
-    _body(pixels)
+        _rect(pixels, 10, 7, 1, 8, "4")
+        _rect(pixels, 21, 7, 1, 8, "4")
+        _rect(pixels, 11, 6, 10, 1, "4")
+    _torso(pixels, frame)
     if donna:
         _skirt(pixels, frame)
     else:
@@ -148,12 +202,17 @@ def _front(frame: int, donna: bool = False) -> list[list[str]]:
 
 def _back(frame: int, donna: bool = False) -> list[list[str]]:
     pixels = _blank()
-    _hat(pixels)
-    _rect(pixels, 4, 4, 8, 4, "4")    # nuca/capelli invece degli occhi
+    _cap(pixels)
+    _rect(pixels, 11, 6, 10, 7, "4")     # nuca: solo capelli
+    _rect(pixels, 12, 7, 8, 4, "4")
+    _rect(pixels, 14, 11, 4, 1, "5")     # collo
     if donna:
-        _rect(pixels, 3, 4, 1, 8, "4")
-        _rect(pixels, 12, 4, 1, 8, "4")
-    _body(pixels)
+        _rect(pixels, 10, 7, 1, 10, "4")
+        _rect(pixels, 21, 7, 1, 10, "4")
+    _torso(pixels, frame)
+    _rect(pixels, 11, 14, 10, 8, "2")
+    _rect(pixels, 15, 15, 3, 6, "6")     # schiena con la luce del palco
+    _rect(pixels, 11, 22, 10, 1, "8")
     if donna:
         _skirt(pixels, frame)
     else:
@@ -162,19 +221,30 @@ def _back(frame: int, donna: bool = False) -> list[list[str]]:
 
 
 def _profile(frame: int, donna: bool = False) -> list[list[str]]:
+    """Di profilo si vede un braccio, una gamba davanti e il naso."""
     pixels = _blank()
-    _rect(pixels, 5, 1, 5, 1, "1")
-    _rect(pixels, 4, 2, 7, 1, "1")
-    _rect(pixels, 3, 3, 10, 1, "1")
-    _rect(pixels, 5, 4, 6, 4, "3")
+    _cap(pixels, wide=True)
+    _rect(pixels, 12, 6, 9, 7, "3")
+    _rect(pixels, 19, 6, 2, 7, "4")      # capelli dietro
+    _put(pixels, 10, 10, "3")            # naso
+    _put(pixels, 10, 11, "5")
+    _rect(pixels, 13, 9, 2, 2, "7")      # occhio
+    _put(pixels, 13, 10, "0")
+    _rect(pixels, 14, 8, 3, 1, "4")
+    _rect(pixels, 14, 12, 3, 1, "5")     # bocca
+    _rect(pixels, 14, 13, 4, 1, "5")
     if donna:
-        _rect(pixels, 10, 4, 1, 6, "4")
-    _put(pixels, 6, 5, "0")           # un occhio, di profilo
-    _body(pixels)
+        _rect(pixels, 19, 7, 1, 9, "4")
+    _torso(pixels, frame)
+    _rect(pixels, 11, 14, 10, 8, "2")
+    _rect(pixels, 12, 15, 2, 6, "6")
+    _rect(pixels, 9, 16, 2, 4, "2")      # braccio davanti
+    _put(pixels, 9, 20, "3")
+    _put(pixels, 10, 20, "3")
     if donna:
         _skirt(pixels, frame)
     else:
-        _legs(pixels, frame, left=5, right=8)
+        _legs(pixels, frame, shift=-1)
     return pixels
 
 
@@ -209,7 +279,7 @@ def build_sheet(team_color: str = TEAMS[0][1], donna: bool = False) -> Image.Ima
 
 
 def build_sheets() -> Image.Image:
-    """One PNG with a 16 px row per character (see CHARACTERS)."""
+    """Un PNG con una riga da 32 px per personaggio (vedi `CHARACTERS`)."""
     sheet = Image.new(
         "RGBA", (TILE * len(SHEET_ORDER), TILE * len(CHARACTERS)), (0, 0, 0, 0)
     )
@@ -231,8 +301,8 @@ def main(argv: list[str] | None = None) -> int:
         "output",
         nargs="?",
         type=Path,
-        default=Path("godot/generated/palata-characters.png"),
-        help="Percorso del PNG (default: godot/generated/palata-characters.png)",
+        default=Path("godot/generated/characters.png"),
+        help="Percorso del PNG (default: godot/generated/characters.png)",
     )
     args = parser.parse_args(argv)
     print(
