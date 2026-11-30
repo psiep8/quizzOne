@@ -20,6 +20,7 @@ import {
 } from '../../shared/testing/test-doubles';
 import { FakeReliabilityService } from '../../shared/testing/test-doubles';
 import { ReliabilityService } from '../../core/services/reliability.service';
+import { DiagnosticLog } from '../../core/services/diagnostic-log';
 import { RoundManagerService } from '../../core/services/round-manager.service';
 import { GameModeService } from '../../core/services/game-mode-factory.service';
 import { ButtonTestService } from '../../core/services/button-test.service';
@@ -2433,6 +2434,21 @@ describe('GameComponent', () => {
     expect(rounds.getCurrentRound()).not.toBe(before);
     expect(alert).not.toHaveBeenCalled();
     alert.mockRestore();
+  });
+
+  it('N-42: la scaletta lascia una traccia datata del round aperto', async () => {
+    const diag = TestBed.inject(DiagnosticLog);
+    diag.clear();
+    const rounds = TestBed.inject(RoundManagerService);
+    vi.spyOn(rounds, 'extractGameType').mockReturnValue('SPEED_RUSH');
+
+    await component.startNewRound();
+
+    const entry = diag.entries().find((row) => row.code === 'N-42' && row.message === 'round aperto');
+    expect(entry).toBeTruthy();
+    expect(entry!.clock).toMatch(/^\d{2}:\d{2}:\d{2}\.\d{3}$/);
+    expect(entry!.state['type']).toBe('SPEED_RUSH');
+    expect(Number(entry!.state['round'])).toBeGreaterThan(0);
   });
 
   it('R-01: il bonus Cavallo si apre da regia e manda le categorie ai telefoni', async () => {

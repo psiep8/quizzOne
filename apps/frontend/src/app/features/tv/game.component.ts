@@ -696,6 +696,22 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * N-42 — traccia datata della scaletta: round, modalità, fase e presenze.
+   * Se un round non si gioca, la sequenza dice dove si è fermata.
+   */
+  private traceRound(event: string, extra: Record<string, unknown> = {}): void {
+    this.diagnostic.record('round', 'N-42', event, {
+      round: this.roundManager.getCurrentRound(),
+      total: this.roundManager.getTotalRounds(),
+      phase: this.phase(),
+      mode: this.currentMode()?.type ?? null,
+      paused: this.isPaused(),
+      players: this.presencePlayers().length,
+      ...extra,
+    });
+  }
+
+  /**
    * Codice sempre presente nella lobby.
    *
    * <p>Causa del blocco in serata: il codice si generava solo premendo un
@@ -1693,6 +1709,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
 
     const extractedType = this.roundManager.startNewRound();
+    this.traceRound('round aperto', { type: extractedType });
 
     // Il round appena aperto è il proprietario dei loop che stanno per partire:
     // il round precedente ha già lasciato la scena.
@@ -1819,6 +1836,7 @@ export class GameComponent implements OnInit, OnDestroy {
       );
 
       this.currentMode.set(mode);
+      this.traceRound('modalità montata', { type: mode.type, players: activePlayers.length });
       // L'atto decide la base e i file da tenere in memoria; il gioco, se ha
       // un loop suo, prende il posto della base.
       this.audioService.setActBed(this.currentActNumber());
@@ -1922,6 +1940,10 @@ export class GameComponent implements OnInit, OnDestroy {
 
     } catch (err) {
       console.error('❌ Errore nuovo round:', err);
+      this.traceRound('apertura fallita', {
+        type: extractedType,
+        error: String((err as Error)?.message ?? err),
+      });
       this.isSpinning.set(false);
       this.phase.set('IDLE');
       this.audioService.stopClock();
@@ -2231,6 +2253,7 @@ export class GameComponent implements OnInit, OnDestroy {
     }
 
     this.roundManager.completeRound('ARENA');
+    this.traceRound('round chiuso', { type: 'ARENA' });
     this.checkLeaderboardDisplay();
 
   }
@@ -2263,6 +2286,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
     this.ws.broadcastStatus(this.currentGameId()!, { action: WsAction.ROUND_ENDED });
     this.roundManager.completeRound('BIGLIE');
+    this.traceRound('round chiuso', { type: 'BIGLIE' });
     // Round chiuso: lo stato salvato non deve riaprire una gara già pagata.
     this.biglieResume.set(null);
     this.checkLeaderboardDisplay();
@@ -2358,6 +2382,7 @@ export class GameComponent implements OnInit, OnDestroy {
       this.audioService.playReveal();
       this.ws.broadcastStatus(this.currentGameId()!, { action: WsAction.ROUND_ENDED });
       this.roundManager.completeRound(mode.type);
+      this.traceRound('round chiuso', { type: mode.type });
       this.checkLeaderboardDisplay();
     }, REVEAL_DELAY_MS);
   }
@@ -2470,6 +2495,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
 
     this.roundManager.completeRound(mode.type);
+    this.traceRound('round chiuso', { type: mode.type });
 
 
     this.checkLeaderboardDisplay();
