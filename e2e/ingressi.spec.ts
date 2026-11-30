@@ -696,6 +696,111 @@ test.describe('N-10: rullo categorie', () => {
   });
 });
 
+/**
+ * N-10b nel flusso vero: la Musica non apre la serata ma arriva a metà
+ * partita (round 27, atto 4), con tre telefoni già dentro, CPU 4× e 1280×720.
+ * La misura parte quando il rullo delle categorie comincia e copre anche
+ * l'ingresso della scena: è la finestra in cui la Musica pagava i frame oltre
+ * 50 ms. `RecalcStyleCount` arriva dal CDP e dice se il filtro blur sul disco
+ * che gira sta ancora forzando un ricalcolo a ogni frame.
+ */
+test.describe('N-10b: Musica a metà partita', () => {
+  test('scena e rullo senza frame oltre 50 ms', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const token = await bootstrapToken(browser);
+    const gameId = await createGame(token);
+    const context = await browser.newContext({ viewport: VIEWPORT });
+    const tv = await context.newPage();
+    await instrumentObservers(tv);
+    await seedRound(tv, 26);
+    await openTv(tv, gameId);
+
+    const phoneContexts = [];
+    for (let index = 1; index <= PHONES; index += 1) {
+      const phoneContext = await browser.newContext({ ...devices['iPhone 14'] });
+      phoneContexts.push(phoneContext);
+      const phone = await phoneContext.newPage();
+      await joinPhone(phone, gameId, `N10B${index}`);
+    }
+    await tv.waitForTimeout(1500);
+
+    const session = await context.newCDPSession(tv);
+    await session.send('Performance.enable');
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const styleNow = async () => {
+      const sample = await session.send('Performance.getMetrics');
+      const value = (name: string) => Number(
+        sample.metrics.find((metric: any) => metric.name === name)?.value ?? 0,
+      );
+      return { at: Date.now(), count: value('RecalcStyleCount'), ms: value('RecalcStyleDuration') };
+    };
+    const styleBefore = await styleNow();
+
+    await seekRound(tv, 26);
+    const pressed = await pressAdvance(tv);
+    expect(pressed, 'AVANTI non cliccabile sul round 27').toBe(true);
+
+    const reelState = () => tv.evaluate(() => {
+      const component: any = (window as any).ng?.getComponent(
+        document.querySelector('app-game-component'),
+      );
+      return {
+        rolling: Boolean(component?.slotRolling?.()),
+        name: String(component?.slotRollName?.() ?? ''),
+      };
+    });
+    let sawRoll = false;
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      if ((await reelState()).rolling) {
+        sawRoll = true;
+        break;
+      }
+      await tv.waitForTimeout(250);
+    }
+    // Il rullo è la prima cosa che deve stare nel budget: si azzera appena
+    // parte, così il primo render della scena cade dentro la misura.
+    await reset(tv);
+    const styleRoll = await styleNow();
+    const names = new Set<string>();
+    let type: string | null = null;
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      const state = await reelState();
+      names.add(state.name);
+      type ??= await typeOf(tv);
+      if (!state.rolling && type) break;
+      await tv.waitForTimeout(100);
+    }
+    await tv.waitForTimeout(MEASURE_MS);
+
+    const metrics = await readMetrics(tv);
+    const styleAfter = await styleNow();
+    const recalc = styleAfter.count - styleBefore.count;
+    const recalcMs = Math.round((styleAfter.ms - styleBefore.ms) * 1000);
+
+    await Promise.all([...phoneContexts.map((each) => each.close().catch(() => undefined)), context.close().catch(() => undefined)]);
+
+    const window = (from: { at: number; count: number }, to: { at: number; count: number }) => {
+      const seconds = Math.max(1, (to.at - from.at) / 1000);
+      return `${to.count - from.count}/${seconds.toFixed(1)}s (${Math.round((to.count - from.count) / seconds)}/s)`;
+    };
+    console.log(
+      `N-10b MUSIC round=27 scena=${type} rullo=${sawRoll} nomi=${names.size} `
+      + `cls=${metrics.cls} shift=${metrics.shifts} frame=${metrics.maxFrameMs}ms/${metrics.framesOver50} `
+      + `recalc=${recalc} (${recalcMs}ms) rate=${window(styleBefore, styleAfter)} `
+      + `roll=${window(styleBefore, styleRoll)} fine=${window(styleRoll, styleAfter)}`,
+    );
+    console.log(`N-10b MUSIC long=${JSON.stringify(metrics.longRaw)} res=${JSON.stringify(metrics.resources)}`);
+    expect(sawRoll, 'il rullo non è mai partito: misura vuota').toBe(true);
+    expect(names.size, 'il nastro non ha cambiato nome').toBeGreaterThan(4);
+    expect(type, 'la scena Musica non si è aperta a metà partita').toBe('MUSIC');
+    expect(metrics.cls).toBeLessThan(0.01);
+    expect(
+      metrics.framesOver50,
+      `frame oltre 50 ms nel flusso vero: max=${metrics.maxFrameMs}ms recalc=${recalc} (${recalcMs}ms)`,
+    ).toBe(0);
+  });
+});
+
 interface SpeedRushOverflow {
   outsideBoard: number;
   outsideViewport: boolean;

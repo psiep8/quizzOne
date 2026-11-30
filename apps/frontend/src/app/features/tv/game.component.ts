@@ -16,7 +16,8 @@ import {
   DestroyRef,
   computed,
   ChangeDetectionStrategy,
-  effect
+  effect,
+  NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, transition, style, animate } from '@angular/animations';
@@ -188,6 +189,7 @@ export class GameComponent implements OnInit, OnDestroy {
   private aiService = inject(AiGeneratorService);
   private gameModeService = inject(GameModeService);
   private cdr = inject(ChangeDetectorRef);
+  private zone = inject(NgZone);
 
 
   public roundManager = inject(RoundManagerService);
@@ -585,7 +587,6 @@ export class GameComponent implements OnInit, OnDestroy {
   qrCodeUrl = signal<string>('');
   private lastQrUrl = '';
 
-  private displayDataInterval?: ReturnType<typeof setInterval>;
   private destroyRef = inject(DestroyRef);
 
   /** Il reset ha già la conferma dell'utente: il reload non deve richiederla di nuovo. */
@@ -1115,15 +1116,6 @@ export class GameComponent implements OnInit, OnDestroy {
       }
     });
 
-
-    this.displayDataInterval = setInterval(() => {
-      const mode = this.currentMode();
-      if (mode && mode.type === 'MUSIC') {
-        this.cdr.detectChanges();
-      }
-    }, 100);
-
-
     this.audioService.startHeartbeat();
   }
 
@@ -1163,9 +1155,6 @@ export class GameComponent implements OnInit, OnDestroy {
     if (this.pairingPoll) clearInterval(this.pairingPoll);
     this.leaderboardService.setPointListener(null);
     this.gameModeService.cleanup();
-    if (this.displayDataInterval) {
-      clearInterval(this.displayDataInterval);
-    }
     if (this.audioDiagnosticTimer) {
       clearInterval(this.audioDiagnosticTimer);
       this.audioDiagnosticTimer = undefined;
@@ -1319,13 +1308,24 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   private startAliveMonitor(): void {
     if (typeof requestAnimationFrame !== 'function') return;
-    const loop = (now: number) => {
-      const sample = this.alive.tick(now);
-      if (sample.fps !== this.aliveFps()) this.aliveFps.set(sample.fps);
-      if (sample.reduced !== this.aliveReduced()) this.aliveReduced.set(sample.reduced);
+    // Fuori dalla zone: il campione è una lettura, non un cambio di stato. Se
+    // resta dentro, ogni frame fa partire un change detection e il browser
+    // ricalcola lo stile della scena 60 volte al secondo anche quando nulla è
+    // cambiato. I signal si aggiornano solo al cambio di fps (una volta al
+    // secondo), e quelli sì devono tornare nella zone per ridisegnare.
+    this.zone.runOutsideAngular(() => {
+      const loop = (now: number) => {
+        const sample = this.alive.tick(now);
+        if (sample.fps !== this.aliveFps()) {
+          this.zone.run(() => this.aliveFps.set(sample.fps));
+        }
+        if (sample.reduced !== this.aliveReduced()) {
+          this.zone.run(() => this.aliveReduced.set(sample.reduced));
+        }
+        this.aliveFrame = requestAnimationFrame(loop);
+      };
       this.aliveFrame = requestAnimationFrame(loop);
-    };
-    this.aliveFrame = requestAnimationFrame(loop);
+    });
   }
 
   /**

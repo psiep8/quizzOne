@@ -72,6 +72,18 @@
 }
 
 /*
+ * Durante un round le animazioni di sfondo si fermano, ma gli elementi restano
+ * al loro posto: sono decorazione, non informazione. Con CPU 4× sei elementi
+ * animati costavano ~50 ricalcoli di stile al secondo anche in Musica; da fermi
+ * il ciclo scende a zero. Nel lobby tornano a muoversi.
+ */
+.game-container.game-running .alive-bubble,
+.game-container.game-running .alive-breath,
+.game-container.game-running .alive-drift {
+  animation: none;
+}
+
+/*
  * Movimento ridotto: non si spegne, si riduce. Un pixel di respiro e una bolla
  * ogni tanto, il minimo che tiene viva la scena.
  */
