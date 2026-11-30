@@ -89,7 +89,7 @@ const FATTI_DISTINTI = new Map([
   ['Gerry Scotti', 'Ha condotto Chi vuol essere milionario? dal 2000 al 2011.'],
   ['Fabio Cannavaro', 'Campione del mondo nel 2006 con la nazionale italiana, della quale è stato capitano.'],
   ['Federica Brignone', 'Nel 2020 ha vinto la Coppa del Mondo generale di sci alpino.'],
-  ['Alessandro Magno', 'Uno dei più geniali strateghi e valorosi condottieri della storia, con tattiche tutt\'ora studiate.'],
+  ['Alessandro Magno', "È considerato uno dei principali condottieri della storia e uno dei più geniali strateghi e valorosi condottieri, con tattiche tutt'ora studiate e valorizzate in quanto grandi esempi di genio militare."],
   ['Cristoforo Colombo', 'Fu tra i più importanti protagonisti delle grandi scoperte geografiche europee a cavallo tra il XV e il XVI secolo.'],
 ]);
 
@@ -97,6 +97,10 @@ const FATTI_DISTINTI = new Map([
 const PROFESSIONI_DISTINTE = new Map([
   ['Fabio Cannavaro', 'Un allenatore ed ex difensore italiano.'],
   ['Federica Brignone', 'Una sciatrice alpina italiana, specialista di supergigante e slalom gigante.'],
+]);
+
+const ANAGRAFICHE_DISTINTE = new Map([
+  ['Alessandro Magno', 'Nasce a Pella il 20 o 21 luglio 356 a.C.'],
 ]);
 
 const CARRIERE_DISTINTE = new Map([
@@ -110,6 +114,8 @@ for (const persona of banca.persone ?? []) {
   if (professione) persona.indizi[0].testo = professione;
   const carriera = CARRIERE_DISTINTE.get(persona.nome);
   if (carriera) persona.indizi[2].testo = carriera;
+  const anagrafica = ANAGRAFICHE_DISTINTE.get(persona.nome);
+  if (anagrafica) persona.indizi[3].testo = anagrafica;
 }
 
 // Lo spazio prima della punteggiatura arriva dal testo di Wikipedia: via.

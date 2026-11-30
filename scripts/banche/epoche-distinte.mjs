@@ -41,6 +41,11 @@ const BLOCCO = 20;
 const SECOLI = /^(Primo|Secondo|Terzo|Quarto|Quinto|Sesto|Settimo)?\s*secolo|^(Trecento|Quattrocento|Cinquecento|Seicento|Settecento|Ottocento|Novecento|Duemila)/i;
 const ANCORA = /\b(1[0-9]{3}|20[0-2][0-9])\b|\b\d{1,3}\s*a\.\s*C\.|\b(secolo|secoli|Trecento|Quattrocento|Cinquecento|Seicento|Settecento|Ottocento|Novecento|Duemila)\b|\banni\s+(dieci|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta)\b|\b(decennio|periodo|epoca|dopoguerra|anteguerra|Rinascimento|Barocco|Illuminismo|Romanticismo|Medioevo|Belle Époque|Restaurazione|Risorgimento|Verismo|Naturalismo|Simbolismo|Cubismo|Surrealismo|Futurismo|Impressionismo|Espressionismo)\b/i;
 const PERIODO_PIENO = /\b(secolo|secoli|decennio|periodo|epoca|dopoguerra|anteguerra|Rinascimento|Barocco|Illuminismo|Romanticismo|Medioevo|Belle Époque|Restaurazione|Risorgimento|Verismo|Naturalismo|Simbolismo|Cubismo|Surrealismo|Futurismo|Impressionismo|Espressionismo)\b/i;
+// Contesto storico o artistico: movimento, epoca, stile, posizione nella storia
+// del genere. Un evento datato non basta e non viene mai scelto.
+const CONTESTO = /\b(Rinascimento|Barocco|Illuminismo|Romanticismo|Neoclassicismo|Verismo|Naturalismo|Simbolismo|Decadentismo|Futurismo|Cubismo|Surrealismo|Impressionismo|Espressionismo|Pop art|Belle Époque|Risorgimento|dopoguerra|secolo|secoli|epoca|periodo|generazione|corrente|movimento|avanguardia|scena|genere|stile|influenz|considerat[oa]|ritenut[oa]|pionier|padre|caposcuola|esponente|icona)\b/i;
+// Per il corpo servono marcatori forti: «periodo» da solo pesca trame di film.
+const CONTESTO_FORTE = /\b(Rinascimento|Barocco|Illuminismo|Romanticismo|Neoclassicismo|Verismo|Naturalismo|Simbolismo|Decadentismo|Futurismo|Cubismo|Surrealismo|Impressionismo|Espressionismo|Pop art|Belle Époque|Risorgimento|dopoguerra|secolo|secoli|generazione|corrente|movimento|avanguardia|considerat[oa]|ritenut[oa]|pionier|caposcuola|esponente|icona)\b/i;
 
 const fold = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const loose = (value) => fold(value).replace(/[^a-z0-9]+/g, ' ').trim();
@@ -137,21 +142,20 @@ function frasiDi(extract, nome, severo = false) {
   return protetto
     .split(/(?<=[.!?;])\s+|\n+/)
     .map(pulisci)
-    .filter((frase) => frase.length >= 40 && frase.length <= 178)
+    .filter((frase) => frase.length >= 40)
     .filter((frase) => !/^(AFI|In (latino|greco|egizio|ebraico|arabo|inglese)|Pronuncia|Trascrizione|Note|Bibliografia|Voci correlate|Altri progetti|Collegamenti esterni)/i.test(frase))
-    .filter((frase) => !BIBLIOGRAFIA.test(frase))
+    .filter((frase) => !/^[*|!]/.test(frase))
+    .filter((frase) => !/Categoria:|File:|Immagine:|\[\[|\]\]/.test(frase))
     .filter((frase) => !ANAFORA.test(frase))
-    .filter((frase) => !NON_EPOCA.test(frase))
+    .filter((frase) => !BIBLIOGRAFIA.test(frase))
     .filter((frase) => !PRIVATO.test(frase))
     .filter((frase) => !MONCA.test(frase))
     .filter((frase) => !/^(Nasce|Nacque|Nato|Nata|È nato|È nata)\b/i.test(frase))
     .filter((frase) => !mentionsName(frase, nome))
     .filter((frase) => !/^(nato|nata|al secolo|pseudonimo di)\b/i.test(frase))
-    .filter((frase) => !severo || /^(Nel|Negli|Nell'|Tra|Fra|Durante|A partire|Agli inizi|All'inizio|Intorno|Verso|Fino|Dal|Dalla|Sin dal|Già nel)\b/i.test(frase))
-    .filter((frase) => !severo || /\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase))
     .map((frase) => frase.replace(/[;,]$/, ''))
     .map((frase) => `${frase.charAt(0).toUpperCase()}${frase.slice(1)}`)
-    .map((frase) => (/[.!?]$/.test(frase) ? frase : `${frase}.`));
+    .flatMap((frase) => conClausole(frase));
 }
 
 function punteggio(frase, indice) {
@@ -286,9 +290,39 @@ async function fetchCorpi(titoli) {
   return {};
 }
 
+// Solo frasi che aprono con un giudizio di standing o d’epoca: «Nel 1970
+// fondò…» o «Durante la guerra…» sono eventi, non contesto.
+const APERTURA = /^(È (considerat|ritenut|annoverat|definit|ricordat)|Considerat|Ritenut|Annoverat|Definit|Ricordat|Figura|Caposaldo|Protagonista|Esponente|Pioniere|Icona|Simbolo|Padre|Leader|Uno dei|Una delle|Fu protagonista)/i;
+
+/**
+ * Una frase lunga contiene spesso il contesto in una sua clausola: «Ritenuta
+ * una delle esponenti della nuova generazione del soul bianco…». Si tengono sia
+ * la frase intera (se sta nel limite) sia le clausole che ci stanno.
+ */
+function conClausole(frase) {
+  if (frase.length <= 178) return [frase];
+  return frase
+    .split(/,\s+/)
+    .map((pezzo) => pezzo.replace(/^[\s,;:–—-]+/, '').replace(/[\s,;:–—-]+$/, '').trim())
+    .filter((pezzo) => pezzo.length >= 40 && pezzo.length <= 178)
+    .filter((pezzo) => !/^(Che|Il quale|La quale|I quali|Le quali|Cui|Ne |Ma |Anche se|Dopo che|Quando|Poiché|Infatti|Tuttavia|Inoltre|Pertanto|Quindi|Per questo|Perciò|Nonostante|Mentre|Se )/i.test(pezzo))
+    .map((pezzo) => `${pezzo.charAt(0).toUpperCase()}${pezzo.slice(1)}`)
+    .map((pezzo) => (/[.!?]$/.test(pezzo) ? pezzo : `${pezzo}.`));
+}
+
+const ERA = new Set(['Rinascimento', 'Barocco', 'Illuminismo', 'Romanticismo', 'Neoclassicismo', 'Verismo', 'Naturalismo', 'Simbolismo', 'Decadentismo', 'Futurismo', 'Cubismo', 'Surrealismo', 'Impressionismo', 'Espressionismo', 'Risorgimento', 'Novecento', 'Ottocento', 'Settecento', 'Seicento', 'Cinquecento', 'Quattrocento', 'Trecento', 'Duemila', 'Medioevo']);
+
+/** Nel corpo una frase con un nome proprio altrui parla d'altro: fuori. */
+function parlaDAltri(frase) {
+  const parole = frase.split(/\s+/).slice(1);
+  return parole.some((parola) => /^[A-ZÀ-Ü][\p{L}]+$/u.test(parola) && !ERA.has(parola));
+}
+
 const banca = JSON.parse(readFileSync(bancaPath, 'utf8'));
 const persone = (banca.persone ?? []).filter((p) => !only || fold(p.nome) === only);
-const daFare = persone.filter((p) => SECOLI.test(words(p.indizi[1].testo)));
+const daFare = args.includes('--tutte')
+  ? persone
+  : persone.filter((p) => SECOLI.test(words(p.indizi[1].testo)));
 const scelte = limite ? daFare.slice(0, limite) : daFare;
 const titoloDi = (p) => decodeURIComponent(String(p.pagina).split('/wiki/')[1] ?? '').replace(/_/g, ' ');
 
@@ -330,52 +364,52 @@ const EPOCHE_MANUALI = new Map([
   ['Alessandro Manzoni', 'Passato dalla temperie neoclassica a quella romantica.'],
   ['Dante Alighieri', 'La sua fama è dovuta alla paternità della Comedìa, divenuta celebre come Divina Commedia.'],
   ['Martin Luther King', 'Leader del movimento per i diritti civili degli afroamericani.'],
-  ['Gianmarco Tamberi', 'Campione del mondo ai Mondiali di Budapest 2023 e quattro volte campione europeo.'],
+  ['Gianmarco Tamberi', "Detentore del record nazionale della specialità sia all'aperto sia indoor."],
   ['Federica Sciarelli', "Cronista parlamentare e consigliera dell'Ordine dei giornalisti del Lazio."],
   ['Stefano De Martino', 'Nel 2009-2010 partecipa come concorrente alla nona edizione del talent show Amici di Maria De Filippi.'],
   ['Johannes Vermeer', 'Il 29 dicembre 1653 divenne membro della Gilda di San Luca.'],
   ['George Orwell', 'La sua grande fama è dovuta in particolar modo a due romanzi, scritti verso la fine della sua vita negli anni quaranta.'],
   ['Lev Tolstoj', 'Divenuto celebre in patria grazie a una serie di racconti giovanili sulla realtà della guerra.'],
-  ['Alexander Fleming', "Universalmente noto per avere scoperto l'enzima lisozima nel 1922 e la penicillina nel 1928."],
+  ['Alexander Fleming', 'È autore, inoltre, di numerosi articoli scientifici di batteriologia, immunologia e chemioterapia.'],
   ['Enrico Fermi', "Dopo l'attività di ricerca alla guida del gruppo dei cosiddetti «ragazzi di via Panisperna» a Roma, si trasferì negli Stati Uniti."],
   ['Gregor Mendel', 'Considerato il precursore della moderna genetica per le sue osservazioni sui caratteri ereditari.'],
   ['Guglielmo Marconi', 'È considerato uno dei principali protagonisti dello sviluppo delle telecomunicazioni moderne.'],
   ['Pericle', 'Sostenne la democrazia a tal punto che i critici contemporanei lo definiscono un populista.'],
-  ['Carl Lewis', 'Avendo vinto dieci medaglie olimpiche, delle quali nove d\'oro e una d\'argento, in quattro edizioni consecutive dei Giochi dal 1984 al 1996.'],
-  ['Eliud Kipchoge', 'Il 12 ottobre 2019 a Vienna corre per primo la distanza di una maratona in meno di due ore.'],
+  ['Carl Lewis', 'È considerato uno dei più grandi atleti di tutti i tempi.'],
+  ['Eliud Kipchoge', "La prestazione, tuttavia, non costituisce record in quanto non è stata ottenuta in una vera gara, bensì nel corso di un evento appositamente costruito ed in condizioni non regolamentari."],
   ['Filippo Tortu', 'Primo italiano capace di scendere sotto i 10 secondi sui 100 metri piani.'],
-  ['Jesse Owens', "Vincitore di quattro medaglie d'oro ai Giochi olimpici di Berlino 1936."],
+  ['Jesse Owens', 'È stato il primo atleta della storia a superare la barriera degli otto metri nel salto in lungo.'],
+  ['Alessandro Magno', "È considerato uno dei principali condottieri della storia e uno dei più geniali strateghi e valorosi condottieri, con tattiche tutt'ora studiate e valorizzate in quanto grandi esempi di genio militare."],
 ]);
 
 for (const persona of scelte) {
   const titolo = titoloDi(persona);
   const altri = persona.indizi.filter((_, indice) => indice !== 1).map((c) => c.testo);
-  // Nell'introduzione basta che la frase sia ampia e distinta: è già il
-  // contesto della persona. Dal corpo, invece, solo frasi che parlano di un
-  // periodo o di un movimento: le altre sono aneddoti e curiosità.
+  // Solo contesto: niente eventi datati. Una frase con un anno è un traguardo
+  // di carriera o una curiosità, non un fatto d'epoca.
   const scarta = (frase, dalCorpo = false) => {
-    if (dalCorpo && !PERIODO_PIENO.test(frase) && !/\banni\s+(dieci|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta)\b/i.test(frase)) {
-      // Senza un periodo esplicito resta un evento datato: va bene solo se
-      // racconta un'opera o una tappa, non un fatto passivo su un'altra cosa.
-      if (!/\b(album|film|romanzo|opera|disco|singolo|tour|serie|campionato|olimpiadi|mondiali|premio|festival|esord|debutt|fondò|pubblicò|incise|diresse|interpretò|vinse)\b/i.test(frase)) return true;
-      if (/\b(fu tratto|fu pubblicato|venne pubblicato|fu diretto|venne diretto)\b/i.test(frase)) return true;
-    }
-    if (dalCorpo && !ANCORA.test(frase)) return true;
+    // Un anno va bene solo dentro una frase di contesto: da solo è un evento.
+    if (!APERTURA.test(frase)) return true;
+    if (/\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase) && !CONTESTO_FORTE.test(frase)) return true;
+    if (dalCorpo ? !CONTESTO_FORTE.test(frase) : !CONTESTO.test(frase)) return true;
+    if (dalCorpo && parlaDAltri(frase)) return true;
     if (testiUnici.has(loose(frase))) return true;
     if (altri.some((altro) => ripete(frase, altro))) return true;
     return false;
   };
 
   const intro = testi.get(titolo) ?? '';
-  let candidati = frasiDi(intro, persona.nome)
-    .map((frase, indice) => ({ frase, punti: punteggio(frase, indice) }))
+  let candidati = [
+    ...clausoleContesto(intro, persona.nome).map((frase, indice) => ({ frase, punti: 8 - indice * 0.1 })),
+    ...frasiDi(intro, persona.nome).map((frase, indice) => ({ frase, punti: punteggio(frase, indice) })),
+  ]
     .filter(({ frase }) => !scarta(frase))
     .sort((a, b) => b.punti - a.punti);
 
   if (!candidati.length) {
     const corpo = cache[`body:${titolo}`];
     if (corpo) {
-      candidati = frasiDi(corpo, persona.nome, true)
+      candidati = frasiDi(corpo, persona.nome)
         .map((frase, indice) => ({ frase, punti: punteggio(frase, indice) }))
         .filter(({ frase }) => !scarta(frase, true))
         .sort((a, b) => b.punti - a.punti);
@@ -383,7 +417,7 @@ for (const persona of scelte) {
   }
 
   const manuale = EPOCHE_MANUALI.get(persona.nome);
-  if (manuale && !scarta(manuale)) candidati = [{ frase: manuale, punti: 99 }, ...candidati];
+  if (manuale && !altri.some((altro) => ripete(manuale, altro))) candidati = [{ frase: manuale, punti: 99 }, ...candidati];
 
   const scelta = candidati[0];
   risultati.push({ nome: persona.nome, vecchia: persona.indizi[1].testo, nuova: scelta?.frase ?? '', punti: scelta?.punti ?? 0 });
