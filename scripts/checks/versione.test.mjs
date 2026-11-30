@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { applyVersion, checkVersions, readVersion } from '../versione.mjs';
+
+/**
+ * E — la versione è una sola.
+ *
+ * Se un file resta indietro, la build dice una cosa e il manuale un'altra: il
+ * test confronta VERSION con package.json, pom, README e documenti, e prova
+ * anche che le trasformazioni non tocchino il parent Spring nel pom.
+ */
+test('E: VERSION è semver e tutti i file portano la stessa versione', () => {
+  const version = readVersion();
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  assert.deepEqual(checkVersions(), []);
+});
+
+test('E: il pom cambia la versione del progetto, non quella del parent Spring', () => {
+  const pom = '<parent><artifactId>spring-boot-starter-parent</artifactId><version>4.2.0</version></parent>'
+    + '<artifactId>pub_game_BE</artifactId><version>3.1.1</version>';
+  const next = applyVersion('apps/backend/pom.xml', pom, '3.2.0');
+  assert.match(next, /spring-boot-starter-parent<\/artifactId><version>4\.2\.0<\/version>/);
+  assert.match(next, /pub_game_BE<\/artifactId><version>3\.2\.0<\/version>/);
+});
+
+test('E: README e documenti seguono la versione senza toccare la data', () => {
+  const readme = 'La versione è **3.1.1**.\nPUBGAME_TAG=3.1.1 docker compose up -d';
+  const nextReadme = applyVersion('README.md', readme, '3.2.0');
+  assert.match(nextReadme, /La versione è \*\*3\.2\.0\*\*\./);
+  assert.match(nextReadme, /PUBGAME_TAG=3\.2\.0 docker/);
+
+  const doc = '> **VERSIONE 3.1.1 — 28 novembre 2026.**';
+  assert.equal(
+    applyVersion('DESCRIZIONE-GIOCO.md', doc, '3.2.0'),
+    '> **VERSIONE 3.2.0 — 28 novembre 2026.**',
+  );
+});

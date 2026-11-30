@@ -1,5 +1,7 @@
 # Serata di prova — programma operativo
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 La prima serata con telefoni veri serve a scoprire quello che la simulazione non
 può dire: blocco schermo, browser in background, fotocamera, vibrazione, audio
 della sala, layout sul proiettore. Questo documento è la scaletta: cosa fare
@@ -287,7 +289,7 @@ I log da guardare: console del browser TV (`F12`), terminale di `npm run dev`,
 
 - 40 round e i confini degli atti 3–5 (durata, memoria, crescita del DB).
 - Classifiche con suspense (rullo, blackout) — non sono ancora implementate.
-- Ripresa completa della TV per ogni gioco (oggi Timeline e Blackjack).
+- Ripresa completa della TV per ogni gioco (oggi Timeline e Sette e Mezzo).
 - Ripresa dell'Azzardo dopo un refresh della TV: lo stato della manche vive
   sulla TV, non sul server.
 - Abbinamento admin: il codice a 6 cifre della TV vale 5 minuti e una volta sola;

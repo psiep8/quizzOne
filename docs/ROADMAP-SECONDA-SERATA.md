@@ -1,5 +1,7 @@
 ### M-02 la regola del banco — **Rifatto: il banco gioca dopo**
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 **Causa trovata (doppia).** La prima: `BANCO_SOGLIA = 7.25` faceva pescare il
 banco **sul 7** e lo gonfiava fino al 79,6% di sballi. La seconda, più grave e
 scoperta dopo: il banco era modellato con una **soglia fissa**, come se giocasse
@@ -849,3 +851,63 @@ serata su tre; Colonne e Rap, con due, ne reggono due. Tre strade:
   `scripts/mvn.mjs` → «Nessun JDK trovato»), quindi nessun test Playwright può
   girare. Non ho scritto uno spec nuovo che non posso eseguire: resta il primo
   lavoro del prossimo giro con il JDK installato.
+---
+
+# Giro del 30/11 — blocco E (versione, documenti, pulizia)
+
+## E — una versione, documenti che non puntano al vuoto — **Fatto**
+
+**Causa.** La versione era scritta a mano in sei posti e ne bastava uno
+dimenticato perché la build dicesse 3.1.1 e il manuale 3.2.0. Ne ho trovato uno
+vero: `deploy/docker-compose.service.yml` aveva `PUBGAME_TAG:-3.1.1` come
+default, quindi il compose di servizio avrebbe tirato su l'immagine vecchia
+anche dopo il bump. I documenti, intanto, si erano accumulati: dieci rapporti
+delle prime prove restavano in `docs/` come se fossero vivi, la presentazione si
+chiamava ancora `PRESENTAZIONE-PUBGAME.md` e uno screenshot di lavoro stava in
+radice.
+
+**Cosa c'è ora.**
+- **`VERSION` è la fonte unica.** `scripts/versione.mjs` la propaga a:
+  `package.json`, `apps/frontend/package.json`, `apps/backend/pom.xml`,
+  `deploy/docker-compose.service.yml`, `README.md` (frase e `PUBGAME_TAG`),
+  `DESCRIZIONE-GIOCO.md`, `PRESENTAZIONE-QUIZZONE.md`, `docs/SETUP-LOCALE.md`.
+  `--check` non scrive ed esce 1 se uno resta indietro. Il pom cambia solo la
+  versione del progetto, non il parent Spring (4.2.0): c'è un test apposta.
+- **Versione 3.2.0 applicata** (proposta, **nessun tag**): 8 file allineati.
+- **CHANGELOG**: due sezioni nuove, 29 e 30 novembre, con le voci del backlog e
+  i numeri veri (37,7% del banco, 948 test frontend, 236 brani).
+- **Pulizia verificata prima di cancellare.** Rimossi dieci documenti superati:
+  `FIX-PRE-SERATA.md`, `REPORT-GIRO-HTML-TV-MOBILE-2026-11-23.md`,
+  `REPORT-PARTITA-FRONTEND-2026-11-24.md`, `REPORT-SERATA-40-8-2026-11-23.md`,
+  `PULIZIA-REPORT.md`, `STRESS-REPORT.md`,
+  `PROVA-DEVICE-F02-F01-F13-F12.md`, `SETUP-SERATA-OGGI.md`,
+  `ROADMAP-POST-PRIMA-SERATA.md`, `BRAINSTORMING.md`. Prima ho controllato ogni
+  riferimento vivo: README, DESCRIZIONE, PRESENTATORE e AVVIO ora puntano a
+  `ROADMAP-SECONDA-SERATA.md`, `SETUP-LOCALE.md` §6 e `PRESENTAZIONE-QUIZZONE.md`.
+  La checklist di `SETUP-SERATA-OGGI` era già nella prova dei dieci minuti di
+  `SETUP-LOCALE` §6: nessuna informazione persa.
+- **Presentazione rinominata** `PRESENTAZIONE-QUIZZONE.md` e aggiornata: titolo,
+  bonus dell'atto 2 (Sette e Mezzo), nessun «Blackjack» nei testi vivi.
+- **Screenshot fuori dalla radice**: `screenshot-sette-table-2.png` →
+  `docs/screenshots/readme/bonus-sette-mezzo-tv-720p.png` (le due immagini del
+  README ora puntano lì). `.gitignore` copre `/screenshot-*.png`.
+- **`check:docs`** (`scripts/checks/docs.mjs`): link relativi rotti, loop audio
+  citati ma assenti (il caso vero: `gioco-blackjack.m4a` citato dopo la rinomina
+  in `gioco-sette-e-mezzo.m4a`), parole vietate nei documenti che leggono
+  presentatore e squadre (Blackjack, PubGame, 7,25) e versione in testa a ogni
+  documento vivo. 29 documenti controllati.
+- **Versione in testa** a 29 documenti vivi (`> **Versione di gioco 3.2.0 — 30
+  novembre 2026.**`), con l'eccezione del README che la dichiara nella frase di
+  apertura.
+- **Rinomina tecnica: solo il piano**, in `docs/RENAME-TECNICO.md`. Nulla è
+  stato rinominato: volume, file H2 e `PUBGAME_TAG` toccano i dati e il server,
+  e vanno cambiati con una finestra e un backup.
+
+**Verifiche.**
+- `node scripts/versione.mjs --check` → `VERSIONE — ok: 3.2.0 in 8 file`.
+- `node scripts/checks/docs.mjs` → `DOCS — ok: 29 documenti vivi, nessun link
+  rotto, nessuna parola vietata`.
+- `node --test scripts/checks/versione.test.mjs scripts/checks/docs.test.mjs` →
+  **8/8 verdi** (4 + 4), insieme a `musica-temi` fanno 12/12.
+- Nessun test UI nuovo: la modifica è a documenti e script, e i test Playwright
+  restano bloccati dal JDK mancante (vedi blocco C).

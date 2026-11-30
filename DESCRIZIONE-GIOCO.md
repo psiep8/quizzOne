@@ -1,6 +1,6 @@
 # quizzOne — descrizione del gioco
 
-> **VERSIONE 3.1.1 — 28 novembre 2026.**
+> **VERSIONE 3.2.0 — 28 novembre 2026.**
 > Se una regola non combacia col codice, vince il codice. Per la serata fanno fede
 > `README.md` e `docs/manuale-serata.html/PDF`.
 
@@ -40,7 +40,7 @@ browser dal QR in TV.
 
 Conteggi: **5 Quiz, 4 Musica, 4 Biglie, 3 Speed Rush, 3 Time Buzzer, 3 Indovina chi,
 3 Timeline, 2 Azzardo, 2 Arena, 2 Bomba, 2 Tennis, 2 Ruota, 5 Ultima spiaggia.**
-Il Blackjack è sostituito dal Sette e Mezzo: non è un round, è il bonus dell'atto 2. Arena chiude gli atti 3 e 5; Ultima spiaggia è ai round
+Il tavolo del 21 non esiste più: al suo posto, il bonus dell'atto 2 è il Sette e Mezzo. Arena chiude gli atti 3 e 5; Ultima spiaggia è ai round
 8, 16, 23, 32 e 39.
 
 ---
@@ -123,6 +123,6 @@ la classifica finale.
 - La ripresa completa dei bonus non è ancora salvata sul server.
 - Alcuni tempi e stati vivono ancora nella TV; i punteggi critici sono validati dal
   server dove previsto.
-- La roadmap operativa è in `docs/ROADMAP-POST-PRIMA-SERATA.md`.
+- La roadmap operativa è in `docs/ROADMAP-SECONDA-SERATA.md`.
 
 Per installazione e configurazione: `README.md`.

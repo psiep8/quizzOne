@@ -1,5 +1,7 @@
 # Manifesto audio — suoni registrati
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Fase 0 della sostituzione dell'audio sintetizzato (SPEC-SUONI-REALI.md).
 
 **Stato:** i 48 file sono nelle cartelle, elaborati, e sono quelli che l'app
@@ -193,7 +195,7 @@ La durata è il **massimo** dopo il taglio; più corti vanno bene.
 
 ### `bonus/` — i cinque ingressi
 
-L'indice segue l'ordine del catalogo: 1 Casino Nero e Rosso, 2 Blackjack,
+L'indice segue l'ordine del catalogo: 1 Casino Nero e Rosso, 2 Sette e Mezzo,
 3 Casino Dozzina, 4 Cavallo, 5 Casino Finale.
 
 | Evento | File atteso | Bus | Max | Parole di ricerca (EN) | Fonte suggerita |
@@ -279,7 +281,7 @@ I sei file già arrivati hanno preso il nome nuovo: `casino.m4a` è
 | Timeline | `loop/gioco-timeline.m4a` | concentrazione leggera, orologeria | 90-105 | `thinking music`, `light puzzle`, `quirky pizzicato` | Mixkit / Pixabay |
 | Ultima Spiaggia | `loop/gioco-ultima-spiaggia.m4a` | ultima occasione, tensione che sale | 100-120 | `suspense light`, `heist`, `countdown tension` | Mixkit / Pixabay |
 | Azzardo | `loop/gioco-azzardo.m4a` | casinò, ritmo medio | 100-115 | `vegas lounge`, `crime jazz`, `poker night` | Incompetech (CC-BY) / Pixabay |
-| Blackjack | `loop/gioco-blackjack.m4a` | jazz lento da tavolo | 80-95 | `smoky jazz`, `late night piano`, `noir` | Incompetech (CC-BY) / Pixabay |
+| Sette e Mezzo | `loop/gioco-sette-e-mezzo.m4a` | jazz lento da tavolo | 80-95 | `smoky jazz`, `late night piano`, `noir` | Incompetech (CC-BY) / Pixabay |
 | Casino Finale | `loop/gioco-casino-finale.m4a` | l'ultimo giro: drammatico, solenne | 70-90 | `cinematic tension`, `high stakes`, `dramatic strings` | Mixkit / Pixabay |
 
 ### Rotolamento delle Biglie (nostro)

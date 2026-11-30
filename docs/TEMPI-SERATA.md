@@ -1,5 +1,7 @@
 # Tempi della serata
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Quanto dura la serata, ricavato dai tempi dichiarati dai giochi. Qui c'è solo il
 **tempo di gioco dei quaranta round**: intro, classifiche rapide e dettagliate,
 bonus e pause d'atto stanno fuori e li decide la regia.
@@ -54,7 +56,7 @@ lungo perché ha Tennis, Biglie, Arena e la seconda Bomba.
 
 Solo la Bomba dipende dalla sala: 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno
-aggiunti i cinque bonus (Karaoke, Black Jack, Cinque, Cavallo, Numero), le
+aggiunti i cinque bonus (Karaoke, Sette e Mezzo, Cinque, Cavallo, Numero), le
 cinque classifiche rapide e le cinque dettagliate.
 
 ## Come si legge in regia

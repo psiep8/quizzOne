@@ -1,5 +1,7 @@
 # Bonus «Canta la canzone» — canzoni candidate e testi
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 > **Sostituito dal Karaoke.** Il bonus in scaletta ora è `KARAOKE`: banca di 64
 > canzoni (29 con testo sincronizzato su questa macchina), cinque manche estratte
 > dal seed, clip da 30 secondi tagliate su un inizio riga e verdetto della regia.

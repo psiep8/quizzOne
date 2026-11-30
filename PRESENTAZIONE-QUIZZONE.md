@@ -1,6 +1,6 @@
-# PUBGAME — Il copione del presentatore
+# QUIZZONE — Il copione del presentatore
 
-> **VERSIONE 3.1.1 — 28 novembre 2026.**
+> **VERSIONE 3.2.0 — 28 novembre 2026.**
 > Il copione descrive la serata alla seconda major. Per i pulsanti del pannello admin
 > vedi `docs/PANNELLO-ADMIN.md`; per il telefono delle squadre vedi `docs/MANUALE-TELEFONO.md`.
 > Se un gioco o un punteggio cambia, questo file va riallineato.
@@ -239,7 +239,7 @@ Non consumano un round: la TV li apre da sola in **un round interno dell'atto**,
 | ⏸️ **PAUSA / RIPRENDI** | per fermare tutto: in pausa la TV copre il gioco e i timer si fermano |
 | 🎬 **DEMO** | per spiegare un gioco o un bonus prima di giocarlo, senza cambiare la partita |
 | ✖️ **CHIUDI DEMO** | per tornare alla partita |
-| 🎰 🃏 🐎 🎯 **BONUS** (CASINO, BLACKJACK, CAVALLO, NUMERO SECCO) | per lanciare il bonus dell’atto |
+| 🎰 🃏 🐎 🎯 **BONUS** (CASINO, SETTE E MEZZO, CAVALLO, NUMERO SECCO) | per lanciare il bonus dell’atto |
 | ✖️ **CHIUDI BONUS** | per uscire da un bonus |
 | **PARTITA #** | per puntare la TV giusta se l'admin è su un altro dispositivo |
 

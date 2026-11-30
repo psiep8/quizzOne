@@ -1,8 +1,10 @@
 # quizzOne — Guida del presentatore
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 > Per chi conduce la serata. Dice **cosa vedi**, **cosa premi** e **cosa succede**
 > prima, durante e dopo ogni round. Il copione con le frasi da dire è in
-> [`../PRESENTAZIONE-PUBGAME.md`](../PRESENTAZIONE-PUBGAME.md); i pulsanti del
+> [`../PRESENTAZIONE-QUIZZONE.md`](../PRESENTAZIONE-QUIZZONE.md); i pulsanti del
 > pannello sono anche in [`PANNELLO-ADMIN.md`](PANNELLO-ADMIN.md); le squadre
 > hanno il loro manuale in [`MANUALE-TELEFONO.md`](MANUALE-TELEFONO.md).
 

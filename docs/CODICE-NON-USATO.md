@@ -1,5 +1,7 @@
 # Codice e asset senza chiamanti (23 novembre 2026)
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Scansione fatta sul repository alla 2.2.0 e **ripetuta alla 2.3.1** per la
 pulizia totale. In quel giro `ScreamDto` è stato rimosso; il resto è rimasto. Obiettivo: sapere cosa non è più usato senza
 togliere niente che abbia chiamanti.

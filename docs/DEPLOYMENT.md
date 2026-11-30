@@ -1,5 +1,7 @@
 # PubGame — ambienti e rilascio (v3.1.1)
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Questa guida copre due scenari:
 
 1. **serata di prova** con gli amici, TV + telefoni, senza rischiare la partita vera;

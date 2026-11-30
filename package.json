@@ -1,6 +1,6 @@
 {
   "name": "pub-game",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "private": true,
   "description": "Monorepo PubGame: frontend Angular + backend Spring Boot",
   "engines": {
@@ -22,9 +22,12 @@
     "test": "npm run test:frontend",
     "test:frontend": "npm run test --workspace pubgame-fe",
     "test:backend": "node scripts/mvn.mjs test",
-    "test:sim": "node --test scripts/sim/sette-mezzo.test.mjs scripts/sim/serata-contract.test.mjs scripts/checks/audit-musica.test.mjs scripts/checks/sette-mezzo-format.test.mjs scripts/checks/regola-banco.test.mjs scripts/sim/sette-mezzo-alternative.test.mjs scripts/checks/protocollo-sette-mezzo.test.mjs scripts/checks/musica-temi.test.mjs",
+    "test:sim": "node --test scripts/sim/sette-mezzo.test.mjs scripts/sim/serata-contract.test.mjs scripts/checks/audit-musica.test.mjs scripts/checks/sette-mezzo-format.test.mjs scripts/checks/regola-banco.test.mjs scripts/sim/sette-mezzo-alternative.test.mjs scripts/checks/protocollo-sette-mezzo.test.mjs scripts/checks/musica-temi.test.mjs scripts/checks/versione.test.mjs scripts/checks/docs.test.mjs",
     "test:e2e": "playwright test",
     "check:karaoke": "node scripts/checks/karaoke.mjs",
+    "check:docs": "node scripts/checks/docs.mjs",
+    "check:versione": "node scripts/versione.mjs --check",
+    "versione:set": "node scripts/versione.mjs",
     "db:backup": "node scripts/backup-db.mjs",
     "db:legacy-copy": "node scripts/legacy-quiz-copy.mjs",
     "audit:design": "impeccable detect apps/frontend/src",
