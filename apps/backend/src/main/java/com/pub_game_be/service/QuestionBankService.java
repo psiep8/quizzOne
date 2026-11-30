@@ -934,10 +934,10 @@ public class QuestionBankService {
 
     /** I tre ambiti della banca Celebrità, nell'ordine delle manche. */
     private static final List<String> IMAGE_BLUR_AMBIT_NAMES = List.of(
-            "Storia, Arte, Scienza, Letteratura",
+            "Arte, Letteratura, Storia, Scienza",
             "Musica",
-            "Sport, Cinema, TV, Spettacolo");
-    // Il vecchio round da 1000 punti diviso tre manche: 333 + 333 + 334.
+            "Cinema, TV, Spettacolo, Attualità");
+    // Round da 1000 punti diviso tre manche.
     private static final int[] IMAGE_BLUR_MANCHE_POINTS = { 333, 333, 334 };
 
     /**
@@ -954,17 +954,18 @@ public class QuestionBankService {
         }
 
         // Una persona per ambito: tre manche con categorie davvero diverse.
-        // Chi non ha la categoria nel file media resta nel gruppo di riserva e
-        // viene usato solo se un ambito è rimasto senza nomi.
+        // Chi non ha l'ambito nel file resta nel gruppo di riserva e viene usato
+        // solo se un ambito è rimasto senza nomi.
         Map<Integer, List<String>> byAmbit = new LinkedHashMap<>();
         for (int ambit = 1; ambit <= 3; ambit++) {
             byAmbit.put(ambit, new ArrayList<>());
         }
         List<String> spare = new ArrayList<>();
         for (String name : people) {
-            int ambit = localMedia.person(name)
-                    .map(person -> ambitForCategory(person.category()))
-                    .orElse(0);
+            int ambit = localMedia.ambito(name)
+                    .orElseGet(() -> localMedia.person(name)
+                            .map(person -> ambitForCategory(person.category()))
+                            .orElse(0));
             if (ambit >= 1 && ambit <= 3) {
                 byAmbit.get(ambit).add(name);
             } else {
@@ -1005,9 +1006,12 @@ public class QuestionBankService {
             if (single.isEmpty()) continue;
             JSONObject manche = new JSONObject(single.get());
             manche.put("manche", index + 1);
-            manche.put("ambito", index + 1);
-            manche.put("ambitoNome", IMAGE_BLUR_AMBIT_NAMES.get(index));
-            manche.put("categoryLabel", IMAGE_BLUR_AMBIT_NAMES.get(index));
+            // L'ambito è quello primario della banca indizi, non la posizione:
+            // così il payload dichiara la stessa categoria con cui è stato scelto.
+            int ambito = localMedia.ambito(name).orElse(index + 1);
+            manche.put("ambito", ambito);
+            manche.put("ambitoNome", IMAGE_BLUR_AMBIT_NAMES.get(ambito - 1));
+            manche.put("categoryLabel", IMAGE_BLUR_AMBIT_NAMES.get(ambito - 1));
             manche.put("points", IMAGE_BLUR_MANCHE_POINTS[index]);
             manches.put(manche);
         }
@@ -1024,7 +1028,7 @@ public class QuestionBankService {
         payload.put("totalManches", manches.length());
         payload.put("manche", 1);
         String serialized = payload.toString();
-        // Stessa deduplica delle altre modalità: se il pacchetto di tre volti è
+        // Stessa deduplica delle altre modalità: se il pacchetto di quattro volti è
         // già uscito si ripiega sulla banca fissa invece di ripeterlo.
         if (isAvailable.test(payloadDedupeKey(serialized))) {
             return serialized;

@@ -32,8 +32,11 @@ import static org.mockito.Mockito.when;
 })
 class ImageBlurManchePayloadTest {
 
-    @Autowired
+        @Autowired
     private QuestionBankService bank;
+
+    @Autowired
+    private LocalMediaBankService localMedia;
 
     @MockitoBean
     private TMDBImageService tmdbImages;
@@ -53,6 +56,37 @@ class ImageBlurManchePayloadTest {
     private void fotoAssente() {
         when(tmdbImages.getCelebrityImageUrl(any())).thenReturn(null);
         when(celebrityImages.summary(any())).thenReturn(Optional.empty());
+    }
+
+    /**
+     * N-20: ogni persona ha un solo ambito primario e la manche usa quello.
+     *
+     * <p>Senza l'indice media (come in CI) la vecchia selezione perdeva
+     * l'ambito e pescava chiunque: Beyoncé poteva finire nella manche 1. Il
+     * payload deve dichiarare l'ambito reale della persona, non la posizione.</p>
+     */
+    @Test
+    void ogniMancheUsaLAmbitoPrimarioDellaPersona() {
+        fotoDisponibile();
+
+        for (int giro = 0; giro < 12; giro++) {
+            JSONObject payload = new JSONObject(
+                    bank.generateQuestionJson("CELEBRITÀ", "IMAGE_BLUR", "facile"));
+            JSONArray manches = payload.getJSONArray("manches");
+
+            for (int index = 0; index < manches.length(); index++) {
+                JSONObject manche = manches.getJSONObject(index);
+                String persona = manche.getString("correctAnswer");
+                int atteso = localMedia.ambito(persona).orElseThrow();
+
+                assertThat(manche.getInt("ambito"))
+                        .as("ambito reale di %s nella manche %s", persona, index + 1)
+                        .isEqualTo(atteso);
+                assertThat(atteso)
+                        .as("una persona per ambito, senza sconfinamenti")
+                        .isEqualTo(index + 1);
+            }
+        }
     }
 
     @Test

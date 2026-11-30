@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Banca media locale: canzoni, copertine e volti già dentro il backend.
@@ -48,7 +49,7 @@ public class LocalMediaBankService {
      * I quattro indizi di una persona arrivano già nell'ordine giusto, dal più
      * ampio al più specifico, e non contengono il nome.
      */
-    public record Clue(String livello, String testo, String fonte) {
+    public record Clue(String livello, String testo, String fonte, String tipo) {
     }
 
     private final List<Track> tracks = new ArrayList<>();
@@ -60,6 +61,8 @@ public class LocalMediaBankService {
     private final Map<String, List<TaggedTrack>> tracksByEra = new LinkedHashMap<>();
     private final List<String> musicThemes = new ArrayList<>();
     private final Map<String, List<Clue>> cluesByName = new LinkedHashMap<>();
+    private final Map<String, Integer> ambitoByName = new LinkedHashMap<>();
+    private final Map<String, String> sottoAmbitoByName = new LinkedHashMap<>();
     private final List<String> namesWithClues = new ArrayList<>();
     private final String configuredBaseUrl;
     private final Resource mediaResource;
@@ -135,6 +138,22 @@ public class LocalMediaBankService {
             return Optional.empty();
         }
         return Optional.ofNullable(people.get(key));
+    }
+
+    /**
+     * Ambito primario dichiarato nella banca indizi (1–4), indipendente dalla
+     * foto: resta disponibile anche in un clone senza {@code media-it.json}.
+     */
+    public OptionalInt ambito(String name) {
+        String key = QuestionHistoryService.normalize(name);
+        Integer ambito = key.isBlank() ? null : ambitoByName.get(key);
+        return ambito == null ? OptionalInt.empty() : OptionalInt.of(ambito);
+    }
+
+    /** Sotto-ambito primario (arte, cinema, sport, …) della stessa banca. */
+    public String sottoAmbito(String name) {
+        String key = QuestionHistoryService.normalize(name);
+        return key.isBlank() ? "" : sottoAmbitoByName.getOrDefault(key, "");
     }
 
     /**
@@ -345,11 +364,17 @@ public class LocalMediaBankService {
                     if (item == null) continue;
                     String testo = item.optString("testo", "").trim();
                     if (testo.isBlank()) continue;
-                    list.add(new Clue(item.optString("livello", ""), testo, item.optString("fonte", "")));
+                    list.add(new Clue(item.optString("livello", ""), testo, item.optString("fonte", ""), item.optString("tipo", "")));
                 }
                 if (list.size() == 4) {
-                    cluesByName.put(QuestionHistoryService.normalize(name), List.copyOf(list));
+                    String key = QuestionHistoryService.normalize(name);
+                    cluesByName.put(key, List.copyOf(list));
                     namesWithClues.add(name);
+                    int ambito = persona.optInt("ambito", 0);
+                    if (ambito >= 1 && ambito <= 4) {
+                        ambitoByName.put(key, ambito);
+                    }
+                    sottoAmbitoByName.put(key, persona.optString("sottoAmbito", "").trim());
                 }
             }
         } catch (Exception error) {
