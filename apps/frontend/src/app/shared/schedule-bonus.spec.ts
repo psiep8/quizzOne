@@ -5,19 +5,22 @@ import {
   planBonusSlots,
   ROUNDS_PER_ACT,
 } from './schedule';
-import { BONUS_LABELS, BONUS_TYPES } from './enums/bonus-type';
+import { BONUS_LABELS, BONUS_TYPES, SCHEDULED_BONUS_TYPES } from './enums/bonus-type';
 import { scoringRuleFor } from './models/scoring-rules';
 
 describe('scaletta dei cinque bonus', () => {
   it('mette un bonus diverso dopo ognuno dei cinque atti', () => {
-    expect(BONUS_TYPES).toEqual([
+    expect(SCHEDULED_BONUS_TYPES).toEqual([
       'KARAOKE',
       'SETTE_E_MEZZO',
       'CASINO_FIVE',
       'CAVALLO',
       'CASINO_NUMBER',
     ]);
-    expect(BONUS_AFTER_ACT).toEqual(BONUS_TYPES);
+    expect(BONUS_AFTER_ACT).toEqual(SCHEDULED_BONUS_TYPES);
+    // La caccia si gioca come bonus ma non occupa un atto della serata.
+    expect(BONUS_TYPES).toContain('CACCIA');
+    for (const type of SCHEDULED_BONUS_TYPES) expect(BONUS_TYPES).toContain(type);
   });
 
   it('ha un’etichetta per ogni bonus', () => {
@@ -37,7 +40,7 @@ describe('scaletta dei cinque bonus', () => {
   it('sparge i bonus nei round degli atti, mai in apertura né a fine atto', () => {
     for (const seed of [1, 42, 123456789, 0xffffffff]) {
       const slots = planBonusSlots(seed);
-      expect(slots.map((slot) => slot.type)).toEqual(BONUS_TYPES);
+      expect(slots.map((slot) => slot.type)).toEqual(SCHEDULED_BONUS_TYPES);
       expect(slots.map((slot) => slot.act)).toEqual([0, 1, 2, 3, 4]);
 
       for (const slot of slots) {

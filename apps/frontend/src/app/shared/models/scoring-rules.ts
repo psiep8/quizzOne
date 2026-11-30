@@ -88,6 +88,9 @@ export const BONUS_CASINO_FIVE_POINTS = [
   BONUS_CASINO_HIGH_LOW_POINTS,
   BONUS_CASINO_NUMBER_POINTS,
 ] as const;
+/** Caccia al tesoro: secondi di gioco e punti per moneta raccolta. */
+export const BONUS_CACCIA_SECONDS = 90;
+export const BONUS_CACCIA_COIN_POINTS = 50;
 export const BONUS_KARAOKE_MANCHE_POINTS = [100, 150, 200, 250, 300] as const;
 export const BONUS_KARAOKE_SECONDS = 30;
 export const BONUS_KARAOKE_BUZZ_SECONDS = 30;
@@ -206,6 +209,12 @@ export const BONUS_SCORING: Record<string, ScoringRule> = {
     wrong: '0',
     missed: '0',
     note: 'Una girata: basso 1-18, alto 19-36. Lo zero è del banco.',
+  },
+  BONUS_CACCIA: {
+    correct: `+${BONUS_CACCIA_COIN_POINTS} per moneta raccolta`,
+    wrong: '0: non ci sono malus, solo monete mancate',
+    missed: '0',
+    note: `Un giro di ${BONUS_CACCIA_SECONDS} secondi sulla mappa di Palata: quattordici monete sparse per le strade, ogni squadra col suo personaggio e il suo colore. Chi passa sopra una moneta la prende e la TV la toglie dalla mappa. Il punteggio è cumulativo: ${BONUS_CACCIA_COIN_POINTS} punti a moneta.`,
   },
   BONUS_CAVALLO: {
     correct: 'premio del bar al vincitore, nessun punto',

@@ -14,20 +14,23 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { Cell, PalataActorsSource, PALATA_ACTORS_SOURCE } from './palata-actors';
-import { PalataDemoActors } from './palata-demo-actors';
-
 type Dir = 'up' | 'down' | 'left' | 'right';
+
+export type PalataCell = readonly [number, number];
+
+export interface PalataPlayerDot {
+  readonly name: string;
+  readonly color: string;
+  readonly cell: PalataCell;
+}
 
 const TILE = 16;
 const STEP_MS_REMOTE = 200;
-const STEP_MS_TV = 140;
 const WALKABLE = new Set(['R', 'G']);
 
-/** Remoto: il telefono si tiene di traverso, 23x13 celle da 32 px = 736x416. */
+/** Remoto: telefono di traverso, 23x13 celle da 32 px = 736x416 (16:9). */
 const REMOTE_COLS = 23;
 const REMOTE_ROWS = 13;
-/** TV: 13x23 servono solo in verticale, qui resta il PNG intero. */
 const PAD_CELL = 32;
 
 const PHONE_TILE: Record<string, number> = {
@@ -42,13 +45,15 @@ const PHONE_TILE: Record<string, number> = {
   V: 8,
 };
 
+/** La griglia del telefono è 4,5 m/tile, quella della TV 9: due celle per una. */
+const PHONE_SCALE = 2;
+
 const DIR_VECTORS: Record<Dir, readonly [number, number]> = {
   up: [0, -1],
   down: [0, 1],
   left: [-1, 0],
   right: [1, 0],
 };
-
 const DIR_ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
 const DIR_LABEL: Record<Dir, string> = { up: 'su', down: 'giù', left: 'sinistra', right: 'destra' };
 
@@ -76,7 +81,6 @@ const TEAMS = [
   { name: 'VERDI', color: '#8be3c4' },
 ];
 
-/** Riga della sheet: 4 uomini poi 4 donne, stesso ordine delle squadre. */
 function spriteRow(gender: Gender, teamIndex: number): number {
   return (gender === 'donna' ? TEAMS.length : 0) + teamIndex;
 }
@@ -97,22 +101,48 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Caccia al tesoro di Palata: il gioco vero. Lo monta `remote` sul telefono
- * (di traverso, col joystick) e `game` sulla TV (mappa intera coi puntini).
- * La TV riceve gli attori da `PALATA_ACTORS_SOURCE`; finché il backend non
- * pubblica le posizioni vere, la sorgente fornita è la demo.
+ * Caccia al tesoro di Palata: il gioco vero. Lo monta `CacciaBonus` sulla TV
+ * (mappa intera, puntini e monete dallo stato del bonus) e il remote sul
+ * telefono (finestra 23x13 di traverso, joystick, monete da raccogliere).
  */
 @Component({
   selector: 'app-palata-game',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: PALATA_ACTORS_SOURCE, useClass: PalataDemoActors }],
   template: `
     <div class="pg" [class.pg-tv]="tv()">
       <div class="pg-stage">
         <canvas #canvas width="736" height="416" [attr.aria-label]="canvasLabel()"></canvas>
 
-        @if (isRemote() && !playing()) {
+        @if (!tv()) {
+          <div class="pg-hud">
+            <span class="pg-badge" [style.--team]="teamColor()">{{ teamName() }}</span>
+            <span class="pg-cell">{{ readout() }}</span>
+            @if (secondsLeft() !== null) {
+              <span class="pg-cell">{{ secondsLeft() }}s</span>
+            }
+            <span class="pg-cell">{{ collectedCount() }} monete</span>
+          </div>
+
+          <div
+            class="pg-stick"
+            role="application"
+            aria-label="Joystick: trascina col pollice per camminare"
+            (pointerdown)="stickDown($event)"
+            (pointermove)="stickMove($event)"
+            (pointerup)="stickUp($event)"
+            (pointercancel)="stickUp($event)"
+          >
+            <span class="pg-stick-ring" aria-hidden="true"></span>
+            <span
+              class="pg-stick-knob"
+              aria-hidden="true"
+              [style.transform]="'translate(' + knob().x + 'px, ' + knob().y + 'px)'"
+            ></span>
+          </div>
+        }
+
+        @if (!tv() && !playing()) {
           <div class="pg-pick" role="dialog" aria-label="Scelta del personaggio">
             <p class="pg-kicker">CACCIA AL TESORO · PALATA</p>
             <p class="pg-title">CHI SEI?</p>
@@ -142,28 +172,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
           </div>
         }
 
-        @if (isRemote() && playing()) {
-          <div class="pg-hud">
-            <span class="pg-badge" [style.--team]="teamColor()">{{ teamName() }}</span>
-            <span class="pg-cell">{{ readout() }}</span>
-          </div>
-
-          <div
-            class="pg-stick"
-            role="application"
-            aria-label="Joystick: trascina col pollice per camminare"
-            (pointerdown)="stickDown($event)"
-            (pointermove)="stickMove($event)"
-            (pointerup)="stickUp($event)"
-            (pointercancel)="stickUp($event)"
-          >
-            <span class="pg-stick-ring" aria-hidden="true"></span>
-            <span
-              class="pg-stick-knob"
-              aria-hidden="true"
-              [style.transform]="'translate(' + knob().x + 'px, ' + knob().y + 'px)'"
-            ></span>
-          </div>
+        @if (tv() && !started()) {
+          <div class="pg-wait">IN ATTESA DEL VIA</div>
         }
 
         <div class="pg-rotate" role="status">
@@ -171,10 +181,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
           <span>La caccia si gioca in orizzontale</span>
         </div>
       </div>
-
-      @if (isRemote()) {
-        <button type="button" class="pg-close" (click)="closed.emit()" aria-label="Chiudi la caccia">✕</button>
-      }
     </div>
   `,
   styles: `
@@ -215,14 +221,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     }
     .pg-hud {
       position: absolute;
-      top: 48px;
+      top: 44px;
       left: 14px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-family: var(--font-mono);
-      font-size: 0.62rem;
-      letter-spacing: 0.06em;
+      font-size: 0.58rem;
+      letter-spacing: 0.05em;
     }
     .pg-badge {
       --team: var(--paper);
@@ -235,7 +241,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     }
     .pg-cell {
       padding: 3px 8px;
-      background: color-mix(in srgb, var(--coal) 75%, transparent);
+      background: color-mix(in srgb, var(--coal) 78%, transparent);
       border: 2px solid var(--paper);
     }
     .pg-pick {
@@ -343,18 +349,17 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       background: var(--acid);
       pointer-events: none;
     }
-    .pg-close {
+    .pg-wait {
       position: absolute;
-      top: 8px;
-      right: 10px;
-      width: 34px;
-      height: 34px;
+      bottom: 18px;
+      right: 18px;
+      padding: 6px 12px;
       border: 2px solid var(--paper);
       background: var(--coal);
-      color: var(--paper);
       font-family: var(--font-mono);
-      font-size: 0.9rem;
-      cursor: pointer;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      color: var(--acid);
     }
     .pg-rotate {
       display: none;
@@ -391,48 +396,58 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 })
 export class PalataGame {
   readonly mode = input<'remote' | 'tv'>('remote');
-  readonly closed = output<void>();
+  /** Puntini della TV: stato del bonus, non più demo. */
+  readonly players = input<readonly PalataPlayerDot[]>([]);
+  /** Monete da raccogliere, in celle da 9 m (quelle della TV). */
+  readonly coins = input<readonly PalataCell[]>([]);
+  readonly secondsLeft = input<number | null>(null);
+  readonly started = input(false);
+  readonly playerName = input('');
+
+  /** Il telefono segnala dove si trova e quale moneta ha preso. */
+  readonly moved = output<PalataCell>();
+  readonly collected = output<PalataCell>();
 
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly actorsSource = inject<PalataActorsSource>(PALATA_ACTORS_SOURCE);
 
   readonly tv = computed(() => this.mode() === 'tv');
-  readonly isRemote = computed(() => this.mode() === 'remote');
   readonly genders = GENDERS;
   readonly teams = TEAMS;
 
   readonly choice = signal<Gender>('donna');
   readonly teamIndex = signal(0);
   readonly playing = signal(false);
-  readonly readout = signal('carico la mappa…');
+  readonly readout = signal('carica la mappa');
   readonly teamName = computed(() => TEAMS[this.teamIndex()].name);
   readonly teamColor = computed(() => TEAMS[this.teamIndex()].color);
   readonly knob = signal({ x: 0, y: 0 });
+  readonly collectedCount = signal(0);
   readonly canvasLabel = computed(() =>
     this.tv()
-      ? 'Mappa di Palata con i puntini delle squadre e le monete raccolte'
+      ? 'Mappa di Palata con i puntini delle squadre e le monete'
       : 'Mappa di Palata con il personaggio',
   );
 
   private grid: string[] = [];
-  private walkableCells = 0;
   private mapImage: HTMLImageElement | null = null;
   private spriteImage: HTMLImageElement | null = null;
   private cell = { x: 0, y: 0 };
   private dir: Dir = 'down';
   private frame = 0;
+  private readonly taken = new Set<string>();
   private readonly held = new Set<Dir>();
   private stepTimer: ReturnType<typeof setInterval> | null = null;
   private stickOrigin: { x: number; y: number } | null = null;
 
   constructor() {
-    // La TV non ha pulsanti: parte subito e disegna quello che arriva dalla sorgente.
     this.playing.set(this.tv());
 
     effect(() => {
-      this.actorsSource.snapshot();
+      // Ogni stato nuovo del bonus ridisegna: nessun bottone da premere in TV.
+      this.players();
+      this.coins();
       this.draw();
     });
 
@@ -445,7 +460,6 @@ export class PalataGame {
 
     this.destroyRef.onDestroy(() => {
       this.stopStepping();
-      this.actorsSource.stop();
       window.removeEventListener('keydown', this.onKeyDown);
       window.removeEventListener('keyup', this.onKeyUp);
       window.removeEventListener('blur', this.onBlur);
@@ -509,21 +523,18 @@ export class PalataGame {
   private async load(): Promise<void> {
     try {
       const [grid, art, sprite] = await Promise.all([
-        fetch(
-          this.tv()
-            ? '/assets/palata/palata-grid.json'
-            : '/assets/palata/palata-grid-phone.json',
-        ).then((response) => {
-          if (!response.ok) {
-            throw new Error(`griglia ${response.status}`);
-          }
-          return response.json() as Promise<PalataGrid>;
-        }),
+        fetch(this.tv() ? '/assets/palata/palata-grid.json' : '/assets/palata/palata-grid-phone.json').then(
+          (response) => {
+            if (!response.ok) {
+              throw new Error(`griglia ${response.status}`);
+            }
+            return response.json() as Promise<PalataGrid>;
+          },
+        ),
         loadImage(this.tv() ? '/assets/palata/palata-map.png' : '/assets/palata/palata-atlas-phone.png'),
         loadImage('/assets/palata/palata-characters.png'),
       ]);
       this.grid = grid.grid;
-      this.walkableCells = (grid.tile_counts?.['R'] ?? 0) + (grid.tile_counts?.['G'] ?? 0);
       this.mapImage = art;
       this.spriteImage = sprite;
 
@@ -540,10 +551,7 @@ export class PalataGame {
 
       const start = grid.start?.cell ?? [0, 0];
       this.cell = { x: start[0], y: start[1] };
-      if (this.tv()) {
-        this.actorsSource.start(this.grid, start as Cell);
-        this.updateReadout();
-      }
+      this.updateReadout();
       this.draw();
     } catch (error) {
       this.readout.set(`mappa non caricata: ${String(error)}`);
@@ -586,10 +594,7 @@ export class PalataGame {
     if (this.held.size > 0 && this.playing()) {
       if (this.stepTimer === null) {
         this.step();
-        this.stepTimer = setInterval(
-          () => this.step(),
-          this.tv() ? STEP_MS_TV : STEP_MS_REMOTE,
-        );
+        this.stepTimer = setInterval(() => this.step(), STEP_MS_REMOTE);
       }
       return;
     }
@@ -616,9 +621,27 @@ export class PalataGame {
     if (row && WALKABLE.has(row[x])) {
       this.cell = { x, y };
       this.frame = this.frame === 0 ? 1 : 0;
+      this.moved.emit([this.cell.x, this.cell.y]);
+      this.checkCoin();
       this.updateReadout();
     }
     this.draw();
+  }
+
+  /** Una moneta della TV copre 2x2 celle del telefono: basta entrarci. */
+  private checkCoin(): void {
+    const tvX = Math.floor(this.cell.x / PHONE_SCALE);
+    const tvY = Math.floor(this.cell.y / PHONE_SCALE);
+    const key = `${tvX},${tvY}`;
+    if (this.taken.has(key)) {
+      return;
+    }
+    if (this.coins().some(([x, y]) => x === tvX && y === tvY)) {
+      this.taken.add(key);
+      this.collectedCount.update((value) => value + 1);
+      this.collected.emit([tvX, tvY]);
+      this.draw();
+    }
   }
 
   private draw(): void {
@@ -641,22 +664,18 @@ export class PalataGame {
   private drawTv(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
     context.drawImage(this.mapImage!, 0, 0, canvas.width, canvas.height);
     const unit = canvas.width / 1280;
-    const snapshot = this.actorsSource.snapshot();
-    for (const [x, y] of snapshot.coins) {
+    for (const [x, y] of this.coins()) {
       const centreX = x * TILE + TILE / 2;
       const centreY = y * TILE + TILE / 2;
       this.dot(context, centreX, centreY, 5 * unit, '#15150f');
       this.dot(context, centreX, centreY, 3.5 * unit, '#ffc53d');
     }
-    for (const actor of snapshot.actors) {
-      const centreX = actor.cell[0] * TILE + TILE / 2;
-      const centreY = actor.cell[1] * TILE + TILE / 2;
+    for (const player of this.players()) {
+      const centreX = player.cell[0] * TILE + TILE / 2;
+      const centreY = player.cell[1] * TILE + TILE / 2;
       this.dot(context, centreX, centreY, 7 * unit, '#15150f');
-      this.dot(context, centreX, centreY, 5 * unit, actor.color);
+      this.dot(context, centreX, centreY, 5 * unit, player.color);
     }
-    this.readout.set(
-      `${snapshot.actors.length} squadre in campo · ${snapshot.coins.length} monete raccolte`,
-    );
   }
 
   private drawRemote(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
@@ -704,6 +723,20 @@ export class PalataGame {
       }
     }
 
+    // Monete del bonus: si disegnano sul centro del blocco 2x2 che coprono.
+    for (const [tvX, tvY] of this.coins()) {
+      if (this.taken.has(`${tvX},${tvY}`)) {
+        continue;
+      }
+      const x = tvX * PHONE_SCALE + 0.5 - cameraX;
+      const y = tvY * PHONE_SCALE + 0.5 - cameraY;
+      const px = x * PAD_CELL + PAD_CELL / 2;
+      const py = y * PAD_CELL + PAD_CELL / 2;
+      this.dot(context, px, py, 9, '#15150f');
+      this.dot(context, px, py, 6.5, '#ffc53d');
+      this.dot(context, px - 2, py - 2, 2.5, '#fff6d0');
+    }
+
     if (!sprite) {
       return;
     }
@@ -747,16 +780,6 @@ export class PalataGame {
   }
 
   private updateReadout(): void {
-    if (this.tv()) {
-      return;
-    }
-    if (!this.playing()) {
-      this.readout.set('scegli chi sei');
-      return;
-    }
-    const who = this.choice() === 'donna' ? 'donna' : 'uomo';
-    this.readout.set(
-      `${who} · cella ${this.cell.x},${this.cell.y} · ${DIR_LABEL[this.dir]} · ${this.walkableCells} celle`,
-    );
+    this.readout.set(`${DIR_LABEL[this.dir]} ${this.cell.x},${this.cell.y}`);
   }
 }

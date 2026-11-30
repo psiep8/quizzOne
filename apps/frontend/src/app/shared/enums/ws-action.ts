@@ -25,6 +25,8 @@ export const WsAction = {
   KARAOKE_ACTION: 'KARAOKE_ACTION',
   CAVALLO_ACTION: 'CAVALLO_ACTION',
   BIGLIE_ACTION: 'BIGLIE_ACTION',
+  /** Caccia al tesoro: il telefono manda dove si trova e la moneta presa. */
+  CACCIA_ACTION: 'CACCIA_ACTION',
   ULTIMA_SPIAGGIA_ACTION: 'ULTIMA_SPIAGGIA_ACTION',
   AZZARDO_ACTION: 'AZZARDO_ACTION',
   BLACKJACK_ACTION: 'BLACKJACK_ACTION',
@@ -56,6 +58,8 @@ export const WsAction = {
   KARAOKE_STATE: 'KARAOKE_STATE',
   CAVALLO_STATE: 'CAVALLO_STATE',
   BIGLIE_STATE: 'BIGLIE_STATE',
+  /** Caccia al tesoro: timer, monete in giro e puntini delle squadre. */
+  CACCIA_STATE: 'CACCIA_STATE',
   // Comandi del pannello admin
   ADMIN_REQUEST_STATE: 'ADMIN_REQUEST_STATE',
   ADMIN_STATE: 'ADMIN_STATE',

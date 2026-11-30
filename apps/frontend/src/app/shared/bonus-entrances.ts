@@ -132,6 +132,31 @@ export const BONUS_ENTRANCE_POOL: readonly BonusEntranceEntry[] = [
     motion: 'drop',
     sound: 'explosion',
   },
+  // CACCIA AL TESORO
+  {
+    id: 'caccia-mappa',
+    type: 'CACCIA',
+    kicker: 'SI APRE LA MAPPA',
+    icon: '🗺️',
+    motion: 'sweep',
+    sound: 'bonusEntrance',
+  },
+  {
+    id: 'caccia-monedà',
+    type: 'CACCIA',
+    kicker: 'MONETE PER LE STRADE',
+    icon: '🪙',
+    motion: 'drop',
+    sound: 'uuuh',
+  },
+  {
+    id: 'caccia-partita',
+    type: 'CACCIA',
+    kicker: 'VIA ALLA CACCIA',
+    icon: '🏃',
+    motion: 'slam',
+    sound: 'applause',
+  },
 ];
 
 const TYPES: readonly BonusType[] = [
@@ -140,6 +165,7 @@ const TYPES: readonly BonusType[] = [
   'CASINO_FIVE',
   'CAVALLO',
   'CASINO_NUMBER',
+  'CACCIA',
 ];
 
 /** PRNG del seme: stesso seme, stessa serata. */

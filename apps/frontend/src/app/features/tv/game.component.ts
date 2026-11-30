@@ -35,7 +35,7 @@ import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/butto
 import { AppTheme, ThemeService } from '../../core/services/theme.service';
 import { ReliabilityService } from '../../core/services/reliability.service';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
-import { PalataGame } from '../caccia-tesoro/palata-game.component';
+import { CacciaBonus } from '../bonus/caccia/caccia-bonus.component';
 
 import { ImageBlur } from '../games/image-blur/image-blur.component';
 import { Quiz } from '../games/quiz/quiz.component';
@@ -96,6 +96,7 @@ const BONUS_STATE_ACTIONS: Record<BonusType, WsAction> = {
   CASINO_FIVE: WsAction.CASINO_STATE,
   CAVALLO: WsAction.CAVALLO_STATE,
   CASINO_NUMBER: WsAction.CASINO_STATE,
+  CACCIA: WsAction.CACCIA_STATE,
 };
 import { CasinoBonus } from '../bonus/casino/casino-bonus.component';
 import { KaraokeService, type KaraokeStatus } from '../bonus/karaoke/karaoke.service';
@@ -135,7 +136,7 @@ const MUSIC_THEME_LAYOUT = [
   selector: 'app-game-component',
   standalone: true,
   imports: [
-    PalataGame,
+    CacciaBonus,
     CommonModule,
     ConnectionBadge,
     WheelFortune,
@@ -270,10 +271,6 @@ export class GameComponent implements OnInit, OnDestroy {
   );
   /** Canzoni cantabili: la lobby le dichiara, la scaletta salta il bonus se mancano. */
   readonly karaokeStatus = signal<KaraokeStatus | null>(null);
-  /** Caccia al tesoro a tutto schermo: `?bonus=caccia` finché il backend non manda BONUS_CACCIA. */
-  readonly cacciaOpen = signal(
-    new URLSearchParams(window.location.search).get('bonus') === 'caccia',
-  );
   /** Modalità regia: mostra il copione del presentatore accanto alla demo. */
   readonly regiaMode = signal(
     new URLSearchParams(window.location.search).get('regia') === '1',

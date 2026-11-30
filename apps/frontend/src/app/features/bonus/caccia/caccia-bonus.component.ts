@@ -1,0 +1,267 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import { PalataCell, PalataGame, PalataPlayerDot } from '../../caccia-tesoro/palata-game.component';
+import { WebSocketService } from '../../../core/websocket/web-socket.service';
+import { LeaderboardService } from '../../../core/services/leaderboard.service';
+import { WsAction } from '../../../shared/enums/ws-action';
+import {
+  BONUS_CACCIA_COIN_POINTS,
+  BONUS_CACCIA_SECONDS,
+} from '../../../shared/models/scoring-rules';
+
+const TEAM_COLORS = ['#ff4d2e', '#ffc53d', '#2f5bff', '#8be3c4'];
+const COINS = 14;
+const WALKABLE = new Set(['R', 'G']);
+
+type Phase = 'INTRO' | 'PLAY' | 'FINALE';
+
+interface BonusPlayer {
+  readonly name: string;
+}
+
+interface PalataGridFile {
+  grid: string[];
+}
+
+/**
+ * Caccia al tesoro di Palata: il bonus vero. La TV tiene lo stato (timer,
+ * monete, posizioni), lo pubblica su `CACCIA_STATE` e assegna i punti quando un
+ * telefono manda `CACCIA_ACTION` per una moneta; i telefoni si muovono sulla
+ * stessa mappa e mandano la loro cella.
+ */
+@Component({
+  selector: 'app-caccia-bonus',
+  standalone: true,
+  imports: [PalataGame],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-palata-game
+      mode="tv"
+      [players]="dots()"
+      [coins]="coins()"
+      [secondsLeft]="secondsLeft()"
+      [started]="phase() === 'PLAY'" />
+    <div class="cb-hud">
+      <span class="cb-tag">CACCIA AL TESORO</span>
+      <span class="cb-time">{{ secondsLeft() }}s</span>
+      <span class="cb-coins">{{ coins().length }} monete in giro</span>
+      @if (phase() === 'FINALE') {
+        <span class="cb-end">CACCIA CHIUSA</span>
+      }
+    </div>
+  `,
+  styles: `
+    :host {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 99991;
+    }
+    .cb-hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+    }
+    .cb-tag {
+      padding: 4px 10px;
+      background: var(--acid);
+      color: var(--coal);
+      border: 2px solid var(--coal);
+      box-shadow: 3px 3px 0 var(--coal);
+      font-weight: 700;
+    }
+    .cb-time,
+    .cb-coins,
+    .cb-end {
+      padding: 4px 10px;
+      background: var(--paper);
+      color: var(--coal);
+      border: 2px solid var(--coal);
+      box-shadow: 3px 3px 0 var(--tomato);
+    }
+    .cb-end {
+      background: var(--tomato);
+      color: var(--paper);
+    }
+  `,
+})
+export class CacciaBonus implements OnInit {
+  readonly gameId = input.required<number>();
+  readonly players = input<readonly (string | BonusPlayer)[]>([]);
+  readonly paused = input(false);
+  readonly seconds = input(BONUS_CACCIA_SECONDS);
+  readonly finished = output<void>();
+
+  private readonly ws = inject(WebSocketService);
+  private readonly leaderboard = inject(LeaderboardService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly phase = signal<Phase>('INTRO');
+  readonly secondsLeft = signal(BONUS_CACCIA_SECONDS);
+  readonly coins = signal<readonly PalataCell[]>([]);
+  private readonly positions = signal<ReadonlyMap<string, PalataCell>>(new Map());
+  private grid: string[] = [];
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private readonly colors = new Map<string, string>();
+
+  readonly dots = computed<PalataPlayerDot[]>(() => {
+    const positions = this.positions();
+    return this.names().map((name) => ({
+      name,
+      color: this.colors.get(name) ?? TEAM_COLORS[0],
+      cell: positions.get(name) ?? this.startCell,
+    }));
+  });
+
+  private startCell: PalataCell = [0, 0];
+
+  private names(): string[] {
+    return this.players().map((player) =>
+      typeof player === 'string' ? player : player.name,
+    );
+  }
+
+  async ngOnInit(): Promise<void> {
+    this.names().forEach((name, index) => {
+      this.colors.set(name, TEAM_COLORS[index % TEAM_COLORS.length]);
+    });
+
+    try {
+      const grid = (await fetch('/assets/palata/palata-grid.json').then((response) =>
+        response.json(),
+      )) as PalataGridFile;
+      this.grid = grid.grid;
+    } catch {
+      this.grid = [];
+    }
+    this.startCell = this.randomWalkable();
+    this.spawnCoins();
+
+    this.ws.status$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((status) => this.onStatus(status));
+
+    this.phase.set('PLAY');
+    this.secondsLeft.set(this.seconds());
+    this.publish();
+    this.timer = setInterval(() => this.tick(), 1000);
+    this.destroyRef.onDestroy(() => this.stopTimer());
+  }
+
+  private tick(): void {
+    if (this.paused() || this.phase() !== 'PLAY') {
+      return;
+    }
+    const left = this.secondsLeft() - 1;
+    this.secondsLeft.set(Math.max(0, left));
+    if (left <= 0) {
+      this.phase.set('FINALE');
+      this.stopTimer();
+      this.publish();
+      this.finished.emit();
+      return;
+    }
+    this.publish();
+  }
+
+  private stopTimer(): void {
+    if (this.timer !== null) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+
+  private onStatus(status: any): void {
+    if (status?.action !== WsAction.CACCIA_ACTION || this.phase() !== 'PLAY') {
+      return;
+    }
+    const name = String(status.playerName ?? '').trim();
+    if (!name || !this.names().includes(name)) {
+      return;
+    }
+    const cell = status.cell as [number, number] | undefined;
+    if (!cell || !this.isWalkable(cell[0], cell[1])) {
+      return;
+    }
+    const next = new Map(this.positions());
+    next.set(name, [cell[0], cell[1]]);
+    this.positions.set(next);
+
+    if (status.type === 'COIN') {
+      const key = `${cell[0]},${cell[1]}`;
+      const present = this.coins().some(([x, y]) => `${x},${y}` === key);
+      if (present) {
+        this.coins.set(this.coins().filter(([x, y]) => `${x},${y}` !== key));
+        this.leaderboard.addPoints(name, BONUS_CACCIA_COIN_POINTS, true);
+      }
+    }
+    this.publish();
+  }
+
+  private publish(): void {
+    this.ws.broadcastStatus(this.gameId(), {
+      action: WsAction.CACCIA_STATE,
+      state: {
+        phase: this.phase(),
+        secondsLeft: this.secondsLeft(),
+        coins: this.coins(),
+        players: this.dots(),
+      },
+    });
+  }
+
+  private spawnCoins(): void {
+    const coins: PalataCell[] = [];
+    const seen = new Set<string>();
+    let guard = 0;
+    while (coins.length < COINS && guard < COINS * 40) {
+      guard += 1;
+      const cell = this.randomWalkable();
+      const key = `${cell[0]},${cell[1]}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      coins.push(cell);
+    }
+    this.coins.set(coins);
+  }
+
+  private randomWalkable(): PalataCell {
+    const rows = this.grid.length;
+    const columns = this.grid[0]?.length ?? 0;
+    if (!rows || !columns) {
+      return this.startCell;
+    }
+    for (let attempt = 0; attempt < 400; attempt += 1) {
+      const x = Math.floor(Math.random() * columns);
+      const y = Math.floor(Math.random() * rows);
+      if (this.isWalkable(x, y)) {
+        return [x, y];
+      }
+    }
+    return this.startCell;
+  }
+
+  private isWalkable(x: number, y: number): boolean {
+    const row = this.grid[y];
+    return Boolean(row && WALKABLE.has(row[x]));
+  }
+}

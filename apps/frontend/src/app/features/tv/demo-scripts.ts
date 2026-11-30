@@ -5,6 +5,8 @@ import {
   BIGLIE_LAST,
   BONUS_CASINO_FIVE_POINTS,
   BONUS_CASINO_NUMBER_POINTS,
+  BONUS_CACCIA_COIN_POINTS,
+  BONUS_CACCIA_SECONDS,
   BONUS_KARAOKE_BUZZ_SECONDS,
   BONUS_KARAOKE_MANCHE_POINTS,
   BONUS_KARAOKE_SECONDS,
@@ -455,6 +457,21 @@ const BONUS_COPY: Record<BonusType, DemoCopy> = {
     win: [`Numero esatto: +${BONUS_CASINO_NUMBER_POINTS}, una volta sola.`],
     lose: ['Numero sbagliato o nessuno sul numero: 0 punti.', 'Nessuna penalità.'],
     example: `Punti sul 17 ed esce 17: +${BONUS_CASINO_NUMBER_POINTS}. Se esce di nuovo, non paga il doppio.`,
+  },
+  CACCIA: {
+    title: 'CACCIA AL TESORO',
+    icon: '🗺️',
+    objective: [
+      'Camminare per le strade di Palata e passare sopra le monete.',
+      'Ogni moneta presa esce dalla mappa e vale punti alla squadra.',
+    ],
+    phone: [
+      'Scegli donna o uomo e il colore della squadra, poi tieni il telefono di traverso.',
+      'Muoviti col joystick: le monete si prendono passandoci sopra.',
+    ],
+    win: [`Moneta raccolta: +${BONUS_CACCIA_COIN_POINTS} alla squadra.`],
+    lose: ['Nessun malus: chi arriva secondo prende solo meno monete.', 'Le monete non prese restano in mappa fino alla fine.'],
+    example: `Quattordici monete in ${BONUS_CACCIA_SECONDS} secondi: chi ne prende di più guida il bonus.`,
   },
 };
 

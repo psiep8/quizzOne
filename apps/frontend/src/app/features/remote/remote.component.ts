@@ -257,7 +257,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   startTime: number = 0;
 
   gameState = signal<PlayerStatus>(PlayerStatus.WAITING);
-  questionType = signal<'QUIZ' | 'MUSIC' | 'IMAGE_BLUR' | 'WHEEL_OF_FORTUNE' | 'ARENA' | 'TIMELINE' | 'TIME_BUZZER' | 'BOMBA' | 'SPEED_RUSH' | 'TENNIS_BATTLE' | 'CAVALLO' | 'ULTIMA_SPIAGGIA' | 'AZZARDO' | 'SETTE_E_MEZZO' | 'BIGLIE' | 'BONUS_CASINO' | 'BONUS_KARAOKE' | 'BONUS_CAVALLO' | 'BONUS_BIGLIE'>('QUIZ');
+  questionType = signal<'QUIZ' | 'MUSIC' | 'IMAGE_BLUR' | 'WHEEL_OF_FORTUNE' | 'ARENA' | 'TIMELINE' | 'TIME_BUZZER' | 'BOMBA' | 'SPEED_RUSH' | 'TENNIS_BATTLE' | 'CAVALLO' | 'ULTIMA_SPIAGGIA' | 'AZZARDO' | 'SETTE_E_MEZZO' | 'BIGLIE' | 'BONUS_CASINO' | 'BONUS_KARAOKE' | 'BONUS_CAVALLO' | 'BONUS_BIGLIE' | 'BONUS_CACCIA'>('QUIZ');
   hasAnswered = signal(false);
   /** Manche Quiz in corso e ultima manche già votata. */
   quizManche = signal(0);
@@ -324,14 +324,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
   /** `?manuale=` è un'anteprima: i cambi di round non devono chiuderla. */
   private manualPreview = false;
   readonly manualGames = MANUAL_GAMES;
-  /**
-   * Caccia al tesoro a tutto schermo. `?bonus=caccia` per provarla ora; quando
-   * il backend manderà lo stato `BONUS_CACCIA` questo signal lo seguirà.
-   */
-  readonly cacciaOpen = signal(
-    typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).get('bonus') === 'caccia',
-  );
+  /** Caccia al tesoro: monete in giro e secondi che arrivano da CACCIA_STATE. */
+  readonly cacciaCoins = signal<readonly [number, number][]>([]);
+  readonly cacciaSeconds = signal<number | null>(null);
   readonly manualBonuses = MANUAL_BONUSES;
   readonly manualSections = MANUAL_SECTIONS;
   readonly canOpenManual = computed(() =>
@@ -941,6 +936,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.applyBiglieState(status.state);
           break;
 
+        case 'CACCIA_STATE':
+          this.applyCacciaState(status.state);
+          break;
+
         case 'TENNIS_BATTLE_STATE':
           this.handleTennisBattleState(status);
           break;
@@ -965,6 +964,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.casinoChoice.set(null);
           this.cavalloChoice.set(null);
           this.cavalloCategory.set(null);
+          this.cacciaCoins.set([]);
+          this.cacciaSeconds.set(null);
           break;
 
         case 'ROUND_ENDED':
@@ -1843,6 +1844,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.biglieChoice.set(null);
       this.biglieKey = '';
       this.questionType.set('BONUS_BIGLIE');
+    } else if (type === 'BONUS_CACCIA' || type === 'CACCIA') {
+      // La caccia vive di CACCIA_STATE: qui si azzera e si apre la mappa
+      // subito, senza aspettare il primo stato della TV.
+      this.cacciaCoins.set([]);
+      this.cacciaSeconds.set(null);
+      this.questionType.set('BONUS_CACCIA');
     } else if (type === 'BONUS_CAVALLO' || type === 'CAVALLO') {
       // Il Cavallo gioca la stessa schermata in round e in bonus: la TV manda
       // CAVALLO_STATE, quindi qui basta azzerare lo stato della sfida.
@@ -1926,6 +1933,38 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.biglieChoice.set(null);
     }
     this.gameState.set(state.phase === GamePhase.FINALE ? PlayerStatus.WAITING : PlayerStatus.VOTING);
+  }
+
+  private applyCacciaState(state: any): void {
+    if (!state) return;
+    this.cacciaCoins.set((state.coins ?? []) as [number, number][]);
+    this.cacciaSeconds.set(Number.isFinite(Number(state.secondsLeft)) ? Number(state.secondsLeft) : null);
+    if (this.questionType() !== 'BONUS_CACCIA') this.questionType.set('BONUS_CACCIA');
+    if (this.gameState() !== PlayerStatus.VOTING) this.gameState.set(PlayerStatus.VOTING);
+  }
+
+  /** Il telefono manda la sua cella (griglia 4,5 m) e la moneta presa (9 m). */
+  cacciaMove(cell: readonly [number, number]): void {
+    const player = this.nickname();
+    if (!player) return;
+    this.ws.broadcastStatus(this.gameId(), {
+      action: WsAction.CACCIA_ACTION,
+      type: 'MOVE',
+      playerName: player,
+      cell: [cell[0], cell[1]],
+    });
+  }
+
+  cacciaCollect(cell: readonly [number, number]): void {
+    const player = this.nickname();
+    if (!player) return;
+    this.ws.broadcastStatus(this.gameId(), {
+      action: WsAction.CACCIA_ACTION,
+      type: 'COIN',
+      playerName: player,
+      cell: [cell[0], cell[1]],
+    });
+    this.vibrate(40);
   }
 
   bigliePick(marbleId: string): void {

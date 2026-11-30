@@ -2,6 +2,7 @@ import { DEMO_SCRIPTS } from '../../features/tv/demo-scripts';
 import { BONUS_TYPES } from '../enums/bonus-type';
 import { GAME_TIMINGS } from '../models/game-timings';
 import {
+  BONUS_CACCIA_SECONDS,
   BONUS_CHOICE_SECONDS,
   BONUS_KARAOKE_SECONDS,
   CASINO_FIVE_MANCHES,
@@ -43,6 +44,7 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
   BONUS_CASINO_FIVE: [BONUS_CHOICE_SECONDS],
   BONUS_CAVALLO: [],
   BONUS_CASINO_NUMBER: [BONUS_CHOICE_SECONDS],
+  BONUS_CACCIA: [BONUS_CACCIA_SECONDS],
 };
 
 const MANCHES_CITED: Record<string, readonly number[]> = {
