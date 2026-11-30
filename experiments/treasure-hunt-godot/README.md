@@ -1,0 +1,150 @@
+# Caccia al tesoro: prototipo mappa OSM per Godot 4
+
+Prototipo isolato dal gioco quizzOne. Converte un estratto OSM XML o GeoJSON in
+una griglia ASCII JSON; Godot la disegna con `TileMapLayer` e usa le collisioni
+definite nel `TileSet`.
+
+## Struttura
+
+```text
+experiments/treasure-hunt-godot/
+  tools/osm_to_grid.py
+  tests/test_osm_to_grid.py
+  godot/
+    generated/                 # JSON generato localmente, non versionato
+    scripts/osm_map_layer.gd
+    scripts/grid_player.gd
+```
+
+Il convertitore è un pre-processore offline e usa solo la libreria standard di
+Python 3. La proiezione equirettangolare locale è adatta a un'area piccola come
+Palata (CB), non a mappe regionali o globali. I tile sono sempre 16x16 pixel;
+`--tile-meters` stabilisce la risoluzione geografica e `--compression` la
+comprime ulteriormente. Per esempio, `--tile-meters 4 --compression 4` assegna
+circa 16 metri reali a ogni tile: aumentare la compressione riduce la mappa e le
+distanze di gioco.
+
+Legenda della griglia:
+
+| Codice | Dato OSM | Tile/uso |
+|---|---|---|
+| `R` | `highway=*` | strada/sentiero, calpestabile |
+| `B` | `building=*` | edificio, bloccato |
+| `G` | `landuse=grass`, `leisure=park`, `natural=grass` | erba alta, calpestabile e incontro |
+| `W` | `natural=water`, `waterway=riverbank` | acqua, bloccata |
+| `.` | nessuna delle classi sopra | vuoto, bloccato |
+
+Acqua ed edifici prevalgono su strade ed erba quando i dati si sovrappongono.
+Le strade sono linee rasterizzate; poligoni piccoli vengono rappresentati
+almeno da un tile. Il parser OSM gestisce nodi e ways, non le relazioni
+multipoligono: per feature complesse, esportare un GeoJSON GIS già normalizzato.
+
+## 1. Procurarsi l'estratto di Palata
+
+Esportare da OpenStreetMap o da un servizio di estratti OSM solo l'area
+necessaria attorno a Palata. In alternativa, in Overpass Turbo eseguire una
+query per ways taggati nell'area:
+
+```overpass
+[out:xml][timeout:60];
+{{geocodeArea:Palata, Molise, Italy}}->.a;
+(
+  way["highway"](area.a);
+  way["building"](area.a);
+  way["landuse"="grass"](area.a);
+  way["leisure"="park"](area.a);
+  way["natural"="grass"](area.a);
+  way["natural"="water"](area.a);
+  way["waterway"="riverbank"](area.a);
+);
+out body;
+>;
+out skel qt;
+```
+
+Salvare l'output in `palata.osm`. Per una zona più piccola, impostare `--bounds`
+come `longitudine_ovest,latitudine_sud,longitudine_est,latitudine_nord`;
+sono gradi decimali WGS84. I limiti possono essere ricavati da QGIS o da un
+estratto che includa già solo il quartiere desiderato.
+
+## 2. Generare la griglia
+
+Da questa cartella:
+
+```powershell
+python tools/osm_to_grid.py palata.osm godot/generated/palata_grid.json `
+  --tile-size 16 --tile-meters 4 --compression 4 --road-radius 0
+```
+
+Per un GeoJSON:
+
+```powershell
+python tools/osm_to_grid.py palata.geojson godot/generated/palata_grid.json `
+  --tile-meters 4 --compression 4 --bounds 14.78,41.87,14.82,41.91
+```
+
+`--bounds` è facoltativo. Aumentare `--compression` per mappe più piccole;
+ridurlo per preservare più dettagli. `--road-radius 1` allarga le strade di un
+tile per lato. Il programma limita l'output a due milioni di celle per evitare
+mappe accidentali eccessive. Copiare il JSON generato in
+`godot/generated/palata_grid.json` nel progetto Godot.
+
+## 3. Configurare il progetto e il TileSet in Godot 4
+
+1. Creare un progetto 2D Godot 4 nella cartella `godot/` e aggiungere
+   `scripts/osm_map_layer.gd` e `scripts/grid_player.gd`.
+2. Preparare una texture atlas originale di cinque tile adiacenti da 16x16:
+   pavimentazione, edificio, erba, acqua e terreno sconosciuto. Usare filtro
+   nearest-neighbor per mantenere i pixel netti. L'atlante deve essere largo
+   80px e alto 16px; evitare sprite o marchi di giochi esistenti.
+3. Creare una scena con `Node2D` radice e un figlio `TileMapLayer` chiamato
+   `World`. Creare un `TileSet`, impostare `Tile Size` a `16 x 16`, aggiungere
+   l'atlante come `TileSetAtlasSource`, con `Texture Region Size` `16 x 16`.
+   Le coordinate atlas predefinite nello script sono:
+   `R=(0,0)`, `B=(1,0)`, `G=(2,0)`, `W=(3,0)`, `.`=`(4,0)`.
+4. Collegare `osm_map_layer.gd` a `World`, impostare `map_json_path` al JSON
+   importato e verificare `atlas_source_id` nell'Inspector. L'ID è quello
+   assegnato alla sorgente atlas nel TileSet; se diverso da `0`, aggiornare
+   l'export.
+5. Nel TileSet, aggiungere un layer di fisica 2D. In `TileSetAtlasSource`,
+   assegnare una collisione rettangolare piena ai tile `B`, `W` e `.`.
+   Lasciare senza collisione `R` e `G`. Le collisioni sono per tile, quindi
+   Godot le istanzia automaticamente per tutte le celle importate.
+6. In `TileSet` > `Custom Data Layers`, aggiungere due proprietà di tipo
+   `bool`: `walkable` e `encounter`. Impostarle sui tile:
+   - strada `R`: `walkable=true`, `encounter=false`
+   - erba `G`: `walkable=true`, `encounter=true`
+   - edificio, acqua e vuoto `B/W/.`: entrambe `false`
+7. Aggiungere un `CharacterBody2D` alla scena e collegare `grid_player.gd`.
+   Assegnare il nodo `World` alla proprietà `map_layer`; aggiungere un figlio
+   `Sprite2D` con un personaggio originale da 16x16. Il prototipo usa le azioni
+   standard `ui_up/down/left/right`. Collegare il segnale
+   `entered_encounter_tile` alla logica degli incontri.
+8. Avviare la scena: il layer legge il JSON e crea la mappa; il giocatore si
+   muove una cella alla volta, non entra nei tile non calpestabili e segnala
+   l'ingresso nell'erba.
+
+## TV, telefoni e movimento condiviso
+
+Questo prototipo si occupa solo di conversione/rendering locale e movimento
+single-player di prova: non aggiunge endpoint o codice al server quizzOne.
+Per la modalità serata, mantenere la mappa statica sulla TV e inviare dal
+joystick remoto solo comandi direzionali a un server autorevole. Il server
+valida la cella di destinazione (tile `walkable`), aggiorna la posizione di
+ogni squadra e pubblica gli snapshot ai client TV; non fidarsi di posizioni
+inviate liberamente dal browser. La TV disegna tutti i marker sopra `World`.
+Questa integrazione realtime è una fase successiva e resta indipendente dal
+gioco attuale.
+
+## Test e attribuzione
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+I dati OpenStreetMap sono disponibili sotto licenza ODbL: mostrare
+**© OpenStreetMap contributors** sulla mappa/nei crediti e rispettare gli
+obblighi di attribuzione e condivisione applicabili. Non includere estratti OSM
+nel repository senza aver verificato licenza, dimensioni e necessità di
+versionarli. Il prototipo non scarica dati: importa file locali forniti
+dall'operatore.
