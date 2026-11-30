@@ -334,26 +334,19 @@ const PARTICIPIO = /^(considerat[oaie]|ritenut[oaie]|annoverat[oaie]|definit[oai
 
 // Stessa cosa per un mestiere che non è quello della persona: «Considerato il
 // più abile talent scout dell'industria discografica» non può parlare di un
-// cantautore. Resta se il mestiere è fra le professioni della persona
-// («considerato il più grande produttore» per un produttore) o se una
-// professione è già nominata prima, come in «cantautori e produttori».
+// cantautore. La frase resta se il mestiere è suo («il più grande produttore»
+// per un produttore) o se una professione è già nominata prima, come in
+// «cantautori e produttori».
 const MESTIERI_ALTRI = /\b(scout|scopritor[ei]|produttor[ei]|manager|impresari[oi]|agent[ei]|editor[ei]|dirigent[ei]|amministrator[ei]|mecenat[ei]|procurator[ei])\b/i;
-const radice = (parola) => fold(parola).slice(0, 5);
-const radiciProfessione = (professione) => fold(professione)
+const radici = (testo) => fold(testo)
   .split(/[^a-z0-9]+/)
   .filter((parola) => parola.length >= 4)
-  .map(radice);
+  .map((parola) => parola.slice(0, 5));
 
-function mestiereCompatibile(ruolo, professione) {
-  return radiciProfessione(professione).includes(radice(ruolo));
-}
-
-function parlaDiProfessione(testo, professione) {
-  const radici = radiciProfessione(professione);
-  return fold(testo)
-    .split(/[^a-z0-9]+/)
-    .filter((parola) => parola.length >= 4)
-    .some((parola) => radici.includes(radice(parola)));
+/** Una parola di cinque lettere in comune fra il testo e le radici date. */
+function condivideRadice(testo, radiciProfessione) {
+  const mie = radici(testo);
+  return radiciProfessione.some((radice) => mie.includes(radice));
 }
 
 const ERA = new Set(['Rinascimento', 'Barocco', 'Illuminismo', 'Romanticismo', 'Neoclassicismo', 'Verismo', 'Naturalismo', 'Simbolismo', 'Decadentismo', 'Futurismo', 'Cubismo', 'Surrealismo', 'Impressionismo', 'Espressionismo', 'Risorgimento', 'Novecento', 'Ottocento', 'Settecento', 'Seicento', 'Cinquecento', 'Quattrocento', 'Trecento', 'Duemila', 'Medioevo']);
@@ -449,7 +442,7 @@ const EPOCHE_MANUALI = new Map([
 for (const persona of scelte) {
   const titolo = titoloDi(persona);
   const altri = persona.indizi.filter((_, indice) => indice !== 1).map((c) => c.testo);
-  const professione = persona.indizi[0]?.testo ?? '';
+  const radiciProfessione = radici(persona.indizi[0]?.testo ?? '');
   // Solo contesto: niente eventi datati. Una frase con un anno è un traguardo
   // di carriera o una curiosità, non un fatto d'epoca.
   const scarta = (frase, dalCorpo = false) => {
@@ -459,9 +452,13 @@ for (const persona of scelte) {
     // più ambiziosi». Più avanti nella frase un «romanzo» può essere un dettaglio
     // della persona, non il soggetto.
     if (OGGETTO.test(frase.split(/\s+/, 8).join(' '))) return true;
-    const finestra = frase.split(/\s+/, 8).join(' ');
-    const ruolo = finestra.match(MESTIERI_ALTRI);
-    if (ruolo && !mestiereCompatibile(ruolo[0], professione) && !parlaDiProfessione(finestra.slice(0, ruolo.index), professione)) return true;
+    // Un mestiere che non è quello della persona parla d'altri: conta nelle
+    // prime otto parole, salvo che lì una professione sia già nominata.
+    const parole = frase.split(/\s+/, 8);
+    const ruolo = parole.findIndex((parola) => MESTIERI_ALTRI.test(parola));
+    if (ruolo >= 0
+      && !condivideRadice(parole[ruolo], radiciProfessione)
+      && !condivideRadice(parole.slice(0, ruolo).join(' '), radiciProfessione)) return true;
     if (/\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase) && !CONTESTO_FORTE.test(frase)) return true;
     if (dalCorpo ? !CONTESTO_FORTE.test(frase) : !CONTESTO.test(frase)) return true;
     if (dalCorpo && parlaDAltri(frase)) return true;
