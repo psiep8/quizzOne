@@ -471,7 +471,7 @@ const BONUS_COPY: Record<BonusType, DemoCopy> = {
     ],
     win: [`Moneta raccolta: +${BONUS_CACCIA_COIN_POINTS} alla squadra.`],
     lose: ['Nessun malus: chi arriva secondo prende solo meno monete.', 'Le monete non prese restano in mappa fino alla fine.'],
-    example: `Quattordici monete in ${BONUS_CACCIA_SECONDS} secondi: chi ne prende di più guida il bonus.`,
+    example: `Tre monete ogni quattro partecipanti in ${BONUS_CACCIA_SECONDS} secondi: chi ne prende di più guida il bonus.`,
   },
 };
 

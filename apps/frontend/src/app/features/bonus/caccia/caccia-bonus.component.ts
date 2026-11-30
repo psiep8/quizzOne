@@ -24,9 +24,9 @@ import {
   BONUS_CACCIA_COIN_POINTS,
   BONUS_CACCIA_SECONDS,
 } from '../../../shared/models/scoring-rules';
+import { coinCountFor, pickCoins } from './caccia-coins';
 
 const TEAM_COLORS = ['#ff4d2e', '#ffc53d', '#2f5bff', '#8be3c4'];
-const COINS = 14;
 const WALKABLE = new Set(['R', 'G']);
 
 type Phase = 'INTRO' | 'PLAY' | 'FINALE';
@@ -151,16 +151,23 @@ export class CacciaBonus implements OnInit {
       this.colors.set(name, TEAM_COLORS[index % TEAM_COLORS.length]);
     });
 
+    const base = this.map().assets;
+    let phoneGrid: string[] = [];
     try {
-      const grid = (await fetch(`${this.map().assets}/grid.json`).then((response) =>
-        response.json(),
-      )) as PalataGridFile;
-      this.grid = grid.grid;
+      const [tv, phone] = await Promise.all([
+        fetch(`${base}/grid.json`).then((response) => response.json() as Promise<PalataGridFile>),
+        fetch(`${base}/phone-grid.json`).then((response) =>
+          response.json() as Promise<PalataGridFile>,
+        ),
+      ]);
+      this.grid = tv.grid;
+      phoneGrid = phone.grid;
     } catch {
       this.grid = [];
     }
     this.startCell = this.randomWalkable();
-    this.spawnCoins();
+    // Tre monete ogni quattro partecipanti, solo dove si può camminare.
+    this.coins.set(pickCoins(phoneGrid, coinCountFor(this.names().length)));
 
     this.ws.status$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -233,23 +240,6 @@ export class CacciaBonus implements OnInit {
         players: this.dots(),
       },
     });
-  }
-
-  private spawnCoins(): void {
-    const coins: TreasureHuntCell[] = [];
-    const seen = new Set<string>();
-    let guard = 0;
-    while (coins.length < COINS && guard < COINS * 40) {
-      guard += 1;
-      const cell = this.randomWalkable();
-      const key = `${cell[0]},${cell[1]}`;
-      if (seen.has(key)) {
-        continue;
-      }
-      seen.add(key);
-      coins.push(cell);
-    }
-    this.coins.set(coins);
   }
 
   private randomWalkable(): TreasureHuntCell {

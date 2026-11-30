@@ -305,14 +305,14 @@ const BONUS_COPY: Record<BonusType, EntryCopy> = {
   CACCIA: {
     name: 'CACCIA AL TESORO',
     icon: '🗺️',
-    summary: 'Un giro di 90 secondi per le strade di Palata: quattordici monete da raccogliere col personaggio della squadra.',
+    summary: 'Un giro di 90 secondi per le strade di Palata: tre monete ogni quattro partecipanti, da raccogliere col personaggio della squadra.',
     objective: 'Camminare sulla mappa e passare sopra le monete prima degli altri: ogni moneta presa esce dalla mappa e vale 50 punti alla squadra.',
     phone: [
       'Scegli donna o uomo e il colore della squadra.',
       'Tieni il telefono di traverso e muoviti col joystick.',
       'La TV mostra la mappa, i puntini di tutte le squadre e le monete rimaste.',
     ],
-    tip: 'Le monete sono nelle strade e nelle piazze: chi taglia per i campi resta indietro. Massimo 700 punti se le prendi tutte.',
+    tip: 'Le monete compaiono solo dove si cammina, mai sui tetti: chi taglia per le viuzze le trova prima. Ogni moneta presa vale 50 punti per la squadra.',
   },
   CASINO_NUMBER: {
     name: 'CASINO NUMERO SECCO',
