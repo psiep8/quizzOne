@@ -9,8 +9,8 @@ con i telefoni veri no. Le voci sono quelle del backlog
 - **Sette e Mezzo, una regola sola.** «Il banco gioca dopo e chiama finché non
   vi batte, il pareggio è suo» in CHANGELOG, presentazione, descrizione, README,
   manuale del telefono e testi in-app. Un controllo automatico
-  (`scripts/checks/regola-banco.mjs`) impedisce che i testi tornino a dire
-  «pesca fino a 3» o «si ferma da 3 e mezzo».
+  (`scripts/checks/regola-banco.mjs`) impedisce che i testi tornino
+  alle vecchie soglie fisse.
 - **Alternative al banco misurate, non decise.** 100 000 mani a strategia
   ricalcolata (`scripts/sim/sette-mezzo-alternative.mjs`): banco attuale 37,7%,
   pareggio alla squadra 41,7%, banco fermo da 5,5 42,7%, banco fermo da 6 44,6%.
@@ -32,7 +32,7 @@ con i telefoni veri no. Le voci sono quelle del backlog
 - **Una sola versione.** `VERSION` è la fonte; `scripts/versione.mjs` la
   propaga a npm, Maven, README e documenti, `--check` fallisce se qualcuno resta
   indietro. `check:docs` verifica link, loop audio citati, parole vietate
-  (Blackjack, PubGame, 7,25) e versione in testa a ogni documento vivo.
+  (i nomi vecchi e la vecchia soglia) e versione in testa a ogni documento vivo.
 - **Pulizia dei documenti.** Dieci rapporti superati rimossi (prima serata,
   pulizia, stress, prove device, brainstorming), presentazione rinominata
   `PRESENTAZIONE-QUIZZONE.md`, screenshot di lavoro fuori dalla radice.
