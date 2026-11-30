@@ -15,6 +15,12 @@ import {
 } from '@angular/core';
 
 import { DEFAULT_TREASURE_MAP, TreasureMap } from './treasure-map';
+import {
+  ROAD_HALF,
+  RoadPoint,
+  buildRoadSegments,
+  canStandOn,
+} from './treasure-roads';
 
 type Dir =
   | 'up'
@@ -49,8 +55,6 @@ const SPRITE_FRAME = 32;
 const SPRITE_SCALE = 1.45;
 /** Cordolo della strada: si vede dove il nastro non arriva, e la strada resta definita. */
 const ROAD_EDGE = '#8f8569';
-/** Metà larghezza del nastro: è anche il corridoio calpestabile della strada. */
-const ROAD_HALF = 0.65;
 /** Passo del personaggio, in celle: mezzo passo per volta, movimento continuo. */
 const STEP_CELLS = 0.5;
 
@@ -522,7 +526,7 @@ export class TreasureHuntGame {
   private spriteImage: HTMLImageElement | null = null;
   private roadPattern: CanvasPattern | null = null;
   /** Sentieri delle strade già semplificati: si calcolano al caricamento. */
-  private roadSegments: Array<Array<readonly [number, number]>> = [];
+  private roadSegments: RoadPoint[][] = [];
   private cell = { x: 0, y: 0 };
   private viewCols = REMOTE_COLS;
   private viewRows = REMOTE_ROWS;
@@ -656,7 +660,7 @@ export class TreasureHuntGame {
       this.mapImage = art;
       this.spriteImage = sprite;
       this.roadPattern = this.buildRoadPattern(art);
-      this.roadSegments = this.buildRoadSegments();
+      this.roadSegments = buildRoadSegments(this.grid);
 
       const canvas = this.canvasRef()?.nativeElement;
       if (canvas) {
@@ -788,40 +792,11 @@ export class TreasureHuntGame {
   private walk(dx: number, dy: number): boolean {
     const x = this.cell.x + dx * STEP_CELLS;
     const y = this.cell.y + dy * STEP_CELLS;
-    if (!this.canStand(x, y)) {
+    if (!canStandOn(this.grid, x, y)) {
       return false;
     }
     this.cell = { x, y };
     return true;
-  }
-
-  /**
-   * Dove si può stare: dentro il nastro delle strade (la stessa larghezza che
-   * si vede) oppure sul prato e sul campo. Così non ci si ferma su un bordo
-   * che sembrava strada, e non si cammina sui tetti.
-   */
-  private canStand(x: number, y: number): boolean {
-    // Tetti, acqua e alberi non si calpestano nemmeno sul filo del nastro.
-    const here = this.grid[Math.floor(y + 0.5)]?.[Math.floor(x + 0.5)];
-    if (here === 'B' || here === 'W' || here === 'T') {
-      return false;
-    }
-    const centreX = Math.round(x);
-    const centreY = Math.round(y);
-    for (let oy = -1; oy <= 1; oy += 1) {
-      for (let ox = -1; ox <= 1; ox += 1) {
-        if (this.grid[centreY + oy]?.[centreX + ox] !== 'R') {
-          continue;
-        }
-        const dx = x - (centreX + ox);
-        const dy = y - (centreY + oy);
-        if (dx * dx + dy * dy <= ROAD_HALF * ROAD_HALF) {
-          return true;
-        }
-      }
-    }
-    const code = this.grid[Math.floor(y + 0.5)]?.[Math.floor(x + 0.5)];
-    return code === 'G' || code === 'P';
   }
 
   /** Una moneta della TV copre 2x2 celle del telefono: basta entrarci. */
@@ -1081,156 +1056,6 @@ export class TreasureHuntGame {
    * una rampa dritta invece del contorno a scaletta delle celle. Il corridoio
    * calpestabile non cambia: resta il cerchio attorno al centro di ogni cella.
    */
-  /** I sentieri delle strade cella per cella, già raddrizzati. */
-  private buildRoadSegments(): Array<Array<readonly [number, number]>> {
-    const rows = this.grid.length;
-    const columns = this.grid[0]?.length ?? 0;
-    const isRoad = (x: number, y: number): boolean => this.grid[y]?.[x] === 'R';
-    const steps: readonly (readonly [number, number])[] = [
-      [0, -1],
-      [1, -1],
-      [1, 0],
-      [1, 1],
-      [0, 1],
-      [-1, 1],
-      [-1, 0],
-      [-1, -1],
-    ];
-    const seen = new Set<number>();
-    const key = (x: number, y: number): number => y * columns + x;
-    const near = (x: number, y: number): Array<readonly [number, number]> =>
-      steps
-        .map(([dx, dy]) => [x + dx, y + dy] as const)
-        .filter(([nx, ny]) => isRoad(nx, ny));
-    const starts: Array<readonly [number, number]> = [];
-    for (let y = 0; y < rows; y += 1) {
-      for (let x = 0; x < columns; x += 1) {
-        if (isRoad(x, y)) {
-          starts.push([x, y]);
-        }
-      }
-    }
-    // Prima le estremità (una sola cella vicina): i sentieri escono dritti.
-    starts.sort((a, b) => near(a[0], a[1]).length - near(b[0], b[1]).length);
-    const segments: Array<Array<readonly [number, number]>> = [];
-    for (const start of starts) {
-      if (seen.has(key(start[0], start[1]))) {
-        continue;
-      }
-      const line: Array<readonly [number, number]> = [start];
-      seen.add(key(start[0], start[1]));
-      let x = start[0];
-      let y = start[1];
-      let dir: readonly [number, number] | null = null;
-      for (;;) {
-        const options: Array<readonly [number, number]> = near(x, y).filter(
-          ([nx, ny]) => !seen.has(key(nx, ny)),
-        );
-        if (options.length === 0) {
-          break;
-        }
-        const heading: readonly [number, number] | null = dir;
-        const straight: readonly [number, number] | undefined = heading
-          ? options.find(([nx, ny]) => nx - x === heading[0] && ny - y === heading[1])
-          : undefined;
-        const next: readonly [number, number] = straight ?? options[0];
-        const nx = next[0];
-        const ny = next[1];
-        dir = [nx - x, ny - y];
-        seen.add(key(nx, ny));
-        line.push([nx, ny]);
-        x = nx;
-        y = ny;
-      }
-      if (line.length > 1) {
-        // Poco più di una cella: i gradini lunghi diventano una rampa sola.
-        segments.push(this.simplifyRoad(line, 1.2));
-      }
-    }
-    return segments;
-  }
-
-  /** Douglas-Peucker: butta via i punti che stanno quasi sulla stessa linea. */
-  private simplifyRoad(
-    points: Array<readonly [number, number]>,
-    tolerance: number,
-  ): Array<readonly [number, number]> {
-    if (points.length < 3) {
-      return points;
-    }
-    const keep = new Set<number>([0, points.length - 1]);
-    const pending: Array<readonly [number, number]> = [[0, points.length - 1]];
-    while (pending.length > 0) {
-      const [start, end] = pending.pop() as readonly [number, number];
-      if (end - start < 2) {
-        continue;
-      }
-      const [ax, ay] = points[start];
-      const [bx, by] = points[end];
-      const spanX = bx - ax;
-      const spanY = by - ay;
-      const span = Math.hypot(spanX, spanY);
-      let worst = 0;
-      let index = start;
-      for (let i = start + 1; i < end; i += 1) {
-        const [px, py] = points[i];
-        const distance =
-          span === 0
-            ? Math.hypot(px - ax, py - ay)
-            : Math.abs(spanX * (ay - py) - (ax - px) * spanY) / span;
-        if (distance > worst) {
-          worst = distance;
-          index = i;
-        }
-      }
-      // Si raddrizza solo se il tratto resta sopra le celle strada: altrimenti
-      // il nastro taglierebbe l'erba (o una casa) invece di seguire la via.
-      if (worst <= tolerance && this.chordOnRoad(points[start], points[end])) {
-        continue;
-      }
-      if (index <= start) {
-        // Nessun punto sporge e il tratto dritto non si può fare: si spezza a metà.
-        index = start + Math.floor((end - start) / 2);
-      }
-      keep.add(index);
-      pending.push([start, index], [index, end]);
-    }
-    return [...keep].sort((a, b) => a - b).map((index) => points[index]);
-  }
-
-  /**
-   * Vero se il tratto dritto fra due celle resta addosso alla via: ogni punto
-   * campionato deve avere una cella strada a meno di una cella. Così si
-   * raddrizzano i gradini ma non si taglia l'erba (o il paese) in mezzo.
-   */
-  private chordOnRoad(
-    from: readonly [number, number],
-    to: readonly [number, number],
-  ): boolean {
-    const span = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    const samples = Math.max(2, Math.ceil(span * 3));
-    for (let i = 0; i <= samples; i += 1) {
-      const t = i / samples;
-      const x = Math.round(from[0] + (to[0] - from[0]) * t);
-      const y = Math.round(from[1] + (to[1] - from[1]) * t);
-      if (!this.roadNear(x, y)) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  private roadNear(x: number, y: number): boolean {
-    for (let oy = -1; oy <= 1; oy += 1) {
-      for (let ox = -1; ox <= 1; ox += 1) {
-        if (this.grid[y + oy]?.[x + ox] === 'R') {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
   /** Nastro delle strade: i sentieri raddrizzati, non il contorno delle celle. */
   private roadPath(cameraX: number, cameraY: number): Path2D {
     const path = new Path2D();
