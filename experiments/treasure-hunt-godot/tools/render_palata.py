@@ -360,6 +360,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Scrive solo la griglia, senza PNG (per la vista telefono a tile)",
     )
     parser.add_argument(
+        "--no-smooth-roads",
+        action="store_true",
+        help="Lascia le strade a scaletta nel PNG (default: nastro liscio)",
+    )
+    parser.add_argument(
         "--compare",
         action="store_true",
         help="Genera anche le tre immagini 4/8/16 m/tile",
@@ -430,7 +435,10 @@ def main(argv: list[str] | None = None) -> int:
     counts = _count(data["grid"])
     banner = f"PALATA · {args.meters_per_tile:g} m/tile · {width}x{height}"
     image = render_map(data, atlas, 1, banner, args.attribution)
-    if not args.no_labels:
+    # Con le strade lisce il PNG lo chiude il tool successivo, che ridisegna
+    # anche le etichette dopo aver passato il nastro: qui non si stampano.
+    smooth = not args.no_image and not args.no_smooth_roads
+    if not args.no_labels and not smooth:
         draw_places(image, data, 1)
     if not args.no_image:
         image.save(out_dir / args.image_name)
@@ -446,6 +454,18 @@ def main(argv: list[str] | None = None) -> int:
     (out_dir / args.grid_name).write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )
+
+    if smooth:
+        # La mappa nasce cella per cella: senza questo passo le vie oblique
+        # restano una scaletta anche sulla TV.
+        import palata_roads_smooth
+
+        palata_roads_smooth.smooth_roads(
+            out_dir / args.image_name,
+            out_dir / args.grid_name,
+            atlas_path,
+            labels=not args.no_labels,
+        )
 
     print(
         f"{width}x{height} tile, {args.meters_per_tile:g} m/tile · {counts} · "

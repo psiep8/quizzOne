@@ -28,7 +28,6 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from palata_atlas import TILE_INDEX  # noqa: E402
-from render_palata import draw_places  # noqa: E402
 
 ROAD = "R"
 EDGE = (143, 133, 105, 255)
@@ -75,7 +74,15 @@ def smooth_roads(
     surface: float = 1.34,
     edge: float = 1.5,
     keep: str = "BT",
+    labels: bool = True,
 ) -> tuple[int, int]:
+    """Sostituisce il lastricato del PNG con il nastro e riscrive il file.
+
+    `labels` ridisegna i nomi dei posti: serve quando il nastro li ha coperti
+    (cioè sempre, dato che stanno sui bordi delle vie).
+    """
+    # Import qui dentro: render_palata chiama questo modulo per la mappa finale.
+    from render_palata import draw_places
     data = json.loads(grid_path.read_text(encoding="utf-8"))
     grid = data["grid"]
     tile = int(data["tile_size_px"])
@@ -114,8 +121,8 @@ def smooth_roads(
                     )
         image.paste(original, (0, 0), keep_mask)
 
-    # Le etichette dei posti stanno sui bordi delle vie: si ridisegnano sopra.
-    draw_places(image, data, 1)
+    if labels:
+        draw_places(image, data, 1)
 
     image.convert("RGB").save(image_path)
     return image.size
@@ -133,8 +140,11 @@ def main(argv: list[str] | None = None) -> int:
         default="BT",
         help="celle che restano com'erano (default BT: tetti e alberi)",
     )
+    parser.add_argument("--no-labels", action="store_true", help="non ridisegnare i nomi dei posti")
     args = parser.parse_args(argv)
-    size = smooth_roads(args.image, args.grid, args.atlas, args.surface, args.edge, args.keep)
+    size = smooth_roads(
+        args.image, args.grid, args.atlas, args.surface, args.edge, args.keep, not args.no_labels
+    )
     print(f"{args.image}: strade lisce, immagine {size[0]}x{size[1]}")
     return 0
 

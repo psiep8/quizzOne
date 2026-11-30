@@ -36,7 +36,8 @@ export interface TreasureHuntPlayer {
 
 /** Pixel di una cella nella mappa della TV. */
 const TV_CELL = 16;
-const STEP_MS_REMOTE = 200;
+/** Con il passo a mezza cella l'intervallo dimezza: stessa velocità di prima. */
+const STEP_MS_REMOTE = 100;
 /** Strada, prato e campo sportivo: sono le celle dove si cammina. */
 
 /** Remoto: telefono di traverso, celle da 32 px quante ne stanno nello schermo. */
