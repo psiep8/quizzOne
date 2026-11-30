@@ -1,4 +1,4 @@
-# Handoff per AI — Caccia al tesoro OSM / Godot 4
+# Handoff per AI — Caccia al tesoro di Palata (PNG + sprite)
 
 > **Scopo:** passare a un'altra AI contesto, stato, vincoli e prossimi passi per
 > continuare il branch della mappa giocabile di Palata (CB), senza contaminare
@@ -30,10 +30,10 @@ La mappa è una prova separata dal gioco quizzOne esistente:
 - Sulla TV c'è una mappa grande e condivisa con il segnaposto di ogni squadra.
 - Ogni squadra si muove dal telefono in orizzontale, usando un joystick
   virtuale semplice. Tutte le squadre percorrono lo stesso mondo.
-- Le squadre cercano punti/tesori sparsi nel paese; aree di erba alta possono
-  eventualmente attivare incontri casuali.
-- Può diventare un bonus di serata più avanti, ma **non è ancora integrato** nel
-  flusso di round/bonus attuale.
+- Le squadre **camminano** e raccolgono i gruzzoli sparsi sulla mappa: niente
+  domande, niente tesori da sbloccare. Il gioco è solo camminare e accumulare.
+- È un **bonus** lanciato a mano dalla regia: non entra nella scaletta dei 40
+  round e non va pianificato in `planBonusSlots`.
 
 Per ora il deliverable è il convertitore GIS e il prototipo di rendering/
 movimento locale, non un gioco multiplayer pronto per la serata.
@@ -63,12 +63,17 @@ movimento locale, non un gioco multiplayer pronto per la serata.
 
 | File | Stato / responsabilità |
 |---|---|
-| [README.md](./README.md) | Acquisizione OSM, conversione e istruzioni manuali per TileSet e collisioni. |
-| [tools/osm_to_grid.py](./tools/osm_to_grid.py) | Convertitore offline OSM XML/GeoJSON → griglia JSON per Godot. Usa solo Python standard library. |
-| [godot/scripts/osm_map_layer.gd](./godot/scripts/osm_map_layer.gd) | Legge il JSON e crea celle su un `TileMapLayer` usando un atlas configurabile. |
-| [godot/scripts/grid_player.gd](./godot/scripts/grid_player.gd) | Movimento locale di prova con frecce, controllo dei custom data `walkable`/`encounter` e segnale di ingresso nell'erba. |
-| [tests/test_osm_to_grid.py](./tests/test_osm_to_grid.py) | Sei test per OSM, GeoJSON, compressione, CLI, buchi e relazioni multipoligono. |
-| `godot/generated/.gitignore` | Tiene fuori da Git `.osm`, `.geojson` e JSON generati localmente. |
+| [SPEC-CACCIA-AL-TESORO-PALATA.md](./SPEC-CACCIA-AL-TESORO-PALATA.md) | Spec v1: gioco semplificato (camminare e raccogliere gruzzoli, niente domande). |
+| [README.md](./README.md) | Comandi per riscaricare OSM, scala, pre-render, demo del cammino. |
+| [tools/osm_to_grid.py](./tools/osm_to_grid.py) | Convertitore OSM/GeoJSON → griglia: filtro pedonale, strade 4-connesse, piazze `area=yes` riempite. |
+| [tools/palata_atlas.py](./tools/palata_atlas.py) | Atlas 16×16 originale a quattro verdi (strada, edificio, erba, acqua, vuoto, albero, panchina). |
+| [tools/palata_sprites.py](./tools/palata_sprites.py) | Omino 16×16, 4 direzioni × 2 frame di cammino, contorno scuro. |
+| [tools/render_palata.py](./tools/render_palata.py) | PNG 1x/2x, `palata-grid.json`, confronto 4/8/16 m/tile, celle dei luoghi. |
+| [viewer/](./viewer/) | Demo locale: canvas sulla mappa, frecce/WASD, collisioni, 4 direzioni. |
+| [data/pois.json](./data/pois.json) | Luoghi (id, nome, coordinate). **Non versionato** finché la licenza ODbL non è decisa. |
+| [godot/scripts/](./godot/scripts/) | Prototipo GDScript precedente: **legacy**, la TV usa il PNG. |
+| [tests/](./tests/) | 28 test: conversione, ritaglio 16:9, atlas, sprite, render, luoghi raggiungibili. |
+| `godot/generated/.gitignore` | Tiene fuori da Git `.osm`, `.geojson`, JSON, PNG e HTML generati. |
 
 Non esistono ancora `project.godot`, scena Godot, atlas grafico o trasporto
 multiplayer. Godot non era installato durante la prova: gli script GDScript non
@@ -83,7 +88,12 @@ sono stati validati avviando l'engine.
 - `highway=*` → `R`, `building=*` → `B`, `landuse=grass`/`leisure=park`/
   `natural=grass` → `G`, `natural=water`/`waterway=riverbank` → `W`, altro
   → `.`.
-- Precedenza nelle sovrapposizioni: acqua, edificio, strada, erba, vuoto.
+- Precedenza nelle sovrapposizioni: acqua, **strada**, edificio, erba, vuoto.
+  Le strade vincono sugli edifici, altrimenti la rete si spezza e il movimento
+  a celle si blocca in decine di isole.
+- Le strade sono rasterizzate a 4 connessioni (un passo diagonale lascia un
+  angolo camminabile) e le piazze `area=yes` sono riempite, non lasciate come
+  anelli con il centro impraticabile.
 - Gli anelli interni di GeoJSON e multipoligoni OSM diventano buchi; le ways
   membro mancanti o anelli disconnessi producono errore.
 - I tile `.` sono volutamente terreno bloccato, non spazio vuoto attraversabile.
@@ -103,52 +113,44 @@ Un clone nuovo deve scaricarli di nuovo.
   il place node del paese è `67283902`, circa `41.8905148 N, 14.7853570 E`.
 - Il bounding box amministrativo era troppo ampio per una prima partita:
   a 16 m/tile dava 635×628 celle, di cui circa il 95% vuote.
-- Il ritaglio di prova del centro abitato è:
-  `west=14.779, south=41.8855, east=14.792, north=41.8955`.
-  Dà **68×70 tile**, circa 1,1×1,1 km con `--tile-meters 4 --compression 4`.
-- Nel ritaglio ci sono 368 celle strada, 877 edificio e **zero** celle erba/
-  parco e acqua. Non inventare aree verdi per far tornare il requisito: OSM non
-  le ha mappate in quella zona. Si può allargare il ritaglio o concordare con il
-  proprietario POI/aree di gioco disegnati a mano, separati dai dati OSM.
+- Il ritaglio di gioco è **80×45 tile da 16 px** (1280×720) a **8 m/tile**:
+  `west=14.78169, south=41.88783, east=14.78942, north=41.89107`, centrato sul
+  gruppo dei luoghi (il solo place node lasciava fuori il Municipio).
+- Nel ritaglio: **603 celle strada, 836 edificio**, zero erba/parco/acqua. Non
+  inventare aree verdi: OSM non le ha mappate in quella zona.
 - Il download Overpass era temporaneamente saturo; il file locale è stato
   acquisito tramite API mappa OSM ufficiale usando il bbox amministrativo.
 
 Rigenerazione dalla cartella `experiments/treasure-hunt-godot/`:
 
 ```powershell
-python tools/osm_to_grid.py godot/generated/palata.osm godot/generated/palata_grid.json `
-  --tile-size 16 --tile-meters 4 --compression 4 --road-radius 0 `
-  --bounds 14.779,41.8855,14.792,41.8955
+curl.exe -A "quizzOne-treasure-hunt/0.1" -o godot/generated/palata.osm `
+  "https://api.openstreetmap.org/api/0.6/map?bbox=14.779,41.8855,14.792,41.8955"
+python tools/palata_atlas.py godot/generated/palata-atlas.png
+python tools/render_palata.py godot/generated/palata.osm `
+  --pois data/pois.json --meters-per-tile 8 --compare
+python tools/palata_sprites.py
 python -m unittest discover -s tests -v
 ```
 
-Valori di scala da confrontare sul rendering:
-
-| `compression` | Metri/tile | Griglia approssimativa per il ritaglio attuale |
-|---:|---:|---:|
-| 1 | 4 m | 272×280 |
-| 2 | 8 m | 136×140 |
-| 4 | 16 m | 68×70 |
-
-Sedici metri per passo possono essere troppo grossolani per alcune strade del
-centro: visualizzare e provare almeno 4, 8 e 16 m/tile prima di fissare la
-scala.
+La scala è **fissa a 8 m/tile**: 80×45 tile da 16 px = 1280×720, 640×360 m.
+A 4 m/tile si vedono solo 320×180 m, a 16 m/tile le vie diventano scalinate; il
+confronto è in `palata-compare-4m/8m/16m.png`. Il vecchio percorso
+`--tile-meters`/`--compression` resta nel convertitore, ma non è più quello
+usato per il gioco.
 
 ## Direzione architetturale proposta
 
-### Prima fase: Godot locale, nessuna rete
+### Prima fase: PNG + sprite, nessun motore 3D
 
-1. Creare un progetto Godot 4 minimo e una scena composta da `Node2D`, layer
-   `World` (`TileMapLayer`), contenitore `Players`, contenitore `POIs` e
-   `Camera2D`.
-2. Creare un atlas originale di cinque tile 16×16: strada, edificio, erba,
-   acqua e vuoto. Le coordinate attese sono documentate in [README.md](./README.md).
-3. Configurare collisioni su `B`, `W`, `.`; custom data `walkable` e
-   `encounter` su ogni tile.
-4. Far caricare `palata_grid.json`, controllare nord/sud, incroci, edifici e
-   movimento; poi aggiungere più marker locali di squadra sul medesimo mondo.
-5. Aggiungere i tesori come layer/istanze separate dai tile, così non si
-   modifica la geometria OSM per inserire elementi di gameplay.
+1. `palata-map.png` (1280×720) è lo sfondo: nulla viene disegnato a runtime dai
+   tile durante la serata.
+2. `palata-characters.png` (8 frame da 16 px) dà l'omino a quattro direzioni; in
+   `viewer/` il passo è già a celle, con le collisioni della griglia.
+3. I gruzzoli saranno oggetti separati dal PNG e dalla griglia: la geometria
+   OSM non si tocca per inserire elementi di gioco.
+4. Il prototipo Godot in `godot/scripts/` resta come riferimento storico: la TV
+   non lo usa.
 
 Usare asset pixel art originali. La palette monocromatica verde a quattro toni
 è un'indicazione visiva del proprietario; non copiare sprite, mappe, nomi o
@@ -248,19 +250,17 @@ test TV + più telefoni.
 
 Non fissare autonomamente queste regole:
 
-1. I puntini sulla TV rappresentano solo i giocatori o anche i tesori? Quali
-   obiettivi sono visibili prima di essere trovati?
-2. Dove parte ogni squadra: stesso tile o spawn vicini? Qual è il punto di
-   partenza scelto sul ritaglio di Palata?
-3. Come si trova un tesoro: entrare nella cella, premere “cerca” o stare entro
-   un raggio? Quanti tesori, quale punteggio e quale condizione di vittoria?
-4. Quanto dura la partita e cosa succede se una squadra si disconnette?
-5. Gli incontri in erba sono casuali? Nell'area attuale non ci sono tile `G`;
-   si allarga la mappa o si definiscono aree/POI manuali approvati?
-6. La caccia sarà esperienza autonoma, bonus opzionale manuale o bonus
-   pianificato nella serata? Non modificare la scaletta in anticipo.
-7. Preferenza finale per scala, camera TV, marker/nomi, colori delle squadre e
-   orientamento mobile.
+**Deciso dal proprietario (30/11/2026):** niente domande e niente tesori; si
+cammina e si raccolgono gruzzoli, più punti per gruzzolo; bonus manuale; scala
+8 m/tile; TV con il PNG; sprite a 4 direzioni.
+
+**Ancora aperto:**
+
+1. Quanti gruzzoli, quanto valgono, durata e condizione di fine.
+2. Se i gruzzoli sono visibili in TV subito o solo quando una squadra è vicina.
+3. Spawn: tutti sulla piazza (proposta) o celle adiacenti.
+4. Un telefono per squadra o più.
+5. Cosa succede se una squadra si disconnette.
 
 ## Dati e licenza
 
@@ -272,8 +272,8 @@ sono ignorati localmente. Riferimento: <https://www.openstreetmap.org/copyright>
 ## Verifiche prima di consegnare
 
 - `python -m unittest discover -s tests -v` dalla cartella del prototipo.
-- Con Godot installato: aprire il progetto, importare la griglia e avviare la
-  scena; controllare collisioni, nord in alto, percorsi e scala.
+- Aprire `viewer/index.html` con il server locale e provare il cammino:
+  quattro direzioni, collisioni, nord in alto, scala.
 - Provare almeno 4/8/16 m per tile e mostrare una schermata del centro abitato.
 - Per qualunque UI web, rispettare il design system e provare TV e telefono,
   compreso 720p.

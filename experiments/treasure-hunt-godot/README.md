@@ -1,19 +1,24 @@
-# Caccia al tesoro: prototipo mappa OSM per Godot 4
+# Caccia al tesoro: mappa di Palata e omino che cammina
 
-Prototipo isolato dal gioco quizzOne. Converte un estratto OSM XML o GeoJSON in
-una griglia ASCII JSON; Godot la disegna con `TileMapLayer` e usa le collisioni
-definite nel `TileSet`.
+Prototipo isolato dal gioco quizzOne. Converte un estratto OSM in una griglia
+ASCII JSON, pre-renderizza la mappa 16:9 in PNG e fa camminare un omino 16x16 a
+quattro direzioni sopra l'immagine. La TV mostrerà il PNG, non un motore 3D né
+Godot (alternativa A della spec): si cammina e si raccolgono gruzzoli, senza
+domande.
 
 ## Struttura
 
 ```text
 experiments/treasure-hunt-godot/
-  tools/osm_to_grid.py
-  tests/test_osm_to_grid.py
-  godot/
-    generated/                 # sorgente OSM e JSON locali, ignorati da Git
-    scripts/osm_map_layer.gd
-    scripts/grid_player.gd
+  SPEC-CACCIA-AL-TESORO-PALATA.md
+  tools/osm_to_grid.py         # OSM -> griglia
+  tools/palata_atlas.py        # atlas 16x16 a quattro verdi
+  tools/palata_sprites.py      # omino 16x16, 4 direzioni, 2 frame
+  tools/render_palata.py       # PNG 1x/2x, griglia, confronto scale
+  viewer/                      # demo locale: canvas, frecce, collisioni
+  data/pois.json               # luoghi scritti a mano (non versionato)
+  godot/                       # prototipo GDScript precedente (legacy)
+    generated/                 # OSM, PNG e JSON locali, ignorati da Git
 ```
 
 Il convertitore è un pre-processore offline e usa solo la libreria standard di
@@ -30,7 +35,7 @@ Legenda della griglia:
 |---|---|---|
 | `R` | `highway=*` | strada/sentiero, calpestabile |
 | `B` | `building=*` | edificio, bloccato |
-| `G` | `landuse=grass`, `leisure=park`, `natural=grass` | erba alta, calpestabile e incontro |
+| `G` | `landuse=grass`, `leisure=park`, `natural=grass` | erba, calpestabile |
 | `W` | `natural=water`, `waterway=riverbank` | acqua, bloccata |
 | `.` | nessuna delle classi sopra | vuoto, bloccato |
 
@@ -139,7 +144,7 @@ Il bbox `14.779,41.8855,14.792,41.8955` contiene il ritaglio di gioco
 (`14.7817–14.7894 / 41.8878–41.8911`) con margine. Su macOS e Linux il comando
 e `curl` senza `.exe`. Il ritaglio non ha bisogno di `--bounds`: centro, scala e
 celle 80x45 bastano e lo script calcola i limiti da sé. La mappa generata deve
-riportare `80x45 tile, 8 m/tile` e circa 597 celle strada e 837 edifici; se i
+riportare `80x45 tile, 8 m/tile` e circa **603 celle strada e 836 edifici**; se i
 numeri cambiano di molto, OSM è stato aggiornato o il bbox è diverso.
 
 - `palata-atlas.png` — 7 tile da 16 px su una rampa unica di quattro verdi.
@@ -148,10 +153,11 @@ numeri cambiano di molto, OSM è stato aggiornato o il bbox è diverso.
 - `palata-grid.json` — griglia, metadati, cella di partenza e celle dei luoghi.
 - `palata-compare-4m/8m/16m.png` — le tre scale a confronto.
 
-I luoghi stanno in **`data/pois.json`** (nome, coordinate, domanda, tre risposte,
-tesoro), fuori da `godot/generated/` e separati dall'estratto OSM: lo script li
-aggancia alla cella calpestabile più vicina e fallisce se non è raggiungibile
-dalla piazza. La cartella `data/` non è ignorata, quindi il file compare in
+I luoghi stanno in **`data/pois.json`** (id, nome, coordinate), fuori da
+`godot/generated/` e separati dall'estratto OSM: lo script li aggancia alla cella
+camminabile più vicina e fallisce se non è raggiungibile dalla piazza. Niente
+domande né tesori: i gruzzoli sono oggetti sulla mappa, non il premio di una
+risposta. La cartella `data/` non è ignorata, quindi il file compare in
 `git status`, ma **non è versionato** in attesa della decisione sulla licenza.
 Nell'estratto attuale l'unica via esclusa è il driveway privato way 414505945;
 le `track` e le `service` restano calpestabili (da confermare).
@@ -162,7 +168,27 @@ contiene coordinate lette da OSM: i primi due sono ignorati da Git, il terzo
 resta fuori dai commit finché non c'è una decisione esplicita. L'attribuzione è
 sul PNG e va ripetuta nei crediti della TV.
 
-## 3. Configurare il progetto e il TileSet in Godot 4
+## Fase 1 — l'omino che cammina (demo locale)
+
+`viewer/` è la demo del cammino: `palata-map.png` come sfondo, l'omino 16x16
+sopra, un passo per cella e solo su celle `R`/`G`. Frecce o WASD; tenendo
+premuto il passo si ripete ogni 140 ms. L'omino ha 4 direzioni e 2 frame di
+cammino presi da `palata-characters.png`.
+
+```powershell
+# dalla cartella experiments/treasure-hunt-godot/
+python tools/palata_sprites.py
+python -m http.server 8754 --bind 127.0.0.1
+# poi aprire http://127.0.0.1:8754/viewer/index.html
+```
+
+La demo non parla con il server: serve a guardare movimento, scala e leggibilità
+dello sprite. Telefono, gruzzoli e multiplayer arrivano nelle fasi successive.
+
+## 3. (legacy) Configurare il progetto e il TileSet in Godot 4
+
+> La TV mostra il PNG, quindi questa sezione non serve al gioco: resta come
+> riferimento per gli script GDScript del prototipo precedente.
 
 1. Creare un progetto 2D Godot 4 nella cartella `godot/` e aggiungere
    `scripts/osm_map_layer.gd` e `scripts/grid_player.gd`.
