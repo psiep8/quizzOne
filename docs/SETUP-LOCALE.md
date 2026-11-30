@@ -95,6 +95,11 @@ Usa l'indirizzo con **il browser della TV aperto sull'IP e non su `localhost`**,
 
 Requisiti: **Node.js 26.13+ (LTS)** con **npm 11.20+**, e **JDK 25 LTS**.
 
+Se non vuoi installare il JDK nel sistema, scompatta un pacchetto Temurin 25 in
+`.tools/` (la cartella è già ignorata da git): `scripts/java-home.mjs` prende il
+primo `jdk*` che parte davvero e lo usa per Maven, per `npm run dev` e per i test
+Playwright, senza toccare `JAVA_HOME` né il `PATH` della macchina.
+
 ```bash
 npm install
 cp .env.example .env      # compila CONTROL_SECRET (almeno 32 caratteri casuali)
