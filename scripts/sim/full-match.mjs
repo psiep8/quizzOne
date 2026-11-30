@@ -367,7 +367,7 @@ async function bonusCasino(state, clients) {
 async function bonusSetteMezzo(state, clients) {
   await Promise.all(TEAMS.map((name) =>
     stompAction('sette-mezzo-bonus', clients[name], {
-      action: 'BLACKJACK_ACTION', playerName: name, kind: Math.random() < 0.5 ? 'HIT' : 'STAND',
+      action: 'SETTE_MEZZO_ACTION', playerName: name, kind: Math.random() < 0.5 ? 'HIT' : 'STAND',
     })));
 }
 

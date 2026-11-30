@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
-import { Blackjack } from '../../games/blackjack/blackjack.component';
+import { SetteEMezzoTavolo } from '../../games/sette-e-mezzo-tavolo/sette-e-mezzo-tavolo.component';
 import {
   BANCO_REGOLA,
   SETTE_E_MEZZO_TARGET,
@@ -55,16 +55,16 @@ interface Row {
  * lo consegnano presentatore e barista: l'app mostra solo l'esito della mano e
  * non assegna punti. Le sconfitte non tolgono nulla.
  *
- * Riusa BLACKJACK_STATE/BLACKJACK_ACTION e il checkpoint `blackjack-hand`:
- * sono i canali già collaudati di telefoni e ripresa TV. Il gioco Blackjack
+ * Riusa SETTE_MEZZO_STATE/SETTE_MEZZO_ACTION e il checkpoint `sette-mezzo-hand`:
+ * sono i canali già collaudati di telefoni e ripresa TV. Il gioco Sette e Mezzo
  * resta in codice ma non è più collegato a questo slot.
  */
 @Component({
   selector: 'app-sette-e-mezzo-bonus',
   standalone: true,
-  imports: [CommonModule, Blackjack],
+  imports: [CommonModule, SetteEMezzoTavolo],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<app-blackjack [displayData]="display()" />`,
+  template: `<app-sette-e-mezzo-tavolo [displayData]="display()" />`,
   styles: [],
 })
 export class SetteEMezzoBonus implements OnInit, OnDestroy {
@@ -259,7 +259,7 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
   }
 
   private onStatus(status: any): void {
-    if (status?.action !== 'BLACKJACK_ACTION') return;
+    if (status?.action !== 'SETTE_MEZZO_ACTION') return;
     if (this.pause.isSuspended) return;
     const state = this.display();
     if (!state || state.phase !== 'DECIDE') return;
@@ -372,7 +372,7 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     });
 
     this.ws.broadcastStatus(this.gameId, {
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: this.display(),
     });
     this.saveCheckpoint();

@@ -3,7 +3,7 @@
  *
  * <p>Quattro semi (denari, coppe, spade, bastoni) per dieci valori: Asso, 2-7,
  * Fante, Cavallo e Re. Le carte sono stringhe `RANGO-SEME` perché viaggiano
- * dentro checkpoint e stato della TV come quelle del Blackjack: nessun oggetto
+ * dentro checkpoint e stato della TV come quelle del Sette e Mezzo: nessun oggetto
  * da ricostruire dopo un refresh.</p>
  */
 

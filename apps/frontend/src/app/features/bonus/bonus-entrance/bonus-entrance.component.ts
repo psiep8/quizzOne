@@ -7,7 +7,7 @@ import type { BonusEntranceEntry } from '../../../shared/bonus-entrances';
  * Ingresso scenografico dei cinque bonus.
  *
  * Ogni variante ha una luce, un ritmo e una scossa diversi: il palco del
- * Karaoke, il tavolo del Blackjack, le cinque manche del Casino, il cancello
+ * Karaoke, il tavolo del Sette e Mezzo, le cinque manche del Casino, il cancello
  * del Cavallo e il buio del numero secco. Niente strobo: le animazioni sono
  * lente e si spengono con `prefers-reduced-motion`.
  */

@@ -231,13 +231,13 @@ export class ReliabilityService {
   }
 
   /**
-   * Salva la mano Blackjack sul server (solo la TV). Un errore di rete non
+   * Salva la mano Sette e Mezzo sul server (solo la TV). Un errore di rete non
    * ferma il gioco: al peggio la ripresa mostra il round senza la mano.
    */
-  saveBlackjackState(state: unknown | null): void {
+  saveSetteMezzoState(state: unknown | null): void {
     const token = this.sessionToken();
     if (!token || this.role !== 'TV' || this.gameId == null) return;
-    this.http.post(`${this.baseUrl}/games/${this.gameId}/blackjack-state`, {
+    this.http.post(`${this.baseUrl}/games/${this.gameId}/sette-mezzo-state`, {
       sessionToken: token,
       state,
     }).subscribe({ error: () => undefined });

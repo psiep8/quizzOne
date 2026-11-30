@@ -406,7 +406,7 @@ describe('GameComponent', () => {
     component.bonusActive.set(true);
     component.bonusType.set('SETTE_E_MEZZO');
     ws.broadcastStatus(1, {
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: { type: 'SETTE_E_MEZZO', phase: 'DECIDE', currentTable: 'Quattro', cards: ['3S', '5D'] },
     });
     ws.broadcasted.length = 0;
@@ -415,7 +415,7 @@ describe('GameComponent', () => {
     // perso mentre il socket era giù) deve ritrovare il tavolo al banco.
     ws.connectedAt$.next(Date.now());
 
-    const hand = ws.broadcasted.find((entry) => entry.body.action === 'BLACKJACK_STATE');
+    const hand = ws.broadcasted.find((entry) => entry.body.action === 'SETTE_MEZZO_STATE');
     expect(hand?.body.state.currentTable).toBe('Quattro');
     expect(hand?.body.state.phase).toBe('DECIDE');
   });
@@ -595,7 +595,7 @@ describe('GameComponent', () => {
     tv.applyAuthoritativeState({
       hasState: true, status: 'CREATED', roundIndex: 8,
       bonusAct: { act: 0, type: 'SETTE_E_MEZZO', status: 'STARTED' },
-      blackjackState: hand,
+      setteMezzoState: hand,
     });
 
     expect(component.bonusResume()).toEqual(hand);
@@ -643,14 +643,14 @@ describe('GameComponent', () => {
   it('salva la mano del Sette e Mezzo e la cancella alla chiusura', () => {
     const hand = { order: ['Anna'], index: 0, hand: ['7-DENARI', 'RE-COPPE'], phase: 'DECIDE' };
     component.onSetteEMezzoBonusCheckpoint(hand);
-    expect(reliability.blackjackStates.at(-1)).toEqual(hand);
+    expect(reliability.setteMezzoStates.at(-1)).toEqual(hand);
 
     component.bonusEntrance.set(null);
     component.bonusActive.set(true);
     component.bonusType.set('SETTE_E_MEZZO');
     (component as unknown as { finishBonus(): void }).finishBonus();
 
-    expect(reliability.blackjackStates.at(-1)).toBeNull();
+    expect(reliability.setteMezzoStates.at(-1)).toBeNull();
   });
 
   it('non riapre un bonus che non sa riprendere', () => {

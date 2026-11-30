@@ -184,12 +184,12 @@ public class ReliabilityController {
     }
 
     /**
-     * Snapshot della mano Blackjack, salvato dalla TV a ogni cambio di fase.
+     * Snapshot della mano Sette e Mezzo, salvato dalla TV a ogni cambio di fase.
      * Serve a riprendere la mano dopo un refresh: solo una sessione TV di
      * questa partita può scriverlo.
      */
-    @PostMapping("/blackjack-state")
-    public ResponseEntity<Object> saveBlackjackState(@PathVariable("gameId") Long gameId,
+    @PostMapping("/sette-mezzo-state")
+    public ResponseEntity<Object> saveSetteMezzoState(@PathVariable("gameId") Long gameId,
             @RequestBody(required = false) Map<String, Object> body) {
         Map<String, Object> payload = body == null ? Map.of() : body;
         boolean tvSession = sessions.authenticate(string(payload.get("sessionToken")))
@@ -200,15 +200,15 @@ public class ReliabilityController {
         }
         Object state = payload.get("state");
         if (state == null) {
-            gameState.forgetBlackjackState(gameId);
+            gameState.forgetSetteMezzoState(gameId);
         } else if (state instanceof Map<?, ?> map) {
             // Jackson consegna la mappa del checkpoint. Il costruttore
             // JSONObject(Object) la tratterebbe come un bean e salverebbe
             // "{}": qui serve quello per Map, altrimenti la TV non può
             // riprendere la mano dopo un refresh.
-            gameState.saveBlackjackState(gameId, new JSONObject(map).toString());
+            gameState.saveSetteMezzoState(gameId, new JSONObject(map).toString());
         } else {
-            return ResponseEntity.badRequest().body(Map.of("error", "invalid-blackjack-state"));
+            return ResponseEntity.badRequest().body(Map.of("error", "invalid-sette-mezzo-state"));
         }
         return ResponseEntity.ok(Map.of("saved", true));
     }
@@ -355,9 +355,9 @@ public class ReliabilityController {
             JSONObject round = snapshot.optJSONObject("currentRound");
             if (round != null) round.put("payload", sanitizePayload(round.opt("payload"), "MUSIC".equals(round.optString("type"))));
             sync.put("events", sanitizePayload(sync.getJSONArray("events"), false));
-            // La mano Blackjack contiene la carta coperta e il mazzo ordinato:
+            // La mano Sette e Mezzo contiene la carta coperta e il mazzo ordinato:
             // la TV regia la usa per riprendere il bonus, telefono e lobby no.
-            snapshot.put("blackjackState", JSONObject.NULL);
+            snapshot.put("setteMezzoState", JSONObject.NULL);
         }
 
         Map<String, Object> out = new LinkedHashMap<>();

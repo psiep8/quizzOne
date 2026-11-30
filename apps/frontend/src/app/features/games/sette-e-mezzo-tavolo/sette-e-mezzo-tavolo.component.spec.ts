@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Blackjack } from './blackjack.component';
+import { SetteEMezzoTavolo } from './sette-e-mezzo-tavolo.component';
 
-describe('Blackjack — esiti del bonus senza punti', () => {
+describe('Sette e Mezzo — esiti del bonus senza punti', () => {
   function mount(displayData: any) {
-    const fixture = TestBed.createComponent(Blackjack);
+    const fixture = TestBed.createComponent(SetteEMezzoTavolo);
     fixture.componentRef.setInput('displayData', displayData);
     fixture.detectChanges();
     return fixture;

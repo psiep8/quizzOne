@@ -100,7 +100,7 @@ async function setup(
   const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
   const admin = await open();
   await pairAdmin(admin, gameId, code);
-  // Il Blackjack pesca il tavolo dai giocatori presenti: senza un telefono
+  // Il Sette e Mezzo pesca il tavolo dai giocatori presenti: senza un telefono
   // in squadra la mano non arriva sul server.
   await joinPhone(await open(true), gameId, 'BJ-1');
   return {
@@ -114,8 +114,8 @@ async function setup(
   };
 }
 
-// Lo slot del bonus non è più il Blackjack ma il Sette e Mezzo: la mano e il
-// canale BLACKJACK_STATE sono gli stessi, il pulsante della regia no.
+// Lo slot del bonus non è più il Sette e Mezzo ma il Sette e Mezzo: la mano e il
+// canale SETTE_MEZZO_STATE sono gli stessi, il pulsante della regia no.
 test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
   let bootstrapToken = '';
 
@@ -157,15 +157,15 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
 
       // La TV può essere a metà rullo categorie: la guardia rifiuta il comando,
       // come in sala. Si riprova finché la scena è libera.
-      const blackjack = tv.locator('app-blackjack .bj-wrap');
+      const sette-e-mezzo = tv.locator('app-sette-e-mezzo-tavolo .bj-wrap');
       const startBonus = admin.getByRole('button', { name: /BONUS SETTE E MEZZO/ });
-      for (let attempt = 0; attempt < 3 && !(await blackjack.isVisible().catch(() => false)); attempt += 1) {
+      for (let attempt = 0; attempt < 3 && !(await sette-e-mezzo.isVisible().catch(() => false)); attempt += 1) {
         // Il click ha un tetto: se la scena è occupata il pulsante non arriva
         // mai e senza timeout il test ci restava appeso fino ai 180 s.
         await startBonus.click({ timeout: 10_000 }).catch(() => undefined);
-        await blackjack.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
+        await sette-e-mezzo.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
       }
-      await expect(blackjack).toBeVisible({ timeout: 45_000 });
+      await expect(sette-e-mezzo).toBeVisible({ timeout: 45_000 });
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
 
       const readState = () => tv.evaluate(async (id) => {
@@ -174,7 +174,7 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
           headers: { 'X-Session-Token': token },
         });
         const body = await response.json();
-        return body.snapshot?.blackjackState ?? null;
+        return body.snapshot?.setteMezzoState ?? null;
       }, gameId);
 
       // Il checkpoint è scritto dalla TV a ogni cambio di fase: aspettiamo la
@@ -205,9 +205,9 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
         await tv.keyboard.press('Enter');
       }
 
-      // La TV rilegge `blackjackState` da /sync e riapre il bonus con la mano
+      // La TV rilegge `setteMezzoState` da /sync e riapre il bonus con la mano
       // salvata: stesse carte, stesso tavolo, stessa fase.
-      await expect(blackjack).toBeVisible({ timeout: 45_000 });
+      await expect(sette-e-mezzo).toBeVisible({ timeout: 45_000 });
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
       expect(await cardSrcs('.bj-side.table')).toEqual(tableBefore);
       expect(await cardSrcs('.bj-side.bank')).toEqual(bankBefore);

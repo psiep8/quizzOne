@@ -637,9 +637,9 @@ const TRACKS = [
     },
   },
   {
-    file: 'gioco-blackjack',
+    file: 'gioco-sette-e-mezzo',
     bpm: 80,
-    title: 'Blackjack — Jazz lento',
+    title: 'Sette e Mezzo — Jazz lento',
     compose(s) {
       const chords = [[48, 52, 55, 59], [45, 48, 52, 55], [50, 53, 57, 60], [43, 47, 50, 53]];
       const roots = [36, 33, 38, 31];

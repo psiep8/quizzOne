@@ -205,7 +205,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       await expect(table).toBeVisible({ timeout: 30_000 });
 
       // M-02: la TV dice la stessa regola del codice. Il titolo va cercato
-      // dentro il bonus: il tavolo di un round di blackjack ha la stessa
+      // dentro il bonus: il tavolo di un round di sette-e-mezzo ha la stessa
       // classe e direbbe «CONTRO IL BANCO».
       const bonus = tv.locator('app-sette-e-mezzo-bonus');
       await expect(bonus.locator('.bj-title')).toContainText('DEVE BATTERVI');
@@ -221,7 +221,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
             headers: { 'X-Session-Token': token },
           });
           const body = await response.json();
-          return body.snapshot?.blackjackState ?? null;
+          return body.snapshot?.setteMezzoState ?? null;
         }, gameId),
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 5_000)),
       ]);
@@ -251,7 +251,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
         const phoneSignals = await Promise.all(phones.map((phone) => phone.evaluate(() => {
           const cmp: any = (window as any).ng?.getComponent(document.querySelector('app-remote-component'));
           if (!cmp) return 'componente non trovato';
-          const hand = cmp.blackjackState?.();
+          const hand = cmp.setteMezzoState?.();
           return [
             `nome=${cmp.nickname?.() ?? '—'}`,
             `tipo=${cmp.questionType?.() ?? '—'}`,
@@ -318,7 +318,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       // appena ripubblicato (né il suo STAI).
       const phoneScene = () => own.evaluate(() => {
         const cmp: any = (window as any).ng?.getComponent(document.querySelector('app-remote-component'));
-        const hand = cmp?.blackjackState?.();
+        const hand = cmp?.setteMezzoState?.();
         return `${hand?.phase ?? '—'}/${hand?.currentTable ?? '—'}`;
       }).catch(() => '—');
       await own.reload();

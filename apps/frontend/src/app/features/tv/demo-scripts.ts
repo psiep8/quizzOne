@@ -490,7 +490,7 @@ const introScenes: DemoScene[] = [
     title: 'COME SI VINCE',
     lines: [
       'I punti dei giochi entrano nella classifica della serata.',
-      'I bonus pagano solo punti positivi; i premi di Blackjack e Cavallo li gestiscono barista e presentatore.',
+      'I bonus pagano solo punti positivi; i premi di Sette e Mezzo e Cavallo li gestiscono barista e presentatore.',
       'Vince la squadra con più punti dopo la classifica finale dell’atto 5.',
     ],
   },

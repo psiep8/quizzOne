@@ -28,7 +28,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 const BONUS_SLOTS = [
   { act: 0, type: 'KARAOKE', round: 6 },
-  { act: 1, type: 'BLACKJACK', round: 12 },
+  { act: 1, type: 'SETTE_E_MEZZO', round: 12 },
   { act: 2, type: 'CASINO_FIVE', round: 20 },
   { act: 3, type: 'CAVALLO', round: 28 },
   { act: 4, type: 'CASINO_NUMBER', round: 36 },

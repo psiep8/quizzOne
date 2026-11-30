@@ -104,7 +104,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
 
     ws.status$.next({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO',
         phase: 'REVEAL',
@@ -122,7 +122,7 @@ describe('RemoteComponent', () => {
     });
     fixture.detectChanges();
 
-    const state = component.blackjackState();
+    const state = component.setteMezzoState();
     expect(state?.result?.outcome).toBe('BUST');
     // Niente banco nel payload: né carte né totale.
     expect(state?.bank?.cards).toEqual([]);
@@ -1519,7 +1519,7 @@ describe('RemoteComponent', () => {
     await component.setNickname();
     component.onStartVoting('SETTE_E_MEZZO', {});
     ws.status$.next({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase: 'DECIDE', currentTable: 'Anna', handTotal: 5.5,
         cards: ['3D', '2C'], bank: { cards: [], total: null, hidden: true },
@@ -1569,7 +1569,7 @@ describe('RemoteComponent', () => {
 
     // Tavolo 1: tocca ad Anna, che decide di stare.
     ws.status$.next({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: table({
         phase: 'DECIDE', index: 1, currentTable: 'Anna',
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5,
@@ -1577,13 +1577,13 @@ describe('RemoteComponent', () => {
     });
     fixture.detectChanges();
     expect(standButton()?.disabled).toBe(false);
-    component.blackjackAct('STAND');
+    component.setteMezzoAct('STAND');
     fixture.detectChanges();
     expect(standButton()?.disabled).toBe(true);
 
     // La mano si chiude sullo sballo: il banco resta coperto.
     ws.status$.next({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: table({
         phase: 'REVEAL', index: 1, currentTable: 'Anna', choice: 'STAND',
         cards: ['5-COPPE', 'DUE-SPADE', 'SEI-BASTONI'], handTotal: 13,
@@ -1595,7 +1595,7 @@ describe('RemoteComponent', () => {
 
     // Tavolo 2: la TV ripassa la mano ad Anna con una mano nuova.
     ws.status$.next({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: table({
         phase: 'DECIDE', index: 2, currentTable: 'Anna',
         cards: ['RE-COPPE', 'ASSO-DENARI'], handTotal: 5.5,
@@ -1615,7 +1615,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
     component.onStartVoting('SETTE_E_MEZZO', {});
     ws.status$.next({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase: 'DECIDE', index: 1, total: 4, currentTable: 'Anna',
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, bank: { cards: [], total: null, hidden: true },
@@ -1633,7 +1633,7 @@ describe('RemoteComponent', () => {
 
     expect(component.roundClosed()).toBe(false);
     expect(component.roundActive()).toBe(true);
-    expect(component.blackjackState()?.phase).toBe('DECIDE');
+    expect(component.setteMezzoState()?.phase).toBe('DECIDE');
     expect(stand()?.disabled).toBe(false);
   });
 
@@ -1643,7 +1643,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
     component.onStartVoting('SETTE_E_MEZZO', {});
     ws.status$.next({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase: 'DECIDE', index: 1, total: 4, currentTable: 'Anna',
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, bank: { cards: [], total: null, hidden: true },
@@ -1664,7 +1664,7 @@ describe('RemoteComponent', () => {
 
     expect(component.roundDeadlineAt()).toBe(0);
     expect(component.roundClosed()).toBe(false);
-    expect(component.blackjackState()?.phase).toBe('DECIDE');
+    expect(component.setteMezzoState()?.phase).toBe('DECIDE');
     expect(stand()?.disabled).toBe(false);
   });
 
@@ -1674,7 +1674,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (index: number, phase: string) => ({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna',
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, bank: { cards: [], total: null, hidden: true },
@@ -1682,12 +1682,12 @@ describe('RemoteComponent', () => {
     });
     ws.status$.next(hand(2, 'DECIDE'));
     fixture.detectChanges();
-    expect(component.blackjackState()?.index).toBe(2);
+    expect(component.setteMezzoState()?.index).toBe(2);
 
     // Il radiosveglio consegna in ritardo la mano 1: quella a schermo resta la 2.
     ws.status$.next(hand(1, 'DECIDE'));
     fixture.detectChanges();
-    expect(component.blackjackState()?.index).toBe(2);
+    expect(component.setteMezzoState()?.index).toBe(2);
     const stand = () => fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
     expect(stand()?.disabled).toBe(false);
   });
@@ -1698,7 +1698,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string) => ({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase, index: 1, total: 4, currentTable: 'Anna',
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, choice: 'STAND',
@@ -1710,7 +1710,7 @@ describe('RemoteComponent', () => {
 
     ws.status$.next(hand('DECIDE'));
     fixture.detectChanges();
-    expect(component.blackjackState()?.phase).toBe('REVEAL');
+    expect(component.setteMezzoState()?.phase).toBe('REVEAL');
   });
 
   it('M-01: una mano nuova si apre anche se il telefono non ha visto FINALE', async () => {
@@ -1719,7 +1719,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string, index: number) => ({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna',
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, choice: phase === 'REVEAL' ? 'STAND' : null,
@@ -1730,14 +1730,14 @@ describe('RemoteComponent', () => {
     // background o disconnesso giusto in quel momento).
     ws.status$.next(hand('REVEAL', 4));
     fixture.detectChanges();
-    expect(component.blackjackState()?.index).toBe(4);
+    expect(component.setteMezzoState()?.index).toBe(4);
 
     // Il bonus dopo riparte da tavolo 1 con la stessa rosa: deve aprirsi, non
     // restare bloccato sulla coda della scena precedente.
     ws.status$.next(hand('DECIDE', 1));
     fixture.detectChanges();
-    expect(component.blackjackState()?.phase).toBe('DECIDE');
-    expect(component.blackjackState()?.index).toBe(1);
+    expect(component.setteMezzoState()?.phase).toBe('DECIDE');
+    expect(component.setteMezzoState()?.index).toBe(1);
     const stand = fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
     expect(stand?.disabled).toBe(false);
   });
@@ -1748,7 +1748,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string, index: number) => ({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna',
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5, bank: { cards: [], total: null, hidden: false },
@@ -1762,8 +1762,8 @@ describe('RemoteComponent', () => {
     // in FINALE non c'è nulla da confrontare.
     ws.status$.next(hand('DECIDE', 1));
     fixture.detectChanges();
-    expect(component.blackjackState()?.phase).toBe('DECIDE');
-    expect(component.blackjackState()?.index).toBe(1);
+    expect(component.setteMezzoState()?.phase).toBe('DECIDE');
+    expect(component.setteMezzoState()?.index).toBe(1);
     const stand = fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
     expect(stand?.disabled).toBe(false);
   });
@@ -1774,7 +1774,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string, index: number, sceneStartedAt: number) => ({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna', sceneStartedAt,
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5,
@@ -1783,14 +1783,14 @@ describe('RemoteComponent', () => {
     });
     ws.status$.next(hand('DECIDE', 3, 1_000));
     fixture.detectChanges();
-    expect(component.blackjackState()?.index).toBe(3);
+    expect(component.setteMezzoState()?.index).toBe(3);
 
     // Secondo bonus, id nuovo: il telefono non ha visto né il quarto tavolo né
     // FINALE, ma la scena è un'altra e si apre lo stesso.
     ws.status$.next(hand('DECIDE', 1, 2_000));
     fixture.detectChanges();
-    expect(component.blackjackState()?.index).toBe(1);
-    expect(component.blackjackState()?.sceneStartedAt).toBe(2_000);
+    expect(component.setteMezzoState()?.index).toBe(1);
+    expect(component.setteMezzoState()?.sceneStartedAt).toBe(2_000);
     const stand = fixture.nativeElement.querySelector('.casino-stand') as HTMLButtonElement | null;
     expect(stand?.disabled).toBe(false);
   });
@@ -1801,7 +1801,7 @@ describe('RemoteComponent', () => {
     component.closeButtonTest();
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string, index: number, sceneStartedAt: number) => ({
-      action: 'BLACKJACK_STATE',
+      action: 'SETTE_MEZZO_STATE',
       state: {
         type: 'SETTE_E_MEZZO', phase, index, total: 4, currentTable: 'Anna', sceneStartedAt,
         cards: ['5-COPPE', 'DUE-SPADE'], handTotal: 6.5,
@@ -1815,9 +1815,9 @@ describe('RemoteComponent', () => {
     // vecchia. L'id dice chi vince, non l'indice.
     ws.status$.next(hand('REVEAL', 4, 1_000));
     fixture.detectChanges();
-    expect(component.blackjackState()?.phase).toBe('DECIDE');
-    expect(component.blackjackState()?.index).toBe(1);
-    expect(component.blackjackState()?.sceneStartedAt).toBe(2_000);
+    expect(component.setteMezzoState()?.phase).toBe('DECIDE');
+    expect(component.setteMezzoState()?.index).toBe(1);
+    expect(component.setteMezzoState()?.sceneStartedAt).toBe(2_000);
   });
 
   it('un riallineamento non sostituisce la manca di Musica col gioco del server', async () => {
@@ -3927,7 +3927,7 @@ describe('RemoteComponent', () => {
     component.gameState.set(PlayerStatus.VOTING);
 
     const cards = ['A♠', 'K♥'];
-    component.blackjackState.set({
+    component.setteMezzoState.set({
       phase: 'REVEAL', currentTable: 'Bruno', cards, handTotal: 21,
       result: { points: 100 },
     });
@@ -3937,7 +3937,7 @@ describe('RemoteComponent', () => {
     expect(other.textContent).not.toContain('VENTUNO');
     expect(other.textContent).toContain('Mano di Bruno');
 
-    component.blackjackState.set({
+    component.setteMezzoState.set({
       phase: 'REVEAL', currentTable: 'Anna', cards, handTotal: 21,
       result: { points: 100 },
     });
@@ -3955,7 +3955,7 @@ describe('RemoteComponent', () => {
     component.gameState.set(PlayerStatus.VOTING);
 
     for (const handTotal of [0.5, 1, 1.5, 5.5, 6.5, 7, 7.5, 8.5]) {
-      component.blackjackState.set({
+      component.setteMezzoState.set({
         type: 'SETTE_E_MEZZO', phase: 'DECIDE', currentTable: 'Anna',
         cards: ['5-COPPE', 'RE-DENARI'], handTotal,
         index: 1, total: 2,
@@ -3966,7 +3966,7 @@ describe('RemoteComponent', () => {
       expect(text, `totale ${handTotal}`).not.toContain('½');
     }
 
-    component.blackjackState.set({
+    component.setteMezzoState.set({
       type: 'SETTE_E_MEZZO', phase: 'DECIDE', currentTable: 'Anna',
       cards: ['5-COPPE', 'RE-DENARI'], handTotal: 5.5, index: 1, total: 2,
     });

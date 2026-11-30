@@ -1,4 +1,10 @@
-import { BlackjackPhase } from './blackjack-rules';
+/** Fasi del tavolo: le stesse tre che pubblica il bonus. */
+export const SetteEMezzoPhase = {
+  DECIDE: 'DECIDE',
+  REVEAL: 'REVEAL',
+  FINALE: 'FINALE',
+} as const;
+export type SetteEMezzoPhase = (typeof SetteEMezzoPhase)[keyof typeof SetteEMezzoPhase];
 import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BANCO_REGOLA, isBust as isSetteBust, isMatta } from '../sette-e-mezzo/sette-e-mezzo-rules';
@@ -15,7 +21,7 @@ import {
  * Il mode manda lo stato già deciso: qui si disegna soltanto.
  */
 @Component({
-  selector: 'app-blackjack',
+  selector: 'app-sette-e-mezzo-tavolo',
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -28,7 +34,7 @@ import {
         </div>
       </header>
 
-      @if (displayData?.phase === BlackjackPhase.FINALE) {
+      @if (displayData?.phase === SetteEMezzoPhase.FINALE) {
         <div class="bj-final">
           <div class="bj-final-title">{{ isSette() ? 'BONUS CHIUSO' : 'TAVOLI CHIUSI' }}</div>
           <div class="bj-final-rows">
@@ -90,7 +96,7 @@ import {
             <div class="bj-cards">
               @if (isSette()) {
                 @for (card of displayData?.cards ?? []; track $index) {
-                  @if ($index === 0 && displayData?.phase !== BlackjackPhase.REVEAL && displayData?.phase !== BlackjackPhase.FINALE) {
+                  @if ($index === 0 && displayData?.phase !== SetteEMezzoPhase.REVEAL && displayData?.phase !== SetteEMezzoPhase.FINALE) {
                     <!-- La prima carta della squadra è coperta: la vede solo il suo telefono. -->
                     <span class="bj-card picture back">
                       <img [src]="dorso()" alt="Carta coperta" draggable="false">
@@ -123,7 +129,7 @@ import {
               }
             </div>
             <b class="bj-total" [class.bust]="isBustTotal(displayData?.handTotal)">
-              @if (isSette() && displayData?.phase === BlackjackPhase.DECIDE) {
+              @if (isSette() && displayData?.phase === SetteEMezzoPhase.DECIDE) {
                 <span class="bj-total-hidden" aria-label="Totale nascosto">—</span>
               } @else {
                 {{ (displayData?.cards ?? []).length ? formatSetteEMezzo(displayData?.handTotal) : '—' }}
@@ -133,7 +139,7 @@ import {
         </div>
 
         <div class="bj-call">
-          @if (displayData?.phase === BlackjackPhase.DECIDE) {
+          @if (displayData?.phase === SetteEMezzoPhase.DECIDE) {
             @if (displayData?.choice === 'HIT') {
               <span class="bj-stamp">CARTA!</span>
             } @else {
@@ -231,9 +237,9 @@ import {
     @keyframes bj-pulse { 50% { transform: scale(1.08); opacity: .7; } }
   `],
 })
-export class Blackjack implements OnChanges {
+export class SetteEMezzoTavolo implements OnChanges {
   /** Fasi del gioco, disponibili anche nel template. */
-  readonly BlackjackPhase = BlackjackPhase;
+  readonly SetteEMezzoPhase = SetteEMezzoPhase;
 
   /** M-01: il totale si legge solo dal formattatore unico. */
   readonly formatSetteEMezzo = formatSetteEMezzo;
@@ -293,7 +299,7 @@ export class Blackjack implements OnChanges {
 
   /** Il bonus non assegna punti: l'esito decide chi va evidenziato. */
   isWinner(outcome: string | null | undefined): boolean {
-    return outcome === 'WIN' || outcome === 'BLACKJACK' || outcome === 'NATURAL';
+    return outcome === 'WIN' || outcome === 'NATURAL';
   }
 
   isLoss(outcome: string | null | undefined): boolean {
@@ -311,8 +317,6 @@ export class Blackjack implements OnChanges {
         return 'VINCE';
       case 'PUSH':
         return 'PARI';
-      case 'BLACKJACK':
-        return 'BLACK JACK ×2';
       case 'NATURAL':
         return 'SETTE E MEZZO!';
       case 'BUST':
@@ -332,8 +336,6 @@ export class Blackjack implements OnChanges {
         return 'VINCE';
       case 'PUSH':
         return 'PARI';
-      case 'BLACKJACK':
-        return 'BLACK JACK';
       case 'NATURAL':
         return 'NATURALE';
       case 'BUST':

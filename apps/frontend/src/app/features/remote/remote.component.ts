@@ -395,8 +395,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   karaokeState = signal<any>(null);
   karaokeSent = signal(false);
   private karaokeKey = '';
-  blackjackState = signal<any>(null);
-  blackjackStand = signal(false);
+  setteMezzoState = signal<any>(null);
+  setteMezzoStand = signal(false);
   azzardoState = signal<any>(null);
   azzardoChips = signal<number[]>([]);
   azzardoSent = signal(false);
@@ -410,7 +410,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   biglieState = signal<any>(null);
   biglieChoice = signal<string | null>(null);
   private casinoKey = '';
-  private blackjackKey = '';
+  private setteMezzoKey = '';
   private cavalloKey = '';
   private biglieKey = '';
   private bombaPoll?: ReturnType<typeof setInterval>;
@@ -732,9 +732,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
           }
           this.isBlocked.set(false);
           if (status.type === 'SETTE_E_MEZZO') {
-            this.blackjackState.set(null);
-            this.blackjackStand.set(false);
-            this.blackjackKey = '';
+            this.setteMezzoState.set(null);
+            this.setteMezzoStand.set(false);
+            this.setteMezzoKey = '';
           }
           if (status.type === 'BONUS_CASINO' || status.type === 'BONUS_KARAOKE' || status.type === 'BONUS_CAVALLO'
               || status.type === 'BONUS_BIGLIE'
@@ -924,8 +924,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.applyAzzardoState(status.state);
           break;
 
-        case 'BLACKJACK_STATE':
-          this.applyBlackjackState(status.state);
+        case 'SETTE_MEZZO_STATE':
+          this.applySetteMezzoState(status.state);
           break;
 
         case 'BIGLIE_STATE':
@@ -979,8 +979,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.cancelTimelineSend();
           this.speedLoadSeq++;
           this.applySpeedTask(null);
-          this.blackjackState.set(null);
-          this.blackjackStand.set(false);
+          this.setteMezzoState.set(null);
+          this.setteMezzoStand.set(false);
           this.timelineOrder.set([]);
           this.arenaEliminated.set(false);
           this.invalidateArenaQuestion();
@@ -2275,26 +2275,26 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.vibrate(30);
   }
 
-  // ------------------------------------------------------------- BLACK JACK
+  // ------------------------------------------------------------- SETTE E MEZZO
 
   /**
    * Il tavolo gioca solo quando la TV gli passa la mano. Dopo «stai» la mano
    * è chiusa: la TV ignora comunque qualsiasi altra azione.
    */
-  blackjackAct(kind: 'HIT' | 'STAND'): void {
+  setteMezzoAct(kind: 'HIT' | 'STAND'): void {
     if (!this.inputReady()) return;
-    const state = this.blackjackState();
+    const state = this.setteMezzoState();
     const player = this.nickname();
     if (!state || !player) return;
     if (state.phase !== 'DECIDE' || state.currentTable !== player) return;
-    if (this.blackjackStand()) return;
-    // Il tavolo Blackjack si ferma a 21; il Sette e Mezzo a 7,5.
+    if (this.setteMezzoStand()) return;
+    // Il tavolo Sette e Mezzo si ferma a 21; il Sette e Mezzo a 7,5.
     const limit = state.type === 'SETTE_E_MEZZO' ? 7.5 : 21;
     if (kind === 'HIT' && Number(state.handTotal) >= limit) return;
 
-    if (kind === 'STAND') this.blackjackStand.set(true);
+    if (kind === 'STAND') this.setteMezzoStand.set(true);
     this.ws.broadcastStatus(this.gameId(), {
-      action: WsAction.BLACKJACK_ACTION,
+      action: WsAction.SETTE_MEZZO_ACTION,
       playerName: player,
       kind,
     });
@@ -2355,12 +2355,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
   /** Il bonus Sette e Mezzo è in scena: i quiz rimasti in volo non lo coprono. */
   private setteEMezzoBonusInPlay(): boolean {
-    const state = this.blackjackState();
+    const state = this.setteMezzoState();
     return !!state && state.type === 'SETTE_E_MEZZO' && state.phase !== 'FINALE';
   }
 
   /** Ordine delle fasi del tavolo: DECIDE < REVEAL < FINALE. */
-  private blackjackPhaseRank(phase: unknown): number {
+  private setteMezzoPhaseRank(phase: unknown): number {
     switch (String(phase)) {
       case 'DECIDE': return 0;
       case 'REVEAL': return 1;
@@ -2372,11 +2372,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
   /**
    * Stato di un tavolo già superato: `index` minore, o stessa mano tornata a una
    * fase precedente. Il radiosveglio dei telefoni può consegnare un
-   * BLACKJACK_STATE vecchio dopo uno nuovo: senza questo la mano a schermo
+   * SETTE_MEZZO_STATE vecchio dopo uno nuovo: senza questo la mano a schermo
    * tornava indietro e, cambiando la chiave, si spegneva lo STAI.
    */
-  private isStaleBlackjackState(state: any): boolean {
-    const current = this.blackjackState();
+  private isStaleSetteMezzoState(state: any): boolean {
+    const current = this.setteMezzoState();
     if (!current) return false;
 
     // Identità della scena: quando entrambe le parti la portano, il confronto
@@ -2413,15 +2413,15 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (sceneFinished && nextIndex === 1 && String(state.phase) === 'DECIDE') return false;
 
     if (nextIndex !== shownIndex) return nextIndex < shownIndex;
-    const shownRank = this.blackjackPhaseRank(current.phase);
-    const nextRank = this.blackjackPhaseRank(state.phase);
+    const shownRank = this.setteMezzoPhaseRank(current.phase);
+    const nextRank = this.setteMezzoPhaseRank(state.phase);
     if (shownRank < 0 || nextRank < 0) return false;
     return nextRank < shownRank;
   }
 
-  private applyBlackjackState(state: any): void {
+  private applySetteMezzoState(state: any): void {
     if (!state) return;
-    if (this.isStaleBlackjackState(state)) return;
+    if (this.isStaleSetteMezzoState(state)) return;
 
     // Lo stato del tavolo è l'autorità del bonus: se il SHOW_QUESTION si è
     // perso (refresh, passaggio dalla prova pulsanti, telefono in background)
@@ -2432,12 +2432,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.roundDeadlineAt.set(0);
 
     const key = `${state.phase}:${state.index}:${state.currentTable}`;
-    if (key !== this.blackjackKey) {
-      this.blackjackKey = key;
-      this.blackjackStand.set(false);
+    if (key !== this.setteMezzoKey) {
+      this.setteMezzoKey = key;
+      this.setteMezzoStand.set(false);
     }
 
-    this.blackjackState.set(state);
+    this.setteMezzoState.set(state);
     this.questionType.set('SETTE_E_MEZZO');
     this.gameState.set(state.phase === GamePhase.FINALE ? PlayerStatus.WAITING : PlayerStatus.VOTING);
   }
@@ -3317,7 +3317,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.cavalloState.set(null);
       this.biglieState.set(null);
       this.azzardoState.set(null);
-      this.blackjackState.set(null);
+      this.setteMezzoState.set(null);
       this.timelineOrder.set([]);
       this.lastSnapshotRoundKey = '';
       this.quizRecoveryBlocked = false;

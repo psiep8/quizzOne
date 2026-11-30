@@ -70,5 +70,5 @@ loop/gioco-biglie.m4a | Biglie — Corsa allegra — PubGame | PubGame | https:/
 loop/gioco-timeline.m4a | Timeline — Orologeria — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 loop/gioco-ultima-spiaggia.m4a | Ultima spiaggia — Tensione — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 loop/gioco-azzardo.m4a | Azzardo — Lounge da tavolo — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
-loop/gioco-blackjack.m4a | Blackjack — Jazz lento — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
+loop/gioco-sette-e-mezzo.m4a | Sette e Mezzo — Jazz lento — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 loop/gioco-casino-finale.m4a | Casino — Finale — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)

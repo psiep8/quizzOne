@@ -447,10 +447,10 @@ export class FakeReliabilityService {
 
   forgetSession(): void {}
 
-  readonly blackjackStates: Array<unknown | null> = [];
+  readonly setteMezzoStates: Array<unknown | null> = [];
 
-  saveBlackjackState(state: unknown | null): void {
-    this.blackjackStates.push(state);
+  saveSetteMezzoState(state: unknown | null): void {
+    this.setteMezzoStates.push(state);
   }
 
   readonly tvCheckpoints: Array<{ mode: string; roundIndex: number; revision: number; state: unknown }> = [];

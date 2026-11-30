@@ -150,7 +150,7 @@ async function onStatus(message) {
     await closeRound();
     log(`bonus: ${type}`);
     if (BONUS_CON_STATO_SUL_TELEFONO.has(type)) {
-      const action = type === 'SETTE_E_MEZZO' ? 'BLACKJACK_STATE'
+      const action = type === 'SETTE_E_MEZZO' ? 'SETTE_MEZZO_STATE'
         : type.startsWith('CASINO') ? 'CASINO_STATE'
         : `${type}_STATE`;
       broadcast({ action, state: bonusState(type) });
