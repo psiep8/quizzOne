@@ -61,7 +61,7 @@ query per ways taggati nell'area:
   relation["type"="multipolygon"](area.a);
 );
 out body;
->;
+>>;
 out skel qt;
 ```
 
