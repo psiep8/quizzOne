@@ -24,6 +24,10 @@ playwright-report/
 # --- Impeccable: cache e stato locale (PRODUCT.md e DESIGN.md restano versionati) ---
 .impeccable/
 
+# --- Caccia al tesoro: mappa e griglia derivate da OSM (ODbL). Finché la
+# licenza non è decisa restano locali; nel repo c'è solo il codice. ---
+apps/frontend/public/assets/palata/
+
 # --- Audio grezzo: i file scelti a mano, non vanno versionati ---
 apps/frontend/public/assets/audio/_src/
 apps/frontend/public/assets/audio/**/*.part.m4a

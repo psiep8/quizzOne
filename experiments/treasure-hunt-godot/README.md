@@ -187,6 +187,12 @@ python -m http.server 8754 --bind 127.0.0.1
 La demo non parla con il server: serve a guardare movimento, scala e leggibilità
 dello sprite. Telefono, gruzzoli e multiplayer arrivano nelle fasi successive.
 
+Nell'app la stessa cosa è la route **`/caccia`**
+(`apps/frontend/src/app/features/caccia-tesoro/palata-walk.component.ts`): canvas,
+frecce/WASD e D-pad touch, asset letti da `/assets/palata/`. Quella cartella
+(`apps/frontend/public/assets/palata/`) resta **fuori da Git** finché la licenza
+ODbL non è decisa: si popola copiando i tre file da `godot/generated/`.
+
 ## 3. (legacy) Configurare il progetto e il TileSet in Godot 4
 
 > La TV mostra il PNG, quindi questa sezione non serve al gioco: resta come

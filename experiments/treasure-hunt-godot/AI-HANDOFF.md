@@ -70,6 +70,7 @@ movimento locale, non un gioco multiplayer pronto per la serata.
 | [tools/palata_sprites.py](./tools/palata_sprites.py) | Omino 16×16, 4 direzioni × 2 frame di cammino, contorno scuro. |
 | [tools/render_palata.py](./tools/render_palata.py) | PNG 1x/2x, `palata-grid.json`, pin ed etichette dei luoghi, celle dei luoghi. |
 | [viewer/](./viewer/) | Demo locale: canvas sulla mappa, frecce/WASD, collisioni, 4 direzioni. |
+| [palata-walk.component.ts](../../apps/frontend/src/app/features/caccia-tesoro/palata-walk.component.ts) | Route **`/caccia`** dell'app: stesso cammino con frecce/WASD e D-pad touch; asset da `/assets/palata/` (cartella fuori da Git, licenza da decidere). |
 | [data/pois.json](./data/pois.json) | Luoghi (id, nome, coordinate). **Non versionato** finché la licenza ODbL non è decisa. |
 | [godot/scripts/](./godot/scripts/) | Prototipo GDScript precedente: **legacy**, la TV usa il PNG. |
 | [tests/](./tests/) | 28 test: conversione, ritaglio 16:9, atlas, sprite, render, luoghi raggiungibili. |

@@ -16,6 +16,10 @@ const credits = () => import('./features/credits/credits.component').then((modul
 const setteEMezzo = () =>
   import('./features/games/sette-e-mezzo/sette-e-mezzo-game.component')
     .then((module) => module.SetteEMezzoGameComponent);
+const palataWalk = () =>
+  import('./features/caccia-tesoro/palata-walk.component').then(
+    (module) => module.PalataWalkComponent,
+  );
 
 export const routes: Routes = [
   {
@@ -47,6 +51,10 @@ export const routes: Routes = [
   {
     path: 'bonus-preview',
     loadComponent: bonusPreview
+  },
+  {
+    path: 'caccia',
+    loadComponent: palataWalk
   },
   {
     path: 'bonus-preview/:type',

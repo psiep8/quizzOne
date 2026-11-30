@@ -81,7 +81,7 @@ dimostri che una posizione inviata dal client non viene mai rilanciata.
 | Fase | Contenuto | Stato |
 |---|---|---|
 | 0 | ritaglio 16:9, atlas, PNG con etichette, griglia, test | **fatto** |
-| 1 | omino che cammina su `palata-map.png`, demo locale con frecce | **fatto** (`viewer/`); vista in-app e telefono da fare |
+| 1 | omino che cammina su `palata-map.png`: demo locale e route `/caccia` con D-pad | **fatto**; telefono in serata e gruzzoli da fare |
 | 2 | server autorevole + STOMP + snapshot + ripresa | da fare |
 | 3 | gruzzoli, punteggi nel registro, classifica, fine partita | da fare |
 | 4 | (opz.) eventi o zone disegnate a mano | solo dopo la prova in sala |

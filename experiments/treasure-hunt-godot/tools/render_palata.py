@@ -146,19 +146,21 @@ def draw_places(
     draw = ImageDraw.Draw(image, "RGBA")
     font = _font(10 * scale)
     drawn: list[tuple[int, int, int, int]] = []
-    seen: set[tuple[int, int]] = set()
+    # A 18 m/tile due luoghi possono cadere sulla stessa cella: il secondo pin
+    # sale di qualche pixel e prende la sua etichetta, invece di sparire.
+    uses: dict[tuple[int, int], int] = {}
     margin = 4 * scale
     pin = 2 * scale
 
     for place in places:
         cell = place.get("cell")
-        if not cell or len(cell) != 2 or tuple(cell) in seen:
-            # A 18 m/tile due luoghi possono cadere sulla stessa cella: se ne
-            # etichetta uno solo, il primo che arriva (la partenza ha priorità).
+        if not cell or len(cell) != 2:
             continue
-        seen.add(tuple(cell))
+        key = (cell[0], cell[1])
+        nth = uses.get(key, 0)
+        uses[key] = nth + 1
         center_x = cell[0] * 16 * scale + 8 * scale
-        center_y = cell[1] * 16 * scale + 8 * scale
+        center_y = cell[1] * 16 * scale + 8 * scale - nth * 7 * scale
         draw.rectangle(
             [center_x - pin * 2 - scale, center_y - pin * 2 - scale,
              center_x + pin * 2 + scale, center_y + pin * 2 + scale],

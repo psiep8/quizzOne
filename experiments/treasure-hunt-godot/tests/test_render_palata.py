@@ -82,12 +82,14 @@ class RenderTests(unittest.TestCase):
             self.assertLessEqual(y2, labelled.height)
         self.assertNotEqual(plain.tobytes(), labelled.tobytes())
 
-    def test_places_on_the_same_cell_are_labelled_once(self):
+    def test_places_on_the_same_cell_get_two_pins_and_two_labels(self):
         data = mini_grid()
         data["start"] = {"id": "piazza", "name": "Piazza", "cell": [10, 3]}
         data["pois"] = [{"id": "bar", "name": "Bar", "cell": [10, 3]}]
         image = render_palata.render_map(data, palata_atlas.build_atlas(), 1)
-        self.assertEqual(len(render_palata.draw_places(image, data, 1)), 1)
+        boxes = render_palata.draw_places(image, data, 1)
+        self.assertEqual(len(boxes), 2)
+        self.assertNotEqual(boxes[0], boxes[1])
 
     def test_geojson_pipeline_yields_80x45_tiles_of_16_px(self):
         payload = {
@@ -193,7 +195,8 @@ class RealPalataTests(unittest.TestCase):
         start_cell = render_palata.nearest_walkable(data["grid"], start, 4)
         self.assertIsNotNone(start_cell)
         resolved = render_palata.resolve_pois(data, pois_file["pois"], start_cell)
-        self.assertEqual(len(resolved), 6)
+        self.assertEqual(len(resolved), len(pois_file["pois"]))
+        self.assertEqual(len(resolved), 9)
         for poi in resolved:
             self.assertLessEqual(poi["snap_tiles"], 4, poi["id"])
 
