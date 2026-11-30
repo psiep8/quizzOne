@@ -23,16 +23,21 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(atlas.size, (16 * len(palata_atlas.TILE_ORDER), 16))
         self.assertEqual(atlas.mode, "RGBA")
 
-    def test_atlas_uses_only_four_green_tones(self):
+    def test_every_tile_uses_its_own_four_colour_palette(self):
         atlas = palata_atlas.build_atlas()
-        allowed = {
-            tuple(int(tone[index : index + 2], 16) for index in (1, 3, 5)) + (255,)
-            for tone in palata_atlas.TONES
-        }
-        colours = [colour for _, colour in atlas.getcolors(maxcolors=256)]
-        opaque = {colour for colour in colours if colour[3] == 255}
-        self.assertLessEqual(opaque, allowed)
-        self.assertEqual(len({colour[:3] for colour in opaque}), 4)
+        seen = set()
+        for index, code in enumerate(palata_atlas.TILE_ORDER):
+            tile = atlas.crop((index * 16, 0, index * 16 + 16, 16))
+            allowed = {
+                tuple(int(tone[i : i + 2], 16) for i in (1, 3, 5)) + (255,)
+                for tone in palata_atlas.PALETTES[code]
+            }
+            opaque = {colour for _, colour in tile.getcolors(maxcolors=256) if colour[3] == 255}
+            self.assertLessEqual(opaque, allowed, code)
+            seen |= {colour[:3] for colour in opaque}
+        # Colori presi dalla satellite: prato, strada, tetto e bosco non sono
+        # la stessa tinta a quattro toni.
+        self.assertGreater(len(seen), 12)
 
     def test_ground_tiles_are_opaque_and_decorations_keep_alpha(self):
         atlas = palata_atlas.build_atlas()

@@ -115,6 +115,11 @@ La TV mostra un PNG pre-renderizzato (alternativa A della spec), non un progetto
 Godot. Il ritaglio è **80x45 tile da 16 px = 1280x720 esatti**: si mostra a 1:1
 senza scale frazionarie e il telefono ritaglia lo stesso PNG.
 
+**Grafica:** i tile sono colorati come si vede dalla satellite (prato e campi
+verdi, strade beige, tetti in cotto, bosco scuro, acqua blu) e la mappa è
+**ruotata di 180°** (`--rotate 180`, il default): griglia, partenza e celle dei
+luoghi ruotano insieme, così TV e telefono vedono la stessa cosa.
+
 **Scala scelta: 18 m/tile** (1440x810 m): è l'unica che tiene dentro sia il campo
 sportivo a ovest sia il nucleo con campo/tennis a est, cioè la Palata intera.
 A 8-14 m/tile il bordo destro resta fuori; a 21 m/tile il paese si rimpicciolisce
@@ -145,8 +150,9 @@ Il bbox `14.770,41.880,14.800,41.900` contiene il ritaglio di gioco
 (`14.7823–14.7997 / 41.8849–41.8923`) con margine. Su macOS e Linux il comando
 e `curl` senza `.exe`. Il ritaglio non ha bisogno di `--bounds`: centro, scala e
 celle 80x45 bastano e lo script calcola i limiti da sé. La mappa generata deve
-riportare `80x45 tile, 18 m/tile` e circa **723 celle strada e 472 edifici**; se i
-numeri cambiano di molto, OSM è stato aggiornato o il bbox è diverso.
+riportare `80x45 tile, 18 m/tile` e circa **723 celle strada, 472 tetti, 26 di
+prato e 9 di bosco** (749 celle camminabili in tutto); se i numeri cambiano di
+molto, OSM è stato aggiornato o il bbox è diverso.
 
 - `palata-atlas.png` — 7 tile da 16 px su una rampa unica di quattro verdi.
 - `palata-map.png` / `palata-map@2x.png` — 1280x720 e 2560x1440, con i pin e le
@@ -189,7 +195,9 @@ dello sprite. Telefono, gruzzoli e multiplayer arrivano nelle fasi successive.
 
 Nell'app la stessa cosa è la route **`/caccia`**
 (`apps/frontend/src/app/features/caccia-tesoro/palata-walk.component.ts`): canvas,
-frecce/WASD e D-pad touch, asset letti da `/assets/palata/`. Quella cartella
+frecce/WASD e D-pad touch, asset letti da `/assets/palata/`. Su **`/caccia/tv`**
+lo stesso componente è in modalità TV: niente comandi, solo mappa, puntini
+delle squadre e pallini delle monete già raccolte. Quella cartella
 (`apps/frontend/public/assets/palata/`) resta **fuori da Git** finché la licenza
 ODbL non è decisa: si popola copiando i tre file da `godot/generated/`.
 

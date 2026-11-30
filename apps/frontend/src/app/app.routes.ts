@@ -57,6 +57,11 @@ export const routes: Routes = [
     loadComponent: palataWalk
   },
   {
+    path: 'caccia/tv',
+    loadComponent: palataWalk,
+    data: { mode: 'tv' }
+  },
+  {
     path: 'bonus-preview/:type',
     loadComponent: bonusPreview
   },

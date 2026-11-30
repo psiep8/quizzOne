@@ -118,8 +118,11 @@ Un clone nuovo deve scaricarli di nuovo.
   `west=14.7823, south=41.8849, east=14.7997, north=41.8923`, centro
   `14.7910, 41.8885`. Va dal campo sportivo a ovest al nucleo con campo/tennis a
   est: è la Palata intera, non solo il centro.
-- Nel ritaglio: **723 celle strada, 472 edificio**, zero erba/parco/acqua. Non
-  inventare aree verdi: OSM non le ha mappate in quella zona.
+- Nel ritaglio: **723 celle strada, 472 tetti, 26 di prato, 9 di bosco** (749
+  camminabili). I campi sportivi sono prato `G`, i boschi `natural=wood` sono
+  alberi `T` (bloccanti). La mappa è **ruotata di 180°** (`--rotate 180`): la TV
+  la guarda dall'altro lato e griglia, partenza e celle dei luoghi ruotano
+  insieme.
 - Il download Overpass era temporaneamente saturo; il file locale è stato
   acquisito tramite API mappa OSM ufficiale usando il bbox amministrativo.
 

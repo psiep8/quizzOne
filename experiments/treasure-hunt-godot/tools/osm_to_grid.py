@@ -19,10 +19,11 @@ TILE_CODES = {
     "building": "B",
     "grass": "G",
     "water": "W",
+    "tree": "T",
 }
 # Le strade vincono sugli edifici: il movimento è a celle e una street
 # interrotta da un edificio rasterizzato rende il paese non percorribile.
-PRIORITY = {".": 0, "G": 1, "B": 2, "R": 3, "W": 4}
+PRIORITY = {".": 0, "G": 1, "T": 2, "B": 3, "R": 4, "W": 5}
 # Strade che non si possono percorrere a piedi in sicurezza: escluse dalla griglia.
 NON_PEDESTRIAN_HIGHWAYS = {
     "motorway",
@@ -52,7 +53,11 @@ def classify(tags: dict[str, Any]) -> str | None:
         return "W"
     if "building" in tags and tags["building"] not in ("", "no", "false"):
         return "B"
-    if tags.get("landuse") == "grass" or tags.get("leisure") == "park":
+    if tags.get("natural") in ("wood", "scrub") or tags.get("landuse") == "forest":
+        return "T"
+    if tags.get("leisure") in ("park", "pitch", "sports_centre"):
+        return "G"
+    if tags.get("landuse") == "grass":
         return "G"
     if tags.get("natural") == "grass" or tags.get("landcover") == "grass":
         return "G"

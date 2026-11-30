@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
@@ -43,6 +44,16 @@ const KEY_DIR: Record<string, Dir> = {
   arrowright: 'right',
   d: 'right',
 };
+
+/** Colori delle squadre: sono gli accenti del tema, non tinte inventate. */
+const TEAMS = [
+  { name: 'ROSSI', color: '#ff4d2e' },
+  { name: 'GIALLI', color: '#ffc53d' },
+  { name: 'BLU', color: '#2f5bff' },
+  { name: 'VERDI', color: '#8be3c4' },
+];
+const BOT_MS = 340;
+const COIN_CHANCE = 0.35;
 
 interface PalataGrid {
   grid: string[];
@@ -83,6 +94,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
         <canvas #canvas width="1280" height="720" aria-label="Mappa di Palata con l'omino"></canvas>
       </div>
 
+      @if (!tv) {
       <div class="pw-pad" role="group" aria-label="Comandi di movimento">
         <button
           type="button"
@@ -121,9 +133,10 @@ function loadImage(src: string): Promise<HTMLImageElement> {
           (pointerleave)="release('right', $event)"
         >▶</button>
       </div>
+      }
 
       <footer class="pw-foot">
-        <span>FRECCE O WASD · SI ENTRA SOLO SU STRADE E PIAZZE</span>
+        <span>{{ tv ? 'TV · SOLO MAPPA E SQUADRE' : 'FRECCE O WASD · SI ENTRA SOLO SU STRADE E PIAZZE' }}</span>
         <span class="pw-credits">© OpenStreetMap contributors · dati ODbL</span>
       </footer>
     </main>
@@ -266,7 +279,10 @@ export class PalataWalkComponent {
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly route = inject(ActivatedRoute);
 
+  /** `/caccia/tv` non ha comandi: mostra solo mappa, squadre e monete prese. */
+  readonly tv = this.route.snapshot.data['mode'] === 'tv';
   readonly readout = signal('carico la mappa…');
 
   private grid: string[] = [];
@@ -278,6 +294,9 @@ export class PalataWalkComponent {
   private frame = 0;
   private readonly held = new Set<Dir>();
   private stepTimer: ReturnType<typeof setInterval> | null = null;
+  private bots: { x: number; y: number; color: string }[] = [];
+  private readonly coins = new Set<string>();
+  private botTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
     afterNextRender(() => {
@@ -288,6 +307,9 @@ export class PalataWalkComponent {
     });
     this.destroyRef.onDestroy(() => {
       this.stopStepping();
+      if (this.botTimer !== null) {
+        clearInterval(this.botTimer);
+      }
       window.removeEventListener('keydown', this.onKeyDown);
       window.removeEventListener('keyup', this.onKeyUp);
       window.removeEventListener('blur', this.onBlur);
@@ -324,6 +346,10 @@ export class PalataWalkComponent {
       this.spriteImage = sprite;
       const start = grid.start?.cell ?? [0, 0];
       this.cell = { x: start[0], y: start[1] };
+      if (this.tv) {
+        this.spawnBots(start[0], start[1]);
+        this.botTimer = setInterval(() => this.moveBots(), BOT_MS);
+      }
       this.updateReadout();
       this.draw();
     } catch (error) {
@@ -332,9 +358,72 @@ export class PalataWalkComponent {
   }
 
   private listen(): void {
+    if (this.tv) {
+      return;
+    }
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', this.onBlur);
+  }
+
+  private spawnBots(startX: number, startY: number): void {
+    const offsets = [
+      [0, 0],
+      [2, 0],
+      [0, 2],
+      [-2, 0],
+    ];
+    this.bots = TEAMS.map((team, index) => {
+      const [dx, dy] = offsets[index % offsets.length];
+      const cell = this.nearestWalkable(startX + dx, startY + dy) ?? { x: startX, y: startY };
+      return { x: cell.x, y: cell.y, color: team.color };
+    });
+  }
+
+  private moveBots(): void {
+    if (!this.grid.length) {
+      return;
+    }
+    for (const bot of this.bots) {
+      const options = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].filter(([dx, dy]) => this.isWalkable(bot.x + dx, bot.y + dy));
+      if (options.length === 0) {
+        continue;
+      }
+      const [dx, dy] = options[Math.floor(Math.random() * options.length)];
+      bot.x += dx;
+      bot.y += dy;
+      if (Math.random() < COIN_CHANCE) {
+        this.coins.add(`${bot.x},${bot.y}`);
+      }
+    }
+    this.updateReadout();
+    this.draw();
+  }
+
+  private isWalkable(x: number, y: number): boolean {
+    const row = this.grid[y];
+    return Boolean(row && WALKABLE.has(row[x]));
+  }
+
+  private nearestWalkable(x: number, y: number): { x: number; y: number } | null {
+    for (let radius = 0; radius <= 4; radius += 1) {
+      for (let dy = -radius; dy <= radius; dy += 1) {
+        for (let dx = -radius; dx <= radius; dx += 1) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) {
+            continue;
+          }
+          if (this.isWalkable(x + dx, y + dy)) {
+            return { x: x + dx, y: y + dy };
+          }
+        }
+      }
+    }
+    return null;
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -405,6 +494,19 @@ export class PalataWalkComponent {
     }
     context.imageSmoothingEnabled = false;
     context.drawImage(this.mapImage, 0, 0, canvas.width, canvas.height);
+    if (this.tv) {
+      // Monete già raccolte: pallino mustard con anello scuro.
+      for (const key of this.coins) {
+        const [x, y] = key.split(',').map(Number);
+        this.dot(context, x * TILE + 8, y * TILE + 8, 5, '#15150f');
+        this.dot(context, x * TILE + 8, y * TILE + 8, 3.5, '#ffc53d');
+      }
+      for (const bot of this.bots) {
+        this.dot(context, bot.x * TILE + 8, bot.y * TILE + 8, 7, '#15150f');
+        this.dot(context, bot.x * TILE + 8, bot.y * TILE + 8, 5, bot.color);
+      }
+      return;
+    }
     const frame = DIR_ROW[this.dir] * 2 + this.frame;
     context.drawImage(
       this.spriteImage,
@@ -419,7 +521,26 @@ export class PalataWalkComponent {
     );
   }
 
+  private dot(
+    context: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    radius: number,
+    color: string,
+  ): void {
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+
   private updateReadout(): void {
+    if (this.tv) {
+      this.readout.set(
+        `${this.bots.length} squadre in campo · ${this.coins.size} monete raccolte · ${this.walkableCells} celle camminabili`,
+      );
+      return;
+    }
     this.readout.set(
       `cella ${this.cell.x},${this.cell.y} · direzione ${DIR_LABEL[this.dir]} · ${this.walkableCells} celle camminabili`,
     );

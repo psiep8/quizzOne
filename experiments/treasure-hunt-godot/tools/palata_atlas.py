@@ -2,8 +2,8 @@
 """Original 16x16 pixel atlas for the Palata treasure-hunt map.
 
 Everything here is hand-placed on a 16x16 grid: no sprite, tile, palette or
-name comes from an existing game. The atlas uses a single green ramp of four
-tones, so the material is read through pattern and tone rather than hue.
+name comes from an existing game. I colori seguono quello che si vede dalla
+satellite: prato verde, strade beige, tetti in cotto, bosco scuro, acqua blu.
 
 Layout (one row, 16 px per cell):
 
@@ -19,8 +19,19 @@ from PIL import Image
 
 TILE_SIZE = 16
 
-# One monochrome green ramp: deep ink, shade, mid, light.
+# Tinte di servizio per cartelli e attribuzione: lastra scura, testo chiaro.
 TONES = ("#0b2416", "#17492a", "#2f7a43", "#9ecf86")
+
+# Quattro tinte per tile, indicizzate dai digit 0-3 nelle maschere qui sotto.
+PALETTES = {
+    "R": ("#8f8368", "#c4b795", "#b4a684", "#d7cbb0"),  # strada: bordo, lastra, linea, fondo
+    "B": ("#b5563b", "#7e3524", "#d4744f", "#e2a07c"),  # tetto in cotto
+    "G": ("#4f7f36", "#5d9540", "#7cb356", "#a9d97a"),  # prato
+    "W": ("#2a5c86", "#356d9b", "#4a83b4", "#6ba8d6"),  # acqua
+    ".": ("#5f7440", "#93a763", "#a7b874", "#b9c98a"),  # campi
+    "T": ("#4b3622", "#2f6b3c", "#42925a", "#79c07f"),  # albero: tronco, chioma
+    "P": ("#7a6f52", "#8f8261", "#b6a98c", "#d9cdb1"),  # piazza/panca in pietra
+}
 
 TILE_ORDER = ("R", "B", "G", "W", ".", "T", "P")
 TILE_INDEX = {code: index for index, code in enumerate(TILE_ORDER)}
@@ -34,17 +45,16 @@ def _ground(fill: str, overlay: dict[tuple[int, int], str]) -> list[str]:
 
 
 def _road() -> list[str]:
-    """Paving slabs with a dashed centre line, so a chain of cells reads as a street."""
+    """Lastre beige con giunti appena accennati: la strada resta piatta."""
     overlay = {}
     for x in range(TILE_SIZE):
         overlay[(x, 0)] = "2"
-        overlay[(x, 8)] = "2"
-    for y in range(2, 6):
-        overlay[(7, y)] = "2"
-        overlay[(8, y)] = "2"
-    for y in range(10, 14):
-        overlay[(7, y)] = "2"
-        overlay[(8, y)] = "2"
+        overlay[(x, TILE_SIZE - 1)] = "1"
+    for y in range(TILE_SIZE):
+        overlay[(0, y)] = "2"
+        overlay[(TILE_SIZE - 1, y)] = "1"
+    overlay[(7, 7)] = "2"
+    overlay[(8, 8)] = "1"
     return _ground("3", overlay)
 
 
@@ -154,9 +164,12 @@ def build_atlas() -> Image.Image:
     """Return the atlas as RGBA, one tile per column."""
     check_patterns()
     atlas = Image.new("RGBA", (TILE_SIZE * len(TILE_ORDER), TILE_SIZE), (0, 0, 0, 0))
-    colours = [tuple(int(tone[index : index + 2], 16) for index in (1, 3, 5)) + (255,) for tone in TONES]
     for column, code in enumerate(TILE_ORDER):
         rows = PATTERNS[code]
+        colours = [
+            tuple(int(tone[index : index + 2], 16) for index in (1, 3, 5)) + (255,)
+            for tone in PALETTES[code]
+        ]
         for y, row in enumerate(rows):
             for x, char in enumerate(row):
                 if char == ".":

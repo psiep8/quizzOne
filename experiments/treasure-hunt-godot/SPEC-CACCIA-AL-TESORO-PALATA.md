@@ -19,7 +19,7 @@ raccogliere gruzzoli: vince chi ne prende di più entro la fine del bonus.
 
 | # | Domanda | Stato |
 |---|---|---|
-| G1 | Cosa si vede in TV | omini sempre; gruzzoli da decidere (proposta: compaiono quando una squadra è vicina, per non svelare la mappa) |
+| G1 | Cosa si vede in TV | **deciso**: solo la mappa, i puntini delle squadre che si muovono e i pallini dei posti dove sono state raccolte le monete. Nessun comando sulla TV. |
 | G2 | Partenza | proposta: tutti sulla piazza, stessa cella, nessuna collisione fra squadre |
 | G3 | Come si prende un gruzzolo | **deciso**: camminando sulla sua cella |
 | G4 | Quanti e quanto valgono | **aperto**: numero, valore, eventuale bonus |
@@ -48,7 +48,9 @@ storico, non sono la strada scelta.
 3. **Omino 16×16** originale, 4 direzioni × 2 frame di cammino, contorno scuro
    per leggersi anche sulle strade chiare (`palata-characters.png`).
 4. **Pre-render**: `palata-map.png` (1280×720), `@2x` (2560×1440) e
-   `palata-grid.json` (celle camminabili, partenza, celle dei luoghi). Sulla
+   `palata-grid.json` (celle camminabili, partenza, celle dei luoghi). I colori
+   seguono la satellite (prato, campi, strade beige, tetti in cotto, bosco) e la
+   mappa è **ruotata di 180°** (`--rotate 180`). Sulla
    mappa compaiono pin ed etichette dei luoghi rilevanti: partenza, Santa Maria
    La Nova, San Rocco, piazza San Rocco, municipio, bar.
 5. **Luoghi** in `data/pois.json` (id, nome, coordinate), separato dall'OSM.

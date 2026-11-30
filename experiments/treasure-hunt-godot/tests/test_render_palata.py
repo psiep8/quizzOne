@@ -91,6 +91,17 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(len(boxes), 2)
         self.assertNotEqual(boxes[0], boxes[1])
 
+    def test_rotate_180_flips_grid_and_cells(self):
+        data = mini_grid()
+        before = list(data["grid"])
+        data["pois"] = [{"id": "x", "name": "X", "cell": [1, 0]}]
+        data["start"] = {"id": "s", "name": "S", "cell": [0, 1]}
+        render_palata.rotate_180(data)
+        self.assertEqual(data["grid"], [row[::-1] for row in reversed(before)])
+        self.assertEqual(data["pois"][0]["cell"], [18, 11])
+        self.assertEqual(data["start"]["cell"], [19, 10])
+        self.assertEqual(data["rotation_deg"], 180)
+
     def test_geojson_pipeline_yields_80x45_tiles_of_16_px(self):
         payload = {
             "type": "FeatureCollection",

@@ -278,6 +278,24 @@ def build_grid(
     )
 
 
+def rotate_180(data: dict[str, Any]) -> None:
+    """Ruota mappa e celle di 180°: la TV guarda Palata dall'altro lato."""
+    width = data["grid_width"]
+    height = data["grid_height"]
+    data["grid"] = [row[::-1] for row in reversed(data["grid"])]
+
+    def flip(cell: list[int] | tuple[int, int]) -> list[int]:
+        return [width - 1 - cell[0], height - 1 - cell[1]]
+
+    if data.get("start"):
+        data["start"]["cell"] = flip(data["start"]["cell"])
+    for poi in data.get("pois") or []:
+        poi["cell"] = flip(poi["cell"])
+        if "requested_cell" in poi:
+            poi["requested_cell"] = flip(poi["requested_cell"])
+    data["rotation_deg"] = 180
+
+
 def _count(grid: list[str]) -> dict[str, int]:
     totals = {code: 0 for code in TILE_ORDER}
     for row in grid:
@@ -309,6 +327,13 @@ def main(argv: list[str] | None = None) -> int:
         "--compare",
         action="store_true",
         help="Genera anche le tre immagini 4/8/16 m/tile",
+    )
+    parser.add_argument(
+        "--rotate",
+        type=int,
+        choices=(0, 180),
+        default=180,
+        help="Rotazione della mappa in gradi (default 180: TV dall'altro lato)",
     )
     parser.add_argument("--attribution", default=DEFAULT_ATTRIBUTION)
     args = parser.parse_args(argv)
@@ -357,6 +382,9 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"Partenza {start['name']!r} non su una cella camminabile.")
         data["start"] = {"id": start["id"], "name": start["name"], "cell": list(snapped_start)}
         data["pois"] = resolve_pois(data, pois_file["pois"], snapped_start)
+
+    if args.rotate:
+        rotate_180(data)
 
     counts = _count(data["grid"])
     banner = f"PALATA · {args.meters_per_tile:g} m/tile · {width}x{height}"

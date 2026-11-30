@@ -260,6 +260,11 @@ class OSMToGridTests(unittest.TestCase):
                     stack.append(neighbour)
         self.assertEqual(seen, cells)
 
+    def test_wood_and_pitch_are_tiles_of_their_own(self):
+        self.assertEqual(osm_to_grid.classify({"natural": "wood"}), "T")
+        self.assertEqual(osm_to_grid.classify({"leisure": "pitch"}), "G")
+        self.assertEqual(osm_to_grid.classify({"landuse": "forest"}), "T")
+
     def test_area_yes_highway_fills_the_square_instead_of_a_ring(self):
         square = osm_to_grid.Feature(
             "Polygon",
