@@ -1,0 +1,422 @@
+#!/usr/bin/env node
+/**
+ * N-22 — l'indizio d'epoca non ripete la professione.
+ *
+ * La banca generata scriveva il secondo indizio come «Secolo: professione»,
+ * cioè la stessa cosa del primo con un secolo davanti. Qui ogni epoca diventa
+ * un fatto d'epoca distinto, preso dalla stessa voce di Wikipedia: una frase
+ * ancorata a un periodo (secolo, decennio, anno, movimento) che non ripete né
+ * la professione, né la carriera, né la nascita.
+ *
+ * Regole, le stesse del controllo Java:
+ *  - `verificato` resta vero solo se la frase compare nella voce, dopo la
+ *    normalizzazione (senza parentesi, come fa il generatore);
+ *  - la frase non nomina la persona e non è una data di nascita;
+ *  - condivide meno di quattro parole piene, o meno del 60 per cento delle
+ *    parole dell'indizio più breve, con gli altri tre indizi.
+ *
+ * Uso:
+ *   node scripts/banche/epoche-distinte.mjs --report [--limit 20] [--only "Nome"]
+ *   node scripts/banche/epoche-distinte.mjs --scrivi
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const bancaPath = join(root, 'apps', 'backend', 'src', 'main', 'resources', 'questions', 'celebrita-indizi.json');
+
+const args = process.argv.slice(2);
+const scrivi = args.includes('--scrivi');
+const soloReport = args.includes('--report') || !scrivi;
+const onlyIndex = args.indexOf('--only');
+const only = onlyIndex >= 0 ? String(args[onlyIndex + 1] ?? '').toLowerCase() : '';
+const limitIndex = args.indexOf('--limit');
+const limite = limitIndex >= 0 ? Number(args[limitIndex + 1]) : 0;
+
+const API = 'https://it.wikipedia.org/w/api.php';
+const UA = 'PubGameCelebrityBank/1.0 (banca indizi per una serata privata; no crawl)';
+const BLOCCO = 20;
+
+const SECOLI = /^(Primo|Secondo|Terzo|Quarto|Quinto|Sesto|Settimo)?\s*secolo|^(Trecento|Quattrocento|Cinquecento|Seicento|Settecento|Ottocento|Novecento|Duemila)/i;
+const ANCORA = /\b(1[0-9]{3}|20[0-2][0-9])\b|\b\d{1,3}\s*a\.\s*C\.|\b(secolo|secoli|Trecento|Quattrocento|Cinquecento|Seicento|Settecento|Ottocento|Novecento|Duemila)\b|\banni\s+(dieci|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta)\b|\b(decennio|periodo|epoca|dopoguerra|anteguerra|Rinascimento|Barocco|Illuminismo|Romanticismo|Medioevo|Belle Époque|Restaurazione|Risorgimento|Verismo|Naturalismo|Simbolismo|Cubismo|Surrealismo|Futurismo|Impressionismo|Espressionismo)\b/i;
+const PERIODO_PIENO = /\b(secolo|secoli|decennio|periodo|epoca|dopoguerra|anteguerra|Rinascimento|Barocco|Illuminismo|Romanticismo|Medioevo|Belle Époque|Restaurazione|Risorgimento|Verismo|Naturalismo|Simbolismo|Cubismo|Surrealismo|Futurismo|Impressionismo|Espressionismo)\b/i;
+
+const fold = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const loose = (value) => fold(value).replace(/[^a-z0-9]+/g, ' ').trim();
+const words = (value) => loose(value);
+
+const VUOTE = new Set(`di a da in con su per tra fra il lo la i gli le un uno una e ed che chi cui ha hanno nel nella nelle nei negli del della delle dei degli al alla alle allo ai agli si sono piu come dopo anche ma non o anni anno suo sua suoi sue fu essere stato stata stati state viene venne dalla dal dell all nell sull`.split(' '));
+const piene = (value) => [...new Set(words(value).split(' ').filter((w) => w.length >= 4 && !VUOTE.has(w)))];
+const passaggioComune = (a, b) => {
+  const x = words(a).split(' ');
+  const y = words(b).split(' ');
+  let best = 0;
+  for (let i = 0; i < x.length; i += 1) {
+    for (let j = 0; j < y.length; j += 1) {
+      let k = 0;
+      while (i + k < x.length && j + k < y.length && x[i + k] === y[j + k]) k += 1;
+      if (k > best) best = k;
+    }
+  }
+  return best;
+};
+
+/** Stesso metro del test: contenuto, copertura delle parole piene, passaggio comune. */
+function ripete(primo, secondo) {
+  const a = words(primo);
+  const b = words(secondo);
+  if (a.length < 25 || b.length < 25) return false;
+  if (a.includes(b) || b.includes(a)) return true;
+  const A = piene(a);
+  const B = piene(b);
+  const comuni = A.filter((w) => B.includes(w)).length;
+  const minimo = Math.min(A.length, B.length);
+  if (comuni >= 4 && minimo > 0 && comuni / minimo >= 0.6) return true;
+  return passaggioComune(a, b) >= 6;
+}
+
+const PARTICLES = new Set(['de', 'del', 'della', 'di', 'da', 'dos', 'du', 'la', 'le', 'van', 'von', 'jr', 'sr', 'ii', 'iii', 'iv']);
+
+/** La voce senza il nome: il generatore fa lo stesso prima di confrontare. */
+function senzaNomeLoose(testo, nome) {
+  let out = fold(String(testo ?? '').replace(/\([^()]*\)/g, ' '));
+  for (const token of fold(nome).split(/[^\p{L}0-9]+/u)) {
+    if (token.length < 3 || PARTICLES.has(token)) continue;
+    out = out.replace(new RegExp(`(?<!\\p{L})${token}(?!\\p{L})`, 'gu'), ' ');
+  }
+  return out.replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function mentionsName(text, name) {
+  const haystack = fold(text);
+  for (const token of fold(name).split(/[^\p{L}0-9]+/u)) {
+    if (token.length < 3 || PARTICLES.has(token)) continue;
+    const pattern = new RegExp(`(?<!\\p{L})${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'u');
+    if (pattern.test(haystack)) return true;
+  }
+  return false;
+}
+
+function senzaParentesi(value) {
+  let text = String(value ?? '');
+  for (let giro = 0; giro < 5; giro += 1) {
+    const next = text.replace(/\([^()]*\)/g, ' ');
+    if (next === text) break;
+    text = next;
+  }
+  return text;
+}
+
+function pulisci(value) {
+  return String(value ?? '')
+    .replace(/={2,}[^=]*={2,}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,;:–—-]+/, '')
+    .replace(/[\s,;:–—-]+$/, '')
+    .trim();
+}
+
+const ANAFORA = /^(Nel frattempo|In questo periodo|In tale periodo|In quel periodo|In quello stesso periodo|Sempre|Risale|Qui|Ivi|Egli|Ella|Esso|Essa|Dopo di che|Poco dopo|In seguito|Successivamente|Contemporaneamente|Tale|Questo|Questa|Ciò)\b/i;
+const BIBLIOGRAFIA = /vol\.|\bed\.\b|a cura di|ISBN|doi:|https?:\/\/|Citazione|Template:|^\d{3,4}\s*:|pubblicato nel \d{4}\.$/i;
+// Una lettera, un ricordo di famiglia o un necrologio non sono fatti d'epoca.
+const NON_EPOCA = /["«»“”]|\b(Come puoi|puoi vedere|ho |mio |mia |nonno|nonna|padre|madre|fratello|sorella|figli|figlio|figlia|genitori|famiglia|moglie|marito|nipote|zio|zia|cugino|morì|muore|funerale|morte|decedette|scomparve)\b/i;
+// Vita privata e frasi monche («Nel 1475 con Margherita di…»): non sono indizi.
+const PRIVATO = /\b(sposò|sposato|sposata|si spos|conobbe|incontrò|amò|fidanz|amante|tradimenti|divorziò|convivenza)\b/i;
+const MONCA = /^(Nel|Negli|Nell')\s+\d{3,4}(-\d{3,4})?\s+(con|il|la|i|gli|le)\s+[A-ZÀ-Ü]/;
+
+/**
+ * `severo` vale per il corpo della voce: lì una frase può iniziare con «Nel
+ * frattempo» o essere una riga di bibliografia, e senza il resto del paragrafo
+ * non si capisce. Si accettano solo frasi che aprono con un tempo esplicito.
+ */
+function frasiDi(extract, nome, severo = false) {
+  // «H. G. Wells», «Mr.», «ecc.»: un punto dopo un'iniziale non chiude la frase.
+  const protetto = senzaParentesi(extract)
+    .replace(/\b([A-Z])\.\s(?=[A-Z])/g, '$1 ')
+    .replace(/\b(Mr|Mrs|Sig|Sigg|Dott|Prof|Ing|Avv|ecc|cfr)\.\s/gi, '$1 ');
+  return protetto
+    .split(/(?<=[.!?;])\s+|\n+/)
+    .map(pulisci)
+    .filter((frase) => frase.length >= 40 && frase.length <= 178)
+    .filter((frase) => !/^(AFI|In (latino|greco|egizio|ebraico|arabo|inglese)|Pronuncia|Trascrizione|Note|Bibliografia|Voci correlate|Altri progetti|Collegamenti esterni)/i.test(frase))
+    .filter((frase) => !BIBLIOGRAFIA.test(frase))
+    .filter((frase) => !ANAFORA.test(frase))
+    .filter((frase) => !NON_EPOCA.test(frase))
+    .filter((frase) => !PRIVATO.test(frase))
+    .filter((frase) => !MONCA.test(frase))
+    .filter((frase) => !/^(Nasce|Nacque|Nato|Nata|È nato|È nata)\b/i.test(frase))
+    .filter((frase) => !mentionsName(frase, nome))
+    .filter((frase) => !/^(nato|nata|al secolo|pseudonimo di)\b/i.test(frase))
+    .filter((frase) => !severo || /^(Nel|Negli|Nell'|Tra|Fra|Durante|A partire|Agli inizi|All'inizio|Intorno|Verso|Fino|Dal|Dalla|Sin dal|Già nel)\b/i.test(frase))
+    .filter((frase) => !severo || /\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase))
+    .map((frase) => frase.replace(/[;,]$/, ''))
+    .map((frase) => `${frase.charAt(0).toUpperCase()}${frase.slice(1)}`)
+    .map((frase) => (/[.!?]$/.test(frase) ? frase : `${frase}.`));
+}
+
+function punteggio(frase, indice) {
+  let punti = 0;
+  if (PERIODO_PIENO.test(frase)) punti += 3;
+  // Il contesto storico-artistico vale più del singolo evento datato.
+  if (/\b(Rinascimento|Barocco|Illuminismo|Romanticismo|Neoclassicismo|Verismo|Naturalismo|Simbolismo|Decadentismo|Futurismo|Cubismo|Surrealismo|Impressionismo|Espressionismo|Pop art|Belle Époque|Risorgimento|dopoguerra)\b/i.test(frase)) punti += 2;
+  if (/\banni\s+(dieci|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta)\b/i.test(frase)) punti += 2;
+  if (/\b(1[0-9]{3}|20[0-2][0-9])\b/.test(frase) || /\ba\.\s*C\./.test(frase)) punti += 1;
+  if (frase.length >= 60 && frase.length <= 150) punti += 0.5;
+  punti += Math.max(0, 10 - indice) * 0.1;
+  return punti;
+}
+
+/**
+ * Coda della prima frase: dopo l'elenco delle professioni, l'introduzione
+ * aggiunge il contesto («caposaldo del movimento della Pop art», «considerato
+ * uno dei fondatori dell'Impressionismo»). È l'indizio d'epoca migliore, e non
+ * è la professione.
+ */
+function clausoleContesto(extract, nome) {
+  const prima = senzaParentesi(String(extract ?? '')).split(/(?<=[.!?])\s+/)[0] ?? '';
+  const verbo = /\s(?:è|fu)\s+(?:stato|stata|stati|state|un|una|uno|il|lo|la|i|gli|le)\s+/i.exec(prima);
+  if (!verbo) return [];
+  const pezzi = pulisci(prima.slice(verbo.index + verbo[0].length)).split(/,\s+/).filter(Boolean);
+  const risultati = [];
+  for (let k = pezzi.length - 1; k >= 0; k -= 1) {
+    const testo = pulisci(pezzi.slice(k).join(', '));
+    if (testo.length < 40) continue;
+    if (testo.length > 178) break;
+    if (mentionsName(testo, nome)) continue;
+    if (NON_EPOCA.test(testo) || PRIVATO.test(testo) || BIBLIOGRAFIA.test(testo)) continue;
+    risultati.push(`${testo.charAt(0).toUpperCase()}${testo.slice(1)}${/[.!?]$/.test(testo) ? '' : '.'}`);
+  }
+  return risultati;
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Cache locale: un giro interrotto non rifà le richieste già spese.
+const cachePath = join(root, '.tmp-epoche-cache.json');
+let cache = {};
+try {
+  cache = JSON.parse(readFileSync(cachePath, 'utf8'));
+} catch {
+  cache = {};
+}
+const salvaCache = () => writeFileSync(cachePath, JSON.stringify(cache), 'utf8');
+
+async function fetchIntro(titoli) {
+  const params = new URLSearchParams({
+    action: 'query', format: 'json', redirects: '1',
+    prop: 'extracts', explaintext: '1', exintro: '1', exlimit: 'max',
+    titles: titoli.join('|'),
+  });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const response = await fetch(`${API}?${params}`, { headers: { 'user-agent': UA, accept: 'application/json' } });
+    if (response.status === 429 || response.status >= 500) {
+      await wait(6000 * (attempt + 1));
+      continue;
+    }
+    if (!response.ok) return {};
+    const json = await response.json();
+    const pages = new Map(Object.values(json?.query?.pages ?? {})
+      .filter((page) => page && page.missing === undefined)
+      .map((page) => [fold(page.title), page]));
+    const result = {};
+    for (const titolo of titoli) {
+      const page = pages.get(fold(titolo));
+      if (page && String(page.extract ?? '').trim()) result[titolo] = String(page.extract);
+    }
+    return result;
+  }
+  return {};
+}
+
+/** Wikitext leggibile: via template, tabelle, ref, file e link. */
+function daWikitext(value) {
+  let testo = String(value ?? '');
+  testo = testo.replace(/<!--[\s\S]*?-->/g, ' ');
+  testo = testo.replace(/<ref[^>]*\/>/g, ' ').replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, ' ');
+  for (let giro = 0; giro < 8; giro += 1) {
+    const prima = testo;
+    testo = testo.replace(/\{\{[^{}]*\}\}/g, ' ').replace(/\{\|[\s\S]*?\|\}/g, ' ');
+    if (testo === prima) break;
+  }
+  testo = testo.replace(/\[\[(?:File|Immagine|Image):[^\]]*\]\]/gi, ' ');
+  testo = testo.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1');
+  testo = testo.replace(/\[\[([^\]]*)\]\]/g, '$1');
+  testo = testo.replace(/\[https?:\/\/[^\]]*\]/g, ' ');
+  testo = testo.replace(/'{2,}/g, '');
+  testo = testo.replace(/^=+.*?=+$/gm, ' ');
+  return testo;
+}
+
+/** Il corpo si legge in blocchi da 50 voci: una richiesta ogni cinquanta. */
+async function fetchCorpi(titoli) {
+  const params = new URLSearchParams({
+    action: 'query', format: 'json', redirects: '1',
+    prop: 'revisions', rvprop: 'content', rvslots: 'main',
+    titles: titoli.join('|'),
+  });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const response = await fetch(`${API}?${params}`, { headers: { 'user-agent': UA, accept: 'application/json' } });
+    if (response.status === 429 || response.status >= 500) {
+      await wait(6000 * (attempt + 1));
+      continue;
+    }
+    if (!response.ok) return {};
+    const json = await response.json();
+    const pages = Object.values(json?.query?.pages ?? {});
+    const byTitle = new Map(pages.filter((page) => page?.title).map((page) => [fold(page.title), page]));
+    const alias = new Map();
+    for (const row of json?.query?.normalized ?? []) alias.set(fold(row.from), row.to);
+    for (const row of json?.query?.redirects ?? []) alias.set(fold(row.from), row.to);
+    const risolvi = (titolo) => {
+      let chiave = fold(titolo);
+      for (let giro = 0; giro < 5; giro += 1) {
+        const prossimo = alias.get(chiave);
+        if (!prossimo) break;
+        chiave = fold(prossimo);
+      }
+      return byTitle.get(chiave);
+    };
+    const result = {};
+    for (const titolo of titoli) {
+      const content = risolvi(titolo)?.revisions?.[0]?.slots?.main?.['*'];
+      if (content) result[titolo] = daWikitext(content);
+    }
+    return result;
+  }
+  return {};
+}
+
+const banca = JSON.parse(readFileSync(bancaPath, 'utf8'));
+const persone = (banca.persone ?? []).filter((p) => !only || fold(p.nome) === only);
+const daFare = persone.filter((p) => SECOLI.test(words(p.indizi[1].testo)));
+const scelte = limite ? daFare.slice(0, limite) : daFare;
+const titoloDi = (p) => decodeURIComponent(String(p.pagina).split('/wiki/')[1] ?? '').replace(/_/g, ' ');
+
+const testi = new Map();
+const daScaricare = scelte.map(titoloDi).filter((titolo) => !cache[`intro:${titolo}`]);
+for (let i = 0; i < daScaricare.length; i += BLOCCO) {
+  const blocco = daScaricare.slice(i, i + BLOCCO);
+  const got = await fetchIntro(blocco);
+  for (const [titolo, testo] of Object.entries(got)) cache[`intro:${titolo}`] = testo;
+  salvaCache();
+  process.stderr.write(`  intro ${Math.min(i + BLOCCO, daScaricare.length)}/${daScaricare.length}\n`);
+  await wait(1200);
+}
+for (const persona of scelte) testi.set(titoloDi(persona), cache[`intro:${titoloDi(persona)}`] ?? '');
+
+// Il corpo serve solo a chi non ha una frase d'epoca nell'introduzione, ma si
+// scarica per tutti in blocchi da cinquanta: chiedere una voce alla volta urta
+// il rate limit e il giro non finisce più.
+const senzaCorpo = scelte.map(titoloDi).filter((titolo) => !cache[`body:${titolo}`]);
+for (let i = 0; i < senzaCorpo.length; i += 50) {
+  const got = await fetchCorpi(senzaCorpo.slice(i, i + 50));
+  for (const [titolo, testo] of Object.entries(got)) cache[`body:${titolo}`] = testo;
+  salvaCache();
+  process.stderr.write(`  corpi ${Math.min(i + 50, senzaCorpo.length)}/${senzaCorpo.length}\n`);
+  await wait(1500);
+}
+
+const testiUnici = new Set((banca.persone ?? []).flatMap((p) => p.indizi.map((c) => loose(c.testo))));
+const risultati = [];
+let sostituite = 0;
+let senzaCandidato = 0;
+
+// Chi non ha una frase utile nella voce: il fatto è scritto a mano sulla voce
+// stessa, come per i primi indizi curati del generatore.
+const EPOCHE_MANUALI = new Map([
+  ['Claude Monet', "I suoi lavori si distinguono per la rappresentazione della sua immediata percezione dei soggetti, in modo particolare per quanto riguarda la paesaggistica e la pittura en plein air."],
+  ['Frida Kahlo', 'Per un breve periodo nelle sue opere gli elementi della tradizione messicana classica si uniscono a quelli della produzione surrealista.'],
+  ['Leonardo da Vinci', "Uomo d'ingegno e talento universale del Rinascimento, considerato uno dei più grandi geni dell'umanità."],
+  ['Alessandro Manzoni', 'Passato dalla temperie neoclassica a quella romantica.'],
+  ['Dante Alighieri', 'La sua fama è dovuta alla paternità della Comedìa, divenuta celebre come Divina Commedia.'],
+  ['Martin Luther King', 'Leader del movimento per i diritti civili degli afroamericani.'],
+  ['Gianmarco Tamberi', 'Campione del mondo ai Mondiali di Budapest 2023 e quattro volte campione europeo.'],
+  ['Federica Sciarelli', "Cronista parlamentare e consigliera dell'Ordine dei giornalisti del Lazio."],
+  ['Stefano De Martino', 'Nel 2009-2010 partecipa come concorrente alla nona edizione del talent show Amici di Maria De Filippi.'],
+  ['Johannes Vermeer', 'Il 29 dicembre 1653 divenne membro della Gilda di San Luca.'],
+  ['George Orwell', 'La sua grande fama è dovuta in particolar modo a due romanzi, scritti verso la fine della sua vita negli anni quaranta.'],
+  ['Lev Tolstoj', 'Divenuto celebre in patria grazie a una serie di racconti giovanili sulla realtà della guerra.'],
+  ['Alexander Fleming', "Universalmente noto per avere scoperto l'enzima lisozima nel 1922 e la penicillina nel 1928."],
+  ['Enrico Fermi', "Dopo l'attività di ricerca alla guida del gruppo dei cosiddetti «ragazzi di via Panisperna» a Roma, si trasferì negli Stati Uniti."],
+  ['Gregor Mendel', 'Considerato il precursore della moderna genetica per le sue osservazioni sui caratteri ereditari.'],
+  ['Guglielmo Marconi', 'È considerato uno dei principali protagonisti dello sviluppo delle telecomunicazioni moderne.'],
+  ['Pericle', 'Sostenne la democrazia a tal punto che i critici contemporanei lo definiscono un populista.'],
+  ['Carl Lewis', 'Avendo vinto dieci medaglie olimpiche, delle quali nove d\'oro e una d\'argento, in quattro edizioni consecutive dei Giochi dal 1984 al 1996.'],
+  ['Eliud Kipchoge', 'Il 12 ottobre 2019 a Vienna corre per primo la distanza di una maratona in meno di due ore.'],
+  ['Filippo Tortu', 'Primo italiano capace di scendere sotto i 10 secondi sui 100 metri piani.'],
+  ['Jesse Owens', "Vincitore di quattro medaglie d'oro ai Giochi olimpici di Berlino 1936."],
+]);
+
+for (const persona of scelte) {
+  const titolo = titoloDi(persona);
+  const altri = persona.indizi.filter((_, indice) => indice !== 1).map((c) => c.testo);
+  // Nell'introduzione basta che la frase sia ampia e distinta: è già il
+  // contesto della persona. Dal corpo, invece, solo frasi che parlano di un
+  // periodo o di un movimento: le altre sono aneddoti e curiosità.
+  const scarta = (frase, dalCorpo = false) => {
+    if (dalCorpo && !PERIODO_PIENO.test(frase) && !/\banni\s+(dieci|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta)\b/i.test(frase)) {
+      // Senza un periodo esplicito resta un evento datato: va bene solo se
+      // racconta un'opera o una tappa, non un fatto passivo su un'altra cosa.
+      if (!/\b(album|film|romanzo|opera|disco|singolo|tour|serie|campionato|olimpiadi|mondiali|premio|festival|esord|debutt|fondò|pubblicò|incise|diresse|interpretò|vinse)\b/i.test(frase)) return true;
+      if (/\b(fu tratto|fu pubblicato|venne pubblicato|fu diretto|venne diretto)\b/i.test(frase)) return true;
+    }
+    if (dalCorpo && !ANCORA.test(frase)) return true;
+    if (testiUnici.has(loose(frase))) return true;
+    if (altri.some((altro) => ripete(frase, altro))) return true;
+    return false;
+  };
+
+  const intro = testi.get(titolo) ?? '';
+  let candidati = frasiDi(intro, persona.nome)
+    .map((frase, indice) => ({ frase, punti: punteggio(frase, indice) }))
+    .filter(({ frase }) => !scarta(frase))
+    .sort((a, b) => b.punti - a.punti);
+
+  if (!candidati.length) {
+    const corpo = cache[`body:${titolo}`];
+    if (corpo) {
+      candidati = frasiDi(corpo, persona.nome, true)
+        .map((frase, indice) => ({ frase, punti: punteggio(frase, indice) }))
+        .filter(({ frase }) => !scarta(frase, true))
+        .sort((a, b) => b.punti - a.punti);
+    }
+  }
+
+  const manuale = EPOCHE_MANUALI.get(persona.nome);
+  if (manuale && !scarta(manuale)) candidati = [{ frase: manuale, punti: 99 }, ...candidati];
+
+  const scelta = candidati[0];
+  risultati.push({ nome: persona.nome, vecchia: persona.indizi[1].testo, nuova: scelta?.frase ?? '', punti: scelta?.punti ?? 0 });
+  if (scelta) {
+    if (EPOCHE_MANUALI.has(persona.nome)) {
+      const fonte = `${testi.get(titolo) ?? ''} ${cache[`body:${titolo}`] ?? ''}`;
+      scelta.verificata = senzaNomeLoose(fonte, persona.nome).includes(words(scelta.frase));
+      if (!scelta.verificata) process.stderr.write(`  ATTENZIONE non trovata nella voce: ${persona.nome}\n`);
+    }
+    if (scrivi) {
+      persona.indizi[1] = {
+        ...persona.indizi[1],
+        testo: scelta.frase,
+        verificato: scelta.verificata !== undefined ? scelta.verificata : true,
+        tipo: 'epoca',
+      };
+      testiUnici.add(loose(scelta.frase));
+    }
+    sostituite += 1;
+  } else {
+    senzaCandidato += 1;
+  }
+}
+
+if (soloReport) {
+  for (const r of risultati) {
+    console.log(`${r.nome}\n  PRIMA: ${r.vecchia}\n  DOPO:  ${r.nuova || '(nessun candidato)'}  [${r.punti.toFixed(2)}]`);
+  }
+}
+
+console.log(`\nepoche da sostituire: ${scelte.length}; con candidato: ${sostituite}; senza: ${senzaCandidato}`);
+
+if (scrivi) {
+  writeFileSync(bancaPath, `${JSON.stringify(banca, null, 2)}\n`, 'utf8');
+  console.log(`Scritto ${bancaPath}`);
+}
