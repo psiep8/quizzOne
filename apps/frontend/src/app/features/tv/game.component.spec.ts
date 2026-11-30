@@ -602,13 +602,18 @@ describe('GameComponent', () => {
     expect(component.bonusEntrance()).toBe('SETTE_E_MEZZO');
   });
 
-  it('la mano senza timer vale solo in simulazione', () => {
+  it('B3: la mano senza timer vale solo in simulazione, mai in produzione', () => {
     const tv = component as unknown as { manualHandFromSearch(search: string): boolean };
 
     expect(tv.manualHandFromSearch('?sim=1&mano=telefono')).toBe(true);
+    expect(tv.manualHandFromSearch('?mano=telefono&sim=1')).toBe(true);
     // Una TV vera non può restare con una mano che nessuno chiude.
     expect(tv.manualHandFromSearch('?mano=telefono')).toBe(false);
     expect(tv.manualHandFromSearch('?sim=1')).toBe(false);
+    expect(tv.manualHandFromSearch('?sim=0&mano=telefono')).toBe(false);
+    expect(tv.manualHandFromSearch('?sim=2&mano=telefono')).toBe(false);
+    expect(tv.manualHandFromSearch('?mano=TELEFONO&sim=1')).toBe(false);
+    expect(tv.manualHandFromSearch('?sim=1&mano=telefono&debug=1')).toBe(true);
     expect(tv.manualHandFromSearch('')).toBe(false);
   });
 
