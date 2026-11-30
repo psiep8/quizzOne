@@ -314,14 +314,6 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private readonly duplicateTab = signal(false);
   readonly inputBlocked = computed(() =>
     this.reliability.duplicateDisplay() || this.duplicateTab());
-  /**
-   * Input utilizzabili adesso: serve un round aperto dal server, nessuna pausa
-   * e una sola scheda attiva. Prima bastava «non in pausa»: a round chiuso i
-   * tasti restavano vivi fino al round successivo (N-05).
-   */
-  readonly inputReady = computed(() =>
-    !this.resyncing() && !this.paused() && !this.inputBlocked()
-    && this.roundActive() && !this.roundClosed() && !this.quizTimeUp());
   /** N-43 — perché l'input è chiuso: resta scritto con orario nel registro. */
   readonly inputBlockReason = computed(() => {
     if (this.resyncing()) return 'resyncing';
@@ -332,6 +324,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (this.quizTimeUp()) return 'time-up';
     return 'ready';
   });
+  /**
+   * Input utilizzabili adesso: un solo posto decide le condizioni, così la
+   * traccia N-43 e i tasti non possono dire cose diverse. Prima bastava «non
+   * in pausa»: a round chiuso i tasti restavano vivi fino al round successivo
+   * (N-05).
+   */
+  readonly inputReady = computed(() => this.inputBlockReason() === 'ready');
   private lastInputReason: string | null = null;
   /**
    * N-43 — ogni apertura e chiusura dell'input lascia una traccia datata con

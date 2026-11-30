@@ -245,9 +245,6 @@ import { CommonModule } from '@angular/common';
       from { opacity: 0; transform: translateY(6px) rotate(-1.4deg); }
       to { opacity: 1; transform: translateY(0) rotate(-1.4deg); }
     }
-    @media (max-width: 800px) {
-      .sr-ready { right: 8px; bottom: 8px; padding: 6px 9px; }
-    }
     @media (prefers-reduced-motion: reduce) {
       .sr-lane, .sr-ready { animation: none; }
     }
@@ -268,6 +265,7 @@ import { CommonModule } from '@angular/common';
     .sr-board.is-packed .sr-pct { font-size: clamp(.72rem, 1vw, .95rem); }
 
     @media (max-width: 800px) {
+      .sr-ready { right: 8px; bottom: 8px; padding: 6px 9px; }
       .sr-board-head, .sr-lane { grid-template-columns: 40px minmax(84px, 130px) 1fr 58px; }
       .sr-pos { width: 26px; height: 26px; font-size: .8rem; }
       .sr-board.is-packed .sr-lanes { grid-template-columns: 1fr; }

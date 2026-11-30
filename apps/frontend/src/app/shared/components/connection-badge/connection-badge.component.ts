@@ -19,9 +19,9 @@ export const RECONNECT_GRACE_MS = 2500;
   template: `
     <div
       class="conn-badge"
-      [class.online]="reliability.online() || !waitingForReconnect()"
-      [class.reconnecting]="!reliability.online() && waitingForReconnect() && ws.connectionState() !== 'offline'"
-      [class.offline]="!reliability.online() && waitingForReconnect() && ws.connectionState() === 'offline'"
+      [class.online]="!warning()"
+      [class.reconnecting]="warning() && ws.connectionState() !== 'offline'"
+      [class.offline]="warning() && ws.connectionState() === 'offline'"
       [attr.title]="detail()"
     >
       <span class="dot"></span>
@@ -103,6 +103,8 @@ export class ConnectionBadge {
    * cambiare l'etichetta per un fotogramma.
    */
   readonly waitingForReconnect = signal(false);
+  /** Un solo posto decide se lo stato preoccupato è visibile. */
+  readonly warning = computed(() => !this.reliability.online() && this.waitingForReconnect());
   private graceTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -123,7 +125,7 @@ export class ConnectionBadge {
 
   readonly label = computed(() => {
     if (this.reliability.syncing()) return 'Sincronizzo';
-    if (this.reliability.online() || !this.waitingForReconnect()) return this.role;
+    if (!this.warning()) return this.role;
     return this.ws.connectionState() === 'offline' ? 'Offline' : 'Riconnessione';
   });
 

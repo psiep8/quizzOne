@@ -1205,8 +1205,8 @@ restano aperti con la diagnostica richiesta.
 
 **Cosa c'è ora.** `DiagnosticLog` è un registro in memoria da 400 voci; ogni
 voce ha `HH:MM:SS.mmm`, area, codice, messaggio e stato. Si legge con
-`window.quizzOneDiag()` (anche `quizzOneDiag().stuckTickLoops()`), e con
-`?diag=1` ogni voce viene specchiata in console.
+`window.quizzOneDiag()`, e con `?diag=1` ogni voce viene specchiata in console.
+Le voci N-07b portano i loop bloccati nel campo `state.loops`.
 
 - **N-07b** — solo con `?audiodebug=1`, ogni 5 s: `tick` è legittimo solo con
   la classifica a schermo; `countdownTick`/`clock` solo con una domanda aperta e

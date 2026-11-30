@@ -696,6 +696,35 @@ test.describe('N-10: rullo categorie', () => {
   });
 });
 
+interface SpeedRushOverflow {
+  outsideBoard: number;
+  outsideViewport: boolean;
+}
+
+/** La griglia è entrata quando tabellone, corsie e targa sono a schermo. */
+async function expectSpeedRushGrid(tv: Page, size: number): Promise<void> {
+  await expect(tv.locator('.sr-board')).toBeVisible({ timeout: 30_000 });
+  await expect(tv.locator('.sr-lane')).toHaveCount(size, { timeout: 60_000 });
+  await expect(tv.locator('.sr-ready')).toBeVisible();
+  await expect(tv.locator('.sr-ready')).toContainText('AL VIA CON LA PRIMA RISPOSTA');
+}
+
+/** Una lettura sola del layout: corsie fuori dal tabellone e tabellone fuori schermo. */
+function speedRushOverflow(tv: Page): Promise<SpeedRushOverflow> {
+  return tv.evaluate(() => {
+    const board = document.querySelector('.sr-board')!.getBoundingClientRect();
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    return {
+      outsideBoard: [...document.querySelectorAll('.sr-lane')].filter((element) => {
+        const row = element.getBoundingClientRect();
+        return row.top < board.top - 1 || row.bottom > board.bottom + 1;
+      }).length,
+      outsideViewport: board.top < -1 || board.left < -1
+        || board.right > viewport.width + 1 || board.bottom > viewport.height + 1,
+    };
+  });
+}
+
 /**
  * N-33 — la griglia di Speed Rush a tutte le misure della sala.
  *
@@ -705,10 +734,15 @@ test.describe('N-10: rullo categorie', () => {
  * risposta, così non c'è una schermata vuota in attesa della gara.
  */
 test.describe('N-33: griglia Speed Rush a 4/8/10/14/20 squadre', () => {
+  // Il token TV basta per tutte le partite del gruppo: si apre una volta sola.
+  let token = '';
+  test.beforeAll(async ({ browser }) => {
+    token = await bootstrapToken(browser);
+  });
+
   for (const size of [4, 8, 10, 14, 20]) {
     test(`${size} corsie restano dentro il tabellone a 720p`, async ({ browser }) => {
       test.setTimeout(180_000);
-      const token = await bootstrapToken(browser);
       const gameId = await createGame(token);
       const context = await browser.newContext({ viewport: VIEWPORT });
       const tv = await context.newPage();
@@ -748,19 +782,9 @@ test.describe('N-33: griglia Speed Rush a 4/8/10/14/20 squadre', () => {
         component.showQuestion.set(true);
       }, size);
 
-      await expect(tv.locator('.sr-board')).toBeVisible({ timeout: 20_000 });
-      await expect(tv.locator('.sr-lane')).toHaveCount(size);
-      await expect(tv.locator('.sr-ready')).toBeVisible();
-      await expect(tv.locator('.sr-ready')).toContainText('AL VIA CON LA PRIMA RISPOSTA');
-
-      const overflow = await tv.evaluate(() => {
-        const board = document.querySelector('.sr-board')!.getBoundingClientRect();
-        return [...document.querySelectorAll('.sr-lane')].filter((element) => {
-          const row = element.getBoundingClientRect();
-          return row.top < board.top - 1 || row.bottom > board.bottom + 1;
-        }).length;
-      });
-      expect(overflow, `corsie fuori dal tabellone con ${size} squadre`).toBe(0);
+      await expectSpeedRushGrid(tv, size);
+      const { outsideBoard } = await speedRushOverflow(tv);
+      expect(outsideBoard, `corsie fuori dal tabellone con ${size} squadre`).toBe(0);
 
       await context.close().catch(() => undefined);
     });
@@ -768,7 +792,6 @@ test.describe('N-33: griglia Speed Rush a 4/8/10/14/20 squadre', () => {
 
   test('20 squadre vere: la griglia è già a schermo quando parte il round', async ({ browser }) => {
     test.setTimeout(900_000);
-    const token = await bootstrapToken(browser);
     const gameId = await createGame(token);
     const context = await browser.newContext({ viewport: VIEWPORT });
     const tv = await context.newPage();
@@ -802,26 +825,13 @@ test.describe('N-33: griglia Speed Rush a 4/8/10/14/20 squadre', () => {
       // l'ingresso di Speed Rush, non un'attesa vuota.
       await expect(tv.locator('.sr-board')).toBeVisible({ timeout: 30_000 });
       const entranceMs = Date.now() - startedAt;
-      await expect(tv.locator('.sr-lane')).toHaveCount(20, { timeout: 60_000 });
-      await expect(tv.locator('.sr-ready')).toBeVisible();
-      await expect(tv.locator('.sr-ready')).toContainText('AL VIA CON LA PRIMA RISPOSTA');
+      await expectSpeedRushGrid(tv, 20);
       await expect(tv.locator('.round-standby')).toHaveCount(0);
 
-      const overflow = await tv.evaluate(() => {
-        const board = document.querySelector('.sr-board')!.getBoundingClientRect();
-        const viewport = { width: window.innerWidth, height: window.innerHeight };
-        return {
-          outsideBoard: [...document.querySelectorAll('.sr-lane')].filter((element) => {
-            const row = element.getBoundingClientRect();
-            return row.top < board.top - 1 || row.bottom > board.bottom + 1;
-          }).length,
-          outsideViewport: board.top < -1 || board.left < -1
-            || board.right > viewport.width + 1 || board.bottom > viewport.height + 1,
-        };
-      });
-      console.log(`[SR20] griglia in ${entranceMs}ms, corsie fuori=${overflow.outsideBoard}`);
-      expect(overflow.outsideBoard, 'corsie fuori dal tabellone con 20 squadre vere').toBe(0);
-      expect(overflow.outsideViewport, 'tabellone fuori dallo schermo a 720p').toBe(false);
+      const { outsideBoard, outsideViewport } = await speedRushOverflow(tv);
+      console.log(`[SR20] griglia in ${entranceMs}ms, corsie fuori=${outsideBoard}`);
+      expect(outsideBoard, 'corsie fuori dal tabellone con 20 squadre vere').toBe(0);
+      expect(outsideViewport, 'tabellone fuori dallo schermo a 720p').toBe(false);
     } finally {
       await Promise.all([
         ...phones.map((phone) => phone.close().catch(() => undefined)),
