@@ -1,0 +1,171 @@
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+TOOLS = Path(__file__).parents[1] / "tools"
+DATA = Path(__file__).parents[1] / "godot" / "generated"
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, TOOLS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+osm_to_grid = _load("osm_to_grid")
+palata_atlas = _load("palata_atlas")
+render_palata = _load("render_palata")
+
+
+def mini_grid(width=20, height=12, meters=8.0):
+    """Two roads (one disconnected) in a 20x12 crop around Palata."""
+    bounds = osm_to_grid.bounds_for_grid(14.7854, 41.8905, width, height, meters)
+    rows = [["." for _ in range(width)] for _ in range(height)]
+    for x in range(2, 13):
+        rows[6][x] = "R"
+    for y in range(2, 10):
+        rows[y][10] = "R"
+    for x in range(16, 19):
+        rows[6][x] = "R"
+    for y in range(2, 5):
+        for x in range(4, 9):
+            rows[y][x] = "B"
+    return {
+        "bounds_wgs84": dict(zip(("west", "south", "east", "north"), bounds)),
+        "meters_per_tile": meters,
+        "tile_size_px": 16,
+        "grid_width": width,
+        "grid_height": height,
+        "grid": ["".join(row) for row in rows],
+    }
+
+
+class RenderTests(unittest.TestCase):
+    def test_render_is_1280x720_and_repeatable(self):
+        data = mini_grid(80, 45)
+        atlas = palata_atlas.build_atlas()
+        image = render_palata.render_map(data, atlas, 1, "test", "OSM")
+        self.assertEqual(image.size, (1280, 720))
+        self.assertEqual(
+            image.tobytes(),
+            render_palata.render_map(data, atlas, 1, "test", "OSM").tobytes(),
+        )
+        doubled = render_palata.render_map(data, atlas, 2, "test", "OSM")
+        self.assertEqual(doubled.size, (2560, 1440))
+
+    def test_geojson_pipeline_yields_80x45_tiles_of_16_px(self):
+        payload = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": {"highway": "residential"},
+                    "geometry": {
+                        "type": "LineString",
+                        "coordinates": [[14.7830, 41.8905], [14.7880, 41.8905]],
+                    },
+                },
+                {
+                    "type": "Feature",
+                    "properties": {"building": "yes"},
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [14.7850, 41.8906],
+                                [14.7854, 41.8906],
+                                [14.7854, 41.8909],
+                                [14.7850, 41.8909],
+                                [14.7850, 41.8906],
+                            ]
+                        ],
+                    },
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "center.geojson"
+            source.write_text(json.dumps(payload), encoding="utf-8")
+            features = osm_to_grid.read_geojson(source)
+
+        data = render_palata.build_grid(features, 8, (80, 45), (14.7854, 41.8905), "OSM")
+        self.assertEqual((data["grid_width"], data["grid_height"]), (80, 45))
+        self.assertTrue(all(len(row) == 80 for row in data["grid"]))
+        self.assertIn("R", "".join(data["grid"]))
+        self.assertIn("B", "".join(data["grid"]))
+        image = render_palata.render_map(data, palata_atlas.build_atlas())
+        self.assertEqual(image.size, (1280, 720))
+
+
+class PoiTests(unittest.TestCase):
+    def setUp(self):
+        self.data = mini_grid()
+        self.start = (10, 6)
+
+    def poi_at(self, cell, poi_id="poi"):
+        lon, lat = osm_to_grid.cell_to_lonlat(self.data, *cell)
+        return {"id": poi_id, "name": poi_id, "lat": lat, "lon": lon}
+
+    def test_poi_on_road_keeps_its_cell_and_is_reachable(self):
+        resolved = render_palata.resolve_pois(
+            self.data, [self.poi_at((10, 3))], self.start
+        )
+        self.assertEqual(resolved[0]["cell"], [10, 3])
+        self.assertEqual(resolved[0]["snap_tiles"], 0)
+
+    def test_poi_inside_a_building_snaps_to_the_nearest_street(self):
+        resolved = render_palata.resolve_pois(
+            self.data, [self.poi_at((6, 3))], self.start
+        )
+        self.assertEqual(resolved[0]["cell"], [6, 6])
+        self.assertEqual(resolved[0]["snap_tiles"], 3)
+
+    def test_poi_far_from_any_street_is_rejected(self):
+        with self.assertRaises(ValueError):
+            render_palata.resolve_pois(self.data, [self.poi_at((1, 0))], self.start)
+
+    def test_poi_on_a_disconnected_road_is_rejected(self):
+        with self.assertRaises(ValueError) as context:
+            render_palata.resolve_pois(self.data, [self.poi_at((17, 6))], self.start)
+        self.assertIn("non è raggiungibile", str(context.exception))
+
+    def test_start_must_be_walkable(self):
+        with self.assertRaises(ValueError):
+            render_palata.reachable_cells(self.data["grid"], (0, 0))
+
+
+@unittest.skipUnless(
+    (DATA / "palata.osm").exists(),
+    "estratto OSM locale assente (godot/generated/palata.osm)",
+)
+class RealPalataTests(unittest.TestCase):
+    def test_real_crop_is_80x45_with_roads_and_buildings_and_reachable_pois(self):
+        excluded = []
+        features = osm_to_grid.read_osm(DATA / "palata.osm", excluded)
+        data = render_palata.build_grid(
+            features, 8, (80, 45), render_palata.PALATA_CENTER, "OSM"
+        )
+        self.assertEqual((data["grid_width"], data["grid_height"]), (80, 45))
+        joined = "".join(data["grid"])
+        self.assertGreater(joined.count("R"), 50)
+        self.assertGreater(joined.count("B"), 50)
+
+        pois_file = json.loads((DATA / "pois.json").read_text(encoding="utf-8"))
+        start = osm_to_grid.lonlat_to_cell(
+            data, pois_file["start"]["lon"], pois_file["start"]["lat"]
+        )
+        start_cell = render_palata.nearest_walkable(data["grid"], start, 4)
+        self.assertIsNotNone(start_cell)
+        resolved = render_palata.resolve_pois(data, pois_file["pois"], start_cell)
+        self.assertEqual(len(resolved), 6)
+        for poi in resolved:
+            self.assertLessEqual(poi["snap_tiles"], 4, poi["id"])
+
+
+if __name__ == "__main__":
+    unittest.main()

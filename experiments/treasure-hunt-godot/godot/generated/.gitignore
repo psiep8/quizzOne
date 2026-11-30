@@ -1,3 +1,5 @@
 *.json
 *.osm
 *.geojson
+*.png
+*.html
