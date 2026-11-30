@@ -215,8 +215,9 @@ export class CacciaBonus implements OnInit {
     if (!cell || !this.isWalkable(cell[0], cell[1])) {
       return;
     }
+    // Il telefono manda celle da 4,5 m: sulla TV si disegna una cella ogni due.
     const next = new Map(this.positions());
-    next.set(name, [cell[0], cell[1]]);
+    next.set(name, [Math.floor(cell[0] / 2), Math.floor(cell[1] / 2)]);
     this.positions.set(next);
 
     if (status.type === 'COIN') {

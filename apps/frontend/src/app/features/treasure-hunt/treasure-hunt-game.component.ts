@@ -38,7 +38,6 @@ export interface TreasureHuntPlayer {
 const TV_CELL = 16;
 const STEP_MS_REMOTE = 200;
 /** Strada, prato e campo sportivo: sono le celle dove si cammina. */
-const WALKABLE = new Set(['R', 'G', 'P']);
 
 /** Remoto: telefono di traverso, celle da 32 px quante ne stanno nello schermo. */
 const REMOTE_COLS = 23;
@@ -49,6 +48,10 @@ const SPRITE_FRAME = 32;
 const SPRITE_SCALE = 1.45;
 /** Cordolo della strada: si vede dove il nastro non arriva, e la strada resta definita. */
 const ROAD_EDGE = '#8f8569';
+/** Metà larghezza del nastro: è anche il corridoio calpestabile della strada. */
+const ROAD_HALF = 0.65;
+/** Passo del personaggio, in celle: mezzo passo per volta, movimento continuo. */
+const STEP_CELLS = 0.5;
 
 const PHONE_TILE: Record<string, number> = {
   '.': 0,
@@ -771,7 +774,7 @@ export class TreasureHuntGame {
       this.walk(dx, dy) || (dx !== 0 && dy !== 0 && (this.walk(dx, 0) || this.walk(0, dy)));
     if (moved) {
       this.frame = this.frame === 0 ? 1 : 0;
-      this.moved.emit([this.cell.x, this.cell.y]);
+      this.moved.emit([Math.round(this.cell.x), Math.round(this.cell.y)]);
       this.checkCoin();
       this.updateReadout();
     }
@@ -779,20 +782,50 @@ export class TreasureHuntGame {
   }
 
   private walk(dx: number, dy: number): boolean {
-    const x = this.cell.x + dx;
-    const y = this.cell.y + dy;
-    const row = this.grid[y];
-    if (!row || !WALKABLE.has(row[x])) {
+    const x = this.cell.x + dx * STEP_CELLS;
+    const y = this.cell.y + dy * STEP_CELLS;
+    if (!this.canStand(x, y)) {
       return false;
     }
     this.cell = { x, y };
     return true;
   }
 
+  /**
+   * Dove si può stare: dentro il nastro delle strade (la stessa larghezza che
+   * si vede) oppure sul prato e sul campo. Così non ci si ferma su un bordo
+   * che sembrava strada, e non si cammina sui tetti.
+   */
+  private canStand(x: number, y: number): boolean {
+    // Tetti, acqua e alberi non si calpestano nemmeno sul filo del nastro.
+    const here = this.grid[Math.floor(y + 0.5)]?.[Math.floor(x + 0.5)];
+    if (here === 'B' || here === 'W' || here === 'T') {
+      return false;
+    }
+    const centreX = Math.round(x);
+    const centreY = Math.round(y);
+    for (let oy = -1; oy <= 1; oy += 1) {
+      for (let ox = -1; ox <= 1; ox += 1) {
+        if (this.grid[centreY + oy]?.[centreX + ox] !== 'R') {
+          continue;
+        }
+        const dx = x - (centreX + ox);
+        const dy = y - (centreY + oy);
+        if (dx * dx + dy * dy <= ROAD_HALF * ROAD_HALF) {
+          return true;
+        }
+      }
+    }
+    const code = this.grid[Math.floor(y + 0.5)]?.[Math.floor(x + 0.5)];
+    return code === 'G' || code === 'P';
+  }
+
   /** Una moneta della TV copre 2x2 celle del telefono: basta entrarci. */
   private checkCoin(): void {
-    const tvX = Math.floor(this.cell.x / PHONE_SCALE);
-    const tvY = Math.floor(this.cell.y / PHONE_SCALE);
+    const phoneX = Math.floor(this.cell.x + 0.5);
+    const phoneY = Math.floor(this.cell.y + 0.5);
+    const tvX = Math.floor(phoneX / PHONE_SCALE);
+    const tvY = Math.floor(phoneY / PHONE_SCALE);
     const key = `${tvX},${tvY}`;
     if (this.taken.has(key)) {
       return;
@@ -853,8 +886,10 @@ export class TreasureHuntGame {
     const linee = this.viewRows;
     const halfX = Math.floor(cols / 2);
     const halfY = Math.floor(linee / 2);
-    const cameraX = Math.min(Math.max(this.cell.x - halfX, 0), Math.max(0, columns - cols));
-    const cameraY = Math.min(Math.max(this.cell.y - halfY, 0), Math.max(0, rows - linee));
+    const playerX = Math.round(this.cell.x);
+    const playerY = Math.round(this.cell.y);
+    const cameraX = Math.min(Math.max(playerX - halfX, 0), Math.max(0, columns - cols));
+    const cameraY = Math.min(Math.max(playerY - halfY, 0), Math.max(0, rows - linee));
 
     for (let viewY = 0; viewY < linee; viewY += 1) {
       for (let viewX = 0; viewX < cols; viewX += 1) {
@@ -917,8 +952,8 @@ export class TreasureHuntGame {
     const row = spriteRow(this.choice(), this.teamIndex());
     const frame = DIR_ROW[this.dir] * 2 + this.frame;
     const size = Math.round(PAD_CELL * SPRITE_SCALE);
-    const originX = (this.cell.x - cameraX) * PAD_CELL + (PAD_CELL - size) / 2;
-    const originY = (this.cell.y - cameraY) * PAD_CELL + PAD_CELL - size + 6;
+    const originX = Math.round((this.cell.x - cameraX) * PAD_CELL + (PAD_CELL - size) / 2);
+    const originY = Math.round((this.cell.y - cameraY) * PAD_CELL + PAD_CELL - size + 6);
     context.drawImage(
       sprite,
       frame * SPRITE_FRAME,
@@ -1062,8 +1097,9 @@ export class TreasureHuntGame {
       const shiftY = (cameraY * PAD_CELL) % PAD_CELL;
       pattern.setTransform(new DOMMatrix([1, 0, 0, 1, -shiftX, -shiftY]));
     }
+    // Il lastricato è largo quanto il corridoio calpestabile (ROAD_HALF).
     context.strokeStyle = pattern ?? '#c4bba0';
-    context.lineWidth = PAD_CELL * 1.3;
+    context.lineWidth = PAD_CELL * ROAD_HALF * 2;
     context.stroke(path);
     context.restore();
   }
@@ -1141,6 +1177,8 @@ export class TreasureHuntGame {
   }
 
   private updateReadout(): void {
-    this.readout.set(`${DIR_LABEL[this.dir]} ${this.cell.x},${this.cell.y}`);
+    const x = Math.round(this.cell.x);
+    const y = Math.round(this.cell.y);
+    this.readout.set(`${DIR_LABEL[this.dir]} ${x},${y}`);
   }
 }
