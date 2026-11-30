@@ -757,3 +757,95 @@ MB). Resta dentro la **tappa 2** già approvata: nessuno sticker nuovo.
 **Test.** `node scripts/stickers/build.mjs --tappa 2` → 33 SVG e 33 PNG
 scritti, quattro PDF rigenerati, nessun errore. Controllo visivo sul PNG: due
 carte leggibili, la matta davanti.
+---
+
+# Giro del 30/11 — blocco C (Musica)
+
+## C — la struttura è misurata su 236 brani — **Verificata; resta una scelta**
+
+**Causa della voce «non dimostrata».** Il codice c'era (`MusicRoundService`), ma
+il registro non aveva mai misurato la banca: quante bande per tema, quanti
+artisti, quanti round completi senza ripetere un brano. Senza quei numeri un
+tema «scarso» si scopre in sala.
+
+**Misura.** `scripts/checks/musica-temi.mjs` legge
+`apps/backend/src/main/resources/questions/music-themes.json` con le stesse
+regole del servizio (10 temi, mix 2 hit + 2 medi + 1 difficile, artisti
+distinti, chiave brano = artista+titolo normalizzati) e simula tre serate da
+4 round.
+
+| Tema | Brani | hit | medio | difficile | artisti | max/artista | round pieni | serate |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: |
+| Anni '70-'80 | 57 | 26 | 25 | 6 | 38 | 5 | 6 | 6 |
+| Anni '90-2000 | 73 | 31 | 34 | 8 | 50 | 5 | 8 | 8 |
+| Anni 2010-oggi | 100 | 37 | 50 | 13 | 75 | 5 | 13 | 13 |
+| Colonne sonore | 18 | 8 | 8 | **2** | 17 | 2 | 2 | 2 |
+| Dance & disco | 25 | 9 | 12 | 4 | 22 | 4 | 4 | 4 |
+| Italiano | 66 | 14 | 40 | 12 | 25 | 5 | 7 | 12 |
+| Latino & tormentoni | 20 | 10 | 9 | **1** | 17 | 2 | **1** | **1** |
+| Pop | 45 | 27 | 17 | **1** | 25 | 5 | **1** | **1** |
+| Rap & trap | 17 | 7 | 8 | **2** | 16 | 2 | 2 | 2 |
+| Rock | 45 | 21 | 16 | 8 | 26 | 5 | 8 | 8 |
+
+«Round pieni» = round completi senza riusare un brano (limite delle bande).
+«Serate» = quante serate di fila lo stesso tema regge senza ripetere un
+difficile (una serata usa un tema una volta sola).
+
+**Le tre serate simulate** (seme 2026, 4 temi diversi per serata):
+
+| Serata | Temi | Esito |
+| --- | --- | --- |
+| 1 | Latino, Pop, Colonne sonore, Rap | ok: 4 round, 5 brani ciascuno, 5 artisti, nessun brano doppio |
+| 2 | Anni '70-'80, Pop, Rock, Anni '90-2000 | ok |
+| 3 | Anni '90-2000, Rock, Italiano, Latino | ok |
+
+Il test fissa anche i casi negativi: ogni tema deve reggere almeno un round
+completo, e la serata non deve ripetere tema o brano. **La serata regge; è la
+ripetizione fra serate che scopre i temi corti.**
+
+**I 6 brani senza epoca — non è un buco.** Sono tutti anteriori al 1970 (5
+Beatles/Rolling Stones in Rock, Morricone in Colonne sonore). Le tre epoche
+partono dai '70, e l'audit (`audit-banche.mjs`, righe 703-725) **pretende**
+`era` vuota per un brano fuori dalle tre ere. Restano disponibili nei temi
+famiglia. Nessun dato da correggere: andava scritto il perché.
+
+**Pop e Latino: la proposta.** Con un solo difficile non reggono più di una
+serata su tre; Colonne e Rap, con due, ne reggono due. Tre strade:
+
+1. **Pescare il difficile da fuori tema (consigliata, solo codice).** Hit e
+   medi restano nel tema; se il tema non ha un difficile fresco, la quinta
+   manca arriva dalla banca intera (esclusi karaoke e brani già usati). Nessun
+   file nuovo, nessuna modifica alla struttura 4×5. Costo: una manca su cinque
+   può essere fuori tema.
+2. **Aggiungere brani.** Servono +2 difficili a Pop, +2 a Latino, +1 a Colonne,
+   +1 a Rap per arrivare a tre serate. Ma i file audio non sono versionati:
+   servono i media e i diritti, non è un commit di codice.
+3. **Accettare la ripetizione fra serate** per i temi corti e dichiararlo.
+
+**N-07 separato come chiesto.**
+- **N-07a — il telefono lasciava la manca allo snapshot: Fatto** (`00207c15`,
+  fix `fix(remote)` documentato sopra).
+- **N-07b — tick infinito: APERTO, nessuna causa.** Non ha una riproduzione:
+  resta aperto finché non si sente di nuovo in sala o non si riproduce con
+  `?audiodebug=1` campionando le sorgenti ogni 5 s. Non è stato toccato.
+
+**Verifiche.**
+- `scripts/checks/musica-temi.test.mjs` — **5/5 verdi** (banca, temi, mix,
+  artisti, tre serate).
+- `node scripts/audit-banche.mjs --ci` → **verde**, incollato:
+  `Musica (music-themes.json): 236 brani, 147 artisti, doppioni: 0 campi
+  mancanti: 0 problemi: 0` · `CI banche: doppioni 0, segnalazioni 0, campi
+  mancanti 0` · `Audit banche: OK`.
+- `npm run check:karaoke` → **rosso per file mancanti, non per il codice**:
+  `lyrics-bonus-it.json: ENOENT` e 64 clip `/media/music/*.m4a` assenti (i media
+  non sono versionati). `solo 0 canzoni hanno testi completi (servono 5)`.
+  Exit code 1. Va rilanciato sulla macchina con i media.
+- **Stato su server dopo refresh:** coperto da
+  `MusicRoundTest.loStatoDellaPartitaSopravviveAlRiavvio` (backend) e dal blob
+  `music-round`; **non eseguito qui** (vedi sotto).
+- **E2E a 4 round: bloccato.** `e2e/musica-5-manche.spec.ts` copre **un round**
+  (5 manche, TV + 3 telefoni). Portarlo a 4 round richiede backend e `ng serve`:
+  su questa macchina **non c'è un JDK** (`java: command not found`,
+  `scripts/mvn.mjs` → «Nessun JDK trovato»), quindi nessun test Playwright può
+  girare. Non ho scritto uno spec nuovo che non posso eseguire: resta il primo
+  lavoro del prossimo giro con il JDK installato.
