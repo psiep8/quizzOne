@@ -11,7 +11,8 @@ Riferimento: `main` a `1ace6a43` (27/11 10:17, unione #9). Ho letto il commit, l
 | **A** N-07 tic infinito | **Da fare**: nessuna causa trovata (il registro lo dice onestamente). |
 | **A** N-09 Karaoke | **Parziale**: c'è `npm run check:karaoke` (64 brani, 29 con testi completi). Mancano banner in lobby e prova `?karaoke-demo=1`. |
 | **Musica** (4 round × 5 manche, 10 temi, audio pulito, 236 brani) | **Implementato** nell'unione #9. Restano verifiche e rifiniture: sezione F. |
-| **B** N-10…N-15, **C** N-16…N-48, **D** N-49…N-51, **E** N-52…N-55 | **Da fare**. |
+| **B** N-10…N-15 | **In parte** al 30/11: N-10b, N-11 e N-13 **fatti** (`434dbe60`, `380a07dc` per N-13), N-12 e N-14 dentro N-18, N-15 **parziale** (manca solo l'effetto visivo dal 5° posto). Dettaglio in `docs/STATUS-2026-11-30.md`. |
+| **C** N-16…N-48, **D** N-49…N-51, **E** N-52…N-55 | **Da fare**, salvo i chiusi già registrati: N-16, N-17, N-18, N-19 (= N-03), N-20…N-22, N-33, N-41, N-46 e N-50. |
 | **D2** Timeline (atti 2/4/5 e gioco al posto dell'atto 1) | **Sospesa**, serve la mia scelta. |
 | `audit-banche --ci` | **Fallisce**: Musica «251 brani con 5 campi/file mancanti» (vedi M-01). |
 
@@ -85,14 +86,14 @@ Mancano in **Arena** e **Speed Rush** [RIAPERTA]; in altri la ripartenza è trop
 - **Fra una manche e l'altra:** respiro di **almeno 4–5 s** con la nuova domanda/soggetto **visibile e leggibile**, **niente countdown 3-2-1** (quello resta solo a inizio round). Applica a Quiz, Indovina chi, Ruota, Time Buzzer, Azzardo, Biglie.
 - Scandire ogni round con pause giuste per il pubblico e per il presentatore: tutte le durate in `tv-timing.ts`, con tabella nel registro.
 
-### N-13 Primo round sfalsato e prima classifica mancante
+### N-13 Primo round sfalsato e prima classifica mancante — **FATTO** (30/11: `434dbe60` aspetta i telefoni, `380a07dc` non salta più la rapida)
 1. Il primo round è **sfalsato per le connessioni**: aspetta tutti i telefoni (o un timeout) prima di aprire il primo round e sincronizza i tempi col **server** (scadenza assoluta, non locale).
 2. **La classifica rapida del round 4 non è uscita** [RIAPERTA]: riproduci (potrebbe dipendere da bonus nello stesso slot, dalla pausa, dal round contato male) e correggi con test UI sull'intera atto 1.
 
 ### N-14 Barra del tempo del Quiz
 La barra della TV **non coincide con la fine reale**: sui telefoni si stacca prima che la barra finisca. Tutte le barre (TV e telefoni) devono derivare dalla **stessa scadenza del server**, con correzione dello scarto d'orologio; test: a ±200 ms barra TV e telefono finiscono insieme.
 
-### N-15 Classifiche: flash, variante dopo le Arene, finale
+### N-15 Classifiche: flash, variante dopo le Arene, finale — **PARZIALE** (30/11: flash, classifica da film, statistiche, suono e avanzamento in regia fatti; resta l'effetto visivo dal 5° posto)
 1. **Flash** (round 4, 12, 20, 28, 36): **troppo rapida**. Più suspense: entrata dal peggiore al migliore con piccole pause, **sospiro prima del podio**. Con **più di 10 squadre**: finestra a scorrimento (entrano le nuove, escono le vecchie) o pagine; riporta cosa hai scelto con 14 e 20 squadre.
 2. **Classifica «da film» dopo le Arene (round 24 e 40)**, molto più lenta: pausa, **preavvisi** («Tra poco…»), grafica scenografica da titoli di coda, che mostra **piano piano dal peggiore**, ogni squadra con le sue **statistiche**: **performance migliore e peggiore** (round e punti), **più grande rimonta**, **più punti in un solo gioco**, **gioco più forte** e **più debole**, ecc. Servono i **punti per round e per squadra** salvati dal server: verifica che ci siano.
 3. **Statistiche per il presentatore** (in regia, una pagina): curiosità per far ridere («la squadra più sfortunata», «il re del Time Buzzer», «ha perso più punti con la Bomba»…).

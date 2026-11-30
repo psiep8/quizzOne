@@ -19,7 +19,7 @@ Regole invariate: un fix = un commit con test, `fix|feat|chore(<area>): <cosa> [
 | Piano rename con il remote reale (`psiep8/quizzOne`) | Chiuso | `7cf472c5` |
 | **Suite Playwright piena: 36 passati, 0 falliti (31 min)**; `npm test` 968 passati; `ng build` ok | Verde | — |
 
-Bene: oggi nessun rosso. L'AI ha anche **corretto lo STATUS** («F non è bloccato dal JDK»).
+Bene: oggi nessun rosso. **N-13** è **chiuso** (`434dbe60` primo round che aspetta i telefoni, `380a07dc` classifica rapida dopo il bonus); **N-15** è **parziale**: fatti flash, classifica da film, statistiche, suono e avanzamento in regia, resta l'effetto visivo dal 5° posto (dettaglio nel registro). L'AI ha anche **corretto lo STATUS** («F non è bloccato dal JDK»).
 
 ## B. Decisioni che aspettano me (l'AI non le prende)
 
