@@ -11,7 +11,7 @@ experiments/treasure-hunt-godot/
   tools/osm_to_grid.py
   tests/test_osm_to_grid.py
   godot/
-    generated/                 # JSON generato localmente, ignorato da Git
+    generated/                 # sorgente OSM e JSON locali, ignorati da Git
     scripts/osm_map_layer.gd
     scripts/grid_player.gd
 ```
@@ -65,7 +65,7 @@ out body;
 out skel qt;
 ```
 
-Salvare l'output in `palata.osm`. Per una zona più piccola, impostare `--bounds`
+Salvare l'output in `godot/generated/palata.osm`. Per una zona più piccola, impostare `--bounds`
 come `longitudine_ovest,latitudine_sud,longitudine_est,latitudine_nord`;
 sono gradi decimali WGS84. I limiti possono essere ricavati da QGIS o da un
 estratto che includa già solo il quartiere desiderato.
@@ -75,7 +75,7 @@ estratto che includa già solo il quartiere desiderato.
 Da questa cartella:
 
 ```powershell
-python tools/osm_to_grid.py palata.osm godot/generated/palata_grid.json `
+python tools/osm_to_grid.py godot/generated/palata.osm godot/generated/palata_grid.json `
   --tile-size 16 --tile-meters 4 --compression 4 --road-radius 0 `
   --bounds 14.779,41.8855,14.792,41.8955
 ```
@@ -87,7 +87,7 @@ zona di gioco più ampia.
 Per un GeoJSON:
 
 ```powershell
-python tools/osm_to_grid.py palata.geojson godot/generated/palata_grid.json `
+python tools/osm_to_grid.py godot/generated/palata.geojson godot/generated/palata_grid.json `
   --tile-meters 4 --compression 4 --bounds 14.78,41.87,14.82,41.91
 ```
 
