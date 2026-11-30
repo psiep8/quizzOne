@@ -1187,3 +1187,88 @@ rossi: i quattro della mattina sono chiusi o non riprodotti.
 Le tre corse mirate chieste dal §C: **Sette e Mezzo 3/3** (2,2 min ciascuna) e
 **N-03 3/3** (1,5 min ciascuna). Il rosso dei 14 non si è più visto; la lobby
 completa in 24 s e la classifica in 40 s, non in 14,5 minuti.
+
+---
+
+# Giro del 30/11 (terzo) — §F gruppo 1: affidabilità
+
+Ordine: prima la diagnostica per N-07b, N-42 e N-43, poi N-33 e N-46. Un
+commit per voce, senza mescolare le voci: N-07b, N-42, N-43, N-33 e N-46 hanno
+ciascuno il proprio commit. **Nessun tag.**
+
+## N-07b, N-42, N-43 — causa non riprodotta, traccia datata
+
+**Perché non sono chiusi.** In questo giro il tick infinito non si è sentito,
+nessun round è rimasto non giocato e i venti telefoni veri della suite hanno
+risposto tutti. Chiuderli come «Fatto» sarebbe una deduzione, non una prova:
+restano aperti con la diagnostica richiesta.
+
+**Cosa c'è ora.** `DiagnosticLog` è un registro in memoria da 400 voci; ogni
+voce ha `HH:MM:SS.mmm`, area, codice, messaggio e stato. Si legge con
+`window.quizzOneDiag()` (anche `quizzOneDiag().stuckTickLoops()`), e con
+`?diag=1` ogni voce viene specchiata in console.
+
+- **N-07b** — solo con `?audiodebug=1`, ogni 5 s: `tick` è legittimo solo con
+  la classifica a schermo; `countdownTick`/`clock` solo con una domanda aperta e
+  il tempo che scorre. Un tick senza il suo contatore finisce in
+  `stuckTickLoops`.
+- **N-42** — `round aperto`, `modalità montata`, `apertura fallita`, `round
+  chiuso`, con round, fase, modalità e presenze. Serve a distinguere un round
+  mai aperto da uno aperto e chiuso subito.
+- **N-43** — ogni transizione di `inputReady` porta il motivo: `resyncing`,
+  `paused`, `duplicate-tab`, `round-closed`, `round-ended`, `time-up`, `ready`.
+
+**Verifiche.** `diagnostic-log.spec.ts` 8/8; i test esistenti di gioco e
+telefono restano verdi (game 157/157, remote 160/160).
+
+## N-33 — Speed Rush: griglia subito e niente fotogramma vuoto — **Fatto**
+
+**Causa.** Fra il reveal del tipo e il montaggio della scena restava un
+fotogramma di fondo vuoto; nella griglia la corsia c'era ma il tabellone
+aspettava `started`, e a dieci/quattordici squadre una sola colonna spingeva
+le ultime righe fuori dal foglio a 720p (misurato: 2 e 4 corsie fuori).
+
+**Cosa.** Una targa di carta (`round-standby`) copre l'attesa fra reveal e
+scena. Speed Rush mostra subito le corsie e la targa «AL VIA CON LA PRIMA
+RISPOSTA» finché `started` è falso; le corsie entrano a scalare. Oltre otto
+squadre il tabellone passa a due colonne con righe compatte.
+
+**Verifiche.** Unit 157/157; Playwright dedicato a 4/8/10/14/20 corsie **5/5**
+(2,6 min), con controllo che nessuna riga esca dal tabellone; prova d'ingresso
+con **20 squadre vere**: griglia a schermo in 3,46 s, 20 corsie, nessuna fuori
+dal tabellone; `liste-squadre` con telefoni veri **5/5** (3,8 min).
+
+## N-46 — badge con grazia e domanda Arena pronta — **Fatto**
+
+**Causa.** La badge seguiva `online` senza grazia: un battito perso o un
+distacco di pochi decimi accendeva «Riconnessione» anche a partita ferma. In
+Arena, fra la risposta e la domanda successiva, la domanda appena risposta
+spariva e il giocatore restava senza nulla da leggere.
+
+**Cosa.** `RECONNECT_GRACE_MS = 2500`: lo stato preoccupato appare solo dopo
+2,5 s di assenza reale e rientra al primo segnale buono. In Arena la domanda
+risposta resta a schermo (`arenaAwaitingNext`) e la seguente viene prenotata
+dopo 1,2 s; il server assegna per `questionId`, quindi la prenotazione non
+invalida la risposta corrente.
+
+**Verifiche.** Badge 4/4 (distacco breve, distacco lungo, rientro, nessun
+timer residuo); remote 160/160; E2E badge `cls=0 shift=0`.
+
+## Commit
+
+| Voce | Commit |
+| --- | --- |
+| N-07b | `0c42abe2` |
+| N-42 | `c91a518d` |
+| N-33 | `b06a7719` |
+| N-43 | `f80aa1da` |
+| N-46 | `98babb79` |
+
+## Suite E2E piena del 30/11 (quarta) — **36 passati, 0 falliti, 31,3 minuti**
+
+Un worker, `npx playwright test --reporter=list`. È la prima corsa che include
+le sei prove N-33: cinque griglie finte a 4/8/10/14/20 e la prova d'ingresso con
+**20 squadre vere**, passata in 55,4 s (griglia a schermo in 3,46 s, 20 corsie,
+0 fuori dal tabellone). `ingressi.spec.ts` è il file più lento (12,4 min), poi
+`sette-mezzo` (2,2 min), `musica-5-manche` (2,1 min) e il N-07 del tick (1,9 min).
+Nessun rosso, nessun tag creato.
