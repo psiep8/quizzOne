@@ -1,7 +1,7 @@
 import { GamePhase } from '../../shared/enums/game-phase';
 import { PlayerStatus } from '../../shared/enums/player-status';
 import { WsAction } from '../../shared/enums/ws-action';
-import { ChangeDetectorRef, Component, DestroyRef, inject, OnDestroy, OnInit, signal, computed, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, effect, inject, OnDestroy, OnInit, signal, computed, HostListener, ChangeDetectionStrategy } from '@angular/core';
 
 /** Nickname imposto dalla vista di prova `quad.html` (es. ?nickname=Anna). */
 function initialNicknameFromQuery(): string | null {
@@ -29,6 +29,7 @@ import { GameService } from '../../core/services/game.service';
 import { AudioService } from '../../core/services/audio.service';
 import { ThemeService, THEME_OPTIONS, type AppTheme } from '../../core/services/theme.service';
 import { ReliabilityService } from '../../core/services/reliability.service';
+import { DiagnosticLog } from '../../core/services/diagnostic-log';
 import { PlayerAvatarService } from '../../core/services/player-avatar.service';
 import { GAME_TIMINGS } from '../../shared/models/game-timings';
 import {
@@ -229,6 +230,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
   private gameService = inject(GameService);
+  private diagnostic = inject(DiagnosticLog);
   private audio = inject(AudioService);
   private swUpdate = inject(SwUpdate);
   public theme = inject(ThemeService);
@@ -318,6 +320,40 @@ export class RemoteComponent implements OnInit, OnDestroy {
   readonly inputReady = computed(() =>
     !this.resyncing() && !this.paused() && !this.inputBlocked()
     && this.roundActive() && !this.roundClosed() && !this.quizTimeUp());
+  /** N-43 — perché l'input è chiuso: resta scritto con orario nel registro. */
+  readonly inputBlockReason = computed(() => {
+    if (this.resyncing()) return 'resyncing';
+    if (this.paused()) return 'paused';
+    if (this.inputBlocked()) return 'duplicate-tab';
+    if (!this.roundActive()) return 'round-closed';
+    if (this.roundClosed()) return 'round-ended';
+    if (this.quizTimeUp()) return 'time-up';
+    return 'ready';
+  });
+  private lastInputReason: string | null = null;
+  /**
+   * N-43 — ogni apertura e chiusura dell'input lascia una traccia datata con
+   * round, gioco e motivo. Un telefono che non ha potuto rispondere dice
+   * perché, senza doverlo indovinare a fine serata.
+   */
+  private readonly inputTrace = effect(() => {
+    const reason = this.inputBlockReason();
+    if (reason === this.lastInputReason) return;
+    this.lastInputReason = reason;
+    this.diagnostic.record('input', 'N-43', reason === 'ready' ? 'input aperto' : 'input chiuso', {
+      reason,
+      player: this.nickname(),
+      round: this.roundNumber(),
+      type: this.questionType(),
+      state: this.gameState(),
+      paused: this.paused(),
+      resyncing: this.resyncing(),
+      duplicateTab: this.inputBlocked(),
+      roundActive: this.roundActive(),
+      roundClosed: this.roundClosed(),
+      timeUp: this.quizTimeUp(),
+    });
+  });
   manualOpen = signal(false);
   manualEntry = signal<ManualEntry | null>(null);
   /** `?manuale=` è un'anteprima: i cambi di round non devono chiuderla. */

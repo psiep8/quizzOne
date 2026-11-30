@@ -10,6 +10,7 @@ import { AudioService } from '../../core/services/audio.service';
 import { FakeAudioService, FakeGameService, FakeSwUpdate, FakeWebSocketService } from '../../shared/testing/test-doubles';
 import { FakeReliabilityService } from '../../shared/testing/test-doubles';
 import { ReliabilityService } from '../../core/services/reliability.service';
+import { DiagnosticLog } from '../../core/services/diagnostic-log';
 import { ButtonTestService } from '../../core/services/button-test.service';
 import { FakeButtonTestService } from '../../shared/testing/fake-button-test.service';
 import { PlayerStatus } from '../../shared/enums/player-status';
@@ -888,6 +889,24 @@ describe('RemoteComponent', () => {
     expect(component.arenaQuestion()?.questionId).toBe('new');
     newAnswer.next({ correct: true });
     expect(component.arenaQuestion()).toBeNull();
+  });
+
+  it('N-43: registra con orario perché l’input è aperto o chiuso', () => {
+    const diag = TestBed.inject(DiagnosticLog);
+    diag.clear();
+
+    component.roundActive.set(true);
+    fixture.detectChanges();
+    const opened = diag.entries().find((entry) => entry.code === 'N-43' && entry.message === 'input aperto');
+    expect(opened).toBeTruthy();
+    expect(opened!.clock).toMatch(/^\d{2}:\d{2}:\d{2}\.\d{3}$/);
+    expect(opened!.state['reason']).toBe('ready');
+
+    component.roundClosed.set(true);
+    fixture.detectChanges();
+    const closed = diag.entries().find((entry) => entry.code === 'N-43' && entry.message === 'input chiuso');
+    expect(closed).toBeTruthy();
+    expect(closed!.state['reason']).toBe('round-ended');
   });
 
   it('sostituisce una domanda Arena non più verificabile senza fermare il round', () => {
