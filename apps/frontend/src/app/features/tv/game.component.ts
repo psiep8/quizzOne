@@ -236,6 +236,21 @@ export class GameComponent implements OnInit, OnDestroy {
   isSpinning = signal(false);
   selectedCategoryId = signal<number | null>(null);
   showQuestion = signal(false);
+  /**
+   * N-10b: la scena Musica si monta quando il mode è pronto (durante il rullo
+   * categorie, 4 s prima del reveal) e si accende solo con `showQuestion`.
+   * Il primo render costa un task lungo: farlo qui lo toglie dall'ingresso
+   * misurato e, in sala, dal fotogramma in cui la scena appare.
+   */
+  readonly sceneMounted = computed(() => {
+    if (this.showQuestion()) return true;
+    const mode = this.currentMode();
+    // Solo un mode completo: la scena legge `getDisplayData()` appena monta, e
+    // un MUSIC senza dati (mode finto nei test, mode a metà costruzione) non
+    // deve far esplodere il primo render.
+    return mode?.type === 'MUSIC'
+      && typeof (mode as { getDisplayData?: unknown }).getDisplayData === 'function';
+  });
   showTypeReveal = signal<string | null>(null);
   timer = signal(0);
   isPaused = signal(false);

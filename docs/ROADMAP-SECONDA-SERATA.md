@@ -1082,3 +1082,53 @@ squadre, a 720p, il riquadro della lobby arriva a 730 px su una scena che ne ha
 lo vede perché confronta le righe con `.lobby-teams`, non con la scena. Non è il
 rosso dei 14 e non l'ho toccato (niente fix collaterali): va deciso se a 20
 squadre la lista passa a tre colonne, si stringe, o la lobby scorre.
+
+## N-10b — il primo render della Musica esce dall'ingresso — **Risolto, misura verde**
+
+**Profilo (Chrome Performance, CPU 4×, 1280×720, scena isolata).** Traccia
+`devtools.timeline` + profilo CPU con un `performance.mark` sul mount:
+
+| Voce, primi 1,5 s dopo il mount | Prima |
+| --- | --: |
+| `UpdateLayoutTree` | **598 ms** in 245 ricalcoli, max 16 ms |
+| `Layout` | 34–54 ms in 3 passate, max 33 ms a +40 ms |
+| `Script` (Performance metrics) | 145 ms |
+| Task del mount | 55 ms, con il layout da 33 ms dentro |
+| Frame oltre 50 ms (suite del 30/11) | **5**, massimo **384 ms** |
+
+Il profilo dice una cosa sola: il costo non è Angular né l'audio (già tolto da
+`91270cc5`), è **il primo layout della scena dentro il fotogramma del reveal** —
+una passata da 33 ms reali che a CPU 4× diventa il frame da centinaia di ms.
+Il resto (245 ricalcoli di stile sparsi, ~2 ms ciascuno) è rumore di fondo che
+non rompe il budget da solo.
+
+**Fix.** La scena non nasce più con `showQuestion`: `sceneMounted` è vero appena
+il mode Musica è completo (durante il rullo categorie, ~4 s prima), e il
+portello `.scene-gate` la tiene a `opacity: 0` con `pointer-events: none`
+finché `showQuestion` non passa a true. Al reveal cambia solo l'opacità: stile e
+layout sono già fatti. `aria-hidden` copre la scena spenta.
+
+**Cosa ho provato e scartato.** Ho messo il misuratore di fps fuori dalla zona
+di Angular (sembrava la causa dei ~60 ricalcoli al secondo) e ho rimisurato:
+**il test resta verde anche senza quella modifica** (`frame=17ms/0`). Non era
+quella la causa dell'ingresso, quindi la modifica è stata tolta: resta solo il
+pre-mount, con la sua prova.
+
+**Misura dopo (stesso test, stessa macchina).**
+
+| Condizione | Frame > 50 ms | Massimo | Layout | CLS |
+| --- | --: | --: | --: | --: |
+| Prima (suite 30/11) | 5 | 384 ms | 3 passate, 54 ms | 0 |
+| Dopo il pre-mount | **0** | **17 ms** | 2 passate, 1,4 ms | 0 |
+
+`ingressi › N-10: Musica isolata`: **1 passato in 1,0 minuto**,
+`cls=0 shift=0 long=0 max=0ms frame=17ms/0`. L'asserzione
+`expect(metrics.framesOver50).toBe(0)` è intatta: non è stata tolta né allargata.
+
+**Cosa resta.** I ~60 ricalcoli di stile al secondo ci sono ancora (non sono
+il collo di bottiglia dell'ingresso e non fanno superare i 50 ms). Il costo del
+primo render non è sparito: è stato spostato durante il rullo, dove la scena è
+invisibile. In sala il rullo gira sul compositore, quindi il colpo da ~80 ms
+reali (a CPU 1×) può al massimo produrre un singolo frame lungo *prima* del
+reveal, non sul reveal. Se anche quello dà fastidio, la strada è alleggerire il
+template della scena (registro, striscia fasi), non il portello.

@@ -946,6 +946,27 @@ describe('GameComponent', () => {
     expect(reliability.tvCheckpoints).toHaveLength(1);
   });
 
+  it('N-10b: la scena Musica si monta durante il rullo e si accende al reveal', () => {
+    component.currentMode.set({
+      type: 'MUSIC',
+      getDisplayData: () => ({ type: 'MUSIC', question: 'Prova', options: [] }),
+      isRevealed: () => false,
+    } as any);
+
+    // Prima del reveal la scena esiste già, ma è spenta e non prende i click.
+    component.showQuestion.set(false);
+    fixture.detectChanges();
+    const gate = fixture.nativeElement.querySelector('.scene-gate') as HTMLElement | null;
+    expect(gate, 'la scena Musica non è montata prima del reveal').toBeTruthy();
+    expect(gate!.classList.contains('is-live')).toBe(false);
+    expect(gate!.getAttribute('aria-hidden')).toBe('true');
+
+    component.showQuestion.set(true);
+    fixture.detectChanges();
+    expect(gate!.classList.contains('is-live')).toBe(true);
+    expect(gate!.getAttribute('aria-hidden')).toBeNull();
+  });
+
   it('ignora timer, checkpoint, broadcast e chiusura della modalità precedente dopo PARTI', async () => {
     vi.useFakeTimers();
     try {

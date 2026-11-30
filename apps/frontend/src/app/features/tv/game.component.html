@@ -257,14 +257,19 @@
   </div>
   }
 
-  @if (showQuestion() && currentMode(); as mode) {
+  @if (sceneMounted() && currentMode(); as mode) {
 
   @if (mode.type === 'MUSIC') {
   <!-- La Musica è una scena a schermo intero: vive fuori da `.question-area`,
-       che è centrata con un transform e ritaglierebbe tabellone e registro. -->
-  <app-song [displayData]="getSafeDisplayData()" [timer]="timer()" [timerVisible]="timerVisible()"
-    (onConfirmCorrect)="confirmCorrect()" (onConfirmWrong)="confirmWrong()"
-    (onFullPlaybackEnd)="musicPlaybackEnded()" />
+       che è centrata con un transform e ritaglierebbe tabellone e registro.
+       Il portello resta montato durante il rullo e si accende al reveal: il
+       primo render (task lungo a CPU 4×) non cade più sull'ingresso. -->
+  <div class="scene-gate" [class.is-live]="showQuestion()"
+    [attr.aria-hidden]="showQuestion() ? null : 'true'">
+    <app-song [displayData]="getSafeDisplayData()" [timer]="timer()" [timerVisible]="timerVisible()"
+      (onConfirmCorrect)="confirmCorrect()" (onConfirmWrong)="confirmWrong()"
+      (onFullPlaybackEnd)="musicPlaybackEnded()" />
+  </div>
   } @else {
 
 <div class="question-area" [class.no-padding]="!mode.requiresBubbles">
