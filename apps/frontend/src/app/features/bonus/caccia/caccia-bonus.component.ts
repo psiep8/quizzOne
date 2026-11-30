@@ -204,7 +204,8 @@ export class CacciaBonus implements OnInit {
   }
 
   private onStatus(status: any): void {
-    if (status?.action !== WsAction.CACCIA_ACTION || this.phase() !== 'PLAY') {
+    // In pausa il gioco è fermo: nemmeno le monete si incassano.
+    if (this.paused() || status?.action !== WsAction.CACCIA_ACTION || this.phase() !== 'PLAY') {
       return;
     }
     const name = String(status.playerName ?? '').trim();
