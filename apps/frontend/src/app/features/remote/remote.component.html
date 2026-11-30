@@ -397,11 +397,11 @@
         </button>
         }
       </div>
-      <p class="buzz-hint">Giusta +livello · sbagliata o scaduta −metà</p>
+      <p class="buzz-hint">Giusta +livello · sbagliata o scaduta −livello</p>
       } @else if (ultimaSpiaggiaState()?.phase === 'QUESTION') {
       <p class="cavallo-question">{{ ultimaSpiaggiaMyQuestion()?.question }}</p>
       <p class="buzz-hint">
-        Livello {{ ultimaSpiaggiaMyLevel() }} · giusta +{{ ultimaSpiaggiaMyLevel() }} · sbagliata −{{ halfLevel() }}
+        Livello {{ ultimaSpiaggiaMyLevel() }} · giusta +{{ ultimaSpiaggiaMyLevel() }} · sbagliata −{{ ultimaSpiaggiaMyLevel() }}
       </p>
       <div class="cavallo-options">
         @for (option of ultimaSpiaggiaMyQuestion()?.options ?? []; track $index; let i = $index) {

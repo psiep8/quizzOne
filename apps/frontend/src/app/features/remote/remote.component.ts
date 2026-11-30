@@ -2038,8 +2038,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
       if (state.phase === 'LEVEL') this.ultimaSpiaggiaLevel.set(null);
       if (state.phase === 'QUESTION') this.ultimaSpiaggiaChoice.set(null);
     }
+    // Anche il reveal resta dentro il pannello Ultima spiaggia: la squadra deve
+    // leggere la penalità piena, non sparire dietro la schermata d'attesa.
     this.gameState.set(
-      state.phase === 'LEVEL' || state.phase === 'QUESTION' ? PlayerStatus.VOTING : PlayerStatus.WAITING,
+      state.phase === 'LEVEL' || state.phase === 'QUESTION' || state.phase === 'REVEAL'
+        ? PlayerStatus.VOTING
+        : PlayerStatus.WAITING,
     );
   }
 
@@ -2116,10 +2120,6 @@ export class RemoteComponent implements OnInit, OnDestroy {
   ultimaSpiaggiaUsed(level: number): boolean {
     const used: number[] = this.ultimaSpiaggiaRow()?.used ?? [];
     return used.includes(level);
-  }
-
-  halfLevel(): number {
-    return Math.round((this.ultimaSpiaggiaMyLevel() ?? 0) / 2);
   }
 
   /** Riga dello stato che riguarda questa squadra. */
