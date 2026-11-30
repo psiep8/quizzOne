@@ -1426,3 +1426,39 @@ Il cancello scarta anche le frasi in cui il soggetto giudicato è un'opera, un p
 **Semplificazione del controllo (stesso comportamento).** Il cancello è ora una sola riga: i termini si comprimono in classi di caratteri (`oper[ae]`, `romanz[oi]`, `disc(?:o|hi)`; 44 voci diventano 24) e le prime otto parole si prendono con `split(/\s+/, 8)` invece di `slice(0, 8)`. Su 59.474 frasi della cache vecchio e nuovo controllo danno lo stesso esito (0 differenze); banca invariata (85 candidati, 85 già uguali, 163 senza). **Misura dell'effetto:** fra le 163 persone senza candidato nessuna frase passerebbe senza il controllo sull'oggetto, e in tutto il corpus l'unica frase che cambierebbe esito è «È considerata una delle opere più significative del periodo nizzardo.» (Matisse), che parla di un'opera e va scartata. Il filtro non ha buttato via contesti buoni.
 **Frasi su un altro senza nomi d'opera.** Una clausola che dopo la virgola inizia con un participio descrive ciò che la precede: «John Hammond, considerato il più abile talent scout dell'industria discografica». Alzandone l'iniziale diventava l'epoca di Bruce Springsteen, e siccome la frase non nomina nessun'opera nessun altro controllo la vedeva: serviva la correzione a mano. Ora `conClausole` non stacca più queste clausole (139 in 94 voci della cache); le scelte della banca non cambiano (85 candidati, 85 già uguali, 163 senza, testi identici al giro precedente). Il caso è la quarta prova di `epoche-idempotenti.mjs`, in `test:sim`.
 **Frase autonoma con un mestiere altrui.** Il controllo sui participi non copriva una frase già intera, senza nomi propri e senza opere: «Considerato il più abile talent scout dell'industria discografica» passava il cancello, perché nessun controllo guardava al mestiere. `MESTIERI_ALTRI` chiude il caso: se fra le prime otto parole compare un mestiere (scout, produttore, manager, impresario, agente, editore, dirigente, amministratore, mecenate, procuratore) che non condivide la radice di cinque lettere con una professione della persona, la frase non è una candidata; «considerato il più grande produttore» per un produttore resta, e così un'enumerazione che nomina già la professione («cantautori e produttori»). «talent scout» era ridondante (lo copre «scout») e «discografic[hi]» non poteva combaciare con «discografico». Sulla cache attuale la regola non tocca nessuna frase intera (0 su 248 voci) e le scelte restano 85 con candidato, 85 già uguali, 163 senza; la quinta prova di `epoche-idempotenti.mjs` parte proprio dalla frase autonoma, che con lo script precedente cambiava la banca, e la sesta controlla che un'enumerazione con la professione giusta resti. Il controllo è ora una sola funzione (`condivideRadice`), che cerca il ruolo parola per parola nelle prime otto: vecchia e nuova versione danno lo stesso esito su 740 frasi della cache che nominano un mestiere. Col cancello attuale cinque voci di `EPOCHE_MANUALI` non servivano più — Martin Luther King, Gregor Mendel, Guglielmo Marconi, Carl Lewis, Alessandro Magno: la loro frase passa da sola e resta quella già in banca. Tolte, la banca non cambia (85 con candidato, 85 già uguali, 163 senza, JSON identico). Senza l'eccezione, Zanardi avrebbe scelto «Ritenuto responsabile dell'accaduto, gli venne tolto il risultato ottenuto, fu multato di 50.000 dollari…», un episodio e non un'epoca. `COLPA` scarta le aperture con colpevole, reo, corresponsabile o coinvolto; per «responsabile» serve anche una conseguenza nella frase (multa, squalifica, esclusione, incidente, «tolto il risultato»), perché «considerato responsabile della rinascita del genere» è un merito. Sulla cache il filtro colpisce la sola frase di Zanardi (1 su 58.054, nessuna colta solo dal filtro precedente) e ora Zanardi resta senza candidati. La banca non cambia (85/85/163, JSON identico); la sesta prova di `epoche-idempotenti.mjs` copre entrambi i versi, sanzione scartata e responsabilità positiva tenuta.
+
+### N-15 — verifica del 30/11: cosa c'è e cosa manca
+
+**Perché sembrava aperta.** I commit della voce non erano mai stati registrati
+in un documento: `0b5a8088` (statistiche in regia e timbri dal 5° posto),
+`3d7ae011` (test dei preannunci), `e0322d48` (e2e su una partita propria),
+`5cef9f44` e `69ca6154` (baseline di timbro, podio e vincitore). La tabella di
+stato la teneva fra le «da verificare».
+
+**Cosa c'è.**
+- Flash: sospiro di 1,6 s prima del 3° posto, tempi 2000/1500/1300/450 ms,
+  finestra di otto righe che scorre e, a reveal finito, due colonne oltre dieci
+  squadre e tre oltre sedici (`leaderboard-quick.component.ts`, `restyle.css`).
+- Classifica da film: cartello di preannuncio di 1,6 s per ogni posizione fino
+  alla quinta, statistiche per squadra dallo storico server (miglior e peggior
+  round, gioco più forte e più debole, rimonta) e permanenza minima di 30 s
+  (`leaderboard-detailed.component.ts:92`, `leaderboard-film.ts`).
+- Suono: `playPodiumReveal` per 1°–3° e `playRankReveal` per 4° e 5°,
+  `playTick` per le altre (`audio-catalog.ts`): il «colpo» sonoro c'è già dal
+  quinto posto.
+- Regia: statistiche dallo storico con «↻ AGGIORNA STATISTICHE»
+  (`admin-stats.ts`) e, a `ROUND_ENDED`, il pulsante unico che dice «CHIUDI
+  RIEPILOGO · ROUND n» (`admin.component.ts`, `primaryAction`): l'avanzamento
+  manuale chiesto come «AVANZA» esiste, con un altro nome e senza un tasto
+  dedicato alla sola TV.
+
+**Cosa manca.** Solo l'effetto visivo del colpo di scena dal 5° posto: nessun
+coriandoli o sparo, nessun canvas, nessuna diramazione sul 40° round (cercati
+spark, burst, confetti, fireworks, particelle: compaiono solo in Biglie e
+Bomba). Le vecchie `.particles` e `.crown-glow` della classifica dettagliata
+sono ancora nel template ma il restyle le spegne (`display: none !important`)
+perché l'edizione a carta e inchiostro vieta i bagliori: rifarle vuol dire
+scegliere un effetto piatto (coriandoli di carta), non riaccendere il glow.
+
+**Test.** `classifica-film.spec.ts` (preannunci e timbri, su partita propria),
+`leaderboard-film.spec.ts` e `admin-stats.spec.ts` 2/2.
