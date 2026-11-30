@@ -1,53 +1,119 @@
 :root {
   --bg-0: #111109;
   --paper: #f1e4c9;
+  --paper-hi: #fff8e8;
   --coal: #15150f;
   --acid: #d9ff43;
+  --tomato: #ff4d2e;
+  --mustard: #ffc53d;
   --mint: #8be3c4;
+  --font: "Bricolage Grotesque", "Trebuchet MS", Arial, sans-serif;
+  --font-display: "Anton", Impact, "Arial Black", sans-serif;
   --font-mono: "Space Mono", "Consolas", monospace;
 }
 
 * { box-sizing: border-box; }
 
 html, body {
+  height: 100%;
   margin: 0;
-  min-height: 100%;
-  background: var(--bg-0);
+}
+
+body {
+  overflow: hidden;
+  background-color: var(--bg-0);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--paper) 8%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
   color: var(--paper);
-  font-family: var(--font-mono);
+  font-family: var(--font);
 }
 
 .screen {
-  max-width: 1360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100dvh;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 24px 28px 32px;
+  padding: 14px clamp(12px, 2vw, 24px) 16px;
 }
 
-.bar {
+/* Testata: timbro acido + titolo Anton con ombra piena, come i tabelloni. */
+.head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 14px 10px;
+  background: var(--paper);
+  color: var(--coal);
+  border: 4px solid var(--coal);
+  box-shadow: 8px 8px 0 var(--tomato);
+}
+
+.title {
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  border-bottom: 3px solid var(--paper);
-  padding-bottom: 10px;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.stamp {
+  padding: 3px 8px;
+  background: var(--acid);
+  color: var(--coal);
+  border: 2px solid var(--coal);
+  box-shadow: 3px 3px 0 var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transform: rotate(-1.4deg);
 }
 
 h1 {
   margin: 0;
-  font-size: 18px;
-  letter-spacing: 0.08em;
+  color: var(--coal);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.1vw, 1.85rem);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--tomato);
+  white-space: nowrap;
+}
+
+h1 span {
+  display: inline-block;
+  margin-left: 0.3em;
+  padding: 0 0.16em;
+  background: var(--coal);
+  color: var(--acid);
+  text-shadow: none;
 }
 
 .readout {
   margin: 0;
-  font-size: 13px;
-  color: var(--mint);
+  color: var(--coal);
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.9vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
+/* La mappa prende tutto lo spazio che resta: niente scroll, niente tagli. */
 .frame {
-  margin: 24px 0 18px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 4px solid var(--paper);
   box-shadow: 10px 10px 0 var(--acid);
   background: var(--coal);
@@ -56,26 +122,31 @@ h1 {
 
 canvas {
   display: block;
-  width: 100%;
-  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  height: 100%;
+  width: auto;
   image-rendering: pixelated;
 }
 
 .hint {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 18px;
   flex-wrap: wrap;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  opacity: 0.85;
+  padding-top: 8px;
+  border-top: 2px dashed color-mix(in srgb, var(--paper) 35%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
 }
 
-.hint span:last-child {
-  color: var(--mint);
-}
+.hint .credit { color: var(--mint); }
 
 @media (max-width: 720px) {
-  .frame { box-shadow: 6px 6px 0 var(--acid); }
-  h1 { font-size: 15px; }
+  .screen { gap: 8px; padding: 8px 8px 10px; }
+  .head { box-shadow: 5px 5px 0 var(--tomato); padding: 6px 8px 8px; }
+  .frame { box-shadow: 5px 5px 0 var(--acid); }
+  h1 { text-shadow: 2px 2px 0 var(--tomato); }
+  .hint { font-size: 0.58rem; }
 }

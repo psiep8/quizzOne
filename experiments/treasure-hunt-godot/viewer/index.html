@@ -1,21 +1,28 @@
 <!doctype html>
 <html lang="it">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caccia al tesoro · demo mappa di Palata</title>
 <link rel="stylesheet" href="demo.css">
+</head>
+<body>
 <main class="screen">
-  <header class="bar">
-    <h1>Caccia al tesoro · Palata</h1>
+  <header class="head">
+    <div class="title">
+      <span class="stamp">FASE 1 · PROVA DI CAMMINO</span>
+      <h1>CACCIA AL TESORO <span>PALATA</span></h1>
+    </div>
     <p class="readout" id="readout">carico mappa…</p>
   </header>
   <div class="frame">
     <canvas id="map" width="1280" height="720" aria-label="Mappa di Palata con l'omino"></canvas>
   </div>
   <footer class="hint">
-    <span>Frecce o WASD per camminare · si entra solo su strade e piazze</span>
-    <span>© OpenStreetMap contributors · dati ODbL</span>
+    <span class="keys">FRECCE O WASD · SI ENTRA SOLO SU STRADE E PIAZZE</span>
+    <span class="credit">© OpenStreetMap contributors · dati ODbL</span>
   </footer>
 </main>
 <script src="demo.js"></script>
+</body>
 </html>
