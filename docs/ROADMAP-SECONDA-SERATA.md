@@ -911,3 +911,66 @@ radice.
   **8/8 verdi** (4 + 4), insieme a `musica-temi` fanno 12/12.
 - Nessun test UI nuovo: la modifica è a documenti e script, e i test Playwright
   restano bloccati dal JDK mancante (vedi blocco C).
+---
+
+# Giro del 30/11 — blocco F (N-17 → N-55)
+
+## F — lo stato di ogni voce, misurato sul codice di oggi
+
+**Perché nessuna è chiusa.** La regola del backlog è esplicita: una voce è
+«Fatta» solo quando passa il test Playwright che guida la TV e i telefoni a
+4/8/10/14/20 squadre. Su questa macchina **non c'è un JDK** (`java: command not
+found`, `scripts/mvn.mjs` → «Nessun JDK trovato»), quindi il backend non parte e
+nessun test Playwright può girare. Ho scritto lo stato attuale di ognuna
+leggendo il codice e i dati veri; il commit con il test UI resta il primo lavoro
+del giro con il JDK.
+
+| Voce | Stato attuale (misurato) | Cosa chiede il backlog | Blocco |
+| --- | --- | --- | --- |
+| **N-17** | `SCORING_RULES.QUIZ`: **3 manche da 15 s**, round ±1000, «fino a +1000 in 3 manches» | **4 manche da 60 s reali**, ±1000/round, manuale e `scoring-rules.ts` allineati | serve UI (4/8/14/20) |
+| **N-18** | Respiro fra manche e barra del tempo: non c'è una pausa dichiarata fra le manche del Quiz | respiro fra manche + barra del tempo visibile | serve UI |
+| **N-20** | `IMAGE_BLUR_MANCHE_CATEGORIES` = 3 ambiti larghi (Storia/Arte/Scienza/Letteratura · Musica · Sport/Cinema/TV/Spettacolo) | **un solo ambito primario per persona**, manche 1 solo ambito 1, audit Wikidata | serve banca + UI |
+| **N-21** | **3 manche** 333/333/334, round ±1000 | **4 manche ±500** (arte-lett-storia-scienza · musica · cinema-TV-spettacolo-attualità · sport-motori), round ±2000, ≥60 per ambito | serve banca + UI |
+| **N-22** | Indizi: banche `celebrities.json`, campi non verificati qui | indizi di vita/carriera, non la data di nascita | serve banca + UI |
+| **N-23** | `TIMELINE_POSITION_POINTS` ha **8 posti fissi**: ogni round 8 eventi | **4/6/8 opzioni** negli atti 2/4/5 | **D2: chiedere prima** |
+| **N-24** | Opzioni che a volte non escono: nessuna riproduzione | riprodurre e correggere | serve UI (D2) |
+| **N-25** | Riepilogo di gioco: componente unico (N-11) già fatto | uniformare i riepiloghi mancanti | serve UI |
+| **N-26** | `WHEEL_OF_FORTUNE`: un bersaglio, ±1000 × tempo, **2 round** in scaletta | **2 manche per round, 2 proverbi, ±500 a manche** (round ±1000) | serve UI + banca proverbi |
+| **N-27** | Bersaglio rivelato prima in TV: non c'è un ordine garantito ≤100 ms | bersaglio prima in TV, poi telefoni | serve UI |
+| **N-28** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
+| **N-29** | Bomba: `BOMBA_PEAK = −500` con 4 bombe, passo −380/−250/−130 | banca più difficile e crescente | serve banca + UI |
+| **N-30** | Scoppio con suono a tutto schermo: F-22 riaperta, nessun suono dedicato nel codice | scoppio con suono | serve UI |
+| **N-31** | Nessun malus con sole bombe: `BOMBA` scala sempre il malus, anche se restano solo bombe | nessun malus se restano solo bombe | serve UI |
+| **N-32** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
+| **N-33** | Entrata migliore / schermata bianca: nessuna misura | niente schermata bianca, entrata più bella | serve UI |
+| **N-34** | Ruota: pescaggio senza storico fra round e fra serate | zero ripetizioni di bandiere/proverbi nella serata | serve banca + UI |
+| **N-35** | Classifica dettagliata: `DETAILED_LEADERBOARD_ROUNDS` a fine atto; F-31 riaperta | peggiore→migliore con suspense a pagine | serve UI |
+| **N-36** | `BONUS_CAVALLO`: **8 domande flash** già, una categoria votata, nessun punto | 2 storia, 2 geografia, 2 musica, 2 celebrità; tetti +1500/−1000 | serve UI + banca |
+| **N-37** | Azzardo: le fiches si vedono in TV | niente fiches scelte in TV | serve UI |
+| **N-38** | Azzardo: 10 fiches da 20, +20×quota, tetti +500/−250 a manche | **puntare tutte le fiches**, coperte ×1,0/0,75/0,5/0,25, contatore sul telefono | serve UI + sim 10 000 |
+| **N-39** | Descrizione Azzardo: una riga nella tabella punti | descrizione approfondita | testo, dopo N-38 |
+| **N-40** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
+| **N-41** | `ULTIMA_SPIAGGIA`: sbagliata −50/−100/−150/−200/−250, **mancata −metà** | penalità = premio, **mancata = −livello intero** | serve UI |
+| **N-42** | Un round su 5 non giocato: nessuna causa trovata; la scaletta ha 5 Quiz (atti 1-5) | trovare la causa (round saltato, bonus nello stesso slot, pescaggio fallito) | serve UI (log di sala) |
+| **N-43** | Qualche telefono non riesce a rispondere con 6+ telefoni: nessuna riproduzione | riprodurre e correggere | serve UI 6+ telefoni |
+| **N-44** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
+| **N-45** | Biglie: entrata e corsa in alto oltre le prime 6, nessuna modifica | entrata più lunga, corsa in alto | serve UI |
+| **N-46** | «Riconnessione» a flash e caricamento lungo fra domande: nessuna misura | togliere il flash, accorciare l'attesa | serve UI |
+| **N-47** | Salti Biglie: nessuna proporzionalità alla posizione | salti proporzionali, sim 10 000 partite | sim + UI |
+| **N-48** | `ARENA`: ±10 a risposta **più piazzamento 1000/500/−300** | **solo ±10**, via il piazzamento, punteggio finale chiaro al 40° | serve UI |
+| **N-49** | Casino: 5 manche + numero secco, punti +100/200/100/100/1000 | voce D del backlog, dettaglio non specificato | serve UI |
+| **N-50** | Sette e Mezzo: **coperto dal §1** del v3 e dai giri B1–B5 | — | — |
+| **N-51** | Cavallo: 8 domande, premio bar, nessun punto | voce D del backlog | serve UI |
+| **N-52** | Selfie dei tavoli e poster: non esistono | selfie e poster | feature |
+| **N-53** | Demo: si ferma alla demo del Quiz | refactoring completo | feature |
+| **N-54** | Temi Gold/Black/K-pop: non esistono | tre temi | feature |
+| **N-55** | Gadget post-serata: nessuno; il diploma stampabile non c'è | solo diploma/pergamena stampabile | feature |
+
+**Cosa manca per chiudere, in ordine.** Installare un JDK (17+), poi:
+1. `npm run test:backend` e `npm run dev` per avere backend + frontend.
+2. `npx playwright test` sulla suite piena (30 test, 8 file) e riportare
+   l'esito: è anche la prova che i flake di `ingressi` e `tv-telefoni` (N-03)
+   sono chiusi da `df268e98`.
+3. Le voci una per una, cominciando da Quiz (N-17, N-41, N-48: sono le tre che
+   si toccano nei punteggi) e poi Indovina chi.
+4. D2 (Timeline) **solo dopo la risposta del committente**.
