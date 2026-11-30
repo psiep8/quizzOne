@@ -1,5 +1,41 @@
 # Changelog
 
+## 30 novembre 2026 — Caccia al tesoro: strade lisce e finale leggibile
+
+Il bonus `CACCIA` diventa giocabile e raccontabile: le vie del paese sono un
+nastro continuo anche sul telefono, la pausa ferma davvero il gioco e a fine
+corsa la TV stampa chi ha preso cosa. Nessuna release e nessun tag: la caccia
+resta un bonus fuori dalla scaletta degli atti finché non la si prova in sala.
+
+- **Strade.** Sentieri cella per cella, semplificati con Douglas-Peucker e
+  vincolati alle celle strada, disegnati come un nastro unico (cordolo
+  `1.44` celle, lastricato `1.3`). Lato TV la mappa è rigenerata da
+  `tools/palata_roads_smooth.py`, chiamato da `render_palata.py`; lato
+  telefono la stessa logica vive in `treasure-roads.ts`. Commit `5c7fba4a`,
+  `6e9b2ed8`, `77619d1b`, `bcfa90f3`, `04dc8ee8`.
+- **Test e screen.** Sei test sulle strade (scaletta raddrizzata, tratti sempre
+  su celle strada, tratto che taglia il campo rifiutato, corridoio invariato),
+  suite Python a 36 test, screen dei cinque posti e delle quattro zone a
+  1055×488. Commit `bd6c2f23`, `86af7a95`. Semplificazione senza cambio di
+  disegno verificata sui sentieri reali: `40847fcc`.
+- **Pausa.** `tick()` fermava il timer ma `onStatus()` accettava ancora le
+  `CACCIA_ACTION`: a sipario chiuso un telefono poteva incassare 50 punti per
+  moneta. Ora la pausa blocca anche la raccolta. Commit `f7145868`.
+- **Timbro «+50».** Il telefono mostra vicino al personaggio un timbro ruotato
+  con i punti della regola per 900 ms, senza animazioni. Commit `77f0229e`.
+- **Tabellone del finale.** La TV tiene il conto delle monete per squadra e a
+  fine caccia mostra una tabella stampata (squadra, monete, punti) ordinata per
+  monete, con le squadre a zero in fondo e il totale raccolto; la mappa non dice
+  più «in attesa del via» a partita chiusa. Commit `c7f8896e`.
+- **Idee in sospeso.** Le sette proposte non ancora realizzate (mappa del
+  tesoro da memorizzare, bussola, monete distanziate, cronaca in TV, monete
+  rimaste, ultima moneta come tesoro, monete leggibili a 720p) sono in
+  [`docs/ROADMAP-CACCIA-AL-TESORO.md`](docs/ROADMAP-CACCIA-AL-TESORO.md) con
+  valore, costo e criteri di scelta.
+- **Verifiche.** Build frontend, 89 file di test verdi (968 test) e
+  `npm run audit:design` con gli stessi 3 anti-pattern e 60 advisory legacy,
+  nessuno nel bonus Caccia.
+
 ## 28 novembre 2026 — Sette e Mezzo, carte napoletane e dissolvenze
 
 Il bonus dell'atto 2 passa dal Blackjack al **Sette e Mezzo**; le carte della
