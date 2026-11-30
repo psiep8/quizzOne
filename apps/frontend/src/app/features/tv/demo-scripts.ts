@@ -409,7 +409,7 @@ const BONUS_COPY: Record<BonusType, DemoCopy> = {
     icon: '🃏',
     objective: [
       'Un turno per tavolo contro il banco della TV.',
-      'Il banco chiama carte finché non vi batte: vince i pareggi; il naturale (7 + figura) batte tutto.',
+      'Il banco gioca dopo e chiama finché non vi batte, il pareggio è suo; il naturale (7 + figura) batte tutto.',
     ],
     phone: [
       'Quando la TV chiama il tuo tavolo scegli CARTA o STAI.',

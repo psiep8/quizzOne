@@ -80,7 +80,7 @@ accreditati **una sola volta, alla chiusura**.
 | Atto | Bonus | Come funziona | Punti |
 | --- | --- | --- | --- |
 | 1 | **Karaoke** | Cinque canzoni, clip che si ferma a fine riga, microfono al primo tavolo che prenota | +100 / +150 / +200 / +250 / +300 per manche (max +1500); sbagliare non toglie punti |
-| 2 | **Sette e Mezzo** | Bonus 1v1 con il banco che gioca dopo e chiama finché non vi batte: 15 s per tavolo, carta o stai; la prima carta è coperta | premio del bar, non punti |
+| 2 | **Sette e Mezzo** | Bonus 1v1: **il banco gioca dopo e chiama finché non vi batte, il pareggio è suo**; 15 s per tavolo, carta o stai, la prima carta è coperta | premio del bar, non punti |
 | 3 | **Casino 5 manche** | Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso e numero secco; scelta in 10 s | +100 / +200 / +100 / +100 / +1000 (max +1500); sullo zero incassa il banco |
 | 4 | **Cavallo di battaglia** | Categoria votata, otto domande flash | premio del bar, non punti |
 | 5 | **Casino numero secco** | Un numero da 0 a 36 scelto una volta, poi tre girate | +1000 se il numero esce, una volta sola (max +1000) |

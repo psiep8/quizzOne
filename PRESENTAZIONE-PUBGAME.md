@@ -194,7 +194,7 @@ Non consumano un round: la TV li apre da sola in **un round interno dell'atto**,
 - *Da dire:* «Il microfono è uno: chi prenota per primo canta, gli altri ascoltano.»
 
 ### 🃏 Sette e Mezzo — nell'atto 2
-- Bonus 1v1 con il banco che **pesca fino a 3 e si ferma da 3 e mezzo**: un turno per tavolo, dal fondo della classifica, **15 secondi**, CARTA o STAI.
+- Bonus 1v1 con il banco che **gioca dopo di voi e chiama finché non vi batte**: il pareggio è suo. Un turno per tavolo, dal fondo della classifica, **15 secondi**, CARTA o STAI.
 - La prima carta della squadra resta coperta e la vede solo il telefono. Chi batte il banco riceve il **premio concordato con il bar**, non punti; premio e consegna li gestiscono barista e presentatore.
 - *Da dire:* «Il banco deve battervi: fermarsi alti lo costringe a rischiare.»
 
