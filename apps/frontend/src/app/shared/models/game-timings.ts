@@ -20,7 +20,8 @@ export const GAME_TIMINGS = {
     revealSeconds: 8,
   },
   IMAGE_BLUR: {
-    manches: 3,
+    // Quattro manche, una per ambito: il round resta da 180 secondi.
+    manches: 4,
     seconds: 45,
     // F-18: un nuovo indizio ogni quindici secondi.
     clueEverySeconds: 15,

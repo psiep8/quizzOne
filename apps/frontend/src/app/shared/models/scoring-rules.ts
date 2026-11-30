@@ -41,15 +41,16 @@ export function musicPointsFor(listen: number, isCorrect: boolean): number {
 }
 
 /**
- * Indovina chi: il vecchio round da 1000 punti diviso tre manche, una per
- * ambito della banca Celebrità. L'ultima prende il punto che avanza, così la
- * somma resta esattamente 1000 come prima.
+ * Indovina chi: quattro manche, una per ambito della banca Celebrità.
+ * Ogni manche vale ±500 in proporzione al tempo rimasto; il round va da
+ * −2000 a +2000.
  */
-export const IMAGE_BLUR_MANCHE_POINTS = [333, 333, 334] as const;
+export const IMAGE_BLUR_MANCHE_POINTS = [500, 500, 500, 500] as const;
 export const IMAGE_BLUR_MANCHE_CATEGORIES = [
-  'Storia, Arte, Scienza, Letteratura',
+  'Arte, Letteratura, Storia, Scienza',
   'Musica',
-  'Sport, Cinema, TV, Spettacolo',
+  'Cinema, TV, Spettacolo, Attualità',
+  'Sport, Motori',
 ] as const;
 
 /** Timeline: indice = posti giusti su otto. */
@@ -102,10 +103,10 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     note: `Il round vale 1000 punti in tutto, divisi fra le quattro manches dal peso della difficoltà (facile 1, media 2, difficile 3): l'ultima manche prende il resto, così la somma resta esattamente 1000. Ogni manche dura 15 secondi e la quota scala col tempo: rispondere subito vale il tetto, all'ultimo secondo zero. La sbagliata toglie la stessa quota scalata, quindi il round va da −1000 a +1000; chi non risponde prende 0. Il voto lo registra il server (QuizService).`,
   },
   IMAGE_BLUR: {
-    correct: `+${IMAGE_BLUR_MANCHE_POINTS[0]} / +${IMAGE_BLUR_MANCHE_POINTS[1]} / +${IMAGE_BLUR_MANCHE_POINTS[2]} secondo la manche`,
-    wrong: `−${IMAGE_BLUR_MANCHE_POINTS[0]} / −${IMAGE_BLUR_MANCHE_POINTS[1]} / −${IMAGE_BLUR_MANCHE_POINTS[2]} secondo la manche`,
+    correct: IMAGE_BLUR_MANCHE_POINTS.map((points) => `+${points}`).join(' / ') + ' secondo la manche',
+    wrong: IMAGE_BLUR_MANCHE_POINTS.map((points) => `−${points}`).join(' / ') + ' secondo la manche',
     missed: '0 (nessun malus)',
-    note: `Tre manche da 45 secondi, una per ambito: ${IMAGE_BLUR_MANCHE_CATEGORIES.join(' · ')}. Ogni manche vale ${IMAGE_BLUR_MANCHE_POINTS.map(signedPoints).join(' / ')} in proporzione al tempo rimasto: prima si prenota, più punti vale. Le tre manche si sommano, da −${IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)} a +${IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)}.`,
+    note: `Quattro manche da 45 secondi, una per ambito: ${IMAGE_BLUR_MANCHE_CATEGORIES.join(' · ')}. Ogni manche vale ${IMAGE_BLUR_MANCHE_POINTS.map(signedPoints).join(' / ')} in proporzione al tempo rimasto: prima si prenota, più punti vale. Le quattro manche si sommano, da −${IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)} a +${IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)}.`,
   },
   MUSIC: {
     correct: `${signedPoints(MUSIC_FIRST_LISTEN_POINTS)} al primo ascolto, ${signedPoints(MUSIC_SECOND_LISTEN_POINTS)} al secondo`,

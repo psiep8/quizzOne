@@ -97,29 +97,32 @@ describe('ImageBlurMode', () => {
     expect(mode.timerDuration).toBe(45);
   });
 
-  it('tre manche, una per ambito, con punti diversi e il telefono che si riarma', () => {
+  it('quattro manche, una per ambito, da 500 punti e il telefono che si riarma', () => {
     vi.useFakeTimers();
     const manches = [
-      { manche: 1, ambto: 1, categoryLabel: 'Storia, Arte, Scienza, Letteratura', points: 333, correctAnswer: 'Einstein', imageUrl: '/a.jpg', clues: ['fisico tedesco'] },
-      { manche: 2, ambto: 2, categoryLabel: 'Musica', points: 333, correctAnswer: 'Mina', imageUrl: '/b.jpg', clues: ['cantante italiana'] },
-      { manche: 3, ambto: 3, categoryLabel: 'Sport, Cinema, TV, Spettacolo', points: 334, correctAnswer: 'Sophia Loren', imageUrl: '/c.jpg', clues: ['attrice italiana'] },
+      { manche: 1, ambito: 1, categoryLabel: 'Arte, Letteratura, Storia, Scienza', points: 500, correctAnswer: 'Einstein', imageUrl: '/a.jpg', clues: ['fisico tedesco'] },
+      { manche: 2, ambito: 2, categoryLabel: 'Musica', points: 500, correctAnswer: 'Mina', imageUrl: '/b.jpg', clues: ['cantante italiana'] },
+      { manche: 3, ambito: 3, categoryLabel: 'Cinema, TV, Spettacolo, Attualità', points: 500, correctAnswer: 'Sophia Loren', imageUrl: '/c.jpg', clues: ['attrice italiana'] },
+      { manche: 4, ambito: 4, categoryLabel: 'Sport, Motori', points: 500, correctAnswer: 'Muhammad Ali', imageUrl: '/d.jpg', clues: ['pugile statunitense'] },
     ];
     const mode = new ImageBlurMode();
     mode.setConfig({ type: 'IMAGE_BLUR', payload: { manches }, gameId: 1, activePlayers: ['Anna'] });
     mode.initialize({ manches });
 
     expect(mode.getDisplayData()).toMatchObject({
-      manche: 1, mancheTotal: 3, categoryLabel: 'Storia, Arte, Scienza, Letteratura', manchePoints: 333,
+      manche: 1, mancheTotal: 4, categoryLabel: 'Arte, Letteratura, Storia, Scienza', manchePoints: 500,
     });
     expect(mode.hasNextManche()).toBe(true);
-    expect(mode.pointsFor(true, 0)).toBe(333);
+    expect(mode.pointsFor(true, 0)).toBe(500);
 
     mode.nextManche();
-    expect(mode.getDisplayData()).toMatchObject({ manche: 2, categoryLabel: 'Musica', manchePoints: 333 });
-    expect(mode.pointsFor(true, 0)).toBe(333);
+    expect(mode.getDisplayData()).toMatchObject({ manche: 2, categoryLabel: 'Musica', manchePoints: 500 });
 
     mode.nextManche();
-    expect(mode.getDisplayData()).toMatchObject({ manche: 3, categoryLabel: 'Sport, Cinema, TV, Spettacolo', manchePoints: 334 });
+    expect(mode.getDisplayData()).toMatchObject({ manche: 3, categoryLabel: 'Cinema, TV, Spettacolo, Attualità', manchePoints: 500 });
+
+    mode.nextManche();
+    expect(mode.getDisplayData()).toMatchObject({ manche: 4, categoryLabel: 'Sport, Motori', manchePoints: 500 });
     expect(mode.hasNextManche()).toBe(false);
 
     mode.cleanup();
@@ -127,12 +130,12 @@ describe('ImageBlurMode', () => {
 
   it('scala i punti della manche sul tempo rimasto', () => {
     const mode = new ImageBlurMode();
-    const manches = [{ manche: 1, points: 333, correctAnswer: 'Einstein', clues: ['fisico'] }];
+    const manches = [{ manche: 1, points: 500, correctAnswer: 'Einstein', clues: ['fisico'] }];
     mode.setConfig({ type: 'IMAGE_BLUR', payload: { manches }, gameId: 1 });
     mode.initialize({ manches });
 
-    expect(mode.pointsFor(true, 22_500)).toBe(167);
-    expect(mode.pointsFor(false, 22_500)).toBe(-167);
+    expect(mode.pointsFor(true, 22_500)).toBe(250);
+    expect(mode.pointsFor(false, 22_500)).toBe(-250);
 
     mode.cleanup();
   });

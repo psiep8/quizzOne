@@ -1,14 +1,14 @@
 {
   "version": 2,
-  "nota": "Riclassificazione delle persone della banca media nei tre ambiti delle manche di Indovina chi. Ambito 1 = Storia, Arte, Scienza, Letteratura; ambito 2 = Musica; ambito 3 = Sport, Cinema, TV, Spettacolo. File versionato perché media-it.json è locale: l'audit lo usa per contare le persone per ambito anche in CI. Nessuna persona è stata cancellata. Le persone nuove sono state aggiunte per la serata con i più piccoli: cantanti, sportivi e attori del momento.",
+  "nota": "Riclassificazione delle persone nei quattro ambiti delle manche di Indovina chi. Ambito 1 = Arte, Letteratura, Storia, Scienza; 2 = Musica; 3 = Cinema, TV, Spettacolo, Attualità; 4 = Sport, Motori. File versionato perché media-it.json è locale: l'audit conta le persone per ambito anche in CI.",
   "ambiti": {
     "1": {
-      "nome": "Storia, Arte, Scienza, Letteratura",
+      "nome": "Arte, Letteratura, Storia, Scienza",
       "sottoAmbiti": [
-        "storia",
         "arte",
+        "letteratura",
         "scienza",
-        "letteratura"
+        "storia"
       ]
     },
     "2": {
@@ -18,12 +18,18 @@
       ]
     },
     "3": {
-      "nome": "Sport, Cinema, TV, Spettacolo",
+      "nome": "Cinema, TV, Spettacolo, Attualità",
       "sottoAmbiti": [
-        "sport",
         "cinema",
         "tv",
-        "spettacolo"
+        "spettacolo",
+        "attualità"
+      ]
+    },
+    "4": {
+      "nome": "Sport, Motori",
+      "sottoAmbiti": [
+        "sport"
       ]
     }
   },
@@ -765,177 +771,177 @@
     },
     {
       "nome": "Alberto Tomba",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Alessandro Del Piero",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Andrea Pirlo",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Carlos Alcaraz",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Charles Leclerc",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Cristiano Ronaldo",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Diego Armando Maradona",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Erling Haaland",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Federica Pellegrini",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Francesco Totti",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Gianluigi Buffon",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Gianmarco Tamberi",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Giannis Antetokounmpo",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Jannik Sinner",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Kylian Mbappé",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "LeBron James",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Lewis Hamilton",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Lionel Messi",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Marcell Jacobs",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Max Verstappen",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Michael Jordan",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Michael Schumacher",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Neymar",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Novak Djokovic",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Paolo Maldini",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Rafael Nadal",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Roberto Baggio",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Roger Federer",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Serena Williams",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Simone Biles",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Sofia Goggia",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Tadej Pogačar",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Usain Bolt",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Valentino Rossi",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
       "nome": "Zlatan Ibrahimović",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport"
     },
     {
@@ -1002,6 +1008,276 @@
       "nome": "Stefano De Martino",
       "ambito": 3,
       "sottoAmbito": "tv"
+    },
+    {
+      "nome": "Caravaggio",
+      "ambito": 1,
+      "sottoAmbito": "arte"
+    },
+    {
+      "nome": "Diego Velázquez",
+      "ambito": 1,
+      "sottoAmbito": "arte"
+    },
+    {
+      "nome": "Francisco Goya",
+      "ambito": 1,
+      "sottoAmbito": "arte"
+    },
+    {
+      "nome": "Henri Matisse",
+      "ambito": 1,
+      "sottoAmbito": "arte"
+    },
+    {
+      "nome": "Johannes Vermeer",
+      "ambito": 1,
+      "sottoAmbito": "arte"
+    },
+    {
+      "nome": "Raffaello Sanzio",
+      "ambito": 1,
+      "sottoAmbito": "arte"
+    },
+    {
+      "nome": "Rembrandt",
+      "ambito": 1,
+      "sottoAmbito": "arte"
+    },
+    {
+      "nome": "Franz Kafka",
+      "ambito": 1,
+      "sottoAmbito": "letteratura"
+    },
+    {
+      "nome": "Gabriel García Márquez",
+      "ambito": 1,
+      "sottoAmbito": "letteratura"
+    },
+    {
+      "nome": "George Orwell",
+      "ambito": 1,
+      "sottoAmbito": "letteratura"
+    },
+    {
+      "nome": "Giacomo Leopardi",
+      "ambito": 1,
+      "sottoAmbito": "letteratura"
+    },
+    {
+      "nome": "Italo Calvino",
+      "ambito": 1,
+      "sottoAmbito": "letteratura"
+    },
+    {
+      "nome": "Jane Austen",
+      "ambito": 1,
+      "sottoAmbito": "letteratura"
+    },
+    {
+      "nome": "Lev Tolstoj",
+      "ambito": 1,
+      "sottoAmbito": "letteratura"
+    },
+    {
+      "nome": "Ada Lovelace",
+      "ambito": 1,
+      "sottoAmbito": "scienza"
+    },
+    {
+      "nome": "Alan Turing",
+      "ambito": 1,
+      "sottoAmbito": "scienza"
+    },
+    {
+      "nome": "Alexander Fleming",
+      "ambito": 1,
+      "sottoAmbito": "scienza"
+    },
+    {
+      "nome": "Enrico Fermi",
+      "ambito": 1,
+      "sottoAmbito": "scienza"
+    },
+    {
+      "nome": "Gregor Mendel",
+      "ambito": 1,
+      "sottoAmbito": "scienza"
+    },
+    {
+      "nome": "Guglielmo Marconi",
+      "ambito": 1,
+      "sottoAmbito": "scienza"
+    },
+    {
+      "nome": "Rita Levi-Montalcini",
+      "ambito": 1,
+      "sottoAmbito": "scienza"
+    },
+    {
+      "nome": "Alessandro Magno",
+      "ambito": 1,
+      "sottoAmbito": "storia"
+    },
+    {
+      "nome": "Giovanna d'Arco",
+      "ambito": 1,
+      "sottoAmbito": "storia"
+    },
+    {
+      "nome": "Lenin",
+      "ambito": 1,
+      "sottoAmbito": "storia"
+    },
+    {
+      "nome": "Marco Polo",
+      "ambito": 1,
+      "sottoAmbito": "storia"
+    },
+    {
+      "nome": "Pericle",
+      "ambito": 1,
+      "sottoAmbito": "storia"
+    },
+    {
+      "nome": "Ramses II",
+      "ambito": 1,
+      "sottoAmbito": "storia"
+    },
+    {
+      "nome": "Simón Bolívar",
+      "ambito": 1,
+      "sottoAmbito": "storia"
+    },
+    {
+      "nome": "Alex Zanardi",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Ayrton Senna",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Carl Lewis",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Eddy Merckx",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Eliud Kipchoge",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Fabio Cannavaro",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Filippo Tortu",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Gino Bartali",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Gregorio Paltrinieri",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Javier Zanetti",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Jesse Owens",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Jury Chechi",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Kobe Bryant",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Marco Pantani",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Megan Rapinoe",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Nadia Comăneci",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Pelé",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Ronaldo Nazário",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Zinédine Zidane",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Alberto Ascari",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Babe Ruth",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Floyd Mayweather",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Paavo Nurmi",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Kevin De Bruyne",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Muhammad Ali",
+      "ambito": 4,
+      "sottoAmbito": "sport"
+    },
+    {
+      "nome": "Federica Brignone",
+      "ambito": 4,
+      "sottoAmbito": "sport"
     }
   ]
 }

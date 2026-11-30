@@ -932,13 +932,14 @@ public class QuestionBankService {
         return Optional.empty();
     }
 
-    /** I tre ambiti della banca Celebrità, nell'ordine delle manche. */
+    /** I quattro ambiti della banca Celebrità, nell'ordine delle manche. */
     private static final List<String> IMAGE_BLUR_AMBIT_NAMES = List.of(
             "Arte, Letteratura, Storia, Scienza",
             "Musica",
-            "Cinema, TV, Spettacolo, Attualità");
-    // Round da 1000 punti diviso tre manche.
-    private static final int[] IMAGE_BLUR_MANCHE_POINTS = { 333, 333, 334 };
+            "Cinema, TV, Spettacolo, Attualità",
+            "Sport, Motori");
+    // Quattro manche da 500: il round vale 2000, da −2000 a +2000.
+    private static final int[] IMAGE_BLUR_MANCHE_POINTS = { 500, 500, 500, 500 };
 
     /**
      * Volto da indovinare: il pool è la banca Celebrità — oltre centosettanta
@@ -953,11 +954,11 @@ public class QuestionBankService {
             return fromBank(category, "IMAGE_BLUR", isAvailable);
         }
 
-        // Una persona per ambito: tre manche con categorie davvero diverse.
+        // Una persona per ambito: quattro manche con categorie davvero diverse.
         // Chi non ha l'ambito nel file resta nel gruppo di riserva e viene usato
         // solo se un ambito è rimasto senza nomi.
         Map<Integer, List<String>> byAmbit = new LinkedHashMap<>();
-        for (int ambit = 1; ambit <= 3; ambit++) {
+        for (int ambit = 1; ambit <= 4; ambit++) {
             byAmbit.put(ambit, new ArrayList<>());
         }
         List<String> spare = new ArrayList<>();
@@ -966,7 +967,7 @@ public class QuestionBankService {
                     .orElseGet(() -> localMedia.person(name)
                             .map(person -> ambitForCategory(person.category()))
                             .orElse(0));
-            if (ambit >= 1 && ambit <= 3) {
+            if (ambit >= 1 && ambit <= 4) {
                 byAmbit.get(ambit).add(name);
             } else {
                 spare.add(name);
@@ -975,8 +976,8 @@ public class QuestionBankService {
         byAmbit.values().forEach(group -> Collections.shuffle(group, random));
         Collections.shuffle(spare, random);
 
-        List<String> chosen = new ArrayList<>(3);
-        for (int ambit = 1; ambit <= 3; ambit++) {
+        List<String> chosen = new ArrayList<>(4);
+        for (int ambit = 1; ambit <= 4; ambit++) {
             for (String name : byAmbit.get(ambit)) {
                 if (!chosen.contains(name)) {
                     chosen.add(name);
@@ -985,19 +986,19 @@ public class QuestionBankService {
             }
         }
         for (String name : spare) {
-            if (chosen.size() >= 3) break;
+            if (chosen.size() >= 4) break;
             if (!chosen.contains(name)) chosen.add(name);
         }
         for (String name : people) {
-            if (chosen.size() >= 3) break;
+            if (chosen.size() >= 4) break;
             if (!chosen.contains(name)) chosen.add(name);
         }
-        if (chosen.size() < 3) {
+        if (chosen.size() < 4) {
             return fromBank(category, "IMAGE_BLUR", isAvailable);
         }
 
         JSONArray manches = new JSONArray();
-        for (int index = 0; index < 3; index++) {
+        for (int index = 0; index < 4; index++) {
             String name = chosen.get(index);
             BankQuestion question = new BankQuestion(
                     "volto:" + name, "Celebrità", "IMAGE_BLUR", "facile", "",
@@ -1015,7 +1016,7 @@ public class QuestionBankService {
             manche.put("points", IMAGE_BLUR_MANCHE_POINTS[index]);
             manches.put(manche);
         }
-        if (manches.length() < 3) {
+        if (manches.length() < 4) {
             return fromBank(category, "IMAGE_BLUR", isAvailable);
         }
 

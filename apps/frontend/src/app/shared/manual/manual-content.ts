@@ -96,7 +96,7 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   IMAGE_BLUR: {
     name: 'INDOVINA CHI',
     icon: '🕵️',
-    summary: `Tre manche da 45 secondi, una per ambito: ${IMAGE_BLUR_MANCHE_CATEGORIES.join(', ')}.`,
+    summary: `Quattro manche da 45 secondi, una per ambito: ${IMAGE_BLUR_MANCHE_CATEGORIES.join(', ')}.`,
     objective: 'Riconoscere il personaggio nella foto sfocata di ogni manche; prima prenoti, più punti vale la risposta.',
     phone: [
       'Tocca PRENOTATI quando riconosci il personaggio.',
@@ -104,7 +104,7 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
       'Dì la risposta al presentatore: la conferma arriva dalla regia.',
       'Il telefono si blocca dopo la prenotazione e si riarma alla manche successiva.',
     ],
-    tip: `Il vecchio round da 1000 punti è diviso tre manche: ${IMAGE_BLUR_MANCHE_POINTS[0]}, ${IMAGE_BLUR_MANCHE_POINTS[1]} e ${IMAGE_BLUR_MANCHE_POINTS[2]}, sempre in proporzione al tempo rimasto. In tutto il round il massimo resta 1000. Non aspettare che la foto sia nitida: il tempo rimasto moltiplica i punti.`,
+    tip: `Quattro manche da 45 secondi: ${IMAGE_BLUR_MANCHE_POINTS.map((points) => points).join(', ')}, sempre in proporzione al tempo rimasto. In tutto il round il massimo è ${IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)}. Non aspettare che la foto sia nitida: il tempo rimasto moltiplica i punti.`,
   },
   MUSIC: {
     name: 'INDOVINA LA CANZONE',

@@ -41,10 +41,10 @@ describe('regole dei punteggi', () => {
     expect(SCORING_RULES.MUSIC.note).not.toContain('750');
   });
 
-  it('Indovina chi: il round da 1000 è diviso tre manche (333/333/334)', () => {
-    expect([...IMAGE_BLUR_MANCHE_POINTS]).toEqual([333, 333, 334]);
-    expect(IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)).toBe(1000);
-    expect(SCORING_RULES.IMAGE_BLUR.note).toContain('da −1000 a +1000');
+  it('Indovina chi: quattro manche da 500, round da −2000 a +2000', () => {
+    expect([...IMAGE_BLUR_MANCHE_POINTS]).toEqual([500, 500, 500, 500]);
+    expect(IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)).toBe(2000);
+    expect(SCORING_RULES.IMAGE_BLUR.note).toContain('da −2000 a +2000');
   });
 
   it('Quiz: 1000 per round, penalità scalata dal tempo', () => {

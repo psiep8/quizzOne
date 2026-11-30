@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "generatoDa": "scripts/banche/genera-indizi.mjs",
   "fonte": "it.wikipedia.org (API action=query, prop=extracts), licenza CC BY-SA",
   "nota": "Quattro indizi per persona: due ampi e due specifici, mai con il nome. `verificato` dice che il testo è ricavato dalla voce citata e vi compare; la revisione umana resta a campione.",
@@ -4857,7 +4857,7 @@
     },
     {
       "nome": "Alberto Tomba",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Alberto_Tomba",
       "indizi": [
@@ -4890,7 +4890,7 @@
     },
     {
       "nome": "Alessandro Del Piero",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Alessandro_Del_Piero",
       "indizi": [
@@ -4923,7 +4923,7 @@
     },
     {
       "nome": "Andrea Pirlo",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Andrea_Pirlo",
       "indizi": [
@@ -4956,7 +4956,7 @@
     },
     {
       "nome": "Carlos Alcaraz",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Carlos_Alcaraz",
       "indizi": [
@@ -4989,7 +4989,7 @@
     },
     {
       "nome": "Charles Leclerc",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Charles_Leclerc",
       "indizi": [
@@ -5022,7 +5022,7 @@
     },
     {
       "nome": "Cristiano Ronaldo",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Cristiano_Ronaldo",
       "indizi": [
@@ -5055,7 +5055,7 @@
     },
     {
       "nome": "Diego Armando Maradona",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Diego_Armando_Maradona",
       "indizi": [
@@ -5088,7 +5088,7 @@
     },
     {
       "nome": "Erling Haaland",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Erling_Haaland",
       "indizi": [
@@ -5121,7 +5121,7 @@
     },
     {
       "nome": "Federica Pellegrini",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Federica_Pellegrini",
       "indizi": [
@@ -5154,7 +5154,7 @@
     },
     {
       "nome": "Francesco Totti",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Francesco_Totti",
       "indizi": [
@@ -5187,7 +5187,7 @@
     },
     {
       "nome": "Gianluigi Buffon",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Gianluigi_Buffon",
       "indizi": [
@@ -5220,7 +5220,7 @@
     },
     {
       "nome": "Gianmarco Tamberi",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Gianmarco_Tamberi",
       "indizi": [
@@ -5253,7 +5253,7 @@
     },
     {
       "nome": "Giannis Antetokounmpo",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Giann%C4%ABs_Antetokounmpo",
       "indizi": [
@@ -5286,7 +5286,7 @@
     },
     {
       "nome": "Jannik Sinner",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Jannik_Sinner",
       "indizi": [
@@ -5319,7 +5319,7 @@
     },
     {
       "nome": "Kylian Mbappé",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Kylian_Mbapp%C3%A9",
       "indizi": [
@@ -5352,7 +5352,7 @@
     },
     {
       "nome": "LeBron James",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/LeBron_James",
       "indizi": [
@@ -5385,7 +5385,7 @@
     },
     {
       "nome": "Lewis Hamilton",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Lewis_Hamilton",
       "indizi": [
@@ -5418,7 +5418,7 @@
     },
     {
       "nome": "Lionel Messi",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Lionel_Messi",
       "indizi": [
@@ -5451,7 +5451,7 @@
     },
     {
       "nome": "Marcell Jacobs",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Marcell_Jacobs",
       "indizi": [
@@ -5484,7 +5484,7 @@
     },
     {
       "nome": "Max Verstappen",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Max_Verstappen",
       "indizi": [
@@ -5517,7 +5517,7 @@
     },
     {
       "nome": "Michael Jordan",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Michael_Jordan",
       "indizi": [
@@ -5550,7 +5550,7 @@
     },
     {
       "nome": "Michael Schumacher",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Michael_Schumacher",
       "indizi": [
@@ -5583,7 +5583,7 @@
     },
     {
       "nome": "Neymar",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Neymar",
       "indizi": [
@@ -5616,7 +5616,7 @@
     },
     {
       "nome": "Novak Djokovic",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Novak_%C4%90okovi%C4%87",
       "indizi": [
@@ -5649,7 +5649,7 @@
     },
     {
       "nome": "Paolo Maldini",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Paolo_Maldini",
       "indizi": [
@@ -5682,7 +5682,7 @@
     },
     {
       "nome": "Rafael Nadal",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Rafael_Nadal",
       "indizi": [
@@ -5715,7 +5715,7 @@
     },
     {
       "nome": "Roberto Baggio",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Roberto_Baggio",
       "indizi": [
@@ -5748,7 +5748,7 @@
     },
     {
       "nome": "Roger Federer",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Roger_Federer",
       "indizi": [
@@ -5781,7 +5781,7 @@
     },
     {
       "nome": "Serena Williams",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Serena_Williams",
       "indizi": [
@@ -5814,7 +5814,7 @@
     },
     {
       "nome": "Simone Biles",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Simone_Biles",
       "indizi": [
@@ -5847,7 +5847,7 @@
     },
     {
       "nome": "Sofia Goggia",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Sofia_Goggia",
       "indizi": [
@@ -5880,7 +5880,7 @@
     },
     {
       "nome": "Tadej Pogačar",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Tadej_Poga%C4%8Dar",
       "indizi": [
@@ -5913,7 +5913,7 @@
     },
     {
       "nome": "Usain Bolt",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Usain_Bolt",
       "indizi": [
@@ -5946,7 +5946,7 @@
     },
     {
       "nome": "Valentino Rossi",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Valentino_Rossi",
       "indizi": [
@@ -5979,7 +5979,7 @@
     },
     {
       "nome": "Zlatan Ibrahimović",
-      "ambito": 3,
+      "ambito": 4,
       "sottoAmbito": "sport",
       "pagina": "https://it.wikipedia.org/wiki/Zlatan_Ibrahimovi%C4%87",
       "indizi": [
@@ -6438,7 +6438,1969 @@
           "verificato": true
         }
       ]
+    },
+    {
+      "nome": "Caravaggio",
+      "ambito": 1,
+      "sottoAmbito": "arte",
+      "pagina": "https://it.wikipedia.org/wiki/Caravaggio",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pittore italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Caravaggio",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Cinquecento: un pittore italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Caravaggio",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Milano il 29 settembre 1571.",
+          "fonte": "https://it.wikipedia.org/wiki/Caravaggio",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Acquisì grande fama internazionale in vita, e fu prevalentemente attivo a Roma, mentre trascorse gli ultimi quattro anni vivendo tra Napoli, l'isola di Malta e la Sicilia.",
+          "fonte": "https://it.wikipedia.org/wiki/Caravaggio",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Diego Velázquez",
+      "ambito": 1,
+      "sottoAmbito": "arte",
+      "pagina": "https://it.wikipedia.org/wiki/Diego_Vel%C3%A1zquez",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pittore spagnolo, l'artista più importante tra quelli presenti alla corte di Filippo IV.",
+          "fonte": "https://it.wikipedia.org/wiki/Diego_Vel%C3%A1zquez",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Cinquecento: un pittore spagnolo, l'artista più importante tra quelli presenti alla corte di Filippo IV.",
+          "fonte": "https://it.wikipedia.org/wiki/Diego_Vel%C3%A1zquez",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce nel 1599.",
+          "fonte": "https://it.wikipedia.org/wiki/Diego_Vel%C3%A1zquez",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Tra il 1629 e il 1631 trascorse un anno e mezzo in Italia con l'intento di viaggiare e studiare le opere d'arte presenti nel paese, facendovi poi ritorno nel 1649.",
+          "fonte": "https://it.wikipedia.org/wiki/Diego_Vel%C3%A1zquez",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Francisco Goya",
+      "ambito": 1,
+      "sottoAmbito": "arte",
+      "pagina": "https://it.wikipedia.org/wiki/Francisco_Goya",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pittore e incisore spagnolo.",
+          "fonte": "https://it.wikipedia.org/wiki/Francisco_Goya",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Settecento: un pittore e incisore spagnolo.",
+          "fonte": "https://it.wikipedia.org/wiki/Francisco_Goya",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Fuendetodos il 30 marzo 1746.",
+          "fonte": "https://it.wikipedia.org/wiki/Francisco_Goya",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "I suoi dipinti, i suoi disegni e le sue incisioni riflettevano gli sconvolgimenti storici in corso e influenzarono i più importanti pittori coevi e del secolo successivo.",
+          "fonte": "https://it.wikipedia.org/wiki/Francisco_Goya",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Henri Matisse",
+      "ambito": 1,
+      "sottoAmbito": "arte",
+      "pagina": "https://it.wikipedia.org/wiki/Henri_Matisse",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pittore, grafico, disegnatore e scultore francese.",
+          "fonte": "https://it.wikipedia.org/wiki/Henri_Matisse",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: un pittore, grafico, disegnatore e scultore francese.",
+          "fonte": "https://it.wikipedia.org/wiki/Henri_Matisse",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Le Cateau-Cambrésis il 31 dicembre 1869.",
+          "fonte": "https://it.wikipedia.org/wiki/Henri_Matisse",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "La cappella del Rosario a Vence, da lui progettata e decorata, inaugurata nel 1951, fu considerata dall'artista il suo capolavoro.",
+          "fonte": "https://it.wikipedia.org/wiki/Henri_Matisse",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Johannes Vermeer",
+      "ambito": 1,
+      "sottoAmbito": "arte",
+      "pagina": "https://it.wikipedia.org/wiki/Jan_Vermeer",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pittore olandese, esponente di spicco del secolo d'oro olandese.",
+          "fonte": "https://it.wikipedia.org/wiki/Jan_Vermeer",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Seicento: un pittore olandese, esponente di spicco del secolo d'oro olandese.",
+          "fonte": "https://it.wikipedia.org/wiki/Jan_Vermeer",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Delft il 31 ottobre 1632.",
+          "fonte": "https://it.wikipedia.org/wiki/Jan_Vermeer",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "La madre Digna Baltens era di Anversa: sposò Reynier nel 1615.",
+          "fonte": "https://it.wikipedia.org/wiki/Jan_Vermeer",
+          "verificato": true
+        }
+      ]
+    },
+    {
+      "nome": "Raffaello Sanzio",
+      "ambito": 1,
+      "sottoAmbito": "arte",
+      "pagina": "https://it.wikipedia.org/wiki/Raffaello_Sanzio",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pittore e architetto italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Raffaello_Sanzio",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Trecento: un pittore e architetto italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Raffaello_Sanzio",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Urbino nel 28.",
+          "fonte": "https://it.wikipedia.org/wiki/Raffaello_Sanzio",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "La sua influenza sulla storia dell'arte occidentale è straordinariamente estesa.",
+          "fonte": "https://it.wikipedia.org/wiki/Raffaello_Sanzio",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Rembrandt",
+      "ambito": 1,
+      "sottoAmbito": "arte",
+      "pagina": "https://it.wikipedia.org/wiki/Rembrandt",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pittore e incisore olandese.",
+          "fonte": "https://it.wikipedia.org/wiki/Rembrandt",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Seicento: un pittore e incisore olandese.",
+          "fonte": "https://it.wikipedia.org/wiki/Rembrandt",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Leida il 15 luglio 1606.",
+          "fonte": "https://it.wikipedia.org/wiki/Rembrandt",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Viene generalmente considerato uno dei più grandi pittori della storia dell'arte europea e il più importante di quella olandese.",
+          "fonte": "https://it.wikipedia.org/wiki/Rembrandt",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Franz Kafka",
+      "ambito": 1,
+      "sottoAmbito": "letteratura",
+      "pagina": "https://it.wikipedia.org/wiki/Franz_Kafka",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Uno scrittore ebreo boemo di lingua tedesca.",
+          "fonte": "https://it.wikipedia.org/wiki/Franz_Kafka",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: uno scrittore ebreo boemo di lingua tedesca.",
+          "fonte": "https://it.wikipedia.org/wiki/Franz_Kafka",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Praga il 3 luglio 1883.",
+          "fonte": "https://it.wikipedia.org/wiki/Franz_Kafka",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Queste tematiche caricano la sua opera di contenuti filosofici che hanno stimolato l'esegesi dei suoi scritti.",
+          "fonte": "https://it.wikipedia.org/wiki/Franz_Kafka",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Gabriel García Márquez",
+      "ambito": 1,
+      "sottoAmbito": "letteratura",
+      "pagina": "https://it.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Uno scrittore, giornalista e saggista colombiano naturalizzato messicano.",
+          "fonte": "https://it.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: uno scrittore, giornalista e saggista colombiano naturalizzato messicano.",
+          "fonte": "https://it.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Aracataca il 6 marzo 1927.",
+          "fonte": "https://it.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Considerato uno degli esponenti più emblematici del cosiddetto realismo magico, la cui opera contribuì fortemente a rilanciare l'interesse per la letteratura latinoamericana.",
+          "fonte": "https://it.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "George Orwell",
+      "ambito": 1,
+      "sottoAmbito": "letteratura",
+      "pagina": "https://it.wikipedia.org/wiki/George_Orwell",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Uno scrittore, giornalista, saggista.",
+          "fonte": "https://it.wikipedia.org/wiki/George_Orwell",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: uno scrittore, giornalista, saggista.",
+          "fonte": "https://it.wikipedia.org/wiki/George_Orwell",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Motihari il 25 giugno 1903.",
+          "fonte": "https://it.wikipedia.org/wiki/George_Orwell",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Considerato uno dei maggiori prosatori in lingua inglese del XX secolo.",
+          "fonte": "https://it.wikipedia.org/wiki/George_Orwell",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Giacomo Leopardi",
+      "ambito": 1,
+      "sottoAmbito": "letteratura",
+      "pagina": "https://it.wikipedia.org/wiki/Giacomo_Leopardi",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un poeta, filosofo, scrittore e filologo italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Giacomo_Leopardi",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Settecento: un poeta, filosofo, scrittore e filologo italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Giacomo_Leopardi",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Recanati il 29 giugno 1798.",
+          "fonte": "https://it.wikipedia.org/wiki/Giacomo_Leopardi",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Morì nel 1837 poco prima di compiere 39 anni, di edema polmonare o scompenso cardiaco, durante la grande epidemia di colera a Napoli.",
+          "fonte": "https://it.wikipedia.org/wiki/Giacomo_Leopardi",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Italo Calvino",
+      "ambito": 1,
+      "sottoAmbito": "letteratura",
+      "pagina": "https://it.wikipedia.org/wiki/Italo_Calvino",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Uno scrittore e paroliere italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Italo_Calvino",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: uno scrittore e paroliere italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Italo_Calvino",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Santiago de Las Vegas de La Habana il 15 ottobre 1923.",
+          "fonte": "https://it.wikipedia.org/wiki/Italo_Calvino",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Intellettuale di grande impegno politico, civile e culturale, è stato uno dei narratori italiani più importanti del secondo Novecento.",
+          "fonte": "https://it.wikipedia.org/wiki/Italo_Calvino",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Jane Austen",
+      "ambito": 1,
+      "sottoAmbito": "letteratura",
+      "pagina": "https://it.wikipedia.org/wiki/Jane_Austen",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Una scrittrice britannica, figura di spicco della narrativa neoclassica del periodo della reggenza inglese.",
+          "fonte": "https://it.wikipedia.org/wiki/Jane_Austen",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Settecento: una scrittrice britannica, figura di spicco della narrativa neoclassica del periodo della reggenza inglese.",
+          "fonte": "https://it.wikipedia.org/wiki/Jane_Austen",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Steventon il 16 dicembre 1775.",
+          "fonte": "https://it.wikipedia.org/wiki/Jane_Austen",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "È una delle autrici più celebri e conosciute del panorama letterario del Regno Unito e mondiale.",
+          "fonte": "https://it.wikipedia.org/wiki/Jane_Austen",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Lev Tolstoj",
+      "ambito": 1,
+      "sottoAmbito": "letteratura",
+      "pagina": "https://it.wikipedia.org/wiki/Lev_Tolstoj",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Uno scrittore, filosofo, educatore e attivista sociale russo.",
+          "fonte": "https://it.wikipedia.org/wiki/Lev_Tolstoj",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: uno scrittore, filosofo, educatore e attivista sociale russo.",
+          "fonte": "https://it.wikipedia.org/wiki/Lev_Tolstoj",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce nel 1828.",
+          "fonte": "https://it.wikipedia.org/wiki/Lev_Tolstoj",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Tra il 1851 e il 1853, seguendo il fratello maggiore Nikolaj, partecipa alla guerra nel Caucaso, prima come volontario, poi come ufficiale d'artiglieria.",
+          "fonte": "https://it.wikipedia.org/wiki/Lev_Tolstoj",
+          "verificato": true
+        }
+      ]
+    },
+    {
+      "nome": "Ada Lovelace",
+      "ambito": 1,
+      "sottoAmbito": "scienza",
+      "pagina": "https://it.wikipedia.org/wiki/Ada_Lovelace",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Una nobildonna e matematica britannica.",
+          "fonte": "https://it.wikipedia.org/wiki/Ada_Lovelace",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: una nobildonna e matematica britannica.",
+          "fonte": "https://it.wikipedia.org/wiki/Ada_Lovelace",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Londra il 10 dicembre 1815.",
+          "fonte": "https://it.wikipedia.org/wiki/Ada_Lovelace",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Spesso ricordata come la prima programmatrice di computer al mondo, benché alcuni contestino tale affermazione.",
+          "fonte": "https://it.wikipedia.org/wiki/Ada_Lovelace",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Alan Turing",
+      "ambito": 1,
+      "sottoAmbito": "scienza",
+      "pagina": "https://it.wikipedia.org/wiki/Alan_Turing",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un matematico, logico, crittografo e filosofo britannico.",
+          "fonte": "https://it.wikipedia.org/wiki/Alan_Turing",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un matematico, logico, crittografo e filosofo britannico.",
+          "fonte": "https://it.wikipedia.org/wiki/Alan_Turing",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Londra il 23 giugno 1912.",
+          "fonte": "https://it.wikipedia.org/wiki/Alan_Turing",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Prestò servizio presso Bletchley Park, il principale centro britannico di crittoanalisi, dove sviluppò una serie di tecniche innovative per violare i cifrari tedeschi.",
+          "fonte": "https://it.wikipedia.org/wiki/Alan_Turing",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Alexander Fleming",
+      "ambito": 1,
+      "sottoAmbito": "scienza",
+      "pagina": "https://it.wikipedia.org/wiki/Alexander_Fleming",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un medico, biologo e farmacologo scozzese.",
+          "fonte": "https://it.wikipedia.org/wiki/Alexander_Fleming",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: un medico, biologo e farmacologo scozzese.",
+          "fonte": "https://it.wikipedia.org/wiki/Alexander_Fleming",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Darvel il 6 agosto 1881.",
+          "fonte": "https://it.wikipedia.org/wiki/Alexander_Fleming",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "È autore, inoltre, di numerosi articoli scientifici di batteriologia, immunologia e chemioterapia.",
+          "fonte": "https://it.wikipedia.org/wiki/Alexander_Fleming",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Enrico Fermi",
+      "ambito": 1,
+      "sottoAmbito": "scienza",
+      "pagina": "https://it.wikipedia.org/wiki/Enrico_Fermi",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un fisico italiano naturalizzato statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Enrico_Fermi",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un fisico italiano naturalizzato statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Enrico_Fermi",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Roma il 29 settembre 1901.",
+          "fonte": "https://it.wikipedia.org/wiki/Enrico_Fermi",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Ricevette nel 1938 il premio Nobel per la fisica per «l'identificazione di nuovi elementi della radioattività e la scoperta delle reazioni nucleari mediante neutroni lenti».",
+          "fonte": "https://it.wikipedia.org/wiki/Enrico_Fermi",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Gregor Mendel",
+      "ambito": 1,
+      "sottoAmbito": "scienza",
+      "pagina": "https://it.wikipedia.org/wiki/Gregor_Mendel",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un biologo, matematico e abate agostiniano ceco di lingua tedesca.",
+          "fonte": "https://it.wikipedia.org/wiki/Gregor_Mendel",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: un biologo, matematico e abate agostiniano ceco di lingua tedesca.",
+          "fonte": "https://it.wikipedia.org/wiki/Gregor_Mendel",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Hynčice il 20 luglio 1822.",
+          "fonte": "https://it.wikipedia.org/wiki/Gregor_Mendel",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "I suoi genitori erano Anton e Rosine Schwirtlich, contadini di Hynčice, in Moravia, Repubblica Ceca, ai tempi chiamata Heinzendorf e facente parte dell'Impero asburgico.",
+          "fonte": "https://it.wikipedia.org/wiki/Gregor_Mendel",
+          "verificato": true
+        }
+      ]
+    },
+    {
+      "nome": "Guglielmo Marconi",
+      "ambito": 1,
+      "sottoAmbito": "scienza",
+      "pagina": "https://it.wikipedia.org/wiki/Guglielmo_Marconi",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un inventore, imprenditore e politico italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Guglielmo_Marconi",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: un inventore, imprenditore e politico italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Guglielmo_Marconi",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Bologna il 25 aprile 1874.",
+          "fonte": "https://it.wikipedia.org/wiki/Guglielmo_Marconi",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Quando il piccolo aveva tre anni, il 4 maggio 1877, Giuseppe aveva infatti deciso di assumere a sua volta la cittadinanza britannica.",
+          "fonte": "https://it.wikipedia.org/wiki/Guglielmo_Marconi",
+          "verificato": true
+        }
+      ]
+    },
+    {
+      "nome": "Rita Levi-Montalcini",
+      "ambito": 1,
+      "sottoAmbito": "scienza",
+      "pagina": "https://it.wikipedia.org/wiki/Rita_Levi-Montalcini",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Una neurologa italiana.",
+          "fonte": "https://it.wikipedia.org/wiki/Rita_Levi-Montalcini",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: una neurologa italiana.",
+          "fonte": "https://it.wikipedia.org/wiki/Rita_Levi-Montalcini",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Torino il 22 aprile 1909.",
+          "fonte": "https://it.wikipedia.org/wiki/Rita_Levi-Montalcini",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Insignita anche di altri premi, è stata la prima donna a essere ammessa alla Pontificia accademia delle scienze.",
+          "fonte": "https://it.wikipedia.org/wiki/Rita_Levi-Montalcini",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Alessandro Magno",
+      "ambito": 1,
+      "sottoAmbito": "storia",
+      "pagina": "https://it.wikipedia.org/wiki/Alessandro_Magno",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un condottiero e sovrano macedone antico.",
+          "fonte": "https://it.wikipedia.org/wiki/Alessandro_Magno",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "un condottiero e sovrano macedone antico: il suo nome è legato al mondo del storia.",
+          "fonte": "https://it.wikipedia.org/wiki/Alessandro_Magno",
+          "verificato": true,
+          "nota": "ambito di gioco",
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "La sua politica contribuì alla diffusione della cultura greca nei territori conquistati e segnò l'inizio del periodo ellenistico.",
+          "fonte": "https://it.wikipedia.org/wiki/Alessandro_Magno",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "La sua politica contribuì alla diffusione della cultura greca nei territori conquistati e segnò l'inizio del periodo ellenistico (storia, 87).",
+          "fonte": "https://it.wikipedia.org/wiki/Alessandro_Magno",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Giovanna d'Arco",
+      "ambito": 1,
+      "sottoAmbito": "storia",
+      "pagina": "https://it.wikipedia.org/wiki/Giovanna_d'Arco",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un'eroina nazionale francese.",
+          "fonte": "https://it.wikipedia.org/wiki/Giovanna_d'Arco",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Quattrocento: un'eroina nazionale francese.",
+          "fonte": "https://it.wikipedia.org/wiki/Giovanna_d'Arco",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Domrémy il 6 gennaio 1412.",
+          "fonte": "https://it.wikipedia.org/wiki/Giovanna_d'Arco",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Beatificata nel 1909, è stata proclamata santa da papa Benedetto XV nel 1920.",
+          "fonte": "https://it.wikipedia.org/wiki/Giovanna_d'Arco",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Lenin",
+      "ambito": 1,
+      "sottoAmbito": "storia",
+      "pagina": "https://it.wikipedia.org/wiki/Lenin",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un rivoluzionario, politico, filosofo e scrittore russo.",
+          "fonte": "https://it.wikipedia.org/wiki/Lenin",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: un rivoluzionario, politico, filosofo e scrittore russo.",
+          "fonte": "https://it.wikipedia.org/wiki/Lenin",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce nel 1870.",
+          "fonte": "https://it.wikipedia.org/wiki/Lenin",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Fu primo ministro della Repubblica russa dal 1917 al 1918, della Repubblica Socialista Federativa Sovietica Russa dal 1918 al 1922 e dell'Unione Sovietica dal 1922 al 1924.",
+          "fonte": "https://it.wikipedia.org/wiki/Lenin",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Marco Polo",
+      "ambito": 1,
+      "sottoAmbito": "storia",
+      "pagina": "https://it.wikipedia.org/wiki/Marco_Polo",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un viaggiatore, scrittore, ambasciatore e mercante italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Marco_Polo",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Trecento: un viaggiatore, scrittore, ambasciatore e mercante italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Marco_Polo",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Venezia nel 1254.",
+          "fonte": "https://it.wikipedia.org/wiki/Marco_Polo",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Consigliere e ambasciatore alla corte del Gran Khan Kubilai, tornò a Venezia nel 1295 con una discreta fortuna che investì nell'impresa commerciale di famiglia.",
+          "fonte": "https://it.wikipedia.org/wiki/Marco_Polo",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Pericle",
+      "ambito": 1,
+      "sottoAmbito": "storia",
+      "pagina": "https://it.wikipedia.org/wiki/Pericle",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un militare, politico e oratore ateniese attivo durante il periodo d'oro della città.",
+          "fonte": "https://it.wikipedia.org/wiki/Pericle",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Quinto secolo a.C.: un militare, politico e oratore ateniese attivo durante il periodo d'oro della città.",
+          "fonte": "https://it.wikipedia.org/wiki/Pericle",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Colargo nel 495 a.C.",
+          "fonte": "https://it.wikipedia.org/wiki/Pericle",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Favorì lo sviluppo delle arti e della letteratura e questa fu la principale ragione per la quale Atene detiene la reputazione di centro culturale dell'antica Grecia.",
+          "fonte": "https://it.wikipedia.org/wiki/Pericle",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Ramses II",
+      "ambito": 1,
+      "sottoAmbito": "storia",
+      "pagina": "https://it.wikipedia.org/wiki/Ramses_II",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un faraone egizio, il terzo della XIX dinastia.",
+          "fonte": "https://it.wikipedia.org/wiki/Ramses_II",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Trecento: un faraone egizio, il terzo della XIX dinastia.",
+          "fonte": "https://it.wikipedia.org/wiki/Ramses_II",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce nel 1303.",
+          "fonte": "https://it.wikipedia.org/wiki/Ramses_II",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Il suo corpo fu poi traslato in un nascondiglio di mummie regali e ivi scoperto nel 1881.",
+          "fonte": "https://it.wikipedia.org/wiki/Ramses_II",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Simón Bolívar",
+      "ambito": 1,
+      "sottoAmbito": "storia",
+      "pagina": "https://it.wikipedia.org/wiki/Sim%C3%B3n_Bol%C3%ADvar",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un generale, patriota e rivoluzionario venezuelano.",
+          "fonte": "https://it.wikipedia.org/wiki/Sim%C3%B3n_Bol%C3%ADvar",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Settecento: un generale, patriota e rivoluzionario venezuelano.",
+          "fonte": "https://it.wikipedia.org/wiki/Sim%C3%B3n_Bol%C3%ADvar",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Caracas il 24 luglio 1783.",
+          "fonte": "https://it.wikipedia.org/wiki/Sim%C3%B3n_Bol%C3%ADvar",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Fu, inoltre, presidente delle repubbliche di Colombia, Venezuela, Bolivia e Perù.",
+          "fonte": "https://it.wikipedia.org/wiki/Sim%C3%B3n_Bol%C3%ADvar",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Alex Zanardi",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Alex_Zanardi",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pilota automobilistico e paraciclista italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Alex_Zanardi",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un pilota automobilistico e paraciclista italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Alex_Zanardi",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Bologna il 23 ottobre 1966.",
+          "fonte": "https://it.wikipedia.org/wiki/Alex_Zanardi",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nell'automobilismo si è laureato campione CART nel 1997 e 1998 e campione italiano superturismo nel 2005.",
+          "fonte": "https://it.wikipedia.org/wiki/Alex_Zanardi",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Ayrton Senna",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Ayrton_Senna",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pilota automobilistico brasiliano.",
+          "fonte": "https://it.wikipedia.org/wiki/Ayrton_Senna",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un pilota automobilistico brasiliano.",
+          "fonte": "https://it.wikipedia.org/wiki/Ayrton_Senna",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a San Paolo il 21 marzo 1960.",
+          "fonte": "https://it.wikipedia.org/wiki/Ayrton_Senna",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Un'analisi pubblicata nel 2020 e condotta dalla Formula 1 in collaborazione con Amazon Web Services ha identificato come il pilota più veloce di ogni epoca.",
+          "fonte": "https://it.wikipedia.org/wiki/Ayrton_Senna",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Carl Lewis",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Carl_Lewis",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un ex velocista e lunghista statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Carl_Lewis",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un ex velocista e lunghista statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Carl_Lewis",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Birmingham l'1 luglio 1961.",
+          "fonte": "https://it.wikipedia.org/wiki/Carl_Lewis",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Ha vinto inoltre otto medaglie d'oro, una d'argento e una di bronzo ai campionati mondiali di atletica leggera in quattro edizioni consecutive dal 1983 al 1993.",
+          "fonte": "https://it.wikipedia.org/wiki/Carl_Lewis",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Eddy Merckx",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Eddy_Merckx",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un ex ciclista su strada, pistard, ciclocrossista e dirigente sportivo belga.",
+          "fonte": "https://it.wikipedia.org/wiki/Eddy_Merckx",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un ex ciclista su strada, pistard, ciclocrossista e dirigente sportivo belga.",
+          "fonte": "https://it.wikipedia.org/wiki/Eddy_Merckx",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Meensel-Kiezegem il 17 giugno 1945.",
+          "fonte": "https://it.wikipedia.org/wiki/Eddy_Merckx",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nel suo palmarès, in circa 1800 corse su strada cui prese parte tra i professionisti riportò 445 vittorie, un record, alle quali si aggiungono 80 successi su pista.",
+          "fonte": "https://it.wikipedia.org/wiki/Eddy_Merckx",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Eliud Kipchoge",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Eliud_Kipchoge",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un maratoneta e mezzofondista keniota.",
+          "fonte": "https://it.wikipedia.org/wiki/Eliud_Kipchoge",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un maratoneta e mezzofondista keniota.",
+          "fonte": "https://it.wikipedia.org/wiki/Eliud_Kipchoge",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Kapsisiywa il 5 novembre 1984.",
+          "fonte": "https://it.wikipedia.org/wiki/Eliud_Kipchoge",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "In carriera è stato campione mondiale dei 5000 metri piani a Parigi Saint-Denis 2003 e duplice campione olimpico di maratona a Rio de Janeiro 2016 e Tokyo 2020.",
+          "fonte": "https://it.wikipedia.org/wiki/Eliud_Kipchoge",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Fabio Cannavaro",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Fabio_Cannavaro",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un allenatore di calcio ed ex calciatore italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Fabio_Cannavaro",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un allenatore di calcio ed ex calciatore italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Fabio_Cannavaro",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Napoli il 13 settembre 1973.",
+          "fonte": "https://it.wikipedia.org/wiki/Fabio_Cannavaro",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Inserito nella squadra ideale del decennio dal Sun nel 2009, nel 2014 è entrato a far parte della Hall of Fame del calcio italiano tra i calciatori.",
+          "fonte": "https://it.wikipedia.org/wiki/Fabio_Cannavaro",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Filippo Tortu",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Filippo_Tortu",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un velocista italiano, campione olimpico della staffetta 4×100 metri ai Giochi di Tokyo 2020.",
+          "fonte": "https://it.wikipedia.org/wiki/Filippo_Tortu",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un velocista italiano, campione olimpico della staffetta 4×100 metri ai Giochi di Tokyo 2020.",
+          "fonte": "https://it.wikipedia.org/wiki/Filippo_Tortu",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Milano il 15 giugno 1998.",
+          "fonte": "https://it.wikipedia.org/wiki/Filippo_Tortu",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Detiene inoltre il record italiano della staffetta 4×100 m con il tempo di 37\"50, che è valso loro la medaglia d'oro ai Giochi olimpici di Tokyo 2020.",
+          "fonte": "https://it.wikipedia.org/wiki/Filippo_Tortu",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Gino Bartali",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Gino_Bartali",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un ciclista su strada e dirigente sportivo italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Gino_Bartali",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un ciclista su strada e dirigente sportivo italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Gino_Bartali",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Ponte a Ema il 18 luglio 1914.",
+          "fonte": "https://it.wikipedia.org/wiki/Gino_Bartali",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "In particolare la sua vittoria al Tour de France 1948, a detta di molti, contribuì ad allentare il clima di tensione sociale in Italia dopo l'attentato a Palmiro Togliatti.",
+          "fonte": "https://it.wikipedia.org/wiki/Gino_Bartali",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Gregorio Paltrinieri",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Gregorio_Paltrinieri",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un nuotatore italiano specializzato nello stile libero.",
+          "fonte": "https://it.wikipedia.org/wiki/Gregorio_Paltrinieri",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un nuotatore italiano specializzato nello stile libero.",
+          "fonte": "https://it.wikipedia.org/wiki/Gregorio_Paltrinieri",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Carpi il 5 settembre 1994.",
+          "fonte": "https://it.wikipedia.org/wiki/Gregorio_Paltrinieri",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Insieme a Massimiliano Rosolino e Thomas Ceccon è l'unico nuotatore italiano a detenere una medaglia olimpica per ciascun metallo .",
+          "fonte": "https://it.wikipedia.org/wiki/Gregorio_Paltrinieri",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Javier Zanetti",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Javier_Zanetti",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un dirigente sportivo ed ex calciatore argentino.",
+          "fonte": "https://it.wikipedia.org/wiki/Javier_Zanetti",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un dirigente sportivo ed ex calciatore argentino.",
+          "fonte": "https://it.wikipedia.org/wiki/Javier_Zanetti",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Buenos Aires il 10 agosto 1973.",
+          "fonte": "https://it.wikipedia.org/wiki/Javier_Zanetti",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nel 1995 si trasferisce all'Inter, squadra di cui è stato capitano dal 2001 al 2014, anno in cui conclude l'attività agonistica.",
+          "fonte": "https://it.wikipedia.org/wiki/Javier_Zanetti",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Jesse Owens",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Jesse_Owens",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un velocista e lunghista statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Jesse_Owens",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un velocista e lunghista statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Jesse_Owens",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Oakville il 12 settembre 1913.",
+          "fonte": "https://it.wikipedia.org/wiki/Jesse_Owens",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Per i suoi meriti sportivi, nel 2012 è stato inserito nella IAAF Hall of Fame.",
+          "fonte": "https://it.wikipedia.org/wiki/Jesse_Owens",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Jury Chechi",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Jury_Chechi",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un ex ginnasta e personaggio televisivo italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Jury_Chechi",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un ex ginnasta e personaggio televisivo italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Jury_Chechi",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Prato l'11 ottobre 1969.",
+          "fonte": "https://it.wikipedia.org/wiki/Jury_Chechi",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nel 1977 centra il primo di una serie di innumerevoli successi, piazzandosi al primo posto del Campionato Regionale Toscano.",
+          "fonte": "https://it.wikipedia.org/wiki/Jury_Chechi",
+          "verificato": true
+        }
+      ]
+    },
+    {
+      "nome": "Kobe Bryant",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Kobe_Bryant",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un cestista statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Kobe_Bryant",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un cestista statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Kobe_Bryant",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Filadelfia il 23 agosto 1978.",
+          "fonte": "https://it.wikipedia.org/wiki/Kobe_Bryant",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Ha giocato prevalentemente nel ruolo di guardia tiratrice ed è considerato tra i migliori giocatori nella storia dell'NBA.",
+          "fonte": "https://it.wikipedia.org/wiki/Kobe_Bryant",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Marco Pantani",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Marco_Pantani",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un ciclista su strada italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Marco_Pantani",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un ciclista su strada italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Marco_Pantani",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Cesena il 13 gennaio 1970.",
+          "fonte": "https://it.wikipedia.org/wiki/Marco_Pantani",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Professionista dal 1992 al 2003, ottenne in tutto 46 vittorie in carriera, con i migliori risultati nelle corse a tappe.",
+          "fonte": "https://it.wikipedia.org/wiki/Marco_Pantani",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Megan Rapinoe",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Megan_Rapinoe",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un'ex calciatrice statunitense, di ruolo centrocampista.",
+          "fonte": "https://it.wikipedia.org/wiki/Megan_Rapinoe",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un'ex calciatrice statunitense, di ruolo centrocampista.",
+          "fonte": "https://it.wikipedia.org/wiki/Megan_Rapinoe",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Redding il 5 luglio 1985.",
+          "fonte": "https://it.wikipedia.org/wiki/Megan_Rapinoe",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nel 2013 ha ricevuto il Board of Directors Award dal Los Angeles Gay and Lesbian Center.",
+          "fonte": "https://it.wikipedia.org/wiki/Megan_Rapinoe",
+          "verificato": true
+        }
+      ]
+    },
+    {
+      "nome": "Nadia Comăneci",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Nadia_Com%C4%83neci",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un'ex ginnasta rumena, campionessa olimpica nel 1976 e nel 1980.",
+          "fonte": "https://it.wikipedia.org/wiki/Nadia_Com%C4%83neci",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un'ex ginnasta rumena, campionessa olimpica nel 1976 e nel 1980.",
+          "fonte": "https://it.wikipedia.org/wiki/Nadia_Com%C4%83neci",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce nel 1961.",
+          "fonte": "https://it.wikipedia.org/wiki/Nadia_Com%C4%83neci",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "È entrata nella storia per essere stata la prima ginnasta ad aver ottenuto un 10 come punteggio ai Giochi olimpici, nel 1976.",
+          "fonte": "https://it.wikipedia.org/wiki/Nadia_Com%C4%83neci",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Pelé",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Pel%C3%A9",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un calciatore e dirigente sportivo brasiliano.",
+          "fonte": "https://it.wikipedia.org/wiki/Pel%C3%A9",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un calciatore e dirigente sportivo brasiliano.",
+          "fonte": "https://it.wikipedia.org/wiki/Pel%C3%A9",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Três Corações il 23 ottobre 1940.",
+          "fonte": "https://it.wikipedia.org/wiki/Pel%C3%A9",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Occupa la 1ª posizione nella speciale classifica dei migliori calciatori del XX secolo sia nella lista pubblicata dalla rivista World Soccer che in quella stilata dall'IFFHS.",
+          "fonte": "https://it.wikipedia.org/wiki/Pel%C3%A9",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Zinédine Zidane",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Zin%C3%A9dine_Zidane",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un dirigente sportivo, allenatore di calcio ed ex calciatore francese.",
+          "fonte": "https://it.wikipedia.org/wiki/Zin%C3%A9dine_Zidane",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un dirigente sportivo, allenatore di calcio ed ex calciatore francese.",
+          "fonte": "https://it.wikipedia.org/wiki/Zin%C3%A9dine_Zidane",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce nel 1972.",
+          "fonte": "https://it.wikipedia.org/wiki/Zin%C3%A9dine_Zidane",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Coi Bleus è diventato campione del mondo nel 1998 e campione d'Europa nel 2000.",
+          "fonte": "https://it.wikipedia.org/wiki/Zin%C3%A9dine_Zidane",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Alberto Ascari",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Alberto_Ascari",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pilota automobilistico e pilota motociclistico italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Alberto_Ascari",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un pilota automobilistico e pilota motociclistico italiano.",
+          "fonte": "https://it.wikipedia.org/wiki/Alberto_Ascari",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Milano il 13 luglio 1918.",
+          "fonte": "https://it.wikipedia.org/wiki/Alberto_Ascari",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "È stato l’ultimo pilota italiano a conquistare il titolo mondiale piloti prima della vittoria di Andrea Kimi Antonelli, avvenuta il 1º novembre 2026.",
+          "fonte": "https://it.wikipedia.org/wiki/Alberto_Ascari",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Babe Ruth",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Babe_Ruth",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un giocatore di baseball statunitense nella Major League Baseball.",
+          "fonte": "https://it.wikipedia.org/wiki/Babe_Ruth",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: un giocatore di baseball statunitense nella Major League Baseball.",
+          "fonte": "https://it.wikipedia.org/wiki/Babe_Ruth",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Baltimora il 6 febbraio 1895.",
+          "fonte": "https://it.wikipedia.org/wiki/Babe_Ruth",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nel 1914 firmò per giocare nelle minor league per i Baltimore Orioles, ma fu presto ceduto ai Red Sox.",
+          "fonte": "https://it.wikipedia.org/wiki/Babe_Ruth",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Floyd Mayweather",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Floyd_Mayweather_Jr.",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un ex pugile e imprenditore statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Floyd_Mayweather_Jr.",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un ex pugile e imprenditore statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Floyd_Mayweather_Jr.",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Grand Rapids il 24 febbraio 1977.",
+          "fonte": "https://it.wikipedia.org/wiki/Floyd_Mayweather_Jr.",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nel 2017, dopo avere combattuto il suo ultimo match contro Conor McGregor, finì la carriera con il record di 50 vittorie e zero sconfitte.",
+          "fonte": "https://it.wikipedia.org/wiki/Floyd_Mayweather_Jr.",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Paavo Nurmi",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Paavo_Nurmi",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un mezzofondista e siepista finlandese.",
+          "fonte": "https://it.wikipedia.org/wiki/Paavo_Nurmi",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Ottocento: un mezzofondista e siepista finlandese.",
+          "fonte": "https://it.wikipedia.org/wiki/Paavo_Nurmi",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Turku il 13 giugno 1897.",
+          "fonte": "https://it.wikipedia.org/wiki/Paavo_Nurmi",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Durante gli anni venti fu il miglior mezzofondista e fondista del mondo, stabilendo record mondiali su distanze che vanno dai 1 500 metri ai 20 km.",
+          "fonte": "https://it.wikipedia.org/wiki/Paavo_Nurmi",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Kevin De Bruyne",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Kevin_De_Bruyne",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un calciatore belga, centrocampista del Napoli e della nazionale belga.",
+          "fonte": "https://it.wikipedia.org/wiki/Kevin_De_Bruyne",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un calciatore belga, centrocampista del Napoli e della nazionale belga.",
+          "fonte": "https://it.wikipedia.org/wiki/Kevin_De_Bruyne",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Drongen il 28 giugno 1991.",
+          "fonte": "https://it.wikipedia.org/wiki/Kevin_De_Bruyne",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nel 2012 è stato inoltre inserito nella lista dei migliori calciatori nati dal 1991 stilata da Don Balón.",
+          "fonte": "https://it.wikipedia.org/wiki/Kevin_De_Bruyne",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Muhammad Ali",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Muhammad_Ali",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Un pugile statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Muhammad_Ali",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: un pugile statunitense.",
+          "fonte": "https://it.wikipedia.org/wiki/Muhammad_Ali",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Louisville il 17 gennaio 1942.",
+          "fonte": "https://it.wikipedia.org/wiki/Muhammad_Ali",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "È tra gli sportivi più conosciuti di sempre, essendo stato nominato \"sportivo del secolo\" da periodici quali Sports Illustrated e \"personalità sportiva del secolo\" dalla BBC.",
+          "fonte": "https://it.wikipedia.org/wiki/Muhammad_Ali",
+          "verificato": true,
+          "tipo": "carriera"
+        }
+      ]
+    },
+    {
+      "nome": "Federica Brignone",
+      "ambito": 4,
+      "sottoAmbito": "sport",
+      "pagina": "https://it.wikipedia.org/wiki/Federica_Brignone",
+      "indizi": [
+        {
+          "livello": "ampio",
+          "testo": "Una sciatrice alpina italiana, campionessa olimpica nel supergigante e nello slalom gigante a Milano Cortina.",
+          "fonte": "https://it.wikipedia.org/wiki/Federica_Brignone",
+          "verificato": true,
+          "nota": "descrizione breve di Wikipedia",
+          "tipo": "professione"
+        },
+        {
+          "livello": "ampio",
+          "testo": "Novecento: una sciatrice alpina italiana, campionessa olimpica nel supergigante e nello slalom gigante a Milano Cortina.",
+          "fonte": "https://it.wikipedia.org/wiki/Federica_Brignone",
+          "verificato": true,
+          "tipo": "epoca"
+        },
+        {
+          "livello": "specifico",
+          "testo": "Nasce a Milano il 14 luglio 1990.",
+          "fonte": "https://it.wikipedia.org/wiki/Federica_Brignone",
+          "verificato": true,
+          "tipo": "anagrafica"
+        },
+        {
+          "livello": "specifico",
+          "testo": "una sciatrice alpina italiana, campionessa olimpica nel supergigante e nello slalom gigante a Milano Cortina del 1990: la voce di Wikipedia ne racconta la storia.",
+          "fonte": "https://it.wikipedia.org/wiki/Federica_Brignone",
+          "verificato": true,
+          "nota": "indizio di riserva, da rivedere a mano",
+          "tipo": "carriera"
+        }
+      ]
     }
   ],
-  "nonRisolte": []
+  "nonRisolte": [
+    {
+      "nome": "Ronaldo Nazário",
+      "motivo": "voce di Wikipedia assente o di disambiguazione"
+    }
+  ]
 }

@@ -9,6 +9,7 @@ import {
   BONUS_KARAOKE_MANCHE_POINTS,
   BONUS_KARAOKE_SECONDS,
   BOMBA_PEAK,
+  IMAGE_BLUR_MANCHE_CATEGORIES,
   IMAGE_BLUR_MANCHE_POINTS,
   CASINO_SPINS,
   MUSIC_FIRST_LISTEN_POINTS,
@@ -156,7 +157,7 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
     title: 'INDOVINA CHI',
     icon: '🕵️',
     objective: [
-      'Tre manche da 45 secondi, una per ambito: Storia/Arte/Scienza/Letteratura, Musica, Sport/Cinema/TV/Spettacolo.',
+      'Quattro manche da 45 secondi, una per ambito: ' + IMAGE_BLUR_MANCHE_CATEGORIES.join(', ') + '.',
       'In ogni manche la foto parte sfocata e si schiarisce; un indizio ogni 15 secondi.',
       'Prenota quando riconosci il personaggio: la risposta si dice a voce.',
     ],
@@ -166,8 +167,8 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
       'Alla manche successiva il telefono si riarma da solo.',
     ],
     win: [
-      `Manche 1 +${IMAGE_BLUR_MANCHE_POINTS[0]}, manche 2 +${IMAGE_BLUR_MANCHE_POINTS[1]}, manche 3 +${IMAGE_BLUR_MANCHE_POINTS[2]}, sempre in proporzione al tempo rimasto.`,
-      `Le tre manche si sommano: il massimo del round resta +${IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)}.`,
+      `Ogni manche vale +${IMAGE_BLUR_MANCHE_POINTS[0]}, sempre in proporzione al tempo rimasto.`,
+      `Le quattro manche si sommano: il massimo del round è +${IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)}.`,
     ],
     lose: [
       'Risposta sbagliata: la stessa quota della manche, in negativo.',

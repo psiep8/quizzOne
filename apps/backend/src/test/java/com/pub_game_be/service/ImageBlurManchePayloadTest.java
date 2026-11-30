@@ -17,7 +17,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 /**
- * Indovina chi: tre manche, una per ambito, con punti decrescenti.
+ * Indovina chi: quattro manche, una per ambito, da 500 punti ciascuna.
  *
  * <p>Le fonti delle foto (TMDB e Wikipedia) sono simulate: il test deve provare
  * il <b>payload</b>, non la rete. Prima dipendeva dalla voce estratta — se la
@@ -90,16 +90,16 @@ class ImageBlurManchePayloadTest {
     }
 
     @Test
-    void treMancheConAmbitiEPuntiDiversi() {
+    void quattroMancheConAmbitiEPuntiPieni() {
         fotoDisponibile();
         JSONObject payload = new JSONObject(
                 bank.generateQuestionJson("CELEBRITÀ", "IMAGE_BLUR", "facile"));
 
         JSONArray manches = payload.getJSONArray("manches");
-        assertThat(manches.length()).as("tre manche").isEqualTo(3);
-        assertThat(payload.getInt("totalManches")).isEqualTo(3);
+        assertThat(manches.length()).as("quattro manche").isEqualTo(4);
+        assertThat(payload.getInt("totalManches")).isEqualTo(4);
 
-        int[] expectedPoints = { 333, 333, 334 };
+        int[] expectedPoints = { 500, 500, 500, 500 };
         Set<String> categories = new HashSet<>();
         Set<String> answers = new HashSet<>();
         for (int index = 0; index < manches.length(); index++) {
@@ -125,11 +125,11 @@ class ImageBlurManchePayloadTest {
             answers.add(manche.getString("correctAnswer"));
         }
 
-        assertThat(categories).as("un ambito diverso per manche").hasSize(3);
-        assertThat(answers).as("tre persone diverse").hasSize(3);
-        assertThat(expectedPoints[0] + expectedPoints[1] + expectedPoints[2])
-                .as("il round resta da 1000 punti")
-                .isEqualTo(1000);
+        assertThat(categories).as("un ambito diverso per manche").hasSize(4);
+        assertThat(answers).as("quattro persone diverse").hasSize(4);
+        assertThat(expectedPoints[0] + expectedPoints[1] + expectedPoints[2] + expectedPoints[3])
+                .as("il round vale 2000 punti")
+                .isEqualTo(2000);
     }
 
     /**
