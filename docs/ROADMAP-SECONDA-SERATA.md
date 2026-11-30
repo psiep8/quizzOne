@@ -1337,3 +1337,67 @@ Playwright `quiz-quattro-manche` con **4/8/10/14/20 squadre vere**: manche
 Playwright del gruppo: un solo test, cinque dimensioni reali, tutte passate;
 la barra è partita a 15 s in ognuna. Il test dura 4,5–5,2 minuti perché crea
 56 telefoni in cinque partite nuove.
+
+## N-20 — un solo ambito primario per persona — **Fatto** (`c8af1627`)
+
+**Stato prima del fix.** `QuestionBankService.celebrityPayload` sceglieva una
+persona per manche dall'indice media (`media-it.json`), che non è versionato:
+in CI l'indice mancava e la selezione pescava chiunque. L'ambito dichiarato nel
+payload era la posizione della manche, non quello della persona: Beyoncé poteva
+finire nella manche di storia e letteratura.
+
+**Cosa cambia.** `LocalMediaBankService` espone `ambito(name)` letto da
+`celebrita-indizi.json`; la selezione riempie quattro gruppi reali e il payload
+dichiara `ambito` e `ambitoNome` della persona. L'audit
+`scripts/checks/audit-celebrita.mjs` confronta i 249 dichiarati con
+l'occupazione nominata per prima nell'introduzione Wikipedia (non Wikidata,
+come dichiara il documento) e isola quattro incoerenze da rivedere.
+
+**Test.** `ImageBlurManchePayloadTest.ogniMancheUsaLAmbitoPrimarioDellaPersona`
+su 12 generazioni; `CelebrityBankQualityTest` per la copertura; audit
+riproducibile con `node scripts/checks/audit-celebrita.mjs --write`.
+
+## N-21 — quattro manche da 500 e banca per quattro ambiti — **Fatto** (`7edb7d7f`)
+
+**Stato prima del fix.** `IMAGE_BLUR_MANCHE_CATEGORIES` aveva tre ambiti larghi
+e tre manche 333/333/334, round ±1000; `GameStateService` chiudeva il round a
+180 secondi e la banca non aveva abbastanza sport per una quarta manche.
+
+**Cosa cambia.** Quattro manche da 500 (round ±2000), categorie Arte/
+Letteratura/Storia/Scienza · Musica · Cinema/TV/Spettacolo/Attualità · Sport/
+Motori; `GameStateService` conta `4 * (45 + 15)` = 240 s e
+`GAME_TIMINGS.IMAGE_BLUR` espone anche i 15 s di reveal. La banca passa a
+249 persone negli ambiti 60/61/67/61, con 248 indizi (Ronaldo Nazário resta
+in `nonRisolte`).
+
+**Test.** `ImageBlurManchePayloadTest` 4/4, `RoundWindowTest` 2/2,
+`CelebrityBankQualityTest` 2/2 (≥60 per ambito); frontend `image-blur.mode`
+11/11, `scoring-rules` 8/8, `round-durations` 6/6; `TEMPI-SERATA` ricalcolato
+a 4'00" e atti/serata aggiornati.
+
+## N-22 — indizi di professione, epoca e carriera — **Fatto** (`d090f83f`)
+
+**Stato prima del fix.** I quattro indizi erano frammenti senza tipo: capitava
+che due parlassero entrambi di nascita e che persone diverse condividessero la
+stessa frase generica («Novecento: un cantautore italiano»).
+
+**Cosa cambia.** Ogni indizio ha `tipo` (professione, epoca, carriera,
+anagrafica); l'anagrafica è al massimo una e mai nei primi due posti. Il
+generatore non usa più il luogo di nascita nel secondo indizio e il
+normalizzatore rende unica l'epoca generica con il fatto di carriera. Il
+campione di 30 persone è in `docs/DOMANDE-DA-REVISIONARE.md`.
+
+**Test.** `CelebrityClueBankTest` 2/2 (quattro indizi, fonte, niente nome,
+nessuna frase ripetuta), `CelebrityBankQualityTest.quattroTipiDiversi...`
+2/2; normalizzazione idempotente.
+
+## Esito del gruppo 3
+
+| Voce | Commit | Test |
+| --- | --- | --- |
+| N-20 | `c8af1627` | `ImageBlurManchePayload` 4/4; audit 249 persone |
+| N-21 | `7edb7d7f`, `6397abaf` | backend 8/8, frontend 186/186, 60/61/67/60 |
+| N-22 | `d090f83f`, `daba33f3` | `CelebrityClueBank` 2/2, `CelebrityBankQuality` 2/2, campione 30 |
+
+Nessun tag: i commit restano su `main` locale. La suite Playwright piena del
+gruppo 3 ha chiuso **39/39 in 36,9 minuti** (uscita 0), N-10b e N-41 compresi.
