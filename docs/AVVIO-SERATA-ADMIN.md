@@ -1,8 +1,10 @@
 # quizzOne — Avvio della serata a casa (guida per l'admin)
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 > Per te, che ospiti la serata con gli amici. Una pagina: cosa serve, cosa fare in
 > ordine, come far entrare i telefoni e cosa controllare prima che arrivino.
-> Checklist rapida per stasera: [`SETUP-SERATA-OGGI.md`](SETUP-SERATA-OGGI.md).
+> Checklist rapida per stasera: [`SETUP-LOCALE.md`](SETUP-LOCALE.md), §6.
 > Dettagli di rete, Docker e problemi: [`SETUP-LOCALE.md`](SETUP-LOCALE.md).
 > Durante la serata: [`PRESENTATORE.md`](PRESENTATORE.md) e [`PANNELLO-ADMIN.md`](PANNELLO-ADMIN.md).
 

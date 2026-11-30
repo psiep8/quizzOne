@@ -1,5 +1,7 @@
 # Sottofondi — i venti loop, uno per uno
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Punto **§4.7** della specifica audio: la lettura del catalogo dei sottofondi per
 chi prova la sala. Il manifesto (`docs/MANIFESTO-AUDIO.md`) dice **cosa deve
 arrivare** — carattere, BPM, parole di ricerca — e questo file dice **cosa c'è
@@ -40,7 +42,7 @@ l'elenco con i file su disco — scordarsi la riga fa fallire la suite.
 |---|---|---|---|---|---|
 | `loop/lobby.m4a` | allegro da pub | 95–110 | lobby, attesa fra i round e **base di ripiego** di ogni atto senza file | 107,2 s | 1,65 MB |
 | `loop/classifica.m4a` | festoso, cerimonia | 110–125 | classifiche, podio, attesa dei bonus (`setBedLoop('classifica')`) | 117,0 s | 1,85 MB |
-| `loop/gioco-casino.m4a` | casinò, ritmo medio | 100–115 | in casa, non assegnato: Azzardo e Blackjack hanno il file loro | 117,0 s | 1,84 MB |
+| `loop/gioco-casino.m4a` | casinò, ritmo medio | 100–115 | in casa, non assegnato: Azzardo e Sette e Mezzo hanno il file loro | 117,0 s | 1,84 MB |
 | `loop/gioco-bomba.m4a` | tensione che sale | 100–120 | Bomba | 102,9 s | 1,60 MB |
 | `loop/gioco-tennis.m4a` | scontro sportivo | 120–135 | Tennis | 98,8 s | 1,57 MB |
 | `loop/gioco-cavallo.m4a` | leggero e curioso | 100–115 | in casa ma non assegnato: il bonus Cavallo non passa da `bedForGame` | 111,5 s | 1,78 MB |
@@ -50,7 +52,7 @@ l'elenco con i file su disco — scordarsi la riga fa fallire la suite.
 | `loop/gioco-timeline.m4a` | concentrazione leggera, orologeria | 90–105 | Timeline | 60,0 s | 0,85 MB |
 | `loop/gioco-ultima-spiaggia.m4a` | ultima occasione, tensione che sale | 100–120 | Ultima Spiaggia | 60,0 s | 0,85 MB |
 | `loop/gioco-azzardo.m4a` | casinò, ritmo medio | 100–115 | Azzardo | 60,0 s | 0,81 MB |
-| `loop/gioco-blackjack.m4a` | jazz lento da tavolo | 80–95 | Blackjack | 60,0 s | 0,83 MB |
+| `loop/gioco-sette-e-mezzo.m4a` | jazz lento da tavolo | 80–95 | Sette e Mezzo | 60,0 s | 0,83 MB |
 | `loop/gioco-casino-finale.m4a` | l'ultimo giro: drammatico, solenne | 70–90 | l'ultima classifica della serata (`setBedLoop('gioco-casino-finale')`), forzata o automatica | 60,0 s | 0,83 MB |
 
 Sei nomi sono già quelli nuovi: `casino.m4a` è `gioco-casino`, `tensione.m4a` è
@@ -83,7 +85,7 @@ d'atto» significa la base dell'atto aperto — oggi il suo file, non più la lo
 | Tennis | `gioco-tennis` |
 | Biglie | `gioco-biglie` |
 | Azzardo | `gioco-azzardo` |
-| Blackjack | `gioco-blackjack` |
+| Sette e Mezzo | `gioco-sette-e-mezzo` |
 
 Fuori dalla mappa: nessun round aperto e tipi sconosciuti prendono la base
 d'atto; classifiche e podio chiamano `classifica` dalla regia, tranne l'ultima

@@ -25,6 +25,8 @@ spacing:
   xl: "40px"
 ---
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 # Design System: Pub Game
 
 ## Overview

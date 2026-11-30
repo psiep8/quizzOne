@@ -1,5 +1,7 @@
 # Crediti audio
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Generato da `node scripts/audio/process-audio.mjs --credits` il 2026-11-20.
 Non si modifica a mano: i dati vengono da `apps/frontend/public/assets/audio/FONTI.txt`
 e le misure dai file elaborati (ffmpeg, EBU R128).
@@ -86,7 +88,9 @@ compaiono con licenza «Nostra».
 | `loop/gioco-timeline.m4a` | Timeline — Orologeria — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 868 KB | -23.1 | 2.8% |
 | `loop/gioco-ultima-spiaggia.m4a` | Ultima spiaggia — Tensione — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 866 KB | -23 | 2.1% |
 | `loop/gioco-azzardo.m4a` | Azzardo — Lounge da tavolo — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 834 KB | -23.1 | 0.3% |
-| `loop/gioco-blackjack.m4a` | Blackjack — Jazz lento — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 847 KB | -23 | 1.1% |
+| `loop/gioco-sette-e-mezzo.m4a` | Sette e Mezzo — Jazz lento — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 847 KB | -23 | 1.1% |
+
+> Il file `gioco-sette-e-mezzo.m4a` è il vecchio `gioco-blackjack.m4a` rinominato nel giro B4; il titolo registrato dentro il file porta ancora il nome precedente fino alla prossima resa del loop.
 | `loop/gioco-casino-finale.m4a` | Casino — Finale — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 845 KB | -23 | 0.9% |
 | `loop/biglie.m4a` | Rotolamento delle Biglie | PubGame | Nostra (sintesi renderizzata) | 24.0 s | 381 KB | -23.2 | 2.8% |
 
@@ -153,7 +157,7 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 - `loop/gioco-timeline.m4a` — Timeline — Orologeria — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/gioco-ultima-spiaggia.m4a` — Ultima spiaggia — Tensione — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/gioco-azzardo.m4a` — Azzardo — Lounge da tavolo — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-blackjack.m4a` — Blackjack — Jazz lento — PubGame: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-sette-e-mezzo.m4a` — Sette e Mezzo — Jazz lento — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/gioco-casino-finale.m4a` — Casino — Finale — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/biglie.m4a` — Rotolamento delle Biglie: <https://github.com/psiep8/pub_game_FE>
 

@@ -1,5 +1,7 @@
 # Catalogo audio — eventi, fonti, chiamanti
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Creato il 16 novembre 2026 per il blocco **A1** della specifica audio (vedi
 `docs/ROADMAP-POST-PRIMA-SERATA.md`). Il catalogo vive nel codice, in
 `apps/frontend/src/app/core/services/audio-catalog.ts`: questo documento ne è
@@ -87,7 +89,7 @@ sempre uguale, quindi si può provare in regia e ritrovare identica in sala.
 | Arena | `arena` | 100 | suspense, bordone e campana |
 | Ultima Spiaggia | `spiaggia` | 112 | tropicale, shaker e ottave |
 | Azzardo | `azzardo` | 92 | roulette e gettoni, shuffle |
-| Blackjack | `blackjack` | 80 | tavolo tranquillo, spazzole |
+| Sette e Mezzo | `gioco-sette-e-mezzo` | 80 | tavolo tranquillo, spazzole |
 | Biglie | `biglie` | 124 | arpeggi che rotolano |
 | Cavallo | `cavallo` | 116 | galoppo di legno |
 | Bonus Casino (colore, dozzina, numero) | `azzardo` | 92 | lo stesso tavolo del gioco |
@@ -124,7 +126,7 @@ ai file.
 | `tappeto` lobby | −17,3 (RMS −47,2) | `bonusEntrance` DOZZINA | −26,6 |
 | `tappeto` quiz | −12,8 (RMS −45,2) | `tappeto` bomba | −24,6 (RMS −42,7) |
 | `tappeto` speed | −27,5 (RMS −47,1) | `tappeto` spiaggia | −28,4 (RMS −47,2) |
-| `tappeto` blackjack | −26,5 (RMS −46,9) | | |
+| `tappeto` sette e mezzo | −26,5 (RMS −46,9) | | |
 
 Nessun evento satura: il margine sullo zero digitale è di almeno 12 dB.
 La voce del presentatore non passa dall'app: il rapporto con la voce si fissa

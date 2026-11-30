@@ -1,5 +1,7 @@
 # Ultima spiaggia: come funziona il pescaggio e perché la soglia è 3
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 Questo file riporta cosa fa il codice oggi, con i riferimenti puntuali, e su
 quella base motiva la soglia minima di domande per categoria e livello.
 

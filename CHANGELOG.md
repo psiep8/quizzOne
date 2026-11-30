@@ -1,5 +1,66 @@
 # Changelog
 
+## 30 novembre 2026 — la seconda serata entra nel codice (3.2.0)
+
+Versione **3.2.0**, ancora **senza tag**: la build è pronta, la prova in sala
+con i telefoni veri no. Le voci sono quelle del backlog
+`docs/fix/FIX-SECONDA-SERATA-2026-11-30-v4.md`, una per commit.
+
+- **Sette e Mezzo, una regola sola.** «Il banco gioca dopo e chiama finché non
+  vi batte, il pareggio è suo» in CHANGELOG, presentazione, descrizione, README,
+  manuale del telefono e testi in-app. Un controllo automatico
+  (`scripts/checks/regola-banco.mjs`) impedisce che i testi tornino a dire
+  «pesca fino a 3» o «si ferma da 3 e mezzo».
+- **Alternative al banco misurate, non decise.** 100 000 mani a strategia
+  ricalcolata (`scripts/sim/sette-mezzo-alternative.mjs`): banco attuale 37,7%,
+  pareggio alla squadra 41,7%, banco fermo da 5,5 42,7%, banco fermo da 6 44,6%.
+  La scelta resta al committente: nessuna regola è cambiata.
+- **Rinomina completa del tavolo.** `features/games/sette-e-mezzo-tavolo/`,
+  classe `SetteEMezzoTavolo`, canali `SETTE_MEZZO_STATE`/`SETTE_MEZZO_ACTION`,
+  blob `sette-mezzo-hand`, endpoint `/sette-mezzo-state`, audio
+  `gioco-sette-e-mezzo.m4a`. Un test statico di protocollo
+  (`protocollo-sette-mezzo.test.mjs`) tiene TV, telefono e server allineati.
+- **Sticker tondo.** Il Sette e Mezzo non è più un badge con le scritte: è un
+  logo rotondo come gli altri giochi, con il 7 di denari dietro e la matta
+  davanti, disegnati con gli SVG delle carte napoletane del progetto. SVG, PNG
+  300 dpi e quattro PDF rigenerati.
+- **Musica misurata su 236 brani.** Tabella per tutti e dieci i temi (bande,
+  artisti, round completi, serate) e tre serate simulate da 4 round
+  (`scripts/checks/musica-temi.mjs`). Pop e Latino hanno un solo brano
+  difficile: la soluzione è proposta, non applicata. I 6 brani senza epoca sono
+  pre-1970 per scelta dell'audit.
+- **Una sola versione.** `VERSION` è la fonte; `scripts/versione.mjs` la
+  propaga a npm, Maven, README e documenti, `--check` fallisce se qualcuno resta
+  indietro. `check:docs` verifica link, loop audio citati, parole vietate
+  (Blackjack, PubGame, 7,25) e versione in testa a ogni documento vivo.
+- **Pulizia dei documenti.** Dieci rapporti superati rimossi (prima serata,
+  pulizia, stress, prove device, brainstorming), presentazione rinominata
+  `PRESENTAZIONE-QUIZZONE.md`, screenshot di lavoro fuori dalla radice.
+- **Test.** `test:sim` cresce a 8 file; `ng build` verde; suite frontend 948
+  passati e 2 saltati; `audit:banche --ci` verde. I test Playwright non sono
+  eseguibili su questa macchina: manca un JDK, quindi manca il backend.
+
+## 29 novembre 2026 — via il Blackjack morto, dentro le correzioni della seconda serata
+
+Nessuna release: correzioni e pulizia, con la suite E2E piena chiusa verde.
+
+- **Blackjack rimosso dal flusso.** Via il bonus `BlackjackBonus` e il suo spec,
+  la modalità `BlackjackMode`, `BONUS_BLACKJACK`, `GameType.BLACKJACK`,
+  `GameModeType.BLACKJACK`, i rami `case 'BLACKJACK'` di TV e server, la voce nel
+  mazzo di simulazione e nei report archiviati. Restano il tavolo
+  (`blackjack.component`), le regole del 21 e il canale
+  `BLACKJACK_STATE`: sono il motore del Sette e Mezzo. `git grep -i blackjack`
+  su `apps`, `e2e` e `scripts` arriva a **0** dopo la rinomina del 30/11.
+- **Sette e Mezzo.** La scena porta il suo id (`SETTE_E_MEZZO`) e la ripartenza
+  non si indovina più: la TV riconosce la mano dopo una riconnessione, lo
+  snapshot non chiude la mano con la scadenza del QUIZ, uno stato vecchio non
+  torna indietro, il tasto non si spegne quando si prenota un'altra manca.
+- **Musica.** Lo snapshot non sostituisce più la manca aperta sul telefono
+  (**N-07a**); il tick infinito (**N-07b**) resta aperto senza riproduzione.
+- **E2E.** Classifica da film misurata su una partita propria, refresh del
+  bonus dal pulsante che esiste, chiusura dei contesti che non nasconde più
+  l'errore vero. Suite piena verde su sette-mezzo, classifica e Musica.
+
 ## 28 novembre 2026 — Sette e Mezzo, carte napoletane e dissolvenze
 
 Il bonus dell'atto 2 passa dal Blackjack al **Sette e Mezzo**; le carte della

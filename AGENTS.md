@@ -1,4 +1,6 @@
-# PubGame — istruzioni di progetto
+# quizzOne — istruzioni di progetto
+
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
 
 ## !IMPORTANT — Stile grafico obbligatorio
 

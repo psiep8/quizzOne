@@ -1,5 +1,7 @@
 # Impeccable — che cos'è e come è integrato
 
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+
 [Impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0, di Paul Bakaus,
 nato dal skill `frontend-design` di Anthropic) è una **skill di design per agenti
 di codice** con un motore di analisi: un vocabolario per progettare, criticare e
