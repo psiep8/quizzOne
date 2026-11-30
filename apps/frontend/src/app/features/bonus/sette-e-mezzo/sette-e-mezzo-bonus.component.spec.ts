@@ -115,6 +115,20 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     fixture.destroy();
   });
 
+  it('B3: senza mano pilotata il timer chiude la sfida in 15 secondi (sotto i 45 per squadra)', () => {
+    vi.useFakeTimers();
+    const { component, fixture } = mount(null, false);
+
+    // La mano parte dopo mezzo secondo, poi ha 15 secondi di decisione.
+    vi.advanceTimersByTime(14_000);
+    expect(component.display().phase).toBe('DECIDE');
+
+    vi.advanceTimersByTime(2_000);
+    expect(component.display().phase).toBe('REVEAL');
+
+    fixture.destroy();
+  });
+
   it('lo STAND del tavolo chiamato apre il banco e non assegna punti bonus', () => {
     const { fixture, component } = mount({
       order: ['Bruno', 'Anna'],
