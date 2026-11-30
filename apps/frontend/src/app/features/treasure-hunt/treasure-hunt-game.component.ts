@@ -31,7 +31,7 @@ const TV_CELL = 16;
 const STEP_MS_REMOTE = 200;
 const WALKABLE = new Set(['R', 'G']);
 
-/** Remoto: telefono di traverso, 23x13 celle da 32 px = 736x416 (16:9). */
+/** Remoto: telefono di traverso, celle da 32 px quante ne stanno nello schermo. */
 const REMOTE_COLS = 23;
 const REMOTE_ROWS = 13;
 const PAD_CELL = 32;
@@ -223,8 +223,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     }
     canvas {
       display: block;
-      max-width: 100%;
-      width: auto;
+      width: 100%;
       height: 100%;
       image-rendering: pixelated;
     }
@@ -445,6 +444,8 @@ export class TreasureHuntGame {
   private mapImage: HTMLImageElement | null = null;
   private spriteImage: HTMLImageElement | null = null;
   private cell = { x: 0, y: 0 };
+  private viewCols = REMOTE_COLS;
+  private viewRows = REMOTE_ROWS;
   private dir: Dir = 'down';
   private frame = 0;
   private readonly taken = new Set<string>();
@@ -474,6 +475,7 @@ export class TreasureHuntGame {
       window.removeEventListener('keydown', this.onKeyDown);
       window.removeEventListener('keyup', this.onKeyUp);
       window.removeEventListener('blur', this.onBlur);
+      window.removeEventListener('resize', this.onResize);
     });
   }
 
@@ -554,8 +556,7 @@ export class TreasureHuntGame {
           canvas.width = art.width;
           canvas.height = art.height;
         } else {
-          canvas.width = REMOTE_COLS * PAD_CELL;
-          canvas.height = REMOTE_ROWS * PAD_CELL;
+          this.fitView();
         }
       }
 
@@ -575,7 +576,29 @@ export class TreasureHuntGame {
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', this.onBlur);
+    window.addEventListener('resize', this.onResize);
   }
+
+  /** Il telefono non ha una finestra fissa: la griglia si adatta allo schermo. */
+  private fitView(): void {
+    const canvas = this.canvasRef()?.nativeElement;
+    const stage = canvas?.parentElement;
+    if (!canvas || !stage) {
+      return;
+    }
+    this.viewCols = Math.max(REMOTE_COLS, Math.ceil(stage.clientWidth / PAD_CELL));
+    this.viewRows = Math.max(REMOTE_ROWS, Math.ceil(stage.clientHeight / PAD_CELL));
+    canvas.width = this.viewCols * PAD_CELL;
+    canvas.height = this.viewRows * PAD_CELL;
+  }
+
+  private readonly onResize = (): void => {
+    if (this.tv()) {
+      return;
+    }
+    this.fitView();
+    this.draw();
+  };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     const dir = KEY_DIR[event.key.toLowerCase()];
@@ -696,13 +719,15 @@ export class TreasureHuntGame {
     if (!atlas || !rows || !columns) {
       return;
     }
-    const halfX = Math.floor(REMOTE_COLS / 2);
-    const halfY = Math.floor(REMOTE_ROWS / 2);
-    const cameraX = Math.min(Math.max(this.cell.x - halfX, 0), Math.max(0, columns - REMOTE_COLS));
-    const cameraY = Math.min(Math.max(this.cell.y - halfY, 0), Math.max(0, rows - REMOTE_ROWS));
+    const cols = this.viewCols;
+    const linee = this.viewRows;
+    const halfX = Math.floor(cols / 2);
+    const halfY = Math.floor(linee / 2);
+    const cameraX = Math.min(Math.max(this.cell.x - halfX, 0), Math.max(0, columns - cols));
+    const cameraY = Math.min(Math.max(this.cell.y - halfY, 0), Math.max(0, rows - linee));
 
-    for (let viewY = 0; viewY < REMOTE_ROWS; viewY += 1) {
-      for (let viewX = 0; viewX < REMOTE_COLS; viewX += 1) {
+    for (let viewY = 0; viewY < linee; viewY += 1) {
+      for (let viewX = 0; viewX < cols; viewX += 1) {
         const x = cameraX + viewX;
         const y = cameraY + viewY;
         const code = this.grid[y]?.[x] ?? '.';
