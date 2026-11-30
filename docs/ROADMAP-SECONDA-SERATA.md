@@ -974,3 +974,37 @@ del giro con il JDK.
 3. Le voci una per una, cominciando da Quiz (N-17, N-41, N-48: sono le tre che
    si toccano nei punteggi) e poi Indovina chi.
 4. D2 (Timeline) **solo dopo la risposta del committente**.
+
+---
+
+# Giro del 30/11 (seconda parte) — JDK e prima suite Playwright
+
+**JDK.** Temurin 25.0.5.1 scompattato in `.tools/` (già in `.gitignore`):
+`scripts/java-home.mjs` lo trova da solo per Maven, `npm run dev` e Playwright,
+senza toccare `JAVA_HOME` o il PATH della macchina. Aggiunta la nota in
+`docs/SETUP-LOCALE.md` §4.
+
+**Backend.** `node scripts/mvn.mjs test` → **BUILD SUCCESS**, 53 classi di test,
+0 fallimenti. Compila con `release 25`.
+
+**Due difetti veri trovati appena i test hanno potuto girare.**
+1. `e2e/sette-mezzo-refresh.spec.ts` **non compilava**: la rinomina B4 aveva
+   trasformato una variabile in `sette-e-mezzo`, che non è un identificatore.
+   Playwright fermava l'intera suite prima di un solo test. Fix `e738d00f`.
+2. `ImageBlurManchePayloadTest` era **flaky e in rete**: pretendeva una foto per
+   ogni manche e chiamava Wikipedia/TMDB a ogni payload; quando la persona
+   estratta non aveva una voce con immagine diventava rosso (visto 1 volta su
+   4). Il codice prevede il segnaposto (`imageFallback`, misure 0×0): ora le due
+   strade sono simulate e verificate. Fix `ba83741e`.
+
+**Suite Playwright intera** (`npx playwright test`, 30 test, 1 worker):
+**25 ok, 4 rossi, 2 non eseguiti** (le prove `serial` si fermano al primo rosso
+del gruppo).
+- `ingressi › N-10: Musica isolata` — **N-10b misurato**: `long=3`, massimo
+  **384 ms**, `frame=400ms/5` (5 frame oltre 50 ms). È il primo dato utile per
+  il blocco D.
+- `liste-squadre › 14 squadre` — rosso dopo 14,5 minuti di lobby.
+- `sette-mezzo › M-01/M-02` — rosso dopo 10 minuti.
+- `tv-telefoni › N-03 Indovina chi` — rosso dopo 2,9 minuti.
+I dettagli dei quattro rossi vanno letti nel run completo: il processo stava
+ancora chiudendo i server quando il giro è stato interrotto.
