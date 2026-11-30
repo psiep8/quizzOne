@@ -157,15 +157,15 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
 
       // La TV può essere a metà rullo categorie: la guardia rifiuta il comando,
       // come in sala. Si riprova finché la scena è libera.
-      const sette-e-mezzo = tv.locator('app-sette-e-mezzo-tavolo .bj-wrap');
+      const setteEMezzo = tv.locator('app-sette-e-mezzo-tavolo .bj-wrap');
       const startBonus = admin.getByRole('button', { name: /BONUS SETTE E MEZZO/ });
-      for (let attempt = 0; attempt < 3 && !(await sette-e-mezzo.isVisible().catch(() => false)); attempt += 1) {
+      for (let attempt = 0; attempt < 3 && !(await setteEMezzo.isVisible().catch(() => false)); attempt += 1) {
         // Il click ha un tetto: se la scena è occupata il pulsante non arriva
         // mai e senza timeout il test ci restava appeso fino ai 180 s.
         await startBonus.click({ timeout: 10_000 }).catch(() => undefined);
-        await sette-e-mezzo.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
+        await setteEMezzo.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
       }
-      await expect(sette-e-mezzo).toBeVisible({ timeout: 45_000 });
+      await expect(setteEMezzo).toBeVisible({ timeout: 45_000 });
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
 
       const readState = () => tv.evaluate(async (id) => {
@@ -207,7 +207,7 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
 
       // La TV rilegge `setteMezzoState` da /sync e riapre il bonus con la mano
       // salvata: stesse carte, stesso tavolo, stessa fase.
-      await expect(sette-e-mezzo).toBeVisible({ timeout: 45_000 });
+      await expect(setteEMezzo).toBeVisible({ timeout: 45_000 });
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
       expect(await cardSrcs('.bj-side.table')).toEqual(tableBefore);
       expect(await cardSrcs('.bj-side.bank')).toEqual(bankBefore);
