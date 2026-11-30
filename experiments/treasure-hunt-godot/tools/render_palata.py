@@ -211,7 +211,9 @@ def _count(grid: list[str]) -> dict[str, int]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="Estratto .osm o .geojson locale")
-    parser.add_argument("--pois", type=Path, help="pois.json scritto a mano")
+    parser.add_argument(
+        "--pois", type=Path, help="pois.json scritto a mano (es. data/pois.json)"
+    )
     parser.add_argument("--out-dir", type=Path, default=Path("godot/generated"))
     parser.add_argument("--meters-per-tile", type=float, default=8.0)
     parser.add_argument("--grid", default="80x45", help="Celle del ritaglio (default 80x45)")
@@ -261,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
     if (data["grid_width"], data["grid_height"]) != (width, height):
         raise SystemExit(f"Griglia inattesa: {data['grid_width']}x{data['grid_height']}")
 
+    if args.pois is not None and not args.pois.exists():
+        parser.error(f"pois non trovato: {args.pois}")
     pois_file = json.loads(args.pois.read_text(encoding="utf-8")) if args.pois else None
     if pois_file is not None:
         start = pois_file["start"]

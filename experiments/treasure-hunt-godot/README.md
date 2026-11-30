@@ -115,13 +115,32 @@ metà dei luoghi resta fuori; a 16 m/tile le vie diventano scalinate e metà
 schermo è periferia vuota. Confronto: `godot/generated/palata-compare-4m.png`,
 `-8m.png`, `-16m.png`.
 
+Per rifare tutto da zero (dalla cartella `experiments/treasure-hunt-godot/`):
+
 ```powershell
-# dalla cartella experiments/treasure-hunt-godot
+# 1. riscarica l'estratto OSM attorno a Palata (API ufficiale, ~960 KB)
+curl.exe -A "quizzOne-treasure-hunt/0.1" -o godot/generated/palata.osm `
+  "https://api.openstreetmap.org/api/0.6/map?bbox=14.779,41.8855,14.792,41.8955"
+
+# 2. rigenera atlas, mappa 1x/2x, griglia e confronto a 8 m/tile
 python tools/palata_atlas.py godot/generated/palata-atlas.png
 python tools/render_palata.py godot/generated/palata.osm `
-  --pois godot/generated/pois.json --meters-per-tile 8 --compare
+  --pois data/pois.json --meters-per-tile 8 --compare
+
+# 3. test
 python -m unittest discover -s tests -v
 ```
+
+Se `data/pois.json` non c'è ancora (clone nuovo: è fra i file non versionati),
+togli `--pois data/pois.json` dal comando: mappa e griglia si generano lo stesso,
+senza le celle dei luoghi.
+
+Il bbox `14.779,41.8855,14.792,41.8955` contiene il ritaglio di gioco
+(`14.7817–14.7894 / 41.8878–41.8911`) con margine. Su macOS e Linux il comando
+e `curl` senza `.exe`. Il ritaglio non ha bisogno di `--bounds`: centro, scala e
+celle 80x45 bastano e lo script calcola i limiti da sé. La mappa generata deve
+riportare `80x45 tile, 8 m/tile` e circa 597 celle strada e 837 edifici; se i
+numeri cambiano di molto, OSM è stato aggiornato o il bbox è diverso.
 
 - `palata-atlas.png` — 7 tile da 16 px su una rampa unica di quattro verdi.
 - `palata-map.png` / `palata-map@2x.png` — 1280x720 e 2560x1440, con
@@ -129,16 +148,19 @@ python -m unittest discover -s tests -v
 - `palata-grid.json` — griglia, metadati, cella di partenza e celle dei luoghi.
 - `palata-compare-4m/8m/16m.png` — le tre scale a confronto.
 
-I luoghi stanno in `godot/generated/pois.json` (nome, coordinate, domanda, tre
-risposte, tesoro), separato dall'estratto OSM: lo script li aggancia alla cella
-calpestabile più vicina e fallisce se non è raggiungibile dalla piazza.
+I luoghi stanno in **`data/pois.json`** (nome, coordinate, domanda, tre risposte,
+tesoro), fuori da `godot/generated/` e separati dall'estratto OSM: lo script li
+aggancia alla cella calpestabile più vicina e fallisce se non è raggiungibile
+dalla piazza. La cartella `data/` non è ignorata, quindi il file compare in
+`git status`, ma **non è versionato** in attesa della decisione sulla licenza.
 Nell'estratto attuale l'unica via esclusa è il driveway privato way 414505945;
 le `track` e le `service` restano calpestabili (da confermare).
 
 **Licenza prima di versionare gli output.** `palata-grid.json` è un database
-derivato da OSM (ODbL) e il PNG è un'opera prodotta da quei dati: restano
-ignorati da Git finché non c'è una decisione esplicita. L'attribuzione è sul PNG
-e va ripetuta nei crediti della TV.
+derivato da OSM (ODbL), il PNG è un'opera prodotta da quei dati e `data/pois.json`
+contiene coordinate lette da OSM: i primi due sono ignorati da Git, il terzo
+resta fuori dai commit finché non c'è una decisione esplicita. L'attribuzione è
+sul PNG e va ripetuta nei crediti della TV.
 
 ## 3. Configurare il progetto e il TileSet in Godot 4
 

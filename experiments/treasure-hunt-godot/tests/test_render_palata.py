@@ -7,6 +7,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).parents[1] / "tools"
 DATA = Path(__file__).parents[1] / "godot" / "generated"
+POIS = Path(__file__).parents[1] / "data" / "pois.json"
 
 
 def _load(name):
@@ -140,8 +141,8 @@ class PoiTests(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    (DATA / "palata.osm").exists(),
-    "estratto OSM locale assente (godot/generated/palata.osm)",
+    (DATA / "palata.osm").exists() and POIS.exists(),
+    "estratto OSM o data/pois.json assenti (dati locali, non versionati)",
 )
 class RealPalataTests(unittest.TestCase):
     def test_real_crop_is_80x45_with_roads_and_buildings_and_reachable_pois(self):
@@ -155,7 +156,7 @@ class RealPalataTests(unittest.TestCase):
         self.assertGreater(joined.count("R"), 50)
         self.assertGreater(joined.count("B"), 50)
 
-        pois_file = json.loads((DATA / "pois.json").read_text(encoding="utf-8"))
+        pois_file = json.loads(POIS.read_text(encoding="utf-8"))
         start = osm_to_grid.lonlat_to_cell(
             data, pois_file["start"]["lon"], pois_file["start"]["lat"]
         )
