@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from PIL import Image
+
 TOOLS = Path(__file__).parents[1] / "tools"
 DATA = Path(__file__).parents[1] / "godot" / "generated"
 POIS = Path(__file__).parents[1] / "data" / "pois.json"
@@ -43,6 +45,39 @@ def mini_grid(width=20, height=12, meters=8.0):
         "grid_width": width,
         "grid_height": height,
         "grid": ["".join(row) for row in rows],
+    }
+
+
+def _geometry_payload():
+    """Una strada dritta e una casa su un lato, come in un ritaglio OSM."""
+    return {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"highway": "residential"},
+                "geometry": {
+                    "type": "LineString",
+                    "coordinates": [[14.7830, 41.8905], [14.7880, 41.8905]],
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {"building": "yes"},
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [
+                        [
+                            [14.7850, 41.8906],
+                            [14.7854, 41.8906],
+                            [14.7854, 41.8909],
+                            [14.7850, 41.8909],
+                            [14.7850, 41.8906],
+                        ]
+                    ],
+                },
+            },
+        ],
     }
 
 
@@ -144,6 +179,125 @@ class RenderTests(unittest.TestCase):
         self.assertIn("B", "".join(data["grid"]))
         image = render_palata.render_map(data, palata_atlas.build_atlas())
         self.assertEqual(image.size, (1280, 720))
+
+
+class SmoothRoadPipelineTests(unittest.TestCase):
+    """Il percorso vero di `render_palata.main`: nastro, etichette, celle."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._temp = tempfile.TemporaryDirectory()
+        root = Path(cls._temp.name)
+        source = root / "center.geojson"
+        source.write_text(json.dumps(_geometry_payload()), encoding="utf-8")
+        pois = root / "pois.json"
+        pois.write_text(
+            json.dumps(
+                {
+                    "start": {
+                        "id": "piazza",
+                        "name": "Piazza",
+                        "lat": 41.8905,
+                        "lon": 14.7840,
+                    },
+                    "pois": [
+                        {"id": "bar", "name": "Bar", "lat": 41.8905, "lon": 14.7865}
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        common = [
+            str(source),
+            "--grid",
+            "40x20",
+            "--center",
+            "14.7854,41.8905",
+            "--pois",
+            str(pois),
+            "--rotate",
+            "0",
+        ]
+        cls.runs: dict[str, Path] = {}
+        for name, extra in (
+            ("smooth", []),
+            ("smooth-no-labels", ["--no-labels"]),
+            ("cells", ["--no-smooth-roads"]),
+            ("cells-no-labels", ["--no-smooth-roads", "--no-labels"]),
+        ):
+            out = root / name
+            assert render_palata.main([*common, "--out-dir", str(out), *extra]) == 0, name
+            cls.runs[name] = out
+        cls.data = json.loads(
+            (cls.runs["smooth"] / "palata-grid.json").read_text(encoding="utf-8")
+        )
+        cls.grid = cls.data["grid"]
+        cls.tile = int(cls.data["tile_size_px"])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._temp.cleanup()
+
+    def image(self, name):
+        return Image.open(self.runs[name] / "palata-map.png").convert("RGB")
+
+    def road_with_ground_above(self):
+        for y in range(1, len(self.grid)):
+            for x in range(len(self.grid[0])):
+                if self.grid[y][x] == "R" and self.grid[y - 1][x] == ".":
+                    return x, y
+        raise AssertionError("la griglia finta non ha una strada con terreno sopra")
+
+    def test_ribbon_spills_one_pixel_into_the_neighbour_cell(self):
+        x, y = self.road_with_ground_above()
+        px = x * self.tile + self.tile // 2
+        edge = y * self.tile
+        atlas = palata_atlas.build_atlas()
+        road_tile = atlas.crop(
+            (
+                palata_atlas.TILE_INDEX["R"] * self.tile,
+                0,
+                (palata_atlas.TILE_INDEX["R"] + 1) * self.tile,
+                self.tile,
+            )
+        )
+        smooth = self.image("smooth")
+        # Il lastricato è largo 1,34 celle: arriva dentro la cella sopra.
+        self.assertEqual(
+            smooth.getpixel((px, edge - 1)),
+            road_tile.getpixel((px % self.tile, (edge - 1) % self.tile))[:3],
+        )
+        self.assertEqual(
+            smooth.getpixel((px, edge + self.tile // 2)),
+            road_tile.getpixel((px % self.tile, (edge + self.tile // 2) % self.tile))[:3],
+        )
+
+    def test_no_smooth_roads_returns_the_plain_cell_map(self):
+        atlas = palata_atlas.build_atlas()
+        expected = render_palata.render_map(
+            self.data,
+            atlas,
+            1,
+            f"PALATA · {self.data['meters_per_tile']:g} m/tile · "
+            f"{self.data['grid_width']}x{self.data['grid_height']}",
+            render_palata.DEFAULT_ATTRIBUTION,
+        )
+        render_palata.draw_places(expected, self.data, 1)
+        cells = self.image("cells")
+        self.assertEqual(cells.size, expected.size)
+        self.assertEqual(cells.tobytes(), expected.convert("RGB").tobytes())
+
+        x, y = self.road_with_ground_above()
+        px, edge = x * self.tile + self.tile // 2, y * self.tile
+        self.assertNotEqual(cells.getpixel((px, edge - 1)), self.image("smooth").getpixel((px, edge - 1)))
+
+    def test_place_labels_are_redrawn_after_the_ribbon(self):
+        self.assertEqual(len(self.data["pois"]), 1)
+        smooth = self.image("smooth").tobytes()
+        cells = self.image("cells").tobytes()
+        self.assertNotEqual(smooth, cells)  # il nastro cambia la strada
+        self.assertNotEqual(smooth, self.image("smooth-no-labels").tobytes())
+        self.assertNotEqual(cells, self.image("cells-no-labels").tobytes())
 
 
 class PoiTests(unittest.TestCase):
