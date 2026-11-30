@@ -23,6 +23,25 @@ test('E: il pom cambia la versione del progetto, non quella del parent Spring', 
   assert.match(next, /pub_game_BE<\/artifactId><version>3\.2\.0<\/version>/);
 });
 
+test('E: il lock porta la stessa versione in radice e nei due workspace', () => {
+  const lock = JSON.stringify({
+    name: 'pub-game',
+    version: '3.1.1',
+    lockfileVersion: 3,
+    packages: {
+      '': { name: 'pub-game', version: '3.1.1' },
+      'apps/frontend': { name: 'pubgame-fe', version: '3.1.1' },
+    },
+  }, null, 2) + '\n';
+  const next = applyVersion('package-lock.json', lock, '3.2.0');
+  const parsed = JSON.parse(next);
+  assert.equal(parsed.version, '3.2.0');
+  assert.equal(parsed.packages[''].version, '3.2.0');
+  assert.equal(parsed.packages['apps/frontend'].version, '3.2.0');
+  assert.equal(parsed.lockfileVersion, 3);
+  assert.equal(next.includes('3.1.1'), false);
+});
+
 test('E: README e documenti seguono la versione senza toccare la data', () => {
   const readme = 'La versione è **3.1.1**.\nPUBGAME_TAG=3.1.1 docker compose up -d';
   const nextReadme = applyVersion('README.md', readme, '3.2.0');

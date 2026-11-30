@@ -21,6 +21,10 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** I file che devono portare la stessa versione. */
 export const VERSION_TARGETS = [
   'package.json',
+  // Il lock porta la versione in tre punti (radice, workspace "." e
+  // apps/frontend) e `version.spec.ts` la confronta con VERSION: se resta
+  // indietro, `npm test` è rosso anche quando i package.json sono giusti.
+  'package-lock.json',
   'apps/frontend/package.json',
   'apps/backend/pom.xml',
   'deploy/docker-compose.service.yml',
@@ -42,6 +46,17 @@ export function applyVersion(path, text, version) {
     case 'package.json':
     case 'apps/frontend/package.json':
       return text.replace(/"version"\s*:\s*"[^"]*"/, `"version": "${version}"`);
+
+    case 'package-lock.json': {
+      // Non basta la prima occorrenza: la radice, il workspace "" e
+      // apps/frontend hanno ognuno la propria. Il resto del file resta com'è
+      // (JSON.stringify(null, 2) riproduce il formato di npm).
+      const lock = JSON.parse(text);
+      lock.version = version;
+      if (lock.packages?.['']) lock.packages[''].version = version;
+      if (lock.packages?.['apps/frontend']) lock.packages['apps/frontend'].version = version;
+      return JSON.stringify(lock, null, 2) + '\n';
+    }
 
     case 'apps/backend/pom.xml':
       // Solo la versione del progetto: quella del parent Spring resta sua.
