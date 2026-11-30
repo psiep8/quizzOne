@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { BONUS_CACCIA_COIN_POINTS } from '../../shared/models/scoring-rules';
 import { DEFAULT_TREASURE_MAP, TreasureMap } from './treasure-map';
 import { ROAD_HALF, RoadSegment, buildRoadSegments, canStandOn } from './treasure-roads';
 
@@ -37,6 +38,8 @@ export interface TreasureHuntPlayer {
 
 /** Pixel di una cella nella mappa della TV. */
 const TV_CELL = 16;
+/** Quanto resta a schermo il timbro della moneta presa. */
+const STAMP_MS = 900;
 /** Con il passo a mezza cella l'intervallo dimezza: stessa velocità di prima. */
 const STEP_MS_REMOTE = 100;
 /** Strada, prato e campo sportivo: sono le celle dove si cammina. */
@@ -225,6 +228,10 @@ function loadImage(src: string): Promise<HTMLImageElement> {
           </div>
         }
 
+        @if (!tv() && stamp()) {
+          <div class="th-stamp" role="status">+{{ coinPoints }}</div>
+        }
+
         @if (!tv() && !playing()) {
           <div class="th-pick" role="dialog" aria-label="Scelta del personaggio">
             <p class="th-kicker">CACCIA AL TESORO · {{ map().name }}</p>
@@ -325,6 +332,23 @@ function loadImage(src: string): Promise<HTMLImageElement> {
       padding: 3px 8px;
       background: color-mix(in srgb, var(--coal) 78%, transparent);
       border: 2px solid var(--paper);
+    }
+    /* Timbrata sopra il personaggio: la moneta presa si vede, senza animazioni. */
+    .th-stamp {
+      position: absolute;
+      left: 58%;
+      top: 54%;
+      transform: translate(-50%, -50%) rotate(-6deg);
+      padding: 4px 12px;
+      background: var(--paper);
+      color: var(--coal);
+      border: 3px solid var(--coal);
+      box-shadow: 4px 4px 0 var(--tomato);
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      pointer-events: none;
     }
     .th-pick {
       position: absolute;
@@ -508,6 +532,9 @@ export class TreasureHuntGame {
   readonly teamColor = computed(() => TEAMS[this.teamIndex()].color);
   readonly knob = signal({ x: 0, y: 0 });
   readonly collectedCount = signal(0);
+  /** Il timbro "+50" resta un attimo sulla mappa e poi sparisce. */
+  readonly stamp = signal(false);
+  readonly coinPoints = BONUS_CACCIA_COIN_POINTS;
   readonly canvasLabel = computed(() =>
     this.tv()
       ? `Mappa di ${this.map().name} con i puntini delle squadre e le monete`
@@ -530,6 +557,7 @@ export class TreasureHuntGame {
   private readonly taken = new Set<string>();
   private readonly held = new Set<Dir>();
   private stepTimer: ReturnType<typeof setInterval> | null = null;
+  private stampTimer: ReturnType<typeof setTimeout> | null = null;
   private stickOrigin: { x: number; y: number } | null = null;
 
   constructor() {
@@ -551,6 +579,7 @@ export class TreasureHuntGame {
 
     this.destroyRef.onDestroy(() => {
       this.stopStepping();
+      this.clearStamp();
       window.removeEventListener('keydown', this.onKeyDown);
       window.removeEventListener('keyup', this.onKeyUp);
       window.removeEventListener('blur', this.onBlur);
@@ -808,7 +837,21 @@ export class TreasureHuntGame {
       this.taken.add(key);
       this.collectedCount.update((value) => value + 1);
       this.collected.emit([tvX, tvY]);
+      this.showStamp();
       this.draw();
+    }
+  }
+
+  private showStamp(): void {
+    this.clearStamp();
+    this.stamp.set(true);
+    this.stampTimer = setTimeout(() => this.stamp.set(false), STAMP_MS);
+  }
+
+  private clearStamp(): void {
+    if (this.stampTimer !== null) {
+      clearTimeout(this.stampTimer);
+      this.stampTimer = null;
     }
   }
 
