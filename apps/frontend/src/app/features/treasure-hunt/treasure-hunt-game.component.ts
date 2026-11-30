@@ -521,6 +521,8 @@ export class TreasureHuntGame {
   private mapImage: HTMLImageElement | null = null;
   private spriteImage: HTMLImageElement | null = null;
   private roadPattern: CanvasPattern | null = null;
+  /** Sentieri delle strade già semplificati: si calcolano al caricamento. */
+  private roadSegments: Array<Array<readonly [number, number]>> = [];
   private cell = { x: 0, y: 0 };
   private viewCols = REMOTE_COLS;
   private viewRows = REMOTE_ROWS;
@@ -654,6 +656,7 @@ export class TreasureHuntGame {
       this.mapImage = art;
       this.spriteImage = sprite;
       this.roadPattern = this.buildRoadPattern(art);
+      this.roadSegments = this.buildRoadSegments();
 
       const canvas = this.canvasRef()?.nativeElement;
       if (canvas) {
@@ -892,45 +895,72 @@ export class TreasureHuntGame {
     const cameraX = Math.min(Math.max(playerX - halfX, 0), Math.max(0, columns - cols));
     const cameraY = Math.min(Math.max(playerY - halfY, 0), Math.max(0, rows - linee));
 
+    const paintCell = (x: number, y: number, px: number, py: number, code: string): void => {
+      if (code === 'R') {
+        // Le strade non si disegnano a quadretti: sotto resta il prato, il
+        // nastro lo disegna drawRoads (dritto, anche sulle vie oblique).
+        context.drawImage(
+          atlas,
+          (PHONE_TILE['G'] ?? 0) * PAD_CELL,
+          0,
+          PAD_CELL,
+          PAD_CELL,
+          px,
+          py,
+          PAD_CELL,
+          PAD_CELL,
+        );
+        return;
+      }
+      const index = PHONE_TILE[this.phoneTile(code, x, y)] ?? 0;
+      context.drawImage(atlas, index * PAD_CELL, 0, PAD_CELL, PAD_CELL, px, py, PAD_CELL, PAD_CELL);
+
+      if (code === 'B') {
+        context.fillStyle = '#6d2f20';
+        if (this.grid[y - 1]?.[x] !== 'B') {
+          context.fillRect(px, py, PAD_CELL, 2);
+        }
+        if (this.grid[y]?.[x - 1] !== 'B') {
+          context.fillRect(px, py, 2, PAD_CELL);
+        }
+        if (this.grid[y]?.[x + 1] !== 'B') {
+          context.fillRect(px + PAD_CELL - 2, py, 2, PAD_CELL);
+        }
+        if (this.grid[y + 1]?.[x] !== 'B') {
+          context.fillRect(px, py + PAD_CELL - 2, PAD_CELL, 2);
+        }
+        if ((x * 3 + y * 5) % 7 === 0) {
+          context.fillStyle = 'rgba(0, 0, 0, 0.06)';
+          context.fillRect(px, py, PAD_CELL, PAD_CELL);
+        }
+      }
+    };
+    const onTop = (code: string): boolean => code === 'B' || code === 'T';
+
     for (let viewY = 0; viewY < linee; viewY += 1) {
       for (let viewX = 0; viewX < cols; viewX += 1) {
         const x = cameraX + viewX;
         const y = cameraY + viewY;
         const code = this.grid[y]?.[x] ?? '.';
-        const px = viewX * PAD_CELL;
-        const py = viewY * PAD_CELL;
-        if (code === 'R') {
-          // Le strade non si disegnano a quadretti: sotto solo cordolo, sopra il nastro.
-          context.fillStyle = ROAD_EDGE;
-          context.fillRect(px, py, PAD_CELL, PAD_CELL);
-          continue;
-        }
-        const index = PHONE_TILE[this.phoneTile(code, x, y)] ?? 0;
-        context.drawImage(atlas, index * PAD_CELL, 0, PAD_CELL, PAD_CELL, px, py, PAD_CELL, PAD_CELL);
-
-        if (code === 'B') {
-          context.fillStyle = '#6d2f20';
-          if (this.grid[y - 1]?.[x] !== 'B') {
-            context.fillRect(px, py, PAD_CELL, 2);
-          }
-          if (this.grid[y]?.[x - 1] !== 'B') {
-            context.fillRect(px, py, 2, PAD_CELL);
-          }
-          if (this.grid[y]?.[x + 1] !== 'B') {
-            context.fillRect(px + PAD_CELL - 2, py, 2, PAD_CELL);
-          }
-          if (this.grid[y + 1]?.[x] !== 'B') {
-            context.fillRect(px, py + PAD_CELL - 2, PAD_CELL, 2);
-          }
-          if ((x * 3 + y * 5) % 7 === 0) {
-            context.fillStyle = 'rgba(0, 0, 0, 0.06)';
-            context.fillRect(px, py, PAD_CELL, PAD_CELL);
-          }
+        if (!onTop(code)) {
+          paintCell(x, y, viewX * PAD_CELL, viewY * PAD_CELL, code);
         }
       }
     }
 
-    this.drawRoads(context, cameraX, cameraY, cols, linee);
+    this.drawRoads(context, cameraX, cameraY);
+
+    // Tetti e alberi dopo il nastro: le vie raddrizzate non passano sulle case.
+    for (let viewY = 0; viewY < linee; viewY += 1) {
+      for (let viewX = 0; viewX < cols; viewX += 1) {
+        const x = cameraX + viewX;
+        const y = cameraY + viewY;
+        const code = this.grid[y]?.[x] ?? '.';
+        if (onTop(code)) {
+          paintCell(x, y, viewX * PAD_CELL, viewY * PAD_CELL, code);
+        }
+      }
+    }
     this.drawPitch(context, -cameraX * PAD_CELL, -cameraY * PAD_CELL, PAD_CELL);
 
     // Monete del bonus: si disegnano sul centro del blocco 2x2 che coprono.
@@ -1045,16 +1075,17 @@ export class TreasureHuntGame {
    * Strade e curve come un nastro unico: una linea spessa che passa per il
    * centro di ogni cella e unisce anche le diagonali, invece di tanti
    * quadretti che fanno la scaletta. Il cordolo più scuro resta sotto.
+   *
+   * In una via obliqua la griglia fa i gradini: il gioco ricava i sentieri
+   * cella per cella e li semplifica (Douglas-Peucker), così il nastro segue
+   * una rampa dritta invece del contorno a scaletta delle celle. Il corridoio
+   * calpestabile non cambia: resta il cerchio attorno al centro di ogni cella.
    */
-  private drawRoads(
-    context: CanvasRenderingContext2D,
-    cameraX: number,
-    cameraY: number,
-    cols: number,
-    rows: number,
-  ): void {
+  /** I sentieri delle strade cella per cella, già raddrizzati. */
+  private buildRoadSegments(): Array<Array<readonly [number, number]>> {
+    const rows = this.grid.length;
+    const columns = this.grid[0]?.length ?? 0;
     const isRoad = (x: number, y: number): boolean => this.grid[y]?.[x] === 'R';
-    const path = new Path2D();
     const steps: readonly (readonly [number, number])[] = [
       [0, -1],
       [1, -1],
@@ -1065,24 +1096,167 @@ export class TreasureHuntGame {
       [-1, 0],
       [-1, -1],
     ];
-    for (let viewY = -1; viewY <= rows; viewY += 1) {
-      for (let viewX = -1; viewX <= cols; viewX += 1) {
-        const x = cameraX + viewX;
-        const y = cameraY + viewY;
-        if (!isRoad(x, y)) {
-          continue;
-        }
-        const centreX = (x - cameraX) * PAD_CELL + PAD_CELL / 2;
-        const centreY = (y - cameraY) * PAD_CELL + PAD_CELL / 2;
-        for (const [dx, dy] of steps) {
-          if (!isRoad(x + dx, y + dy)) {
-            continue;
-          }
-          path.moveTo(centreX, centreY);
-          path.lineTo(centreX + dx * PAD_CELL, centreY + dy * PAD_CELL);
+    const seen = new Set<number>();
+    const key = (x: number, y: number): number => y * columns + x;
+    const near = (x: number, y: number): Array<readonly [number, number]> =>
+      steps
+        .map(([dx, dy]) => [x + dx, y + dy] as const)
+        .filter(([nx, ny]) => isRoad(nx, ny));
+    const starts: Array<readonly [number, number]> = [];
+    for (let y = 0; y < rows; y += 1) {
+      for (let x = 0; x < columns; x += 1) {
+        if (isRoad(x, y)) {
+          starts.push([x, y]);
         }
       }
     }
+    // Prima le estremità (una sola cella vicina): i sentieri escono dritti.
+    starts.sort((a, b) => near(a[0], a[1]).length - near(b[0], b[1]).length);
+    const segments: Array<Array<readonly [number, number]>> = [];
+    for (const start of starts) {
+      if (seen.has(key(start[0], start[1]))) {
+        continue;
+      }
+      const line: Array<readonly [number, number]> = [start];
+      seen.add(key(start[0], start[1]));
+      let x = start[0];
+      let y = start[1];
+      let dir: readonly [number, number] | null = null;
+      for (;;) {
+        const options: Array<readonly [number, number]> = near(x, y).filter(
+          ([nx, ny]) => !seen.has(key(nx, ny)),
+        );
+        if (options.length === 0) {
+          break;
+        }
+        const heading: readonly [number, number] | null = dir;
+        const straight: readonly [number, number] | undefined = heading
+          ? options.find(([nx, ny]) => nx - x === heading[0] && ny - y === heading[1])
+          : undefined;
+        const next: readonly [number, number] = straight ?? options[0];
+        const nx = next[0];
+        const ny = next[1];
+        dir = [nx - x, ny - y];
+        seen.add(key(nx, ny));
+        line.push([nx, ny]);
+        x = nx;
+        y = ny;
+      }
+      if (line.length > 1) {
+        // Poco più di una cella: i gradini lunghi diventano una rampa sola.
+        segments.push(this.simplifyRoad(line, 1.2));
+      }
+    }
+    return segments;
+  }
+
+  /** Douglas-Peucker: butta via i punti che stanno quasi sulla stessa linea. */
+  private simplifyRoad(
+    points: Array<readonly [number, number]>,
+    tolerance: number,
+  ): Array<readonly [number, number]> {
+    if (points.length < 3) {
+      return points;
+    }
+    const keep = new Set<number>([0, points.length - 1]);
+    const pending: Array<readonly [number, number]> = [[0, points.length - 1]];
+    while (pending.length > 0) {
+      const [start, end] = pending.pop() as readonly [number, number];
+      if (end - start < 2) {
+        continue;
+      }
+      const [ax, ay] = points[start];
+      const [bx, by] = points[end];
+      const spanX = bx - ax;
+      const spanY = by - ay;
+      const span = Math.hypot(spanX, spanY);
+      let worst = 0;
+      let index = start;
+      for (let i = start + 1; i < end; i += 1) {
+        const [px, py] = points[i];
+        const distance =
+          span === 0
+            ? Math.hypot(px - ax, py - ay)
+            : Math.abs(spanX * (ay - py) - (ax - px) * spanY) / span;
+        if (distance > worst) {
+          worst = distance;
+          index = i;
+        }
+      }
+      // Si raddrizza solo se il tratto resta sopra le celle strada: altrimenti
+      // il nastro taglierebbe l'erba (o una casa) invece di seguire la via.
+      if (worst <= tolerance && this.chordOnRoad(points[start], points[end])) {
+        continue;
+      }
+      if (index <= start) {
+        // Nessun punto sporge e il tratto dritto non si può fare: si spezza a metà.
+        index = start + Math.floor((end - start) / 2);
+      }
+      keep.add(index);
+      pending.push([start, index], [index, end]);
+    }
+    return [...keep].sort((a, b) => a - b).map((index) => points[index]);
+  }
+
+  /**
+   * Vero se il tratto dritto fra due celle resta addosso alla via: ogni punto
+   * campionato deve avere una cella strada a meno di una cella. Così si
+   * raddrizzano i gradini ma non si taglia l'erba (o il paese) in mezzo.
+   */
+  private chordOnRoad(
+    from: readonly [number, number],
+    to: readonly [number, number],
+  ): boolean {
+    const span = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const samples = Math.max(2, Math.ceil(span * 3));
+    for (let i = 0; i <= samples; i += 1) {
+      const t = i / samples;
+      const x = Math.round(from[0] + (to[0] - from[0]) * t);
+      const y = Math.round(from[1] + (to[1] - from[1]) * t);
+      if (!this.roadNear(x, y)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private roadNear(x: number, y: number): boolean {
+    for (let oy = -1; oy <= 1; oy += 1) {
+      for (let ox = -1; ox <= 1; ox += 1) {
+        if (this.grid[y + oy]?.[x + ox] === 'R') {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** Nastro delle strade: i sentieri raddrizzati, non il contorno delle celle. */
+  private roadPath(cameraX: number, cameraY: number): Path2D {
+    const path = new Path2D();
+    const pixelX = (x: number): number => (x - cameraX) * PAD_CELL + PAD_CELL / 2;
+    const pixelY = (y: number): number => (y - cameraY) * PAD_CELL + PAD_CELL / 2;
+    for (const line of this.roadSegments) {
+      if (line.length < 2) {
+        continue;
+      }
+      line.forEach(([x, y], index) => {
+        if (index === 0) {
+          path.moveTo(pixelX(x), pixelY(y));
+        } else {
+          path.lineTo(pixelX(x), pixelY(y));
+        }
+      });
+    }
+    return path;
+  }
+
+  private drawRoads(
+    context: CanvasRenderingContext2D,
+    cameraX: number,
+    cameraY: number,
+  ): void {
+    const path = this.roadPath(cameraX, cameraY);
 
     context.save();
     context.lineJoin = 'round';
