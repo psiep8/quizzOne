@@ -48,7 +48,7 @@ piccoli vengono rappresentati almeno da un tile.
 Le strade non pedonali non entrano nella griglia: sono escluse `highway`
 motorway/trunk e affini, e le vie con `access` o `foot` uguali a `no` o
 `private`. Con `--bounds` il ritaglio può essere costruito da `bounds_for_grid`
-(es. 80x45 tile a 8 m/tile = 640x360 m, 16:9 esatto). Il parser OSM gestisce ways chiuse e relazioni
+(es. 80x45 tile a 18 m/tile = 1440x810 m, 16:9 esatto). Il parser OSM gestisce ways chiuse e relazioni
 `type=multipolygon`, unendo gli anelli esterni/interni anche quando sono
 spezzati in più ways. Le relazioni non valide o con membri mancanti producono
 un errore esplicito.
@@ -89,7 +89,7 @@ Da questa cartella:
 ```powershell
 python tools/osm_to_grid.py godot/generated/palata.osm godot/generated/palata_grid.json `
   --tile-size 16 --tile-meters 4 --compression 4 --road-radius 0 `
-  --bounds 14.779,41.8855,14.792,41.8955
+  --bounds 14.770,41.880,14.800,41.900
 ```
 
 Il ritaglio d'esempio è centrato sul place node OSM di Palata e copre circa
@@ -115,19 +115,20 @@ La TV mostra un PNG pre-renderizzato (alternativa A della spec), non un progetto
 Godot. Il ritaglio è **80x45 tile da 16 px = 1280x720 esatti**: si mostra a 1:1
 senza scale frazionarie e il telefono ritaglia lo stesso PNG.
 
-**Scala scelta: 8 m/tile** (640x360 m). A 4 m/tile si vedono solo 320x180 m e
-metà dei luoghi resta fuori; a 16 m/tile le vie diventano scalinate e metà
-schermo è periferia vuota. Confronto: `godot/generated/palata-compare-4m.png`,
-`-8m.png`, `-16m.png`.
+**Scala scelta: 18 m/tile** (1440x810 m): è l'unica che tiene dentro sia il campo
+sportivo a ovest sia il nucleo con campo/tennis a est, cioè la Palata intera.
+A 8-14 m/tile il bordo destro resta fuori; a 21 m/tile il paese si rimpicciolisce
+troppo. Il confronto 4/8/16 m/tile resta come riferimento storico
+(`godot/generated/palata-compare-4m.png`, `-8m.png`, `-16m.png`).
 
 Per rifare tutto da zero (dalla cartella `experiments/treasure-hunt-godot/`):
 
 ```powershell
-# 1. riscarica l'estratto OSM attorno a Palata (API ufficiale, ~960 KB)
+# 1. riscarica l'estratto OSM attorno a Palata (API ufficiale, ~1,3 MB)
 curl.exe -A "quizzOne-treasure-hunt/0.1" -o godot/generated/palata.osm `
-  "https://api.openstreetmap.org/api/0.6/map?bbox=14.779,41.8855,14.792,41.8955"
+  "https://api.openstreetmap.org/api/0.6/map?bbox=14.770,41.880,14.800,41.900"
 
-# 2. rigenera atlas, mappa 1x/2x, griglia e confronto a 8 m/tile
+# 2. rigenera atlas, mappa 1x/2x con le etichette e griglia a 18 m/tile
 python tools/palata_atlas.py godot/generated/palata-atlas.png
 python tools/render_palata.py godot/generated/palata.osm `
   --pois data/pois.json --meters-per-tile 8 --compare
@@ -140,16 +141,17 @@ Se `data/pois.json` non c'è ancora (clone nuovo: è fra i file non versionati),
 togli `--pois data/pois.json` dal comando: mappa e griglia si generano lo stesso,
 senza le celle dei luoghi.
 
-Il bbox `14.779,41.8855,14.792,41.8955` contiene il ritaglio di gioco
-(`14.7817–14.7894 / 41.8878–41.8911`) con margine. Su macOS e Linux il comando
+Il bbox `14.770,41.880,14.800,41.900` contiene il ritaglio di gioco
+(`14.7823–14.7997 / 41.8849–41.8923`) con margine. Su macOS e Linux il comando
 e `curl` senza `.exe`. Il ritaglio non ha bisogno di `--bounds`: centro, scala e
 celle 80x45 bastano e lo script calcola i limiti da sé. La mappa generata deve
-riportare `80x45 tile, 8 m/tile` e circa **603 celle strada e 836 edifici**; se i
+riportare `80x45 tile, 18 m/tile` e circa **723 celle strada e 472 edifici**; se i
 numeri cambiano di molto, OSM è stato aggiornato o il bbox è diverso.
 
 - `palata-atlas.png` — 7 tile da 16 px su una rampa unica di quattro verdi.
-- `palata-map.png` / `palata-map@2x.png` — 1280x720 e 2560x1440, con
-  «© OpenStreetMap contributors» stampato in basso a destra.
+- `palata-map.png` / `palata-map@2x.png` — 1280x720 e 2560x1440, con i pin e le
+  etichette dei luoghi (partenza, due chiese, piazza San Rocco, municipio, bar)
+  e «© OpenStreetMap contributors» in basso a destra.
 - `palata-grid.json` — griglia, metadati, cella di partenza e celle dei luoghi.
 - `palata-compare-4m/8m/16m.png` — le tre scale a confronto.
 

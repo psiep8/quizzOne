@@ -21,10 +21,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import osm_to_grid  # noqa: E402
 from palata_atlas import TILE_INDEX, TILE_ORDER, TILE_SIZE, TONES, write_atlas  # noqa: E402
 
-# Il place node OSM è 14.7853570, 41.8905148; il ritaglio 16:9 è centrato sul
-# gruppo di luoghi (piazza, chiese, municipio, bar) così che entrino tutti
-# negli 80x45 tile a 8 m/tile.
-PALATA_CENTER = (14.7855557, 41.8894479)
+# Ritaglio 16:9 definitivo: a 18 m/tile gli 80x45 tile coprono 1440x810 m e
+# vanno dal campo sportivo a ovest fino al nucleo con campo/tennis a est, con il
+# paese intero dentro il frame.
+PALATA_CENTER = (14.7910, 41.8885)
 DEFAULT_ATTRIBUTION = "© OpenStreetMap contributors"
 WALKABLE = frozenset("RG")
 FONT_CANDIDATES = (
@@ -115,12 +115,88 @@ def resolve_pois(
             {
                 "id": poi["id"],
                 "name": poi["name"],
+                "short": poi.get("short"),
                 "cell": [cell[0], cell[1]],
                 "requested_cell": [requested[0], requested[1]],
                 "snap_tiles": max(abs(cell[0] - requested[0]), abs(cell[1] - requested[1])),
             }
         )
     return resolved
+
+
+def _boxes_overlap(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def draw_places(
+    image: Image.Image, grid_data: dict[str, Any], scale: int = 1
+) -> list[tuple[int, int, int, int]]:
+    """Mark the start and every POI with a pin and a readable label.
+
+    Returns the label rectangles actually drawn, so tests and callers can check
+    they stay inside the image and never overlap.
+    """
+    places: list[dict[str, Any]] = []
+    if grid_data.get("start"):
+        places.append({**grid_data["start"], "short": "PARTENZA"})
+    places.extend(grid_data.get("pois") or [])
+    if not places:
+        return []
+
+    draw = ImageDraw.Draw(image, "RGBA")
+    font = _font(10 * scale)
+    drawn: list[tuple[int, int, int, int]] = []
+    seen: set[tuple[int, int]] = set()
+    margin = 4 * scale
+    pin = 2 * scale
+
+    for place in places:
+        cell = place.get("cell")
+        if not cell or len(cell) != 2 or tuple(cell) in seen:
+            # A 18 m/tile due luoghi possono cadere sulla stessa cella: se ne
+            # etichetta uno solo, il primo che arriva (la partenza ha priorità).
+            continue
+        seen.add(tuple(cell))
+        center_x = cell[0] * 16 * scale + 8 * scale
+        center_y = cell[1] * 16 * scale + 8 * scale
+        draw.rectangle(
+            [center_x - pin * 2 - scale, center_y - pin * 2 - scale,
+             center_x + pin * 2 + scale, center_y + pin * 2 + scale],
+            fill=_rgba(TONES[0]),
+            outline=_rgba(TONES[3]),
+            width=max(1, scale),
+        )
+        draw.rectangle(
+            [center_x - pin, center_y - pin, center_x + pin, center_y + pin],
+            fill=_rgba(TONES[3]),
+        )
+
+        text = str(place.get("short") or place.get("name") or place.get("id", "")).upper()
+        if not text:
+            continue
+        _, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+        width = right + 8 * scale
+        height = bottom - top + 6 * scale
+        candidates = (
+            (center_x + 13 * scale, center_y - height / 2),
+            (center_x - 13 * scale - width, center_y - height / 2),
+            (center_x - width / 2, center_y - 13 * scale - height),
+            (center_x - width / 2, center_y + 13 * scale),
+        )
+        box = None
+        for left, top_edge in candidates:
+            x = int(min(max(left, margin), image.width - width - margin))
+            y = int(min(max(top_edge, margin), image.height - height - margin))
+            rect = (x, y, x + width, y + height)
+            if not any(_boxes_overlap(rect, other) for other in drawn):
+                box = rect
+                break
+        if box is None:
+            continue
+        drawn.append(box)
+        draw.rectangle(box, fill=_rgba(TONES[0], 232), outline=_rgba(TONES[3]), width=max(1, scale))
+        draw.text((box[0] + 4 * scale, box[1] + 3 * scale - top), text, font=font, fill=_rgba(TONES[3]))
+    return drawn
 
 
 def render_map(
@@ -215,12 +291,17 @@ def main(argv: list[str] | None = None) -> int:
         "--pois", type=Path, help="pois.json scritto a mano (es. data/pois.json)"
     )
     parser.add_argument("--out-dir", type=Path, default=Path("godot/generated"))
-    parser.add_argument("--meters-per-tile", type=float, default=8.0)
+    parser.add_argument("--meters-per-tile", type=float, default=18.0)
     parser.add_argument("--grid", default="80x45", help="Celle del ritaglio (default 80x45)")
     parser.add_argument(
         "--center",
-        default="14.7855557,41.8894479",
-        help="lon,lat del centro del ritaglio (default: centro dei luoghi di Palata)",
+        default="14.7910,41.8885",
+        help="lon,lat del centro del ritaglio (default: Palata intera a 18 m/tile)",
+    )
+    parser.add_argument(
+        "--no-labels",
+        action="store_true",
+        help="Non disegnare pin ed etichette dei luoghi sulla mappa",
     )
     parser.add_argument(
         "--compare",
@@ -278,8 +359,13 @@ def main(argv: list[str] | None = None) -> int:
     counts = _count(data["grid"])
     banner = f"PALATA · {args.meters_per_tile:g} m/tile · {width}x{height}"
     image = render_map(data, atlas, 1, banner, args.attribution)
+    if not args.no_labels:
+        draw_places(image, data, 1)
     image.save(out_dir / "palata-map.png")
-    render_map(data, atlas, 2, banner, args.attribution).save(out_dir / "palata-map@2x.png")
+    image_2x = render_map(data, atlas, 2, banner, args.attribution)
+    if not args.no_labels:
+        draw_places(image_2x, data, 2)
+    image_2x.save(out_dir / "palata-map@2x.png")
 
     data["render"] = {
         "image": "palata-map.png",

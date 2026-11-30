@@ -28,7 +28,7 @@ raccogliere gruzzoli: vince chi ne prende di più entro la fine del bonus.
 | G7 | Erba e incontri | **eliminato**: nei dati non c'è erba e non ci sono incontri |
 | G8 | Dove sta nella serata | **deciso**: bonus manuale dalla regia, fuori da `planBonusSlots` |
 | G9 | Telefoni | proposta: un telefono per squadra |
-| G10 | Scala | **deciso**: 8 m/tile, 80×45 tile da 16 px = 1280×720 |
+| G10 | Scala | **deciso**: 18 m/tile, 80×45 tile da 16 px = 1280×720 (1440×810 m) |
 
 I punti passano dal registro punteggi esistente (nessun sistema parallelo).
 
@@ -39,14 +39,18 @@ Godot/WASM in serata. Gli script GDScript in `godot/` restano come prototipo
 storico, non sono la strada scelta.
 
 ## 4. Grafica (fase 0–1)
-1. **Ritaglio 16:9**: 80×45 tile da 16 px, scala **8 m/tile** (640×360 m),
-   centrato sul gruppo dei luoghi; confronto 4/8/16 già prodotto.
+1. **Ritaglio 16:9**: 80×45 tile da 16 px, scala **18 m/tile** (1440×810 m),
+   centro `14.7910, 41.8885`: dal campo sportivo a ovest al nucleo con
+   campo/tennis a est, cioè la Palata intera. Il confronto 4/8/16 resta come
+   riferimento.
 2. **Atlas originale 16×16** su quattro verdi (`#0b2416 #17492a #2f7a43
    #9ecf86`): strada, edificio, erba, acqua, vuoto, albero, panchina.
 3. **Omino 16×16** originale, 4 direzioni × 2 frame di cammino, contorno scuro
    per leggersi anche sulle strade chiare (`palata-characters.png`).
 4. **Pre-render**: `palata-map.png` (1280×720), `@2x` (2560×1440) e
-   `palata-grid.json` (celle camminabili, partenza, celle dei luoghi).
+   `palata-grid.json` (celle camminabili, partenza, celle dei luoghi). Sulla
+   mappa compaiono pin ed etichette dei luoghi rilevanti: partenza, Santa Maria
+   La Nova, San Rocco, piazza San Rocco, municipio, bar.
 5. **Luoghi** in `data/pois.json` (id, nome, coordinate), separato dall'OSM.
    Le due chiese sono **Santa Maria La Nova** e **San Rocco**.
 6. **Licenza**: il PNG è un'opera prodotta (attribuzione «© OpenStreetMap
@@ -76,7 +80,7 @@ dimostri che una posizione inviata dal client non viene mai rilanciata.
 ## 7. Fasi
 | Fase | Contenuto | Stato |
 |---|---|---|
-| 0 | ritaglio 16:9, atlas, PNG, griglia, test | **fatto** |
+| 0 | ritaglio 16:9, atlas, PNG con etichette, griglia, test | **fatto** |
 | 1 | omino che cammina su `palata-map.png`, demo locale con frecce | **fatto** (`viewer/`); vista in-app e telefono da fare |
 | 2 | server autorevole + STOMP + snapshot + ripresa | da fare |
 | 3 | gruzzoli, punteggi nel registro, classifica, fine partita | da fare |

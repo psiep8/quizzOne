@@ -68,7 +68,7 @@ movimento locale, non un gioco multiplayer pronto per la serata.
 | [tools/osm_to_grid.py](./tools/osm_to_grid.py) | Convertitore OSM/GeoJSON → griglia: filtro pedonale, strade 4-connesse, piazze `area=yes` riempite. |
 | [tools/palata_atlas.py](./tools/palata_atlas.py) | Atlas 16×16 originale a quattro verdi (strada, edificio, erba, acqua, vuoto, albero, panchina). |
 | [tools/palata_sprites.py](./tools/palata_sprites.py) | Omino 16×16, 4 direzioni × 2 frame di cammino, contorno scuro. |
-| [tools/render_palata.py](./tools/render_palata.py) | PNG 1x/2x, `palata-grid.json`, confronto 4/8/16 m/tile, celle dei luoghi. |
+| [tools/render_palata.py](./tools/render_palata.py) | PNG 1x/2x, `palata-grid.json`, pin ed etichette dei luoghi, celle dei luoghi. |
 | [viewer/](./viewer/) | Demo locale: canvas sulla mappa, frecce/WASD, collisioni, 4 direzioni. |
 | [data/pois.json](./data/pois.json) | Luoghi (id, nome, coordinate). **Non versionato** finché la licenza ODbL non è decisa. |
 | [godot/scripts/](./godot/scripts/) | Prototipo GDScript precedente: **legacy**, la TV usa il PNG. |
@@ -113,10 +113,11 @@ Un clone nuovo deve scaricarli di nuovo.
   il place node del paese è `67283902`, circa `41.8905148 N, 14.7853570 E`.
 - Il bounding box amministrativo era troppo ampio per una prima partita:
   a 16 m/tile dava 635×628 celle, di cui circa il 95% vuote.
-- Il ritaglio di gioco è **80×45 tile da 16 px** (1280×720) a **8 m/tile**:
-  `west=14.78169, south=41.88783, east=14.78942, north=41.89107`, centrato sul
-  gruppo dei luoghi (il solo place node lasciava fuori il Municipio).
-- Nel ritaglio: **603 celle strada, 836 edificio**, zero erba/parco/acqua. Non
+- Il ritaglio di gioco è **80×45 tile da 16 px** (1280×720) a **18 m/tile**:
+  `west=14.7823, south=41.8849, east=14.7997, north=41.8923`, centro
+  `14.7910, 41.8885`. Va dal campo sportivo a ovest al nucleo con campo/tennis a
+  est: è la Palata intera, non solo il centro.
+- Nel ritaglio: **723 celle strada, 472 edificio**, zero erba/parco/acqua. Non
   inventare aree verdi: OSM non le ha mappate in quella zona.
 - Il download Overpass era temporaneamente saturo; il file locale è stato
   acquisito tramite API mappa OSM ufficiale usando il bbox amministrativo.
@@ -125,19 +126,19 @@ Rigenerazione dalla cartella `experiments/treasure-hunt-godot/`:
 
 ```powershell
 curl.exe -A "quizzOne-treasure-hunt/0.1" -o godot/generated/palata.osm `
-  "https://api.openstreetmap.org/api/0.6/map?bbox=14.779,41.8855,14.792,41.8955"
+  "https://api.openstreetmap.org/api/0.6/map?bbox=14.770,41.880,14.800,41.900"
 python tools/palata_atlas.py godot/generated/palata-atlas.png
 python tools/render_palata.py godot/generated/palata.osm `
-  --pois data/pois.json --meters-per-tile 8 --compare
+  --pois data/pois.json
 python tools/palata_sprites.py
 python -m unittest discover -s tests -v
 ```
 
-La scala è **fissa a 8 m/tile**: 80×45 tile da 16 px = 1280×720, 640×360 m.
-A 4 m/tile si vedono solo 320×180 m, a 16 m/tile le vie diventano scalinate; il
-confronto è in `palata-compare-4m/8m/16m.png`. Il vecchio percorso
-`--tile-meters`/`--compression` resta nel convertitore, ma non è più quello
-usato per il gioco.
+La scala è **fissa a 18 m/tile**: 80×45 tile da 16 px = 1280×720, 1440×810 m.
+È la scala che contiene il paese intero; più stretta taglia il bordo est, più
+larga lascia mezzo schermo di campagna. `--compare` genera ancora 4/8/16 m/tile
+solo come riferimento; `--tile-meters`/`--compression` restano nel convertitore
+ma non si usano.
 
 ## Direzione architetturale proposta
 
@@ -252,7 +253,8 @@ Non fissare autonomamente queste regole:
 
 **Deciso dal proprietario (30/11/2026):** niente domande e niente tesori; si
 cammina e si raccolgono gruzzoli, più punti per gruzzolo; bonus manuale; scala
-8 m/tile; TV con il PNG; sprite a 4 direzioni.
+18 m/tile (paese intero, campo ovest → nucleo est); TV con il PNG; sprite a 4
+direzioni.
 
 **Ancora aperto:**
 

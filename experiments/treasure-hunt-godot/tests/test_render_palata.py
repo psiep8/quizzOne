@@ -46,6 +46,11 @@ def mini_grid(width=20, height=12, meters=8.0):
     }
 
 
+def self_poi(data, cell, poi_id):
+    lon, lat = osm_to_grid.cell_to_lonlat(data, *cell)
+    return {"id": poi_id, "name": poi_id, "lat": lat, "lon": lon}
+
+
 class RenderTests(unittest.TestCase):
     def test_render_is_1280x720_and_repeatable(self):
         data = mini_grid(80, 45)
@@ -58,6 +63,31 @@ class RenderTests(unittest.TestCase):
         )
         doubled = render_palata.render_map(data, atlas, 2, "test", "OSM")
         self.assertEqual(doubled.size, (2560, 1440))
+
+    def test_places_are_pinned_and_labelled_inside_the_image(self):
+        data = mini_grid()
+        data["pois"] = render_palata.resolve_pois(
+            data, [self_poi(data, (10, 3), "chiesa")], (10, 6)
+        )
+        data["start"] = {"id": "piazza", "name": "Piazza", "cell": [10, 6]}
+        atlas = palata_atlas.build_atlas()
+        plain = render_palata.render_map(data, atlas, 1, "test", "OSM")
+        labelled = plain.copy()
+        boxes = render_palata.draw_places(labelled, data, 1)
+        self.assertEqual(len(boxes), 2)
+        for x1, y1, x2, y2 in boxes:
+            self.assertGreaterEqual(x1, 0)
+            self.assertGreaterEqual(y1, 0)
+            self.assertLessEqual(x2, labelled.width)
+            self.assertLessEqual(y2, labelled.height)
+        self.assertNotEqual(plain.tobytes(), labelled.tobytes())
+
+    def test_places_on_the_same_cell_are_labelled_once(self):
+        data = mini_grid()
+        data["start"] = {"id": "piazza", "name": "Piazza", "cell": [10, 3]}
+        data["pois"] = [{"id": "bar", "name": "Bar", "cell": [10, 3]}]
+        image = render_palata.render_map(data, palata_atlas.build_atlas(), 1)
+        self.assertEqual(len(render_palata.draw_places(image, data, 1)), 1)
 
     def test_geojson_pipeline_yields_80x45_tiles_of_16_px(self):
         payload = {
@@ -149,7 +179,7 @@ class RealPalataTests(unittest.TestCase):
         excluded = []
         features = osm_to_grid.read_osm(DATA / "palata.osm", excluded)
         data = render_palata.build_grid(
-            features, 8, (80, 45), render_palata.PALATA_CENTER, "OSM"
+            features, 18, (80, 45), render_palata.PALATA_CENTER, "OSM"
         )
         self.assertEqual((data["grid_width"], data["grid_height"]), (80, 45))
         joined = "".join(data["grid"])
