@@ -31,6 +31,29 @@ function setup(players = ['Anna', 'Bruno']) {
   return { mode, saved, points, broadcasts };
 }
 
+describe('UltimaSpiaggiaMode — N-41, penalità piena', () => {
+  it('chi sbaglia o non risponde perde tutto il livello scelto', async () => {
+    vi.useFakeTimers();
+    const { mode } = setup();
+
+    const started = mode.start();
+    await vi.advanceTimersByTimeAsync(1300);
+    await started;
+    mode.handlePartyEvent({ action: 'ULTIMA_SPIAGGIA_ACTION', playerName: 'Anna', kind: 'LEVEL', value: 200 });
+    mode.handlePartyEvent({ action: 'ULTIMA_SPIAGGIA_ACTION', playerName: 'Bruno', kind: 'LEVEL', value: 100 });
+    expect(mode.getDisplayData().phase).toBe(UltimaSpiaggiaPhase.QUESTION);
+
+    // Nessuno dei due risponde: allo scadere il livello scelto si perde intero.
+    await vi.advanceTimersByTimeAsync(20_500);
+    const rows = mode.getDisplayData().rows;
+    expect(rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({ points: -200, status: 'WRONG' });
+    expect(rows.find((row: any) => row.playerName === 'Bruno')).toMatchObject({ points: -100, status: 'WRONG' });
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+});
+
 describe('UltimaSpiaggiaMode — F-24, tempo della risposta', () => {
   it('la domanda parte con venti secondi, la scelta resta senza conto visibile', async () => {
     vi.useFakeTimers();
@@ -181,8 +204,8 @@ describe('UltimaSpiaggiaMode — ripresa dopo un refresh della TV', () => {
         savedAt: Date.now(),
         picks: [['Anna', 200], ['Bruno', 100]],
         answers: [['Anna', 0]],
-        points: [['Anna', 200], ['Bruno', -50]],
-        totals: [['Anna', 200], ['Bruno', -50]],
+        points: [['Anna', 200], ['Bruno', -100]],
+        totals: [['Anna', 200], ['Bruno', -100]],
         statuses: [['Anna', 'CORRECT'], ['Bruno', 'WRONG']],
       },
     });

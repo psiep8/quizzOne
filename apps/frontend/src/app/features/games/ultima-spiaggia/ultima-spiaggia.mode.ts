@@ -3,6 +3,7 @@ import { WsAction } from '../../../shared/enums/ws-action';
 import { signal } from '@angular/core';
 import { GameModeBase } from '../../../shared/models/game-mode-base.class';
 import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
+import { ultimaPoints } from './ultima-points';
 
 /** Fasi di Ultima spiaggia: le comuni arrivano da `GamePhase`. */
 export const UltimaSpiaggiaPhase = {
@@ -324,7 +325,9 @@ export class UltimaSpiaggiaMode extends GameModeBase {
       const correctIndex = question ? question.options.indexOf(question.correctAnswer) : -1;
       const answer = this.answers.get(playerName);
       const correct = correctIndex >= 0 && answer === correctIndex;
-      const points = correct ? level : -Math.round(level / 2);
+      // N-41: la penalità è il livello scelto, non la metà. Vale anche per chi
+      // non risponde: il livello ormai è impegnato.
+      const points = ultimaPoints(correct, level);
 
       this.points.set(playerName, points);
       this.totals.set(playerName, (this.totals.get(playerName) ?? 0) + points);

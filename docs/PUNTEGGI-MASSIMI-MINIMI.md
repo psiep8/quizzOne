@@ -19,7 +19,7 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 
 | Gioco | Struttura del round | Max N=6 | Min N=6 | Max N=10 | Min N=10 | Punti decisi da |
 |---|---|---:|---:|---:|---:|---|
-| **Quiz** | 3 manches da 15 s | **+1000** | **−1000** | **+1000** | **−1000** | server (`QuizService`) |
+| **Quiz** | 4 manches da 15 s | **+1000** | **−1000** | **+1000** | **−1000** | server (`QuizService`) |
 | **Musica** | 4 round da 5 manche, un tema per round | **+1000** | **−250** | **+1000** | **−250** | TV (`musicPointsFor`) |
 | **Timeline** | 8 eventi | +400 | −200 | +400 | −200 | server/TV (`TIMELINE_POSITION_POINTS`) |
 | **Time Buzzer** | 3 manches, 2 occorrenze in serata | +1800 | −600 | +1800 | −600 | TV (`rankPoints` + perfetto) |
@@ -28,22 +28,23 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 | **Bomba** | tabellone a turni; 2 ondate in serata | 0 | −500 | 0 | −500 | server (`BombaService`) |
 | **Biglie** | 2 gare per round; 4 round in serata | +1000 | −800 | +1000 | −800 | TV (`rankPoints`) |
 | **Azzardo** | 4 manches; 2 occorrenze in serata | +1500 | 0 | +1500 | 0 | TV (`chipsBreakdown`) |
-| **Ultima spiaggia** | 1 manche per apparizione; 5 in serata | +500 | −250 | +500 | −250 | TV (`level` scelto) |
+| **Ultima spiaggia** | 1 manche per apparizione; 5 in serata | +500 | −500 | +500 | −500 | TV (`level` scelto) |
 | **Immagine sfocata** | 3 manches da 45 s (333/333/334) | +1000 | −1000 | +1000 | −1000 | TV (`calculatePoints`) |
 | **Ruota della fortuna** | 1 frase da 75 s | +1000 | −1000 | +1000 | −1000 | TV (`calculatePoints`) |
 | **Arena** | 1 round da 130 s | +10×risposte giuste | −10×risposte sbagliate | +10×risposte giuste | −10×risposte sbagliate | TV (`calculatePoints`) |
 
 Note alle celle:
 
-- **Quiz, ±1000:** il round vale **1000 punti in tutto**, divisi fra le tre
-  manches dal mix di difficoltà: tre diverse pagano **200 / 350 / 450**, due
-  uguali più una lasciano **250** alle più facili e il resto alle altre
-  (250 / 375 / 375 oppure 250 / 250 / 500), tre uguali **333 / 333 / 334**. Ogni
-  manche dura **15 secondi** e la quota scala con il tempo: rispondere subito
-  vale il tetto, all'ultimo secondo zero. La sbagliata toglie **la stessa quota
-  scalata**, quindi il round va da −1000 a +1000; chi non risponde prende 0. Dal
-  23 novembre 2026 server (`QuizService.manchePoints`), `SCORING_RULES`,
-  manuale e demo usano tutti questa tabella.
+- **Quiz, ±1000:** il round vale **1000 punti in tutto**, divisi fra le quattro
+  manches dal peso della difficoltà (facile **1**, media **2**, difficile **3**);
+  l'ultima manche prende il resto, così la somma resta esattamente 1000. I cinque
+  mix della banca valgono **200/200/200/400**, **167/167/333/333**,
+  **125/250/250/375**, **143/143/286/428** e **111/222/333/334**. Ogni manche
+  dura **15 secondi** e la quota scala con il tempo: rispondere subito vale il
+  tetto, all'ultimo secondo zero. La sbagliata toglie **la stessa quota scalata**,
+  quindi il round va da −1000 a +1000; chi non risponde prende 0. Dal 30 novembre
+  2026 server (`QuizService.manchePoints`), `SCORING_RULES`, manuale e demo usano
+  tutti questa tabella.
 - **Time Buzzer, +1800:** 3 manche da **20 secondi** × 600 del tempo perfetto
   (errore ≤ 50 ms, solo per il primo). Senza nessun tempo perfetto il massimo è
   +900 (3 × 300).
@@ -65,6 +66,10 @@ Note alle celle:
   il minimo del round è quindi 5 × −50 = **−250**. Ogni squadra ha una sola prenotazione per manca e
   rientra alla manca successiva. **La partita sono quattro round: massimo +4000, minimo −1000**, ed è la
   partita più pesante della serata.
+- **Ultima spiaggia, ±500:** la risposta giusta paga il livello scelto
+  (+100/+200/+300/+400/+500), la sbagliata o scaduta lo toglie intero. Chi non
+  sceglie il livello resta a 0. Dal 30 novembre 2026 il codice usa `-level`
+  (prima `-level/2`), quindi il minimo del round passa da −250 a −500.
 - **Immagine/Ruota, −1000:** una sola risposta per squadra nel round;
   una risposta sbagliata manda `BLOCKED_ERROR` e chiude il round per quella squadra.
 - **Arena:** non è limitata dalle costanti: il numero di risposte rapide in 130 s
@@ -150,8 +155,8 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
 - **Quiz, penalità sbagliata:** deciso il 23 novembre 2026 — la penalità è la
   quota della manche scalata dal tempo, come il guadagno. Massimo +1000, minimo
   −1000 per round; nessuna risposta 0.
-- **Ultima spiaggia, chi non sceglie:** il codice assegna 0; `SCORING_RULES` dice
-  «−metà del livello scelto». Senza livello scelto la metà non esiste: va scritto
-  esplicitamente che l'assenza di scelta vale 0.
+- **Ultima spiaggia, chi non sceglie:** il codice assegna 0 e `SCORING_RULES`
+  ora lo dice esplicitamente; chi sceglie e sbaglia (o non risponde) perde tutto
+  il livello.
 - **Arena:** definire un tetto alle risposte o dichiarare che il gioco è fuori
   dalla tabella dei massimi/minimi.
