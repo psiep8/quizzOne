@@ -168,11 +168,17 @@ public class GameController {
         return gameRepo.save(g);
     }
 
+    /** Compatibilità per i chiamanti Java che non conoscono il round della scaletta. */
+    public GameRound generateAiRound(Long gameId, String category, String type, String difficulty) {
+        return generateAiRound(gameId, category, type, difficulty, null);
+    }
+
     @GetMapping("/{gameId}/generate-ai-round")
     public GameRound generateAiRound(@PathVariable("gameId") Long gameId,
             @RequestParam("category") String category,
             @RequestParam("type") String type,
-            @RequestParam("difficulty") String difficulty) {
+            @RequestParam("difficulty") String difficulty,
+            @RequestParam(value = "round", required = false) Integer scheduleRound) {
 
         // Il prossimo indice è il massimo esistente + 1, non il conteggio: un
         // round saltato con AVANTI non crea una riga e il conteggio farebbe
@@ -180,7 +186,12 @@ public class GameController {
         int roundIndex = gameRoundRepository.findFirstByGameIdOrderByRoundIndexDesc(gameId)
                 .map(round -> round.getRoundIndex() + 1)
                 .orElse(0);
-        int act = Math.min(5, (roundIndex / 8) + 1);
+        // La TV conosce il round della scaletta anche quando il presentatore
+        // salta qualche gioco: l'atto non va dedotto dall'indice salvato, che
+        // resta indietro. Senza il parametro resta il calcolo storico.
+        int act = scheduleRound != null && scheduleRound > 0
+                ? Math.min(5, Math.max(1, ((Math.min(40, scheduleRound) - 1) / 8) + 1))
+                : Math.min(5, (roundIndex / 8) + 1);
 
         String aiPayload;
         if ("MUSIC".equalsIgnoreCase(type)) {

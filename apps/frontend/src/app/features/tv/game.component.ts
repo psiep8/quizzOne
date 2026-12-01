@@ -1768,7 +1768,8 @@ export class GameComponent implements OnInit, OnDestroy {
           this.currentGameId()!,
           categoryName,
           extractedType,
-          this.azzardoDifficulty(extractedType)
+          this.azzardoDifficulty(extractedType),
+          this.roundManager.getCurrentRound(),
         )
       );
 
