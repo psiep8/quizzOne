@@ -135,25 +135,54 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
   });
 
 describe('BombaMode — scoppio in TV (N-30)', () => {
-  it('suona lo scoppio una volta sola per evento di bomba', async () => {
-    vi.useFakeTimers();
-    const current = board({ lastEvent: { seq: 1, kind: 'bomb', player: 'Anna', label: 'Roma', at: Date.now() } });
-    const api = fakeApi(() => current);
-    const boom = vi.fn();
+  function scoppio(boardState: any) {
+    const sound = vi.fn();
     const mode = new BombaMode();
     mode.setConfig({
-      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
-      playBombExplosion: boom,
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'],
+      bomba: fakeApi(() => boardState), playBombExplosion: sound,
     });
     mode.initialize({ act: 1 });
-
     mode.restore(18, { revision: 1, state: { lastEventSeq: 0 } });
-    await vi.advanceTimersByTimeAsync(500);
-    expect(boom).toHaveBeenCalledTimes(1);
+    return { mode, sound };
+  }
 
-    // Lo stesso evento ripassato dal poll non deve risuonare.
+  it('accende lo scoppio anche se l’orologio del server è indietro di ore', async () => {
+    vi.useFakeTimers();
+    // La TV non usa `at`: qui il server sembra aver registrato la bomba tre ore
+    // fa, ma lo scoppio parte quando l'evento arriva e dura 1,6 s.
+    const { mode, sound } = scoppio(board({
+      lastEvent: { seq: 1, kind: 'bomb', player: 'Anna', label: 'Roma', at: Date.now() - 3 * 60 * 60 * 1000 },
+    }));
+    await vi.advanceTimersByTimeAsync(500);
+
+    expect(sound).toHaveBeenCalledTimes(1);
+    expect(mode.getDisplayData().boom).toEqual({ player: 'Anna', label: 'Roma' });
+
+    // Lo stesso evento ripassato dal poll non riarma il tempo.
     await vi.advanceTimersByTimeAsync(1000);
-    expect(boom).toHaveBeenCalledTimes(1);
+    expect(mode.getDisplayData().boom).toEqual({ player: 'Anna', label: 'Roma' });
+
+    await vi.advanceTimersByTimeAsync(700);
+    expect(mode.getDisplayData().boom).toBeNull();
+    // Il suono resta uno solo per evento.
+    expect(sound).toHaveBeenCalledTimes(1);
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('spegne lo scoppio anche se l’istante del server è nel futuro', async () => {
+    vi.useFakeTimers();
+    // Con l'orologio della TV indietro il vecchio confronto non scadeva mai.
+    const { mode } = scoppio(board({
+      lastEvent: { seq: 1, kind: 'bomb', player: 'Bruno', label: 'Milano', at: Date.now() + 24 * 60 * 60 * 1000 },
+    }));
+    await vi.advanceTimersByTimeAsync(500);
+    expect(mode.getDisplayData().boom).toEqual({ player: 'Bruno', label: 'Milano' });
+
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(mode.getDisplayData().boom).toBeNull();
 
     mode.cleanup();
     vi.useRealTimers();

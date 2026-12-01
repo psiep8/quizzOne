@@ -25,17 +25,18 @@ describe("Bomba (TV)", () => {
     expect(tv.eventText({ kind: "defused", player: "Anna" })).toContain("DISINNESCATA");
   });
 
-  it("accende lo scoppio a tutto schermo solo quando la bomba è appena esplosa", () => {
+  it("mostra lo scoppio acceso dalla modalità, senza leggere l'orologio", () => {
     const tv = new Bomba();
 
-    tv.displayData = { lastEvent: { kind: "bomb", player: "Anna", label: "Roma", at: Date.now() } };
+    tv.displayData = { boom: { player: "Anna", label: "Roma" } };
     expect(tv.explosion).toEqual({ player: "Anna", label: "Roma" });
 
-    // Un evento vecchio resta nella striscia ma non copre più il tabellone.
-    tv.displayData = { lastEvent: { kind: "bomb", player: "Anna", label: "Roma", at: Date.now() - 5000 } };
-    expect(tv.explosion).toBeNull();
-
-    tv.displayData = { lastEvent: { kind: "pick", player: "Anna", label: "Roma", at: Date.now() } };
+    // Un istante del server "fresco" non accende nulla: la TV non lo confronta
+    // con il proprio orologio, che può essere sbagliato.
+    tv.displayData = {
+      boom: null,
+      lastEvent: { kind: "bomb", player: "Anna", label: "Roma", at: Date.now() },
+    };
     expect(tv.explosion).toBeNull();
   });
 });

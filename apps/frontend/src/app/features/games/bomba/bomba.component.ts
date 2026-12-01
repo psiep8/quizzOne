@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-/** Quanto resta acceso lo scoppio: il tempo di vederlo, non un minuto. */
-const BOOM_MS = 1600;
-
 /**
  * TV di Bomba: una domanda, tutte le opzioni sul tabellone, un turno per
  * squadra. Durante l'ondata le caselle restano coperte: si vede solo chi ha
@@ -157,18 +154,13 @@ export class Bomba {
     return this.cells.filter((cell) => cell.used).length;
   }
 
-  /** N-31: bombe rimaste sul tabellone, disinnescate a fine round. */
   /**
-   * N-30: scoppio a tutto schermo quando arriva l'evento della bomba. L'età
-   * viene dall'istante del server: la TV non ha un timer suo e ogni poll
-   * ridisegna lo stato.
+   * N-30: scoppio a tutto schermo quando la modalità lo segnala. La durata la
+   * conta la modalità dal momento in cui l'evento arriva: l'istante del server
+   * non si confronta con l'orologio della TV, che può essere sbagliato.
    */
   get explosion(): { player: string; label: string } | null {
-    const event = this.lastEvent;
-    if (event?.kind !== 'bomb') return null;
-    const at = Number(event.at) || 0;
-    if (!at || Date.now() - at > BOOM_MS) return null;
-    return { player: String(event.player ?? ''), label: String(event.label ?? '') };
+    return this.displayData?.boom ?? null;
   }
 
   get defused(): boolean {

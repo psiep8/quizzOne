@@ -7,6 +7,8 @@ const TURN_SECONDS = 20;
 export const BOMBA_TURN_SECONDS = TURN_SECONDS;
 /** Malus della prima bomba: il server manda quello vero con l'evento. */
 const BOMB_PENALTY_FALLBACK = 500;
+/** Quanto resta acceso lo scoppio: il tempo di vederlo, non un minuto. */
+const BOOM_MS = 1600;
 
 /** Stato iniziale: la TV ha qualcosa da mostrare già prima del primo poll. */
 function emptyState(): any {
@@ -48,6 +50,12 @@ export class BombaMode extends GameModeBase {
   private startedOnce = false;
   private ended = false;
   private lastEventSeq = 0;
+  /**
+   * Scoppio acceso in TV. Vive da quando l'evento arriva qui e non si confronta
+   * con `event.at`: l'orologio della TV può essere avanti o indietro di ore.
+   */
+  private readonly boom = signal<{ player: string; label: string } | null>(null);
+  private boomHandle?: ReturnType<typeof setTimeout>;
   /** Cresce a ogni salvataggio: una scrittura vecchia non deve tornare indietro. */
   private revision = 0;
 
@@ -61,6 +69,7 @@ export class BombaMode extends GameModeBase {
     this.pollBusy = false;
     this.lastEventSeq = 0;
     this.revision = 0;
+    this.clearBoom();
     this.stopPolling();
     this.state.set(emptyState());
     this.timer.set(TURN_SECONDS);
@@ -127,6 +136,8 @@ export class BombaMode extends GameModeBase {
     this.isActive.set(true);
     this.isPaused.set(false);
 
+    this.clearBoom();
+
     const remaining = Math.max(0, Math.round(Number(secondsLeft) || 0));
     this.timer.set(remaining);
     this.config.onTimerTick?.(remaining);
@@ -156,6 +167,7 @@ export class BombaMode extends GameModeBase {
 
   protected onStop(): void {
     this.stopPolling();
+    this.clearBoom();
   }
 
   protected onCleanup(): void {
@@ -216,7 +228,10 @@ export class BombaMode extends GameModeBase {
       this.lastEventSeq = seq;
       // Bomba scelta o turno scaduto: la penalità arriva subito con l'evento e
       // si scala dal totale anche sotto zero. Gli esiti restano nascosti.
-      if (event?.kind === 'bomb') this.config.playBombExplosion?.();
+      if (event?.kind === 'bomb') {
+        this.config.playBombExplosion?.();
+        this.showBoom(event);
+      }
       if ((event?.kind === 'bomb' || event?.kind === 'eliminated') && event?.player) {
         this.config.onAnswerReceived?.({
           playerName: String(event.player),
@@ -237,6 +252,28 @@ export class BombaMode extends GameModeBase {
     }
   }
 
+  /**
+   * N-30: lo scoppio resta acceso 1,6 s da quando l'evento arriva alla TV.
+   * L'istante del server non entra nel conto: l'orologio della TV non è
+   * affidabile e poteva spegnere lo scoppio subito o non spegnerlo mai.
+   */
+  private showBoom(event: any): void {
+    this.clearBoom();
+    this.boom.set({ player: String(event.player ?? ''), label: String(event.label ?? '') });
+    this.boomHandle = setTimeout(() => {
+      this.boomHandle = undefined;
+      this.boom.set(null);
+    }, BOOM_MS);
+  }
+
+  private clearBoom(): void {
+    if (this.boomHandle) {
+      clearTimeout(this.boomHandle);
+      this.boomHandle = undefined;
+    }
+    this.boom.set(null);
+  }
+
   getDisplayData(): any {
     return {
       ...this.state(),
@@ -244,6 +281,7 @@ export class BombaMode extends GameModeBase {
       isReading: this.isReading(),
       revealed: this.revealed(),
       correctAnswer: null,
+      boom: this.boom(),
     };
   }
 
