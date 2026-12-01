@@ -72,6 +72,7 @@ import {
 } from './race-dynamics';
 import { buildHazards, type Hazard, type HazardKind } from './hazard-plan';
 import { MARBLES, type Marble } from './marbles';
+import { racerLabel } from './race-labels';
 import { TvPause } from '../../../shared/tv-pause';
 
 /**
@@ -156,7 +157,8 @@ interface RaceRow {
  */
 const RACE_FIRST = 500;
 const RACE_LAST = -400;
-const INTRO_SECONDS = 4;
+/** L'entrata deve lasciare il tempo di leggere le due piste e il regolamento. */
+export const BIGLIE_INTRO_SECONDS = 8;
 const PICK_SECONDS = 10;
 /**
  * Tempo di gara sul cartello: settanta secondi. Non è il traguardo — la gara
@@ -192,7 +194,7 @@ const FINALE_SECONDS = 7;
  * il respiro fra le due, finale.
  */
 export const BIGLIE_ROUND_SECONDS =
-  INTRO_SECONDS + PICK_SECONDS + 2 * (COUNTDOWN_SECONDS + RACE_SECONDS) + BETWEEN_SECONDS + FINALE_SECONDS;
+  BIGLIE_INTRO_SECONDS + PICK_SECONDS + 2 * (COUNTDOWN_SECONDS + RACE_SECONDS) + BETWEEN_SECONDS + FINALE_SECONDS;
 
 /**
  * BIGLIE — round di serata.
@@ -743,10 +745,10 @@ export class Biglie implements OnInit, OnDestroy {
   private startIntro(): void {
     this.ensurePlan();
     this.phase.set(Phase.INTRO);
-    this.secondsLeft.set(INTRO_SECONDS);
+    this.secondsLeft.set(BIGLIE_INTRO_SECONDS);
     this.publish();
     this.saveCheckpoint();
-    this.startClock(INTRO_SECONDS, () => this.preparePick());
+    this.startClock(BIGLIE_INTRO_SECONDS, () => this.preparePick());
   }
 
   private preparePick(): void {
@@ -2622,15 +2624,13 @@ export class Biglie implements OnInit, OnDestroy {
       ctx.fillText('👑', x, y + bob - radius - 9);
     }
 
-    if (count <= 6) {
-      // Il testo vive in coordinate di mondo: si divide per la scala per
-      // restare leggibile come sul resto della TV.
-      ctx.font = `600 ${11 / this.drawScale}px ui-monospace, monospace`;
-      ctx.fillStyle = '#e7e5e4';
-      const name =
-        marble.playerName.length > 14 ? `${marble.playerName.slice(0, 13)}…` : marble.playerName;
-      ctx.fillText(name, x, y + bob - radius - (leader && !marble.finished ? 25 : 12) / this.drawScale);
-    }
+    // Ogni biglia porta il nome: oltre sei il testo si accorcia e sale a tre
+    // quote alternate, così la corsa non sembra ferma alle prime sei.
+    const label = racerLabel(marble.playerName, count, index);
+    ctx.font = `600 ${label.fontPx / this.drawScale}px ui-monospace, monospace`;
+    ctx.fillStyle = '#e7e5e4';
+    const extra = leader && !marble.finished ? 13 : 0;
+    ctx.fillText(label.text, x, y + bob - radius - (label.liftPx + extra) / this.drawScale);
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';

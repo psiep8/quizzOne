@@ -1818,3 +1818,21 @@ squadre, prima l'ultima (posizione 20), poi il podio (posizione 1), 20 nomi
 svelati e `onComplete` una volta; restano i 10 casi N-15 e l'e2e
 `classifica-film.spec.ts` a 14/20. Per F-31 restano i 2 casi
 `speed-rush.mode.spec.ts`.
+
+### N-45 — Biglie: entrata più lunga e nomi su tutte le biglie
+
+**Stato nel codice.** `INTRO_SECONDS = 4` in `biglie.component.ts`: la card
+dell'introduzione sparisce dopo quattro secondi, troppo pochi per leggere le due
+piste e il regolamento. `drawRaceHud` elenca già tutte le squadre, ma
+`drawRacer` disegna il nome sopra il corpo solo con `count <= 6`: con 8–20
+squadre la corsa sembra fatta solo delle prime sei biglie.
+
+**Cosa cambia.** L'intro passa a otto secondi (`BIGLIE_INTRO_SECONDS`); ogni
+biglia porta il nome, con testo più corto, corpo più piccolo e tre quote di
+altezza alternate quando le squadre sono più di sei, così le etichette non si
+sovrappongono. L'HUD continua a elencare tutto l'ordine di corsa.
+
+**Test.** `biglie.component.spec.ts`: il checkpoint dell'intro vale otto
+secondi e `racerLabel` restituisce un'etichetta per tutte le venti biglie, con
+testo ridotto, font minore e tre quote diverse; il sorgente non contiene più la
+guardia `count <= 6`.

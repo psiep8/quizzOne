@@ -5,6 +5,7 @@ import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { FakeWebSocketService } from '../../../shared/testing/test-doubles';
 import { AudioService } from '../../../core/services/audio.service';
 import { simulateRace, simulationInteractions } from './race-simulation';
+import { racerLabel } from './race-labels';
 import {
   interactionStepCount,
   movingObstacle,
@@ -72,6 +73,8 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
 
     const state = checkpoints.at(-1);
     expect(state.phase).toBe('INTRO');
+    // N-45: l'entrata dura otto secondi, non quattro.
+    expect(state.secondsLeft).toBe(8);
     expect(state.raceIndex).toBe(0);
     // Il piano delle piste parte con l'intro: due piste e il seme che le ha scelte.
     expect(state.trackPlan).toHaveLength(2);
@@ -83,6 +86,22 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
     expect(state.assignments).toEqual([]);
 
     vi.useRealTimers();
+    fixture.destroy();
+  });
+
+  it('N-45: ogni biglia porta il nome, anche oltre le prime sei', () => {
+    const { fixture } = mount();
+    const twenty = Array.from({ length: 20 }, (_, index) => racerLabel(`Squadra ${index + 1}`, 20, index));
+    const six = racerLabel('Squadra 1', 6, 0);
+
+    expect(twenty.every((label) => label.text.length > 0)).toBe(true);
+    expect(twenty[0].fontPx).toBeLessThan(six.fontPx);
+    // Tre quote alternate: le etichette del gruppo largo non stanno sulla stessa linea.
+    expect(new Set(twenty.slice(0, 3).map((label) => label.liftPx)).size).toBe(3);
+    // Il disegno non torna a nascondere i nomi dopo la sesta biglia.
+    expect(componentSource).not.toContain('count <= 6');
+    expect(componentSource).toContain('racerLabel(marble.playerName');
+
     fixture.destroy();
   });
 
