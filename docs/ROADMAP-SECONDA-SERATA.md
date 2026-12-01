@@ -1945,3 +1945,56 @@ continua a fermare gli effetti già in onda.
 `N-49: la pallina del Casino suona` (TV + regia + 3 telefoni, backend reale):
 spia su `AudioService.play`, primo giro intero, verifica `rouletteTicks`,
 `rouletteLanding` e l'assenza di `tick`. **1/1 verde**.
+
+---
+
+# Giro dell'1/12 — casi limite di pausa e layout
+
+## N-48 — overlay Arena a venti squadre, senza scorrimento
+
+**Causa.** L'overlay era una colonna unica larga 720 px. A venti squadre le
+righe, il titolo e la nota superavano i 720 px di altezza: l'overlay andava in
+scorrimento e sul televisore l'ultima parte della classifica restava fuori.
+
+**Cosa cambia.** `arena.component.css`: `.arena-scoreboard` passa a una griglia
+`repeat(2, minmax(0, 1fr))`, larga fino a 1180 px, con gap orizzontale di 10 px.
+Le venti righe diventano dieci per colonna; ordine e podio restano quelli della
+classifica. Rimossa anche `.survivor.place-3`, che non aveva più un nodo.
+
+**Test.** `arena.component.spec.ts` 5/5 a 4/8/10/14/20. La misura di layout in
+Chromium a 1280×720, con CSS e markup reali e i font dell'app, dà 20 righe,
+`scrollHeight = clientHeight = 720`, nessuno scorrimento orizzontale e fondo del
+tabellone a 617 px. Commit `e4c9b21f`.
+
+## N-49 — la pausa non perde più il tick
+
+**Causa, prima parte.** Il tick veniva marcato come avviato nello stesso
+istante in cui si chiamava `playRouletteTicks()`. Se la pausa era già attiva,
+l'audio rifiutava il campione ma il flag restava `true`: alla ripresa il tick
+non partiva più.
+
+**Causa, seconda parte.** La pausa della TV chiama `freezeSpin()` e cancella il
+`requestAnimationFrame` prima che lo `step` successivo possa vedere
+`pause.isPaused`. Registrare l'offset nel ramo di pausa dello `step` non
+funzionava: quel ramo non veniva raggiunto. Il punto va preso nell'hook
+`spinSuspend`, che scatta prima della cancellazione del frame.
+
+**Cosa cambia.** `14b70875`: la partenza del tick è condizionata a
+`!this.pause.isPaused`; se la pausa arriva proprio all'ingresso degli ultimi
+otto secondi, il tick parte alla ripresa. `fcd83460`: `spinSuspend` salva
+`sim - ticksStartedAt`; al frame successivo alla ripresa il campione riparte
+dall'offset con `playRouletteTicks(..., offsetSeconds, true)`. `restart` salta
+la distanza minima fra eventi, perché è una ripresa e non un secondo tick.
+`SoundPlayer` e `AudioService` accettano l'offset; gli altri chiamanti restano
+invariati.
+
+**Test.** `casino-bonus.component.spec.ts` 10/10, `audio.service.spec.ts`
+13/13, `sound-player.spec.ts` 4/4. Playwright N-49 1/1: aspetta il primo tick,
+mette in pausa per 1,2 s, riprende e verifica la seconda chiamata con
+`restart: true` e `offsetSeconds > 0`, poi `rouletteLanding` alla posa.
+Commit `14b70875`, `fcd83460`.
+
+**Verifiche d'insieme del giro.** `npm test` 1050 passati, 2 saltati, uscita 0;
+build frontend verde; Playwright N-49 1/1; `git diff --check` pulito. La misura
+Arena non è una partita con venti telefoni: è il layout dell'overlay con il CSS
+e il markup del componente.
