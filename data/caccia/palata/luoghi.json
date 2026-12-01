@@ -128,7 +128,7 @@
       "kind": "school",
       "lat": 41.887613103882686,
       "lon": 14.78683626938795,
-      "max_snap_m": 60
+      "max_snap_m": 65
     },
     {
       "id": "campo-sportivo-monte",
@@ -137,7 +137,7 @@
       "kind": "sport",
       "lat": 41.88567308107669,
       "lon": 14.799044996616091,
-      "max_snap_m": 40
+      "max_snap_m": 50
     },
     {
       "id": "vecchio-frantoio",
