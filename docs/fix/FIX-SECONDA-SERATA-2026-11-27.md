@@ -143,7 +143,7 @@ La barra della TV **non coincide con la fine reale**: sui telefoni si stacca pri
 
 ### Azzardo
 - **N-36** **8 manche** (2 storia, 2 geografia, 2 musica, 2 celebrità), aggiorna banca (almeno 3 serate senza ripetizioni), tempi (30 s a manche), tetti: **mantieni i tetti di round già decisi (+1500/−1000)** e ricalcola quelli per manche.
-- **N-37** **Non mostrare a TV le fiches delle opzioni scelte** (induce a seguire la maggioranza).
+- **N-37** **Non mostrare a TV le fiches delle opzioni scelte** (induce a seguire la maggioranza). — **Fatto** (`28135ac7`: via le pile per-opzione e i totali delle squadre durante BET; il reveal resta invariato; test componente 4/4).
 - **N-38 Nuova logica (D4):** ogni round **vanno puntate tutte le fiches del salvadanaio** (nessuno punta zero): se restano fiches non puntate, valgono come **perse**. **Chi punta lo stesso numero su tutte le risposte è penalizzato**: moltiplicatore sulle vincite in base a quante risposte copri: **1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25**, le perdite non cambiano. Telefono con un contatore «Fiches da puntare: N», indicatore di copertura e messaggio «Scegli almeno una risposta su cui puntare di più». Simula con 10 000 puntate casuali e riportami il valore atteso per strategia (tutto su una, 2+2+3+3, uniforme) per mostrare che il puntare uniforme non conviene.
 - **N-39** **Descrizione del gioco approfondita** (come funziona, fiches, punti, penalità) per tutti: demo e manuale; testata a 3 m.
 - **N-40** Riepilogo per round e finale buoni: provare con tantissime squadre.

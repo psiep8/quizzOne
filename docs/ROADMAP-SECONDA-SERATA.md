@@ -946,7 +946,7 @@ del giro con il JDK.
 | **N-34** | Ruota: pescaggio senza storico fra round e fra serate | zero ripetizioni di bandiere/proverbi nella serata | serve banca + UI |
 | **N-35** | Classifica dettagliata: `DETAILED_LEADERBOARD_ROUNDS` a fine atto; F-31 riaperta | peggiore→migliore con suspense a pagine | serve UI |
 | **N-36** | `BONUS_CAVALLO`: **8 domande flash** già, una categoria votata, nessun punto | 2 storia, 2 geografia, 2 musica, 2 celebrità; tetti +1500/−1000 | serve UI + banca |
-| **N-37** | Azzardo: le fiches si vedono in TV | niente fiches scelte in TV | serve UI |
+| **N-37** | Azzardo: le fiches si vedono in TV | niente fiches scelte in TV | **Fatto** (`28135ac7`): test componente; nessuna pila o totale in BET, reveal invariato |
 | **N-38** | Azzardo: 10 fiches da 20, +20×quota, tetti +500/−250 a manche | **puntare tutte le fiches**, coperte ×1,0/0,75/0,5/0,25, contatore sul telefono | serve UI + sim 10 000 |
 | **N-39** | Descrizione Azzardo: una riga nella tabella punti | descrizione approfondita | testo, dopo N-38 |
 | **N-40** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
