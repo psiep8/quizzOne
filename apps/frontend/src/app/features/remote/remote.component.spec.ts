@@ -3975,6 +3975,34 @@ describe('RemoteComponent', () => {
     expect(game.quizAnswersSent).toEqual([]);
   });
 
+  it('N-38 compatibilità: il telefono usa chips, non il banco legacy', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+
+    (component as any).applyAzzardoState({
+      phase: 'BET',
+      options: [1970, 1971, 1975, 1980],
+      unit: 'anno',
+      chipValue: 20,
+      odds: 3,
+      lossMultiplier: 0.8,
+      manche: 1,
+      total: 4,
+      ready: [{
+        playerName: 'Anna',
+        chips: [1, 2, 0, 0],
+        chipsBank: 1,
+        chipsRemaining: 1,
+        chipsCap: 99,
+        maxBet: 300,
+        points: 1000,
+      }],
+    });
+
+    expect(component.azzardoChips()).toEqual([1, 2, 0, 0]);
+    expect(component.azzardoChipsLeft()).toBe(7);
+  });
+
   it('fiche sul telefono: pila con contatore e tocco lungo', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

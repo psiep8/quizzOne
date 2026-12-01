@@ -254,8 +254,14 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     await started;
 
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [3, 0, 0, 0] } });
-    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
-      .toEqual([3, 0, 0, 0]);
+    const betting = mode.getDisplayData();
+    expect(betting.chipCap).toBe(10);
+    expect(betting.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      chips: [3, 0, 0, 0],
+      chipsBank: 7,
+      chipsRemaining: 7,
+      chipsCap: 10,
+    });
 
     await vi.advanceTimersByTimeAsync(30_000);
     expect(mode.getDisplayData().phase).toBe(AzzardoPhase.REVEAL);
@@ -268,10 +274,16 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     expect(next.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
       chips: [],
       ready: false,
+      chipsBank: 10,
+      chipsRemaining: 10,
+      chipsCap: 10,
     });
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [10, 0, 0, 0] } });
-    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
-      .toEqual([10, 0, 0, 0]);
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      chips: [10, 0, 0, 0],
+      chipsBank: 0,
+      chipsRemaining: 0,
+    });
 
     mode.cleanup();
     vi.useRealTimers();

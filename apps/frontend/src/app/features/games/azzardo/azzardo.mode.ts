@@ -612,14 +612,24 @@ export class AzzardoMode extends GameModeBase {
       clueTotal: 0,
       chips: AZZARDO_CHIPS,
       chipValue: AZZARDO_CHIP_VALUE,
+      // Compatibilità N-38: il tetto resta nel payload per i client vecchi.
+      chipCap: AZZARDO_CHIPS,
       winCap: AZZARDO_MAX_WIN_PER_MANCHE,
-      ready: this.players.map((playerName) => ({
-        playerName,
-        ready: this.stakes.has(playerName),
-        points: this.availablePoints(playerName),
-        maxBet: maxBetFor(this.bankPoints(playerName)),
-        chips: this.stakes.get(playerName)?.chips ?? [],
-      })),
+      ready: this.players.map((playerName) => {
+        const chips = this.stakes.get(playerName)?.chips ?? [];
+        // Banco derivato dalla puntata: nessun secondo stato da tenere allineato.
+        const chipsBank = Math.max(0, AZZARDO_CHIPS - chips.reduce((sum, value) => sum + value, 0));
+        return {
+          playerName,
+          ready: this.stakes.has(playerName),
+          points: this.availablePoints(playerName),
+          maxBet: maxBetFor(this.bankPoints(playerName)),
+          chips,
+          chipsBank,
+          chipsRemaining: chipsBank,
+          chipsCap: AZZARDO_CHIPS,
+        };
+      }),
       rows: revealed ? this.rows() : [],
       best: revealed ? this.best() : null,
       isReading: this.isReading(),
