@@ -133,4 +133,30 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
     mode.cleanup();
     vi.useRealTimers();
   });
+
+describe('BombaMode — scoppio in TV (N-30)', () => {
+  it('suona lo scoppio una volta sola per evento di bomba', async () => {
+    vi.useFakeTimers();
+    const current = board({ lastEvent: { seq: 1, kind: 'bomb', player: 'Anna', label: 'Roma', at: Date.now() } });
+    const api = fakeApi(() => current);
+    const boom = vi.fn();
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+      playBombExplosion: boom,
+    });
+    mode.initialize({ act: 1 });
+
+    mode.restore(18, { revision: 1, state: { lastEventSeq: 0 } });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(boom).toHaveBeenCalledTimes(1);
+
+    // Lo stesso evento ripassato dal poll non deve risuonare.
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(boom).toHaveBeenCalledTimes(1);
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+});
 });

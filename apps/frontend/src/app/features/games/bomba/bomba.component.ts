@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+/** Quanto resta acceso lo scoppio: il tempo di vederlo, non un minuto. */
+const BOOM_MS = 1600;
+
 /**
  * TV di Bomba: una domanda, tutte le opzioni sul tabellone, un turno per
  * squadra. Durante l'ondata le caselle restano coperte: si vede solo chi ha
@@ -13,6 +16,13 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bb-wrap">
+      @if (explosion) {
+        <div class="bb-boom" role="status">
+          <div class="bb-boom-word">BOOM</div>
+          <div class="bb-boom-name">{{ explosion.player }}</div>
+          <div class="bb-boom-label">{{ explosion.label }}</div>
+        </div>
+      }
       <header class="bb-head">
         <div class="bb-kicker">💣 BOMBA</div>
         <h2 class="bb-title">
@@ -119,7 +129,17 @@ import { CommonModule } from '@angular/common';
     .bb-penalties { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .bb-penalty { padding: 3px 9px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; font-weight: 700; }
     .bb-penalty b { color: var(--tomato); }
+    .bb-boom { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; gap: clamp(4px, 1vh, 12px); background: var(--tomato); color: var(--paper-hi); text-align: center; animation: bb-boom-in .2s ease-out; }
+    .bb-boom-word { font-family: var(--font-display); font-size: clamp(4rem, 18vw, 14rem); line-height: .85; letter-spacing: .04em; text-shadow: 10px 10px 0 var(--coal); }
+    .bb-boom-name { font-family: var(--font-mono); font-size: clamp(1rem, 2.4vw, 1.8rem); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .bb-boom-label { font-family: var(--font-mono); font-size: clamp(.7rem, 1.2vw, .95rem); font-weight: 700; letter-spacing: .1em; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); padding: 2px 10px; justify-self: center; }
+    @keyframes bb-boom-in { from { transform: scale(1.06); } to { transform: scale(1); } }
     @keyframes bb-shake { 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
+    /* F-22: chi ha ridotto il movimento vede lo scoppio fermo, senza scuotere. */
+    @media (prefers-reduced-motion: reduce) {
+      .bb-boom, .bb-event.bomb, .bb-cell.bomb { animation: none; }
+    }
+
     @media (max-width: 900px) {
       .bb-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
@@ -138,11 +158,25 @@ export class Bomba {
   }
 
   /** N-31: bombe rimaste sul tabellone, disinnescate a fine round. */
+  /**
+   * N-30: scoppio a tutto schermo quando arriva l'evento della bomba. L'età
+   * viene dall'istante del server: la TV non ha un timer suo e ogni poll
+   * ridisegna lo stato.
+   */
+  get explosion(): { player: string; label: string } | null {
+    const event = this.lastEvent;
+    if (event?.kind !== 'bomb') return null;
+    const at = Number(event.at) || 0;
+    if (!at || Date.now() - at > BOOM_MS) return null;
+    return { player: String(event.player ?? ''), label: String(event.label ?? '') };
+  }
+
   get defused(): boolean {
     if (this.displayData?.active !== false) return false;
     // Payload vecchi senza il campo: si comportano come prima.
     return this.displayData?.defused !== false;
   }
+
 
   get lastEvent(): any {
     return this.displayData?.lastEvent ?? null;

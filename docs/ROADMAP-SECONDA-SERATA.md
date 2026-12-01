@@ -1611,3 +1611,33 @@ conta le bombe sparite senza far pagare nessuno (quelle costrette e quelle mai
 scelte, aggiunte alla chiusura), lo stato espone `defused` da quel conteggio e il
 caso è coperto da `BombaDefusedRoundTest` (2/2: scelta forzata e turno scaduto
 sulle sole bombe, con malus zero e nessun eliminato).
+
+### N-30 chiusa: lo scoppio si vede e si sente anche in TV
+
+**Stato nel codice.** Il telefono faceva già la sua parte — `playBombSiren`,
+`playExplosion`, flash a tutto schermo e vibrazione quando la bomba è la tua — ma
+la TV suonava soltanto la sirena e la miccia all'apertura del round e, alla bomba,
+mostrava una striscia e la scossa della casella: niente suono, niente scoppio.
+Il file `assets/audio/gioco/explosion.m4a` c'era già nel catalogo, non era
+chiamato da nessuna parte in TV.
+
+**Cosa cambia.** Il server mette l'istante nell'evento (`at`), così la TV sa se
+lo scoppio è appena successo: senza, l'overlay sarebbe rimasto acceso fino alla
+scelta successiva. La configurazione della modalità ha `playBombExplosion`, e
+`BombaMode` la chiama una volta per evento (la sequenza già esclude i doppioni del
+poll); `game.component` la lega a `audioService.playExplosion()`. La TV accende
+`.bb-boom`: tutto schermo color pomodoro, «BOOM» in Anton con l'ombra piena,
+squadra e casella in mono, per 1,6 secondi. Con `prefers-reduced-motion` lo
+scoppio resta fermo: niente zoom né scossa, come chiedeva la verifica di F-22.
+
+**Test.** `bomba.mode.spec` 2/2 (lo scoppio suona una volta sola per evento e non
+risuona al poll successivo), `bomba.component.spec` 3/3 (overlay solo con evento
+fresco, spento per eventi vecchi o di altro tipo), `BombaExplosionEventTest`
+verifica che l'evento porti `at`; backend 248/248, suite frontend 999/999,
+`ng build` ok, `audit:design` invariato (60 note preesistenti, nessuna sul
+componente).
+
+**Non verificato.** Non ho aperto il browser: l'overlay è coperto dai test sul
+getter e dal build, non da uno screenshot a 720p o 1080p. Resta da guardare in
+sala — in particolare che il nome della squadra non esca dal bordo con nomi
+lunghi — e da provare il suono con l'audio sbloccato sulla TV vera.

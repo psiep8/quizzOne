@@ -92,6 +92,8 @@ class BombaExplosionEventTest {
         assertThat(mine.getJSONObject("you").getBoolean("out")).isTrue();
         assertThat(mine.getJSONObject("you").getInt("penalty")).isEqualTo(-BombaService.BOMBA_PEAK);
         assertThat(eventoPenalty(exploded)).isEqualTo(BombaService.BOMBA_PEAK);
+        // N-30: la TV accende lo scoppio solo se l'evento è fresco.
+        assertThat(exploded.getJSONObject("lastEvent").getLong("at")).isPositive();
 
         // L'altra squadra non riceve la penalita al posto suo.
         JSONObject theirs = bomba.state(gameId, other);

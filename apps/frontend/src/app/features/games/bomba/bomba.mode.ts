@@ -216,6 +216,7 @@ export class BombaMode extends GameModeBase {
       this.lastEventSeq = seq;
       // Bomba scelta o turno scaduto: la penalità arriva subito con l'evento e
       // si scala dal totale anche sotto zero. Gli esiti restano nascosti.
+      if (event?.kind === 'bomb') this.config.playBombExplosion?.();
       if ((event?.kind === 'bomb' || event?.kind === 'eliminated') && event?.player) {
         this.config.onAnswerReceived?.({
           playerName: String(event.player),

@@ -2105,6 +2105,8 @@ export class GameComponent implements OnInit, OnDestroy {
           });
         }
       }),
+      // N-30: lo scoppio si sente appena il server registra la bomba.
+      playBombExplosion: () => this.audioService.playExplosion(),
     };
   }
 

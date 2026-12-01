@@ -49,6 +49,8 @@ export interface GameModeConfig {
   }>>;
   /** Bomba: API server-authoritative condivisa da TV e telefoni. */
   bomba?: BombaApi;
+  /** Bomba: lo scoppio si sente in TV appena arriva l'evento della bomba. */
+  playBombExplosion?: () => void;
   /** Punti attuali di una squadra: serve per non scendere sotto zero. */
   playerPoints?: (playerName: string) => number;
   /** Tennis: domande pescate dalla banca all'avvio del round. */
