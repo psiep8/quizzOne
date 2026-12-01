@@ -938,7 +938,7 @@ del giro con il JDK.
 | **N-26** | `WHEEL_OF_FORTUNE`: un bersaglio, ±1000 × tempo, **2 round** in scaletta | **2 manche per round, 2 proverbi, ±500 a manche** (round ±1000) | serve UI + banca proverbi |
 | **N-27** | Bersaglio rivelato prima in TV: non c'è un ordine garantito ≤100 ms | bersaglio prima in TV, poi telefoni | serve UI |
 | **N-28** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
-| **N-29** | Bomba: `BOMBA_PEAK = −500` con 4 bombe, passo −380/−250/−130 | banca più difficile e crescente | serve banca + UI |
+| **N-29** | Bomba: `BOMBA_PEAK = −500` con 4 bombe, passo −380/−250/−130 | banca più difficile e crescente | **Fatto** (`65f954ed`, `fda29d69`): banca a fasce 23/19/18, 20 correzioni, 61° caso e due round |
 | **N-30** | Scoppio con suono a tutto schermo: F-22 riaperta, nessun suono dedicato nel codice | scoppio con suono | serve UI |
 | **N-31** | Nessun malus con sole bombe: `BOMBA` scala sempre il malus, anche se restano solo bombe | nessun malus se restano solo bombe | serve UI |
 | **N-32** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
@@ -1675,9 +1675,33 @@ distrattori «quasi giusti» (fiumi non italiani, province canadesi, film famosi
 che non hanno vinto l'Oscar come miglior film, vini francesi, corridori senza
 Tour), mentre la facile resta sui riconoscimenti comuni.
 
-**Test.** `ScossaBoardTest` 5/5 (fascia valida su tutti i 60, crescita
+**Test.** `ScossaBoardTest` 6/6 (fascia valida su tutti i 60, crescita
 atto 1→5, almeno 10 argomenti per fascia, giro completo senza ripetizioni con
-tutte e tre le fasce); `QuestionBankCoverageTest` 7/7 (fascia di ogni atto);
-`BombaDefusedRoundTest` 2/2; backend 250/250; `audit:banche` 60 argomenti
-(23/19/18) e 0 problemi. Nessuna modifica a punteggi, malus o UI: `PUNTEGGI` e
-`audit:design` non cambiano.
+tutte e tre le fasce e caso del 61° argomento); `BombaTwoRoundsTest` 1/1 (atto 4
+media, atto 5 difficile, prompt diversi, 5 caselle con due squadre);
+`QuestionBankCoverageTest` 7/7 (fascia di ogni atto); `BombaDefusedRoundTest`
+2/2; backend 252/252; `audit:banche` 60 argomenti (23/19/18) e 0 problemi.
+Nessuna modifica a punteggi, malus o UI: `PUNTEGGI` e `audit:design` non
+cambiano.
+
+**Correzioni del 1° dicembre (secondo giro).** Rileggendo il commit con occhi
+freschi sono emerse altre risposte ambigue. In «capitali europee» Mosca, Kiev,
+Minsk, Tbilisi, Erevan e Baku (capitali correnti) e Istanbul e San Pietroburgo
+(capitali storiche) erano bombe; in «capitali americane» New York (capitale
+storica degli Stati Uniti) era una bomba; in «capitali asiatiche» Colombo
+(capitale ufficiale: Sri Jayawardenepura Kotte) e Singapore (città-Stato senza
+una capitale distinta) erano tra le risposte. `fda29d69` sostituisce le bombe
+delle capitali europee con Barcellona, Marsiglia, Lione, Amburgo, Monaco di
+Baviera, Zurigo, Ginevra e Rotterdam; quella delle capitali americane con
+Chicago; le risposte delle capitali asiatiche con Kabul e Phnom Penh. In tutto
+20 sostituzioni in 5 argomenti, comprese le 9 del primo giro (Città del Capo,
+Lagos, Dar es Salaam, Marrakech, Alessandria, Karachi, Rio de Janeiro,
+Salvador, Il signore degli anelli).
+
+**61° argomento e due round.** Esauriti i 60 argomenti, `themedBoard` azzera
+la scorta e riparte: il 61° tabellone resta completo e può ripetere un
+argomento. `BombaTwoRoundsTest` gioca i due round sullo stesso game e verifica
+atto 4 → media, atto 5 → difficile, prompt diversi e 5 caselle con due squadre.
+La prova HTTP reale con token TV ha visto «alberi» [media] e «capitali
+asiatiche» [difficile], entrambi con 5 caselle; lo spec temporaneo è stato
+rimosso dopo la corsa.
