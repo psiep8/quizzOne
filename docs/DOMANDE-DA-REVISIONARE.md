@@ -8,7 +8,8 @@ giusto e le scelte lasciate aperte dalla specifica. Ogni riga va approvata o
 scartata da chi conosce il pubblico; l'audit propone, non decide.
 
 L'elenco delle segnalazioni automatiche è in `docs/BANCHE-AUDIT.md`, rigenerato
-con `npm run audit:banche`.
+con `npm run audit:banche` quando la banca media locale è presente; senza
+`media-it.json` il report versionato resta invariato.
 
 ## Scelte della specifica da confermare
 

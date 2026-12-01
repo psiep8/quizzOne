@@ -155,7 +155,8 @@ Lo script scrive i brani in `static/media/music`, le copertine in
 - **Senza la banca** (per esempio in CI) `CelebrityClueLeakTest` usa la
   mini-banca di prova in `src/test/resources/questions/media-test.json`, così il
   controllo gira comunque. È una scelta deliberata: i media veri non stanno nel
-  repository.
+  repository. In questo caso `npm run audit:banche` non riscrive
+  `docs/BANCHE-AUDIT.md` con zeri: i conteggi correnti restano invariati.
 
 Per provare la banca e il test in locale:
 

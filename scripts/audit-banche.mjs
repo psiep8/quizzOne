@@ -14,9 +14,10 @@
  *   - Azzardo: copertura categoria x livello;
  *   - Ultima spiaggia: tabella categoria x livello con i buchi.
  *
- * Non modifica nulla: la revisione dei contenuti resta a mano, come chiede la
- * specifica. Con `--json` stampa il report in JSON; con `--write` aggiorna
- * docs/BANCHE-AUDIT.md.
+ * Non modifica le banche: la revisione dei contenuti resta a mano, come chiede
+ * la specifica. Con `--json` stampa il report in JSON; con `--write` aggiorna
+ * docs/BANCHE-AUDIT.md. Se `media-it.json` non è versionato, `--write` lascia
+ * il documento invariato: non deve sostituire i conteggi con zeri.
  *
  * Con `--ci` non scrive nulla e fallisce (exit 1) per doppioni, segnalazioni,
  * campi mancanti o celle di Ultima spiaggia sotto la soglia.
@@ -1188,9 +1189,18 @@ if (asJson) {
 }
 
 if (writeReport) {
-  const target = join(rootDir, 'docs', 'BANCHE-AUDIT.md');
-  writeFileSync(target, renderMarkdown(report), 'utf8');
-  console.log('Report scritto in docs/BANCHE-AUDIT.md');
+  if (!mediaBank) {
+    // In CI la banca media non c'è: un report con celebrities/music a zero
+    // cancellerebbe i conteggi buoni e farebbe fallire check:docs.
+    console.warn(
+      'Report non riscritto: media-it.json assente (banca non versionata). ' +
+        'docs/BANCHE-AUDIT.md resta invariato.',
+    );
+  } else {
+    const target = join(rootDir, 'docs', 'BANCHE-AUDIT.md');
+    writeFileSync(target, renderMarkdown(report), 'utf8');
+    console.log('Report scritto in docs/BANCHE-AUDIT.md');
+  }
 }
 
 if (args.has('--ci')) {

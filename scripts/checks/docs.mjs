@@ -147,6 +147,9 @@ export const DOC_GUARDS = [
       'Celebrità: **195**',
       'Persone classificate: **195**',
       'Persone con quattro indizi: **195**',
+      'Celebrità: **0**',
+      'Persone classificate: **0**',
+      'Persone con quattro indizi: **0**',
     ],
   },
   {
