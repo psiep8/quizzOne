@@ -27,7 +27,7 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 | **Tennis** | 1 partita per round; 3 round in serata | +500 | 0 | +500 | 0 | TV (`TENNIS_WIN`) |
 | **Bomba** | tabellone a turni; 2 ondate in serata | 0 | −500 | 0 | −500 | server (`BombaService`) |
 | **Biglie** | 2 gare per round; 4 round in serata | +1000 | −800 | +1000 | −800 | TV (`rankPoints`) |
-| **Azzardo** | 4 manches; 2 occorrenze in serata | +1500 | 0 | +1500 | 0 | TV (`chipsBreakdown`) |
+| **Azzardo** | 4 manches; 2 occorrenze in serata | +1500 | −580 | +1500 | −580 | TV (`chipsBreakdown`) |
 | **Ultima spiaggia** | 1 manche per apparizione; 5 in serata | +500 | −500 | +500 | −500 | TV (`level` scelto) |
 | **Immagine sfocata** | 4 manches da 45 s (500 ciascuna) | **+2000** | **−2000** | **+2000** | **−2000** | TV (`calculatePoints`) |
 | **Ruota della fortuna** | 2 manches da 35 s, 2 proverbi | +1000 | −1000 | +1000 | −1000 | TV (`wheelManchePoints`) |
@@ -58,11 +58,16 @@ Note alle celle:
   round resta aperto finché qualcuno non sceglie: la bomba presa si disinnesca,
   nessuno paga e il round si chiude lì. Il malus spetta solo a chi sceglie una
   bomba avendo ancora una casella sicura (N-31).
-- **Azzardo, +1500 / −1000:** tetto di 500 per manche
-  (`AZZARDO_MAX_WIN_PER_MANCHE`) e di 250 in perdita, con tetto di round a +1500
-  e −1000 (`AZZARDO_MAX_WIN_PER_ROUND`, `AZZARDO_MAX_LOSS_PER_ROUND`). La
-  classifica non scende mai sotto zero: il minimo reale è `−punti posseduti
-  all'inizio del round` (0 per chi parte da zero).
+- **Azzardo, +1500 / −580:** dieci fiches da 20 per manche, tutte da puntare; le
+  non puntate si perdono e chi non punta paga 100. La vincita è
+  `20 × fiche giuste × quota × copertura` (1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 ·
+  4 ×0,25), con tetto di 500 a manche; la perdita è `20 × fiche sbagliate ×
+  100/80/60/40%`, senza copertura, con tetto di 250 a manche. Il round si ferma
+  a +1500 e −1000, ma con dieci fiches il minimo effettivo è **−580**: nelle
+  quattro manche si perdono al massimo 200 + 160 + 120 + 100, dove l'ultimo
+ 100 è la penalità di chi non punta (peggiore degli 80 di una puntata
+  sbagliata). Le perdite non portano mai la classifica sotto i punti posseduti;
+  la penalità di chi non punta resta −100.
 - **Musica, +1000 / −250 per round:** un round sono **cinque manche**, un brano per manca, tutte sullo
   stesso tema. Il primo ascolto vale **+200**, il secondo **+100**, chi non prenota prende 0.
   Sbagliare al primo ascolto vale **0** (blocca solo quell'ascolto), sbagliare al secondo costa **−50**:

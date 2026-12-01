@@ -2,9 +2,12 @@
  * Regole pure di Azzardo.
  *
  * Quattro manche, una per categoria, con quattro opzioni numeriche molto
- * vicine. La puntata è sui punti veri (100, 200 o 300), la vincita è
- * puntata × quota (2 facile, 3 media, 4 difficile) e la perdita scende lungo
- * le manche: 100%, 80%, 60%, 40%. Nessun esito porta la classifica sotto zero.
+ * vicine. Ogni manche dà dieci fiches da venti punti: vanno puntate tutte,
+ * quelle lasciate sul banco si perdono e non tornano nella manche dopo.
+ * La vincita è fiches giuste × valore × quota, moltiplicata per la copertura:
+ * una risposta ×1,0, due ×0,75, tre ×0,5, quattro ×0,25. La perdita non cambia
+ * con la copertura e scende lungo le manche: 100%, 80%, 60%, 40%. Nessun esito
+ * porta la classifica sotto zero.
  */
 
 export type AzzardoLevel = 1 | 2 | 3;
@@ -16,10 +19,14 @@ export type AzzardoCategory = (typeof AZZARDO_CATEGORIES)[number];
 export const AZZARDO_CHIPS = 10;
 export const AZZARDO_CHIP_VALUE = 20;
 
-/** Tetto massimo di fiches sul tavolo, dichiarato in manuale e TV. */
-export const AZZARDO_MAX_CHIPS_PER_MANCHE = 15;
+/**
+ * Più risposte si coprono, meno paga quella giusta. Il moltiplicatore si
+ * applica alle sole vincite: le fiches sbagliate perdono sempre come prima.
+ */
+export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.75, 0.5, 0.25] as const;
+export const AZZARDO_COVERAGE_HINT = 'Scegli almeno una risposta su cui puntare di più.';
 
-/** Tetto di vincita di una manche, quota compresa. */
+/** Tetto di vincita di una manche, quota e copertura comprese. */
 export const AZZARDO_MAX_WIN_PER_MANCHE = 500;
 
 /** Tetto di perdita di una manche. */
@@ -31,27 +38,20 @@ export const AZZARDO_MAX_WIN_PER_ROUND = 1500;
 /** Tetto di round in perdita. */
 export const AZZARDO_MAX_LOSS_PER_ROUND = 1000;
 
-/**
- * Tetto di fiches che cresce con il salvadanaio: una fiche in più da giocare
- * ogni due avanzate, fino al massimo dichiarato.
- *
- * Così risparmiare serve (17 fiches in banca = 13 giocabili invece di 10)
- * senza però permettere di puntare l'intero salvadanaio e incassare cifre
- * sproporzionate.
- */
-export function chipCapFor(bank: number): number {
-  const extra = Math.max(0, Math.floor(Number(bank) || 0) - AZZARDO_CHIPS);
-  return Math.min(AZZARDO_MAX_CHIPS_PER_MANCHE, AZZARDO_CHIPS + Math.floor(extra / 2));
+/** Quante risposte hanno almeno una fiche. */
+export function coveredAnswers(chips: number[]): number {
+  return (Array.isArray(chips) ? chips : [])
+    .filter((value) => Math.max(0, Math.floor(Number(value) || 0)) > 0)
+    .length;
 }
 
-/** Fiches giocabili adesso: tetto che cresce, salvadanaio e credito punti. */
-export function maxChipsFor(bank: number, available: number): number {
-  const chips = Math.max(0, Math.floor(Number(bank) || 0));
-  return Math.max(0, Math.min(
-    chipCapFor(chips),
-    chips,
-    Math.floor(Math.max(0, Number(available) || 0) / AZZARDO_CHIP_VALUE),
+/** Moltiplicatore della copertura: 1 risposta ×1,0, 2 ×0,75, 3 ×0,5, 4 ×0,25. */
+export function coverageMultiplierFor(covered: number): number {
+  const count = Math.max(1, Math.min(
+    AZZARDO_COVERAGE_MULTIPLIERS.length,
+    Math.floor(Number(covered) || 0),
   ));
+  return AZZARDO_COVERAGE_MULTIPLIERS[count - 1];
 }
 
 /** Quattro manche per round, una per categoria. */
@@ -118,6 +118,10 @@ export interface AzzardoChipsBreakdown {
   stake: number;
   correctChips: number;
   wrongChips: number;
+  /** Quante risposte hanno almeno una fiche. */
+  coveredAnswers: number;
+  /** Moltiplicatore sulle vincite: 1, 0,75, 0,5 o 0,25. */
+  coverageMultiplier: number;
   odds: number;
   /** Perdita della manche in percentuale (100, 80, 60, 40). */
   lossPercent: number;
@@ -133,30 +137,37 @@ export interface AzzardoChipsBreakdown {
  * Conversione fiches → punti, spiegata voce per voce.
  *
  * Le fiches sull'opzione giusta pagano `fiche × valore × quota` (quota del
- * livello: ×2 facile, ×3 media, ×4 difficile); le fiches sulle opzioni
+ * livello: ×2 facile, ×3 media, ×4 difficile), moltiplicata per la copertura
+ * (1 risposta ×1,0, 2 ×0,75, 3 ×0,5, 4 ×0,25); le fiches sulle opzioni
  * sbagliate perdono `fiche × valore × percentuale di manche` (100%, 80%, 60%,
- * 40%). La perdita non porta mai la classifica sotto zero.
+ * 40%) senza moltiplicatore. La perdita non porta mai la classifica sotto zero.
  */
 export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown {
   const chips = (Array.isArray(input.chips) ? input.chips : [])
     .map((value) => Math.max(0, Math.floor(Number(value) || 0)));
   const totalChips = chips.reduce((sum, value) => sum + value, 0);
+  const covered = coveredAnswers(chips);
+  const coverageMultiplier = coverageMultiplierFor(covered);
   const odds = oddsForLevel(input.level);
   const lossPercent = Math.round(lossMultiplierFor(input.manche) * 100);
 
   if (totalChips <= 0) {
     return {
       chips, totalChips: 0, stake: 0, correctChips: 0, wrongChips: 0,
-      odds, lossPercent, win: 0, loss: 0, points: 0,
+      coveredAnswers: 0, coverageMultiplier: 1, odds, lossPercent,
+      win: 0, loss: 0, points: 0,
     };
   }
 
   const correctChips = Math.max(0, Math.floor(chips[input.answerIndex] ?? 0));
   const wrongChips = totalChips - correctChips;
   const stake = totalChips * AZZARDO_CHIP_VALUE;
-  // Tetto di vincita della manche: anche con tutte le fiches giuste alla
-  // quota più alta non si incassa più di così.
-  const win = Math.min(AZZARDO_MAX_WIN_PER_MANCHE, correctChips * AZZARDO_CHIP_VALUE * odds);
+  // Tetto di vincita della manche: si applica dopo la copertura, così anche
+  // dieci fiches su una sola risposta non superano i 500 punti.
+  const win = Math.min(
+    AZZARDO_MAX_WIN_PER_MANCHE,
+    Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * coverageMultiplier),
+  );
   const wrongStake = wrongChips * AZZARDO_CHIP_VALUE;
   const loss = Math.min(
     AZZARDO_MAX_LOSS_PER_MANCHE,
@@ -164,7 +175,11 @@ export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown 
     Math.max(0, Math.floor(input.available)),
   );
 
-  return { chips, totalChips, stake, correctChips, wrongChips, odds, lossPercent, win, loss, points: win - loss };
+  return {
+    chips, totalChips, stake, correctChips, wrongChips,
+    coveredAnswers: covered, coverageMultiplier, odds, lossPercent,
+    win, loss, points: win - loss,
+  };
 }
 
 /** Etichetta del livello, usata da TV, telefono e pannello admin. */

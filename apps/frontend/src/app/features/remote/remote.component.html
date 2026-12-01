@@ -432,11 +432,21 @@
         {{ azzardoState()?.category }} · in {{ azzardoState()?.unit }} ·
         hai {{ azzardoMyPoints() }} punti, credito di manche {{ azzardoMaxBet() }}
       </p>
-      <p class="azzardo-convert azzardo-bank">
-        <span>Salvadanaio <b>{{ azzardoMyBank() }}</b></span>
-        <span>Sul tavolo <b>{{ azzardoChipTotal() }}</b> / {{ azzardoMaxChips() }}</span>
-        <span>Tetto {{ azzardoMyChipCap() }} a manche</span>
+      <p class="azzardo-counter" [class.done]="azzardoChipsLeft() === 0"
+        role="status" aria-live="polite">
+        <span>Fiches da puntare:</span>
+        <b>{{ azzardoChipsLeft() }}</b>
       </p>
+      <p class="azzardo-convert azzardo-bank">
+        <span>Sul tavolo <b>{{ azzardoChipTotal() }}</b> / {{ azzardoMaxChips() }}</span>
+        <span>Copertura <b>{{ azzardoCoverage() }}</b> {{ azzardoCoverage() === 1 ? 'risposta' : 'risposte' }}</span>
+        @if (azzardoCoverage() > 0) {
+        <span>Vincite <b>×{{ azzardoCoverageLabel() }}</b></span>
+        }
+      </p>
+      @if (azzardoCoverage() >= 2) {
+      <p class="azzardo-warning">{{ azzardoCoverageWarning }}</p>
+      }
       <div class="azzardo-options">
         @for (option of azzardoState()?.options ?? []; track $index; let i = $index) {
         <div class="azzardo-option azzardo-chip-row" [class.filled]="(azzardoChips()[i] ?? 0) > 0">

@@ -2293,7 +2293,7 @@ describe('RemoteComponent', () => {
     expect(after[1].body.value.chips).toEqual([0, 0, 0, 0]);
   });
 
-  it('rispetta il tetto di fiches della squadra e cita i 500 punti di massimo per manche', async () => {
+  it('tiene il conto delle dieci fiches e della copertura, con il tetto di 500', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
 
@@ -2306,7 +2306,7 @@ describe('RemoteComponent', () => {
       options: [1969, 1971, 1973, 1975],
       chips: 10,
       chipValue: 20,
-      chipCap: 15,
+      chipCap: 10,
       winCap: 500,
       odds: 2,
       lossMultiplier: 0.8,
@@ -2314,8 +2314,8 @@ describe('RemoteComponent', () => {
         playerName: 'Anna',
         points: 1120,
         maxBet: 300,
-        chipsBank: 17,
-        chipsCap: 13,
+        chipsBank: 10,
+        chipsCap: 10,
         chips: [],
         ...row,
       }],
@@ -2324,20 +2324,29 @@ describe('RemoteComponent', () => {
     component.azzardoState.set(azzardoState({}));
     component.azzardoChips.set([7, 0, 0, 0]);
 
-    // Salvadanaio 17, tetto della squadra 13, credito 300 / 20 = 15 → 13.
-    expect(component.azzardoMyChipCap()).toBe(13);
-    expect(component.azzardoMaxChips()).toBe(13);
-    expect(component.azzardoChipsLeft()).toBe(10);
+    // N-38: dieci fiches per manche, nessun salvadanaio e nessun tetto crescente.
+    expect(component.azzardoMaxChips()).toBe(10);
+    expect(component.azzardoChipsLeft()).toBe(3);
+    expect(component.azzardoCoverage()).toBe(1);
+    expect(component.azzardoCoverageLabel()).toBe('1,0');
 
-    // Il tetto della squadra comanda sul massimo dichiarato.
-    component.azzardoState.set(azzardoState({ chipsCap: 11 }));
-    expect(component.azzardoMaxChips()).toBe(11);
+    // Quattro risposte coperte: la vincita scende a ×0,25.
+    component.azzardoChips.set([3, 3, 2, 2]);
+    expect(component.azzardoMaxChips()).toBe(10);
+    expect(component.azzardoChipsLeft()).toBe(0);
+    expect(component.azzardoCoverage()).toBe(4);
+    expect(component.azzardoCoverageLabel()).toBe('0,25');
+    expect(component.azzardoCoverageWarning)
+      .toBe('Scegli almeno una risposta su cui puntare di più.');
 
-    // Il credito in punti taglia sotto il tetto.
+    // Il credito in punti resta un secondo limite.
     component.azzardoState.set(azzardoState({ maxBet: 100 }));
+    component.azzardoChips.set([2, 2, 1, 0]);
     expect(component.azzardoMaxChips()).toBe(5);
+    expect(component.azzardoChipsLeft()).toBe(0);
 
-    // La riga di conversione dichiara il tetto di vincita della manche.
+    // La riga di conversione dichiara copertura e tetto di vincita.
+    expect(component.azzardoConvertHint()).toContain('copertura');
     expect(component.azzardoConvertHint()).toContain('500');
     expect(component.azzardoConvertHint()).toContain('manche');
 
@@ -3999,6 +4008,10 @@ describe('RemoteComponent', () => {
     const stack = fixture.nativeElement.querySelectorAll('.azzardo-chip-stack')[0] as HTMLElement;
     expect(stack.querySelectorAll('.fiche').length).toBe(2);
     expect(stack.querySelector('.fiche-count')?.textContent).toContain('×2');
+    // N-38: contatore delle fiches ancora da puntare, non un salvadanaio.
+    const counter = fixture.nativeElement.querySelector('.azzardo-counter') as HTMLElement;
+    expect(counter.textContent).toContain('Fiches da puntare:');
+    expect(counter.textContent).toContain('8');
     // Il tocco semplice e la pressione lunga finiscono sullo stesso stato locale.
     expect(stack.getAttribute('aria-label')).toContain('tocco lungo');
 

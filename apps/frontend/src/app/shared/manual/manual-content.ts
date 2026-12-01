@@ -226,16 +226,16 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   AZZARDO: {
     name: 'AZZARDO',
     icon: '📊',
-    summary: 'Quattro manche di scommesse: distribuisci dieci fiche da poker da 20 punti.',
+    summary: 'Quattro manche di scommesse: dieci fiche da 20 punti, tutte da puntare.',
     objective: 'Puntare sulle risposte numeriche più vicine al valore vero, manche dopo manche.',
     phone: [
-      'Distribuisci le 10 fiches da 20 punti sulle quattro opzioni.',
-      'Le fiches si spostano liberamente, ma la puntata parte solo con CONFERMA PUNTATA: senza almeno una fiche non si conferma.',
-      'Fiches giuste: 20 × quota (×2, ×3, ×4). Fiches sbagliate: perdono il 100/80/60/40%.',
-      'Le fiches avanzate restano nel salvadanaio: ogni manche ne arrivano dieci nuove, che si sommano.',
-      'Il tetto cresce con il salvadanaio: una fiche in più da giocare ogni due avanzate, fino a 15. Massimo 500 punti incassati in una manche, 1500 nel round.',
+      'Hai 10 fiches da 20 punti per manche: vanno tutte puntate.',
+      'La puntata parte da sola a ogni tocco: vale l’ultima, senza conferma.',
+      'Fiches giuste: 20 × quota × copertura (1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25).',
+      'Fiches sbagliate: 20 × fiche × 100/80/60/40%. Le fiches non puntate si perdono; chi non punta perde 100 punti.',
+      'Tetti: 500 punti incassati e 250 persi a manche, 1500 e 1000 nel round.',
     ],
-    tip: 'La perdita scende manche dopo manche: nella prima si rischia più che nella quarta, con un tetto di 250 a manche e 1000 nel round. Mai sotto zero.',
+    tip: 'La copertura premia chi sceglie: una sola risposta paga il massimo, quattro la riducono a un quarto. La perdita non cambia, quindi spalmare non protegge.',
   },
   BIGLIE: {
     name: 'BIGLIE',

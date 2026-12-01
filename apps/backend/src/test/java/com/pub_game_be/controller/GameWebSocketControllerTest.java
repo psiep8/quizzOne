@@ -90,6 +90,33 @@ class GameWebSocketControllerTest {
     }
 
     @Test
+    void acceptsAnEmptyTableToCancelTheBet() {
+        Map<String, Object> status = Map.of(
+                "action", "AZZARDO_ACTION",
+                "playerName", "Anna",
+                "kind", "BET",
+                "value", Map.of("chips", List.of(0, 0, 0, 0)));
+
+        Map<String, Object> result = controller.relayStatus(1L, status);
+
+        assertThat(result).containsEntry("action", "AZZARDO_ACTION");
+        assertThat(result.get("value")).isEqualTo(Map.of("chips", List.of(0, 0, 0, 0)));
+    }
+
+    @Test
+    void rejectsMoreThanFourOptions() {
+        Map<String, Object> status = Map.of(
+                "action", "AZZARDO_ACTION",
+                "playerName", "Anna",
+                "kind", "BET",
+                "value", Map.of("chips", List.of(1, 1, 1, 1, 1)));
+
+        assertThat(controller.relayStatus(1L, status))
+                .containsEntry("action", "AZZARDO_REJECTED")
+                .containsEntry("reason", "invalid-chips");
+    }
+
+    @Test
     void rejectsMoreThanTenChips() {
         Map<String, Object> status = Map.of(
                 "action", "AZZARDO_ACTION",

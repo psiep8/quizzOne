@@ -169,7 +169,7 @@ dire niente.
 | Gioco | Cosa fare | Cosa deve succedere | Cosa annotare |
 |---|---|---|---|
 | **Bomba** | Due ondate con 6–8 squadre | Prima del primo turno ci sono 30 s di lettura; il tabellone resta coperto e mostra solo chi ha scelto cosa. La bomba esplode subito, il resto degli esiti si scopre alla chiusura. Chi non sceglie entro il turno è eliminato con lo stesso malus di una bomba e non rigioca | Secondi reali di lettura e scelta; se 20 s sono pochi con dieci tavoli |
-| **Azzardo** | Due manche di fila | Il salvadanaio cresce (17 fiches → 13 giocabili), la puntata parte solo con CONFERMA PUNTATA e almeno una fiche, la riga «max 500 a manche» si legge a 390px. Un tavolo prova a mettere 11 fiches e non deve poterlo fare | Se il tetto che cresce si capisce senza spiegazione |
+| **Azzardo** | Due manche di fila | Il contatore parte da 10 e scende a ogni fiche; tutte e dieci vanno sul tavolo, le non puntate si perdono e la manche dopo riparte da 10. La copertura (1 ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25) si legge a 390px; un tavolo prova a mettere 11 fiches e non deve poterlo fare | Se il moltiplicatore di copertura si capisce senza spiegazione |
 | **Speed Rush** | Novanta secondi pieni | Nessuna prova ripetuta, difficoltà che sale con l'avanzamento, badge ×2 dopo sei risposte di fila | Quante risposte fa il tavolo più veloce: sotto ~20 il traguardo da 25 è troppo alto |
 | **Tennis Battle** | Quattro campi in parallelo, poi il quinto quando i primi hanno finito | Dal fondo si distinguono i colpi (dritto, diagonale, stretto, corto, pallonetto) e si legge la fascia FACILE/MEDIA/DIFFICILE | Se il tiro a giro sembra un glitch |
 | **Time Buzzer** | Una manche | Il bersaglio non supera mai i 20 secondi | Se qualcuno prova ad aspettare e perde |
@@ -240,7 +240,7 @@ Da fare **una alla volta**, con l'osservatore che cronometra.
 Annota per ogni prova: **esito, secondi di recupero, cosa ha visto il tavolo**.
 
 La prova 4 (refresh della TV) **non va fatta durante l'Azzardo**: lo stato della
-manche vive lì, e il refresh brucerebbe il salvadanaio invece di misurare il
+manche vive lì, e il refresh brucerebbe le fiches invece di misurare il
 recupero. Fallo su Timeline o su Bomba.
 
 ---

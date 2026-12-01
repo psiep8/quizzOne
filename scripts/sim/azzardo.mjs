@@ -1,0 +1,163 @@
+/**
+ * Simulazione dell'Azzardo (N-38).
+ *
+ * Dieci fiches da venti punti vanno puntate tutte; quelle lasciate sul banco
+ * si perdono. La risposta giusta paga `fiches × 20 × quota`, moltiplicato per
+ * la copertura: 1 risposta ×1,0, 2 ×0,75, 3 ×0,5, 4 ×0,25. Le fiches sbagliate
+ * perdono `fiches × 20 × perdita della manche` (100%, 80%, 60%, 40%), senza
+ * moltiplicatore. La vincita è tagliata a 500 punti per manche.
+ *
+ * Le tre strategie sono quelle chieste dal fix: tutto su una risposta,
+ * 2+2+3+3 e una distribuzione uniforme 3+3+2+2. La risposta giusta è
+ * equiprobabile fra le quattro opzioni.
+ *
+ * Uso:
+ *   node scripts/sim/azzardo.mjs
+ *   node scripts/sim/azzardo.mjs --bets 100000 --seed 7
+ */
+
+import { pathToFileURL } from 'node:url';
+
+export const AZZARDO_CHIPS = 10;
+export const AZZARDO_CHIP_VALUE = 20;
+export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.75, 0.5, 0.25];
+export const AZZARDO_MAX_WIN = 500;
+export const DEFAULT_BETS = 10_000;
+export const DEFAULT_SEED = 2026;
+export const DEFAULT_ODDS = 3;
+export const DEFAULT_LOSS = 1;
+
+export const STRATEGIES = [
+  { id: 'all-in', label: 'tutto su una (10)', chips: [10, 0, 0, 0] },
+  { id: 'split', label: '2+2+3+3', chips: [2, 2, 3, 3] },
+  { id: 'uniform', label: 'uniforme 3+3+2+2', chips: [3, 3, 2, 2] },
+];
+
+/** PRNG mulberry32: stesso seme, stessa tabella. */
+export function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function coveredAnswers(chips) {
+  return chips.filter((value) => value > 0).length;
+}
+
+export function coverageMultiplierFor(covered) {
+  const count = Math.max(1, Math.min(4, Math.floor(covered) || 0));
+  return AZZARDO_COVERAGE_MULTIPLIERS[count - 1];
+}
+
+/** Una puntata: risposta giusta uniforme e conversione in punti. */
+export function playBet(strategy, random, options = {}) {
+  const odds = options.odds ?? DEFAULT_ODDS;
+  const lossMultiplier = options.lossMultiplier ?? DEFAULT_LOSS;
+  const answerIndex = Math.floor(random() * 4);
+  const chips = strategy.chips;
+  const correctChips = chips[answerIndex] ?? 0;
+  const wrongChips = chips.reduce((sum, value) => sum + value, 0) - correctChips;
+  const covered = coveredAnswers(chips);
+  const multiplier = coverageMultiplierFor(covered);
+  const win = Math.min(
+    AZZARDO_MAX_WIN,
+    Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * multiplier),
+  );
+  const loss = Math.round(wrongChips * AZZARDO_CHIP_VALUE * lossMultiplier);
+
+  return {
+    answerIndex,
+    covered,
+    multiplier,
+    win,
+    loss,
+    points: win - loss,
+  };
+}
+
+/** Aggrega `bets` puntate della stessa strategia. */
+export function simulate(strategy, bets = DEFAULT_BETS, seed = DEFAULT_SEED, options = {}) {
+  const random = seededRandom(seed);
+  const outcomes = [];
+  let total = 0;
+  let wins = 0;
+  let losses = 0;
+
+  for (let index = 0; index < bets; index += 1) {
+    const outcome = playBet(strategy, random, options);
+    outcomes.push(outcome);
+    total += outcome.points;
+    if (outcome.points > 0) wins += 1;
+    if (outcome.points < 0) losses += 1;
+  }
+
+  return {
+    id: strategy.id,
+    label: strategy.label,
+    bets,
+    seed,
+    coverage: coveredAnswers(strategy.chips),
+    multiplier: coverageMultiplierFor(coveredAnswers(strategy.chips)),
+    total,
+    ev: total / bets,
+    wins,
+    losses,
+    winRate: wins / bets,
+    outcomes,
+  };
+}
+
+export function simulateAll(bets = DEFAULT_BETS, seed = DEFAULT_SEED, options = {}) {
+  return STRATEGIES.map((strategy) => simulate(strategy, bets, seed, options));
+}
+
+function formatNumber(value, digits = 1) {
+  return value.toLocaleString('it-IT', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+function printTable(results, options = {}) {
+  const odds = options.odds ?? DEFAULT_ODDS;
+  const lossMultiplier = options.lossMultiplier ?? DEFAULT_LOSS;
+  const bets = results[0]?.bets ?? DEFAULT_BETS;
+  console.log(`Azzardo — ${bets.toLocaleString('it-IT')} puntate per strategia`);
+  console.log(`Livello 2: quota ×${odds}, perdita ${Math.round(lossMultiplier * 100)}%, `
+    + `${AZZARDO_CHIPS} fiches da ${AZZARDO_CHIP_VALUE} punti, tetto ${AZZARDO_MAX_WIN}`);
+  console.log('');
+  console.log('Strategia                 Copertura  Molt.   EV/manche   Vittorie');
+  for (const result of results) {
+    console.log(
+      `${result.label.padEnd(25)} `
+      + `${String(result.coverage).padStart(9)}  `
+      + `${formatNumber(result.multiplier, 2).padStart(5)}  `
+      + `${formatNumber(result.ev, 1).padStart(9)}  `
+      + `${formatNumber(result.winRate * 100, 1).padStart(8)}%`,
+    );
+  }
+  console.log('');
+  console.log('EV/manche = punti medi per manche. Vittorie = puntate con saldo positivo.');
+}
+
+export function main(argv = process.argv.slice(2)) {
+  const betsArg = argv.indexOf('--bets');
+  const seedArg = argv.indexOf('--seed');
+  const bets = betsArg >= 0 ? Number(argv[betsArg + 1]) : DEFAULT_BETS;
+  const seed = seedArg >= 0 ? Number(argv[seedArg + 1]) : DEFAULT_SEED;
+  if (!Number.isFinite(bets) || bets <= 0 || !Number.isFinite(seed)) {
+    console.error('Uso: node scripts/sim/azzardo.mjs [--bets 10000] [--seed 2026]');
+    process.exitCode = 1;
+    return;
+  }
+  printTable(simulateAll(Math.floor(bets), Math.floor(seed)));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}

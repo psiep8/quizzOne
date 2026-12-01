@@ -189,9 +189,10 @@ public class GameWebSocketController {
     }
 
     /**
-     * Le fiches sono un massimo di dieci gettoni distribuiti sulle opzioni.
-     * Il server controlla il totale: un telefono non può mandare una puntata
-     * fuori scala e sperare che la TV la accetti.
+     * Le fiches sono dieci gettoni distribuiti sulle quattro risposte. Il
+     * server controlla il totale: un telefono non può mandare una puntata
+     * fuori scala e sperare che la TV la accetti. Zero fiches è valido e
+     * annulla la puntata: la TV applica la penalità di chi non punta.
      */
     private Map<String, Object> sanitizeAzzardo(Map<String, Object> status) {
         Map<String, Object> rejected = new LinkedHashMap<>();
@@ -214,7 +215,7 @@ public class GameWebSocketController {
 
         Object rawChips = value.get("chips");
         if (rawChips instanceof List<?> chips) {
-            if (chips.size() > 6) {
+            if (chips.size() > 4) {
                 return rejected;
             }
             List<Integer> clean = new ArrayList<>();
@@ -231,9 +232,9 @@ public class GameWebSocketController {
                 clean.add(amount);
                 total += amount;
             }
-            // Puntata obbligatoria: un tavolo vuoto non è una puntata e la
-            // manche non deve partire con zero fiches.
-            if (total > 10 || total == 0) {
+            // N-38: tutte le fiches vanno puntate, ma il telefono può anche
+            // svuotare il tavolo (zero) per annullare l’ultima puntata.
+            if (total > 10) {
                 return rejected;
             }
 

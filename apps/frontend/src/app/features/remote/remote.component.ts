@@ -35,7 +35,12 @@ import { GAME_TIMINGS } from '../../shared/models/game-timings';
 import {
   type SpeedTask,
 } from '../games/speed-rush/speed-rush-deck';
-import { AZZARDO_MAX_WIN_PER_MANCHE } from '../games/azzardo/azzardo-rules';
+import {
+  AZZARDO_CHIPS,
+  AZZARDO_COVERAGE_HINT,
+  AZZARDO_MAX_WIN_PER_MANCHE,
+  coverageMultiplierFor,
+} from '../games/azzardo/azzardo-rules';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
 import { SentStateComponent } from '../../shared/components/sent-state/sent-state.component';
 import { ButtonTestComponent } from './button-test/button-test.component';
@@ -2149,32 +2154,31 @@ export class RemoteComponent implements OnInit, OnDestroy {
     return this.azzardoChips().reduce((sum, value) => sum + value, 0);
   }
 
-  /** Fiches nel salvadanaio: le avanzate si sommano alle dieci nuove. */
-  azzardoMyBank(): number {
-    const bank = Number(this.azzardoMe()?.chipsBank);
-    return Number.isFinite(bank) ? bank : (this.azzardoState()?.chips ?? 10);
-  }
-
+  /** N-38: fiches ancora da puntare nella manche (non un salvadanaio). */
   azzardoChipsLeft(): number {
-    return Math.max(0, this.azzardoMyBank() - this.azzardoChipTotal());
+    return Math.max(0, this.azzardoMaxChips() - this.azzardoChipTotal());
   }
 
-  /** Tetto di questa squadra: cresce con le fiches avanzate, fino al massimo. */
-  azzardoMyChipCap(): number {
-    const cap = Number(this.azzardoMe()?.chipsCap);
-    return Number.isFinite(cap) ? cap : (Number(this.azzardoState()?.chipCap) || 10);
-  }
-
-  /** Fiches giocabili: salvadanaio, tetto crescente e credito in punti. */
+  /** Fiches giocabili: dieci per manche, tagliate solo dal credito in punti. */
   azzardoMaxChips(): number {
     const state = this.azzardoState();
     const value = Number(state?.chipValue ?? 20) || 20;
-    return Math.max(0, Math.min(
-      this.azzardoMyBank(),
-      this.azzardoMyChipCap(),
-      Math.floor(this.azzardoMaxBet() / value),
-    ));
+    const byCredit = Math.floor(this.azzardoMaxBet() / value);
+    return Math.max(0, Math.min(AZZARDO_CHIPS, byCredit));
   }
+
+  /** Quante risposte hanno almeno una fiche: decide il moltiplicatore. */
+  azzardoCoverage(): number {
+    return this.azzardoChips().filter((value) => value > 0).length;
+  }
+
+  /** Moltiplicatore della copertura, già formattato con la virgola. */
+  azzardoCoverageLabel(): string {
+    const multiplier = coverageMultiplierFor(this.azzardoCoverage());
+    return multiplier === 1 ? '1,0' : String(multiplier).replace('.', ',');
+  }
+
+  readonly azzardoCoverageWarning = AZZARDO_COVERAGE_HINT;
 
   /** Fiche disegnate nella pila: al massimo tre, poi conta il totale. */
   azzardoChipFiches(index: number): number[] {
@@ -2190,7 +2194,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     const odds = Number(state?.odds ?? 2) || 2;
     const loss = Math.round((Number(state?.lossMultiplier) || 1) * 100);
     const winCap = Number(state?.winCap) || AZZARDO_MAX_WIN_PER_MANCHE;
-    return `Fiche da ${value} pt · giuste ×${odds} · sbagliate −${loss}% · max ${winCap} a manche`;
+    return `Fiche da ${value} pt · copertura ×${this.azzardoCoverageLabel()} · giuste ×${odds} · sbagliate −${loss}% · max ${winCap} a manche`;
   }
 
   /**

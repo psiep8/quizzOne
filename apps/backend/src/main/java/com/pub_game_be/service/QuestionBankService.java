@@ -885,9 +885,10 @@ public class QuestionBankService {
         payload.put("question", "Azzardo: quattro manche");
         payload.put("category", category == null ? "" : category);
         payload.put("questions", questions);
-        payload.put("explain", "Quattro manche numeriche, una per categoria. Punta 100, 200 o 300 punti "
-                + "sulla risposta giusta: vince puntata x quota (2, 3 o 4), sbagliare costa una parte "
-                + "della puntata che scende manche dopo manche.");
+        payload.put("explain", "Quattro manche numeriche, una per categoria. Dieci fiches da 20 punti "
+                + "vanno puntate tutte: le fiches giuste pagano 20 x quota (2, 3 o 4) x copertura "
+                + "(1 risposta 1,0; 2 0,75; 3 0,5; 4 0,25), le sbagliate perdono una parte che scende "
+                + "manche dopo manche. Le non puntate si perdono, chi non punta paga 100.");
         return payload.toString();
     }
 

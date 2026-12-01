@@ -1321,7 +1321,10 @@
   gap: 8px;
   padding: 8px 10px;
 }
-.azzardo-chip-row.filled { box-shadow: inset 4px 0 0 var(--acid); }
+.azzardo-chip-row.filled {
+  background: color-mix(in srgb, var(--acid) 16%, var(--paper-hi));
+  border-color: var(--acid);
+}
 .azzardo-option-text { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
 
 .azzardo-chip-stack {
@@ -1441,8 +1444,8 @@
 }
 .azzardo-convert b { font-weight: 800; }
 
-/* Riga del salvadanaio: a 390px le tre voci vanno a capo invece di
-   stringersi in una riga sola o uscire dal bordo. */
+/* Riga delle fiches: a 390px le voci vanno a capo invece di stringersi in
+   una riga sola o uscire dal bordo. */
 .azzardo-bank {
   display: flex;
   flex-wrap: wrap;
@@ -1450,6 +1453,50 @@
   gap: 2px 14px;
 }
 .azzardo-bank span { white-space: nowrap; }
+
+/* N-38: contatore delle fiches da puntare, in stile etichetta stampata. */
+.azzardo-counter {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 10px;
+  background: var(--paper-hi);
+  color: var(--coal);
+  border: 3px solid var(--coal);
+  box-shadow: 4px 4px 0 var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.azzardo-counter b {
+  color: var(--tomato);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 0.9;
+}
+.azzardo-counter.done { background: var(--acid); }
+.azzardo-counter.done b { color: var(--coal); }
+
+/* La copertura è un avviso, non un divieto: fondo mustard e bordo pieno. */
+.azzardo-warning {
+  margin: 0;
+  padding: 5px 8px;
+  background: var(--mustard);
+  color: var(--coal);
+  border: 2px solid var(--coal);
+  box-shadow: 3px 3px 0 var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  text-align: center;
+}
 
 
 /* Passo 2 del setup: foto e nome restano nella prima pagina, il colore qui. */

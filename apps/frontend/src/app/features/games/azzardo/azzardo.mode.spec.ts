@@ -248,6 +248,145 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
   });
 });
 
+describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
+  it('le fiches non puntate si perdono e la manche dopo ne ridà dieci', async () => {
+    vi.useFakeTimers();
+    const { mode } = setup();
+
+    const started = mode.start();
+    await vi.advanceTimersByTimeAsync(1300);
+    await started;
+
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [3, 0, 0, 0] } });
+    const betting = mode.getDisplayData();
+    const annaBetting = betting.ready.find((row: any) => row.playerName === 'Anna')!;
+    expect(annaBetting).toMatchObject({ chipsBank: 7, chipsRemaining: 7, coverage: 1 });
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    const reveal = mode.getDisplayData();
+    expect(reveal.phase).toBe(AzzardoPhase.REVEAL);
+    expect(reveal.rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      unplacedChips: 7,
+      coverage: 1,
+    });
+
+    // Respiro e nuova manche: il salvadanaio non esiste più, si riparte da 10.
+    await vi.advanceTimersByTimeAsync(7_000);
+    await vi.advanceTimersByTimeAsync(5_000);
+    const next = mode.getDisplayData();
+    expect(next.phase).toBe(AzzardoPhase.BET);
+    expect(next.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      chipsBank: 10,
+      chipsRemaining: 10,
+      chips: [],
+      ready: false,
+    });
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('2+2+3+3 copre quattro risposte: vince 45 e perde 140', async () => {
+    vi.useFakeTimers();
+    const { mode, points } = setup();
+
+    const started = mode.start();
+    await vi.advanceTimersByTimeAsync(1300);
+    await started;
+
+    mode.handlePartyEvent({
+      action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [2, 2, 3, 3] },
+    });
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    const anna = mode.getDisplayData().rows.find((row: any) => row.playerName === 'Anna')!;
+    expect(anna).toMatchObject({
+      played: true,
+      coverage: 4,
+      coverageMultiplier: 0.25,
+      unplacedChips: 0,
+      win: 45,
+      loss: 140,
+      points: -95,
+    });
+    expect(points.find((row) => row.playerName === 'Anna')).toMatchObject({ points: -95 });
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('dieci fiches tutte sulla risposta giusta valgono il tetto di 500', async () => {
+    vi.useFakeTimers();
+    const { mode } = setup();
+
+    const started = mode.start();
+    await vi.advanceTimersByTimeAsync(1300);
+    await started;
+
+    mode.handlePartyEvent({
+      action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 10, 0] },
+    });
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(mode.getDisplayData().rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      coverage: 1,
+      coverageMultiplier: 1,
+      unplacedChips: 0,
+      win: 500,
+      loss: 0,
+      points: 500,
+    });
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('zero fiches annulla la puntata e lascia tutte e dieci da giocare', async () => {
+    vi.useFakeTimers();
+    const { mode } = setup();
+
+    const started = mode.start();
+    await vi.advanceTimersByTimeAsync(1300);
+    await started;
+
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [5, 0, 0, 0] } });
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 0, 0] } });
+
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      chipsBank: 10,
+      chips: [],
+      ready: false,
+      coverage: 0,
+    });
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('rifiuta più di dieci fiches ma accetta una puntata parziale', async () => {
+    vi.useFakeTimers();
+    const { mode } = setup();
+
+    const started = mode.start();
+    await vi.advanceTimersByTimeAsync(1300);
+    await started;
+
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [10, 0, 0, 0] } });
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [11, 0, 0, 0] } });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
+      .toEqual([10, 0, 0, 0]);
+
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [1, 0, 0, 0] } });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      chips: [1, 0, 0, 0],
+      chipsBank: 9,
+    });
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+});
+
 describe('AzzardoMode — N-12, respiro fra le manche', () => {
   it('dopo il reveal la domanda dopo è a schermo con la puntata chiusa', async () => {
     vi.useFakeTimers();
