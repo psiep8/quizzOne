@@ -283,69 +283,68 @@
 .arena-ended-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.9);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: clamp(10px, 1.6vh, 18px);
+  padding: clamp(16px, 3vw, 36px);
+  overflow: auto;
   z-index: 2000;
-  backdrop-filter: blur(15px);
+  background: color-mix(in srgb, var(--coal) 94%, transparent);
 }
 
 .arena-ended-overlay h2 {
-  font-size: clamp(1.8rem, 6vw, 4rem);
-  color: #FFD700;
-  margin-bottom: clamp(20px, 4vh, 50px);
-  text-shadow: 0 0 40px rgba(255, 215, 0, 0.7);
-  animation: m-fade var(--motion-base) var(--ease-out) backwards;
+  margin: 0;
+  color: var(--paper-hi);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4.6vw, 3.2rem);
+  font-weight: 400;
+  letter-spacing: .04em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
-.survivors-list {
+.arena-final-note {
+  margin: 0;
+  padding: 3px 10px;
+  border: 2px solid var(--paper-hi);
+  background: var(--tomato);
+  color: var(--paper-hi);
+  font-family: var(--font-mono);
+  font-size: clamp(.55rem, .9vw, .72rem);
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.arena-scoreboard {
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 2vh, 20px);
+  gap: 4px;
+  width: min(92vw, 720px);
+}
+
+.arena-score-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   align-items: center;
-  width: min(90vw, 500px);
+  gap: 12px;
+  padding: 5px 12px;
+  border: 2px solid var(--coal);
+  background: var(--paper-hi);
+  color: var(--coal);
+  font-family: var(--font-mono);
+  font-size: clamp(.68rem, 1vw, .9rem);
 }
 
-.survivor {
-  display: flex;
-  align-items: center;
-  gap: clamp(10px, 2vw, 20px);
-  background: rgba(255, 255, 255, 0.1);
-  padding: clamp(12px, 2vh, 24px) clamp(20px, 4vw, 40px);
-  border-radius: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  min-width: min(80vw, 400px);
-  animation: m-fade 0.5s ease-out forwards;
-  opacity: 0;
-  transform: none;
+.arena-score-row.winner {
+  background: var(--acid);
+  box-shadow: 4px 4px 0 var(--tomato);
 }
 
-.survivor .medal {
-  font-size: clamp(1.5rem, 4vw, 2.5rem);
-}
-
-.survivor .name {
-  font-size: clamp(1.2rem, 3vw, 2.2rem);
-  font-weight: 800;
-  color: white;
-}
-
-.survivor.place-1 {
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
-  border-color: #FFD700;
-  transform: scale(1.1);
-  animation-delay: 0.1s;
-}
-
-.survivor.place-1 .name {
-  color: #FFD700;
-}
-
-.survivor.place-2 {
-  animation-delay: 0.3s;
-}
+.arena-score-row .rank { font-weight: 800; }
+.arena-score-row .name { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.arena-score-row .points { font-size: 1.1em; font-variant-numeric: tabular-nums; }
 
 .survivor.place-3 {
   animation-delay: 0.5s;

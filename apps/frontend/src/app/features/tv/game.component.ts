@@ -2242,14 +2242,9 @@ export class GameComponent implements OnInit, OnDestroy {
     const data = this.currentMode()?.getDisplayData?.();
     const winners = data?.winners ?? [];
 
-    // I punti di piazzamento dell'Arena (1000/500/−300) non venivano mai
-    // versati in classifica: entrano qui una sola volta, prima della classifica.
-    for (const team of data?.teams ?? []) {
-      if (team?.score) {
-        this.leaderboardService.addPoints(team.playerName, team.score, team.score > 0);
-      }
-    }
-
+    // N-48: nessun piazzamento da versare. I ±10 di ogni risposta sono già in
+    // classifica al momento di `ARENA_ANSWER`; sommare qui `team.score` li
+    // contava una seconda volta.
     this.ws.broadcastStatus(this.currentGameId(), { action: WsAction.ARENA_ENDED, winners });
 
     this.audioService.stopClock();

@@ -1609,6 +1609,32 @@ describe('GameComponent', () => {
     expect(arenaMode.applyArenaAnswer).toHaveBeenCalledWith('Anna', true, 10, undefined);
   });
 
+  it('N-48: la chiusura Arena non versa il piazzamento in classifica', () => {
+    const arenaMode = {
+      type: 'ARENA',
+      acceptsArenaAnswers: () => true,
+      applyArenaAnswer: vi.fn(),
+      getDisplayData: () => ({
+        winners: ['Anna'],
+        teams: [
+          { playerName: 'Anna', distance: 10, eliminated: false, score: 10, position: 1 },
+          { playerName: 'Bruno', distance: 90, eliminated: true, score: -10, position: 2 },
+        ],
+      }),
+    };
+    component.currentMode.set(arenaMode as any);
+    ws.status$.next({ action: 'ARENA_ANSWER', playerName: 'Anna', isCorrect: true, points: 10, eventSeq: 11 });
+    ws.status$.next({ action: 'ARENA_ANSWER', playerName: 'Bruno', isCorrect: false, points: -10, eventSeq: 12 });
+
+    const addPoints = vi.spyOn(leaderboard, 'addPoints');
+    (component as any).onArenaEnded();
+
+    // I ±10 sono già in classifica: la chiusura non deve aggiungere altro.
+    expect(addPoints).not.toHaveBeenCalled();
+    expect(leaderboard.getPlayerStats('Anna')?.totalPoints).toBe(10);
+    expect(leaderboard.getPlayerStats('Bruno')?.totalPoints).toBe(-10);
+  });
+
   it('non riassegna punti per un evento Arena duplicato', () => {
     const arenaMode = { type: 'ARENA', hasArenaAnswer: vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true),
       applyArenaAnswer: vi.fn().mockReturnValue(true) };

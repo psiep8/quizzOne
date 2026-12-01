@@ -47,16 +47,14 @@
 
   @if (displayData?.gameEnded) {
   <div class="arena-ended-overlay">
-    <h2>🏆 BATTAGLIA CONCLUSA 🏆</h2>
-    <div class="survivors-list">
-      @for (player of displayData?.winners?.slice(0, 3) || []; track $index) {
-      <div class="survivor" [class]="'place-' + ($index + 1)">
-        <span class="medal">
-          @if ($index === 0) { 👑 }
-          @else if ($index === 1) { 🥈 }
-          @else { 🥉 }
-        </span>
-        <span class="name">{{ player }}</span>
+    <h2>PUNTEGGIO FINALE</h2>
+    <p class="arena-final-note">SOLO ±10 A RISPOSTA · NESSUN PIAZZAMENTO</p>
+    <div class="arena-scoreboard">
+      @for (team of displayData?.teams || []; track team.playerName) {
+      <div class="arena-score-row" [class.winner]="team.position === 1">
+        <span class="rank">#{{ team.position }}</span>
+        <span class="name">{{ team.playerName }}</span>
+        <b class="points">{{ signedScore(team.score) }}</b>
       </div>
       }
     </div>

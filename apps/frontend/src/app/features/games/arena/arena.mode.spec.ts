@@ -241,6 +241,30 @@ describe('ArenaMode', () => {
     mode.cleanup();
   });
 
+  it('N-48: chiude conservando i ±10 delle risposte, senza piazzamento', async () => {
+    vi.useFakeTimers();
+    const mode = new ArenaMode();
+    mode.setConfig({ type: 'ARENA', payload: {}, gameId: 1, activePlayers: ['Anna', 'Bruno'] });
+    mode.initialize({});
+    await mode.start();
+
+    expect(mode.applyArenaAnswer('Anna', true, 10)).toBe(true);
+    expect(mode.applyArenaAnswer('Bruno', false, -10)).toBe(true);
+    await vi.advanceTimersByTimeAsync(131_000);
+
+    const result = mode.getDisplayData();
+    expect(result.gameEnded).toBe(true);
+    const anna = result.teams.find((team) => team.playerName === 'Anna');
+    const bruno = result.teams.find((team) => team.playerName === 'Bruno');
+    // Il piazzamento non deve più sostituire il punteggio delle risposte.
+    expect(anna?.score).toBe(10);
+    expect(bruno?.score).toBe(-10);
+    expect(anna?.position).toBe(1);
+    expect(bruno?.position).toBe(2);
+    expect(result.winners[0]).toBe('Anna');
+    mode.cleanup();
+  });
+
   it('non inventa penalità se il server non risponde', async () => {
     vi.useFakeTimers();
     const mode = new ArenaMode();

@@ -1873,3 +1873,22 @@ vale 6,2 contro 5 e indietro 4,56 contro 6. Al centro succede il contrario:
 avanti 3 e indietro 8,4, quindi restare davanti è molto più difficile. È la
 richiesta: centro e permanenza calano, il recupero da dietro sale. La tabella
 si rigenera con `node scripts/sim/arena.mjs`.
+
+### N-48 — Arena: solo ±10 a risposta, via il piazzamento
+
+**Stato nel codice.** `ArenaMode.endGame()` sovrascrive `team.score` con
+1000/500/−300; `GameComponent.onArenaEnded()` versa quei valori in classifica.
+I ±10 delle risposte sono già aggiunti live da `ARENA_ANSWER`, quindi il
+piazzamento li sostituisce e poi li somma una seconda volta. L'overlay finale
+mostra solo i primi tre nomi, senza punteggio.
+
+**Cosa cambia.** `endGame()` assegna solo la posizione e conserva lo `score`
+cumulativo delle risposte; `onArenaEnded()` non tocca più la classifica. Al 40°
+round l'overlay mostra il punteggio finale di tutte le squadre, con `+10/−10`
+esplicito, in ordine di posizione. Lo skin dell'overlay usa carta, inchiostro e
+acido, senza glow, blur o gradienti.
+
+**Test.** `arena.mode.spec.ts`: dopo una risposta giusta e una sbagliata il
+round chiude con `+10/−10`, non con 1000/500/−300. `game.component.spec.ts`: la
+chiusura non chiama più `addPoints`. `arena.component.spec.ts`: venti squadre,
+venti righe, punteggi col segno e titolo «PUNTEGGIO FINALE».

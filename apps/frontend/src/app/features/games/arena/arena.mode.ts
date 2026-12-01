@@ -416,16 +416,10 @@ export class ArenaMode extends GameModeBase {
       return eliminatedOrder.indexOf(b.playerName) - eliminatedOrder.indexOf(a.playerName);
     });
 
-    // Il podio premia chi è arrivato più vicino al centro; la metà bassa perde punti.
-    const halfMark = Math.ceil(teams.length / 2);
-    const ranked = teams.map((team, index) => {
-      let score = 0;
-      if (index === 0) score = 1000;
-      else if (index < halfMark) score = 500;
-      else score = -300;
-
-      return { ...team, position: index + 1, score };
-    });
+    // N-48: il piazzamento non dà più punti. Lo `score` è il totale dei ±10
+    // arrivati dalle risposte, già versato in classifica da `ARENA_ANSWER`;
+    // qui si assegna solo la posizione, senza sovrascriverlo.
+    const ranked = teams.map((team, index) => ({ ...team, position: index + 1 }));
 
     this.winners.set(ranked.slice(0, 3).map((team) => team.playerName));
     this.teams.set(new Map(ranked.map((team) => [team.playerName, team])));

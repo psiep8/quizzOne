@@ -89,4 +89,11 @@ export class ArenaComponent {
         if (score < 0) return '#f44336'; // Red
         return '#ffffff'; // White
     }
+
+    /** Punteggio finale col segno: il piazzamento non dà più punti. */
+    signedScore(score: number): string {
+        const value = Number(score) || 0;
+        if (value === 0) return '0';
+        return value > 0 ? `+${value}` : `−${Math.abs(value)}`;
+    }
 }
