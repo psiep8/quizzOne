@@ -1,0 +1,283 @@
+package com.pub_game_be.service;
+
+import com.pub_game_be.reliability.StateBlobService;
+import org.json.JSONObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * La caccia non si fida del telefono: sequenza, velocità e cella vengono
+ * controllate qui. I test usano una mappa piccola e una maschera finta, così
+ * non dipendono dagli asset generati (che restano fuori da Git).
+ */
+class CacciaServiceTest {
+
+    private final Map<String, String> saved = new HashMap<>();
+    private StateBlobService stateBlobs;
+    private SimpMessagingTemplate messaging;
+    private CacciaService service;
+    private CacciaMap map;
+
+    @BeforeEach
+    void setUp() {
+        stateBlobs = mock(StateBlobService.class);
+        when(stateBlobs.load(anyLong(), anyString())).thenAnswer(invocation -> Optional.ofNullable(
+                saved.get(invocation.getArgument(0) + ":" + invocation.getArgument(1))));
+        doAnswer(invocation -> {
+            saved.put(invocation.getArgument(0) + ":" + invocation.getArgument(1), invocation.getArgument(2));
+            return null;
+        }).when(stateBlobs).save(anyLong(), anyString(), anyString());
+        doAnswer(invocation -> {
+            saved.remove(invocation.getArgument(0) + ":" + invocation.getArgument(1));
+            return null;
+        }).when(stateBlobs).forget(anyLong(), anyString());
+        messaging = mock(SimpMessagingTemplate.class);
+        map = fixtureMap();
+        CacciaMapLoader loader = mock(CacciaMapLoader.class);
+        when(loader.load("fixture")).thenReturn(map);
+        service = new CacciaService(stateBlobs, loader, messaging, 0, 5.0, 1.5);
+    }
+
+    @Test
+    void iTesoriNascostiNonEsconoNeiPayloadPubbliciNeInQuelliDelTelefono() {
+        service.start(3_001L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_001L);
+        service.join(3_001L, "Anna", "donna");
+
+        CacciaService.Round round = service.roundForTest(3_001L);
+        assertThat(round.treasures).hasSizeGreaterThanOrEqualTo(3);
+        assertThat(round.treasures).allMatch(treasure -> !treasure.found());
+
+        JSONObject pubblico = service.state(3_001L, null);
+        JSONObject privato = service.state(3_001L, "Anna");
+        assertThat(pubblico.getJSONArray("found").isEmpty()).isTrue();
+        assertThat(pubblico.getJSONArray("players").length()).isEqualTo(2);
+        assertThat(privato.has("found")).isFalse();
+        assertThat(privato.has("players")).isFalse();
+        assertThat(privato.has("treasureId")).isFalse();
+        assertThat(privato.getString("character")).isEqualTo("donna");
+
+        // La risposta del telefono non deve contenere le coordinate dei tesori
+        // ancora nascosti. I numeri possono coincidere per caso con una
+        // posizione, quindi si controllano le chiavi che li renderebbero tesori.
+        assertThat(privato.toString()).doesNotContain("\"treasures\":[");
+        assertThat(pubblico.toString()).doesNotContain("\"treasures\":[");
+        assertThat(privatePayloads()).allMatch(payload -> !payload.contains("\"found\"")
+                && !payload.contains("\"treasureId\""));
+    }
+
+    @Test
+    void ventiSquadrePartonoDaCelleCalpestabili() {
+        List<String> players = java.util.stream.IntStream.rangeClosed(1, 20)
+                .mapToObj(index -> "Squadra " + index)
+                .toList();
+        service.start(3_010L, "fixture", "sunset-pop", 180, false, 600, players);
+
+        CacciaService.Round round = service.roundForTest(3_010L);
+        assertThat(round.players).hasSize(20);
+        assertThat(round.players.values())
+                .allMatch(player -> map.walkable(player.x, player.y));
+    }
+
+    @Test
+    void unMuroCorreggeLaPosizioneESuonaIlColpo() {
+        service.start(3_002L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_002L);
+        // Il test parte da una posizione nota e simula un tragitto lungo già
+        // trascorso: così il rifiuto che arriva è quello del muro, non della
+        // velocità (la partita vera parte dalla stessa cella).
+        service.roundForTest(3_002L).players.get("anna").lastAt = 0;
+        long now = System.currentTimeMillis();
+
+        JSONObject result = service.positionAt(3_002L, "Anna", 50.5, 50.5, "giu", 1, now);
+
+        assertThat(result.getBoolean("corrected")).isTrue();
+        assertThat(result.getString("reason")).isEqualTo("wall");
+        assertThat(result.getDouble("x")).isEqualTo(100.0);
+        assertThat(sentPayloads()).anyMatch(payload -> payload.contains("\"sound\":\"cacciaMuro\""));
+    }
+
+    @Test
+    void unaVelocitaImpossibileVieneRifiutata() {
+        service.start(3_003L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_003L);
+        long now = System.currentTimeMillis();
+
+        JSONObject first = service.positionAt(3_003L, "Anna", 100.5, 100.5, "destra", 1, now);
+        assertThat(first.getBoolean("corrected")).isFalse();
+
+        JSONObject second = service.positionAt(3_003L, "Anna", 190.5, 100.5, "destra", 2, now);
+
+        assertThat(second.getBoolean("corrected")).isTrue();
+        assertThat(second.getString("reason")).isEqualTo("speed");
+        assertThat(second.getDouble("x")).isEqualTo(100.5);
+    }
+
+    @Test
+    void ilTesoroAssegnaPuntiFinoAlTettoESuonaTesoroEX() {
+        service.start(3_004L, "fixture", "sunset-pop", 180, true, 10, List.of("Anna", "Bruno"));
+        CacciaService.Round round = service.roundForTest(3_004L);
+        CacciaService.Treasure treasure = round.treasures.get(0);
+        service.begin(3_004L);
+        round.players.get("anna").lastAt = 0;
+        long now = System.currentTimeMillis();
+
+        JSONObject result = service.positionAt(3_004L, "Anna", treasure.x, treasure.y, "giu", 1, now);
+
+        assertThat(result.getBoolean("corrected")).isFalse();
+        assertThat(result.getInt("treasures")).isEqualTo(1);
+        assertThat(result.getInt("points")).isEqualTo(Math.min(treasure.value, 10));
+        assertThat(treasure.foundBy).isEqualTo("Anna");
+        assertThat(sentPayloads()).anyMatch(payload -> payload.contains("\"sound\":\"cacciaTesoro\""));
+        assertThat(sentPayloads()).anyMatch(payload -> payload.contains("\"sound\":\"cacciaX\""));
+    }
+
+    @Test
+    void inProvaNonAssegnaPuntiAncheConUnTesoro() {
+        service.start(3_005L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        CacciaService.Round round = service.roundForTest(3_005L);
+        CacciaService.Treasure treasure = round.treasures.get(0);
+        service.begin(3_005L);
+        round.players.get("anna").lastAt = 0;
+
+        JSONObject result = service.positionAt(3_005L, "Anna", treasure.x, treasure.y, "giu", 1,
+                System.currentTimeMillis());
+
+        assertThat(result.getInt("treasures")).isEqualTo(1);
+        assertThat(result.getInt("points")).isZero();
+    }
+
+    @Test
+    void laPausaFermaIlTimerELaRaccolta() {
+        service.start(3_006L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_006L);
+        JSONObject paused = service.pause(3_006L);
+        assertThat(paused.getString("phase")).isEqualTo("PAUSA");
+        assertThat(paused.getLong("secondsLeft")).isGreaterThan(170);
+
+        JSONObject blocked = service.positionAt(3_006L, "Anna", 100.2, 100.2, "giu", 1,
+                System.currentTimeMillis());
+        assertThat(blocked.getBoolean("corrected")).isTrue();
+        assertThat(blocked.getString("reason")).isEqualTo("phase");
+
+        JSONObject resumed = service.resume(3_006L);
+        assertThat(resumed.getString("phase")).isEqualTo("PLAY");
+    }
+
+    @Test
+    void gliUltimiDieciSecondiMandanoIlCueUnaVoltaPerSecondo() {
+        service.start(3_009L, "fixture", "sunset-pop", 12, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_009L);
+        long now = System.currentTimeMillis();
+
+        service.tickAt(3_009L, now + 2_000);
+        service.tickAt(3_009L, now + 2_100);
+
+        long ticks = publicPayloads().stream()
+                .filter(payload -> payload.contains("\"sound\":\"cacciaUltimi10\""))
+                .count();
+        assertThat(ticks).isEqualTo(1);
+    }
+
+    @Test
+    void ilTempoScadutoChiudeLaPartitaESuonaLaFine() {
+        service.start(3_007L, "fixture", "sunset-pop", 1, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_007L);
+
+        service.tickAt(3_007L, System.currentTimeMillis() + 2_000);
+
+        JSONObject state = service.state(3_007L, null);
+        assertThat(state.getString("phase")).isEqualTo("FINE");
+        assertThat(sentPayloads()).anyMatch(payload -> payload.contains("\"sound\":\"cacciaVia\""));
+        assertThat(sentPayloads()).anyMatch(payload -> payload.contains("\"sound\":\"cacciaFine\""));
+    }
+
+    @Test
+    void dopoUnRiavvioRiprendeDaBlobSenzaPerdereTesoriEPosizioni() {
+        service.start(3_008L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_008L);
+        long now = System.currentTimeMillis();
+        service.positionAt(3_008L, "Anna", 100.5, 100.5, "destra", 1, now);
+        // Il join forza il checkpoint dopo la posizione, senza aspettare il tick.
+        service.join(3_008L, "Anna", "donna");
+        CacciaService.Round before = service.roundForTest(3_008L);
+
+        CacciaService restarted = new CacciaService(stateBlobs, loader(), messaging, 0, 5.0, 1.5);
+        JSONObject state = restarted.state(3_008L, "Anna");
+        CacciaService.Round after = restarted.roundForTest(3_008L);
+
+        assertThat(state.getString("phase")).isEqualTo("PLAY");
+        assertThat(state.getDouble("x")).isEqualTo(100.5);
+        assertThat(state.getString("character")).isEqualTo("donna");
+        assertThat(after.treasures).hasSameSizeAs(before.treasures);
+        assertThat(after.treasures).allMatch(treasure -> !treasure.found());
+    }
+
+    private CacciaMapLoader loader() {
+        CacciaMapLoader loader = mock(CacciaMapLoader.class);
+        when(loader.load("fixture")).thenReturn(map);
+        return loader;
+    }
+
+    private List<String> sentPayloads() {
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(messaging, atLeastOnce()).convertAndSend(anyString(), captor.capture());
+        return captor.getAllValues().stream().map(String::valueOf).toList();
+    }
+
+    private List<String> privatePayloads() {
+        ArgumentCaptor<String> destinations = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(messaging, atLeastOnce()).convertAndSend(destinations.capture(), captor.capture());
+        List<String> out = new java.util.ArrayList<>();
+        for (int index = 0; index < captor.getAllValues().size(); index++) {
+            if (destinations.getAllValues().get(index).contains("/caccia/player/")) {
+                out.add(String.valueOf(captor.getAllValues().get(index)));
+            }
+        }
+        return out;
+    }
+
+    private List<String> publicPayloads() {
+        ArgumentCaptor<String> destinations = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(messaging, atLeastOnce()).convertAndSend(destinations.capture(), captor.capture());
+        List<String> out = new java.util.ArrayList<>();
+        for (int index = 0; index < captor.getAllValues().size(); index++) {
+            if (destinations.getAllValues().get(index).endsWith("/caccia")) {
+                out.add(String.valueOf(captor.getAllValues().get(index)));
+            }
+        }
+        return out;
+    }
+
+    private static CacciaMap fixtureMap() {
+        int width = 200;
+        int height = 200;
+        int rowBytes = (width + 7) >> 3;
+        byte[] walk = new byte[rowBytes * height];
+        Arrays.fill(walk, (byte) 0xFF);
+        // Una cella bloccata vicino al centro: serve al test del muro.
+        int blockedX = 50;
+        int blockedY = 50;
+        walk[blockedY * rowBytes + (blockedX >> 3)] &= (byte) ~(0x80 >>> (blockedX & 7));
+        return new CacciaMap("fixture", "Fixture", "test", width, height, 1.0, width, height, walk, 100, 100);
+    }
+}

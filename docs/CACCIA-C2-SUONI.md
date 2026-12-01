@@ -55,12 +55,14 @@ dura abbastanza per il loudnorm a −16 LUFS.
   varianti alternate, distanza minima 220 ms.
 - **Fine partita** suona quando il timer arriva a zero; **ultimi dieci** a ogni
   secondo degli ultimi dieci.
-- **Muro** ha il file e il metodo, ma il contatto con il muro non lo chiama
-  ancora: arriverà con la correzione del server (C-3), che sa quando una
-  posizione è stata rifiutata.
-- **Tesoro** ha il file, le tre varianti e il metodo: il server deciderà il
-  contatto e la taglia (C-3), il telefono non invia mai tesori raccolti.
-- **X**, **via** e il sottofondo TV aspettano la regia della C-4.
+- **Muro** ha il file e il metodo; dalla C-3 il server manda `sound:
+  "cacciaMuro"` quando rifiuta una posizione non calpestabile.
+- **Tesoro** ha il file, le tre varianti e il metodo: dalla C-3 il server decide
+  il contatto e la taglia e manda `sound: "cacciaTesoro"` con `variant` 0/1/2;
+  il telefono non invia mai tesori raccolti.
+- **X**, **via**, **ultimi dieci** e **fine** hanno il cue nel contratto degli
+  eventi della C-3 (`cacciaX`, `cacciaVia`, `cacciaUltimi10`, `cacciaFine`);
+  la regia TV che li suona arriva con la C-4. Il sottofondo TV resta fuori.
 
 Restano fuori, come da spec: `caccia-caldo` (fase 2, aiuto a caldo/freddo) e
 `caccia-bed` (sottofondo opzionale della TV).
