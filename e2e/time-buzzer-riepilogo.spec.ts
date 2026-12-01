@@ -79,6 +79,16 @@ test.describe('N-28: riepilogo di manche del Time Buzzer', () => {
       await expect(page.locator('app-time-buzzer .tb-row')).toHaveCount(expectedRows);
       await expect(page.locator('app-time-buzzer .tb-row .tb-name').first())
         .toHaveText('SQUADRA 01');
+      const geometry = await page.evaluate(() => {
+        const wrap = document.querySelector('app-time-buzzer .tb-wrap') as HTMLElement | null;
+        return {
+          scrollHeight: document.documentElement.scrollHeight,
+          bottom: wrap ? +wrap.getBoundingClientRect().bottom.toFixed(1) : null,
+        };
+      });
+      expect(geometry.scrollHeight, `scroll a ${count} squadre`).toBe(VIEWPORT.height);
+      expect(geometry.bottom, `tabellone oltre il bordo a ${count} squadre`)
+        .toBeLessThanOrEqual(VIEWPORT.height + 0.5);
       if (expectedPages === 1) {
         await expect(page.locator('app-time-buzzer .tb-pager')).toHaveCount(0);
       } else {

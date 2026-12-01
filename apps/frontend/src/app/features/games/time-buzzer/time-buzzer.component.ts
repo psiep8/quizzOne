@@ -16,7 +16,7 @@ import {
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="tb-wrap">
+    <div class="tb-wrap" [class.is-many]="pageRows().length > 5">
       <header class="tb-head">
         <div class="tb-kicker">⏱️ TIME BUZZER</div>
         <h2 class="tb-title">MANCHE {{ displayData?.manche || 1 }} / {{ displayData?.total || 3 }}</h2>
@@ -50,7 +50,7 @@ import {
 
       @if (displayData?.reveal) {
         <div class="tb-order">DAL PEGGIORE AL MIGLIORE</div>
-        <div class="tb-results">
+        <div class="tb-results" [class.is-many]="pageRows().length > 5">
           @for (row of pageRows(); track row.playerName) {
             <div class="tb-row" [class.out]="row.eliminated"
               [class.best]="$last && revealPage() === revealPages().length - 1 && !row.eliminated">
@@ -95,6 +95,12 @@ import {
   `,
   styles: [`
     .tb-wrap { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 1.8vh, 20px); padding: clamp(14px, 2vw, 30px); color: var(--paper); }
+    /* Con otto o dieci tempi la pagina resta nel 720p: il cronometro si
+       stringe e il suggerimento di gioco (ormai inutile) sparisce. */
+    .tb-wrap.is-many { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+    .tb-wrap.is-many .tb-hint { display: none; }
+    .tb-wrap.is-many .tb-clock-box { padding: 8px 24px; }
+    .tb-wrap.is-many .tb-clock { font-size: clamp(3rem, 7.5vw, 6rem); }
     .tb-head { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
     .tb-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--paper-hi); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
     .tb-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-weight: 400; line-height: .95; letter-spacing: .04em; text-transform: uppercase; }
@@ -111,6 +117,10 @@ import {
     .tb-hint { max-width: 900px; margin: 0; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.66rem, .95vw, .86rem); text-align: center; }
 
     .tb-results { width: min(900px, 94vw); display: flex; flex-direction: column; gap: 6px; }
+    /* Otto e dieci tempi in una pagina devono stare nel 720p: righe più basse,
+       senza cambiare la gerarchia della carta. */
+    .tb-results.is-many { gap: 3px; }
+    .tb-results.is-many .tb-row { padding: 4px 12px; }
     .tb-order { color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.58rem, .85vw, .72rem); font-weight: 700; letter-spacing: .16em; }
     .tb-pager { width: min(900px, 94vw); display: flex; justify-content: space-between; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.6rem, .85vw, .74rem); font-weight: 700; letter-spacing: .12em; }
     .tb-pager b { color: var(--acid); }
