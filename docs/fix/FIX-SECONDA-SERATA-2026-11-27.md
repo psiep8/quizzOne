@@ -127,7 +127,7 @@ La barra della TV **non coincide con la fine reale**: sui telefoni si stacca pri
 - **N-26** **Due manche per round, due proverbi, ±500 per manche** (round ±1000), sempre moltiplicati per il tempo. Verifica che la banca basti senza ripetizioni (4 proverbi in 2 round), tempi e respiro fra manche.
 
 ### Time Buzzer
-- **N-27** Il **tempo compare sui telefoni prima che sullo schermo**: il bersaglio si mostra **prima in TV**, e sul telefono solo dopo (o con lo stesso istante `showAt` dal server, con scarto ≤ 100 ms).
+- **N-27** Il **tempo compare sui telefoni prima che sullo schermo**: il bersaglio si mostra **prima in TV**, e sul telefono solo dopo (o con lo stesso istante `showAt` dal server, con scarto ≤ 100 ms). — **Fatto** (`bde7267a`: `targetMs` viaggia solo dal reveal, `showAt` nel checkpoint, il telefono scarta la fase `spin`)
 - **N-28 Riepilogo di ogni manche**: dal peggiore al migliore, **man mano**, con suspense; con tante squadre a pagine (N-11).
 
 ### Bomba
