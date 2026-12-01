@@ -45,6 +45,11 @@ export class WheelOfFortuneMode extends GameModeBase {
     return this.phrases[this.mancheIndex()] ?? String(this.payload?.proverb ?? '');
   }
 
+  /** Proverbio della manche aperta: è la soluzione che vede la regia. */
+  currentSolution(): string {
+    return this.currentPhrase();
+  }
+
   hasNextManche(): boolean {
     return this.mancheIndex() + 1 < this.phrases.length;
   }

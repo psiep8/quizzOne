@@ -67,6 +67,19 @@ describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
     mode.cleanup();
   });
 
+  it('la regia giudica sul proverbio della manche aperta', async () => {
+    vi.useFakeTimers();
+    const mode = setupRound(TWO_PROVERBS);
+
+    await mode.start();
+    expect(mode.currentSolution()).toBe(TWO_PROVERBS.proverb);
+
+    mode.nextManche();
+    expect(mode.currentSolution()).toBe(TWO_PROVERBS.nextProverb);
+
+    mode.cleanup();
+  });
+
   it('se il tempo scade sulla prima manche passa alla seconda senza chiudere il round', async () => {
     vi.useFakeTimers();
     const mode = setupRound(TWO_PROVERBS);

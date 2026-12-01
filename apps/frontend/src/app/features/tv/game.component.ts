@@ -1082,7 +1082,7 @@ export class GameComponent implements OnInit, OnDestroy {
         mode?.nextManche?.();
         if (mode?.type === 'IMAGE_BLUR') {
           this.timer.set(mode.getTimerValue());
-          this.publishImageBlurManche(mode);
+          this.publishNextManche(mode);
         }
       } else if (status.action === WsAction.ADMIN_START_ROUND) {
         // Pulsante unico "Parti": apre il round se la TV è in lobby, altrimenti
@@ -2351,7 +2351,7 @@ export class GameComponent implements OnInit, OnDestroy {
         this.timer.set(mode.getTimerValue());
         const current = this.round();
         if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
-        this.publishImageBlurManche(mode);
+        this.publishNextManche(mode);
       }, REVEAL_DELAY_MS);
       return;
     }
@@ -2482,7 +2482,7 @@ export class GameComponent implements OnInit, OnDestroy {
         const current = this.round();
         if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
         this.audioService.playReveal();
-        this.publishImageBlurManche(mode);
+        this.publishNextManche(mode);
       }, 3000);
       return;
     }
@@ -2508,15 +2508,19 @@ export class GameComponent implements OnInit, OnDestroy {
     this.checkLeaderboardDisplay();
   }
 
-  /** Nuova manche di Indovina chi: la TV mostra la foto e il telefono si riarma. */
-  private publishImageBlurManche(mode: IGameMode): void {
+/**
+ * Manche successiva dello stesso round: la TV mostra la nuova proposta e il telefono si riarma.
+ * Il tipo è quello della modalità aperta, non IMAGE_BLUR: con il tipo fisso la
+ * seconda manche della Ruota portava i telefoni sulla schermata di Indovina chi.
+ */
+  private publishNextManche(mode: IGameMode): void {
     const data = this.getSafeDisplayData();
     // Una manche nuova riapre il voto. Con il solo SHOW_QUESTION il telefono
     // restava sulla schermata d'attesa (VOTING non era mai riaperto) e la
     // regia perdeva i pulsanti di giudizio dopo la prima manche.
     this.ws.broadcastStatus(this.currentGameId()!, {
       action: WsAction.START_VOTING,
-      type: 'IMAGE_BLUR',
+      type: mode.type,
       payload: JSON.stringify(data),
       // Soluzione della manche aperta: viaggia verso la regia, il backend la
       // toglie dallo stato che raggiunge i telefoni.

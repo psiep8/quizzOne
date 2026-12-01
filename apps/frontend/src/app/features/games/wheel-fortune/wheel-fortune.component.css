@@ -52,6 +52,24 @@
   flex-shrink: 0;
 }
 
+/* Manche corrente: timbro di carta accanto al kicker, stesso inchiostro. */
+.wheel-manche {
+  margin: 0;
+  padding: 3px 10px;
+  background: var(--paper-hi);
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--coal);
+  color: var(--coal);
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 1.5vh, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(1.1deg);
+  flex-shrink: 0;
+}
+
 /* Prenotazione: timbro rosso, bordo carta, ombra piena. Niente pulsazioni. */
 .reservation-alert {
   display: flex;
