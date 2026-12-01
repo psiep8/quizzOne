@@ -3,13 +3,13 @@
  *
  * Dieci fiches da venti punti vanno puntate tutte; quelle lasciate sul banco
  * si perdono. La risposta giusta paga `fiches × 20 × quota`, moltiplicato per
- * la copertura: 1 risposta ×1,0, 2 ×0,75, 3 ×0,5, 4 ×0,25. Le fiches sbagliate
+ * la copertura: 1 risposta ×1,0, 2 ×0,6, 3 ×0,5, 4 ×0,25. Le fiches sbagliate
  * perdono `fiches × 20 × perdita della manche` (100%, 80%, 60%, 40%), senza
  * moltiplicatore. La vincita è tagliata a 500 punti per manche.
  *
- * Le tre strategie sono quelle chieste dal fix: tutto su una risposta,
- * 2+2+3+3 e una distribuzione uniforme 3+3+2+2. La risposta giusta è
- * equiprobabile fra le quattro opzioni.
+ * Le strategie sono: tutto su una risposta, due risposte 5+5, 2+2+3+3 e una
+ * distribuzione uniforme 3+3+2+2. La risposta giusta è equiprobabile fra le
+ * quattro opzioni.
  *
  * Uso:
  *   node scripts/sim/azzardo.mjs
@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 
 export const AZZARDO_CHIPS = 10;
 export const AZZARDO_CHIP_VALUE = 20;
-export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.75, 0.5, 0.25];
+export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.6, 0.5, 0.25];
 export const AZZARDO_MAX_WIN = 500;
 export const DEFAULT_BETS = 10_000;
 export const DEFAULT_SEED = 2026;
@@ -31,6 +31,7 @@ export const STRATEGIES = [
   { id: 'all-in', label: 'tutto su una (10)', chips: [10, 0, 0, 0] },
   { id: 'split', label: '2+2+3+3', chips: [2, 2, 3, 3] },
   { id: 'uniform', label: 'uniforme 3+3+2+2', chips: [3, 3, 2, 2] },
+  { id: 'two', label: 'due risposte 5+5', chips: [5, 5, 0, 0] },
 ];
 
 /** PRNG mulberry32: stesso seme, stessa tabella. */
@@ -61,7 +62,9 @@ export function playBet(strategy, random, options = {}) {
   const answerIndex = Math.floor(random() * 4);
   const chips = strategy.chips;
   const correctChips = chips[answerIndex] ?? 0;
-  const wrongChips = chips.reduce((sum, value) => sum + value, 0) - correctChips;
+  // Anche le fiches lasciate sul banco sono perse: la simulazione conta tutte
+  // le fiches della manche, non solo quelle collocate sul tavolo.
+  const wrongChips = Math.max(0, AZZARDO_CHIPS - correctChips);
   const covered = coveredAnswers(chips);
   const multiplier = coverageMultiplierFor(covered);
   const win = Math.min(

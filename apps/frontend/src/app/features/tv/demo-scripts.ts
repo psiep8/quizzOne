@@ -359,7 +359,7 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
     phone: [
       'Tocca + e −: la puntata parte da sola e vale l’ultima.',
       'Il contatore scende da 10 a 0: tutte le fiches vanno sul tavolo.',
-      'Copertura: 1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25.',
+      'Copertura: 1 risposta ×1,0 · 2 ×0,6 · 3 ×0,5 · 4 ×0,25.',
       'Giuste: 20 × quota × copertura; sbagliate: 20 × fiche × 100/80/60/40%.',
     ],
     win: ['Quota ×2 (facile), ×3 (media), ×4 (difficile).', 'Dieci fiches su una risposta giusta valgono fino a +500.', 'Il round si ferma a +1500.'],

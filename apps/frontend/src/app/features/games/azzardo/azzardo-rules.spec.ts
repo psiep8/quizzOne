@@ -14,11 +14,11 @@ import {
 } from './azzardo-rules';
 
 describe('fiches della manche', () => {
-  it('sono dieci e il moltiplicatore di copertura è 1 / 0,75 / 0,5 / 0,25', () => {
+  it('sono dieci e il moltiplicatore di copertura è 1 / 0,6 / 0,5 / 0,25', () => {
     expect(AZZARDO_CHIPS).toBe(10);
-    expect(AZZARDO_COVERAGE_MULTIPLIERS).toEqual([1, 0.75, 0.5, 0.25]);
+    expect(AZZARDO_COVERAGE_MULTIPLIERS).toEqual([1, 0.6, 0.5, 0.25]);
     expect(coverageMultiplierFor(1)).toBe(1);
-    expect(coverageMultiplierFor(2)).toBe(0.75);
+    expect(coverageMultiplierFor(2)).toBe(0.6);
     expect(coverageMultiplierFor(3)).toBe(0.5);
     expect(coverageMultiplierFor(4)).toBe(0.25);
   });
@@ -75,18 +75,18 @@ describe('fiches → punti', () => {
     available,
   });
 
-  it('paga le fiches giuste con quota e copertura, taglia le sbagliate con la manche', () => {
-    // Due risposte coperte, tre fiches sulla B (giusta): 3 × 20 × 2 × 0,75.
-    // Le due fiches sulla A perdono 2 × 20 × 100%.
+  it('paga le fiches giuste e conta come perse anche quelle lasciate sul banco', () => {
+    // Due risposte coperte, tre fiches sulla B (giusta): 3 × 20 × 2 × 0,6.
+    // Le due fiches sulla A e le cinque lasciate sul banco perdono tutte.
     const first = chipsBreakdown(input([2, 3, 0, 0]));
     expect(first).toMatchObject({
-      totalChips: 5, stake: 100, correctChips: 3, wrongChips: 2,
-      coveredAnswers: 2, coverageMultiplier: 0.75,
-      odds: 2, lossPercent: 100, win: 90, loss: 40, points: 50,
+      totalChips: 5, unplacedChips: 5, stake: 100, correctChips: 3, wrongChips: 7,
+      coveredAnswers: 2, coverageMultiplier: 0.6,
+      odds: 2, lossPercent: 100, win: 72, loss: 140, points: -68,
     });
 
     // Stessa distribuzione alla terza manche: la perdita scende al 60%.
-    expect(chipsBreakdown(input([2, 3, 0, 0], 2))).toMatchObject({ loss: 24, points: 66 });
+    expect(chipsBreakdown(input([2, 3, 0, 0], 2))).toMatchObject({ loss: 84, points: -12 });
   });
 
   it('spalmare le fiches abbassa la vincita ma non cambia la perdita', () => {

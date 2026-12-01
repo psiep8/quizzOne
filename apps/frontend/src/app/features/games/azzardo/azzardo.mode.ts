@@ -96,7 +96,7 @@ export const AZZARDO_ROUND_SECONDS =
  * backend (facile, media, difficile) e vale ×2, ×3, ×4. In ogni manche ci sono
  * dieci fiches da venti punti da distribuire sulle quattro opzioni numeriche,
  * tutte da puntare: quelle lasciate sul banco si perdono. Vincere paga fiches
- * × 20 × quota, moltiplicato per la copertura (1 risposta ×1,0, 2 ×0,75,
+ * × 20 × quota, moltiplicato per la copertura (1 risposta ×1,0, 2 ×0,6,
  * 3 ×0,5, 4 ×0,25); sbagliare costa fiches × 20 × la perdita della manche
  * (100%, 80%, 60%, 40%), senza moltiplicatore. La classifica non scende mai
  * sotto zero per le puntate: la perdita è tagliata sui punti posseduti.
@@ -619,8 +619,9 @@ export class AzzardoMode extends GameModeBase {
         const chips = this.stakes.get(playerName)?.chips ?? [];
         const totalChips = chips.reduce((sum, value) => sum + value, 0);
         // Banco derivato dalla puntata: nessun secondo stato da tenere allineato.
-        // A fine manche chi non ha puntato ha perso tutte e dieci le fiches.
-        const chipsBank = revealed && totalChips === 0
+        // A fine manche le fiches rimaste sul banco sono perse, anche se la
+        // squadra ne ha collocata qualcuna: il saldo residuo è zero per tutti.
+        const chipsBank = revealed
           ? 0
           : Math.max(0, AZZARDO_CHIPS - totalChips);
         return {

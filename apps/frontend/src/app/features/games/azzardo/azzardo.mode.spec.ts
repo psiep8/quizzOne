@@ -266,11 +266,15 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     await vi.advanceTimersByTimeAsync(30_000);
     const reveal = mode.getDisplayData();
     expect(reveal.phase).toBe(AzzardoPhase.REVEAL);
-    // A fine manche chi non ha puntato ha perso tutte e dieci le fiches.
+    // A fine manche anche le fiches lasciate sul banco sono perse.
     expect(reveal.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
       chips: [3, 0, 0, 0],
-      chipsBank: 7,
-      chipsRemaining: 7,
+      chipsBank: 0,
+      chipsRemaining: 0,
+    });
+    expect(reveal.rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      loss: 200,
+      points: -200,
     });
     expect(reveal.ready.find((row: any) => row.playerName === 'Bruno')).toMatchObject({
       chips: [],
@@ -370,7 +374,7 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     vi.useRealTimers();
   });
 
-  it('rifiuta più di dieci fiches ma accetta una puntata parziale', async () => {
+  it('rifiuta più di dieci fiches e accetta la parziale solo perdendo le altre', async () => {
     vi.useFakeTimers();
     const { mode } = setup();
 
@@ -386,6 +390,14 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [1, 0, 0, 0] } });
     expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
       .toEqual([1, 0, 0, 0]);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    // Una fiche su A, zero sulla risposta giusta: le altre nove sono perse.
+    expect(mode.getDisplayData().rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      win: 0,
+      loss: 200,
+      points: -200,
+    });
 
     mode.cleanup();
     vi.useRealTimers();

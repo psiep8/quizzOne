@@ -60,7 +60,7 @@ Note alle celle:
   bomba avendo ancora una casella sicura (N-31).
 - **Azzardo, +1500 / −580:** dieci fiches da 20 per manche, tutte da puntare; le
   non puntate si perdono e chi non punta paga 100. La vincita è
-  `20 × fiche giuste × quota × copertura` (1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 ·
+  `20 × fiche giuste × quota × copertura` (1 risposta ×1,0 · 2 ×0,6 · 3 ×0,5 ·
   4 ×0,25), con tetto di 500 a manche; la perdita è `20 × fiche sbagliate ×
   100/80/60/40%`, senza copertura, con tetto di 250 a manche. Il round si ferma
   a +1500 e −1000, ma con dieci fiches il minimo effettivo è **−580**: nelle

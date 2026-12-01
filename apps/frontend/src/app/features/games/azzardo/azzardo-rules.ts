@@ -5,9 +5,10 @@
  * vicine. Ogni manche dà dieci fiches da venti punti: vanno puntate tutte,
  * quelle lasciate sul banco si perdono e non tornano nella manche dopo.
  * La vincita è fiches giuste × valore × quota, moltiplicata per la copertura:
- * una risposta ×1,0, due ×0,75, tre ×0,5, quattro ×0,25. La perdita non cambia
- * con la copertura e scende lungo le manche: 100%, 80%, 60%, 40%. Nessun esito
- * porta la classifica sotto zero.
+ * una risposta ×1,0, due ×0,6, tre ×0,5, quattro ×0,25. La perdita non cambia
+ * con la copertura e scende lungo le manche: 100%, 80%, 60%, 40%. Le fiches
+ * lasciate sul banco sono perse: entrano nella perdita come le sbagliate.
+ * Nessun esito porta la classifica sotto zero.
  */
 
 export type AzzardoLevel = 1 | 2 | 3;
@@ -23,7 +24,7 @@ export const AZZARDO_CHIP_VALUE = 20;
  * Più risposte si coprono, meno paga quella giusta. Il moltiplicatore si
  * applica alle sole vincite: le fiches sbagliate perdono sempre come prima.
  */
-export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.75, 0.5, 0.25] as const;
+export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.6, 0.5, 0.25] as const;
 export const AZZARDO_COVERAGE_HINT = 'Scegli almeno una risposta su cui puntare di più.';
 
 /** Tetto di vincita di una manche, quota e copertura comprese. */
@@ -45,7 +46,7 @@ export function coveredAnswers(chips: number[]): number {
     .length;
 }
 
-/** Moltiplicatore della copertura: 1 risposta ×1,0, 2 ×0,75, 3 ×0,5, 4 ×0,25. */
+/** Moltiplicatore della copertura: 1 risposta ×1,0, 2 ×0,6, 3 ×0,5, 4 ×0,25. */
 export function coverageMultiplierFor(covered: number): number {
   const count = Math.max(1, Math.min(
     AZZARDO_COVERAGE_MULTIPLIERS.length,
@@ -113,14 +114,18 @@ export interface AzzardoChipsInput {
 export interface AzzardoChipsBreakdown {
   /** Fiches per opzione, come sono state giocate. */
   chips: number[];
+  /** Fiches collocate sul tavolo (non quelle lasciate sul banco). */
   totalChips: number;
-  /** Punti messi sul tavolo: fiches × valore della fiche. */
+  /** Fiches lasciate sul banco: sono perse a fine manche. */
+  unplacedChips: number;
+  /** Punti delle fiches collocate: fiches × valore. */
   stake: number;
   correctChips: number;
+  /** Fiches sbagliate, comprese quelle lasciate sul banco. */
   wrongChips: number;
   /** Quante risposte hanno almeno una fiche. */
   coveredAnswers: number;
-  /** Moltiplicatore sulle vincite: 1, 0,75, 0,5 o 0,25. */
+  /** Moltiplicatore sulle vincite: 1, 0,6, 0,5 o 0,25. */
   coverageMultiplier: number;
   odds: number;
   /** Perdita della manche in percentuale (100, 80, 60, 40). */
@@ -138,9 +143,11 @@ export interface AzzardoChipsBreakdown {
  *
  * Le fiches sull'opzione giusta pagano `fiche × valore × quota` (quota del
  * livello: ×2 facile, ×3 media, ×4 difficile), moltiplicata per la copertura
- * (1 risposta ×1,0, 2 ×0,75, 3 ×0,5, 4 ×0,25); le fiches sulle opzioni
+ * (1 risposta ×1,0, 2 ×0,6, 3 ×0,5, 4 ×0,25); le fiches sulle opzioni
  * sbagliate perdono `fiche × valore × percentuale di manche` (100%, 80%, 60%,
- * 40%) senza moltiplicatore. La perdita non porta mai la classifica sotto zero.
+ * 40%) senza moltiplicatore. Anche le fiches lasciate sul banco sono perse:
+ * entrano nella perdita come le sbagliate. La perdita non porta mai la
+ * classifica sotto zero.
  */
 export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown {
   const chips = (Array.isArray(input.chips) ? input.chips : [])
@@ -153,14 +160,19 @@ export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown 
 
   if (totalChips <= 0) {
     return {
-      chips, totalChips: 0, stake: 0, correctChips: 0, wrongChips: 0,
+      chips, totalChips: 0, unplacedChips: 0, stake: 0, correctChips: 0, wrongChips: 0,
       coveredAnswers: 0, coverageMultiplier: 1, odds, lossPercent,
       win: 0, loss: 0, points: 0,
     };
   }
 
   const correctChips = Math.max(0, Math.floor(chips[input.answerIndex] ?? 0));
-  const wrongChips = totalChips - correctChips;
+  const unplacedChips = Math.max(0, AZZARDO_CHIPS - totalChips);
+  // Le fiches non puntate non sono sul tavolo, ma sono comunque perse: la
+  // perdita si calcola su tutte le fiches della manche, non solo su quelle
+  // collocate. Il massimo copre un input legacy con più fiches del previsto.
+  const exposedChips = Math.max(AZZARDO_CHIPS, totalChips);
+  const wrongChips = exposedChips - correctChips;
   const stake = totalChips * AZZARDO_CHIP_VALUE;
   // Tetto di vincita della manche: si applica dopo la copertura, così anche
   // dieci fiches su una sola risposta non superano i 500 punti.
@@ -176,7 +188,7 @@ export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown 
   );
 
   return {
-    chips, totalChips, stake, correctChips, wrongChips,
+    chips, totalChips, unplacedChips, stake, correctChips, wrongChips,
     coveredAnswers: covered, coverageMultiplier, odds, lossPercent,
     win, loss, points: win - loss,
   };

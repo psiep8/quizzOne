@@ -232,10 +232,10 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
       'Hai 10 fiches da 20 punti. Il contatore scende a ogni fiche: a zero non ne aggiungi più.',
       'Tocca + e −: la puntata parte da sola, vale l’ultima; il tocco lungo aggiunge più fiches.',
       'Tutte e dieci devono finire sul tavolo: le non puntate si perdono e la manche dopo riparte da dieci.',
-      'Copertura: 1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25. Moltiplica solo la vincita; le sbagliate perdono 20 × fiches × 100/80/60/40%, senza copertura.',
+      'Copertura: 1 risposta ×1,0 · 2 ×0,6 · 3 ×0,5 · 4 ×0,25. Moltiplica solo la vincita; le sbagliate perdono 20 × fiches × 100/80/60/40%, senza copertura; anche le fiches lasciate sul banco sono perse.',
       'Chi non punta perde 100 punti. Tetti: +500/−250 a manche, +1500/−1000 nel round; le puntate non scendono sotto i punti posseduti.',
     ],
-    tip: 'Concentrare le fiches su una risposta è la scelta con l’attesa migliore: dieci su una valgono fino a +500, mentre 2+2+3+3 paga al massimo +45 e le sette fiches sbagliate costano 140 alla prima manche. La copertura riduce il premio, non la perdita.',
+    tip: 'Concentrare le fiches su una risposta è la scelta con l’attesa migliore: dieci su una valgono fino a +500, mentre coprire due risposte paga ×0,6 e 2+2+3+3 paga al massimo +45 con sette fiches sbagliate da 140 alla prima manche. La copertura riduce il premio, non la perdita: giocare in difesa non conviene.',
   },
   BIGLIE: {
     name: 'BIGLIE',

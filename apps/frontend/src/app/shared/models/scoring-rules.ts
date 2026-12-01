@@ -151,10 +151,10 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     note: 'Tre round da quattro campi. Chi vince la partita prende 500, chi perde zero: niente punti per il set e nessun premio di rincalzo.',
   },
   AZZARDO: {
-    correct: '+20 × quota × copertura per fiche giusta (1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25), al massimo +500 a manche',
-    wrong: '−20 × fiche sbagliate × 100/80/60/40%, al massimo −250 a manche',
+    correct: '+20 × quota × copertura per fiche giusta (1 risposta ×1,0 · 2 ×0,6 · 3 ×0,5 · 4 ×0,25), al massimo +500 a manche',
+    wrong: '−20 × fiche sbagliate o non puntate × 100/80/60/40%, al massimo −250 a manche',
     missed: '−100: chi non punta',
-    note: 'Quattro manche numeriche (celebrità, canzoni, paesi, storia) con dieci fiches da 20 punti per manche, tutte da puntare: quelle lasciate sul banco si perdono e non tornano nella manche dopo. Le fiches giuste pagano 20 × quota (×2 facile, ×3 media, ×4 difficile) × copertura (1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25); le sbagliate perdono 20 × fiche × 100/80/60/40%, senza moltiplicatore. Chi non punta perde 100 punti. Tetti: +500 e −250 a manche, +1500 e −1000 per round.',
+    note: 'Quattro manche numeriche (celebrità, canzoni, paesi, storia) con dieci fiches da 20 punti per manche, tutte da puntare: quelle lasciate sul banco si perdono e non tornano nella manche dopo. Le fiches giuste pagano 20 × quota (×2 facile, ×3 media, ×4 difficile) × copertura (1 risposta ×1,0 · 2 ×0,6 · 3 ×0,5 · 4 ×0,25); le sbagliate e quelle lasciate sul banco perdono 20 × fiche × 100/80/60/40%, senza moltiplicatore. Chi non punta perde 100 punti. Tetti: +500 e −250 a manche, +1500 e −1000 per round.',
   },
   ULTIMA_SPIAGGIA: {
     correct: '+100 / +200 / +300 / +400 / +500',

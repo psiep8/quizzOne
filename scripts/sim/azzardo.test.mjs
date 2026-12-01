@@ -50,6 +50,17 @@ test('2+2+3+3 e uniforme coprono quattro risposte e perdono in media 112,5', () 
   }
 });
 
+test('coprire due risposte paga ×0,6 e perde in media 60 sulla prima manche', () => {
+  const random = seededRandom(99);
+  const outcomes = Array.from({ length: 4_000 }, () => playBet(STRATEGIES[3], random));
+  assert.deepEqual(new Set(outcomes.map((outcome) => outcome.points)), new Set([80, -200]));
+
+  const result = simulate(STRATEGIES[3], DEFAULT_BETS, DEFAULT_SEED);
+  assert.equal(result.coverage, 2);
+  assert.equal(result.multiplier, 0.6);
+  assert.ok(Math.abs(result.ev + 60) < 6, `EV inatteso: ${result.ev}`);
+});
+
 test('spalmare le fiches è peggio che puntarle tutte su una', () => {
   const [allIn, split, uniform] = simulateAll(2_000, 99);
   assert.ok(allIn.ev > split.ev);
