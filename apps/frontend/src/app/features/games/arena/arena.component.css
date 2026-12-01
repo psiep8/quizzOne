@@ -317,11 +317,13 @@
   letter-spacing: .14em;
 }
 
+/* A venti squadre una colonna sola non entra nel 720p: due colonne tengono
+   tutte le righe a schermo senza dover scorrere l'overlay. */
 .arena-scoreboard {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: min(92vw, 720px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  width: min(94vw, 1180px);
 }
 
 .arena-score-row {
@@ -345,8 +347,4 @@
 .arena-score-row .rank { font-weight: 800; }
 .arena-score-row .name { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .arena-score-row .points { font-size: 1.1em; font-variant-numeric: tabular-nums; }
-
-.survivor.place-3 {
-  animation-delay: 0.5s;
-}
 
