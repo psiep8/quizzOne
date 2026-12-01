@@ -42,6 +42,7 @@ describe('manual content', () => {
     expect(text).toContain('non puntate');
     expect(text).toContain('500 punti');
     expect(text).toContain('450');
+    expect(text).toContain('400');
     expect(text).toContain('4+4+4');
   });
 

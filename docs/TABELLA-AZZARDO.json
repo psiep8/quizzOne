@@ -15,6 +15,7 @@
   ],
   "primaryMissPenalty": 100,
   "maxLossWithCorrect": 450,
+  "maxLossWithMultipleCorrect": 400,
   "rows": [
     {
       "n": 1,
@@ -183,8 +184,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {
@@ -300,8 +301,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {
@@ -380,8 +381,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         }
       ]
@@ -405,8 +406,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -442,8 +443,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -479,8 +480,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -522,8 +523,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -602,8 +603,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         }
       ]
@@ -633,8 +634,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -670,8 +671,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -713,8 +714,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         }
       ]
@@ -750,8 +751,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -812,8 +813,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -849,8 +850,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -886,14 +887,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -923,8 +924,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -960,8 +961,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -972,8 +973,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -1003,8 +1004,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -1040,8 +1041,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -1083,8 +1084,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -1120,8 +1121,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -1188,8 +1189,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -1225,14 +1226,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -1268,8 +1269,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -1441,14 +1442,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -1478,8 +1479,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -1515,8 +1516,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -1527,8 +1528,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -1552,14 +1553,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -1589,14 +1590,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -1626,8 +1627,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -1638,8 +1639,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -1663,8 +1664,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -1675,8 +1676,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -1743,8 +1744,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -1780,14 +1781,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -1823,8 +1824,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -1965,14 +1966,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -2002,14 +2003,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -2224,8 +2225,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -2304,8 +2305,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -2329,14 +2330,14 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -2366,14 +2367,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -2403,8 +2404,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -2415,8 +2416,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -2440,8 +2441,8 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -2452,8 +2453,8 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         }
       ]
@@ -2477,8 +2478,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -2514,14 +2515,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -2551,20 +2552,20 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -2588,8 +2589,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -2600,8 +2601,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -2625,8 +2626,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -2742,14 +2743,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -2779,14 +2780,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -2970,8 +2971,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -3001,14 +3002,14 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         }
       ]
@@ -3038,8 +3039,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -3260,8 +3261,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -3340,8 +3341,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -3371,8 +3372,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -3408,8 +3409,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -3451,8 +3452,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -3488,8 +3489,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         }
       ]
@@ -3513,8 +3514,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -3550,14 +3551,14 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -3587,20 +3588,20 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -3624,8 +3625,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -3636,8 +3637,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -3661,8 +3662,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -3698,8 +3699,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -3735,8 +3736,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -3772,20 +3773,20 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -3809,20 +3810,20 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -3846,8 +3847,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -3883,8 +3884,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -4006,8 +4007,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -4037,14 +4038,14 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -4074,8 +4075,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -4265,8 +4266,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -4302,8 +4303,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         }
       ]
@@ -4333,8 +4334,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -4370,8 +4371,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -4592,8 +4593,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -4672,8 +4673,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -4703,8 +4704,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -4740,8 +4741,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -4783,8 +4784,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -4820,8 +4821,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         }
       ]
@@ -4888,8 +4889,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -4925,14 +4926,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         }
       ]
@@ -4968,8 +4969,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -5030,8 +5031,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -5067,8 +5068,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -5104,20 +5105,20 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         }
       ]
@@ -5141,20 +5142,20 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -5178,8 +5179,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -5215,8 +5216,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -5252,8 +5253,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -5289,8 +5290,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -5326,8 +5327,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -5338,8 +5339,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         }
       ]
@@ -5363,20 +5364,20 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -5400,14 +5401,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -5437,8 +5438,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -5474,8 +5475,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -5597,8 +5598,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -5634,8 +5635,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -5665,8 +5666,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -5702,8 +5703,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -5893,8 +5894,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -5930,8 +5931,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         }
       ]
@@ -5998,8 +5999,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -6035,8 +6036,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -6134,8 +6135,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -6171,8 +6172,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -6208,8 +6209,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -6245,8 +6246,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -6257,8 +6258,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -6282,8 +6283,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -6319,8 +6320,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -6337,8 +6338,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -6356,8 +6357,8 @@
       "outcomes": [
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -6368,8 +6369,8 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -6393,8 +6394,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -6405,8 +6406,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -6430,8 +6431,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -6448,8 +6449,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -6467,8 +6468,8 @@
       "outcomes": [
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -6485,8 +6486,8 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         }
       ]
@@ -6504,8 +6505,8 @@
       "outcomes": [
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -6541,8 +6542,8 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -6553,8 +6554,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -6578,8 +6579,8 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -6590,14 +6591,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -6615,8 +6616,8 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -6633,8 +6634,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -6652,8 +6653,8 @@
       "outcomes": [
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -6689,8 +6690,8 @@
       "outcomes": [
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -6726,8 +6727,8 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -6763,8 +6764,8 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -6775,14 +6776,14 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         }
       ]
@@ -6800,8 +6801,8 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -6812,14 +6813,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -6837,8 +6838,8 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -6874,8 +6875,8 @@
       "outcomes": [
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -6911,14 +6912,14 @@
       "outcomes": [
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -6948,14 +6949,14 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -6985,14 +6986,14 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -7003,8 +7004,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         }
       ]
@@ -7022,26 +7023,26 @@
       "outcomes": [
         {
           "win": 300,
-          "loss": 450,
-          "points": -150,
+          "loss": 400,
+          "points": -100,
           "primaryPenalty": 0
         },
         {
           "win": 300,
-          "loss": 450,
-          "points": -150,
+          "loss": 400,
+          "points": -100,
           "primaryPenalty": 0
         },
         {
           "win": 300,
-          "loss": 450,
-          "points": -150,
+          "loss": 400,
+          "points": -100,
           "primaryPenalty": 0
         },
         {
           "win": 300,
-          "loss": 450,
-          "points": -150,
+          "loss": 400,
+          "points": -100,
           "primaryPenalty": 0
         }
       ]
@@ -7059,20 +7060,20 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -7096,14 +7097,14 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -7133,14 +7134,14 @@
       "outcomes": [
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -7170,14 +7171,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -7207,14 +7208,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -7244,14 +7245,14 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -7262,8 +7263,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -7281,14 +7282,14 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -7299,8 +7300,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -7318,20 +7319,20 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -7355,20 +7356,20 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -7392,14 +7393,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -7429,14 +7430,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -7466,8 +7467,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -7503,8 +7504,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -7540,8 +7541,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -7558,8 +7559,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -7577,8 +7578,8 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -7595,8 +7596,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -7614,8 +7615,8 @@
       "outcomes": [
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -7651,8 +7652,8 @@
       "outcomes": [
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -7663,8 +7664,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -7688,8 +7689,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -7700,8 +7701,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -7725,8 +7726,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -7762,8 +7763,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -7799,8 +7800,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -7836,8 +7837,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -7873,8 +7874,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -7891,8 +7892,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -7910,8 +7911,8 @@
       "outcomes": [
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -7928,8 +7929,8 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         }
       ]
@@ -7947,8 +7948,8 @@
       "outcomes": [
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -7984,8 +7985,8 @@
       "outcomes": [
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -8021,8 +8022,8 @@
       "outcomes": [
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -8033,8 +8034,8 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -8058,8 +8059,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -8070,8 +8071,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -8095,8 +8096,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -8132,8 +8133,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -8169,8 +8170,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {
@@ -8206,8 +8207,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -8243,8 +8244,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -8280,8 +8281,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -8292,8 +8293,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -8317,8 +8318,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -8354,8 +8355,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -8372,8 +8373,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -8391,8 +8392,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -8403,8 +8404,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -8428,8 +8429,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -8440,8 +8441,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -8465,8 +8466,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -8483,8 +8484,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -8502,8 +8503,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -8520,8 +8521,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -8539,8 +8540,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -8576,8 +8577,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -8588,8 +8589,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -8613,8 +8614,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -8625,14 +8626,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -8650,8 +8651,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -8668,8 +8669,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -8687,8 +8688,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -8724,8 +8725,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -8761,8 +8762,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -8798,8 +8799,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -8810,14 +8811,14 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -8835,8 +8836,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -8847,14 +8848,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -8872,8 +8873,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -8909,8 +8910,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -8946,8 +8947,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -8983,8 +8984,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -9020,8 +9021,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -9038,8 +9039,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         }
       ]
@@ -9057,8 +9058,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -9069,14 +9070,14 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -9094,8 +9095,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -9106,8 +9107,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -9131,8 +9132,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -9168,8 +9169,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -9205,14 +9206,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -9242,14 +9243,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -9279,14 +9280,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -9297,8 +9298,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -9316,14 +9317,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -9334,8 +9335,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -9353,20 +9354,20 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -9390,20 +9391,20 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -9427,14 +9428,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -9464,14 +9465,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -9501,14 +9502,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -9538,14 +9539,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -9575,14 +9576,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -9593,8 +9594,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -9612,14 +9613,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -9630,8 +9631,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -9649,14 +9650,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 200
         },
         {
@@ -9686,20 +9687,20 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -9723,20 +9724,20 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -9760,14 +9761,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -9797,14 +9798,14 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -9834,8 +9835,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -9871,8 +9872,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -9908,8 +9909,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -9926,8 +9927,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -9945,8 +9946,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -9963,8 +9964,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -9982,8 +9983,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -10019,8 +10020,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -10056,8 +10057,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -10068,8 +10069,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -10093,8 +10094,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -10105,8 +10106,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -10130,8 +10131,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -10167,8 +10168,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -10204,8 +10205,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {
@@ -10241,8 +10242,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -10278,8 +10279,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -10296,8 +10297,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -10315,8 +10316,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -10333,8 +10334,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -10352,8 +10353,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -10389,8 +10390,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -10426,8 +10427,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -10463,8 +10464,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -10475,8 +10476,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -10500,8 +10501,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -10512,8 +10513,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -10537,8 +10538,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -10574,8 +10575,8 @@
       "outcomes": [
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {
@@ -10734,8 +10735,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -10814,8 +10815,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         }
       ]
@@ -10845,8 +10846,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -10882,8 +10883,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -10925,8 +10926,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -10962,8 +10963,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -11030,8 +11031,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -11067,14 +11068,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -11110,8 +11111,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -11252,14 +11253,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -11289,14 +11290,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -11480,8 +11481,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -11511,14 +11512,14 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -11548,8 +11549,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -11739,8 +11740,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -11776,8 +11777,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         }
       ]
@@ -11807,8 +11808,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -11844,8 +11845,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -11949,8 +11950,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -11986,8 +11987,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -12023,8 +12024,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -12035,8 +12036,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -12060,8 +12061,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -12072,8 +12073,8 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         }
       ]
@@ -12097,8 +12098,8 @@
         },
         {
           "win": 200,
-          "loss": 450,
-          "points": -250,
+          "loss": 400,
+          "points": -200,
           "primaryPenalty": 100
         },
         {
@@ -12134,14 +12135,14 @@
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
           "win": 100,
-          "loss": 450,
-          "points": -350,
+          "loss": 400,
+          "points": -300,
           "primaryPenalty": 200
         },
         {
@@ -12171,14 +12172,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -12208,8 +12209,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -12245,8 +12246,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -12282,8 +12283,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -12319,8 +12320,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -12356,8 +12357,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -12368,8 +12369,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -12393,8 +12394,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -12405,8 +12406,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -12430,8 +12431,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -12467,8 +12468,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -12504,14 +12505,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -12541,14 +12542,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -12578,8 +12579,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -12615,8 +12616,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -12738,8 +12739,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -12775,8 +12776,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -12917,8 +12918,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -12954,8 +12955,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -13145,8 +13146,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         }
       ]
@@ -13182,8 +13183,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -13361,8 +13362,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -13398,8 +13399,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -13620,8 +13621,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {
@@ -13700,8 +13701,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         }
       ]
@@ -13731,8 +13732,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -13768,8 +13769,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -13811,8 +13812,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         }
       ]
@@ -13848,8 +13849,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -13916,8 +13917,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -13953,14 +13954,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -13996,8 +13997,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -14138,14 +14139,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -14175,14 +14176,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -14366,8 +14367,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -14397,14 +14398,14 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         }
       ]
@@ -14434,8 +14435,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -14625,8 +14626,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         }
       ]
@@ -14662,8 +14663,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         }
       ]
@@ -14693,8 +14694,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -14730,8 +14731,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -14921,8 +14922,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -14958,8 +14959,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         }
       ]
@@ -15026,8 +15027,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -15063,8 +15064,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -15168,8 +15169,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -15205,8 +15206,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -15242,8 +15243,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -15254,8 +15255,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -15279,8 +15280,8 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -15291,8 +15292,8 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         }
       ]
@@ -15316,8 +15317,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -15353,8 +15354,8 @@
         },
         {
           "win": 115,
-          "loss": 450,
-          "points": -335,
+          "loss": 400,
+          "points": -285,
           "primaryPenalty": 200
         },
         {
@@ -15390,14 +15391,14 @@
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
           "win": 15,
-          "loss": 450,
-          "points": -435,
+          "loss": 400,
+          "points": -385,
           "primaryPenalty": 300
         },
         {
@@ -15427,14 +15428,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -15464,8 +15465,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -15501,8 +15502,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -15538,8 +15539,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {
@@ -15575,8 +15576,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -15612,8 +15613,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -15624,8 +15625,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -15649,8 +15650,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -15661,8 +15662,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         }
       ]
@@ -15686,8 +15687,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -15723,8 +15724,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 300
         },
         {
@@ -15760,8 +15761,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -15797,14 +15798,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 400
         },
         {
@@ -15834,14 +15835,14 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -15871,8 +15872,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -15908,8 +15909,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {
@@ -16031,8 +16032,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         }
       ]
@@ -16068,8 +16069,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         }
       ]
@@ -16247,8 +16248,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 500
         },
         {
@@ -16284,8 +16285,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 700
         },
         {
@@ -16475,8 +16476,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         }
       ]
@@ -16512,8 +16513,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         }
       ]
@@ -16728,8 +16729,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 600
         },
         {
@@ -16765,8 +16766,8 @@
         },
         {
           "win": 0,
-          "loss": 450,
-          "points": -450,
+          "loss": 400,
+          "points": -400,
           "primaryPenalty": 800
         },
         {

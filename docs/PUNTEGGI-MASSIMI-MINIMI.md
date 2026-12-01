@@ -65,8 +65,8 @@ Note alle celle:
   la giusta non è la puntata più alta, la vincita scende di 100 per fiche di
   scarto dalla seconda; la penalità si applica dopo il tetto della vincita.
   La perdita è `50 × fiche sbagliate × 100/80/60/40%`, senza copertura, con
-  tetto di 450 a manche quando la giusta ha almeno una fiche (500 solo se la
-  giusta resta vuota), e con la scala che riparte a ogni giro. Il round si
+  tetto di 500 a manche se la giusta resta vuota, 450 con una fiche e 400 con
+  due o più, e con la scala che riparte a ogni giro. Il round si
   ferma a +4000 e −4000, ma con dodici fiches il minimo effettivo di chi punta
   è **−3160**: in ogni giro si perdono al massimo 500 + 480 + 360 + 240 = 1580.
   Chi non punta
@@ -150,7 +150,7 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
    chiuso: il server usa la stessa formula del client, quindi il round resta in
    un intervallo simmetrico e non può più azzerare tre round di guadagni.
 2. **Azzardo: +4000 / −4000 per round.** Otto manche in due giri, tetto di 500
-   in vincita e 500/450 in perdita a manche, round a +4000 e −4000. Con due
+   in vincita e 500/450/400 in perdita a manche, round a +4000 e −4000. Con due
    occorrenze il tetto teorico scende a +8000; una manche intera non paga più
    di 500, meno di Time Buzzer (+1800) e Musica (±1000 in una manche). La
    copertura ×0,9/×0,7/×0,67 rende

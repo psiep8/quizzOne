@@ -5,6 +5,7 @@ import {
   AZZARDO_MANCHES,
   AZZARDO_MAX_LOSS_PER_MANCHE,
   AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE,
+  AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT_PER_MANCHE,
   AZZARDO_MAX_LOSS_PER_ROUND,
   AZZARDO_MAX_WIN_PER_MANCHE,
   AZZARDO_MAX_WIN_PER_ROUND,
@@ -17,6 +18,7 @@ import {
   levelForOccurrence,
   lossMultiplierFor,
   maxBetFor,
+  maxLossFor,
   oddsForLevel,
 } from './azzardo-rules';
 
@@ -68,8 +70,14 @@ describe('fiches della manche', () => {
     expect(worst.points).toBe(-500);
   });
 
-  it('con almeno una fiche sulla giusta la perdita si ferma a 450', () => {
+  it('il tetto di perdita scende con le fiche sulla risposta giusta', () => {
     expect(AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE).toBe(450);
+    expect(AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT_PER_MANCHE).toBe(400);
+    expect(maxLossFor(0)).toBe(500);
+    expect(maxLossFor(1)).toBe(450);
+    expect(maxLossFor(2)).toBe(400);
+    expect(maxLossFor(3)).toBe(400);
+    expect(maxLossFor(12)).toBe(400);
 
     // 1 fiche sulla giusta, 11 sulle sbagliate: la fiche giusta salva un
     // gettone, quindi il saldo non arriva mai a −500.
@@ -78,6 +86,14 @@ describe('fiches della manche', () => {
     });
     expect(one).toMatchObject({
       correctChips: 1, win: 0, loss: 450, points: -450,
+    });
+
+    // Due fiche sulla giusta non possono perdere come una sola.
+    const two = chipsBreakdown({
+      chips: [2, 10, 0, 0], answerIndex: 0, level: 2, manche: 0, available: 5000,
+    });
+    expect(two).toMatchObject({
+      correctChips: 2, win: 0, loss: 400, points: -400,
     });
 
     // Una distribuzione con la giusta vuota resta a −500.
@@ -112,7 +128,7 @@ describe('fiches → punti', () => {
     expect(first).toMatchObject({
       totalChips: 5, unplacedChips: 7, stake: 250, correctChips: 3, wrongChips: 9,
       coveredAnswers: 2, coverageMultiplier: 0.9,
-      odds: 2, primaryPenalty: 0, lossPercent: 100, win: 270, loss: 450, points: -180,
+      odds: 2, primaryPenalty: 0, lossPercent: 100, win: 270, loss: 400, points: -130,
     });
 
     // Stessa distribuzione alla terza manche: la perdita scende al 60%.
@@ -139,7 +155,7 @@ describe('fiches → punti', () => {
     const four = chipsBreakdown(input([3, 3, 3, 3], 0, 5000, 2, 0));
     expect(four).toMatchObject({
       coveredAnswers: 4, coverageMultiplier: 2 / 3, primaryPenalty: 0,
-      win: 300, loss: 450, points: -150,
+      win: 300, loss: 400, points: -100,
     });
   });
 
@@ -261,8 +277,8 @@ describe('EV di otto manche', () => {
       { label: 'tutto su una', chips: [12, 0, 0, 0], ev: -1370 },
       { label: 'due risposte 6+6', chips: [6, 6, 0, 0], ev: -420 },
       { label: 'tre risposte 4+4+4', chips: [4, 4, 4, 0], ev: 50 },
-      { label: 'quattro risposte 4+4+2+2', chips: [4, 4, 2, 2], ev: -870 },
-      { label: 'quattro risposte 3+3+3+3', chips: [3, 3, 3, 3], ev: -120 },
+      { label: 'quattro risposte 4+4+2+2', chips: [4, 4, 2, 2], ev: -820 },
+      { label: 'quattro risposte 3+3+3+3', chips: [3, 3, 3, 3], ev: -20 },
       { label: 'parziale 1 fiche', chips: [1, 0, 0, 0], ev: -2790 },
     ];
 

@@ -7,8 +7,8 @@
  * sbagliate perdono `fiches × 50 × perdita della manche` (100%, 80%, 60%, 40%),
  * senza moltiplicatore. Se la giusta non è la puntata più alta, la vincita
  * scende di 100 per ogni fiche di scarto dalla seconda. Vincita e perdita sono
- * tagliate a 500 punti per manche; con almeno una fiche sulla giusta la perdita
- * si ferma a 450, mentre la giusta vuota resta a 500.
+ * tagliate a 500 punti per manche; con una fiche sulla giusta la perdita si
+ * ferma a 450, con due o più a 400, mentre la giusta vuota resta a 500.
  *
  * Le strategie sono: tutto su una risposta, due risposte 6+6, tre risposte
  * 4+4+4 e quattro risposte 3+3+3+3. La risposta giusta è equiprobabile fra le
@@ -28,6 +28,7 @@ export const AZZARDO_PRIMARY_MISS_PENALTY = 100;
 export const AZZARDO_MAX_WIN = 500;
 export const AZZARDO_MAX_LOSS = 500;
 export const AZZARDO_MAX_LOSS_WITH_CORRECT = AZZARDO_MAX_LOSS - AZZARDO_CHIP_VALUE;
+export const AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT = AZZARDO_MAX_LOSS - 2 * AZZARDO_CHIP_VALUE;
 export const DEFAULT_BETS = 10_000;
 export const DEFAULT_SEED = 2026;
 export const DEFAULT_ODDS = 3;
@@ -61,6 +62,12 @@ export function coverageMultiplierFor(covered) {
   return AZZARDO_COVERAGE_MULTIPLIERS[count - 1];
 }
 
+export function maxLossFor(correctChips) {
+  if (correctChips <= 0) return AZZARDO_MAX_LOSS;
+  if (correctChips === 1) return AZZARDO_MAX_LOSS_WITH_CORRECT;
+  return AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT;
+}
+
 /** Una puntata: risposta giusta uniforme e conversione in punti. */
 export function playBet(strategy, random, options = {}) {
   const odds = options.odds ?? DEFAULT_ODDS;
@@ -83,7 +90,7 @@ export function playBet(strategy, random, options = {}) {
     Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * multiplier),
   ) - primaryPenalty);
   const loss = Math.min(
-    correctChips > 0 ? AZZARDO_MAX_LOSS_WITH_CORRECT : AZZARDO_MAX_LOSS,
+    maxLossFor(correctChips),
     Math.round(wrongChips * AZZARDO_CHIP_VALUE * lossMultiplier),
   );
 

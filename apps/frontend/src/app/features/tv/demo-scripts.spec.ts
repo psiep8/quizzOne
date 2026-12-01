@@ -53,6 +53,7 @@ describe('demo scripts', () => {
     expect(text).toContain('non puntate');
     expect(text).toContain('500 punti');
     expect(text).toContain('450');
+    expect(text).toContain('400');
   });
 
   it('has a real example scene in every game and bonus demo', () => {

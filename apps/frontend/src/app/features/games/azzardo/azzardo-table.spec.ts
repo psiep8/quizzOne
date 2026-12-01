@@ -5,10 +5,12 @@ import {
   AZZARDO_CHIP_VALUE,
   AZZARDO_COVERAGE_MULTIPLIERS,
   AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE,
+  AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT_PER_MANCHE,
   AZZARDO_PRIMARY_MISS_PENALTY,
   chipsBreakdown,
   coveredAnswers,
   coverageMultiplierFor,
+  maxLossFor,
 } from './azzardo-rules';
 
 /**
@@ -50,6 +52,7 @@ interface TableSource {
   coverageMultipliers: number[];
   primaryMissPenalty: number;
   maxLossWithCorrect: number;
+  maxLossWithMultipleCorrect: number;
   rows: TableRow[];
 }
 
@@ -106,6 +109,7 @@ describe('tabella Azzardo', () => {
     expect(source.coverageMultipliers).toEqual([...AZZARDO_COVERAGE_MULTIPLIERS]);
     expect(source.primaryMissPenalty).toBe(AZZARDO_PRIMARY_MISS_PENALTY);
     expect(source.maxLossWithCorrect).toBe(AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE);
+    expect(source.maxLossWithMultipleCorrect).toBe(AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT_PER_MANCHE);
 
     const chips = combinations();
     expect(chips).toHaveLength(455);
@@ -123,10 +127,11 @@ describe('tabella Azzardo', () => {
       row.outcomes.forEach((outcome, answerIndex) => {
         const correctChips = distribution[answerIndex];
         if (correctChips > 0) {
-          expect(outcome.loss, `riga ${index + 1}, risposta ${answerIndex + 1}: niente −500 con fiche giuste`)
-            .toBeLessThanOrEqual(AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE);
+          const cap = maxLossFor(correctChips);
+          expect(outcome.loss, `riga ${index + 1}, risposta ${answerIndex + 1}: malus oltre il tetto`)
+            .toBeLessThanOrEqual(cap);
           expect(outcome.points, `riga ${index + 1}, risposta ${answerIndex + 1}: saldo minimo con fiche giuste`)
-            .toBeGreaterThanOrEqual(-AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE);
+            .toBeGreaterThanOrEqual(-cap);
         } else {
           expect(outcome.loss, `riga ${index + 1}, risposta ${answerIndex + 1}: giusta vuota`)
             .toBe(500);

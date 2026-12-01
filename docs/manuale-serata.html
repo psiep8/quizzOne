@@ -161,13 +161,28 @@
   @media print{
     body{background:#fff}
     .screen-hint{display:none}
-    .page{width:auto;min-height:0;margin:0;padding:0;border:0;box-shadow:none;overflow:visible;page-break-after:always}
+    .page{width:auto;min-height:277mm;margin:0;padding:0;border:0;box-shadow:none;overflow:visible;page-break-after:always}
     .page:last-child{page-break-after:auto}
-    .footer,.cover-foot{position:static}
+    .roles-page .flow > div{min-height:17.5mm;padding:1.8mm 2.2mm}
+    .roles-page .role{padding:2.2mm 2.6mm}
+    .games-first .game-grid{gap:1.2mm}
+    .games-first .game-card{padding:1.1mm 2.2mm}
+    .games-first .game-card h3{font-size:11pt}
+    .games-first .game-top{padding-bottom:.7mm;margin-bottom:.7mm}
+    .games-first .game-card p{font-size:7.3pt;line-height:1.18}
+    .games-first .game-card li{font-size:7.2pt;line-height:1.16}
+    .games-first .game-card .where{font-size:6.4pt;line-height:1.18;margin-bottom:.8mm}
+    .games-first .game-card .scoreline{font-size:6.9pt;line-height:1.16}
+    .games-first .game-card .mini-table{font-size:6.35pt;line-height:1.12}
+    .games-first .game-card .mini-table td,.games-first .game-card .mini-table th{padding:.62mm .65mm}
+    .games-first .game-card .example{font-size:6.9pt;line-height:1.18;padding:1.2mm 2mm;margin-top:.9mm}
+    .cover-foot{position:static}
+    .footer{position:absolute;left:0;right:0;bottom:0}
     .page:last-child .bonus-card p{font-size:7.8pt;line-height:1.22}
     .page:last-child .note.warn{margin-top:1.2mm;padding:1.4mm 2.4mm;font-size:7.6pt;line-height:1.22}
-    .page:last-child .score-table{width:190mm;font-size:6.7pt;line-height:1.15}
-    .page:last-child .score-table td{padding:.75mm .8mm}
+    .page:last-child .score-table{width:190mm;font-size:7.35pt;line-height:1.28}
+    .page:last-child .score-table th{padding:1.35mm .9mm}
+    .page:last-child .score-table td{padding:1.15mm .9mm}
     .page:last-child .score-table tr{break-inside:avoid}
     .page:last-child .closing{margin-top:1.2mm;padding-top:1.2mm}
     .page:last-child .closing p{font-size:7.7pt;line-height:1.22}
@@ -226,8 +241,8 @@
 </section>
 
 <!-- 02 RUOLI E FLUSSO -->
-<section class="page tight">
-  <div class="topline"><span><b class="tag">01</b> / La macchina della serata</span><span class="folio">02 / 07</span></div>
+<section class="page tight roles-page">
+  <div class="topline"><span><b class="tag">01</b> / La macchina della serata</span><span class="folio">02 / 08</span></div>
   <h2>CHI FA COSA</h2>
   <p class="lede" style="font-size:9.4pt;margin-bottom:2.5mm">Quattro ruoli, quattro compiti. Se un ruolo esce dal suo, la serata perde tempo.</p>
 
@@ -300,22 +315,12 @@
     </div>
   </div>
 
-  <div class="note" style="margin-top:2.6mm">
-    <span class="note-title">Suoni della serata</span>
-    La TV suona gettoni e applauso sulle risposte corrette, “uuuh” sugli errori, rullo prima delle rivelazioni e sirena sulla Bomba.
-  </div>
-
-  <div class="note warn" style="margin-top:2.6mm">
-    <span class="note-title">Imprevisti: cosa fare</span>
-    <b>Telefono offline:</b> si riconnette da solo e riprende domanda e tempo. <b>TV ferma:</b> ricarica /tv, il progresso è salvato. <b>Backend riavviato:</b> riprende dall'ultimo stato. <b>Risposta doppia:</b> vale la prima. <b>Admin muto:</b> controlla “Dispositivi online”.
-  </div>
-
-  <div class="footer"><span>quizzOne · Manuale della serata</span><span>La macchina della serata · 02/07</span></div>
+  <div class="footer"><span>quizzOne · Manuale della serata</span><span>La macchina della serata · 02/08</span></div>
 </section>
 
 <!-- 03 SCALETTA -->
 <section class="page">
-  <div class="topline"><span><b class="tag">02</b> / La scaletta</span><span class="folio">03 / 07</span></div>
+  <div class="topline"><span><b class="tag">02</b> / La scaletta</span><span class="folio">03 / 08</span></div>
   <h2>40 ROUND,<br>CINQUE ATTI</h2>
   <p class="lede" style="font-size:9.4pt;margin-bottom:3mm">L'ordine è fisso. Ogni atto ha otto round; dopo ognuno dei cinque atti c'è un bonus diverso, poi la classifica. Mai due giochi in tempo reale di fila.</p>
 
@@ -433,12 +438,18 @@
     Quiz 3×15 s · Indovina chi 3×45 s · Musica 4×30 s · Timeline 45 s · Ruota 75 s · Time Buzzer 3×20 s · Bomba 30 s lettura + 20 s per turno · Speed Rush 90 s · Tennis Battle a punti · Azzardo 8 manche (30 s puntata + 7 s reveal) · Ultima spiaggia 5 apparizioni (12 s livello + 20 s domanda + 5 s reveal) · Arena 130 s.
   </div>
 
-  <div class="footer"><span>quizzOne · Manuale della serata</span><span>La scaletta · 03/07</span></div>
+  <div class="note warn" style="margin-top:2.2mm">
+    <span class="note-title">Suoni e imprevisti</span>
+    <b>Suoni.</b> La TV suona gettoni e applauso sulle risposte corrette, “uuuh” sugli errori, rullo prima delle rivelazioni e sirena sulla Bomba.
+    <b>Telefono offline:</b> si riconnette da solo e riprende domanda e tempo. <b>TV ferma:</b> ricarica /tv, il progresso è salvato. <b>Backend riavviato:</b> riprende dall'ultimo stato. <b>Risposta doppia:</b> vale la prima. <b>Admin muto:</b> controlla “Dispositivi online”.
+  </div>
+
+  <div class="footer"><span>quizzOne · Manuale della serata</span><span>La scaletta · 03/08</span></div>
 </section>
 
 <!-- 04 GIOCHI 1 -->
-<section class="page tight">
-  <div class="topline"><span><b class="tag">03</b> / I giochi · parte prima</span><span class="folio">04 / 07</span></div>
+<section class="page tight games-first">
+  <div class="topline"><span><b class="tag">03</b> / I giochi · parte prima</span><span class="folio">04 / 08</span></div>
   <h2>LA TV CHIEDE,<br>IL TELEFONO RISPONDE</h2>
   <p class="lede" style="font-size:9.4pt;margin-bottom:2.8mm">Cinque giochi a risposta secca. Per ognuno: cosa vede il tavolo, cosa deve fare, quanto vale e con quale formula.</p>
 
@@ -492,12 +503,7 @@
         <div>
           <p><b>Otto carte a ogni round</b> da mettere in ordine cronologico. <b>Non si contano le coppie: conta se ogni evento è nella posizione esatta.</b> Se un evento è al posto giusto vale 1; se è spostato vale 0, anche se è vicino.</p>
           <p><b>Categorie.</b> La TV sorteggia solo tra le categorie abilitate alla Timeline.</p>
-          <p>Punti per <b>posti giusti</b> su otto:</p>
-          <ul>
-            <li>8 → <b>+400</b>, 7 → <b>+300</b>, 6 → <b>+200</b>, 5 → <b>+100</b>.</li>
-            <li>4 → <b>0</b>, 3 → <b>−50</b>, 2 → <b>−100</b>, 1 o 0 → <b>−200</b>.</li>
-            <li>Nessuna risposta: <b>0</b>. Massimo <b>+400</b>, minimo <b>−200</b>.</li>
-          </ul>
+          <p>Punti per <b>posti giusti</b> su otto: la tabella a destra riporta la scala completa. Nessuna risposta vale <b>0</b>; massimo <b>+400</b>, minimo <b>−200</b>.</p>
         </div>
         <div>
           <table class="mini-table">
@@ -530,12 +536,12 @@
     </article>
   </div>
 
-  <div class="footer"><span>quizzOne · Manuale della serata</span><span>I giochi · 04/07</span></div>
+  <div class="footer"><span>quizzOne · Manuale della serata</span><span>I giochi · 04/08</span></div>
 </section>
 
 <!-- 05 GIOCHI 2 -->
 <section class="page">
-  <div class="topline"><span><b class="tag">04</b> / I giochi · parte seconda</span><span class="folio">05 / 07</span></div>
+  <div class="topline"><span><b class="tag">04</b> / I giochi · parte seconda</span><span class="folio">05 / 08</span></div>
   <h2>TEMPO, NERVI<br>E MEMORIA</h2>
   <p class="lede" style="font-size:9.4pt;margin-bottom:2.8mm">Quattro giochi che si giocano sul tempo e sulla continuità: qui il punteggio di un round dipende anche da quello che è successo prima.</p>
 
@@ -599,12 +605,12 @@
 
   </div>
 
-  <div class="footer"><span>quizzOne · Manuale della serata</span><span>I giochi · 05/07</span></div>
+  <div class="footer"><span>quizzOne · Manuale della serata</span><span>I giochi · 05/08</span></div>
 </section>
 
 <!-- 06 GIOCHI 3 -->
 <section class="page tight">
-  <div class="topline"><span><b class="tag">05</b> / I giochi · parte terza</span><span class="folio">06 / 07</span></div>
+  <div class="topline"><span><b class="tag">05</b> / I giochi · parte terza</span><span class="folio">06 / 08</span></div>
   <h2>RISCHIO, SFIDE<br>E SOPRAVVIVENZA</h2>
   <p class="lede" style="font-size:9.4pt;margin-bottom:2.8mm">Quattro giochi con regole articolate. Azzardo e Ultima spiaggia si spiegano per intero: chi conduce deve saper dire quanto si punta, quanto si perde e come si consuma un livello.</p>
 
@@ -620,10 +626,10 @@
         <div>
           <p><b>Pagamento.</b> Al reveal la TV mostra il valore esatto. Fiche sull'opzione giusta: <b>50 × quota × copertura</b> (1 risposta ×1,0 · 2 ×0,9 · 3 ×0,7 · 4 ×0,67); se la giusta non è la puntata più alta, la vincita scende di <b>100 per fiche di scarto</b> dalla seconda. Fiche sbagliate: <b>50 × fiche × 100%, 80%, 60%, 40%</b> in ogni giro, senza moltiplicatore.</p>
           <p><b>Quote.</b> Dipendono dal livello dell'occorrenza: <b>×2 facile</b>, <b>×3 media</b>, <b>×4 difficile</b>. In serata l'Azzardo esce al round 9 (×2) e al 25 (×3).</p>
-          <p><b>Tetto.</b> Il calcolo si taglia ai tetti: <b>+500 e −500 a manche</b>; con almeno una fiche sulla risposta giusta la perdita si ferma a <b>−450</b>. Il round si ferma a <b>+4000 e −4000</b>. La perdita non porta mai la classifica sotto zero: si paga al massimo quanto si possiede.</p>
+          <p><b>Tetto.</b> Il calcolo si taglia ai tetti: <b>+500 e −500 a manche</b>; con una fiche sulla risposta giusta la perdita si ferma a <b>−450</b>, con due o più a <b>−400</b>. Il round si ferma a <b>+4000 e −4000</b>. La perdita non porta mai la classifica sotto zero: si paga al massimo quanto si possiede.</p>
         </div>
       </div>
-      <div class="scoreline">Fiche giuste <b>50 × quota × copertura</b> (×2/×3/×4; 1/0,9/0,7/0,67) · Primaria sbagliata <b>−100 per fiche di scarto</b> · Sbagliate <b>−100% / 80% / 60% / 40% in ogni giro</b> · Non puntate <b>perse</b> · Tetti <b>+500/−500</b> a manche (<b>−450</b> con fiche giusta), <b>+4000/−4000</b> nel round</div>
+      <div class="scoreline">Fiche giuste <b>50 × quota × copertura</b> (×2/×3/×4; 1/0,9/0,7/0,67) · Primaria sbagliata <b>−100 per fiche di scarto</b> · Sbagliate <b>−100% / 80% / 60% / 40% in ogni giro</b> · Non puntate <b>perse</b> · Tetti <b>+500/−500</b> a manche (<b>−450</b> con una fiche, <b>−400</b> con due o più), <b>+4000/−4000</b> nel round</div>
     </article>
 
     <article class="game-card wide">
@@ -669,12 +675,12 @@
 
   </div>
 
-  <div class="footer"><span>quizzOne · Manuale della serata</span><span>I giochi · 06/07</span></div>
+  <div class="footer"><span>quizzOne · Manuale della serata</span><span>I giochi · 06/08</span></div>
 </section>
 
 <!-- 07 BONUS E PUNTEGGI -->
 <section class="page">
-  <div class="topline"><span><b class="tag">06</b> / Bonus e punteggi</span><span class="folio">07 / 07</span></div>
+  <div class="topline"><span><b class="tag">06</b> / Bonus e punteggi</span><span class="folio">07 / 08</span></div>
   <h2>CINQUE BONUS,<br>UNA TABELLA UNICA</h2>
   <p class="lede" style="font-size:9.2pt;margin-bottom:2.4mm">I bonus non sono round: non spostano il contatore 1–40. Ogni atto ne ospita uno in un round interno (2, 3, 5, 6 o 7) scelto dal seme della serata; i punti del Casino entrano in classifica una volta sola, alla chiusura, e la scaletta riparte dal round successivo. Blackjack e Cavallo assegnano solo il premio gestito da barista e presentatore, non punti.</p>
   <div class="grid-2">
@@ -686,7 +692,14 @@
   </div>
   <div class="note warn" style="margin-top:2mm;padding:1.8mm 2.6mm"><span class="note-title">Punti e chiusura</span> I punti del bonus vengono accreditati <b>una sola volta</b> alla chiusura. I premi di Blackjack e Cavallo li consegnano barista e presentatore e non entrano in classifica. Dopo il round 40 la TV mostra la <b>classifica finale aggiornata</b>, con i punti dei bonus già dentro.</div>
 
-  <h3 style="font-size:10.8pt;margin:2.4mm 0 1.5mm">PUNTEGGI UFFICIALI IN UNA TAVOLA</h3>
+  <div class="footer"><span>quizzOne · Manuale della serata</span><span>Bonus e punteggi · 07/08</span></div>
+</section>
+
+<!-- 08 TABELLA PUNTEGGI -->
+<section class="page">
+  <div class="topline"><span><b class="tag">06</b> / Bonus e punteggi</span><span class="folio">08 / 08</span></div>
+  <h2>PUNTEGGI UFFICIALI<br>IN UNA TAVOLA</h2>
+  <p class="lede" style="font-size:9.2pt;margin-bottom:2.4mm">La tavola completa dei giochi e dei bonus: risposta corretta, errore o mancata, note di regia. I tetti dell'Azzardo sono 500 in vincita e 500/450/400 in perdita a manche, con il round fermo a +4000/−4000.</p>
   <table class="score-table">
     <thead><tr><th style="width:19%">Gioco</th><th style="width:33%">Risposta corretta</th><th style="width:23%">Errore / mancata</th><th style="width:25%">Note</th></tr></thead>
     <tbody>
@@ -702,7 +715,7 @@
       <tr><td>BLACKJACK (bonus)</td><td>Premio del bar</td><td>Nessun punto</td><td>Premio e consegna li gestiscono barista e presentatore; il banco si ferma a 17.</td></tr>
       <tr><td>CASINO 5 MANCHE (bonus)</td><td>+100 / +200 / +100 / +100 / +1000 per manche</td><td>0 se la casella non esce</td><td>Cinque manche, una girata ciascuna, scelta in 10 s; massimo +1500; sullo zero il banco incassa.</td></tr>
       <tr><td>CASINO NUMERO SECCO (bonus)</td><td>+1000 una volta sola</td><td>0 se il numero non esce</td><td>Numero 0–36 scelto una volta e tenuto per tre girate; nessuna penalità.</td></tr>
-      <tr><td>AZZARDO</td><td>50 × quota × copertura (×2/×3/×4; 1/0,9/0,7/0,67), −100 per fiche di scarto sulla primaria</td><td>50 × fiche × 100/80/60/40%; max −450 con una fiche giusta, −500 se la giusta è vuota</td><td>8 manche: due giri CELEBRITÀ, CANZONI, PAESI, STORIA; tetti +500/−500 a manche (−450 con fiche giusta), +4000/−4000 nel round.</td></tr>
+      <tr><td>AZZARDO</td><td>50 × quota × copertura (×2/×3/×4; 1/0,9/0,7/0,67), −100 per fiche di scarto sulla primaria</td><td>50 × fiche × 100/80/60/40%; max −500 se la giusta è vuota, −450 con una fiche, −400 con due o più</td><td>8 manche: due giri CELEBRITÀ, CANZONI, PAESI, STORIA; tetti +500/−500 a manche (−450 con una fiche, −400 con due o più), +4000/−4000 nel round.</td></tr>
       <tr><td>ULTIMA SPIAGGIA</td><td>+livello scelto (100–500)</td><td>−metà del livello (−50…−250)</td><td>5 apparizioni, una manche ciascuna; ogni livello una volta per squadra.</td></tr>
       <tr><td>TENNIS BATTLE</td><td>+500 vincitore; 0 perdente</td><td>Punto all'avversario</td><td>Punteggio 15/30/40; killer point diretto sul 40-40.</td></tr>
       <tr><td>ARENA</td><td>+10 a risposta; +1000 / +500 piazzamento</td><td>−10; −300 metà bassa</td><td>130 s; cerchio più stretto dopo 20 s.</td></tr>
@@ -714,7 +727,7 @@
     <p><b>Prima di spegnere.</b> Controlla che l'ultimo bonus sia chiuso e che la classifica finale includa i suoi punti; salva una foto del podio, poi si può chiudere.</p>
   </div>
 
-  <div class="footer"><span>quizzOne · Manuale della serata</span><span>Bonus e punteggi · 07/07</span></div>
+  <div class="footer"><span>quizzOne · Manuale della serata</span><span>Bonus e punteggi · 08/08</span></div>
 </section>
 
 </body>

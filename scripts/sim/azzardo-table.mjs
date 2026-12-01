@@ -20,6 +20,7 @@ import {
   AZZARDO_COVERAGE_MULTIPLIERS,
   AZZARDO_MAX_LOSS_PER_MANCHE,
   AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE,
+  AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT_PER_MANCHE,
   AZZARDO_MAX_LOSS_PER_ROUND,
   AZZARDO_MAX_WIN_PER_MANCHE,
   AZZARDO_MAX_WIN_PER_ROUND,
@@ -197,7 +198,7 @@ function html(rows) {
     Qui ci sono tutte le distribuzioni possibili e i punti reali di ogni esito, calcolati
     dalle stesse regole del gioco.</p>
     <div class="formula">vincita = max(0, min(500, fiches giuste × 50 × quota × copertura) − primaria sbagliata)<br>
-    tetto perdita = 450 se la giusta ha almeno una fiche, 500 se è vuota<br>
+    tetto perdita = 500 se è vuota, 450 con una fiche, 400 con due o più<br>
     perdita = min(tetto perdita, fiches sbagliate × 50 × 100/80/60/40%)<br>
     saldo = vincita − perdita</div>
     <div class="cols">
@@ -208,8 +209,8 @@ function html(rows) {
         <p>La tabella usa il <b>livello 2 (quota ×3)</b> e la <b>prima manche (perdita 100%)</b>.
         Le altre quote e le manche 80/60/40% si ricalcolano con la formula qui sopra.</p>
         <p><b>Perdita:</b> se la risposta giusta ha <b>zero fiches</b>, il tetto è 500;
-        se ne ha <b>almeno una</b>, il tetto scende a 450. Per questo −500 compare
-        solo quando la giusta resta vuota.</p>
+        con <b>una fiche</b> scende a 450, con <b>due o più</b> a 400. Per questo −500
+        compare solo quando la giusta resta vuota.</p>
         <p><b>Copertura:</b> 1 risposta ×${multiplierLabel(AZZARDO_COVERAGE_MULTIPLIERS[0])}
         · 2 ×${multiplierLabel(AZZARDO_COVERAGE_MULTIPLIERS[1])}
         · 3 ×${multiplierLabel(AZZARDO_COVERAGE_MULTIPLIERS[2])}
@@ -225,7 +226,8 @@ function html(rows) {
           <tr><td>6-6-0-0</td><td>giusta: +500 / −300 = +200<br>sbagliata: 0 / −500 = −500</td></tr>
           <tr><td>4-4-4-0</td><td>giusta su una 4: +420 / −400 = +20</td></tr>
           <tr><td>4-4-2-2</td><td>giusta su una 4: +400 / −400 = 0</td></tr>
-          <tr><td>3-3-3-3</td><td>giusta su una 3: +300 / −450 = −150</td></tr>
+          <tr><td>3-3-3-3</td><td>giusta su una 3: +300 / −400 = −100</td></tr>
+          <tr><td>3-2-6-1</td><td>giusta sulla 3: 0 / −400 = −400<br>giusta sulla 1: 0 / −450 = −450</td></tr>
           <tr><td>4-5-2-1</td><td>giusta sulla 4: +300 / −400 = −100</td></tr>
           <tr><td>4-5-3-0</td><td>giusta sulla 4: +320 / −400 = −80</td></tr>
           <tr><td>0-1-11-0</td><td>giusta sulla 1: 0 / −450 = −450<br>giusta sulla 0: 0 / −500 = −500</td></tr>
@@ -234,7 +236,8 @@ function html(rows) {
         tutte e ${AZZARDO_CHIPS} le fiches. Se la perdita supera i punti posseduti, si paga
         solo quello che si ha; la tabella assume almeno ${AZZARDO_MAX_LOSS_PER_MANCHE} punti.</p>
         <p class="small">Tetti: +${AZZARDO_MAX_WIN_PER_MANCHE} / −${AZZARDO_MAX_LOSS_PER_MANCHE}
-        a manche, ma −${AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE} se la giusta ha almeno una fiche;
+        a manche, ma −${AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE} con una fiche sulla giusta
+        e −${AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT_PER_MANCHE} con due o più;
         +${AZZARDO_MAX_WIN_PER_ROUND} / −${AZZARDO_MAX_LOSS_PER_ROUND} nel round.</p>
       </div>
     </div>
@@ -298,6 +301,7 @@ const source = {
   coverageMultipliers: [...AZZARDO_COVERAGE_MULTIPLIERS],
   primaryMissPenalty: AZZARDO_PRIMARY_MISS_PENALTY,
   maxLossWithCorrect: AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE,
+  maxLossWithMultipleCorrect: AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT_PER_MANCHE,
   rows,
 };
 
