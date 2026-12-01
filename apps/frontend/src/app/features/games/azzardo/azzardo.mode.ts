@@ -98,10 +98,11 @@ export const AZZARDO_ROUND_SECONDS =
  * dodici fiches da cinquanta punti da distribuire sulle quattro opzioni
  * numeriche, tutte da puntare: quelle lasciate sul banco si perdono. Vincere
  * paga fiches × 50 × quota, moltiplicato per la copertura (1 risposta ×1,0,
- * 2 ×0,2, 3 ×0,1, 4 ×0,05); sbagliare costa fiches × 50 × la perdita della
- * manche (100%, 80%, 60%, 40% in ogni giro), senza moltiplicatore. La
- * classifica non scende mai sotto zero per le puntate: la perdita è tagliata
- * sui punti posseduti.
+ * 2 ×0,9, 3 ×0,7, 4 ×0,67); se la giusta non è la puntata più alta, la
+ * vincita scende di 100 per fiche di scarto dalla seconda; sbagliare costa
+ * fiches × 50 × la perdita della manche (100%, 80%, 60%, 40% in ogni giro),
+ * senza moltiplicatore. La classifica non scende mai sotto zero per le
+ * puntate: la perdita è tagliata sui punti posseduti.
  */
 export class AzzardoMode extends GameModeBase {
   readonly type: GameModeType = 'AZZARDO';

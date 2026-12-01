@@ -49,7 +49,7 @@ describe('demo scripts', () => {
 
     expect(text).toContain('dodici fiches');
     expect(text).toContain('tutte puntate');
-    expect(text).toContain('×0,05');
+    expect(text).toContain('×0,67');
     expect(text).toContain('non puntate');
     expect(text).toContain('500 punti');
   });

@@ -2329,12 +2329,12 @@ describe('RemoteComponent', () => {
     expect(component.azzardoCoverage()).toBe(1);
     expect(component.azzardoCoverageLabel()).toBe('1,0');
 
-    // Quattro risposte coperte: la vincita scende a ×0,05.
+    // Quattro risposte coperte: la vincita scende a ×0,67.
     component.azzardoChips.set([3, 3, 3, 3]);
     expect(component.azzardoMaxChips()).toBe(12);
     expect(component.azzardoChipsLeft()).toBe(0);
     expect(component.azzardoCoverage()).toBe(4);
-    expect(component.azzardoCoverageLabel()).toBe('0,05');
+    expect(component.azzardoCoverageLabel()).toBe('0,67');
     expect(component.azzardoCoverageWarning)
       .toBe('Scegli almeno una risposta su cui puntare di più.');
 

@@ -2178,7 +2178,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   /** Moltiplicatore della copertura, già formattato con la virgola. */
   azzardoCoverageLabel(): string {
     const multiplier = coverageMultiplierFor(this.azzardoCoverage());
-    return multiplier === 1 ? '1,0' : String(multiplier).replace('.', ',');
+    return multiplier === 1 ? '1,0' : Number(multiplier.toFixed(2)).toString().replace('.', ',');
   }
 
   readonly azzardoCoverageWarning = AZZARDO_COVERAGE_HINT;

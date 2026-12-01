@@ -3,9 +3,11 @@
  *
  * Dodici fiches da cinquanta punti vanno puntate tutte; quelle lasciate sul
  * banco si perdono. La risposta giusta paga `fiches × 50 × quota`, moltiplicato
- * per la copertura: 1 risposta ×1,0, 2 ×0,2, 3 ×0,1, 4 ×0,05. Le fiches
+ * per la copertura: 1 risposta ×1,0, 2 ×0,9, 3 ×0,7, 4 ×2/3. Le fiches
  * sbagliate perdono `fiches × 50 × perdita della manche` (100%, 80%, 60%, 40%),
- * senza moltiplicatore. Vincita e perdita sono tagliate a 500 punti per manche.
+ * senza moltiplicatore. Se la giusta non è la puntata più alta, la vincita
+ * scende di 100 per ogni fiche di scarto dalla seconda. Vincita e perdita sono
+ * tagliate a 500 punti per manche.
  *
  * Le strategie sono: tutto su una risposta, due risposte 6+6, tre risposte
  * 4+4+4 e quattro risposte 3+3+3+3. La risposta giusta è equiprobabile fra le
@@ -20,7 +22,8 @@ import { pathToFileURL } from 'node:url';
 
 export const AZZARDO_CHIPS = 12;
 export const AZZARDO_CHIP_VALUE = 50;
-export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.2, 0.1, 0.05];
+export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.9, 0.7, 2 / 3];
+export const AZZARDO_PRIMARY_MISS_PENALTY = 100;
 export const AZZARDO_MAX_WIN = 500;
 export const AZZARDO_MAX_LOSS = 500;
 export const DEFAULT_BETS = 10_000;
@@ -68,10 +71,15 @@ export function playBet(strategy, random, options = {}) {
   const wrongChips = Math.max(0, AZZARDO_CHIPS - correctChips);
   const covered = coveredAnswers(chips);
   const multiplier = coverageMultiplierFor(covered);
-  const win = Math.min(
+  const secondChips = chips.reduce(
+    (max, value, index) => index === answerIndex ? max : Math.max(max, value),
+    0,
+  );
+  const primaryPenalty = Math.max(0, secondChips - correctChips) * AZZARDO_PRIMARY_MISS_PENALTY;
+  const win = Math.max(0, Math.min(
     AZZARDO_MAX_WIN,
     Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * multiplier),
-  );
+  ) - primaryPenalty);
   const loss = Math.min(
     AZZARDO_MAX_LOSS,
     Math.round(wrongChips * AZZARDO_CHIP_VALUE * lossMultiplier),
@@ -81,6 +89,7 @@ export function playBet(strategy, random, options = {}) {
     answerIndex,
     covered,
     multiplier,
+    primaryPenalty,
     win,
     loss,
     points: win - loss,

@@ -38,10 +38,10 @@ describe('manual content', () => {
 
     expect(text).toContain('12 fiches');
     expect(text).toContain('tutte');
-    expect(text).toContain('×0,05');
+    expect(text).toContain('×0,67');
     expect(text).toContain('non puntate');
     expect(text).toContain('500 punti');
-    expect(text).toContain('6+6');
+    expect(text).toContain('4+4+4');
   });
 
   it('writes the real numbers in the generated general sections', () => {

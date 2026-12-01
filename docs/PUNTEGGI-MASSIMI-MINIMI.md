@@ -61,15 +61,18 @@ Note alle celle:
 - **Azzardo, +4000 / −3160:** otto manche, due giri da quattro categorie. Dodici
   fiches da 50 per manche, tutte da puntare; le non puntate si perdono e chi non
   punta paga fino a 500. La vincita è `50 × fiche giuste × quota × copertura`
-  (1 risposta ×1,0 · 2 ×0,2 · 3 ×0,1 · 4 ×0,05), con tetto di 500 a manche; la
-  perdita è `50 × fiche sbagliate × 100/80/60/40%`, senza copertura, con tetto di
+  (1 risposta ×1,0 · 2 ×0,9 · 3 ×0,7 · 4 ×0,67), con tetto di 500 a manche; se
+  la giusta non è la puntata più alta, la vincita scende di 100 per fiche di
+  scarto dalla seconda. La perdita è `50 × fiche sbagliate × 100/80/60/40%`,
+  senza copertura, con tetto di
   500 a manche e con la scala che riparte a ogni giro. Il round si ferma a +4000
   e −4000, ma con dodici fiches il minimo effettivo di chi punta è **−3160**:
   in ogni giro si perdono al massimo 500 + 480 + 360 + 240 = 1580. Chi non punta
   paga 500 per manche, quindi il minimo assoluto resta **−4000**. Le perdite non
   portano mai la classifica sotto i punti posseduti. La tabella con tutte le
-  **455 distribuzioni** e i punti di ogni esito è in
-  [`TABELLA-AZZARDO.md`](TABELLA-AZZARDO.md).
+  **455 distribuzioni** e i punti di ogni esito è nel PDF
+  [`TABELLA-AZZARDO.pdf`](TABELLA-AZZARDO.pdf); il suo sorgente JSON è confrontato
+  con le regole dal test `azzardo-table.spec.ts`.
 - **Musica, +1000 / −250 per round:** un round sono **cinque manche**, un brano per manca, tutte sullo
   stesso tema. Il primo ascolto vale **+200**, il secondo **+100**, chi non prenota prende 0.
   Sbagliare al primo ascolto vale **0** (blocca solo quell'ascolto), sbagliare al secondo costa **−50**:
@@ -147,7 +150,7 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
 2. **Azzardo: +4000 / −4000 per round.** Otto manche in due giri, tetti di 500
    e 500 a manche, round a +4000 e −4000. Con due occorrenze il tetto teorico
    scende a +8000; una manche intera non paga più di 500, meno di Time Buzzer
-   (+1800) e Musica (±1000 in una manche). La copertura ×0,2/×0,1/×0,05 rende
+   (+1800) e Musica (±1000 in una manche). La copertura ×0,9/×0,7/×0,67 rende
    conveniente concentrare le fiches: chi si difende perde più di chi rischia.
 3. **Time Buzzer: +1800 / −600.** Escursione 2400 per round: 4,5× il massimo di
    Timeline e 3× il suo minimo. È già segnalato nel §6 della specifica.

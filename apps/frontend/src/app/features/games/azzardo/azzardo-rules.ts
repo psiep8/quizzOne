@@ -5,10 +5,12 @@
  * molto vicine. Ogni manche dà dodici fiches da cinquanta punti: vanno puntate
  * tutte, quelle lasciate sul banco si perdono e non tornano nella manche dopo.
  * La vincita è fiches giuste × 50 × quota, moltiplicata per la copertura:
- * una risposta ×1,0, due ×0,2, tre ×0,1, quattro ×0,05. La perdita non cambia
+ * una risposta ×1,0, due ×0,9, tre ×0,7, quattro ×2/3. La perdita non cambia
  * con la copertura e scende lungo ogni giro: 100%, 80%, 60%, 40%. Le fiches
  * lasciate sul banco sono perse: entrano nella perdita come le sbagliate.
- * Nessun esito porta la classifica sotto zero.
+ * Se la risposta giusta non è la puntata più alta, la vincita scende di 100
+ * punti per ogni fiche di scarto dalla seconda: è il costo della primaria
+ * sbagliata. Nessun esito porta la classifica sotto zero.
  */
 
 export type AzzardoLevel = 1 | 2 | 3;
@@ -23,14 +25,21 @@ export const AZZARDO_CHIP_VALUE = 50;
 /**
  * Più risposte si coprono, meno paga quella giusta. Il moltiplicatore si
  * applica alle sole vincite: le fiches sbagliate perdono sempre come prima.
- * La copertura è volutamente severa: chi si difende spalmando le fiches non
- * può incassare quanto chi concentra la puntata.
+ * I valori sono meno punitivi di prima, così le fiches messe sulla risposta
+ * giusta contano davvero; la difesa resta sotto zero perché paga tutte le
+ * fiches sbagliate e, se copre quattro risposte, incassa solo ×2/3.
  */
-export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.2, 0.1, 0.05] as const;
+export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.9, 0.7, 2 / 3] as const;
 export const AZZARDO_COVERAGE_HINT = 'Scegli almeno una risposta su cui puntare di più.';
 
 /** Tetto di vincita di una manche, quota e copertura comprese. */
 export const AZZARDO_MAX_WIN_PER_MANCHE = 500;
+
+/**
+ * Costo della primaria sbagliata: 100 punti di vincita in meno per ogni fiche
+ * con cui la risposta giusta resta sotto la seconda puntata più alta.
+ */
+export const AZZARDO_PRIMARY_MISS_PENALTY = 100;
 
 /** Tetto di perdita di una manche. */
 export const AZZARDO_MAX_LOSS_PER_MANCHE = 500;
@@ -48,7 +57,7 @@ export function coveredAnswers(chips: number[]): number {
     .length;
 }
 
-/** Moltiplicatore della copertura: 1 risposta ×1,0, 2 ×0,2, 3 ×0,1, 4 ×0,05. */
+/** Moltiplicatore della copertura: 1 risposta ×1,0, 2 ×0,9, 3 ×0,7, 4 ×2/3. */
 export function coverageMultiplierFor(covered: number): number {
   const count = Math.max(1, Math.min(
     AZZARDO_COVERAGE_MULTIPLIERS.length,
@@ -127,9 +136,11 @@ export interface AzzardoChipsBreakdown {
   wrongChips: number;
   /** Quante risposte hanno almeno una fiche. */
   coveredAnswers: number;
-  /** Moltiplicatore sulle vincite: 1, 0,2, 0,1 o 0,05. */
+  /** Moltiplicatore sulle vincite: 1, 0,9, 0,7 o 2/3. */
   coverageMultiplier: number;
   odds: number;
+  /** Punti tolti perché la giusta non è la puntata più alta. */
+  primaryPenalty: number;
   /** Perdita della manche in percentuale (100, 80, 60, 40). */
   lossPercent: number;
   /** Punti incassati dalle fiches sull'opzione giusta. */
@@ -145,11 +156,13 @@ export interface AzzardoChipsBreakdown {
  *
  * Le fiches sull'opzione giusta pagano `fiche × 50 × quota` (quota del
  * livello: ×2 facile, ×3 media, ×4 difficile), moltiplicata per la copertura
- * (1 risposta ×1,0, 2 ×0,2, 3 ×0,1, 4 ×0,05); le fiches sulle opzioni
+ * (1 risposta ×1,0, 2 ×0,9, 3 ×0,7, 4 ×2/3); le fiches sulle opzioni
  * sbagliate perdono `fiche × 50 × percentuale di manche` (100%, 80%, 60%,
  * 40%) senza moltiplicatore. Anche le fiches lasciate sul banco sono perse:
- * entrano nella perdita come le sbagliate. La perdita non porta mai la
- * classifica sotto zero. Entrambi i lati sono tagliati a ±500 per manche.
+ * entrano nella perdita come le sbagliate. Se la giusta non è la puntata più
+ * alta, la vincita scende di 100 per ogni fiche di scarto dalla seconda. La
+ * perdita non porta mai la classifica sotto zero. Entrambi i lati sono
+ * tagliati a ±500 per manche.
  */
 export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown {
   const chips = (Array.isArray(input.chips) ? input.chips : [])
@@ -163,7 +176,7 @@ export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown 
   if (totalChips <= 0) {
     return {
       chips, totalChips: 0, unplacedChips: 0, stake: 0, correctChips: 0, wrongChips: 0,
-      coveredAnswers: 0, coverageMultiplier: 1, odds, lossPercent,
+      coveredAnswers: 0, coverageMultiplier: 1, odds, primaryPenalty: 0, lossPercent,
       win: 0, loss: 0, points: 0,
     };
   }
@@ -176,12 +189,20 @@ export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown 
   const exposedChips = Math.max(AZZARDO_CHIPS, totalChips);
   const wrongChips = exposedChips - correctChips;
   const stake = totalChips * AZZARDO_CHIP_VALUE;
+  // Se la giusta non è la puntata più alta, la primaria è sbagliata: la
+  // vincita scende di 100 per ogni fiche di scarto dalla seconda. La penalità
+  // si applica dopo il tetto, così resta visibile e non viene nascosta dal cap.
+  const secondChips = chips.reduce(
+    (max, value, index) => index === input.answerIndex ? max : Math.max(max, value),
+    0,
+  );
+  const primaryPenalty = Math.max(0, secondChips - correctChips) * AZZARDO_PRIMARY_MISS_PENALTY;
   // Tetto di vincita della manche: si applica dopo la copertura, così anche
   // dodici fiches su una sola risposta non superano i 500 punti.
-  const win = Math.min(
+  const win = Math.max(0, Math.min(
     AZZARDO_MAX_WIN_PER_MANCHE,
     Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * coverageMultiplier),
-  );
+  ) - primaryPenalty);
   const wrongStake = wrongChips * AZZARDO_CHIP_VALUE;
   const loss = Math.min(
     AZZARDO_MAX_LOSS_PER_MANCHE,
@@ -191,7 +212,7 @@ export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown 
 
   return {
     chips, totalChips, unplacedChips, stake, correctChips, wrongChips,
-    coveredAnswers: covered, coverageMultiplier, odds, lossPercent,
+    coveredAnswers: covered, coverageMultiplier, odds, primaryPenalty, lossPercent,
     win, loss, points: win - loss,
   };
 }

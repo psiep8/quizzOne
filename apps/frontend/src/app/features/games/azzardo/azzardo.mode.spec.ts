@@ -309,7 +309,7 @@ describe('AzzardoMode — N-38, dodici fiches e copertura', () => {
     vi.useRealTimers();
   });
 
-  it('3+3+3+3 copre quattro risposte: vince 23 e perde 450', async () => {
+  it('3+3+3+3 copre quattro risposte: vince 300 e perde 450', async () => {
     vi.useFakeTimers();
     const { mode, points } = setup();
 
@@ -325,11 +325,11 @@ describe('AzzardoMode — N-38, dodici fiches e copertura', () => {
     const anna = mode.getDisplayData().rows.find((row: any) => row.playerName === 'Anna')!;
     expect(anna).toMatchObject({
       played: true,
-      win: 23,
+      win: 300,
       loss: 450,
-      points: -427,
+      points: -150,
     });
-    expect(points.find((row) => row.playerName === 'Anna')).toMatchObject({ points: -427 });
+    expect(points.find((row) => row.playerName === 'Anna')).toMatchObject({ points: -150 });
 
     mode.cleanup();
     vi.useRealTimers();

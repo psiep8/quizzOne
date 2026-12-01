@@ -42,30 +42,41 @@ test('tutto su una: 500 se giusta, −500 se sbagliata, EV −250', () => {
   assert.ok(Math.abs(result.ev + 250) < 20, `EV inatteso: ${result.ev}`);
 });
 
-test('due risposte 6+6 perdono in media 310: la difesa non conviene', () => {
+test('due risposte 6+6: +200 se giusta, −500 se sbagliata, EV −150', () => {
   const random = seededRandom(99);
   const outcomes = Array.from({ length: 4_000 }, () => playBet(STRATEGIES[1], random));
-  assert.deepEqual(new Set(outcomes.map((outcome) => outcome.points)), new Set([-120, -500]));
+  assert.deepEqual(new Set(outcomes.map((outcome) => outcome.points)), new Set([200, -500]));
 
   const result = simulate(STRATEGIES[1], DEFAULT_BETS, DEFAULT_SEED);
   assert.equal(result.coverage, 2);
-  assert.equal(result.multiplier, 0.2);
-  assert.ok(Math.abs(result.ev + 310) < 20, `EV inatteso: ${result.ev}`);
+  assert.equal(result.multiplier, 0.9);
+  assert.ok(Math.abs(result.ev + 150) < 20, `EV inatteso: ${result.ev}`);
 });
 
-test('tre e quattro risposte perdono ancora di più', () => {
-  for (const strategy of [STRATEGIES[2], STRATEGIES[3]]) {
-    const result = simulate(strategy, DEFAULT_BETS, DEFAULT_SEED);
-    assert.ok(result.coverage >= 3);
-    assert.ok(result.multiplier <= 0.1);
-    assert.equal(result.wins, 0, `${strategy.label} non dovrebbe avere puntate vincenti`);
-    assert.ok(result.ev < -310, `EV inatteso: ${result.ev}`);
-  }
+test('4+4+4 vince poco quando prende la giusta, ma resta una scommessa', () => {
+  const random = seededRandom(42);
+  const outcomes = Array.from({ length: 4_000 }, () => playBet(STRATEGIES[2], random));
+  assert.deepEqual(new Set(outcomes.map((outcome) => outcome.points)), new Set([20, -500]));
+
+  const result = simulate(STRATEGIES[2], DEFAULT_BETS, DEFAULT_SEED);
+  assert.equal(result.coverage, 3);
+  assert.equal(result.multiplier, 0.7);
+  assert.ok(result.wins > 0);
+  assert.ok(result.ev < 0, `EV inatteso: ${result.ev}`);
 });
 
-test('spalmare le fiches è sempre peggio che puntarle tutte su una', () => {
+test('3+3+3+3 resta sotto zero: la difesa a quattro risposte non paga', () => {
+  const result = simulate(STRATEGIES[3], DEFAULT_BETS, DEFAULT_SEED);
+  assert.equal(result.coverage, 4);
+  assert.ok(result.multiplier < 0.7);
+  assert.equal(result.wins, 0);
+  assert.ok(result.ev < 0, `EV inatteso: ${result.ev}`);
+});
+
+test('le strategie a quattro risposte restano in perdita', () => {
   const [allIn, two, three, four] = simulateAll(2_000, 99);
-  assert.ok(allIn.ev > two.ev);
-  assert.ok(two.ev > three.ev);
-  assert.ok(three.ev > four.ev);
+  assert.ok(allIn.ev < 0);
+  assert.ok(two.ev < 0);
+  assert.ok(three.ev < 0);
+  assert.ok(four.ev < 0);
 });
