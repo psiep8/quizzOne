@@ -1111,7 +1111,10 @@ export class CasinoBonus implements OnInit, OnDestroy {
           // N-49/F-34: il campione della pallina accompagna solo la frenata,
           // così i tac cadono con il rallentamento vero e tacciono all'arresto.
           // Parte una volta sola, otto secondi prima della posa.
-          if (!ticksStarted && sim >= spinDurationMs - ROULETTE_TICKS_MS) {
+          // Se la pausa scatta proprio all'ingresso degli ultimi otto secondi,
+          // il suono viene rifiutato: non segnare il tick come partito, così
+          // riparte alla ripresa invece di restare muto.
+          if (!ticksStarted && !this.pause.isPaused && sim >= spinDurationMs - ROULETTE_TICKS_MS) {
             ticksStarted = true;
             this.audio.playRouletteTicks(ROULETTE_TICKS_MS);
           }
