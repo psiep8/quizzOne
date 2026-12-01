@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, SimpleChanges, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AudioService } from '../../../core/services/audio.service';
+import {
+  TIME_BUZZER_PAGE_MS,
+  timeBuzzerRevealPages,
+  type TimeBuzzerRevealRow,
+} from './time-buzzer-reveal';
 
 /**
  * TV di Time Buzzer: cronometro bersaglio in stile carta/inchiostro,
@@ -44,9 +49,11 @@ import { AudioService } from '../../../core/services/audio.service';
       <p class="tb-hint">Premi START, poi STOP il più vicino possibile a questo tempo.</p>
 
       @if (displayData?.reveal) {
+        <div class="tb-order">DAL PEGGIORE AL MIGLIORE</div>
         <div class="tb-results">
-          @for (row of displayData.reveal.results; track row.playerName) {
-            <div class="tb-row" [class.out]="row.eliminated" [class.best]="$first && !row.eliminated">
+          @for (row of pageRows(); track row.playerName) {
+            <div class="tb-row" [class.out]="row.eliminated"
+              [class.best]="$last && revealPage() === revealPages().length - 1 && !row.eliminated">
               <span class="tb-name">{{ row.playerName }}</span>
               <span class="tb-value">{{ row.missed ? '—' : format(row.ms) }}</span>
               @if (row.missed) {
@@ -57,6 +64,12 @@ import { AudioService } from '../../../core/services/audio.service';
             </div>
           }
         </div>
+        @if (revealPages().length > 1) {
+          <div class="tb-pager" aria-live="polite">
+            <span>PAGINA {{ revealPage() + 1 }} / {{ revealPages().length }}</span>
+            <b>{{ revealPage() === revealPages().length - 1 ? 'IL MIGLIORE' : '…' }}</b>
+          </div>
+        }
       } @else {
         <div class="tb-count">{{ displayData?.guesses?.length || 0 }} / {{ displayData?.remaining?.length || 0 }} TEMPI REGISTRATI</div>
       }
@@ -98,6 +111,9 @@ import { AudioService } from '../../../core/services/audio.service';
     .tb-hint { max-width: 900px; margin: 0; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.66rem, .95vw, .86rem); text-align: center; }
 
     .tb-results { width: min(900px, 94vw); display: flex; flex-direction: column; gap: 6px; }
+    .tb-order { color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.58rem, .85vw, .72rem); font-weight: 700; letter-spacing: .16em; }
+    .tb-pager { width: min(900px, 94vw); display: flex; justify-content: space-between; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.6rem, .85vw, .74rem); font-weight: 700; letter-spacing: .12em; }
+    .tb-pager b { color: var(--acid); }
     .tb-row { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 8px 14px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-size: clamp(.8rem, 1.1vw, 1rem); }
     .tb-row.best { background: var(--acid); box-shadow: 5px 5px 0 var(--tomato); }
     .tb-row.out { opacity: .5; }
@@ -124,9 +140,14 @@ export class TimeBuzzer implements OnChanges, OnDestroy {
   goFlash = signal(false);
   /** Numeri che girano durante lo slot iniziale. */
   spinText = signal('00:00:00');
+  /** N-28: pagine del reveal di manche, dal peggiore al migliore. */
+  readonly revealPages = signal<TimeBuzzerRevealRow[][]>([]);
+  readonly revealPage = signal(0);
   private goTimer?: ReturnType<typeof setTimeout>;
   private spinTimer?: ReturnType<typeof setInterval>;
+  private revealTimer?: ReturnType<typeof setInterval>;
   private lastStartedAt = 0;
+  private revealKey = '';
 
   /** Fase della manche: 'spin' | 'reveal' | 'countdown' | 'running'. */
   phase(): string {
@@ -139,6 +160,7 @@ export class TimeBuzzer implements OnChanges, OnDestroy {
 
   ngOnChanges(_changes: SimpleChanges): void {
     this.syncSpin();
+    this.syncRevealPages();
 
     const startedAt = Number(this.displayData?.startedAt ?? 0);
     if (!startedAt || startedAt === this.lastStartedAt) return;
@@ -153,6 +175,45 @@ export class TimeBuzzer implements OnChanges, OnDestroy {
   ngOnDestroy(): void {
     if (this.goTimer) clearTimeout(this.goTimer);
     if (this.spinTimer) clearInterval(this.spinTimer);
+    this.clearRevealTimer();
+  }
+
+  /** Righe della pagina corrente: il tabellone cambia da solo ogni tre secondi. */
+  pageRows(): TimeBuzzerRevealRow[] {
+    return this.revealPages()[this.revealPage()] ?? [];
+  }
+
+  /**
+   * N-28: una manche nuova riparte dalla prima pagina, cioè dal tempo peggiore.
+   * La chiave evita di azzerare la pagina a ogni broadcast dello stesso reveal.
+   */
+  private syncRevealPages(): void {
+    const reveal = this.displayData?.reveal;
+    const key = reveal
+      ? `${Number(this.displayData?.manche) || 0}:${Number(reveal.target) || 0}:${(reveal.results ?? []).length}`
+      : '';
+    if (key === this.revealKey) return;
+    this.revealKey = key;
+    this.clearRevealTimer();
+    this.revealPage.set(0);
+
+    const pages = reveal ? timeBuzzerRevealPages(reveal.results) : [];
+    this.revealPages.set(pages);
+    if (pages.length <= 1) return;
+
+    this.revealTimer = setInterval(() => {
+      const next = this.revealPage() + 1;
+      if (next >= pages.length) {
+        this.clearRevealTimer();
+        return;
+      }
+      this.revealPage.set(next);
+    }, TIME_BUZZER_PAGE_MS);
+  }
+
+  private clearRevealTimer(): void {
+    if (this.revealTimer) clearInterval(this.revealTimer);
+    this.revealTimer = undefined;
   }
 
   /** Slot della preparazione: i numeri scorrono finché il bersaglio non esce. */
