@@ -48,6 +48,7 @@ const MANCHES_CITED: Record<string, readonly number[]> = {
   QUIZ: [GAME_TIMINGS.QUIZ.manches],
   MUSIC: [GAME_TIMINGS.MUSIC.manches],
   TIME_BUZZER: [GAME_TIMINGS.TIME_BUZZER.manches],
+  AZZARDO: [8],
   BONUS_KARAOKE: [5],
   BONUS_CASINO_FIVE: [CASINO_FIVE_MANCHES],
 };

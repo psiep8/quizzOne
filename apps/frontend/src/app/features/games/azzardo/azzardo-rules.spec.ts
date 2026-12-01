@@ -136,9 +136,9 @@ describe('fiches → punti', () => {
   });
 });
 
-describe('EV di quattro manche', () => {
+describe('EV di otto manche', () => {
   /**
-   * EV esatto, non campionario: enumera tutte le 4^4 sequenze di risposte
+   * EV esatto, non campionario: enumera tutte le 4^8 sequenze di risposte
    * giuste, applica la perdita della manche e i tetti del round come fa il
    * mode. La quota è quella media (×3); il credito è abbastanza alto da non
    * tagliare le perdite.
@@ -180,13 +180,13 @@ describe('EV di quattro manche', () => {
     // è uscita dal corridoio e impedisce di riportare in silenzio la difesa
     // sopra lo zero. Il no-bet resta fuori: la sua penalità vive nel mode.
     const expected = [
-      // 80 di attesa lineare, meno il taglio del round sul percorso 4/4
-      // (2000 → 1500): 500 / 256 = 1,953125.
-      { label: 'tutto su una', chips: [10, 0, 0, 0], ev: 78.046875 },
-      { label: 'due risposte 5+5', chips: [5, 5, 0, 0], ev: -60 },
-      { label: 'tre risposte 4+3+3', chips: [4, 3, 3, 0], ev: -120 },
-      { label: 'quattro risposte 2+2+3+3', chips: [2, 2, 3, 3], ev: -270 },
-      { label: 'parziale 1 fiche', chips: [1, 0, 0, 0], ev: -486 },
+      // Otto manche: l'attesa lineare è 160; il tetto di round taglia i
+      // percorsi che superano +3000, non solo quello con otto vittorie.
+      { label: 'tutto su una', chips: [10, 0, 0, 0], ev: 159.8492431640625 },
+      { label: 'due risposte 5+5', chips: [5, 5, 0, 0], ev: -120 },
+      { label: 'tre risposte 4+3+3', chips: [4, 3, 3, 0], ev: -240 },
+      { label: 'quattro risposte 2+2+3+3', chips: [2, 2, 3, 3], ev: -540 },
+      { label: 'parziale 1 fiche', chips: [1, 0, 0, 0], ev: -972 },
     ];
 
     for (const strategy of expected) {
@@ -214,11 +214,16 @@ describe('livelli e quote', () => {
     expect(oddsForLevel(3)).toBe(4);
   });
 
-  it('la perdita scende dal 100% al 40%', () => {
+  it('la perdita scende dal 100% al 40% in ogni giro', () => {
+    expect(AZZARDO_MANCHES).toBe(8);
     expect(lossMultiplierFor(0)).toBe(1);
     expect(lossMultiplierFor(1)).toBe(0.8);
     expect(lossMultiplierFor(2)).toBe(0.6);
     expect(lossMultiplierFor(3)).toBe(0.4);
+    expect(lossMultiplierFor(4)).toBe(1);
+    expect(lossMultiplierFor(5)).toBe(0.8);
+    expect(lossMultiplierFor(6)).toBe(0.6);
+    expect(lossMultiplierFor(7)).toBe(0.4);
     expect(lossMultiplierFor(9)).toBe(0.4);
   });
 });

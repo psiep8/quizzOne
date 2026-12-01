@@ -12,7 +12,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Payload di Azzardo: quattro manche, una per categoria, con opzioni distinte. */
+/** Payload di Azzardo: otto manche, due giri da quattro categorie, con opzioni distinte. */
 @SpringBootTest
 @TestPropertySource(properties = {
         "spring.datasource.url=jdbc:h2:mem:azzardo-payload;DB_CLOSE_DELAY=-1",
@@ -40,7 +40,7 @@ class AzzardoPayloadTest {
     private static JSONObject azzardoRound(String question, int value) {
         JSONObject round = new JSONObject();
         round.put("type", "AZZARDO");
-        round.put("question", "Azzardo: quattro manche");
+        round.put("question", "Azzardo: otto manche");
         round.put("category", "Sport");
         round.put("questions", new JSONArray().put(new JSONObject()
                 .put("question", question)
@@ -50,7 +50,7 @@ class AzzardoPayloadTest {
     }
 
     @Test
-    void ogniLivelloHaQuattroCategorieEQuattroOpzioniVicine() {
+    void ogniLivelloHaOttoMancheEDueGiriDaQuattroCategorie() {
         String[][] bands = { { "facile", "1" }, { "medio", "2" }, { "difficile", "3" } };
 
         for (String[] band : bands) {
@@ -62,12 +62,14 @@ class AzzardoPayloadTest {
             assertThat(payload.getInt("odds")).as("quota %s", band[0]).isEqualTo(level + 1);
 
             JSONArray questions = payload.getJSONArray("questions");
-            assertThat(questions.length()).as("manche %s", band[0]).isEqualTo(4);
+            assertThat(questions.length()).as("manche %s", band[0]).isEqualTo(8);
 
             Set<String> categories = new HashSet<>();
+            Set<String> questionTexts = new HashSet<>();
             for (int index = 0; index < questions.length(); index++) {
                 JSONObject question = questions.getJSONObject(index);
                 categories.add(question.getString("category"));
+                questionTexts.add(question.getString("question"));
                 assertThat(question.getString("unit")).as("unita %s", band[0]).isNotBlank();
 
                 JSONArray options = question.getJSONArray("options");
@@ -89,6 +91,14 @@ class AzzardoPayloadTest {
             assertThat(categories)
                     .as("categorie %s", band[0])
                     .containsExactlyInAnyOrder("CELEBRITÀ", "CANZONI", "PAESI", "STORIA");
+            assertThat(questionTexts).as("domande distinte %s", band[0]).hasSize(8);
+            for (String category : categories) {
+                long count = java.util.stream.IntStream.range(0, questions.length())
+                        .mapToObj(questions::getJSONObject)
+                        .filter(question -> category.equals(question.getString("category")))
+                        .count();
+                assertThat(count).as("%s in %s", category, band[0]).isEqualTo(2);
+            }
         }
     }
 }

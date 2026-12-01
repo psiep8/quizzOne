@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
  *
  * <p>La finestra di risposta è autorevole sul server: un telefono non può
  * decidere da solo che il proprio round è ancora aperto. Il default è largo
- * (5 minuti) perché nessuna modalità reale dura tanto, ma resta un limite
- * esplicito contro risposte arrivate dopo un riavvio o dopo un minuto di
- * schermo bloccato.</p>
+ * (400 secondi) perché l'Azzardo a otto manche dura 336 secondi più la
+ * tolleranza, ma resta un limite esplicito contro risposte arrivate dopo un
+ * riavvio o dopo un minuto di schermo bloccato.</p>
  */
 @Component
 @ConfigurationProperties(prefix = "game.reliability")
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 public class ReliabilityProperties {
 
     /** Quanto resta aperto un round, in secondi, dalla sua apertura sul server. */
-    private int answerWindowSeconds = 300;
+    private int answerWindowSeconds = 400;
 
     /** Senza heartbeat per questo tempo il dispositivo è considerato offline. */
     private int heartbeatTimeoutSeconds = 25;

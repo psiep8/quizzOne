@@ -1,4 +1,5 @@
 import { AzzardoPhase } from './azzardo.mode';
+import { AZZARDO_MANCHES } from './azzardo-rules';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -12,7 +13,7 @@ import {
 import { CommonModule } from '@angular/common';
 
 /**
- * TV di AZZARDO: quattro manche numeriche, una per categoria.
+ * TV di AZZARDO: otto manche numeriche, due giri da quattro categorie.
  * Il mode manda lo stato già deciso: qui si disegna soltanto.
  */
 @Component({
@@ -31,7 +32,7 @@ import { CommonModule } from '@angular/common';
         </h2>
         <div class="az-meta">
           <span class="az-level">LIVELLO {{ displayData?.level ?? 1 }} · {{ levelLabel }} · ×{{ displayData?.odds ?? 2 }}</span>
-          <span class="az-progress">MANCHE {{ displayData?.manche ?? 1 }} / {{ displayData?.total ?? 4 }}</span>
+          <span class="az-progress">MANCHE {{ displayData?.manche ?? 1 }} / {{ displayData?.total ?? totalManches }}</span>
           <span class="az-timer" [class.hot]="(displayData?.secondsLeft ?? 0) <= 4">{{ displayData?.secondsLeft ?? 0 }}s</span>
         </div>
       </header>
@@ -291,6 +292,7 @@ import { CommonModule } from '@angular/common';
 export class Azzardo implements OnChanges, OnDestroy {
   /** Fasi del gioco, disponibili anche nel template. */
   readonly AzzardoPhase = AzzardoPhase;
+  readonly totalManches = AZZARDO_MANCHES;
 
   @Input() displayData: any;
   @Input() timer = 0;

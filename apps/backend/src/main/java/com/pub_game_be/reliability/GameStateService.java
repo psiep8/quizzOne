@@ -810,7 +810,9 @@ public class GameStateService {
             Map.entry("TENNIS_BATTLE", 300),
             Map.entry("BIGLIE", 300),
             Map.entry("ARENA", 130),
-            Map.entry("AZZARDO", 4 * (15 + 7) + 5),
+            // Azzardo: otto manche da 30 s di puntata e 7 s di reveal, più il
+            // respiro fra le manche e il finale.
+            Map.entry("AZZARDO", 8 * (30 + 7) + 7 * 5 + 5),
             Map.entry("ULTIMA_SPIAGGIA", 5 * (12 + 15 + 5)));
 
     /** Rete, reveal e pause fra una manche e l'altra. */

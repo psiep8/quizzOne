@@ -42,7 +42,7 @@ class RoundWindowTest {
         rounds.put("SPEED_RUSH", 90L);
         rounds.put("TENNIS_BATTLE", 300L);
         rounds.put("ARENA", 130L);
-        rounds.put("AZZARDO", 4 * (15 + 7L) + 5);
+        rounds.put("AZZARDO", 8 * (30 + 7L) + 7 * 5 + 5);
         rounds.put("ULTIMA_SPIAGGIA", 5 * (12 + 15 + 5L));
         return rounds;
     }

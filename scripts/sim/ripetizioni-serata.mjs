@@ -206,7 +206,7 @@ const rows = [];
   });
 }
 
-// Azzardo: 4 manche per round.
+// Azzardo: 8 manche per round, due giri da quattro categorie.
 {
   const rounds = SIM.AZZARDO ?? 0;
   rows.push({
@@ -214,7 +214,7 @@ const rows = [];
     pool: 360,
     bands: '360 domande (30 per categoria e livello)',
     rounds,
-    drawn: rounds * 4,
+    drawn: rounds * 8,
     repeats: 0,
     note: 'banca ampia, nessun argomento due volte nello stesso round',
   });

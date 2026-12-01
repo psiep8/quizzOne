@@ -38,6 +38,7 @@ import {
 import {
   AZZARDO_CHIPS,
   AZZARDO_COVERAGE_HINT,
+  AZZARDO_MANCHES,
   AZZARDO_MAX_WIN_PER_MANCHE,
   coverageMultiplierFor,
 } from '../games/azzardo/azzardo-rules';
@@ -440,6 +441,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   setteMezzoState = signal<any>(null);
   setteMezzoStand = signal(false);
   azzardoState = signal<any>(null);
+  readonly azzardoManches = AZZARDO_MANCHES;
   azzardoChips = signal<number[]>([]);
   azzardoSent = signal(false);
   private azzardoSendTimer?: ReturnType<typeof setTimeout>;

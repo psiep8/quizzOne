@@ -185,6 +185,7 @@ public class QuestionBankService {
 
     private static final List<String> AZZARDO_CATEGORIES =
             List.of("CELEBRITÀ", "CANZONI", "PAESI", "STORIA");
+    private static final int AZZARDO_MANCHES = 8;
 
     /** Tenuta minima se il file della banca manca: una domanda per categoria e livello. */
     private static final List<AzzardoQuestion> AZZARDO_EMERGENCY = List.of(
@@ -415,7 +416,7 @@ public class QuestionBankService {
                         signature.toString().getBytes(StandardCharsets.UTF_8));
             }
             // Azzardo e Quiz mettono le domande in `questions`: il titolo del
-            // round è fisso ("Azzardo: quattro manche"), quindi senza questa
+            // round è fisso ("Azzardo: otto manche"), quindi senza questa
             // firma due pacchetti diversi nella stessa categoria avrebbero la
             // stessa chiave e il secondo verrebbe rifiutato come doppione.
             JSONArray questions = obj.optJSONArray("questions");
@@ -866,43 +867,55 @@ public class QuestionBankService {
     }
 
     /**
-     * Azzardo: quattro manche, una domanda per categoria (celebrità, canzoni,
+     * Azzardo: otto manche, due giri da quattro categorie (celebrità, canzoni,
      * paesi, storia) con quattro opzioni numeriche vicine tra loro. Il livello
      * arriva dalla difficoltà del round: 1 facile, 2 media, 3 difficile.
      */
     private String azzardoPayload(String category, String difficulty, Predicate<String> isAvailable) {
         int level = levelForDifficulty(difficulty);
         JSONArray questions = new JSONArray();
+        Set<String> used = new HashSet<>();
 
-        for (String wanted : AZZARDO_CATEGORIES) {
-            azzardoQuestion(wanted, level).ifPresent(question -> questions.put(azzardoQuestionPayload(question)));
+        for (int lap = 0; lap < AZZARDO_MANCHES / AZZARDO_CATEGORIES.size(); lap++) {
+            for (String wanted : AZZARDO_CATEGORIES) {
+                azzardoQuestion(wanted, level, used)
+                        .ifPresent(question -> questions.put(azzardoQuestionPayload(question)));
+            }
         }
 
         JSONObject payload = new JSONObject();
         payload.put("type", "AZZARDO");
         payload.put("level", level);
         payload.put("odds", level + 1);
-        payload.put("question", "Azzardo: quattro manche");
+        payload.put("question", "Azzardo: otto manche");
         payload.put("category", category == null ? "" : category);
         payload.put("questions", questions);
-        payload.put("explain", "Quattro manche numeriche, una per categoria. Dieci fiches da 20 punti "
+        payload.put("explain", "Otto manche numeriche, due giri da quattro categorie. Dieci fiches da 20 punti "
                 + "vanno puntate tutte: le fiches giuste pagano 20 x quota (2, 3 o 4) x copertura "
-                + "(1 risposta 1,0; 2 0,75; 3 0,5; 4 0,25), le sbagliate perdono una parte che scende "
-                + "manche dopo manche. Le non puntate si perdono, chi non punta paga 100.");
+                + "(1 risposta 1,0; 2 0,6; 3 0,5; 4 0,25), le sbagliate perdono una parte che scende "
+                + "manche dopo manche e riparte a ogni giro. Le non puntate si perdono, chi non punta paga 100.");
         return payload.toString();
     }
 
     /** Una domanda della categoria e del livello richiesti, pescata a caso. */
-    private Optional<AzzardoQuestion> azzardoQuestion(String category, int level) {
+    private Optional<AzzardoQuestion> azzardoQuestion(String category, int level, Set<String> used) {
         List<AzzardoQuestion> pool = new ArrayList<>();
         for (AzzardoQuestion question : azzardoQuestions) {
-            if (question.level() == level && question.category().equalsIgnoreCase(category)) {
+            if (question.level() == level && question.category().equalsIgnoreCase(category)
+                    && !used.contains(question.question())) {
                 pool.add(question);
             }
         }
         if (pool.isEmpty()) {
             for (AzzardoQuestion question : azzardoQuestions) {
-                if (question.level() == level) {
+                if (question.level() == level && !used.contains(question.question())) {
+                    pool.add(question);
+                }
+            }
+        }
+        if (pool.isEmpty()) {
+            for (AzzardoQuestion question : azzardoQuestions) {
+                if (!used.contains(question.question())) {
                     pool.add(question);
                 }
             }
@@ -911,7 +924,9 @@ public class QuestionBankService {
             pool.addAll(azzardoQuestions);
         }
         Collections.shuffle(pool, random);
-        return pool.isEmpty() ? Optional.empty() : Optional.of(pool.get(0));
+        Optional<AzzardoQuestion> chosen = pool.isEmpty() ? Optional.empty() : Optional.of(pool.get(0));
+        chosen.ifPresent(question -> used.add(question.question()));
+        return chosen;
     }
 
     private JSONObject azzardoQuestionPayload(AzzardoQuestion question) {

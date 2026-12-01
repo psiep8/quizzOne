@@ -428,7 +428,7 @@
            @if (azzardoState()?.phase === 'BET') {
       <p class="cavallo-question">{{ azzardoState()?.question }}</p>
       <p class="azzardo-meta">
-        Manche {{ azzardoState()?.manche ?? 1 }}/{{ azzardoState()?.total ?? 4 }} ·
+        Manche {{ azzardoState()?.manche ?? 1 }}/{{ azzardoState()?.total ?? azzardoManches }} ·
         {{ azzardoState()?.category }} · in {{ azzardoState()?.unit }} ·
         hai {{ azzardoMyPoints() }} punti, credito di manche {{ azzardoMaxBet() }}
       </p>
@@ -488,7 +488,7 @@
       } @else if (azzardoState()?.phase === 'READ') {
       <p class="cavallo-question">{{ azzardoState()?.question }}</p>
       <p class="azzardo-meta">
-        Manche {{ azzardoState()?.manche ?? 1 }}/{{ azzardoState()?.total ?? 4 }} ·
+        Manche {{ azzardoState()?.manche ?? 1 }}/{{ azzardoState()?.total ?? azzardoManches }} ·
         {{ azzardoState()?.category }} · si punta fra pochi secondi
       </p>
       } @else if (azzardoState()?.phase === 'REVEAL') {

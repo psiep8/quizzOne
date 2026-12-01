@@ -38,7 +38,7 @@ game:
   # Affidabilità: la finestra di risposta è decisa dal server, l'heartbeat
   # distingue un telefono collegato da uno che ha perso il Wi-Fi.
   reliability:
-    answer-window-seconds: ${ANSWER_WINDOW_SECONDS:300}
+    answer-window-seconds: ${ANSWER_WINDOW_SECONDS:400}
     heartbeat-timeout-seconds: ${HEARTBEAT_TIMEOUT_SECONDS:25}
     event-history-limit: 200
   difficulty-levels:

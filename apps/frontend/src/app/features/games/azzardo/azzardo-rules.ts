@@ -1,12 +1,12 @@
 /**
  * Regole pure di Azzardo.
  *
- * Quattro manche, una per categoria, con quattro opzioni numeriche molto
- * vicine. Ogni manche dà dieci fiches da venti punti: vanno puntate tutte,
- * quelle lasciate sul banco si perdono e non tornano nella manche dopo.
+ * Otto manche, due giri da quattro categorie, con quattro opzioni numeriche
+ * molto vicine. Ogni manche dà dieci fiches da venti punti: vanno puntate
+ * tutte, quelle lasciate sul banco si perdono e non tornano nella manche dopo.
  * La vincita è fiches giuste × valore × quota, moltiplicata per la copertura:
  * una risposta ×1,0, due ×0,6, tre ×0,5, quattro ×0,25. La perdita non cambia
- * con la copertura e scende lungo le manche: 100%, 80%, 60%, 40%. Le fiches
+ * con la copertura e scende lungo ogni giro: 100%, 80%, 60%, 40%. Le fiches
  * lasciate sul banco sono perse: entrano nella perdita come le sbagliate.
  * Nessun esito porta la classifica sotto zero.
  */
@@ -33,11 +33,11 @@ export const AZZARDO_MAX_WIN_PER_MANCHE = 500;
 /** Tetto di perdita di una manche. */
 export const AZZARDO_MAX_LOSS_PER_MANCHE = 250;
 
-/** Tetto di round: quattro manche non possono superare questo saldo. */
-export const AZZARDO_MAX_WIN_PER_ROUND = 1500;
+/** Tetto di round: otto manche non possono superare questo saldo. */
+export const AZZARDO_MAX_WIN_PER_ROUND = 3000;
 
 /** Tetto di round in perdita. */
-export const AZZARDO_MAX_LOSS_PER_ROUND = 1000;
+export const AZZARDO_MAX_LOSS_PER_ROUND = 2000;
 
 /** Quante risposte hanno almeno una fiche. */
 export function coveredAnswers(chips: number[]): number {
@@ -55,11 +55,11 @@ export function coverageMultiplierFor(covered: number): number {
   return AZZARDO_COVERAGE_MULTIPLIERS[count - 1];
 }
 
-/** Quattro manche per round, una per categoria. */
-export const AZZARDO_MANCHES = 4;
+/** Otto manche per round: due giri da quattro categorie. */
+export const AZZARDO_MANCHES = 8;
 
-/** Moltiplicatore della perdita, manche dopo manche. */
-export const AZZARDO_LOSS_MULTIPLIERS = [1, 0.8, 0.6, 0.4] as const;
+/** Moltiplicatore della perdita: ogni giro riparte da 100% e scende a 40%. */
+export const AZZARDO_LOSS_MULTIPLIERS = [1, 0.8, 0.6, 0.4, 1, 0.8, 0.6, 0.4] as const;
 
 /** L'Azzardo arriva tre volte nella serata: la terza è la più difficile. */
 export function levelForOccurrence(occurrence: number): AzzardoLevel {
@@ -73,7 +73,7 @@ export function oddsForLevel(level: AzzardoLevel): number {
   return level + 1;
 }
 
-/** Perdita della manche: 100% alla prima, poi 80%, 60%, 40%. */
+/** Perdita della manche: 100%, 80%, 60%, 40%, poi di nuovo a ogni giro. */
 export function lossMultiplierFor(manche: number): number {
   const index = Math.min(
     AZZARDO_LOSS_MULTIPLIERS.length - 1,

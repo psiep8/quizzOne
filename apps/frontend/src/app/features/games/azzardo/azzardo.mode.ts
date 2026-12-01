@@ -90,7 +90,7 @@ export const AZZARDO_ROUND_SECONDS =
   AZZARDO_MANCHES * (BET_SECONDS + REVEAL_SECONDS) + (AZZARDO_MANCHES - 1) * READ_SECONDS + FINALE_SECONDS;
 
 /**
- * AZZARDO — quattro manche, una per categoria.
+ * AZZARDO — otto manche, due giri da quattro categorie.
  *
  * La serata lo incontra tre volte, sempre più difficile: il livello arriva dal
  * backend (facile, media, difficile) e vale ×2, ×3, ×4. In ogni manche ci sono
@@ -98,8 +98,9 @@ export const AZZARDO_ROUND_SECONDS =
  * tutte da puntare: quelle lasciate sul banco si perdono. Vincere paga fiches
  * × 20 × quota, moltiplicato per la copertura (1 risposta ×1,0, 2 ×0,6,
  * 3 ×0,5, 4 ×0,25); sbagliare costa fiches × 20 × la perdita della manche
- * (100%, 80%, 60%, 40%), senza moltiplicatore. La classifica non scende mai
- * sotto zero per le puntate: la perdita è tagliata sui punti posseduti.
+ * (100%, 80%, 60%, 40% in ogni giro), senza moltiplicatore. La classifica non
+ * scende mai sotto zero per le puntate: la perdita è tagliata sui punti
+ * posseduti.
  */
 export class AzzardoMode extends GameModeBase {
   readonly type: GameModeType = 'AZZARDO';
@@ -306,7 +307,7 @@ export class AzzardoMode extends GameModeBase {
 
       const breakdown = this.breakdownFor(stake, question, available);
       const before = this.totals.get(playerName) ?? 0;
-      // Tetti di round: quattro manche non portano oltre +1500 né sotto −1000.
+      // Tetti di round: otto manche non portano oltre +3000 né sotto −2000.
       const points = Math.max(
         -AZZARDO_MAX_LOSS_PER_ROUND - before,
         Math.min(AZZARDO_MAX_WIN_PER_ROUND - before, breakdown.points),

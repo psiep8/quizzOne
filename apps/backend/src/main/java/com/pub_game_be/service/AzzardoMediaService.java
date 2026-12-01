@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Media delle quattro manche di Azzardo.
+ * Media delle otto manche di Azzardo (due giri da quattro categorie).
  *
  * <p>La banca è numerica e resta la fonte della verità: qui si aggiungono solo
  * gli appigli visivi o sonori. Celebrity: foto e indizi. Canzoni: preview e
