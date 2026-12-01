@@ -169,7 +169,7 @@ dire niente.
 | Gioco | Cosa fare | Cosa deve succedere | Cosa annotare |
 |---|---|---|---|
 | **Bomba** | Due ondate con 6–8 squadre | Prima del primo turno ci sono 30 s di lettura; il tabellone resta coperto e mostra solo chi ha scelto cosa. La bomba esplode subito, il resto degli esiti si scopre alla chiusura. Chi non sceglie entro il turno è eliminato con lo stesso malus di una bomba e non rigioca | Secondi reali di lettura e scelta; se 20 s sono pochi con dieci tavoli |
-| **Azzardo** | Due manche di fila | Il contatore parte da 10 e scende a ogni fiche; tutte e dieci vanno sul tavolo, le non puntate si perdono e la manche dopo riparte da 10. La copertura (1 ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25) si legge a 390px; un tavolo prova a mettere 11 fiches e non deve poterlo fare | Se il moltiplicatore di copertura si capisce senza spiegazione |
+| **Azzardo** | Due manche di fila | Il contatore parte da 10 e scende a ogni fiche; tutte e dieci vanno sul tavolo, le non puntate si perdono e la manche dopo riparte da 10. La copertura (1 ×1,0 · 2 ×0,6 · 3 ×0,5 · 4 ×0,25) si legge a 390px; un tavolo prova a mettere 11 fiches e non deve poterlo fare | Se il moltiplicatore di copertura si capisce senza spiegazione |
 | **Speed Rush** | Novanta secondi pieni | Nessuna prova ripetuta, difficoltà che sale con l'avanzamento, badge ×2 dopo sei risposte di fila | Quante risposte fa il tavolo più veloce: sotto ~20 il traguardo da 25 è troppo alto |
 | **Tennis Battle** | Quattro campi in parallelo, poi il quinto quando i primi hanno finito | Dal fondo si distinguono i colpi (dritto, diagonale, stretto, corto, pallonetto) e si legge la fascia FACILE/MEDIA/DIFFICILE | Se il tiro a giro sembra un glitch |
 | **Time Buzzer** | Una manche | Il bersaglio non supera mai i 20 secondi | Se qualcuno prova ad aspettare e perde |
@@ -193,12 +193,12 @@ sincronizzato locale (29 su questa macchina).
 Cinque minuti in più, se il tempo tiene: **Indovina chi** (round da 45 s,
 indizio ogni 15) e **Timeline** (45 s, punteggi con un solo segno: mai «+-200»).
 
-#### Due cose da non fare
+#### Due cose da sapere
 
-- **Non ricaricare la TV durante l'Azzardo.** Saldo fiches, tetto e manche in
-  corso vivono nella memoria della TV: un refresh a metà manche li perde. Bomba
-  e Speed Rush hanno uno stato sul server, l'Azzardo no. Se succede, annota cosa
-  hanno visto i tavoli: è la prova che serve uno snapshot server.
+- **La TV si può ricaricare anche durante l'Azzardo.** Fiches, puntata e
+  manche sono in un checkpoint sul server; dopo il refresh compare il pannello
+  "Round ripristinabile" e il timer riparte dal tempo rimasto. Annota i secondi
+  di recupero e se il telefono resta allineato.
 - **Non cambiare le regole a caldo.** Se i turni della Bomba sembrano corti, il
   backend accetta `PUBGAME_BOMBA_TURN_SECONDS=25` senza toccare il codice. Tutto
   il resto si annota e si decide con i log davanti.
@@ -231,7 +231,7 @@ Da fare **una alla volta**, con l'osservatore che cronometra.
 | 1 | Telefono bloccato | blocca lo schermo per 60 s durante un round, poi sblocca | la risposta successiva parte; lo stato si riallinea da solo |
 | 2 | App in background | cambia app per 30 s, torna | idem, senza doppioni in classifica |
 | 3 | Wi-Fi spento | spegni il Wi-Fi per 20 s, riaccendi | riconnessione entro pochi secondi, nessun round perso |
-| 4 | Refresh TV | ricarica la TV a metà round | compare il pannello "round ripristinabile"; Timeline riprende, gli altri si chiudono e si ripete il round |
+| 4 | Refresh TV | ricarica la TV a metà round | compare il pannello "round ripristinabile"; Timeline e Azzardo riprendono, gli altri si chiudono e si ripete il round |
 | 5 | Refresh TV su bonus | ricarica durante un bonus | la TV torna in lobby senza restare bloccata |
 | 6 | Regia da telefono | prova un'azione di regia da un telefono | rifiutata, nessun effetto |
 | 7 | Nome falso | due telefoni con lo stesso nome | il secondo viene respinto o rinominato, mai due righe uguali |
@@ -239,9 +239,9 @@ Da fare **una alla volta**, con l'osservatore che cronometra.
 
 Annota per ogni prova: **esito, secondi di recupero, cosa ha visto il tavolo**.
 
-La prova 4 (refresh della TV) **non va fatta durante l'Azzardo**: lo stato della
-manche vive lì, e il refresh brucerebbe le fiches invece di misurare il
-recupero. Fallo su Timeline o su Bomba.
+La prova 4 (refresh della TV) si può fare anche durante l'Azzardo: il
+checkpoint conserva fiches e punti, e il timer riparte dal tempo rimasto. Fallo
+su Timeline, Azzardo o Bomba, non su un gioco senza checkpoint.
 
 ---
 
@@ -289,8 +289,7 @@ I log da guardare: console del browser TV (`F12`), terminale di `npm run dev`,
 
 - 40 round e i confini degli atti 3–5 (durata, memoria, crescita del DB).
 - Classifiche con suspense (rullo, blackout) — non sono ancora implementate.
-- Ripresa completa della TV per ogni gioco (oggi Timeline e Sette e Mezzo).
-- Ripresa dell'Azzardo dopo un refresh della TV: lo stato della manche vive
-  sulla TV, non sul server.
+- Ripresa completa della TV per ogni gioco (oggi Timeline, Azzardo e Sette e
+  Mezzo).
 - Abbinamento admin: il codice a 6 cifre della TV vale 5 minuti e una volta sola;
   il segreto da 32 caratteri serve solo sulla TV per generarlo.
