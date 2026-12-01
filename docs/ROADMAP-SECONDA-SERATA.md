@@ -1836,3 +1836,40 @@ sovrappongono. L'HUD continua a elencare tutto l'ordine di corsa.
 secondi e `racerLabel` restituisce un'etichetta per tutte le venti biglie, con
 testo ridotto, font minore e tre quote diverse; il sorgente non contiene più la
 guardia `count <= 6`.
+
+### N-47 — Arena: salti proporzionali alla distanza dal centro
+
+**Stato nel codice.** `ArenaMode.updateTeamFromAnswer()` muove sempre di `−5`
+sul giusto e `+6` sull'errore: la posizione non conta, quindi chi è al bordo
+recupera con la stessa fatica di chi è già al centro e chi sta davanti non paga
+il vantaggio. La formula richiesta è `avanti = F × (0,6 + 0,8d)` e
+`indietro = B × (1,4 − 0,8d)`, con `F = 5` e `B = 6` attuali.
+
+**Cosa cambia.** Una funzione pura `arenaMovement(distance, isCorrect)` applica
+la formula e restituisce delta e nuova distanza; `ArenaMode` la usa per le
+risposte. Al centro l'avanzamento è 3 e l'arretramento 8,4; al bordo
+l'avanzamento è 7 e l'arretramento 3,6. La simulazione da 10 000 partite
+confronta la regola fissa con quella proporzionale al 50/60/70% di risposte
+giuste e riporta centro raggiunto, permanenza nel cerchio e tempo medio.
+
+**Test.** `arena.mode.spec.ts` fissa i nuovi salti a 30 e 25,8 di distanza;
+`arena-motion.spec.ts` prova la funzione pura, la monotonia e la simulazione
+con seme fisso (10 000 partite per livello).
+
+**Simulazione (10 000 partite per riga, seme 2026, partenza al 55%).**
+
+| Regola | Precisione | Al centro | Nel cerchio | Tempo medio | Tempo al centro |
+| --- | --: | --: | --: | --: | --: |
+| fissa ±5/+6 | 50% | 0,7% | 1,8% | 73,0 s | 106,8 s |
+| fissa ±5/+6 | 60% | 5,8% | 12,8% | 90,0 s | 103,8 s |
+| fissa ±5/+6 | 70% | 25,1% | 40,5% | 109,3 s | 102,6 s |
+| proporzionale | 50% | 0,0% | 0,5% | 76,5 s | 108,0 s |
+| proporzionale | 60% | 0,7% | 5,0% | 90,7 s | 109,8 s |
+| proporzionale | 70% | 6,0% | 23,0% | 107,3 s | 108,8 s |
+
+Dal bordo (partenza all'80%, precisione 60%) la regola proporzionale tiene in
+gioco 69,6 s contro 60,0 s: chi è indietro recupera più in fretta perché avanti
+vale 6,2 contro 5 e indietro 4,56 contro 6. Al centro succede il contrario:
+avanti 3 e indietro 8,4, quindi restare davanti è molto più difficile. È la
+richiesta: centro e permanenza calano, il recupero da dietro sale. La tabella
+si rigenera con `node scripts/sim/arena.mjs`.

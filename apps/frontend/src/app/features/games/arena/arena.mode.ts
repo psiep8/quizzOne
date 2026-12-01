@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { GameModeBase } from '../../../shared/models/game-mode-base.class';
 import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
+import { arenaMovement } from './arena-motion';
 
 export interface ArenaTeamProgress {
   playerName: string;
@@ -286,13 +287,14 @@ export class ArenaMode extends GameModeBase {
     const team = currentTeams.get(teamKey);
     if (!team || team.eliminated) return;
 
-    // Verso il centro si avanza più lentamente; l'errore spinge la metà di
-    // prima verso il bordo (F-30: era +12, ora +6). Chi non risponde resta
-    // con la penalità di inattività del server, invariata.
-    const movement = isCorrect ? -5 : 6;
+    // N-47: il salto dipende dalla distanza dal centro. Chi è al bordo avanza
+    // di più e arretra di meno; chi è al centro avanza poco e viene spinto
+    // fuori con decisione. Chi non risponde resta con la penalità di
+    // inattività del server, invariata.
+    const movement = arenaMovement(team.distance, isCorrect);
     currentTeams.set(teamKey, {
       ...team,
-      distance: Math.max(0, Math.min(100, team.distance + movement)),
+      distance: movement.after,
       score: team.score + roundScore,
     });
 

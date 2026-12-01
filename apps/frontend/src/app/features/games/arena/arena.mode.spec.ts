@@ -30,10 +30,11 @@ describe('ArenaMode', () => {
     await mode.start();
 
     mode.applyArenaAnswer('Anna', true);
-    expect(mode.getDisplayData().teams[0].distance).toBe(25);
+    // N-47: al 30% del raggio l'avanti vale 5 × (0,6 + 0,8 × 0,3) = 4,2.
+    expect(mode.getDisplayData().teams[0].distance).toBeCloseTo(25.8, 6);
     mode.applyArenaAnswer('Anna', false);
-    // F-30: la penalità per risposta sbagliata era +12, ora è +6 (metà).
-    expect(mode.getDisplayData().teams[0].distance).toBe(31);
+    // Al 25,8% l'indietro vale 6 × (1,4 − 0,8 × 0,258) = 7,1616.
+    expect(mode.getDisplayData().teams[0].distance).toBeCloseTo(32.9616, 6);
     mode.cleanup();
   });
 
@@ -194,7 +195,7 @@ describe('ArenaMode', () => {
     expect(restored.applyArenaAnswer('Anna', false, -10, 7)).toBe(false);
     expect(restored.getDisplayData().teams[0].distance).toBe(before.teams[0].distance);
     expect(restored.applyArenaAnswer('Anna', false, -10, 8)).toBe(true);
-    expect(restored.getDisplayData().teams[0].distance).toBe(before.teams[0].distance + 6);
+    expect(restored.getDisplayData().teams[0].distance).toBeCloseTo(50.22006528, 6);
     restored.cleanup();
   });
 
