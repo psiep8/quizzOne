@@ -92,7 +92,7 @@ describe('Azzardo media locale', () => {
       .toBe('http://192.168.1.10:8080/media/people/albert-einstein.jpg');
   });
 
-  it('disegna le fiche come oggetti, con la pila sull\'opzione e il contatore', () => {
+  it('N-37: non mostra le fiches scelte dalle squadre durante la puntata', () => {
     setBet({ kind: 'celebrity', name: 'Albert Einstein', imageUrl: '/media/a.jpg' });
     fixture.componentRef.setInput('displayData', {
       ...fixture.componentInstance.displayData,
@@ -103,15 +103,15 @@ describe('Azzardo media locale', () => {
     });
     fixture.detectChanges();
 
-    const pileA = fixture.nativeElement.querySelectorAll('.az-option')[0]
-      .querySelector('.az-bets') as HTMLElement;
-    expect(pileA).toBeTruthy();
-    expect(pileA.querySelectorAll('.az-fiche').length).toBe(2);
-    expect(pileA.querySelector('.az-fiche-count')?.textContent).toContain('×2');
-    // Bruno non ha puntato: nessuna fiche sull'opzione, ma il suo gettone è
-    // disegnato nella riga di attesa.
+    // N-37: la TV non mostra dove hanno puntato le squadre: niente pile
+    // sull'opzione e niente totale accanto al nome durante la puntata.
+    expect(fixture.nativeElement.querySelector('.az-bets')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.az-option .az-fiche').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('.az-option .az-fiche-count').length).toBe(0);
+    // Restano le spie di prontezza (anche per chi non ha ancora puntato),
+    // ma senza il numero di fiches scelte.
     expect(fixture.nativeElement.querySelectorAll('.az-ready-team .az-fiche').length).toBe(2);
-    expect(fixture.nativeElement.querySelectorAll('.az-option')[1].querySelector('.az-bets')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.az-ready-team .az-fiche-count').length).toBe(0);
   });
 
   it('nel reveal mostra la pila della puntata e il suo esito', () => {

@@ -106,14 +106,6 @@ import { CommonModule } from '@angular/common';
             <div class="az-option" [class.correct]="displayData?.phase === AzzardoPhase.REVEAL && i === displayData?.answerIndex">
               <span class="az-letter">{{ letter(i) }}</span>
               <b class="az-number">{{ option }}</b>
-              @if (displayData?.phase === AzzardoPhase.BET && chipsOnOption(i) > 0) {
-                <span class="az-bets" [attr.aria-label]="chipsOnOption(i) + ' fiche su ' + letter(i)">
-                  @for (chip of chipPile(chipsOnOption(i)); track $index) {
-                    <span class="az-fiche">{{ displayData?.chipValue ?? 20 }}</span>
-                  }
-                  <b class="az-fiche-count">×{{ chipsOnOption(i) }}</b>
-                </span>
-              }
             </div>
           }
         </div>
@@ -129,7 +121,6 @@ import { CommonModule } from '@angular/common';
                 <span class="az-fiche" [class.idle]="!row.ready">{{ displayData?.chipValue ?? 20 }}</span>
                 <span class="az-ready-name">{{ row.playerName }}</span>
                 @if (row.ready) { <b class="az-ready-tick">✓</b> }
-                @if (chipsOf(row) > 0) { <span class="az-fiche-count">×{{ chipsOf(row) }}</span> }
               </span>
             }
           </div>
@@ -249,9 +240,6 @@ import { CommonModule } from '@angular/common';
     .az-stack .az-fiche + .az-fiche { margin-left: -12px; }
     .az-stack-sm .az-fiche { width: clamp(22px, 1.7vw, 28px); }
     .az-fiche-count { margin-left: 6px; font-family: var(--font-mono); font-size: .82em; font-weight: 800; }
-    .az-bets { position: absolute; right: 8px; bottom: 6px; display: inline-flex; align-items: center; }
-    .az-bets .az-fiche { width: clamp(20px, 1.5vw, 26px); }
-    .az-bets .az-fiche + .az-fiche { margin-left: -10px; }
     @keyframes az-chip-in { from { opacity: 0; } to { opacity: 1; } }
     .az-fiche { animation: az-chip-in 220ms ease-out both; }
     @media (prefers-reduced-motion: reduce) { .az-fiche { animation: none; } .az-timer.hot { animation: none; } }
@@ -338,14 +326,6 @@ export class Azzardo implements OnChanges, OnDestroy {
 
   letter(index: number): string {
     return index < 0 ? '—' : String.fromCharCode(65 + index);
-  }
-
-  /** Fiche puntate su un'opzione nella manche in corso (pile sulla TV). */
-  chipsOnOption(index: number): number {
-    return (this.displayData?.ready ?? []).reduce((sum: number, row: any) => {
-      const chips = Array.isArray(row?.chips) ? row.chips : [];
-      return sum + (Number(chips[index]) || 0);
-    }, 0);
   }
 
   /** Al massimo tre fiche disegnate: il resto lo dice il contatore. */
