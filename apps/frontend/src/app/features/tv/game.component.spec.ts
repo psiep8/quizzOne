@@ -2376,6 +2376,38 @@ describe('GameComponent', () => {
     expect(component.isPaused()).toBe(false);
   });
 
+  it.each([
+    ['N-25', 'TIMELINE', 'TIMELINE'],
+    ['N-32', 'BOMBA', 'BOMBA'],
+    ['N-40', 'AZZARDO', 'AZZARDO'],
+    ['N-44', 'ULTIMA_SPIAGGIA', 'ULTIMA SPIAGGIA'],
+  ])('%s: il riepilogo del round si apre anche per %s a venti squadre', (_, type, label) => {
+    const tv = component as unknown as {
+      beginRoundScoring(): void;
+      checkLeaderboardDisplay(): void;
+      startScheduledBonus(): boolean;
+    };
+    vi.spyOn(tv, 'startScheduledBonus').mockReturnValue(false);
+    vi.spyOn(component.roundManager, 'shouldShowLeaderboard').mockReturnValue(null);
+    component.currentGameId.set(1);
+    component.currentMode.set({ type } as any);
+
+    const teams = Array.from({ length: 20 }, (_, index) => `Squadra ${index + 1}`);
+    leaderboard.replaceAll(teams.map((playerName) => ({ playerName, totalPoints: 0 })));
+    tv.beginRoundScoring();
+    teams.forEach((playerName, index) => {
+      leaderboard.addPoints(playerName, (index - 9) * 10, index >= 9);
+    });
+
+    tv.checkLeaderboardDisplay();
+
+    expect(component.roundRecapOpen()).toBe(true);
+    expect(component.roundRecapLabel()).toContain(label);
+    expect(component.roundRecapRows()).toHaveLength(20);
+    expect(component.roundRecapRows()[0]).toMatchObject({ playerName: 'Squadra 1', delta: -90 });
+    expect(component.roundRecapRows().at(-1)).toMatchObject({ playerName: 'Squadra 20', delta: 100 });
+  });
+
   it('closes the round count when a recovered round is closed after a refresh', () => {
     const game = TestBed.inject(GameService) as unknown as FakeGameService;
     vi.spyOn(game, 'closeRound').mockReturnValue(of({}));
