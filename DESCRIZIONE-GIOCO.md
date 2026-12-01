@@ -47,17 +47,17 @@ Il tavolo del 21 non esiste più: al suo posto, il bonus dell'atto 2 è il Sette
 
 ## 3. Giochi di round
 
-- **Quiz** — tre manche a scelta multipla; il tempo rimasto decide il valore.
-- **Musica** — quattro round da cinque manche, due ascolti (4 s e 12 s) per brano; prenotazione e risposta a voce; +200 alla prima, +100 alla seconda, errore 0 / −50.
-- **Indovina chi** — foto sfocata che si schiarisce; prenotazione e risposta a voce.
-- **Ruota della fortuna** — proverbio con lettere coperte; prenotazione.
+- **Quiz** — quattro manche da 15 s a scelta multipla; il tempo rimasto decide il valore.
+- **Musica** — quattro round da cinque manche, due ascolti (4 s e 12 s) per brano; prenotazione e risposta a voce; +200 al primo ascolto, +100 al secondo, errore 0 / −50.
+- **Indovina chi** — quattro manche da 45 s, una per ambito; foto sfocata che si schiarisce, prenotazione e risposta a voce.
+- **Ruota della fortuna** — due manche da 35 s, un proverbio ciascuna, con lettere coperte; prenotazione.
 - **Timeline** — carte da ordinare; il server conserva la soluzione.
 - **Time Buzzer** — fermare il cronometro senza vederlo; tre manche.
-- **Bomba** — tabellone a turni con caselle vere e bombe; 30 s di lettura, 20 s per turno, due apparizioni.
+- **Bomba** — tabellone a turni con caselle vere e bombe; 30 s di lettura, 20 s per turno, due apparizioni; se restano solo bombe il prossimo tavolo ne disinnesca una senza malus e il round chiude.
 - **Speed Rush** — 90 secondi di microprove, corsia e classifica per arrivo.
 - **Tennis Battle** — duello a coppie con punteggio 15/30/40 e killer point diretto sul 40-40, senza vantaggi; tre round in serata.
 - **Azzardo** — otto manche numeriche in due giri da quattro categorie, con dodici fiches da 50 e quote; 30 s per la puntata e 7 s per il reveal.
-- **Ultima spiaggia** — cinque livelli 100–500, consumabili una volta per squadra.
+- **Ultima spiaggia** — cinque livelli 100–500, consumabili una volta per squadra; sbagliata o scaduta costa il livello intero, chi non sceglie prende il più basso rimasto e paga il livello se sbaglia o non risponde.
 - **Arena** — Vero/Falso continuo dentro un cerchio che si stringe; +10 / −10 per risposta, senza piazzamento.
 - **Biglie** — quattro round da **due gare** (otto gare in serata) su due delle otto piste:
   rally (terra), F1 (asfalto), neve, acqua, **vetro**, sabbia, spazio e magma. La coppia di

@@ -121,14 +121,14 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   WHEEL_OF_FORTUNE: {
     name: 'RUOTA DELLA FORTUNA',
     icon: '🎡',
-    summary: 'Una frase a lettere coperte e un timer lungo: prenota e risolvi.',
-    objective: 'Indovinare il proverbio o la frase mentre le lettere si aprono in TV.',
+    summary: 'Due manche da 35 secondi, un proverbio ciascuna: prenota e risolvi.',
+    objective: 'Indovinare il proverbio di ogni manche mentre le lettere si aprono in TV.',
     phone: [
       'Tocca PRENOTA E RISPONDI quando pensi di averla.',
       'Dì la soluzione al presentatore.',
       'La TV continua ad aprire le lettere durante il round.',
     ],
-    tip: 'Il timer è lungo: prenota quando la frase è abbastanza scoperta, non all’ultimo secondo.',
+    tip: 'Due manche, un proverbio ciascuna: prenota quando la frase è abbastanza scoperta, non all’ultimo secondo.',
   },
   TIMELINE: {
     name: 'TIMELINE',

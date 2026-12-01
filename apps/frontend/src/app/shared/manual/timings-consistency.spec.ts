@@ -23,7 +23,10 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
     GAME_TIMINGS.MUSIC.revealSeconds,
   ],
   IMAGE_BLUR: [GAME_TIMINGS.IMAGE_BLUR.seconds, GAME_TIMINGS.IMAGE_BLUR.clueEverySeconds],
-  WHEEL_OF_FORTUNE: [GAME_TIMINGS.WHEEL_OF_FORTUNE.seconds],
+  WHEEL_OF_FORTUNE: [
+    GAME_TIMINGS.WHEEL_OF_FORTUNE.mancheSeconds,
+    GAME_TIMINGS.WHEEL_OF_FORTUNE.seconds,
+  ],
   TIMELINE: [GAME_TIMINGS.TIMELINE.seconds],
   TIME_BUZZER: [
     GAME_TIMINGS.TIME_BUZZER.mancheSeconds,
@@ -47,6 +50,7 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
 const MANCHES_CITED: Record<string, readonly number[]> = {
   QUIZ: [GAME_TIMINGS.QUIZ.manches],
   MUSIC: [GAME_TIMINGS.MUSIC.manches],
+  WHEEL_OF_FORTUNE: [GAME_TIMINGS.WHEEL_OF_FORTUNE.manches],
   TIME_BUZZER: [GAME_TIMINGS.TIME_BUZZER.manches],
   AZZARDO: [8],
   BONUS_KARAOKE: [5],

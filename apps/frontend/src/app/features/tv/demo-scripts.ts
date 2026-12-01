@@ -197,7 +197,7 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
     title: 'RUOTA DELLA FORTUNA',
     icon: '🎡',
     objective: [
-      'Una frase a lettere coperte; le lettere si aprono durante il round.',
+      'Due manche da 35 secondi, un proverbio ciascuna: le lettere si aprono durante la manche.',
       'Prenota e pronuncia la soluzione.',
     ],
     phone: [
@@ -205,9 +205,9 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
       'Dì la frase al presentatore.',
       'La regia conferma la soluzione.',
     ],
-    win: ['Risposta corretta: fino a +1000 in base al tempo rimasto.'],
-    lose: ['Risposta sbagliata: fino a −1000 in base al tempo rimasto.', 'Chi non prenota resta a 0.'],
-    example: 'Prenoti a metà dei 75 secondi: il tempo rimasto è metà, quindi la risposta vale circa ±500.',
+    win: ['Risposta corretta: fino a +500 per manche, in base al tempo rimasto; il round vale fino a +1000.'],
+    lose: ['Risposta sbagliata: fino a −500 per manche; il round va da −1000 a +1000.', 'Chi non prenota resta a 0.'],
+    example: 'Prenoti a metà di una manche da 35 secondi: la risposta vale circa ±250; le due manche sommano il round.',
   },
   TIMELINE: {
     title: 'TIMELINE',

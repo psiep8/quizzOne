@@ -214,7 +214,7 @@
   <div class="cover-changes">
     <h3>COSA CAMBIA IN QUESTA VERSIONE</h3>
     <ul>
-      <li><b>Versione 3.2.0</b>: dodici fiches da 50 nell'Azzardo; Timeline senza carte ripetute, audit banche e test di avvio di tutti i giochi; restano Indovina chi 3×45 s, Bomba 30 s e Casino 5 manche.</li>
+      <li><b>Versione 3.2.0</b>: dodici fiches da 50 nell'Azzardo; formati allineati al codice (Quiz 4×15 s, Indovina chi 4×45 s, Musica 4 round ×5 manche); Timeline senza carte ripetute, audit banche e test di avvio.</li>
       <li><b>Nome</b>: ora è <b>quizzOne</b> su TV, telefono, regia, demo e documenti.</li>
       <li><b>Scaletta</b>: Tennis 3 round, Time Buzzer 2; l’atto 1 apre con Musica, l’atto 5 con Tennis; Biglie ai round 11, 22, 28 e 38.</li>
       <li><b>Classifiche</b>: flash dal peggiore al migliore dopo i round 4/12/20/28/36, dettagliata da almeno 30 secondi e delta di posizione.</li>
@@ -231,7 +231,7 @@
     <span><b>03</b> Giochi: Quiz, Indovina chi, Musica, Timeline, Ruota <em>p. 4</em></span>
     <span><b>04</b> Giochi: Time Buzzer, Bomba, Speed Rush, Tennis Battle, Biglie <em>p. 5</em></span>
     <span><b>05</b> Giochi: Azzardo, Ultima spiaggia, Tennis Battle, Arena <em>p. 6</em></span>
-    <span><b>06</b> Bonus e tabella punteggi <em>p. 7</em></span>
+    <span><b>06</b> Bonus e tabella punteggi <em>p. 7–8</em></span>
   </div>
 
   <div class="cover-foot">
@@ -362,7 +362,7 @@
         <td><span class="round">14</span><span class="game">TIMELINE</span></td>
         <td><span class="round">15</span><span class="game">MUSICA</span></td>
         <td><span class="round">16</span><span class="game">ULTIMA SPIAGGIA</span></td>
-        <td><span class="bonus">BLACKJACK</span></td>
+        <td><span class="bonus">SETTE E MEZZO</span></td>
       </tr>
       <tr>
         <td><span class="act">03</span><span class="round">17–24</span></td>
@@ -420,7 +420,7 @@
     <div class="card">
       <div class="tagline">Cinque fuori scaletta</div>
       <h3 style="font-size:10.2pt">BONUS</h3>
-      <p><b>Karaoke</b> dopo l'atto 1 · <b>Blackjack</b> dopo l'atto 2 · <b>Casino 5 manche</b> dopo l'atto 3 · <b>Cavallo</b> dopo l'atto 4 · <b>Casino numero secco</b> dopo l'atto 5.</p>
+      <p><b>Karaoke</b> dopo l'atto 1 · <b>Sette e Mezzo</b> dopo l'atto 2 · <b>Casino 5 manche</b> dopo l'atto 3 · <b>Cavallo</b> dopo l'atto 4 · <b>Casino numero secco</b> dopo l'atto 5.</p>
       <p>Non spostano il contatore 1–40, hanno un ingresso scenografico e si lanciano a mano dall'admin.</p>
       <p>I punti entrano in classifica alla chiusura; dopo l'ultimo bonus si vede la classifica finale.</p>
     </div>
@@ -429,13 +429,13 @@
       <h3 style="font-size:10.2pt">LA LOGICA</h3>
       <p>Nessun gioco in tempo reale due volte di fila. Le quattro Biglie sono round separati, uno per atto dal secondo al quinto: 11, 22, 28 e 38.</p>
       <p>L'Arena chiude l'atto 3 e la serata. Azzardo apre l'atto 2 e torna al 25, quando chi è indietro deve rischiare.</p>
-      <p>Time Buzzer esce due volte; Speed Rush tre; Tennis tre; Bomba due. Blackjack resta solo come bonus.</p>
+      <p>Time Buzzer esce due volte; Speed Rush tre; Tennis tre; Bomba due. Sette e Mezzo resta solo come bonus.</p>
     </div>
   </div>
 
   <div class="note" style="margin-top:2.6mm">
     <span class="note-title">Tempi da tenere a mente</span>
-    Quiz 3×15 s · Indovina chi 3×45 s · Musica 4×30 s · Timeline 45 s · Ruota 75 s · Time Buzzer 3×20 s · Bomba 30 s lettura + 20 s per turno · Speed Rush 90 s · Tennis Battle a punti · Azzardo 8 manche (30 s puntata + 7 s reveal) · Ultima spiaggia 5 apparizioni (12 s livello + 20 s domanda + 5 s reveal) · Arena 130 s.
+    Quiz 4×15 s (4,5 s di respiro) · Indovina chi 4×45 s · Musica 4 round ×5 manche (4 s + 12 s) · Timeline 45 s · Ruota 2×35 s (75 s) · Time Buzzer 3×20 s · Bomba 30 s lettura + 20 s per turno · Speed Rush 90 s · Tennis Battle a punti · Azzardo 8 manche (30 s puntata + 7 s reveal) · Ultima spiaggia 5 apparizioni (12 s livello + 20 s domanda + 5 s reveal) · Arena 130 s.
   </div>
 
   <div class="note warn" style="margin-top:2.2mm">
@@ -455,45 +455,44 @@
 
   <div class="game-grid">
     <article class="game-card wide">
-      <div class="game-top"><h3>QUIZ</h3><span class="time">3 MANCHE · 15 SEC CIASCUNA</span></div>
+      <div class="game-top"><h3>QUIZ</h3><span class="time">4 MANCHE · 15 SEC CIASCUNA</span></div>
       <div class="where"><b>TV</b> domanda + 4 opzioni · <b>TEL</b> un tocco · <b>HOST</b> legge e non suggerisce</div>
       <div class="split">
         <div>
-          <p>Ogni round Quiz ha <b>3 domande (manche)</b>. La composizione per difficoltà è una di queste cinque, decisa dal server:</p>
+          <p>Ogni round Quiz ha <b>4 domande (manche)</b> da 15 secondi. Il server assegna a ogni manche una difficoltà: peso <b>1 facile</b>, <b>2 media</b>, <b>3 difficile</b>. I 1.000 punti del round si dividono in proporzione; l'ultima manche prende il resto.</p>
           <table class="mini-table">
-            <tr><th>Mix</th><th>Facile</th><th>Media</th><th>Difficile</th><th>Punti a 0 s</th></tr>
-            <tr><td>2F + 1M</td><td>250</td><td>500</td><td>—</td><td>250 / 250 / 500</td></tr>
-            <tr><td>1F + 2M</td><td>250</td><td>375</td><td>—</td><td>250 / 375 / 375</td></tr>
-            <tr><td>1F + 1M + 1D</td><td>200</td><td>350</td><td>450</td><td>200 / 350 / 450</td></tr>
-            <tr><td>0F + 2M + 1D</td><td>—</td><td>250</td><td>500</td><td>250 / 250 / 500</td></tr>
-            <tr><td>0F + 1M + 2D</td><td>—</td><td>250</td><td>375</td><td>250 / 375 / 375</td></tr>
+            <tr><th>Esempio</th><th>Pesi</th><th>Punti a tempo pieno</th></tr>
+            <tr><td>4 facili</td><td>1+1+1+1</td><td>250 / 250 / 250 / 250</td></tr>
+            <tr><td>2 facili + 2 medie</td><td>1+1+2+2</td><td>167 / 167 / 333 / 333</td></tr>
+            <tr><td>1 facile + 2 medie + 1 difficile</td><td>1+2+2+3</td><td>125 / 250 / 250 / 375</td></tr>
+            <tr><td>1 facile + 1 media + 2 difficili</td><td>1+2+3+3</td><td>111 / 222 / 333 / 334</td></tr>
           </table>
-          <p class="small" style="margin-top:1mm">Ogni riga somma 1.000. Le manche della stessa difficoltà prendono lo stesso valore; con tre manche uguali l'ultima prende il punto che avanza (333 / 333 / 334).</p>
+          <p class="small" style="margin-top:1mm">Ogni riga somma 1.000: l'ultima manche prende il resto dell'arrotondamento. Il respiro fra una manche e l'altra è di 4,5 secondi, con il timer fermo.</p>
         </div>
         <div>
           <p><b>Formula di ogni manche:</b></p>
           <div class="scoreline" style="margin-top:0">Giusto <b>+valore × (secondi rimasti / 15)</b><br>Sbagliato <b>−valore × (secondi rimasti / 15)</b><br>Nessuna risposta <b>0</b></div>
-          <div class="example"><b>Esempio.</b> Mix 2F+1M, tutte e tre corrette al secondo 0: 250 + 250 + 500 = <b>1.000</b>. Corrette a metà tempo: <b>500</b>. Una manche sbagliata subito toglie la sua quota (qui <b>−250</b>); tre sbagliate subito: <b>−1.000</b>. Il punteggio lo registra il server.</div>
-          <p class="small" style="margin-top:1.4mm">Il round vale al massimo 1.000 punti in tutto: tre manches giuste a tempo zero. Tre sbagliate subito costano −1.000, perché la penalità è la stessa quota scalata dal tempo.</p>
+          <div class="example"><b>Esempio.</b> 2 facili + 2 medie, tutte corrette subito: 167 + 167 + 333 + 333 = <b>1.000</b>. Corrette a metà tempo: <b>500</b>. Una manche sbagliata subito toglie la sua quota (qui <b>−167</b>); quattro sbagliate subito: <b>−1.000</b>. Il punteggio lo registra il server.</div>
+          <p class="small" style="margin-top:1.4mm">Il round vale al massimo 1.000 punti: quattro manche giuste a tempo pieno. Quattro sbagliate subito costano −1.000, perché la penalità è la stessa quota scalata dal tempo.</p>
         </div>
       </div>
     </article>
 
     <article class="game-card">
-      <div class="game-top"><h3>INDOVINA CHI</h3><span class="time">3 MANCHE · 45 SEC CIASCUNA</span></div>
+      <div class="game-top"><h3>INDOVINA CHI</h3><span class="time">4 MANCHE · 45 SEC CIASCUNA</span></div>
       <div class="where"><b>TV</b> foto sfocata + indizi · <b>TEL</b> prenotazione · <b>HOST</b> convalida</div>
-      <p>Tre manche da 45 secondi, una per ambito: <b>Storia/Arte/Scienza/Letteratura</b>, <b>Musica</b>, <b>Sport/Cinema/TV/Spettacolo</b>. La foto si schiarisce, un indizio ogni 15 secondi; si prenota e si dice il nome a voce.</p>
+      <p>Quattro manche da 45 secondi, una per ambito: <b>Arte/Letteratura/Storia/Scienza</b>, <b>Musica</b>, <b>Cinema/TV/Spettacolo/Attualità</b>, <b>Sport/Motori</b>. La foto si schiarisce, un indizio ogni 15 secondi; si prenota e si dice il nome a voce.</p>
       <p>Prima si prenota, più vale. Il telefono si riarma alla manche successiva; se la risposta è sbagliata il gioco riparte per gli altri.</p>
-      <div class="scoreline">Manche 1 <b>±333</b> · Manche 2 <b>±333</b> · Manche 3 <b>±334</b> · sempre <b>× secondi rimasti / 45</b> · Totale round <b>±1000</b> · Nessuna <b>0</b></div>
+      <div class="scoreline">Ogni manche <b>±500</b> · sempre <b>× secondi rimasti / 45</b> · Totale round <b>±2.000</b> · Nessuna <b>0</b></div>
     </article>
 
     <article class="game-card">
-      <div class="game-top"><h3>MUSICA</h3><span class="time">4 MANCHE</span></div>
-      <div class="where"><b>TV</b> brano + 4 manche · <b>TEL</b> prenotazione · <b>HOST</b> convalida titolo o artista</div>
-      <p>Quattro canzoni, una per round: ogni canzone si riascolta in <b>4 manche</b>, sempre più riconoscibile. Il valore dipende dalla manche: <b>1.000 / 750 / 500 / 250</b>. Massimo del round <b>+1.000</b>, minimo <b>−1.000</b>.</p>
-      <p><b>Flusso:</b> intro a volume basso 3–5 s → prenotazione → se è giusta, suono di conferma e brano da capo <b>a tutto volume per 30 s pieni</b>, senza filtri. Se è sbagliata, suono d'errore e il brano torna basso.</p>
-      <p><b>Manche 1 e 2, audio hybrid.</b> La prima è un nastro analogico instabile: saturazione morbida, wow e flutter, fruscio radio, banda stretta. La seconda è una mutazione elettronica più dura: ring modulation, pitch shifter granulare (l'intonazione scende, la velocità resta quella del brano), tremolo e micro-chop ritmico. Dry/wet e compressore tengono il volume simile fra le manche; il brano non gira mai al contrario e non cambia velocità.</p>
-      <div class="scoreline">Manche 1 <b>±1000</b> · Manche 2 <b>±750</b> · Manche 3 <b>±500</b> · Manche 4 <b>±250</b> · Nessuna <b>0</b></div>
+      <div class="game-top"><h3>MUSICA</h3><span class="time">4 ROUND · 5 MANCHE CIASCUNO</span></div>
+      <div class="where"><b>TV</b> brano + tema · <b>TEL</b> prenotazione · <b>HOST</b> convalida titolo o artista</div>
+      <p>Quattro round, ognuno con <b>cinque brani</b> sullo stesso tema. Ogni brano ha <b>due ascolti</b>: il primo dura <b>4 secondi</b>, poi 5 secondi per prenotare; il secondo riparte da zero per <b>12 secondi</b>, poi altri 5 secondi. Titolo o artista si dicono a voce.</p>
+      <p><b>Punti.</b> Primo ascolto: <b>+200</b> se giusto, 0 se sbagliato. Secondo ascolto: <b>+100</b> se giusto, <b>−50</b> se sbagliato. Il round vale al massimo <b>+1.000</b> (5 × 200); la partita (4 round) fino a <b>+4.000</b>.</p>
+      <p class="small">La difficoltà è quanta musica si ascolta, non l'effetto: il secondo ascolto è più lungo e vale meno. Al reveal la TV mostra titolo, artista, anno e copertina.</p>
+      <div class="scoreline">1° ascolto <b>+200 / 0</b> · 2° ascolto <b>+100 / −50</b> · 5 manche per round · massimo round <b>+1.000</b></div>
     </article>
 
     <article class="game-card wide">
@@ -521,11 +520,11 @@
     </article>
 
     <article class="game-card">
-      <div class="game-top"><h3>RUOTA DELLA FORTUNA</h3><span class="time">75 SEC</span></div>
+      <div class="game-top"><h3>RUOTA DELLA FORTUNA</h3><span class="time">2 MANCHE · 35 SEC CIASCUNA</span></div>
       <div class="where"><b>TV</b> frase + lettere · <b>TEL</b> prenotazione · <b>HOST</b> convalida la frase</div>
-      <p>Proverbio o modo di dire con le lettere nascoste. La prima lettera si apre dopo <b>1 secondo</b>, poi una ogni <b>8 secondi</b>, partendo dalle più rare. Il tavolo prenota e legge la frase; l'host giudica.</p>
+      <p><b>Due proverbi per round</b>, uno per manche. La prima lettera si apre dopo <b>1 secondo</b>, poi una ogni <b>8 secondi</b>, partendo dalle più rare. Il tavolo prenota e legge la frase; l'host giudica.</p>
       <p>Le lettere non tornano indietro: chi rischia prima ha meno informazioni e più punti.</p>
-      <div class="scoreline">Giusto <b>+1000 × secondi rimasti / 75</b> · Sbagliato <b>−1000 × secondi rimasti / 75</b></div>
+      <div class="scoreline">Ogni manche <b>±500 × secondi rimasti / 35</b> · Due manche, due proverbi · Totale round <b>±1.000</b></div>
     </article>
 
     <article class="game-card">
@@ -579,7 +578,7 @@
         </div>
         <div>
           <p><b>Punteggio.</b> Il round è <b>solo a malus</b>: non si guadagnano punti e non ci sono bonus. Il malus è <b>−round10(500 × bombe rimaste / bombe iniziali)</b>: con 4 bombe <b>−500, −380, −250, −130</b>, scalato dal totale anche sotto zero. Chi si salva prende 0.</p>
-          <p><b>Fine round.</b> Le bombe mai scelte vengono mostrate e <b>disarmate</b> senza conseguenze. Se restano caselle ma sono uscite tutte le squadre, il round chiude subito.</p>
+          <p><b>Fine round.</b> Le bombe mai scelte vengono mostrate e <b>disarmate</b> senza conseguenze. Se restano <b>solo bombe</b>, il round non chiude: il prossimo tavolo ne sceglie una, che si <b>disinnesca</b> senza malus, e il round finisce lì. Se le squadre sono tutte uscite, chiude subito.</p>
           <p><b>Domande.</b> Affermazioni quasi tutte vere: la squadra di turno deve riconoscere l'opzione falsa. Le caselle vere non pagano, servono solo a non farsi eliminare.</p>
         </div>
       </div>
@@ -638,15 +637,15 @@
       <div class="split">
         <div>
           <p><b>Composizione.</b> Cinque apparizioni in serata (round 8, 16, 23, 32, 39), <b>una manche per volta</b>: in ognuna la TV estrae una <b>categoria</b>. Ogni squadra sceglie un <b>livello da 100 a 500</b> entro <b>12 secondi</b>.</p>
-          <p><b>Livelli consumati.</b> Ogni livello si usa <b>una volta sola per tutta la partita</b>: il 100 scelto nell'atto 1 non ricompare più. All'ultima apparizione resta un solo livello disponibile. Chi non sceglie prende il livello più basso che gli resta.</p>
+          <p><b>Livelli consumati.</b> Ogni livello si usa <b>una volta sola per tutta la partita</b>: il 100 scelto nell'atto 1 non ricompare più. All'ultima apparizione resta un solo livello disponibile. Chi non sceglie prende il livello più basso che gli resta e gioca comunque la domanda; se sbaglia o non risponde, paga quel livello.</p>
         </div>
         <div>
           <p><b>Domanda.</b> Ogni telefono riceve una domanda a <b>4 risposte</b> della categoria estratta, <b>20 secondi</b>. Chi ha scelto lo stesso livello riceve la stessa domanda. La TV mostra solo categoria, livello scelto ed esito: le risposte restano sui telefoni.</p>
-          <p><b>Pagamento.</b> Giusta = <b>+livello</b>; sbagliata o scaduta = <b>−metà del livello</b>. 100 → +100/−50 · 200 → +200/−100 · 300 → +300/−150 · 400 → +400/−200 · 500 → +500/−250.</p>
+          <p><b>Pagamento.</b> Giusta = <b>+livello</b>; sbagliata o scaduta = <b>−livello intero</b>. 100 → +100/−100 · 200 → +200/−200 · 300 → +300/−300 · 400 → +400/−400 · 500 → +500/−500.</p>
           <div class="example"><b>Regola secca.</b> Cinque livelli per cinque apparizioni: massimo per manche <b>+500</b>, massimo in serata <b>+1.500</b> con cinque risposte esatte.</div>
         </div>
       </div>
-      <div class="scoreline">Giusta <b>+livello</b> · Sbagliata o scaduta <b>−metà</b> · Livello non scelto <b>prende il più basso rimasto</b></div>
+      <div class="scoreline">Giusta <b>+livello</b> · Sbagliata o scaduta <b>−livello intero</b> · Livello non scelto <b>prende il più basso rimasto</b></div>
     </article>
 
     <article class="game-card wide">
@@ -682,15 +681,15 @@
 <section class="page">
   <div class="topline"><span><b class="tag">06</b> / Bonus e punteggi</span><span class="folio">07 / 08</span></div>
   <h2>CINQUE BONUS,<br>UNA TABELLA UNICA</h2>
-  <p class="lede" style="font-size:9.2pt;margin-bottom:2.4mm">I bonus non sono round: non spostano il contatore 1–40. Ogni atto ne ospita uno in un round interno (2, 3, 5, 6 o 7) scelto dal seme della serata; i punti del Casino entrano in classifica una volta sola, alla chiusura, e la scaletta riparte dal round successivo. Blackjack e Cavallo assegnano solo il premio gestito da barista e presentatore, non punti.</p>
+  <p class="lede" style="font-size:9.2pt;margin-bottom:2.4mm">I bonus non sono round: non spostano il contatore 1–40. Ogni atto ne ospita uno in un round interno (2, 3, 5, 6 o 7) scelto dal seme della serata; i punti del Casino entrano in classifica una volta sola, alla chiusura, e la scaletta riparte dal round successivo. Sette e Mezzo e Cavallo assegnano solo il premio gestito da barista e presentatore, non punti.</p>
   <div class="grid-2">
     <article class="card bonus-card"><div class="game-top" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--coal);padding-bottom:1mm;margin-bottom:1.3mm"><h3>KARAOKE</h3><span class="time" style="font:700 7pt/1 var(--mono);color:var(--tomato)">ATTO 1</span></div><p><b>Cinque canzoni.</b> La TV manda testo e clip; la musica si ferma senza preavviso e il primo tavolo che prenota prende il microfono. La squadra canta le frasi successive, la regia dice CORRETTO o SBAGLIATO.</p><p>In TV si leggono solo la <b>riga in corso e quella appena passata</b>, centrate: le righe future non compaiono. Le parole diventano nere una alla volta, seguendo la voce, così il tavolo canta senza anticipare.</p><div class="scoreline">Punti per posizione di manche: <b>+100 / +150 / +200 / +250 / +300</b> · SBAGLIATO non toglie punti</div></article>
-    <article class="card bonus-card"><div class="game-top" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--coal);padding-bottom:1mm;margin-bottom:1.3mm"><h3>BLACKJACK</h3><span class="time" style="font:700 7pt/1 var(--mono);color:var(--tomato)">ATTO 2</span></div><p><b>Un turno per tavolo</b>, dal fondo della classifica: 15 secondi, CARTA o STAI. Il banco si ferma a 17.</p><div class="scoreline">Chi batte il banco: <b>premio del bar</b>, non punti</div></article>
+    <article class="card bonus-card"><div class="game-top" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--coal);padding-bottom:1mm;margin-bottom:1.3mm"><h3>SETTE E MEZZO</h3><span class="time" style="font:700 7pt/1 var(--mono);color:var(--tomato)">ATTO 2</span></div><p><b>Un turno per tavolo</b>, dal fondo della classifica: 15 secondi, CARTA o STAI. Traguardo <b>7½</b>: Asso 1, figure ½, il <b>Re di denari</b> è la matta. Chi supera 7½ sballa.</p><div class="scoreline">Chi batte il banco: <b>premio del bar</b>, non punti · Il banco gioca dopo e vince i pareggi</div></article>
     <article class="card bonus-card"><div class="game-top" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--coal);padding-bottom:1mm;margin-bottom:1.3mm"><h3>CASINO 5 MANCHE</h3><span class="time" style="font:700 7pt/1 var(--mono);color:var(--tomato)">ATTO 3</span></div><p><b>Cinque manche sulla roulette europea:</b> colore, dozzina, parità, alto/basso e numero secco. Una scelta entro dieci secondi a ogni manche, poi la ruota gira davvero in TV.</p><div class="scoreline">Colore <b>+100</b> · Dozzina <b>+200</b> · Parità <b>+100</b> · Alto/basso <b>+100</b> · Numero secco <b>+1000</b> (una girata)</div></article>
     <article class="card bonus-card"><div class="game-top" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--coal);padding-bottom:1mm;margin-bottom:1.3mm"><h3>CAVALLO DI BATTAGLIA</h3><span class="time" style="font:700 7pt/1 var(--mono);color:var(--tomato)">ATTO 4</span></div><p><b>La categoria la vota il telefono.</b> Otto domande difficili; vince chi ha più risposte giuste, a pari merito chi finisce prima.</p><div class="scoreline">Vincitore: <b>premio del bar</b>, non punti</div></article>
     <article class="card bonus-card"><div class="game-top" style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--coal);padding-bottom:1mm;margin-bottom:1.3mm"><h3>CASINO NUMERO SECCO</h3><span class="time" style="font:700 7pt/1 var(--mono);color:var(--tomato)">ATTO 5</span></div><p><b>La finale.</b> Un numero da 0 a 36 scelto una volta, in dieci secondi, e tenuto per tre girate.</p><div class="scoreline">Numero beccato <b>+1000 una volta sola</b> · Se esce di nuovo non paga il doppio · Poi classifica finale</div></article>
   </div>
-  <div class="note warn" style="margin-top:2mm;padding:1.8mm 2.6mm"><span class="note-title">Punti e chiusura</span> I punti del bonus vengono accreditati <b>una sola volta</b> alla chiusura. I premi di Blackjack e Cavallo li consegnano barista e presentatore e non entrano in classifica. Dopo il round 40 la TV mostra la <b>classifica finale aggiornata</b>, con i punti dei bonus già dentro.</div>
+  <div class="note warn" style="margin-top:2mm;padding:1.8mm 2.6mm"><span class="note-title">Punti e chiusura</span> I punti del bonus vengono accreditati <b>una sola volta</b> alla chiusura. I premi di Sette e Mezzo e Cavallo li consegnano barista e presentatore e non entrano in classifica. Dopo il round 40 la TV mostra la <b>classifica finale aggiornata</b>, con i punti dei bonus già dentro.</div>
 
   <div class="footer"><span>quizzOne · Manuale della serata</span><span>Bonus e punteggi · 07/08</span></div>
 </section>
@@ -703,20 +702,20 @@
   <table class="score-table">
     <thead><tr><th style="width:19%">Gioco</th><th style="width:33%">Risposta corretta</th><th style="width:23%">Errore / mancata</th><th style="width:25%">Note</th></tr></thead>
     <tbody>
-      <tr><td>QUIZ</td><td>3 manche; fino a 1000 per round</td><td>−quota × tempo rimasto (fino a −1000)</td><td>Mix 2F+1M, 1F+2M, 1F+1M+1D, 2M+1D, 1M+2D.</td></tr>
-      <tr><td>INDOVINA CHI</td><td>3 manche; ±333 / ±333 / ±334 × tempo rimasto</td><td>Lo stesso valore in negativo</td><td>45 s per manche, una per ambito; totale round ±1000.</td></tr>
-      <tr><td>MUSICA</td><td>+1000 / +750 / +500 / +250 secondo la manche</td><td>Lo stesso valore in negativo</td><td>4 manche della stessa canzone; massimo +1000.</td></tr>
+      <tr><td>QUIZ</td><td>4 manche; fino a 1000 per round</td><td>−quota × tempo rimasto (fino a −1000)</td><td>4 manche da 15 s; pesi 1/2/3, l'ultima prende il resto; respiro 4,5 s.</td></tr>
+      <tr><td>INDOVINA CHI</td><td>4 manche; ±500 per manche × tempo rimasto</td><td>Lo stesso valore in negativo</td><td>45 s per manche, una per ambito; totale round ±2.000.</td></tr>
+      <tr><td>MUSICA</td><td>+200 al 1° ascolto, +100 al 2°</td><td>0 al 1° ascolto; −50 al 2°</td><td>4 round da 5 brani sullo stesso tema; ascolti 4 s + 12 s; massimo +4.000.</td></tr>
       <tr><td>TIMELINE</td><td>8 posti giusti +400; 7 +300; 6 +200; 5 +100</td><td>4 → 0; 3 −50; 2 −100; 1 o 0 −200</td><td>Otto carte a ogni round.</td></tr>
-      <tr><td>RUOTA</td><td>+1000 × secondi rimasti / 75</td><td>−1000 × secondi rimasti / 75</td><td>Prenotazione + convalida host.</td></tr>
+      <tr><td>RUOTA</td><td>±500 per manche × secondi rimasti / 35</td><td>Lo stesso valore in negativo</td><td>2 manche da 35 s, un proverbio ciascuna; totale round ±1.000.</td></tr>
       <tr><td>TIME BUZZER</td><td>+300 al primo; zero a metà se N dispari</td><td>−200 all'ultimo</td><td>Nessuna eliminazione; +600 se il bersaglio è centrato entro 50 ms.</td></tr>
-      <tr><td>BOMBA</td><td>Nessun punto: solo malus</td><td>−round10(500 × bombe rimaste / iniziali); anche sotto zero</td><td>Tabellone a turni; 30 s di lettura + 20 s per turno; casella vera 0 e si resta in vita.</td></tr>
+      <tr><td>BOMBA</td><td>Nessun punto: solo malus</td><td>−round10(500 × bombe rimaste / iniziali); anche sotto zero</td><td>Tabellone a turni; 30 s di lettura + 20 s per turno; se restano solo bombe si disinnesca, 0.</td></tr>
       <tr><td>SPEED RUSH</td><td>+800 al primo</td><td>−400 all'ultimo; 0 a metà se N dispari</td><td>90 s; chi non arriva è ultimo a pari merito.</td></tr>
       <tr><td>BIGLIE</td><td>+500 al primo di ogni gara</td><td>−400 all'ultimo; 0 a metà se N dispari</td><td>Due gare per round; punti sommati a ogni arrivo.</td></tr>
-      <tr><td>BLACKJACK (bonus)</td><td>Premio del bar</td><td>Nessun punto</td><td>Premio e consegna li gestiscono barista e presentatore; il banco si ferma a 17.</td></tr>
+      <tr><td>SETTE E MEZZO (bonus)</td><td>Premio del bar</td><td>Nessun punto</td><td>Un turno per tavolo; 7½, matta; il banco gioca dopo e vince i pareggi.</td></tr>
       <tr><td>CASINO 5 MANCHE (bonus)</td><td>+100 / +200 / +100 / +100 / +1000 per manche</td><td>0 se la casella non esce</td><td>Cinque manche, una girata ciascuna, scelta in 10 s; massimo +1500; sullo zero il banco incassa.</td></tr>
       <tr><td>CASINO NUMERO SECCO (bonus)</td><td>+1000 una volta sola</td><td>0 se il numero non esce</td><td>Numero 0–36 scelto una volta e tenuto per tre girate; nessuna penalità.</td></tr>
       <tr><td>AZZARDO</td><td>50 × quota × copertura (×2/×3/×4; 1/0,9/0,7/0,67), −100 per fiche di scarto sulla primaria</td><td>50 × fiche × 100/80/60/40%; max −500 se la giusta è vuota, −450 con una fiche, −400 con due o più</td><td>8 manche: due giri CELEBRITÀ, CANZONI, PAESI, STORIA; tetti +500/−500 a manche (−450 con una fiche, −400 con due o più), +4000/−4000 nel round.</td></tr>
-      <tr><td>ULTIMA SPIAGGIA</td><td>+livello scelto (100–500)</td><td>−metà del livello (−50…−250)</td><td>5 apparizioni, una manche ciascuna; ogni livello una volta per squadra.</td></tr>
+      <tr><td>ULTIMA SPIAGGIA</td><td>+livello scelto (100–500)</td><td>−livello intero (−100…−500)</td><td>5 apparizioni, una manche ciascuna; ogni livello una volta per squadra.</td></tr>
       <tr><td>TENNIS BATTLE</td><td>+500 vincitore; 0 perdente</td><td>Punto all'avversario</td><td>Punteggio 15/30/40; killer point diretto sul 40-40.</td></tr>
       <tr><td>ARENA</td><td>+10 a risposta; +1000 / +500 piazzamento</td><td>−10; −300 metà bassa</td><td>130 s; cerchio più stretto dopo 20 s.</td></tr>
     </tbody>

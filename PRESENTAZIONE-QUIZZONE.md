@@ -105,7 +105,7 @@ Per ogni gioco: cosa vede il pubblico in TV, cosa fanno i telefoni, come si segn
 
 - **TV**: domanda e quattro risposte.
 - **Telefoni**: ognuno tocca la risposta che ritiene giusta.
-- **Punti**: fino a **+1000** in tre manches (facile ×1, media ×2, difficile ×3);
+- **Punti**: fino a **+1000** in quattro manches (facile ×1, media ×2, difficile ×3);
   sbagliata **la quota della manche scalata dal tempo** (minimo −1000 nel round); chi non risponde prende 0.
 - *Da dire:* «Chi risponde subito vince tanto, chi risponde tardi vince poco, chi sbaglia
   paga. Nessuno è obbligato a rispondere.»
@@ -114,16 +114,15 @@ Per ogni gioco: cosa vede il pubblico in TV, cosa fanno i telefoni, come si segn
 
 - **TV**: una foto sfocata che si schiarisce lentamente.
 - **Telefoni**: si preme per prenotarsi e si dice il nome ad alta voce.
-- **Punti**: tre manche da **45 secondi**, una per ambito; la manche vale **+333 / +333 / +334** in proporzione al tempo rimasto, l’errore lo stesso valore in negativo. Totale round da **−1000 a +1000**; chi non si prenota prende 0.
+- **Punti**: quattro manche da **45 secondi**, una per ambito (Arte/Letteratura/Storia/Scienza, Musica, Cinema/TV/Spettacolo/Attualità, Sport/Motori); ogni manche vale **±500** in proporzione al tempo rimasto, l’errore lo stesso valore in negativo. Totale round da **−2.000 a +2.000**; chi non si prenota prende 0.
 - *Da dire:* «Prima lo riconoscete, più vale. Ma prenotarsi e sbagliare costa caro.»
 
 ### MUSICA — l'intro da riconoscere
 
-- **TV**: parte il brano, senza titolo né artista.
-- **Telefoni**: prenotazione e risposta a voce.
-- **Punti**: **+1000** alla prima manche, poi **+750**, **+500**, **+250**; sbagliata lo
-  stesso valore in negativo, chi non risponde 0.
-- *Da dire:* «La prima manche vale il doppio dell'ultima. Se conoscete la canzone, è il
+- **TV**: quattro round da cinque brani sullo stesso tema; ogni brano ha due ascolti, 4 s e 12 s, senza filtri o effetti.
+- **Telefoni**: prenotazione e risposta a voce, titolo o artista.
+- **Punti**: primo ascolto **+200** se giusto, 0 se sbagliato; secondo ascolto **+100** se giusto, **−50** se sbagliato. Il round vale fino a **+1.000**, la partita fino a **+4.000**.
+- *Da dire:* «Il primo ascolto vale il doppio del secondo. Se conoscete la canzone, è il
   momento di rischiare.»
 
 ### TIMELINE — metti in ordine la storia
@@ -136,11 +135,9 @@ Per ogni gioco: cosa vede il pubblico in TV, cosa fanno i telefoni, come si segn
 
 ### RUOTA DELLA FORTUNA — il proverbio a lettere
 
-- **TV**: un proverbio italiano con le lettere che si aprono una alla volta; il round dura
-  75 secondi.
+- **TV**: due manche da **35 secondi** (75 s con il respiro), un proverbio per manche; le lettere si aprono una alla volta.
 - **Telefoni**: prenotazione e risposta a voce.
-- **Punti**: **+1000 × tempo rimasto** se il proverbio è giusto, **−1000 × tempo rimasto**
-  se sbagliato.
+- **Punti**: **+500 × tempo rimasto / 35** per manche se il proverbio è giusto, **−500 × tempo rimasto / 35** se sbagliato; totale round **±1.000**.
 - *Da dire:* «Le lettere arrivano nell'ordine meno utile: le consonanti rare per prime.
   Chi lo sa già, rischi.»
 
@@ -148,7 +145,7 @@ Per ogni gioco: cosa vede il pubblico in TV, cosa fanno i telefoni, come si segn
 
 - **TV**: il tabellone coperto e il turno che passa da una squadra all'altra.
 - **Telefoni**: la squadra di turno sceglie una casella: è un'affermazione vera o falsa.
-- **Punti**: prima del primo turno ci sono **30 secondi** per leggere l’argomento; poi ogni squadra ha **20 secondi** per scegliere. Casella vera **0**, si resta in vita; casella falsa **fuori dal round** con il malus **−round10(500 × bombe rimaste / bombe iniziali)** — con 4 bombe **−500, −380, −250, −130** — scalato anche sotto zero. Chi non sceglie in tempo è fuori con lo stesso malus di una bomba.
+- **Punti**: prima del primo turno ci sono **30 secondi** per leggere l’argomento; poi ogni squadra ha **20 secondi** per scegliere. Casella vera **0**, si resta in vita; casella falsa **fuori dal round** con il malus **−round10(500 × bombe rimaste / bombe iniziali)** — con 4 bombe **−500, −380, −250, −130** — scalato anche sotto zero. Chi non sceglie in tempo è fuori con lo stesso malus di una bomba. Se restano solo bombe, il prossimo tavolo ne disinnesca una senza malus e il round chiude.
 - *Da dire:* «Qui non si guadagna: si resta vivi. La prima bomba è quella che costa di più.»
 
 ### SPEED RUSH — la corsa a ostacoli di minigiochi

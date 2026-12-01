@@ -1,4 +1,5 @@
-import { GameModeType } from './game-mode-type';
+import type { GameModeType } from './game-mode-type';
+import { WHEEL_MANCHE_POINTS } from './wheel-scoring';
 
 /**
  * Punteggi ufficiali della serata: fonte unica per manuale, demo, README, PDF e
@@ -115,10 +116,10 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     note: `Quattro round da cinque manche: ogni round ha un tema e cinque brani, uno per manca. Il primo ascolto dura 4 secondi e vale ${signedPoints(MUSIC_FIRST_LISTEN_POINTS)}; dopo la finestra di prenotazione il secondo ascolto riparte da zero per 12 secondi e vale ${signedPoints(MUSIC_SECOND_LISTEN_POINTS)}. Chi sbaglia al primo ascolto non perde punti (blocca solo quell'ascolto), chi sbaglia al secondo paga ${signedPoints(MUSIC_SECOND_LISTEN_PENALTY)}. Il round vale ${signedPoints(MUSIC_ROUND_MAX)} (5 × ${MUSIC_FIRST_LISTEN_POINTS}), la partita al massimo ${signedPoints(MUSIC_GAME_MAX)} (4 round): è la più pesante della serata.`,
   },
   WHEEL_OF_FORTUNE: {
-    correct: '+1000 × tempo rimasto',
-    wrong: '−1000 × tempo rimasto',
+    correct: `+${WHEEL_MANCHE_POINTS} × tempo rimasto / 35 per manche`,
+    wrong: `−${WHEEL_MANCHE_POINTS} × tempo rimasto / 35 per manche`,
     missed: '0 (nessun malus)',
-    note: 'Le lettere si aprono nel tempo con estrazione guidata: vocale e lettera ripetuta entro le prime tre. Chi prenota prima rischia meno.',
+    note: 'Due manche da 35 secondi, un proverbio ciascuna: le lettere si aprono nel tempo con estrazione guidata, vocale e lettera ripetuta entro le prime tre. Chi prenota prima rischia meno. Il round va da −1000 a +1000.',
   },
   TIMELINE: {
     correct: `${signedPoints(TIMELINE_POSITION_POINTS[8])} con 8 posti giusti`,
@@ -136,7 +137,7 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     correct: '0: l’affermazione vera ti tiene in vita',
     wrong: `−round10(500 × bombe rimaste / bombe iniziali): ${signedPoints(BOMBA_PEAK)} alla prima con 4 bombe`,
     missed: 'fuori dal round: malus come una bomba',
-    note: `Solo malus, nessun bonus: chi prende una bomba esce dal round e il malus si scala dal totale anche sotto zero. Il malus è −round10(500 × bombe rimaste / bombe iniziali), con «rimaste» che conta anche la bomba appena presa: 4 bombe → ${signedPoints(BOMBA_PEAK)}, −380, −250, −130. Chi si salva prende 0; chi non sceglie in tempo è fuori come se avesse preso una bomba. Se sul tabellone restano solo bombe il round si chiude e nessuno paga: il malus spetta solo a chi sceglie una bomba avendo ancora una casella sicura.`,
+    note: `Solo malus, nessun bonus: chi prende una bomba esce dal round e il malus si scala dal totale anche sotto zero. Il malus è −round10(500 × bombe rimaste / bombe iniziali), con «rimaste» che conta anche la bomba appena presa: 4 bombe → ${signedPoints(BOMBA_PEAK)}, −380, −250, −130. Chi si salva prende 0; chi non sceglie in tempo è fuori come se avesse preso una bomba. Se sul tabellone restano solo bombe il round non si chiude: il prossimo tavolo ne sceglie una, che si disinnesca senza malus, e il round finisce lì. Il malus spetta solo a chi sceglie una bomba avendo ancora una casella sicura.`,
   },
   SPEED_RUSH: {
     correct: `${signedPoints(SPEED_RUSH_FIRST)} al primo`,
@@ -159,8 +160,8 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
   ULTIMA_SPIAGGIA: {
     correct: '+100 / +200 / +300 / +400 / +500',
     wrong: '−100 / −200 / −300 / −400 / −500',
-    missed: '−livello scelto (anche senza risposta)',
-    note: 'Ultima spiaggia: una categoria per occorrenza, ogni livello 100-500 si consuma una volta per squadra in tutta la partita; la sbagliata costa tutto il livello, come la giusta lo paga. Chi non sceglie il livello resta a 0.',
+    missed: '−livello impegnato (anche senza risposta)',
+    note: 'Ultima spiaggia: una categoria per occorrenza, ogni livello 100-500 si consuma una volta per squadra in tutta la partita; la sbagliata costa tutto il livello, come la giusta lo paga. Chi non sceglie il livello prende il più basso rimasto e gioca comunque la domanda: se sbaglia o non risponde, paga quel livello.',
   },
   BIGLIE: {
     correct: `${signedPoints(BIGLIE_FIRST)} al primo di gara, poi a scalare`,

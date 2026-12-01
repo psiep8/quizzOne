@@ -83,8 +83,10 @@ Note alle celle:
   partita più pesante della serata.
 - **Ultima spiaggia, ±500:** la risposta giusta paga il livello scelto
   (+100/+200/+300/+400/+500), la sbagliata o scaduta lo toglie intero. Chi non
-  sceglie il livello resta a 0. Dal 30 novembre 2026 il codice usa `-level`
-  (prima `-level/2`), quindi il minimo del round passa da −250 a −500.
+  sceglie il livello prende il più basso rimasto e gioca comunque la domanda;
+  se sbaglia o non risponde, paga quel livello. Dal 30 novembre 2026 il codice
+  usa `-level` (prima `-level/2`), quindi il minimo del round passa da −250 a
+  −500.
 - **Immagine sfocata, ±2000:** quattro manche da 45 secondi, una per ambito
   (Arte/Letteratura/Storia/Scienza, Musica, Cinema/TV/Spettacolo/Attualità,
   Sport/Motori). Ogni manche vale **±500** in proporzione al tempo rimasto, per
@@ -181,8 +183,8 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
 - **Quiz, penalità sbagliata:** deciso il 23 novembre 2026 — la penalità è la
   quota della manche scalata dal tempo, come il guadagno. Massimo +1000, minimo
   −1000 per round; nessuna risposta 0.
-- **Ultima spiaggia, chi non sceglie:** il codice assegna 0 e `SCORING_RULES`
-  ora lo dice esplicitamente; chi sceglie e sbaglia (o non risponde) perde tutto
-  il livello.
+- **Ultima spiaggia, chi non sceglie:** il codice assegna il livello più basso
+  rimasto e il round prosegue; se la risposta manca o è sbagliata, perde il
+  livello intero. `SCORING_RULES` ora lo dice esplicitamente.
 - **Arena:** definire un tetto alle risposte o dichiarare che il gioco è fuori
   dalla tabella dei massimi/minimi.

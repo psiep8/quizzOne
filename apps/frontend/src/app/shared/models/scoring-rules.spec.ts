@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WHEEL_MANCHE_POINTS } from './wheel-scoring';
 import {
   BIGLIE_FIRST,
   BIGLIE_LAST,
@@ -53,6 +54,19 @@ describe('regole dei punteggi', () => {
     expect(SCORING_RULES.QUIZ.note).toContain('1000 punti in tutto');
     expect(SCORING_RULES.QUIZ.note).toContain('QuizService');
     expect(SCORING_RULES.QUIZ.note).not.toContain('−3000');
+  });
+
+  it('Ruota: due manche da 35 s, ±500 per manche, round ±1000', () => {
+    expect(WHEEL_MANCHE_POINTS).toBe(500);
+    expect(SCORING_RULES.WHEEL_OF_FORTUNE.correct).toContain('500');
+    expect(SCORING_RULES.WHEEL_OF_FORTUNE.note).toContain('Due manche');
+    expect(SCORING_RULES.WHEEL_OF_FORTUNE.note).toContain('1000');
+  });
+
+  it('Ultima spiaggia: la sbagliata costa il livello intero', () => {
+    expect(SCORING_RULES.ULTIMA_SPIAGGIA.wrong).toContain('−100');
+    expect(SCORING_RULES.ULTIMA_SPIAGGIA.note).not.toContain('resta a 0');
+    expect(SCORING_RULES.ULTIMA_SPIAGGIA.note).toContain('più basso rimasto');
   });
 
   it('Timeline: da +400 a −200 con otto posti giusti', () => {
