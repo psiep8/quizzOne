@@ -60,6 +60,19 @@ export class TimelineMode extends GameModeBase {
     this.results.set([]);
   }
 
+  /**
+   * N-25: il riepilogo del round deve vedere i punti del reveal.
+   *
+   * <p>La base chiude il timer e chiama subito `onTimerEnd`: qui il reveal
+   * scarica gli esiti dal server e li versa in classifica dopo, quindi il
+   * riepilogo trovava tutti i delta a zero e si saltava. La chiusura del round
+   * aspetta il reveal, riuscito o no.</p>
+   */
+  protected override handleTimeout(): void {
+    this.stop();
+    void this.reveal().finally(() => this.config.onTimerEnd?.());
+  }
+
   protected onTimeout(): void {
     void this.reveal();
   }
