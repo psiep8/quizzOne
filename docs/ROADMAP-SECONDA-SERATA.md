@@ -1492,3 +1492,28 @@ la copertina, `pointer-events: none`, animazione `paper-scrap-fall`, bordo 1 px,
 5–9 × 7–16 px; con reduced-motion animazione `none` e ritagli fermi dentro la
 copertina. Suite frontend 986/986, `ng build` ok, `audit:design` senza note
 nuove.
+
+### N-27 chiusa: il bersaglio arriva prima in TV, poi sui telefoni
+
+**Stato nel codice.** `TimeBuzzerMode.getDisplayData()` mandava `targetMs` in ogni
+fase: durante lo slot dei numeri, i cinque secondi in cui la TV fa girare il
+rullo, il telefono conosceva già il bersaglio e lo stampava appena
+`buzzTargetMs() > 0` (`remote.component.html`). La TV invece rende il numero solo
+quando `phase !== 'spin'`.
+
+**Cosa cambia.** Lo stato verso i telefoni azzera `targetMs` nella fase `spin` e
+porta `showAt`, l'istante in cui la TV svela il bersaglio (salvato nel checkpoint
+e ricostruito in ripresa). Il telefono, per sicurezza, scarta il numero anche se
+arriva con `phase === 'spin'`: il bersaglio compare solo da quando la TV lo ha
+mostrato. Ho scelto l'opzione «sul telefono solo dopo» invece di usare `showAt`
+come scadenza condivisa perché TV e telefoni non hanno un orologio comune: la
+fase viaggia nello stesso messaggio, quindi lo scarto è la latenza del canale,
+non lo scarto d'orologio.
+
+**Test.** `time-buzzer.mode.spec.ts`: nuovo caso «tiene il bersaglio fuori dai
+telefoni finché la TV non lo mostra» (spin: `targetMs` 0 e `showAt` 0; reveal:
+bersaglio ≥ 5000 e `showAt` > 0; countdown e via non li spostano) e il caso di
+ripresa aggiornato (il checkpoint conserva 15000, lo schermo lo dà al reveal).
+`remote.component.spec.ts`: nuovo caso «il bersaglio non compare sul telefono
+durante lo slot» (spin → nessun `.buzz-target-value`, reveal → `07:34`). Suite
+frontend 988/988, `ng build` ok.

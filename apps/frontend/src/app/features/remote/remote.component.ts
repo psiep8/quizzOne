@@ -930,7 +930,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
             const state = status.state;
             const manche = Number(state.manche ?? 0);
             this.buzzTotal.set(Number(state.total) || 3);
-            this.buzzTargetMs.set(Number(state.targetMs) || 0);
+            // N-27: il bersaglio compare solo da quando la TV lo ha mostrato:
+            // durante lo slot dei numeri il telefono lo tiene vuoto.
+            this.buzzTargetMs.set(String(state.phase ?? '') === 'spin' ? 0 : Number(state.targetMs) || 0);
             if (manche !== this.buzzManche()) {
               // La manche cambia l'etichetta, non il tasto: l'armo lo fa il via.
               this.buzzManche.set(manche);

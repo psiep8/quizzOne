@@ -597,6 +597,33 @@ describe('RemoteComponent', () => {
     expect(fixture.nativeElement.querySelector('.buzz-target-value')?.textContent).toContain('07:34');
   });
 
+  it('N-27: il bersaglio non compare sul telefono durante lo slot', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+
+    ws.status$.next({ action: 'START_VOTING', type: 'TIME_BUZZER' });
+    ws.status$.next({
+      action: 'TIME_BUZZER_STATE',
+      state: { manche: 1, total: 3, targetMs: 7340, phase: 'spin' },
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.buzzTargetMs()).toBe(0);
+    expect(fixture.nativeElement.querySelector('.buzz-target-value')).toBeNull();
+
+    ws.status$.next({
+      action: 'TIME_BUZZER_STATE',
+      state: { manche: 1, total: 3, targetMs: 7340, phase: 'reveal' },
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.formatBuzzTarget()).toBe('07:34');
+    expect(fixture.nativeElement.querySelector('.buzz-target-value')?.textContent).toContain('07:34');
+  });
+
   it('F-22: lo scoppio accende lo schermo del telefono', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

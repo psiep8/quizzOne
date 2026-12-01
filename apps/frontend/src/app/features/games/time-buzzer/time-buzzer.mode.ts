@@ -76,6 +76,8 @@ export class TimeBuzzerMode extends GameModeBase {
   /** Preparazione della manche: slot → bersaglio → countdown → via. */
   private phase = signal<'spin' | 'reveal' | 'countdown' | 'running'>('spin');
   private countdown = signal(0);
+  /** Istante in cui la TV ha mostrato il bersaglio: prima è solo slot. */
+  private showAt = signal(0);
   private stopped = false;
 
   private clock?: ReturnType<typeof setInterval>;
@@ -125,6 +127,7 @@ export class TimeBuzzerMode extends GameModeBase {
     this.waitingNext.set(false);
     this.serverStartedAt = null;
     this.startedAt.set(0);
+    this.showAt.set(0);
     this.phase.set('spin');
     this.countdown.set(0);
     this.secondsLeft = this.timerDuration;
@@ -156,6 +159,7 @@ export class TimeBuzzerMode extends GameModeBase {
     this.waitingNext.set(false);
     this.serverStartedAt = null;
     this.startedAt.set(0);
+    this.showAt.set(0);
     this.targetMs.set(resumeTarget && resumeTarget > 0 ? resumeTarget : this.randomTarget());
     this.secondsLeft = this.timerDuration;
     this.timer.set(this.timerDuration);
@@ -168,7 +172,9 @@ export class TimeBuzzerMode extends GameModeBase {
     this.saveCheckpoint();
     if (!(await this.wait(SPIN_MS))) return;
 
-    // 2) Bersaglio a schermo: cinque secondi per leggerlo e respirare.
+    // 2) Bersaglio a schermo: cinque secondi per leggerlo e respirare. Fino a
+    // questo istante il numero non viaggia verso i telefoni (N-27).
+    this.showAt.set(Date.now());
     this.phase.set('reveal');
     this.broadcast();
     this.saveCheckpoint();
@@ -232,11 +238,14 @@ export class TimeBuzzerMode extends GameModeBase {
     this.guesses.set(this.guessesOf(state.guesses));
     const target = Number(state.targetMs);
     this.targetMs.set(Number.isFinite(target) && target > 0 ? target : 0);
+    const savedShowAt = Number(state.showAt);
+    this.showAt.set(Number.isFinite(savedShowAt) && savedShowAt > 0 ? savedShowAt : 0);
 
     if (state.reveal && typeof state.reveal === 'object') {
       // Manche già pagata: si mostra il risultato e si aspetta l'admin.
       this.revealData.set(state.reveal);
       this.waitingNext.set(true);
+      if (!this.showAt()) this.showAt.set(Date.now());
       this.phase.set('reveal');
       this.countdown.set(0);
       this.startedAt.set(0);
@@ -259,6 +268,7 @@ export class TimeBuzzerMode extends GameModeBase {
       this.timer.set(this.secondsLeft);
       this.phase.set('running');
       this.countdown.set(0);
+      if (!this.showAt()) this.showAt.set(this.serverStartedAt ?? Date.now());
       this.isActive.set(true);
       this.isPaused.set(false);
       this.startClock();
@@ -303,6 +313,7 @@ export class TimeBuzzerMode extends GameModeBase {
         phase: this.phase(),
         startedAt: this.serverStartedAt ?? 0,
         targetMs: this.targetMs(),
+        showAt: this.showAt(),
         guesses: this.guesses(),
         eliminated: this.eliminated(),
         reveal: this.revealData(),
@@ -468,7 +479,9 @@ export class TimeBuzzerMode extends GameModeBase {
   getDisplayData() {
     return {
       question: this.payload?.question ?? 'Quanto ci metti?',
-      targetMs: this.targetMs(),
+      // N-27: durante lo slot il numero non viaggia: lo mostra prima la TV.
+      targetMs: this.phase() === 'spin' ? 0 : this.targetMs(),
+      showAt: this.showAt(),
       startedAt: this.startedAt(),
       phase: this.phase(),
       countdown: this.countdown(),

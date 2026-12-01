@@ -103,17 +103,48 @@ describe('TimeBuzzerMode — ripresa dopo un refresh della TV', () => {
     mode.cleanup();
   });
 
-  it('se la manche non era ancora partita riparte dallo stesso bersaglio', () => {
+  it('se la manche non era ancora partita riparte dallo stesso bersaglio', async () => {
     vi.useFakeTimers();
-    const { mode } = setup();
+    const { mode, saved } = setup();
 
     mode.restore(30, {
       revision: 5,
       state: { mancheIndex: 0, phase: 'countdown', targetMs: 15000, startedAt: 0 },
     });
 
-    expect(mode.getDisplayData().targetMs).toBe(15000);
+    // N-27: nello slot il numero non viaggia, ma la manche ha tenuto il suo.
+    expect(mode.getDisplayData().targetMs).toBe(0);
     expect(mode.getDisplayData().phase).toBe('spin');
+    expect(saved.at(-1)?.state.targetMs).toBe(15000);
+
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(mode.getDisplayData().phase).toBe('reveal');
+    expect(mode.getDisplayData().targetMs).toBe(15000);
+
+    mode.cleanup();
+  });
+
+  it('N-27: tiene il bersaglio fuori dai telefoni finché la TV non lo mostra', async () => {
+    vi.useFakeTimers();
+    const { mode } = setup();
+
+    await mode.start();
+    expect(mode.getDisplayData().phase).toBe('spin');
+    expect(mode.getDisplayData().targetMs).toBe(0);
+    expect(mode.getDisplayData().showAt).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(5000);
+    const reveal = mode.getDisplayData();
+    expect(reveal.phase).toBe('reveal');
+    expect(reveal.targetMs).toBeGreaterThanOrEqual(5000);
+    expect(reveal.showAt).toBeGreaterThan(0);
+
+    // Countdown e via non spostano né il numero né l'istante dello svelamento.
+    await vi.advanceTimersByTimeAsync(10_000);
+    const running = mode.getDisplayData();
+    expect(running.phase).toBe('running');
+    expect(running.showAt).toBe(reveal.showAt);
+    expect(running.targetMs).toBe(reveal.targetMs);
 
     mode.cleanup();
   });
