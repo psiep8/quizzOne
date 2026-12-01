@@ -35,14 +35,14 @@ Con otto squadre in sala e con venti, per vedere quanto pesa la Bomba:
 
 | Atto | Con 8 squadre | Con 20 squadre |
 | --- | --- | --- |
-| 1 | 14'08" | 14'08" |
+| 1 | 18'03" | 18'03" |
 | 2 | 20'24" | 20'24" |
 | 3 | 19'23" | 19'23" |
 | 4 | 18'49" | 22'49" |
-| 5 | 22'08" | 26'08" |
+| 5 | 18'12" | 22'12" |
 
-L'atto 1 apre con la Musica e chiude con l'Ultima spiaggia; l'atto 5 è il più
-lungo perché ha Tennis, Biglie, Arena e la seconda Bomba.
+L'atto 1 apre con la Musica e chiude con l'Ultima spiaggia; l'atto 5 cresce con
+la seconda Bomba: con venti squadre è il più lungo.
 
 ## La serata, per numero di squadre
 
@@ -61,7 +61,7 @@ cinque classifiche rapide e le cinque dettagliate.
 
 ## Come si legge in regia
 
-- Un atto sta fra i **14 e i 22 minuti** di gioco con otto squadre: se la
+- Un atto sta fra i **18 e i 22 minuti** di gioco con otto squadre: se la
   scaletta si allunga, il tempo si perde nelle pause, non nei round.
 - Il respiro fra le manche è già contato: 4,5 s nel Quiz e 5 s nell'Azzardo. La
   domanda dopo è a schermo e leggibile con il cronometro fermo, e il 3-2-1 non

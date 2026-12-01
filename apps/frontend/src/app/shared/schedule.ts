@@ -23,6 +23,10 @@ export const TOTAL_ROUNDS = 40;
  * Celebrità (Indovina chi), 0 Black Jack, 3 Timeline, 2 Ruota, 3 Speed Rush,
  * 2 Time Buzzer, 3 Tennis, 4 Biglie e 5 Ultima spiaggia.
  *
+ * Timeline esce negli atti 2, 4 e 5 (round 14, 30, 33), mai nell'atto 1:
+ * al suo posto entra il Quiz. L'atto 5 apre con Timeline e non con Quiz, così
+ * il numero dei Quiz resta cinque.
+ *
  * Ultima spiaggia chiude gli atti 1, 2 e 4 (8, 16, 32) ed è al penultimo
  * round degli atti 3 e 5 (23, 39), subito prima dell'Arena (24, 40).
  *
@@ -32,11 +36,11 @@ export const TOTAL_ROUNDS = 40;
  * consecutivi. I vincoli restano protetti dai test di RoundManagerService.
  */
 export const ACT_DECKS: readonly (readonly GameModeType[])[] = [
-  ['MUSIC', 'QUIZ', 'WHEEL_OF_FORTUNE', 'TIME_BUZZER', 'IMAGE_BLUR', 'TIMELINE', 'SPEED_RUSH', 'ULTIMA_SPIAGGIA'],
+  ['MUSIC', 'QUIZ', 'WHEEL_OF_FORTUNE', 'TENNIS_BATTLE', 'IMAGE_BLUR', 'QUIZ', 'SPEED_RUSH', 'ULTIMA_SPIAGGIA'],
   ['AZZARDO', 'WHEEL_OF_FORTUNE', 'BIGLIE', 'QUIZ', 'TENNIS_BATTLE', 'TIMELINE', 'MUSIC', 'ULTIMA_SPIAGGIA'],
   ['QUIZ', 'SPEED_RUSH', 'IMAGE_BLUR', 'TENNIS_BATTLE', 'TIME_BUZZER', 'BIGLIE', 'ULTIMA_SPIAGGIA', 'ARENA'],
   ['AZZARDO', 'BOMBA', 'MUSIC', 'BIGLIE', 'QUIZ', 'TIMELINE', 'SPEED_RUSH', 'ULTIMA_SPIAGGIA'],
-  ['QUIZ', 'BOMBA', 'MUSIC', 'TENNIS_BATTLE', 'IMAGE_BLUR', 'BIGLIE', 'ULTIMA_SPIAGGIA', 'ARENA'],
+  ['TIMELINE', 'BOMBA', 'MUSIC', 'TIME_BUZZER', 'IMAGE_BLUR', 'BIGLIE', 'ULTIMA_SPIAGGIA', 'ARENA'],
 ];
 
 /** Tutti i round della serata, nell'ordine in cui vengono giocati. */

@@ -42,7 +42,7 @@ const GAMES: Array<{ game: string; round: number }> = [
   { game: 'WHEEL_OF_FORTUNE', round: 2 },
   { game: 'TIME_BUZZER', round: 3 },
   { game: 'IMAGE_BLUR', round: 4 },
-  { game: 'TIMELINE', round: 5 },
+  { game: 'TIMELINE', round: 13 },
   { game: 'SPEED_RUSH', round: 6 },
   { game: 'ULTIMA_SPIAGGIA', round: 7 },
   { game: 'AZZARDO', round: 8 },

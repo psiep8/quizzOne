@@ -128,12 +128,12 @@ describe('Peso dei sottofondi per atto', () => {
       ).toBe(files.length);
     }
 
-    // L'atto 1 dopo Q-04: base e tre giochi sul loro loop. L'Azzardo è passato
-    // all'atto 2 e l'atto apre con Musica; il vecchio conto sommava anche gli
-    // alias di Azzardo e Speed Rush.
+    // L'atto 1 dopo B5: il Quiz prende il posto della Timeline e il Tennis
+    // quello del Time Buzzer, così l'atto 5 resta sotto i 6 MB. L'atto apre con
+    // Musica e il vecchio conto sommava anche gli alias di Azzardo e Speed Rush.
     expect(new Set(slotsOf(1))).toEqual(new Set([
       'loop/atto-1.m4a',
-      'loop/gioco-timeline.m4a',
+      'loop/gioco-tennis.m4a',
       'loop/gioco-speed-rush.m4a',
       'loop/gioco-ultima-spiaggia.m4a',
     ]));

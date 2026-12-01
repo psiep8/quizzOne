@@ -64,7 +64,7 @@ describe('RoundManagerService', () => {
     // Q-04: nuove aperture concordate. L'atto 1 apre con Musica per non
     // affiancare due giochi a prenotazione (Musica e Ruota).
     expect(acts.map((act) => act[0])).toEqual([
-      'MUSIC', 'AZZARDO', 'QUIZ', 'AZZARDO', 'QUIZ',
+      'MUSIC', 'AZZARDO', 'QUIZ', 'AZZARDO', 'TIMELINE',
     ]);
     for (let i = 1; i < acts.length; i++) {
       expect(acts[i]).not.toEqual(acts[i - 1]);
@@ -91,6 +91,19 @@ describe('RoundManagerService', () => {
     for (let i = 1; i < types.length; i++) {
       expect(booking.includes(types[i]) && booking.includes(types[i - 1])).toBe(false);
     }
+  });
+
+  it('gioca Timeline negli atti 2, 4 e 5 e lascia il Quiz all atto 1', () => {
+    const types: GameModeType[] = [];
+    for (let i = 0; i < 40; i++) types.push(service.startNewRound());
+
+    const timelineRounds = types
+      .map((type, index) => (type === 'TIMELINE' ? index + 1 : null))
+      .filter((round): round is number => round !== null);
+
+    expect(timelineRounds).toEqual([14, 30, 33]);
+    expect(types.slice(0, 8).filter((type) => type === 'TIMELINE')).toHaveLength(0);
+    expect(types[5]).toBe('QUIZ');
   });
 
   it('should play the wheel twice and close with the arena', () => {
