@@ -264,7 +264,19 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     });
 
     await vi.advanceTimersByTimeAsync(30_000);
-    expect(mode.getDisplayData().phase).toBe(AzzardoPhase.REVEAL);
+    const reveal = mode.getDisplayData();
+    expect(reveal.phase).toBe(AzzardoPhase.REVEAL);
+    // A fine manche chi non ha puntato ha perso tutte e dieci le fiches.
+    expect(reveal.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      chips: [3, 0, 0, 0],
+      chipsBank: 7,
+      chipsRemaining: 7,
+    });
+    expect(reveal.ready.find((row: any) => row.playerName === 'Bruno')).toMatchObject({
+      chips: [],
+      chipsBank: 0,
+      chipsRemaining: 0,
+    });
 
     // Respiro e nuova manche: nessuna fiche avanzata, si riparte da dieci.
     await vi.advanceTimersByTimeAsync(7_000);

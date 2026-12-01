@@ -617,8 +617,12 @@ export class AzzardoMode extends GameModeBase {
       winCap: AZZARDO_MAX_WIN_PER_MANCHE,
       ready: this.players.map((playerName) => {
         const chips = this.stakes.get(playerName)?.chips ?? [];
+        const totalChips = chips.reduce((sum, value) => sum + value, 0);
         // Banco derivato dalla puntata: nessun secondo stato da tenere allineato.
-        const chipsBank = Math.max(0, AZZARDO_CHIPS - chips.reduce((sum, value) => sum + value, 0));
+        // A fine manche chi non ha puntato ha perso tutte e dieci le fiches.
+        const chipsBank = revealed && totalChips === 0
+          ? 0
+          : Math.max(0, AZZARDO_CHIPS - totalChips);
         return {
           playerName,
           ready: this.stakes.has(playerName),
