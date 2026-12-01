@@ -1,0 +1,575 @@
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+
+import {
+  BODY_RADIUS_M,
+  FrameStats,
+  MAX_FRAME_DT,
+  PHONE_PPM,
+  PHYSICS_HZ,
+  VIEW_METERS,
+  VIEW_PIXELS,
+  bodySpeed,
+  cameraDeviationPx,
+  cameraTarget,
+  clampCamera,
+  clampFrameDt,
+  newBody,
+  newCamera,
+  snapCamera,
+  stepBody,
+  stepCamera,
+  stickInput,
+  walkColumn,
+  walkPhase,
+  type Body,
+  type Camera,
+  type Direction,
+} from './caccia-engine';
+import { CACCIA_BASE, CacciaChunks, CacciaMap } from './caccia-map';
+
+/** Tema di partenza: le altre palette arrivano con la scelta in admin (D10). */
+const TEMA = 'editorial-acid';
+const SHEET_CELL = { width: 24, height: 32 };
+const SHEET_COLUMNS = 5;
+const SHEET_ROWS: Record<Direction, number> = { giu: 0, su: 1, sinistra: 2, destra: 3 };
+/** Piedi del personaggio dentro la cella: serve per appoggiarlo sulla posizione. */
+const FEET_PX = 30;
+const KNOB_RADIUS_PX = 46;
+const TEMPO_PROVA_S = 180;
+const MISURA_SECONDS = 60;
+
+type Fase = 'scelta' | 'gioco' | 'fine';
+
+interface MisuraFrame {
+  live: boolean;
+  seconds: number;
+  frames: number;
+  fps: number;
+  work_ms: ReturnType<FrameStats['report']>;
+  gap_ms: ReturnType<FrameStats['report']>;
+  over20_work: number;
+  camera_dev_px: { max: number; avg: number };
+  view_m: typeof VIEW_METERS;
+  view_px: typeof VIEW_PIXELS;
+  ppm: number;
+  source: string;
+  note: string;
+}
+
+/**
+ * Telefono della caccia, in prova e senza server.
+ *
+ * <p>Disegna la mappa a pezzi da 512 px con scala intera (4 px logici per
+ * metro), muove il personaggio con fisica a 120 Hz e joystick analogico, segue
+ * con la camera smorzata e arrotondata al pixel. Tesori, punti e timer
+ * autorevole arrivano col server: qui l'unico stato è la prova locale.</p>
+ */
+@Component({
+  selector: 'app-caccia-phone',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="phone" #phone>
+      <div class="bezel">
+        <div class="hud">
+          <span class="cell">
+            <em>TEMPO</em>
+            <b>{{ tempoLabel() }}</b>
+          </span>
+          <span class="cell">
+            <em>TESORI</em>
+            <b>0 / —</b>
+          </span>
+          <span class="cell accento">
+            <em>PUNTI</em>
+            <b>0</b>
+          </span>
+          <span class="cell nome">
+            <em>SQUADRA</em>
+            <b>{{ nomeSquadra() }}</b>
+          </span>
+        </div>
+
+        <div class="screen">
+          <canvas #canvas [attr.aria-label]="'Mappa di ' + map().manifest.name"></canvas>
+
+          @if (fase() === 'scelta') {
+            <div class="pannello">
+              <p class="etichetta">PROVA · SENZA SERVER</p>
+              <h2>CHI SEI?</h2>
+              <div class="personaggi">
+                <button
+                  type="button"
+                  class="personaggio"
+                  [class.scelto]="genere() === 'uomo'"
+                  (click)="genere.set('uomo')"
+                >
+                  <span class="anteprima" [style.background-image]="sheetCss()" aria-hidden="true"></span>
+                  <b>UOMO</b>
+                </button>
+                <button
+                  type="button"
+                  class="personaggio"
+                  [class.scelto]="genere() === 'donna'"
+                  (click)="genere.set('donna')"
+                >
+                  <span class="anteprima" [style.background-image]="sheetCss()" aria-hidden="true"></span>
+                  <b>DONNA</b>
+                </button>
+              </div>
+              <button type="button" class="via" (click)="inizia()">INIZIA LA PROVA</button>
+              <p class="nota">
+                Pollice nella metà sinistra per il joystick. 3:00 di prova: tesori, punti e X
+                arrivano col server, qui non toccano la classifica.
+              </p>
+            </div>
+          }
+
+          @if (fase() === 'fine') {
+            <div class="pannello">
+              <p class="etichetta">PROVA FINITA</p>
+              <h2>TEMPO SCADUTO</h2>
+              <p class="nota">Nessun punto da segnare: la prova resta fuori dalla classifica.</p>
+              <button type="button" class="via" (click)="rigioca()">RIGIOCA</button>
+            </div>
+          }
+
+          <div class="gira">
+            <b>GIRA IL TELEFONO</b>
+            <span>La caccia si gioca in orizzontale.</span>
+          </div>
+
+          <div
+            class="pad"
+            #pad
+            [class.attivo]="fase() === 'gioco'"
+            (pointerdown)="onPadDown($event)"
+            (pointermove)="onPadMove($event)"
+            (pointerup)="onPadUp($event)"
+            (pointercancel)="onPadUp($event)"
+          >
+            <span class="base" #base>
+              <span class="manopola" #knob></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="fondo">
+          <span class="timbro">PROVA · SENZA SERVER</span>
+          <span class="timbro">{{ map().manifest.name }}</span>
+        </div>
+      </div>
+    </div>
+  `,
+  styleUrl: './caccia-phone.component.css',
+})
+export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
+  readonly map = input.required<CacciaMap>();
+  readonly nomeSquadra = input('PROVA 1');
+  readonly position = output<{ x: number; y: number; direction: Direction; nome: string }>();
+
+  readonly fase = signal<Fase>('scelta');
+  readonly genere = signal<'uomo' | 'donna'>('uomo');
+  readonly tempo = signal(TEMPO_PROVA_S);
+
+  private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly padRef = viewChild.required<ElementRef<HTMLElement>>('pad');
+  private readonly baseRef = viewChild.required<ElementRef<HTMLElement>>('base');
+  private readonly knobRef = viewChild.required<ElementRef<HTMLElement>>('knob');
+  private readonly phoneRef = viewChild.required<ElementRef<HTMLElement>>('phone');
+
+  readonly tempoLabel = computed(() => {
+    const secondi = Math.max(0, this.tempo());
+    return `${Math.floor(secondi / 60)}:${String(secondi % 60).padStart(2, '0')}`;
+  });
+
+  readonly sheetUrl = computed(
+    () => `${CACCIA_BASE}/${this.map().slug}/personaggi/${TEMA}-${this.genere()}.png`,
+  );
+
+  readonly sheetCss = computed(() => `url("${this.sheetUrl()}")`);
+
+  private readonly misura = new URLSearchParams(window.location.search).get('misura') === '1';
+  private readonly workStats = new FrameStats();
+  private readonly gapStats = new FrameStats();
+
+  private ctx: CanvasRenderingContext2D | null = null;
+  private chunks: CacciaChunks | null = null;
+  private sheet: HTMLImageElement | null = null;
+  private body: Body = newBody(0, 0);
+  private previous = { x: 0, y: 0 };
+  private camera: Camera = newCamera();
+  private walkPhaseValue = 0;
+  private stick = { x: 0, y: 0 };
+  private accumulator = 0;
+  private lastFrame = 0;
+  private frameHandle = 0;
+  private lastEmit = 0;
+  private tempoSecondi = TEMPO_PROVA_S;
+  private expanded = false;
+  private observer: ResizeObserver | null = null;
+  private pointerId: number | null = null;
+  private baseClient = { x: 0, y: 0 };
+  private paperColor = '#f1e4c9';
+  private coalColor = '#15150f';
+  private accentColor = '#d9ff43';
+
+  private misuraStart = 0;
+  private misuraActive = false;
+  private misuraDone = false;
+  private misuraDevMax = 0;
+  private misuraDevSum = 0;
+  private misuraDevSamples = 0;
+  private lastPublish = 0;
+
+  constructor() {
+    effect(() => {
+      const url = this.sheetUrl();
+      if (this.ctx !== null) this.loadSheet(url);
+    });
+  }
+
+  ngAfterViewInit(): void {
+    const canvas = this.canvasRef().nativeElement;
+    canvas.width = VIEW_PIXELS.width;
+    canvas.height = VIEW_PIXELS.height;
+    this.ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    if (this.ctx !== null) this.ctx.imageSmoothingEnabled = false;
+    this.chunks = new CacciaChunks(this.map(), CACCIA_BASE);
+    this.leggiColori();
+    this.resetBody();
+    this.loadSheet(this.sheetUrl());
+    this.observer = new ResizeObserver(() => this.fitCanvas());
+    if (canvas.parentElement !== null) this.observer.observe(canvas.parentElement);
+    this.fitCanvas();
+    this.frameHandle = requestAnimationFrame(this.loop);
+    if (this.misura) this.inizia();
+  }
+
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.frameHandle);
+    this.observer?.disconnect();
+  }
+
+  /** Schermo più alto che largo: il gioco resta in pausa dietro «gira». */
+  private inVerticale(): boolean {
+    const screen = this.canvasRef().nativeElement.parentElement;
+    return screen !== null && screen.clientHeight > screen.clientWidth;
+  }
+
+  /** I colori vengono dai token: il canvas non inventa tinte sue. */
+  private leggiColori(): void {
+    const style = getComputedStyle(document.documentElement);
+    const read = (name: string, fallback: string): string =>
+      style.getPropertyValue(name).trim() || fallback;
+    this.paperColor = read('--paper', this.paperColor);
+    this.coalColor = read('--coal', this.coalColor);
+    this.accentColor = read('--acid', this.accentColor);
+  }
+
+  inizia(): void {
+    void this.expand();
+    this.resetBody();
+    this.tempoSecondi = TEMPO_PROVA_S;
+    this.tempo.set(TEMPO_PROVA_S);
+    this.accumulator = 0;
+    this.fase.set('gioco');
+    this.misuraActive = this.misura && !this.misuraDone;
+  }
+
+  rigioca(): void {
+    this.inizia();
+  }
+
+  onPadDown(event: PointerEvent): void {
+    if (this.fase() !== 'gioco' || this.pointerId !== null) return;
+    this.pointerId = event.pointerId;
+    const pad = this.padRef().nativeElement;
+    pad.setPointerCapture(event.pointerId);
+    void this.expand();
+    const rect = pad.getBoundingClientRect();
+    const margin = KNOB_RADIUS_PX + 18;
+    const left = Math.min(Math.max(event.clientX - rect.left, margin), Math.max(margin, rect.width - margin));
+    const top = Math.min(Math.max(event.clientY - rect.top, margin), Math.max(margin, rect.height - margin));
+    const base = this.baseRef().nativeElement;
+    base.style.left = `${left}px`;
+    base.style.top = `${top}px`;
+    base.classList.add('attiva');
+    this.baseClient = { x: rect.left + left, y: rect.top + top };
+    this.setKnob(0, 0);
+    this.stick = { x: 0, y: 0 };
+  }
+
+  onPadMove(event: PointerEvent): void {
+    if (this.pointerId !== event.pointerId || this.fase() !== 'gioco') return;
+    const dx = (event.clientX - this.baseClient.x) / KNOB_RADIUS_PX;
+    const dy = (event.clientY - this.baseClient.y) / KNOB_RADIUS_PX;
+    const length = Math.hypot(dx, dy);
+    const scale = length > 1 ? 1 / length : 1;
+    this.stick = { x: dx * scale, y: dy * scale };
+    this.setKnob(dx * scale * KNOB_RADIUS_PX, dy * scale * KNOB_RADIUS_PX);
+  }
+
+  onPadUp(event: PointerEvent): void {
+    if (this.pointerId !== event.pointerId) return;
+    this.pointerId = null;
+    this.stick = { x: 0, y: 0 };
+    this.baseRef().nativeElement.classList.remove('attiva');
+    this.setKnob(0, 0);
+    const pad = this.padRef().nativeElement;
+    if (pad.hasPointerCapture(event.pointerId)) pad.releasePointerCapture(event.pointerId);
+  }
+
+  private setKnob(x: number, y: number): void {
+    this.knobRef().nativeElement.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  private async expand(): Promise<void> {
+    if (this.expanded) return;
+    this.expanded = true;
+    const phone = this.phoneRef().nativeElement;
+    try {
+      await phone.requestFullscreen?.();
+    } catch {
+      // iPhone: lo schermo intero non si può chiedere, resta il pannello «gira».
+    }
+    try {
+      await screen.orientation?.lock?.('landscape');
+    } catch {
+      // Safari non blocca l'orientamento: il pannello «gira» copre il caso.
+    }
+  }
+
+  private resetBody(): void {
+    const map = this.map();
+    const start = map.start;
+    this.body = newBody(start.x, start.y, 'giu');
+    this.previous = { x: start.x, y: start.y };
+    this.camera = newCamera(start.x, start.y);
+    clampCamera(this.camera, VIEW_METERS, { width: map.widthM, height: map.heightM });
+    this.walkPhaseValue = 0;
+    this.accumulator = 0;
+  }
+
+  private loadSheet(url: string): void {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = url;
+    this.sheet = image;
+  }
+
+  private fitCanvas(): void {
+    const canvas = this.canvasRef().nativeElement;
+    const parent = canvas.parentElement;
+    if (parent === null) return;
+    const rect = parent.getBoundingClientRect();
+    if (rect.width < 8 || rect.height < 8) return;
+    const scale = Math.max(
+      1,
+      Math.floor(Math.min(rect.width / VIEW_PIXELS.width, rect.height / VIEW_PIXELS.height)),
+    );
+    canvas.style.width = `${VIEW_PIXELS.width * scale}px`;
+    canvas.style.height = `${VIEW_PIXELS.height * scale}px`;
+  }
+
+  private readonly loop = (now: number): void => {
+    this.frameHandle = requestAnimationFrame(this.loop);
+    const gap = this.lastFrame === 0 ? 0 : now - this.lastFrame;
+    this.lastFrame = now;
+    if (gap > 0) this.gapStats.add(gap);
+
+    const startedAt = performance.now();
+    const dt = gap > 0 ? clampFrameDt(gap / 1000) : 0;
+    this.measureInput(now);
+    this.advance(dt);
+    this.render();
+    this.workStats.add(performance.now() - startedAt);
+    this.publishMisura(now);
+  };
+
+  private measureInput(now: number): void {
+    if (!this.misuraActive) return;
+    if (this.misuraStart === 0) this.misuraStart = now;
+    const seconds = (now - this.misuraStart) / 1000;
+    if (seconds >= MISURA_SECONDS) {
+      this.misuraActive = false;
+      this.stick = { x: 0, y: 0 };
+      this.writeMisura(seconds, false);
+      return;
+    }
+    const raw = {
+      x: Math.sin(seconds * 0.9) * 1.15,
+      y: Math.cos(seconds * 0.57) * 1.15,
+    };
+    const length = Math.hypot(raw.x, raw.y);
+    const scale = length > 1 ? 1 / length : 1;
+    this.stick = { x: raw.x * scale, y: raw.y * scale };
+  }
+
+  private advance(dt: number): void {
+    if (this.fase() !== 'gioco' || dt === 0) return;
+    if (this.inVerticale()) return;
+
+    this.tempoSecondi -= dt;
+    if (this.tempoSecondi <= 0) {
+      this.tempoSecondi = 0;
+      this.tempo.set(0);
+      this.fase.set('fine');
+      return;
+    }
+    const next = Math.ceil(this.tempoSecondi);
+    if (next !== this.tempo()) this.tempo.set(next);
+
+    const map = this.map();
+    const world = { width: map.widthM, height: map.heightM };
+    const step = 1 / PHYSICS_HZ;
+    const input = stickInput(this.stick.x, this.stick.y);
+    this.previous.x = this.body.x;
+    this.previous.y = this.body.y;
+    this.accumulator += dt;
+    let budget = 0;
+    while (this.accumulator >= step && budget < 6) {
+      this.previous.x = this.body.x;
+      this.previous.y = this.body.y;
+      stepBody(this.body, input, step, (x, y) => map.isWalkable(x, y), BODY_RADIUS_M);
+      this.walkPhaseValue = walkPhase(this.walkPhaseValue, bodySpeed(this.body), step);
+      this.accumulator -= step;
+      budget += 1;
+    }
+
+    const target = cameraTarget(this.body);
+    stepCamera(this.camera, target, dt);
+    clampCamera(this.camera, VIEW_METERS, world);
+    if (this.misuraActive) {
+      const deviation = cameraDeviationPx(this.camera, target);
+      this.misuraDevMax = Math.max(this.misuraDevMax, deviation);
+      this.misuraDevSum += deviation;
+      this.misuraDevSamples += 1;
+    }
+  }
+
+  private render(): void {
+    const ctx = this.ctx;
+    if (ctx === null) return;
+    const map = this.map();
+    const camera = { x: this.camera.x, y: this.camera.y };
+    clampCamera(camera, VIEW_METERS, { width: map.widthM, height: map.heightM });
+    snapCamera(camera);
+    const leftM = camera.x - VIEW_METERS.width / 2;
+    const topM = camera.y - VIEW_METERS.height / 2;
+
+    const alpha = Math.min(1, this.accumulator * PHYSICS_HZ);
+    const x = this.previous.x + (this.body.x - this.previous.x) * alpha;
+    const y = this.previous.y + (this.body.y - this.previous.y) * alpha;
+
+    ctx.fillStyle = this.paperColor;
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
+    this.drawCharacter(ctx, x, y, leftM, topM);
+    if (this.fase() === 'gioco') this.drawNome(ctx, x, y, leftM, topM);
+  }
+
+  private drawCharacter(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    leftM: number,
+    topM: number,
+  ): void {
+    const sheet = this.sheet;
+    const px = Math.round((x - leftM) * PHONE_PPM);
+    const py = Math.round((y - topM) * PHONE_PPM);
+    if (sheet === null || !sheet.complete || sheet.naturalWidth === 0) {
+      ctx.fillStyle = this.coalColor;
+      ctx.fillRect(px - 8, py - 24, 16, 24);
+      ctx.fillStyle = this.accentColor;
+      ctx.fillRect(px - 6, py - 22, 12, 10);
+      return;
+    }
+    const column = walkColumn(this.walkPhaseValue, bodySpeed(this.body));
+    const row = SHEET_ROWS[this.body.direction];
+    ctx.drawImage(
+      sheet,
+      column * SHEET_CELL.width,
+      row * SHEET_CELL.height,
+      SHEET_CELL.width,
+      SHEET_CELL.height,
+      px - SHEET_CELL.width / 2,
+      py - FEET_PX,
+      SHEET_CELL.width,
+      SHEET_CELL.height,
+    );
+  }
+
+  private drawNome(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    leftM: number,
+    topM: number,
+  ): void {
+    const nome = this.nomeSquadra();
+    ctx.font = '5px "Space Mono", monospace';
+    ctx.textAlign = 'center';
+    const width = Math.ceil(ctx.measureText(nome).width);
+    const px = Math.round((x - leftM) * PHONE_PPM);
+    const py = Math.round((y - topM) * PHONE_PPM) - 38;
+    ctx.fillStyle = this.paperColor;
+    ctx.fillRect(px - Math.ceil(width / 2) - 1, py - 3, width + 2, 7);
+    ctx.fillStyle = this.coalColor;
+    ctx.fillText(nome, px, py + 3);
+  }
+
+  private publishMisura(now: number): void {
+    // Ogni 100 ms la posizione va alla TV: è lo stesso ritmo che userà il server.
+    if (this.fase() === 'gioco' && now - this.lastEmit >= 100) {
+      this.lastEmit = now;
+      this.position.emit({
+        x: this.body.x,
+        y: this.body.y,
+        direction: this.body.direction,
+        nome: this.nomeSquadra(),
+      });
+    }
+    if (this.misuraActive && now - this.lastPublish >= 1000) {
+      this.lastPublish = now;
+      this.writeMisura((now - this.misuraStart) / 1000, true);
+    }
+  }
+
+  private writeMisura(seconds: number, live: boolean): void {
+    const work = this.workStats.report();
+    const gap = this.gapStats.report();
+    const payload: MisuraFrame = {
+      live,
+      seconds: Math.round(seconds * 100) / 100,
+      frames: work.frames,
+      fps: Math.round((work.frames / Math.max(seconds, 0.001)) * 100) / 100,
+      work_ms: work,
+      gap_ms: gap,
+      over20_work: work.over20,
+      camera_dev_px: {
+        max: Math.round(this.misuraDevMax * 100) / 100,
+        avg: Math.round((this.misuraDevSum / Math.max(1, this.misuraDevSamples)) * 100) / 100,
+      },
+      view_m: VIEW_METERS,
+      view_px: VIEW_PIXELS,
+      ppm: PHONE_PPM,
+      source: 'caccia/prova?misura=1',
+      note: 'lavoro per frame misurato con performance.now attorno ad advance+render',
+    };
+    (window as unknown as { __cacciaFrameStats?: MisuraFrame }).__cacciaFrameStats = payload;
+  }
+}

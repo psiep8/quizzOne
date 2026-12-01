@@ -16,6 +16,8 @@ const credits = () => import('./features/credits/credits.component').then((modul
 const setteEMezzo = () =>
   import('./features/games/sette-e-mezzo/sette-e-mezzo-game.component')
     .then((module) => module.SetteEMezzoGameComponent);
+const cacciaProva = () =>
+  import('./features/caccia/prova/caccia-prova.component').then((module) => module.CacciaProvaComponent);
 
 export const routes: Routes = [
   {
@@ -43,6 +45,10 @@ export const routes: Routes = [
   {
     path: 'sette-e-mezzo',
     loadComponent: setteEMezzo
+  },
+  {
+    path: 'caccia/prova',
+    loadComponent: cacciaProva
   },
   {
     path: 'bonus-preview',

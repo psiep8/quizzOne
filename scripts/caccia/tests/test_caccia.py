@@ -134,6 +134,7 @@ class CacciaTests(unittest.TestCase):
                 scene=scene,
                 mask=mask,
                 image=image,
+                phone_image=image,
                 root=root,
                 slug="el-rancho",
                 source={"kind": "fixture"},
@@ -147,6 +148,7 @@ class CacciaTests(unittest.TestCase):
             self.assertEqual(manifest["id"], "el-rancho")
             self.assertGreater(manifest["walk_grid"]["bytes"], 0)
             self.assertEqual(manifest["files"]["walk.bin"], manifest["files"]["walk.bin"])
+            self.assertEqual(manifest["phone_pixels_per_meter"], 4.0)
             index = json.loads((root / "index.json").read_text(encoding="utf-8"))
             self.assertEqual(index["maps"][0]["id"], "el-rancho")
             self.assertTrue(index["maps"][0]["checks_passed"])

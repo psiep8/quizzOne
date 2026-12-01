@@ -412,10 +412,12 @@ def main(argv: list[str] | None = None) -> int:
 
     title = args.titolo or f"CACCIA · {name.upper()}"
     image = render_map(scene, ppm=2.0, title=title)
+    phone_image = render_map(scene, ppm=4.0, labels=False, chrome=False)
     manifest = write_outputs(
         scene=scene,
         mask=mask,
         image=image,
+        phone_image=phone_image,
         root=args.out,
         slug=slug,
         source=source,

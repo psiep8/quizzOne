@@ -407,6 +407,7 @@ def render_map(
     bounds: tuple[float, float, float, float] | None = None,
     title: str | None = None,
     labels: bool = True,
+    chrome: bool = True,
 ) -> Image.Image:
     if ppm <= 0:
         raise ValueError("ppm deve essere positivo.")
@@ -421,7 +422,8 @@ def render_map(
     _draw_buildings(image, scene, bounds, ppm)
     if labels:
         _draw_places(image, scene, bounds, ppm)
-    _draw_chrome(image, scene, bounds, ppm, title)
+    if chrome:
+        _draw_chrome(image, scene, bounds, ppm, title)
     return image
 
 

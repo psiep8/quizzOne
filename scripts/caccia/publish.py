@@ -13,6 +13,9 @@ from PIL import Image
 from scene import Mask, pack_mask
 
 CHUNK_PX = 512
+# Il telefono guarda 60×28 m per volta: i suoi pezzi sono a 4 px/m, senza le
+# targhette della TV (a quella distanza sarebbero alte come una casa).
+PHONE_PPM = 4.0
 
 
 def _utc_now() -> str:
@@ -65,6 +68,8 @@ def write_outputs(
     scene: dict[str, Any],
     mask: Mask,
     image: Image.Image,
+    phone_image: Image.Image,
+    phone_ppm: float = PHONE_PPM,
     root: Path,
     slug: str,
     source: dict[str, Any],
@@ -91,7 +96,7 @@ def write_outputs(
     walk_path.write_bytes(walk_payload)
     image_path = folder / "map-tv.png"
     image.save(image_path, "PNG", optimize=True)
-    chunks = _write_phone_chunks(image, folder / "phone")
+    chunks = _write_phone_chunks(phone_image, folder / "phone")
 
     manifest = {
         "format_version": 1,
@@ -111,6 +116,8 @@ def write_outputs(
         "map": "map-tv.png",
         "phone": "phone/",
         "phone_chunks": chunks,
+        "phone_pixels_per_meter": phone_ppm,
+        "phone_image_size_px": [phone_image.width, phone_image.height],
         "image_size_px": [image.width, image.height],
         "walk_grid": {
             "width": mask.width,
