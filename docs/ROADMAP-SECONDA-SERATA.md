@@ -1577,3 +1577,28 @@ copre ciò che serve all'uso reale.
 proverbio, dopo il giro le frasi recenti tornano solo in fondo, la seconda manche
 non ripete la prima, con tutto il mazzo escluso la Ruota riparte. Backend
 244/244.
+
+### N-31 chiusa: la bomba costa solo se c'era una scelta
+
+**Stato nel codice.** `BombaService.pick` addebitava il malus a ogni bomba presa
+e il turno scaduto faceva lo stesso: chi arrivava a un tabellone di sole bombe
+pagava per una scelta che non aveva.
+
+**Cosa cambia.** Accanto al calcolo del malus ci sono due funzioni pure:
+`noSafeLeft(safeLeft)` e `bombMalus(totalBombs, bombsTakenBefore, safeLeft)`, che
+vale 0 quando non resta una casella sicura. `advance` chiude il round appena
+`safeCellsLeft` arriva a zero — nessuno deve scegliere per forza — e `pick` ha la
+stessa guardia per le scelte arrivate in ritardo: in quel caso registra l'evento
+`defused`, chiude il round e non addebita nulla. Lo stato espone `defused`
+(bombe rimaste a fine round) e la TV mostra «BOMBE RIMASTE DISINNESCATE · NESSUNO
+PAGA» al posto della striscia che compariva sempre a round chiuso; l'evento
+`defused` dice la stessa cosa a chi ha scelto la casella. Il malus normale non
+cambia: con una casella sicura ancora disponibile si paga come prima (500, 380,
+250, 130 con quattro bombe), e la tabella in `PUNTEGGI-MASSIMI-MINIMI.md` lo
+dichiara.
+
+**Test.** `BombaScoringTest` 6/6 (due casi nuovi: senza caselle sicure il malus è
+zero, con una casella sicura resta quello di prima); `bomba.component.spec` 2/2
+(la TV dice «disinnescate» solo quando lo sono); backend 246/246; suite frontend
+997/997; `ng build` ok; `audit:design` invariato, 60 note preesistenti e nessuna
+sul componente Bomba.

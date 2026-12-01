@@ -187,7 +187,15 @@ public class BombaService {
             pushEvent(round, "pick", player, cell.label(), 0);
 
             if (cell.bomb()) {
-                int malus = bombPenalty(round.bombCount, bombsTakenBefore);
+                int malus = bombMalus(round.bombCount, bombsTakenBefore, safeCellsLeft(round));
+                if (malus == 0) {
+                    // N-31: nessuna casella sicura da scegliere. La bomba si
+                    // disinnesca, il round si chiude e nessuno paga.
+                    pushEvent(round, "defused", player, cell.label(), 0);
+                    finish(round);
+                    persist(round);
+                    return publicState(round, player, now);
+                }
                 round.penalties.merge(player, -malus, Integer::sum);
                 if (!round.eliminated.contains(player)) {
                     round.eliminated.add(player);
@@ -278,7 +286,9 @@ public class BombaService {
 
     private void advance(Round round, long now) {
         if (round.pickedBy.size() >= round.cells.size()
-                || round.players.stream().allMatch(round.eliminated::contains)) {
+                || round.players.stream().allMatch(round.eliminated::contains)
+                // N-31: senza caselle sicure scegliere sarebbe obbligatorio.
+                || noSafeLeft(safeCellsLeft(round))) {
             finish(round);
             return;
         }
@@ -337,7 +347,7 @@ public class BombaService {
                 // penalità di una bomba, e non gioca le ondate successive.
                 String player = round.currentPlayer();
                 if (player != null) {
-                    int malus = bombPenalty(round.bombCount, bombsTaken(round, -1));
+                    int malus = bombMalus(round.bombCount, bombsTaken(round, -1), safeCellsLeft(round));
                     round.penalties.merge(player, -malus, Integer::sum);
                     if (!round.eliminated.contains(player)) {
                         round.eliminated.add(player);
@@ -382,6 +392,30 @@ public class BombaService {
         int remaining = Math.max(1, bombs - Math.max(0, bombsTakenBefore));
         // Arrotondato alla decina: 500, 380, 250, 130 con quattro bombe.
         return Math.round(500f * remaining / bombs / 10) * 10;
+    }
+
+    /**
+     * N-31: il malus si paga solo se c'era una scelta. Quando sul tabellone
+     * restano soltanto bombe, il round si chiude e le bombe si disinnescano.
+     */
+    static int bombMalus(int totalBombs, int bombsTakenBefore, int safeLeft) {
+        return noSafeLeft(safeLeft) ? 0 : bombPenalty(totalBombs, bombsTakenBefore);
+    }
+
+    /** Vero quando non resta una casella sicura: da lì in poi si è obbligati. */
+    static boolean noSafeLeft(int safeLeft) {
+        return safeLeft <= 0;
+    }
+
+    /** Caselle vere ancora scoperte: è la scelta che resta al tavolo. */
+    private int safeCellsLeft(Round round) {
+        int free = 0;
+        for (Cell cell : round.cells) {
+            if (!cell.bomb() && !round.pickedBy.containsKey(cell.id())) {
+                free++;
+            }
+        }
+        return free;
     }
 
     // Il blob rimane privato: contiene anche la posizione delle bombe non scoperte.
@@ -476,6 +510,8 @@ public class BombaService {
         // Anche eliminati e penalità sono esiti: escono a fine ondata.
         state.put("eliminated", ended ? new JSONArray(round.eliminated) : new JSONArray());
         state.put("penalties", ended ? new JSONObject(round.penalties) : new JSONObject());
+        // N-31: bombe mai scelte a fine round = disinnescate, nessun malus.
+        state.put("defused", ended && bombsTaken(round, -1) < round.bombCount);
         state.put("turn", round.currentPlayer() == null ? "" : round.currentPlayer());
         state.put("turnSeconds", turnSeconds);
         state.put("secondsLeft", round.active

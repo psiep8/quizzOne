@@ -38,8 +38,8 @@ import { CommonModule } from '@angular/common';
         </div>
       }
 
-      @if (displayData?.active === false) {
-        <div class="bb-disarmed">🛡️ LE BOMBE RIMASTE SONO STATE DISINNESCATE</div>
+      @if (defused) {
+        <div class="bb-disarmed">🛡️ BOMBE RIMASTE DISINNESCATE · NESSUNO PAGA</div>
       }
 
       <div class="bb-board">
@@ -137,6 +137,13 @@ export class Bomba {
     return this.cells.filter((cell) => cell.used).length;
   }
 
+  /** N-31: bombe rimaste sul tabellone, disinnescate a fine round. */
+  get defused(): boolean {
+    if (this.displayData?.active !== false) return false;
+    // Payload vecchi senza il campo: si comportano come prima.
+    return this.displayData?.defused !== false;
+  }
+
   get lastEvent(): any {
     return this.displayData?.lastEvent ?? null;
   }
@@ -162,6 +169,7 @@ export class Bomba {
   eventText(event: any): string {
     if (!event) return '';
     if (event.kind === 'pick') return `${event.player}: ${event.label}`;
+    if (event.kind === 'defused') return `🛡️ ${event.player}: BOMBA DISINNESCATA`;
     if (event.kind === 'bomb') return `💥 ${event.player}: BOMBA — ${event.label}`;
     // Il server chiama «eliminated» il turno scaduto: senza questo caso la TV
     // mostrava una striscia vuota.

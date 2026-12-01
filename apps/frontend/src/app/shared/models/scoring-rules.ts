@@ -136,7 +136,7 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     correct: '0: l’affermazione vera ti tiene in vita',
     wrong: `−round10(500 × bombe rimaste / bombe iniziali): ${signedPoints(BOMBA_PEAK)} alla prima con 4 bombe`,
     missed: 'fuori dal round: malus come una bomba',
-    note: `Solo malus, nessun bonus: chi prende una bomba esce dal round e il malus si scala dal totale anche sotto zero. Il malus è −round10(500 × bombe rimaste / bombe iniziali), con «rimaste» che conta anche la bomba appena presa: 4 bombe → ${signedPoints(BOMBA_PEAK)}, −380, −250, −130. Chi si salva prende 0; chi non sceglie in tempo è fuori come se avesse preso una bomba.`,
+    note: `Solo malus, nessun bonus: chi prende una bomba esce dal round e il malus si scala dal totale anche sotto zero. Il malus è −round10(500 × bombe rimaste / bombe iniziali), con «rimaste» che conta anche la bomba appena presa: 4 bombe → ${signedPoints(BOMBA_PEAK)}, −380, −250, −130. Chi si salva prende 0; chi non sceglie in tempo è fuori come se avesse preso una bomba. Se sul tabellone restano solo bombe il round si chiude e nessuno paga: il malus spetta solo a chi sceglie una bomba avendo ancora una casella sicura.`,
   },
   SPEED_RUSH: {
     correct: `${signedPoints(SPEED_RUSH_FIRST)} al primo`,

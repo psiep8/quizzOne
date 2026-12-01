@@ -40,4 +40,19 @@ class BombaScoringTest {
         assertThat(BombaService.bombPenalty(10, 9)).isEqualTo(50);
         assertThat(BombaService.bombPenalty(10, 12)).isEqualTo(50);
     }
+
+    @Test
+    void senzaCaselleSicureIlMalusEDisinnescato() {
+        assertThat(BombaService.bombMalus(4, 0, 0)).isZero();
+        assertThat(BombaService.bombMalus(4, 3, 0)).isZero();
+        assertThat(BombaService.noSafeLeft(0)).isTrue();
+        assertThat(BombaService.noSafeLeft(-2)).isTrue();
+    }
+
+    @Test
+    void conUnaCasellaSicuraIlMalusSiPagaComePrima() {
+        assertThat(BombaService.bombMalus(4, 0, 1)).isEqualTo(500);
+        assertThat(BombaService.bombMalus(4, 2, 3)).isEqualTo(250);
+        assertThat(BombaService.noSafeLeft(1)).isFalse();
+    }
 }
