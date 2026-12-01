@@ -109,7 +109,7 @@ tetti ortogonalizzati, parete in ombra e contorno pieno.
 
 ![Fixture El Rancho](screens/caccia/el-rancho-fixture.png)
 
-La fixture `scripts/caccia/tests/fixtures/el-rancho.osm` non contiene dati OSM
+La fixture `scripts/caccia/tests/fixtures/el-rancho.xml` non contiene dati OSM
 reali: è un piccolo paese inventato con case ruotate e spigoli veri, usato dai
 test per verificare che la maschera non attraversi i muri.
 

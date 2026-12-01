@@ -93,5 +93,5 @@ test-results/
 .cache/
 apps/frontend/public/assets/treasure-hunt/
 *.osm
-# La fixture inventata di El Rancho non è un estratto OSM reale: è codice di test.
-!scripts/caccia/tests/fixtures/*.osm
+# La fixture inventata di El Rancho non è un estratto OSM reale: è codice di test
+# e vive in .xml, fuori dal modello *.osm qui sopra.

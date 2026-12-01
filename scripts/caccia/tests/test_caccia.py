@@ -20,7 +20,7 @@ from render_tv import render_map  # noqa: E402
 from scene import build_scene, pack_mask, unpack_mask  # noqa: E402
 from shapely.geometry import Polygon  # noqa: E402
 
-FIXTURE = HERE / "fixtures" / "el-rancho.osm"
+FIXTURE = HERE / "fixtures" / "el-rancho.xml"
 CENTER = (14.78490, 41.88888)
 START = {"lon": CENTER[0], "lat": CENTER[1]}
 
