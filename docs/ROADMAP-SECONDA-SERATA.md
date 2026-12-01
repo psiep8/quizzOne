@@ -1544,4 +1544,36 @@ proverbi e ±500, la scadenza della prima che passa alla seconda senza chiudere 
 round, un solo proverbio che lascia una manche); backend 240/240; suite frontend
 995/995; `ng build` ok.
 
-**Correzione della stessa voce.** Il ramo delle manche in `game.component` si chiamava `publishImageBlurManche` e mandava `type: 'IMAGE_BLUR'` a ogni modalità: la seconda manche della Ruota avrebbe portato i telefoni sulla schermata di Indovina chi. Ora è `publishNextManche` con il tipo della modalità aperta (i campi `points` e `category` restano solo per Indovina chi) e il proverbio della manche corrente arriva alla regia da `currentSolution()`, così il verdetto non si giudica sul primo proverbio. Il timbro «MANCHE 1 / 2» in TV è `.wheel-manche`, carta e inchiostro con i token; `audit:design` resta a 60 note preesistenti, nessuna sul file della Ruota.
+**Correzione della stessa voce.** Il ramo delle manche in `game.component` si chiamava `publishImageBlurManche` e mandava `type: 'IMAGE_BLUR'` a ogni modalità: la seconda manche della Ruota avrebbe portato i telefoni sulla schermata di Indovina chi. Ora è `publishNextManche` con il tipo della modalità aperta; `points` e `category` sono ancora nell'oggetto del broadcast per tutte le modalità, ma la Ruota non li ha nel display data, quindi `JSON.stringify` li omette quando parte e il proverbio della manche corrente arriva alla regia da `currentSolution()`, così il verdetto non si giudica sul primo proverbio. Il timbro «MANCHE 1 / 2» in TV è `.wheel-manche`, carta e inchiostro con i token; `audit:design` resta a 60 note preesistenti, nessuna sul file della Ruota.
+
+### N-34 chiusa: la Ruota pesca a rotazione e ricorda le serate precedenti
+
+**Stato nel codice.** La banca della Ruota sono 62 proverbi e `pickRandomProverb`
+sceglieva a caso fra quelli non ancora usciti **nella partita**
+(`questionHistory.isUsed(gameId, key)`): dentro la serata due round non potevano
+ripetere la frase, ma la prima Ruota di una serata nuova poteva riaprire con
+quella di ieri e nulla impediva due estrazioni ravvicinate della stessa frase fra
+serate. La metà «bandiere» della voce non tocca la Ruota, che ha solo il
+proverbio nel payload; le bandiere vivono in Azzardo (Paesi) e Speed Rush.
+
+**Cosa cambia.** Il pescaggio è un mazzo: `proverbBag` contiene ogni frase una
+volta e si svuota round dopo round, quindi un giro completo di 62 estrazioni non
+ripete niente e la ripetizione torna solo a mazzo finito. Al ricarico
+`refillProverbBag` mette davanti le frasi mai uscite e in fondo le ultime dodici
+(`PROVERBS_HISTORY = 12`) già uscite anche nelle serate precedenti, così
+l'apertura di stasera non è la chiusura di ieri. `nextProverb` (la seconda manche)
+passa dallo stesso mazzo, quindi anche lì non si torna indietro. Se la partita ha
+già consumato tutto, `pickRandomProverb()` riparte dalla banca intera invece di
+far fallire il round. `proverbBankSize()` espone la dimensione del mazzo ai test
+e all'audit.
+
+**Limite dichiarato.** Lo storico è in memoria del processo: un riavvio del
+backend lo azzera e il mazzo riparte da tutte le frasi. Non è su disco perché la
+memoria di partita (`question_usage`) è per partita, e una riga «globale» avrebbe
+mescolato storico e dati di gioco; con una serata sola per processo la rotazione
+copre ciò che serve all'uso reale.
+
+**Test.** `WheelProverbRotationTest` 4/4: un giro di mazzo non ripete nessun
+proverbio, dopo il giro le frasi recenti tornano solo in fondo, la seconda manche
+non ripete la prima, con tutto il mazzo escluso la Ruota riparte. Backend
+244/244.

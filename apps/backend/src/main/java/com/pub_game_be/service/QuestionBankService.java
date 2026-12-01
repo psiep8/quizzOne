@@ -203,6 +203,13 @@ public class QuestionBankService {
     private final List<BombaTopic> bombaTopics;
     private final Deque<BombaTopic> bombaTopicBag = new ArrayDeque<>();
 
+    /** Mazzo dei proverbi della Ruota: si estrae senza rimpiazzo, uno alla volta. */
+    private final Deque<String> proverbBag = new ArrayDeque<>();
+    /** Ultimi proverbi usciti, anche nelle serate precedenti: tornano in fondo al mazzo. */
+    private final Deque<String> proverbsRecentlyPlayed = new ArrayDeque<>();
+    /** Quanti proverbi ricordare da una serata alla successiva. */
+    private static final int PROVERBS_HISTORY = 12;
+
     public QuestionBankService(TMDBImageService tmdbImageService,
             AppleMusicCuratorService appleMusicCuratorService,
             CelebrityImageService celebrityImageService,
@@ -760,6 +767,11 @@ public class QuestionBankService {
     /** Nuova serata: il mazzo degli argomenti riparte da tutti e 60. */
     public synchronized void resetBombaTopics() {
         bombaTopicBag.clear();
+    }
+
+    /** Quanti proverbi ha la Ruota: il mazzo si esaurisce dopo tanti round. */
+    public int proverbBankSize() {
+        return PROVERBS.length;
     }
 
     public int bankSize() {
@@ -1422,23 +1434,55 @@ public class QuestionBankService {
     }
 
     /**
-     * Proverbio non ancora uscito nella partita: la chiave passata a
+     * Proverbio non ancora uscito nella partita, pescato a rotazione: il mazzo
+     * contiene ogni frase una volta sola e si ricarica solo quando è finito.
+     * Le frasi uscite nelle serate precedenti restano in fondo, così la prima
+     * Ruota della serata non riapre con quella di ieri. La chiave passata a
      * {@code isAvailable} è la stessa che il controller prenota con
-     * {@link #payloadDedupeKey(String)}, quindi due round della stessa serata non
-     * possono ripetere la frase. Con il mazzo esaurito si riparte da capo invece
-     * di far fallire il round.
+     * {@link #payloadDedupeKey(String)}. Se la partita ha già usato tutto il
+     * mazzo si riparte da capo invece di far fallire il round.
      */
-    private String pickRandomProverb(Predicate<String> isAvailable) {
-        List<String> unused = new ArrayList<>();
-        for (String proverb : PROVERBS) {
-            if (isAvailable.test(payloadDedupeKey(proverb))) {
-                unused.add(proverb);
+    private synchronized String pickRandomProverb(Predicate<String> isAvailable) {
+        for (int attempt = 0; attempt < PROVERBS.length * 2; attempt++) {
+            if (proverbBag.isEmpty()) {
+                refillProverbBag();
+            }
+            String candidate = proverbBag.poll();
+            if (candidate == null) {
+                break;
+            }
+            if (isAvailable.test(payloadDedupeKey(candidate))) {
+                rememberProverb(candidate);
+                return candidate;
             }
         }
-        if (unused.isEmpty()) {
-            return pickRandomProverb();
+        return pickRandomProverb();
+    }
+
+    /** Ricarica il mazzo: prima le frasi mai uscite, in fondo quelle recenti. */
+    private void refillProverbBag() {
+        List<String> fresh = new ArrayList<>();
+        List<String> recent = new ArrayList<>();
+        for (String proverb : PROVERBS) {
+            if (proverbsRecentlyPlayed.contains(proverb)) {
+                recent.add(proverb);
+            } else {
+                fresh.add(proverb);
+            }
         }
-        return unused.get(random.nextInt(unused.size()));
+        Collections.shuffle(fresh, random);
+        Collections.shuffle(recent, random);
+        proverbBag.addAll(fresh);
+        proverbBag.addAll(recent);
+    }
+
+    /** Tiene memoria delle ultime frasi: è lo storico fra una serata e l'altra. */
+    private void rememberProverb(String proverb) {
+        proverbsRecentlyPlayed.remove(proverb);
+        proverbsRecentlyPlayed.addLast(proverb);
+        while (proverbsRecentlyPlayed.size() > PROVERBS_HISTORY) {
+            proverbsRecentlyPlayed.removeFirst();
+        }
     }
 
     /**
