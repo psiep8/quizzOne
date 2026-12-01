@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -209,7 +210,7 @@ public class QuestionBankService {
     private final Deque<String> proverbsRecentlyPlayed = new ArrayDeque<>();
     /** Quanti proverbi ricordare da una serata alla successiva. */
     private static final int PROVERBS_HISTORY = 12;
-
+    /** Quanti proverbi ricordare da una serata alla successiva. */
     public QuestionBankService(TMDBImageService tmdbImageService,
             AppleMusicCuratorService appleMusicCuratorService,
             CelebrityImageService celebrityImageService,
@@ -1448,9 +1449,6 @@ public class QuestionBankService {
                 refillProverbBag();
             }
             String candidate = proverbBag.poll();
-            if (candidate == null) {
-                break;
-            }
             if (isAvailable.test(payloadDedupeKey(candidate))) {
                 rememberProverb(candidate);
                 return candidate;
@@ -1461,26 +1459,18 @@ public class QuestionBankService {
 
     /** Ricarica il mazzo: prima le frasi mai uscite, in fondo quelle recenti. */
     private void refillProverbBag() {
-        List<String> fresh = new ArrayList<>();
-        List<String> recent = new ArrayList<>();
-        for (String proverb : PROVERBS) {
-            if (proverbsRecentlyPlayed.contains(proverb)) {
-                recent.add(proverb);
-            } else {
-                fresh.add(proverb);
-            }
-        }
-        Collections.shuffle(fresh, random);
-        Collections.shuffle(recent, random);
-        proverbBag.addAll(fresh);
-        proverbBag.addAll(recent);
+        List<String> deck = new ArrayList<>(List.of(PROVERBS));
+        Collections.shuffle(deck, random);
+        // Sort stabile: le frasi appena uscite finiscono in fondo al mazzo.
+        deck.sort(Comparator.comparing(proverbsRecentlyPlayed::contains));
+        proverbBag.addAll(deck);
     }
 
     /** Tiene memoria delle ultime frasi: è lo storico fra una serata e l'altra. */
     private void rememberProverb(String proverb) {
         proverbsRecentlyPlayed.remove(proverb);
         proverbsRecentlyPlayed.addLast(proverb);
-        while (proverbsRecentlyPlayed.size() > PROVERBS_HISTORY) {
+        if (proverbsRecentlyPlayed.size() > PROVERBS_HISTORY) {
             proverbsRecentlyPlayed.removeFirst();
         }
     }
@@ -1491,15 +1481,8 @@ public class QuestionBankService {
      * riparte dal primo disponibile, invece di far fallire il round.
      */
     public String nextProverb(String exclude, Predicate<String> isAvailable) {
-        Predicate<String> available = key -> isAvailable.test(key)
-                && !key.equals(payloadDedupeKey(exclude));
-        for (int attempt = 0; attempt < 8; attempt++) {
-            String proverb = pickRandomProverb(available);
-            if (!proverb.equalsIgnoreCase(exclude)) {
-                return proverb;
-            }
-        }
-        return pickRandomProverb(available);
+        return pickRandomProverb(key -> isAvailable.test(key)
+                && !key.equals(payloadDedupeKey(exclude)));
     }
 
     private String arenaWrapper() {
