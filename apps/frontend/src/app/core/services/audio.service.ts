@@ -287,8 +287,13 @@ export class AudioService {
     this.play('reveal');
   }
 
-  playRouletteTicks(_durationMs = 6750): void {
-    this.play('rouletteTicks');
+  /**
+   * Tick della roulette. `offsetSeconds` riprende il campione dal punto in cui
+   * la pausa lo ha fermato; `restart` salta la distanza minima fra due eventi,
+   * perché questa è una ripresa e non un secondo tick ravvicinato.
+   */
+  playRouletteTicks(_durationMs = 6750, offsetSeconds = 0, restart = false): void {
+    this.play('rouletteTicks', 0, offsetSeconds, restart);
   }
 
   playRouletteLanding(): void {
@@ -481,18 +486,18 @@ export class AudioService {
    * rifinitura di volume. È il punto d'ingresso della regia audio: i metodi
    * storici restano per i chiamanti esistenti.
    */
-  play(event: AudioEventId, variant = 0): boolean {
+  play(event: AudioEventId, variant = 0, offsetSeconds = 0, restart = false): boolean {
     if (!this.audioEnabled() || this.paused) return false;
     const definition = AUDIO_EVENTS[event];
     if (!definition) return false;
 
     const now = Date.now();
     const last = this.lastEventAt.get(event) ?? -Infinity;
-    if (now - last < definition.minIntervalMs) return false;
+    if (!restart && now - last < definition.minIntervalMs) return false;
     this.lastEventAt.set(event, now);
 
     this.engine.beginEventBus(definition.volume);
-    if (!this.player.play(event, variant)) {
+    if (!this.player.play(event, variant, offsetSeconds)) {
       console.warn(`[audio] nessun file per l'evento «${event}»`);
       return false;
     }

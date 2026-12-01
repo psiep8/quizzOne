@@ -71,7 +71,7 @@ export class SoundPlayer {
    * o il file è già fallito: il chiamante lo segnala, senza ripiegare sulla
    * sintesi.
    */
-  play(event: AudioEventId, variant = 0): boolean {
+  play(event: AudioEventId, variant = 0, offsetSeconds = 0): boolean {
     const files = AUDIO_FILES[event];
     if (!files || files.length === 0) return false;
     const ctx = this.engine.context();
@@ -83,7 +83,9 @@ export class SoundPlayer {
     const file = files[Math.abs(variant) % files.length];
     const style = event === 'applause'
       ? APPLAUSE_VARIATIONS[Math.abs(variant) % APPLAUSE_VARIATIONS.length]
-      : undefined;
+      : offsetSeconds > 0
+        ? { offset: offsetSeconds }
+        : undefined;
     const url = `assets/audio/${file}`;
     const cached = this.buffers.get(url);
     if (cached === null) return false;

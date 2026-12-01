@@ -756,6 +756,8 @@ export class CasinoBonus implements OnInit, OnDestroy {
   private frame?: number;
   /** Ripresa del giro della ruota: la pausa lo congela e lo riarma. */
   private spinResume?: () => void;
+  /** Registra il punto del tick quando la pausa ferma il giro. */
+  private spinSuspend?: () => void;
   private destroyed = false;
 
   ngOnInit(): void {
@@ -879,6 +881,7 @@ export class CasinoBonus implements OnInit, OnDestroy {
     this.destroyPhysics();
     this.freezeSpin();
     this.spinResume = undefined;
+    this.spinSuspend = undefined;
   }
 
   votesFor(choice: string): number {
@@ -1065,7 +1068,16 @@ export class CasinoBonus implements OnInit, OnDestroy {
       let sim = 0;
       let acc = 0;
       let ticksStarted = false;
+      let ticksStartedAt = 0;
+      // Pausa dopo l'avvio del tick: alla ripresa il campione riparte dallo
+      // stesso punto in cui è stato fermato, non da capo.
+      let tickResumeOffsetMs: number | null = null;
       let last = performance.now();
+
+      const noteTickPause = (): void => {
+        if (ticksStarted) tickResumeOffsetMs = Math.max(0, sim - ticksStartedAt);
+      };
+      this.spinSuspend = noteTickPause;
 
       const sync = (): void => {
         const rad = (this.rotorAngle() * Math.PI) / 180;
@@ -1083,13 +1095,29 @@ export class CasinoBonus implements OnInit, OnDestroy {
           return;
         }
         if (this.pause.isPaused) {
-          // Pausa della TV: il giro resta dov'è e riparte da qui.
+          // Pausa della TV: il giro resta dov'è e riparte da qui. Il campione
+          // viene fermato da `pauseBeds`; qui si ricorda quanto ne è passato.
+          noteTickPause();
           this.frame = undefined;
           this.spinResume = () => {
             last = performance.now();
             this.frame = requestAnimationFrame(step);
           };
           return;
+        }
+
+        // La ripresa del tick avviene nel frame successivo alla ripresa della
+        // sala: a quel punto `resumeBeds()` ha già tolto la pausa all'audio.
+        if (tickResumeOffsetMs !== null) {
+          const offsetMs = tickResumeOffsetMs;
+          tickResumeOffsetMs = null;
+          if (offsetMs >= 0 && offsetMs < ROULETTE_TICKS_MS - 50) {
+            this.audio.playRouletteTicks(
+              ROULETTE_TICKS_MS - offsetMs,
+              offsetMs / 1000,
+              true,
+            );
+          }
         }
 
         acc += Math.min(80, now - last);
@@ -1116,6 +1144,7 @@ export class CasinoBonus implements OnInit, OnDestroy {
           // riparte alla ripresa invece di restare muto.
           if (!ticksStarted && !this.pause.isPaused && sim >= spinDurationMs - ROULETTE_TICKS_MS) {
             ticksStarted = true;
+            ticksStartedAt = sim;
             this.audio.playRouletteTicks(ROULETTE_TICKS_MS);
           }
           const radiusNow = guide(sim);
@@ -1181,6 +1210,7 @@ export class CasinoBonus implements OnInit, OnDestroy {
         this.settled.set(true);
         this.frame = undefined;
         this.spinResume = undefined;
+        this.spinSuspend = undefined;
         resolve();
       };
 
@@ -1441,6 +1471,9 @@ export class CasinoBonus implements OnInit, OnDestroy {
   }
 
   private freezeSpin(): void {
+    // La pausa cancella il frame prima che `step` veda lo stato fermo: il
+    // punto del tick va registrato qui, non nel ramo di pausa dell'animazione.
+    this.spinSuspend?.();
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = undefined;
   }

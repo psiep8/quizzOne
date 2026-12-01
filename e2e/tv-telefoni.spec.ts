@@ -508,11 +508,19 @@ test.describe('N-49: la pallina del Casino suona', () => {
         );
         const audio: any = component?.audioService;
         const events: string[] = [];
+        const ticks: Array<{ offsetSeconds: number; restart: boolean }> = [];
         (window as any).__casinoAudio = events;
+        (window as any).__casinoTicks = ticks;
         const original = audio.play.bind(audio);
-        audio.play = (event: string, variant = 0) => {
-          events.push(event);
-          return original(event, variant);
+        audio.play = (event: string, variant = 0, offsetSeconds = 0, restart = false) => {
+          const played = original(event, variant, offsetSeconds, restart);
+          if (played) events.push(event);
+          return played;
+        };
+        const originalTicks = audio.playRouletteTicks.bind(audio);
+        audio.playRouletteTicks = (ms = 0, offsetSeconds = 0, restart = false) => {
+          ticks.push({ offsetSeconds, restart });
+          return originalTicks(ms, offsetSeconds, restart);
         };
       });
 
@@ -529,6 +537,30 @@ test.describe('N-49: la pallina del Casino suona', () => {
       }
 
       await expect(tv.locator('.casino-spin')).toBeVisible({ timeout: 30_000 });
+
+      // Il tick parte negli ultimi otto secondi. Si aspetta l'avvio vero, poi
+      // si mette in pausa: il campione viene fermato e deve ripartire dallo
+      // stesso punto, non restare muto né ricominciare da capo.
+      await expect.poll(
+        async () => tv.evaluate(() => ((window as any).__casinoTicks ?? []).length),
+        { timeout: 30_000 },
+      ).toBeGreaterThan(0);
+      await tv.waitForTimeout(700);
+      const pause = tv.locator('.dock-btn[aria-label="Pausa"]');
+      await pause.click();
+      await tv.waitForTimeout(1_200);
+      await pause.click();
+
+      await expect.poll(
+        async () => tv.evaluate(() => ((window as any).__casinoTicks ?? []).length),
+        { timeout: 10_000 },
+      ).toBeGreaterThanOrEqual(2);
+      const ticks: Array<{ offsetSeconds: number; restart: boolean }> = await tv.evaluate(
+        () => (window as any).__casinoTicks ?? [],
+      );
+      expect(ticks[1].restart, 'la ripresa deve bypassare la distanza minima fra tick').toBe(true);
+      expect(ticks[1].offsetSeconds, 'la ripresa deve partire dal punto fermato').toBeGreaterThan(0);
+
       await expect(tv.locator('.casino-win')).toBeVisible({ timeout: 45_000 });
       const events: string[] = await tv.evaluate(() => (window as any).__casinoAudio ?? []);
       expect(events, 'eventi audio del giro').toContain('rouletteTicks');

@@ -367,7 +367,7 @@ export class FakeAudioService {
   readonly playExplosion = () => this.played.push('explosion');
   readonly playReveal = () => this.played.push('reveal');
   readonly playBonusEntrance = (type: string) => this.played.push(`bonus-entrance-${type}`);
-  readonly playRouletteTicks = (_ms = 0) => this.played.push('roulette-ticks');
+  readonly playRouletteTicks = (_ms = 0, _offsetSeconds = 0, _restart = false) => this.played.push('roulette-ticks');
   readonly playRouletteLanding = () => this.played.push('roulette-landing');
   readonly stopAll = () => this.played.push('stop-all');
   readonly setOwner = (owner: string) => this.played.push(`owner-${owner}`);
