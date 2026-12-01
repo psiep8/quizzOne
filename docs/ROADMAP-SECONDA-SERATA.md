@@ -1644,7 +1644,40 @@ verifica che l'evento porti `at`; backend 248/248, suite frontend 1000/1000,
 `ng build` ok, `audit:design` invariato (60 note preesistenti, nessuna sul
 componente).
 
-**Non verificato.** Non ho aperto il browser: l'overlay è coperto dai test sul
-getter e dal build, non da uno screenshot a 720p o 1080p. Resta da guardare in
-sala — in particolare che il nome della squadra non esca dal bordo con nomi
-lunghi — e da provare il suono con l'audio sbloccato sulla TV vera.
+**Verifica in sala (1 dicembre).** TV a 1280×720, due telefoni e una squadra
+`Basso Mantovano` (nome lungo, il campo ne accetta 16): con l'audio sbloccato
+dal pulsante dell'intro, una bomba vera ha mostrato `.bb-boom` a tutto schermo,
+con nome e casella dentro i bordi. L'overlay entra con una scala 1,06 per 0,2 s
+(la misura a metà animazione è 1346×757) e si assesta su 1280×720; il contesto
+audio è `running`, `assets/audio/gioco/explosion.m4a` è decodificato e
+`player.play('explosion')` restituisce vero. Lo screenshot è in
+`.tools/boom-720p.png` (temporaneo, non versionato). La variante
+`prefers-reduced-motion` resta coperta dai test del componente, non guardata
+in sala.
+
+### N-29 chiusa: la banca Bomba cresce con l'atto
+
+**Stato nel codice.** `ScossaBoard` aveva solo prompt, salvi e bombe e
+`themedBoard` pescava da un unico mazzo di 60 argomenti. I due round Bomba
+(atti 4 e 5) potevano quindi uscire con lo stesso livello, e la banca facile
+non rendeva la seconda ondata più tesa.
+
+**Cosa cambia.** Ogni argomento di `bomba-it.json` dichiara `difficulty`
+(`facile`, `media`, `difficile`): 23 facili, 19 medi, 18 difficili.
+`QuestionBankService.bombaDifficultyForAct` mappa atti 1–2 → facile, 3–4 →
+media, 5 → difficile: il round dell'atto 4 è media, quello dell'atto 5 è
+difficile. `themedBoard` pesca prima dalla fascia dell'atto e poi dai ripieghi
+(per il difficile: difficile → media → facile); un `Set` di id usati impedisce
+che un argomento torni prima del giro completo dei 60, poi la scorta riparte.
+`ScossaBoard.difficulty` porta la fascia al test e alla modalità, senza toccare
+malus, bombe o punteggi. La fascia difficile raccoglie gli argomenti con
+distrattori «quasi giusti» (fiumi non italiani, province canadesi, film famosi
+che non hanno vinto l'Oscar come miglior film, vini francesi, corridori senza
+Tour), mentre la facile resta sui riconoscimenti comuni.
+
+**Test.** `ScossaBoardTest` 5/5 (fascia valida su tutti i 60, crescita
+atto 1→5, almeno 10 argomenti per fascia, giro completo senza ripetizioni con
+tutte e tre le fasce); `QuestionBankCoverageTest` 7/7 (fascia di ogni atto);
+`BombaDefusedRoundTest` 2/2; backend 250/250; `audit:banche` 60 argomenti
+(23/19/18) e 0 problemi. Nessuna modifica a punteggi, malus o UI: `PUNTEGGI` e
+`audit:design` non cambiano.
