@@ -133,7 +133,7 @@ La barra della TV **non coincide con la fine reale**: sui telefoni si stacca pri
 ### Bomba
 - **N-29 Banca troppo facile** (tutti bravi): **difficoltà crescente** nei due round; formato positivo («quali di questi…?») ma con **elementi sbagliati più sottili** (quasi giusti), argomenti meno comuni; audit con fascia di difficoltà per argomento e round 2 più difficile del 1.
 - **N-30 Nessuno scoppio a TV e telefono** (audio e visivo) [RIAPERTA, F-22]: riproduci con test UI; controlla `prefers-reduced-motion`, audio non sbloccato, ordine eventi, canale audio. Scoppio **a tutto schermo e con suono** su telefono e TV.
-- **N-31 Bombe rimaste non esplose** a fine round (tutti bravi): **nessuno deve perdere punti per essere capitato su una bomba per costrizione**. Regola: una squadra perde punti **solo se sceglie una bomba avendo almeno una casella sicura disponibile**; se restano solo bombe, il round finisce e le bombe vengono **disinnescate** (festa, nessun malus). Leggi `BombaService`, descrivi il comportamento attuale e correggi.
+- **N-31 Bombe rimaste non esplose** a fine round (tutti bravi): **nessuno deve perdere punti per essere capitato su una bomba per costrizione**. Regola: una squadra perde punti **solo se sceglie una bomba avendo almeno una casella sicura disponibile**; se restano solo bombe, il round finisce e le bombe vengono **disinnescate** (festa, nessun malus). — **Fatto** (`2e93e5c1`: `bombMalus`/`noSafeLeft`, round chiuso a caselle sicure esaurite, evento `defused` e striscia in TV) Leggi `BombaService`, descrivi il comportamento attuale e correggi.
 - **N-32** Controllo del riepilogo (N-11).
 
 ### Speed Rush
