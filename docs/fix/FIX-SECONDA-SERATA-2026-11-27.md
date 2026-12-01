@@ -138,7 +138,7 @@ La barra della TV **non coincide con la fine reale**: sui telefoni si stacca pri
 
 ### Speed Rush
 - **N-33** **Entrata migliore**, e niente **schermata bianca** in attesa della gara.
-- **N-34 Ripetizioni fra round** di bandiere e proverbi già usciti (varietà ottima): **banca più ampia** o pescaggio a rotazione; **zero ripetizioni nella serata** e, per quanto possibile, fra serate (storico).
+- **N-34 Ripetizioni fra round** di bandiere e proverbi già usciti (varietà ottima): **banca più ampia** o pescaggio a rotazione; **zero ripetizioni nella serata** e, per quanto possibile, fra serate (storico). — **Fatto** (`4efcfdbd`: mazzo senza rimpiazzo sui 62 proverbi, ultime 12 frasi in fondo al ricarico; lo storico vive in memoria, un riavvio lo azzera)
 - **N-35 Riepilogo mancante** [RIAPERTA, F-31].
 
 ### Azzardo
