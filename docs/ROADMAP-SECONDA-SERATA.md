@@ -1621,19 +1621,26 @@ mostrava una striscia e la scossa della casella: niente suono, niente scoppio.
 Il file `assets/audio/gioco/explosion.m4a` c'era già nel catalogo, non era
 chiamato da nessuna parte in TV.
 
-**Cosa cambia.** Il server mette l'istante nell'evento (`at`), così la TV sa se
-lo scoppio è appena successo: senza, l'overlay sarebbe rimasto acceso fino alla
-scelta successiva. La configurazione della modalità ha `playBombExplosion`, e
+**Cosa cambia.** La configurazione della modalità ha `playBombExplosion`, e
 `BombaMode` la chiama una volta per evento (la sequenza già esclude i doppioni del
 poll); `game.component` la lega a `audioService.playExplosion()`. La TV accende
 `.bb-boom`: tutto schermo color pomodoro, «BOOM» in Anton con l'ombra piena,
 squadra e casella in mono, per 1,6 secondi. Con `prefers-reduced-motion` lo
 scoppio resta fermo: niente zoom né scossa, come chiedeva la verifica di F-22.
 
-**Test.** `bomba.mode.spec` 2/2 (lo scoppio suona una volta sola per evento e non
-risuona al poll successivo), `bomba.component.spec` 3/3 (overlay solo con evento
-fresco, spento per eventi vecchi o di altro tipo), `BombaExplosionEventTest`
-verifica che l'evento porti `at`; backend 248/248, suite frontend 999/999,
+**Correzione del tempo.** La prima versione spegneva l'overlay confrontando
+`event.at` (ora del server) con `Date.now()` della TV: con l'orologio della TV
+avanti di qualche secondo lo scoppio restava acceso fino all'evento successivo,
+con l'orologio indietro non si accendeva affatto. Ora `BombaMode` accende il
+`boom` quando riceve l'evento e lo spegne con un timer locale di 1,6 s: l'istante
+del server resta nel payload (e nel test del backend) ma non entra più nel conto
+(`bcae8bb7`).
+
+**Test.** `bomba.mode.spec` 6/6 (lo scoppio suona una volta sola per evento, non
+risuona al poll, e i due casi di orologio sbagliato: `at` tre ore nel passato e
+un giorno nel futuro), `bomba.component.spec` 3/3 (lo scoppio acceso arriva dalla
+modalità; un `at` fresco non lo riaccende), `BombaExplosionEventTest`
+verifica che l'evento porti `at`; backend 248/248, suite frontend 1000/1000,
 `ng build` ok, `audit:design` invariato (60 note preesistenti, nessuna sul
 componente).
 

@@ -55,8 +55,9 @@ Note alle celle:
   punti finisce in negativo, chi si salva prende 0. Il totale del round cambia
   con N: N=6 → 2 bombe (−500, −250; totale −750), N=10 → 4 bombe (−500, −380,
   −250, −130; totale −1260). Se il tabellone arriva a contenere solo bombe il
-  round finisce e le bombe si disinnescano: il malus spetta solo a chi sceglie
-  una bomba avendo ancora una casella sicura (N-31).
+  round resta aperto finché qualcuno non sceglie: la bomba presa si disinnesca,
+  nessuno paga e il round si chiude lì. Il malus spetta solo a chi sceglie una
+  bomba avendo ancora una casella sicura (N-31).
 - **Azzardo, +1500 / −1000:** tetto di 500 per manche
   (`AZZARDO_MAX_WIN_PER_MANCHE`) e di 250 in perdita, con tetto di round a +1500
   e −1000 (`AZZARDO_MAX_WIN_PER_ROUND`, `AZZARDO_MAX_LOSS_PER_ROUND`). La
