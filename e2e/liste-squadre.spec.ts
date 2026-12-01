@@ -103,6 +103,7 @@ interface LobbySnapshot {
   count: number;
   names: string[];
   container: Box | null;
+  lobby: Box | null;
   boxes: Array<Box | null>;
 }
 
@@ -124,11 +125,13 @@ function readLobby(page: Page): Promise<LobbySnapshot> {
       return { x: box.x, y: box.y, width: box.width, height: box.height };
     };
     const container = document.querySelector('.lobby-teams');
+    const lobby = document.querySelector('.central-action.full-screen.lobby');
     const items = [...document.querySelectorAll('.lobby-teams .lobby-team')];
     return {
       count: items.length,
       names: items.map((item) => item.querySelector('b')?.textContent?.trim() ?? ''),
       container: rect(container),
+      lobby: rect(lobby),
       boxes: items.map((item) => rect(item)),
     };
   });
@@ -227,7 +230,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
           step(`telefoni ${phones.length}/${size}`);
         }
 
-        // 1. Lobby: una riga per squadra, tutte dentro il riquadro.
+        // 1. Lobby: una cella per squadra, tutte dentro il bordo della scena.
         await expect.poll(
           () => tv.locator('.lobby-teams .lobby-team').count(),
           { timeout: 90_000, message: `la lobby non mostra ${size} squadre` },
@@ -237,10 +240,20 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
 
         const lobby = await stableLobby(tv, size);
         expect(lobby.container, 'la lobby non ha un riquadro').toBeTruthy();
+        expect(lobby.lobby, 'la scena lobby non è misurabile').toBeTruthy();
         for (const box of lobby.boxes) {
           expect(box, 'una squadra della lobby non è visibile').toBeTruthy();
-          expect(box!.y + box!.height, 'una squadra esce dalla lobby').toBeLessThanOrEqual(
-            lobby.container!.y + lobby.container!.height + 1,
+          expect(box!.y, 'una squadra esce sopra dalla lobby').toBeGreaterThanOrEqual(
+            lobby.lobby!.y - 1,
+          );
+          expect(box!.x, 'una squadra esce a sinistra dalla lobby').toBeGreaterThanOrEqual(
+            lobby.lobby!.x - 1,
+          );
+          expect(box!.y + box!.height, 'una squadra esce sotto dalla lobby').toBeLessThanOrEqual(
+            lobby.lobby!.y + lobby.lobby!.height + 1,
+          );
+          expect(box!.x + box!.width, 'una squadra esce a destra dalla lobby').toBeLessThanOrEqual(
+            lobby.lobby!.x + lobby.lobby!.width + 1,
           );
         }
         for (let left = 0; left < lobby.boxes.length; left += 1) {

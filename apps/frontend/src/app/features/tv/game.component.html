@@ -133,7 +133,7 @@
         <div class="lobby-step"><span>2</span><div><b>Ascolta la TV</b><small>Rispondi, prenota, trascina</small></div></div>
         <div class="lobby-step"><span>3</span><div><b>Scala la classifica</b><small>40 round in cinque atti</small></div></div>
 <!--        <div class="lobby-wait">PRONTI · IL PRESENTATORE AVVIA IL ROUND</div>-->
-        <div class="lobby-teams" aria-live="polite">
+        <div class="lobby-teams" [class.many]="presencePlayers().length > 14" aria-live="polite">
           @for (name of presencePlayers(); track name) {
           <div class="lobby-team">
             @if (playerAvatars.avatarFor(name); as avatar) {

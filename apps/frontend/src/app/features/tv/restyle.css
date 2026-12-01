@@ -292,6 +292,18 @@
   animation: lobbyQr 12s ease-in-out infinite;
   will-change: transform;
 }
+
+/* A 720p la colonna del QR è quella che sfonda la scena: con il codice a
+   39vh e i padding ridotti, anche venti squadre restano dentro il bordo.
+   La soglia copre anche i 768p delle TV HD. */
+@media (max-height: 840px) {
+  .central-action.full-screen.lobby { padding: 1.2vh 3vw; gap: .6vh; }
+  .lobby .qr-section { padding: 10px 16px !important; }
+  .central-action.full-screen.lobby .qr-section .qr-code {
+    width: min(39vh, 34vw) !important;
+    height: min(39vh, 34vw) !important;
+  }
+}
 .lobby .lobby-url { margin: 8px 0 0 !important; overflow-wrap: anywhere; text-transform: none; }
 .pairing-card {
   display: grid; gap: 6px; justify-items: start; margin: 12px auto 0; padding: 10px 14px;
@@ -322,6 +334,9 @@
   overflow-wrap: anywhere; text-transform: none; color: var(--coal);
 }
 .lobby-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+/* Oltre quattordici squadre tre colonne accorciano la lista: a quindici e
+   sedici evita l'ottava riga, a venti passa da dieci a sette righe. */
+.lobby-teams.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lobby-team {
   display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 8px;
   color: var(--coal); background: var(--paper); border: 2px solid var(--coal);
