@@ -88,3 +88,10 @@ tmp-audio-test/
 # Report Playwright: si salvano per la diagnosi di una corsa, non sono codice.
 playwright-report/
 test-results/
+
+# Caccia al tesoro: dati OSM grezzi e asset rigenerabili restano locali.
+.cache/
+apps/frontend/public/assets/treasure-hunt/
+*.osm
+# La fixture inventata di El Rancho non è un estratto OSM reale: è codice di test.
+!scripts/caccia/tests/fixtures/*.osm
