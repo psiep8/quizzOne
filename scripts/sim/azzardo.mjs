@@ -83,17 +83,14 @@ export function playBet(strategy, random, options = {}) {
 /** Aggrega `bets` puntate della stessa strategia. */
 export function simulate(strategy, bets = DEFAULT_BETS, seed = DEFAULT_SEED, options = {}) {
   const random = seededRandom(seed);
-  const outcomes = [];
+  const coverage = coveredAnswers(strategy.chips);
   let total = 0;
   let wins = 0;
-  let losses = 0;
 
   for (let index = 0; index < bets; index += 1) {
-    const outcome = playBet(strategy, random, options);
-    outcomes.push(outcome);
-    total += outcome.points;
-    if (outcome.points > 0) wins += 1;
-    if (outcome.points < 0) losses += 1;
+    const { points } = playBet(strategy, random, options);
+    total += points;
+    if (points > 0) wins += 1;
   }
 
   return {
@@ -101,14 +98,12 @@ export function simulate(strategy, bets = DEFAULT_BETS, seed = DEFAULT_SEED, opt
     label: strategy.label,
     bets,
     seed,
-    coverage: coveredAnswers(strategy.chips),
-    multiplier: coverageMultiplierFor(coveredAnswers(strategy.chips)),
+    coverage,
+    multiplier: coverageMultiplierFor(coverage),
     total,
     ev: total / bets,
     wins,
-    losses,
     winRate: wins / bets,
-    outcomes,
   };
 }
 

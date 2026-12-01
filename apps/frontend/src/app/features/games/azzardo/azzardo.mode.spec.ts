@@ -171,7 +171,6 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
         stakes,
         points: [['Anna', 600]],
         totals: [['Anna', 600]],
-        chipBank: [['Anna', 7]],
         breakdowns: [['Anna', { points: 600, win: 600, loss: 0, odds: 3, lossPercent: 100 }]],
       },
     });
@@ -197,7 +196,6 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
         secondsLeft: 15,
         savedAt: Date.now() - 6000,
         stakes: [{ playerName: 'Anna', chips: [0, 0, 3, 0] }],
-        chipBank: [['Anna', 7], ['Bruno', 10]],
       },
     });
 
@@ -207,7 +205,6 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
     expect(data.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
       ready: true,
       chips: [0, 0, 3, 0],
-      chipsBank: 7,
     });
     expect(data.ready.find((row: any) => row.playerName === 'Bruno')).toMatchObject({ ready: false });
 
@@ -225,7 +222,6 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
         secondsLeft: 15,
         savedAt: Date.now() - 60_000,
         stakes: [{ playerName: 'Anna', chips: [0, 0, 3, 0] }],
-        chipBank: [['Anna', 7]],
       },
     });
 
@@ -258,29 +254,24 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     await started;
 
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [3, 0, 0, 0] } });
-    const betting = mode.getDisplayData();
-    const annaBetting = betting.ready.find((row: any) => row.playerName === 'Anna')!;
-    expect(annaBetting).toMatchObject({ chipsBank: 7, chipsRemaining: 7, coverage: 1 });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
+      .toEqual([3, 0, 0, 0]);
 
     await vi.advanceTimersByTimeAsync(30_000);
-    const reveal = mode.getDisplayData();
-    expect(reveal.phase).toBe(AzzardoPhase.REVEAL);
-    expect(reveal.rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      unplacedChips: 7,
-      coverage: 1,
-    });
+    expect(mode.getDisplayData().phase).toBe(AzzardoPhase.REVEAL);
 
-    // Respiro e nuova manche: il salvadanaio non esiste più, si riparte da 10.
+    // Respiro e nuova manche: nessuna fiche avanzata, si riparte da dieci.
     await vi.advanceTimersByTimeAsync(7_000);
     await vi.advanceTimersByTimeAsync(5_000);
     const next = mode.getDisplayData();
     expect(next.phase).toBe(AzzardoPhase.BET);
     expect(next.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      chipsBank: 10,
-      chipsRemaining: 10,
       chips: [],
       ready: false,
     });
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [10, 0, 0, 0] } });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
+      .toEqual([10, 0, 0, 0]);
 
     mode.cleanup();
     vi.useRealTimers();
@@ -302,9 +293,6 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     const anna = mode.getDisplayData().rows.find((row: any) => row.playerName === 'Anna')!;
     expect(anna).toMatchObject({
       played: true,
-      coverage: 4,
-      coverageMultiplier: 0.25,
-      unplacedChips: 0,
       win: 45,
       loss: 140,
       points: -95,
@@ -329,9 +317,6 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     await vi.advanceTimersByTimeAsync(30_000);
 
     expect(mode.getDisplayData().rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      coverage: 1,
-      coverageMultiplier: 1,
-      unplacedChips: 0,
       win: 500,
       loss: 0,
       points: 500,
@@ -353,10 +338,8 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 0, 0] } });
 
     expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      chipsBank: 10,
       chips: [],
       ready: false,
-      coverage: 0,
     });
 
     mode.cleanup();
@@ -377,10 +360,8 @@ describe('AzzardoMode — N-38, dieci fiches e copertura', () => {
       .toEqual([10, 0, 0, 0]);
 
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [1, 0, 0, 0] } });
-    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      chips: [1, 0, 0, 0],
-      chipsBank: 9,
-    });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
+      .toEqual([1, 0, 0, 0]);
 
     mode.cleanup();
     vi.useRealTimers();

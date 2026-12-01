@@ -361,10 +361,9 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
       'Il contatore scende da 10 a 0: tutte le fiches vanno sul tavolo.',
       'Copertura: 1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25.',
       'Giuste: 20 × quota × copertura; sbagliate: 20 × fiche × 100/80/60/40%.',
-      'Chi non punta perde 100 punti.',
     ],
     win: ['Quota ×2 (facile), ×3 (media), ×4 (difficile).', 'Dieci fiches su una risposta giusta valgono fino a +500.', 'Il round si ferma a +1500.'],
-    lose: ['La perdita scende 100/80/60/40% e non usa la copertura.', 'Tetto di 250 a manche e 1000 nel round.', 'Le non puntate sono perse; chi non punta paga 100.'],
+    lose: ['La perdita scende 100/80/60/40% e non usa la copertura.', 'Tetto di 250 a manche e 1000 nel round.', 'Le non puntate sono perse; chi non punta paga 100 punti.'],
     example: '10 fiches = 200. Tutte su una giusta a ×3: +600, tagliato a +500. 2+2+3+3: +45 sulla giusta, −140 sulle sbagliate = −95.',
   },
   BIGLIE: {

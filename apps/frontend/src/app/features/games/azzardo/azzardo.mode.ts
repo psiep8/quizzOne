@@ -15,8 +15,6 @@ import {
   AzzardoLevel,
   bankFor,
   chipsBreakdown,
-  coverageMultiplierFor,
-  coveredAnswers,
   levelForOccurrence,
   lossMultiplierFor,
   maxBetFor,
@@ -72,11 +70,6 @@ export interface AzzardoRow {
   loss?: number;
   odds?: number;
   lossPercent?: number;
-  /** Risposte coperte da almeno una fiche e relativo moltiplicatore. */
-  coverage?: number;
-  coverageMultiplier?: number;
-  /** Fiches rimaste sul banco a fine manche: si perdono. */
-  unplacedChips?: number;
 }
 
 interface Stake {
@@ -125,11 +118,6 @@ export class AzzardoMode extends GameModeBase {
   private stakes = new Map<string, Stake>();
   private points = new Map<string, number>();
   private totals = new Map<string, number>();
-  /**
-   * Fiches ancora da puntare nella manche. Ogni manche riparte da dieci:
-   * quelle lasciate sul banco si perdono e non tornano nella manche dopo.
-   */
-  private chipBank = new Map<string, number>();
   /** Conversione fiches → punti dell'ultima manche, per TV e telefono. */
   private breakdowns = new Map<string, AzzardoChipsBreakdown>();
   private finished = false;
@@ -209,10 +197,8 @@ export class AzzardoMode extends GameModeBase {
     // F-26: togliere tutte le fiches annulla la puntata, non lascia la vecchia.
     if (total <= 0) {
       this.stakes.delete(playerName);
-      this.chipBank.set(playerName, AZZARDO_CHIPS);
     } else {
       this.stakes.set(playerName, { chips });
-      this.chipBank.set(playerName, Math.max(0, AZZARDO_CHIPS - total));
     }
     this.syncRows();
     this.publish();
@@ -268,7 +254,6 @@ export class AzzardoMode extends GameModeBase {
     this.stakes.clear();
     this.points.clear();
     this.totals.clear();
-    this.chipBank.clear();
     this.breakdowns.clear();
     this.rows.set([]);
     this.revealed.set(false);
@@ -285,11 +270,6 @@ export class AzzardoMode extends GameModeBase {
     this.stakes.clear();
     this.points.clear();
     this.breakdowns.clear();
-    // N-38: ogni manche ridà esattamente dieci fiches. Le avanzate della
-    // manche precedente non si sommano: erano già perse.
-    for (const playerName of this.players) {
-      this.chipBank.set(playerName, AZZARDO_CHIPS);
-    }
     this.phase.set(AzzardoPhase.BET);
     this.secondsLeft.set(BET_SECONDS);
     this.syncRows();
@@ -313,8 +293,6 @@ export class AzzardoMode extends GameModeBase {
       const available = this.availablePoints(playerName);
 
       if (!stake) {
-        // N-38: nessuna fiche sul tavolo, tutte e dieci perse.
-        this.chipBank.set(playerName, 0);
         // F-25: chi non punta paga la manche, senza scendere sotto il tetto.
         const before = this.totals.get(playerName) ?? 0;
         const penalty = Math.max(-AZZARDO_MAX_LOSS_PER_ROUND - before, -NO_BET_PENALTY);
@@ -325,9 +303,6 @@ export class AzzardoMode extends GameModeBase {
         }
         return;
       }
-
-      const used = stake.chips.reduce((sum, value) => sum + value, 0);
-      this.chipBank.set(playerName, Math.max(0, AZZARDO_CHIPS - used));
 
       const breakdown = this.breakdownFor(stake, question, available);
       const before = this.totals.get(playerName) ?? 0;
@@ -420,14 +395,6 @@ export class AzzardoMode extends GameModeBase {
     }
     this.points = this.entriesOf(state.points, true);
     this.totals = this.entriesOf(state.totals, true);
-    // N-38: le fiches rimaste si ricavano dalla puntata, non dal vecchio
-    // accumulo; un checkpoint vecchio non può riportare fiches accumulate.
-    this.chipBank.clear();
-    for (const playerName of this.players) {
-      const used = (this.stakes.get(playerName)?.chips ?? [])
-        .reduce((sum, value) => sum + value, 0);
-      this.chipBank.set(playerName, Math.max(0, AZZARDO_CHIPS - used));
-    }
     this.breakdowns = this.entriesOf(state.breakdowns) as Map<string, AzzardoChipsBreakdown>;
 
     // Il tempo non riparte da capo: si toglie quello passato dal salvataggio
@@ -511,7 +478,6 @@ export class AzzardoMode extends GameModeBase {
         stakes: [...this.stakes].map(([playerName, stake]) => ({ playerName, chips: stake.chips })),
         points: [...this.points],
         totals: [...this.totals],
-        chipBank: [...this.chipBank],
         breakdowns: [...this.breakdowns],
         finished: this.finished,
         revealed: this.revealed(),
@@ -565,9 +531,6 @@ export class AzzardoMode extends GameModeBase {
           loss: breakdown?.loss ?? 0,
           odds: breakdown?.odds ?? oddsForLevel(this.level()),
           lossPercent: breakdown?.lossPercent ?? Math.round(lossMultiplierFor(this.manche()) * 100),
-          coverage: coveredAnswers(chips),
-          coverageMultiplier: coverageMultiplierFor(coveredAnswers(chips)),
-          unplacedChips: Math.max(0, AZZARDO_CHIPS - totalChips),
         };
       }),
     );
@@ -649,26 +612,14 @@ export class AzzardoMode extends GameModeBase {
       clueTotal: 0,
       chips: AZZARDO_CHIPS,
       chipValue: AZZARDO_CHIP_VALUE,
-      // N-38: il tetto non cresce più; resta il nome per i client vecchi.
-      chipCap: AZZARDO_CHIPS,
       winCap: AZZARDO_MAX_WIN_PER_MANCHE,
-      ready: this.players.map((playerName) => {
-        const chips = this.stakes.get(playerName)?.chips ?? [];
-        const coverage = coveredAnswers(chips);
-        return {
-          playerName,
-          ready: this.stakes.has(playerName),
-          points: this.availablePoints(playerName),
-          maxBet: maxBetFor(this.bankPoints(playerName)),
-          chips,
-          // Fiches ancora da puntare nella manche (non un salvadanaio).
-          chipsBank: this.chipBank.get(playerName) ?? AZZARDO_CHIPS,
-          chipsRemaining: this.chipBank.get(playerName) ?? AZZARDO_CHIPS,
-          chipsCap: AZZARDO_CHIPS,
-          coverage,
-          coverageMultiplier: coverageMultiplierFor(coverage),
-        };
-      }),
+      ready: this.players.map((playerName) => ({
+        playerName,
+        ready: this.stakes.has(playerName),
+        points: this.availablePoints(playerName),
+        maxBet: maxBetFor(this.bankPoints(playerName)),
+        chips: this.stakes.get(playerName)?.chips ?? [],
+      })),
       rows: revealed ? this.rows() : [],
       best: revealed ? this.best() : null,
       isReading: this.isReading(),
