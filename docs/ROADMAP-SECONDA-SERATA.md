@@ -934,26 +934,26 @@ del giro con il JDK.
 | **N-22** | Indizi: banche `celebrities.json`, campi non verificati qui | indizi di vita/carriera, non la data di nascita | serve banca + UI |
 | **N-23** | `TIMELINE_POSITION_POINTS` ha **8 posti fissi**: ogni round 8 eventi | **4/6/8 opzioni** negli atti 2/4/5 | **D2: chiedere prima** |
 | **N-24** | Opzioni che a volte non escono: nessuna riproduzione | riprodurre e correggere | serve UI (D2) |
-| **N-25** | Riepilogo di gioco: componente unico (N-11) già fatto | uniformare i riepiloghi mancanti | serve UI |
+| **N-25** | Riepilogo di gioco: componente unico (N-11) già fatto | uniformare i riepiloghi mancanti | **Fatto** (`6283eb97`): Timeline chiude dopo il reveal, così i delta non sono zero |
 | **N-26** | `WHEEL_OF_FORTUNE`: un bersaglio, ±1000 × tempo, **2 round** in scaletta | **2 manche per round, 2 proverbi, ±500 a manche** (round ±1000) | serve UI + banca proverbi |
 | **N-27** | Bersaglio rivelato prima in TV: non c'è un ordine garantito ≤100 ms | bersaglio prima in TV, poi telefoni | serve UI |
-| **N-28** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
+| **N-28** | Riepiloghi: vedi N-25 | riepilogo del round | **Fatto** (`e9aa6aac`): reveal dal peggiore, pagine da 7 oltre 10 squadre, 3 s |
 | **N-29** | Bomba: `BOMBA_PEAK = −500` con 4 bombe, passo −380/−250/−130 | banca più difficile e crescente | **Fatto** (`65f954ed`, `fda29d69`): banca a fasce 23/19/18, 20 correzioni, 61° caso e due round |
 | **N-30** | Scoppio con suono a tutto schermo: F-22 riaperta, nessun suono dedicato nel codice | scoppio con suono | serve UI |
 | **N-31** | Nessun malus con sole bombe: `BOMBA` scala sempre il malus, anche se restano solo bombe | nessun malus se restano solo bombe | serve UI |
-| **N-32** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
+| **N-32** | Riepiloghi: vedi N-25 | riepilogo del round | **Fatto** (`659a2b61`): Bomba sul percorso condiviso, 20 squadre |
 | **N-33** | Entrata migliore / schermata bianca: nessuna misura | niente schermata bianca, entrata più bella | serve UI |
 | **N-34** | Ruota: pescaggio senza storico fra round e fra serate | zero ripetizioni di bandiere/proverbi nella serata | serve banca + UI |
-| **N-35** | Classifica dettagliata: `DETAILED_LEADERBOARD_ROUNDS` a fine atto; F-31 riaperta | peggiore→migliore con suspense a pagine | serve UI |
+| **N-35** | Classifica dettagliata: `DETAILED_LEADERBOARD_ROUNDS` a fine atto; F-31 riaperta | peggiore→migliore con suspense a pagine | **Fatto** (`933af052`): è la dettagliata N-15, F-31 è il riepilogo Speed Rush |
 | **N-36** | `BONUS_CAVALLO`: **8 domande flash** già, una categoria votata, nessun punto | 2 storia, 2 geografia, 2 musica, 2 celebrità; tetti +1500/−1000 | serve UI + banca |
 | **N-37** | Azzardo: le fiches si vedono in TV | niente fiches scelte in TV | **Fatto** (`28135ac7`): test componente; nessuna pila o totale in BET, reveal invariato |
 | **N-38** | Azzardo: 10 fiches da 20, +20×quota, tetti +500/−250 a manche | **puntare tutte le fiches**, coperte ×1,0/0,75/0,5/0,25, contatore sul telefono | **Fatto** (`09bba5da`): dieci fiches per manche senza accumulo, contatore e copertura; regole 14/14, mode 16/16, remote 162/162, backend 14/14, sim 5/5; 10 000 puntate: all-in −19,6, 2+2+3+3 e uniforme −112,5 |
 | **N-39** | Descrizione Azzardo: una riga nella tabella punti | descrizione approfondita | **Fatto** (`428b5c03`): manuale e demo con fiches, copertura, punti e penalità; test 6/6 + 6/6 |
-| **N-40** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
+| **N-40** | Riepiloghi: vedi N-25 | riepilogo del round | **Fatto** (`659a2b61`): Azzardo sul percorso condiviso, 20 squadre |
 | **N-41** | `ULTIMA_SPIAGGIA`: sbagliata −50/−100/−150/−200/−250, **mancata −metà** | penalità = premio, **mancata = −livello intero** | serve UI |
 | **N-42** | Un round su 5 non giocato: nessuna causa trovata; la scaletta ha 5 Quiz (atti 1-5) | trovare la causa (round saltato, bonus nello stesso slot, pescaggio fallito) | serve UI (log di sala) |
 | **N-43** | Qualche telefono non riesce a rispondere con 6+ telefoni: nessuna riproduzione | riprodurre e correggere | serve UI 6+ telefoni |
-| **N-44** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
+| **N-44** | Riepiloghi: vedi N-25 | riepilogo del round | **Fatto** (`659a2b61`): Ultima spiaggia sul percorso condiviso, 20 squadre |
 | **N-45** | Biglie: entrata e corsa in alto oltre le prime 6, nessuna modifica | entrata più lunga, corsa in alto | serve UI |
 | **N-46** | «Riconnessione» a flash e caricamento lungo fra domande: nessuna misura | togliere il flash, accorciare l'attesa | serve UI |
 | **N-47** | Salti Biglie: nessuna proporzionalità alla posizione | salti proporzionali, sim 10 000 partite | sim + UI |
@@ -1705,3 +1705,106 @@ atto 4 → media, atto 5 → difficile, prompt diversi e 5 caselle con due squad
 La prova HTTP reale con token TV ha visto «alberi» [media] e «capitali
 asiatiche» [difficile], entrambi con 5 caselle; lo spec temporaneo è stato
 rimosso dopo la corsa.
+
+### N-25 chiusa: Timeline arriva al riepilogo con i punti del reveal
+
+**Stato nel codice.** `TimelineMode.onTimeout()` lanciava `reveal()`, che aspetta
+600 ms, scarica gli esiti dal server e solo allora li versa in classifica. La
+base `GameModeBase.handleTimeout()` però chiamava `onTimerEnd` **prima** di
+`onTimeout`: la TV apriva il riepilogo con tutti i delta a zero,
+`shouldRecap` lo scartava e la pagina del round non si vedeva mai.
+
+**Cosa cambia.** `TimelineMode` sovrascrive `handleTimeout`: ferma il timer, e
+chiama `onTimerEnd` solo quando `reveal()` ha finito, anche se la richiesta al
+server fallisce (restano i risultati locali). Così la coda del round vede i
+punti appena versati e il riepilogo condiviso può partire.
+
+**Test.** `timeline.mode.spec.ts` nuovo caso «chiude il round dopo il reveal,
+così il riepilogo vede i punti»: l'ordine è `punti`, `punti`, `fine` e i due
+score arrivano prima della chiusura. Prima della correzione l'ordine era
+`fine`, `punti`, `punti`.
+
+### N-28 chiusa: il riepilogo di manche del Time Buzzer parte dal peggiore
+
+**Stato nel codice.** `time-buzzer.component.ts` stampava
+`displayData.reveal.results` nell'ordine del server (migliore→peggiore) e senza
+pagine: con venti squadre le righe uscivano dal 720p e il nome migliore non si
+leggeva. Il reveal arrivava già a ogni manche, ma non era un riepilogo a
+pagine.
+
+**Cosa cambia.** Il nuovo modello puro `time-buzzer-reveal.ts` ordina dal
+peggiore al migliore (chi non ha premuto apre la pagina), lascia una pagina
+fino a dieci squadre e spezza le altre in righe da sette. Il componente TV
+mostra una pagina per volta per tre secondi, con contatore e nota «DAL PEGGIORE
+AL MIGLIORE»; l'ultima pagina resta ferma e accende in acido il migliore. Una
+manche nuova riazzera la pagina, un broadcast della stessa manche no.
+
+**Test.** `time-buzzer-reveal.spec.ts` 3/3 (ordine con tempo mancante in testa,
+dieci squadre in una pagina, venti in tre pagine 7/7/6 con il migliore in
+fondo); `time-buzzer.component.spec.ts` 2/2 (pager 1/3 → 3/3, ultima pagina
+ferma, nuova manche che riparte da 1/3); e2e `time-buzzer-riepilogo.spec.ts`
+1/1 nella scena vera a 1280×720 con 4/8/10/14/20 squadre, dal peggiore al
+migliore e senza overflow.
+
+### N-32 chiusa: il riepilogo di Bomba è quello condiviso, a venti squadre
+
+**Stato nel codice.** `BombaMode` applica le penalità in `applyState()` prima di
+chiamare `onTimerEnd`, e `GameComponent.checkLeaderboardDisplay()` apre il
+riepilogo condiviso. Non c'era un componente Bomba separato da controllare: il
+difetto possibile era solo che i delta arrivassero a zero o che la pagina non
+reggesse venti squadre.
+
+**Cosa cambia.** Nessuna logica nuova: il caso ora è fissato dal test sul
+percorso vero (`beginRoundScoring` → punti → `checkLeaderboardDisplay`) con venti
+squadre, etichetta `BOMBA` e delta dal peggiore al migliore. Il foglio è lo
+stesso già misurato da `riepilogo.spec.ts` a 4/8/10/14/20.
+
+**Test.** `game.component.spec.ts`, caso N-32 del test parametrico: 20 righe,
+etichetta BOMBA, `Squadra 1` a −90 e `Squadra 20` a +100, riepilogo aperto.
+
+### N-40 chiusa: Azzardo arriva al riepilogo con i punti della finale
+
+**Stato nel codice.** `AzzardoMode.finish()` mette `revealed`, salva il
+checkpoint e chiama `onTimerEnd`; le puntate e i punti dell'ultima manche sono già
+stati versati da `revealManche()`/`onAnswerReceived`. La coda del round è quella
+comune, quindi il riepilogo non ha un ramo Azzardo da correggere.
+
+**Cosa cambia.** Nessuna logica nuova: il test a venti squadre prova che il
+riepilogo si apre con l'etichetta `AZZARDO` e con i delta della finale, senza
+perdere la pagina del podio.
+
+**Test.** `game.component.spec.ts`, caso N-40 del test parametrico: 20 righe,
+etichetta AZZARDO, delta −90…+100 e riepilogo aperto.
+
+### N-44 chiusa: Ultima spiaggia ha il riepilogo condiviso a venti squadre
+
+**Stato nel codice.** `UltimaSpiaggiaMode.finish()` chiude dopo il reveal, salva
+il checkpoint e chiama `onTimerEnd`; i punti dei cinque livelli sono già in
+classifica. Come Bomba e Azzardo usa `GameComponent` per la coda del round.
+
+**Cosa cambia.** Nessuna logica nuova: il test a venti squadre fissa l'apertura
+del riepilogo, l'etichetta `ULTIMA SPIAGGIA` e i delta ordinati dal peggiore al
+migliore.
+
+**Test.** `game.component.spec.ts`, caso N-44 del test parametrico: 20 righe,
+etichetta Ultima spiaggia, delta −90…+100 e riepilogo aperto.
+
+### N-35 chiusa: la classifica con suspense è già N-15, F-31 è il riepilogo di corsa
+
+**Stato nel codice.** La voce ha due letture nella documentazione. Il fix del 27
+novembre parla di «riepilogo mancante [F-31]»: `SpeedRushMode` ha già
+`results`/`revealed` e la TV monta `.sr-summary` alla chiusura della corsa. Lo
+STATUS e la roadmap parlano invece di «classifica dettagliata con suspense»: è
+`LeaderboardDetailed`, chiusa con N-15, che parte dall'ultimo posto, annuncia il
+podio e resta almeno trenta secondi.
+
+**Cosa cambia.** Nessun componente nuovo: chiudo la voce come duplicato di N-15
+(classifica) e F-31 (corsa), con un test in più per la taglia da venti squadre.
+Non tocco né la timeline né la classifica: il comportamento richiesto esiste ed
+è quello che la sala vede a fine atto.
+
+**Test.** `leaderboard-detailed.component.spec.ts` nuovo caso N-35: venti
+squadre, prima l'ultima (posizione 20), poi il podio (posizione 1), 20 nomi
+svelati e `onComplete` una volta; restano i 10 casi N-15 e l'e2e
+`classifica-film.spec.ts` a 14/20. Per F-31 restano i 2 casi
+`speed-rush.mode.spec.ts`.
