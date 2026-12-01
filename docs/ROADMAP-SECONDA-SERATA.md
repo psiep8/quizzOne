@@ -934,7 +934,7 @@ del giro con il JDK.
 | **N-22** | Indizi: banche `celebrities.json`, campi non verificati qui | indizi di vita/carriera, non la data di nascita | serve banca + UI |
 | **N-23** | `TIMELINE_POSITION_POINTS` ha **8 posti fissi**: ogni round 8 eventi | **4/6/8 opzioni** negli atti 2/4/5 | **D2: chiedere prima** |
 | **N-24** | Opzioni che a volte non escono: nessuna riproduzione | riprodurre e correggere | serve UI (D2) |
-| **N-25** | Riepilogo di gioco: componente unico (N-11) già fatto | uniformare i riepiloghi mancanti | **Fatto** (`6283eb97`): Timeline chiude dopo il reveal, così i delta non sono zero |
+| **N-25** | Riepilogo di gioco: componente unico (N-11) già fatto | uniformare i riepiloghi mancanti | **Fatto** (`6283eb97`, `e59e614`): Timeline chiude dopo il reveal, con tetto di 4 s; i delta non sono zero |
 | **N-26** | `WHEEL_OF_FORTUNE`: un bersaglio, ±1000 × tempo, **2 round** in scaletta | **2 manche per round, 2 proverbi, ±500 a manche** (round ±1000) | serve UI + banca proverbi |
 | **N-27** | Bersaglio rivelato prima in TV: non c'è un ordine garantito ≤100 ms | bersaglio prima in TV, poi telefoni | serve UI |
 | **N-28** | Riepiloghi: vedi N-25 | riepilogo del round | **Fatto** (`e9aa6aac`): reveal dal peggiore, pagine da 7 oltre 10 squadre, 3 s |
@@ -1716,13 +1716,17 @@ base `GameModeBase.handleTimeout()` però chiamava `onTimerEnd` **prima** di
 
 **Cosa cambia.** `TimelineMode` sovrascrive `handleTimeout`: ferma il timer, e
 chiama `onTimerEnd` solo quando `reveal()` ha finito, anche se la richiesta al
-server fallisce (restano i risultati locali). Così la coda del round vede i
-punti appena versati e il riepilogo condiviso può partire.
+server fallisce (restano i risultati locali). Il reveal ha anche un tetto di
+quattro secondi: se il server non risponde, la fetch viene annullata e
+`onTimerEnd` arriva lo stesso. Così la coda del round vede i punti appena
+versati e il riepilogo condiviso può partire.
 
-**Test.** `timeline.mode.spec.ts` nuovo caso «chiude il round dopo il reveal,
-così il riepilogo vede i punti»: l'ordine è `punti`, `punti`, `fine` e i due
-score arrivano prima della chiusura. Prima della correzione l'ordine era
-`fine`, `punti`, `punti`.
+**Test.** `timeline.mode.spec.ts` 2/2. Il primo caso, «chiude il round dopo il
+reveal, così il riepilogo vede i punti», verifica l'ordine `punti`, `punti`,
+`fine` e i due score prima della chiusura; prima della correzione l'ordine era
+`fine`, `punti`, `punti`. Il secondo, «chiude il round al tetto di attesa se il
+server non risponde», usa una fetch che resta appesa: a metà tetto il round è
+ancora aperto, dopo il tetto `fine` arriva una sola volta e senza punti.
 
 ### N-28 chiusa: il riepilogo di manche del Time Buzzer parte dal peggiore
 
