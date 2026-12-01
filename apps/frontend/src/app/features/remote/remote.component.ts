@@ -767,6 +767,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.questionType.set(status.type);
           if (status.round) this.roundNumber.set(Number(status.round));
           if (status.roundTotal) this.roundTotal.set(Number(status.roundTotal));
+          // N-24: l'annuncio porta già le carte Timeline. Precaricare qui
+          // evita che un START_VOTING perso o senza payload lasci il telefono
+          // con la schermata vuota quando il round è comunque aperto.
+          if (status.type === 'TIMELINE') this.applyTimelinePayload(status.payload, false);
           if (status.type === 'IMAGE_BLUR') {
             // Ogni manche riarma il pulsante: senza questo, dopo la prima
             // prenotazione il telefono restava bloccato per tutto il round.
@@ -1847,17 +1851,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.arenaEliminated.set(false);
       this.generateNextArenaQuestion();
     } else if (type === 'TIMELINE') {
-      const data = this.parsePayload(payload);
-      const cards = data?.items ?? [];
-      this.timelineRoundId = String(data?.roundId ?? this.lastSnapshotRoundKey);
-      this.timelineCards.set(cards);
-      // Si parte dall'ordine mostrato: si trascina per correggerlo.
-      this.timelineOrder.set(cards.map((card: any) => card.id));
-      this.timelineTouched = false;
+      // N-24: un payload vuoto non deve cancellare le carte già mostrate. Il
+      // cambio round invece le sostituisce (o le svuota se il dettaglio manca).
+      const cards = this.applyTimelinePayload(payload, false, this.lastSnapshotRoundKey);
       // All'avvio anche chi non tocca nulla ha già una risposta valida:
       // l'ordine iniziale. Alla ripresa si rilegge prima l'ordine già inviato,
       // così non si sovrascrive quello scelto.
-      if (options.resumed) this.restoreTimelineOrder(this.timelineRoundId, cards);
+      if (options.resumed) this.restoreTimelineOrder(this.timelineRoundId, cards.length ? cards : this.timelineCards());
       else this.scheduleTimelineSend();
     } else if (type === 'TIME_BUZZER') {
       // START_VOTING esce dopo il 3-2-1, a volte dopo il via stesso: qui non si
@@ -2680,6 +2680,39 @@ export class RemoteComponent implements OnInit, OnDestroy {
       }
     }
     return typeof value === 'object' && value !== null ? value : {};
+  }
+
+  /**
+   * N-24: applica le carte Timeline senza mai sovrascrivere un mazzo valido con
+   * un payload vuoto. Lo stesso round conserva l'ordine trascinato; un round
+   * nuovo riparte dall'ordine mostrato. Il cambio round svuota la schermata se
+   * il payload è arrivato senza items, così non restano carte del round prima.
+   */
+  private applyTimelinePayload(payload: any, resetOrder: boolean, fallbackRoundId = ''): Array<{ id: number; label: string }> {
+    const data = this.parsePayload(payload);
+    const cards: Array<{ id: number; label: string }> = Array.isArray(data?.items) ? data.items : [];
+    const providedRoundId = typeof data?.roundId === 'string' ? data.roundId : '';
+    // Il round già aperto ha la precedenza sul fallback dello snapshot: un
+    // annuncio senza dettaglio non deve sembrare un round nuovo.
+    const roundId = providedRoundId || this.timelineRoundId || fallbackRoundId;
+    const previousRound = this.timelineRoundId;
+    const roundChanged = !!roundId && roundId !== previousRound;
+    if (roundId) this.timelineRoundId = roundId;
+
+    if (cards.length) {
+      this.timelineCards.set(cards);
+      const orderMatches = this.timelineOrder().length === cards.length
+        && this.timelineOrder().every((id) => cards.some((card) => card.id === id));
+      if (resetOrder || roundChanged || !orderMatches) {
+        this.timelineOrder.set(cards.map((card) => card.id));
+        this.timelineTouched = false;
+      }
+    } else if (roundChanged) {
+      this.timelineCards.set([]);
+      this.timelineOrder.set([]);
+      this.timelineTouched = false;
+    }
+    return cards;
   }
 
   orderedCards(): Array<{ id: number; label: string }> {

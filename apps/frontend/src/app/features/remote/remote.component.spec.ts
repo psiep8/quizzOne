@@ -2120,6 +2120,70 @@ describe('RemoteComponent', () => {
     expect(component.timelineCards().length).toBe(2);
   });
 
+  it('N-24: un START_VOTING senza payload non cancella le carte Timeline annunciate', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    const cards = [
+      { id: 10, label: 'Prima carta' },
+      { id: 11, label: 'Seconda carta' },
+      { id: 12, label: 'Terza carta' },
+      { id: 13, label: 'Quarta carta' },
+    ];
+
+    ws.status$.next({
+      action: 'SHOW_QUESTION',
+      type: 'TIMELINE',
+      round: 14,
+      payload: { roundId: 'tl-14', items: cards },
+    });
+    // L'annuncio di via può arrivare senza il dettaglio del round (o con un
+    // payload già consumato): non deve svuotare le carte già mostrate.
+    ws.status$.next({ action: 'START_VOTING', type: 'TIMELINE', round: 14, payload: {} });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.timelineCards()).toEqual(cards);
+    expect(component.orderedCards()).toEqual(cards);
+    expect(fixture.nativeElement.querySelectorAll('.tl-drag-card').length).toBe(4);
+  });
+
+  it('N-24: uno snapshot Timeline senza payload non svuota le carte già viste', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    const cards = [
+      { id: 20, label: 'Carta A' },
+      { id: 21, label: 'Carta B' },
+      { id: 22, label: 'Carta C' },
+      { id: 23, label: 'Carta D' },
+    ];
+
+    ws.status$.next({
+      action: 'SHOW_QUESTION',
+      type: 'TIMELINE',
+      round: 14,
+      payload: { roundId: 'tl-14', items: cards },
+    });
+    reliability.syncState$.next({
+      hasState: true,
+      roundIndex: 13,
+      roundType: 'TIMELINE',
+      roundKey: 'g1-r14',
+      roundDeadlineAt: Date.now() + 60_000,
+      currentRound: {
+        type: 'TIMELINE',
+        roundKey: 'g1-r14',
+        payload: { roundId: 'tl-14' },
+      },
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.timelineCards()).toEqual(cards);
+    expect(component.orderedCards()).toEqual(cards);
+  });
+
   it('reopens a different Timeline round but preserves the order on a same-round sync', async () => {
     vi.useFakeTimers();
     try {

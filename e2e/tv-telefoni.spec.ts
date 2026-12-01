@@ -419,6 +419,46 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
     return out;
   };
 
+  test('N-24: Timeline mostra le carte a tutti i telefoni e dopo un refresh', async ({ browser }) => {
+    test.setTimeout(360_000);
+    const { tv, phones, close } = await setup(browser, token, 'N24');
+
+    try {
+      // Si salta direttamente all'indice 4 della scaletta simulata (Timeline),
+      // come fa il banco ingressi: non si aspettano i timer dei quattro round
+      // precedenti.
+      await tv.evaluate(() => {
+        const component: any = (window as any).ng?.getComponent(
+          document.querySelector('app-game-component'),
+        );
+        component?.roundManager?.restoreRound?.(4);
+      });
+      const advance = tv.locator('.dock-btn.advance');
+      await expect.poll(
+        async () => advance.evaluate((el) => !(el as HTMLButtonElement).disabled),
+        { timeout: 30_000 },
+      ).toBe(true);
+      await advance.evaluate((el) => (el as HTMLButtonElement).click());
+      // Non usare advanceTo qui: durante l'intro la scena non è ancora Timeline
+      // e un secondo click a 10 s salterebbe al gioco successivo.
+      await expect.poll(async () => (await sceneState(tv)).type, { timeout: 90_000 }).toBe('TIMELINE');
+
+      for (const phone of phones) {
+        await expect(phone.locator('.tl-drag-card').first()).toBeVisible({ timeout: 45_000 });
+        expect(await phone.locator('.tl-drag-card').count(), 'carte Timeline sul telefono').toBe(8);
+      }
+
+      // Ricarica a metà round: lo snapshot deve restituire le stesse carte, non
+      // una schermata Timeline vuota.
+      const first = phones[0];
+      await first.reload();
+      await expect(first.locator('.tl-drag-card').first()).toBeVisible({ timeout: 45_000 });
+      expect(await first.locator('.tl-drag-card').count(), 'carte dopo il refresh').toBe(8);
+    } finally {
+      await close();
+    }
+  });
+
   test('nessun tic fuori dal conto alla rovescia', async ({ browser }) => {
     test.setTimeout(360_000);
     const { tv, phones, close } = await setup(browser, token, 'N07');
