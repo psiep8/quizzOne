@@ -67,6 +67,8 @@ public class BombaService {
         private final Map<Integer, String> pickedBy = new LinkedHashMap<>();
         private final List<String> eliminated = new ArrayList<>();
         private final Map<String, Integer> penalties = new LinkedHashMap<>();
+        /** Bombe sparite senza far male a nessuno: quelle mai scelte e quelle disinnescate. */
+        private int defusedBombs;
 
         private int turnIndex;
         private String phase = "TURN";
@@ -192,6 +194,7 @@ public class BombaService {
                     // N-31: nessuna casella sicura da scegliere. La bomba si
                     // disinnesca, il round si chiude e nessuno paga.
                     pushEvent(round, "defused", player, cell.label(), 0);
+                    round.defusedBombs++;
                     finish(round);
                     persist(round);
                     return publicState(round, player, now);
@@ -286,9 +289,7 @@ public class BombaService {
 
     private void advance(Round round, long now) {
         if (round.pickedBy.size() >= round.cells.size()
-                || round.players.stream().allMatch(round.eliminated::contains)
-                // N-31: senza caselle sicure scegliere sarebbe obbligatorio.
-                || noSafeLeft(safeCellsLeft(round))) {
+                || round.players.stream().allMatch(round.eliminated::contains)) {
             finish(round);
             return;
         }
@@ -315,10 +316,22 @@ public class BombaService {
     }
 
     private void finish(Round round) {
+        round.defusedBombs += bombsUnpicked(round);
         round.phase = "END";
         round.active = false;
         round.turnDeadline = 0;
         cancel(round.task);
+    }
+
+    /** Bombe rimaste coperte: si scoprono a round chiuso, senza conseguenze. */
+    private int bombsUnpicked(Round round) {
+        int left = 0;
+        for (Cell cell : round.cells) {
+            if (cell.bomb() && !round.pickedBy.containsKey(cell.id())) {
+                left++;
+            }
+        }
+        return left;
     }
 
     private void scheduleDeadline(Round round) {
@@ -348,6 +361,14 @@ public class BombaService {
                 String player = round.currentPlayer();
                 if (player != null) {
                     int malus = bombMalus(round.bombCount, bombsTaken(round, -1), safeCellsLeft(round));
+                    if (malus == 0) {
+                        // N-31: restano solo bombe, il tempo scaduto non costa
+                        // nulla: si disinnesca e il round si chiude.
+                        pushEvent(round, "defused", player, "", 0);
+                        finish(round);
+                        persist(round);
+                        return;
+                    }
                     round.penalties.merge(player, -malus, Integer::sum);
                     if (!round.eliminated.contains(player)) {
                         round.eliminated.add(player);
@@ -366,7 +387,10 @@ public class BombaService {
                 .put("kind", kind)
                 .put("player", player)
                 .put("label", label)
-                .put("penalty", penalty);
+                // L'istante serve alla TV per lo scoppio a tutto schermo: senza,
+                // l'overlay resterebbe acceso fino alla scelta successiva.
+                .put("penalty", penalty)
+                .put("at", System.currentTimeMillis());
     }
 
     /** Bombe già scoperte, esclusa l'eventuale casella appena scelta. */
@@ -431,7 +455,7 @@ public class BombaService {
                 .put("eliminated", new JSONArray(round.eliminated)).put("penalties", new JSONObject(round.penalties))
                 .put("turnIndex", round.turnIndex).put("phase", round.phase)
                 .put("turnDeadline", round.turnDeadline).put("pausedAt", round.pausedAt)
-                .put("active", round.active).put("paused", round.paused)
+                .put("active", round.active).put("defusedBombs", round.defusedBombs).put("paused", round.paused)
                 .put("eventSeq", round.eventSeq).put("lastEvent", round.lastEvent == null ? JSONObject.NULL : round.lastEvent)
                 .toString());
     }
@@ -466,6 +490,7 @@ public class BombaService {
         round.turnDeadline = saved.getLong("turnDeadline");
         round.pausedAt = saved.getLong("pausedAt");
         round.active = saved.getBoolean("active");
+        round.defusedBombs = saved.optInt("defusedBombs", 0);
         round.paused = saved.getBoolean("paused");
         round.eventSeq = saved.getLong("eventSeq");
         round.lastEvent = saved.optJSONObject("lastEvent");
@@ -510,8 +535,8 @@ public class BombaService {
         // Anche eliminati e penalità sono esiti: escono a fine ondata.
         state.put("eliminated", ended ? new JSONArray(round.eliminated) : new JSONArray());
         state.put("penalties", ended ? new JSONObject(round.penalties) : new JSONObject());
-        // N-31: bombe mai scelte a fine round = disinnescate, nessun malus.
-        state.put("defused", ended && bombsTaken(round, -1) < round.bombCount);
+        // N-31: almeno una bomba se n'è andata senza far pagare nessuno.
+        state.put("defused", ended && round.defusedBombs > 0);
         state.put("turn", round.currentPlayer() == null ? "" : round.currentPlayer());
         state.put("turnSeconds", turnSeconds);
         state.put("secondsLeft", round.active

@@ -1602,3 +1602,12 @@ zero, con una casella sicura resta quello di prima); `bomba.component.spec` 2/2
 (la TV dice «disinnescate» solo quando lo sono); backend 246/246; suite frontend
 997/997; `ng build` ok; `audit:design` invariato, 60 note preesistenti e nessuna
 sul componente Bomba.
+
+**Correzione del cablaggio.** La prima versione chiudeva il round appena
+finivano le caselle sicure: corretto per il malus, ma rendeva irraggiungibile
+l'evento `defused` e quindi la «festa». Ora il round resta aperto sull'ultima
+bomba, chi è di turno la sceglie e la sceglie per costrizione: `defusedBombs`
+conta le bombe sparite senza far pagare nessuno (quelle costrette e quelle mai
+scelte, aggiunte alla chiusura), lo stato espone `defused` da quel conteggio e il
+caso è coperto da `BombaDefusedRoundTest` (2/2: scelta forzata e turno scaduto
+sulle sole bombe, con malus zero e nessun eliminato).
