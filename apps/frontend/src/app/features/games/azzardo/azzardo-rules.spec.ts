@@ -1,7 +1,10 @@
 import {
   AZZARDO_CHIPS,
   AZZARDO_COVERAGE_MULTIPLIERS,
+  AZZARDO_MANCHES,
+  AZZARDO_MAX_LOSS_PER_ROUND,
   AZZARDO_MAX_WIN_PER_MANCHE,
+  AZZARDO_MAX_WIN_PER_ROUND,
   AZZARDO_MIN_BANK,
   bankFor,
   chipsBreakdown,
@@ -130,6 +133,70 @@ describe('fiches → punti', () => {
     expect(bankFor(120)).toBe(AZZARDO_MIN_BANK);
     expect(bankFor(900)).toBe(900);
     expect(maxBetFor(bankFor(0))).toBe(300);
+  });
+});
+
+describe('EV di quattro manche', () => {
+  /**
+   * EV esatto, non campionario: enumera tutte le 4^4 sequenze di risposte
+   * giuste, applica la perdita della manche e i tetti del round come fa il
+   * mode. La quota è quella media (×3); il credito è abbastanza alto da non
+   * tagliare le perdite.
+   */
+  function exactRoundEv(chips: number[]): number {
+    let total = 0;
+    let paths = 0;
+
+    const walk = (manche: number, score: number): void => {
+      if (manche === AZZARDO_MANCHES) {
+        total += score;
+        paths += 1;
+        return;
+      }
+      for (let answerIndex = 0; answerIndex < 4; answerIndex += 1) {
+        const breakdown = chipsBreakdown({
+          chips,
+          answerIndex,
+          level: 2,
+          manche,
+          available: 5000,
+        });
+        // Stesso taglio del mode: il tetto limita il punto della manche sul
+        // saldo già accumulato, non il totale a fine round.
+        const points = Math.max(
+          -AZZARDO_MAX_LOSS_PER_ROUND - score,
+          Math.min(AZZARDO_MAX_WIN_PER_ROUND - score, breakdown.points),
+        );
+        walk(manche + 1, score + points);
+      }
+    };
+
+    walk(0, 0);
+    return total / paths;
+  }
+
+  it('fissa le attese di tutto su una, due, tre e quattro risposte', () => {
+    // Tabella di taratura: se cambia una regola, il test dice quale strategia
+    // è uscita dal corridoio e impedisce di riportare in silenzio la difesa
+    // sopra lo zero. Il no-bet resta fuori: la sua penalità vive nel mode.
+    const expected = [
+      // 80 di attesa lineare, meno il taglio del round sul percorso 4/4
+      // (2000 → 1500): 500 / 256 = 1,953125.
+      { label: 'tutto su una', chips: [10, 0, 0, 0], ev: 78.046875 },
+      { label: 'due risposte 5+5', chips: [5, 5, 0, 0], ev: -60 },
+      { label: 'tre risposte 4+3+3', chips: [4, 3, 3, 0], ev: -120 },
+      { label: 'quattro risposte 2+2+3+3', chips: [2, 2, 3, 3], ev: -270 },
+      { label: 'parziale 1 fiche', chips: [1, 0, 0, 0], ev: -486 },
+    ];
+
+    for (const strategy of expected) {
+      expect(exactRoundEv(strategy.chips), strategy.label).toBeCloseTo(strategy.ev, 6);
+    }
+
+    expect(exactRoundEv([10, 0, 0, 0])).toBeGreaterThan(0);
+    for (const strategy of expected.slice(1)) {
+      expect(exactRoundEv(strategy.chips), strategy.label).toBeLessThan(0);
+    }
   });
 });
 
