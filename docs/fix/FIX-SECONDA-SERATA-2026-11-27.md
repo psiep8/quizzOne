@@ -124,7 +124,7 @@ La barra della TV **non coincide con la fine reale**: sui telefoni si stacca pri
 - **N-25** Riepilogo ridisegnato, pagina unica o a pagine con tante squadre (N-11).
 
 ### Ruota della fortuna
-- **N-26** **Due manche per round, due proverbi, ±500 per manche** (round ±1000), sempre moltiplicati per il tempo. Verifica che la banca basti senza ripetizioni (4 proverbi in 2 round), tempi e respiro fra manche.
+- **N-26** **Due manche per round, due proverbi, ±500 per manche** (round ±1000), sempre moltiplicati per il tempo. Verifica che la banca basti senza ripetizioni (4 proverbi in 2 round), tempi e respiro fra manche. — **Fatto** (`39716c50`: `wheelManchePoints`, due proverbi con `hasNextManche`, secondo proverbio prenotato dal server; 35 s a manche, round 75 s)
 
 ### Time Buzzer
 - **N-27** Il **tempo compare sui telefoni prima che sullo schermo**: il bersaglio si mostra **prima in TV**, e sul telefono solo dopo (o con lo stesso istante `showAt` dal server, con scarto ≤ 100 ms). — **Fatto** (`bde7267a`: `targetMs` viaggia solo dal reveal, `showAt` nel checkpoint, il telefono scarta la fase `spin`)
