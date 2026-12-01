@@ -237,7 +237,7 @@ public class GameController {
         if (type != null && ("WHEEL_OF_FORTUNE".equalsIgnoreCase(type)
                 || "WHEEL_FORTUNE".equalsIgnoreCase(type)
                 || "PROVERB".equalsIgnoreCase(type))) {
-            normalizedPayload = normalizeWheelPayload(aiPayload);
+            normalizedPayload = normalizeWheelPayload(aiPayload, gameId);
         }
 
         round.setPayload(normalizedPayload);
@@ -449,7 +449,7 @@ public class GameController {
         };
     }
 
-    private String normalizeWheelPayload(String aiPayload) {
+    private String normalizeWheelPayload(String aiPayload, long gameId) {
         if (aiPayload == null)
             return new JSONObject().put("proverb", "").toString();
         String p = aiPayload.trim();
@@ -479,6 +479,14 @@ public class GameController {
 
         JSONObject out = new JSONObject();
         out.put("proverb", raw);
+        // N-26: due manche, due proverbi. Il secondo si prenota subito, così
+        // non torna né nella stessa serata né nella manche successiva.
+        String second = questionBank.nextProverb(raw, key -> !questionHistory.isUsed(gameId, key));
+        if (second != null && !second.isBlank()) {
+            String secondKey = QuestionBankService.payloadDedupeKey(second);
+            questionHistory.claim(gameId, secondKey, secondKey, "WHEEL_OF_FORTUNE");
+            out.put("nextProverb", second);
+        }
         return out.toString();
     }
 

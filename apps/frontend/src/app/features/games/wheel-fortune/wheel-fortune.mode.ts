@@ -3,18 +3,22 @@ import { GameModeBase } from '../../../shared/models/game-mode-base.class';
 import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
 import { buildLetterOrder, isPlayableLetter } from './wheel-letter-deck';
 import { GAME_TIMINGS } from '../../../shared/models/game-timings';
+import { wheelManchePoints } from '../../../shared/models/wheel-scoring';
 
 const FIRST_REVEAL_MS = 1000;
 const REVEAL_EVERY_MS = 8000;
 
 export class WheelOfFortuneMode extends GameModeBase {
   readonly type: GameModeType = 'WHEEL_OF_FORTUNE';
-  readonly timerDuration = GAME_TIMINGS.WHEEL_OF_FORTUNE.seconds;
-  /** Un round, un timer. */
+  readonly timerDuration = GAME_TIMINGS.WHEEL_OF_FORTUNE.mancheSeconds;
+  /** Due manche da 35 s: il round intero resta 75 s con il respiro in mezzo. */
   readonly roundSeconds = GAME_TIMINGS.WHEEL_OF_FORTUNE.seconds;
   readonly requiresBubbles = false;
   readonly requiresBuzz = true;
 
+  /** Un proverbio per manche: il round ne gioca due, mai uguali. */
+  private phrases: string[] = [];
+  private mancheIndex = signal(0);
   private revealedLetters = signal<Set<string>>(new Set());
   private letterOrder: string[] = [];
   private letterIndex = 0;
@@ -23,14 +27,60 @@ export class WheelOfFortuneMode extends GameModeBase {
 
   protected onInitialize(): void {
     this.revealedLetters.set(new Set());
+    this.phrases = [];
+    this.mancheIndex.set(0);
     this.letterOrder = [];
     this.letterIndex = 0;
   }
 
+  /** Proverbi del round: due e distinti; con uno solo si gioca una manche. */
+  private roundPhrases(): string[] {
+    const first = String(this.payload?.proverb ?? '').trim();
+    const second = String(this.payload?.nextProverb ?? '').trim();
+    if (!first) return [];
+    return second && second.toUpperCase() !== first.toUpperCase() ? [first, second] : [first];
+  }
+
+  private currentPhrase(): string {
+    return this.phrases[this.mancheIndex()] ?? String(this.payload?.proverb ?? '');
+  }
+
+  hasNextManche(): boolean {
+    return this.mancheIndex() + 1 < this.phrases.length;
+  }
+
+  /** Passa al proverbio successivo senza chiudere il round. */
+  nextManche(): void {
+    if (!this.hasNextManche()) return;
+    this.mancheIndex.update((index) => index + 1);
+    this.letterOrder = buildLetterOrder(this.currentPhrase());
+    this.letterIndex = 0;
+    this.revealedLetters.set(new Set());
+    this.revealed.set(false);
+    this.buzzedPlayer.set(null);
+    this.isActive.set(true);
+    this.isPaused.set(false);
+    this.timer.set(this.timerDuration);
+    this.startTimer();
+    this.startLetterReveal();
+    this.saveCheckpoint();
+  }
+
+  /** Tempo scaduto: se resta un proverbio si passa a quello, non si chiude il round. */
+  protected override handleTimeout(): void {
+    if (this.hasNextManche()) {
+      this.nextManche();
+      return;
+    }
+    super.handleTimeout();
+  }
+
   protected async onStart(): Promise<void> {
     await this.runPreGameSequence(3000);
+    this.phrases = this.roundPhrases();
+    this.mancheIndex.set(0);
     // Il mazzo si costruisce all'avvio: dipende dalla frase, non dal tempo.
-    this.letterOrder = buildLetterOrder(this.payload?.proverb || '');
+    this.letterOrder = buildLetterOrder(this.currentPhrase());
     this.letterIndex = 0;
     this.saveCheckpoint();
     this.startLetterReveal();
@@ -44,8 +94,13 @@ export class WheelOfFortuneMode extends GameModeBase {
   restore(secondsLeft: number, snapshot?: unknown): void {
     const checkpoint = snapshot as { revision?: number; state?: any } | null | undefined;
     const state = checkpoint?.state ?? {};
-    const phrase = String(this.payload?.proverb ?? '').toUpperCase();
-    const fromPayload = buildLetterOrder(this.payload?.proverb || '');
+    this.phrases = this.roundPhrases();
+    const savedManche = Number(state.manche);
+    this.mancheIndex.set(
+      Number.isInteger(savedManche) && savedManche >= 0 && savedManche < this.phrases.length ? savedManche : 0,
+    );
+    const phrase = this.currentPhrase().toUpperCase();
+    const fromPayload = buildLetterOrder(this.currentPhrase());
 
     const savedOrder: unknown[] = Array.isArray(state.order) ? state.order : [];
     const order = savedOrder
@@ -112,14 +167,7 @@ export class WheelOfFortuneMode extends GameModeBase {
   }
 
   protected calculatePoints(isCorrect: boolean, elapsedMs: number): number {
-    const maxTimeMs = this.timerDuration * 1000;
-    const decayRatio = Math.max(0, 1 - (elapsedMs / maxTimeMs));
-
-    if (isCorrect) {
-      return Math.round(1000 * decayRatio);
-    } else {
-      return Math.round(-1000 * decayRatio);
-    }
+    return wheelManchePoints(isCorrect, elapsedMs, this.timerDuration * 1000);
   }
 
   /** Svela la prossima lettera del mazzo guidato. */
@@ -145,6 +193,7 @@ export class WheelOfFortuneMode extends GameModeBase {
       type: this.type,
       revision: Date.now(),
       state: {
+        manche: this.mancheIndex(),
         order: [...this.letterOrder],
         letterIndex: this.letterIndex,
         letters: [...this.revealedLetters()],
@@ -154,7 +203,7 @@ export class WheelOfFortuneMode extends GameModeBase {
   }
 
   private revealAllLetters(): void {
-    const phrase = this.payload?.proverb || '';
+    const phrase = this.currentPhrase();
     const allLetters = new Set<string>(
       phrase.toUpperCase().split('').filter((c: string) => isPlayableLetter(c)),
     );
@@ -194,11 +243,13 @@ export class WheelOfFortuneMode extends GameModeBase {
   }
 
   getDisplayData() {
-    const phrase = this.payload?.proverb || '';
+    const phrase = this.currentPhrase();
     const revealed = this.revealedLetters();
 
     return {
       hint: this.payload?.hint,
+      manche: this.mancheIndex() + 1,
+      mancheTotal: this.phrases.length || 1,
       displayWords: phrase.split(' ').map((word: string) => {
         return word.split('').map((char: string) => {
           const cu = char.toUpperCase();

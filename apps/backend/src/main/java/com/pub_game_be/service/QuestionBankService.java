@@ -1441,6 +1441,23 @@ public class QuestionBankService {
         return unused.get(random.nextInt(unused.size()));
     }
 
+    /**
+     * Proverbio diverso dal primo e non ancora uscito nella partita: serve alla
+     * seconda manche della Ruota (N-26). Se il mazzo non offre di meglio si
+     * riparte dal primo disponibile, invece di far fallire il round.
+     */
+    public String nextProverb(String exclude, Predicate<String> isAvailable) {
+        Predicate<String> available = key -> isAvailable.test(key)
+                && !key.equals(payloadDedupeKey(exclude));
+        for (int attempt = 0; attempt < 8; attempt++) {
+            String proverb = pickRandomProverb(available);
+            if (!proverb.equalsIgnoreCase(exclude)) {
+                return proverb;
+            }
+        }
+        return pickRandomProverb(available);
+    }
+
     private String arenaWrapper() {
         JSONObject wrapper = new JSONObject();
         wrapper.put("type", "ARENA");

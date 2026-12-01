@@ -21,6 +21,77 @@ function setup() {
   return { mode, saved };
 }
 
+const TWO_PROVERBS = {
+  proverb: 'Chi va piano va sano e va lontano',
+  nextProverb: "L'abito non fa il monaco",
+  hint: 'Due modi di dire',
+};
+
+function setupRound(payload: any) {
+  const mode = new WheelOfFortuneMode();
+  mode.setConfig({
+    type: 'WHEEL_OF_FORTUNE',
+    payload,
+    gameId: 1,
+    onTvCheckpoint: () => undefined,
+  });
+  mode.initialize(payload);
+  return mode;
+}
+
+describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('gioca due manche con due proverbi distinti e ±500 a manche', async () => {
+    vi.useFakeTimers();
+    const mode = setupRound(TWO_PROVERBS);
+
+    await mode.start();
+    const first = mode.getDisplayData();
+    expect(first.manche).toBe(1);
+    expect(first.mancheTotal).toBe(2);
+    expect(mode.hasNextManche()).toBe(true);
+    expect(mode.pointsFor(true, 0)).toBe(500);
+    expect(mode.pointsFor(false, 0)).toBe(-500);
+
+    mode.nextManche();
+    const second = mode.getDisplayData();
+    expect(second.manche).toBe(2);
+    expect(second.mancheTotal).toBe(2);
+    expect(second.displayWords).not.toEqual(first.displayWords);
+    expect(mode.hasNextManche()).toBe(false);
+    expect(mode.getTimerValue()).toBe(mode.timerDuration);
+
+    mode.cleanup();
+  });
+
+  it('se il tempo scade sulla prima manche passa alla seconda senza chiudere il round', async () => {
+    vi.useFakeTimers();
+    const mode = setupRound(TWO_PROVERBS);
+
+    await mode.start();
+    await vi.advanceTimersByTimeAsync(mode.timerDuration * 1000 + 1000);
+
+    expect(mode.getDisplayData().manche).toBe(2);
+    expect(mode.isRevealed()).toBe(false);
+
+    mode.cleanup();
+  });
+
+  it('con un solo proverbio il round resta di una manche', async () => {
+    vi.useFakeTimers();
+    const mode = setupRound(PAYLOAD);
+
+    await mode.start();
+    expect(mode.getDisplayData().mancheTotal).toBe(1);
+    expect(mode.hasNextManche()).toBe(false);
+
+    mode.cleanup();
+  });
+});
+
 describe('WheelOfFortuneMode — ripresa dopo un refresh della TV', () => {
   it('salva lettere uscite e punto del mazzo nel checkpoint', async () => {
     vi.useFakeTimers();

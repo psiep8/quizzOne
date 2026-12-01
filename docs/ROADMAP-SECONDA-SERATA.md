@@ -1517,3 +1517,29 @@ ripresa aggiornato (il checkpoint conserva 15000, lo schermo lo dà al reveal).
 `remote.component.spec.ts`: nuovo caso «il bersaglio non compare sul telefono
 durante lo slot» (spin → nessun `.buzz-target-value`, reveal → `07:34`). Suite
 frontend 988/988, `ng build` ok.
+
+### N-26 chiusa: Ruota a due manche, ±500 per manche
+
+**Stato nel codice.** Un round era una sola frase da 75 s e `calculatePoints`
+valeva ±1000 scalato sul tempo; il payload della Ruota è `{"proverb": ...}`,
+costruito da `GameController.normalizeWheelPayload`.
+
+**Cosa cambia.** `GAME_TIMINGS.WHEEL_OF_FORTUNE` diventa `manches: 2,
+mancheSeconds: 35, seconds: 75` (il round resta 75 s contando il respiro fra i
+due proverbi). `WheelOfFortuneMode` porta due proverbi (`proverb` e
+`nextProverb`) e usa `hasNextManche`/`nextManche`, lo stesso contratto già usato
+da Indovina chi: il round resta aperto, la TV mostra il verdetto, poi dopo 3 s
+apre il proverbio successivo; se il tempo scade sulla prima manche,
+`handleTimeout` passa alla seconda invece di chiudere. Il punteggio è la funzione
+pura `wheelManchePoints` (±500 scalati dal tempo rimasto, senza `-0`) in
+`shared/models/wheel-scoring.ts`: il round va da −1000 a +1000 e la tabella
+`PUNTEGGI-MASSIMI-MINIMI.md` è aggiornata. Lato server
+`QuestionBankService.nextProverb` pesca un proverbio diverso e non ancora uscito
+nella partita, e `normalizeWheelPayload` lo prenota subito: due round della
+serata non ripetono la stessa frase.
+
+**Test.** `wheel-scoring.spec.ts` 4/4 (tetto a tempo zero, scala lineare,
+limiti, round ±1000); `wheel-fortune.mode.spec.ts` 7/7 (due manche con due
+proverbi e ±500, la scadenza della prima che passa alla seconda senza chiudere il
+round, un solo proverbio che lascia una manche); backend 240/240; suite frontend
+995/995; `ng build` ok.

@@ -30,7 +30,7 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 | **Azzardo** | 4 manches; 2 occorrenze in serata | +1500 | 0 | +1500 | 0 | TV (`chipsBreakdown`) |
 | **Ultima spiaggia** | 1 manche per apparizione; 5 in serata | +500 | −500 | +500 | −500 | TV (`level` scelto) |
 | **Immagine sfocata** | 4 manches da 45 s (500 ciascuna) | **+2000** | **−2000** | **+2000** | **−2000** | TV (`calculatePoints`) |
-| **Ruota della fortuna** | 1 frase da 75 s | +1000 | −1000 | +1000 | −1000 | TV (`calculatePoints`) |
+| **Ruota della fortuna** | 2 manches da 35 s, 2 proverbi | +1000 | −1000 | +1000 | −1000 | TV (`wheelManchePoints`) |
 | **Arena** | 1 round da 130 s | +10×risposte giuste | −10×risposte sbagliate | +10×risposte giuste | −10×risposte sbagliate | TV (`calculatePoints`) |
 
 Note alle celle:
@@ -75,6 +75,13 @@ Note alle celle:
   Sport/Motori). Ogni manche vale **±500** in proporzione al tempo rimasto, per
   cui il round va da **−2000** a **+2000**. La banca ha almeno 60 persone per
   ambito, così tre serate non ripetono un volto.
+- **Ruota della fortuna, ±1000:** dal 30 novembre 2026 il round è di **due manche**
+  da **35 secondi** con **due proverbi distinti** (il server li prenota entrambi
+  all'apertura del round e non li ripete nella serata). Ogni manche vale **±500**
+  scalati dal tempo rimasto (`wheelManchePoints` in
+  `shared/models/wheel-scoring.ts`: rispondere subito vale il tetto, all'ultimo
+  secondo zero), quindi il round va da **−1000** a **+1000**. Chi non prenota
+  prende 0. Prima era una sola frase da 75 s a ±1000.
 - **Arena:** non è limitata dalle costanti: il numero di risposte rapide in 130 s
   non è fissato. Il round somma **+10 / −10** per risposta; il piazzamento
   **+1000 / +500 / −300** è stato rimosso.
