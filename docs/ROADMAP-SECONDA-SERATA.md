@@ -1746,6 +1746,12 @@ ferma, nuova manche che riparte da 1/3); e2e `time-buzzer-riepilogo.spec.ts`
 1/1 nella scena vera a 1280×720 con 4/8/10/14/20 squadre, dal peggiore al
 migliore e senza overflow.
 
+**Correzione del 720p.** La prima corsa E2E ha misurato il tabellone a 757,5 px
+con otto squadre e 751 px con dieci: il foglio usciva dal bordo di 31–38 px. Con
+più di cinque righe il cronometro si stringe (`3rem`–`6rem`), il suggerimento
+«Premi START…» sparisce e righe e spazi si riducono; il test ora misura anche
+`getBoundingClientRect().bottom` e lo tiene dentro i 720 px (`9ccbc506`).
+
 ### N-32 chiusa: il riepilogo di Bomba è quello condiviso, a venti squadre
 
 **Stato nel codice.** `BombaMode` applica le penalità in `applyState()` prima di
