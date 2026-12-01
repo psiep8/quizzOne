@@ -36,6 +36,17 @@ con i telefoni veri no. Le voci sono quelle del backlog
 - **Pulizia dei documenti.** Dieci rapporti superati rimossi (prima serata,
   pulizia, stress, prove device, brainstorming), presentazione rinominata
   `PRESENTAZIONE-QUIZZONE.md`, screenshot di lavoro fuori dalla radice.
+- **Azzardo, gruppo 6.** N-37 toglie dalla TV le fiches scelte e i totali delle
+  squadre durante la puntata. N-38 porta a dieci fiches per manche, tutte da
+  puntare: le non puntate si perdono, la vincita moltiplica per la copertura
+  (1 risposta ×1,0 · 2 ×0,75 · 3 ×0,5 · 4 ×0,25) e le perdite restano invariate.
+  Il telefono mostra «Fiches da puntare: N» e il moltiplicatore; il server
+  accetta il tavolo vuoto per annullare. La simulazione da 10 000 puntate
+  (`scripts/sim/azzardo.mjs`) dà −19,6 per il tutto su una, −112,5 per 2+2+3+3
+  e per l’uniforme, che non vincono nessuna manche. N-39 riscrive manuale e demo
+  con contatore, copertura, quote, perdite e penalità. Test: regole 14/14, mode
+  16/16, remote 162/162, backend 14/14, sim 5/5, manuale/demo 6/6+6/6; build
+  verde; scena TV controllata a 1280×720.
 - **Test.** `test:sim` cresce a 8 file; `ng build` verde; suite frontend 948
   passati e 2 saltati; `audit:banche --ci` verde. I test Playwright non sono
   eseguibili su questa macchina: manca un JDK, quindi manca il backend.

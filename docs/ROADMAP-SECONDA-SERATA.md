@@ -947,8 +947,8 @@ del giro con il JDK.
 | **N-35** | Classifica dettagliata: `DETAILED_LEADERBOARD_ROUNDS` a fine atto; F-31 riaperta | peggiore→migliore con suspense a pagine | serve UI |
 | **N-36** | `BONUS_CAVALLO`: **8 domande flash** già, una categoria votata, nessun punto | 2 storia, 2 geografia, 2 musica, 2 celebrità; tetti +1500/−1000 | serve UI + banca |
 | **N-37** | Azzardo: le fiches si vedono in TV | niente fiches scelte in TV | **Fatto** (`28135ac7`): test componente; nessuna pila o totale in BET, reveal invariato |
-| **N-38** | Azzardo: 10 fiches da 20, +20×quota, tetti +500/−250 a manche | **puntare tutte le fiches**, coperte ×1,0/0,75/0,5/0,25, contatore sul telefono | serve UI + sim 10 000 |
-| **N-39** | Descrizione Azzardo: una riga nella tabella punti | descrizione approfondita | testo, dopo N-38 |
+| **N-38** | Azzardo: 10 fiches da 20, +20×quota, tetti +500/−250 a manche | **puntare tutte le fiches**, coperte ×1,0/0,75/0,5/0,25, contatore sul telefono | **Fatto** (`09bba5da`): dieci fiches per manche senza accumulo, contatore e copertura; regole 14/14, mode 16/16, remote 162/162, backend 14/14, sim 5/5; 10 000 puntate: all-in −19,6, 2+2+3+3 e uniforme −112,5 |
+| **N-39** | Descrizione Azzardo: una riga nella tabella punti | descrizione approfondita | **Fatto** (`428b5c03`): manuale e demo con fiches, copertura, punti e penalità; test 6/6 + 6/6 |
 | **N-40** | Riepiloghi: vedi N-25 | riepilogo del round | serve UI |
 | **N-41** | `ULTIMA_SPIAGGIA`: sbagliata −50/−100/−150/−200/−250, **mancata −metà** | penalità = premio, **mancata = −livello intero** | serve UI |
 | **N-42** | Un round su 5 non giocato: nessuna causa trovata; la scaletta ha 5 Quiz (atti 1-5) | trovare la causa (round saltato, bonus nello stesso slot, pescaggio fallito) | serve UI (log di sala) |
