@@ -227,10 +227,6 @@ export class CacciaChunks {
     }
   }
 
-  get pending(): number {
-    return this.failed.size + [...this.images.values()].filter((image) => !image.complete).length;
-  }
-
   private image(file: string): HTMLImageElement | null {
     const cached = this.images.get(file);
     if (cached) return cached.complete && cached.naturalWidth > 0 ? cached : null;

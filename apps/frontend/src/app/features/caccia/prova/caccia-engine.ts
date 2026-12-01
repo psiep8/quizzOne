@@ -179,11 +179,16 @@ export function newCamera(x: number = VIEW_METERS.width / 2, y: number = VIEW_ME
 }
 
 /** Punto che la camera vorrebbe tenere al centro: il corpo più un po' avanti. */
-export function cameraTarget(body: Body): { x: number; y: number } {
+export function cameraTarget(
+  body: Body,
+  out: { x: number; y: number } = { x: 0, y: 0 },
+): { x: number; y: number } {
   const aheadX =
     body.direction === 'destra' ? LOOK_AHEAD_M : body.direction === 'sinistra' ? -LOOK_AHEAD_M : 0;
   const aheadY = body.direction === 'giu' ? LOOK_AHEAD_M : body.direction === 'su' ? -LOOK_AHEAD_M : 0;
-  return { x: body.x + aheadX, y: body.y + aheadY };
+  out.x = body.x + aheadX;
+  out.y = body.y + aheadY;
+  return out;
 }
 
 /** Smorzamento critico indipendente dal frame rate: `1 - exp(-k · dt)`. */

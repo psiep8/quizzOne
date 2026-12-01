@@ -15,7 +15,6 @@ import {
 import {
   BODY_RADIUS_M,
   FrameStats,
-  MAX_FRAME_DT,
   PHONE_PPM,
   PHYSICS_HZ,
   VIEW_METERS,
@@ -42,7 +41,6 @@ import { CACCIA_BASE, CacciaChunks, CacciaMap } from './caccia-map';
 /** Tema di partenza: le altre palette arrivano con la scelta in admin (D10). */
 const TEMA = 'editorial-acid';
 const SHEET_CELL = { width: 24, height: 32 };
-const SHEET_COLUMNS = 5;
 const SHEET_ROWS: Record<Direction, number> = { giu: 0, su: 1, sinistra: 2, destra: 3 };
 /** Piedi del personaggio dentro la cella: serve per appoggiarlo sulla posizione. */
 const FEET_PX = 30;
@@ -59,7 +57,6 @@ interface MisuraFrame {
   fps: number;
   work_ms: ReturnType<FrameStats['report']>;
   gap_ms: ReturnType<FrameStats['report']>;
-  over20_work: number;
   camera_dev_px: { max: number; avg: number };
   view_m: typeof VIEW_METERS;
   view_px: typeof VIEW_PIXELS;
@@ -142,7 +139,7 @@ interface MisuraFrame {
               <p class="etichetta">PROVA FINITA</p>
               <h2>TEMPO SCADUTO</h2>
               <p class="nota">Nessun punto da segnare: la prova resta fuori dalla classifica.</p>
-              <button type="button" class="via" (click)="rigioca()">RIGIOCA</button>
+              <button type="button" class="via" (click)="inizia()">RIGIOCA</button>
             </div>
           }
 
@@ -225,6 +222,14 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private paperColor = '#f1e4c9';
   private coalColor = '#15150f';
   private accentColor = '#d9ff43';
+  private sheetLoaded = '';
+  /** Aggiornato dal ResizeObserver: niente letture di layout nel ciclo. */
+  private verticale = false;
+  /** Scratch del ciclo: nessuna allocazione per frame. */
+  private readonly world = { width: 0, height: 0 };
+  private readonly targetPoint = { x: 0, y: 0 };
+  private readonly probe = { x: 0, y: 0 };
+  private readonly walkable = (x: number, y: number): boolean => this.map().isWalkable(x, y);
 
   private misuraStart = 0;
   private misuraActive = false;
@@ -255,18 +260,13 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     if (canvas.parentElement !== null) this.observer.observe(canvas.parentElement);
     this.fitCanvas();
     this.frameHandle = requestAnimationFrame(this.loop);
-    if (this.misura) this.inizia();
+    // La misura parte da sola e non chiede schermo intero: nessun gesto, nessun avviso.
+    if (this.misura) this.avvia();
   }
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frameHandle);
     this.observer?.disconnect();
-  }
-
-  /** Schermo più alto che largo: il gioco resta in pausa dietro «gira». */
-  private inVerticale(): boolean {
-    const screen = this.canvasRef().nativeElement.parentElement;
-    return screen !== null && screen.clientHeight > screen.clientWidth;
   }
 
   /** I colori vengono dai token: il canvas non inventa tinte sue. */
@@ -281,16 +281,15 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
 
   inizia(): void {
     void this.expand();
+    this.avvia();
+  }
+
+  private avvia(): void {
     this.resetBody();
     this.tempoSecondi = TEMPO_PROVA_S;
     this.tempo.set(TEMPO_PROVA_S);
-    this.accumulator = 0;
     this.fase.set('gioco');
     this.misuraActive = this.misura && !this.misuraDone;
-  }
-
-  rigioca(): void {
-    this.inizia();
   }
 
   onPadDown(event: PointerEvent): void {
@@ -358,12 +357,16 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     this.body = newBody(start.x, start.y, 'giu');
     this.previous = { x: start.x, y: start.y };
     this.camera = newCamera(start.x, start.y);
-    clampCamera(this.camera, VIEW_METERS, { width: map.widthM, height: map.heightM });
+    this.world.width = map.widthM;
+    this.world.height = map.heightM;
+    clampCamera(this.camera, VIEW_METERS, this.world);
     this.walkPhaseValue = 0;
     this.accumulator = 0;
   }
 
   private loadSheet(url: string): void {
+    if (url === this.sheetLoaded) return;
+    this.sheetLoaded = url;
     const image = new Image();
     image.decoding = 'async';
     image.src = url;
@@ -376,6 +379,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     if (parent === null) return;
     const rect = parent.getBoundingClientRect();
     if (rect.width < 8 || rect.height < 8) return;
+    this.verticale = rect.height > rect.width;
     const scale = Math.max(
       1,
       Math.floor(Math.min(rect.width / VIEW_PIXELS.width, rect.height / VIEW_PIXELS.height)),
@@ -405,6 +409,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     const seconds = (now - this.misuraStart) / 1000;
     if (seconds >= MISURA_SECONDS) {
       this.misuraActive = false;
+      this.misuraDone = true;
       this.stick = { x: 0, y: 0 };
       this.writeMisura(seconds, false);
       return;
@@ -420,7 +425,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
 
   private advance(dt: number): void {
     if (this.fase() !== 'gioco' || dt === 0) return;
-    if (this.inVerticale()) return;
+    if (this.verticale) return;
 
     this.tempoSecondi -= dt;
     if (this.tempoSecondi <= 0) {
@@ -432,8 +437,6 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     const next = Math.ceil(this.tempoSecondi);
     if (next !== this.tempo()) this.tempo.set(next);
 
-    const map = this.map();
-    const world = { width: map.widthM, height: map.heightM };
     const step = 1 / PHYSICS_HZ;
     const input = stickInput(this.stick.x, this.stick.y);
     this.previous.x = this.body.x;
@@ -443,15 +446,15 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     while (this.accumulator >= step && budget < 6) {
       this.previous.x = this.body.x;
       this.previous.y = this.body.y;
-      stepBody(this.body, input, step, (x, y) => map.isWalkable(x, y), BODY_RADIUS_M);
+      stepBody(this.body, input, step, this.walkable, BODY_RADIUS_M);
       this.walkPhaseValue = walkPhase(this.walkPhaseValue, bodySpeed(this.body), step);
       this.accumulator -= step;
       budget += 1;
     }
 
-    const target = cameraTarget(this.body);
+    const target = cameraTarget(this.body, this.targetPoint);
     stepCamera(this.camera, target, dt);
-    clampCamera(this.camera, VIEW_METERS, world);
+    clampCamera(this.camera, VIEW_METERS, this.world);
     if (this.misuraActive) {
       const deviation = cameraDeviationPx(this.camera, target);
       this.misuraDevMax = Math.max(this.misuraDevMax, deviation);
@@ -463,12 +466,12 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private render(): void {
     const ctx = this.ctx;
     if (ctx === null) return;
-    const map = this.map();
-    const camera = { x: this.camera.x, y: this.camera.y };
-    clampCamera(camera, VIEW_METERS, { width: map.widthM, height: map.heightM });
-    snapCamera(camera);
-    const leftM = camera.x - VIEW_METERS.width / 2;
-    const topM = camera.y - VIEW_METERS.height / 2;
+    this.probe.x = this.camera.x;
+    this.probe.y = this.camera.y;
+    clampCamera(this.probe, VIEW_METERS, this.world);
+    snapCamera(this.probe);
+    const leftM = this.probe.x - VIEW_METERS.width / 2;
+    const topM = this.probe.y - VIEW_METERS.height / 2;
 
     const alpha = Math.min(1, this.accumulator * PHYSICS_HZ);
     const x = this.previous.x + (this.body.x - this.previous.x) * alpha;
@@ -559,7 +562,6 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
       fps: Math.round((work.frames / Math.max(seconds, 0.001)) * 100) / 100,
       work_ms: work,
       gap_ms: gap,
-      over20_work: work.over20,
       camera_dev_px: {
         max: Math.round(this.misuraDevMax * 100) / 100,
         avg: Math.round((this.misuraDevSum / Math.max(1, this.misuraDevSamples)) * 100) / 100,

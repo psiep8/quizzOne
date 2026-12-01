@@ -42,25 +42,28 @@ Misura con `?misura=1`: la pagina muove da sola il joystick per 60 secondi, misu
 l'intervallo fra due `requestAnimationFrame`, e lascia il risultato in
 `window.__cacciaFrameStats`.
 
-Ambiente: build di produzione servita in locale, Chromium del pannello, finestra
-844×1010, canvas CSS 720×336 (scala intera 3), schermo a ~165 Hz. Non è un telefono
-vero: le misure dicono quanto pesa il gioco sul desktop, non quanto durerebbe la
-batteria.
+Ambiente: build di produzione servita in locale, Chromium headless di Playwright a
+60 Hz, viewport 844×1010, canvas CSS 720×336 (scala intera 3), console pulita. Non è
+un telefono vero: le misure dicono quanto pesa il gioco sul desktop, non quanto
+durerebbe la batteria.
 
 | Misura | Valore | Obiettivo |
 |---|---|---|
-| Frame disegnati in 60 s | 9 893 (164,88 fps) | seguire lo schermo |
-| Lavoro per frame, media | **0,11 ms** | < 8 ms |
+| Frame disegnati in 60 s | 3 600 (59,99 fps) | seguire lo schermo |
+| Lavoro per frame, media | **0,08 ms** | < 8 ms |
 | Lavoro per frame, 95° percentile | 0,20 ms | — |
-| Lavoro per frame, massimo | **1,40 ms** | < 25 ms |
-| Frame con lavoro > 20 ms | **0** su 9 893 | 0 su 60 s |
-| Intervallo rAF, media | 6,07 ms | — |
-| Intervallo rAF, massimo | 36,40 ms | — |
-| Intervalli rAF > 20 ms | 1 su 9 893 (un singolo scatto del compositore) | 0 |
-| Scarto camera vs punto ideale, media | 2,39 px | — |
-| Scarto camera vs punto ideale, massimo | 18,15 px | — |
+| Lavoro per frame, massimo | **2,10 ms** | < 25 ms |
+| Frame con lavoro > 20 ms | **0** su 3 600 | 0 su 60 s |
+| Intervallo rAF, media | 16,67 ms | — |
+| Intervallo rAF, massimo | 33,30 ms | — |
+| Intervalli rAF > 20 ms | 1 su 3 600 (uno scatto del compositore) | 0 |
+| Scarto camera vs punto ideale, media | 2,28 px | — |
+| Scarto camera vs punto ideale, massimo | 16,50 px | — |
 
-Lo scarto massimo di 18 px arriva quando il personaggio inverte la marcia: il
+Fra una corsa e l'altra cambiano solo gli scatti del compositore (0–2 su 3 600); il
+lavoro per frame resta 0,08 ms di media.
+
+Lo scarto massimo di 16 px arriva quando il personaggio inverte la marcia: il
 look-ahead di 2,4 m vale 9,6 px da un lato e 9,6 dall'altro, e la camera lo recupera in
 poche centinaia di millisecondi. È il prezzo voluto del look-ahead, non uno stutter.
 
@@ -99,6 +102,7 @@ con la D10.
 - `scripts/caccia/render_tv.py` — `render_map(..., labels=False, chrome=False)` per il
   render del telefono.
 - `scripts/caccia/publish.py` — pezzi del telefono e campi del manifest.
+- `scripts/caccia/misura-telefono.mjs` — misura Playwright della tabella qui sopra.
 
 ## Cosa non c'è ancora
 
@@ -121,7 +125,9 @@ cd apps/frontend && npx ng test --include "src/app/features/caccia/prova/*.spec.
 cd apps/frontend && npx ng build
 ```
 
-Poi si serve `apps/frontend/dist/pubgameFE/browser` su `127.0.0.1`, si apre
-`/caccia/prova?misura=1` e dopo 60 secondi si legge `window.__cacciaFrameStats`.
+Poi si serve `apps/frontend/dist/pubgameFE/browser` su `127.0.0.1` e si lancia
+`npm run caccia:misura -- http://127.0.0.1:4300/caccia/prova?misura=1`: aspetta i
+60 secondi e stampa `window.__cacciaFrameStats`. La misura non chiede schermo
+intero, quindi non lascia avvisi in console.
 
 ![Scelta del personaggio](screens/caccia/telefono-scelta.png)
