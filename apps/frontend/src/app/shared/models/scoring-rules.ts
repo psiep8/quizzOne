@@ -152,9 +152,9 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
   },
   AZZARDO: {
     correct: '+50 × quota × copertura per fiche giusta (1 risposta ×1,0 · 2 ×0,9 · 3 ×0,7 · 4 ×0,67), al massimo +500 a manche',
-    wrong: '−50 × fiche sbagliate o non puntate × 100/80/60/40%, al massimo −500 a manche',
+    wrong: '−50 × fiche sbagliate o non puntate × 100/80/60/40%, al massimo −500 a manche se la giusta resta vuota, −450 se ha almeno una fiche',
     missed: '−500: chi non punta',
-    note: 'Otto manche numeriche, due giri da quattro categorie (celebrità, canzoni, paesi, storia), con dodici fiches da 50 punti per manche, tutte da puntare: quelle lasciate sul banco si perdono e non tornano nella manche dopo. Le fiches giuste pagano 50 × quota (×2 facile, ×3 media, ×4 difficile) × copertura (1 risposta ×1,0 · 2 ×0,9 · 3 ×0,7 · 4 ×0,67); se la giusta non è la puntata più alta, la vincita scende di 100 per ogni fiche di scarto dalla seconda. Le sbagliate e quelle lasciate sul banco perdono 50 × fiche × 100/80/60/40%, senza moltiplicatore, con la scala che riparte a ogni giro. Chi non punta perde fino a 500 punti. Tetti: +500 e −500 a manche, +4000 e −4000 per round.',
+    note: 'Otto manche numeriche, due giri da quattro categorie (celebrità, canzoni, paesi, storia), con dodici fiches da 50 punti per manche, tutte da puntare: quelle lasciate sul banco si perdono e non tornano nella manche dopo. Le fiches giuste pagano 50 × quota (×2 facile, ×3 media, ×4 difficile) × copertura (1 risposta ×1,0 · 2 ×0,9 · 3 ×0,7 · 4 ×0,67); se la giusta non è la puntata più alta, la vincita scende di 100 per ogni fiche di scarto dalla seconda. Le sbagliate e quelle lasciate sul banco perdono 50 × fiche × 100/80/60/40%, senza moltiplicatore, con la scala che riparte a ogni giro. La perdita si ferma a 500 con la giusta vuota e a 450 con almeno una fiche sulla giusta. Chi non punta perde fino a 500 punti. Tetti: +500 e −500 a manche (ma −450 con una fiche giusta), +4000 e −4000 per round.',
   },
   ULTIMA_SPIAGGIA: {
     correct: '+100 / +200 / +300 / +400 / +500',

@@ -7,7 +7,8 @@
  * sbagliate perdono `fiches × 50 × perdita della manche` (100%, 80%, 60%, 40%),
  * senza moltiplicatore. Se la giusta non è la puntata più alta, la vincita
  * scende di 100 per ogni fiche di scarto dalla seconda. Vincita e perdita sono
- * tagliate a 500 punti per manche.
+ * tagliate a 500 punti per manche; con almeno una fiche sulla giusta la perdita
+ * si ferma a 450, mentre la giusta vuota resta a 500.
  *
  * Le strategie sono: tutto su una risposta, due risposte 6+6, tre risposte
  * 4+4+4 e quattro risposte 3+3+3+3. La risposta giusta è equiprobabile fra le
@@ -26,6 +27,7 @@ export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.9, 0.7, 2 / 3];
 export const AZZARDO_PRIMARY_MISS_PENALTY = 100;
 export const AZZARDO_MAX_WIN = 500;
 export const AZZARDO_MAX_LOSS = 500;
+export const AZZARDO_MAX_LOSS_WITH_CORRECT = AZZARDO_MAX_LOSS - AZZARDO_CHIP_VALUE;
 export const DEFAULT_BETS = 10_000;
 export const DEFAULT_SEED = 2026;
 export const DEFAULT_ODDS = 3;
@@ -81,7 +83,7 @@ export function playBet(strategy, random, options = {}) {
     Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * multiplier),
   ) - primaryPenalty);
   const loss = Math.min(
-    AZZARDO_MAX_LOSS,
+    correctChips > 0 ? AZZARDO_MAX_LOSS_WITH_CORRECT : AZZARDO_MAX_LOSS,
     Math.round(wrongChips * AZZARDO_CHIP_VALUE * lossMultiplier),
   );
 

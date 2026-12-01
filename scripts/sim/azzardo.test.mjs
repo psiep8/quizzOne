@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  AZZARDO_MAX_LOSS_WITH_CORRECT,
   DEFAULT_BETS,
   DEFAULT_SEED,
   STRATEGIES,
@@ -40,6 +41,22 @@ test('tutto su una: 500 se giusta, −500 se sbagliata, EV −250', () => {
   // Con 10 000 puntate l'errore standard è ~4,3: la banda larga evita di
   // scambiare una fluttuazione del seme per un cambio di regola.
   assert.ok(Math.abs(result.ev + 250) < 20, `EV inatteso: ${result.ev}`);
+});
+
+test('la giusta vuota paga −500, con una fiche sulla giusta si ferma a −450', () => {
+  // random 0,3 sceglie la risposta B: le dodici fiches su A lasciano la
+  // giusta vuota e il saldo resta −500.
+  const empty = playBet({ chips: [12, 0, 0, 0] }, () => 0.3);
+  assert.equal(empty.win, 0);
+  assert.equal(empty.loss, 500);
+  assert.equal(empty.points, -500);
+
+  // Con una fiche sulla giusta il tetto scende di un gettone: −450.
+  const one = playBet({ chips: [1, 11, 0, 0] }, () => 0);
+  assert.equal(AZZARDO_MAX_LOSS_WITH_CORRECT, 450);
+  assert.equal(one.win, 0);
+  assert.equal(one.loss, 450);
+  assert.equal(one.points, -450);
 });
 
 test('due risposte 6+6: +200 se giusta, −500 se sbagliata, EV −150', () => {

@@ -10,7 +10,9 @@
  * lasciate sul banco sono perse: entrano nella perdita come le sbagliate.
  * Se la risposta giusta non è la puntata più alta, la vincita scende di 100
  * punti per ogni fiche di scarto dalla seconda: è il costo della primaria
- * sbagliata. Nessun esito porta la classifica sotto zero.
+ * sbagliata. La perdita si ferma a 500 quando la giusta resta vuota; con almeno
+ * una fiche sulla giusta il tetto scende a 450. Nessun esito porta la classifica
+ * sotto zero.
  */
 
 export type AzzardoLevel = 1 | 2 | 3;
@@ -43,6 +45,14 @@ export const AZZARDO_PRIMARY_MISS_PENALTY = 100;
 
 /** Tetto di perdita di una manche. */
 export const AZZARDO_MAX_LOSS_PER_MANCHE = 500;
+
+/**
+ * Tetto di perdita quando almeno una fiche è sulla risposta giusta: la fiche
+ * giusta non si perde mai del tutto, quindi la perdita massima scende di un
+ * gettone (50 punti) rispetto al tetto di 500.
+ */
+export const AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE =
+  AZZARDO_MAX_LOSS_PER_MANCHE - AZZARDO_CHIP_VALUE;
 
 /** Tetto di round: otto manche da ±500 non possono superare questo saldo. */
 export const AZZARDO_MAX_WIN_PER_ROUND = 4000;
@@ -145,7 +155,7 @@ export interface AzzardoChipsBreakdown {
   lossPercent: number;
   /** Punti incassati dalle fiches sull'opzione giusta. */
   win: number;
-  /** Punti bruciati dalle fiches sulle opzioni sbagliate. */
+  /** Punti bruciati dalle fiches sbagliate: al massimo 500, o 450 con una fiche giusta. */
   loss: number;
   /** Variazione netta della classifica. */
   points: number;
@@ -161,8 +171,9 @@ export interface AzzardoChipsBreakdown {
  * 40%) senza moltiplicatore. Anche le fiches lasciate sul banco sono perse:
  * entrano nella perdita come le sbagliate. Se la giusta non è la puntata più
  * alta, la vincita scende di 100 per ogni fiche di scarto dalla seconda. La
- * perdita non porta mai la classifica sotto zero. Entrambi i lati sono
- * tagliati a ±500 per manche.
+ * perdita non porta mai la classifica sotto zero: si ferma a 500 con la giusta
+ * vuota e a 450 con almeno una fiche sulla giusta. La vincita è tagliata a
+ * +500; la perdita a 500 o 450, mai oltre.
  */
 export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown {
   const chips = (Array.isArray(input.chips) ? input.chips : [])
@@ -204,8 +215,13 @@ export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown 
     Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * coverageMultiplier),
   ) - primaryPenalty);
   const wrongStake = wrongChips * AZZARDO_CHIP_VALUE;
+  // Con almeno una fiche sulla risposta giusta la perdita non arriva mai a
+  // 500: il tetto scende di un gettone. La giusta vuota resta a 500.
+  const lossCap = correctChips > 0
+    ? AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE
+    : AZZARDO_MAX_LOSS_PER_MANCHE;
   const loss = Math.min(
-    AZZARDO_MAX_LOSS_PER_MANCHE,
+    lossCap,
     Math.round(wrongStake * lossMultiplierFor(input.manche)),
     Math.max(0, Math.floor(input.available)),
   );

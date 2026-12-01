@@ -4,6 +4,7 @@ import {
   AZZARDO_CHIPS,
   AZZARDO_CHIP_VALUE,
   AZZARDO_COVERAGE_MULTIPLIERS,
+  AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE,
   AZZARDO_PRIMARY_MISS_PENALTY,
   chipsBreakdown,
   coveredAnswers,
@@ -48,6 +49,7 @@ interface TableSource {
   lossPercent: number;
   coverageMultipliers: number[];
   primaryMissPenalty: number;
+  maxLossWithCorrect: number;
   rows: TableRow[];
 }
 
@@ -91,7 +93,7 @@ describe('tabella Azzardo', () => {
     expect(pdf.length).toBeGreaterThan(10_000);
   });
 
-  it('rigenera tutte le 455 combinazioni e confronta ogni esito con il PDF', () => {
+  it('rigenera tutte le 455 combinazioni e confronta ogni esito con il JSON sorgente', () => {
     expect(source.rows).toHaveLength(455);
     expect(source.version).toBe(readFileSync('../../VERSION', 'utf8').trim());
     expect(source.level).toBe(LEVEL);
@@ -103,6 +105,7 @@ describe('tabella Azzardo', () => {
     expect(source.lossPercent).toBe(100);
     expect(source.coverageMultipliers).toEqual([...AZZARDO_COVERAGE_MULTIPLIERS]);
     expect(source.primaryMissPenalty).toBe(AZZARDO_PRIMARY_MISS_PENALTY);
+    expect(source.maxLossWithCorrect).toBe(AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE);
 
     const chips = combinations();
     expect(chips).toHaveLength(455);
@@ -117,6 +120,20 @@ describe('tabella Azzardo', () => {
         .toBeCloseTo(coverageMultiplierFor(row.covered), 12);
       expect(row.outcomes, `riga ${index + 1}: quattro esiti`).toHaveLength(4);
       expect(row.outcomes, `riga ${index + 1}: punti`).toEqual(expectedOutcomes(distribution));
+      row.outcomes.forEach((outcome, answerIndex) => {
+        const correctChips = distribution[answerIndex];
+        if (correctChips > 0) {
+          expect(outcome.loss, `riga ${index + 1}, risposta ${answerIndex + 1}: niente −500 con fiche giuste`)
+            .toBeLessThanOrEqual(AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE);
+          expect(outcome.points, `riga ${index + 1}, risposta ${answerIndex + 1}: saldo minimo con fiche giuste`)
+            .toBeGreaterThanOrEqual(-AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE);
+        } else {
+          expect(outcome.loss, `riga ${index + 1}, risposta ${answerIndex + 1}: giusta vuota`)
+            .toBe(500);
+          expect(outcome.points, `riga ${index + 1}, risposta ${answerIndex + 1}: saldo con giusta vuota`)
+            .toBe(-500);
+        }
+      });
     });
   });
 });

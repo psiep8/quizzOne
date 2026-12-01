@@ -4,6 +4,7 @@ import {
   AZZARDO_COVERAGE_MULTIPLIERS,
   AZZARDO_MANCHES,
   AZZARDO_MAX_LOSS_PER_MANCHE,
+  AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE,
   AZZARDO_MAX_LOSS_PER_ROUND,
   AZZARDO_MAX_WIN_PER_MANCHE,
   AZZARDO_MAX_WIN_PER_ROUND,
@@ -52,7 +53,7 @@ describe('fiches della manche', () => {
     expect(top.points).toBe(AZZARDO_MAX_WIN_PER_MANCHE);
   });
 
-  it('la manche non perde più del tetto di 500', () => {
+  it('la manche non perde più del tetto di 500 se la giusta resta vuota', () => {
     const worst = chipsBreakdown({
       chips: [12, 0, 0, 0],
       answerIndex: 1,
@@ -65,6 +66,27 @@ describe('fiches della manche', () => {
     expect(AZZARDO_MAX_LOSS_PER_MANCHE).toBe(500);
     expect(worst.loss).toBe(500);
     expect(worst.points).toBe(-500);
+  });
+
+  it('con almeno una fiche sulla giusta la perdita si ferma a 450', () => {
+    expect(AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE).toBe(450);
+
+    // 1 fiche sulla giusta, 11 sulle sbagliate: la fiche giusta salva un
+    // gettone, quindi il saldo non arriva mai a −500.
+    const one = chipsBreakdown({
+      chips: [1, 11, 0, 0], answerIndex: 0, level: 2, manche: 0, available: 5000,
+    });
+    expect(one).toMatchObject({
+      correctChips: 1, win: 0, loss: 450, points: -450,
+    });
+
+    // Una distribuzione con la giusta vuota resta a −500.
+    const empty = chipsBreakdown({
+      chips: [0, 11, 1, 0], answerIndex: 0, level: 2, manche: 0, available: 5000,
+    });
+    expect(empty).toMatchObject({
+      correctChips: 0, win: 0, loss: 500, points: -500,
+    });
   });
 });
 
@@ -150,6 +172,13 @@ describe('fiches → punti', () => {
     expect(rightPrimary).toMatchObject({
       correctChips: 5, primaryPenalty: 0, win: 500, loss: 350, points: 150,
     });
+
+    // Con una sola fiche sulla giusta la primaria costa molto, ma il saldo
+    // resta sopra il tetto negativo: −450, non −500.
+    const thinCorrect = chipsBreakdown(input([4, 5, 2, 1], 0, 5000, 2, 3));
+    expect(thinCorrect).toMatchObject({
+      correctChips: 1, primaryPenalty: 400, win: 0, loss: 450, points: -450,
+    });
   });
 
   it('tutto su una sola risposta paga il massimo, ma solo se è quella giusta', () => {
@@ -232,9 +261,9 @@ describe('EV di otto manche', () => {
       { label: 'tutto su una', chips: [12, 0, 0, 0], ev: -1370 },
       { label: 'due risposte 6+6', chips: [6, 6, 0, 0], ev: -420 },
       { label: 'tre risposte 4+4+4', chips: [4, 4, 4, 0], ev: 50 },
-      { label: 'quattro risposte 4+4+2+2', chips: [4, 4, 2, 2], ev: -920 },
+      { label: 'quattro risposte 4+4+2+2', chips: [4, 4, 2, 2], ev: -870 },
       { label: 'quattro risposte 3+3+3+3', chips: [3, 3, 3, 3], ev: -120 },
-      { label: 'parziale 1 fiche', chips: [1, 0, 0, 0], ev: -2815 },
+      { label: 'parziale 1 fiche', chips: [1, 0, 0, 0], ev: -2790 },
     ];
 
     for (const strategy of expected) {

@@ -19,6 +19,7 @@ import {
   AZZARDO_CHIP_VALUE,
   AZZARDO_COVERAGE_MULTIPLIERS,
   AZZARDO_MAX_LOSS_PER_MANCHE,
+  AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE,
   AZZARDO_MAX_LOSS_PER_ROUND,
   AZZARDO_MAX_WIN_PER_MANCHE,
   AZZARDO_MAX_WIN_PER_ROUND,
@@ -195,7 +196,10 @@ function html(rows) {
     <p class="lead">Dodici fiches da ${AZZARDO_CHIP_VALUE} punti, tutte da puntare su quattro risposte.
     Qui ci sono tutte le distribuzioni possibili e i punti reali di ogni esito, calcolati
     dalle stesse regole del gioco.</p>
-    <div class="formula">saldo = min(500, fiches giuste × 50 × quota × copertura − primaria sbagliata) − perdita</div>
+    <div class="formula">vincita = max(0, min(500, fiches giuste × 50 × quota × copertura) − primaria sbagliata)<br>
+    tetto perdita = 450 se la giusta ha almeno una fiche, 500 se è vuota<br>
+    perdita = min(tetto perdita, fiches sbagliate × 50 × 100/80/60/40%)<br>
+    saldo = vincita − perdita</div>
     <div class="cols">
       <div class="box">
         <h2>Come leggere una cella</h2>
@@ -203,6 +207,9 @@ function html(rows) {
         la perdita è 400 e il saldo della manche è 0.</p>
         <p>La tabella usa il <b>livello 2 (quota ×3)</b> e la <b>prima manche (perdita 100%)</b>.
         Le altre quote e le manche 80/60/40% si ricalcolano con la formula qui sopra.</p>
+        <p><b>Perdita:</b> se la risposta giusta ha <b>zero fiches</b>, il tetto è 500;
+        se ne ha <b>almeno una</b>, il tetto scende a 450. Per questo −500 compare
+        solo quando la giusta resta vuota.</p>
         <p><b>Copertura:</b> 1 risposta ×${multiplierLabel(AZZARDO_COVERAGE_MULTIPLIERS[0])}
         · 2 ×${multiplierLabel(AZZARDO_COVERAGE_MULTIPLIERS[1])}
         · 3 ×${multiplierLabel(AZZARDO_COVERAGE_MULTIPLIERS[2])}
@@ -221,12 +228,14 @@ function html(rows) {
           <tr><td>3-3-3-3</td><td>giusta su una 3: +300 / −450 = −150</td></tr>
           <tr><td>4-5-2-1</td><td>giusta sulla 4: +300 / −400 = −100</td></tr>
           <tr><td>4-5-3-0</td><td>giusta sulla 4: +320 / −400 = −80</td></tr>
+          <tr><td>0-1-11-0</td><td>giusta sulla 1: 0 / −450 = −450<br>giusta sulla 0: 0 / −500 = −500</td></tr>
         </table>
         <p class="small">Le non puntate non esistono in questa tabella: le 455 righe usano
         tutte e ${AZZARDO_CHIPS} le fiches. Se la perdita supera i punti posseduti, si paga
         solo quello che si ha; la tabella assume almeno ${AZZARDO_MAX_LOSS_PER_MANCHE} punti.</p>
         <p class="small">Tetti: +${AZZARDO_MAX_WIN_PER_MANCHE} / −${AZZARDO_MAX_LOSS_PER_MANCHE}
-        a manche; +${AZZARDO_MAX_WIN_PER_ROUND} / −${AZZARDO_MAX_LOSS_PER_ROUND} nel round.</p>
+        a manche, ma −${AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE} se la giusta ha almeno una fiche;
+        +${AZZARDO_MAX_WIN_PER_ROUND} / −${AZZARDO_MAX_LOSS_PER_ROUND} nel round.</p>
       </div>
     </div>
   </section>
@@ -288,6 +297,7 @@ const source = {
   lossPercent: 100,
   coverageMultipliers: [...AZZARDO_COVERAGE_MULTIPLIERS],
   primaryMissPenalty: AZZARDO_PRIMARY_MISS_PENALTY,
+  maxLossWithCorrect: AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE,
   rows,
 };
 

@@ -363,7 +363,7 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
       'Giuste: 50 × quota × copertura; sbagliate: 50 × fiche × 100/80/60/40% in ogni giro.',
     ],
     win: ['Quota ×2 (facile), ×3 (media), ×4 (difficile).', 'Dodici fiches su una risposta giusta valgono fino a +500.', 'Se la giusta non è la puntata più alta, la vincita scende di 100 per fiche di scarto.', 'Il round si ferma a +4000.'],
-    lose: ['La perdita scende 100/80/60/40% e riparte a ogni giro, senza copertura.', 'Tetto di 500 a manche e 4000 nel round.', 'Le non puntate sono perse; chi non punta paga fino a 500 punti.'],
+    lose: ['La perdita scende 100/80/60/40% e riparte a ogni giro, senza copertura.', 'Tetto di 500 a manche; con almeno una fiche sulla giusta scende a 450.', 'Il round si ferma a 4000. Le non puntate sono perse; chi non punta paga fino a 500 punti.'],
     example: '12 fiches = 600. Tutte su una giusta a ×3: +500. 4+4+2+2 con la giusta su una 4: 0. 4+5+2+1 con la giusta sulla 4: −100.',
   },
   BIGLIE: {
