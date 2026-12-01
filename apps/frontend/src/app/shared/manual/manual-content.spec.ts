@@ -31,6 +31,19 @@ describe('manual content', () => {
     }
   });
 
+  it('spiega fiches, copertura e penalità dell’Azzardo [N-39]', () => {
+    const entry = MANUAL_ENTRIES.find((item) => item.key === 'AZZARDO');
+    expect(entry).toBeDefined();
+    const text = [entry!.summary, entry!.objective, ...entry!.phone, entry!.tip].join(' ');
+
+    expect(text).toContain('10 fiches');
+    expect(text).toContain('tutte');
+    expect(text).toContain('×0,25');
+    expect(text).toContain('non puntate');
+    expect(text).toContain('100 punti');
+    expect(text).toContain('2+2+3+3');
+  });
+
   it('writes the real numbers in the generated general sections', () => {
     const lines = MANUAL_SECTIONS.flatMap((section) => section.lines).join(' ');
 
