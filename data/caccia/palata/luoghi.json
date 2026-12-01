@@ -2,7 +2,7 @@
   "format_version": 1,
   "name": "Palata",
   "attribution": "© OpenStreetMap contributors",
-  "source": "Nomi e coordinate verificate sulle fonti pubbliche citate nel vecchio prototipo; il file è l'override manuale della mappa.",
+  "source": "Nomi e coordinate verificati sulle fonti pubbliche citate nel vecchio prototipo; il file è l'override manuale della mappa.",
   "auto_places": false,
   "max_snap_m": 32,
   "start": {
@@ -84,6 +84,78 @@
       "lat": 41.8850527,
       "lon": 14.7948951,
       "max_snap_m": 90
+    },
+    {
+      "id": "nuovo-comune",
+      "name": "Nuovo Comune",
+      "short": "NUOVO COMUNE",
+      "kind": "townhall",
+      "lat": 41.88638549291325,
+      "lon": 14.788975163924515,
+      "max_snap_m": 60
+    },
+    {
+      "id": "triworks",
+      "name": "Triworks",
+      "short": "TRIWORKS",
+      "kind": "service",
+      "lat": 41.88684728055478,
+      "lon": 14.784057085676267,
+      "max_snap_m": 60
+    },
+    {
+      "id": "hair-styling",
+      "name": "Hair Styling",
+      "short": "HAIR STYLING",
+      "kind": "service",
+      "lat": 41.88692767128011,
+      "lon": 14.786807852376581,
+      "max_snap_m": 60
+    },
+    {
+      "id": "villetta-comunale",
+      "name": "Villetta comunale",
+      "short": "VILLETTA",
+      "kind": "monument",
+      "lat": 41.88800658964667,
+      "lon": 14.785108515096843,
+      "max_snap_m": 60
+    },
+    {
+      "id": "istituto-ricciardi",
+      "name": "Istituto comprensivo A. Ricciardi",
+      "short": "IST. RICCIARDI",
+      "kind": "school",
+      "lat": 41.887613103882686,
+      "lon": 14.78683626938795,
+      "max_snap_m": 60
+    },
+    {
+      "id": "campo-sportivo-monte",
+      "name": "Campo Sportivo / Stadio Monte",
+      "short": "CAMPO SPORTIVO",
+      "kind": "sport",
+      "lat": 41.88567308107669,
+      "lon": 14.799044996616091,
+      "max_snap_m": 40
+    },
+    {
+      "id": "vecchio-frantoio",
+      "name": "Ristorante Pizzeria Vecchio Frantoio",
+      "short": "FRANTOIO",
+      "kind": "bar",
+      "lat": 41.88979436184132,
+      "lon": 14.785357541831004,
+      "max_snap_m": 60
+    },
+    {
+      "id": "panchina-gigante",
+      "name": "Panchina Gigante",
+      "short": "PANCHINA",
+      "kind": "monument",
+      "lat": 41.8926193,
+      "lon": 14.786388,
+      "max_snap_m": 80
     }
   ]
 }

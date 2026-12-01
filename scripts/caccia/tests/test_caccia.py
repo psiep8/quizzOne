@@ -16,6 +16,7 @@ from geocode import geocode  # noqa: E402
 from geometry import LocalProjection, orthogonalize  # noqa: E402
 from osm_source import load_osm  # noqa: E402
 from publish import write_outputs  # noqa: E402
+from relief import _payload, contour_segments, elevation_at, load_or_sample  # noqa: E402
 from render_tv import render_map  # noqa: E402
 from scene import build_scene, pack_mask, unpack_mask  # noqa: E402
 from shapely.geometry import Polygon  # noqa: E402
@@ -167,6 +168,34 @@ class CacciaTests(unittest.TestCase):
         x1, y1 = projection.project(east, north)
         self.assertAlmostEqual(x1 - x0, 360.0, delta=1.0)
         self.assertAlmostEqual(y1 - y0, 202.5, delta=1.0)
+
+    def test_relief_bilinear_and_contours(self) -> None:
+        relief = {
+            "grid": {"cols": 3, "rows": 3},
+            "z": [[0.0, 0.0, 0.0], [0.0, 10.0, 10.0], [0.0, 10.0, 10.0]],
+            "min": 0.0,
+            "max": 10.0,
+        }
+        self.assertAlmostEqual(elevation_at(relief, 20.0, 20.0, 10.0, 10.0), 10.0)
+        self.assertAlmostEqual(elevation_at(relief, 20.0, 20.0, 5.0, 10.0), 5.0)
+
+        segments = contour_segments(relief, 5.0, 20.0, 20.0)
+        self.assertGreater(len(segments), 0)
+        for (ax, ay), (bx, by) in segments:
+            self.assertTrue(0.0 <= ax <= 20.0 and 0.0 <= ay <= 20.0)
+            self.assertTrue(0.0 <= bx <= 20.0 and 0.0 <= by <= 20.0)
+
+    def test_relief_cache_round_trip(self) -> None:
+        bounds = {"west": 14.78, "south": 41.88, "east": 14.79, "north": 41.89}
+        grid = [[491.0, 492.0], [493.0, 494.0]]
+        with tempfile.TemporaryDirectory() as folder:
+            cache = Path(folder) / "rilievo.json"
+            payload = _payload(bounds, grid, 2, 2, "test")
+            cache.write_text(json.dumps(payload), encoding="utf-8")
+            loaded = load_or_sample(bounds, cache, cols=2, rows=2)
+            self.assertEqual(loaded["z"], payload["z"])
+            self.assertEqual(loaded["min"], 491.0)
+            self.assertEqual(loaded["max"], 494.0)
 
 
 if __name__ == "__main__":

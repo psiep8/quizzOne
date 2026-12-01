@@ -32,6 +32,7 @@ from geocode import GeocodeError, geocode  # noqa: E402
 from geometry import parse_center  # noqa: E402
 from osm_source import OsmData, load_osm  # noqa: E402
 from publish import write_outputs  # noqa: E402
+from relief import attach_relief  # noqa: E402
 from render_tv import render_map, save_crop, save_tv_reference  # noqa: E402
 from scene import build_scene, choose_density_center, load_override  # noqa: E402
 
@@ -324,6 +325,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Cartella degli asset generati")
     parser.add_argument("--screens", type=Path, default=DEFAULT_SCREENS, help="Cartella degli screenshot di riferimento")
     parser.add_argument("--no-screens", action="store_true", help="Non generare gli screenshot")
+    parser.add_argument("--no-rilievo", action="store_true", help="Mappa piatta, senza rilievo del terreno")
+    parser.add_argument(
+        "--refresh-rilievo", action="store_true", help="Rilegge le quote, ignorando la cache"
+    )
     parser.add_argument("--refresh-osm", action="store_true", help="Ignora la cache OSM")
     parser.add_argument("--refresh-geocode", action="store_true", help="Ignora la cache geocodifica")
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
@@ -410,9 +415,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Errore: {error}", file=sys.stderr)
         return 1
 
+    if not args.no_rilievo:
+        warning = attach_relief(
+            scene,
+            ROOT / "data/caccia" / slug / "rilievo.json",
+            refresh=args.refresh_rilievo,
+        )
+        if warning is not None:
+            print(f"ATTENZIONE: {warning}")
+
     title = args.titolo or f"CACCIA · {name.upper()}"
     image = render_map(scene, ppm=2.0, title=title)
-    phone_image = render_map(scene, ppm=4.0, labels=False, chrome=False)
+    phone_image = render_map(scene, ppm=4.0, labels=False, chrome=False, relief=False)
     manifest = write_outputs(
         scene=scene,
         mask=mask,

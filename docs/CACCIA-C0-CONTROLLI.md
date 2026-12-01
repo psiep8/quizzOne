@@ -29,10 +29,16 @@ download:
 ```bash
 python scripts/caccia/genera.py "Palata, Campobasso" \
   --slug palata \
-  --centro 14.786956,41.888288 \
-  --raggio 720 \
+  --centro 14.7885,41.8879 \
+  --raggio 1050 \
   --osm <estratto OSM locale>
 ```
+
+Il ritaglio è stato allargato il 2 dicembre 2026 per comprendere il campo
+sportivo al monte, a est: 2 100×1 181 m invece di 1 440×810 m. Il rilievo del
+terreno è nuovo: quote da OpenTopoData (SRTM 30 m), griglia 41×23 in
+`data/caccia/palata/rilievo.json` (versionata), ombreggiatura e curve ogni 5 m
+nella mappa TV. La mappa del telefono resta piatta, a quattro toni.
 
 L'estratto OSM e gli asset in `apps/frontend/public/assets/treasure-hunt/` sono
 ignorati da Git. Gli screenshot in `docs/screens/caccia/` sono i riferimenti
@@ -42,24 +48,25 @@ versionati.
 
 | Controllo | Esito | Valore |
 |---|---|---|
-| Test Python (`npm run caccia:test`) | **PASS** | 6 test, 0 errori |
+| Test Python (`npm run caccia:test`) | **PASS** | 8 test, 0 errori |
 | Geocodifica Nominatim | **PASS** | Palata, CB · 41.8905148, 14.785357 |
 | Cache geocodifica | **PASS** | `.cache/osm/geocode-*.json` con data |
 | Download OSM / cache | **PASS** | Overpass JSON in `.cache/osm/`; fallback API map per i ritagli piccoli |
 | Formato scena | **PASS** | `scene.json` v1, coordinate in metri, y verso sud |
-| Edifici | **PASS** | 557 (soglia di attenzione: ≥200) |
-| Strade | **PASS** | 70 way calpestabili |
-| Luoghi | **PASS** | 9 (soglia di attenzione: ≥5) |
-| Luoghi su cella calpestabile | **PASS** | 9/9 |
-| Luoghi raggiungibili dalla partenza | **PASS** | 9/9 |
-| Maschera calpestabile | **PASS** | 1440×810 celle da 1 m; 37.203 celle |
+| Edifici | **PASS** | 628 (soglia di attenzione: ≥200) |
+| Strade | **PASS** | 80 way calpestabili |
+| Luoghi | **PASS** | 17 (soglia di attenzione: ≥5) |
+| Luoghi su cella calpestabile | **PASS** | 17/17 |
+| Luoghi raggiungibili dalla partenza | **PASS** | 17/17 |
+| Maschera calpestabile | **PASS** | 2100×1181 celle da 1 m; 63.238 celle |
 | Edifici dentro la maschera | **PASS** | 0 celle |
 | Componente esportata | **PASS** | 100% delle celle esportate |
-| Componente grezza prima della potatura | **PASS** | 92,3% (le isole non giocabili vengono escluse) |
-| Partenza | **PASS** | snap 1,13 m; `Piazza del Popolo` |
-| Tesori potenziali | **PASS** | 37.203 celle, tutte nel componente della partenza |
-| `walk.bin` | **PASS** | 145.800 byte, bit row-major, MSB a sinistra |
-| PNG TV | **PASS** | 2880×1620 px (2 px/m), ridotto a 1280×720 per lo screenshot |
+| Componente grezza prima della potatura | **PASS** | 88,3% (le isole non giocabili vengono escluse) |
+| Rilievo del terreno | **PASS** | griglia 41×23, quote 376,4–528,6 m, curve ogni 5 m |
+| Partenza | **PASS** | snap 0,79 m; `Piazza del Popolo` |
+| Tesori potenziali | **PASS** | 63.238 celle, tutte nel componente della partenza |
+| `walk.bin` | **PASS** | 310.603 byte, bit row-major, MSB a sinistra |
+| PNG TV | **PASS** | 4200×2362 px (2 px/m), ridotto a 1280×720 per lo screenshot |
 | Indice e manifest | **PASS** | `index.json`, `manifest.json`, SHA-256 di scena/maschera/PNG |
 | `framesOver50` TV | **non misurato** | richiede il renderer runtime della fase successiva |
 
@@ -67,19 +74,27 @@ versionati.
 
 | Luogo | Cella | Snap |
 |---|---|---:|
-| Bar Pinti | 588,124 | 0,30 m |
-| Piazza San Rocco | 509,298 | 0,86 m |
-| Bar El Rancho | 552,342 | 3,47 m |
-| Chiesa di San Rocco | 501,312 | 7,18 m |
-| Bar Paninoteca S. Michaelion | 830,760 | 12,15 m |
-| Chiesa di Santa Maria La Nova | 610,152 | 16,99 m |
-| Neri Arredamenti | 860,687 | 19,89 m |
-| Municipio | 731,396 | 44,31 m |
-| Boschetto | 1432,709 | 78,18 m |
+| Bar Pinti | 790,267 | 0,88 m |
+| Piazza San Rocco | 711,440 | 0,45 m |
+| Nuovo Comune | 1087,758 | 1,88 m |
+| Bar El Rancho | 755,485 | 4,22 m |
+| Villetta comunale | 775,576 | 6,60 m |
+| Panchina Gigante | 875,72 | 6,77 m |
+| Chiesa di San Rocco | 703,454 | 7,21 m |
+| Ristorante Pizzeria Vecchio Frantoio | 786,386 | 7,45 m |
+| Hair Styling | 903,705 | 9,42 m |
+| Bar Paninoteca S. Michaelion | 1033,919 | 12,84 m |
+| Chiesa di Santa Maria La Nova | 812,294 | 17,38 m |
+| Neri Arredamenti | 1062,829 | 19,52 m |
+| Triworks | 710,711 | 28,55 m |
+| Campo Sportivo / Stadio Monte | 1895,810 | 38,91 m |
+| Municipio | 933,538 | 44,44 m |
+| Istituto comprensivo A. Ricciardi | 869,665 | 60,73 m |
+| Boschetto | 1633,851 | 77,60 m |
 
-La tolleranza è per luogo: il Municipio e il Boschetto sono fuori dal filo
-stradale e usano un aggancio più largo, ma restano nel componente raggiungibile.
-La partenza è `Piazza del Popolo`, cella 594,138.
+La tolleranza è per luogo: il Municipio, l'Istituto e il Boschetto sono fuori
+dal filo stradale e usano un aggancio più largo, ma restano nel componente
+raggiungibile. La partenza è `Piazza del Popolo`, cella 796,280.
 
 ## Immagini di riferimento
 

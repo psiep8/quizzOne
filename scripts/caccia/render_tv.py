@@ -1,8 +1,10 @@
 """Renderer vettoriale della mappa TV.
 
 Nessun motore grafico: la TV riceve un PNG pre-renderizzato. Il rilievo 2,5D
-e' ottenuto con parete in ombra, tetto spostato e contorno, non con gradienti o
-effetti luminosi. La stessa scena genera la maschera calpestabile.
+degli edifici e' ottenuto con parete in ombra, tetto spostato e contorno, non
+con gradienti o effetti luminosi. Il terreno ha il suo rilievo vero: ombreggiatura
+e curve di livello ogni 5 m, dalle quote misurate e messe in cache da
+`relief.py`. La stessa scena genera la maschera calpestabile.
 """
 
 from __future__ import annotations
@@ -11,7 +13,7 @@ import math
 from pathlib import Path
 from typing import Any, Iterable
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 PAPER = "#f1e4c9"
 PAPER_HI = "#fff8e8"
@@ -38,7 +40,12 @@ ROOF_COLORS = ("#d9866b", "#c9785f", "#e09275", "#bf6f57")
 WALL = "#8f4a37"
 WALL_DARK = "#6d382b"
 SHADOW = "#cbbd9f"
+CONTOUR = "#bda680"
+CONTOUR_INDEX = "#a58b63"
+HILLSHADE_LOW = 78
+HILLSHADE_HIGH = 166
 PIN = TOMATO_INK
+FLAT_AREA_KINDS = {"water", "pitch", "square"}
 KIND_COLORS = {
     "church": TOMATO,
     "townhall": COBALT,
@@ -159,6 +166,106 @@ def _point_in_polygon(point: tuple[float, float], polygon: list[tuple[float, flo
             if x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
                 inside = not inside
     return inside
+
+
+def _hillshade(relief: dict[str, Any], width_m: float, height_m: float) -> Image.Image:
+    """Ombreggiatura dalla stessa griglia di quote, luce da nord-ovest."""
+    cols = int(relief["grid"]["cols"])
+    rows = int(relief["grid"]["rows"])
+    z = relief["z"]
+    dx = width_m / max(1, cols - 1)
+    dy = height_m / max(1, rows - 1)
+    # Luce da NO, in coordinate di scena (x est, y sud): verso la luce.
+    lx, ly, lz = -0.7071, -0.7071, 0.7071
+    shade = Image.new("L", (cols, rows), 128)
+    pixels = shade.load()
+    for row in range(rows):
+        for column in range(cols):
+            west = z[row][max(0, column - 1)]
+            east = z[row][min(cols - 1, column + 1)]
+            north = z[max(0, row - 1)][column]
+            south = z[min(rows - 1, row + 1)][column]
+            dzdx = (east - west) / (2 * dx)
+            dzdy = (south - north) / (2 * dy)
+            nx, ny, nz = -dzdx, -dzdy, 1.0
+            length = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+            dot = (nx * lx + ny * ly + nz * lz) / length
+            value = round(128 + (dot - 0.72) * 100)
+            pixels[column, row] = max(HILLSHADE_LOW, min(HILLSHADE_HIGH, value))
+    return shade
+
+
+def _flat_polygons(
+    scene: dict[str, Any],
+    bounds: tuple[float, float, float, float],
+    ppm: float,
+) -> list[list[tuple[float, float]]]:
+    """Aree dove le curve di livello non vanno disegnate: campo, piazze, acqua."""
+    x0, y0, _, _ = bounds
+    return [
+        [((x - x0) * ppm, (y - y0) * ppm) for x, y in area["polygon"]]
+        for area in scene["areas"]
+        if area["kind"] in FLAT_AREA_KINDS
+    ]
+
+
+def _draw_relief(
+    image: Image.Image,
+    scene: dict[str, Any],
+    bounds: tuple[float, float, float, float],
+    ppm: float,
+) -> None:
+    """Rilievo del terreno: ombreggiatura morbida e curve ogni 5 m."""
+    relief = scene.get("relief")
+    if not isinstance(relief, dict):
+        return
+    grid = relief.get("grid")
+    if not isinstance(grid, dict) or int(grid.get("cols", 0)) < 3 or int(grid.get("rows", 0)) < 3:
+        return
+    from relief import contour_segments
+
+    width_m = float(scene["width_m"])
+    height_m = float(scene["height_m"])
+    x0, y0, x1, y1 = bounds
+
+    # Dalla griglia alla mappa intera, poi il ritaglio della vista richiesta.
+    shade = _hillshade(relief, width_m, height_m)
+    full = shade.resize(
+        (max(1, round(width_m * ppm)), max(1, round(height_m * ppm))),
+        Image.BICUBIC,
+    )
+    crop = full.crop(
+        (round(x0 * ppm), round(y0 * ppm), round(x0 * ppm) + image.width, round(y0 * ppm) + image.height)
+    )
+    image.paste(ImageChops.overlay(image, Image.merge("RGB", (crop, crop, crop))))
+
+    low = math.ceil(float(relief["min"]) / 5) * 5
+    high = math.floor(float(relief["max"]) / 5) * 5
+    if high < low:
+        return
+    flat = _flat_polygons(scene, bounds, ppm)
+    draw = ImageDraw.Draw(image)
+    for level in range(low, high + 1, 5):
+        index_line = level % 25 == 0
+        for start, end in contour_segments(relief, level, width_m, height_m):
+            ax = (start[0] - x0) * ppm
+            ay = (start[1] - y0) * ppm
+            bx = (end[0] - x0) * ppm
+            by = (end[1] - y0) * ppm
+            if (ax < 0 and bx < 0) or (ay < 0 and by < 0):
+                continue
+            if ax > image.width + 2 and bx > image.width + 2:
+                continue
+            if ay > image.height + 2 and by > image.height + 2:
+                continue
+            middle = ((ax + bx) / 2, (ay + by) / 2)
+            if any(_point_in_polygon(middle, polygon) for polygon in flat):
+                continue
+            draw.line(
+                [(ax, ay), (bx, by)],
+                fill=CONTOUR_INDEX if index_line else CONTOUR,
+                width=2 if index_line else 1,
+            )
 
 
 def _draw_roads(image: Image.Image, scene: dict[str, Any], bounds: tuple[float, float, float, float], ppm: float) -> None:
@@ -408,6 +515,7 @@ def render_map(
     title: str | None = None,
     labels: bool = True,
     chrome: bool = True,
+    relief: bool = True,
 ) -> Image.Image:
     if ppm <= 0:
         raise ValueError("ppm deve essere positivo.")
@@ -417,6 +525,8 @@ def render_map(
     height = max(1, round((bounds[3] - bounds[1]) * ppm))
     image = Image.new("RGB", (width, height), PAPER)
     _draw_areas(image, scene, bounds, ppm)
+    if relief:
+        _draw_relief(image, scene, bounds, ppm)
     _draw_start_plaza(image, scene, bounds, ppm)
     _draw_roads(image, scene, bounds, ppm)
     _draw_buildings(image, scene, bounds, ppm)
