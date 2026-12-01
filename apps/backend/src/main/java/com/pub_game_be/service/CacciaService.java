@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,6 +59,11 @@ public class CacciaService {
     private static final long SNAPSHOT_MS = 200;
     private static final long PERSIST_MS = 500;
     private static final long WALL_COOLDOWN_MS = 250;
+    /** Tolleranza del singolo pacchetto: copre il jitter, non un saltino. */
+    private static final double POSITION_TOLERANCE_M = 0.35;
+    /** Finestra della velocità media: piccoli salti ripetuti non passano. */
+    private static final long SPEED_WINDOW_MS = 1000;
+    private static final double SPEED_WINDOW_TOLERANCE_M = 0.75;
 
     static final class Player {
         final String name;
@@ -71,6 +77,8 @@ public class CacciaService {
         long lastAt;
         long lastWallAt;
         boolean joined;
+        /** Posizioni accettate negli ultimi 1000 ms, per la velocità media. */
+        final List<double[]> path = new ArrayList<>();
 
         private Player(String name, double x, double y) {
             this.name = name;
@@ -195,6 +203,12 @@ public class CacciaService {
             }
             player.character = character;
             player.joined = true;
+            if ("PLAY".equals(round.phase)) {
+                // Join tardivo: si parte dalla cella iniziale, non da dove
+                // capita; la prima posizione non è un teletrasporto.
+                player.lastAt = System.currentTimeMillis();
+                player.path.clear();
+            }
             persist(round);
             publishPlayer(round, player);
             publishPublic(round, System.currentTimeMillis());
@@ -254,6 +268,7 @@ public class CacciaService {
             round.pausedAt = 0;
             for (Player player : round.players.values()) {
                 player.lastAt = now;
+                player.path.clear();
             }
             persist(round);
             publishPhase(round, "PLAY", null);
@@ -304,10 +319,22 @@ public class CacciaService {
             if (seq <= player.lastSeq) {
                 return correction(round, player, "stale", now);
             }
-            double elapsedSeconds = Math.max(0.15, (now - player.lastAt) / 1000.0);
             double distance = Math.hypot(x - player.x, y - player.y);
-            if (distance > maxSpeedMps * elapsedSeconds + 1.0) {
-                return correction(round, player, "speed", now);
+            boolean first = player.lastAt == 0;
+            if (!first) {
+                double elapsedSeconds = Math.max(0, (now - player.lastAt) / 1000.0);
+                // Un pacchetto non può valere più della velocità per il tempo
+                // trascorso: il margine piccolo copre il jitter, non 1,9 m.
+                if (distance > maxSpeedMps * elapsedSeconds + POSITION_TOLERANCE_M) {
+                    return correction(round, player, "speed", now);
+                }
+                // Piccoli salti ogni 100 ms passavano uno per uno: la somma
+                // del percorso nell'ultimo secondo deve restare nella velocità.
+                prunePath(player, now);
+                if (now - player.lastAt <= SPEED_WINDOW_MS + 250
+                        && distanceInWindow(player, x, y) > maxSpeedMps + SPEED_WINDOW_TOLERANCE_M) {
+                    return correction(round, player, "speed", now);
+                }
             }
             if (!round.map.walkable(x, y)) {
                 return correction(round, player, "wall", now);
@@ -318,6 +345,7 @@ public class CacciaService {
             player.direction = normalizeDirection(direction);
             player.lastSeq = seq;
             player.lastAt = now;
+            player.path.add(new double[]{x, y, now});
 
             Treasure found = nearestTreasure(round, player);
             if (found != null) {
@@ -509,6 +537,7 @@ public class CacciaService {
         // plausibile dal punto in cui il server lo conosce.
         for (Player player : round.players.values()) {
             player.lastAt = now;
+            player.path.clear();
         }
         publishPhase(round, "PLAY", "cacciaVia");
         schedule(round, Math.min(1000, round.durationSeconds * 1000L));
@@ -873,6 +902,24 @@ public class CacciaService {
     private String normalizeDirection(String raw) {
         String direction = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
         return DIRECTIONS.contains(direction) ? direction : "giu";
+    }
+
+    private void prunePath(Player player, long now) {
+        long cutoff = now - SPEED_WINDOW_MS;
+        player.path.removeIf(sample -> sample[2] < cutoff);
+    }
+
+    /** Percorso compreso tra la posizione validata e il candidato. */
+    private double distanceInWindow(Player player, double x, double y) {
+        double total = 0;
+        double lastX = player.x;
+        double lastY = player.y;
+        for (double[] sample : player.path) {
+            total += distance(lastX, lastY, sample[0], sample[1]);
+            lastX = sample[0];
+            lastY = sample[1];
+        }
+        return total + distance(lastX, lastY, x, y);
     }
 
     private Treasure nearestTreasure(Round round, Player player) {

@@ -120,14 +120,51 @@ class CacciaServiceTest {
         service.begin(3_003L);
         long now = System.currentTimeMillis();
 
-        JSONObject first = service.positionAt(3_003L, "Anna", 100.5, 100.5, "destra", 1, now);
+        JSONObject first = service.positionAt(3_003L, "Anna", 100.2, 100.2, "destra", 1, now);
         assertThat(first.getBoolean("corrected")).isFalse();
 
         JSONObject second = service.positionAt(3_003L, "Anna", 190.5, 100.5, "destra", 2, now);
 
         assertThat(second.getBoolean("corrected")).isTrue();
         assertThat(second.getString("reason")).isEqualTo("speed");
-        assertThat(second.getDouble("x")).isEqualTo(100.5);
+        assertThat(second.getDouble("x")).isEqualTo(100.2);
+    }
+
+    @Test
+    void piccoliSaltiRipetutiOgni100MsVengonoRifiutati() {
+        service.start(3_012L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_012L);
+        CacciaService.Player anna = service.roundForTest(3_012L).players.get("anna");
+        long base = System.currentTimeMillis();
+        anna.lastAt = base;
+        anna.x = 100;
+        anna.y = 100;
+
+        boolean corrected = false;
+        for (int step = 1; step <= 12; step++) {
+            JSONObject result = service.positionAt(3_012L, "Anna", 100 + step * 0.8, 100, "destra", step,
+                    base + step * 100L);
+            corrected = result.getBoolean("corrected");
+            if (corrected) {
+                assertThat(result.getString("reason")).isEqualTo("speed");
+                break;
+            }
+        }
+        assertThat(corrected).as("la finestra di un secondo deve fermare i saltini").isTrue();
+    }
+
+    @Test
+    void unJoinTardivoNonPuoTeletrasportarsi() {
+        service.start(3_013L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_013L);
+        service.join(3_013L, "Anna", "donna");
+        CacciaService.Player anna = service.roundForTest(3_013L).players.get("anna");
+
+        JSONObject result = service.positionAt(3_013L, "Anna", anna.x + 50, anna.y, "destra", 1,
+                System.currentTimeMillis() + 100);
+
+        assertThat(result.getBoolean("corrected")).isTrue();
+        assertThat(result.getString("reason")).isEqualTo("speed");
     }
 
     @Test
@@ -214,6 +251,7 @@ class CacciaServiceTest {
         service.start(3_008L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
         service.begin(3_008L);
         long now = System.currentTimeMillis();
+        service.roundForTest(3_008L).players.get("anna").lastAt = 0;
         service.positionAt(3_008L, "Anna", 100.5, 100.5, "destra", 1, now);
         // Il join forza il checkpoint dopo la posizione, senza aspettare il tick.
         service.join(3_008L, "Anna", "donna");
