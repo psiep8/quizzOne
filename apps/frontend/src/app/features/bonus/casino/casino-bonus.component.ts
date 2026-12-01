@@ -177,6 +177,8 @@ const ROTOR_MS = THROW_MS + ORBIT_MS + DROP_MS;
 const BASE_SPIN_MS = 20000;
 const SPIN_JITTER_MS = 600;
 const REVEAL_MS = 3600;
+/** Durata del campione della pallina: parte quando la ruota entra in frenata. */
+const ROULETTE_TICKS_MS = 8_000;
 const BALL_R = 10.5;
 /** Raggio di riposo: la pallina sta appena fuori dai separatori dei vani. */
 const REST_R = POCKET_R + 6;
@@ -1062,8 +1064,7 @@ export class CasinoBonus implements OnInit, OnDestroy {
     await new Promise<void>((resolve) => {
       let sim = 0;
       let acc = 0;
-      let lastPocket = Math.floor(plan(0) / SEG);
-      let lastTickAt = -1000;
+      let ticksStarted = false;
       let last = performance.now();
 
       const sync = (): void => {
@@ -1107,13 +1108,12 @@ export class CasinoBonus implements OnInit, OnDestroy {
           // Velocità del piano + richiamo sull'errore: la traiettoria resta
           // precisa anche dopo un urto, che quindi si vede e si recupera.
           const angleNow = plan(sim);
-          // F-34: un tac per ogni separatore attraversato, con lo stesso tempo
-          // dell'animazione; rallenta da sé e tace quando la pallina è ferma.
-          const pocket = Math.floor(angleNow / SEG);
-          if (pocket !== lastPocket && sim - lastTickAt >= 45 && sim < spinDurationMs - 120) {
-            lastPocket = pocket;
-            lastTickAt = sim;
-            this.audio.playTick();
+          // N-49/F-34: il campione della pallina accompagna solo la frenata,
+          // così i tac cadono con il rallentamento vero e tacciono all'arresto.
+          // Parte una volta sola, otto secondi prima della posa.
+          if (!ticksStarted && sim >= spinDurationMs - ROULETTE_TICKS_MS) {
+            ticksStarted = true;
+            this.audio.playRouletteTicks(ROULETTE_TICKS_MS);
           }
           const radiusNow = guide(sim);
           const nextAngle = plan(sim + stepMs);

@@ -1926,3 +1926,22 @@ il tempo residuo. N-04 (una domanda per squadra) e la pausa restano invariati.
 **Test.** `cavallo-bonus.component.spec.ts`: all'avvio la fase è `INTRO`, il
 pannello `.cav-intro` è a schermo e il conto parte da 4; dopo 4 secondi si
 passa a `CATEGORY`. La ripresa da `INTRO` tiene il tempo residuo.
+
+### N-49 — Casino: la pallina torna a suonare — **fatto**
+
+**Causa.** Il giro non usava il campione della pallina: a ogni separatore
+chiamava `playTick()`, cioè il tic della classifica, mentre
+`playRouletteTicks()` restava senza chiamanti. La posa chiamava già
+`playRouletteLanding()`, ma il giro era muto del suo suono. F-34 aveva tolto
+il clip a lunghezza fissa per non lasciarlo suonare dopo l'arresto.
+
+**Cosa cambia.** `ROULETTE_TICKS_MS = 8000` (durata del campione). Il clip
+parte una volta sola quando l'animazione entra negli ultimi otto secondi, cioè
+sulla frenata vera, e finisce con la pallina nel vano; lì scatta
+`playRouletteLanding()`. Niente più `tick` generico nel Casino, e la pausa
+continua a fermare gli effetti già in onda.
+
+**Test.** `casino-bonus.component.spec.ts` 10/10. Playwright
+`N-49: la pallina del Casino suona` (TV + regia + 3 telefoni, backend reale):
+spia su `AudioService.play`, primo giro intero, verifica `rouletteTicks`,
+`rouletteLanding` e l'assenza di `tick`. **1/1 verde**.

@@ -470,3 +470,72 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
     }
   });
 });
+
+/**
+ * N-49 — la pallina del Casino deve suonare durante il giro e alla posa.
+ *
+ * La spia avvolge `AudioService.play` della TV vera: registra l'evento del
+ * catalogo senza dipendere dall'autoplay del browser. Il test guarda il primo
+ * giro del Casino 5 manche, con tre telefoni che chiudono subito la puntata.
+ */
+test.describe('N-49: la pallina del Casino suona', () => {
+  let token = '';
+
+  test.beforeAll(async ({ browser }) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await openTv(page, 1);
+    const id = await activeGameId();
+    expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
+    token = (await page.evaluate(
+      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+      id!,
+    )) || '';
+    expect(token, 'token TV assente nella lobby').not.toBe('');
+    await context.close().catch(() => undefined);
+  });
+
+  test('il giro usa rouletteTicks e la posa rouletteLanding', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { tv, admin, phones, close } = await setup(browser, token, 'N49');
+
+    try {
+      // Spia sul servizio audio della scena: gli eventi veri del catalogo.
+      await tv.evaluate(() => {
+        const component: any = (window as any).ng?.getComponent(
+          document.querySelector('app-game-component'),
+        );
+        const audio: any = component?.audioService;
+        const events: string[] = [];
+        (window as any).__casinoAudio = events;
+        const original = audio.play.bind(audio);
+        audio.play = (event: string, variant = 0) => {
+          events.push(event);
+          return original(event, variant);
+        };
+      });
+
+      await admin.waitForTimeout(2500);
+      await admin.getByRole('button', { name: '🎰 CASINO 5 MANCHE', exact: true }).click();
+
+      // Prima manche: colore. Tutti puntano lo stesso colore e il voto chiude.
+      const firstChoice = phones[0].locator('.casino-cell').first();
+      await expect(firstChoice).toBeEnabled({ timeout: 45_000 });
+      for (const phone of phones) {
+        const choice = phone.locator('.casino-cell').first();
+        await expect(choice).toBeEnabled({ timeout: 20_000 });
+        await choice.click({ force: true });
+      }
+
+      await expect(tv.locator('.casino-spin')).toBeVisible({ timeout: 30_000 });
+      await expect(tv.locator('.casino-win')).toBeVisible({ timeout: 45_000 });
+      const events: string[] = await tv.evaluate(() => (window as any).__casinoAudio ?? []);
+      expect(events, 'eventi audio del giro').toContain('rouletteTicks');
+      expect(events, 'eventi audio della posa').toContain('rouletteLanding');
+      expect(events, 'il Casino non deve usare il tick della classifica').not.toContain('tick');
+    } finally {
+      await close();
+    }
+  });
+});
