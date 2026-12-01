@@ -2537,15 +2537,19 @@ describe('GameComponent', () => {
       expect(component.bonusType()).toBe('CAVALLO');
       expect(fixture.nativeElement.querySelector('app-cavallo-bonus')).toBeTruthy();
 
-      // Dopo l'ingresso la TV pubblica la fase delle categorie: è il primo
-      // stato che i telefoni ricevono per poter scegliere.
-      await vi.advanceTimersByTimeAsync(2_600);
+      // Dopo l'ingresso la TV pubblica prima l'attesa (N-51), poi la fase
+      // delle categorie: è lo stato che i telefoni ricevono per scegliere.
+      const intro = ws.broadcasted
+        .map((entry) => entry.body)
+        .find((body) => body?.action === 'CAVALLO_STATE');
+      expect(intro?.state?.phase).toBe('INTRO');
+
+      await vi.advanceTimersByTimeAsync(4_100);
       const states = ws.broadcasted
         .map((entry) => entry.body)
-        .filter((body) => body?.action === 'CAVALLO_STATE');
+        .filter((body) => body?.action === 'CAVALLO_STATE' && body?.state?.phase === 'CATEGORY');
       expect(states.length).toBeGreaterThan(0);
       const first = states[0]?.state;
-      expect(first?.phase).toBe('CATEGORY');
       expect(first?.categories?.length ?? 0).toBeGreaterThan(0);
     } finally {
       vi.useRealTimers();

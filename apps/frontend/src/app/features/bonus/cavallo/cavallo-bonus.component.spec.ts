@@ -40,6 +40,45 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     return { fixture, component, checkpoints, finished };
   }
 
+  it('N-51: attesa e ingresso dedicati prima della votazione', () => {
+    vi.useFakeTimers();
+    try {
+      const { component, fixture } = mount();
+      expect(component.phase()).toBe(component.Phase.INTRO);
+      expect(component.secondsLeft()).toBe(4);
+      expect(fixture.nativeElement.querySelector('.cav-intro')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.cav-intro')?.textContent).toContain('IL CAVALLO ENTRA IN PISTA');
+
+      vi.advanceTimersByTime(4100);
+      fixture.detectChanges();
+      expect(component.phase()).toBe(component.Phase.CATEGORY);
+      expect(fixture.nativeElement.querySelector('.cav-intro')).toBeNull();
+
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('N-51: la ripresa da INTRO conserva il tempo residuo', () => {
+    const { component, fixture } = mount({
+      phase: 'INTRO',
+      secondsLeft: 4,
+      savedAt: Date.now() - 1000,
+      chosenCategory: '',
+      questions: [],
+      index: 0,
+      total: 8,
+      scores: [],
+      votes: [],
+      answers: [],
+    });
+
+    expect(component.phase()).toBe(component.Phase.INTRO);
+    expect(component.secondsLeft()).toBe(3);
+    fixture.destroy();
+  });
+
   it('riprende la votazione della categoria con i voti già dati', () => {
     const { component, fixture } = mount({
       phase: 'CATEGORY',
@@ -402,7 +441,7 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
   it('la pausa della TV ferma la votazione della categoria', () => {
     vi.useFakeTimers();
     const { component, fixture } = mount();
-    vi.advanceTimersByTime(2600);
+    vi.advanceTimersByTime(4100);
     expect(component.phase()).toBe(component.Phase.CATEGORY);
     const before = component.secondsLeft();
 
@@ -521,7 +560,7 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     vi.useFakeTimers();
     const { checkpoints, fixture } = mount();
 
-    vi.advanceTimersByTime(2600);
+    vi.advanceTimersByTime(4100);
 
     const state = checkpoints.at(-1);
     expect(state.phase).toBe('CATEGORY');

@@ -1892,3 +1892,37 @@ acido, senza glow, blur o gradienti.
 round chiude con `+10/−10`, non con 1000/500/−300. `game.component.spec.ts`: la
 chiusura non chiama più `addPoints`. `arena.component.spec.ts`: venti squadre,
 venti righe, punteggi col segno e titolo «PUNTEGGIO FINALE».
+
+### N-36 — Cavallo o Azzardo? Il codice dice Azzardo — **già coperto**
+
+**Stato nel codice.** Il dettaglio del 27/11 mette N-36 sotto **Azzardo**, e
+l'Azzardo ha già `AZZARDO_MANCHES = 8` con due domande per ciascuna delle
+quattro categorie (`CELEBRITÀ`, `CANZONI`, `PAESI`, `STORIA`), 30 secondi a
+manche e banca da 360 domande (30 per categoria e livello). Il Cavallo è un
+bonus diverso: otto domande flash su una categoria votata, premio del bar,
+nessun punto. La riga «Cavallo 8 manche» nella roadmap del 30/11 confondeva le
+due voci.
+
+**Cosa cambia.** Nessun punto al Cavallo: sarebbe una regola nuova, non N-36.
+La voce si chiude sull'Azzardo, dove i tetti sono quelli decisi dopo N-38
+(±500 a manche, ±4000 di round) e non i vecchi +1500/−1000. Il Cavallo resta
+coperto da N-51 per l'ingresso.
+
+**Test.** `azzardo-rules.spec.ts` fissa `AZZARDO_MANCHES = 8` e i moltiplicatori
+di perdita; `AzzardoPayloadTest` controlla 8 domande, le quattro categorie e
+**due domande per categoria** in ogni fascia di difficoltà.
+
+### N-51 — Cavallo: attesa e ingresso dedicati
+
+**Stato nel codice.** `CavalloBonus` parte in `Phase.INTRO`, ma il template non
+ha un blocco per quella fase: dopo 2500 ms passa direttamente a `CATEGORY`.
+L'utente vede il tabellone vuoto con «VIA» e la votazione già aperta.
+
+**Cosa cambia.** L'ingresso ha quattro secondi dichiarati (`CAVALLO_INTRO_SECONDS`),
+un pannello dedicato con titolo, spiegazione e conto alla rovescia, e solo
+dopo parte la votazione. La ripresa da checkpoint conserva la fase `INTRO` e
+il tempo residuo. N-04 (una domanda per squadra) e la pausa restano invariati.
+
+**Test.** `cavallo-bonus.component.spec.ts`: all'avvio la fase è `INTRO`, il
+pannello `.cav-intro` è a schermo e il conto parte da 4; dopo 4 secondi si
+passa a `CATEGORY`. La ripresa da `INTRO` tiene il tempo residuo.

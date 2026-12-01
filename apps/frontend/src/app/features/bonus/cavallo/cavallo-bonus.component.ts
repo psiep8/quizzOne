@@ -57,6 +57,8 @@ interface Category {
   active?: boolean;
 }
 
+/** Attesa dedicata prima della votazione: la sala capisce che il bonus è entrato. */
+export const CAVALLO_INTRO_SECONDS = 4;
 const FLASH_QUESTIONS = 8;
 const CATEGORY_SECONDS = 15;
 /** Rush unica: tutte le domande dentro un minuto. */
@@ -90,6 +92,19 @@ const PREVIEW_QUESTIONS = [
   template: `
     <div class="cav-overlay">
       <div class="cav-card">
+        @if (phase() === Phase.INTRO) {
+          <div class="cav-intro">
+            <span class="cav-intro-kicker">BONUS DELL'ATTO</span>
+            <h2>IL CAVALLO ENTRA IN PISTA</h2>
+            <p>Otto domande flash. La categoria la scegliete dal telefono.</p>
+            <div class="cav-intro-clock">
+              <b>{{ secondsLeft() }}</b>
+              <span>SECONDI</span>
+            </div>
+            <div class="cav-intro-line"></div>
+          </div>
+        }
+
         <header class="cav-head">
           <div class="cav-title">
             <div class="cav-kicker">🐎 BONUS DELL'ATTO</div>
@@ -172,6 +187,7 @@ const PREVIEW_QUESTIONS = [
       color: var(--paper);
     }
     .cav-card {
+      position: relative;
       display: flex;
       flex-direction: column;
       width: min(1500px, 97vw);
@@ -352,6 +368,77 @@ const PREVIEW_QUESTIONS = [
     }
     .cav-gain { color: var(--tomato); font-family: var(--font-mono); font-size: clamp(.8rem, 1.1vw, 1rem); font-weight: 800; }
     .cav-score { font-family: var(--font-mono); font-size: clamp(1.3rem, 2.2vw, 2rem); font-variant-numeric: tabular-nums; }
+    .cav-intro {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2vh, 22px);
+      padding: clamp(20px, 4vw, 48px);
+      background: var(--paper);
+      text-align: center;
+      animation: cavIntroIn .32s steps(2, end);
+    }
+    .cav-intro-kicker {
+      padding: 3px 10px;
+      border: 2px solid var(--coal);
+      background: var(--tomato);
+      color: var(--paper-hi);
+      font-family: var(--font-mono);
+      font-size: clamp(.6rem, .9vw, .78rem);
+      font-weight: 800;
+      letter-spacing: .18em;
+      transform: rotate(-1deg);
+    }
+    .cav-intro h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+      font-weight: 400;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .cav-intro p {
+      margin: 0;
+      max-width: 34em;
+      color: color-mix(in srgb, var(--coal) 70%, transparent);
+      font-family: var(--font-mono);
+      font-size: clamp(.8rem, 1.1vw, 1rem);
+    }
+    .cav-intro-clock {
+      display: grid;
+      place-items: center;
+      min-width: clamp(110px, 14vw, 170px);
+      padding: 10px 18px;
+      border: 4px solid var(--coal);
+      background: var(--acid);
+      box-shadow: 8px 8px 0 var(--coal);
+    }
+    .cav-intro-clock b {
+      font-family: var(--font-mono);
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: .9;
+      font-variant-numeric: tabular-nums;
+    }
+    .cav-intro-clock span {
+      font-family: var(--font-mono);
+      font-size: .66rem;
+      letter-spacing: .24em;
+    }
+    .cav-intro-line {
+      width: min(520px, 80%);
+      height: 6px;
+      border: 2px solid var(--coal);
+      background: var(--tomato);
+    }
+    @keyframes cavIntroIn {
+      from { transform: translateY(10px); opacity: .35; }
+      to { transform: translateY(0); opacity: 1; }
+    }
     .cav-finale {
       display: flex;
       align-items: center;
@@ -377,7 +464,7 @@ const PREVIEW_QUESTIONS = [
     }
     @media (prefers-reduced-motion: reduce) {
       .cav-row { transition: none; }
-      .cav-row.gain, .cav-clock.hot { animation: none; }
+      .cav-row.gain, .cav-clock.hot, .cav-intro { animation: none; }
     }
   `],
 })
@@ -470,7 +557,7 @@ export class CavalloBonus implements OnInit, OnDestroy {
       this.applyResume(this.resume);
       return;
     }
-    this.later(this.preview ? 300 : 2500, () => this.startCategoryVote());
+    this.startIntro();
   }
 
   /**
@@ -570,6 +657,13 @@ export class CavalloBonus implements OnInit, OnDestroy {
       return;
     }
 
+    if (phase === Phase.INTRO) {
+      // N-51: l'ingresso è una fase vera, con il suo tempo residuo.
+      this.phase.set(Phase.INTRO);
+      this.startClock(seconds > 0 ? seconds : CAVALLO_INTRO_SECONDS, () => this.startCategoryVote());
+      return;
+    }
+
     if (phase === Phase.LOADING) {
       // Le domande non erano ancora arrivate: si richiedono per la categoria scelta.
       const category = this.chosenCategory();
@@ -664,6 +758,8 @@ export class CavalloBonus implements OnInit, OnDestroy {
   subtitle(): string {
     const category = this.chosenCategory();
     switch (this.phase()) {
+      case Phase.INTRO:
+        return 'Otto domande flash, una categoria votata.';
       case Phase.CATEGORY:
         return 'La categoria la sceglie la squadra dal telefono.';
       case Phase.LOADING:
@@ -681,6 +777,8 @@ export class CavalloBonus implements OnInit, OnDestroy {
 
   call(): string {
     switch (this.phase()) {
+      case Phase.INTRO:
+        return 'PREPARATE I TELEFONI';
       case Phase.CATEGORY:
         return 'VOTATE SUL TELEFONO';
       case Phase.LOADING:
@@ -755,6 +853,15 @@ export class CavalloBonus implements OnInit, OnDestroy {
         this.revealQuestion();
       }
     }
+  }
+
+  /** N-51: attesa e ingresso dedicati, poi la votazione della categoria. */
+  private startIntro(): void {
+    this.phase.set(Phase.INTRO);
+    this.secondsLeft.set(CAVALLO_INTRO_SECONDS);
+    this.publish();
+    this.saveCheckpoint();
+    this.startClock(CAVALLO_INTRO_SECONDS, () => this.startCategoryVote());
   }
 
   private startCategoryVote(): void {
