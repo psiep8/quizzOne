@@ -15,6 +15,8 @@ from typing import Any, Iterable
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
+from relief import contour_segments
+
 PAPER = "#f1e4c9"
 PAPER_HI = "#fff8e8"
 PAPER_2 = "#e3d2ae"
@@ -175,8 +177,8 @@ def _hillshade(relief: dict[str, Any], width_m: float, height_m: float) -> Image
     z = relief["z"]
     dx = width_m / max(1, cols - 1)
     dy = height_m / max(1, rows - 1)
-    # Luce da NO, in coordinate di scena (x est, y sud): verso la luce.
-    lx, ly, lz = -0.7071, -0.7071, 0.7071
+    # Luce da NO a 45°, in coordinate di scena (x est, y sud), versore unitario.
+    lx, ly, lz = -0.5, -0.5, 0.7071
     shade = Image.new("L", (cols, rows), 128)
     pixels = shade.load()
     for row in range(rows):
@@ -188,7 +190,7 @@ def _hillshade(relief: dict[str, Any], width_m: float, height_m: float) -> Image
             dzdx = (east - west) / (2 * dx)
             dzdy = (south - north) / (2 * dy)
             nx, ny, nz = -dzdx, -dzdy, 1.0
-            length = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+            length = math.sqrt(nx * nx + ny * ny + nz * nz)
             dot = (nx * lx + ny * ly + nz * lz) / length
             value = round(128 + (dot - 0.72) * 100)
             pixels[column, row] = max(HILLSHADE_LOW, min(HILLSHADE_HIGH, value))
@@ -222,11 +224,10 @@ def _draw_relief(
     grid = relief.get("grid")
     if not isinstance(grid, dict) or int(grid.get("cols", 0)) < 3 or int(grid.get("rows", 0)) < 3:
         return
-    from relief import contour_segments
 
     width_m = float(scene["width_m"])
     height_m = float(scene["height_m"])
-    x0, y0, x1, y1 = bounds
+    x0, y0, _, _ = bounds
 
     # Dalla griglia alla mappa intera, poi il ritaglio della vista richiesta.
     shade = _hillshade(relief, width_m, height_m)
@@ -237,7 +238,7 @@ def _draw_relief(
     crop = full.crop(
         (round(x0 * ppm), round(y0 * ppm), round(x0 * ppm) + image.width, round(y0 * ppm) + image.height)
     )
-    image.paste(ImageChops.overlay(image, Image.merge("RGB", (crop, crop, crop))))
+    image.paste(ImageChops.overlay(image, crop.convert("RGB")))
 
     low = math.ceil(float(relief["min"]) / 5) * 5
     high = math.floor(float(relief["max"]) / 5) * 5

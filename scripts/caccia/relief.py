@@ -1,11 +1,12 @@
 """Rilievo del terreno: quote reali, cache e curve di livello.
 
-La TV mostra il paese con un po' di rilievo: le quote vengono da Open-Meteo
-(SRTM/ASTER, dati pubblici), si campionano su una griglia di 41×23 punti,
+La TV mostra il paese con un po' di rilievo: le quote vengono da OpenTopoData
+(SRTM 30 m, con Open-Meteo come riserva), si campionano su una griglia di
+41×23 punti,
 si mettono in cache in `data/caccia/<slug>/rilievo.json` (versionata, così il
 PC della serata non dipende dalla rete) e il renderer ne ricava ombreggiatura e
 curve di livello ogni 5 m. La cache è la stessa idea di `luoghi.json`: un
-fatto pubblico scritto a mano, non un asset generato.
+fatto pubblico in JSON, non un asset binario.
 """
 
 from __future__ import annotations
@@ -82,7 +83,7 @@ def sample_elevations(
     cols: int = GRID_COLS,
     rows: int = GRID_ROWS,
 ) -> tuple[list[list[float]], str]:
-    """Quote della griglia, in una richiesta sola: Open-Elevation accetta 1 000 punti."""
+    """Quote della griglia: OpenTopoData accetta 100 punti per richiesta."""
     points = _grid(bounds, cols, rows)
     try:
         elevations = _open_topo(points)
