@@ -220,6 +220,21 @@ describe('LeaderboardDetailed', () => {
     expect(fixture.nativeElement.querySelector('.paper-confetti')).toBeNull();
   });
 
+  it('N-35: con venti squadre parte dall ultima e arriva al podio con il suspense', async () => {
+    vi.useFakeTimers();
+    create(teamsOf(20));
+
+    expect(component.currentPlayer()?.position).toBe(20);
+    expect(component.revealedCount()).toBe(1);
+
+    // Il film svela una squadra per volta, dal fondo; a fine giro il podio
+    // resta in scena e la classifica si chiude da sola dopo i trenta secondi.
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(component.currentPlayer()?.position).toBe(1);
+    expect(component.revealedCount()).toBe(20);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
   it('should notify the parent once the winner has been shown', async () => {
     vi.useFakeTimers();
     create(players);
