@@ -17,7 +17,7 @@ import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Timeline: sempre otto carte per round e tabella punti della sezione 2.2. */
+/** Timeline: 4, 6 o 8 carte secondo l'atto e tabella punti per dimensione. */
 class TimelineRoundTest {
 
     private PartyGameService service() {
@@ -43,14 +43,20 @@ class TimelineRoundTest {
     }
 
     @Test
-    void ogniRoundHaOttoCarteAncheSenzaFinale() {
+    void ogniAttoHaIlSuoNumeroDiCarte() {
         PartyGameService service = service();
-        for (int round = 1; round <= 3; round++) {
-            JSONObject payload = new JSONObject(service.startRound(10L, "TIMELINE", "Storia", round));
+        int[][] formats = { { 2, 4 }, { 4, 6 }, { 5, 8 } };
+        for (int[] format : formats) {
+            int act = format[0];
+            int expected = format[1];
+            JSONObject payload = new JSONObject(service.startRound(10L + act, "TIMELINE", "Storia", act));
             JSONArray items = payload.getJSONArray("items");
-            assertThat(items.length()).as("round %d", round).isEqualTo(8);
-            assertThat(payload.getInt("count")).isEqualTo(8);
+            assertThat(items.length()).as("atto %d", act).isEqualTo(expected);
+            assertThat(payload.getInt("count")).as("atto %d", act).isEqualTo(expected);
+            assertThat(payload.getString("explain")).contains(expected + " posti");
         }
+        assertThat(PartyGameService.timelineCardsForAct(1)).isEqualTo(8);
+        assertThat(PartyGameService.timelineCardsForAct(3)).isEqualTo(8);
     }
 
     @Test
@@ -58,29 +64,37 @@ class TimelineRoundTest {
         PartyGameService service = serviceWithUsage();
         Set<String> labels = new HashSet<>();
 
-        for (int round = 1; round <= 3; round++) {
-            JSONObject payload = new JSONObject(service.startRound(40L, "TIMELINE", "Storia", round));
-            assertThat(payload.has("poolWarning")).as("round %d senza ripetizioni", round).isFalse();
+        int[] acts = { 2, 4, 5 };
+        int[] sizes = { 4, 6, 8 };
+        for (int actIndex = 0; actIndex < acts.length; actIndex++) {
+            int act = acts[actIndex];
+            int size = sizes[actIndex];
+            JSONObject payload = new JSONObject(service.startRound(40L, "TIMELINE", "Storia", act));
+            assertThat(payload.has("poolWarning")).as("atto %d senza ripetizioni", act).isFalse();
             JSONArray items = payload.getJSONArray("items");
-            assertThat(items.length()).as("round %d", round).isEqualTo(8);
+            assertThat(items.length()).as("atto %d", act).isEqualTo(size);
             for (int index = 0; index < items.length(); index++) {
                 assertThat(labels.add(items.getJSONObject(index).getString("label")))
-                        .as("carta ripetuta al round %d", round)
+                        .as("carta ripetuta all'atto %d", act)
                         .isTrue();
             }
         }
 
-        assertThat(labels).hasSize(24);
+        assertThat(labels).hasSize(18);
     }
 
     @Test
     void leCarteDiUnRoundDistantAlmenoTreAnni() {
         PartyGameService service = service();
+        int[] acts = { 2, 4, 5 };
+        int[] sizes = { 4, 6, 8 };
         for (int run = 0; run < 30; run++) {
-            service.startRound(20L + run, "TIMELINE", null, 1);
+            int act = acts[run % acts.length];
+            int size = sizes[run % sizes.length];
+            service.startRound(20L + run, "TIMELINE", null, act);
             JSONObject reveal = service.timelineReveal(20L + run);
             JSONArray ordered = reveal.getJSONArray("items");
-            assertThat(ordered.length()).isEqualTo(8);
+            assertThat(ordered.length()).as("atto %d", act).isEqualTo(size);
             int previous = Integer.MIN_VALUE;
             for (int index = 0; index < ordered.length(); index++) {
                 int year = ordered.getJSONObject(index).getInt("year");
@@ -98,22 +112,23 @@ class TimelineRoundTest {
     }
 
     @Test
-    void laTabellaDeiPostiGiustiVaDaQuattrocentoAMenoDuecento() {
+    void leTreTabelleSeguonoLaDimensioneDelMazzo() {
+        assertThat(PartyGameService.timelinePoints(4)).containsExactly(-200, -100, 0, 100, 200);
+        assertThat(PartyGameService.timelinePoints(6)).containsExactly(-200, -100, -50, 0, 100, 200, 300);
+        assertThat(PartyGameService.timelinePoints(8)).containsExactly(-200, -200, -100, -50, 0, 100, 200, 300, 400);
+
+        assertThat(PartyGameService.timelineScore(4, 4)).isEqualTo(200);
+        assertThat(PartyGameService.timelineScore(0, 4)).isEqualTo(-200);
+        assertThat(PartyGameService.timelineScore(6, 6)).isEqualTo(300);
+        assertThat(PartyGameService.timelineScore(0, 6)).isEqualTo(-200);
         assertThat(PartyGameService.timelineScore(8, 8)).isEqualTo(400);
-        assertThat(PartyGameService.timelineScore(7, 8)).isEqualTo(300);
-        assertThat(PartyGameService.timelineScore(6, 8)).isEqualTo(200);
-        assertThat(PartyGameService.timelineScore(5, 8)).isEqualTo(100);
-        assertThat(PartyGameService.timelineScore(4, 8)).isZero();
-        assertThat(PartyGameService.timelineScore(3, 8)).isEqualTo(-50);
-        assertThat(PartyGameService.timelineScore(2, 8)).isEqualTo(-100);
         assertThat(PartyGameService.timelineScore(1, 8)).isEqualTo(-200);
-        assertThat(PartyGameService.timelineScore(0, 8)).isEqualTo(-200);
     }
 
     @Test
     void unOrdinePerfettoPagaQuattrocento() {
         PartyGameService service = service();
-        JSONObject payload = new JSONObject(service.startRound(30L, "TIMELINE", null, 1));
+        JSONObject payload = new JSONObject(service.startRound(30L, "TIMELINE", null, 5));
         String roundId = payload.getString("roundId");
         JSONObject reveal = service.timelineReveal(30L);
         JSONArray ordered = reveal.getJSONArray("items");
@@ -143,5 +158,34 @@ class TimelineRoundTest {
 
         assertThat(decision.submission().correctPairs()).isEqualTo(8);
         assertThat(decision.submission().score()).isEqualTo(400);
+    }
+
+    @Test
+    void unOrdinePerfettoDaQuattroPagaDuecento() {
+        PartyGameService service = service();
+        JSONObject payload = new JSONObject(service.startRound(31L, "TIMELINE", null, 2));
+        String roundId = payload.getString("roundId");
+        JSONObject reveal = service.timelineReveal(31L);
+        JSONArray ordered = reveal.getJSONArray("items");
+        JSONArray items = payload.getJSONArray("items");
+
+        java.util.Map<Integer, String> labels = new java.util.HashMap<>();
+        java.util.List<Integer> perfect = new java.util.ArrayList<>();
+        for (int index = 0; index < items.length(); index++) {
+            labels.put(items.getJSONObject(index).getInt("id"), items.getJSONObject(index).getString("label"));
+            perfect.add(items.getJSONObject(index).getInt("id"));
+        }
+        perfect.sort(java.util.Comparator.comparingInt(id -> {
+            for (int index = 0; index < ordered.length(); index++) {
+                if (ordered.getJSONObject(index).getString("label").equals(labels.get(id))) return index;
+            }
+            return 0;
+        }));
+
+        PartyGameService.TimelineDecision decision = service
+                .submitTimelineDecision(31L, roundId, "Anna", perfect)
+                .orElseThrow();
+        assertThat(decision.submission().correctPairs()).isEqualTo(4);
+        assertThat(decision.submission().score()).isEqualTo(200);
     }
 }

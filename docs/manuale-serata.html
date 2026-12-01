@@ -214,7 +214,7 @@
   <div class="cover-changes">
     <h3>COSA CAMBIA IN QUESTA VERSIONE</h3>
     <ul>
-      <li><b>Versione 3.2.0</b>: dodici fiches da 50 nell'Azzardo; formati allineati al codice (Quiz 4×15 s, Indovina chi 4×45 s, Musica 4 round ×5 manche); Timeline senza carte ripetute, audit banche e test di avvio.</li>
+      <li><b>Versione 3.2.0</b>: dodici fiches da 50 nell'Azzardo; formati allineati al codice (Quiz 4×15 s, Indovina chi 4×45 s, Musica 4 round ×5 manche); Timeline senza carte ripetute (4/6/8 eventi negli atti 2/4/5), audit banche e test di avvio.</li>
       <li><b>Nome</b>: ora è <b>quizzOne</b> su TV, telefono, regia, demo e documenti.</li>
       <li><b>Scaletta</b>: Tennis 3 round, Time Buzzer 2; l’atto 1 apre con Musica, l’atto 5 con Tennis; Biglie ai round 11, 22, 28 e 38.</li>
       <li><b>Classifiche</b>: flash dal peggiore al migliore dopo i round 4/12/20/28/36, dettagliata da almeno 30 secondi e delta di posizione.</li>
@@ -345,9 +345,9 @@
         <td><span class="round">01</span><span class="game">MUSICA</span></td>
         <td><span class="round">02</span><span class="game">QUIZ</span></td>
         <td><span class="round">03</span><span class="game">RUOTA</span></td>
-        <td><span class="round">04</span><span class="game">TIME BUZZER</span></td>
+        <td><span class="round">04</span><span class="game">TENNIS BATTLE</span></td>
         <td><span class="round">05</span><span class="game">INDOVINA CHI</span></td>
-        <td><span class="round">06</span><span class="game">TIMELINE</span></td>
+        <td><span class="round">06</span><span class="game">QUIZ</span></td>
         <td><span class="round">07</span><span class="game">SPEED RUSH</span></td>
         <td><span class="round">08</span><span class="game">ULTIMA SPIAGGIA</span></td>
         <td><span class="bonus">KARAOKE</span></td>
@@ -390,10 +390,10 @@
       </tr>
       <tr>
         <td><span class="act">05</span><span class="round">33–40</span></td>
-        <td><span class="round">33</span><span class="game">QUIZ</span></td>
+        <td><span class="round">33</span><span class="game">TIMELINE</span></td>
         <td><span class="round">34</span><span class="game">BOMBA</span></td>
         <td><span class="round">35</span><span class="game">MUSICA</span></td>
-        <td><span class="round">36</span><span class="game">TENNIS BATTLE</span></td>
+        <td><span class="round">36</span><span class="game">TIME BUZZER</span></td>
         <td><span class="round">37</span><span class="game">INDOVINA CHI</span></td>
         <td><span class="round">38</span><span class="game">BIGLIE</span></td>
         <td><span class="round">39</span><span class="game">ULTIMA SPIAGGIA</span></td>
@@ -500,21 +500,18 @@
       <div class="where"><b>TV</b> eventi da ordinare · <b>TEL</b> trascina / invia · <b>SERVER</b> valuta la posizione</div>
       <div class="split">
         <div>
-          <p><b>Otto carte a ogni round</b> da mettere in ordine cronologico. <b>Non si contano le coppie: conta se ogni evento è nella posizione esatta.</b> Se un evento è al posto giusto vale 1; se è spostato vale 0, anche se è vicino.</p>
+          <p><b>Quattro carte all'atto 2, sei al 4, otto al 5</b> da mettere in ordine cronologico. <b>Non si contano le coppie: conta se ogni evento è nella posizione esatta.</b> Se un evento è al posto giusto vale 1; se è spostato vale 0, anche se è vicino.</p>
           <p><b>Categorie.</b> La TV sorteggia solo tra le categorie abilitate alla Timeline.</p>
-          <p>Punti per <b>posti giusti</b> su otto: la tabella a destra riporta la scala completa. Nessuna risposta vale <b>0</b>; massimo <b>+400</b>, minimo <b>−200</b>.</p>
+          <p>Punti per <b>posti giusti</b>: la tabella a destra riporta le tre scale. Nessuna risposta vale <b>0</b>; massimo <b>+200 / +300 / +400</b>, minimo <b>−200</b>.</p>
         </div>
         <div>
           <table class="mini-table">
-            <tr><th>Posti giusti</th><th>Punti</th></tr>
-            <tr><td>8</td><td>+400</td></tr>
-            <tr><td>7</td><td>+300</td></tr>
-            <tr><td>6</td><td>+200</td></tr>
-            <tr><td>5</td><td>+100</td></tr>
-            <tr><td>4</td><td>0</td></tr>
-            <tr><td>3 / 2 / 1 o 0</td><td>−50 / −100 / −200</td></tr>
+            <tr><th>Formato</th><th>Scala completa</th></tr>
+            <tr><td>4 eventi</td><td>4 +200 · 3 +100 · 2 0 · 1 −100 · 0 −200</td></tr>
+            <tr><td>6 eventi</td><td>6 +300 · 5 +200 · 4 +100 · 3 0 · 2 −50 · 1 −100 · 0 −200</td></tr>
+            <tr><td>8 eventi</td><td>8 +400 · 7 +300 · 6 +200 · 5 +100 · 4 0 · 3 −50 · 2 −100 · 1 o 0 −200</td></tr>
           </table>
-          <div class="example"><b>Esempio.</b> Otto carte, cinque nel posto giusto: <b>+100</b>. Conta la posizione esatta, non l'errore vicino.</div>
+          <div class="example"><b>Esempio.</b> Otto carte, cinque nel posto giusto: <b>+100</b>. Con quattro carte e due nel posto giusto: <b>0</b>. Conta la posizione esatta, non l'errore vicino.</div>
         </div>
       </div>
     </article>
@@ -705,7 +702,7 @@
       <tr><td>QUIZ</td><td>4 manche; fino a 1000 per round</td><td>−quota × tempo rimasto (fino a −1000)</td><td>4 manche da 15 s; pesi 1/2/3, l'ultima prende il resto; respiro 4,5 s.</td></tr>
       <tr><td>INDOVINA CHI</td><td>4 manche; ±500 per manche × tempo rimasto</td><td>Lo stesso valore in negativo</td><td>45 s per manche, una per ambito; totale round ±2.000.</td></tr>
       <tr><td>MUSICA</td><td>+200 al 1° ascolto, +100 al 2°</td><td>0 al 1° ascolto; −50 al 2°</td><td>4 round da 5 brani sullo stesso tema; ascolti 4 s + 12 s; massimo +4.000.</td></tr>
-      <tr><td>TIMELINE</td><td>8 posti giusti +400; 7 +300; 6 +200; 5 +100</td><td>4 → 0; 3 −50; 2 −100; 1 o 0 −200</td><td>Otto carte a ogni round.</td></tr>
+      <tr><td>TIMELINE</td><td>4 eventi: 4 posti +200 · 6 eventi: 6 posti +300 · 8 eventi: 8 posti +400</td><td>4 eventi: 0 posti −200 · 6 eventi: 0 posti −200 · 8 eventi: 0 posti −200</td><td>4 all'atto 2, 6 al 4, 8 al 5.</td></tr>
       <tr><td>RUOTA</td><td>±500 per manche × secondi rimasti / 35</td><td>Lo stesso valore in negativo</td><td>2 manche da 35 s, un proverbio ciascuna; totale round ±1.000.</td></tr>
       <tr><td>TIME BUZZER</td><td>+300 al primo; zero a metà se N dispari</td><td>−200 all'ultimo</td><td>Nessuna eliminazione; +600 se il bersaglio è centrato entro 50 ms.</td></tr>
       <tr><td>BOMBA</td><td>Nessun punto: solo malus</td><td>−round10(500 × bombe rimaste / iniziali); anche sotto zero</td><td>Tabellone a turni; 30 s di lettura + 20 s per turno; se restano solo bombe si disinnesca, 0.</td></tr>

@@ -51,24 +51,24 @@ Nessuna.
 
 ## Timeline
 
-Eventi: **222** (servono almeno 24 per tre round da 8).
+Eventi: **222** (servono almeno 18 per i tre round da 4, 6 e 8).
 
 | Categoria | Eventi | Round coperti |
 | --- | --- | --- |
-| Anime e manga | 16 | 2 |
-| Arte e Architettura | 15 | 1.9 |
-| Cibo e Gastronomia | 16 | 2 |
-| Cinema, Serie TV | 16 | 2 |
-| Gaming e Tecnologia | 16 | 2 |
-| Geografia e Viaggi | 16 | 2 |
-| Lingua e Letteratura | 15 | 1.9 |
-| Motori | 16 | 2 |
-| Musica | 16 | 2 |
-| Politica e Attualità | 16 | 2 |
-| Scienza e Spazio | 16 | 2 |
-| Sport | 16 | 2 |
-| Storia | 16 | 2 |
-| TV e Spettacolo | 16 | 2 |
+| Anime e manga | 16 | 2.7 |
+| Arte e Architettura | 15 | 2.5 |
+| Cibo e Gastronomia | 16 | 2.7 |
+| Cinema, Serie TV | 16 | 2.7 |
+| Gaming e Tecnologia | 16 | 2.7 |
+| Geografia e Viaggi | 16 | 2.7 |
+| Lingua e Letteratura | 15 | 2.5 |
+| Motori | 16 | 2.7 |
+| Musica | 16 | 2.7 |
+| Politica e Attualità | 16 | 2.7 |
+| Scienza e Spazio | 16 | 2.7 |
+| Sport | 16 | 2.7 |
+| Storia | 16 | 2.7 |
+| TV e Spettacolo | 16 | 2.7 |
 
 | Difficoltà | Eventi |
 | --- | --- |

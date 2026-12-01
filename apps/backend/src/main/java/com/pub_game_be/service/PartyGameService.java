@@ -53,9 +53,9 @@ public class PartyGameService {
     private record TimelineRound(String token, List<TimelineEvent> ordered, Map<Integer, Integer> ranks) {
     }
 
-    /** Ogni round Timeline ha sempre otto eventi, finale compresa. */
+    /** Mazzo di riserva per gli atti senza Timeline (o per le vecchie chiamate). */
     private static final int TIMELINE_CARDS = 8;
-    /** Mix del round: due facili, quattro medi, due difficili. */
+    /** Mix del round: un quarto facili, metà medi, un quarto difficili. */
     private static final int[] TIMELINE_EASY = { 1, 2 };
     private static final int[] TIMELINE_MEDIUM = { 3 };
     private static final int[] TIMELINE_HARD = { 4, 5 };
@@ -100,7 +100,7 @@ public class PartyGameService {
 
     public String startRound(long gameId, String type, String category, int act) {
         return switch (type.toUpperCase(Locale.ROOT)) {
-            case "TIMELINE" -> startTimeline(gameId, category);
+            case "TIMELINE" -> startTimeline(gameId, category, act);
             case "TIME_BUZZER" -> configPayload("TIME_BUZZER", 45, act);
             case "BOMBA" -> configPayload("BOMBA", 90, act);
             case "SPEED_RUSH" -> configPayload("SPEED_RUSH", 90, act);
@@ -115,9 +115,9 @@ public class PartyGameService {
 
     // ---------------------------------------------------------------- Timeline
 
-    private String startTimeline(long gameId, String category) {
-        int size = TIMELINE_CARDS;
-        List<TimelineEvent> pool = timelinePool(category);
+    private String startTimeline(long gameId, String category, int act) {
+        int size = timelineCardsForAct(act);
+        List<TimelineEvent> pool = timelinePool(category, size);
 
         // Anti-ripetizione: prima le carte mai uscite in questa partita. Se la
         // categoria scelta è esaurita, il round si completa con le altre
@@ -174,9 +174,7 @@ public class PartyGameService {
         payload.put("question", "Metti le carte in ordine, dalla più antica alla più recente");
         payload.put("items", cards);
         payload.put("count", ordered.size());
-        payload.put("explain", "Conta la posizione: ogni carta nel posto giusto vale un punto. "
-                + "Otto posti giusti valgono 400 punti, sette 300, sei 200, cinque 100, quattro zero, "
-                + "tre −50, due −100, uno o nessuno −200.");
+        payload.put("explain", timelineExplain(ordered.size()));
         if (repeatedContent) {
             payload.put("poolWarning", "Pool Timeline esaurito: alcune carte sono già uscite in questa partita.");
         }
@@ -187,13 +185,13 @@ public class PartyGameService {
         return payload.toString();
     }
 
-    /** Carte della categoria richiesta, o banca intera se non bastano. */
-    private List<TimelineEvent> timelinePool(String category) {
+    /** Carte della categoria richiesta, o banca intera se non bastano per questo formato. */
+    private List<TimelineEvent> timelinePool(String category, int size) {
         List<TimelineEvent> byCategory = events.stream()
                 .filter(event -> category != null && !category.isBlank()
                         && event.category().equalsIgnoreCase(category))
                 .toList();
-        return byCategory.size() >= TIMELINE_CARDS ? new ArrayList<>(byCategory) : new ArrayList<>(events);
+        return byCategory.size() >= size ? new ArrayList<>(byCategory) : new ArrayList<>(events);
     }
 
     private String timelineKey(TimelineEvent event) {
@@ -201,22 +199,24 @@ public class PartyGameService {
     }
 
     /**
-     * Sceglie il round: due facili, quattro medi, due difficili, con eventi a
-     * almeno tre anni di distanza e categorie diverse. Se la categoria scelta
-     * non basta, il resto arriva dalle altre: meglio un round misto che uno
-     * senza il mix dichiarato. Solo alla fine si rilassano i vincoli, così il
-     * round resta comunque di otto carte.
+     * Sceglie il round: un quarto facili, metà medi, un quarto difficili, con
+     * eventi ad almeno tre anni di distanza e categorie diverse. Se la categoria
+     * scelta non basta, il resto arriva dalle altre: meglio un round misto che
+     * uno senza il mix dichiarato. Solo alla fine si rilassano i vincoli, così
+     * il round resta comunque della dimensione dell'atto.
      */
     private List<TimelineEvent> sampleTimeline(List<TimelineEvent> pool, int count, String category) {
         List<TimelineEvent> source = new ArrayList<>(pool);
         Collections.shuffle(source, random);
 
         List<TimelineEvent> picked = new ArrayList<>();
-        int[][] bands = {
-                TIMELINE_EASY, TIMELINE_EASY,
-                TIMELINE_MEDIUM, TIMELINE_MEDIUM, TIMELINE_MEDIUM, TIMELINE_MEDIUM,
-                TIMELINE_HARD, TIMELINE_HARD,
-        };
+        int easy = Math.max(1, Math.round(count * 0.25f));
+        int hard = Math.max(1, Math.round(count * 0.25f));
+        int medium = Math.max(1, count - easy - hard);
+        List<int[]> bands = new ArrayList<>();
+        for (int index = 0; index < easy; index++) bands.add(TIMELINE_EASY);
+        for (int index = 0; index < medium; index++) bands.add(TIMELINE_MEDIUM);
+        for (int index = 0; index < hard; index++) bands.add(TIMELINE_HARD);
 
         for (int[] band : bands) {
             if (picked.size() >= count) break;
@@ -408,21 +408,54 @@ public class PartyGameService {
         return result;
     }
 
+    /** Quante carte ha la Timeline nell'atto: 4 all'atto 2, 6 al 4, 8 al 5. */
+    static int timelineCardsForAct(int act) {
+        return switch (act) {
+            case 2 -> 4;
+            case 4 -> 6;
+            case 5 -> 8;
+            default -> TIMELINE_CARDS;
+        };
+    }
+
+    /** Tabella dei punti per dimensione del mazzo. */
+    static int[] timelinePoints(int size) {
+        return switch (size) {
+            case 4 -> new int[] { -200, -100, 0, 100, 200 };
+            case 6 -> new int[] { -200, -100, -50, 0, 100, 200, 300 };
+            default -> new int[] { -200, -200, -100, -50, 0, 100, 200, 300, 400 };
+        };
+    }
+
     /**
-     * Punti della Timeline, per posti giusti su otto carte: 8→400, 7→300,
-     * 6→200, 5→100, 4→0, 3→−50, 2→−100, 1 o 0→−200. Con un mazzo ridotto la
-     * tabella resta quella, rapportata agli otto posti dichiarati.
+     * Punti della Timeline, per posti giusti: 4 eventi vanno da −200 a +200,
+     * 6 da −200 a +300, 8 da −200 a +400. Un mazzo fuori misura (banca in
+     * emergenza) usa la scala degli otto posti, senza uscire dagli estremi.
      */
     static int timelineScore(int correctPairs, int size) {
-        int[] table = { -200, -200, -100, -50, 0, 100, 200, 300, 400 };
-        int index = Math.max(0, Math.min(8, correctPairs));
-        if (size == 8) {
+        int[] table = timelinePoints(size);
+        int index = Math.max(0, Math.min(table.length - 1, correctPairs));
+        if (size == 4 || size == 6 || size == 8) {
             return table[index];
         }
-        // Mazzo più corto (banca in emergenza): si usano i valori proporzionali
-        // agli otto posti, senza mai uscire da +400 / −200.
         int scaled = (int) Math.round(index * 8.0 / Math.max(1, size));
         return table[Math.max(0, Math.min(8, scaled))];
+    }
+
+    /** Spiegazione del reveal, costruita dalla stessa tabella dei punti. */
+    static String timelineExplain(int size) {
+        int[] table = timelinePoints(size);
+        StringBuilder rows = new StringBuilder();
+        for (int index = 0; index < table.length; index++) {
+            if (index > 0) rows.append("; ");
+            rows.append(index).append(" posti ").append(signedPoints(table[index]));
+        }
+        return "Conta la posizione: ogni carta nel posto giusto vale un punto. " + rows + ".";
+    }
+
+    private static String signedPoints(int points) {
+        if (points == 0) return "0";
+        return points > 0 ? "+" + points : "−" + Math.abs(points);
     }
 
     public void forget(long gameId) {

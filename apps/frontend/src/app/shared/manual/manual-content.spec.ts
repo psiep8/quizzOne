@@ -46,6 +46,20 @@ describe('manual content', () => {
     expect(text).toContain('4+4+4');
   });
 
+  it('spiega i tre formati della Timeline [N-23]', () => {
+    const entry = MANUAL_GAMES.find((item) => item.key === 'TIMELINE');
+    expect(entry).toBeDefined();
+    const text = [entry!.summary, entry!.objective, ...entry!.phone, entry!.tip, entry!.scoring.note].join(' ');
+
+    expect(text).toContain('4 eventi');
+    expect(text).toContain('6 eventi');
+    expect(text).toContain('8 eventi');
+    expect(text).toContain('+200');
+    expect(text).toContain('+300');
+    expect(text).toContain('+400');
+    expect(text).toContain('−200');
+  });
+
   it('writes the real numbers in the generated general sections', () => {
     const lines = MANUAL_SECTIONS.flatMap((section) => section.lines).join(' ');
 

@@ -21,7 +21,7 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 |---|---|---:|---:|---:|---:|---|
 | **Quiz** | 4 manches da 15 s | **+1000** | **−1000** | **+1000** | **−1000** | server (`QuizService`) |
 | **Musica** | 4 round da 5 manche, un tema per round | **+1000** | **−250** | **+1000** | **−250** | TV (`musicPointsFor`) |
-| **Timeline** | 8 eventi | +400 | −200 | +400 | −200 | server/TV (`TIMELINE_POSITION_POINTS`) |
+| **Timeline** | 4 eventi all'atto 2, 6 al 4, 8 al 5 | +400 | −200 | +400 | −200 | server/TV (`TIMELINE_POSITION_POINTS_BY_SIZE`) |
 | **Time Buzzer** | 3 manches, 2 occorrenze in serata | +1800 | −600 | +1800 | −600 | TV (`rankPoints` + perfetto) |
 | **Speed Rush** | 1 gara | +800 | −400 | +800 | −400 | server (`SpeedRushService`) |
 | **Tennis** | 1 partita per round; 3 round in serata | +500 | 0 | +500 | 0 | TV (`TENNIS_WIN`) |
@@ -167,8 +167,10 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
    manca, 0 al primo ascolto), quindi la forbice reale tra chi riconosce e chi
    non riconosce è 5000 punti.
 6. **Tennis: +500 / 0 per round.** Nessun rischio: 500 punti secchi a partita, fino a +1500 nei tre round, senza alcun malus. Asimmetrico rispetto a Biglie e Time Buzzer.
-7. **Timeline: +400 / −200.** L'escursione più piccola (600) per il gioco con più
-   passaggi (ordinare 8 eventi): sottopesata rispetto agli altri.
+7. **Timeline: da +200 a +400, minimo −200.** L'escursione cresce col formato:
+   400 con 4 eventi, 500 con 6, 600 con 8. La versione a otto eventi resta la
+   più pesante, ma il minimo non cambia e il round da quattro eventi è quello
+   che pesa meno della serata.
 8. **Bonus: 300–600.** Un bonus intero vale meno di un round di Musica (1000) o di
    Speed Rush; è una scelta voluta (solo positivi), ma muove poco la classifica.
 9. **Arena: estremi non limitati.** +10/−10 per risposta più il piazzamento:

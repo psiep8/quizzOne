@@ -53,8 +53,12 @@ const ULTIMA_SPIAGGIA_BANDS = ['facile', 'medio-facile', 'media', 'medio-diffici
 const ULTIMA_SPIAGGIA_MIN_PER_LEVEL = 3;
 /** Sotto questa differenza due eventi Timeline sono troppo vicini per un round. */
 const TIMELINE_MIN_YEAR_GAP = 3;
-const TIMELINE_CARDS_PER_ROUND = 8;
-const TIMELINE_ROUNDS = 3;
+// Tre round con 4, 6 e 8 eventi: la serata ne consuma 18.
+const TIMELINE_CARDS_BY_ROUND = [4, 6, 8];
+const TIMELINE_CARDS_TOTAL = TIMELINE_CARDS_BY_ROUND.reduce((sum, cards) => sum + cards, 0);
+const TIMELINE_ROUNDS = TIMELINE_CARDS_BY_ROUND.length;
+// Media arrotondata usata solo per la copertura indicativa di una categoria.
+const TIMELINE_CARDS_PER_ROUND = TIMELINE_CARDS_TOTAL / TIMELINE_ROUNDS;
 
 function readJson(name) {
   return JSON.parse(readFileSync(join(questionsDir, name), 'utf8'));
@@ -292,7 +296,7 @@ function auditTimeline(bank) {
     }
   }
 
-  const perRoundNeeded = TIMELINE_CARDS_PER_ROUND * TIMELINE_ROUNDS;
+  const perRoundNeeded = TIMELINE_CARDS_TOTAL;
   const coverage = sortedEntries(byCategory).map(([category, total]) => ({
     category,
     total,
@@ -982,7 +986,7 @@ function renderMarkdown(report) {
   lines.push('');
   lines.push('## Timeline');
   lines.push('');
-  lines.push(`Eventi: **${report.timeline.total}** (servono almeno ${report.timeline.perRoundNeeded} per tre round da ${TIMELINE_CARDS_PER_ROUND}).`);
+  lines.push(`Eventi: **${report.timeline.total}** (servono almeno ${report.timeline.perRoundNeeded} per i tre round da ${TIMELINE_CARDS_BY_ROUND.join(', ')}).`);
   lines.push('');
   lines.push(table(['Categoria', 'Eventi', 'Round coperti'], report.timeline.coverage.map((row) => [row.category, row.total, row.rounds])));
   lines.push('');

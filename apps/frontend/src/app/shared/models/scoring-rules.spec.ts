@@ -21,6 +21,9 @@ import {
   SPEED_RUSH_LAST,
   TENNIS_WIN,
   TIMELINE_POSITION_POINTS,
+  TIMELINE_POSITION_POINTS_BY_SIZE,
+  timelinePointsFor,
+  timelinePointsText,
   TIME_BUZZER_FIRST,
   TIME_BUZZER_LAST,
   TIME_BUZZER_PERFECT,
@@ -69,9 +72,20 @@ describe('regole dei punteggi', () => {
     expect(SCORING_RULES.ULTIMA_SPIAGGIA.note).toContain('più basso rimasto');
   });
 
-  it('Timeline: da +400 a −200 con otto posti giusti', () => {
+  it('Timeline: 4, 6 e 8 posti hanno ognuno la sua tabella', () => {
+    expect([...TIMELINE_POSITION_POINTS_BY_SIZE[4]]).toEqual([-200, -100, 0, 100, 200]);
+    expect([...TIMELINE_POSITION_POINTS_BY_SIZE[6]]).toEqual([-200, -100, -50, 0, 100, 200, 300]);
+    expect([...TIMELINE_POSITION_POINTS_BY_SIZE[8]]).toEqual([-200, -200, -100, -50, 0, 100, 200, 300, 400]);
     expect([...TIMELINE_POSITION_POINTS]).toEqual([-200, -200, -100, -50, 0, 100, 200, 300, 400]);
-    expect(SCORING_RULES.TIMELINE.note).toContain('400');
+    expect(timelinePointsFor(4, 4)).toBe(200);
+    expect(timelinePointsFor(6, 6)).toBe(300);
+    expect(timelinePointsFor(8, 8)).toBe(400);
+    expect(timelinePointsFor(0, 4)).toBe(-200);
+    expect(timelinePointsText(4)).toContain('4 → +200');
+    expect(SCORING_RULES.TIMELINE.note).toContain('atto 2');
+    expect(SCORING_RULES.TIMELINE.note).toContain('atto 4');
+    expect(SCORING_RULES.TIMELINE.note).toContain('atto 5');
+    expect(SCORING_RULES.TIMELINE.note).toContain('+400');
     expect(SCORING_RULES.TIMELINE.note).toContain('−200');
   });
 

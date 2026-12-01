@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { formatPoints } from '../../../shared/models/points-format';
+import { signedPoints, timelinePositionPoints } from '../../../shared/models/scoring-rules';
 
 /**
  * TV della Timeline. Al reveal mostra l'asse degli anni e spiega il punteggio:
@@ -53,7 +54,7 @@ import { formatPoints } from '../../../shared/models/points-format';
 
         <div class="tl-explain">
           <span>Posizioni esatte</span>
-          <span>Otto posti giusti = 400 · sette 300 · sei 200 · cinque 100 · quattro 0 · tre −50 · due −100 · uno o zero −200</span>
+          <span>{{ pointsLine() }}</span>
         </div>
 
         <div class="tl-results">
@@ -113,5 +114,11 @@ export class Timeline {
 
   totalPairs(): number {
     return Number(this.displayData?.count) || 0;
+  }
+
+  pointsLine(): string {
+    return timelinePositionPoints(this.totalPairs())
+      .map((points, index) => `${index} posti ${signedPoints(points)}`)
+      .join(' · ');
   }
 }

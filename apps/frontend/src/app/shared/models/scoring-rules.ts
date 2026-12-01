@@ -54,10 +54,34 @@ export const IMAGE_BLUR_MANCHE_CATEGORIES = [
   'Sport, Motori',
 ] as const;
 
-/** Timeline: indice = posti giusti su otto. */
-export const TIMELINE_POSITION_POINTS = [
-  -200, -200, -100, -50, 0, 100, 200, 300, 400,
-] as const;
+/** Timeline: una tabella per ogni formato della serata. */
+export const TIMELINE_POSITION_POINTS_BY_SIZE = {
+  4: [-200, -100, 0, 100, 200],
+  6: [-200, -100, -50, 0, 100, 200, 300],
+  8: [-200, -200, -100, -50, 0, 100, 200, 300, 400],
+} as const;
+
+/** Formato storico a otto posti: resta il riferimento per manuale e vecchi test. */
+export const TIMELINE_POSITION_POINTS = TIMELINE_POSITION_POINTS_BY_SIZE[8];
+
+/** Tabella dei punti per il numero di carte del round. */
+export function timelinePositionPoints(size: number): readonly number[] {
+  return TIMELINE_POSITION_POINTS_BY_SIZE[size as keyof typeof TIMELINE_POSITION_POINTS_BY_SIZE]
+    ?? TIMELINE_POSITION_POINTS_BY_SIZE[8];
+}
+
+/** Punti per posti giusti su un mazzo di `size` carte. */
+export function timelinePointsFor(correctPairs: number, size: number): number {
+  const table = timelinePositionPoints(size);
+  return table[Math.max(0, Math.min(table.length - 1, Math.round(correctPairs)))];
+}
+
+/** Tabella leggibile: `0 → −200 · 1 → −100 · …`. */
+export function timelinePointsText(size: number): string {
+  return timelinePositionPoints(size)
+    .map((points, index) => `${index} → ${signedPoints(points)}`)
+    .join(' · ');
+}
 
 export const TIME_BUZZER_FIRST = 300;
 export const TIME_BUZZER_LAST = -200;
@@ -122,10 +146,10 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     note: 'Due manche da 35 secondi, un proverbio ciascuna: le lettere si aprono nel tempo con estrazione guidata, vocale e lettera ripetuta entro le prime tre. Chi prenota prima rischia meno. Il round va da −1000 a +1000.',
   },
   TIMELINE: {
-    correct: `${signedPoints(TIMELINE_POSITION_POINTS[8])} con 8 posti giusti`,
-    wrong: `${signedPoints(TIMELINE_POSITION_POINTS[1])} con 1 o 0 posti giusti`,
+    correct: `${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[4][4])} con 4 posti su 4, ${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[6][6])} con 6 su 6, ${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[8][8])} con 8 su 8`,
+    wrong: `${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[8][1])} con 1 o 0 posti giusti`,
     missed: '0 (nessun malus)',
-    note: `Otto eventi da ordinare ogni round: 8 posti giusti ${signedPoints(TIMELINE_POSITION_POINTS[8])}, 7 → ${signedPoints(TIMELINE_POSITION_POINTS[7])}, 6 → ${signedPoints(TIMELINE_POSITION_POINTS[6])}, 5 → ${signedPoints(TIMELINE_POSITION_POINTS[5])}, 4 → 0, 3 → ${signedPoints(TIMELINE_POSITION_POINTS[3])}, 2 → ${signedPoints(TIMELINE_POSITION_POINTS[2])}, 1 o 0 → ${signedPoints(TIMELINE_POSITION_POINTS[1])}.`,
+    note: `Quattro eventi all'atto 2, sei all'atto 4, otto all'atto 5. 4 posti: ${timelinePointsText(4)}. 6 posti: ${timelinePointsText(6)}. 8 posti: ${timelinePointsText(8)}.`,
   },
   TIME_BUZZER: {
     correct: `${signedPoints(TIME_BUZZER_FIRST)} al primo di manche, ${signedPoints(TIME_BUZZER_PERFECT)} col tempo perfetto`,

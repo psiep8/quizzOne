@@ -192,7 +192,7 @@ const rows = [];
   });
 }
 
-// Timeline: 5 eventi per round.
+// Timeline: 4 eventi all'atto 2, 6 al 4, 8 al 5 (18 in serata).
 {
   const rounds = SIM.TIMELINE ?? 0;
   rows.push({
@@ -200,9 +200,9 @@ const rows = [];
     pool: 222,
     bands: '222 eventi',
     rounds,
-    drawn: rounds * 5,
+    drawn: rounds * 6,
     repeats: 0,
-    note: 'storico attivo',
+    note: '4/6/8 eventi per round, storico attivo',
   });
 }
 

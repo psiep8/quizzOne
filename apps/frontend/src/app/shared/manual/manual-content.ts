@@ -20,7 +20,8 @@ import {
   SPEED_RUSH_FIRST,
   SPEED_RUSH_LAST,
   TENNIS_WIN,
-  TIMELINE_POSITION_POINTS,
+  TIMELINE_POSITION_POINTS_BY_SIZE,
+  signedPoints,
   TIME_BUZZER_LAST,
   TIME_BUZZER_PERFECT,
   TIME_BUZZER_PERFECT_MS,
@@ -133,14 +134,14 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   TIMELINE: {
     name: 'TIMELINE',
     icon: '🕰️',
-    summary: 'Otto date da ordinare dal passato al presente, tutti sulla stessa scala.',
+    summary: 'Quattro, sei o otto date da ordinare dal passato al presente, tutti sulla stessa scala.',
     objective: 'Ordinare le carte in TV dal più antico al più recente; l’ordine iniziale è già una risposta valida.',
     phone: [
       'Trascina le carte per correggere l’ordine.',
       'L’ordine viene inviato da solo: puoi sistemarlo fino allo scadere.',
       'La soluzione e i punti arrivano al reveal.',
     ],
-    tip: `Conta la posizione esatta: 8 posti giusti valgono ${TIMELINE_POSITION_POINTS[8]}, 4 valgono 0, con 1 o 0 si paga ${TIMELINE_POSITION_POINTS[1]}.`,
+    tip: `All'atto 2 ci sono 4 eventi (4 posti ${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[4][4])}), all'atto 4 ci sono 6 eventi, all'atto 5 ci sono 8 eventi (8 posti ${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[8][8])}). Conta la posizione esatta: con 0 posti si paga ${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[8][0])}.`,
   },
   TIME_BUZZER: {
     name: 'TIME BUZZER',

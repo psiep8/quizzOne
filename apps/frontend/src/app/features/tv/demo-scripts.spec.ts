@@ -56,6 +56,20 @@ describe('demo scripts', () => {
     expect(text).toContain('400');
   });
 
+  it('spiega i tre formati della Timeline [N-23]', () => {
+    const script = demoScriptFor('TIMELINE');
+    expect(script).not.toBeNull();
+    const text = [script!.ruleLine, ...script!.scenes.flatMap((scene) => scene.lines)].join(' ');
+
+    expect(text).toContain('4 eventi');
+    expect(text).toContain('6 eventi');
+    expect(text).toContain('8 eventi');
+    expect(text).toContain('+200');
+    expect(text).toContain('+300');
+    expect(text).toContain('+400');
+    expect(text).toContain('−200');
+  });
+
   it('has a real example scene in every game and bonus demo', () => {
     for (const script of Object.values(DEMO_SCRIPTS)) {
       if (script.kind === 'INTRO') continue;
