@@ -437,16 +437,14 @@ function auditCelebrities(media) {
 }
 
 /**
- * Celebrità a tre manche: ogni persona deve stare in uno dei tre ambiti e in un
+ * Celebrità a quattro manche: ogni persona deve stare in uno dei quattro ambiti e in un
  * sotto-ambito dello stesso ambito. Il file è versionato (media-it.json no),
  * così i conteggi si controllano anche in CI. I minimi della specifica
- * (60 / 50 / 70) sono un avviso, non un blocco: finché la banca è più piccola
+ * (60 per ambito) sono un avviso, non un blocco: finché la banca è più piccola
  * l'audit lo dice invece di far finta che le persone esistano.
  */
-// Requisito della serata con i più piccoli: almeno 120 celebrità del momento
-// (Musica più Sport/Cinema/TV/Spettacolo) e almeno 30 fra Storia, Arte,
-// Scienza e Letteratura. Le soglie sommano 190 persone.
-const CELEBRITA_MINIMI = { 1: 30, 2: 60, 3: 100 };
+// Requisito: almeno 60 persone per ciascuno dei quattro ambiti delle manche.
+const CELEBRITA_MINIMI = { 1: 60, 2: 60, 3: 60, 4: 60 };
 
 function auditCelebritaAmbiti(ambitiFile, media) {
   const rows = Array.isArray(ambitiFile?.persone) ? ambitiFile.persone : [];
@@ -501,7 +499,7 @@ function auditCelebritaAmbiti(ambitiFile, media) {
     }
   }
 
-  const minimi = [1, 2, 3].map((ambito) => ({
+  const minimi = [1, 2, 3, 4].map((ambito) => ({
     ambito,
     nome: ambiti[String(ambito)]?.nome ?? `ambito ${ambito}`,
     presenti: byAmbito.get(ambito) ?? 0,
@@ -1039,7 +1037,7 @@ function renderMarkdown(report) {
     if (report.celebrities.missing.length > 40) lines.push('', `…e altre ${report.celebrities.missing.length - 40} righe.`);
   }
   lines.push('');
-  lines.push('### Celebrità per ambito (tre manche)');
+  lines.push('### Celebrità per ambito (quattro manche)');
   lines.push('');
   lines.push(`Persone classificate: **${report.celebritaAmbiti.total}**.`);
   lines.push('');

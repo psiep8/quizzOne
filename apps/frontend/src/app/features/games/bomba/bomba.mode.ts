@@ -5,6 +5,8 @@ import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-t
 const TURN_SECONDS = 20;
 /** Ogni squadra gioca un turno: il round dura quanto le squadre in tavola. */
 export const BOMBA_TURN_SECONDS = TURN_SECONDS;
+/** Lettura iniziale del tabellone; il backend usa `pubgame.bomba.reading-seconds` (default 30). */
+export const BOMBA_READING_SECONDS = 30;
 /** Malus della prima bomba: il server manda quello vero con l'evento. */
 const BOMB_PENALTY_FALLBACK = 500;
 /** Quanto resta acceso lo scoppio: il tempo di vederlo, non un minuto. */

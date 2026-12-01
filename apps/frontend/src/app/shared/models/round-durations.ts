@@ -4,7 +4,7 @@ import { GAME_TIMINGS } from './game-timings';
 import { QUIZ_ROUND_SECONDS } from '../../features/games/quiz/quiz.mode';
 import { MUSIC_ROUND_SECONDS } from '../../features/games/song/music.mode';
 import { TIME_BUZZER_ROUND_SECONDS } from '../../features/games/time-buzzer/time-buzzer.mode';
-import { BOMBA_TURN_SECONDS } from '../../features/games/bomba/bomba.mode';
+import { BOMBA_READING_SECONDS, BOMBA_TURN_SECONDS } from '../../features/games/bomba/bomba.mode';
 import { BIGLIE_ROUND_SECONDS } from '../../features/games/biglie/biglie.component';
 import { AZZARDO_ROUND_SECONDS } from '../../features/games/azzardo/azzardo.mode';
 import { SPEED_RUSH_ROUND_SECONDS } from '../../features/games/speed-rush/speed-rush.mode';
@@ -58,10 +58,13 @@ export const GAME_LABEL: Record<GameModeType, string> = {
 
 /**
  * Secondi di gioco di un round. La Bomba è l'unica che dipende dalla sala:
- * ogni squadra gioca il suo turno, quindi il round dura quanto le squadre.
+ * dopo la lettura iniziale ogni squadra gioca il suo turno, quindi il round
+ * dura quanto la lettura più i turni delle squadre.
  */
 export function roundSeconds(mode: GameModeType, teams: number): number {
-  if (mode === 'BOMBA') return Math.max(1, Math.round(teams)) * BOMBA_TURN_SECONDS;
+  if (mode === 'BOMBA') {
+    return BOMBA_READING_SECONDS + Math.max(1, Math.round(teams)) * BOMBA_TURN_SECONDS;
+  }
   return ROUND_SECONDS[mode as keyof typeof ROUND_SECONDS] ?? 0;
 }
 

@@ -233,23 +233,15 @@ Regola di riproduzione (solo TV; il telefono non suona sottofondi):
    d'atto abbassata di altri 6 dB mentre c'è la domanda.
 4. Il ducking sotto la voce resta com'è.
 
-### Musica: catene della manche (Web Audio, non file)
+### Musica: ascolti puliti
 
-Il brano di Musica è l'unico audio che si trasforma in tempo reale. La TV
-applica una catena diversa per manche, sempre con dry/wet e compressore per
-non far crollare il volume:
+Il brano di Musica non viene trasformato in tempo reale: ogni ascolto è il file
+originale, senza filtri, pitch shift o effetti. La difficoltà viene dalla
+durata, non dal suono: **4 secondi** al primo ascolto, poi la finestra di
+prenotazione, quindi **12 secondi** da zero al secondo ascolto e **8 secondi**
+di reveal pulito. Il volume resta stabile per tutta la manche.
 
-| Manche | Catena | Effetti |
-|---|---|---|
-| 1 | `HYBRID_MANCHE_1` | highpass 105 Hz, lowpass 4,6 kHz, presenza −3,5 dB, saturazione a nastro, delay modulato da wow 0,35 Hz e flutter 6,2 Hz, fruscio filtrato 2,6 kHz |
-| 2 | `HYBRID_MANCHE_2` | highpass 145 Hz, lowpass 5,2 kHz, ring modulation 32 Hz, pitch shifter granulare in `assets/audio/pitch-shift-worklet.js` (−3,5 semitoni), saturazione digitale, gate ritmico a ottavi intermittenti, tremolo 4,5 Hz |
-| 3 | pulita | highpass 200 Hz, lowpass 5,2 kHz, volume 0,75 |
-| 4 | reveal | brano senza filtri, 30 s con fade negli ultimi 5 |
-
-Regole: `playbackRate` resta **1** (l'intonazione non si cambia con la
-velocità), il brano non gira mai al contrario, il pitch shifter è l'unico
-punto che può mancare (se l'AudioWorklet non si carica la manche 2 continua
-senza e lo scrive in console).
+Regola: `playbackRate` resta **1** e il brano non gira mai al contrario.
 
 ### Base d'atto (5 file)
 

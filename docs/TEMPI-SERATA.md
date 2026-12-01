@@ -18,10 +18,10 @@ e fallisce se questo documento non combacia più.
 | Quiz | 1'26" | 4 manche da 15 s più 3 s di reveal e 4,5 s di respiro fra le manche |
 | Musica | 2'50" | 5 manche: 4 s + prenotazione 5 s + 12 s + prenotazione 5 s + reveal 8 s |
 | Indovina chi | 4'00" | 4 manche da 45 s più 15 s di reveal, un indizio ogni 15 s |
-| Ruota della fortuna | 1'15" | un timer per round |
+| Ruota della fortuna | 1'15" | 2 manche da 35 s, 5 s di respiro fra le due |
 | Timeline | 0'45" | un timer per round |
 | Time Buzzer | 1'45" | 3 manche: 5 s di slot, 20 s di bersaglio, 5 s di respiro, 5 s di countdown |
-| Bomba | 2'40" | 20 s per squadra, con 8 squadre: in sala cresce di 20 s per squadra |
+| Bomba | 3'10" | 30 s di lettura + 20 s per squadra, con 8 squadre: in sala cresce di 20 s per squadra |
 | Tennis Battle | 5'00" | le sfide si giocano in parallelo: conta il timer, non la somma |
 | Ultima spiaggia | 0'37" | 12 s per scegliere il livello, 20 s per rispondere, 5 s di reveal |
 | Azzardo | 5'36" | 8 manche da 30 s di puntata e 7 s di reveal, 5 s di lettura fra le manche, più 5 s di finale |
@@ -38,8 +38,8 @@ Con otto squadre in sala e con venti, per vedere quanto pesa la Bomba:
 | 1 | 14'08" | 14'08" |
 | 2 | 20'20" | 20'20" |
 | 3 | 19'19" | 19'19" |
-| 4 | 18'15" | 22'15" |
-| 5 | 21'34" | 25'34" |
+| 4 | 18'45" | 22'45" |
+| 5 | 22'04" | 26'04" |
 
 L'atto 1 apre con la Musica e chiude con l'Ultima spiaggia; l'atto 5 è il più
 lungo perché ha Tennis, Biglie, Arena e la seconda Bomba.
@@ -48,13 +48,13 @@ lungo perché ha Tennis, Biglie, Arena e la seconda Bomba.
 
 | Squadre | Quaranta round |
 | --- | --- |
-| 4 | 90'54" |
-| 8 | 93'34" |
-| 10 | 94'54" |
-| 14 | 97'34" |
-| 20 | 101'34" |
+| 4 | 91'54" |
+| 8 | 94'34" |
+| 10 | 95'54" |
+| 14 | 98'34" |
+| 20 | 102'34" |
 
-Solo la Bomba dipende dalla sala: 20 s per squadra, due volte nella serata.
+Solo la Bomba dipende dalla sala: 30 s di lettura + 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno
 aggiunti i cinque bonus (Karaoke, Sette e Mezzo, Cinque, Cavallo, Numero), le
 cinque classifiche rapide e le cinque dettagliate.

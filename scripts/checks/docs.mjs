@@ -1,7 +1,7 @@
 /**
  * `check:docs` — i documenti vivi non mentono e non puntano al vuoto.
  *
- * <p>Tre controlli, tutti meccanici:</p>
+ * <p>Quattro controlli, tutti meccanici:</p>
  * <ol>
  *   <li><b>Link rotti.</b> Ogni `[testo](percorso)` relativo deve esistere.
  *       Ancore, URL esterni e mail restano fuori: non li possiamo verificare.</li>
@@ -10,6 +10,9 @@
  *       (nomi di pacchetti e tag immagine), e quei casi sono elencati.</li>
  *   <li><b>Versione.</b> Ogni documento vivo dichiara la versione di gioco in
  *       testa, così si vede subito se è vecchio.</li>
+ *   <li><b>Numeri vecchi.</b> Le regole già corrette (Musica, Bomba, Ruota,
+ *       ambiti, versioni, durate) non devono tornare indietro nei documenti che
+ *       le raccontano.</li>
  * </ol>
  *
  * Uso: `node scripts/checks/docs.mjs`.
@@ -104,6 +107,75 @@ export const FORBIDDEN = [
   },
 ];
 
+/**
+ * Guardie sui numeri e sulle formule già allineate al codice. Ogni voce vale
+ * solo per il documento indicato: così un numero storico citato altrove non
+ * diventa un falso positivo.
+ */
+export const DOC_GUARDS = [
+  {
+    path: 'docs/SERATA-PROVA.md',
+    required: [
+      'Quattro round da cinque manche',
+      'ascolti puliti da 4 s e 12 s',
+      'se restano solo bombe, la bomba si disinnesca',
+      '| Musica |',
+    ],
+    forbidden: [
+      '| Canzone |',
+      'Quattro manche da 30 secondi',
+      'nastro analogico',
+      'pitch shifter',
+      'punteggio proporzionale ai secondi rimasti',
+    ],
+  },
+  {
+    path: 'docs/MANIFESTO-AUDIO.md',
+    required: ['Musica: ascolti puliti', '4 secondi', '12 secondi'],
+    forbidden: ['HYBRID_MANCHE', 'pitch-shift-worklet', 'ring modulation 32 Hz', 'nastro analogico'],
+  },
+  {
+    path: 'docs/BANCHE-AUDIT.md',
+    required: [
+      'Celebrità per ambito (quattro manche)',
+      '4 — Sport, Motori',
+      'Celebrità: **249**',
+      'Persone con quattro indizi: **248**',
+    ],
+    forbidden: [
+      'tre manche',
+      'Celebrità: **195**',
+      'Persone classificate: **195**',
+      'Persone con quattro indizi: **195**',
+    ],
+  },
+  {
+    path: 'docs/DOMANDE-DA-REVISIONARE.md',
+    required: ['4 occorrenze in serata', '249 persone, 4 ambiti'],
+    forbidden: ['5 occorrenze in serata', '150 persone, 7 categorie'],
+  },
+  {
+    path: 'docs/AVVIO-SERATA-ADMIN.md',
+    required: ['PUBGAME_TAG=3.2.0'],
+    forbidden: ['3.1.1'],
+  },
+  {
+    path: 'docs/DEPLOYMENT.md',
+    required: ['v3.2.0', 'pub_game_BE-3.2.0.jar'],
+    forbidden: ['3.1.1'],
+  },
+  {
+    path: 'docs/TEMPI-SERATA.md',
+    required: [
+      '| Bomba | 3\'10" |',
+      '30 s di lettura',
+      '| Ruota della fortuna | 1\'15" | 2 manche da 35 s',
+      '| 20 | 102\'34" |',
+    ],
+    forbidden: ['| Bomba | 2\'40" |', '| Ruota della fortuna | 1\'15" | un timer per round', '| 20 | 101\'34" |'],
+  },
+];
+
 /** Tutte le violazioni trovate nei documenti vivi. */
 /**
  * I loop audio citati nei documenti devono esistere davvero.
@@ -141,6 +213,20 @@ export function scanDocs(root = ROOT) {
         }
       }
     });
+    for (const guard of DOC_GUARDS) {
+      if (guard.path !== path) continue;
+      const lower = text.toLocaleLowerCase('it');
+      for (const needle of guard.required ?? []) {
+        if (!lower.includes(needle.toLocaleLowerCase('it'))) {
+          problems.push({ kind: 'regola', path, line: 1, detail: `manca «${needle}»` });
+        }
+      }
+      for (const needle of guard.forbidden ?? []) {
+        if (lower.includes(needle.toLocaleLowerCase('it'))) {
+          problems.push({ kind: 'regola', path, line: 1, detail: `non deve più comparire «${needle}»` });
+        }
+      }
+    }
     if (path !== 'README.md' && !/VERSIONE|Versione di gioco/.test(text)) {
       problems.push({ kind: 'versione', path, line: 1, detail: 'manca la versione di gioco in testa' });
     }
@@ -158,5 +244,5 @@ if (isMain) {
     }
     process.exit(1);
   }
-  console.log(`DOCS — ok: ${liveDocs().length} documenti vivi, nessun link rotto, nessuna parola vietata`);
+  console.log(`DOCS — ok: ${liveDocs().length} documenti vivi, nessun link rotto, nessuna parola vietata, nessun numero vecchio`);
 }

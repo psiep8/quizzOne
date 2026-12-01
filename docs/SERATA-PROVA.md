@@ -168,12 +168,12 @@ dire niente.
 
 | Gioco | Cosa fare | Cosa deve succedere | Cosa annotare |
 |---|---|---|---|
-| **Bomba** | Due ondate con 6–8 squadre | Prima del primo turno ci sono 30 s di lettura; il tabellone resta coperto e mostra solo chi ha scelto cosa. La bomba esplode subito, il resto degli esiti si scopre alla chiusura. Chi non sceglie entro il turno è eliminato con lo stesso malus di una bomba e non rigioca | Secondi reali di lettura e scelta; se 20 s sono pochi con dieci tavoli |
+| **Bomba** | Due ondate con 6–8 squadre | Prima del primo turno ci sono 30 s di lettura; il tabellone resta coperto e mostra solo chi ha scelto cosa. La bomba esplode subito, il resto degli esiti si scopre alla chiusura. Chi non sceglie entro il turno è eliminato con lo stesso malus di una bomba e non rigioca; se restano solo bombe, la bomba si disinnesca e il round chiude senza malus | Secondi reali di lettura e scelta; se 20 s sono pochi con dieci tavoli |
 | **Azzardo** | Due manche di fila | Il contatore parte da 12 e scende a ogni fiche; tutte e dodici vanno sul tavolo, le non puntate si perdono e la manche dopo riparte da 12. La copertura (1 ×1,0 · 2 ×0,9 · 3 ×0,7 · 4 ×0,67) si legge a 390px; un tavolo prova a mettere 13 fiches e non deve poterlo fare | Se il moltiplicatore di copertura e la primaria sbagliata si capiscono senza spiegazione |
 | **Speed Rush** | Novanta secondi pieni | Nessuna prova ripetuta, difficoltà che sale con l'avanzamento, badge ×2 dopo sei risposte di fila | Quante risposte fa il tavolo più veloce: sotto ~20 il traguardo da 25 è troppo alto |
 | **Tennis Battle** | Quattro campi in parallelo, poi il quinto quando i primi hanno finito | Dal fondo si distinguono i colpi (dritto, diagonale, stretto, corto, pallonetto) e si legge la fascia FACILE/MEDIA/DIFFICILE | Se il tiro a giro sembra un glitch |
 | **Time Buzzer** | Una manche | Il bersaglio non supera mai i 20 secondi | Se qualcuno prova ad aspettare e perde |
-| **Canzone** | Un round intero | Quattro manche da 30 secondi: nastro analogico instabile, poi mutazione elettronica con pitch shifter (velocità invariata), dalla terza brano pulito; punteggio proporzionale ai secondi rimasti | Se la manche 2 non è più difficile della prima, se il volume crolla fra le manche o se il pitch shifter non si carica (console) |
+| **Musica** | Un round intero | Quattro round da cinque manche, ascolti puliti da 4 s e 12 s: primo ascolto +200 se giusto e 0 se sbagliato; secondo +100 se giusto e −50 se sbagliato | Se il secondo ascolto riparte da zero, se il volume resta stabile fra le manche e se il reveal non lascia tracce audio |
 
 **Prima di giocare il Karaoke sulla macchina della serata.** Clip e testi non
 sono nel repository (`.gitignore`): senza file la TV mostra «TESTO NON
@@ -212,7 +212,7 @@ indizio ogni 15) e **Timeline** (45 s, punteggi con un solo segno: mai «+-200»
 | Speed Rush |  |  |  |  |
 | Tennis Battle |  |  |  |  |
 | Time Buzzer |  |  |  |  |
-| Canzone |  |  |  |  |
+| Musica |  |  |  |  |
 
 Tre domande ai tavoli a fine serata, perché valgono più dei bug:
 

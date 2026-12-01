@@ -50,8 +50,8 @@ describe('M-04: tempi per atto', () => {
   });
 
   it('la Bomba cresce con la sala, gli altri no', () => {
-    expect(roundSeconds('BOMBA', 4)).toBe(80);
-    expect(roundSeconds('BOMBA', 20)).toBe(400);
+    expect(roundSeconds('BOMBA', 4)).toBe(110);
+    expect(roundSeconds('BOMBA', 20)).toBe(430);
     expect(roundSeconds('QUIZ', 4)).toBe(roundSeconds('QUIZ', 20));
   });
 

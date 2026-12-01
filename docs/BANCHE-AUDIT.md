@@ -303,39 +303,44 @@ Buchi: **0**.
 
 ## Indovina chi (media: people)
 
-Celebrità: **195**.
+> `media-it.json` non è versionato in questo repository: i conteggi di questa
+> sezione vengono da `celebrita-ambiti.json`; foto e descrizioni restano nella
+> banca media locale.
+
+Celebrità: **249**.
 
 | Categoria | Persone |
 | --- | --- |
-| Arte | 8 |
+| Arte | 15 |
 | Cinema | 49 |
-| Letteratura | 5 |
+| Letteratura | 12 |
 | Musica | 61 |
-| Scienza | 8 |
+| Scienza | 15 |
 | Spettacolo | 5 |
-| Sport | 35 |
-| Storia | 11 |
+| Sport | 61 |
+| Storia | 18 |
 | Televisione | 13 |
 
-Doppioni: **0**. Campi mancanti o file assenti: **0**.
+Doppioni: **0**. Campi di classificazione mancanti: **0**.
 
-### Celebrità per ambito (tre manche)
+### Celebrità per ambito (quattro manche)
 
-Persone classificate: **195**.
+Persone classificate: **249**.
 
 | Ambito | Sotto-ambiti | Persone | Minimo specifica | Esito |
 | --- | --- | --- | --- | --- |
-| 1 — Storia, Arte, Scienza, Letteratura | arte 8, letteratura 5, scienza 8, storia 11 | 32 | 30 | ok |
+| 1 — Storia, Arte, Scienza, Letteratura | arte 15, letteratura 12, scienza 15, storia 18 | 60 | 60 | ok |
 | 2 — Musica | musica 61 | 61 | 60 | ok |
-| 3 — Sport, Cinema, TV, Spettacolo | cinema 49, spettacolo 5, sport 35, tv 13 | 102 | 100 | ok |
+| 3 — Cinema, TV, Spettacolo, Attualità | cinema 49, spettacolo 5, tv 13 | 67 | 60 | ok |
+| 4 — Sport, Motori | sport 61 | 61 | 60 | ok |
 
 Nessuna persona senza ambito e nessun ambito inesistente.
 
 ### Indizi per persona (banca versionata)
 
-Persone con quattro indizi: **195**; non risolte: **0**.
+Persone con quattro indizi: **248**; non risolte: **1**.
 
-Quattro indizi per persona, due ampi e due specifici, fonte https su ognuno, nessun nome: **0 problemi**.
+Quattro indizi per persona, due ampi e due specifici, fonte https su ognuno, nessun nome: **0 problemi** nei profili con indizi.
 
 ## Indovina la canzone (media: music)
 
