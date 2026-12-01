@@ -1543,3 +1543,5 @@ limiti, round ±1000); `wheel-fortune.mode.spec.ts` 7/7 (due manche con due
 proverbi e ±500, la scadenza della prima che passa alla seconda senza chiudere il
 round, un solo proverbio che lascia una manche); backend 240/240; suite frontend
 995/995; `ng build` ok.
+
+**Correzione della stessa voce.** Il ramo delle manche in `game.component` si chiamava `publishImageBlurManche` e mandava `type: 'IMAGE_BLUR'` a ogni modalità: la seconda manche della Ruota avrebbe portato i telefoni sulla schermata di Indovina chi. Ora è `publishNextManche` con il tipo della modalità aperta (i campi `points` e `category` restano solo per Indovina chi) e il proverbio della manche corrente arriva alla regia da `currentSolution()`, così il verdetto non si giudica sul primo proverbio. Il timbro «MANCHE 1 / 2» in TV è `.wheel-manche`, carta e inchiostro con i token; `audit:design` resta a 60 note preesistenti, nessuna sul file della Ruota.
