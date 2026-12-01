@@ -56,7 +56,7 @@ Il tavolo del 21 non esiste più: al suo posto, il bonus dell'atto 2 è il Sette
 - **Bomba** — tabellone a turni con caselle vere e bombe; 30 s di lettura, 20 s per turno, due apparizioni.
 - **Speed Rush** — 90 secondi di microprove, corsia e classifica per arrivo.
 - **Tennis Battle** — duello a coppie con punteggio 15/30/40 e killer point diretto sul 40-40, senza vantaggi; tre round in serata.
-- **Azzardo** — otto manche numeriche in due giri da quattro categorie, con fiches e quote; 30 s per la puntata e 7 s per il reveal.
+- **Azzardo** — otto manche numeriche in due giri da quattro categorie, con dodici fiches da 50 e quote; 30 s per la puntata e 7 s per il reveal.
 - **Ultima spiaggia** — cinque livelli 100–500, consumabili una volta per squadra.
 - **Arena** — Vero/Falso continuo dentro un cerchio che si stringe; +10 / −10 per risposta, senza piazzamento.
 - **Biglie** — quattro round da **due gare** (otto gare in serata) su due delle otto piste:

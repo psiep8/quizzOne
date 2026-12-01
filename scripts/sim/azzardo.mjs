@@ -1,14 +1,14 @@
 /**
  * Simulazione dell'Azzardo (N-38).
  *
- * Dieci fiches da venti punti vanno puntate tutte; quelle lasciate sul banco
- * si perdono. La risposta giusta paga `fiches × 20 × quota`, moltiplicato per
- * la copertura: 1 risposta ×1,0, 2 ×0,6, 3 ×0,5, 4 ×0,25. Le fiches sbagliate
- * perdono `fiches × 20 × perdita della manche` (100%, 80%, 60%, 40%), senza
- * moltiplicatore. La vincita è tagliata a 500 punti per manche.
+ * Dodici fiches da cinquanta punti vanno puntate tutte; quelle lasciate sul
+ * banco si perdono. La risposta giusta paga `fiches × 50 × quota`, moltiplicato
+ * per la copertura: 1 risposta ×1,0, 2 ×0,2, 3 ×0,1, 4 ×0,05. Le fiches
+ * sbagliate perdono `fiches × 50 × perdita della manche` (100%, 80%, 60%, 40%),
+ * senza moltiplicatore. Vincita e perdita sono tagliate a 500 punti per manche.
  *
- * Le strategie sono: tutto su una risposta, due risposte 5+5, 2+2+3+3 e una
- * distribuzione uniforme 3+3+2+2. La risposta giusta è equiprobabile fra le
+ * Le strategie sono: tutto su una risposta, due risposte 6+6, tre risposte
+ * 4+4+4 e quattro risposte 3+3+3+3. La risposta giusta è equiprobabile fra le
  * quattro opzioni.
  *
  * Uso:
@@ -18,20 +18,21 @@
 
 import { pathToFileURL } from 'node:url';
 
-export const AZZARDO_CHIPS = 10;
-export const AZZARDO_CHIP_VALUE = 20;
-export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.6, 0.5, 0.25];
+export const AZZARDO_CHIPS = 12;
+export const AZZARDO_CHIP_VALUE = 50;
+export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.2, 0.1, 0.05];
 export const AZZARDO_MAX_WIN = 500;
+export const AZZARDO_MAX_LOSS = 500;
 export const DEFAULT_BETS = 10_000;
 export const DEFAULT_SEED = 2026;
 export const DEFAULT_ODDS = 3;
 export const DEFAULT_LOSS = 1;
 
 export const STRATEGIES = [
-  { id: 'all-in', label: 'tutto su una (10)', chips: [10, 0, 0, 0] },
-  { id: 'split', label: '2+2+3+3', chips: [2, 2, 3, 3] },
-  { id: 'uniform', label: 'uniforme 3+3+2+2', chips: [3, 3, 2, 2] },
-  { id: 'two', label: 'due risposte 5+5', chips: [5, 5, 0, 0] },
+  { id: 'all-in', label: 'tutto su una (12)', chips: [12, 0, 0, 0] },
+  { id: 'two', label: 'due risposte 6+6', chips: [6, 6, 0, 0] },
+  { id: 'three', label: 'tre risposte 4+4+4', chips: [4, 4, 4, 0] },
+  { id: 'four', label: 'quattro risposte 3+3+3+3', chips: [3, 3, 3, 3] },
 ];
 
 /** PRNG mulberry32: stesso seme, stessa tabella. */
@@ -71,7 +72,10 @@ export function playBet(strategy, random, options = {}) {
     AZZARDO_MAX_WIN,
     Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * multiplier),
   );
-  const loss = Math.round(wrongChips * AZZARDO_CHIP_VALUE * lossMultiplier);
+  const loss = Math.min(
+    AZZARDO_MAX_LOSS,
+    Math.round(wrongChips * AZZARDO_CHIP_VALUE * lossMultiplier),
+  );
 
   return {
     answerIndex,
@@ -127,7 +131,7 @@ function printTable(results, options = {}) {
   const bets = results[0]?.bets ?? DEFAULT_BETS;
   console.log(`Azzardo — ${bets.toLocaleString('it-IT')} puntate per strategia`);
   console.log(`Livello 2: quota ×${odds}, perdita ${Math.round(lossMultiplier * 100)}%, `
-    + `${AZZARDO_CHIPS} fiches da ${AZZARDO_CHIP_VALUE} punti, tetto ${AZZARDO_MAX_WIN}`);
+    + `${AZZARDO_CHIPS} fiches da ${AZZARDO_CHIP_VALUE} punti, tetti ±${AZZARDO_MAX_WIN}`);
   console.log('');
   console.log('Strategia                 Copertura  Molt.   EV/manche   Vittorie');
   for (const result of results) {

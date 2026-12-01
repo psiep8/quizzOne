@@ -47,11 +47,11 @@ describe('demo scripts', () => {
     expect(script).not.toBeNull();
     const text = [script!.ruleLine, ...script!.scenes.flatMap((scene) => scene.lines)].join(' ');
 
-    expect(text).toContain('dieci fiches');
+    expect(text).toContain('dodici fiches');
     expect(text).toContain('tutte puntate');
-    expect(text).toContain('×0,25');
+    expect(text).toContain('×0,05');
     expect(text).toContain('non puntate');
-    expect(text).toContain('100 punti');
+    expect(text).toContain('500 punti');
   });
 
   it('has a real example scene in every game and bonus demo', () => {

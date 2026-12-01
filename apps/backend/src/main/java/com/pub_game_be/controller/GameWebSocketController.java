@@ -45,6 +45,9 @@ public class GameWebSocketController {
             "editorial-acid", "desert-heritage", "arctic-noir", "deep-ocean",
             "kpop-aesthetic", "neon-cyberpunk", "sunset-pop", "premium-gold");
 
+    /** Fiches disponibili in ogni manche di Azzardo. */
+    private static final int AZZARDO_CHIPS = 12;
+
     @MessageMapping("/game/{gameId}/answer")
     @SendTo("/topic/game/{gameId}/responses")
     public Map<String, Object> handleAnswer(@DestinationVariable("gameId") Long gameId, Map<String, Object> payload) {
@@ -189,7 +192,7 @@ public class GameWebSocketController {
     }
 
     /**
-     * Le fiches sono dieci gettoni distribuiti sulle quattro risposte. Il
+     * Le fiches sono dodici gettoni distribuiti sulle quattro risposte. Il
      * server controlla il totale: un telefono non può mandare una puntata
      * fuori scala e sperare che la TV la accetti. Zero fiches è valido e
      * annulla la puntata: la TV applica la penalità di chi non punta.
@@ -226,7 +229,7 @@ public class GameWebSocketController {
                 }
                 double valueAsDouble = number.doubleValue();
                 int amount = number.intValue();
-                if (amount < 0 || amount > 10 || valueAsDouble != amount) {
+                if (amount < 0 || amount > AZZARDO_CHIPS || valueAsDouble != amount) {
                     return rejected;
                 }
                 clean.add(amount);
@@ -234,7 +237,7 @@ public class GameWebSocketController {
             }
             // N-38: tutte le fiches vanno puntate, ma il telefono può anche
             // svuotare il tavolo (zero) per annullare l’ultima puntata.
-            if (total > 10) {
+            if (total > AZZARDO_CHIPS) {
                 return rejected;
             }
 

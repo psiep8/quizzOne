@@ -1,7 +1,9 @@
 import {
   AZZARDO_CHIPS,
+  AZZARDO_CHIP_VALUE,
   AZZARDO_COVERAGE_MULTIPLIERS,
   AZZARDO_MANCHES,
+  AZZARDO_MAX_LOSS_PER_MANCHE,
   AZZARDO_MAX_LOSS_PER_ROUND,
   AZZARDO_MAX_WIN_PER_MANCHE,
   AZZARDO_MAX_WIN_PER_ROUND,
@@ -17,49 +19,51 @@ import {
 } from './azzardo-rules';
 
 describe('fiches della manche', () => {
-  it('sono dieci e il moltiplicatore di copertura è 1 / 0,6 / 0,5 / 0,25', () => {
-    expect(AZZARDO_CHIPS).toBe(10);
-    expect(AZZARDO_COVERAGE_MULTIPLIERS).toEqual([1, 0.6, 0.5, 0.25]);
+  it('sono dodici da 50 e la copertura punisce la difesa', () => {
+    expect(AZZARDO_CHIPS).toBe(12);
+    expect(AZZARDO_CHIP_VALUE).toBe(50);
+    expect(AZZARDO_COVERAGE_MULTIPLIERS).toEqual([1, 0.2, 0.1, 0.05]);
     expect(coverageMultiplierFor(1)).toBe(1);
-    expect(coverageMultiplierFor(2)).toBe(0.6);
-    expect(coverageMultiplierFor(3)).toBe(0.5);
-    expect(coverageMultiplierFor(4)).toBe(0.25);
+    expect(coverageMultiplierFor(2)).toBe(0.2);
+    expect(coverageMultiplierFor(3)).toBe(0.1);
+    expect(coverageMultiplierFor(4)).toBe(0.05);
   });
 
   it('conta solo le risposte con almeno una fiche', () => {
     expect(coveredAnswers([0, 0, 0, 0])).toBe(0);
     expect(coveredAnswers([1, 0, 0, 0])).toBe(1);
     expect(coveredAnswers([3, 0, 2, 0])).toBe(2);
-    expect(coveredAnswers([2, 2, 3, 3])).toBe(4);
+    expect(coveredAnswers([3, 3, 3, 3])).toBe(4);
   });
 
   it('la manche non paga più del tetto di vincita', () => {
     const top = chipsBreakdown({
-      chips: [10, 0, 0, 0],
+      chips: [12, 0, 0, 0],
       answerIndex: 0,
       level: 3,
       manche: 0,
       available: 5000,
     });
 
-    // 10 × 20 × 4 farebbe 800: il tetto lo taglia a 500.
+    // 12 × 50 × 4 farebbe 2400: il tetto lo taglia a 500.
     expect(AZZARDO_MAX_WIN_PER_MANCHE).toBe(500);
     expect(top.win).toBe(AZZARDO_MAX_WIN_PER_MANCHE);
     expect(top.points).toBe(AZZARDO_MAX_WIN_PER_MANCHE);
   });
 
-  it('la manche non perde più del tetto di 250', () => {
+  it('la manche non perde più del tetto di 500', () => {
     const worst = chipsBreakdown({
-      chips: [15, 0, 0, 0],
+      chips: [12, 0, 0, 0],
       answerIndex: 1,
       level: 3,
       manche: 0,
       available: 5000,
     });
 
-    // 15 × 20 × 100% farebbe 300: il tetto lo taglia a 250.
-    expect(worst.loss).toBe(250);
-    expect(worst.points).toBe(-250);
+    // 12 × 50 × 100% farebbe 600: il tetto lo taglia a 500.
+    expect(AZZARDO_MAX_LOSS_PER_MANCHE).toBe(500);
+    expect(worst.loss).toBe(500);
+    expect(worst.points).toBe(-500);
   });
 });
 
@@ -79,46 +83,57 @@ describe('fiches → punti', () => {
   });
 
   it('paga le fiches giuste e conta come perse anche quelle lasciate sul banco', () => {
-    // Due risposte coperte, tre fiches sulla B (giusta): 3 × 20 × 2 × 0,6.
-    // Le due fiches sulla A e le cinque lasciate sul banco perdono tutte.
+    // Due risposte coperte, tre fiches sulla B (giusta): 3 × 50 × 2 × 0,2.
+    // Le due fiches sulla A e le sette lasciate sul banco perdono tutte.
     const first = chipsBreakdown(input([2, 3, 0, 0]));
     expect(first).toMatchObject({
-      totalChips: 5, unplacedChips: 5, stake: 100, correctChips: 3, wrongChips: 7,
-      coveredAnswers: 2, coverageMultiplier: 0.6,
-      odds: 2, lossPercent: 100, win: 72, loss: 140, points: -68,
+      totalChips: 5, unplacedChips: 7, stake: 250, correctChips: 3, wrongChips: 9,
+      coveredAnswers: 2, coverageMultiplier: 0.2,
+      odds: 2, lossPercent: 100, win: 60, loss: 450, points: -390,
     });
 
     // Stessa distribuzione alla terza manche: la perdita scende al 60%.
-    expect(chipsBreakdown(input([2, 3, 0, 0], 2))).toMatchObject({ loss: 84, points: -12 });
+    expect(chipsBreakdown(input([2, 3, 0, 0], 2))).toMatchObject({ loss: 270, points: -210 });
   });
 
-  it('spalmare le fiches abbassa la vincita ma non cambia la perdita', () => {
-    // 2+2+3+3 su tutte e quattro le risposte: copertura ×0,25.
-    const spread = chipsBreakdown(input([2, 2, 3, 3], 0, 5000, 2, 2));
-    expect(spread).toMatchObject({
-      totalChips: 10, stake: 200, correctChips: 3, wrongChips: 7,
-      coveredAnswers: 4, coverageMultiplier: 0.25,
-      win: 45, loss: 140, points: -95,
+  it('spalmare le fiches abbassa la vincita e lascia la perdita sulle sbagliate', () => {
+    // 6+6 su due risposte: copertura ×0,2, perdita sulle altre sei.
+    const two = chipsBreakdown(input([6, 6, 0, 0], 0, 5000, 2, 0));
+    expect(two).toMatchObject({
+      totalChips: 12, stake: 600, correctChips: 6, wrongChips: 6,
+      coveredAnswers: 2, coverageMultiplier: 0.2,
+      win: 180, loss: 300, points: -120,
     });
 
-    // La perdita è 7 × 20 × 100%, senza il moltiplicatore di copertura.
-    expect(spread.loss).toBe(140);
+    // 4+4+4: copertura ×0,1, otto fiches sbagliate.
+    const three = chipsBreakdown(input([4, 4, 4, 0], 0, 5000, 2, 0));
+    expect(three).toMatchObject({
+      coveredAnswers: 3, coverageMultiplier: 0.1,
+      win: 60, loss: 400, points: -340,
+    });
+
+    // 3+3+3+3: copertura ×0,05, nove fiches sbagliate.
+    const four = chipsBreakdown(input([3, 3, 3, 3], 0, 5000, 2, 0));
+    expect(four).toMatchObject({
+      coveredAnswers: 4, coverageMultiplier: 0.05,
+      win: 23, loss: 450, points: -427,
+    });
   });
 
   it('tutto su una sola risposta paga il massimo, ma solo se è quella giusta', () => {
-    const allIn = chipsBreakdown(input([10, 0, 0, 0], 0, 5000, 2, 0));
+    const allIn = chipsBreakdown(input([12, 0, 0, 0], 0, 5000, 2, 0));
     expect(allIn).toMatchObject({
       coveredAnswers: 1, coverageMultiplier: 1, win: 500, loss: 0, points: 500,
     });
 
-    const wrong = chipsBreakdown(input([10, 0, 0, 0], 0, 5000, 2));
-    // La risposta giusta è la B nell'helper: dieci fiches su A perdono tutto.
-    expect(wrong).toMatchObject({ coveredAnswers: 1, win: 0, loss: 200, points: -200 });
+    const wrong = chipsBreakdown(input([12, 0, 0, 0], 0, 5000, 2));
+    // La risposta giusta è la B nell'helper: dodici fiches su A perdono tutto.
+    expect(wrong).toMatchObject({ coveredAnswers: 1, win: 0, loss: 500, points: -500 });
   });
 
   it('la perdita non supera mai i punti posseduti', () => {
-    expect(chipsBreakdown(input([10, 0, 0, 0], 0, 60))).toMatchObject({ loss: 60, points: -60 });
-    expect(chipsBreakdown(input([10, 0, 0, 0], 0, 0))).toMatchObject({ loss: 0, points: 0 });
+    expect(chipsBreakdown(input([12, 0, 0, 0], 0, 60))).toMatchObject({ loss: 60, points: -60 });
+    expect(chipsBreakdown(input([12, 0, 0, 0], 0, 0))).toMatchObject({ loss: 0, points: 0 });
   });
 
   it('chi non mette fiches non muove la classifica', () => {
@@ -128,11 +143,12 @@ describe('fiches → punti', () => {
     });
   });
 
-  it('il banco dà un credito di manche a chi ha zero punti', () => {
-    expect(bankFor(0)).toBe(AZZARDO_MIN_BANK);
-    expect(bankFor(120)).toBe(AZZARDO_MIN_BANK);
+  it('il banco dà un credito di manche sufficiente per tutte e dodici le fiches', () => {
+    expect(AZZARDO_MIN_BANK).toBe(600);
+    expect(bankFor(0)).toBe(600);
+    expect(bankFor(120)).toBe(600);
     expect(bankFor(900)).toBe(900);
-    expect(maxBetFor(bankFor(0))).toBe(300);
+    expect(maxBetFor(bankFor(0))).toBe(600);
   });
 });
 
@@ -180,22 +196,21 @@ describe('EV di otto manche', () => {
     // è uscita dal corridoio e impedisce di riportare in silenzio la difesa
     // sopra lo zero. Il no-bet resta fuori: la sua penalità vive nel mode.
     const expected = [
-      // Otto manche: l'attesa lineare è 160; il tetto di round taglia i
-      // percorsi che superano +3000, non solo quello con otto vittorie.
-      { label: 'tutto su una', chips: [10, 0, 0, 0], ev: 159.8492431640625 },
-      { label: 'due risposte 5+5', chips: [5, 5, 0, 0], ev: -120 },
-      { label: 'tre risposte 4+3+3', chips: [4, 3, 3, 0], ev: -240 },
-      { label: 'quattro risposte 2+2+3+3', chips: [2, 2, 3, 3], ev: -540 },
-      { label: 'parziale 1 fiche', chips: [1, 0, 0, 0], ev: -972 },
+      { label: 'tutto su una', chips: [12, 0, 0, 0], ev: -1370 },
+      { label: 'due risposte 6+6', chips: [6, 6, 0, 0], ev: -1700 },
+      { label: 'tre risposte 4+4+4', chips: [4, 4, 4, 0], ev: -2110 },
+      { label: 'quattro risposte 3+3+3+3', chips: [3, 3, 3, 3], ev: -2336 },
+      { label: 'parziale 1 fiche', chips: [1, 0, 0, 0], ev: -2815 },
     ];
 
     for (const strategy of expected) {
       expect(exactRoundEv(strategy.chips), strategy.label).toBeCloseTo(strategy.ev, 6);
     }
 
-    expect(exactRoundEv([10, 0, 0, 0])).toBeGreaterThan(0);
+    // La difesa non è mai migliore della concentrazione.
     for (const strategy of expected.slice(1)) {
-      expect(exactRoundEv(strategy.chips), strategy.label).toBeLessThan(0);
+      expect(exactRoundEv(strategy.chips), strategy.label)
+        .toBeLessThan(exactRoundEv([12, 0, 0, 0]));
     }
   });
 });
@@ -229,9 +244,9 @@ describe('livelli e quote', () => {
 });
 
 describe('credito di puntata', () => {
-  it('non supera i punti posseduti né il massimo di 300', () => {
+  it('non supera i punti posseduti né il massimo di 600', () => {
     expect(maxBetFor(80)).toBe(80);
-    expect(maxBetFor(999)).toBe(300);
+    expect(maxBetFor(999)).toBe(600);
     expect(maxBetFor(-5)).toBe(0);
   });
 });

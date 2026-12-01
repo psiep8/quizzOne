@@ -226,16 +226,16 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   AZZARDO: {
     name: 'AZZARDO',
     icon: '📊',
-    summary: 'Otto manche, due giri da quattro categorie: dieci fiches da 20, quattro risposte, conta dove le concentri.',
-    objective: 'Otto manche, due giri nell’ordine CELEBRITÀ, CANZONI, PAESI, STORIA. Ogni manche è una domanda numerica con quattro valori vicini. Il tavolo ha dieci fiches da 20 punti, tutte da puntare: sceglie dove rischiare, non quante fiches tenere.',
+    summary: 'Otto manche, due giri da quattro categorie: dodici fiches da 50, quattro risposte, conta dove le concentri.',
+    objective: 'Otto manche, due giri nell’ordine CELEBRITÀ, CANZONI, PAESI, STORIA. Ogni manche è una domanda numerica con quattro valori vicini. Il tavolo ha dodici fiches da 50 punti, tutte da puntare: sceglie dove rischiare, non quante fiches tenere.',
     phone: [
-      'Hai 10 fiches da 20 punti. Il contatore scende a ogni fiche: a zero non ne aggiungi più.',
+      'Hai 12 fiches da 50 punti. Il contatore scende a ogni fiche: a zero non ne aggiungi più.',
       'Tocca + e −: la puntata parte da sola, vale l’ultima; il tocco lungo aggiunge più fiches.',
-      'Tutte e dieci devono finire sul tavolo: le non puntate si perdono e la manche dopo riparte da dieci.',
-      'Copertura: 1 risposta ×1,0 · 2 ×0,6 · 3 ×0,5 · 4 ×0,25. Moltiplica solo la vincita; le sbagliate perdono 20 × fiches × 100/80/60/40%, senza copertura; anche le fiches lasciate sul banco sono perse.',
-      'La perdita riparte da 100% a ogni giro. Chi non punta perde 100 punti. Tetti: +500/−250 a manche, +3000/−2000 nel round; le puntate non scendono sotto i punti posseduti.',
+      'Tutte e dodici devono finire sul tavolo: le non puntate si perdono e la manche dopo riparte da dodici.',
+      'Copertura: 1 risposta ×1,0 · 2 ×0,2 · 3 ×0,1 · 4 ×0,05. Moltiplica solo la vincita; le sbagliate perdono 50 × fiches × 100/80/60/40%, senza copertura; anche le fiches lasciate sul banco sono perse.',
+      'La perdita riparte da 100% a ogni giro. Chi non punta perde fino a 500 punti. Tetti: +500/−500 a manche, +4000/−4000 nel round; le puntate non scendono sotto i punti posseduti.',
     ],
-    tip: 'Concentrare le fiches su una risposta è la scelta con l’attesa migliore: dieci su una valgono fino a +500, mentre coprire due risposte paga ×0,6 e 2+2+3+3 paga al massimo +45 con sette fiches sbagliate da 140 alla prima manche. La copertura riduce il premio, non la perdita: giocare in difesa non conviene.',
+    tip: 'Concentrare le fiches su una risposta è la scelta con l’attesa migliore: dodici su una valgono fino a +500, mentre coprire due risposte paga ×0,2 e 6+6 paga al massimo +180 con sei fiches sbagliate da 300 alla prima manche. La copertura riduce il premio, non la perdita: giocare in difesa non conviene.',
   },
   BIGLIE: {
     name: 'BIGLIE',

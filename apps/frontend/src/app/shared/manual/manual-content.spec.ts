@@ -36,12 +36,12 @@ describe('manual content', () => {
     expect(entry).toBeDefined();
     const text = [entry!.summary, entry!.objective, ...entry!.phone, entry!.tip].join(' ');
 
-    expect(text).toContain('10 fiches');
+    expect(text).toContain('12 fiches');
     expect(text).toContain('tutte');
-    expect(text).toContain('×0,25');
+    expect(text).toContain('×0,05');
     expect(text).toContain('non puntate');
-    expect(text).toContain('100 punti');
-    expect(text).toContain('2+2+3+3');
+    expect(text).toContain('500 punti');
+    expect(text).toContain('6+6');
   });
 
   it('writes the real numbers in the generated general sections', () => {

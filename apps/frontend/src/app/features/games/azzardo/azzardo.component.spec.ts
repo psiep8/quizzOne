@@ -72,8 +72,8 @@ describe('Azzardo media locale', () => {
       clueTotal: 1,
       ready: [],
       rows: [],
-      chips: 10,
-      chipValue: 20,
+      chips: 12,
+      chipValue: 50,
     });
     fixture.detectChanges();
   }
@@ -128,11 +128,11 @@ describe('Azzardo media locale', () => {
       answerIndex: 1,
       value: 1971,
       unit: 'anno',
-      chipValue: 20,
+      chipValue: 50,
       ready: [],
       rows: [
-        { playerName: 'Anna', played: true, chips: [3, 0, 0, 0], stake: 60, choice: 0,
-          win: 0, loss: 60, points: -60, total: 140 },
+        { playerName: 'Anna', played: true, chips: [3, 0, 0, 0], stake: 150, choice: 0,
+          win: 0, loss: 150, points: -150, total: 50 },
       ],
     });
     fixture.detectChanges();
@@ -141,7 +141,7 @@ describe('Azzardo media locale', () => {
     expect(row.querySelectorAll('.az-stack .az-fiche').length).toBe(3);
     expect(row.querySelector('.az-fiche-count')?.textContent).toContain('×3');
     expect(row.querySelector('.az-fiche.loss')).toBeTruthy();
-    expect(row.textContent).toContain('60 pt su A');
+    expect(row.textContent).toContain('150 pt su A');
   });
 
   it('riproduce la preview e carica la copertina locale', async () => {

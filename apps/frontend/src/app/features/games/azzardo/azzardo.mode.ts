@@ -7,6 +7,7 @@ import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-t
 import {
   AZZARDO_CHIPS,
   AZZARDO_CHIP_VALUE,
+  AZZARDO_MAX_LOSS_PER_MANCHE,
   AZZARDO_MAX_LOSS_PER_ROUND,
   AZZARDO_MAX_WIN_PER_MANCHE,
   AZZARDO_MAX_WIN_PER_ROUND,
@@ -77,10 +78,10 @@ interface Stake {
   chips: number[];
 }
 
-// F-25: trenta secondi per puntare. Chi non punta perde 100 punti, dentro il
-// tetto di perdita del round.
+// F-25: trenta secondi per puntare. Chi non punta perde fino a 500 punti,
+// dentro il tetto di perdita del round.
 const BET_SECONDS = 30;
-const NO_BET_PENALTY = 100;
+const NO_BET_PENALTY = 500;
 const REVEAL_SECONDS = 7;
 const FINALE_SECONDS = 5;
 /** Il respiro fra le manche (N-12): la domanda dopo è a schermo, puntata chiusa. */
@@ -94,13 +95,13 @@ export const AZZARDO_ROUND_SECONDS =
  *
  * La serata lo incontra tre volte, sempre più difficile: il livello arriva dal
  * backend (facile, media, difficile) e vale ×2, ×3, ×4. In ogni manche ci sono
- * dieci fiches da venti punti da distribuire sulle quattro opzioni numeriche,
- * tutte da puntare: quelle lasciate sul banco si perdono. Vincere paga fiches
- * × 20 × quota, moltiplicato per la copertura (1 risposta ×1,0, 2 ×0,6,
- * 3 ×0,5, 4 ×0,25); sbagliare costa fiches × 20 × la perdita della manche
- * (100%, 80%, 60%, 40% in ogni giro), senza moltiplicatore. La classifica non
- * scende mai sotto zero per le puntate: la perdita è tagliata sui punti
- * posseduti.
+ * dodici fiches da cinquanta punti da distribuire sulle quattro opzioni
+ * numeriche, tutte da puntare: quelle lasciate sul banco si perdono. Vincere
+ * paga fiches × 50 × quota, moltiplicato per la copertura (1 risposta ×1,0,
+ * 2 ×0,2, 3 ×0,1, 4 ×0,05); sbagliare costa fiches × 50 × la perdita della
+ * manche (100%, 80%, 60%, 40% in ogni giro), senza moltiplicatore. La
+ * classifica non scende mai sotto zero per le puntate: la perdita è tagliata
+ * sui punti posseduti.
  */
 export class AzzardoMode extends GameModeBase {
   readonly type: GameModeType = 'AZZARDO';
@@ -190,7 +191,7 @@ export class AzzardoMode extends GameModeBase {
     );
     const total = chips.reduce((sum, value) => sum + value, 0);
 
-    // N-38: dieci fiches per manche, tutte da puntare. Le non puntate non
+    // N-38: dodici fiches per manche, tutte da puntare. Le non puntate non
     // tornano nella manche dopo; il credito in punti resta un secondo limite.
     const maxByCredit = Math.floor(this.bankPoints(playerName) / AZZARDO_CHIP_VALUE);
     if (total > Math.min(AZZARDO_CHIPS, maxByCredit)) return;
@@ -296,7 +297,10 @@ export class AzzardoMode extends GameModeBase {
       if (!stake) {
         // F-25: chi non punta paga la manche, senza scendere sotto il tetto.
         const before = this.totals.get(playerName) ?? 0;
-        const penalty = Math.max(-AZZARDO_MAX_LOSS_PER_ROUND - before, -NO_BET_PENALTY);
+        const penalty = Math.max(
+          -AZZARDO_MAX_LOSS_PER_ROUND - before,
+          -Math.min(NO_BET_PENALTY, available),
+        );
         this.points.set(playerName, penalty);
         this.totals.set(playerName, before + penalty);
         if (penalty !== 0) {
@@ -307,7 +311,7 @@ export class AzzardoMode extends GameModeBase {
 
       const breakdown = this.breakdownFor(stake, question, available);
       const before = this.totals.get(playerName) ?? 0;
-      // Tetti di round: otto manche non portano oltre +3000 né sotto −2000.
+      // Tetti di round: otto manche non portano oltre +4000 né sotto −4000.
       const points = Math.max(
         -AZZARDO_MAX_LOSS_PER_ROUND - before,
         Math.min(AZZARDO_MAX_WIN_PER_ROUND - before, breakdown.points),
@@ -613,9 +617,10 @@ export class AzzardoMode extends GameModeBase {
       clueTotal: 0,
       chips: AZZARDO_CHIPS,
       chipValue: AZZARDO_CHIP_VALUE,
-      // Compatibilità N-38: il tetto resta nel payload per i client vecchi.
+      // Compatibilità N-38: i tetti restano nel payload per i client vecchi.
       chipCap: AZZARDO_CHIPS,
       winCap: AZZARDO_MAX_WIN_PER_MANCHE,
+      lossCap: AZZARDO_MAX_LOSS_PER_MANCHE,
       ready: this.players.map((playerName) => {
         const chips = this.stakes.get(playerName)?.chips ?? [];
         const totalChips = chips.reduce((sum, value) => sum + value, 0);

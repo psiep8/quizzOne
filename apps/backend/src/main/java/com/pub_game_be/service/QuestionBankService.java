@@ -890,10 +890,10 @@ public class QuestionBankService {
         payload.put("question", "Azzardo: otto manche");
         payload.put("category", category == null ? "" : category);
         payload.put("questions", questions);
-        payload.put("explain", "Otto manche numeriche, due giri da quattro categorie. Dieci fiches da 20 punti "
-                + "vanno puntate tutte: le fiches giuste pagano 20 x quota (2, 3 o 4) x copertura "
-                + "(1 risposta 1,0; 2 0,6; 3 0,5; 4 0,25), le sbagliate perdono una parte che scende "
-                + "manche dopo manche e riparte a ogni giro. Le non puntate si perdono, chi non punta paga 100.");
+        payload.put("explain", "Otto manche numeriche, due giri da quattro categorie. Dodici fiches da 50 punti "
+                + "vanno puntate tutte: le fiches giuste pagano 50 x quota (2, 3 o 4) x copertura "
+                + "(1 risposta 1,0; 2 0,2; 3 0,1; 4 0,05), le sbagliate perdono una parte che scende "
+                + "manche dopo manche e riparte a ogni giro. Le non puntate si perdono, chi non punta paga fino a 500.");
         return payload.toString();
     }
 

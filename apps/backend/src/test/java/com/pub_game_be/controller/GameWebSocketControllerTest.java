@@ -117,12 +117,12 @@ class GameWebSocketControllerTest {
     }
 
     @Test
-    void rejectsMoreThanTenChips() {
+    void rejectsMoreThanTwelveChips() {
         Map<String, Object> status = Map.of(
                 "action", "AZZARDO_ACTION",
                 "playerName", "Anna",
                 "kind", "BET",
-                "value", Map.of("chips", List.of(6, 5, 0, 0)));
+                "value", Map.of("chips", List.of(7, 6, 0, 0)));
 
         Map<String, Object> result = controller.relayStatus(1L, status);
 

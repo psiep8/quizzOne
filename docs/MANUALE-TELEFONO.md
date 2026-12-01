@@ -64,7 +64,7 @@ presentatore per sapere che ogni telefono è pronto.
 | **Speed Rush** | Risposte rapide: matematica, colori, bandiere, parole, traduzioni, proverbi, geografia, tap, intruso, ordine, reazione. |
 | **Tennis Battle** | A turno: rispondi prima che scada il tempo del colpo. |
 | **Arena** | **VERO / FALSO** (o le quattro opzioni) una domanda dopo l'altra. |
-| **Azzardo** | Metti tutte e dieci le fiches con **−** e **+** sulle quattro risposte: la puntata parte da sola e vale l’ultima. |
+| **Azzardo** | Metti tutte e dodici le fiches con **−** e **+** sulle quattro risposte: la puntata parte da sola e vale l’ultima. |
 | **Ultima spiaggia** | Scegli il livello (100–500), poi rispondi alla domanda. |
 | **Biglie** | Scegli la tua biglia: una scelta sola, vale per le due gare del round. |
 | **Bonus Casino 5 manche** | Tocca la casella della manche: colore, dozzina, parità, alto/basso o numero secco. |

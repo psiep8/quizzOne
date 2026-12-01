@@ -2293,54 +2293,55 @@ describe('RemoteComponent', () => {
     expect(after[1].body.value.chips).toEqual([0, 0, 0, 0]);
   });
 
-  it('tiene il conto delle dieci fiches e della copertura, con il tetto di 500', async () => {
+  it('tiene il conto delle dodici fiches e della copertura, con i tetti di 500', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
 
     const azzardoState = (row: Record<string, number>) => ({
       phase: 'BET',
       manche: 2,
-      total: 4,
+      total: 8,
       category: 'CANZONI',
       unit: 'anno',
       options: [1969, 1971, 1973, 1975],
-      chips: 10,
-      chipValue: 20,
-      chipCap: 10,
+      chips: 12,
+      chipValue: 50,
+      chipCap: 12,
       winCap: 500,
+      lossCap: 500,
       odds: 2,
       lossMultiplier: 0.8,
       ready: [{
         playerName: 'Anna',
         points: 1120,
-        maxBet: 300,
+        maxBet: 600,
         chips: [],
         ...row,
       }],
     });
 
     component.azzardoState.set(azzardoState({}));
-    component.azzardoChips.set([7, 0, 0, 0]);
+    component.azzardoChips.set([9, 0, 0, 0]);
 
-    // N-38: dieci fiches per manche, nessun salvadanaio e nessun tetto crescente.
-    expect(component.azzardoMaxChips()).toBe(10);
+    // N-38: dodici fiches per manche, nessun salvadanaio e nessun tetto crescente.
+    expect(component.azzardoMaxChips()).toBe(12);
     expect(component.azzardoChipsLeft()).toBe(3);
     expect(component.azzardoCoverage()).toBe(1);
     expect(component.azzardoCoverageLabel()).toBe('1,0');
 
-    // Quattro risposte coperte: la vincita scende a ×0,25.
-    component.azzardoChips.set([3, 3, 2, 2]);
-    expect(component.azzardoMaxChips()).toBe(10);
+    // Quattro risposte coperte: la vincita scende a ×0,05.
+    component.azzardoChips.set([3, 3, 3, 3]);
+    expect(component.azzardoMaxChips()).toBe(12);
     expect(component.azzardoChipsLeft()).toBe(0);
     expect(component.azzardoCoverage()).toBe(4);
-    expect(component.azzardoCoverageLabel()).toBe('0,25');
+    expect(component.azzardoCoverageLabel()).toBe('0,05');
     expect(component.azzardoCoverageWarning)
       .toBe('Scegli almeno una risposta su cui puntare di più.');
 
     // Il credito in punti resta un secondo limite.
     component.azzardoState.set(azzardoState({ maxBet: 100 }));
-    component.azzardoChips.set([2, 2, 1, 0]);
-    expect(component.azzardoMaxChips()).toBe(5);
+    component.azzardoChips.set([1, 1, 0, 0]);
+    expect(component.azzardoMaxChips()).toBe(2);
     expect(component.azzardoChipsLeft()).toBe(0);
 
     // La riga di conversione dichiara copertura e tetto di vincita.
@@ -3983,24 +3984,24 @@ describe('RemoteComponent', () => {
       phase: 'BET',
       options: [1970, 1971, 1975, 1980],
       unit: 'anno',
-      chipValue: 20,
+      chipValue: 50,
       odds: 3,
       lossMultiplier: 0.8,
       manche: 1,
-      total: 4,
+      total: 8,
       ready: [{
         playerName: 'Anna',
         chips: [1, 2, 0, 0],
-        chipsBank: 1,
-        chipsRemaining: 1,
-        chipsCap: 99,
-        maxBet: 300,
+        chipsBank: 9,
+        chipsRemaining: 9,
+        chipsCap: 12,
+        maxBet: 600,
         points: 1000,
       }],
     });
 
     expect(component.azzardoChips()).toEqual([1, 2, 0, 0]);
-    expect(component.azzardoChipsLeft()).toBe(7);
+    expect(component.azzardoChipsLeft()).toBe(9);
   });
 
   it('fiche sul telefono: pila con contatore e tocco lungo', async () => {
@@ -4013,15 +4014,15 @@ describe('RemoteComponent', () => {
       phase: 'BET',
       options: [1970, 1971, 1975, 1980],
       unit: 'anno',
-      chipValue: 20,
+      chipValue: 50,
       odds: 3,
       lossMultiplier: 0.8,
       manche: 1,
-      total: 4,
+      total: 8,
       ready: [{
         playerName: 'Anna',
         chips: [2, 0, 0, 0],
-        maxBet: 200,
+        maxBet: 600,
         points: 200,
       }],
       rows: [],
@@ -4035,7 +4036,7 @@ describe('RemoteComponent', () => {
     // N-38: contatore delle fiches ancora da puntare, non un salvadanaio.
     const counter = fixture.nativeElement.querySelector('.azzardo-counter') as HTMLElement;
     expect(counter.textContent).toContain('Fiches da puntare:');
-    expect(counter.textContent).toContain('8');
+    expect(counter.textContent).toContain('10');
     // Il tocco semplice e la pressione lunga finiscono sullo stesso stato locale.
     expect(stack.getAttribute('aria-label')).toContain('tocco lungo');
 

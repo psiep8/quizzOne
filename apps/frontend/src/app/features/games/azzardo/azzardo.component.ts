@@ -1,5 +1,5 @@
 import { AzzardoPhase } from './azzardo.mode';
-import { AZZARDO_MANCHES } from './azzardo-rules';
+import { AZZARDO_CHIP_VALUE, AZZARDO_MANCHES } from './azzardo-rules';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -113,13 +113,13 @@ import { CommonModule } from '@angular/common';
 
         @if (displayData?.phase === AzzardoPhase.BET) {
           <p class="az-hint">
-            Ogni fiche vale {{ displayData?.chipValue ?? 20 }} punti: quelle sull'opzione giusta
+            Ogni fiche vale {{ displayData?.chipValue ?? chipValue }} punti: quelle sull'opzione giusta
             pagano ×{{ displayData?.odds }}, quelle sbagliate costano il {{ lossPercent() }}%.
           </p>
           <div class="az-ready">
             @for (row of displayData?.ready ?? []; track row.playerName) {
               <span class="az-ready-team" [class.ok]="row.ready" [class.poor]="row.maxBet < 100">
-                <span class="az-fiche" [class.idle]="!row.ready">{{ displayData?.chipValue ?? 20 }}</span>
+                <span class="az-fiche" [class.idle]="!row.ready">{{ displayData?.chipValue ?? chipValue }}</span>
                 <span class="az-ready-name">{{ row.playerName }}</span>
                 @if (row.ready) { <b class="az-ready-tick">✓</b> }
               </span>
@@ -148,7 +148,7 @@ import { CommonModule } from '@angular/common';
                     @if (chipsOf(row) > 0) {
                       <span class="az-stack az-stack-sm">
                         @for (chip of chipPile(chipsOf(row)); track $index) {
-                          <span class="az-fiche" [class.win]="row.points > 0" [class.loss]="row.points < 0">{{ displayData?.chipValue ?? 20 }}</span>
+                          <span class="az-fiche" [class.win]="row.points > 0" [class.loss]="row.points < 0">{{ displayData?.chipValue ?? chipValue }}</span>
                         }
                         <b class="az-fiche-count">×{{ chipsOf(row) }}</b>
                       </span>
@@ -184,7 +184,7 @@ import { CommonModule } from '@angular/common';
             </div>
           }
           <div class="az-board-note">
-            QUOTA ×{{ displayData?.odds ?? 2 }} · PERDITA {{ lossPercent() }}% · FICHE DA {{ displayData?.chipValue ?? 20 }}
+            QUOTA ×{{ displayData?.odds ?? 2 }} · PERDITA {{ lossPercent() }}% · FICHE DA {{ displayData?.chipValue ?? chipValue }}
           </div>
         </div>
       }
@@ -293,6 +293,7 @@ export class Azzardo implements OnChanges, OnDestroy {
   /** Fasi del gioco, disponibili anche nel template. */
   readonly AzzardoPhase = AzzardoPhase;
   readonly totalManches = AZZARDO_MANCHES;
+  readonly chipValue = AZZARDO_CHIP_VALUE;
 
   @Input() displayData: any;
   @Input() timer = 0;

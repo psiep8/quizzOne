@@ -37,6 +37,7 @@ import {
 } from '../games/speed-rush/speed-rush-deck';
 import {
   AZZARDO_CHIPS,
+  AZZARDO_CHIP_VALUE,
   AZZARDO_COVERAGE_HINT,
   AZZARDO_MANCHES,
   AZZARDO_MAX_WIN_PER_MANCHE,
@@ -2161,10 +2162,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
     return Math.max(0, this.azzardoMaxChips() - this.azzardoChipTotal());
   }
 
-  /** Fiches giocabili: dieci per manche, tagliate solo dal credito in punti. */
+  /** Fiches giocabili: dodici per manche, tagliate solo dal credito in punti. */
   azzardoMaxChips(): number {
     const state = this.azzardoState();
-    const value = Number(state?.chipValue ?? 20) || 20;
+    const value = Number(state?.chipValue ?? AZZARDO_CHIP_VALUE) || AZZARDO_CHIP_VALUE;
     const byCredit = Math.floor(this.azzardoMaxBet() / value);
     return Math.max(0, Math.min(AZZARDO_CHIPS, byCredit));
   }
@@ -2191,12 +2192,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
   /** Come le fiches diventano punti in questa manche: quota e perdita reali. */
   azzardoConvertHint(): string {
     const state = this.azzardoState();
-    const value = Number(state?.chipValue ?? 20) || 20;
+    const value = Number(state?.chipValue ?? AZZARDO_CHIP_VALUE) || AZZARDO_CHIP_VALUE;
     if (!this.azzardoCanBet()) return `Pochi punti: nessuna fiche da ${value} punti.`;
     const odds = Number(state?.odds ?? 2) || 2;
     const loss = Math.round((Number(state?.lossMultiplier) || 1) * 100);
     const winCap = Number(state?.winCap) || AZZARDO_MAX_WIN_PER_MANCHE;
-    return `Fiche da ${value} pt · copertura ×${this.azzardoCoverageLabel()} · giuste ×${odds} · sbagliate −${loss}% · max ${winCap} a manche`;
+    const lossCap = Number(state?.lossCap) || 500;
+    return `Fiche da ${value} pt · copertura ×${this.azzardoCoverageLabel()} · giuste ×${odds} · sbagliate −${loss}% · max +${winCap} / −${lossCap} a manche`;
   }
 
   /**

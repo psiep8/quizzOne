@@ -27,7 +27,7 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 | **Tennis** | 1 partita per round; 3 round in serata | +500 | 0 | +500 | 0 | TV (`TENNIS_WIN`) |
 | **Bomba** | tabellone a turni; 2 ondate in serata | 0 | −500 | 0 | −500 | server (`BombaService`) |
 | **Biglie** | 2 gare per round; 4 round in serata | +1000 | −800 | +1000 | −800 | TV (`rankPoints`) |
-| **Azzardo** | 8 manches, 2 giri; 2 occorrenze in serata | +3000 | −1160 | +3000 | −1160 | TV (`chipsBreakdown`) |
+| **Azzardo** | 8 manches, 2 giri; 2 occorrenze in serata | +4000 | −3160 | +4000 | −3160 | TV (`chipsBreakdown`) |
 | **Ultima spiaggia** | 1 manche per apparizione; 5 in serata | +500 | −500 | +500 | −500 | TV (`level` scelto) |
 | **Immagine sfocata** | 4 manches da 45 s (500 ciascuna) | **+2000** | **−2000** | **+2000** | **−2000** | TV (`calculatePoints`) |
 | **Ruota della fortuna** | 2 manches da 35 s, 2 proverbi | +1000 | −1000 | +1000 | −1000 | TV (`wheelManchePoints`) |
@@ -58,17 +58,18 @@ Note alle celle:
   round resta aperto finché qualcuno non sceglie: la bomba presa si disinnesca,
   nessuno paga e il round si chiude lì. Il malus spetta solo a chi sceglie una
   bomba avendo ancora una casella sicura (N-31).
-- **Azzardo, +3000 / −1160:** otto manche, due giri da quattro categorie. Dieci
-  fiches da 20 per manche, tutte da puntare; le non puntate si perdono e chi non
-  punta paga 100. La vincita è `20 × fiche giuste × quota × copertura`
-  (1 risposta ×1,0 · 2 ×0,6 · 3 ×0,5 · 4 ×0,25), con tetto di 500 a manche; la
-  perdita è `20 × fiche sbagliate × 100/80/60/40%`, senza copertura, con tetto di
-  250 a manche e con la scala che riparte a ogni giro. Il round si ferma a +3000
-  e −2000, ma con dieci fiches il minimo effettivo è **−1160**: in ogni giro si
-  perdono al massimo 200 + 160 + 120 + 100 = 580, dove l'ultimo 100 è la
-  penalità di chi non punta (peggiore degli 80 di una puntata sbagliata). Le
-  perdite non portano mai la classifica sotto i punti posseduti; la penalità di
-  chi non punta resta −100.
+- **Azzardo, +4000 / −3160:** otto manche, due giri da quattro categorie. Dodici
+  fiches da 50 per manche, tutte da puntare; le non puntate si perdono e chi non
+  punta paga fino a 500. La vincita è `50 × fiche giuste × quota × copertura`
+  (1 risposta ×1,0 · 2 ×0,2 · 3 ×0,1 · 4 ×0,05), con tetto di 500 a manche; la
+  perdita è `50 × fiche sbagliate × 100/80/60/40%`, senza copertura, con tetto di
+  500 a manche e con la scala che riparte a ogni giro. Il round si ferma a +4000
+  e −4000, ma con dodici fiches il minimo effettivo di chi punta è **−3160**:
+  in ogni giro si perdono al massimo 500 + 480 + 360 + 240 = 1580. Chi non punta
+  paga 500 per manche, quindi il minimo assoluto resta **−4000**. Le perdite non
+  portano mai la classifica sotto i punti posseduti. La tabella con tutte le
+  **455 distribuzioni** e i punti di ogni esito è in
+  [`TABELLA-AZZARDO.md`](TABELLA-AZZARDO.md).
 - **Musica, +1000 / −250 per round:** un round sono **cinque manche**, un brano per manca, tutte sullo
   stesso tema. Il primo ascolto vale **+200**, il secondo **+100**, chi non prenota prende 0.
   Sbagliare al primo ascolto vale **0** (blocca solo quell'ascolto), sbagliare al secondo costa **−50**:
@@ -143,11 +144,11 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
    manche) e regola dichiarata (penalità proporzionale alla quota e al tempo) è
    chiuso: il server usa la stessa formula del client, quindi il round resta in
    un intervallo simmetrico e non può più azzerare tre round di guadagni.
-2. **Azzardo: +3000 / −2000 per round.** Otto manche in due giri, tetti di 500
-   e 250 a manche, round a +3000 e −2000. Con due occorrenze il tetto teorico
-   scende a +6000; una manche intera non paga più di 500, meno di Time Buzzer
-   (+1800) e Musica (±1000 in una manche). Per chi è a zero punti il minimo
-   resta 0: solo upside.
+2. **Azzardo: +4000 / −4000 per round.** Otto manche in due giri, tetti di 500
+   e 500 a manche, round a +4000 e −4000. Con due occorrenze il tetto teorico
+   scende a +8000; una manche intera non paga più di 500, meno di Time Buzzer
+   (+1800) e Musica (±1000 in una manche). La copertura ×0,2/×0,1/×0,05 rende
+   conveniente concentrare le fiches: chi si difende perde più di chi rischia.
 3. **Time Buzzer: +1800 / −600.** Escursione 2400 per round: 4,5× il massimo di
    Timeline e 3× il suo minimo. È già segnalato nel §6 della specifica.
 4. **Biglie: +1000 / −800.** Escursione 1800 e la penalità fissa più grande dopo

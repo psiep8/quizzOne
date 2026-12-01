@@ -2,10 +2,10 @@
  * Regole pure di Azzardo.
  *
  * Otto manche, due giri da quattro categorie, con quattro opzioni numeriche
- * molto vicine. Ogni manche dà dieci fiches da venti punti: vanno puntate
+ * molto vicine. Ogni manche dà dodici fiches da cinquanta punti: vanno puntate
  * tutte, quelle lasciate sul banco si perdono e non tornano nella manche dopo.
- * La vincita è fiches giuste × valore × quota, moltiplicata per la copertura:
- * una risposta ×1,0, due ×0,6, tre ×0,5, quattro ×0,25. La perdita non cambia
+ * La vincita è fiches giuste × 50 × quota, moltiplicata per la copertura:
+ * una risposta ×1,0, due ×0,2, tre ×0,1, quattro ×0,05. La perdita non cambia
  * con la copertura e scende lungo ogni giro: 100%, 80%, 60%, 40%. Le fiches
  * lasciate sul banco sono perse: entrano nella perdita come le sbagliate.
  * Nessun esito porta la classifica sotto zero.
@@ -16,28 +16,30 @@ export type AzzardoLevel = 1 | 2 | 3;
 export const AZZARDO_CATEGORIES = ['CELEBRITÀ', 'CANZONI', 'PAESI', 'STORIA'] as const;
 export type AzzardoCategory = (typeof AZZARDO_CATEGORIES)[number];
 
-/** Fiches della manche: dieci gettoni tutti uguali, da venti punti. */
-export const AZZARDO_CHIPS = 10;
-export const AZZARDO_CHIP_VALUE = 20;
+/** Fiches della manche: dodici gettoni tutti uguali, da cinquanta punti. */
+export const AZZARDO_CHIPS = 12;
+export const AZZARDO_CHIP_VALUE = 50;
 
 /**
  * Più risposte si coprono, meno paga quella giusta. Il moltiplicatore si
  * applica alle sole vincite: le fiches sbagliate perdono sempre come prima.
+ * La copertura è volutamente severa: chi si difende spalmando le fiches non
+ * può incassare quanto chi concentra la puntata.
  */
-export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.6, 0.5, 0.25] as const;
+export const AZZARDO_COVERAGE_MULTIPLIERS = [1, 0.2, 0.1, 0.05] as const;
 export const AZZARDO_COVERAGE_HINT = 'Scegli almeno una risposta su cui puntare di più.';
 
 /** Tetto di vincita di una manche, quota e copertura comprese. */
 export const AZZARDO_MAX_WIN_PER_MANCHE = 500;
 
 /** Tetto di perdita di una manche. */
-export const AZZARDO_MAX_LOSS_PER_MANCHE = 250;
+export const AZZARDO_MAX_LOSS_PER_MANCHE = 500;
 
-/** Tetto di round: otto manche non possono superare questo saldo. */
-export const AZZARDO_MAX_WIN_PER_ROUND = 3000;
+/** Tetto di round: otto manche da ±500 non possono superare questo saldo. */
+export const AZZARDO_MAX_WIN_PER_ROUND = 4000;
 
 /** Tetto di round in perdita. */
-export const AZZARDO_MAX_LOSS_PER_ROUND = 2000;
+export const AZZARDO_MAX_LOSS_PER_ROUND = 4000;
 
 /** Quante risposte hanno almeno una fiche. */
 export function coveredAnswers(chips: number[]): number {
@@ -46,7 +48,7 @@ export function coveredAnswers(chips: number[]): number {
     .length;
 }
 
-/** Moltiplicatore della copertura: 1 risposta ×1,0, 2 ×0,6, 3 ×0,5, 4 ×0,25. */
+/** Moltiplicatore della copertura: 1 risposta ×1,0, 2 ×0,2, 3 ×0,1, 4 ×0,05. */
 export function coverageMultiplierFor(covered: number): number {
   const count = Math.max(1, Math.min(
     AZZARDO_COVERAGE_MULTIPLIERS.length,
@@ -86,20 +88,20 @@ export function lossMultiplierFor(manche: number): number {
  * Credito minimo di manche.
  *
  * Chi arriva all'Azzardo con pochi o zero punti in classifica deve poter
- * giocare lo stesso: il tavolo gli dà un credito di 300 punti. La perdita
- * però si taglia sempre sui punti veri, così la classifica non va mai sotto
- * zero.
+ * giocare lo stesso: il tavolo gli dà un credito di 600 punti, abbastanza per
+ * tutte e dodici le fiches. La perdita però si taglia sempre sui punti veri,
+ * così la classifica non va mai sotto zero.
  */
-export const AZZARDO_MIN_BANK = 300;
+export const AZZARDO_MIN_BANK = 600;
 
 /** Credito su cui si può puntare: i punti veri, ma mai meno del banco. */
 export function bankFor(points: number): number {
   return Math.max(AZZARDO_MIN_BANK, Math.floor(Number(points) || 0));
 }
 
-/** Puntata massima consentita: mai più del credito, mai oltre 300. */
+/** Puntata massima consentita: mai più del credito, mai oltre 600. */
 export function maxBetFor(points: number): number {
-  return Math.max(0, Math.min(300, Math.floor(points)));
+  return Math.max(0, Math.min(600, Math.floor(points)));
 }
 
 export interface AzzardoChipsInput {
@@ -125,7 +127,7 @@ export interface AzzardoChipsBreakdown {
   wrongChips: number;
   /** Quante risposte hanno almeno una fiche. */
   coveredAnswers: number;
-  /** Moltiplicatore sulle vincite: 1, 0,6, 0,5 o 0,25. */
+  /** Moltiplicatore sulle vincite: 1, 0,2, 0,1 o 0,05. */
   coverageMultiplier: number;
   odds: number;
   /** Perdita della manche in percentuale (100, 80, 60, 40). */
@@ -141,13 +143,13 @@ export interface AzzardoChipsBreakdown {
 /**
  * Conversione fiches → punti, spiegata voce per voce.
  *
- * Le fiches sull'opzione giusta pagano `fiche × valore × quota` (quota del
+ * Le fiches sull'opzione giusta pagano `fiche × 50 × quota` (quota del
  * livello: ×2 facile, ×3 media, ×4 difficile), moltiplicata per la copertura
- * (1 risposta ×1,0, 2 ×0,6, 3 ×0,5, 4 ×0,25); le fiches sulle opzioni
- * sbagliate perdono `fiche × valore × percentuale di manche` (100%, 80%, 60%,
+ * (1 risposta ×1,0, 2 ×0,2, 3 ×0,1, 4 ×0,05); le fiches sulle opzioni
+ * sbagliate perdono `fiche × 50 × percentuale di manche` (100%, 80%, 60%,
  * 40%) senza moltiplicatore. Anche le fiches lasciate sul banco sono perse:
  * entrano nella perdita come le sbagliate. La perdita non porta mai la
- * classifica sotto zero.
+ * classifica sotto zero. Entrambi i lati sono tagliati a ±500 per manche.
  */
 export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown {
   const chips = (Array.isArray(input.chips) ? input.chips : [])
@@ -175,7 +177,7 @@ export function chipsBreakdown(input: AzzardoChipsInput): AzzardoChipsBreakdown 
   const wrongChips = exposedChips - correctChips;
   const stake = totalChips * AZZARDO_CHIP_VALUE;
   // Tetto di vincita della manche: si applica dopo la copertura, così anche
-  // dieci fiches su una sola risposta non superano i 500 punti.
+  // dodici fiches su una sola risposta non superano i 500 punti.
   const win = Math.min(
     AZZARDO_MAX_WIN_PER_MANCHE,
     Math.round(correctChips * AZZARDO_CHIP_VALUE * odds * coverageMultiplier),
