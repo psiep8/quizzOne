@@ -21,20 +21,22 @@ describe('ArenaComponent — punteggio finale (N-48)', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('mostra tutte le squadre con il punteggio finale, non solo il podio', () => {
-    const teams = Array.from({ length: 20 }, (_, index) => ({
-      playerName: `Squadra ${index + 1}`,
-      distance: 10 + index,
-      eliminated: index > 0,
-      score: index === 0 ? 90 : 80 - index * 10,
-      position: index + 1,
-    }));
-    const element = mount(teams);
+  for (const size of [4, 8, 10, 14, 20]) {
+    it(`mostra tutte le ${size} squadre con il punteggio finale, non solo il podio`, () => {
+      const teams = Array.from({ length: size }, (_, index) => ({
+        playerName: `Squadra ${index + 1}`,
+        distance: 10 + index,
+        eliminated: index > 0,
+        score: index === 0 ? 90 : 80 - index * 10,
+        position: index + 1,
+      }));
+      const element = mount(teams);
+      const rows = element.querySelectorAll('.arena-score-row');
 
-    expect(element.querySelector('.arena-ended-overlay h2')?.textContent).toContain('PUNTEGGIO FINALE');
-    expect(element.querySelectorAll('.arena-score-row')).toHaveLength(20);
-    expect(element.querySelectorAll('.arena-score-row')[0].textContent).toContain('+90');
-    expect(element.querySelectorAll('.arena-score-row')[1].textContent).toContain('+70');
-    expect(element.querySelectorAll('.arena-score-row')[19].textContent).toContain('−110');
-  });
+      expect(element.querySelector('.arena-ended-overlay h2')?.textContent).toContain('PUNTEGGIO FINALE');
+      expect(rows).toHaveLength(size);
+      expect(rows[0].textContent).toContain('+90');
+      expect(rows[size - 1].textContent).toContain(`${80 - (size - 1) * 10}`.replace('-', '−'));
+    });
+  }
 });

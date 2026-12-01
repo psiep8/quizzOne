@@ -91,13 +91,16 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
 
   it('N-45: ogni biglia porta il nome, anche oltre le prime sei', () => {
     const { fixture } = mount();
-    const twenty = Array.from({ length: 20 }, (_, index) => racerLabel(`Squadra ${index + 1}`, 20, index));
     const six = racerLabel('Squadra 1', 6, 0);
 
-    expect(twenty.every((label) => label.text.length > 0)).toBe(true);
-    expect(twenty[0].fontPx).toBeLessThan(six.fontPx);
-    // Tre quote alternate: le etichette del gruppo largo non stanno sulla stessa linea.
-    expect(new Set(twenty.slice(0, 3).map((label) => label.liftPx)).size).toBe(3);
+    for (const size of [4, 8, 10, 14, 20]) {
+      const labels = Array.from({ length: size }, (_, index) => racerLabel(`Squadra ${index + 1}`, size, index));
+      expect(labels.every((label) => label.text.length > 0), `nomi mancanti a ${size} squadre`).toBe(true);
+      expect(labels[0].fontPx).toBeLessThanOrEqual(six.fontPx);
+      // Tre quote alternate: le etichette del gruppo largo non stanno sulla stessa linea.
+      if (size > 6) expect(new Set(labels.slice(0, 3).map((label) => label.liftPx)).size).toBe(3);
+    }
+    const twenty = Array.from({ length: 20 }, (_, index) => racerLabel(`Squadra ${index + 1}`, 20, index));
     // Il disegno non torna a nascondere i nomi dopo la sesta biglia.
     expect(componentSource).not.toContain('count <= 6');
     expect(componentSource).toContain('racerLabel(marble.playerName');

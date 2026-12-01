@@ -79,6 +79,22 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     fixture.destroy();
   });
 
+  for (const size of [4, 8, 10, 14, 20]) {
+    it(`N-51: il tabellone regge ${size} squadre`, () => {
+      const players = Array.from({ length: size }, (_, index) => `Squadra ${index + 1}`);
+      const scores = players.map((playerName, index) => ({ playerName, score: index }));
+      const { component, fixture } = mount({ phase: 'FINALE', secondsLeft: 0, savedAt: Date.now(), chosenCategory: 'MUSICA', questionsByTeam: {}, index: 0, total: 8, scores, votes: [], answers: [] }, players);
+
+      const rows = fixture.nativeElement.querySelectorAll('.cav-row');
+      expect(rows).toHaveLength(size);
+      // Ordine crescente: l'ultima riga è la capolista.
+      expect(component.totals()[size - 1].playerName).toBe(`Squadra ${size}`);
+      expect(rows[size - 1].classList.contains('lead')).toBe(true);
+
+      fixture.destroy();
+    });
+  }
+
   it('riprende la votazione della categoria con i voti già dati', () => {
     const { component, fixture } = mount({
       phase: 'CATEGORY',
