@@ -22,6 +22,7 @@
     "caccia:genera": "node scripts/caccia/genera.mjs",
     "caccia:personaggi": "node scripts/caccia/personaggi.mjs",
     "caccia:misura": "node scripts/caccia/misura-telefono.mjs",
+    "audio:caccia": "node scripts/audio/render-caccia.mjs",
     "caccia:test": "node scripts/caccia/test.mjs",
     "test": "npm run test:frontend && npm run check:docs && npm run check:versione && npm run check:manuali",
     "test:frontend": "npm run test --workspace pubgame-fe",

@@ -6,12 +6,16 @@ import {
   OnDestroy,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 
+import {
+  AudioService,
+} from '../../../core/services/audio.service';
 import {
   BODY_RADIUS_M,
   FrameStats,
@@ -111,7 +115,7 @@ interface MisuraFrame {
                   type="button"
                   class="personaggio"
                   [class.scelto]="genere() === 'uomo'"
-                  (click)="genere.set('uomo')"
+                  (click)="scegli('uomo')"
                 >
                   <span class="anteprima" [style.background-image]="sheetCss()" aria-hidden="true"></span>
                   <b>UOMO</b>
@@ -120,7 +124,7 @@ interface MisuraFrame {
                   type="button"
                   class="personaggio"
                   [class.scelto]="genere() === 'donna'"
-                  (click)="genere.set('donna')"
+                  (click)="scegli('donna')"
                 >
                   <span class="anteprima" [style.background-image]="sheetCss()" aria-hidden="true"></span>
                   <b>DONNA</b>
@@ -186,6 +190,10 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private readonly baseRef = viewChild.required<ElementRef<HTMLElement>>('base');
   private readonly knobRef = viewChild.required<ElementRef<HTMLElement>>('knob');
   private readonly phoneRef = viewChild.required<ElementRef<HTMLElement>>('phone');
+  private readonly audio = inject(AudioService);
+  /** Accumulatore dei passi: un suono ogni ~1,7 m, non a ogni frame. */
+  private passoAccum = 1.7;
+  private passoVariante = 0;
 
   readonly tempoLabel = computed(() => {
     const secondi = Math.max(0, this.tempo());
@@ -281,11 +289,23 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
 
   inizia(): void {
     void this.expand();
+    // Il gesto sblocca l'audio: senza, Safari non fa partire nessun file.
+    void this.audio.unlock().then(() => this.audio.playCacciaConferma());
     this.avvia();
+  }
+
+  /** Scelta del personaggio: blip Game Boy, senza ripartire se è già scelto. */
+  scegli(genere: 'uomo' | 'donna'): void {
+    if (this.genere() === genere) return;
+    this.genere.set(genere);
+    // Il primo tocco sblocca il contesto: il blip parte appena è pronto.
+    void this.audio.unlock().then(() => this.audio.playCacciaScelta());
   }
 
   private avvia(): void {
     this.resetBody();
+    this.passoAccum = 1.7;
+    this.passoVariante = 0;
     this.tempoSecondi = TEMPO_PROVA_S;
     this.tempo.set(TEMPO_PROVA_S);
     this.fase.set('gioco');
@@ -432,10 +452,15 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
       this.tempoSecondi = 0;
       this.tempo.set(0);
       this.fase.set('fine');
+      if (!this.misura) this.audio.playCacciaFine();
       return;
     }
     const next = Math.ceil(this.tempoSecondi);
-    if (next !== this.tempo()) this.tempo.set(next);
+    if (next !== this.tempo()) {
+      this.tempo.set(next);
+      // Negli ultimi dieci secondi il tic si fa più fitto, uno al secondo.
+      if (!this.misura && next <= 10 && next > 0) this.audio.playCacciaUltimi10();
+    }
 
     const step = 1 / PHYSICS_HZ;
     const input = stickInput(this.stick.x, this.stick.y);
@@ -452,6 +477,8 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
       budget += 1;
     }
 
+    this.suoniPassi(dt);
+
     const target = cameraTarget(this.body, this.targetPoint);
     stepCamera(this.camera, target, dt);
     clampCamera(this.camera, VIEW_METERS, this.world);
@@ -461,6 +488,20 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
       this.misuraDevSum += deviation;
       this.misuraDevSamples += 1;
     }
+  }
+
+  /** Un passo ogni ~1,7 m di cammino: la velocità decide il ritmo. */
+  private suoniPassi(dt: number): void {
+    if (this.misura) return;
+    const speed = bodySpeed(this.body);
+    if (speed < 0.5) {
+      this.passoAccum = 1.7;
+      return;
+    }
+    this.passoAccum += speed * dt;
+    if (this.passoAccum < 1.7) return;
+    this.passoAccum = 0;
+    this.audio.playCacciaPasso(this.passoVariante++);
   }
 
   private render(): void {

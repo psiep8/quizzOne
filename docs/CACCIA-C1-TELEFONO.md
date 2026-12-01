@@ -49,19 +49,21 @@ durerebbe la batteria.
 
 | Misura | Valore | Obiettivo |
 |---|---|---|
-| Frame disegnati in 60 s | 3 600 (59,99 fps) | seguire lo schermo |
+| Frame disegnati in 60 s | 3 599 (59,97 fps) | seguire lo schermo |
 | Lavoro per frame, media | **0,08 ms** | < 8 ms |
 | Lavoro per frame, 95° percentile | 0,20 ms | — |
-| Lavoro per frame, massimo | **2,10 ms** | < 25 ms |
-| Frame con lavoro > 20 ms | **0** su 3 600 | 0 su 60 s |
-| Intervallo rAF, media | 16,67 ms | — |
-| Intervallo rAF, massimo | 33,30 ms | — |
-| Intervalli rAF > 20 ms | 1 su 3 600 (uno scatto del compositore) | 0 |
-| Scarto camera vs punto ideale, media | 2,28 px | — |
-| Scarto camera vs punto ideale, massimo | 16,50 px | — |
+| Lavoro per frame, massimo | **1,70 ms** | < 25 ms |
+| Frame con lavoro > 20 ms | **0** su 3 599 | 0 su 60 s |
+| Intervallo rAF, media | 16,68 ms | — |
+| Intervallo rAF, massimo | 49,90 ms | — |
+| Intervalli rAF > 20 ms | 1 su 3 599 (uno scatto del compositore) | 0 |
+| Scarto camera vs punto ideale, media | 2,31 px | — |
+| Scarto camera vs punto ideale, massimo | 16,48 px | — |
 
 Fra una corsa e l'altra cambiano solo gli scatti del compositore (0–2 su 3 600); il
-lavoro per frame resta 0,08 ms di media.
+lavoro per frame resta 0,08 ms di media. La misura è stata rifatta il 2 dicembre
+2026 con la mappa estesa (2 100×1 181 m, 170 pezzi) e i suoni C-2 nel telefono:
+in `?misura=1` i suoni sono spenti, quindi il conto non cambia.
 
 Lo scarto massimo di 16 px arriva quando il personaggio inverte la marcia: il
 look-ahead di 2,4 m vale 9,6 px da un lato e 9,6 dall'altro, e la camera lo recupera in
@@ -73,7 +75,8 @@ Il PNG della TV è disegnato per essere letto da tre metri con il paese intero i
 schermo: le targhette dei luoghi sono alte quanto una casa. Riusarlo sul telefono
 (60 m di vista) riempiva lo schermo di scritte giganti. Il generatore ora produce:
 
-- `map-tv.png` a 2 px/m con rilievo, targhette, scala e attribuzione (invariato);
+- `map-tv.png` a 2 px/m (4 200×2 362 px) con rilievo, targhette, scala e
+  attribuzione;
 - un render del telefono a **4 px/m senza targhette e senza cornice**, ritagliato in
   pezzi da 512 px (128 m l'uno) in `phone/`;
 - nel manifest `phone_pixels_per_meter` e `phone_image_size_px`, così il client sa che

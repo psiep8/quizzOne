@@ -4,7 +4,7 @@
 
 Fase 0 della sostituzione dell'audio sintetizzato (SPEC-SUONI-REALI.md).
 
-**Stato:** i 48 file sono nelle cartelle, elaborati, e sono quelli che l'app
+**Stato:** i 60 file sono nelle cartelle, elaborati, e sono quelli che l'app
 suona; i crediti sono in `docs/CREDITI-AUDIO.md`. Gli effetti marcati «Nostra»
 (gong, bong del countdown, whoosh, gettoni, racchetta, scoppio della bomba,
 miccia e i quattro urti delle Biglie) non sono registrazioni di libreria: sono
@@ -32,7 +32,7 @@ quella basta resta il valore misurato invece di schiacciare i transienti
   estratti da film o da giochi.
 - **Peso:** i venti sottofondi sotto **22 MB** e nessun atto oltre **6 MB** fra
   la sua base e i loop dei suoi giochi; gli effetti hanno un tetto loro,
-  **4 MB** (oggi 3,01 MB), e restano fuori dai conti degli atti.
+  **4 MB** (oggi 1,05 MB per 53 file), e restano fuori dai conti degli atti.
 - **Se un file manca:** nessun suono e un avviso in console. Non si torna alla
   sintesi: così si vede subito cosa manca.
 
@@ -131,6 +131,7 @@ apps/frontend/public/assets/audio/
 ├── sala/              # applausi, rullo, fanfara, podio
 ├── bonus/             # i cinque ingressi bonus
 ├── attesa/            # battito, ticchettio (loop brevi)
+├── caccia/            # i dodici suoni Game Boy della caccia al tesoro
 └── loop/              # i venti sottofondi (5 atti + 14 giochi + rotolamento)
 ```
 
@@ -213,6 +214,32 @@ L'indice segue l'ordine del catalogo: 1 Casino Nero e Rosso, 2 Sette e Mezzo,
 | `heartbeat` | `attesa/heartbeat.m4a` | TV | 2 s, loopabile | `heartbeat loop`, `heartbeat slow`, `sub thump` | Freesound CC0 |
 | `clock` | `attesa/clock.m4a` | TV | 1 s, loopabile | `clock tick loop`, `wall clock tick`, `watch ticking` | Freesound CC0 |
 
+### `caccia/` — la caccia al tesoro
+
+Dodici suoni in stile Game Boy, resi da `scripts/audio/render-caccia.mjs`:
+due onde a impulso, un canale triangolare e un canale di rumore, con seme
+fisso. Sono la nostra sintesi, quindi in `FONTI.txt` e nei crediti risultano
+«Nostra». Non si usano campioni o jingle di giochi esistenti.
+
+| Evento | File atteso | Bus | Max | Descrizione | Fonte suggerita |
+|---|---|---|---|---|---|
+| `cacciaScelta` | `caccia/caccia-scelta.m4a` | telefono | 0,2 s | blip di selezione del personaggio | Nostra (sintesi Game Boy) |
+| `cacciaConferma` | `caccia/caccia-conferma.m4a` | telefono | 0,8 s | jingle di conferma personaggio | Nostra (sintesi Game Boy) |
+| `cacciaPasso` 1 | `caccia/caccia-passo-1.m4a` | telefono | 0,12 s | passo, variante A | Nostra (sintesi Game Boy) |
+| `cacciaPasso` 2 | `caccia/caccia-passo-2.m4a` | telefono | 0,12 s | passo, variante B | Nostra (sintesi Game Boy) |
+| `cacciaMuro` | `caccia/caccia-muro.m4a` | telefono | 0,25 s | colpo leggero contro il muro | Nostra (sintesi Game Boy) |
+| `cacciaTesoro` 50 | `caccia/caccia-tesoro-50.m4a` | entrambi | 0,8 s | arpeggio della taglia da 50 | Nostra (sintesi Game Boy) |
+| `cacciaTesoro` 100 | `caccia/caccia-tesoro-100.m4a` | entrambi | 0,9 s | arpeggio della taglia da 100 | Nostra (sintesi Game Boy) |
+| `cacciaTesoro` 200 | `caccia/caccia-tesoro-200.m4a` | entrambi | 1,2 s | arpeggio della taglia da 200, con basso | Nostra (sintesi Game Boy) |
+| `cacciaX` | `caccia/caccia-x.m4a` | TV | 1,1 s | tonfo e «ta-da» quando compare la X | Nostra (sintesi Game Boy) |
+| `cacciaVia` | `caccia/caccia-via.m4a` | entrambi | 1,3 s | 3-2-1 e via | Nostra (sintesi Game Boy) |
+| `cacciaUltimi10` | `caccia/caccia-ultimi10.m4a` | entrambi | 1,2 s | tic che accelera negli ultimi dieci secondi | Nostra (sintesi Game Boy) |
+| `cacciaFine` | `caccia/caccia-fine.m4a` | entrambi | 2,3 s | fanfara di fine partita | Nostra (sintesi Game Boy) |
+
+I suoni `caccia-caldo` (fase 2, aiuto a caldo/freddo) e `caccia-bed`
+(sottofondo opzionale della TV) restano fuori da questa fase: il primo serve
+solo quando ci sarà la bussola, il secondo si valuterà in sala.
+
 ## Sottofondi: venti loop, per atto e per gioco
 
 Niente più generazione a ogni battuta: **venti file in cartella**, con
@@ -293,10 +320,10 @@ lettura dei file che ci sono, non un secondo elenco di desideri.
 
 ## Conto dei file
 
-- 41 effetti (34 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
-  `bonusEntrance` ×5)
+- 53 effetti (43 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
+  `bonusEntrance` ×5, `cacciaPasso` ×2, `cacciaTesoro` ×3)
 - 20 loop: 5 basi d'atto, 14 giochi e bonus, il rotolamento delle Biglie
-- **61 file** previsti, tutti in casa. I venti loop pesano **21,70 MB** sui
+- **73 file** previsti, tutti in casa. I venti loop pesano **21,00 MB** sui
   22 MB del tetto; l'atto più carico (il 4) sta a 5,86 MB sui 6. Sette loop sono
   registrazioni scelte da librerie, tredici sono resi in casa da
   `scripts/audio/generate-loops.mjs` e nei crediti compaiono come «Nostra
