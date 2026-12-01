@@ -932,8 +932,8 @@ del giro con il JDK.
 | **N-20** | `IMAGE_BLUR_MANCHE_CATEGORIES` = 3 ambiti larghi (Storia/Arte/Scienza/Letteratura · Musica · Sport/Cinema/TV/Spettacolo) | **un solo ambito primario per persona**, manche 1 solo ambito 1, audit Wikidata | serve banca + UI |
 | **N-21** | **3 manche** 333/333/334, round ±1000 | **4 manche ±500** (arte-lett-storia-scienza · musica · cinema-TV-spettacolo-attualità · sport-motori), round ±2000, ≥60 per ambito | serve banca + UI |
 | **N-22** | Indizi: banche `celebrities.json`, campi non verificati qui | indizi di vita/carriera, non la data di nascita | serve banca + UI |
-| **N-23** | `TIMELINE_POSITION_POINTS` ha **8 posti fissi**: ogni round 8 eventi | **4/6/8 opzioni** negli atti 2/4/5 | **D2: chiedere prima** |
-| **N-24** | Opzioni che a volte non escono: nessuna riproduzione | riprodurre e correggere | serve UI (D2) |
+| **N-23** | `TIMELINE_POSITION_POINTS` ha **8 posti fissi**: ogni round 8 eventi | **4/6/8 opzioni** negli atti 2/4/5 | **Fatto** (`f8ca59ec`, `9f733d2b`): B5 sposta Timeline agli atti 2/4/5; il backend sceglie 4/6/8 dall'atto, con tre tabelle punti lette da TV, manuale e demo |
+| **N-24** | Opzioni che a volte non escono: nessuna riproduzione | riprodurre e correggere | **Fatto** (`02e48d04`): due regressioni in `remote.component` (START vuoto e snapshot senza items); `SHOW_QUESTION` precarica, il payload vuoto conserva le carte dello stesso round. Playwright 1/1 con 3 telefoni e refresh |
 | **N-25** | Riepilogo di gioco: componente unico (N-11) già fatto | uniformare i riepiloghi mancanti | **Fatto** (`6283eb97`, `e59e614`): Timeline chiude dopo il reveal, con tetto di 4 s; i delta non sono zero |
 | **N-26** | `WHEEL_OF_FORTUNE`: un bersaglio, ±1000 × tempo, **2 round** in scaletta | **2 manche per round, 2 proverbi, ±500 a manche** (round ±1000) | serve UI + banca proverbi |
 | **N-27** | Bersaglio rivelato prima in TV: non c'è un ordine garantito ≤100 ms | bersaglio prima in TV, poi telefoni | serve UI |
@@ -973,7 +973,7 @@ del giro con il JDK.
    sono chiusi da `df268e98`.
 3. Le voci una per una, cominciando da Quiz (N-17, N-41, N-48: sono le tre che
    si toccano nei punteggi) e poi Indovina chi.
-4. D2 (Timeline) **solo dopo la risposta del committente**.
+4. D2 (Timeline) è chiusa: B5, N-23 e N-24 sono fatti e verificati.
 
 ---
 
