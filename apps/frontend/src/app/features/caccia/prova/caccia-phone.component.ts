@@ -494,10 +494,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private suoniPassi(dt: number): void {
     if (this.misura) return;
     const speed = bodySpeed(this.body);
-    if (speed < 0.5) {
-      this.passoAccum = 1.7;
-      return;
-    }
+    if (speed < 0.5) return;
     this.passoAccum += speed * dt;
     if (this.passoAccum < 1.7) return;
     this.passoAccum = 0;
