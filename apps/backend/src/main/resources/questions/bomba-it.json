@@ -317,14 +317,14 @@
         "Skopje"
       ],
       "intruders": [
-        "Istanbul",
-        "Mosca",
-        "Kiev",
-        "Minsk",
-        "Tbilisi",
-        "Erevan",
-        "Baku",
-        "San Pietroburgo",
+        "Barcellona",
+        "Marsiglia",
+        "Lione",
+        "Amburgo",
+        "Monaco di Baviera",
+        "Zurigo",
+        "Ginevra",
+        "Rotterdam",
         "Novosibirsk",
         "Odessa"
       ],
@@ -364,12 +364,12 @@
         "Niamey"
       ],
       "intruders": [
-        "Lagos",
+        "Kano",
         "Casablanca",
-        "Città del Capo",
-        "Dar es Salaam",
-        "Alessandria",
-        "Marrakech",
+        "Oran",
+        "Bulawayo",
+        "Port Elizabeth",
+        "Suez",
         "Durban",
         "Mombasa",
         "Ibadan",
@@ -391,12 +391,12 @@
         "Bangkok",
         "Hanoi",
         "Kuala Lumpur",
-        "Singapore",
+        "Phnom Penh",
         "Jakarta",
         "Manila",
         "Islamabad",
         "Dacca",
-        "Colombo",
+        "Kabul",
         "Kathmandu",
         "Thimphu",
         "Ulan Bator",
@@ -415,7 +415,7 @@
         "Mumbai",
         "Osaka",
         "Hong Kong",
-        "Karachi",
+        "Fukuoka",
         "Chennai",
         "Busan",
         "Shenzhen",
@@ -458,16 +458,16 @@
         "Brasilia"
       ],
       "intruders": [
-        "New York",
+        "Chicago",
         "Toronto",
-        "Rio de Janeiro",
+        "Monterrey",
         "San Paolo",
         "Guadalajara",
         "Medellín",
         "Valencia",
         "Córdoba",
         "Rosario",
-        "Salvador"
+        "Cali"
       ],
       "sources": [
         "https://it.wikipedia.org/w/index.php?search=Capitali%20americane"
@@ -1877,7 +1877,7 @@
         "Fight Club",
         "Interstellar",
         "Joker",
-        "Il signore degli anelli"
+        "Taxi Driver"
       ],
       "sources": [
         "https://it.wikipedia.org/w/index.php?search=Premio%20Oscar%20al%20miglior%20film"

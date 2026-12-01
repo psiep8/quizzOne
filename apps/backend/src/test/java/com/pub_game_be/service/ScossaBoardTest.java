@@ -107,6 +107,35 @@ class ScossaBoardTest {
     }
 
     @Test
+    void iDistrattoriDifficiliNonSonoAmbigui() {
+        assertThat(intruders("bomba-geo-capitali-af"))
+                .doesNotContain("Città del Capo", "Lagos", "Dar es Salaam", "Marrakech", "Alessandria")
+                .contains("Oran", "Kano", "Bulawayo", "Suez", "Port Elizabeth");
+        assertThat(intruders("bomba-geo-capitali-asia"))
+                .doesNotContain("Karachi")
+                .contains("Fukuoka");
+        // Colombo non è la capitale ufficiale (Sri Jayawardenepura Kotte) e
+        // Singapore è una città-Stato senza una capitale distinta.
+        assertThat(safe("bomba-geo-capitali-asia"))
+                .doesNotContain("Colombo", "Singapore")
+                .contains("Kabul", "Phnom Penh");
+        assertThat(intruders("bomba-geo-capitali-america"))
+                .doesNotContain("Rio de Janeiro", "Salvador", "New York")
+                .contains("Monterrey", "Cali", "Chicago");
+        // Mosca, Kiev, Minsk, Tbilisi, Erevan e Baku sono capitali (e il
+        // Caucaso è conteso tra Europa e Asia); Istanbul e San Pietroburgo
+        // sono capitali storiche. Nessuna può stare tra le bombe.
+        assertThat(intruders("bomba-geo-capitali-eu"))
+                .doesNotContain("Istanbul", "Mosca", "Kiev", "Minsk", "Tbilisi", "Erevan", "Baku",
+                        "San Pietroburgo")
+                .contains("Barcellona", "Marsiglia", "Lione", "Amburgo", "Monaco di Baviera", "Zurigo",
+                        "Ginevra", "Rotterdam");
+        assertThat(intruders("bomba-cul-oscar"))
+                .doesNotContain("Il signore degli anelli")
+                .contains("Taxi Driver");
+    }
+
+    @Test
     void gliArgomentiNonTornanoNellaStessaSerata() {
         bank.resetBombaTopics();
         Set<String> prompts = new HashSet<>();
@@ -122,5 +151,30 @@ class ScossaBoardTest {
                     .isTrue();
         }
         assertThat(tiers).containsExactlyInAnyOrder("facile", "media", "difficile");
+
+        // 61° argomento: la scorta è finita, il giro riparte e la ripetizione
+        // è ammessa; il tabellone deve restare completo.
+        ScossaBoard sixtyFirst = bank.scossaBoard(25, 4, 1);
+        assertThat(sixtyFirst.prompt()).isNotBlank();
+        assertThat(sixtyFirst.safe()).hasSize(21);
+        assertThat(sixtyFirst.intruders()).hasSize(4);
+        assertThat(prompts).contains(sixtyFirst.prompt());
+        assertThat(sixtyFirst.difficulty()).isIn("facile", "media", "difficile");
+    }
+
+    private List<String> intruders(String id) {
+        return bank.bombaTopics().stream()
+                .filter(topic -> topic.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Argomento assente: " + id))
+                .intruders();
+    }
+
+    private List<String> safe(String id) {
+        return bank.bombaTopics().stream()
+                .filter(topic -> topic.id().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Argomento assente: " + id))
+                .safe();
     }
 }
