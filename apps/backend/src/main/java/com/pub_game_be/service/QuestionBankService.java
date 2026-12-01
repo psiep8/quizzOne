@@ -40,8 +40,15 @@ public class QuestionBankService {
             String key, String answerKey, String difficulty) {
     }
 
-    /** Tabellone Bomba: affermazioni vere salva-vita e affermazioni false (bombe). */
-    public record ScossaBoard(String prompt, List<String> safe, List<String> intruders) {
+    /**
+     * Tabellone Bomba: affermazioni vere salva-vita e affermazioni false (bombe).
+     * `difficulty` è la fascia dell'argomento scelto (`facile`, `media`,
+     * `difficile`); i tabelloni di riserva e i test usano `misto`.
+     */
+    public record ScossaBoard(String prompt, List<String> safe, List<String> intruders, String difficulty) {
+        public ScossaBoard(String prompt, List<String> safe, List<String> intruders) {
+            this(prompt, safe, intruders, "misto");
+        }
     }
 
     /** Riga della banca Bomba: un'affermazione che è vera o falsa, con la fonte. */
@@ -50,7 +57,7 @@ public class QuestionBankService {
 
     /** F-23: argomento «quali di questi…?» con salvi e bombe già separati. */
     public record BombaTopic(String id, String prompt, List<String> safe, List<String> intruders,
-            List<String> sources) {
+            List<String> sources, String difficulty) {
     }
 
     /**
@@ -202,7 +209,10 @@ public class QuestionBankService {
     private final List<BombaStatement> bombaStatements;
     /** Argomenti F-23, pescati senza ripetizioni finché la scorta dura. */
     private final List<BombaTopic> bombaTopics;
-    private final Deque<BombaTopic> bombaTopicBag = new ArrayDeque<>();
+    /** Fasce della banca Bomba, in ordine crescente. */
+    static final List<String> BOMBA_DIFFICULTIES = List.of("facile", "media", "difficile");
+    /** Argomenti già usciti nella serata, per id: si azzera a nuovo giro. */
+    private final Set<String> bombaTopicsUsed = new HashSet<>();
 
     /** Mazzo dei proverbi della Ruota: si estrae senza rimpiazzo, uno alla volta. */
     private final Deque<String> proverbBag = new ArrayDeque<>();
@@ -622,7 +632,7 @@ public class QuestionBankService {
         int safeNeeded = Math.max(1, cells - bombs);
         int bombsNeeded = Math.max(1, bombs);
 
-        ScossaBoard themed = themedBoard(safeNeeded, bombsNeeded);
+        ScossaBoard themed = themedBoard(safeNeeded, bombsNeeded, bombaDifficultyForAct(act));
         if (themed != null) {
             return themed;
         }
@@ -719,35 +729,67 @@ public class QuestionBankService {
                 intruders.subList(0, Math.min(bombsNeeded, intruders.size())));
     }
 
+    /** Fascia del tabellone per atto: i due round Bomba (atti 4 e 5) crescono. */
+    static String bombaDifficultyForAct(int act) {
+        if (act <= 2) {
+            return "facile";
+        }
+        if (act <= 4) {
+            return "media";
+        }
+        return "difficile";
+    }
+
+    /** Ordine di pesca: prima la fascia dell'atto, poi i ripieghi. */
+    static List<String> bombaTierOrder(String difficulty) {
+        return switch (difficulty == null ? "" : difficulty) {
+            case "facile" -> List.of("facile", "media", "difficile");
+            case "difficile" -> List.of("difficile", "media", "facile");
+            default -> List.of("media", "facile", "difficile");
+        };
+    }
+
     /**
      * Tabellone F-23: un argomento mai ripetuto nella serata, con 25 salvi e
-     * 10 bombe. Se la scorta non copre la richiesta si torna alle affermazioni.
+     * 10 bombe. La fascia dell'atto viene prima; se è esaurita si ripiega sulle
+     * altre, così la serata resta giocabile senza saltare la difficoltà finché
+     * la scorta la copre. Quando tutti gli argomenti sono usciti, la scorta
+     * riparte (secondo giro) invece di lasciare il round senza tabellone.
      */
-    private synchronized ScossaBoard themedBoard(int safeNeeded, int bombsNeeded) {
+    private synchronized ScossaBoard themedBoard(int safeNeeded, int bombsNeeded, String difficulty) {
         if (bombaTopics.isEmpty()) {
             return null;
         }
-        if (bombaTopicBag.isEmpty()) {
-            List<BombaTopic> fit = new ArrayList<>();
-            for (BombaTopic topic : bombaTopics) {
-                if (topic.safe().size() >= safeNeeded && topic.intruders().size() >= bombsNeeded) {
+        for (int cycle = 0; cycle < 2; cycle++) {
+            for (String tier : bombaTierOrder(difficulty)) {
+                List<BombaTopic> fit = new ArrayList<>();
+                for (BombaTopic topic : bombaTopics) {
+                    if (!tier.equals(topic.difficulty())) continue;
+                    if (bombaTopicsUsed.contains(topic.id())) continue;
+                    if (topic.safe().size() < safeNeeded || topic.intruders().size() < bombsNeeded) continue;
                     fit.add(topic);
                 }
+                if (fit.isEmpty()) {
+                    continue;
+                }
+                BombaTopic topic = fit.get(random.nextInt(fit.size()));
+                bombaTopicsUsed.add(topic.id());
+                List<String> safe = new ArrayList<>(topic.safe());
+                List<String> intruders = new ArrayList<>(topic.intruders());
+                Collections.shuffle(safe, random);
+                Collections.shuffle(intruders, random);
+                return new ScossaBoard(topic.prompt(),
+                        List.copyOf(safe.subList(0, safeNeeded)),
+                        List.copyOf(intruders.subList(0, bombsNeeded)),
+                        topic.difficulty());
             }
-            Collections.shuffle(fit, random);
-            bombaTopicBag.addAll(fit);
+            if (bombaTopicsUsed.isEmpty()) {
+                return null;
+            }
+            // Giro completo: si riparte da tutti, mantenendo l'ordine delle fasce.
+            bombaTopicsUsed.clear();
         }
-        BombaTopic topic = bombaTopicBag.poll();
-        if (topic == null) {
-            return null;
-        }
-        List<String> safe = new ArrayList<>(topic.safe());
-        List<String> intruders = new ArrayList<>(topic.intruders());
-        Collections.shuffle(safe, random);
-        Collections.shuffle(intruders, random);
-        return new ScossaBoard(topic.prompt(),
-                List.copyOf(safe.subList(0, safeNeeded)),
-                List.copyOf(intruders.subList(0, bombsNeeded)));
+        return null;
     }
 
     private String boardPrompt(String category) {
@@ -765,9 +807,9 @@ public class QuestionBankService {
         return bombaTopics;
     }
 
-    /** Nuova serata: il mazzo degli argomenti riparte da tutti e 60. */
+    /** Nuova serata: la scorta degli argomenti riparte da tutti e 60. */
     public synchronized void resetBombaTopics() {
-        bombaTopicBag.clear();
+        bombaTopicsUsed.clear();
     }
 
     /** Quanti proverbi ha la Ruota: il mazzo si esaurisce dopo tanti round. */
@@ -1677,11 +1719,13 @@ public class QuestionBankService {
                 List<String> intruders = strings(row.optJSONArray("intruders"));
                 List<String> sources = strings(row.optJSONArray("sources"));
                 String prompt = row.optString("prompt", "").trim();
-                if (prompt.isEmpty() || safe.size() < 25 || intruders.size() < 10 || sources.isEmpty()) {
+                String difficulty = row.optString("difficulty", "").trim().toLowerCase(Locale.ROOT);
+                if (prompt.isEmpty() || safe.size() < 25 || intruders.size() < 10 || sources.isEmpty()
+                        || !BOMBA_DIFFICULTIES.contains(difficulty)) {
                     continue;
                 }
                 loaded.add(new BombaTopic(row.optString("id", "bomba-top-" + index), prompt,
-                        List.copyOf(safe), List.copyOf(intruders), List.copyOf(sources)));
+                        List.copyOf(safe), List.copyOf(intruders), List.copyOf(sources), difficulty));
             }
             System.out.println("Banca Bomba F-23: " + loaded.size() + " argomenti.");
             return List.copyOf(loaded);

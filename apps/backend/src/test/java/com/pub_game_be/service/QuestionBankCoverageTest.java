@@ -165,6 +165,8 @@ class QuestionBankCoverageTest {
                     .as("caselle bomba atto %d", act)
                     .isEqualTo(12);
             assertThat(board.intruders()).as("bombe atto %d", act).hasSize(4);
+            assertThat(board.difficulty()).as("fascia atto %d", act)
+                    .isIn("facile", "media", "difficile");
             assertThat(board.safe()).allSatisfy(cell -> assertThat(cell).isNotBlank());
             assertThat(board.intruders()).allSatisfy(cell -> assertThat(cell).isNotBlank());
         }

@@ -5,6 +5,7 @@
   "topics": [
     {
       "id": "bomba-geo-citta-it",
+      "difficulty": "facile",
       "prompt": "Quali di queste città sono in Italia?",
       "safe": [
         "Roma",
@@ -51,6 +52,7 @@
     },
     {
       "id": "bomba-geo-citta-fr",
+      "difficulty": "media",
       "prompt": "Quali di queste città sono in Francia?",
       "safe": [
         "Parigi",
@@ -97,6 +99,7 @@
     },
     {
       "id": "bomba-geo-citta-es",
+      "difficulty": "media",
       "prompt": "Quali di queste città sono in Spagna?",
       "safe": [
         "Madrid",
@@ -143,6 +146,7 @@
     },
     {
       "id": "bomba-geo-citta-de",
+      "difficulty": "media",
       "prompt": "Quali di queste città sono in Germania?",
       "safe": [
         "Berlino",
@@ -189,6 +193,7 @@
     },
     {
       "id": "bomba-geo-citta-uk",
+      "difficulty": "media",
       "prompt": "Quali di queste città sono nel Regno Unito?",
       "safe": [
         "Londra",
@@ -235,6 +240,7 @@
     },
     {
       "id": "bomba-geo-citta-us",
+      "difficulty": "media",
       "prompt": "Quali di queste città sono negli Stati Uniti?",
       "safe": [
         "New York",
@@ -281,6 +287,7 @@
     },
     {
       "id": "bomba-geo-capitali-eu",
+      "difficulty": "media",
       "prompt": "Quali di queste sono capitali europee?",
       "safe": [
         "Parigi",
@@ -327,6 +334,7 @@
     },
     {
       "id": "bomba-geo-capitali-af",
+      "difficulty": "difficile",
       "prompt": "Quali di queste sono capitali africane?",
       "safe": [
         "Il Cairo",
@@ -373,6 +381,7 @@
     },
     {
       "id": "bomba-geo-capitali-asia",
+      "difficulty": "difficile",
       "prompt": "Quali di queste sono capitali asiatiche?",
       "safe": [
         "Tokyo",
@@ -419,6 +428,7 @@
     },
     {
       "id": "bomba-geo-capitali-america",
+      "difficulty": "difficile",
       "prompt": "Quali di queste sono capitali americane?",
       "safe": [
         "Washington",
@@ -465,6 +475,7 @@
     },
     {
       "id": "bomba-geo-ue",
+      "difficulty": "media",
       "prompt": "Quali di questi Paesi fanno parte dell’Unione Europea?",
       "safe": [
         "Italia",
@@ -511,6 +522,7 @@
     },
     {
       "id": "bomba-geo-paesi-africa",
+      "difficulty": "facile",
       "prompt": "Quali di questi Paesi sono in Africa?",
       "safe": [
         "Egitto",
@@ -557,6 +569,7 @@
     },
     {
       "id": "bomba-geo-paesi-asia",
+      "difficulty": "facile",
       "prompt": "Quali di questi Paesi sono in Asia?",
       "safe": [
         "Cina",
@@ -603,6 +616,7 @@
     },
     {
       "id": "bomba-geo-stati-usa",
+      "difficulty": "difficile",
       "prompt": "Quali di questi sono Stati degli Stati Uniti?",
       "safe": [
         "California",
@@ -649,6 +663,7 @@
     },
     {
       "id": "bomba-geo-fiumi-it",
+      "difficulty": "difficile",
       "prompt": "Quali di questi fiumi sono in Italia?",
       "safe": [
         "Po",
@@ -695,6 +710,7 @@
     },
     {
       "id": "bomba-geo-laghi-it",
+      "difficulty": "difficile",
       "prompt": "Quali di questi laghi sono in Italia?",
       "safe": [
         "Garda",
@@ -741,6 +757,7 @@
     },
     {
       "id": "bomba-geo-montagne-it",
+      "difficulty": "difficile",
       "prompt": "Quali di queste montagne sono in Italia?",
       "safe": [
         "Monte Bianco",
@@ -787,6 +804,7 @@
     },
     {
       "id": "bomba-geo-isole-it",
+      "difficulty": "difficile",
       "prompt": "Quali di queste isole sono in Italia?",
       "safe": [
         "Sicilia",
@@ -833,6 +851,7 @@
     },
     {
       "id": "bomba-geo-vulcani",
+      "difficulty": "media",
       "prompt": "Quali di questi sono vulcani?",
       "safe": [
         "Etna",
@@ -879,6 +898,7 @@
     },
     {
       "id": "bomba-geo-mari",
+      "difficulty": "media",
       "prompt": "Quali di questi sono mari?",
       "safe": [
         "Mediterraneo",
@@ -925,6 +945,7 @@
     },
     {
       "id": "bomba-sci-elementi",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono elementi chimici?",
       "safe": [
         "Idrogeno",
@@ -971,6 +992,7 @@
     },
     {
       "id": "bomba-sci-ossa",
+      "difficulty": "media",
       "prompt": "Quali di queste sono ossa del corpo umano?",
       "safe": [
         "Femore",
@@ -1017,6 +1039,7 @@
     },
     {
       "id": "bomba-sci-organi",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono organi del corpo umano?",
       "safe": [
         "Cuore",
@@ -1063,6 +1086,7 @@
     },
     {
       "id": "bomba-sci-costellazioni",
+      "difficulty": "media",
       "prompt": "Quali di queste sono costellazioni?",
       "safe": [
         "Orsa Maggiore",
@@ -1109,6 +1133,7 @@
     },
     {
       "id": "bomba-nat-mammiferi",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono mammiferi?",
       "safe": [
         "Leone",
@@ -1155,6 +1180,7 @@
     },
     {
       "id": "bomba-nat-uccelli",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono uccelli?",
       "safe": [
         "Aquila",
@@ -1201,6 +1227,7 @@
     },
     {
       "id": "bomba-nat-pesci",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono pesci?",
       "safe": [
         "Squalo",
@@ -1247,6 +1274,7 @@
     },
     {
       "id": "bomba-nat-insetti",
+      "difficulty": "media",
       "prompt": "Quali di questi sono insetti?",
       "safe": [
         "Ape",
@@ -1293,6 +1321,7 @@
     },
     {
       "id": "bomba-nat-alberi",
+      "difficulty": "media",
       "prompt": "Quali di questi sono alberi?",
       "safe": [
         "Quercia",
@@ -1339,6 +1368,7 @@
     },
     {
       "id": "bomba-nat-fiori",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono fiori?",
       "safe": [
         "Rosa",
@@ -1385,6 +1415,7 @@
     },
     {
       "id": "bomba-cibo-frutta",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono frutti?",
       "safe": [
         "Mela",
@@ -1431,6 +1462,7 @@
     },
     {
       "id": "bomba-cibo-verdure",
+      "difficulty": "facile",
       "prompt": "Quali di queste sono verdure?",
       "safe": [
         "Patata",
@@ -1477,6 +1509,7 @@
     },
     {
       "id": "bomba-cibo-formaggi",
+      "difficulty": "difficile",
       "prompt": "Quali di questi formaggi sono italiani?",
       "safe": [
         "Parmigiano Reggiano",
@@ -1523,6 +1556,7 @@
     },
     {
       "id": "bomba-cibo-pasta",
+      "difficulty": "facile",
       "prompt": "Quali di queste sono paste italiane?",
       "safe": [
         "Spaghetti",
@@ -1569,6 +1603,7 @@
     },
     {
       "id": "bomba-cibo-dolci",
+      "difficulty": "media",
       "prompt": "Quali di questi dolci sono italiani?",
       "safe": [
         "Tiramisù",
@@ -1615,6 +1650,7 @@
     },
     {
       "id": "bomba-cibo-spezie",
+      "difficulty": "media",
       "prompt": "Quali di queste sono spezie o erbe aromatiche?",
       "safe": [
         "Pepe",
@@ -1661,6 +1697,7 @@
     },
     {
       "id": "bomba-cibo-cocktail",
+      "difficulty": "difficile",
       "prompt": "Quali di questi sono cocktail?",
       "safe": [
         "Negroni",
@@ -1707,6 +1744,7 @@
     },
     {
       "id": "bomba-cibo-vini",
+      "difficulty": "difficile",
       "prompt": "Quali di questi vini sono italiani?",
       "safe": [
         "Chianti",
@@ -1753,6 +1791,7 @@
     },
     {
       "id": "bomba-cul-disney",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono film Disney?",
       "safe": [
         "Biancaneve",
@@ -1799,6 +1838,7 @@
     },
     {
       "id": "bomba-cul-oscar",
+      "difficulty": "difficile",
       "prompt": "Quali di questi film hanno vinto l’Oscar come miglior film?",
       "safe": [
         "Il padrino",
@@ -1845,6 +1885,7 @@
     },
     {
       "id": "bomba-cul-attori-it",
+      "difficulty": "facile",
       "prompt": "Quali di questi attori sono italiani?",
       "safe": [
         "Marcello Mastroianni",
@@ -1891,6 +1932,7 @@
     },
     {
       "id": "bomba-cul-cantanti-it",
+      "difficulty": "facile",
       "prompt": "Quali di questi cantanti sono italiani?",
       "safe": [
         "Mina",
@@ -1937,6 +1979,7 @@
     },
     {
       "id": "bomba-cul-bande-it",
+      "difficulty": "media",
       "prompt": "Quali di questi gruppi musicali sono italiani?",
       "safe": [
         "Pooh",
@@ -1983,6 +2026,7 @@
     },
     {
       "id": "bomba-cul-strumenti",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono strumenti musicali?",
       "safe": [
         "Pianoforte",
@@ -2029,6 +2073,7 @@
     },
     {
       "id": "bomba-cul-serie-tv",
+      "difficulty": "facile",
       "prompt": "Quali di queste sono serie TV?",
       "safe": [
         "Friends",
@@ -2075,6 +2120,7 @@
     },
     {
       "id": "bomba-cul-musei-it",
+      "difficulty": "difficile",
       "prompt": "Quali di questi musei sono in Italia?",
       "safe": [
         "Uffizi",
@@ -2121,6 +2167,7 @@
     },
     {
       "id": "bomba-cul-libri-it",
+      "difficulty": "difficile",
       "prompt": "Quali di questi libri sono italiani?",
       "safe": [
         "Divina Commedia",
@@ -2167,6 +2214,7 @@
     },
     {
       "id": "bomba-cul-fumetti",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono personaggi dei fumetti?",
       "safe": [
         "Topolino",
@@ -2213,6 +2261,7 @@
     },
     {
       "id": "bomba-sport-f1",
+      "difficulty": "media",
       "prompt": "Quali di questi piloti sono stati campioni del mondo di Formula 1?",
       "safe": [
         "Fangio",
@@ -2259,6 +2308,7 @@
     },
     {
       "id": "bomba-sport-tour",
+      "difficulty": "difficile",
       "prompt": "Quali di questi ciclisti hanno vinto il Tour de France?",
       "safe": [
         "Merckx",
@@ -2305,6 +2355,7 @@
     },
     {
       "id": "bomba-sport-giro",
+      "difficulty": "difficile",
       "prompt": "Quali di questi ciclisti hanno vinto il Giro d’Italia?",
       "safe": [
         "Coppi",
@@ -2351,6 +2402,7 @@
     },
     {
       "id": "bomba-sport-club-it",
+      "difficulty": "facile",
       "prompt": "Quali di queste sono squadre di calcio italiane?",
       "safe": [
         "Juventus",
@@ -2397,6 +2449,7 @@
     },
     {
       "id": "bomba-sport-stadi-it",
+      "difficulty": "difficile",
       "prompt": "Quali di questi stadi sono in Italia?",
       "safe": [
         "San Siro",
@@ -2443,6 +2496,7 @@
     },
     {
       "id": "bomba-sport-club-eu",
+      "difficulty": "difficile",
       "prompt": "Quali di queste sono squadre di calcio europee?",
       "safe": [
         "Real Madrid",
@@ -2489,6 +2543,7 @@
     },
     {
       "id": "bomba-sport-olimpici",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono sport olimpici?",
       "safe": [
         "Atletica",
@@ -2535,6 +2590,7 @@
     },
     {
       "id": "bomba-sport-tennisti",
+      "difficulty": "media",
       "prompt": "Quali di questi sono tennisti?",
       "safe": [
         "Federer",
@@ -2581,6 +2637,7 @@
     },
     {
       "id": "bomba-tech-linguaggi",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono linguaggi di programmazione?",
       "safe": [
         "Python",
@@ -2627,6 +2684,7 @@
     },
     {
       "id": "bomba-tech-auto",
+      "difficulty": "facile",
       "prompt": "Quali di queste sono case automobilistiche?",
       "safe": [
         "Fiat",
@@ -2673,6 +2731,7 @@
     },
     {
       "id": "bomba-tech-videogiochi",
+      "difficulty": "facile",
       "prompt": "Quali di questi sono videogiochi?",
       "safe": [
         "Super Mario",
@@ -2719,6 +2778,7 @@
     },
     {
       "id": "bomba-tech-giochi-tavolo",
+      "difficulty": "media",
       "prompt": "Quali di questi sono giochi da tavolo?",
       "safe": [
         "Monopoly",

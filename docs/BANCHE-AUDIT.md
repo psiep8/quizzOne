@@ -345,7 +345,7 @@ Brani: **100**, artisti distinti: **28**. Doppioni: **0**. Campi o file mancanti
 
 Frasi: **62**. Doppioni: **0**. Segnalazioni: **0**.
 
-## Bomba (affermazioni vere e false)
+## Bomba (argomenti e affermazioni vere/false)
 
 Affermazioni: **110** (62 vere, 48 false). Doppioni: **0**. Campi mancanti: **0**.
 
@@ -366,3 +366,80 @@ Affermazioni: **110** (62 vere, 48 false). Doppioni: **0**. Campi mancanti: **0*
 ### False senza un solo dettaglio cambiato (0)
 
 Nessuna: ogni falsa ha una vera vicina con un solo dettaglio diverso.
+
+### Argomenti Bomba: fasce per atto (N-29)
+
+Argomenti: **60** (facile 23 · media 19 · difficile 18).
+
+| Atti | Fascia |
+| --- | --- |
+| 1–2 | facile |
+| 3–4 | media |
+| 5 | difficile |
+
+Round Bomba della scaletta: atto 4 → **media**, atto 5 → **difficile**; il secondo è più difficile del primo.
+
+#### Argomenti per fascia (60)
+
+| ID | Fascia | Domanda |
+| --- | --- | --- |
+| `bomba-geo-citta-it` | facile | Quali di queste città sono in Italia? |
+| `bomba-geo-citta-fr` | media | Quali di queste città sono in Francia? |
+| `bomba-geo-citta-es` | media | Quali di queste città sono in Spagna? |
+| `bomba-geo-citta-de` | media | Quali di queste città sono in Germania? |
+| `bomba-geo-citta-uk` | media | Quali di queste città sono nel Regno Unito? |
+| `bomba-geo-citta-us` | media | Quali di queste città sono negli Stati Uniti? |
+| `bomba-geo-capitali-eu` | media | Quali di queste sono capitali europee? |
+| `bomba-geo-capitali-af` | difficile | Quali di queste sono capitali africane? |
+| `bomba-geo-capitali-asia` | difficile | Quali di queste sono capitali asiatiche? |
+| `bomba-geo-capitali-america` | difficile | Quali di queste sono capitali americane? |
+| `bomba-geo-ue` | media | Quali di questi Paesi fanno parte dell’Unione Europea? |
+| `bomba-geo-paesi-africa` | facile | Quali di questi Paesi sono in Africa? |
+| `bomba-geo-paesi-asia` | facile | Quali di questi Paesi sono in Asia? |
+| `bomba-geo-stati-usa` | difficile | Quali di questi sono Stati degli Stati Uniti? |
+| `bomba-geo-fiumi-it` | difficile | Quali di questi fiumi sono in Italia? |
+| `bomba-geo-laghi-it` | difficile | Quali di questi laghi sono in Italia? |
+| `bomba-geo-montagne-it` | difficile | Quali di queste montagne sono in Italia? |
+| `bomba-geo-isole-it` | difficile | Quali di queste isole sono in Italia? |
+| `bomba-geo-vulcani` | media | Quali di questi sono vulcani? |
+| `bomba-geo-mari` | media | Quali di questi sono mari? |
+| `bomba-sci-elementi` | facile | Quali di questi sono elementi chimici? |
+| `bomba-sci-ossa` | media | Quali di queste sono ossa del corpo umano? |
+| `bomba-sci-organi` | facile | Quali di questi sono organi del corpo umano? |
+| `bomba-sci-costellazioni` | media | Quali di queste sono costellazioni? |
+| `bomba-nat-mammiferi` | facile | Quali di questi sono mammiferi? |
+| `bomba-nat-uccelli` | facile | Quali di questi sono uccelli? |
+| `bomba-nat-pesci` | facile | Quali di questi sono pesci? |
+| `bomba-nat-insetti` | media | Quali di questi sono insetti? |
+| `bomba-nat-alberi` | media | Quali di questi sono alberi? |
+| `bomba-nat-fiori` | facile | Quali di questi sono fiori? |
+| `bomba-cibo-frutta` | facile | Quali di questi sono frutti? |
+| `bomba-cibo-verdure` | facile | Quali di queste sono verdure? |
+| `bomba-cibo-formaggi` | difficile | Quali di questi formaggi sono italiani? |
+| `bomba-cibo-pasta` | facile | Quali di queste sono paste italiane? |
+| `bomba-cibo-dolci` | media | Quali di questi dolci sono italiani? |
+| `bomba-cibo-spezie` | media | Quali di queste sono spezie o erbe aromatiche? |
+| `bomba-cibo-cocktail` | difficile | Quali di questi sono cocktail? |
+| `bomba-cibo-vini` | difficile | Quali di questi vini sono italiani? |
+| `bomba-cul-disney` | facile | Quali di questi sono film Disney? |
+| `bomba-cul-oscar` | difficile | Quali di questi film hanno vinto l’Oscar come miglior film? |
+| `bomba-cul-attori-it` | facile | Quali di questi attori sono italiani? |
+| `bomba-cul-cantanti-it` | facile | Quali di questi cantanti sono italiani? |
+| `bomba-cul-bande-it` | media | Quali di questi gruppi musicali sono italiani? |
+| `bomba-cul-strumenti` | facile | Quali di questi sono strumenti musicali? |
+| `bomba-cul-serie-tv` | facile | Quali di queste sono serie TV? |
+| `bomba-cul-musei-it` | difficile | Quali di questi musei sono in Italia? |
+| `bomba-cul-libri-it` | difficile | Quali di questi libri sono italiani? |
+| `bomba-cul-fumetti` | facile | Quali di questi sono personaggi dei fumetti? |
+| `bomba-sport-f1` | media | Quali di questi piloti sono stati campioni del mondo di Formula 1? |
+| `bomba-sport-tour` | difficile | Quali di questi ciclisti hanno vinto il Tour de France? |
+| `bomba-sport-giro` | difficile | Quali di questi ciclisti hanno vinto il Giro d’Italia? |
+| `bomba-sport-club-it` | facile | Quali di queste sono squadre di calcio italiane? |
+| `bomba-sport-stadi-it` | difficile | Quali di questi stadi sono in Italia? |
+| `bomba-sport-club-eu` | difficile | Quali di queste sono squadre di calcio europee? |
+| `bomba-sport-olimpici` | facile | Quali di questi sono sport olimpici? |
+| `bomba-sport-tennisti` | media | Quali di questi sono tennisti? |
+| `bomba-tech-linguaggi` | facile | Quali di questi sono linguaggi di programmazione? |
+| `bomba-tech-auto` | facile | Quali di queste sono case automobilistiche? |
+| `bomba-tech-videogiochi` | facile | Quali di questi sono videogiochi? |
+| `bomba-tech-giochi-tavolo` | media | Quali di questi sono giochi da tavolo? |

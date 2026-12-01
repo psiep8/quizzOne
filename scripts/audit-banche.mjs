@@ -837,7 +837,9 @@ function auditWheel() {
   return { total: phrases.length, duplicates, issues, phrases };
 }
 
-/** Bomba: coppie vero/falso, fonte e un solo dettaglio cambiato. */
+const BOMBA_TIERS = ['facile', 'media', 'difficile'];
+
+/** Bomba: argomenti per fascia e coppie vero/falso con un solo dettaglio cambiato. */
 function auditBomba(bank) {
   const statements = (bank.statements ?? []).map((row) => ({ ...row, truth: row.true === true }));
   const trues = statements.filter((row) => row.truth);
@@ -889,6 +891,7 @@ function auditBomba(bank) {
   const topics = Array.isArray(bank.topics) ? bank.topics : [];
   const topicIssues = [];
   const topicIds = new Set();
+  const byDifficulty = Object.fromEntries(BOMBA_TIERS.map((tier) => [tier, 0]));
   if (topics.length < 60) {
     topicIssues.push({ id: '-', detail: `argomenti ${topics.length}, minimo 60` });
   }
@@ -911,17 +914,43 @@ function auditBomba(bank) {
     if (!sources.length || sources.some((source) => !String(source).startsWith('https://'))) {
       topicIssues.push({ id, detail: 'fonte https mancante' });
     }
+    const difficulty = String(topic?.difficulty ?? '').trim().toLowerCase();
+    if (!BOMBA_TIERS.includes(difficulty)) {
+      topicIssues.push({ id, detail: `fascia «${difficulty || 'assente'}» non valida` });
+    } else {
+      byDifficulty[difficulty] += 1;
+    }
+  }
+
+  for (const tier of BOMBA_TIERS) {
+    if (byDifficulty[tier] < 10) {
+      topicIssues.push({ id: '-', detail: `fascia ${tier}: ${byDifficulty[tier]} argomenti, minimo 10` });
+    }
   }
 
   return {
     total: statements.length, trues: trues.length, falses: falses.length, table,
     duplicates, missing, doubts, topics: topics.length, topicIssues,
+    byDifficulty,
+    roundPlan: [
+      { acts: '1–2', difficulty: 'facile' },
+      { acts: '3–4', difficulty: 'media' },
+      { acts: '5', difficulty: 'difficile' },
+    ],
+    topicRows: topics.map((topic) => ({
+      id: String(topic?.id ?? ''),
+      difficulty: String(topic?.difficulty ?? ''),
+      prompt: String(topic?.prompt ?? ''),
+    })),
   };
 }
 
 function renderMarkdown(report) {
   const lines = [];
   lines.push('# Audit delle banche domande');
+  lines.push('');
+
+  lines.push('> **Versione di gioco 3.2.0 — 30 novembre 2026.**');
   lines.push('');
   lines.push('Generato da `node scripts/audit-banche.mjs --write`. Non modifica le banche:');
   lines.push('elenca ciò che va corretto a mano e i buchi di copertura.');
@@ -1064,7 +1093,7 @@ function renderMarkdown(report) {
     lines.push(table(['Frase', 'Controllo'], report.wheel.issues.map((row) => [row.phrase, row.detail])));
   }
   lines.push('');
-  lines.push('## Bomba (affermazioni vere e false)');
+  lines.push('## Bomba (argomenti e affermazioni vere/false)');
   lines.push('');
   lines.push(`Affermazioni: **${report.bomba.total}** (${report.bomba.trues} vere, ${report.bomba.falses} false). Doppioni: **${report.bomba.duplicates.length}**. Campi mancanti: **${report.bomba.missing.length}**.`);
   lines.push('');
@@ -1078,6 +1107,18 @@ function renderMarkdown(report) {
     lines.push('');
     lines.push(table(['ID', 'Controllo', 'Dettaglio'], report.bomba.doubts.map((row) => [row.id ?? '', row.kind, row.detail])));
   }
+  lines.push('');
+  lines.push('### Argomenti Bomba: fasce per atto (N-29)');
+  lines.push('');
+  lines.push(`Argomenti: **${report.bomba.topics}** (${BOMBA_TIERS.map((tier) => `${tier} ${report.bomba.byDifficulty[tier] ?? 0}`).join(' · ')}).`);
+  lines.push('');
+  lines.push(table(['Atti', 'Fascia'], report.bomba.roundPlan.map((row) => [row.acts, row.difficulty])));
+  lines.push('');
+  lines.push('Round Bomba della scaletta: atto 4 → **media**, atto 5 → **difficile**; il secondo è più difficile del primo.');
+  lines.push('');
+  lines.push(`#### Argomenti per fascia (${report.bomba.topics})`);
+  lines.push('');
+  lines.push(table(['ID', 'Fascia', 'Domanda'], report.bomba.topicRows.map((row) => [`\`${row.id}\``, row.difficulty, row.prompt])));
   lines.push('');
   return lines.join('\n');
 }
@@ -1143,7 +1184,7 @@ if (asJson) {
     'problemi:', report.musicThemes.problems.length, 'file controllati:', report.musicThemes.checkFiles ? 'sì' : 'no (non versionati)');
   console.log('Ruota:', report.wheel.total, 'frasi, doppioni:', report.wheel.duplicates.length, 'segnalazioni:', report.wheel.issues.length);
   console.log('Bomba:', report.bomba.total, 'affermazioni, doppioni:', report.bomba.duplicates.length, 'campi mancanti:', report.bomba.missing.length, 'dubbi:', report.bomba.doubts.length);
-  console.log('Bomba F-23:', report.bomba.topics, 'argomenti, problemi:', report.bomba.topicIssues.length);
+  console.log('Bomba F-23:', report.bomba.topics, 'argomenti, fasce:', JSON.stringify(report.bomba.byDifficulty), 'problemi:', report.bomba.topicIssues.length);
   const byIssue = countBy(report.quiz.issues, (row) => row.type);
   for (const [type, total] of sortedEntries(byIssue)) console.log(`  ${type}: ${total}`);
 }

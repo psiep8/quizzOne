@@ -8,8 +8,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,6 +43,8 @@ class ScossaBoardTest {
             assertThat(topic.intruders()).as("%s: bombe", topic.id()).hasSizeGreaterThanOrEqualTo(10);
             assertThat(topic.sources()).as("%s: fonti", topic.id()).isNotEmpty()
                     .allSatisfy(source -> assertThat(source).startsWith("https://"));
+            assertThat(topic.difficulty()).as("%s: fascia", topic.id())
+                    .isIn("facile", "media", "difficile");
             assertThat(new HashSet<>(topic.safe())).as("%s: salvi duplicati", topic.id())
                     .hasSameSizeAs(topic.safe());
             assertThat(new HashSet<>(topic.intruders())).as("%s: bombe duplicate", topic.id())
@@ -64,6 +68,8 @@ class ScossaBoardTest {
                             .hasSize(cells - bombs);
                     assertThat(board.intruders()).as("bombe atto %d, %d squadre", act, players)
                             .hasSize(bombs);
+                    assertThat(board.difficulty()).as("fascia atto %d, %d squadre", act, players)
+                            .isIn("facile", "media", "difficile");
 
                     List<String> all = new ArrayList<>(board.safe());
                     all.addAll(board.intruders());
@@ -74,16 +80,47 @@ class ScossaBoardTest {
     }
 
     @Test
+    void laFasciaCresceConLAtto() {
+        bank.resetBombaTopics();
+
+        assertThat(bank.scossaBoard(12, 4, 1).difficulty()).as("atto 1").isEqualTo("facile");
+        assertThat(bank.scossaBoard(12, 4, 2).difficulty()).as("atto 2").isEqualTo("facile");
+        assertThat(bank.scossaBoard(12, 4, 3).difficulty()).as("atto 3").isEqualTo("media");
+        ScossaBoard primoRound = bank.scossaBoard(12, 4, 4);
+        ScossaBoard secondoRound = bank.scossaBoard(12, 4, 5);
+
+        assertThat(primoRound.difficulty()).as("round Bomba dell'atto 4").isEqualTo("media");
+        assertThat(secondoRound.difficulty()).as("round Bomba dell'atto 5").isEqualTo("difficile");
+    }
+
+    @Test
+    void ogniFasciaHaAbbastanzaArgomentiPerUnRound() {
+        Map<String, Integer> counts = new HashMap<>();
+        for (BombaTopic topic : bank.bombaTopics()) {
+            counts.merge(topic.difficulty(), 1, Integer::sum);
+        }
+
+        assertThat(counts).as("tre fasce").containsKeys("facile", "media", "difficile");
+        assertThat(counts.getOrDefault("facile", 0)).as("argomenti facili").isGreaterThanOrEqualTo(10);
+        assertThat(counts.getOrDefault("media", 0)).as("argomenti medi").isGreaterThanOrEqualTo(10);
+        assertThat(counts.getOrDefault("difficile", 0)).as("argomenti difficili").isGreaterThanOrEqualTo(10);
+    }
+
+    @Test
     void gliArgomentiNonTornanoNellaStessaSerata() {
         bank.resetBombaTopics();
         Set<String> prompts = new HashSet<>();
+        Set<String> tiers = new HashSet<>();
         // Più di un giro completo della scorta: ogni prompt deve uscire una
-        // volta prima di poter ricominciare.
+        // volta prima di poter ricominciare; quando la fascia facile finisce,
+        // si passa alle altre senza saltare la difficoltà del round.
         for (int index = 0; index < 60; index++) {
             ScossaBoard board = bank.scossaBoard(25, 4, 1);
+            tiers.add(board.difficulty());
             assertThat(prompts.add(board.prompt()))
                     .as("argomento ripetuto prima del giro completo: %s", board.prompt())
                     .isTrue();
         }
+        assertThat(tiers).containsExactlyInAnyOrder("facile", "media", "difficile");
     }
 }
