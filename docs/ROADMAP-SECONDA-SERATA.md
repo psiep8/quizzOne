@@ -1994,7 +1994,35 @@ mette in pausa per 1,2 s, riprende e verifica la seconda chiamata con
 `restart: true` e `offsetSeconds > 0`, poi `rouletteLanding` alla posa.
 Commit `14b70875`, `fcd83460`.
 
+## B4 — lobby a venti squadre dentro i 720p
+
+**Causa.** A venti squadre la lista a due colonne faceva dieci righe: l'ultima
+finiva sotto il bordo di `.lobby`, che è alto quanto lo schermo e ha
+`overflow: hidden`. Il test non lo vedeva perché misurava `.lobby-teams` e non
+la scena intera. La colonna del QR era già al limite anche con poche squadre:
+a 1280×720 il QR da `44vh` più i padding portava la griglia a 733 px contro i
+720 disponibili.
+
+**Cosa cambia.** `game.component.html`: oltre quattordici squadre
+`.lobby-teams` riceve `.many`. `restyle.css`: `.lobby-teams.many` passa a tre
+colonne (a venti, sette righe invece di dieci; a quindici e sedici evita
+l'ottava riga) e, sotto `max-height: 840px`, lobby e QR si compattano — padding
+`1.2vh 3vw`, gap `.6vh`, sezione QR `10px 16px`, codice `min(39vh, 34vw)`.
+La soglia copre anche i 768p delle TV HD. La striscia decorativa ruotata resta
+ritagliata e non entra nella misura: il suo `scrollHeight` di 737 px è un falso
+positivo, non contenuto tagliato.
+
+**Test.** `e2e/liste-squadre.spec.ts`: `readLobby` restituisce anche il
+riquadro di `.central-action.full-screen.lobby`; per ogni squadra controlla
+che i quattro lati restino dentro il bordo della scena. La suite M-03 è
+**5/5** a 4/8/10/14/20 squadre, 1280×720. Il caso 16 squadre, eseguito a parte
+per la soglia delle tre colonne, è **1/1**. Commit `4e22dfb8`, pushato in
+fast-forward con `adfe3769..4e22dfb8`.
+
 **Verifiche d'insieme del giro.** `npm test` 1050 passati, 2 saltati, uscita 0;
-build frontend verde; Playwright N-49 1/1; `git diff --check` pulito. La misura
-Arena non è una partita con venti telefoni: è il layout dell'overlay con il CSS
-e il markup del componente.
+build frontend verde; Playwright N-49 1/1 e `liste-squadre` 5/5
+(4/8/10/14/20) per B4; `git diff --check` pulito. `audit:design` esce 2 per i
+due anti-pattern preesistenti in `remote.component.css`, nessun nuovo rilievo.
+La misura Arena non è una partita con venti telefoni: è il layout dell'overlay
+con il CSS e il markup del componente. La lobby B4 invece è stata provata con
+venti telefoni veri nella suite Playwright.
