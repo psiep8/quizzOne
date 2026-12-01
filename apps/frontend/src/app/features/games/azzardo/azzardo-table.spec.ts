@@ -111,6 +111,14 @@ describe('tabella Azzardo', () => {
     expect(source.maxLossWithCorrect).toBe(AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE);
     expect(source.maxLossWithMultipleCorrect).toBe(AZZARDO_MAX_LOSS_WITH_MULTIPLE_CORRECT_PER_MANCHE);
 
+    // La distribuzione segnalata in sala: con 3 o 2 fiche sulla giusta il
+    // malus è −400, non più lo stesso −450 della risposta con una fiche.
+    const spread = source.rows.find((row) => row.chips.join('-') === '3-2-6-1');
+    expect(spread, 'riga 3-2-6-1').toBeDefined();
+    expect(spread!.outcomes[0]).toMatchObject({ loss: 400, points: -400 });
+    expect(spread!.outcomes[1]).toMatchObject({ loss: 400, points: -400 });
+    expect(spread!.outcomes[3]).toMatchObject({ loss: 450, points: -450 });
+
     const chips = combinations();
     expect(chips).toHaveLength(455);
     expect(new Set(chips.map((row) => row.join('-'))).size).toBe(455);

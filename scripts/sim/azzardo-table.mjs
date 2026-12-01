@@ -227,7 +227,7 @@ function html(rows) {
           <tr><td>4-4-4-0</td><td>giusta su una 4: +420 / −400 = +20</td></tr>
           <tr><td>4-4-2-2</td><td>giusta su una 4: +400 / −400 = 0</td></tr>
           <tr><td>3-3-3-3</td><td>giusta su una 3: +300 / −400 = −100</td></tr>
-          <tr><td>3-2-6-1</td><td>giusta sulla 3: 0 / −400 = −400<br>giusta sulla 1: 0 / −450 = −450</td></tr>
+          <tr><td>3-2-6-1</td><td>giusta sulla 3: 0 / −400 = −400<br>giusta sulla 2: 0 / −400 = −400<br>giusta sulla 1: 0 / −450 = −450</td></tr>
           <tr><td>4-5-2-1</td><td>giusta sulla 4: +300 / −400 = −100</td></tr>
           <tr><td>4-5-3-0</td><td>giusta sulla 4: +320 / −400 = −80</td></tr>
           <tr><td>0-1-11-0</td><td>giusta sulla 1: 0 / −450 = −450<br>giusta sulla 0: 0 / −500 = −500</td></tr>

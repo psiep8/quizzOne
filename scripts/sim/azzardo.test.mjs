@@ -73,9 +73,12 @@ test('la giusta vuota paga −500, una fiche −450, due o più −400', () => {
 
   // La fascia 3-2-6-1 non appiattisce più il 3 e il 2 sull'1.
   const threeCorrect = playBet({ chips: [3, 2, 6, 1] }, () => 0);
+  const twoCorrect = playBet({ chips: [3, 2, 6, 1] }, () => 0.3);
   const oneCorrect = playBet({ chips: [3, 2, 6, 1] }, () => 0.9);
   assert.equal(threeCorrect.loss, 400);
   assert.equal(threeCorrect.points, -400);
+  assert.equal(twoCorrect.loss, 400);
+  assert.equal(twoCorrect.points, -400);
   assert.equal(oneCorrect.loss, 450);
   assert.equal(oneCorrect.points, -450);
 });
