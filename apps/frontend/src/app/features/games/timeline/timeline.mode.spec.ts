@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { TimelineMode } from './timeline.mode';
+import { TIMELINE_REVEAL_MAX_WAIT_MS, TimelineMode } from './timeline.mode';
 
 function setup() {
   const events: string[] = [];
@@ -52,6 +52,30 @@ describe('TimelineMode — N-25 riepilogo del round', () => {
       ['Anna', 120],
       ['Bruno', -40],
     ]);
+
+    mode.cleanup();
+  });
+
+  it('chiude il round al tetto di attesa se il server non risponde', async () => {
+    vi.useFakeTimers();
+    // Un server muto: la fetch resta appesa e non rispetta nemmeno l'abort.
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    const { mode, events, points } = setup();
+
+    await mode.start();
+    // Scadenza del round, poi i 600 ms di margine del reveal.
+    await vi.advanceTimersByTimeAsync(mode.timerDuration * 1000 + 1000);
+    await vi.advanceTimersByTimeAsync(700);
+    expect(events).toEqual([]);
+
+    // A metà tetto il round aspetta ancora il server.
+    await vi.advanceTimersByTimeAsync(TIMELINE_REVEAL_MAX_WAIT_MS / 2);
+    expect(events).toEqual([]);
+
+    // Al tetto il reveal si arrende, ma la chiusura del round arriva comunque.
+    await vi.advanceTimersByTimeAsync(TIMELINE_REVEAL_MAX_WAIT_MS);
+    expect(events).toEqual(['fine']);
+    expect(points).toEqual([]);
 
     mode.cleanup();
   });

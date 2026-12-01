@@ -11,6 +11,9 @@ import { environment } from '../../../core/environment/environment';
  */
 import { GAME_TIMINGS } from '../../../shared/models/game-timings';
 
+/** Tetto del reveal: oltre questo tempo il round si chiude anche senza server. */
+export const TIMELINE_REVEAL_MAX_WAIT_MS = 4000;
+
 export class TimelineMode extends GameModeBase {
   readonly type: GameModeType = 'TIMELINE';
   readonly timerDuration = GAME_TIMINGS.TIMELINE.seconds;
@@ -100,17 +103,33 @@ export class TimelineMode extends GameModeBase {
     // Mezzo secondo di margine: le ultime risposte possono essere ancora in volo.
     await new Promise((resolve) => setTimeout(resolve, 600));
 
+    const controller = new AbortController();
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
       const token = localStorage.getItem(`pubgame.session.${this.config.gameId}.TV`);
-      const response = await fetch(`${environment.apiUrl}/games/${this.config.gameId}/timeline/reveal`, {
-        headers: token ? { 'X-Session-Token': token } : {},
+      const request = (async () => {
+        const response = await fetch(`${environment.apiUrl}/games/${this.config.gameId}/timeline/reveal`, {
+          headers: token ? { 'X-Session-Token': token } : {},
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Reveal non disponibile');
+        return await response.json();
+      })();
+      const timedOut = new Promise<null>((resolve) => {
+        timeoutId = setTimeout(() => {
+          controller.abort();
+          resolve(null);
+        }, TIMELINE_REVEAL_MAX_WAIT_MS);
       });
-      if (!response.ok) throw new Error('Reveal non disponibile');
-      const data = await response.json();
-      this.ordered.set(data.items ?? []);
-      this.results.set(data.results ?? []);
+      const data = await Promise.race([request, timedOut]);
+      if (data) {
+        this.ordered.set(data.items ?? []);
+        this.results.set(data.results ?? []);
+      }
     } catch {
       // Senza rete resta l'ordine locale: la serata non si blocca.
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
 
     this.applyPoints();
