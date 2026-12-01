@@ -945,7 +945,7 @@ del giro con il JDK.
 | **N-33** | Entrata migliore / schermata bianca: nessuna misura | niente schermata bianca, entrata più bella | serve UI |
 | **N-34** | Ruota: pescaggio senza storico fra round e fra serate | zero ripetizioni di bandiere/proverbi nella serata | serve banca + UI |
 | **N-35** | Classifica dettagliata: `DETAILED_LEADERBOARD_ROUNDS` a fine atto; F-31 riaperta | peggiore→migliore con suspense a pagine | **Fatto** (`933af052`): è la dettagliata N-15, F-31 è il riepilogo Speed Rush |
-| **N-36** | `BONUS_CAVALLO`: **8 domande flash** già, una categoria votata, nessun punto | 2 storia, 2 geografia, 2 musica, 2 celebrità; tetti +1500/−1000 | serve UI + banca |
+| **N-36** | `BONUS_CAVALLO`: 8 domande flash, una categoria votata, nessun punto | 2 storia, 2 geografia, 2 musica, 2 celebrità | **Fatto lato Azzardo**: il dettaglio del 27/11 è sotto Azzardo; 8 manche × 2 per 4 categorie, banche a tre livelli. Il Cavallo resta senza punti |
 | **N-37** | Azzardo: le fiches si vedono in TV | niente fiches scelte in TV | **Fatto** (`28135ac7`): test componente; nessuna pila o totale in BET, reveal invariato |
 | **N-38** | Azzardo: 10 fiches da 20, +20×quota, tetti +500/−250 a manche | **puntare tutte le fiches**, coperte ×1,0/0,75/0,5/0,25, contatore sul telefono | **Fatto** (`09bba5da`): dieci fiches per manche senza accumulo, contatore e copertura; regole 14/14, mode 16/16, remote 162/162, backend 14/14, sim 5/5; 10 000 puntate: all-in −19,6, 2+2+3+3 e uniforme −112,5 |
 | **N-39** | Descrizione Azzardo: una riga nella tabella punti | descrizione approfondita | **Fatto** (`428b5c03`): manuale e demo con fiches, copertura, punti e penalità; test 6/6 + 6/6 |
@@ -954,13 +954,13 @@ del giro con il JDK.
 | **N-42** | Un round su 5 non giocato: nessuna causa trovata; la scaletta ha 5 Quiz (atti 1-5) | trovare la causa (round saltato, bonus nello stesso slot, pescaggio fallito) | serve UI (log di sala) |
 | **N-43** | Qualche telefono non riesce a rispondere con 6+ telefoni: nessuna riproduzione | riprodurre e correggere | serve UI 6+ telefoni |
 | **N-44** | Riepiloghi: vedi N-25 | riepilogo del round | **Fatto** (`659a2b61`): Ultima spiaggia sul percorso condiviso, 20 squadre |
-| **N-45** | Biglie: entrata e corsa in alto oltre le prime 6, nessuna modifica | entrata più lunga, corsa in alto | serve UI |
+| **N-45** | Biglie: entrata e corsa in alto oltre le prime 6 | entrata più lunga, corsa in alto | **Fatto** (`8d50ef6f`): intro 8 s, nomi su tutte le biglie, 22/22 |
 | **N-46** | «Riconnessione» a flash e caricamento lungo fra domande: nessuna misura | togliere il flash, accorciare l'attesa | serve UI |
-| **N-47** | Salti Biglie: nessuna proporzionalità alla posizione | salti proporzionali, sim 10 000 partite | sim + UI |
-| **N-48** | `ARENA`: ±10 a risposta **più piazzamento 1000/500/−300** | **solo ±10**, via il piazzamento, punteggio finale chiaro al 40° | serve UI |
-| **N-49** | Casino: 5 manche + numero secco, punti +100/200/100/100/1000 | voce D del backlog, dettaglio non specificato | serve UI |
+| **N-47** | Salti Biglie: nessuna proporzionalità alla posizione | salti proporzionali, sim 10 000 partite | **Fatto** (`c7980a6a`): F=5/B=6, `arena-motion`, sim 10 000, 14/14 |
+| **N-48** | `ARENA`: ±10 a risposta **più piazzamento 1000/500/−300** | **solo ±10**, via il piazzamento, punteggio finale chiaro al 40° | **Fatto** (`b9b0e94c`): overlay finale, 5/5 a 4/8/10/14/20, `game.component` 162/162 |
+| **N-49** | Casino: 5 manche + numero secco; il giro usava il tick di classifica | suono pallina che gira e posa | **Fatto** (`07cce6d7`): `rouletteTicks` negli ultimi 8 s + `rouletteLanding`; Playwright 1/1 |
 | **N-50** | Sette e Mezzo: **coperto dal §1** del v3 e dai giri B1–B5 | — | — |
-| **N-51** | Cavallo: 8 domande, premio bar, nessun punto | voce D del backlog | serve UI |
+| **N-51** | Cavallo: `Phase.INTRO` senza scena, 2,5 s e poi voto | attesa e ingresso dedicati | **Fatto** (`0022cc26`, `97962e2f`): intro 4 s, 24/24, N-04 E2E 1/1 |
 | **N-52** | Selfie dei tavoli e poster: non esistono | selfie e poster | feature |
 | **N-53** | Demo: si ferma alla demo del Quiz | refactoring completo | feature |
 | **N-54** | Temi Gold/Black/K-pop: non esistono | tre temi | feature |
