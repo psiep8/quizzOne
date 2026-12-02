@@ -46,6 +46,36 @@ describe('CacciaTvComponent — stato pubblico', () => {
     expect(component.tema()).toBe('neon-cyberpunk');
     expect(component.trovati()).toHaveLength(1);
     expect(component.rimasti()).toBe(2);
+    expect(component.dueColonne()).toBe(false);
+  });
+
+  it('con venti squadre la classifica passa a due colonne', () => {
+    const fixture = TestBed.createComponent(CacciaTvComponent);
+    const component = fixture.componentInstance;
+    const players = Array.from({ length: 20 }, (_, index) => ({
+      name: `Squadra ${index + 1}`,
+      character: (index % 2 ? 'donna' : 'uomo') as 'uomo' | 'donna',
+      x: 0,
+      y: 0,
+      direction: 'giu',
+      points: 20 - index,
+      treasures: index % 3,
+      joined: true,
+    }));
+
+    component.applica({
+      gameId: 1,
+      phase: 'PLAY',
+      secondsLeft: 90,
+      map: {},
+      players,
+      found: [],
+      remaining: 3,
+    });
+
+    expect(component.classifica()).toHaveLength(20);
+    expect(component.dueColonne()).toBe(true);
+    expect(component.classifica()[19].name).toBe('Squadra 20');
   });
 
   it('la cronaca raccoglie gli ultimi eventi, dal più recente', () => {

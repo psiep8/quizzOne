@@ -79,19 +79,21 @@ interface CronacaRow {
           <div class="velo"><b>FINE</b><span>CLASSIFICA FINALE</span></div>
         }
 
-        <aside class="classifica">
+        <aside class="classifica" [class.doppia]="dueColonne()">
           <h2>CLASSIFICA</h2>
-          @for (row of classifica(); track row.name; let i = $index) {
-            <div class="riga" [class.mia]="false">
-              <span class="posizione">{{ i + 1 }}</span>
-              <span class="pallino" [style.background]="colore(i)"></span>
-              <b class="nome">{{ row.name }}</b>
-              <span class="punti">{{ row.points }}</span>
-              <span class="tesori">{{ row.treasures }} T</span>
-            </div>
-          } @empty {
-            <p class="vuoto">Nessuna squadra in gioco.</p>
-          }
+          <div class="righe">
+            @for (row of classifica(); track row.name; let i = $index) {
+              <div class="riga" [class.mia]="false">
+                <span class="posizione">{{ i + 1 }}</span>
+                <span class="pallino" [style.background]="colore(i)"></span>
+                <b class="nome">{{ row.name }}</b>
+                <span class="punti">{{ row.points }}</span>
+                <span class="tesori">{{ row.treasures }} T</span>
+              </div>
+            } @empty {
+              <p class="vuoto">Nessuna squadra in gioco.</p>
+            }
+          </div>
         </aside>
 
         <aside class="cronaca">
@@ -128,7 +130,9 @@ interface CronacaRow {
     .velo b { font-family: var(--font-display); font-size: clamp(3rem, 12vw, 9rem); line-height: .9; text-transform: uppercase; }
     .velo span { font-family: var(--font-mono); font-size: .9rem; letter-spacing: .18em; }
     .classifica { position: absolute; top: 14px; right: 14px; width: min(340px, 34vw); padding: 12px; background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); box-shadow: 7px 7px 0 var(--tomato); }
+    .classifica.doppia { width: min(660px, 55vw); }
     .classifica h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.5rem; text-transform: uppercase; }
+    .classifica.doppia .righe { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(10, auto); grid-auto-flow: column; column-gap: 16px; }
     .riga { display: grid; grid-template-columns: 24px 16px 1fr auto auto; align-items: center; gap: 7px; padding: 5px 0; border-top: 2px solid color-mix(in srgb, var(--coal) 22%, transparent); font-family: var(--font-mono); font-size: .78rem; }
     .posizione { font-weight: 800; opacity: .65; }
     .pallino { width: 12px; height: 12px; border: 2px solid var(--coal); border-radius: 50%; }
@@ -144,7 +148,7 @@ interface CronacaRow {
     .cronaca .vuoto { display: block; border-top: 0; font-size: .76rem; }
     .piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; font-family: var(--font-mono); font-size: .64rem; letter-spacing: .1em; color: color-mix(in srgb, var(--paper) 62%, transparent); flex-wrap: wrap; }
     @media (max-width: 900px) {
-      .classifica, .cronaca { position: static; width: auto; margin: 10px; }
+      .classifica, .classifica.doppia, .cronaca { position: static; width: auto; margin: 10px; }
       .palco { display: flex; flex-direction: column; }
       canvas { min-height: 46vh; }
     }
@@ -172,6 +176,8 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly errore = signal<string | null>(null);
   readonly classifica = computed(() => [...this.giocatori()]
     .sort((a, b) => b.points - a.points || b.treasures - a.treasures));
+  /** Oltre dieci squadre la classifica usa due colonne, dieci righe per lato. */
+  readonly dueColonne = computed(() => this.classifica().length > 10);
 
   private readonly api = inject(CacciaApiService);
   private readonly audio = inject(CacciaAudioCues);
