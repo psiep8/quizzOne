@@ -126,9 +126,16 @@ Internet / LAN
 
 ```bash
 npm ci
+python -m pip install -r requirements.txt   # solo per la mappa della caccia
+npm run caccia:palata -- --no-screens
 npm run build:prod
 node scripts/mvn.mjs -DskipTests package
 ```
+
+La mappa della caccia è generata e resta fuori da Git: se manca, `build:prod`
+si ferma sul controllo `check:caccia-mappa` con il comando da lanciare. La CI
+genera la mappa prima della build con Python 3.13, quindi il deploy non dipende
+dai file della macchina di sviluppo.
 
 Risultati:
 

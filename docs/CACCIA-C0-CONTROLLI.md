@@ -35,6 +35,10 @@ Gli input sono versionati: l'estratto `data/caccia/palata/palata.osm`, i luoghi 
 byte di `map-tv.png` e `walk.bin`; Overpass e OpenTopoData non vengono
 interrogati.
 
+Se la mappa manca o non torna con il manifest, la build di produzione si ferma su
+`npm run check:caccia-mappa`, che dice come rigenerarla. La CI genera la mappa
+prima della build con Python 3.13 e `requirements.txt`, senza usare la rete.
+
 Il ritaglio è stato allargato il 2 dicembre 2026 per comprendere il campo
 sportivo al monte, a est: 2 100×1 181 m invece di 1 440×810 m. Il rilievo del
 terreno è nuovo: quote da OpenTopoData (SRTM 30 m), griglia 41×23 in
