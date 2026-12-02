@@ -11,6 +11,8 @@ import { finishSpeedRush } from './t3-speed-solver';
 
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
 const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
+const SIMULATION_ARENA_ROUND = 10;
+const SIMULATION_SPEED_RUSH_ROUND = 11;
 
 const DEMO_TYPES = [
   'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE', 'TIME_BUZZER',
@@ -46,17 +48,21 @@ async function tvSession(gameId: number): Promise<string> {
   return token;
 }
 
-async function generateRound(
-  gameId: number,
-  type: 'ARENA' | 'SPEED_RUSH',
-  round: number,
-  token: string,
-): Promise<void> {
-  const response = await fetch(
-    `${BACKEND}/games/${gameId}/generate-ai-round?category=Sport&type=${type}&difficulty=EASY&round=${round}`,
-    { headers: { 'X-Session-Token': token } },
-  );
-  expect(response.ok, `generate-ai-round ${type} ha risposto ${response.status}`).toBeTruthy();
+/**
+ * Apre il round indicato dalla scaletta simulata. `startNewRound` fa il
+ * percorso vero: genera il round, ricostruisce le squadre, emette il
+ * checkpoint e manda SHOW_QUESTION/START_VOTING ai telefoni.
+ */
+async function startSimulationRound(tv: Page, roundIndex: number): Promise<void> {
+  await tv.evaluate((index) => {
+    const component: any = (window as any).ng?.getComponent(
+      document.querySelector('app-game-component'),
+    );
+    component.roundManager.restoreRound(index);
+    // `startNewRound` marca subito la finestra di apertura: gli snapshot in
+    // volo non riportano indietro la scaletta prima che il tipo sia scelto.
+    void component.startNewRound();
+  }, roundIndex);
 }
 
 async function closeRound(gameId: number, token: string): Promise<void> {
@@ -66,93 +72,6 @@ async function closeRound(gameId: number, token: string): Promise<void> {
     body: JSON.stringify({ reason: 'skipped' }),
   });
   expect(response.ok, `round/close ha risposto ${response.status}`).toBeTruthy();
-}
-
-async function currentRoundIndex(gameId: number, token: string): Promise<number> {
-  const response = await fetch(`${BACKEND}/games/${gameId}/current-round`, {
-    headers: { 'X-Session-Token': token },
-  });
-  expect(response.ok, `current-round ha risposto ${response.status}`).toBeTruthy();
-  const body: any = await response.json();
-  return Number(body?.roundIndex);
-}
-
-/**
- * Arena riparte solo da un checkpoint valido. Lo prepara con le squadre reali
- * già schierate: la TV lo usa per ricostruire il round, poi l'eliminazione
- * passa dal normale callback e aggiorna il checkpoint.
- */
-async function saveArenaCheckpoint(
-  gameId: number,
-  token: string,
-  roundIndex: number,
-  playerNames: string[],
-): Promise<void> {
-  const response = await fetch(`${BACKEND}/games/${gameId}/tv-state`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Session-Token': token,
-    },
-    body: JSON.stringify({
-      mode: 'ARENA',
-      roundIndex,
-      revision: 1,
-      state: {
-        teams: playerNames.map((playerName) => ({
-          playerName,
-          distance: 0,
-          score: 0,
-          eliminated: false,
-        })),
-        eliminatedPlayers: [],
-        inactivityTotals: [],
-        deferredInactivity: [],
-        appliedAnswerSeqs: [],
-      },
-    }),
-  });
-  expect(response.ok, `tv-state ARENA ha risposto ${response.status}`).toBeTruthy();
-}
-
-async function resumeOnTv(tv: Page): Promise<void> {
-  await tv.reload();
-  const intro = tv.locator('.intro-screen');
-  if (await intro.isVisible().catch(() => false)) {
-    await intro.click({ force: true }).catch(() => undefined);
-  }
-  const resume = tv.locator('.recovery-panel-btn-resume');
-  await expect(resume).toBeVisible({ timeout: 30_000 });
-  // Presenze e token della TV si ricompongono dopo il reload: il mode deve
-  // partire con i telefoni già in elenco, non con una squadra vuota.
-  await tv.waitForTimeout(2_000);
-  await resume.click({ force: true });
-}
-
-/**
- * Ripubblicato l'annuncio che la TV manda quando apre il round. La ripresa
- * da checkpoint ricostruisce la scena, ma non ha un `lastStateFor` da
- * rimandare: senza questo evento il telefono resterebbe su "Preparazione".
- */
-async function announceRound(
-  tv: Page,
-  gameId: number,
-  type: 'ARENA' | 'SPEED_RUSH',
-  round: number,
-): Promise<void> {
-  await tv.evaluate(({ id, roundType, roundNumber }) => {
-    const component: any = (window as any).ng?.getComponent(
-      document.querySelector('app-game-component'),
-    );
-    component?.ws?.broadcastStatus?.(id, {
-      action: 'START_VOTING',
-      type: roundType,
-      round: roundNumber,
-      roundTotal: 40,
-      roundDeadlineAt: Date.now() + 130_000,
-      payload: JSON.stringify({ type: roundType }),
-    });
-  }, { id: gameId, roundType: type, roundNumber: round });
 }
 
 async function openLobby(page: Page): Promise<void> {
@@ -174,7 +93,7 @@ async function openTv(page: Page, gameId: number): Promise<void> {
     localStorage.setItem('activeGameId', String(id));
     localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
   }, { id: gameId, demos: DEMO_TYPES });
-  await page.goto(`/tv?regia=${REGIA_SECRET}&sim=1&debug=1`);
+  await page.goto(`/tv?regia=${REGIA_SECRET}&sim=1`);
   await openLobby(page);
   await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
 }
@@ -258,12 +177,7 @@ for (const phoneCount of [4, 8, 20]) {
       const target = phones[0];
       await tv.waitForTimeout(1_500);
 
-      const playerNames = phones.map((_, index) => `T3-${phoneCount}-${index + 1}`);
-      await generateRound(gameId, 'ARENA', 1, gameTv);
-      const arenaRoundIndex = await currentRoundIndex(gameId, gameTv);
-      await saveArenaCheckpoint(gameId, gameTv, arenaRoundIndex, playerNames);
-      await resumeOnTv(tv);
-      await announceRound(tv, gameId, 'ARENA', arenaRoundIndex + 1);
+      await startSimulationRound(tv, SIMULATION_ARENA_ROUND);
       await expect(target.locator('.arena-question-card')).toBeVisible({ timeout: 60_000 });
       await forceElimination(tv, `T3-${phoneCount}-1`);
       await assertArenaCard(target, phoneCount);
@@ -274,11 +188,11 @@ for (const phoneCount of [4, 8, 20]) {
       await target.reload();
       await assertArenaCard(target, phoneCount);
 
+      // Chiude Arena sul server e apre Speed Rush dalla scaletta: il round
+      // successivo della TV è il gioco vero, non una scena ricostruita a mano.
       await closeRound(gameId, gameTv);
-      await generateRound(gameId, 'SPEED_RUSH', 2, gameTv);
-      const speedRoundIndex = await currentRoundIndex(gameId, gameTv);
-      await resumeOnTv(tv);
-      await announceRound(tv, gameId, 'SPEED_RUSH', speedRoundIndex + 1);
+      await tv.waitForTimeout(300);
+      await startSimulationRound(tv, SIMULATION_SPEED_RUSH_ROUND);
       await expect(target.locator('.speed-remote')).toBeVisible({ timeout: 60_000 });
       await finishSpeedRush(target);
 
