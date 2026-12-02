@@ -112,12 +112,15 @@ npm run test -- --watch=false --include=src/app/features/caccia/tv/caccia-tv.com
 npm run test -- --watch=false --include=src/app/features/credits/credits.component.spec.ts
 
 cd ../..
+npx playwright test e2e/caccia-c4.spec.ts
 npm run check:docs
 ```
 
 Il test backend verifica fasce, otto settori e assenza di coordinate nel
-payload privato. I test frontend verificano la vista camera, la banda e il bip,
-la bussola, la cronaca, le due colonne e la card dei crediti.
+payload privato. L'E2E cammina col joystick e controlla che la camera segua il
+personaggio restando dentro i bordi della mappa. I test frontend verificano la
+vista camera, la banda e il bip, la bussola, la cronaca, le due colonne e la
+card dei crediti.
 
 ## Cosa resta fuori
 

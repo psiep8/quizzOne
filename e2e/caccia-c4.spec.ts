@@ -101,6 +101,56 @@ async function phonePhase(phone: Page): Promise<void> {
   }, null, { timeout: 60_000 });
 }
 
+interface PhoneCameraState {
+  body: { x: number; y: number };
+  camera: { x: number; y: number };
+  map: { width: number; height: number } | null;
+}
+
+async function phoneCamera(phone: Page): Promise<PhoneCameraState> {
+  return phone.evaluate(() => {
+    const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-play'));
+    return {
+      body: { x: Number(component?.body?.x), y: Number(component?.body?.y) },
+      camera: { x: Number(component?.camera?.x), y: Number(component?.camera?.y) },
+      map: component?.map
+        ? { width: Number(component.map.widthM), height: Number(component.map.heightM) }
+        : null,
+    };
+  });
+}
+
+/** Cammina davvero col joystick e controlla camera e limiti della mappa. */
+async function walkWithJoystick(phone: Page): Promise<void> {
+  const before = await phoneCamera(phone);
+  const pad = phone.locator('.pad');
+  const box = await pad.boundingBox();
+  expect(box, 'pad del joystick non visibile').not.toBeNull();
+  const startX = box!.x + box!.width / 2;
+  const startY = box!.y + box!.height / 2;
+
+  await phone.mouse.move(startX, startY);
+  await phone.mouse.down();
+  await phone.mouse.move(startX + 90, startY, { steps: 12 });
+  await phone.waitForTimeout(700);
+  await phone.mouse.up();
+
+  await expect.poll(async () => (await phoneCamera(phone)).body.x, { timeout: 5_000 })
+    .toBeGreaterThan(before.body.x + 1);
+
+  const after = await phoneCamera(phone);
+  expect(after.map, 'mappa del telefono non caricata').not.toBeNull();
+  const halfW = 30; // VIEW_METERS.width / 2
+  const halfH = 14; // VIEW_METERS.height / 2
+  expect(after.camera.x).toBeGreaterThanOrEqual(halfW);
+  expect(after.camera.y).toBeGreaterThanOrEqual(halfH);
+  expect(after.camera.x).toBeLessThanOrEqual(after.map!.width - halfW);
+  expect(after.camera.y).toBeLessThanOrEqual(after.map!.height - halfH);
+  expect(after.camera.x, 'la camera non ha seguito il personaggio')
+    .toBeGreaterThan(before.camera.x + 0.5);
+  expect(Math.abs(after.camera.x - after.body.x)).toBeLessThan(10);
+}
+
 async function tvPhase(tv: Page, phase: string): Promise<void> {
   await tv.waitForFunction((expected) => {
     const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-tv'));
@@ -144,6 +194,7 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
       await expect(tv.locator('.caccia-tv')).toBeVisible({ timeout: 60_000 });
       await Promise.all(phones.map(phone => phonePhase(phone)));
       await tvPhase(tv, 'PLAY');
+      await walkWithJoystick(phones[0]);
 
       // 4. La TV chiude il tesoro, salva la classifica e la mostra; i punti
       //    non sono nel payload telefono.
