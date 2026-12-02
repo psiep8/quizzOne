@@ -215,7 +215,9 @@ test.describe('Azzardo — refresh TV durante la manche', () => {
       expect(after.ready.find((row) => row.playerName === 'AZ-Refresh')?.chips).toEqual([3, 0, 0, 0]);
       expect(after.secondsLeft).toBeLessThanOrEqual(before.secondsLeft!);
       expect(after.secondsLeft).toBeGreaterThan(0);
-      await expect(phone.locator('.azzardo-counter')).toContainText('7', { timeout: 10_000 });
+      // N-38: dodici fiches per manche, non dieci. Tre sul tavolo lasciano
+      // nove, e il contatore deve tornare a nove anche dopo il refresh della TV.
+      await expect(phone.locator('.azzardo-counter')).toContainText('9', { timeout: 10_000 });
 
       // La manche si chiude col timer vero: il checkpoint del reveal deve
       // riportare gli stessi punti, senza raddoppiarli.
