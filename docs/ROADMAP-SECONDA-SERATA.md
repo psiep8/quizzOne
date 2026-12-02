@@ -3,6 +3,30 @@
 > **Versione di gioco 3.3.0 — 2 dicembre 2026.** Nessun tag creato. Stato
 > completo in [STATUS-2026-12-02.md](STATUS-2026-12-02.md).
 
+### N-10b nel flusso vero: il blur dentro il disco che gira — **Risolto**
+
+**Stato attuale.** `e2e/ingressi.spec.ts` › «N-10b: Musica a metà partita»
+(round 27, tre telefoni, CPU 4×, 1280×720) era **rosso**: `frame=100ms/3`,
+due long task da 89 e 69 ms, `recalc=533` in 17,9 s (30/s). In
+`song.component.html` la copertina ha `[style.filter]="'blur(' + blurAmount() + 'px)'"`
+e vive dentro `.vinyl-disc`, che con `.spinning` ruota di 360° ogni 3 s
+(`song.component.css`, `@keyframes spin`). `.album-cover` non aveva un layer
+proprio: il filtro veniva rasterizzato di nuovo mentre il padre ruotava.
+
+**Cosa cambia.** Solo `.album-cover`: `will-change: filter` e
+`transform: translateZ(0)`. Il blur si cuoce una volta in una texture e la
+rotazione muove quella; nessun cambio visivo, nessuna asserzione tolta o
+allargata.
+
+**Test.** Stesso spec, stessa macchina, dopo: `frame=33ms/0`, `long=[]`,
+`recalc=535` (il conteggio resta ~30/s ma non produce più frame oltre 50 ms),
+**1 passato in 1,5 minuti**. La misura prima/dopo è nella tabella qui sotto.
+
+| N-10b, Musica a metà partita | frame > 50 ms | massimo | long task |
+| --- | --: | --: | --- |
+| Prima | **3** | **100 ms** | 89 ms, 69 ms |
+| Dopo | **0** | **33 ms** | nessuno |
+
 ### T-4 il killer point non chiudeva il game — **Risolto**
 
 **Stato attuale.** `nextPoint` in

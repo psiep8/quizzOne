@@ -209,6 +209,12 @@
      gira sono repaint continui. Il cambio è breve e non spezza l'entrata. */
   transition: filter var(--motion-fast) linear;
   backface-visibility: hidden;
+  /* N-10b: la copertina sfocata vive dentro il disco che ruota. Senza un layer
+     suo il blur viene rasterizzato di nuovo a ogni frame (533 ricalcoli in
+     17,9 s nel flusso vero): qui il filtro si cuoce una volta e la rotazione
+     muove solo la texture. */
+  will-change: filter;
+  transform: translateZ(0);
 }
 
 .label-content {
