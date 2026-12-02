@@ -18,9 +18,12 @@ proprio: il filtro veniva rasterizzato di nuovo mentre il padre ruotava.
 rotazione muove quella; nessun cambio visivo, nessuna asserzione tolta o
 allargata.
 
-**Test.** Stesso spec, stessa macchina, dopo: `frame=33ms/0`, `long=[]`,
-`recalc=535` (il conteggio resta ~30/s ma non produce più frame oltre 50 ms),
-**1 passato in 1,5 minuti**. La misura prima/dopo è nella tabella qui sotto.
+**Test.** Stesso spec, stessa macchina, dopo: `frame=50ms/0`, `long=[]`,
+`recalc=560` (il conteggio resta ~30/s ma non produce più frame oltre 50 ms),
+**1 passato in 1,5 minuti**. Nella suite piena pulita del 2/12 (13:59) il test
+è **passato**: nessun artefatto di fallimento. La suite non ha però prodotto
+il riepilogo (si è fermata dopo N-28): i rossi osservati sono nello
+[STATUS](STATUS-2026-12-02.md). La misura prima/dopo è qui sotto.
 
 | N-10b, Musica a metà partita | frame > 50 ms | massimo | long task |
 | --- | --: | --: | --- |
