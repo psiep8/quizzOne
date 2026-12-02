@@ -52,7 +52,7 @@ class CacciaServiceTest {
         map = fixtureMap();
         CacciaMapLoader loader = mock(CacciaMapLoader.class);
         when(loader.load("fixture")).thenReturn(map);
-        service = new CacciaService(stateBlobs, loader, messaging, 0, 5.0, 1.5);
+        service = new CacciaService(stateBlobs, loader, messaging, 0, 5.0, 1.5, false);
     }
 
     @Test
@@ -278,7 +278,7 @@ class CacciaServiceTest {
         service.join(3_008L, "Anna", "donna");
         CacciaService.Round before = service.roundForTest(3_008L);
 
-        CacciaService restarted = new CacciaService(stateBlobs, loader(), messaging, 0, 5.0, 1.5);
+        CacciaService restarted = new CacciaService(stateBlobs, loader(), messaging, 0, 5.0, 1.5, false);
         JSONObject state = restarted.state(3_008L, "Anna");
         CacciaService.Round after = restarted.roundForTest(3_008L);
 

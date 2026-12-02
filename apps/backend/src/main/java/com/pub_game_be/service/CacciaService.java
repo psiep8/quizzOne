@@ -143,6 +143,8 @@ public class CacciaService {
     private final int introSeconds;
     private final double maxSpeedMps;
     private final double treasureRadiusM;
+    /** Solo E2E: mette un tesoro sulla partenza per verificare la raccolta. */
+    private final boolean e2eNearStart;
     private final ConcurrentMap<Long, Round> rounds = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2, runnable -> {
         Thread thread = new Thread(runnable, "pubgame-caccia");
@@ -156,13 +158,15 @@ public class CacciaService {
             SimpMessagingTemplate messaging,
             @Value("${pubgame.caccia.intro-seconds:3}") int introSeconds,
             @Value("${pubgame.caccia.max-speed-mps:6.0}") double maxSpeedMps,
-            @Value("${pubgame.caccia.treasure-radius-m:1.5}") double treasureRadiusM) {
+            @Value("${pubgame.caccia.treasure-radius-m:1.5}") double treasureRadiusM,
+            @Value("${pubgame.caccia.e2e-near-start:false}") boolean e2eNearStart) {
         this.stateBlobs = stateBlobs;
         this.maps = maps;
         this.messaging = messaging;
         this.introSeconds = Math.max(0, introSeconds);
         this.maxSpeedMps = Math.max(1.0, maxSpeedMps);
         this.treasureRadiusM = Math.max(0.2, Math.min(10.0, treasureRadiusM));
+        this.e2eNearStart = e2eNearStart;
     }
 
     // ------------------------------------------------------------------ avvio
@@ -676,6 +680,11 @@ public class CacciaService {
     private List<Treasure> generateTreasures(Round round, int players) {
         int target = Math.min(MAX_TREASURES, Math.max(3, (int) Math.ceil(players * 1.5)));
         List<Treasure> treasures = new ArrayList<>();
+        // Solo la configurazione E2E mette un tesoro sulla partenza: il test
+        // Playwright deve poter raccogliere senza conoscere i tesori nascosti.
+        if (e2eNearStart && players > 0) {
+            treasures.add(new Treasure(1, round.map.startX(), round.map.startY(), 200));
+        }
         Random random = new Random(0x5CACC1A + round.gameId * 31);
         int attempts = 0;
         while (treasures.size() < target && attempts < 20_000) {

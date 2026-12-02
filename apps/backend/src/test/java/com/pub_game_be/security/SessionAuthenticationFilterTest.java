@@ -59,6 +59,37 @@ class SessionAuthenticationFilterTest {
     }
 
     @Test
+    void laTvDellaLobbySalvaSoloLaClassificaDellaCaccia() throws Exception {
+        DeviceSessionService sessions = mock(DeviceSessionService.class);
+        DeviceSessionEntity tv = new DeviceSessionEntity();
+        tv.setGameId(7L);
+        tv.setRole("TV");
+        when(sessions.authenticate("tv-token")).thenReturn(Optional.of(tv));
+        var filter = new SessionAuthenticationFilter(sessions);
+
+        var state = new MockHttpServletRequest("GET", "/games/7/caccia/state");
+        state.setServletPath("/games/7/caccia/state");
+        state.addHeader("X-Session-Token", "tv-token");
+        var stateResponse = new MockHttpServletResponse();
+        filter.doFilter(state, stateResponse, new MockFilterChain());
+        assertThat(stateResponse.getStatus()).isEqualTo(200);
+
+        var scoreboard = new MockHttpServletRequest("POST", "/games/7/caccia/scoreboard");
+        scoreboard.setServletPath("/games/7/caccia/scoreboard");
+        scoreboard.addHeader("X-Session-Token", "tv-token");
+        var scoreboardResponse = new MockHttpServletResponse();
+        filter.doFilter(scoreboard, scoreboardResponse, new MockFilterChain());
+        assertThat(scoreboardResponse.getStatus()).isEqualTo(200);
+
+        var start = new MockHttpServletRequest("POST", "/games/7/caccia/start");
+        start.setServletPath("/games/7/caccia/start");
+        start.addHeader("X-Session-Token", "tv-token");
+        var startResponse = new MockHttpServletResponse();
+        filter.doFilter(start, startResponse, new MockFilterChain());
+        assertThat(startResponse.getStatus()).isEqualTo(403);
+    }
+
+    @Test
     void otherRegiaRoutesStillNeedASession() throws Exception {
         var filter = new SessionAuthenticationFilter(mock(DeviceSessionService.class));
         var request = new MockHttpServletRequest("GET", "/health/segreto");

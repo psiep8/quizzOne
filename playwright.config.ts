@@ -31,6 +31,9 @@ export default defineConfig({
         // devtools riavvierebbe il backend a metà prova: l'H2 in memoria si
         // svuoterebbe e i telefoni riceverebbero 410 sulla sessione.
         SPRING_DEVTOOLS_RESTART_ENABLED: 'false',
+        // La C-4 Playwright deve raccogliere un tesoro senza conoscere le
+        // posizioni nascoste: il server mette il primo sulla partenza solo E2E.
+        PUBGAME_CACCIA_E2E_NEAR_START: 'true',
       },
     },
     {

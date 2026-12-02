@@ -34,7 +34,10 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
      */
     private static final Set<String> SCREEN_GET = Set.of("sync", "diagnostics", "pairing-code", "caccia/state");
     private static final Set<String> SCREEN_POST = Set.of("session/heartbeat", "session/disconnect",
-            "pairing-code");
+            "pairing-code",
+            // La TV della caccia chiude il tesoro e salva la classifica, ma non
+            // può avviare, fermare o riaprire il round: quello resta alla regia.
+            "caccia/scoreboard");
     /**
      * Il rinnovo della sessione deve arrivare al controller anche con un token
      * scaduto: lì diventa un 410 "ri-registra", non un 401 che il client non

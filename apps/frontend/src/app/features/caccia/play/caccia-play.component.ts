@@ -333,10 +333,11 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.secondi.set(Number(state.secondsLeft) || 0);
       this.punti.set(Number(state.points) || 0);
       this.tesori.set(Number(state.treasures) || 0);
-      if (state.corrected) {
-        this.correggi(state);
-        if (state.reason === 'wall') this.avviso.set('MURO: CORREZIONE');
-      }
+      // La prima vista privata porta la mappa e la posizione iniziale: senza
+      // caricarla qui il telefono resta fermo a (0, 0) e non manda posizioni.
+      this.caricaMappa(state.map?.slug);
+      if (state.corrected || Number(state.lastSeq) < 0) this.correggi(state);
+      if (state.corrected && state.reason === 'wall') this.avviso.set('MURO: CORREZIONE');
     }
   }
 
