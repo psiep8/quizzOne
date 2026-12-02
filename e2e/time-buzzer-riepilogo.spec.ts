@@ -11,6 +11,10 @@ import { expect, test, type Page } from 'playwright/test';
 const VIEWPORT = { width: 1280, height: 720 };
 
 async function openTv(page: Page): Promise<void> {
+  // La suite lascia aperta una partita vera: senza questo la TV si aggancia a
+  // quella (game 1) e i suoi broadcast sostituiscono la modalità montata a
+  // mano, fermando il timer delle pagine. Il riepilogo è tutto locale.
+  await page.routeWebSocket(/.*/, () => undefined);
   await page.goto('/tv?debug=1');
   await page.waitForSelector('app-game-component', { timeout: 45_000 });
   await page.waitForFunction(
