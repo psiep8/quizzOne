@@ -1,5 +1,6 @@
 package com.pub_game_be.controller;
 
+import com.pub_game_be.reliability.ScoreboardService;
 import com.pub_game_be.reliability.domain.DeviceSessionEntity;
 import com.pub_game_be.service.CacciaService;
 import org.json.JSONObject;
@@ -30,9 +31,11 @@ import java.util.Map;
 public class CacciaController {
 
     private final CacciaService caccia;
+    private final ScoreboardService scoreboard;
 
-    public CacciaController(CacciaService caccia) {
+    public CacciaController(CacciaService caccia, ScoreboardService scoreboard) {
         this.caccia = caccia;
+        this.scoreboard = scoreboard;
     }
 
     @PostMapping("/{gameId}/caccia/start")
@@ -108,7 +111,18 @@ public class CacciaController {
     @PostMapping("/{gameId}/caccia/reset")
     public Map<String, Object> reset(@PathVariable("gameId") Long gameId) {
         caccia.reset(gameId);
+        scoreboard.forget(gameId);
         return Map.of("reset", true, "gameId", gameId);
+    }
+
+    /**
+     * La TV chiude un tesoro: i punti della caccia entrano nella classifica
+     * generale. Il server compone l'istantanea; la TV non manda punti né nomi.
+     */
+    @PostMapping("/{gameId}/caccia/scoreboard")
+    public Map<String, Object> scoreboard(@PathVariable("gameId") Long gameId) {
+        int saved = scoreboard.save(gameId, caccia.scoreboardEntries(gameId));
+        return Map.of("saved", saved, "gameId", gameId);
     }
 
     private List<String> readPlayers(Object raw) {

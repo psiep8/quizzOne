@@ -1,0 +1,82 @@
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+
+import { CacciaTvComponent } from './caccia-tv.component';
+import { CacciaApiService } from '../../../core/services/caccia-api.service';
+import { CacciaAudioCues } from '../../../core/services/caccia-audio-cues';
+import { ReliabilityService } from '../../../core/services/reliability.service';
+import { WebSocketService } from '../../../core/websocket/web-socket.service';
+
+describe('CacciaTvComponent — stato pubblico', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [CacciaTvComponent],
+      providers: [
+        { provide: CacciaApiService, useValue: { saveScoreboard: () => ({ subscribe: () => undefined }) } },
+        { provide: CacciaAudioCues, useValue: { handle: vi.fn() } },
+        { provide: ReliabilityService, useValue: {} },
+        { provide: WebSocketService, useValue: {} },
+      ],
+    });
+  });
+
+  it('mostra classifica, timer e X decise dal server', () => {
+    const fixture = TestBed.createComponent(CacciaTvComponent);
+    const component = fixture.componentInstance;
+
+    component.applica({
+      gameId: 1,
+      phase: 'PLAY',
+      secondsLeft: 120,
+      map: {},
+      players: [
+        { name: 'Bruno', character: 'uomo', x: 10, y: 10, direction: 'giu', points: 50, treasures: 1, joined: true },
+        { name: 'Anna', character: 'donna', x: 20, y: 20, direction: 'su', points: 200, treasures: 2, joined: true },
+      ],
+      found: [
+        { id: 3, name: 'Anna', x: 20, y: 20, value: 100, foundAt: 1 },
+      ],
+      remaining: 2,
+    });
+
+    expect(component.classifica()[0].name).toBe('Anna');
+    expect(component.classifica()[0].points).toBe(200);
+    expect(component.tempoLabel()).toBe('2:00');
+    expect(component.trovati()).toHaveLength(1);
+    expect(component.rimasti()).toBe(2);
+  });
+
+  it('un tesoro trovato aggiorna punti e X senza ricalcolarli in TV', () => {
+    const fixture = TestBed.createComponent(CacciaTvComponent);
+    const component = fixture.componentInstance;
+    component.applica({
+      gameId: 1,
+      phase: 'PLAY',
+      secondsLeft: 90,
+      map: {},
+      players: [
+        { name: 'Anna', character: 'donna', x: 20, y: 20, direction: 'su', points: 0, treasures: 0, joined: true },
+      ],
+      found: [],
+      remaining: 2,
+    });
+
+    component.applica({
+      kind: 'TREASURE_FOUND',
+      gameId: 1,
+      treasureId: 2,
+      name: 'Anna',
+      x: 20,
+      y: 20,
+      value: 100,
+      points: 100,
+      treasures: 1,
+      remaining: 1,
+    });
+
+    expect(component.classifica()[0].points).toBe(100);
+    expect(component.classifica()[0].treasures).toBe(1);
+    expect(component.trovati()[0].id).toBe(2);
+    expect(component.rimasti()).toBe(1);
+  });
+});

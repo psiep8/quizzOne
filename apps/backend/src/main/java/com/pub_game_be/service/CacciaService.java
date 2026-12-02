@@ -60,10 +60,10 @@ public class CacciaService {
     private static final long PERSIST_MS = 500;
     private static final long WALL_COOLDOWN_MS = 250;
     /** Tolleranza del singolo pacchetto: copre il jitter, non un saltino. */
-    private static final double POSITION_TOLERANCE_M = 0.35;
+    private static final double POSITION_TOLERANCE_M = 0.15;
     /** Finestra della velocità media: piccoli salti ripetuti non passano. */
-    private static final long SPEED_WINDOW_MS = 1000;
-    private static final double SPEED_WINDOW_TOLERANCE_M = 0.75;
+    private static final long SPEED_WINDOW_MS = 500;
+    private static final double SPEED_WINDOW_TOLERANCE_M = 0.15;
 
     static final class Player {
         final String name;
@@ -329,9 +329,9 @@ public class CacciaService {
                     return correction(round, player, "speed", now);
                 }
                 // Piccoli salti ogni 100 ms passavano uno per uno: la somma
-                // del percorso nell'ultimo secondo deve restare nella velocità.
+                // del percorso nell'ultima finestra deve restare nella velocità.
                 prunePath(player, now);
-                if (now - player.lastAt <= SPEED_WINDOW_MS + 250
+                if (now - player.lastAt <= SPEED_WINDOW_MS
                         && distanceInWindow(player, x, y) > maxSpeedMps + SPEED_WINDOW_TOLERANCE_M) {
                     return correction(round, player, "speed", now);
                 }
@@ -416,6 +416,31 @@ public class CacciaService {
             }
             return publicState(round, System.currentTimeMillis());
         }
+    }
+
+    /**
+     * Punti e tesori delle squadre, nell'ordine della classifica. Il servizio
+     * punteggi li salva come classifica della partita: qui non si scrive niente
+     * e non si espongono i tesori ancora nascosti.
+     */
+    public List<JSONObject> scoreboardEntries(long gameId) {
+        Round round = loadRound(gameId);
+        if (round == null) {
+            return List.of();
+        }
+        List<JSONObject> entries = new ArrayList<>();
+        synchronized (round) {
+            for (Player player : round.players.values()) {
+                entries.add(new JSONObject()
+                        .put("playerName", player.name)
+                        .put("totalPoints", player.points)
+                        .put("correctAnswers", player.treasures)
+                        .put("wrongAnswers", 0));
+            }
+        }
+        entries.sort((left, right) -> Integer.compare(
+                right.optInt("totalPoints"), left.optInt("totalPoints")));
+        return entries;
     }
 
     private JSONObject publicState(Round round, long now) {

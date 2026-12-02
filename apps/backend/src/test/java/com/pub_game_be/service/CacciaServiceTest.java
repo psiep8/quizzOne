@@ -120,14 +120,14 @@ class CacciaServiceTest {
         service.begin(3_003L);
         long now = System.currentTimeMillis();
 
-        JSONObject first = service.positionAt(3_003L, "Anna", 100.2, 100.2, "destra", 1, now);
+        JSONObject first = service.positionAt(3_003L, "Anna", 100.1, 100.1, "destra", 1, now + 100);
         assertThat(first.getBoolean("corrected")).isFalse();
 
-        JSONObject second = service.positionAt(3_003L, "Anna", 190.5, 100.5, "destra", 2, now);
+        JSONObject second = service.positionAt(3_003L, "Anna", 190.5, 100.5, "destra", 2, now + 200);
 
         assertThat(second.getBoolean("corrected")).isTrue();
         assertThat(second.getString("reason")).isEqualTo("speed");
-        assertThat(second.getDouble("x")).isEqualTo(100.2);
+        assertThat(second.getDouble("x")).isEqualTo(100.1);
     }
 
     @Test
@@ -142,7 +142,9 @@ class CacciaServiceTest {
 
         boolean corrected = false;
         for (int step = 1; step <= 12; step++) {
-            JSONObject result = service.positionAt(3_012L, "Anna", 100 + step * 0.8, 100, "destra", step,
+            // Sei metri al secondo con la massima di cinque: il singolo
+            // pacchetto passa (0,6 m in 100 ms), la finestra no.
+            JSONObject result = service.positionAt(3_012L, "Anna", 100 + step * 0.6, 100, "destra", step,
                     base + step * 100L);
             corrected = result.getBoolean("corrected");
             if (corrected) {
@@ -150,7 +152,22 @@ class CacciaServiceTest {
                 break;
             }
         }
-        assertThat(corrected).as("la finestra di un secondo deve fermare i saltini").isTrue();
+        assertThat(corrected).as("la finestra di mezzo secondo deve fermare i saltini").isTrue();
+    }
+
+    @Test
+    void unSaltinoDaOttantaCentimetriVieneRifiutatoSubito() {
+        service.start(3_014L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_014L);
+        CacciaService.Player anna = service.roundForTest(3_014L).players.get("anna");
+        long base = System.currentTimeMillis();
+        anna.lastAt = base;
+
+        JSONObject result = service.positionAt(3_014L, "Anna", anna.x + 0.8, anna.y, "destra", 1,
+                base + 100);
+
+        assertThat(result.getBoolean("corrected")).isTrue();
+        assertThat(result.getString("reason")).isEqualTo("speed");
     }
 
     @Test
@@ -184,6 +201,10 @@ class CacciaServiceTest {
         assertThat(treasure.foundBy).isEqualTo("Anna");
         assertThat(sentPayloads()).anyMatch(payload -> payload.contains("\"sound\":\"cacciaTesoro\""));
         assertThat(sentPayloads()).anyMatch(payload -> payload.contains("\"sound\":\"cacciaX\""));
+        assertThat(service.scoreboardEntries(3_004L))
+                .extracting(row -> row.getString("playerName"))
+                .contains("Anna");
+        assertThat(service.scoreboardEntries(3_004L).get(0).getInt("correctAnswers")).isEqualTo(1);
     }
 
     @Test

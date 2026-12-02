@@ -16,6 +16,7 @@ import { buildDiagnosticsExport } from './admin-diagnostics';
 import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/button-test.service';
 import { DEMO_ORDER, DEMO_SCRIPTS } from '../tv/demo-scripts';
 import { buildAdminStats } from './admin-stats';
+import { CacciaAdminPanelComponent } from '../caccia/admin/caccia-admin-panel.component';
 import type { RoundScoreHistory } from '../tv/leaderboard/leaderboard-detailed-component/leaderboard-film';
 
 /** Giochi con più manche: il pulsante unico diventa «PROSSIMA MANCHE». */
@@ -79,7 +80,7 @@ const LICENSE_STORAGE_KEY = 'quizzone.licenze.v1';
 @Component({
   selector: 'app-admin-component',
   standalone: true,
-  imports: [CommonModule, ConnectionBadge],
+  imports: [CommonModule, ConnectionBadge, CacciaAdminPanelComponent],
   templateUrl: './admin.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './admin.component.css',

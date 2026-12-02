@@ -36,6 +36,9 @@ export class WebSocketService {
 
   readonly status$ = new Subject<any>();
   readonly responses$ = new Subject<any>();
+  /** Caccia al tesoro: stato pubblico TV e vista privata del telefono. */
+  readonly cacciaPublic$ = new Subject<any>();
+  readonly cacciaPrivate$ = new Subject<any>();
   /** Emesso a ogni connessione riuscita (anche la prima). */
   readonly connectedAt$ = new Subject<number>();
 
@@ -44,6 +47,9 @@ export class WebSocketService {
   private role = '';
   private allowReconnect = false;
   private subscriptions: StompSubscription[] = [];
+  private cacciaGameId: number | null = null;
+  private cacciaPlayer = '';
+  private cacciaSubscriptions: StompSubscription[] = [];
   private retryTimer?: ReturnType<typeof setTimeout>;
   private attempts = 0;
   /** Ultimo stato pubblicato per azione: la TV lo ripete a chi rientra. */
@@ -67,6 +73,7 @@ export class WebSocketService {
         this.connectionState.set('online');
         this.lastConnectedAt.set(Date.now());
         this.subscribeToActiveGame();
+        this.subscribeCacciaTopics();
         this.connectedAt$.next(Date.now());
       },
       onDisconnect: () => this.markOffline(),
@@ -207,6 +214,7 @@ export class WebSocketService {
     this.allowReconnect = false;
     this.clearRetryTimer();
     this.unsubscribeAll();
+    this.unsubscribeCaccia();
     this.connected.set(false);
     this.connectionState.set('offline');
     this.client.deactivate();
@@ -309,6 +317,66 @@ export class WebSocketService {
         if (data) this.status$.next(data);
       }));
     }
+  }
+
+  /**
+   * Il telefono entra nella caccia senza un secondo login: usa la sessione già
+   * aperta da `/play`. La TV ascolta il topic pubblico, il telefono anche il
+   * proprio topic privato con le correzioni del server.
+   */
+  subscribeToCaccia(gameId: number, playerName = ''): void {
+    const player = playerName.trim();
+    if (this.cacciaGameId === gameId && this.cacciaPlayer === player
+        && this.cacciaSubscriptions.length > 0) return;
+    this.unsubscribeCaccia();
+    this.cacciaGameId = gameId;
+    this.cacciaPlayer = player;
+    if (this.connected()) this.subscribeCacciaTopics();
+  }
+
+  sendCacciaJoin(gameId: number, playerName: string, character: 'uomo' | 'donna'): boolean {
+    return this.publish(`/app/game/${gameId}/caccia`, {
+      action: 'CACCIA_JOIN', playerName, character,
+    });
+  }
+
+  sendCacciaPosition(gameId: number, playerName: string, x: number, y: number,
+    direction: string, seq: number): boolean {
+    return this.publish(`/app/game/${gameId}/caccia`, {
+      action: 'CACCIA_POS', playerName, x, y, direction, seq,
+    });
+  }
+
+  private subscribeCacciaTopics(): void {
+    if (!this.client.connected || this.cacciaGameId === null) return;
+    this.clearCacciaSubscriptions();
+    const topic = `/topic/game/${this.cacciaGameId}/caccia`;
+    this.cacciaSubscriptions.push(this.client.subscribe(topic, (message) => {
+      const data = this.parse(message.body);
+      if (data) this.cacciaPublic$.next(data);
+    }));
+    if (this.cacciaPlayer) {
+      const privateTopic = `${topic}/player/${encodeURIComponent(this.cacciaPlayer)}`;
+      this.cacciaSubscriptions.push(this.client.subscribe(privateTopic, (message) => {
+        const data = this.parse(message.body);
+        if (data) this.cacciaPrivate$.next(data);
+      }));
+    }
+  }
+
+  private unsubscribeCaccia(): void {
+    this.clearCacciaSubscriptions();
+  }
+
+  private clearCacciaSubscriptions(): void {
+    for (const subscription of this.cacciaSubscriptions) {
+      try {
+        subscription.unsubscribe();
+      } catch {
+        // La socket può essere già chiusa: niente da fare.
+      }
+    }
+    this.cacciaSubscriptions = [];
   }
 
   private unsubscribeAll(): void {

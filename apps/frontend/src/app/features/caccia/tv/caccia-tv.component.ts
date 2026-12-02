@@ -1,0 +1,342 @@
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CommonModule } from '@angular/common';
+
+import { CACCIA_BASE, CacciaMap, mapImageUrl } from '../prova/caccia-map';
+import { CacciaApiService, type CacciaFound, type CacciaPlayerState, type CacciaPublicState } from '../../../core/services/caccia-api.service';
+import { CacciaAudioCues } from '../../../core/services/caccia-audio-cues';
+import { ReliabilityService } from '../../../core/services/reliability.service';
+import { WebSocketService } from '../../../core/websocket/web-socket.service';
+
+const PALETTE = ['--tomato', '--cobalt', '--mint', '--mustard', '--acid'];
+
+/**
+ * `/caccia` — regia TV della caccia.
+ *
+ * <p>Mostra solo lo stato pubblico del server: mappa, omini, X già trovate,
+ * timer e classifica. I cue audio arrivano negli eventi server; i punti non
+ * vengono calcolati qui, ma salvati dal servizio punteggi dopo ogni tesoro.</p>
+ */
+@Component({
+  selector: 'app-caccia-tv',
+  standalone: true,
+  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <main class="caccia-tv">
+      <header class="testata">
+        <div>
+          <p class="occhiello">CACCIA AL TESORO · REGIA</p>
+          <h1>{{ mappa()?.manifest?.name ?? 'MAPPA' }}</h1>
+        </div>
+        <div class="hud">
+          <span class="dato"><em>FASE</em><b>{{ faseLabel() }}</b></span>
+          <span class="dato"><em>TEMPO</em><b>{{ tempoLabel() }}</b></span>
+          <span class="dato"><em>TESORI</em><b>{{ trovati().length }} / {{ totale() }}</b></span>
+          <button type="button" class="interruttore" [attr.aria-pressed]="puntiVisibili()"
+            (click)="puntiVisibili.set(!puntiVisibili())">
+            {{ puntiVisibili() ? 'PUNTI ON' : 'PUNTI OFF' }}
+          </button>
+        </div>
+      </header>
+
+      @if (errore(); as messaggio) {
+        <p class="errore" role="alert">{{ messaggio }}</p>
+      }
+
+      <section class="palco">
+        <canvas #canvas width="1600" height="900" aria-label="Mappa della caccia"></canvas>
+        @if (fase() === 'LOBBY') {
+          <div class="velo"><b>IN ATTESA DELLE SQUADRE</b><span>APRI /caccia/play SUL TELEFONO</span></div>
+        }
+        @if (fase() === 'INTRO') {
+          <div class="velo"><b>VIA!</b><span>LA CACCIA COMINCIA</span></div>
+        }
+        @if (fase() === 'FINE') {
+          <div class="velo"><b>FINE</b><span>CLASSIFICA FINALE</span></div>
+        }
+
+        <aside class="classifica">
+          <h2>CLASSIFICA</h2>
+          @for (row of classifica(); track row.name; let i = $index) {
+            <div class="riga" [class.mia]="false">
+              <span class="posizione">{{ i + 1 }}</span>
+              <span class="pallino" [style.background]="colore(i)"></span>
+              <b class="nome">{{ row.name }}</b>
+              <span class="punti">{{ row.points }}</span>
+              <span class="tesori">{{ row.treasures }} T</span>
+            </div>
+          } @empty {
+            <p class="vuoto">Nessuna squadra in gioco.</p>
+          }
+        </aside>
+      </section>
+
+      <footer class="piede">
+        <span>{{ mappa()?.manifest?.attribution ?? '© OpenStreetMap contributors' }}</span>
+        <span>{{ trovati().length }} X · {{ rimasti() }} TESORI ANCORA NASCOSTI</span>
+      </footer>
+    </main>
+  `,
+  styles: [`
+    :host { display: block; min-height: 100vh; background: var(--bg-0); color: var(--paper); }
+    .caccia-tv { min-height: 100vh; display: flex; flex-direction: column; padding: 18px; gap: 14px; }
+    .testata { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .occhiello { margin: 0 0 4px; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .22em; color: var(--mustard); }
+    h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: .92; text-transform: uppercase; }
+    .hud { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+    .dato { display: flex; flex-direction: column; gap: 2px; min-width: 92px; padding: 8px 10px; background: var(--paper); color: var(--coal); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--tomato); }
+    .dato em { font-family: var(--font-mono); font-size: .56rem; letter-spacing: .16em; font-style: normal; opacity: .65; }
+    .dato b { font-family: var(--font-mono); font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .interruttore { padding: 8px 12px; background: var(--acid); color: var(--coal); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; cursor: pointer; }
+    .errore { margin: 0; padding: 10px 12px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: .8rem; }
+    .palco { position: relative; flex: 1; min-height: 62vh; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 14px 14px 0 var(--coal); overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .velo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: color-mix(in srgb, var(--coal) 82%, transparent); color: var(--paper); text-align: center; padding: 24px; }
+    .velo b { font-family: var(--font-display); font-size: clamp(3rem, 12vw, 9rem); line-height: .9; text-transform: uppercase; }
+    .velo span { font-family: var(--font-mono); font-size: .9rem; letter-spacing: .18em; }
+    .classifica { position: absolute; top: 14px; right: 14px; width: min(340px, 34vw); padding: 12px; background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); box-shadow: 7px 7px 0 var(--tomato); }
+    .classifica h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.5rem; text-transform: uppercase; }
+    .riga { display: grid; grid-template-columns: 24px 16px 1fr auto auto; align-items: center; gap: 7px; padding: 5px 0; border-top: 2px solid color-mix(in srgb, var(--coal) 22%, transparent); font-family: var(--font-mono); font-size: .78rem; }
+    .posizione { font-weight: 800; opacity: .65; }
+    .pallino { width: 12px; height: 12px; border: 2px solid var(--coal); border-radius: 50%; }
+    .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .punti { font-weight: 800; }
+    .tesori { padding: 1px 4px; background: var(--mustard); border: 1px solid var(--coal); font-size: .62rem; }
+    .vuoto { margin: 0; font-size: .8rem; }
+    .piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; font-family: var(--font-mono); font-size: .64rem; letter-spacing: .1em; color: color-mix(in srgb, var(--paper) 62%, transparent); flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .classifica { position: static; width: auto; margin: 10px; }
+      .palco { display: flex; flex-direction: column; }
+      canvas { min-height: 46vh; }
+    }
+  `],
+})
+export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
+  readonly mappa = signal<CacciaMap | null>(null);
+  readonly fase = signal<'LOBBY' | 'INTRO' | 'PLAY' | 'PAUSA' | 'FINE'>('LOBBY');
+  readonly secondi = signal(0);
+  readonly giocatori = signal<CacciaPlayerState[]>([]);
+  readonly trovati = signal<CacciaFound[]>([]);
+  readonly rimasti = signal(0);
+  readonly totale = signal(0);
+  readonly puntiVisibili = signal(true);
+  readonly errore = signal<string | null>(null);
+  readonly classifica = computed(() => [...this.giocatori()]
+    .sort((a, b) => b.points - a.points || b.treasures - a.treasures));
+
+  private readonly api = inject(CacciaApiService);
+  private readonly audio = inject(CacciaAudioCues);
+  private readonly reliability = inject(ReliabilityService);
+  private readonly ws = inject(WebSocketService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private canvas: CanvasRenderingContext2D | null = null;
+  private image: HTMLImageElement | null = null;
+  private frame = 0;
+  private gameId = 1;
+  private readonly scoreSalvati = new Set<number>();
+  private readonly colori = ['#ff4d2e', '#2f5bff', '#8be3c4', '#f2b632', '#d9ff43'];
+  private readonly paper = '#f1e4c9';
+  private readonly coal = '#15150f';
+
+  readonly faseLabel = computed(() => ({
+    LOBBY: 'LOBBY', INTRO: 'INTRO', PLAY: 'IN CORSO', PAUSA: 'PAUSA', FINE: 'FINITA',
+  } as const)[this.fase()]);
+
+  readonly tempoLabel = computed(() => {
+    const secondi = Math.max(0, this.secondi());
+    return `${Math.floor(secondi / 60)}:${String(secondi % 60).padStart(2, '0')}`;
+  });
+
+  ngOnInit(): void {
+    const params = new URLSearchParams(window.location.search);
+    this.gameId = Number(params.get('game')) || Number(localStorage.getItem('activeGameId')) || 1;
+    this.ws.connectedAt$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => void this.ricarica());
+    this.ws.cacciaPublic$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
+      this.audio.handle(event);
+      this.applica(event);
+    });
+    void this.avvia();
+  }
+
+  ngAfterViewInit(): void {
+    const canvas = this.canvasRef().nativeElement;
+    this.canvas = canvas.getContext('2d', { alpha: false });
+    this.frame = requestAnimationFrame(this.disegna);
+  }
+
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.frame);
+  }
+
+  colore(index: number): string {
+    return this.colori[index % this.colori.length];
+  }
+
+  /** Chiamato dai test e dagli eventi: non calcola punti, applica il server. */
+  applica(state: any): void {
+    if (!state || Number(state.gameId) !== this.gameId) return;
+    if (state.players && state.found) {
+      this.fase.set(state.phase);
+      this.secondi.set(Number(state.secondsLeft) || 0);
+      this.giocatori.set(state.players as CacciaPlayerState[]);
+      this.trovati.set(state.found as CacciaFound[]);
+      this.rimasti.set(Number(state.remaining) || 0);
+      this.totale.set((state.found as CacciaFound[]).length + (Number(state.remaining) || 0));
+      this.caricaMappa(state.map?.slug);
+      return;
+    }
+    switch (state.kind) {
+      case 'PHASE':
+        this.fase.set(state.phase);
+        if (state.phase === 'LOBBY' || state.phase === 'FINE') this.secondi.set(0);
+        break;
+      case 'TICK':
+        this.secondi.set(Number(state.secondsLeft) || 0);
+        break;
+      case 'TREASURE_FOUND':
+        this.tesoro(state);
+        break;
+      case 'X':
+        this.x(state);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private async avvia(): Promise<void> {
+    try {
+      const paired = await this.reliability.start(this.gameId, 'TV', '');
+      if (!paired) {
+        this.errore.set('Regia non abbinata: apri la TV e inserisci il codice.');
+        return;
+      }
+      this.ws.subscribeToCaccia(this.gameId);
+      await this.ricarica();
+    } catch (error) {
+      this.errore.set(`Caccia non raggiungibile: ${messaggio(error)}`);
+    }
+  }
+
+  private async ricarica(): Promise<void> {
+    try {
+      const state = await new Promise<CacciaPublicState>((resolve, reject) => {
+        this.api.state(this.gameId).subscribe({ next: (value) => resolve(value as CacciaPublicState), error: reject });
+      });
+      this.applica(state);
+    } catch (error) {
+      // Il gioco potrebbe non essere ancora avviato: resta la lobby.
+      this.errore.set(`Stato non disponibile: ${messaggio(error)}`);
+    }
+  }
+
+  private caricaMappa(slug?: string): void {
+    if (!slug || this.mappa()?.slug === slug) return;
+    void CacciaMap.load(slug, CACCIA_BASE).then((map) => {
+      this.mappa.set(map);
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = mapImageUrl(map, CACCIA_BASE);
+      image.addEventListener('load', () => { this.image = image; });
+    }).catch((error) => this.errore.set(`Mappa non disponibile: ${messaggio(error)}`));
+  }
+
+  private tesoro(event: any): void {
+    const id = Number(event.treasureId);
+    if (!Number.isFinite(id) || this.trovati().some((found) => found.id === id)) return;
+    const found: CacciaFound = {
+      id, name: String(event.name ?? ''), x: Number(event.x), y: Number(event.y),
+      value: Number(event.value) || 0, foundAt: Date.now(),
+    };
+    this.trovati.update((rows) => [...rows, found]);
+    this.giocatori.update((rows) => rows.map((player) => player.name === found.name
+      ? { ...player, points: player.points + (Number(event.points) || 0), treasures: Number(event.treasures) || player.treasures + 1 }
+      : player));
+    this.rimasti.set(Math.max(0, Number(event.remaining) || this.rimasti() - 1));
+    if (!this.scoreSalvati.has(id)) {
+      this.scoreSalvati.add(id);
+      // I punti non si ricompongono qui: il server salva la classifica.
+      this.api.saveScoreboard(this.gameId).subscribe({ error: () => undefined });
+    }
+  }
+
+  private x(event: any): void {
+    const id = Number(event.treasureId);
+    if (!Number.isFinite(id) || this.trovati().some((found) => found.id === id)) return;
+    this.trovati.update((rows) => [...rows, {
+      id, name: String(event.name ?? ''), x: Number(event.x), y: Number(event.y),
+      value: Number(event.value) || 0, foundAt: Date.now(),
+    }]);
+  }
+
+  private readonly disegna = (): void => {
+    this.frame = requestAnimationFrame(this.disegna);
+    const ctx = this.canvas;
+    const map = this.mappa();
+    if (ctx === null || map === null) return;
+    const canvas = ctx.canvas;
+    const scala = Math.min(canvas.width / map.widthM, canvas.height / map.heightM);
+    const left = (canvas.width - map.widthM * scala) / 2;
+    const top = (canvas.height - map.heightM * scala) / 2;
+
+    ctx.fillStyle = this.paper;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (this.image?.complete && this.image.naturalWidth > 0) {
+      ctx.drawImage(this.image, left, top, map.widthM * scala, map.heightM * scala);
+    }
+    ctx.strokeStyle = this.coal;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(left, top, map.widthM * scala, map.heightM * scala);
+
+    this.giocatori().forEach((player, index) => {
+      const x = left + player.x * scala;
+      const y = top + player.y * scala;
+      ctx.fillStyle = this.colore(index);
+      ctx.strokeStyle = this.coal;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(x, y, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = this.coal;
+      ctx.font = '700 15px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(player.name, x, y - 20);
+    });
+
+    for (const found of this.trovati()) {
+      const x = left + found.x * scala;
+      const y = top + found.y * scala;
+      ctx.strokeStyle = this.coal;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(x - 12, y - 12);
+      ctx.lineTo(x + 12, y + 12);
+      ctx.moveTo(x + 12, y - 12);
+      ctx.lineTo(x - 12, y + 12);
+      ctx.stroke();
+      ctx.fillStyle = this.coal;
+      ctx.font = '700 14px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`X ${found.name}`, x, y - 18);
+    }
+  };
+}
+
+function messaggio(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
