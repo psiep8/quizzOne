@@ -27,6 +27,12 @@ import { WebSocketService } from '../../../core/websocket/web-socket.service';
 
 const PALETTE = ['--tomato', '--cobalt', '--mint', '--mustard', '--acid'];
 
+interface CronacaRow {
+  id: number;
+  ora: string;
+  testo: string;
+}
+
 /**
  * `/caccia` — regia TV della caccia.
  *
@@ -87,6 +93,15 @@ const PALETTE = ['--tomato', '--cobalt', '--mint', '--mustard', '--acid'];
             <p class="vuoto">Nessuna squadra in gioco.</p>
           }
         </aside>
+
+        <aside class="cronaca">
+          <h2>CRONACA</h2>
+          @for (riga of cronaca(); track riga.id) {
+            <p><span class="ora">{{ riga.ora }}</span><b class="testo">{{ riga.testo }}</b></p>
+          } @empty {
+            <p class="vuoto">Ancora niente da raccontare.</p>
+          }
+        </aside>
       </section>
 
       <footer class="piede">
@@ -121,9 +136,15 @@ const PALETTE = ['--tomato', '--cobalt', '--mint', '--mustard', '--acid'];
     .punti { font-weight: 800; }
     .tesori { padding: 1px 4px; background: var(--mustard); border: 1px solid var(--coal); font-size: .62rem; }
     .vuoto { margin: 0; font-size: .8rem; }
+    .cronaca { position: absolute; left: 14px; bottom: 14px; width: min(360px, 38vw); padding: 10px 12px; background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); box-shadow: 7px 7px 0 var(--cobalt); }
+    .cronaca h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.1rem; text-transform: uppercase; }
+    .cronaca p { display: grid; grid-template-columns: 42px 1fr; align-items: baseline; gap: 7px; margin: 0; padding: 4px 0; border-top: 2px solid color-mix(in srgb, var(--coal) 18%, transparent); font-family: var(--font-mono); font-size: .68rem; }
+    .cronaca .ora { font-size: .58rem; opacity: .55; font-variant-numeric: tabular-nums; }
+    .cronaca .testo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cronaca .vuoto { display: block; border-top: 0; font-size: .76rem; }
     .piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; font-family: var(--font-mono); font-size: .64rem; letter-spacing: .1em; color: color-mix(in srgb, var(--paper) 62%, transparent); flex-wrap: wrap; }
     @media (max-width: 900px) {
-      .classifica { position: static; width: auto; margin: 10px; }
+      .classifica, .cronaca { position: static; width: auto; margin: 10px; }
       .palco { display: flex; flex-direction: column; }
       canvas { min-height: 46vh; }
     }
@@ -132,6 +153,7 @@ const PALETTE = ['--tomato', '--cobalt', '--mint', '--mustard', '--acid'];
       h1 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
       .palco { flex: 1 1 0; min-height: 0; }
       canvas { height: 100%; min-height: 0; }
+      .cronaca { max-height: 32vh; overflow: auto; }
       .piede { flex: none; font-size: .58rem; }
     }
   `],
@@ -142,6 +164,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly secondi = signal(0);
   readonly giocatori = signal<CacciaPlayerState[]>([]);
   readonly trovati = signal<CacciaFound[]>([]);
+  readonly cronaca = signal<CronacaRow[]>([]);
   readonly rimasti = signal(0);
   readonly totale = signal(0);
   readonly puntiVisibili = signal(true);
@@ -161,6 +184,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private frame = 0;
   private gameId = 1;
   private readonly scoreSalvati = new Set<number>();
+  private cronacaSeq = 0;
   private readonly colori = ['#ff4d2e', '#2f5bff', '#8be3c4', '#f2b632', '#d9ff43'];
   private readonly paper = '#f1e4c9';
   private readonly coal = '#15150f';
@@ -207,6 +231,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       this.secondi.set(Number(state.secondsLeft) || 0);
       this.giocatori.set(state.players as CacciaPlayerState[]);
       this.trovati.set(state.found as CacciaFound[]);
+      this.cronaca.set([...(state.found as CacciaFound[])]
+        .sort((a, b) => b.foundAt - a.foundAt)
+        .slice(0, 5)
+        .map((found) => this.rigaCronaca(`${found.name} · tesoro ${found.value}`, found.foundAt)));
       this.rimasti.set(Number(state.remaining) || 0);
       this.totale.set((state.found as CacciaFound[]).length + (Number(state.remaining) || 0));
       this.tema.set(temaPersonaggio(state.theme));
@@ -217,6 +245,13 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'PHASE':
         this.fase.set(state.phase);
         if (state.phase === 'LOBBY' || state.phase === 'FINE') this.secondi.set(0);
+        this.racconta({
+          LOBBY: 'Lobby riaperta',
+          INTRO: 'La caccia sta per cominciare',
+          PLAY: 'Via!',
+          PAUSA: 'Pausa',
+          FINE: 'Caccia finita',
+        }[state.phase as 'LOBBY' | 'INTRO' | 'PLAY' | 'PAUSA' | 'FINE']);
         break;
       case 'TICK':
         this.secondi.set(Number(state.secondsLeft) || 0);
@@ -281,6 +316,8 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       ? { ...player, points: player.points + (Number(event.points) || 0), treasures: Number(event.treasures) || player.treasures + 1 }
       : player));
     this.rimasti.set(Math.max(0, Number(event.remaining) || this.rimasti() - 1));
+    const punti = Number(event.points) || 0;
+    this.racconta(`${found.name} · tesoro ${found.value}${punti ? ` · +${punti}` : ''}`);
     if (!this.scoreSalvati.has(id)) {
       this.scoreSalvati.add(id);
       // I punti non si ricompongono qui: il server salva la classifica.
@@ -295,6 +332,19 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       id, name: String(event.name ?? ''), x: Number(event.x), y: Number(event.y),
       value: Number(event.value) || 0, foundAt: Date.now(),
     }]);
+    this.racconta(`X · tesoro ${Number(event.value) || 0}`);
+  }
+
+  private racconta(testo: string, at = Date.now()): void {
+    this.cronaca.update((rows) => [this.rigaCronaca(testo, at), ...rows].slice(0, 5));
+  }
+
+  private rigaCronaca(testo: string, at: number): CronacaRow {
+    return {
+      id: ++this.cronacaSeq,
+      ora: new Date(at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
+      testo,
+    };
   }
 
   private readonly disegna = (): void => {

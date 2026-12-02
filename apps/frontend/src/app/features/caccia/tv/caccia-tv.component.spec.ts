@@ -48,6 +48,62 @@ describe('CacciaTvComponent — stato pubblico', () => {
     expect(component.rimasti()).toBe(2);
   });
 
+  it('la cronaca raccoglie gli ultimi eventi, dal più recente', () => {
+    const fixture = TestBed.createComponent(CacciaTvComponent);
+    const component = fixture.componentInstance;
+    component.applica({
+      gameId: 1,
+      phase: 'PLAY',
+      secondsLeft: 90,
+      map: {},
+      players: [
+        { name: 'Anna', character: 'donna', x: 20, y: 20, direction: 'su', points: 0, treasures: 0, joined: true },
+      ],
+      found: [
+        { id: 1, name: 'Anna', x: 20, y: 20, value: 50, foundAt: 1 },
+      ],
+      remaining: 2,
+    });
+
+    component.applica({
+      kind: 'TREASURE_FOUND',
+      gameId: 1,
+      treasureId: 2,
+      name: 'Anna',
+      x: 20,
+      y: 20,
+      value: 100,
+      points: 100,
+      treasures: 1,
+      remaining: 1,
+    });
+    component.applica({
+      kind: 'X',
+      gameId: 1,
+      treasureId: 3,
+      name: 'Anna',
+      x: 20,
+      y: 20,
+      value: 200,
+    });
+
+    expect(component.cronaca()[0].testo).toContain('X');
+    expect(component.cronaca()[1].testo).toContain('+100');
+    expect(component.cronaca()[2].testo).toContain('tesoro 50');
+    expect(component.cronaca()).toHaveLength(3);
+  });
+
+  it('la cronaca tiene solo gli ultimi cinque eventi', () => {
+    const fixture = TestBed.createComponent(CacciaTvComponent);
+    const component = fixture.componentInstance;
+    for (let i = 1; i <= 6; i++) {
+      component.applica({ kind: 'PHASE', gameId: 1, phase: 'PLAY' });
+    }
+
+    expect(component.cronaca()).toHaveLength(5);
+    expect(component.cronaca()[0].testo).toBe('Via!');
+  });
+
   it('un tesoro trovato aggiorna punti e X senza ricalcolarli in TV', () => {
     const fixture = TestBed.createComponent(CacciaTvComponent);
     const component = fixture.componentInstance;
