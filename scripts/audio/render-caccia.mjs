@@ -186,6 +186,13 @@ const SCORES = {
       noise(out, { at: 0, length: 0.06, gain: 0.12, cutoff: 700, curve: 2.6, seed: 0x3c });
     },
   },
+  'caccia-caldo': {
+    seconds: 0.12,
+    render(out) {
+      tone(out, { at: 0, freq: 1046.5, length: 0.06, duty: 0.25, gain: 0.22 });
+      tone(out, { at: 0.06, freq: 1318.5, length: 0.05, duty: 0.125, gain: 0.16 });
+    },
+  },
   'caccia-tesoro-50': {
     seconds: 0.55,
     render(out) {

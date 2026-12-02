@@ -3,7 +3,8 @@
 > Versione di gioco 3.2.0 — 2 dicembre 2026.
 
 La C-2 porta i suoni della caccia: dodici file `.m4a` in stile Game Boy, il
-catalogo degli eventi e i metodi di `AudioService`. I suoni sono la nostra
+catalogo degli eventi e i metodi di `AudioService`; la C-5 aggiunge
+`caccia-caldo` per l'aiuto a caldo/freddo. I suoni sono la nostra
 sintesi renderizzata (`scripts/audio/render-caccia.mjs`), non campioni di
 libreria: in `FONTI.txt` e nei crediti risultano «Nostra».
 
@@ -64,8 +65,8 @@ dura abbastanza per il loudnorm a −16 LUFS.
   eventi della C-3 (`cacciaX`, `cacciaVia`, `cacciaUltimi10`, `cacciaFine`);
   la regia TV che li suona arriva con la C-4. Il sottofondo TV resta fuori.
 
-Restano fuori, come da spec: `caccia-caldo` (fase 2, aiuto a caldo/freddo) e
-`caccia-bed` (sottofondo opzionale della TV).
+Dalla C-5 c'è anche `caccia-caldo`: il bip del caldo/freddo, più fitto quando
+il tesoro è vicino. Resta fuori `caccia-bed` (sottofondo opzionale della TV).
 
 ## Test
 

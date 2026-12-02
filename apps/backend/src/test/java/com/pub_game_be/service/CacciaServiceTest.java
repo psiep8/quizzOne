@@ -108,6 +108,33 @@ class CacciaServiceTest {
     }
 
     @Test
+    void ilCaldoFreddoArrivaAlTelefonoSenzaCoordinateDeiTesori() {
+        service.start(3_016L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_016L);
+        CacciaService.Round round = service.roundForTest(3_016L);
+        CacciaService.Player anna = round.players.get("anna");
+        CacciaService.Treasure treasure = round.treasures.get(0);
+        // Isola il tesoro scelto: gli altri non devono entrare nella banda.
+        round.treasures.stream().filter(other -> other != treasure)
+                .forEach(other -> other.foundBy = "test");
+
+        anna.x = treasure.x - 5;
+        anna.y = treasure.y;
+        JSONObject caldo = service.state(3_016L, "Anna").getJSONObject("hint");
+        assertThat(caldo.getString("hotCold")).isEqualTo("hot");
+        assertThat(caldo.length()).isEqualTo(1);
+        assertThat(caldo.has("x")).isFalse();
+        assertThat(caldo.has("y")).isFalse();
+
+        anna.x = treasure.x - 20;
+        assertThat(service.state(3_016L, "Anna").getJSONObject("hint").getString("hotCold"))
+                .isEqualTo("warm");
+        anna.x = treasure.x - 40;
+        assertThat(service.state(3_016L, "Anna").getJSONObject("hint").getString("hotCold"))
+                .isEqualTo("cold");
+    }
+
+    @Test
     void unMuroCorreggeLaPosizioneESuonaIlColpo() {
         service.start(3_002L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
         service.begin(3_002L);

@@ -64,6 +64,12 @@ const KNOB_RADIUS_PX = 44;
           <div class="schermo">
             <canvas #canvas width="960" height="540" aria-label="Mappa della caccia"></canvas>
 
+            @if (fase() === 'PLAY' && caldoFreddo(); as caldo) {
+              <div class="caldo" [class.hot]="caldo === 'hot'" [class.warm]="caldo === 'warm'" role="status">
+                <span>AIUTO</span><b>{{ caldoLabel() }}</b>
+              </div>
+            }
+
             @if (inAttesa()) {
               <div class="pannello">
                 <p class="etichetta">CACCIA AL TESORO</p>
@@ -153,6 +159,11 @@ const KNOB_RADIUS_PX = 44;
     .anteprima { width: 18px; height: 24px; flex: none; background-repeat: no-repeat; background-size: 90px 96px; image-rendering: pixelated; }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
     .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; }
+    .caldo { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
+    .caldo span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
+    .caldo b { font-size: .68rem; letter-spacing: .06em; }
+    .caldo.warm { background: var(--mustard); }
+    .caldo.hot { background: var(--tomato); color: var(--paper-hi); }
     .pad { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
     /* Solo in gioco il pad cattura il dito: in lobby lascia cliccare DONNA. */
     .pad.attivo { pointer-events: auto; }
@@ -177,6 +188,11 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly inAttesa = signal(false);
   readonly errore = signal<string | null>(null);
   readonly avviso = signal<string | null>(null);
+  readonly caldoFreddo = signal<'cold' | 'warm' | 'hot' | null>(null);
+  readonly caldoLabel = computed(() => {
+    const band = this.caldoFreddo();
+    return band === 'hot' ? 'CALDO' : band === 'warm' ? 'TIEPIDO' : band === 'cold' ? 'FREDDO' : '';
+  });
 
   private readonly api = inject(CacciaApiService);
   private readonly audio = inject(CacciaAudioCues);
@@ -202,6 +218,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private seq = 0;
   private gameId = 1;
   private timer?: ReturnType<typeof setInterval>;
+  private lastCaldoAt = 0;
   private passoAccum = 1.7;
   private passoVariante = 0;
   private passoFase = 0;
@@ -358,6 +375,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       if (state.phase === 'PLAY') {
         this.avviso.set('VIA!');
         setTimeout(() => this.avviso.set(null), 1400);
+      } else {
+        this.caldoFreddo.set(null);
       }
       return;
     }
@@ -386,12 +405,25 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.tesori.set(Number(state.treasures) || 0);
       if (state.character === 'uomo' || state.character === 'donna') this.personaggio.set(state.character);
       this.tema.set(temaPersonaggio(state.theme ?? this.tema()));
+      if (state.hint) this.leggiHint(state.hint);
       // La prima vista privata porta la mappa e la posizione iniziale: senza
       // caricarla qui il telefono resta fermo a (0, 0) e non manda posizioni.
       this.caricaMappa(state.map?.slug);
       if (state.corrected || Number(state.lastSeq) < 0) this.correggi(state);
       if (state.corrected && state.reason === 'wall') this.avviso.set('MURO: CORREZIONE');
     }
+  }
+
+  /** Banda del server: il bip si fa più fitto quando il tesoro è vicino. */
+  private leggiHint(hint: any): void {
+    const band = hint?.hotCold;
+    if (band !== 'cold' && band !== 'warm' && band !== 'hot') return;
+    this.caldoFreddo.set(band);
+    const now = Date.now();
+    const periodo = band === 'hot' ? 240 : band === 'warm' ? 520 : 900;
+    if (now - this.lastCaldoAt < periodo) return;
+    this.lastCaldoAt = now;
+    this.audio.handle({ sound: 'cacciaCaldo' });
   }
 
   private correggi(state: any): void {

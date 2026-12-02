@@ -98,6 +98,7 @@ describe('AudioService — eventi del catalogo', () => {
       'cacciaConferma',
       'cacciaPasso',
       'cacciaMuro',
+      'cacciaCaldo',
       'cacciaTesoro',
       'cacciaX',
       'cacciaVia',

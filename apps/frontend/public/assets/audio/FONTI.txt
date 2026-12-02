@@ -77,6 +77,7 @@ caccia/caccia-conferma.m4a | Caccia — jingle di conferma | PubGame | https://g
 caccia/caccia-passo-1.m4a | Caccia — passo A | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi Game Boy)
 caccia/caccia-passo-2.m4a | Caccia — passo B | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi Game Boy)
 caccia/caccia-muro.m4a | Caccia — colpo sul muro | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi Game Boy)
+caccia/caccia-caldo.m4a | Caccia — caldo/freddo | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi Game Boy)
 caccia/caccia-tesoro-50.m4a | Caccia — tesoro 50 | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi Game Boy)
 caccia/caccia-tesoro-100.m4a | Caccia — tesoro 100 | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi Game Boy)
 caccia/caccia-tesoro-200.m4a | Caccia — tesoro 200 | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi Game Boy)

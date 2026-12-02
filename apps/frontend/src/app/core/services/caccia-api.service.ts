@@ -4,6 +4,11 @@ import { Observable } from 'rxjs';
 import { environment } from '../environment/environment';
 
 export type CacciaPhase = 'LOBBY' | 'INTRO' | 'PLAY' | 'PAUSA' | 'FINE';
+export type CacciaHotCold = 'cold' | 'warm' | 'hot';
+
+export interface CacciaHint {
+  hotCold: CacciaHotCold;
+}
 
 export interface CacciaMapInfo {
   slug: string;
@@ -62,6 +67,7 @@ export interface CacciaPrivateState extends CacciaPublicState {
   treasures: number;
   lastSeq: number;
   corrected: boolean;
+  hint?: CacciaHint;
   reason?: 'speed' | 'wall' | 'phase' | 'stale' | 'invalid';
 }
 

@@ -24,6 +24,9 @@ export class CacciaAudioCues {
       case 'cacciaMuro':
         this.audio.playCacciaMuro();
         break;
+      case 'cacciaCaldo':
+        this.audio.playCacciaCaldo();
+        break;
       case 'cacciaTesoro':
         this.audio.playCacciaTesoro(taglia(Number(payload.value)));
         break;

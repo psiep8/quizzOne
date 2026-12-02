@@ -70,6 +70,31 @@ describe('CacciaPlayComponent — vista privata', () => {
     expect(component.tema()).toBe('neon-cyberpunk');
   });
 
+  it('il caldo/freddo del server diventa una banda e un bip', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+    const audio = TestBed.inject(CacciaAudioCues) as any;
+
+    component.applica({
+      gameId: 1,
+      type: 'CACCIA',
+      action: 'CACCIA_POSITION',
+      phase: 'PLAY',
+      secondsLeft: 100,
+      points: 0,
+      treasures: 0,
+      x: 50,
+      y: 50,
+      direction: 'giu',
+      corrected: false,
+      hint: { hotCold: 'hot' },
+    });
+
+    expect(component.caldoFreddo()).toBe('hot');
+    expect(component.caldoLabel()).toBe('CALDO');
+    expect(audio.handle).toHaveBeenCalledWith({ sound: 'cacciaCaldo' });
+  });
+
   it('una correzione del server sposta il corpo, non aggiunge punti', () => {
     const fixture = TestBed.createComponent(CacciaPlayComponent);
     const component = fixture.componentInstance;

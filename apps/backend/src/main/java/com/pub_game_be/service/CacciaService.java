@@ -56,6 +56,9 @@ public class CacciaService {
     private static final int MAX_CAP = 2_000;
     private static final double MIN_TREASURE_START_M = 40.0;
     private static final double MIN_TREASURE_DISTANCE_M = 30.0;
+    /** Fasce dell'aiuto caldo/freddo: mai la distanza o la posizione esatta. */
+    private static final double HOT_HINT_M = 10.0;
+    private static final double WARM_HINT_M = 25.0;
     private static final long SNAPSHOT_MS = 200;
     private static final long PERSIST_MS = 500;
     private static final long WALL_COOLDOWN_MS = 250;
@@ -489,6 +492,10 @@ public class CacciaService {
         state.put("phase", round.phase);
         state.put("secondsLeft", secondsLeft(round, now));
         state.put("theme", round.theme);
+        if ("PLAY".equals(round.phase)) {
+            JSONObject hint = hint(round, player);
+            if (hint != null) state.put("hint", hint);
+        }
         state.put("name", player.name);
         state.put("character", player.character);
         state.put("x", round(player.x));
@@ -507,6 +514,23 @@ public class CacciaService {
                 .put("width_m", round.map.widthM())
                 .put("height_m", round.map.heightM()));
         return state;
+    }
+
+    /** Aiuto a fasce: una banda di distanza, mai le coordinate del tesoro. */
+    private JSONObject hint(Round round, Player player) {
+        Treasure nearest = null;
+        double best = Double.MAX_VALUE;
+        for (Treasure treasure : round.treasures) {
+            if (treasure.found()) continue;
+            double distance = distance(player.x, player.y, treasure.x, treasure.y);
+            if (distance < best) {
+                best = distance;
+                nearest = treasure;
+            }
+        }
+        if (nearest == null) return null;
+        String band = best <= HOT_HINT_M ? "hot" : best <= WARM_HINT_M ? "warm" : "cold";
+        return new JSONObject().put("hotCold", band);
     }
 
     private JSONObject correction(Round round, Player player, String reason, long now) {

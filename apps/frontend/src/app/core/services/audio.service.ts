@@ -266,6 +266,11 @@ export class AudioService {
     this.play('cacciaMuro');
   }
 
+  /** Il bip del caldo/freddo: il telefono decide il ritmo, non il volume. */
+  playCacciaCaldo(): void {
+    this.play('cacciaCaldo');
+  }
+
   /** La variante è la taglia del tesoro: 50, 100 o 200 punti. */
   playCacciaTesoro(taglia: 50 | 100 | 200 = 50): void {
     this.play('cacciaTesoro', taglia === 200 ? 2 : taglia === 100 ? 1 : 0);

@@ -216,7 +216,7 @@ L'indice segue l'ordine del catalogo: 1 Casino Nero e Rosso, 2 Sette e Mezzo,
 
 ### `caccia/` — la caccia al tesoro
 
-Dodici suoni in stile Game Boy, resi da `scripts/audio/render-caccia.mjs`:
+Tredici suoni in stile Game Boy, resi da `scripts/audio/render-caccia.mjs`:
 due onde a impulso, un canale triangolare e un canale di rumore, con seme
 fisso. Sono la nostra sintesi, quindi in `FONTI.txt` e nei crediti risultano
 «Nostra». Non si usano campioni o jingle di giochi esistenti.
@@ -228,6 +228,7 @@ fisso. Sono la nostra sintesi, quindi in `FONTI.txt` e nei crediti risultano
 | `cacciaPasso` 1 | `caccia/caccia-passo-1.m4a` | telefono | 0,12 s | passo, variante A | Nostra (sintesi Game Boy) |
 | `cacciaPasso` 2 | `caccia/caccia-passo-2.m4a` | telefono | 0,12 s | passo, variante B | Nostra (sintesi Game Boy) |
 | `cacciaMuro` | `caccia/caccia-muro.m4a` | telefono | 0,25 s | colpo leggero contro il muro | Nostra (sintesi Game Boy) |
+| `cacciaCaldo` | `caccia/caccia-caldo.m4a` | telefono | 0,15 s | bip del caldo/freddo, più fitto quando il tesoro è vicino | Nostra (sintesi Game Boy) |
 | `cacciaTesoro` 50 | `caccia/caccia-tesoro-50.m4a` | entrambi | 0,8 s | arpeggio della taglia da 50 | Nostra (sintesi Game Boy) |
 | `cacciaTesoro` 100 | `caccia/caccia-tesoro-100.m4a` | entrambi | 0,9 s | arpeggio della taglia da 100 | Nostra (sintesi Game Boy) |
 | `cacciaTesoro` 200 | `caccia/caccia-tesoro-200.m4a` | entrambi | 1,2 s | arpeggio della taglia da 200, con basso | Nostra (sintesi Game Boy) |
@@ -236,9 +237,8 @@ fisso. Sono la nostra sintesi, quindi in `FONTI.txt` e nei crediti risultano
 | `cacciaUltimi10` | `caccia/caccia-ultimi10.m4a` | entrambi | 1,2 s | tic che accelera negli ultimi dieci secondi | Nostra (sintesi Game Boy) |
 | `cacciaFine` | `caccia/caccia-fine.m4a` | entrambi | 2,3 s | fanfara di fine partita | Nostra (sintesi Game Boy) |
 
-I suoni `caccia-caldo` (fase 2, aiuto a caldo/freddo) e `caccia-bed`
-(sottofondo opzionale della TV) restano fuori da questa fase: il primo serve
-solo quando ci sarà la bussola, il secondo si valuterà in sala.
+Il suono `caccia-bed` (sottofondo opzionale della TV) resta fuori da questa
+fase: si valuterà in sala.
 
 ## Sottofondi: venti loop, per atto e per gioco
 
