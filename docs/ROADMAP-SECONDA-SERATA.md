@@ -2118,3 +2118,11 @@ due anti-pattern preesistenti in `remote.component.css`, nessun nuovo rilievo.
 La misura Arena non è una partita con venti telefoni: è il layout dell'overlay
 con il CSS e il markup del componente. La lobby B4 invece è stata provata con
 venti telefoni veri nella suite Playwright.
+
+## T-3 — Speed Rush e Arena: lo stato finale non torna più «in attesa»
+
+**Stato attuale.** In Speed Rush `submitSpeedAnswer` svuotava la prova e, se la risposta aveva `finished`, non impostava alcun esito: il telefono ricadeva su «Preparazione prova...». Dopo un refresh il server non restituiva la prova a chi aveva già tagliato il traguardo. In Arena `ARENA_ELIMINATED` è un evento volatile: dopo un refresh il telefono non trovava il flag, lo snapshot con `roundType: ARENA` lo rimetteva in `VOTING` e chiedeva una nuova domanda; `ROUND_ENDED` cancellava comunque `arenaEliminated`. La card aveva testo diverso nei due percorsi («SEI FUORI» / «SEI FUORI DALL'ARENA»), nessuna posizione/punti e l'icona 💀.
+
+**Cosa cambia.** `SpeedRushService` aggiunge `total`, `rank` e `points` al progresso (e `rank`/`total` al risultato finale); `task` restituisce il progresso di chi ha già finito, così il refresh non perde l'esito. `remote.component.ts` salva l'esito (`CORSA TERMINATA`, posizione, tempo, punti), gestisce `SPEED_RUSH_RESULT`, mantiene la card a round chiuso e la azzera solo al round successivo. Per Arena `ArenaMode` salva il checkpoint dopo l'eliminazione e passa posizione/punti; il telefono rilegge `eliminatedPlayers` dal checkpoint (`applyArenaCheckpoint`), unifica la card in «ELIMINATO DALL'ARENA» con «N° su M», punti e icona ◎, e disabilita le risposte. La posizione Arena è `totale - indice di uscita`; quella Speed è quella calcolata dal server sul tempo di fine.
+
+**Test.** `remote.component.spec.ts` T-3: Speed chiuso (3° su 12, 12,4 s, +500 punti, resta dopo `ROUND_ENDED`) e refresh con `task` già `finished`; Arena con evento + checkpoint (2° su 3, +30 punti, nessuna domanda riaperta, resta dopo `ARENA_ENDED`/`ROUND_ENDED`). `arena.mode.spec.ts`: il callback di eliminazione porta posizione e totale. `SpeedRushBasketServiceTest`: il progresso espone `total` e il risultato espone `rank`/`total`. Build frontend verde.

@@ -39,10 +39,16 @@ class SpeedRushBasketServiceTest {
                 .orElseThrow();
         assertThat(result.getBoolean("correct")).isFalse();
         assertThat(result.getInt("progress")).isZero();
+        // T-3: il telefono riceve anche il totale della corsa e il proprio
+        // piazzamento, senza doverli dedurre dai giocatori collegati.
+        assertThat(result.getInt("total")).isEqualTo(1);
+        assertThat(result.isNull("rank")).isTrue();
 
         JSONArray finish = speedRush.finish(gameId);
         assertThat(finish.length()).isEqualTo(1);
         assertThat(finish.getJSONObject(0).getInt("points")).isZero();
+        assertThat(finish.getJSONObject(0).getInt("rank")).isEqualTo(1);
+        assertThat(finish.getJSONObject(0).getInt("total")).isEqualTo(1);
     }
 
     @Test

@@ -723,7 +723,18 @@
     }
     @case ('SPEED_RUSH') {
     <div class="speed-remote">
-      @if (speedTask(); as task) {
+      @if (speedOutcome(); as outcome) {
+      <div class="speed-finished">
+        <span class="speed-kicker">SPEED RUSH</span>
+        <h2>{{ outcome.finished ? 'CORSA TERMINATA' : 'CORSA FINITA' }}</h2>
+        <div class="speed-finished-stats">
+          <div><b>{{ outcome.position ?? '—' }}°</b><span>su {{ outcome.total }}</span></div>
+          <div><b>{{ formatSpeedElapsed(outcome.elapsedMs) }}</b><span>TEMPO</span></div>
+          <div><b>{{ formatSpeedPoints(outcome.points) }}</b><span>PUNTI</span></div>
+        </div>
+        <p>{{ outcome.points === null ? 'La classifica si aggiorna quando arrivano gli altri.' : 'Classifica finale.' }}</p>
+      </div>
+      } @else if (speedTask(); as task) {
       @if (task.kind === 'math') {
       <div class="speed-prompt">
         <span class="speed-kicker">MATEMATICA</span>
@@ -939,9 +950,13 @@
     <div class="arena-remote-container">
       @if (arenaEliminated()) {
       <div class="eliminated-card">
-        <div class="eliminated-icon">💀</div>
-        <h2>SEI FUORI</h2>
-        <p>Il cerchio ti ha superato. Guarda la TV.</p>
+        <div class="eliminated-icon" aria-hidden="true">◎</div>
+        <h2>ELIMINATO DALL'ARENA</h2>
+        @if (arenaOutcome(); as outcome) {
+        <p class="eliminated-position">{{ outcome.position }}° su {{ outcome.total }}</p>
+        <p class="eliminated-points">{{ formatArenaPoints(outcome.points) }}</p>
+        }
+        <p>Il cerchio ti ha superato. Guarda la TV: il gioco continua.</p>
       </div>
       } @else if (arenaQuestion()) {
       <div class="game-head"><span class="game-tag arena">ARENA</span><span class="game-tip">Rispondi per restare dentro</span></div>
@@ -1014,10 +1029,14 @@
     </div>
     }
     @case ('ELIMINATED') {
-    <div class="status-msg eliminated">
-      <div class="blocked-icon">💀</div>
-      <p>SEI FUORI DALL'ARENA</p>
-      <p class="sub-text">Resta a guardare la TV: il gioco continua</p>
+    <div class="eliminated-card arena-eliminated-final">
+      <div class="eliminated-icon" aria-hidden="true">◎</div>
+      <h2>ELIMINATO DALL'ARENA</h2>
+      @if (arenaOutcome(); as outcome) {
+      <p class="eliminated-position">{{ outcome.position }}° su {{ outcome.total }}</p>
+      <p class="eliminated-points">{{ formatArenaPoints(outcome.points) }}</p>
+      }
+      <p>Resta a guardare la TV: il gioco continua.</p>
     </div>
     }
     }

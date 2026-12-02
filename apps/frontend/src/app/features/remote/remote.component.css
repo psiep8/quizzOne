@@ -1136,3 +1136,69 @@ body {
   font-size: .7rem;
   letter-spacing: .14em;
 }
+/* T-3: esito della corsa, leggibile anche quando la prova non c'è più. */
+.speed-finished {
+  margin: auto 0;
+  padding: 22px 16px;
+  background: var(--paper-hi);
+  border: 3px solid var(--coal);
+  box-shadow: 8px 8px 0 var(--coal);
+  text-align: center;
+}
+.speed-finished h2 {
+  margin: 4px 0 18px;
+  color: var(--tomato-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 8vw, 2.4rem);
+  line-height: 1;
+}
+.speed-finished-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.speed-finished-stats div {
+  min-width: 0;
+  padding: 10px 4px;
+  border: 2px solid var(--coal);
+}
+.speed-finished-stats b {
+  display: block;
+  color: var(--coal);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 5vw, 1.5rem);
+  line-height: 1.1;
+}
+.speed-finished-stats span {
+  display: block;
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.speed-finished p {
+  margin-top: 14px;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+.eliminated-icon {
+  color: var(--acid);
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  line-height: 1;
+}
+.eliminated-card .eliminated-position {
+  margin-top: 10px;
+  color: var(--paper-hi);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+}
+.eliminated-card .eliminated-points {
+  color: var(--acid);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}

@@ -380,26 +380,41 @@ export class ArenaMode extends GameModeBase {
     const currentTeams = new Map(this.teams());
     const eliminated = [...this.eliminatedPlayers()];
     const tolerance = 2;
-    let newlyEliminated = false;
+    const newlyEliminated: Array<{ playerName: string; position: number; total: number; points: number }> = [];
     let stillInGame = 0;
 
     currentTeams.forEach((team, key) => {
       if (team.eliminated) return;
 
       if (team.distance > currentRadius + tolerance) {
+        const position = currentTeams.size - eliminated.length;
         currentTeams.set(key, { ...team, eliminated: true });
         eliminated.push(team.playerName);
-        newlyEliminated = true;
-        this.config.onPlayerEliminated?.(team.playerName);
+        newlyEliminated.push({
+          playerName: team.playerName,
+          position,
+          total: currentTeams.size,
+          points: team.score,
+        });
       } else {
         stillInGame++;
       }
     });
 
-    if (!newlyEliminated) return;
+    if (newlyEliminated.length === 0) return;
 
     this.teams.set(currentTeams);
     this.eliminatedPlayers.set(eliminated);
+    // Il checkpoint deve contenere l'uscita: il telefono che si aggiorna
+    // rilegge da qui posizione e punti invece di riaprire le domande.
+    this.emitCheckpoint();
+    for (const row of newlyEliminated) {
+      this.config.onPlayerEliminated?.(row.playerName, {
+        position: row.position,
+        total: row.total,
+        points: row.points,
+      });
+    }
 
     if (stillInGame <= 1) this.endGame();
   }

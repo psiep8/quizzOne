@@ -162,6 +162,10 @@ describe('ArenaMode', () => {
       expect.objectContaining({ playerName: 'Bruno', distance: 100, eliminated: true }),
     ]));
     expect(eliminated).toHaveBeenCalledTimes(2);
+    // T-3: l'uscita porta con sé posizione finale e punti già guadagnati.
+    expect(eliminated).toHaveBeenCalledWith('Anna', {
+      position: 2, total: 2, points: expect.any(Number),
+    });
     expect(result.gameEnded).toBe(true);
     mode.cleanup();
   });

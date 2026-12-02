@@ -236,13 +236,13 @@ public class SpeedRushService {
 
     public synchronized Optional<JSONObject> task(long gameId, String playerName) {
         Session session = session(gameId);
-        if (!accepting(session)) {
-            return Optional.empty();
-        }
+        if (session == null || session.paused) return Optional.empty();
         PlayerState player = player(session, playerName);
-        if (player == null || player.finished || player.task == null) {
-            return Optional.empty();
-        }
+        if (player == null) return Optional.empty();
+        // T-3: chi ha già tagliato il traguardo rilegge il proprio esito anche
+        // dopo un refresh, mentre la corsa è ancora aperta.
+        if (player.finished) return Optional.of(progressJson(session, player));
+        if (!accepting(session) || player.task == null) return Optional.empty();
         return Optional.of(new JSONObject(player.task.publicJson()));
     }
 
@@ -284,7 +284,7 @@ public class SpeedRushService {
             player.task = newTaskFor(player, difficultyFor(player.progress), session.asked);
         }
         persist(gameId, session);
-        return Optional.of(progressJson(player));
+        return Optional.of(progressJson(session, player));
     }
 
     /** La TV sospende la corsa: le risposte restano chiuse finché non riprende. */
@@ -340,6 +340,8 @@ public class SpeedRushService {
             results.put(new JSONObject()
                     .put("playerName", player.name)
                     .put("points", points)
+                    .put("rank", rank)
+                    .put("total", total)
                     .put("position", player.position > 0 ? player.position : JSONObject.NULL)
                     .put("progress", player.progress)
                     .put("finished", player.finished)
@@ -389,7 +391,12 @@ public class SpeedRushService {
                         .toList());
     }
 
-    private JSONObject progressJson(PlayerState player) {
+    private JSONObject progressJson(Session session, PlayerState player) {
+        int total = session.players.size();
+        Integer rank = player.finished && player.position > 0 ? player.position : null;
+        Integer points = session.finished && rank != null
+                ? RankPoints.points(rank, total, SPEED_RUSH_FIRST, SPEED_RUSH_LAST)
+                : null;
         JSONObject out = new JSONObject()
                 .put("playerName", player.name)
                 .put("correct", player.streak > 0 || player.finished)
@@ -397,6 +404,9 @@ public class SpeedRushService {
                 .put("streak", player.streak)
                 .put("multiplier", player.multiplier)
                 .put("finished", player.finished)
+                .put("total", total)
+                .put("rank", rank == null ? JSONObject.NULL : rank)
+                .put("points", points == null ? JSONObject.NULL : points)
                 .put("position", player.position > 0 ? player.position : JSONObject.NULL)
                 .put("finishedAt", player.finishedAt >= 0 ? player.finishedAt : JSONObject.NULL);
         out.put("nextTask", player.task == null ? JSONObject.NULL : new JSONObject(player.task.publicJson()));

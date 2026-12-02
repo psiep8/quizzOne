@@ -38,8 +38,12 @@ export interface GameModeConfig {
   startTimeBuzzer?: (manche: number) => Promise<number | null>;
   /** Countdown visibili dentro una modalità (es. pausa tra le manche). */
   onCountdownTick?: (secondsRemaining: number) => void;
-  /** Arena: una squadra è appena uscita dal cerchio. */
-  onPlayerEliminated?: (playerName: string) => void;
+  /** Arena: una squadra è appena uscita dal cerchio, con posizione e punti. */
+  onPlayerEliminated?: (playerName: string, result?: {
+    position: number;
+    total: number;
+    points: number;
+  }) => void;
   /** Arena: la partita è finita (rimasto un solo giocatore o tempo scaduto). */
   onRoundEnded?: () => void;
   /** Arena: il server dice quali squadre hanno maturato una penalità. */

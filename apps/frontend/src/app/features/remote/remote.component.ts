@@ -474,6 +474,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private dragId: number | null = null;
 
   arenaEliminated = signal(false);
+  /** T-3: posizione finale e punti dell'eliminato, dal checkpoint della TV. */
+  arenaOutcome = signal<{ position: number; total: number; points: number } | null>(null);
   /** N-46 — domanda risposta, in attesa della successiva: la card resta a schermo. */
   readonly arenaAwaitingNext = signal(false);
   /** Domanda già prenotata per il turno seguente, con la sequenza che l'ha chiesta. */
@@ -499,6 +501,14 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private speedReactionTimer?: ReturnType<typeof setTimeout>;
   /** Ignora le risposte di una corsa già chiusa o sostituita. */
   private speedLoadSeq = 0;
+  /** T-3: esito della corsa; i punti arrivano con SPEED_RUSH_RESULT. */
+  speedOutcome = signal<{
+    finished: boolean;
+    position: number | null;
+    total: number;
+    elapsedMs: number;
+    points: number | null;
+  } | null>(null);
 
   tennisHits = signal(0);
 
@@ -1014,6 +1024,22 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.cavalloCategory.set(null);
           break;
 
+        case 'SPEED_RUSH_RESULT': {
+          // T-3: la corsa è chiusa per tutti. Chi ha già visto il proprio
+          // tempo riceve qui i punti e la posizione definitiva; chi non è
+          // arrivato vede comunque il piazzamento calcolato dal server.
+          const results = Array.isArray(status.results) ? status.results : [];
+          const mine = results.find((row: any) =>
+            String(row?.playerName ?? '').trim().toLowerCase()
+              === String(this.nickname() ?? '').trim().toLowerCase());
+          if (mine) {
+            this.applySpeedOutcome({ ...mine, total: results.length }, !!mine.finished);
+            this.questionType.set('SPEED_RUSH');
+            this.gameState.set(PlayerStatus.VOTING);
+          }
+          break;
+        }
+
         case 'ROUND_ENDED':
         case 'REVEAL':
           // Il bonus Sette e Mezzo vive fuori dai round backend: la chiusura
@@ -1038,7 +1064,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.setteMezzoState.set(null);
           this.setteMezzoStand.set(false);
           this.timelineOrder.set([]);
-          this.arenaEliminated.set(false);
+          // T-3: l'eliminazione Arena resta a schermo anche a round chiuso;
+          // la azzera solo l'apertura del round successivo.
           this.invalidateArenaQuestion();
           this.tennisStateReady.set(false);
           this.tennisGoal.set(null);
@@ -1063,7 +1090,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.casinoChoice.set(null);
           this.cavalloChoice.set(null);
           this.cavalloCategory.set(null);
-          this.gameState.set(PlayerStatus.WAITING);
+          this.gameState.set(this.questionType() === 'SPEED_RUSH' && this.speedOutcome()
+            ? PlayerStatus.VOTING
+            : this.questionType() === 'ARENA' && this.arenaEliminated()
+              ? PlayerStatus.ELIMINATED
+              : PlayerStatus.WAITING);
           this.hasAnswered.set(false);
           this.selectedAnswer.set(null);
           this.isBlocked.set(false);
@@ -1144,12 +1175,19 @@ export class RemoteComponent implements OnInit, OnDestroy {
           break;
 
         case 'ARENA_ELIMINATED':
-          if (status.playerName === this.nickname()) {
+          if (String(status.playerName ?? '').trim().toLowerCase()
+              === String(this.nickname() ?? '').trim().toLowerCase()) {
+            const direct = this.arenaOutcomeFromStatus(status);
+            if (direct) this.arenaOutcome.set(direct);
             this.arenaEliminated.set(true);
             this.invalidateArenaQuestion();
             this.gameState.set(PlayerStatus.ELIMINATED);
             this.stopMicrophoneListening();
             this.vibrate([80, 60, 80]);
+            // L'evento non porta la classifica: la TV ha appena salvato il
+            // checkpoint con l'ordine di eliminazione e i punteggi. Il sync
+            // riempie posizione e punti anche se l'evento è arrivato da solo.
+            this.refreshArenaOutcome();
           }
           break;
 
@@ -1828,6 +1866,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * come risposta, alla ripresa sovrascriverebbe quello scelto dal giocatore.
    */
   onStartVoting(type: string, payload?: any, options: { resumed?: boolean } = {}) {
+    // T-3: l'esito di Arena e Speed Rush appartiene al round concluso. Un
+    // gioco diverso non deve portarsi dietro la card finale del precedente.
+    if (type !== 'ARENA') {
+      this.arenaEliminated.set(false);
+      this.arenaOutcome.set(null);
+    }
+    if (type !== 'SPEED_RUSH') this.speedOutcome.set(null);
     // Aprire il voto è aprire il round: la guardia di inputReady usa questo
     // stato anche quando l'annuncio arriva da un percorso di ripresa.
     this.roundActive.set(true);
@@ -1849,6 +1894,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
     if (type === 'ARENA') {
       this.arenaEliminated.set(false);
+      this.arenaOutcome.set(null);
       this.generateNextArenaQuestion();
     } else if (type === 'TIMELINE') {
       // N-24: un payload vuoto non deve cancellare le carte già mostrate. Il
@@ -2870,6 +2916,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
   startSpeedRush(): void {
     this.speedLoadSeq++;
+    this.speedOutcome.set(null);
     this.applySpeedTask(null);
     this.loadSpeedTask(0);
   }
@@ -2910,6 +2957,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.gameService.getSpeedRushTask(gameId).subscribe({
       next: (task) => {
         if (seq !== this.speedLoadSeq) return;
+        // Dopo un refresh il server restituisce l'esito di chi ha già finito,
+        // invece della prova successiva (che per lui non esiste).
+        if (task?.finished) {
+          this.applySpeedOutcome(task, true);
+          this.applySpeedTask(null);
+          return;
+        }
         this.applySpeedTask(task);
       },
       error: () => {
@@ -2917,6 +2971,41 @@ export class RemoteComponent implements OnInit, OnDestroy {
         setTimeout(() => this.loadSpeedTask(attempt + 1), 450);
       },
     });
+  }
+
+  /** T-3: il server manda posizione e tempo; i punti arrivano alla chiusura. */
+  private applySpeedOutcome(progress: any, finished = false): void {
+    if (!progress) return;
+    const previous = this.speedOutcome();
+    const total = Number(progress.total);
+    const position = Number(progress.position ?? progress.rank);
+    const elapsed = Number(progress.finishedAt);
+    const points = progress.points == null ? null : Number(progress.points);
+    this.speedOutcome.set({
+      finished: finished || !!progress.finished || !!previous?.finished,
+      position: Number.isFinite(position) && position > 0 ? position : previous?.position ?? null,
+      total: Number.isFinite(total) && total > 0 ? total : previous?.total ?? 0,
+      elapsedMs: Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : previous?.elapsedMs ?? 0,
+      points: points !== null && Number.isFinite(points) ? points : previous?.points ?? null,
+    });
+  }
+
+  formatSpeedElapsed(ms: number | null | undefined): string {
+    const value = Number(ms);
+    if (!Number.isFinite(value) || value <= 0) return '—';
+    return `${(value / 1000).toFixed(1).replace('.', ',')} s`;
+  }
+
+  formatSpeedPoints(points: number | null | undefined): string {
+    if (points == null) return 'IN ARRIVO';
+    const value = Number(points);
+    if (!Number.isFinite(value)) return 'IN ARRIVO';
+    return `${value > 0 ? '+' : ''}${value} PUNTI`;
+  }
+
+  formatArenaPoints(points: number | null | undefined): string {
+    const value = Number(points);
+    return `${value > 0 ? '+' : ''}${Number.isFinite(value) ? value : 0} PUNTI`;
   }
 
   speedPickMath(value: number): void {
@@ -3026,6 +3115,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
         if (seq !== this.speedLoadSeq) return;
         this.vibrate(response?.correct ? 30 : [40, 40, 40]);
         this.speedColorPicked.set([]);
+        if (response?.finished) {
+          this.applySpeedOutcome(response, true);
+          this.applySpeedTask(null);
+          return;
+        }
         if (response?.nextTask) {
           this.applySpeedTask(response.nextTask);
           return;
@@ -3150,6 +3244,53 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (this.reliability.lastError()?.startsWith('Risposta Arena non confermata')) this.reliability.lastError.set(null);
     this.isFetchingQuestion.set(false);
     this.arenaQuestion.set(null);
+  }
+
+  private arenaOutcomeFromStatus(row: any): { position: number; total: number; points: number } | null {
+    const position = Number(row?.position);
+    const total = Number(row?.total);
+    const points = Number(row?.points);
+    if (!Number.isFinite(position) || position <= 0
+      || !Number.isFinite(total) || total <= 0 || !Number.isFinite(points)) return null;
+    return { position, total, points };
+  }
+
+  /**
+   * T-3: l'eliminazione è un evento volatile; dopo un refresh l'unica fonte
+   * autorevole è il checkpoint della TV, che porta squadre e ordine di uscita.
+   */
+  private applyArenaCheckpoint(snapshot: any): void {
+    const checkpoint = snapshot?.tvCheckpoint?.mode === 'ARENA' ? snapshot.tvCheckpoint.state : null;
+    if (!checkpoint) return;
+    const eliminated = Array.isArray(checkpoint.eliminatedPlayers) ? checkpoint.eliminatedPlayers : [];
+    const name = String(this.nickname() ?? '').trim().toLowerCase();
+    if (!name || eliminated.length === 0) return;
+    const index = eliminated.findIndex((row: unknown) =>
+      String(row ?? '').trim().toLowerCase() === name);
+    if (index < 0) return;
+    const teams = Array.isArray(checkpoint.teams) ? checkpoint.teams : [];
+    const mine = teams.find((team: any) =>
+      String(team?.playerName ?? '').trim().toLowerCase() === name);
+    const total = teams.length || eliminated.length;
+    const points = Number(mine?.score);
+    this.arenaEliminated.set(true);
+    this.arenaOutcome.set({
+      position: Math.max(1, total - index),
+      total,
+      points: Number.isFinite(points) ? points : 0,
+    });
+  }
+
+  /** Chiede il checkpoint dopo l'evento: la TV può salvarlo qualche ms dopo. */
+  private refreshArenaOutcome(attempt = 0): void {
+    if (!this.arenaEliminated() || this.arenaOutcome() || attempt >= 3) return;
+    const sync = (this.reliability as any).sync;
+    if (typeof sync !== 'function') return;
+    setTimeout(() => {
+      if (!this.arenaEliminated() || this.arenaOutcome()) return;
+      void sync.call(this.reliability, attempt === 0);
+      this.refreshArenaOutcome(attempt + 1);
+    }, attempt === 0 ? 250 : 700);
   }
 
   private loadArenaAfterSession(): void {
@@ -3520,6 +3661,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
       if (this.lastSnapshotRoundKey) {
         this.invalidateArenaQuestion();
         this.arenaEliminated.set(false);
+        this.arenaOutcome.set(null);
+        this.speedOutcome.set(null);
       }
       this.lastSnapshotRoundKey = roundKey;
       this.hasAnswered.set(false);
@@ -3531,6 +3674,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
       // cancellare la manche e i tasti appena comparsi.
       this.lastSnapshotRoundKey = roundKey;
     }
+
+    // T-3: il flag di eliminazione non vive nello snapshot del round. Senza
+    // questo, un refresh durante l'Arena riapriva le domande a chi era già
+    // fuori dal cerchio e mostrava l'attesa generica al posto della card.
+    if (type === 'ARENA') this.applyArenaCheckpoint(snapshot);
 
     if (type === 'QUIZ' && snapshotRoundStartId) {
       this.quizRoundStartId = snapshotRoundStartId;
@@ -3599,7 +3747,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.quizRoundStartedAt = 0;
       this.invalidateArenaQuestion();
       this.cancelTimelineSend();
-      this.gameState.set(PlayerStatus.WAITING);
+      // T-3: a round chiuso l'eliminato resta sulla sua card finale; solo
+      // l'apertura del round successivo la sostituisce.
+      this.gameState.set(type === 'ARENA' && this.arenaEliminated()
+        ? PlayerStatus.ELIMINATED : PlayerStatus.WAITING);
       this.hasAnswered.set(false);
       this.selectedAnswer.set(null);
       this.isBlocked.set(false);
@@ -3670,7 +3821,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
     const previousType = this.questionType();
     this.questionType.set(type);
     if (type === 'ARENA') {
-      if (!this.arenaEliminated()) {
+      if (this.arenaEliminated()) {
+        this.invalidateArenaQuestion();
+        this.gameState.set(PlayerStatus.ELIMINATED);
+      } else {
         this.gameState.set(PlayerStatus.VOTING);
         if (!this.paused() && !this.arenaQuestion() && !this.isFetchingQuestion()) this.generateNextArenaQuestion();
       }

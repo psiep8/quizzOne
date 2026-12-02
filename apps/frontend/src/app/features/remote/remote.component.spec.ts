@@ -4143,6 +4143,125 @@ describe('RemoteComponent', () => {
     expect(alts).toEqual(cards.map((card) => component.setteCardAlt(card)));
   });
 
+  it('T-3 Speed Rush: chi finisce vede posizione, tempo e punti, anche a round chiuso', () => {
+    component.nickname.set('Anna');
+    component.gameState.set(PlayerStatus.VOTING);
+    component.questionType.set('SPEED_RUSH');
+    component.roundActive.set(true);
+    component.speedTask.set({
+      taskId: 'sr-finish', kind: 'math', text: '2 + 2', options: [4, 5], answer: 4,
+    } as any);
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    vi.spyOn(game, 'answerSpeedRush').mockReturnValue(of({
+      finished: true, position: 3, total: 12, finishedAt: 12_400, nextTask: null,
+    }));
+
+    component.speedPickMath(4);
+    fixture.detectChanges();
+    const content = () => String(fixture.nativeElement.textContent);
+
+    expect(content()).toContain('CORSA TERMINATA');
+    expect(content()).toContain('3°');
+    expect(content()).toContain('su 12');
+    expect(content()).toContain('12,4 s');
+    expect(content()).toContain('IN ARRIVO');
+
+    ws.status$.next({
+      action: 'SPEED_RUSH_RESULT',
+      results: [
+        { playerName: 'Bruno', rank: 1, position: 1, points: 800, finished: true, finishedAt: 9_000 },
+        { playerName: 'Carla', rank: 2, position: 2, points: 400, finished: true, finishedAt: 11_000 },
+        { playerName: 'Anna', rank: 3, position: 3, points: 500, finished: true, finishedAt: 12_400 },
+      ],
+    });
+    fixture.detectChanges();
+    expect(content()).toContain('+500 PUNTI');
+
+    ws.status$.next({ action: 'ROUND_ENDED' });
+    fixture.detectChanges();
+    expect(content()).toContain('CORSA TERMINATA');
+    expect(content()).toContain('3°');
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+  });
+
+  it('T-3 Speed Rush: dopo refresh il server restituisce l’esito di chi ha già finito', () => {
+    component.nickname.set('Anna');
+    component.gameState.set(PlayerStatus.VOTING);
+    component.questionType.set('SPEED_RUSH');
+    component.roundActive.set(true);
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    vi.spyOn(game, 'getSpeedRushTask').mockReturnValue(of({
+      finished: true, position: 2, total: 8, finishedAt: 9_100, nextTask: null,
+    }));
+
+    component.startSpeedRush();
+    fixture.detectChanges();
+    const text = String(fixture.nativeElement.textContent);
+    expect(text).toContain('CORSA TERMINATA');
+    expect(text).toContain('2°');
+    expect(text).toContain('su 8');
+    expect(text).toContain('9,1 s');
+    expect(component.speedTask()).toBeNull();
+  });
+
+  it('T-3 Arena: eliminato vede posizione e punti dal checkpoint, senza riaprire la domanda', () => {
+    component.nickname.set('Anna');
+    component.gameState.set(PlayerStatus.VOTING);
+    component.questionType.set('ARENA');
+    component.roundActive.set(true);
+    component.arenaQuestion.set({
+      text: 'Domanda ancora aperta', options: ['A', 'B'], isTrueFalse: false, questionId: 'q-live',
+    });
+
+    ws.status$.next({ action: 'ARENA_ELIMINATED', playerName: 'Anna' });
+    fixture.detectChanges();
+    const content = () => String(fixture.nativeElement.textContent);
+    expect(content()).toContain("ELIMINATO DALL'ARENA");
+    expect(content()).not.toContain('Domanda ancora aperta');
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.arena-grid button')).toHaveLength(0);
+
+    reliability.syncState$.next({
+      hasState: true,
+      status: 'RUNNING',
+      roundIndex: 4,
+      roundKey: 'arena-r4',
+      roundType: 'ARENA',
+      roundDeadlineAt: Date.now() + 60_000,
+      announced: true,
+      currentRound: { type: 'ARENA', roundKey: 'arena-r4', roundIndex: 4, payload: {} },
+      tvCheckpoint: {
+        mode: 'ARENA',
+        revision: 3,
+        state: {
+          teams: [
+            { playerName: 'Anna', distance: 100, eliminated: true, score: 30 },
+            { playerName: 'Bruno', distance: 40, eliminated: false, score: 20 },
+            { playerName: 'Carla', distance: 100, eliminated: true, score: 10 },
+          ],
+          eliminatedPlayers: ['Carla', 'Anna'],
+          inactivityTotals: [],
+          deferredInactivity: [],
+          appliedAnswerSeqs: [],
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(content()).toContain("ELIMINATO DALL'ARENA");
+    expect(content()).toContain('2° su 3');
+    expect(content()).toContain('+30 PUNTI');
+    expect(component.arenaQuestion()).toBeNull();
+
+    ws.status$.next({ action: 'ARENA_ENDED', winners: ['Bruno'] });
+    fixture.detectChanges();
+    expect(content()).toContain('2° su 3');
+
+    ws.status$.next({ action: 'ROUND_ENDED' });
+    fixture.detectChanges();
+    expect(content()).toContain("ELIMINATO DALL'ARENA");
+    expect(content()).toContain('2° su 3');
+    expect(component.gameState()).toBe(PlayerStatus.ELIMINATED);
+  });
+
   it('M-01: il totale del Sette e Mezzo sul telefono è a parole, mai «5.5» o ½', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
