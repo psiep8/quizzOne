@@ -274,6 +274,43 @@ describe('GameComponent', () => {
     expect(component.isPaused()).toBe(false);
   });
 
+  it('la chiusura del round durante l\'apertura in pausa non lascia il rullo acceso', () => {
+    const pause = vi.fn();
+    const resume = vi.fn();
+    const stop = vi.fn();
+    component.currentGameId.set(3);
+    component.currentMode.set({
+      type: 'TIMELINE',
+      pause,
+      resume,
+      stop,
+      isRevealed: () => false,
+      getDisplayData: () => ({}),
+    } as any);
+    component.isSpinning.set(true);
+    component.phase.set('SPINNING');
+    component.timer.set(0);
+
+    // Pausa della TV mentre il round sta aprendo.
+    component.togglePause();
+    expect(component.isPaused()).toBe(true);
+
+    // Il round viene chiuso dal server/regia mentre è fermo.
+    ws.status$.next({ action: WsAction.ROUND_ENDED, reason: 'round-closed' });
+
+    // L'apertura è annullata: niente rullo acceso né timer a zero bloccato.
+    expect(component.isSpinning()).toBe(false);
+    expect(component.timer()).toBe(0);
+    expect((component as any).stage.isRunning).toBe(false);
+    expect(stop).toHaveBeenCalled();
+
+    // La ripresa non riapre l'apertura: AVANTI resta disponibile.
+    component.togglePause();
+    expect(component.isPaused()).toBe(false);
+    expect(resume).toHaveBeenCalled();
+    expect(component.isSpinning()).toBe(false);
+  });
+
   it('riapre un bonus in pausa dopo un refresh della TV', () => {
     const tv = component as unknown as { applyAuthoritativeState(snapshot: any): void };
     component.currentGameId.set(1);

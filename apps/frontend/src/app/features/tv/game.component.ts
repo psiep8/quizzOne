@@ -963,6 +963,14 @@ export class GameComponent implements OnInit, OnDestroy {
 
       const mode = this.currentMode();
 
+      // Un round chiuso mentre la TV sta ancora aprendo (pausa lunga, chiusura
+      // dalla regia o dal server) non deve lasciare il rullo acceso e il timer
+      // a zero: si annulla l'apertura e AVANTI torna disponibile.
+      if (status.action === WsAction.ROUND_ENDED) {
+        this.abortOpeningRound('round-ended');
+        return;
+      }
+
       if (status.action === WsAction.CHRISTMAS_TOGGLE) {
         this.theme.setXmas(!!status.enabled);
         return;
@@ -1895,6 +1903,10 @@ export class GameComponent implements OnInit, OnDestroy {
       // attende la risposta del server perché la TV deve annunciare ai telefoni
       // la stessa scadenza assoluta, non una calcolata sul proprio orologio.
       await this.releaseRoundDeadline();
+      // Se nel frattempo il round è stato chiuso, l'apertura non deve andare
+      // avanti: il timer a zero e il rullo acceso sono lo stato che si vedeva
+      // in sala dopo una pausa con chiusura del round.
+      if (!this.isSpinning()) return;
       this.timer.set(mode.timerDuration);
       this.beginRoundScoring();
 
@@ -1930,7 +1942,9 @@ export class GameComponent implements OnInit, OnDestroy {
         this.audioService.playFuse();
       }
 
+      if (!this.isSpinning()) return;
       await mode.start();
+      if (!this.isSpinning()) return;
 
       this.ws.broadcastStatus(this.currentGameId()!, {
         action: WsAction.START_VOTING,
@@ -1959,6 +1973,25 @@ export class GameComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  /**
+   * Un round chiuso durante l'apertura (per esempio mentre la TV era in pausa)
+   * non deve lasciare il rullo acceso e il timer a zero. Si annulla la
+   * sequenza, si spegne `isSpinning` e si ferma la modalità: AVANTI torna
+   * disponibile e il round successivo riparte da uno stato pulito.
+   */
+  private abortOpeningRound(reason: string): void {
+    if (!this.isSpinning()) return;
+    this.traceRound('apertura annullata', { reason });
+    this.stage.cancel();
+    this.clearStageOverlays();
+    this.isSpinning.set(false);
+    this.openingRoundType.set(null);
+    this.revealPending.set(false);
+    this.timer.set(0);
+    const mode = this.currentMode();
+    (mode as any)?.stop?.();
+  }
 
   /**
    * Configurazione comune a un round: la usano sia l'apertura normale sia la
@@ -2817,7 +2850,9 @@ export class GameComponent implements OnInit, OnDestroy {
   private activeClosingRoundAttempt = 0;
 
   adminNextRound(): void {
-    if (this.closingRound) return;
+    // Mentre il round sta aprendo il rullo non è ancora arrivato al via:
+    // chiudere qui lascerebbe la TV con `isSpinning` acceso e timer zero.
+    if (this.closingRound || this.isSpinning()) return;
     this.cancelAutoAdvance();
 
     // Riepilogo in scena: AVANTI lo chiude e passa dalla coda del round
