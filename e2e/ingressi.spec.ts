@@ -320,7 +320,11 @@ interface Metrics {
 
 interface FrameBox {
   frame: { w: number; h: number };
-  natural: { w: number; h: number };
+  /** Proporzione della foto vera: null se non è arrivata o è stata sostituita. */
+  natural: { w: number; h: number } | null;
+  /** Proporzione riservata dal round: la cornice nasce da queste misure. */
+  reserved: number | null;
+  placeholder: boolean;
 }
 
 interface Row extends Metrics {
@@ -372,17 +376,33 @@ async function measureGame(
   }
   await tv.waitForTimeout(MEASURE_MS);
 
+  // La foto può arrivare tardi, o non arrivare affatto: la cornice è già
+  // riservata dalle misure del round. Si aspetta solo che l'immagine si fermi,
+  // senza allungare la misura del layout shift.
+  await tv.waitForFunction(() => {
+    const host = document.querySelector('app-image-blur');
+    if (!host || host.querySelector('.blur-placeholder')) return true;
+    const photo = host.querySelector('.blur-img') as HTMLImageElement | null;
+    return Boolean(photo?.complete);
+  }, undefined, { timeout: 8_000 }).catch(() => undefined);
+
   const metrics = await readMetrics(tv);
-  // Cornice della foto contro proporzione reale: serve a verificare che la
-  // scena riservi la misura giusta e non lasci bande nere.
+  // Cornice della foto contro la proporzione vera, o contro quella riservata
+  // dal round quando la foto manca: in nessun caso una striscia con bande nere.
   const frame = await tv.evaluate(() => {
-    const box = document.querySelector('app-image-blur .blur-main-container');
-    const img = document.querySelector('app-image-blur .blur-img') as HTMLImageElement | null;
-    if (!box || !img || !img.naturalWidth) return null;
+    const host = document.querySelector('app-image-blur');
+    const box = host?.querySelector('.blur-main-container');
+    if (!host || !box) return null;
+    const img = host.querySelector('.blur-img') as HTMLImageElement | null;
     const rect = box.getBoundingClientRect();
+    const data: any = (window as any).ng?.getComponent(host)?.displayData ?? {};
+    const width = Number(data?.imageWidth ?? 0);
+    const height = Number(data?.imageHeight ?? 0);
     return {
       frame: { w: Math.round(rect.width), h: Math.round(rect.height) },
-      natural: { w: img.naturalWidth, h: img.naturalHeight },
+      natural: img && img.naturalWidth ? { w: img.naturalWidth, h: img.naturalHeight } : null,
+      reserved: width > 0 && height > 0 ? Math.min(2, Math.max(0.5, width / height)) : null,
+      placeholder: Boolean(host.querySelector('.blur-placeholder')),
     };
   }).catch(() => null);
   await Promise.all([...phoneContexts.map((each) => each.close().catch(() => undefined)), context.close().catch(() => undefined)]);
@@ -609,9 +629,18 @@ test.describe('N-10: foto e card', () => {
 
     // La cornice segue la foto: niente striscia centrale con 270 px di nero.
     expect(row.frame, 'cornice non trovata').not.toBeNull();
-    const frameRatio = row.frame!.frame.w / row.frame!.frame.h;
-    const photoRatio = row.frame!.natural.w / row.frame!.natural.h;
-    expect(Math.abs(frameRatio - photoRatio)).toBeLessThan(0.12);
+    const measured = row.frame!;
+    const frameRatio = measured.frame.w / measured.frame.h;
+    // Se la foto remota non è arrivata, la verità sono le misure del round:
+    // la cornice deve comunque seguirle, non ripiegare sul 4/3.
+    const photoRatio = measured.natural
+      ? measured.natural.w / measured.natural.h
+      : measured.reserved;
+    expect(photoRatio, 'né foto né misure del round').not.toBeNull();
+    expect(Math.abs(frameRatio - photoRatio!)).toBeLessThan(0.12);
+    if (!measured.natural) {
+      expect(measured.placeholder, 'foto assente senza segnaposto').toBe(true);
+    }
   });
 
   test('la badge di connessione non sposta la scena', async ({ browser }) => {
