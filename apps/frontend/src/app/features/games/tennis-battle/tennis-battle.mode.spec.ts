@@ -86,25 +86,76 @@ describe('TennisBattleMode — game, partita e killer point', () => {
     expect(secondo.winner).toBe('Anna');
   });
 
-  it('sul 40-40 si va dritti al killer point, senza vantaggi', () => {
+  it('sul 40-40 decide UN solo punto: il killer point si arma appena si pareggia', () => {
+    // T-4: il ramo «40 pari» restituiva ancora 40-40 con killerPoint true e
+    // serviva un secondo punto per chiudere il game. Ora il 40 che pareggia
+    // arma il killer point e il punto successivo assegna il game.
     let campo: any = court(0, 'Anna', 'Bruno', {
-      a: side('Anna', { score: 40 }),
+      a: side('Anna', { score: 30 }),
       b: side('Bruno', { score: 40 }),
     });
 
-    // Il punto sul 40-40 non dà il vantaggio: arma il killer point.
+    // 30-40: il 40 di Anna pareggia e arma il killer point, senza game.
     campo = applyPoint(campo, 'a');
     expect(campo.a.score).toBe(40);
     expect(campo.b.score).toBe(40);
     expect(campo.killerPoint).toBe(true);
+    expect(campo.a.games).toBe(0);
 
-    // Il punto dopo decide il game.
+    // Un solo punto sul 40-40 chiude il game.
     campo = applyPoint(campo, 'a');
     expect(campo.a.games).toBe(1);
     expect(campo.killerPoint).toBe(false);
     // Game chiuso: il game nuovo riparte da 0-0, senza contatori di vantaggi.
     expect(campo.a.score).toBe(0);
     expect(campo.b.score).toBe(0);
+  });
+
+  it('tabella completa dei punti: 15, 30, 40, game e killer point armato solo sul 40-40', () => {
+    // T-4: la tabella fissa ogni transizione, da entrambi i lati.
+    const at = (a: any, b: any, killerPoint = false, games: { a: number; b: number } = { a: 0, b: 0 }) =>
+      court(0, 'Anna', 'Bruno', {
+        a: side('Anna', { score: a, games: games.a }),
+        b: side('Bruno', { score: b, games: games.b }),
+        killerPoint,
+      });
+
+    // Salita 0 → 15 → 30 → 40, con l'avversario fermo a 0.
+    expect(applyPoint(at(0, 0), 'a').a.score).toBe(15);
+    expect(applyPoint(at(15, 0), 'a').a.score).toBe(30);
+    expect(applyPoint(at(30, 0), 'a').a.score).toBe(40);
+    expect(applyPoint(at(40, 0), 'a').a.games).toBe(1);
+
+    // 40-30 non arma il killer point: il punto chiude subito il game.
+    const quaranta30 = applyPoint(at(40, 30), 'a');
+    expect(quaranta30.a.games).toBe(1);
+    expect(quaranta30.killerPoint).toBe(false);
+
+    // 30-40 arma il killer point (40-40) e non assegna il game.
+    const pareggio = applyPoint(at(30, 40), 'a');
+    expect(pareggio.a.games).toBe(0);
+    expect(pareggio.killerPoint).toBe(true);
+    expect(pareggio.a.score).toBe(40);
+    expect(pareggio.b.score).toBe(40);
+
+    // Il pareggio si arma anche dall'altro lato: 40-30 con Bruno che segna.
+    const pareggioB = applyPoint(at(40, 30), 'b');
+    expect(pareggioB.b.games).toBe(0);
+    expect(pareggioB.killerPoint).toBe(true);
+    expect(pareggioB.a.score).toBe(40);
+    expect(pareggioB.b.score).toBe(40);
+
+    // Sul killer point decide il primo punto, da entrambi i lati.
+    expect(applyPoint(at(40, 40, true), 'a').a.games).toBe(1);
+    expect(applyPoint(at(40, 40, true), 'b').b.games).toBe(1);
+
+    // Un checkpoint vecchio con 40-40 e killerPoint false non riapre il giro.
+    expect(applyPoint(at(40, 40, false), 'a').a.games).toBe(1);
+
+    // Al meglio dei tre game: il secondo game chiude la partita.
+    const match = applyPoint(at(40, 0, false, { a: 1, b: 0 }), 'a');
+    expect(match.a.games).toBe(2);
+    expect(match.winner).toBe('Anna');
   });
 
   it('i tiri nuovi non sono sempre dritti', () => {

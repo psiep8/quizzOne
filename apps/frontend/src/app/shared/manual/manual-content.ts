@@ -193,7 +193,7 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
     phone: [
       'Rispondi quando la TV ti passa la pallina.',
       'Risposta giusta: rimandi la pallina; sbagliata o scaduta: punto per l’avversario (15, 30, 40).',
-      'Sul 40-40 niente vantaggi: il punto dopo è il killer point e decide il game.',
+      'Sul 40-40 niente vantaggi: un solo punto decide il game (killer point).',
       'La partita è al meglio di tre game: chi ne vince due chiude la sfida.',
       'Hai 12 secondi per rispondere a ogni servizio.',
       'Le domande passano da facili a difficili con i tiri; la pallina arriva dritta, in diagonale, stretta, corta o a pallonetto.',

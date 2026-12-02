@@ -312,7 +312,7 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
       'Rispondi quando la TV ti passa la palla.',
       'Risposta giusta: rimandi; sbagliata o scaduta: punto per l’avversario.',
       'Il punteggio è da tennis: 15, 30, 40.',
-      'Sul 40 pari niente vantaggi: il punto dopo è il killer point e decide il game.',
+      'Sul 40 pari niente vantaggi: un solo punto decide il game, il killer point.',
       'La partita è al meglio di tre game: chi ne vince due chiude il round.',
       'Più veloce è la tua risposta, più rapido è il colpo che torna.',
     ],
@@ -321,7 +321,7 @@ const GAME_COPY: Record<GameModeType, DemoCopy> = {
       'Chi perde prende 0.',
       'Ogni risposta sbagliata o non data è un punto subito.',
     ],
-    example: 'Sul 40-40 il killer point decide il game: il punto è tuo. Le domande sulla TV non compaiono.',
+    example: 'Sul 40-40 basta un punto: il killer point decide il game. Le domande sulla TV non compaiono.',
   },
   ARENA: {
     title: 'ARENA BATTLE ROYALE',

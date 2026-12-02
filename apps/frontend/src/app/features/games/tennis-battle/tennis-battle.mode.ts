@@ -196,8 +196,8 @@ export interface PointResult {
 
 /**
  * Regole tennis: 0, 15, 30, 40. Sul 40 pari non si passa dal vantaggio: il
- * punto dopo è il killer point e decide subito il game. Due game vinti
- * chiudono la partita.
+ * killer point si arma appena il punteggio arriva a 40-40 e **un solo punto**
+ * decide il game. Due game vinti chiudono la partita.
  */
 export function nextPoint(court: Court, scorerSide: Side): PointResult {
   const loserSide: Side = scorerSide === 'a' ? 'b' : 'a';
@@ -214,17 +214,24 @@ export function nextPoint(court: Court, scorerSide: Side): PointResult {
   // Killer point: il punto decide il game, nessun vantaggio.
   if (court.killerPoint) return winGame();
 
-  // Punteggio sotto il 40: si sale di 15 in 15.
+  // Punteggio sotto il 40: si sale di 15 in 15. Il 40 che pareggia il 40
+  // dell'avversario arma subito il killer point, così il punto successivo
+  // chiude il game (T-4: prima serviva un secondo punto sul 40-40).
   if (scorer.score < 40) {
     const up: GameScore = scorer.score === 0 ? 15 : scorer.score === 15 ? 30 : 40;
-    return { scorerScore: up, loserScore: loser.score, scorerGames: scorer.games, killerPoint: false, setWon: false };
+    return {
+      scorerScore: up,
+      loserScore: loser.score,
+      scorerGames: scorer.games,
+      killerPoint: up === 40 && loser.score === 40,
+      setWon: false,
+    };
   }
 
-  // 40 contro meno di 40: game vinto.
-  if (loser.score < 40) return winGame();
-
-  // 40 pari: niente vantaggi, il prossimo punto è già il killer point.
-  return { scorerScore: 40, loserScore: 40, scorerGames: scorer.games, killerPoint: true, setWon: false };
+  // Da 40 in su il punto chiude sempre il game: contro chi è sotto il 40, e
+  // anche sul 40-40 (killer point armato, oppure letto da un checkpoint
+  // vecchio senza il flag). Non esiste un ramo che restituisce ancora 40-40.
+  return winGame();
 }
 
 /** Applica il punto al campo: punteggio, game e killer point del game nuovo. */
@@ -257,7 +264,7 @@ export function applyPoint(court: Court, scorerSide: Side): Court {
  * La palla è sempre da un lato: chi la riceve ha SERVE_SECONDS per rispondere
  * dal telefono. Risposta giusta = palla rimandata di là (nessun punto).
  * Risposta sbagliata o tempo scaduto = punto per l'avversario (0, 15, 30, 40).
- * Chi vince due game vince la sfida; sul 40-40 il punto dopo è il killer point.
+ * Chi vince due game vince la sfida; sul 40-40 un solo punto decide il game.
  */
 /** Le sfide si giocano in parallelo: il round dura il timer, non la somma. */
 export const TENNIS_ROUND_SECONDS = 300;
