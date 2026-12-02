@@ -122,7 +122,8 @@ class CacciaServiceTest {
         anna.y = treasure.y;
         JSONObject caldo = service.state(3_016L, "Anna").getJSONObject("hint");
         assertThat(caldo.getString("hotCold")).isEqualTo("hot");
-        assertThat(caldo.length()).isEqualTo(1);
+        assertThat(caldo.getString("compass")).isEqualTo("E");
+        assertThat(caldo.length()).isEqualTo(2);
         assertThat(caldo.has("x")).isFalse();
         assertThat(caldo.has("y")).isFalse();
 
@@ -132,6 +133,17 @@ class CacciaServiceTest {
         anna.x = treasure.x - 40;
         assertThat(service.state(3_016L, "Anna").getJSONObject("hint").getString("hotCold"))
                 .isEqualTo("cold");
+
+        String[] labels = {"E", "SE", "S", "SO", "O", "NO", "N", "NE"};
+        // Il giocatore sta dal lato opposto: la bussola punta al tesoro.
+        int[][] offsets = {{-6, 0}, {-6, -6}, {0, -6}, {6, -6}, {6, 0}, {6, 6}, {0, 6}, {-6, 6}};
+        for (int i = 0; i < labels.length; i++) {
+            anna.x = treasure.x + offsets[i][0];
+            anna.y = treasure.y + offsets[i][1];
+            assertThat(service.state(3_016L, "Anna").getJSONObject("hint").getString("compass"))
+                    .as(labels[i])
+                    .isEqualTo(labels[i]);
+        }
     }
 
     @Test

@@ -59,6 +59,8 @@ public class CacciaService {
     /** Fasce dell'aiuto caldo/freddo: mai la distanza o la posizione esatta. */
     private static final double HOT_HINT_M = 10.0;
     private static final double WARM_HINT_M = 25.0;
+    /** Otto settori, in senso orario da est; y cresce verso sud. */
+    private static final String[] COMPASS = {"E", "SE", "S", "SO", "O", "NO", "N", "NE"};
     private static final long SNAPSHOT_MS = 200;
     private static final long PERSIST_MS = 500;
     private static final long WALL_COOLDOWN_MS = 250;
@@ -530,7 +532,12 @@ public class CacciaService {
         }
         if (nearest == null) return null;
         String band = best <= HOT_HINT_M ? "hot" : best <= WARM_HINT_M ? "warm" : "cold";
-        return new JSONObject().put("hotCold", band);
+        double angle = Math.toDegrees(Math.atan2(nearest.y - player.y, nearest.x - player.x));
+        int sector = (int) Math.round(angle / 45.0);
+        if (sector < 0) sector += 8;
+        return new JSONObject()
+                .put("hotCold", band)
+                .put("compass", COMPASS[sector % 8]);
     }
 
     private JSONObject correction(Round round, Player player, String reason, long now) {

@@ -5,9 +5,11 @@ import { environment } from '../environment/environment';
 
 export type CacciaPhase = 'LOBBY' | 'INTRO' | 'PLAY' | 'PAUSA' | 'FINE';
 export type CacciaHotCold = 'cold' | 'warm' | 'hot';
+export type CacciaCompass = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SO' | 'O' | 'NO';
 
 export interface CacciaHint {
   hotCold: CacciaHotCold;
+  compass: CacciaCompass;
 }
 
 export interface CacciaMapInfo {

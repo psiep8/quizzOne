@@ -64,6 +64,13 @@ const KNOB_RADIUS_PX = 44;
           <div class="schermo">
             <canvas #canvas width="960" height="540" aria-label="Mappa della caccia"></canvas>
 
+            @if (fase() === 'PLAY' && bussola(); as direzione) {
+              <div class="bussola" role="status">
+                <span>BUSSOLA</span>
+                <b><i [style.transform]="'rotate(' + bussolaGradi() + 'deg)'" aria-hidden="true">↑</i>{{ direzione }}</b>
+              </div>
+            }
+
             @if (fase() === 'PLAY' && caldoFreddo(); as caldo) {
               <div class="caldo" [class.hot]="caldo === 'hot'" [class.warm]="caldo === 'warm'" role="status">
                 <span>AIUTO</span><b>{{ caldoLabel() }}</b>
@@ -159,6 +166,10 @@ const KNOB_RADIUS_PX = 44;
     .anteprima { width: 18px; height: 24px; flex: none; background-repeat: no-repeat; background-size: 90px 96px; image-rendering: pixelated; }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
     .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; }
+    .bussola { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
+    .bussola span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
+    .bussola b { display: flex; align-items: center; gap: 4px; font-size: .72rem; letter-spacing: .06em; }
+    .bussola i { display: inline-block; font-style: normal; font-size: .9rem; line-height: 1; transform-origin: center; }
     .caldo { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
     .caldo span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
     .caldo b { font-size: .68rem; letter-spacing: .06em; }
@@ -189,6 +200,13 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly errore = signal<string | null>(null);
   readonly avviso = signal<string | null>(null);
   readonly caldoFreddo = signal<'cold' | 'warm' | 'hot' | null>(null);
+  readonly bussola = signal<'N' | 'NE' | 'E' | 'SE' | 'S' | 'SO' | 'O' | 'NO' | null>(null);
+  readonly bussolaGradi = computed(() => {
+    const direzione = this.bussola();
+    const settori = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+    const indice = direzione ? settori.indexOf(direzione) : -1;
+    return indice < 0 ? 0 : indice * 45;
+  });
   readonly caldoLabel = computed(() => {
     const band = this.caldoFreddo();
     return band === 'hot' ? 'CALDO' : band === 'warm' ? 'TIEPIDO' : band === 'cold' ? 'FREDDO' : '';
@@ -377,6 +395,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
         setTimeout(() => this.avviso.set(null), 1400);
       } else {
         this.caldoFreddo.set(null);
+        this.bussola.set(null);
       }
       return;
     }
@@ -403,6 +422,10 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.secondi.set(Number(state.secondsLeft) || 0);
       this.punti.set(Number(state.points) || 0);
       this.tesori.set(Number(state.treasures) || 0);
+      if (state.phase !== 'PLAY') {
+        this.caldoFreddo.set(null);
+        this.bussola.set(null);
+      }
       if (state.character === 'uomo' || state.character === 'donna') this.personaggio.set(state.character);
       this.tema.set(temaPersonaggio(state.theme ?? this.tema()));
       if (state.hint) this.leggiHint(state.hint);
@@ -416,6 +439,11 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Banda del server: il bip si fa più fitto quando il tesoro è vicino. */
   private leggiHint(hint: any): void {
+    const direzione = hint?.compass;
+    if (direzione === 'N' || direzione === 'NE' || direzione === 'E' || direzione === 'SE'
+      || direzione === 'S' || direzione === 'SO' || direzione === 'O' || direzione === 'NO') {
+      this.bussola.set(direzione);
+    }
     const band = hint?.hotCold;
     if (band !== 'cold' && band !== 'warm' && band !== 'hot') return;
     this.caldoFreddo.set(band);
