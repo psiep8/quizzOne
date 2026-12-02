@@ -59,7 +59,9 @@ class CacciaServiceTest {
     void avvioPubblicaLaLobbyAiTelefoniGiaAperti() {
         service.start(3_015L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
 
-        assertThat(publicPayloads()).anyMatch(payload -> payload.contains("\"phase\":\"LOBBY\""));
+        assertThat(publicPayloads()).anyMatch(payload -> payload.contains("\"phase\":\"LOBBY\"")
+                && payload.contains("\"secondsLeft\":180")
+                && payload.contains("\"durationSeconds\":180"));
     }
 
     @Test
@@ -80,6 +82,7 @@ class CacciaServiceTest {
         assertThat(privato.has("players")).isFalse();
         assertThat(privato.has("treasureId")).isFalse();
         assertThat(privato.getString("character")).isEqualTo("donna");
+        assertThat(privato.getString("theme")).isEqualTo("sunset-pop");
 
         // La risposta del telefono non deve contenere le coordinate dei tesori
         // ancora nascosti. I numeri possono coincidere per caso con una

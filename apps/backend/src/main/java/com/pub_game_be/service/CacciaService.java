@@ -488,6 +488,7 @@ public class CacciaService {
         JSONObject state = baseState(round, "CACCIA_POSITION", now);
         state.put("phase", round.phase);
         state.put("secondsLeft", secondsLeft(round, now));
+        state.put("theme", round.theme);
         state.put("name", player.name);
         state.put("character", player.character);
         state.put("x", round(player.x));
@@ -585,9 +586,12 @@ public class CacciaService {
     }
 
     private void publishPhase(Round round, String phase, String sound) {
+        long now = System.currentTimeMillis();
         JSONObject event = event(round, "CACCIA_EVENT")
                 .put("kind", "PHASE")
-                .put("phase", phase);
+                .put("phase", phase)
+                .put("secondsLeft", secondsLeft(round, now))
+                .put("durationSeconds", round.durationSeconds);
         if (sound != null) {
             event.put("sound", sound);
         }

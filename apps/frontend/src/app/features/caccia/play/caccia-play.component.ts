@@ -14,8 +14,24 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
-import { BODY_RADIUS_M, newBody, stepBody, type Body, type Direction } from '../prova/caccia-engine';
+import {
+  BODY_RADIUS_M,
+  bodySpeed,
+  newBody,
+  stepBody,
+  walkColumn,
+  walkPhase,
+  type Body,
+  type Direction,
+} from '../prova/caccia-engine';
 import { CACCIA_BASE, CacciaMap, mapImageUrl } from '../prova/caccia-map';
+import {
+  CACCIA_TEMA_DEFAULT,
+  disegnaPersonaggio,
+  personaggioUrl,
+  temaPersonaggio,
+  type CacciaGenere,
+} from '../personaggi/caccia-personaggi';
 import { CacciaApiService, type CacciaPhase, type CacciaPrivateState } from '../../../core/services/caccia-api.service';
 import { CacciaAudioCues } from '../../../core/services/caccia-audio-cues';
 import { ReliabilityService } from '../../../core/services/reliability.service';
@@ -48,15 +64,27 @@ const KNOB_RADIUS_PX = 44;
           <div class="schermo">
             <canvas #canvas width="960" height="540" aria-label="Mappa della caccia"></canvas>
 
-            @if (!entrato() && (fase() === 'LOBBY' || fase() === 'INTRO')) {
+            @if (inAttesa()) {
+              <div class="pannello">
+                <p class="etichetta">CACCIA AL TESORO</p>
+                <h2>IN ATTESA</h2>
+                <p class="nota">La regia avvia la caccia: resta su questa schermata.</p>
+              </div>
+            } @else if (!entrato() && (fase() === 'LOBBY' || fase() === 'INTRO')) {
               <div class="pannello">
                 <p class="etichetta">CACCIA AL TESORO</p>
                 <h2>CHI SEI?</h2>
                 <div class="personaggi">
                   <button type="button" class="personaggio" [class.scelto]="personaggio() === 'uomo'"
-                    (click)="scegli('uomo')"><b>UOMO</b></button>
+                    (click)="scegli('uomo')">
+                    <span class="anteprima" [style.background-image]="anteprima('uomo')" aria-hidden="true"></span>
+                    <b>UOMO</b>
+                  </button>
                   <button type="button" class="personaggio" [class.scelto]="personaggio() === 'donna'"
-                    (click)="scegli('donna')"><b>DONNA</b></button>
+                    (click)="scegli('donna')">
+                    <span class="anteprima" [style.background-image]="anteprima('donna')" aria-hidden="true"></span>
+                    <b>DONNA</b>
+                  </button>
                 </div>
                 <button type="button" class="via" (click)="entra()">ENTRA IN LOBBY</button>
               </div>
@@ -120,8 +148,9 @@ const KNOB_RADIUS_PX = 44;
     h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 8vw, 3.4rem); line-height: .95; text-transform: uppercase; }
     .nota { margin: 0; font-size: .74rem; color: color-mix(in srgb, var(--coal) 72%, transparent); }
     .personaggi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 330px); }
-    .personaggio { padding: 16px 8px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-mono); }
+    .personaggio { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 12px 8px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-mono); }
     .personaggio.scelto { background: var(--acid); box-shadow: 5px 5px 0 var(--tomato); }
+    .anteprima { width: 18px; height: 24px; flex: none; background-repeat: no-repeat; background-size: 90px 96px; image-rendering: pixelated; }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
     .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; }
     .pad { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
@@ -142,7 +171,10 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly tesori = signal(0);
   readonly squadra = signal('');
   readonly personaggio = signal<'uomo' | 'donna'>('uomo');
+  readonly tema = signal(CACCIA_TEMA_DEFAULT);
+  readonly mappaSlug = signal('palata');
   readonly entrato = signal(false);
+  readonly inAttesa = signal(false);
   readonly errore = signal<string | null>(null);
   readonly avviso = signal<string | null>(null);
 
@@ -172,6 +204,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private timer?: ReturnType<typeof setInterval>;
   private passoAccum = 1.7;
   private passoVariante = 0;
+  private passoFase = 0;
 
   readonly tempoLabel = computed(() => {
     const secondi = Math.max(0, this.secondi());
@@ -180,6 +213,10 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   nomeMappa(): string {
     return this.map?.manifest.name ?? 'MAPPA';
+  }
+
+  anteprima(genere: CacciaGenere): string {
+    return `url("${personaggioUrl(this.mappaSlug(), this.tema(), genere)}")`;
   }
 
   ngOnInit(): void {
@@ -291,12 +328,21 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Stato privato server: corregge il corpo, non calcola punti o tesori. */
   applica(state: any): void {
     if (!state || Number(state.gameId) !== this.gameId) return;
+    if (state.active === false) {
+      // Nessun round ancora aperto: non è una partita finita, è una lobby vuota.
+      this.inAttesa.set(true);
+      this.fase.set('LOBBY');
+      this.secondi.set(0);
+      return;
+    }
     if (state.players && state.found) {
+      this.inAttesa.set(false);
       this.fase.set(state.phase);
       this.secondi.set(Number(state.secondsLeft) || 0);
       this.punti.set(Number(state.points) || 0);
       this.tesori.set(Number(state.treasures) || 0);
       if (state.character === 'uomo' || state.character === 'donna') this.personaggio.set(state.character);
+      this.tema.set(temaPersonaggio(state.theme));
       this.entrato.set(Boolean(state.joined) || this.entrato());
       this.caricaMappa(state.map?.slug);
       this.correggi(state);
@@ -305,7 +351,9 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.audio.handle(state);
     if (state.kind === 'PHASE') {
+      this.inAttesa.set(false);
       this.fase.set(state.phase);
+      if (Number.isFinite(Number(state.secondsLeft))) this.secondi.set(Number(state.secondsLeft));
       if (state.phase === 'PLAY') {
         this.avviso.set('VIA!');
         setTimeout(() => this.avviso.set(null), 1400);
@@ -335,6 +383,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.secondi.set(Number(state.secondsLeft) || 0);
       this.punti.set(Number(state.points) || 0);
       this.tesori.set(Number(state.treasures) || 0);
+      if (state.character === 'uomo' || state.character === 'donna') this.personaggio.set(state.character);
+      this.tema.set(temaPersonaggio(state.theme ?? this.tema()));
       // La prima vista privata porta la mappa e la posizione iniziale: senza
       // caricarla qui il telefono resta fermo a (0, 0) e non manda posizioni.
       this.caricaMappa(state.map?.slug);
@@ -352,6 +402,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private caricaMappa(slug?: string): void {
     if (!slug || this.map?.slug === slug) return;
+    this.mappaSlug.set(slug);
     void CacciaMap.load(slug, CACCIA_BASE).then(async (map) => {
       this.map = map;
       const start = map.start;
@@ -375,6 +426,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     if (map && this.fase() === 'PLAY' && this.entrato()) {
       const input = stickInput(this.stick.x, this.stick.y);
       stepBody(this.body, input, dt, (x, y) => map.isWalkable(x, y), BODY_RADIUS_M);
+      this.passoFase = walkPhase(this.passoFase, bodySpeed(this.body), dt);
       const speed = Math.hypot(this.body.vx, this.body.vy);
       if (speed > 0.5) {
         this.passoAccum += speed * dt;
@@ -410,17 +462,15 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const x = left + this.body.x * scala;
     const y = top + this.body.y * scala;
-    ctx.fillStyle = '#ffffffff';
-    ctx.strokeStyle = '#15150f';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(x, y, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    disegnaPersonaggio(ctx, {
+      x, y, mapSlug: map.slug, tema: this.tema(), character: this.personaggio(),
+      direction: this.body.direction, scala: 1.6,
+      passo: walkColumn(this.passoFase, bodySpeed(this.body)),
+    });
     ctx.fillStyle = '#15150f';
     ctx.font = '700 12px "Space Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(this.squadra(), x, y - 20);
+    ctx.fillText(this.squadra(), x, y - 58);
   }
 }
 

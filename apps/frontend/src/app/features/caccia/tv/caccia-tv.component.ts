@@ -15,6 +15,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 
 import { CACCIA_BASE, CacciaMap, mapImageUrl } from '../prova/caccia-map';
+import {
+  CACCIA_TEMA_DEFAULT,
+  disegnaPersonaggio,
+  temaPersonaggio,
+} from '../personaggi/caccia-personaggi';
 import { CacciaApiService, type CacciaFound, type CacciaPlayerState, type CacciaPublicState } from '../../../core/services/caccia-api.service';
 import { CacciaAudioCues } from '../../../core/services/caccia-audio-cues';
 import { ReliabilityService } from '../../../core/services/reliability.service';
@@ -122,6 +127,13 @@ const PALETTE = ['--tomato', '--cobalt', '--mint', '--mustard', '--acid'];
       .palco { display: flex; flex-direction: column; }
       canvas { min-height: 46vh; }
     }
+    @media (max-height: 780px) {
+      .caccia-tv { height: 100vh; min-height: 0; padding: 10px; gap: 8px; overflow: hidden; }
+      h1 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
+      .palco { flex: 1 1 0; min-height: 0; }
+      canvas { height: 100%; min-height: 0; }
+      .piede { flex: none; font-size: .58rem; }
+    }
   `],
 })
 export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -133,6 +145,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly rimasti = signal(0);
   readonly totale = signal(0);
   readonly puntiVisibili = signal(true);
+  readonly tema = signal(CACCIA_TEMA_DEFAULT);
   readonly errore = signal<string | null>(null);
   readonly classifica = computed(() => [...this.giocatori()]
     .sort((a, b) => b.points - a.points || b.treasures - a.treasures));
@@ -196,6 +209,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       this.trovati.set(state.found as CacciaFound[]);
       this.rimasti.set(Number(state.remaining) || 0);
       this.totale.set((state.found as CacciaFound[]).length + (Number(state.remaining) || 0));
+      this.tema.set(temaPersonaggio(state.theme));
       this.caricaMappa(state.map?.slug);
       return;
     }
@@ -305,17 +319,20 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     this.giocatori().forEach((player, index) => {
       const x = left + player.x * scala;
       const y = top + player.y * scala;
+      disegnaPersonaggio(ctx, {
+        x, y, mapSlug: map.slug, tema: this.tema(), character: player.character,
+        direction: player.direction, scala: 1.45,
+      });
+      // La maglia è del tema, la barra ai piedi tiene il colore della squadra.
       ctx.fillStyle = this.colore(index);
+      ctx.fillRect(x - 7, y + 2, 14, 3);
       ctx.strokeStyle = this.coal;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(x, y, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 7.5, y + 1.5, 15, 4);
       ctx.fillStyle = this.coal;
       ctx.font = '700 15px "Space Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(player.name, x, y - 20);
+      ctx.fillText(player.name, x, y - 49);
     });
 
     for (const found of this.trovati()) {

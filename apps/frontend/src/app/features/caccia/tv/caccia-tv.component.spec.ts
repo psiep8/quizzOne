@@ -28,6 +28,7 @@ describe('CacciaTvComponent — stato pubblico', () => {
       gameId: 1,
       phase: 'PLAY',
       secondsLeft: 120,
+      theme: 'neon-cyberpunk',
       map: {},
       players: [
         { name: 'Bruno', character: 'uomo', x: 10, y: 10, direction: 'giu', points: 50, treasures: 1, joined: true },
@@ -42,6 +43,7 @@ describe('CacciaTvComponent — stato pubblico', () => {
     expect(component.classifica()[0].name).toBe('Anna');
     expect(component.classifica()[0].points).toBe(200);
     expect(component.tempoLabel()).toBe('2:00');
+    expect(component.tema()).toBe('neon-cyberpunk');
     expect(component.trovati()).toHaveLength(1);
     expect(component.rimasti()).toBe(2);
   });

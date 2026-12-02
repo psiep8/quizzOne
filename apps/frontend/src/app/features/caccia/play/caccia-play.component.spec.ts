@@ -32,6 +32,8 @@ describe('CacciaPlayComponent — vista privata', () => {
       action: 'CACCIA_POSITION',
       phase: 'PLAY',
       secondsLeft: 100,
+      theme: 'sunset-pop',
+      character: 'donna',
       points: 150,
       treasures: 2,
       x: 50,
@@ -44,6 +46,27 @@ describe('CacciaPlayComponent — vista privata', () => {
     expect(component.tesori()).toBe(2);
     expect(component.fase()).toBe('PLAY');
     expect(component.secondi()).toBe(100);
+    expect(component.tema()).toBe('sunset-pop');
+    expect(component.personaggio()).toBe('donna');
+  });
+
+  it('prima dell’AVVIA mostra l’attesa, non una partita finita; la LOBBY porta il tempo', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+
+    component.applica({
+      gameId: 1, type: 'CACCIA', action: 'CACCIA_STATE', phase: 'FINE', active: false,
+      players: [], found: [], remaining: 0, secondsLeft: 0,
+    });
+    expect(component.fase()).toBe('LOBBY');
+    expect(component.inAttesa()).toBe(true);
+
+    component.applica({
+      gameId: 1, type: 'CACCIA', action: 'CACCIA_EVENT', kind: 'PHASE',
+      phase: 'LOBBY', secondsLeft: 180, durationSeconds: 180,
+    });
+    expect(component.inAttesa()).toBe(false);
+    expect(component.secondi()).toBe(180);
   });
 
   it('una correzione del server sposta il corpo, non aggiunge punti', () => {
