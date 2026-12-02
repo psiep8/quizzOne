@@ -48,26 +48,27 @@ const KNOB_RADIUS_PX = 44;
           <div class="schermo">
             <canvas #canvas width="960" height="540" aria-label="Mappa della caccia"></canvas>
 
-            @if (fase() === 'LOBBY') {
+            @if (!entrato() && (fase() === 'LOBBY' || fase() === 'INTRO')) {
               <div class="pannello">
                 <p class="etichetta">CACCIA AL TESORO</p>
-                @if (!entrato()) {
-                  <h2>CHI SEI?</h2>
-                  <div class="personaggi">
-                    <button type="button" class="personaggio" [class.scelto]="personaggio() === 'uomo'"
-                      (click)="scegli('uomo')"><b>UOMO</b></button>
-                    <button type="button" class="personaggio" [class.scelto]="personaggio() === 'donna'"
-                      (click)="scegli('donna')"><b>DONNA</b></button>
-                  </div>
-                  <button type="button" class="via" (click)="entra()">ENTRA IN LOBBY</button>
-                } @else {
-                  <h2>IN ATTESA</h2>
-                  <p class="nota">La regia avvia la caccia: resta su questa schermata.</p>
-                }
+                <h2>CHI SEI?</h2>
+                <div class="personaggi">
+                  <button type="button" class="personaggio" [class.scelto]="personaggio() === 'uomo'"
+                    (click)="scegli('uomo')"><b>UOMO</b></button>
+                  <button type="button" class="personaggio" [class.scelto]="personaggio() === 'donna'"
+                    (click)="scegli('donna')"><b>DONNA</b></button>
+                </div>
+                <button type="button" class="via" (click)="entra()">ENTRA IN LOBBY</button>
+              </div>
+            } @else if (fase() === 'LOBBY') {
+              <div class="pannello">
+                <p class="etichetta">CACCIA AL TESORO</p>
+                <h2>IN ATTESA</h2>
+                <p class="nota">La regia avvia la caccia: resta su questa schermata.</p>
               </div>
             }
 
-            @if (fase() === 'INTRO') {
+            @if (fase() === 'INTRO' && entrato()) {
               <div class="pannello"><p class="etichetta">VIA TRA UN ATTIMO</p><h2>PRONTI</h2></div>
             }
 
@@ -123,8 +124,9 @@ const KNOB_RADIUS_PX = 44;
     .personaggio.scelto { background: var(--acid); box-shadow: 5px 5px 0 var(--tomato); }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
     .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; }
-    .pad { position: absolute; inset: 0; touch-action: none; }
-    .pad.attivo { display: block; }
+    .pad { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
+    /* Solo in gioco il pad cattura il dito: in lobby lascia cliccare DONNA. */
+    .pad.attivo { pointer-events: auto; }
     .base { position: absolute; left: 22px; bottom: 22px; width: 112px; height: 112px; display: grid; place-items: center; border: 3px solid var(--coal); border-radius: 50%; background: color-mix(in srgb, var(--paper-hi) 42%, transparent); opacity: .42; }
     .base.attiva { opacity: .75; }
     .manopola { width: 54px; height: 54px; border: 3px solid var(--coal); border-radius: 50%; background: var(--acid); }

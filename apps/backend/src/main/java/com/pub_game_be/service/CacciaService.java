@@ -190,6 +190,9 @@ public class CacciaService {
         round.treasures.addAll(generateTreasures(round, players.size()));
         rounds.put(gameId, round);
         persist(round);
+        // I telefoni già aperti prima dell'AVVIA non hanno visto nessuna lobby:
+        // senza questo evento restavano fuori e non potevano scegliere DONNA.
+        publishPhase(round, "LOBBY", null);
         return publicState(round, System.currentTimeMillis());
     }
 

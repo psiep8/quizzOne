@@ -56,6 +56,13 @@ class CacciaServiceTest {
     }
 
     @Test
+    void avvioPubblicaLaLobbyAiTelefoniGiaAperti() {
+        service.start(3_015L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+
+        assertThat(publicPayloads()).anyMatch(payload -> payload.contains("\"phase\":\"LOBBY\""));
+    }
+
+    @Test
     void iTesoriNascostiNonEsconoNeiPayloadPubbliciNeInQuelliDelTelefono() {
         service.start(3_001L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
         service.begin(3_001L);

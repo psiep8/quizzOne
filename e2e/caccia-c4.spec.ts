@@ -76,39 +76,22 @@ async function bootstrap(browser: BrowserContext['browser']): Promise<{
 }
 
 /**
- * Sceglie il personaggio e manda il join con il componente della pagina.
+ * Sceglie DONNA e preme ENTRA IN LOBBY, come un telefono in sala.
  *
- * Il telefono entra dalla lobby o dall'intro, mai con un secondo login. Il
- * pulsante può essere premuto prima che la sessione WebSocket sia pronta: il
- * joiner lo dice e il test riprova, invece di far finta che sia entrato.
+ * I pulsanti arrivano dall'evento LOBBY pubblicato all'AVVIA; restano visibili
+ * anche durante l'intro, così il join non dipende dal millisecondo del click.
  */
-async function preparaPersonaggio(phone: Page): Promise<void> {
-  await expect(phone.locator('app-caccia-play')).toBeVisible({ timeout: 60_000 });
-  await phone.waitForFunction(
-    () => Boolean((window as any).ng?.getComponent(document.querySelector('app-caccia-play'))),
-    null,
-    { timeout: 30_000 },
-  );
-  await phone.evaluate(() => {
-    const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-play'));
-    component?.scegli?.('donna');
-  });
-}
-
 async function joinPhone(phone: Page, team: string): Promise<void> {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    await phone.evaluate(() => {
-      const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-play'));
-      component?.entra?.();
-    });
-    await phone.waitForTimeout(350);
-    const joined = await phone.evaluate(() => {
-      const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-play'));
-      return component?.entrato?.() === true;
-    }).catch(() => false);
-    if (joined) return;
-  }
-  throw new Error(`${team} non è entrata in lobby`);
+  const donna = phone.getByRole('button', { name: 'DONNA' });
+  await expect(donna, `${team}: DONNA non è comparsa dopo AVVIA`).toBeVisible({ timeout: 6_000 });
+  await donna.click();
+  const entra = phone.getByRole('button', { name: 'ENTRA IN LOBBY' });
+  await expect(entra, `${team}: ENTRA IN LOBBY non è comparso`).toBeVisible({ timeout: 6_000 });
+  await entra.click();
+  await phone.waitForFunction(() => {
+    const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-play'));
+    return component?.entrato?.() === true;
+  }, null, { timeout: 10_000 });
 }
 
 async function phonePhase(phone: Page): Promise<void> {
@@ -141,7 +124,6 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
         phoneContexts.push(context);
         const phone = await context.newPage();
         await phone.goto(`/caccia/play?game=${gameId}&player=${team}`, { waitUntil: 'domcontentloaded' });
-        await preparaPersonaggio(phone);
         phones.push(phone);
       }
 
@@ -153,12 +135,13 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
       await expect(avvia).toBeEnabled({ timeout: 15_000 });
       const popup = adminContext.waitForEvent('page', { timeout: 30_000 });
       await avvia.click();
+
+      // 3. All'AVVIA arriva LOBBY anche ai telefoni già aperti: scelgono
+      //    DONNA e premono ENTRA IN LOBBY prima che la TV vada in onda.
+      await Promise.all(phones.map((phone, index) => joinPhone(phone, `C4-${index + 1}`)));
       const tv = await popup;
       await tv.waitForLoadState('domcontentloaded').catch(() => undefined);
       await expect(tv.locator('.caccia-tv')).toBeVisible({ timeout: 60_000 });
-
-      // 3. I telefoni entrano dalla lobby o dall'intro e mandano la posizione.
-      await Promise.all(phones.map((phone, index) => joinPhone(phone, `C4-${index + 1}`)));
       await Promise.all(phones.map(phone => phonePhase(phone)));
       await tvPhase(tv, 'PLAY');
 
