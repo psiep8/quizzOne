@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -89,9 +89,19 @@ function workspace() {
   return { root, folder };
 }
 
-test('C-4: la mappa Palata del repo è completa e coerente', () => {
-  assert.deepEqual(checkMappa(), []);
-});
+/**
+ * Su un clone pulito gli asset della mappa non ci sono (li genera la build, o
+ * la CI): lì il controllo che conta è quello di build, non questo test.
+ */
+const mappaPresente = existsSync(join(ASSETS, 'index.json'));
+
+test(
+  'C-4: la mappa Palata del repo è completa e coerente',
+  { skip: !mappaPresente && 'asset generati assenti (clone pulito)' },
+  () => {
+    assert.deepEqual(checkMappa(), []);
+  },
+);
 
 test('C-4: senza index.json la build si ferma con il comando', () => {
   const root = mkdtempSync(join(tmpdir(), 'caccia-mappa-'));
