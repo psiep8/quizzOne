@@ -1,17 +1,21 @@
-import { chromium, devices, expect, test as base, type Browser, type Page } from 'playwright/test';
+import { devices, expect, test as base, type Browser, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
 
 /**
  * Un browser per test, non uno condiviso dal worker. Il file apre e chiude
- * quattro contesti per prova: se un browser resta appeso o muore, il test dopo
- * non deve ereditarlo (era il `beforeAll` a fallire con "browser closed"
- * anche senza usarlo).
+ * quattro contesti per prova: una scrittura fallita (ENOSPC) non deve
+ * avvelenare i test successivi facendoli sembrare un browser chiuso. Si usa
+ * `playwright.chromium` per rispettare le opzioni di lancio del progetto.
  */
 const test = base.extend<{ freshBrowser: Browser }>({
-  freshBrowser: async ({}, use) => {
-    const browser = await chromium.launch();
-    await use(browser);
-    await browser.close();
+  freshBrowser: async ({ playwright }, use) => {
+    const browser = await playwright.chromium.launch(test.info().project.use.launchOptions);
+    try {
+      await use(browser);
+    } finally {
+      // Un errore di chiusura non deve mascherare l'esito del test.
+      await browser.close().catch(() => undefined);
+    }
   },
 });
 
@@ -33,10 +37,11 @@ async function createGame(tvToken: string): Promise<number> {
 }
 
 /**
- * Token TV di regia senza aprire una pagina. Il bootstrap col browser sulla
- * partita 1 aspettava `.pairing-code` e, sotto carico, il contesto veniva
- * chiuso durante l'attesa: il `beforeAll` falliva e tre test sparivano. La
- * sessione TV si registra direttamente via API col segreto di regia.
+ * Token TV di regia senza aprire una pagina. Il vecchio bootstrap aperiva la
+ * TV sulla partita 1 e aspettava `.pairing-code`: con il disco pieno la
+ * scrittura del contesto falliva e il `beforeAll` moriva come "browser
+ * closed", portandosi via tre test. La sessione TV si registra via API col
+ * segreto di regia.
  */
 async function bootstrapTvToken(): Promise<string> {
   const response = await fetch(`${BACKEND}/games/1/session`, {

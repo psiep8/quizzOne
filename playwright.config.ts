@@ -1,5 +1,10 @@
 import { defineConfig } from 'playwright/test';
+import { checkFreeDiskSpace } from './e2e/disk-space';
 import { BACKEND_PORT, FRONTEND_PORT } from './e2e/ports';
+
+// Al caricamento della config, quindi prima dei webServer: un disco pieno deve
+// fallire subito e dire il perché, non sembrare un browser chiuso a metà corsa.
+checkFreeDiskSpace();
 
 export default defineConfig({
   testDir: './e2e',
@@ -13,9 +18,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
     trace: 'retain-on-failure',
-    // La macchina E2E ha il disco quasi pieno: i video delle 55 prove si
-    // accumulano e le scritture falliscono con ENOSPC, che Playwright riporta
-    // come "browser closed". Il trace resta per i fallimenti.
+    // Il disco della macchina E2E può essere quasi pieno: i video delle 55
+    // prove si accumulano e le scritture falliscono con ENOSPC, che Playwright
+    // riporta come "browser closed". Il trace resta per i fallimenti.
     video: 'off',
   },
   webServer: [
