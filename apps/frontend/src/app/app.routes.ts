@@ -16,6 +16,12 @@ const credits = () => import('./features/credits/credits.component').then((modul
 const setteEMezzo = () =>
   import('./features/games/sette-e-mezzo/sette-e-mezzo-game.component')
     .then((module) => module.SetteEMezzoGameComponent);
+const cacciaProva = () =>
+  import('./features/caccia/prova/caccia-prova.component').then((module) => module.CacciaProvaComponent);
+const cacciaTv = () =>
+  import('./features/caccia/tv/caccia-tv.component').then((module) => module.CacciaTvComponent);
+const cacciaPlay = () =>
+  import('./features/caccia/play/caccia-play.component').then((module) => module.CacciaPlayComponent);
 
 export const routes: Routes = [
   {
@@ -43,6 +49,20 @@ export const routes: Routes = [
   {
     path: 'sette-e-mezzo',
     loadComponent: setteEMezzo
+  },
+  {
+    path: 'caccia',
+    loadComponent: cacciaTv,
+    canActivate: [DesktopOnlyGuard]
+  },
+  {
+    path: 'caccia/play',
+    loadComponent: cacciaPlay,
+    canActivate: [MobileOnlyGuard]
+  },
+  {
+    path: 'caccia/prova',
+    loadComponent: cacciaProva
   },
   {
     path: 'bonus-preview',

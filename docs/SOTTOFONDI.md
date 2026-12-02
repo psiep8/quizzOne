@@ -12,7 +12,7 @@ non stimati. Chi decide cosa suona è il codice, non questo documento:
 `core/services/bed-loops.ts` è il registro dei file e `core/services/bed-map.ts`
 la mappa dei giochi. Se un numero qui non torna, ha ragione il codice.
 
-**Stato al 20 novembre 2026:** 20 loop su 20 in cartella, 21,70 MB sui 22 MB del
+**Stato al 2 dicembre 2026:** 20 loop su 20 in cartella, 21,00 MB sui 22 MB del
 tetto. I tredici arrivati — cinque basi d'atto e otto loop di gioco — sono resi
 in casa da `scripts/audio/generate-loops.mjs` e nei crediti compaiono come
 «Nostra (sintesi renderizzata)». Un brano registrato che li sostituisce prende lo
@@ -97,7 +97,7 @@ ducking, non un secondo file.
 
 | Voce | Oggi | Tetto |
 |---|---|---|
-| Venti loop in casa | 21,70 MB | 22 MB |
+| Venti loop in casa | 21,00 MB | 22 MB |
 | Effetti (fuori dal conto degli atti) | 0,95 MB | 4 MB |
 
 Per atto, contando la base e un file per gioco della scaletta:
@@ -115,7 +115,7 @@ arrivati con la finestra 60–120 s restano al loro tetto: `lobby`, `classifica`
 `gioco-casino`, `gioco-bomba`, `gioco-tennis` e `gioco-cavallo` pesano più dei
 nuovi perché durano ancora 99–117 s.
 
-Il vincolo vero è il **totale**: i venti loop fanno **21,70 MB** sui 22 del
+Il vincolo vero è il **totale**: i venti loop fanno **21,00 MB** sui 22 del
 manifesto, **0,30 MB di margine**. È quel numero da guardare quando si rifà un
 file: se uno è più lungo, meglio rifilarlo che allungare il tetto. Il test
 `bed-act-budget.spec.ts` rifà questi conti da `ACT_DECKS` e `bed-map.ts` a ogni

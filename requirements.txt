@@ -1,0 +1,3 @@
+# Generatore Caccia al tesoro (scripts/caccia). Python 3.11-3.13.
+shapely==2.1.2
+Pillow==12.0.0

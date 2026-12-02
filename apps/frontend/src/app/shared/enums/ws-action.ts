@@ -17,6 +17,11 @@ export const WsAction = {
   PLAYER_AVATAR: 'PLAYER_AVATAR',
   /** La squadra sceglie il colore della serata: la TV lo adotta. */
   SELECT_THEME: 'SELECT_THEME',
+  // Caccia al tesoro
+  /** Entra nella lobby della caccia con il personaggio scelto. */
+  CACCIA_JOIN: 'CACCIA_JOIN',
+  /** Posizione locale ~10/s: il server la valida e corregge. */
+  CACCIA_POS: 'CACCIA_POS',
   // Prova dei pulsanti
   /** La sequenza passa da ButtonTestService (REST): sul canale resta il ping. */
   BUTTON_TEST_PING: 'BUTTON_TEST_PING',

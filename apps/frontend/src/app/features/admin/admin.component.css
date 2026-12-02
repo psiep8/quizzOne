@@ -9,8 +9,7 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
   background-color: var(--bg-0);
   background-image:
     radial-gradient(color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 1px),
@@ -18,6 +17,18 @@
   background-size: 18px 18px, 100% 100%;
   color: var(--ink);
   font-family: var(--font);
+}
+
+/* La barra primaria resta fuori da qui: se scrollasse con il contenuto,
+   coprirebbe i pulsanti di verdetto arrivati in fondo al viewport. */
+.admin-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .header.admin-header {
@@ -460,8 +471,8 @@
 .pairing-input { flex: 1 1 180px; letter-spacing: .3em; text-align: center; font-family: var(--font-mono, monospace); font-size: 1.05rem; }
 .pairing-hint { margin: 8px 0 0; font-family: var(--font-mono, monospace); font-size: .72rem; letter-spacing: .08em; }
 .primary-bar {
-  position: sticky; bottom: 0; z-index: 30; display: grid; gap: 4px; justify-items: stretch;
-  margin: 18px -14px -14px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  flex: 0 0 auto; display: grid; gap: 4px; justify-items: stretch;
+  padding: 12px clamp(14px, 3vw, 30px) calc(12px + env(safe-area-inset-bottom));
   background: var(--paper); border-top: 4px solid var(--coal);
 }
 .primary-action {

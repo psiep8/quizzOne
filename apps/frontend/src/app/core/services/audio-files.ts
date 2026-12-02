@@ -62,4 +62,19 @@ export const AUDIO_FILES: Partial<Record<string, readonly string[]>> = {
 
   heartbeat: ['attesa/heartbeat.m4a'],
   clock: ['attesa/clock.m4a'],
+
+  cacciaScelta: ['caccia/caccia-scelta.m4a'],
+  cacciaConferma: ['caccia/caccia-conferma.m4a'],
+  cacciaPasso: ['caccia/caccia-passo-1.m4a', 'caccia/caccia-passo-2.m4a'],
+  cacciaMuro: ['caccia/caccia-muro.m4a'],
+  cacciaCaldo: ['caccia/caccia-caldo.m4a'],
+  cacciaTesoro: [
+    'caccia/caccia-tesoro-50.m4a',
+    'caccia/caccia-tesoro-100.m4a',
+    'caccia/caccia-tesoro-200.m4a',
+  ],
+  cacciaX: ['caccia/caccia-x.m4a'],
+  cacciaVia: ['caccia/caccia-via.m4a'],
+  cacciaUltimi10: ['caccia/caccia-ultimi10.m4a'],
+  cacciaFine: ['caccia/caccia-fine.m4a'],
 };

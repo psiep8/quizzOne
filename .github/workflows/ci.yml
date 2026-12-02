@@ -23,6 +23,25 @@ jobs:
       - run: npm ci
       - name: Contratto simulazione (40 round + 5 bonus)
         run: npm run test:sim
+      # La mappa della caccia è generata e resta fuori da Git: senza questo
+      # passo la build di produzione si ferma sul controllo `check:caccia-mappa`.
+      # Gli input sono versionati, quindi la rigenerazione non usa la rete.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Dipendenze della mappa
+        run: python -m pip install -r requirements.txt
+      - name: Mappa Palata
+        run: npm run caccia:palata -- --no-screens
+      - name: Report dei test simulazione falliti
+        if: failure()
+        shell: bash
+        run: |
+          npm run test:sim 2>&1 | grep -E "^✖|AssertionError|actual:|expected:" | head -20 | while read -r line; do
+            echo "::error::${line}"
+          done
       - name: Build
         run: npm run build
       - name: Test

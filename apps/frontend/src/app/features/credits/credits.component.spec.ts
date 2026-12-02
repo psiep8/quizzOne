@@ -15,6 +15,10 @@ describe('Crediti e licenze', () => {
     expect(text).toContain('CREDITI E LICENZE');
     expect(text).toContain('AUDIO DEL GIOCO');
     expect(text).toContain('MUSICA E KARAOKE');
+    expect(text).toContain('CACCIA AL TESORO');
+    expect(text).toContain('OpenStreetMap');
+    expect(text).toContain('ODbL');
+    expect(text).toContain('sintesi');
     expect(text).toContain('SIAE');
     expect(text).toContain('SCF');
     expect(text).toContain('non sono inclusi nella licenza del gioco');

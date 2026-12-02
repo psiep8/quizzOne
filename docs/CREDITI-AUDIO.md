@@ -1,27 +1,28 @@
 # Crediti audio
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.2.0 — 2026-12-01.**
 
-Generato da `node scripts/audio/process-audio.mjs --credits` il 2026-11-20.
+Generato da `node scripts/audio/process-audio.mjs --credits`.
 Non si modifica a mano: i dati vengono da `apps/frontend/public/assets/audio/FONTI.txt`
 e le misure dai file elaborati (ffmpeg, EBU R128).
 
 Quasi tutti i suoni sono registrazioni scelte da librerie con licenza
 compatibile con un'app pubblica. Fanno eccezione gli effetti marcati
 «Nostra» (gong del via, bong del countdown, transizione, gettoni,
-racchetta, scoppio e miccia della bomba, quattro urti delle Biglie) e i
-tredici sottofondi resi da `scripts/audio/generate-loops.mjs`: sono la
-nostra sintesi renderizzata in file con la stessa pipeline, quindi
-compaiono con licenza «Nostra».
+racchetta, scoppio e miccia della bomba, quattro urti delle Biglie e i
+12 suoni Game Boy della caccia) e i tredici sottofondi resi da
+`scripts/audio/generate-loops.mjs`: sono la nostra sintesi renderizzata in
+file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 
 ## Licenze usate
 
 - **Nostra (sintesi renderizzata)** — 25 file
 - **Mixkit License** — 23 file
+- **Nostra (sintesi Game Boy)** — 12 file
 - **CC0** — 7 file
 - **Mixkit Stock Music Free License** — 6 file
 
-## Effetti (41)
+## Effetti (53)
 
 | File | Titolo | Autore | Licenza | Durata | Peso | LUFS | Picco |
 |---|---|---|---|---|---|---|---|
@@ -66,6 +67,18 @@ compaiono con licenza «Nostra».
 | `bonus/bonusEntrance-5.m4a` | Casino winning reward | Mixkit | Mixkit License | 3.5 s | 43 KB | -16.1 | -6.2 dBFS |
 | `attesa/heartbeat.m4a` | Heartbeat medium speed | Mixkit | Mixkit License | 2.0 s | 25 KB | -16 | -2.3 dBFS |
 | `attesa/clock.m4a` | Clock ticker single | Mixkit | Mixkit License | 0.5 s | 8 KB | -24.5 | -3.2 dBFS |
+| `caccia/caccia-scelta.m4a` | Caccia — blip di selezione | PubGame | Nostra (sintesi Game Boy) | 0.2 s | 3 KB | — (vedi picco) | -2.8 dBFS |
+| `caccia/caccia-conferma.m4a` | Caccia — jingle di conferma | PubGame | Nostra (sintesi Game Boy) | 0.6 s | 8 KB | -11.8 | -3 dBFS |
+| `caccia/caccia-passo-1.m4a` | Caccia — passo A | PubGame | Nostra (sintesi Game Boy) | 0.1 s | 2 KB | — (vedi picco) | -3.5 dBFS |
+| `caccia/caccia-passo-2.m4a` | Caccia — passo B | PubGame | Nostra (sintesi Game Boy) | 0.1 s | 2 KB | — (vedi picco) | -2.4 dBFS |
+| `caccia/caccia-muro.m4a` | Caccia — colpo sul muro | PubGame | Nostra (sintesi Game Boy) | 0.2 s | 3 KB | — (vedi picco) | -3 dBFS |
+| `caccia/caccia-tesoro-50.m4a` | Caccia — tesoro 50 | PubGame | Nostra (sintesi Game Boy) | 0.3 s | 5 KB | — (vedi picco) | -3.4 dBFS |
+| `caccia/caccia-tesoro-100.m4a` | Caccia — tesoro 100 | PubGame | Nostra (sintesi Game Boy) | 0.4 s | 6 KB | -12.8 | -3.1 dBFS |
+| `caccia/caccia-tesoro-200.m4a` | Caccia — tesoro 200 | PubGame | Nostra (sintesi Game Boy) | 0.9 s | 12 KB | -12.4 | -3 dBFS |
+| `caccia/caccia-x.m4a` | Caccia — X sulla TV | PubGame | Nostra (sintesi Game Boy) | 0.6 s | 9 KB | -13.7 | -3.2 dBFS |
+| `caccia/caccia-via.m4a` | Caccia — 3-2-1 via | PubGame | Nostra (sintesi Game Boy) | 1.0 s | 16 KB | -19.1 | -2.7 dBFS |
+| `caccia/caccia-ultimi10.m4a` | Caccia — ultimi dieci secondi | PubGame | Nostra (sintesi Game Boy) | 0.9 s | 16 KB | -22.7 | -3.1 dBFS |
+| `caccia/caccia-fine.m4a` | Caccia — fine partita | PubGame | Nostra (sintesi Game Boy) | 1.8 s | 23 KB | -17.6 | -2.4 dBFS |
 
 ## Sottofondi (20)
 
@@ -77,7 +90,7 @@ compaiono con licenza «Nostra».
 | `loop/atto-4.m4a` | Sale l’energia — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 878 KB | -23.2 | 0.6% |
 | `loop/atto-5.m4a` | Finale — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 867 KB | -23 | 0.3% |
 | `loop/gioco-casino.m4a` | Groovy Jazz — Francisco Alvear | Francisco Alvear | Mixkit Stock Music Free License | 117.0 s | 1.84 MB | -23 | 1.2% |
-| `loop/gioco-bomba.m4a` | Epical Drums 01 — Grigoriy Nuzhny | Grigoriy Nuzhny | Mixkit Stock Music Free License | 102.9 s | 1.60 MB | -23 | 0.2% |
+| `loop/gioco-bomba.m4a` | Epical Drums 01 — Grigoriy Nuzhny | Grigoriy Nuzhny | Mixkit Stock Music Free License | 102.9 s | 931 KB | -22.9 | 0.4% |
 | `loop/gioco-tennis.m4a` | Sports Rock — Ahjay Stelino | Ahjay Stelino | Mixkit Stock Music Free License | 98.8 s | 1.57 MB | -23 | 0.2% |
 | `loop/gioco-cavallo.m4a` | Comical — Ahjay Stelino | Ahjay Stelino | Mixkit Stock Music Free License | 111.5 s | 1.78 MB | -23 | 0.2% |
 | `loop/lobby.m4a` | Upbeat Jazz — Francisco Alvear | Francisco Alvear | Mixkit Stock Music Free License | 107.2 s | 1.65 MB | -23 | 0.1% |
@@ -89,8 +102,6 @@ compaiono con licenza «Nostra».
 | `loop/gioco-ultima-spiaggia.m4a` | Ultima spiaggia — Tensione — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 866 KB | -23 | 2.1% |
 | `loop/gioco-azzardo.m4a` | Azzardo — Lounge da tavolo — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 834 KB | -23.1 | 0.3% |
 | `loop/gioco-sette-e-mezzo.m4a` | Sette e Mezzo — Jazz lento — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 847 KB | -23 | 1.1% |
-
-> Il file `gioco-sette-e-mezzo.m4a` è il vecchio `gioco-blackjack.m4a` rinominato nel giro B4; il titolo registrato dentro il file porta ancora il nome precedente fino alla prossima resa del loop.
 | `loop/gioco-casino-finale.m4a` | Casino — Finale — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 845 KB | -23 | 0.9% |
 | `loop/biglie.m4a` | Rotolamento delle Biglie | PubGame | Nostra (sintesi renderizzata) | 24.0 s | 381 KB | -23.2 | 2.8% |
 
@@ -140,6 +151,18 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 - `bonus/bonusEntrance-5.m4a` — Casino winning reward: <https://mixkit.co/free-sound-effects/casino/>
 - `attesa/heartbeat.m4a` — Heartbeat medium speed: <https://mixkit.co/free-sound-effects/heartbeat/>
 - `attesa/clock.m4a` — Clock ticker single: <https://mixkit.co/free-sound-effects/clock/>
+- `caccia/caccia-scelta.m4a` — Caccia — blip di selezione: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-conferma.m4a` — Caccia — jingle di conferma: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-passo-1.m4a` — Caccia — passo A: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-passo-2.m4a` — Caccia — passo B: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-muro.m4a` — Caccia — colpo sul muro: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-tesoro-50.m4a` — Caccia — tesoro 50: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-tesoro-100.m4a` — Caccia — tesoro 100: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-tesoro-200.m4a` — Caccia — tesoro 200: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-x.m4a` — Caccia — X sulla TV: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-via.m4a` — Caccia — 3-2-1 via: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-ultimi10.m4a` — Caccia — ultimi dieci secondi: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-fine.m4a` — Caccia — fine partita: <https://github.com/psiep8/pub_game_FE>
 - `loop/atto-1.m4a` — Aperitivo — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/atto-2.m4a` — Si scalda — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/atto-3.m4a` — Notte di sala — PubGame: <https://github.com/psiep8/pub_game_FE>
@@ -163,7 +186,7 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 
 ## Totale
 
-61 file, 22.65 MB. Effetti: bersaglio -16 LUFS con picco ≤ -1 dBTP; sottofondi a -23 LUFS con picco ≤ -1.5 dBTP.
+73 file, 22.06 MB. Effetti: bersaglio -16 LUFS con picco ≤ -1 dBTP; sottofondi a -23 LUFS con picco ≤ -1.5 dBTP.
 
 I suoni sotto 1,2 s sono normalizzati sul picco a −3 dBFS, non sul LUFS:
 sono troppo corti perché la misura integrata abbia senso, quindi in tabella

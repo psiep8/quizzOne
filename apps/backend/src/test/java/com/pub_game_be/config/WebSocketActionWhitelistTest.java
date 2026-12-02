@@ -54,6 +54,7 @@ class WebSocketActionWhitelistTest {
 
         Map<String, Set<String>> ammesse = new LinkedHashMap<>();
         ammesse.put("Telefono -> server", unione(WebSocketConfig.REMOTE_ACTIONS, SOLO_ANSWER, WebSocketConfig.TV_ACTIONS));
+        ammesse.put("Caccia al tesoro", WebSocketConfig.REMOTE_ACTIONS);
         ammesse.put("Prova dei pulsanti", unione(WebSocketConfig.TV_ACTIONS, WebSocketConfig.REMOTE_ACTIONS, NON_INVIATE));
         ammesse.put("Bonus giocati dai telefoni", WebSocketConfig.REMOTE_ACTIONS);
         ammesse.put("TV -> telefoni", unione(WebSocketConfig.TV_ACTIONS, NON_INVIATE));
@@ -84,7 +85,8 @@ class WebSocketActionWhitelistTest {
                 "BUTTON_TEST_PING", "BIGLIE_STATE", "CASINO_STATE", "CAVALLO_STATE",
                 "MUSIC_PHASE", "ADMIN_STATE", "TIME_BUZZER_START");
         assertThat(WebSocketConfig.ADMIN_ACTIONS).contains("ADMIN_SHOW_INTRO", "CHRISTMAS_TOGGLE");
-        assertThat(WebSocketConfig.REMOTE_ACTIONS).contains("BUTTON_TEST_PING", "PLAYER_AVATAR");
+        assertThat(WebSocketConfig.REMOTE_ACTIONS).contains("BUTTON_TEST_PING", "PLAYER_AVATAR",
+                "CACCIA_JOIN", "CACCIA_POS");
         assertThat(WebSocketConfig.TV_ACTIONS).doesNotContain("BASKET_STATE");
     }
 

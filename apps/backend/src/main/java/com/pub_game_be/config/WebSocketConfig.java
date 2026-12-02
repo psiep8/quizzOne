@@ -23,6 +23,7 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -31,12 +32,14 @@ import java.util.regex.Pattern;
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
-    private static final Pattern DESTINATION = Pattern.compile("^/(app|topic)/game/(\\d+)/(status|responses|answer|admin)$");
+    private static final Pattern DESTINATION = Pattern.compile(
+            "^/(app|topic)/game/(\\d+)/(status|responses|answer|admin|caccia)(?:/player/([^/]+))?$");
     // Visibili al test di allineamento con l'enum del frontend (WsAction): una
     // azione pubblicata da un client e assente qui fa chiudere la sessione (1002).
     static final Set<String> REMOTE_ACTIONS = Set.of("JOIN_GAME", "SCREAM", "PLAYER_AVATAR",
             "SELECT_THEME", "BIGLIE_ACTION", "ULTIMA_SPIAGGIA_ACTION", "AZZARDO_ACTION", "CASINO_ACTION",
-            "KARAOKE_ACTION", "SETTE_MEZZO_ACTION", "CAVALLO_ACTION", "TENNIS_BATTLE_ANSWER", "BUTTON_TEST_PING");
+            "KARAOKE_ACTION", "SETTE_MEZZO_ACTION", "CAVALLO_ACTION", "TENNIS_BATTLE_ANSWER",
+            "BUTTON_TEST_PING", "CACCIA_JOIN", "CACCIA_POS");
     static final Set<String> ADMIN_ACTIONS = Set.of("ADMIN_REQUEST_STATE", "ADMIN_CONFIRM_CORRECT",
             "ADMIN_CONFIRM_WRONG", "ADMIN_NEXT_ROUND", "ADMIN_START_ROUND", "ADMIN_NEXT_MANCHE",
             "ADMIN_SHOW_LEADERBOARD", "ADMIN_TOGGLE_PAUSE", "ADMIN_SHOW_DEMO", "ADMIN_HIDE_DEMO",
@@ -100,13 +103,26 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 Matcher match = DESTINATION.matcher(destination == null ? "" : destination);
                 if (!match.matches() || !Long.toString(session.getGameId()).equals(match.group(2)))
                     throw new AccessDeniedException("Destinazione non consentita");
+                String kind = match.group(3);
                 if (SimpMessageType.SUBSCRIBE.equals(type)) {
-                    if (!"topic".equals(match.group(1)) || "answer".equals(match.group(3))
-                            || ("admin".equals(match.group(3)) && !"ADMIN".equals(session.getRole())))
+                    if (!"topic".equals(match.group(1)) || "answer".equals(kind)
+                            || ("admin".equals(kind) && !"ADMIN".equals(session.getRole())))
                         throw new AccessDeniedException("Sottoscrizione non consentita");
+                    if ("caccia".equals(kind) && match.group(4) != null) {
+                        String requested;
+                        try {
+                            requested = URLDecoder.decode(match.group(4), StandardCharsets.UTF_8);
+                        } catch (IllegalArgumentException error) {
+                            throw new AccessDeniedException("Sottoscrizione non consentita");
+                        }
+                        if (!"REMOTE".equals(session.getRole())
+                                || session.getPlayerName() == null
+                                || !session.getPlayerName().equals(requested))
+                            throw new AccessDeniedException("Sottoscrizione non consentita");
+                    }
                     return message;
                 }
-                if (!"app".equals(match.group(1)) || "responses".equals(match.group(3)) || "admin".equals(match.group(3)))
+                if (!"app".equals(match.group(1)) || "responses".equals(kind) || "admin".equals(kind))
                     throw new AccessDeniedException("Pubblicazione non consentita");
                 byte[] bytes = (byte[]) message.getPayload();
                 if (bytes.length > 256_000) throw new AccessDeniedException("Messaggio troppo grande");
@@ -116,7 +132,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 if ("REMOTE".equals(session.getRole())) {
                     if (!session.getPlayerName().equals(payload.optString("playerName", "")))
                         throw new AccessDeniedException("Squadra diversa dalla sessione");
-                    if ("status".equals(match.group(3)) && !REMOTE_ACTIONS.contains(payload.optString("action")))
+                    String action = payload.optString("action");
+                    if (("status".equals(kind) || "caccia".equals(kind))
+                            && !REMOTE_ACTIONS.contains(action))
                         throw new AccessDeniedException("Azione non consentita");
                 } else {
                     String action = payload.optString("action");

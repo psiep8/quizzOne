@@ -15,5 +15,5 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './credits.component.css',
 })
 export class Credits {
-  readonly updated = '28 novembre 2026';
+  readonly updated = '2 dicembre 2026';
 }

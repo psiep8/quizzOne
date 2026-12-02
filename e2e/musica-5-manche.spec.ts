@@ -40,6 +40,18 @@ async function createGame(tvToken: string): Promise<number> {
   return id;
 }
 
+/**
+ * La barra sticky «PROSSIMA MANCHE» copre il fondo del pannello di regia:
+ * un click forzato al centro del verdetto finirebbe sulla barra, che apre la
+ * manca successiva senza mandare la conferma. Si porta il pulsante al centro
+ * dello schermo, dove nessun altro elemento lo copre.
+ */
+async function confirmCorrect(admin: Page): Promise<void> {
+  const button = admin.locator('.decision-btn.btn-correct');
+  await button.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'auto' }));
+  await button.click({ force: true });
+}
+
 /** Intro e "APRI LOBBY": la TV non mostra il codice finché la lobby non è aperta. */
 async function openLobby(page: Page): Promise<void> {
   const intro = page.locator('.intro-screen');
@@ -210,7 +222,7 @@ test.describe('Musica: cinque manche in un round', () => {
         await expect(admin.locator('.buzzed-player-name')).toContainText('MUS-1', { timeout: 20_000 });
 
         // Le pagine animate non diventano mai "stabili": il verdetto va forzato.
-        await admin.locator('.decision-btn.btn-correct').click({ force: true });
+        await confirmCorrect(admin);
 
         // Risposta giusta: reveal con titolo e artista del brano, non un segnaposto.
         const title = tv.locator('.song-reveal .reveal-title');

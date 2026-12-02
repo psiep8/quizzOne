@@ -1,0 +1,31 @@
+{
+  "cell": [
+    24,
+    32
+  ],
+  "columns": [
+    "fermo",
+    "passo-a",
+    "passo-b",
+    "passo-c",
+    "passo-d"
+  ],
+  "rows": [
+    "giu",
+    "su",
+    "sinistra",
+    "destra"
+  ],
+  "feet_px": 30,
+  "files": "<tema>-<genere>.png",
+  "temi": [
+    "sunset-pop",
+    "premium-gold",
+    "editorial-acid",
+    "neon-cyberpunk",
+    "kpop-aesthetic",
+    "arctic-noir",
+    "deep-ocean",
+    "desert-heritage"
+  ]
+}

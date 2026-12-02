@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 public class SessionAuthenticationFilter extends OncePerRequestFilter {
     private static final Pattern GAME_PATH = Pattern.compile("^/games/(\\d+)(?:/(.*))?$");
     private static final Set<String> PLAYER_GET = Set.of("sync", "arena-question", "bomba/state",
-            "speed-rush/task", "basket/state", "button-test/me", "quiz/answers");
+            "speed-rush/task", "basket/state", "button-test/me", "quiz/answers", "caccia/state");
     /**
      * Letture che servono anche alla regia non ancora abbinata: la diagnostica
      * arriva senza eventi (il controller toglie i payload con le soluzioni),
@@ -32,9 +32,12 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
      * sincronizzarsi (il controller toglie le soluzioni) e tenere viva la
      * sessione; ogni altra rotta — codici, round, reset, checkpoint — è chiusa.
      */
-    private static final Set<String> SCREEN_GET = Set.of("sync", "diagnostics", "pairing-code");
+    private static final Set<String> SCREEN_GET = Set.of("sync", "diagnostics", "pairing-code", "caccia/state");
     private static final Set<String> SCREEN_POST = Set.of("session/heartbeat", "session/disconnect",
-            "pairing-code");
+            "pairing-code",
+            // La TV della caccia chiude il tesoro e salva la classifica, ma non
+            // può avviare, fermare o riaprire il round: quello resta alla regia.
+            "caccia/scoreboard");
     /**
      * Il rinnovo della sessione deve arrivare al controller anche con un token
      * scaduto: lì diventa un 410 "ri-registra", non un 401 che il client non
@@ -104,9 +107,10 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return;
             }
-            if ("GET".equals(method) && ("arena-question".equals(endpoint) || "bomba/state".equals(endpoint))) {
+            if ("GET".equals(method) && ("arena-question".equals(endpoint) || "bomba/state".equals(endpoint)
+                    || "caccia/state".equals(endpoint))) {
                 String player = request.getParameter("arena-question".equals(endpoint) ? "playerId" : "player");
-                if (!session.getPlayerName().equals(player)) {
+                if (session.getPlayerName() == null || !session.getPlayerName().equals(player)) {
                     response.sendError(HttpServletResponse.SC_FORBIDDEN);
                     return;
                 }

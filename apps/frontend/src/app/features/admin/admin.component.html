@@ -1,4 +1,6 @@
 <div class="admin-container">
+
+  <div class="admin-scroll">
   
   <div class="header admin-header">
     <div class="admin-badge">
@@ -23,6 +25,8 @@
       </button>
     </div>
   </div>
+
+  <app-caccia-admin-panel />
 
   @if (pairingNeeded()) {
     <div class="flow-panel pairing-panel" role="status">
@@ -497,6 +501,8 @@
         <span class="value">{{ buzzedPlayer() }}</span>
       </div>
     }
+  </div>
+
   </div>
 
   <div class="primary-bar" role="group" aria-label="Azione principale">

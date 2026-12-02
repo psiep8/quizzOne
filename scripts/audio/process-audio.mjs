@@ -32,6 +32,8 @@ import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+/** La versione della doc vive in testa: si legge dal pacchetto, non a mano. */
+const VERSIONE = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 const AUDIO_ROOT = join(ROOT, 'apps/frontend/public/assets/audio');
 const MANIFEST = join(ROOT, 'docs/MANIFESTO-AUDIO.md');
 const CREDITS_PATH = join(ROOT, 'docs/CREDITI-AUDIO.md');
@@ -93,7 +95,7 @@ function readManifest() {
   for (const line of lines) {
     if (!line.startsWith('|')) continue;
     const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
-    const pathCell = cells.find((cell) => /^`(interface|gioco|casino|sala|bonus|attesa|loop)\/[^`]+\.m4a`$/.test(cell));
+    const pathCell = cells.find((cell) => /^`(interface|gioco|casino|sala|bonus|attesa|caccia|loop)\/[^`]+\.m4a`$/.test(cell));
     if (!pathCell) continue;
     const path = pathCell.replace(/`/g, '');
     const [folder, filename] = path.split('/');
@@ -132,7 +134,7 @@ function readManifest() {
 
   const effects = entries.filter((entry) => !entry.isLoop);
   const loops = entries.filter((entry) => entry.isLoop);
-  if (effects.length !== 41) fail(`Il manifesto elenca ${effects.length} effetti, attesi 41.`);
+  if (effects.length !== 54) fail(`Il manifesto elenca ${effects.length} effetti, attesi 54.`);
   if (loops.length !== 20) fail(`Il manifesto elenca ${loops.length} loop, attesi 20.`);
   const duplicates = entries.filter((entry, index) => entries.findIndex((other) => other.path === entry.path) !== index);
   if (duplicates.length > 0) fail(`File ripetuti nel manifesto: ${duplicates.map((entry) => entry.path).join(', ')}`);
@@ -164,7 +166,7 @@ function readFonti(manifestPaths) {
     }
     const [rawPath, title, author, url, licence] = parts;
     const path = rawPath.replace(/^\.\//, '').replace(/\\/g, '/');
-    if (!/^(interface|gioco|casino|sala|bonus|attesa|loop)\/[^/]+\.m4a$/.test(path)) {
+    if (!/^(interface|gioco|casino|sala|bonus|attesa|caccia|loop)\/[^/]+\.m4a$/.test(path)) {
       result.errors.push(`FONTI.txt riga ${number}: percorso non valido "${rawPath}".`);
       return;
     }
@@ -196,12 +198,10 @@ function findTool(name) {
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
   }
-  const which = spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf8' });
-  if (which.status === 0 && which.stdout.trim()) return which.stdout.trim();
-  fail(
-    `ffmpeg non trovato. Serve il build statico locale: scarica ffmpeg e ffprobe in .tools/ffmpeg/ ` +
-      `(niente sudo), oppure indica FFMPEG_PATH/FFPROBE_PATH.`,
-  );
+  // Il PATH lo risolve il sistema. Un percorso MSYS (`/c/...`) restituito da
+  // `sh` su Windows non è eseguibile da Node, quindi qui si torna al nome
+  // nudo: `spawnSync` lo cerca nel PATH come farebbe un terminale.
+  return name;
 }
 
 const FFMPEG = findTool('ffmpeg');
@@ -639,20 +639,23 @@ function writeCredits(entries) {
     licences.set(row.meta.licence, (licences.get(row.meta.licence) ?? 0) + 1);
   }
 
+  const cacciaCount = rows.filter((row) => row.entry.folder === 'caccia').length;
   const lines = [
     '# Crediti audio',
     '',
-    'Generato da `node scripts/audio/process-audio.mjs --credits` il ' + new Date().toISOString().slice(0, 10) + '.',
+    `> **Versione di gioco ${VERSIONE} — ${new Date().toISOString().slice(0, 10)}.**`,
+    '',
+    'Generato da `node scripts/audio/process-audio.mjs --credits`.',
     'Non si modifica a mano: i dati vengono da `apps/frontend/public/assets/audio/FONTI.txt`',
     'e le misure dai file elaborati (ffmpeg, EBU R128).',
     '',
     'Quasi tutti i suoni sono registrazioni scelte da librerie con licenza',
     'compatibile con un\'app pubblica. Fanno eccezione gli effetti marcati',
     '«Nostra» (gong del via, bong del countdown, transizione, gettoni,',
-    'racchetta, scoppio e miccia della bomba, quattro urti delle Biglie) e i',
-    'tredici sottofondi resi da `scripts/audio/generate-loops.mjs`: sono la',
-    'nostra sintesi renderizzata in file con la stessa pipeline, quindi',
-    'compaiono con licenza «Nostra».',
+    'racchetta, scoppio e miccia della bomba, quattro urti delle Biglie e i',
+    `${cacciaCount} suoni Game Boy della caccia) e i tredici sottofondi resi da`,
+    '`scripts/audio/generate-loops.mjs`: sono la nostra sintesi renderizzata in',
+    'file con la stessa pipeline, quindi compaiono con licenza «Nostra».',
     '',
     '## Licenze usate',
     '',

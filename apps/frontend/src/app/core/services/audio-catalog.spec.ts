@@ -6,6 +6,7 @@ import {
   AUDIO_EVENT_ORDER,
   type AudioEventId,
 } from './audio-catalog';
+import { AUDIO_FILES } from './audio-files';
 import { AudioService } from './audio.service';
 
 const ids = Object.keys(AUDIO_EVENTS) as AudioEventId[];
@@ -89,6 +90,27 @@ describe('AudioService — eventi del catalogo', () => {
     audio.stopAll();
     audio.stopAmbient();
     expect(audio.isEnabled()).toBe(true);
+  });
+
+  it('la caccia ha i suoi suoni, con le varianti del catalogo', () => {
+    const caccia = [
+      'cacciaScelta',
+      'cacciaConferma',
+      'cacciaPasso',
+      'cacciaMuro',
+      'cacciaCaldo',
+      'cacciaTesoro',
+      'cacciaX',
+      'cacciaVia',
+      'cacciaUltimi10',
+      'cacciaFine',
+    ] as const;
+    for (const id of caccia) {
+      expect(AUDIO_FILES[id]?.length ?? 0, id).toBe(AUDIO_EVENTS[id].variants);
+    }
+    expect(AUDIO_EVENTS.cacciaPasso.minIntervalMs, 'un passo non è una raffica')
+      .toBeGreaterThanOrEqual(200);
+    expect(AUDIO_EVENTS.cacciaFine.volume, 'la fine si sente').toBeGreaterThanOrEqual(0.8);
   });
 
   it('tiene sotto il pieno i suoni ripetuti e i loop continui', () => {

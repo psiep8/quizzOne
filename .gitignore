@@ -88,3 +88,18 @@ tmp-audio-test/
 # Report Playwright: si salvano per la diagnosi di una corsa, non sono codice.
 playwright-report/
 test-results/
+
+# Caccia al tesoro: dati OSM grezzi e scena restano locali. I fogli
+# personaggio sono piccoli, deterministici e servono alla build anche da un
+# clone pulito: questi entrano nel repo.
+.cache/
+apps/frontend/public/assets/treasure-hunt/*
+!apps/frontend/public/assets/treasure-hunt/*/
+apps/frontend/public/assets/treasure-hunt/*/*
+!apps/frontend/public/assets/treasure-hunt/*/personaggi/
+*.osm
+# L'estratto che rigenera Palata identica da un clone pulito: è l'input della
+# mappa, quindi è l'unico *.osm versionato (gli asset generati restano fuori).
+!data/caccia/palata/palata.osm
+# La fixture inventata di El Rancho non è un estratto OSM reale: è codice di test
+# e vive in .xml, fuori dal modello *.osm qui sopra.

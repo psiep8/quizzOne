@@ -1,0 +1,144 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { vi } from 'vitest';
+
+import { CacciaPlayComponent } from './caccia-play.component';
+import { CacciaApiService } from '../../../core/services/caccia-api.service';
+import { CacciaAudioCues } from '../../../core/services/caccia-audio-cues';
+import { ReliabilityService } from '../../../core/services/reliability.service';
+import { WebSocketService } from '../../../core/websocket/web-socket.service';
+
+describe('CacciaPlayComponent — vista privata', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [CacciaPlayComponent],
+      providers: [
+        { provide: CacciaApiService, useValue: {} },
+        { provide: CacciaAudioCues, useValue: { handle: vi.fn() } },
+        { provide: ReliabilityService, useValue: {} },
+        { provide: WebSocketService, useValue: {} },
+        { provide: Router, useValue: { navigateByUrl: vi.fn() } },
+      ],
+    });
+  });
+
+  it('prende punti e tesori dal server, non dal movimento locale', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+
+    component.applica({
+      gameId: 1,
+      type: 'CACCIA',
+      action: 'CACCIA_POSITION',
+      phase: 'PLAY',
+      secondsLeft: 100,
+      theme: 'sunset-pop',
+      character: 'donna',
+      points: 150,
+      treasures: 2,
+      x: 50,
+      y: 50,
+      direction: 'destra',
+      corrected: false,
+    });
+
+    expect(component.punti()).toBe(150);
+    expect(component.tesori()).toBe(2);
+    expect(component.fase()).toBe('PLAY');
+    expect(component.secondi()).toBe(100);
+    expect(component.tema()).toBe('sunset-pop');
+    expect(component.personaggio()).toBe('donna');
+  });
+
+  it('prima dell’AVVIA mostra l’attesa, non una partita finita; la LOBBY porta il tempo', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+
+    component.applica({
+      gameId: 1, type: 'CACCIA', action: 'CACCIA_STATE', phase: 'FINE', active: false,
+      players: [], found: [], remaining: 0, secondsLeft: 0,
+    });
+    expect(component.fase()).toBe('LOBBY');
+    expect(component.inAttesa()).toBe(true);
+
+    component.applica({
+      gameId: 1, type: 'CACCIA', action: 'CACCIA_EVENT', kind: 'PHASE',
+      phase: 'LOBBY', secondsLeft: 180, durationSeconds: 180, theme: 'neon-cyberpunk',
+    });
+    expect(component.inAttesa()).toBe(false);
+    expect(component.secondi()).toBe(180);
+    expect(component.tema()).toBe('neon-cyberpunk');
+  });
+
+  it('il caldo/freddo del server diventa una banda e un bip', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+    const audio = TestBed.inject(CacciaAudioCues) as any;
+
+    component.applica({
+      gameId: 1,
+      type: 'CACCIA',
+      action: 'CACCIA_POSITION',
+      phase: 'PLAY',
+      secondsLeft: 100,
+      points: 0,
+      treasures: 0,
+      x: 50,
+      y: 50,
+      direction: 'giu',
+      corrected: false,
+      hint: { hotCold: 'hot', compass: 'E' },
+    });
+
+    expect(component.caldoFreddo()).toBe('hot');
+    expect(component.caldoLabel()).toBe('CALDO');
+    expect(component.bussola()).toBe('E');
+    expect(audio.handle).toHaveBeenCalledWith({ sound: 'cacciaCaldo' });
+  });
+
+  it('la bussola mostra gli otto settori del server', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+
+    component.applica({
+      gameId: 1,
+      type: 'CACCIA',
+      action: 'CACCIA_POSITION',
+      phase: 'PLAY',
+      secondsLeft: 100,
+      points: 0,
+      treasures: 0,
+      x: 50,
+      y: 50,
+      direction: 'giu',
+      corrected: false,
+      hint: { hotCold: 'cold', compass: 'NO' },
+    });
+
+    expect(component.bussola()).toBe('NO');
+    expect(component.bussolaGradi()).toBe(315);
+  });
+
+  it('una correzione del server sposta il corpo, non aggiunge punti', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+
+    component.applica({
+      gameId: 1,
+      type: 'CACCIA',
+      action: 'CACCIA_POSITION',
+      phase: 'PLAY',
+      secondsLeft: 100,
+      points: 150,
+      treasures: 2,
+      x: 52.5,
+      y: 49.5,
+      direction: 'sinistra',
+      corrected: true,
+      reason: 'wall',
+    });
+
+    expect(component.punti()).toBe(150);
+    expect(component.tesori()).toBe(2);
+  });
+});
