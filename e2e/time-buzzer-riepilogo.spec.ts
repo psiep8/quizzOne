@@ -96,10 +96,13 @@ test.describe('N-28: riepilogo di manche del Time Buzzer', () => {
       }
 
       if (count === 20) {
-        await page.waitForTimeout(3_200);
-        await expect(page.locator('app-time-buzzer .tb-pager')).toContainText('2 / 3');
-        await page.waitForTimeout(3_200);
-        await expect(page.locator('app-time-buzzer .tb-pager')).toContainText('3 / 3');
+        // La pagina gira ogni 3 s: si aspetta il testo, non un tempo fisso.
+        // Sotto carico il tick può arrivare tardi; il timeout della 2 / 3
+        // resta sotto i 6 s della pagina dopo, così non la si salta.
+        await expect(page.locator('app-time-buzzer .tb-pager'))
+          .toContainText('2 / 3', { timeout: 5_000 });
+        await expect(page.locator('app-time-buzzer .tb-pager'))
+          .toContainText('3 / 3', { timeout: 8_000 });
         await expect(page.locator('app-time-buzzer .tb-pager')).toContainText('IL MIGLIORE');
         await expect(page.locator('app-time-buzzer .tb-row .tb-name').last())
           .toHaveText('SQUADRA 20');
