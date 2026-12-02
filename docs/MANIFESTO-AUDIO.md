@@ -131,7 +131,7 @@ apps/frontend/public/assets/audio/
 ├── sala/              # applausi, rullo, fanfara, podio
 ├── bonus/             # i cinque ingressi bonus
 ├── attesa/            # battito, ticchettio (loop brevi)
-├── caccia/            # i dodici suoni Game Boy della caccia al tesoro
+├── caccia/            # i tredici suoni Game Boy della caccia al tesoro
 └── loop/              # i venti sottofondi (5 atti + 14 giochi + rotolamento)
 ```
 
@@ -320,10 +320,10 @@ lettura dei file che ci sono, non un secondo elenco di desideri.
 
 ## Conto dei file
 
-- 53 effetti (43 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
+- 54 effetti (44 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
   `bonusEntrance` ×5, `cacciaPasso` ×2, `cacciaTesoro` ×3)
 - 20 loop: 5 basi d'atto, 14 giochi e bonus, il rotolamento delle Biglie
-- **73 file** previsti, tutti in casa. I venti loop pesano **21,00 MB** sui
+- **74 file** previsti, tutti in casa. I venti loop pesano **21,00 MB** sui
   22 MB del tetto; l'atto più carico (il 4) sta a 5,86 MB sui 6. Sette loop sono
   registrazioni scelte da librerie, tredici sono resi in casa da
   `scripts/audio/generate-loops.mjs` e nei crediti compaiono come «Nostra

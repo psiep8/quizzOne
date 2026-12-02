@@ -2,7 +2,7 @@
 
 > Versione di gioco 3.2.0 — 2 dicembre 2026.
 
-La C-2 porta i suoni della caccia: dodici file `.m4a` in stile Game Boy, il
+La C-2 porta i suoni della caccia: tredici file `.m4a` in stile Game Boy, il
 catalogo degli eventi e i metodi di `AudioService`; la C-5 aggiunge
 `caccia-caldo` per l'aiuto a caldo/freddo. I suoni sono la nostra
 sintesi renderizzata (`scripts/audio/render-caccia.mjs`), non campioni di
@@ -13,7 +13,7 @@ libreria: in `FONTI.txt` e nei crediti risultano «Nostra».
 ## Come rigenerarli
 
 ```bash
-npm run audio:caccia                               # i dodici wav in _src/caccia
+npm run audio:caccia                               # i tredici wav in _src/caccia
 node scripts/audio/process-audio.mjs                # normalizza e codifica in m4a
 node scripts/audio/process-audio.mjs --credits      # rigenera i crediti
 ```
@@ -22,7 +22,7 @@ node scripts/audio/process-audio.mjs --credits      # rigenera i crediti
 grezzo finisce in `apps/frontend/public/assets/audio/_src/caccia/` (ignorata da
 Git), il `.m4a` in `caccia/` (versionato) e la riga in `FONTI.txt`.
 
-## I dodici suoni
+## I tredici suoni
 
 Quattro voci come il Game Boy: due onde a impulso (12,5%, 25%, 50% di duty), un
 canale triangolare per il corpo basso e un canale di rumore per i colpi. Il seme
@@ -35,6 +35,7 @@ del rumore è fisso, quindi due render danno lo stesso file.
 | `cacciaPasso` 1 | `caccia/caccia-passo-1.m4a` | telefono | 0,12 s | passo, variante A | −3,6 dBFS |
 | `cacciaPasso` 2 | `caccia/caccia-passo-2.m4a` | telefono | 0,12 s | passo, variante B | −3,4 dBFS |
 | `cacciaMuro` | `caccia/caccia-muro.m4a` | telefono | 0,25 s | colpo leggero contro il muro | −3,1 dBFS |
+| `cacciaCaldo` | `caccia/caccia-caldo.m4a` | telefono | 0,15 s | bip del caldo/freddo, più fitto se vicino | −2,1 dBFS |
 | `cacciaTesoro` 50 | `caccia/caccia-tesoro-50.m4a` | entrambi | 0,8 s | arpeggio della taglia da 50 | −3,6 dBFS |
 | `cacciaTesoro` 100 | `caccia/caccia-tesoro-100.m4a` | entrambi | 0,9 s | arpeggio della taglia da 100 | −3,2 dBFS |
 | `cacciaTesoro` 200 | `caccia/caccia-tesoro-200.m4a` | entrambi | 1,2 s | arpeggio della taglia da 200, con basso | −3,2 dBFS |

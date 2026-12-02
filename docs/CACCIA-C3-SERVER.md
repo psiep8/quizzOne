@@ -253,4 +253,5 @@ Copertura:
   C-4;
 - consumo dei cue nella UI TV/telefono: C-4 (i cue sono già nel contratto);
 - scrittura della classifica generale e ritorno alla route: C-4;
-- caldo/freddo, bussola, cronaca: C-5.
+- caldo/freddo, bussola, cronaca, venti squadre, crediti e manuale: C-5,
+  in [CACCIA-C5-RIFINITURE.md](CACCIA-C5-RIFINITURE.md).
