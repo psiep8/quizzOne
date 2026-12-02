@@ -59,6 +59,7 @@ export const PLAYER_DOCS = new Set([
   'docs/TEMPI-SERATA.md',
   'docs/PUNTEGGI-MASSIMI-MINIMI.md',
   'docs/BONUS-CANTA-LA-CANZONE.md',
+  'docs/CACCIA-C5-RIFINITURE.md',
 ]);
 
 /** I link relativi di un markdown, con la riga per poterli indicare. */
@@ -161,12 +162,12 @@ export const DOC_GUARDS = [
   },
   {
     path: 'docs/AVVIO-SERATA-ADMIN.md',
-    required: ['PUBGAME_TAG=3.2.0'],
-    forbidden: ['3.1.1'],
+    required: ['PUBGAME_TAG=3.3.0'],
+    forbidden: ['3.2.0', '3.1.1'],
   },
   {
     path: 'docs/DEPLOYMENT.md',
-    required: ['v3.2.0', 'pub_game_BE-3.2.0.jar'],
+    required: ['v3.3.0', 'pub_game_BE-3.3.0.jar'],
     forbidden: ['3.1.1'],
   },
   {

@@ -1,6 +1,6 @@
 # quizzOne — Avvio della serata a casa (guida per l'admin)
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 > Per te, che ospiti la serata con gli amici. Una pagina: cosa serve, cosa fare in
 > ordine, come far entrare i telefoni e cosa controllare prima che arrivino.
@@ -53,7 +53,7 @@ Scegli una strada.
 docker compose -f deploy/docker-compose.test.yml --env-file deploy/.env up -d --build
 ```
 
-Per fissare la versione 3.2.0 aggiungi `PUBGAME_TAG=3.2.0` prima del comando.
+Per fissare la versione 3.3.0 aggiungi `PUBGAME_TAG=3.3.0` prima del comando.
 Aggiornamenti sbagliati si annullano cambiando tag.
 
 **Npm:**

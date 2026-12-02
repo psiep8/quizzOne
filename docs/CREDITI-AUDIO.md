@@ -1,6 +1,6 @@
 # Crediti audio
 
-> **Versione di gioco 3.2.0 — 2026-12-01.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 Generato da `node scripts/audio/process-audio.mjs --credits`.
 Non si modifica a mano: i dati vengono da `apps/frontend/public/assets/audio/FONTI.txt`

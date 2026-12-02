@@ -1,6 +1,6 @@
 # Domande e regole da revisionare
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 Qui finisce tutto ciò che l'audit automatico non può decidere: fatti dubbi,
 domande con due risposte difendibili, distrattori che possono ingannare più del

@@ -1,6 +1,6 @@
 # Rinomina tecnica — il piano, non l'esecuzione
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 Il nome del prodotto è **quizzOne**. I documenti lo dicono, ma gli
 identificatori tecnici portano ancora il nome vecchio: `pubgame`, `pub_game`,

@@ -1,6 +1,71 @@
+## Giro del 2 dicembre 2026 — igiene, killer point, il controllo della Caccia
+
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.** Nessun tag creato. Stato
+> completo in [STATUS-2026-12-02.md](STATUS-2026-12-02.md).
+
+### T-4 il killer point non chiudeva il game — **Risolto**
+
+**Stato attuale.** `nextPoint` in
+`apps/frontend/src/app/features/games/tennis-battle/tennis-battle.mode.ts`
+(righe ~198–227): raggiunto il 40-40, il ramo finale restituiva
+`{ scorerScore: 40, loserScore: 40, killerPoint: true }`. Il primo punto dopo il
+pareggio veniva speso ad **armare** il killer point, quindi il game si chiudeva
+solo con un secondo punto. Il test «sul 40-40 si va dritti al killer point»
+asseriva proprio quel comportamento (`campo.a.score` 40 e `killerPoint` true
+dopo il primo punto).
+
+**Cosa cambia.** Il 40 che pareggia l'avversario arma subito il killer point
+(`killerPoint: up === 40 && loser.score === 40`) e da 40 in su il punto chiude
+sempre il game: il ramo «40 pari → ancora 40-40» non esiste più, nemmeno per un
+checkpoint vecchio con 40-40 e flag spento. Manuale (`manual-content.ts`) e demo
+(`demo-scripts.ts`) dicono «un solo punto decide il game».
+
+**Test.** `tennis-battle.mode.spec.ts`: il test riscritto («sul 40-40 decide UN
+solo punto») più la tabella completa delle transizioni (0→15→30→40, 40-30 che
+chiude, 30-40 che arma, pareggio dai due lati, killer point dai due lati,
+checkpoint legacy, secondo game che chiude la partita). **15/15 verdi**.
+
+### E il lock in CRLF faceva rosso `test:sim` — **Risolto**
+
+**Stato attuale.** `npm run test:sim` usciva **1** su
+`scripts/checks/versione.test.mjs` con `package-lock.json: non porta 3.2.0`,
+mentre il lock dichiarava 3.2.0 in tutti e tre i punti (radice, workspace `""`,
+`apps/frontend`). Il file è versionato in **CRLF** (268 189 byte) e
+`applyVersion` lo riserializzava in **LF** (260 430 byte): il confronto
+carattere per carattere falliva per 7 759 byte di soli fine riga.
+
+**Cosa cambia.** `scripts/versione.mjs` conserva il fine riga del file
+(`text.includes('\r\n') ? '\r\n' : '\n'`), quindi `--check` confronta lo stesso
+testo che riscriverebbe. Nessun altro target è toccato: le loro sostituzioni
+sono su singole righe e non riserializzano il file.
+
+**Test.** Nuovo caso «il lock con i fine riga di Windows resta identico quando la
+versione è giusta» (identità a versione pari, CRLF conservato e versione scritta
+a 3.3.0). `npm run test:sim` **66 passati, 1 saltato, 0 falliti**, uscita **0**;
+`node scripts/versione.mjs --check` → `ok: 3.3.0 in 11 file`.
+
+### §C1 i nove controlli della Caccia — **riportati, cinque punti aperti**
+
+**Stato attuale.** La C-0…C-5 sono in `main` (`0e4ec105`), ma il v7 chiede di non
+fidarsi del «fatto». Controllo su codice e test: **5 sì** (2, 3, 6, 8, 9),
+**3 parziali** (1 punti accesi di default in regia; 5 manca
+`screen.orientation.lock`; 7 nessun ritorno automatico e telefoni aperti a mano),
+**1 non misurato** (4: budget frame della TV con 20 omini). Il telefono ha i
+numeri veri (media 0,08 ms, massimo 1,70 ms, 0 frame oltre 20 ms su 3 599).
+
+**Cosa cambia.** Nulla nel codice: questo giro è una fotografia con le prove, e
+le cinque lacune restano aperte finché non le decidi o non le misuriamo. La
+pagina della Caccia entra nei documenti controllati da `check:docs`.
+
+**Test.** Frontend caccia **30/30** in 5 file (`caccia-tv`, `caccia-play`,
+`caccia-engine`, `caccia-map`, `caccia-personaggi`); backend: i test citati nella
+tabella della §C1 di [STATUS-2026-12-02.md](STATUS-2026-12-02.md).
+`npm run caccia:test` non gira su questa macchina (manca `shapely`), quindi i test
+Python del generatore **non** sono stati eseguiti.
+
 ### M-02 la regola del banco — **Rifatto: il banco gioca dopo**
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 **Causa trovata (doppia).** La prima: `BANCO_SOGLIA = 7.25` faceva pescare il
 banco **sul 7** e lo gonfiava fino al 79,6% di sballi. La seconda, più grave e

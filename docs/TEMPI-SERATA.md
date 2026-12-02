@@ -1,6 +1,6 @@
 # Tempi della serata
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 Quanto dura la serata, ricavato dai tempi dichiarati dai giochi. Qui c'è solo il
 **tempo di gioco dei quaranta round**: intro, classifiche rapide e dettagliate,

@@ -1,6 +1,6 @@
 # Licenze — musica, karaoke e contenuti multimediali
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 > **Stato:** bozza di lavoro, 28 novembre 2026.
 > **Non è un parere legale.** È una raccolta di informazioni generali sul diritto

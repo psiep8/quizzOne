@@ -1,6 +1,6 @@
 # Sottofondi — i venti loop, uno per uno
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 Punto **§4.7** della specifica audio: la lettura del catalogo dei sottofondi per
 chi prova la sala. Il manifesto (`docs/MANIFESTO-AUDIO.md`) dice **cosa deve

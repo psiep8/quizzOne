@@ -1,6 +1,6 @@
 # Punteggi per round — massimo e minimo con N = 6 e N = 10
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 Tabella costruita dalle costanti reali, non da stime: `shared/models/scoring-rules.ts`,
 `shared/models/rank-points.ts`, i motori in `features/games/*`, e il server dove il

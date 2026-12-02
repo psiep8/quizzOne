@@ -1,6 +1,6 @@
 # Audit delle banche domande
 
-> **Versione di gioco 3.2.0 — 30 novembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 Generato da `node scripts/audit-banche.mjs --write`. Non modifica le banche:
 elenca ciò che va corretto a mano e i buchi di copertura.

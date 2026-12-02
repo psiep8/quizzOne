@@ -1,6 +1,6 @@
 # quizzOne — SPEC «Caccia al tesoro» su `main` · v1 · 01/12/2026
 
-> **Versione di gioco 3.2.0 — 1 dicembre 2026.**
+> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
 Riferimento: branch `feature/treasure-hunt-godot` fino a `c7d7f1d` (30/11 20:03) e `main` a `b1df2d4f` (01/12 15:52, VERSION 3.2.0).
 Obiettivo: portare il gioco su `main` **come gioco a sé stante, con le sue route**, lanciabile da **admin** in modalità **PROVA**, **fuori dalla scaletta dei 40 round e dei 5 bonus**, finché non convince. Paese **dinamico**: la mappa si genera per qualunque paese scelto da me (oggi Palata, CB).
