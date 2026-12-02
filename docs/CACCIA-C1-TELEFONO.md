@@ -120,8 +120,7 @@ con la D10.
 ## Come rifare i controlli
 
 ```
-npm run caccia:genera -- "Palata, Campobasso" --slug palata \
-  --centro 14.786956,41.888288 --raggio 720 --osm <estratto.osm> --no-screens
+npm run caccia:palata
 npm run caccia:personaggi
 npm run caccia:test
 cd apps/frontend && npx ng test --include "src/app/features/caccia/prova/*.spec.ts" --watch=false

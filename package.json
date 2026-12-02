@@ -20,6 +20,7 @@
     "build:prod": "node scripts/checks/caccia-personaggi.mjs && npm run build:prod --workspace pubgame-fe",
     "build:backend": "node scripts/mvn.mjs -DskipTests package",
     "caccia:genera": "node scripts/caccia/genera.mjs",
+    "caccia:palata": "node scripts/caccia/palata.mjs",
     "caccia:personaggi": "node scripts/caccia/personaggi.mjs",
     "caccia:misura": "node scripts/caccia/misura-telefono.mjs",
     "audio:caccia": "node scripts/audio/render-caccia.mjs",

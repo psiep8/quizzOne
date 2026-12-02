@@ -98,5 +98,8 @@ apps/frontend/public/assets/treasure-hunt/*
 apps/frontend/public/assets/treasure-hunt/*/*
 !apps/frontend/public/assets/treasure-hunt/*/personaggi/
 *.osm
+# L'estratto che rigenera Palata identica da un clone pulito: è l'input della
+# mappa, quindi è l'unico *.osm versionato (gli asset generati restano fuori).
+!data/caccia/palata/palata.osm
 # La fixture inventata di El Rancho non è un estratto OSM reale: è codice di test
 # e vive in .xml, fuori dal modello *.osm qui sopra.

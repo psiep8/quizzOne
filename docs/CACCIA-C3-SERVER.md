@@ -26,7 +26,8 @@ payload della caccia.
 
 ## Mappa e maschera
 
-Il server carica gli asset generati da `npm run caccia:genera`:
+Il server carica gli asset generati da `npm run caccia:palata` (Palata, dagli
+input versionati) o da `npm run caccia:genera` per un altro paese:
 
 ```
 apps/frontend/public/assets/treasure-hunt/<slug>/
