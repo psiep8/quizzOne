@@ -13,7 +13,10 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
     trace: 'retain-on-failure',
-    video: 'retain-on-failure',
+    // La macchina E2E ha il disco quasi pieno: i video delle 55 prove si
+    // accumulano e le scritture falliscono con ENOSPC, che Playwright riporta
+    // come "browser closed". Il trace resta per i fallimenti.
+    video: 'off',
   },
   webServer: [
     {

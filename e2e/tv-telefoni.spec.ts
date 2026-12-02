@@ -1,18 +1,24 @@
-import { devices, expect, test, type Browser, type Page } from 'playwright/test';
+import { chromium, devices, expect, test as base, type Browser, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+
+/**
+ * Un browser per test, non uno condiviso dal worker. Il file apre e chiude
+ * quattro contesti per prova: se un browser resta appeso o muore, il test dopo
+ * non deve ereditarlo (era il `beforeAll` a fallire con "browser closed"
+ * anche senza usarlo).
+ */
+const test = base.extend<{ freshBrowser: Browser }>({
+  freshBrowser: async ({}, use) => {
+    const browser = await chromium.launch();
+    await use(browser);
+    await browser.close();
+  },
+});
 
 // Stessa porta del webServer: E2E_BACKEND_PORT sposta entrambi.
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
 // Deve combaciare con CONTROL_SECRET del backend in playwright.config.ts.
 const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
-
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
 
 async function createGame(tvToken: string): Promise<number> {
   const response = await fetch(`${BACKEND}/games`, {
@@ -24,6 +30,28 @@ async function createGame(tvToken: string): Promise<number> {
   const id = Number(body?.id ?? 0);
   expect(id).toBeGreaterThan(0);
   return id;
+}
+
+/**
+ * Token TV di regia senza aprire una pagina. Il bootstrap col browser sulla
+ * partita 1 aspettava `.pairing-code` e, sotto carico, il contesto veniva
+ * chiuso durante l'attesa: il `beforeAll` falliva e tre test sparivano. La
+ * sessione TV si registra direttamente via API col segreto di regia.
+ */
+async function bootstrapTvToken(): Promise<string> {
+  const response = await fetch(`${BACKEND}/games/1/session`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Control-Secret': REGIA_SECRET,
+    },
+    body: JSON.stringify({ deviceId: 'e2e-tv-bootstrap', role: 'TV' }),
+  });
+  expect(response.ok, `POST /games/1/session ha risposto ${response.status}`).toBeTruthy();
+  const body: any = await response.json().catch(() => null);
+  const token = String(body?.sessionToken ?? '');
+  expect(token, 'token TV assente dalla sessione').not.toBe('');
+  return token;
 }
 
 const DEMO_TYPES = [
@@ -183,23 +211,12 @@ async function setup(
 test.describe.serial('TV + 3 telefoni', () => {
   let bootstrapToken = '';
 
-  test.beforeAll(async ({ browser }) => {
-    test.setTimeout(240_000);
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await openTv(page, 1);
-    const id = await activeGameId();
-    expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-    bootstrapToken = (await page.evaluate(
-      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
-      id!,
-    )) || '';
-    expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
-    await context.close().catch(() => undefined);
+  test.beforeAll(async () => {
+    bootstrapToken = await bootstrapTvToken();
   });
 
-  test('N-05: dopo ROUND_ENDED i telefoni non votano più', async ({ browser }) => {
-    const { admin, phones, close } = await setup(browser, bootstrapToken, 'N05', { phoneClock: true });
+  test('N-05: dopo ROUND_ENDED i telefoni non votano più', async ({ freshBrowser }) => {
+    const { admin, phones, close } = await setup(freshBrowser, bootstrapToken, 'N05', { phoneClock: true });
     const phone = phones[0];
 
     // La socket della regia può essere ancora in apertura subito dopo il
@@ -220,14 +237,14 @@ test.describe.serial('TV + 3 telefoni', () => {
     await close();
   });
 
-  test('N-03: Indovina chi riarma il pulsante in tutte e tre le manche', async ({ browser }) => {
+  test('N-03: Indovina chi riarma il pulsante in tutte e tre le manche', async ({ freshBrowser }) => {
     // Il flusso ha tre manche con verdetto (3s l'una), tre passaggi di scena e
     // tre attese da 45s: sotto carico i 180 s globali non bastavano, e il test
     // moriva con "Test ended" mentre aspettava la manche 2. Il budget qui è
     // quello delle altre prove della suite (240-300 s), con il margine per le
     // attese lunghe.
     test.setTimeout(360_000);
-    const { tv, admin, phones, close } = await setup(browser, bootstrapToken, 'N03');
+    const { tv, admin, phones, close } = await setup(freshBrowser, bootstrapToken, 'N03');
 
     // Scaletta simulata: QUIZ, MUSIC, IMAGE_BLUR. La dock TV (debug) è il
     // percorso del presentatore e non dipende dalla socket della regia.
@@ -302,8 +319,8 @@ test.describe.serial('TV + 3 telefoni', () => {
     await close();
   });
 
-  test('N-04: Cavallo con una domanda per squadra e un tabellone unico', async ({ browser }) => {
-    const { tv, admin, phones, close } = await setup(browser, bootstrapToken, 'N04');
+  test('N-04: Cavallo con una domanda per squadra e un tabellone unico', async ({ freshBrowser }) => {
+    const { tv, admin, phones, close } = await setup(freshBrowser, bootstrapToken, 'N04');
 
     try {
       // La socket della regia può essere ancora in apertura subito dopo il
@@ -386,19 +403,8 @@ test.describe.serial('TV + 3 telefoni', () => {
 test.describe('N-07: il tick del timer ha un proprietario', () => {
   let token = '';
 
-  test.beforeAll(async ({ browser }) => {
-    test.setTimeout(240_000);
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await openTv(page, 1);
-    const id = await activeGameId();
-    expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-    token = (await page.evaluate(
-      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
-      id!,
-    )) || '';
-    expect(token, 'token TV assente nella lobby').not.toBe('');
-    await context.close().catch(() => undefined);
+  test.beforeAll(async () => {
+    token = await bootstrapTvToken();
   });
 
   /** La fotografia che in sala si legge dietro `?audiodebug=1`. */
@@ -419,9 +425,9 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
     return out;
   };
 
-  test('N-24: Timeline mostra le carte a tutti i telefoni e dopo un refresh', async ({ browser }) => {
+  test('N-24: Timeline mostra le carte a tutti i telefoni e dopo un refresh', async ({ freshBrowser }) => {
     test.setTimeout(360_000);
-    const { tv, phones, close } = await setup(browser, token, 'N24');
+    const { tv, phones, close } = await setup(freshBrowser, token, 'N24');
 
     try {
       // Si salta direttamente all'indice 4 della scaletta simulata (Timeline),
@@ -459,9 +465,9 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
     }
   });
 
-  test('nessun tic fuori dal conto alla rovescia', async ({ browser }) => {
+  test('nessun tic fuori dal conto alla rovescia', async ({ freshBrowser }) => {
     test.setTimeout(360_000);
-    const { tv, phones, close } = await setup(browser, token, 'N07');
+    const { tv, phones, close } = await setup(freshBrowser, token, 'N07');
 
     try {
       // Scaletta simulata: QUIZ, MUSIC. La dock di debug è il percorso della regia.
@@ -521,24 +527,13 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
 test.describe('N-49: la pallina del Casino suona', () => {
   let token = '';
 
-  test.beforeAll(async ({ browser }) => {
-    test.setTimeout(240_000);
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await openTv(page, 1);
-    const id = await activeGameId();
-    expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-    token = (await page.evaluate(
-      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
-      id!,
-    )) || '';
-    expect(token, 'token TV assente nella lobby').not.toBe('');
-    await context.close().catch(() => undefined);
+  test.beforeAll(async () => {
+    token = await bootstrapTvToken();
   });
 
-  test('il giro usa rouletteTicks e la posa rouletteLanding', async ({ browser }) => {
+  test('il giro usa rouletteTicks e la posa rouletteLanding', async ({ freshBrowser }) => {
     test.setTimeout(300_000);
-    const { tv, admin, phones, close } = await setup(browser, token, 'N49');
+    const { tv, admin, phones, close } = await setup(freshBrowser, token, 'N49');
 
     try {
       // Spia sul servizio audio della scena: gli eventi veri del catalogo.
