@@ -16,15 +16,23 @@ import { Router } from '@angular/router';
 
 import {
   BODY_RADIUS_M,
+  PHONE_PPM,
+  VIEW_METERS,
   bodySpeed,
+  cameraTarget,
+  clampCamera,
   newBody,
+  newCamera,
+  snapCamera,
   stepBody,
+  stepCamera,
   walkColumn,
   walkPhase,
   type Body,
+  type Camera,
   type Direction,
 } from '../prova/caccia-engine';
-import { CACCIA_BASE, CacciaMap, mapImageUrl } from '../prova/caccia-map';
+import { CACCIA_BASE, CacciaChunks, CacciaMap } from '../prova/caccia-map';
 import {
   CACCIA_TEMA_DEFAULT,
   disegnaPersonaggio,
@@ -62,7 +70,7 @@ const KNOB_RADIUS_PX = 44;
           </header>
 
           <div class="schermo">
-            <canvas #canvas width="960" height="540" aria-label="Mappa della caccia"></canvas>
+            <canvas #canvas width="240" height="112" aria-label="Mappa della caccia"></canvas>
 
             @if (fase() === 'PLAY' && bussola(); as direzione) {
               <div class="bussola" role="status">
@@ -147,15 +155,17 @@ const KNOB_RADIUS_PX = 44;
   styles: [`
     :host { display: block; min-height: 100vh; background: var(--bg-0); color: var(--coal); }
     .pagina { min-height: 100vh; display: grid; place-items: center; padding: 10px; gap: 8px; }
-    .telefono { width: min(100vw, 760px); }
+    /* In orizzontale il telefono si stringe quanto basta per tenere dentro
+       anche joystick e footer: la vista camera resta 60×28 m. */
+    .telefono { width: min(100vw, 760px, calc((100vh - 125px) * 2.142857 + 28px)); }
     .cornice { padding: 10px; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
     .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 7px; }
     .dato { min-width: 0; padding: 5px 6px; background: var(--paper-hi); border: 2px solid var(--coal); }
     .dato em { display: block; font-family: var(--font-mono); font-size: .48rem; letter-spacing: .12em; font-style: normal; opacity: .62; }
     .dato b { display: block; font-family: var(--font-mono); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dato.forte { background: var(--acid); }
-    .schermo { position: relative; aspect-ratio: 16 / 9; background: var(--paper); border: 4px solid var(--coal); overflow: hidden; }
-    canvas { display: block; width: 100%; height: 100%; }
+    .schermo { position: relative; aspect-ratio: 240 / 112; background: var(--paper); border: 4px solid var(--coal); overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
     .pannello { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: color-mix(in srgb, var(--paper) 92%, transparent); text-align: center; }
     .etichetta { margin: 0; font-family: var(--font-mono); font-size: .56rem; letter-spacing: .2em; color: var(--tomato); }
     h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 8vw, 3.4rem); line-height: .95; text-transform: uppercase; }
@@ -225,8 +235,11 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly phoneRef = viewChild.required<ElementRef<HTMLElement>>('phone');
   private map: CacciaMap | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
-  private image: HTMLImageElement | null = null;
+  private chunks: CacciaChunks | null = null;
   private body: Body = newBody(0, 0);
+  private camera: Camera = newCamera();
+  private readonly targetPoint = { x: 0, y: 0 };
+  private readonly world = { width: 0, height: 0 };
   private pointerId: number | null = null;
   private baseClient = { x: 0, y: 0 };
   private stick = { x: 0, y: 0 };
@@ -466,12 +479,13 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mappaSlug.set(slug);
     void CacciaMap.load(slug, CACCIA_BASE).then(async (map) => {
       this.map = map;
+      this.chunks = new CacciaChunks(map, CACCIA_BASE);
       const start = map.start;
       this.body = newBody(start.x, start.y);
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = mapImageUrl(map, CACCIA_BASE);
-      image.addEventListener('load', () => { this.image = image; });
+      this.camera = newCamera(start.x, start.y);
+      this.world.width = map.widthM;
+      this.world.height = map.heightM;
+      clampCamera(this.camera, VIEW_METERS, this.world);
     }).catch((error) => this.errore.set(`Mappa non disponibile: ${messaggio(error)}`));
   }
 
@@ -488,6 +502,11 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       const input = stickInput(this.stick.x, this.stick.y);
       stepBody(this.body, input, dt, (x, y) => map.isWalkable(x, y), BODY_RADIUS_M);
       this.passoFase = walkPhase(this.passoFase, bodySpeed(this.body), dt);
+      const target = cameraTarget(this.body, this.targetPoint);
+      stepCamera(this.camera, target, dt);
+      this.world.width = map.widthM;
+      this.world.height = map.heightM;
+      clampCamera(this.camera, VIEW_METERS, this.world);
       const speed = Math.hypot(this.body.vx, this.body.vy);
       if (speed > 0.5) {
         this.passoAccum += speed * dt;
@@ -510,28 +529,29 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private render(map: CacciaMap | null): void {
     const ctx = this.ctx;
     if (!ctx || !map) return;
-    const canvas = ctx.canvas;
-    const scala = Math.min(canvas.width / map.widthM, canvas.height / map.heightM);
-    const left = (canvas.width - map.widthM * scala) / 2;
-    const top = (canvas.height - map.heightM * scala) / 2;
+    this.world.width = map.widthM;
+    this.world.height = map.heightM;
+    clampCamera(this.camera, VIEW_METERS, this.world);
+    snapCamera(this.camera);
+    const leftM = this.camera.x - VIEW_METERS.width / 2;
+    const topM = this.camera.y - VIEW_METERS.height / 2;
 
     ctx.fillStyle = '#f1e4c9';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (this.image?.complete && this.image.naturalWidth > 0) {
-      ctx.drawImage(this.image, left, top, map.widthM * scala, map.heightM * scala);
-    }
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
 
-    const x = left + this.body.x * scala;
-    const y = top + this.body.y * scala;
+    // La camera del telefono mostra 60×28 m: la mappa intera resta alla TV.
+    const x = Math.round((this.body.x - leftM) * PHONE_PPM);
+    const y = Math.round((this.body.y - topM) * PHONE_PPM);
     disegnaPersonaggio(ctx, {
       x, y, mapSlug: map.slug, tema: this.tema(), character: this.personaggio(),
-      direction: this.body.direction, scala: 1.6,
+      direction: this.body.direction, scala: 1,
       passo: walkColumn(this.passoFase, bodySpeed(this.body)),
     });
     ctx.fillStyle = '#15150f';
-    ctx.font = '700 12px "Space Mono", monospace';
+    ctx.font = '5px "Space Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(this.squadra(), x, y - 58);
+    ctx.fillText(this.squadra(), x, y - 38);
   }
 }
 

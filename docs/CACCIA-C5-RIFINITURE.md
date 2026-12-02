@@ -8,6 +8,13 @@ nella pagina pubblica e questo manuale. Il confine resta lo stesso della C-3:
 **il server è l'unico che conosce i tesori**; il telefono riceve solo fasce e
 direzioni, mai coordinate.
 
+## Telefono: camera, non mappa TV
+
+La schermata server `/caccia/play` usa la stessa vista della C-1: camera di
+**60×28 m** a 4 px/m, pezzi `phone/` senza targhette e personaggio 24×32. Il
+PNG grande con le targhette resta solo sulla TV. In orizzontale il telefono si
+stringe quanto basta per tenere dentro anche joystick e footer.
+
 ## Caldo/freddo
 
 Il server calcola la distanza dal tesoro **non ancora trovato più vicino** e la
@@ -109,8 +116,8 @@ npm run check:docs
 ```
 
 Il test backend verifica fasce, otto settori e assenza di coordinate nel
-payload privato. I test frontend verificano la banda e il bip, la bussola, la
-cronaca, le due colonne e la card dei crediti.
+payload privato. I test frontend verificano la vista camera, la banda e il bip,
+la bussola, la cronaca, le due colonne e la card dei crediti.
 
 ## Cosa resta fuori
 
