@@ -9,19 +9,49 @@ import { expect, test, type Page } from 'playwright/test';
  */
 
 const VIEWPORT = { width: 1280, height: 720 };
+const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 
 async function openTv(page: Page): Promise<void> {
-  // La suite lascia aperta una partita vera: senza questo la TV si aggancia a
-  // quella (game 1) e i suoi broadcast sostituiscono la modalità montata a
-  // mano, fermando il timer delle pagine. Il riepilogo è tutto locale.
+  // La suite lascia aperta una partita vera: la TV senza gameId si aggancia a
+  // quella e i suoi broadcast sostituiscono la modalità montata a mano,
+  // fermando il timer delle pagine. Si crea una partita nuova e vuota con il
+  // client della TV (il POST porta il token di sessione) e si riapre su quella;
+  // nessun round vero può arrivare, il riepilogo è tutto locale.
   await page.routeWebSocket(/.*/, () => undefined);
-  await page.goto('/tv?debug=1');
-  await page.waitForSelector('app-game-component', { timeout: 45_000 });
-  await page.waitForFunction(
-    () => Boolean((window as any).ng?.getComponent),
-    null,
-    { timeout: 45_000 },
-  );
+
+  const ready = async () => {
+    await page.waitForSelector('app-game-component', { timeout: 45_000 });
+    await page.waitForFunction(
+      () => Boolean((window as any).ng?.getComponent),
+      null,
+      { timeout: 45_000 },
+    );
+  };
+
+  // La regia serve al POST /games: senza, il server risponde 403.
+  await page.addInitScript((secret) => {
+    localStorage.setItem('pubgame.regia', secret);
+    localStorage.setItem('pubgame.intro.seen', '1');
+  }, REGIA_SECRET);
+  await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&debug=1`);
+  await ready();
+  const gameId = await page.evaluate(() => new Promise<number>((resolve, reject) => {
+    const component: any = (window as any).ng.getComponent(
+      document.querySelector('app-game-component'),
+    );
+    component.gameService.createGame().subscribe({
+      next: (game: any) => resolve(Number(game?.id ?? 0)),
+      error: (error: any) => reject(new Error(String(error?.status ?? error))),
+    });
+  }));
+  expect(gameId).toBeGreaterThan(0);
+  await page.evaluate((id) => {
+    localStorage.setItem('activeGameId', String(id));
+    localStorage.setItem('pubgame.intro.seen', '1');
+  }, gameId);
+  await page.reload();
+  await ready();
+
   await page.evaluate(() => {
     const host = document.querySelector('app-game-component');
     const component: any = (window as any).ng.getComponent(host);
