@@ -591,7 +591,8 @@ public class CacciaService {
                 .put("kind", "PHASE")
                 .put("phase", phase)
                 .put("secondsLeft", secondsLeft(round, now))
-                .put("durationSeconds", round.durationSeconds);
+                .put("durationSeconds", round.durationSeconds)
+                .put("theme", round.theme);
         if (sound != null) {
             event.put("sound", sound);
         }

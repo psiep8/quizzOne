@@ -353,6 +353,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     if (state.kind === 'PHASE') {
       this.inAttesa.set(false);
       this.fase.set(state.phase);
+      if (state.theme !== undefined) this.tema.set(temaPersonaggio(state.theme));
       if (Number.isFinite(Number(state.secondsLeft))) this.secondi.set(Number(state.secondsLeft));
       if (state.phase === 'PLAY') {
         this.avviso.set('VIA!');

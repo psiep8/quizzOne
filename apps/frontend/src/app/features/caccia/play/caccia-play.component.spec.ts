@@ -63,10 +63,11 @@ describe('CacciaPlayComponent — vista privata', () => {
 
     component.applica({
       gameId: 1, type: 'CACCIA', action: 'CACCIA_EVENT', kind: 'PHASE',
-      phase: 'LOBBY', secondsLeft: 180, durationSeconds: 180,
+      phase: 'LOBBY', secondsLeft: 180, durationSeconds: 180, theme: 'neon-cyberpunk',
     });
     expect(component.inAttesa()).toBe(false);
     expect(component.secondi()).toBe(180);
+    expect(component.tema()).toBe('neon-cyberpunk');
   });
 
   it('una correzione del server sposta il corpo, non aggiunge punti', () => {

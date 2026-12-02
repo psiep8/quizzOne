@@ -61,7 +61,8 @@ class CacciaServiceTest {
 
         assertThat(publicPayloads()).anyMatch(payload -> payload.contains("\"phase\":\"LOBBY\"")
                 && payload.contains("\"secondsLeft\":180")
-                && payload.contains("\"durationSeconds\":180"));
+                && payload.contains("\"durationSeconds\":180")
+                && payload.contains("\"theme\":\"sunset-pop\""));
     }
 
     @Test
