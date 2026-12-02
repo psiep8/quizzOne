@@ -42,6 +42,28 @@ test('E: il lock porta la stessa versione in radice e nei due workspace', () => 
   assert.equal(next.includes('3.1.1'), false);
 });
 
+test('E: il lock con i fine riga di Windows resta identico quando la versione è giusta', () => {
+  // Su Windows il lock è scritto in CRLF: riscriverlo in LF lo faceva
+  // divergere per intero e `test:sim` diceva «package-lock.json: non porta
+  // 3.2.0» anche con i valori giusti.
+  const lock = JSON.stringify({
+    name: 'pub-game',
+    version: '3.2.0',
+    lockfileVersion: 3,
+    packages: {
+      '': { name: 'pub-game', version: '3.2.0' },
+      'apps/frontend': { name: 'pubgame-fe', version: '3.2.0' },
+    },
+  }, null, 2).replace(/\n/g, '\r\n') + '\r\n';
+
+  assert.equal(applyVersion('package-lock.json', lock, '3.2.0'), lock);
+
+  const next = applyVersion('package-lock.json', lock, '3.3.0');
+  assert.equal(next.includes('\r\n'), true);
+  assert.equal(next.includes('\n\n'), false);
+  assert.equal(JSON.parse(next).packages['apps/frontend'].version, '3.3.0');
+});
+
 test('E: il Dockerfile aggiorna il tag di esempio, non i nomi delle immagini', () => {
   const dockerfile = '# docker build -t pubgame:3.1.1 .\n# docker build -t pubgame:test .';
   const next = applyVersion('Dockerfile', dockerfile, '3.2.0');

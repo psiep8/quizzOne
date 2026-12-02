@@ -62,7 +62,11 @@ export function applyVersion(path, text, version) {
       lock.version = version;
       if (lock.packages?.['']) lock.packages[''].version = version;
       if (lock.packages?.['apps/frontend']) lock.packages['apps/frontend'].version = version;
-      return JSON.stringify(lock, null, 2) + '\n';
+      // Il lock segue i fine riga della macchina che l'ha scritto (qui CRLF):
+      // riscriverlo sempre in LF lo farebbe divergere per intero e `--check`
+      // direbbe «non porta la versione» anche con i valori giusti.
+      const eol = text.includes('\r\n') ? '\r\n' : '\n';
+      return JSON.stringify(lock, null, 2).replace(/\n/g, eol) + eol;
     }
 
     case 'Dockerfile':
