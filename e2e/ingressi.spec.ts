@@ -102,7 +102,9 @@ function instrumentObservers(page: Page) {
     w.__frames = [];
     let lastFrame = performance.now();
     const frame = (now: number) => {
-      w.__frames.push(now - lastFrame);
+      // Con il tempo assoluto si sa se il frame lungo è il mount o il disco
+      // che gira: la correzione è diversa.
+      w.__frames.push({ ms: now - lastFrame, t: now });
       lastFrame = now;
       requestAnimationFrame(frame);
     };
@@ -218,9 +220,14 @@ const readMetrics = (tv: Page) => tv.evaluate(() => {
     name?: string;
     attribution?: Array<{ type?: string; src?: string }>;
   }>;
-  const frames = ((w.__frames ?? []) as number[]).filter((ms) => ms > 0 && ms < 5_000);
-  const maxFrameMs = frames.length ? Math.round(Math.max(...frames)) : 0;
-  const framesOver50 = frames.filter((ms) => ms > 50).length;
+  const frames = ((w.__frames ?? []) as Array<{ ms: number; t: number }>)
+    .filter((entry) => entry.ms > 0 && entry.ms < 5_000);
+  const sinceFrame = Number(w.__resetAt) || 0;
+  const maxFrameMs = frames.length ? Math.round(Math.max(...frames.map((entry) => entry.ms))) : 0;
+  const framesOver50 = frames.filter((entry) => entry.ms > 50).length;
+  const over50At = frames
+    .filter((entry) => entry.ms > 50)
+    .map((entry) => ({ ms: Math.round(entry.ms), at: Math.round(entry.t - sinceFrame) }));
   // Cosa si stava caricando mentre la scena entrava: audio, copertina, font.
   const since = Number(w.__resetAt) || 0;
   const resources = performance.getEntriesByType('resource')
@@ -248,6 +255,7 @@ const readMetrics = (tv: Page) => tv.evaluate(() => {
     maxLongMs: long.length ? Math.round(Math.max(...long.map((entry) => entry.duration))) : 0,
     maxFrameMs,
     framesOver50,
+    over50At,
     longRaw: long
       .slice()
       .sort((a, b) => b.duration - a.duration)
@@ -303,6 +311,7 @@ interface Metrics {
   maxLongMs: number;
   maxFrameMs: number;
   framesOver50: number;
+  over50At: Array<{ ms: number; at: number }>;
   longRaw: Array<{ ms: number; at: number; name: string; src: string }>;
   resources: Array<{ name: string; type: string; start: number; duration: number }>;
   raw: Array<{ t: number; value: number; nodes: string[] }>;
@@ -786,6 +795,7 @@ test.describe('N-10b: Musica a metà partita', () => {
     console.log(
       `N-10b MUSIC round=27 scena=${type} rullo=${sawRoll} nomi=${names.size} `
       + `cls=${metrics.cls} shift=${metrics.shifts} frame=${metrics.maxFrameMs}ms/${metrics.framesOver50} `
+      + `over50=${JSON.stringify(metrics.over50At)} `
       + `recalc=${recalc} (${recalcMs}ms) rate=${window(styleBefore, styleAfter)} `
       + `roll=${window(styleBefore, styleRoll)} fine=${window(styleRoll, styleAfter)}`,
     );
