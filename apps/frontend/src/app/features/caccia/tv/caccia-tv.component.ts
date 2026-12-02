@@ -191,6 +191,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private gameId = 1;
   private readonly scoreSalvati = new Set<number>();
   private cronacaSeq = 0;
+  private cronacaInizializzata = false;
   private readonly colori = ['#ff4d2e', '#2f5bff', '#8be3c4', '#f2b632', '#d9ff43'];
   private readonly paper = '#f1e4c9';
   private readonly coal = '#15150f';
@@ -237,10 +238,19 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       this.secondi.set(Number(state.secondsLeft) || 0);
       this.giocatori.set(state.players as CacciaPlayerState[]);
       this.trovati.set(state.found as CacciaFound[]);
-      this.cronaca.set([...(state.found as CacciaFound[])]
-        .sort((a, b) => b.foundAt - a.foundAt)
-        .slice(0, 5)
-        .map((found) => this.rigaCronaca(`${found.name} · tesoro ${found.value}`, found.foundAt)));
+      // Lo snapshot arriva di continuo: la cronaca si semina una volta sola,
+      // altrimenti ogni aggiornamento cancellerebbe fasi, X ed eventi live.
+      if (!this.cronacaInizializzata) {
+        this.cronacaInizializzata = true;
+        // Se un evento è già arrivato prima del primo snapshot, non lo si
+        // cancella: lo snapshot semina la cronaca solo se è ancora vuota.
+        if (this.cronaca().length === 0) {
+          this.cronaca.set([...(state.found as CacciaFound[])]
+            .sort((a, b) => b.foundAt - a.foundAt)
+            .slice(0, 5)
+            .map((found) => this.rigaCronaca(`${found.name} · tesoro ${found.value}`, found.foundAt)));
+        }
+      }
       this.rimasti.set(Number(state.remaining) || 0);
       this.totale.set((state.found as CacciaFound[]).length + (Number(state.remaining) || 0));
       this.tema.set(temaPersonaggio(state.theme));

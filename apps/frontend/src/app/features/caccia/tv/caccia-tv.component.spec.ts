@@ -123,6 +123,42 @@ describe('CacciaTvComponent — stato pubblico', () => {
     expect(component.cronaca()).toHaveLength(3);
   });
 
+  it('uno snapshot pubblico dopo un evento non azzera la cronaca', () => {
+    const fixture = TestBed.createComponent(CacciaTvComponent);
+    const component = fixture.componentInstance;
+    const snapshot = {
+      gameId: 1,
+      phase: 'PLAY',
+      secondsLeft: 80,
+      map: {},
+      players: [
+        { name: 'Anna', character: 'donna', x: 20, y: 20, direction: 'su', points: 0, treasures: 0, joined: true },
+      ],
+      found: [],
+      remaining: 2,
+    };
+
+    // L'evento può arrivare prima del primo snapshot pubblico.
+    component.applica({ kind: 'PHASE', gameId: 1, phase: 'PLAY' });
+    component.applica({
+      kind: 'X',
+      gameId: 1,
+      treasureId: 3,
+      name: 'Anna',
+      x: 20,
+      y: 20,
+      value: 200,
+    });
+
+    const dopoEventi = component.cronaca().map((riga) => riga.testo);
+    component.applica(snapshot);
+    component.applica({ ...snapshot, secondsLeft: 79 });
+
+    expect(component.cronaca().map((riga) => riga.testo)).toEqual(dopoEventi);
+    expect(component.cronaca()[0].testo).toContain('X');
+    expect(component.cronaca()[1].testo).toBe('Via!');
+  });
+
   it('la cronaca tiene solo gli ultimi cinque eventi', () => {
     const fixture = TestBed.createComponent(CacciaTvComponent);
     const component = fixture.componentInstance;
