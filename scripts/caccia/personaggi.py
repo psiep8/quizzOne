@@ -9,8 +9,9 @@ terra. Le celle restano trasparenti attorno al personaggio, quindi il telefono
 le disegna sopra la mappa senza ritagli.
 
 Uso: `python scripts/caccia/personaggi.py` (o `npm run caccia:personaggi`).
-Gli asset finiscono in `apps/frontend/public/assets/treasure-hunt/<paese>/personaggi`,
-cartella ignorata da git come il resto della scena rigenerabile.
+Gli asset finiscono in `apps/frontend/public/assets/treasure-hunt/<paese>/personaggi`.
+I fogli personaggio sono versionati (servono alla build da un clone pulito); la
+scena e i dati OSM restano locali.
 """
 from __future__ import annotations
 

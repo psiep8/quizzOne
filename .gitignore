@@ -89,9 +89,14 @@ tmp-audio-test/
 playwright-report/
 test-results/
 
-# Caccia al tesoro: dati OSM grezzi e asset rigenerabili restano locali.
+# Caccia al tesoro: dati OSM grezzi e scena restano locali. I fogli
+# personaggio sono piccoli, deterministici e servono alla build anche da un
+# clone pulito: questi entrano nel repo.
 .cache/
-apps/frontend/public/assets/treasure-hunt/
+apps/frontend/public/assets/treasure-hunt/*
+!apps/frontend/public/assets/treasure-hunt/*/
+apps/frontend/public/assets/treasure-hunt/*/*
+!apps/frontend/public/assets/treasure-hunt/*/personaggi/
 *.osm
 # La fixture inventata di El Rancho non è un estratto OSM reale: è codice di test
 # e vive in .xml, fuori dal modello *.osm qui sopra.
