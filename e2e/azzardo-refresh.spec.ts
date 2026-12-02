@@ -233,7 +233,10 @@ test.describe('Azzardo — refresh TV durante la manche', () => {
       expect(revealAfter.rows.find((row) => row.playerName === 'AZ-Refresh')?.points).toBe(pointsBefore);
       expect(revealAfter.secondsLeft).toBeLessThanOrEqual(revealBefore.secondsLeft!);
       expect(revealAfter.secondsLeft).toBeGreaterThan(0);
-      await expect(phone.locator('.azzardo-convert')).toContainText(String(pointsBefore));
+      // Il pannello ha due righe .azzardo-convert (credito e punteggio): qui
+      // interessa quella della manche, non le fiches.
+      await expect(phone.locator('.azzardo-convert').filter({ hasText: 'Manche' }))
+        .toContainText(String(pointsBefore));
     } finally {
       await close();
     }
