@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { EMPTY } from 'rxjs';
 import { vi } from 'vitest';
 
 import { CacciaTvComponent } from './caccia-tv.component';
@@ -202,5 +203,50 @@ describe('CacciaTvComponent — stato pubblico', () => {
     expect(component.classifica()[0].treasures).toBe(1);
     expect(component.trovati()[0].id).toBe(2);
     expect(component.rimasti()).toBe(1);
+  });
+
+  it('ritenta il salvataggio della classifica quando la richiesta cade', () => {
+    // C-4 sotto carico: un solo POST perso lasciava i punti del tesoro fuori dal
+    // tabellone del server. Il salvataggio deve riprovare da solo.
+    vi.useFakeTimers();
+    try {
+      let attempts = 0;
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [CacciaTvComponent],
+        providers: [
+          {
+            provide: CacciaApiService,
+            useValue: {
+              saveScoreboard: () => ({
+                subscribe: (observer: any) => {
+                  attempts += 1;
+                  if (attempts < 3) observer.error(new Error('rete'));
+                  else observer.next({ saved: 1, gameId: 1 });
+                },
+              }),
+            },
+          },
+          { provide: CacciaAudioCues, useValue: { handle: vi.fn() } },
+          { provide: ReliabilityService, useValue: {} },
+          // Il cambio di modulo fa partire `ngOnInit`: lo stream deve esistere.
+          { provide: WebSocketService, useValue: { connectedAt$: EMPTY, cacciaPublic$: EMPTY } },
+        ],
+      });
+      const component = TestBed.createComponent(CacciaTvComponent).componentInstance;
+
+      (component as any).salvaClassifica(7);
+      expect(attempts).toBe(1);
+      vi.advanceTimersByTime(500);
+      expect(attempts).toBe(2);
+      vi.advanceTimersByTime(1_000);
+      expect(attempts).toBe(3);
+
+      // Esauriti i ritentativi l'id si libera: il prossimo tesoro risalva.
+      (component as any).salvaClassifica(7);
+      expect(attempts).toBe(4);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

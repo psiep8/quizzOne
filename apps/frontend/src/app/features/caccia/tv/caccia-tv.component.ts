@@ -190,6 +190,8 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private frame = 0;
   private gameId = 1;
   private readonly scoreSalvati = new Set<number>();
+  /** Ritentativi del salvataggio classifica: coprono un salto di rete breve. */
+  private static readonly CLASSIFICA_TENTATIVI = 5;
   private cronacaSeq = 0;
   private cronacaInizializzata = false;
   private readonly colori = ['#ff4d2e', '#2f5bff', '#8be3c4', '#f2b632', '#d9ff43'];
@@ -337,8 +339,32 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.scoreSalvati.has(id)) {
       this.scoreSalvati.add(id);
       // I punti non si ricompongono qui: il server salva la classifica.
-      this.api.saveScoreboard(this.gameId).subscribe({ error: () => undefined });
+      this.salvaClassifica(id);
     }
+  }
+
+  /**
+   * Salvataggio della classifica lato server, con ritentativi.
+   *
+   * <p>Un solo POST senza ritentativi perdeva i punti: sotto carico la richiesta
+   * può cadere (connessione rifiutata o interrotta) e l'id del tesoro restava
+   * segnato come salvato, quindi nessun evento successivo riprovava e il
+   * tabellone del server restava indietro. Il salvataggio è un'istantanea, per
+   * cui ripeterlo non somma due volte.</p>
+   */
+  private salvaClassifica(id: number, tentativo = 0): void {
+    this.api.saveScoreboard(this.gameId).subscribe({
+      next: () => undefined,
+      error: () => {
+        if (tentativo >= CacciaTvComponent.CLASSIFICA_TENTATIVI) {
+          // Ritentativi esauriti: si libera l'id, così il prossimo tesoro
+          // risalva comunque la classifica intera.
+          this.scoreSalvati.delete(id);
+          return;
+        }
+        setTimeout(() => this.salvaClassifica(id, tentativo + 1), 500 * (tentativo + 1));
+      },
+    });
   }
 
   private x(event: any): void {
