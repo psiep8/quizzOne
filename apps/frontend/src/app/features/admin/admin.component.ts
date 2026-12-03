@@ -17,6 +17,7 @@ import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/butto
 import { DEMO_ORDER, DEMO_SCRIPTS } from '../tv/demo-scripts';
 import { buildAdminStats } from './admin-stats';
 import { CacciaAdminPanelComponent } from '../caccia/admin/caccia-admin-panel.component';
+import { PhotoService, TeamPhoto } from '../../core/services/photo.service';
 import type { RoundScoreHistory } from '../tv/leaderboard/leaderboard-detailed-component/leaderboard-film';
 
 /** Giochi con più manche: il pulsante unico diventa «PROSSIMA MANCHE». */
@@ -92,7 +93,11 @@ export class Admin implements OnInit, OnDestroy {
   readonly reliability = inject(ReliabilityService);
   private audio = inject(AudioService);
   private buttonTests = inject(ButtonTestService);
+  private photoApi = inject(PhotoService);
   diagnostics = signal<any | null>(null);
+  /** Foto dei tavoli della partita in corso (N-52). */
+  readonly photos = signal<TeamPhoto[]>([]);
+  readonly photosNote = signal<string>('');
   /** Storico server dei round: alimenta la pagina statistiche della regia. */
   readonly roundScores = signal<RoundScoreHistory | null>(null);
   readonly stats = computed(() => buildAdminStats(this.roundScores()));
@@ -168,7 +173,8 @@ export class Admin implements OnInit, OnDestroy {
   karaokeState = signal<any | null>(null);
   buzzedPlayer = signal<string | null>(null);
   showAdminControls = signal(false);
-  readonly demoOrder = DEMO_ORDER;
+  // N-53: in regia resta solo la demo del Quiz (e l'introduzione della serata).
+  readonly demoOrder = DEMO_ORDER.filter((key) => key === 'INTRO' || key === 'QUIZ');
   readonly demoScripts = DEMO_SCRIPTS;
   demoPreview = signal<string>('INTRO');
   gameState = signal<'WAITING' | 'ACTIVE' | 'ROUND_ENDED'>('WAITING');
@@ -209,6 +215,7 @@ export class Admin implements OnInit, OnDestroy {
     void this.loadCategories();
     void this.refreshButtonTest();
     void this.refreshStats();
+    void this.refreshPhotos();
     this.diagTimer = setInterval(() => void this.refreshDiagnostics(), 5000);
     this.buttonTestTimer = setInterval(() => void this.refreshButtonTest(), 2500);
 
@@ -600,6 +607,50 @@ export class Admin implements OnInit, OnDestroy {
     link.download = `diagnostica-${this.activeGameId()}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  // ── N-52: foto dei tavoli, poster e diplomi ────────────────────────
+
+  /** Elenco foto dal server: la regia vede arrivare i selfie. */
+  refreshPhotos(): void {
+    this.photoApi.list(this.activeGameId()).subscribe({
+      next: (photos) => {
+        this.photos.set(photos);
+        this.photosNote.set('');
+      },
+      error: () => this.photosNote.set('Foto non raggiungibili: backend spento o partita diversa.'),
+    });
+  }
+
+  /** Cancella la foto di una squadra (rifatta o sbagliata). */
+  deletePhoto(team: string): void {
+    if (!confirm(`Cancellare la foto di ${team}?`)) return;
+    this.photoApi.remove(this.activeGameId(), team).subscribe({ next: () => this.refreshPhotos() });
+  }
+
+  /** Fine serata: via tutte le foto di questa partita, le altre restano. */
+  deleteAllPhotos(): void {
+    if (!this.photos().length) return;
+    if (!confirm(`Cancellare tutte le ${this.photos().length} foto di questa partita?`)) return;
+    this.photoApi.removeAll(this.activeGameId()).subscribe({ next: () => this.refreshPhotos() });
+  }
+
+  /** Pagina selfie per i telefoni (stesso link sul QR della regia). */
+  selfieLink(): string {
+    return `/selfie?gioco=${this.activeGameId()}`;
+  }
+
+  posterLink(): string {
+    return `/poster?gioco=${this.activeGameId()}`;
+  }
+
+  diplomiLink(): string {
+    return `/diplomi?gioco=${this.activeGameId()}`;
+  }
+
+  /** «SELFIE TIME» in TV: finestra separata, si aggiorna da sola. */
+  openSelfieTv(): void {
+    window.open(`/selfie-tv?gioco=${this.activeGameId()}`, '_blank', 'noopener');
   }
 
   /** Orario locale compatto per il riquadro eventi dietro `?debug=1`. */

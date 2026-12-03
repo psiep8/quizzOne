@@ -28,6 +28,45 @@
 
   <app-caccia-admin-panel />
 
+  <div class="flow-panel photo-panel">
+    <div class="flow-title">📷 FOTO, POSTER, DIPLOMI
+      <span class="photo-count">{{ photos().length }} FOTO</span>
+    </div>
+    <p class="flow-note">
+      Il telefono scatta dal link <b>{{ selfieLink() }}</b> (o dal pulsante SELFIE del telefono): la foto resta su
+      questo computer e compare in TV. A fine serata: poster A3 e un diploma A4 per tavolo, da stampare o salvare in PDF.
+    </p>
+    <div class="photo-actions">
+      <button class="theme-btn" type="button" (click)="refreshPhotos()">↻ AGGIORNA</button>
+      <button class="theme-btn" type="button" (click)="openSelfieTv()">📺 SELFIE TIME IN TV</button>
+      <a class="theme-btn" [href]="selfieLink()" target="_blank" rel="noopener">📱 PAGINA SELFIE</a>
+      <a class="theme-btn" [href]="posterLink()" target="_blank" rel="noopener">🖼 POSTER</a>
+      <a class="theme-btn" [href]="diplomiLink()" target="_blank" rel="noopener">🎓 DIPLOMI</a>
+      @if (photos().length) {
+        <button class="theme-btn photo-danger" type="button" (click)="deleteAllPhotos()">🗑 CANCELLA TUTTE</button>
+      }
+    </div>
+    @if (photosNote()) {
+      <p class="flow-note photo-error" role="alert">{{ photosNote() }}</p>
+    }
+    @if (photos().length) {
+      <div class="photo-grid">
+        @for (photo of photos(); track photo.team) {
+          <figure class="photo-card">
+            <img [src]="photo.url" [alt]="'Foto di ' + photo.team" loading="lazy" />
+            <figcaption>
+              <span class="photo-team">{{ photo.team }}</span>
+              <button class="photo-delete" type="button" (click)="deletePhoto(photo.team)"
+                [attr.aria-label]="'Cancella la foto di ' + photo.team">✕</button>
+            </figcaption>
+          </figure>
+        }
+      </div>
+    } @else if (!photosNote()) {
+      <p class="flow-note photo-empty">Ancora nessuna foto: i tavoli possono scattare ora.</p>
+    }
+  </div>
+
   @if (pairingNeeded()) {
     <div class="flow-panel pairing-panel" role="status">
       <div class="flow-title">🔒 REGIA NON ABBINATA</div>

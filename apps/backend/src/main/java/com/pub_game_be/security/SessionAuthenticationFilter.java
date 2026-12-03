@@ -26,7 +26,9 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     private static final Set<String> GUEST_GET = Set.of("diagnostics");
     private static final Set<String> PLAYER_POST = Set.of("session/heartbeat", "session/disconnect",
             "arena-answer", "timeline-answer", "time-buzzer/stop", "bomba/pick",
-            "speed-rush/answer", "basket/shot", "button-test/step", "button-test/ping", "quiz/answer");
+            "speed-rush/answer", "basket/shot", "button-test/step", "button-test/ping", "quiz/answer",
+            // N-52: il telefono carica il selfie del tavolo.
+            "photos");
     /**
      * TV registrata senza segreto: lobby e presenza, niente regia. Può
      * sincronizzarsi (il controller toglie le soluzioni) e tenere viva la
@@ -54,7 +56,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
             // Sonda di salute: la interroga Docker, non ha una sessione.
             "/health");
     private static final Set<String> SPA_ROUTES = Set.of("/tv", "/play", "/admin", "/basket",
-            "/bonus-preview");
+            "/bonus-preview", "/selfie", "/selfie-tv", "/poster", "/diplomi");
     private static final Pattern STATIC_ASSET = Pattern.compile(
             "^/(?:[\\w.-]+/)*[\\w.-]+\\.(?:js|css|ico|png|svg|webp|avif|jpg|jpeg|gif|woff2?|ttf|otf|webmanifest|json)$");
     private final DeviceSessionService sessions;
@@ -75,6 +77,14 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
             sessions.authenticate(request.getHeader("X-Session-Token"))
                     .filter(session -> Long.toString(session.getGameId()).equals(game.group(1)))
                     .ifPresent(session -> request.setAttribute("pubgame.session", session));
+            response.setHeader("Cache-Control", "no-store");
+            chain.doFilter(request, response);
+            return;
+        }
+        // N-52/N-55: classifica e foto si leggono anche dal poster aperto in una
+        // scheda senza sessione. Sono le stesse cose già in chiaro in TV.
+        if ("GET".equals(method) && game.matches()
+                && ("leaderboard".equals(game.group(2)) || game.group(2).startsWith("photos"))) {
             response.setHeader("Cache-Control", "no-store");
             chain.doFilter(request, response);
             return;

@@ -168,3 +168,24 @@ Fra un round e l'altro l'avanzamento resta manuale: **▶️ PARTI** (o **AVANTI
 - Non chiudere la partita a metà per «ripartire»: si perde il punto in cui siete.
 - Non premere due volte **PARTI** nello stesso istante: il secondo tocco non serve.
 - Non mostrare la soluzione dal telefono dell'admin alle squadre durante il round.
+
+---
+
+## 9. Foto dei tavoli, poster e diplomi
+
+1. La regia ha il riquadro **📷 FOTO, POSTER, DIPLOMI**. Il telefono scatta dal
+   pulsante 📷 in basso a destra (pagina `/selfie`), scrive il nome della
+   squadra se non lo conosce e manda la foto: resta sul computer della serata.
+2. **📺 SELFIE TIME IN TV** apre una finestra che si aggiorna da sola: le foto
+   compaiono man mano, con il nome del tavolo. È separata dalla partita e non
+   cambia round né punteggi.
+3. **↻ AGGIORNA** rilegge l'elenco, la **✕** su una foto la cancella, **🗑
+   CANCELLA TUTTE** pulisce la partita (le altre serate restano).
+4. **🖼 POSTER** impagina la classifica e le foto su un A3 orizzontale: dal
+   browser si fa **Stampa → Salva come PDF**.
+5. **🎓 DIPLOMI** prepara un A4 per squadra, con titolo scherzoso preso dalla
+   posizione, punti, foto (se c'è) e firma del presentatore: stampa o PDF.
+
+La classifica del poster è quella salvata dalla TV (la stessa che si ricollega a
+un altro dispositivo); se il server non l'ha ancora, vale quella del browser
+della regia.

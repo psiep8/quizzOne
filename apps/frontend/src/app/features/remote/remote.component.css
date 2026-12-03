@@ -1202,3 +1202,21 @@ body {
   font-size: 0.78rem;
   letter-spacing: 0.08em;
 }
+
+/* N-52: scorciatoia al selfie del tavolo. */
+.selfie-fab {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 3px solid #1a1410;
+  background: #f1e4c9;
+  font-size: 20px;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, .7);
+  border-radius: 0;
+}

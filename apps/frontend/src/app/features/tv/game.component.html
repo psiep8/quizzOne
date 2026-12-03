@@ -575,7 +575,7 @@
 
 @if (demoType(); as demo) {
 @if (getDemoScript(demo); as script) {
-<div class="demo-overlay" [class.demo-regia]="regiaMode()">
+<div class="demo-overlay" [class.demo-regia]="regiaMode()" [class.demo-quiz]="demo === 'QUIZ'">
   <div class="demo-frame" alive="breath" [aliveSeed]="9">
     <div class="demo-safe">
       <header class="demo-head">

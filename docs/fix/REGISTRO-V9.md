@@ -191,3 +191,46 @@ sticker resta il logo tondo, nessun «BATTI IL BANCO» nel codice.
 una mano vinta dà +500, un naturale +1000, sconfitta e pareggio zero. Sticker:
 solo il tondo. Build frontend e `tsc` verdi; i test delle regole restano validi
 perché leggono le costanti.
+
+## Selfie del tavolo e poster della serata [N-52]
+
+**Stato attuale.** Dopo i premi il telefono non aveva un modo per lasciare una
+foto: il poster non esisteva e la regia non vedeva i tavoli.
+
+**Cosa cambia.** `PhotoStoreService` salva JPEG/PNG/WebP sotto
+`data/photos/<partita>` (max 8 MB, tipo riconosciuto dai byte, nome ridotto a
+slug), `PhotoController` espone upload, elenco, file e cancellazione. Sul
+telefono la pagina `/selfie` apre la fotocamera davanti, mostra l'anteprima e
+invia con la sessione della squadra; la TV `/selfie-tv` si aggiorna ogni 2,5 s;
+la regia ha foto, cancellazione, apertura poster e diploma.
+
+**Come si prova a mano.** Regia → 📷 FOTO, POSTER, DIPLOMI → 📱 PAGINA SELFIE dal
+telefono, scatta e invia: la foto appare in 📺 SELFIE TIME e nel 🖼 POSTER; la ✕
+la toglie. Backend: `PhotoStoreServiceTest` (6 test).
+
+## Il Quiz ha una demo sola, a tre schede [N-53]
+
+**Stato attuale.** Ogni modalità aveva un copione da quattro a sei scene, con
+testo piccolo e cinque secondi per scena: in sala nessuno lo leggeva.
+
+**Cosa cambia.** Il copione del Quiz scende a tre schede (OBIETTIVO, COME SI
+GIOCA, PUNTI) che durano sei secondi, con testo da 28 px in su; regia e TV
+aprono solo la demo del Quiz (più l'introduzione). Le altre modalità non partono
+più, i copioni restano per riferimento. Catture in `docs/screens/demo` a
+1920×1080 e 1280×720.
+
+**Come si prova a mano.** `/tv?sim=1&demo=QUIZ`: tre schede, AVANTI/INDIETRO,
+RIPETI e SALTA; in regia il riquadro demo mostra solo introduzione e Quiz.
+
+## Diploma stampabile per ogni squadra [N-55]
+
+**Stato attuale.** La serata finiva con la classifica in TV: niente da portare a
+casa.
+
+**Cosa cambia.** `/diplomi` impagina un A4 per squadra con nome, posizione,
+punti, titolo scelto in modo deterministico, foto del tavolo se c'è e firma del
+presentatore; stampa o PDF dal browser. La classifica arriva dal server
+(`GET /games/{id}/leaderboard`) con ripiego sul browser della regia.
+
+**Come si prova a mano.** Regia → 🎓 DIPLOMI → STAMPA / SALVA PDF: un diploma
+per pagina, A4.

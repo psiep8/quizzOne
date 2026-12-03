@@ -1882,3 +1882,9 @@
 .round-standby-note{color:var(--coal);font-family:var(--font-mono);font-size:clamp(.6rem,.9vw,.78rem);font-weight:700}
 @keyframes roundStandbyIn{from{opacity:0;transform:translateY(10px) rotate(-.8deg)}to{opacity:1;transform:translateY(0) rotate(-.8deg)}}
 @media (prefers-reduced-motion: reduce){.round-standby-card{animation:none}}
+
+/* N-53: la demo del Quiz — tre schede, testo grande, leggibile da lontano. */
+.demo-overlay.demo-quiz .demo-rule { font-size: clamp(1.5rem, 2.1vw, 2rem); line-height: 1.25; }
+.demo-overlay.demo-quiz .demo-panel-head { font-size: .92rem; }
+.demo-overlay.demo-quiz .demo-scene-title { font-size: clamp(2.4rem, 4.4vw, 4rem); line-height: .95; }
+.demo-overlay.demo-quiz .demo-list { gap: 14px; font-size: clamp(1.75rem, 2.5vw, 2.4rem); line-height: 1.28; }

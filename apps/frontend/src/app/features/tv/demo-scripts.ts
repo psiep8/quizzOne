@@ -560,6 +560,54 @@ function makeBonusScript(type: BonusType, copy: DemoCopy): DemoScript {
   };
 }
 
+/**
+ * N-53 — la demo del Quiz, l'unica attiva.
+ *
+ * Tre schede che si leggono da lontano (testo grande, poche righe) e che
+ * scorrono da sole ogni sei secondi. Le altre modalità non aprono più una
+ * demo: il pulsante resta solo qui, per non spiegare la serata con quaranta
+ * copioni diversi.
+ */
+const quizScript: DemoScript = {
+  key: 'QUIZ',
+  title: 'QUIZ',
+  icon: '🧠',
+  kind: 'GAME',
+  ruleLine: 'Quattro domande a scelta multipla: conta la risposta esatta e il tempo rimasto.',
+  scenes: [
+    {
+      kicker: 'OBIETTIVO',
+      title: 'QUIZ',
+      lines: [
+        'Quattro domande, una per manche da 15 secondi.',
+        'La TV legge domanda e risposte; il telefono risponde.',
+      ],
+    },
+    {
+      kicker: 'COME SI GIOCA',
+      title: 'IL TELEFONO',
+      lines: [
+        'Tocca A, B, C o D: un solo invio per manche.',
+        'Dopo la scelta il telefono si blocca.',
+        'Al reveal la TV mostra la soluzione.',
+      ],
+    },
+    {
+      kicker: 'PUNTI',
+      title: 'COME SI VINCE',
+      lines: [
+        'Risposta esatta: il valore pieno, ridotto dal tempo.',
+        'Risposta sbagliata: la stessa quota, in negativo.',
+        'Il round va da −1000 a +1000; il massimo è 1000.',
+      ],
+    },
+  ],
+  scoring: scoringRows(ruleFor('QUIZ')),
+  note: ruleFor('QUIZ').note,
+  presenter:
+    'Tre schede, sei secondi l’una: leggi il titolo ad alta voce e lascia che il testo parli. Poi AVANTI o RIPETI.',
+};
+
 const scripts: Record<string, DemoScript> = {
   INTRO: introScript,
 };
@@ -572,6 +620,9 @@ for (const type of BONUS_TYPES) {
   const key = `BONUS_${type}`;
   scripts[key] = makeBonusScript(type, BONUS_COPY[type]);
 }
+
+// N-53: il Quiz ha il suo copione a tre schede; gli altri restano per riferimento.
+scripts['QUIZ'] = quizScript;
 
 export const DEMO_SCRIPTS: Readonly<Record<string, DemoScript>> = scripts;
 

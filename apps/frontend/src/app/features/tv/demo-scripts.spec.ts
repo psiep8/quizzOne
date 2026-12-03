@@ -18,8 +18,10 @@ describe('demo scripts', () => {
     expect(new Set(DEMO_ORDER).size).toBe(DEMO_ORDER.length);
   });
 
-  it('shows between four and six scenes for every demo', () => {
+  it('shows three cards for the Quiz and four to six scenes for the other demos [N-53]', () => {
+    expect(DEMO_SCRIPTS['QUIZ'].scenes).toHaveLength(3);
     for (const [key, script] of Object.entries(DEMO_SCRIPTS)) {
+      if (key === 'QUIZ') continue;
       expect(script.scenes.length, key).toBeGreaterThanOrEqual(4);
       expect(script.scenes.length, key).toBeLessThanOrEqual(6);
     }
@@ -72,7 +74,7 @@ describe('demo scripts', () => {
 
   it('has a real example scene in every game and bonus demo', () => {
     for (const script of Object.values(DEMO_SCRIPTS)) {
-      if (script.kind === 'INTRO') continue;
+      if (script.kind === 'INTRO' || script.key === 'QUIZ') continue;
 
       expect(script.scenes[4].kicker).toBe('ESEMPIO');
       expect(script.scenes[4].lines.length).toBeGreaterThan(0);

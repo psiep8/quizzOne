@@ -129,6 +129,21 @@ public class GameController {
         return out;
     }
 
+    /** Classifica salvata: poster e diplomi la leggono anche da un altro dispositivo. */
+    @GetMapping("/{gameId}/leaderboard")
+    public Map<String, Object> getLeaderboard(@PathVariable("gameId") Long gameId) {
+        // JSONArray non è serializzato come lista da Jackson: si converte riga per riga.
+        List<Map<String, Object>> rows = new ArrayList<>();
+        var saved = scoreboard.entries(gameId);
+        for (int index = 0; index < saved.length(); index++) {
+            rows.add(saved.getJSONObject(index).toMap());
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("gameId", gameId);
+        out.put("entries", rows);
+        return out;
+    }
+
     /**
      * La TV salva il dettaglio di un round: punti guadagnati da ogni squadra e
      * totale dopo il round. È una sostituzione per roundIndex, non un delta:

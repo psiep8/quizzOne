@@ -1670,3 +1670,15 @@ pub sono separati.
 
 - Richiede `CONTROL_SECRET` (almeno 32 caratteri) e `ALLOWED_ORIGINS` esatte.
 - Backup di `apps/backend/data` prima di aggiornare una serata in corso.
+
+- **Selfie, poster e diplomi (N-52 · N-55).** Pagina `/selfie` dal telefono con
+  fotocamera davanti, invio autenticato e sostituzione della foto; foto salvate
+  in `data/photos/<partita>` con controllo dei byte e dei nomi; TV «SELFIE
+  TIME» che si aggiorna da sola; pannello regia con elenco, cancellazione e
+  apertura di poster A3 e diplomi A4 stampabili in PDF.
+- **Diagnostica in regia (5.N).** Il pulsante «SCARICA DIAGNOSTICA» esporta il
+  JSON con stato, inputReady, loop audio e ultimi eventi, senza soluzioni né
+  token.
+- **Una sola demo: il Quiz (N-53).** Tre schede grandi (obiettivo, come si
+  gioca, punti) da sei secondi l'una, testo leggibile da lontano e controlli del
+  presentatore; dalle altre modalità la demo non parte più.

@@ -127,3 +127,15 @@ ogni squadra risponde per sé, e vale la prima risposta inviata.
 3. **Le domande già uscite non tornano** per tutta la serata.
 4. **La classifica è in TV**, non sul telefono: nessuno deve fidarsi della
    propria memoria.
+
+---
+
+## 9. Il selfie del tavolo
+
+1. Dopo i premi tocca il **📷 in basso a destra**: si apre la pagina del selfie.
+2. Se il telefono non conosce la squadra, scrivi il nome; poi **SCATTA O SCEGLI**
+   (fotocamera davanti o galleria, va bene lo stesso).
+3. **USA QUESTA** manda la foto: la TV la mostra e il poster la stampa. Se hai
+   sbagliato, **RIFAI** e rimanda.
+4. La foto resta sul computer della regia, non va su internet; la regia può
+   cancellarla in qualsiasi momento.

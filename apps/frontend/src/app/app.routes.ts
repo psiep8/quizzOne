@@ -22,6 +22,10 @@ const cacciaTv = () =>
   import('./features/caccia/tv/caccia-tv.component').then((module) => module.CacciaTvComponent);
 const cacciaPlay = () =>
   import('./features/caccia/play/caccia-play.component').then((module) => module.CacciaPlayComponent);
+const selfie = () => import('./features/foto/selfie.component').then((module) => module.Selfie);
+const selfieTv = () =>
+  import('./features/foto/selfie-tv.component').then((module) => module.SelfieTv);
+const poster = () => import('./features/foto/poster.component').then((module) => module.Poster);
 
 export const routes: Routes = [
   {
@@ -63,6 +67,26 @@ export const routes: Routes = [
   {
     path: 'caccia/prova',
     loadComponent: cacciaProva
+  },
+  {
+    path: 'selfie',
+    loadComponent: selfie,
+    canActivate: [MobileOnlyGuard]
+  },
+  {
+    path: 'selfie-tv',
+    loadComponent: selfieTv,
+    canActivate: [DesktopOnlyGuard]
+  },
+  {
+    path: 'poster',
+    loadComponent: poster,
+    data: { mode: 'poster' }
+  },
+  {
+    path: 'diplomi',
+    loadComponent: poster,
+    data: { mode: 'diplomi' }
   },
   {
     path: 'bonus-preview',

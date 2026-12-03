@@ -3714,22 +3714,26 @@ export class GameComponent implements OnInit, OnDestroy {
 
   // ── Demo animate (TV, remote, punti) ────────────────────────────────
   startDemo(type: string): void {
+    // N-53: in sala resta una sola demo, quella del Quiz (più l'introduzione).
+    if (type !== 'QUIZ' && type !== 'INTRO') return;
     const script = demoScriptFor(type);
     if (!script) return;
     this.stopDemoTimer();
     this.demoType.set(type);
     this.demoScene.set(0);
     this.markDemoSeen(type);
+    // N-53: le tre schede del Quiz durano sei secondi l'una.
+    const sceneMs = type === 'QUIZ' ? 6000 : 5000;
     this.demoTimer = setInterval(() => {
       if (!this.demoType()) return;
       // L'ultima scena resta a schermo: la demo non torna all'inizio da sola.
       this.demoScene.update((scene) => Math.min(scene + 1, script.scenes.length - 1));
-    }, 5000);
+    }, sceneMs);
     // Demo che apre un round: se il presentatore non salta, si chiude da sola.
     if (this.pendingRoundOpen) {
       this.demoCloseTimer = setTimeout(
         () => this.skipDemo(),
-        script.scenes.length * 5000,
+        script.scenes.length * (type === 'QUIZ' ? 6000 : 5000),
       );
     }
   }
