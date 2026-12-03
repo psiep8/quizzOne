@@ -22,6 +22,8 @@ export const WsAction = {
   CACCIA_JOIN: 'CACCIA_JOIN',
   /** Posizione locale ~10/s: il server la valida e corregge. */
   CACCIA_POS: 'CACCIA_POS',
+  /** B12: `PLAY` all'AVVIA, `BACK` alla FINE — i telefoni cambiano pagina da soli. */
+  CACCIA_NAV: 'CACCIA_NAV',
   // Prova dei pulsanti
   /** La sequenza passa da ButtonTestService (REST): sul canale resta il ping. */
   BUTTON_TEST_PING: 'BUTTON_TEST_PING',

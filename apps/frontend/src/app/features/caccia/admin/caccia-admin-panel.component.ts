@@ -55,6 +55,9 @@ const THEMES = [
           <span>PUNTI</span>
           <button type="button" class="mini" [class.acceso]="assegnaPunti()"
             (click)="assegnaPunti.set(!assegnaPunti())">{{ assegnaPunti() ? 'ON' : 'OFF' }}</button>
+          @if (assegnaPunti()) {
+            <em class="avviso-punti">PUNTI IN CLASSIFICA</em>
+          }
         </label>
         <label class="campo">
           <span>TETTO PUNTI</span>
@@ -102,6 +105,7 @@ const THEMES = [
     .aggiorna { padding: 5px 8px; background: var(--paper); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .6rem; font-weight: 700; }
     .comandi { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     .comando { padding: 9px 12px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); font-size: .68rem; font-weight: 800; }
+    .avviso-punti { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: .55rem; font-style: normal; font-weight: 800; letter-spacing: .06em; color: var(--tomato); }
     .comando.avvia { background: var(--acid); }
     .comando.apri-tv { background: var(--mustard); }
     .comando:disabled { opacity: .5; }
@@ -114,7 +118,8 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   readonly mappa = signal('');
   readonly tema = signal<string>('editorial-acid');
   readonly minuti = signal(3);
-  readonly assegnaPunti = signal(true);
+  /** B10: spenti all'avvio. Accesi, i punti della caccia entrano in classifica. */
+  readonly assegnaPunti = signal(false);
   readonly tetto = signal(600);
   readonly squadre = signal<string[]>([]);
   readonly stato = signal('');

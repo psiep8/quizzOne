@@ -98,8 +98,12 @@ apps/frontend/public/assets/treasure-hunt/*
 apps/frontend/public/assets/treasure-hunt/*/*
 !apps/frontend/public/assets/treasure-hunt/*/personaggi/
 *.osm
-# L'estratto che rigenera Palata identica da un clone pulito: è l'input della
-# mappa, quindi è l'unico *.osm versionato (gli asset generati restano fuori).
-!data/caccia/palata/palata.osm
+# B8: l'estratto OSM di Palata e le sue quote non stanno nel repo. Servono N
+# paesi, non uno solo e non per sempre: si rigenerano sulla macchina della
+# serata con `npm run caccia:palata` (estratto da `.cache/osm/`) e con il
+# generatore Python per le quote. Restano solo i file piccoli e scritti a mano
+# della mappa (luoghi.json), che non sono dati scaricati.
+data/caccia/palata/palata.osm
+data/caccia/palata/rilievo.json
 # La fixture inventata di El Rancho non è un estratto OSM reale: è codice di test
 # e vive in .xml, fuori dal modello *.osm qui sopra.

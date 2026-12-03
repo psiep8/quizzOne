@@ -376,6 +376,15 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Stato privato server: corregge il corpo, non calcola punti o tesori. */
   applica(state: any): void {
     if (!state || Number(state.gameId) !== this.gameId) return;
+    // B12: alla FINE il telefono torna dove era prima dell'AVVIA.
+    if (state.action === 'CACCIA_NAV') {
+      if (String(state.to ?? '').toUpperCase() === 'BACK') {
+        const back = sessionStorage.getItem('cacciaReturn') || '/play';
+        sessionStorage.removeItem('cacciaReturn');
+        void this.router.navigateByUrl(back);
+      }
+      return;
+    }
     if (state.active === false) {
       // Nessun round ancora aperto: non è una partita finita, è una lobby vuota.
       this.inAttesa.set(true);

@@ -201,6 +201,8 @@ public class CacciaService {
         // I telefoni già aperti prima dell'AVVIA non hanno visto nessuna lobby:
         // senza questo evento restavano fuori e non potevano scegliere DONNA.
         publishPhase(round, "LOBBY", null);
+        // B12: i telefoni vanno da soli sulla route della caccia.
+        publishNav(round, "PLAY");
         return publicState(round, System.currentTimeMillis());
     }
 
@@ -617,6 +619,27 @@ public class CacciaService {
         persist(round);
         publishPhase(round, "FINE", "cacciaFine");
         publishPublic(round, System.currentTimeMillis());
+        // B12: a fine caccia i telefoni tornano alla pagina di prima.
+        publishNav(round, "BACK");
+    }
+
+    /**
+     * B12 — dove devono stare i telefoni.
+     *
+     * <p>Viaggia su tre canali perché lo stesso telefono può essere sulla
+     * pagina di gioco (canale della partita), già dentro la caccia (canale
+     * pubblico) o in ascolto del proprio canale privato. Il link manuale
+     * resta come ripiego: se il messaggio si perde, il pannello è ancora lì.</p>
+     */
+    private void publishNav(Round round, String to) {
+        JSONObject event = new JSONObject()
+                .put("type", TYPE)
+                .put("action", "CACCIA_NAV")
+                .put("gameId", round.gameId)
+                .put("to", to);
+        publishPublicRaw(round, event);
+        publishToPlayers(round, event);
+        messaging.convertAndSend("/topic/game/" + round.gameId, event.toString());
     }
 
     private void publishPhase(Round round, String phase, String sound) {

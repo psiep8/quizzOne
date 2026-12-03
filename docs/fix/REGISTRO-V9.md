@@ -66,3 +66,24 @@ dall'`AnalyserNode` sul canale musica, fermi in pausa e statici con
 **Come si prova a mano.** TV su un round Musica: il braccio parte dal bordo e a
 metà ascolto è a metà corsa, in pausa risale, alla ripresa riscende; gli anelli
 si fermano in pausa. Build dell'area verde; test `vinyl.spec.ts` (4).
+
+## Caccia, residui [B8 · B10 · B12]
+
+**Stato attuale.** In regia i punti della caccia partivano **accesi**
+(`assegnaPunti = signal(true)`); telefoni e ritorno erano link manuali aperti dal
+pannello; l'estratto OSM di Palata (1,2 MB) e le sue quote erano versionati.
+
+**Cosa cambia.** B10: punti **spenti** all'avvio e avviso «PUNTI IN CLASSIFICA»
+sulla riga PUNTI quando li si accende. B12: `CacciaService` pubblica
+`CACCIA_NAV` (`PLAY` all'AVVIA, `BACK` alla FINE) sul canale pubblico, sui canali
+dei giocatori e sul canale della partita; il telefono su `/play` ricorda la
+pagina e va su `/caccia/play`, quello dentro la caccia torna alla pagina di
+prima (`sessionStorage.cacciaReturn`, ripiego `/play`). I link manuali restano.
+B8: `palata.osm` e `rilievo.json` escono dal repo (`.gitignore` con la ragione) e
+si rigenerano con `npm run caccia:palata`; `luoghi.json` resta perché è scritto a
+mano.
+
+**Come si prova a mano.** Regia Caccia: i punti sono OFF e l'avviso compare solo
+accendendoli. Telefono su `/play`: all'AVVIA salta da solo a `/caccia/play`,
+alla FINE torna a `/play`. Build frontend e test backend `CacciaServiceTest` +
+`CacciaMapLoaderTest` verdi.

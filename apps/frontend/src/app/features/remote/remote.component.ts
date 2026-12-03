@@ -2,6 +2,7 @@ import { GamePhase } from '../../shared/enums/game-phase';
 import { PlayerStatus } from '../../shared/enums/player-status';
 import { WsAction } from '../../shared/enums/ws-action';
 import { ChangeDetectorRef, Component, DestroyRef, effect, inject, OnDestroy, OnInit, signal, computed, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Router } from '@angular/router';
 
 /** Nickname imposto dalla vista di prova `quad.html` (es. ?nickname=Anna). */
 function initialNicknameFromQuery(): string | null {
@@ -237,6 +238,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   readonly reliability = inject(ReliabilityService);
   readonly playerAvatars = inject(PlayerAvatarService);
   private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private gameService = inject(GameService);
   private diagnostic = inject(DiagnosticLog);
@@ -738,6 +740,15 @@ export class RemoteComponent implements OnInit, OnDestroy {
       }
 
       switch (status.action) {
+        case 'CACCIA_NAV': {
+          // B12: all'AVVIA della Caccia il telefono va da solo sulla sua route,
+          // ricordando dov'era per tornarci alla FINE. Il link manuale resta.
+          if (String(status.to ?? '').toUpperCase() === 'PLAY' && !this.router.url.startsWith('/caccia/play')) {
+            sessionStorage.setItem('cacciaReturn', this.router.url || '/play');
+            void this.router.navigateByUrl('/caccia/play');
+          }
+          break;
+        }
         case 'SHOW_QUESTION':
           // Il bonus Sette e Mezzo è autorità finché è in scena: un quiz
           // rimasto in volo dal round precedente non deve coprirlo.
