@@ -1,5 +1,6 @@
 package com.pub_game_be.service;
 
+import com.pub_game_be.config.E2ETimeScale;
 import com.pub_game_be.reliability.StateBlobService;
 import jakarta.annotation.PreDestroy;
 import org.json.JSONArray;
@@ -164,11 +165,13 @@ public class CacciaService {
             @Value("${pubgame.caccia.intro-seconds:3}") int introSeconds,
             @Value("${pubgame.caccia.max-speed-mps:6.0}") double maxSpeedMps,
             @Value("${pubgame.caccia.treasure-radius-m:1.5}") double treasureRadiusM,
-            @Value("${pubgame.caccia.e2e-near-start:false}") boolean e2eNearStart) {
+            @Value("${pubgame.caccia.e2e-near-start:false}") boolean e2eNearStart,
+            E2ETimeScale timeScale) {
         this.stateBlobs = stateBlobs;
         this.maps = maps;
         this.messaging = messaging;
-        this.introSeconds = Math.max(0, introSeconds);
+        // Il fattore resta 1 in serata: solo i test E2E lo abbassano.
+        this.introSeconds = timeScale.seconds(Math.max(0, introSeconds));
         this.maxSpeedMps = Math.max(1.0, maxSpeedMps);
         this.treasureRadiusM = Math.max(0.2, Math.min(10.0, treasureRadiusM));
         this.e2eNearStart = e2eNearStart;
