@@ -1,5 +1,6 @@
 package com.pub_game_be.service;
 
+import com.pub_game_be.config.MusicThemePin;
 import com.pub_game_be.reliability.StateBlobService;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -100,6 +101,24 @@ class MusicRoundTest {
         assertThat(mix.get("medium")).isEqualTo(2);
         assertThat(mix.get("hard")).isEqualTo(1);
         assertThat(artists).hasSize(5);
+    }
+
+    @Test
+    void ilPinDeiTestFissaIlTema() {
+        // T-5: il tema «Colonne sonore» esce una volta su dieci, troppo poco per
+        // una prova E2E. Il pin dei soli test lo mette in testa al sacchetto.
+        MusicRoundService service = new MusicRoundService(media, blobs, karaoke,
+                new MusicThemePin(MusicRoundService.SOUNDTRACK_THEME, ""));
+
+        JSONObject payload = next(service, 4L);
+
+        assertThat(payload.getString("theme")).isEqualTo(MusicRoundService.SOUNDTRACK_THEME);
+        assertThat(payload.getString("question")).isEqualTo(MusicRoundService.SOUNDTRACK_QUESTION);
+        JSONArray songs = payload.getJSONArray("songs");
+        for (int index = 0; index < songs.length(); index++) {
+            assertThat(songs.getJSONObject(index).getString("work"))
+                    .as("opera del brano " + index).isNotBlank();
+        }
     }
 
     @Test

@@ -49,6 +49,9 @@ export default defineConfig({
         // La C-4 Playwright deve raccogliere un tesoro senza conoscere le
         // posizioni nascoste: il server mette il primo sulla partenza solo E2E.
         PUBGAME_CACCIA_E2E_NEAR_START: 'true',
+        // Solo la prova T-5 lo accende: fissa il tema «Colonne sonore», che il
+        // sorteggio darebbe una volta su dieci. Vuoto = pin spento.
+        PUBGAME_MUSIC_THEME: process.env.PUBGAME_MUSIC_THEME ?? '',
         // Gli shard passano un jar già compilato; senza, il launcher usa Maven.
         E2E_BACKEND_JAR: process.env.E2E_BACKEND_JAR ?? '',
       },

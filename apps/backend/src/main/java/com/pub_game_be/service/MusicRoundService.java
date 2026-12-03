@@ -1,8 +1,10 @@
 package com.pub_game_be.service;
 
+import com.pub_game_be.config.MusicThemePin;
 import com.pub_game_be.reliability.StateBlobService;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -46,6 +48,8 @@ public class MusicRoundService {
     private final LocalMediaBankService media;
     private final StateBlobService stateBlobs;
     private final KaraokeService karaoke;
+    /** Tema fissato dai soli test E2E; vuoto in serata. */
+    private final MusicThemePin themePin;
     private final Random random = new Random();
 
     /** Ultimo stato noto per partita: si rilegge dal database solo al primo uso. */
@@ -56,9 +60,16 @@ public class MusicRoundService {
 
     public MusicRoundService(LocalMediaBankService media, StateBlobService stateBlobs,
             KaraokeService karaoke) {
+        this(media, stateBlobs, karaoke, MusicThemePin.off());
+    }
+
+    @Autowired
+    public MusicRoundService(LocalMediaBankService media, StateBlobService stateBlobs,
+            KaraokeService karaoke, MusicThemePin themePin) {
         this.media = media;
         this.stateBlobs = stateBlobs;
         this.karaoke = karaoke;
+        this.themePin = themePin;
     }
 
     /**
@@ -91,6 +102,23 @@ public class MusicRoundService {
             List<String> remaining = new ArrayList<>(media.musicThemes());
             remaining.removeAll(state.themes());
             Collections.shuffle(remaining, random);
+            // T-5: i test E2E hanno bisogno del tema «Colonne sonore», che il
+            // sorteggio darebbe una volta su dieci. Il pin lo sposta in testa,
+            // senza toccare il sacchetto né la regola dei brani nuovi.
+            if (themePin.active()) {
+                List<String> pinned = new ArrayList<>(remaining.size());
+                for (String name : remaining) {
+                    if (name.equalsIgnoreCase(themePin.theme())) {
+                        pinned.add(name);
+                    }
+                }
+                for (String name : remaining) {
+                    if (!pinned.contains(name)) {
+                        pinned.add(name);
+                    }
+                }
+                remaining = pinned;
+            }
             Set<String> reserved = bonusReserved(gameId);
 
             for (String theme : remaining) {
