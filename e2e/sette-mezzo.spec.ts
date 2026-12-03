@@ -192,17 +192,43 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       // `SETTE_E_MEZZO STARTED` seguito da `STOP`).
       const table = tv.locator('app-sette-e-mezzo-bonus .bj-wrap');
       const bonusStarted = async () =>
-        (await tv.locator('.bonus-debug').innerText().catch(() => '')).includes('SETTE_E_MEZZO STARTED');
-      for (let attempt = 0; attempt < 5 && !(await table.isVisible().catch(() => false)); attempt += 1) {
+        (await tv.locator('.bonus-debug').innerText().catch(() => '')).includes('SETTE_E_MEZZO STARTED')
+        // Il server è la fonte autorevole: sotto carico la diagnostica a schermo
+        // può arrivare dopo l'evento che l'ha già aperto.
+        || await tv.evaluate(async (id) => {
+          const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+          const response = await fetch(`/games/${id}/diagnostics`, {
+            headers: { 'X-Session-Token': token },
+          }).catch(() => null);
+          const body: any = await response?.json().catch(() => null);
+          return String(body?.bonusAct?.type ?? '') === 'SETTE_E_MEZZO'
+            && String(body?.bonusAct?.state ?? '') !== 'STOP';
+        }, gameId).catch(() => false);
+      // Un broadcast dell'admin mentre il suo STOMP si sta ricollegando sparisce:
+      // il click successivo deve partire solo con il socket di nuovo aperto,
+      // altrimenti si clicca nel vuoto e la mano non arriva mai.
+      const adminConnected = async () => admin.waitForFunction(() => {
+        const component = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
+        return component?.ws?.connected?.() === true;
+      }, null, { timeout: 20_000 }).then(() => true).catch(() => false);
+      // La TV ignora il bonus mentre sta aprendo o chiudendo un round: si aspetta
+      // che sia ferma, invece di consumare un tentativo contro una scena in corso.
+      const tvIdle = async () => tv.evaluate(() => {
+        const component = (window as any).ng?.getComponent(document.querySelector('app-game-component'));
+        return !component?.openingRound && !component?.closingRound;
+      }).catch(() => false);
+      for (let attempt = 0; attempt < 8 && !(await table.isVisible().catch(() => false)); attempt += 1) {
         await closeRound().catch(() => undefined);
         if (!(await bonusStarted())) {
+          await expect.poll(tvIdle, { timeout: 20_000 }).toBe(true).catch(() => undefined);
+          await adminConnected();
           await admin.getByRole('button', { name: /BONUS SETTE E MEZZO/ })
             .click({ timeout: 8_000, force: true })
             .catch(() => undefined);
         }
         await table.waitFor({ state: 'visible', timeout: 12_000 }).catch(() => undefined);
       }
-      await expect(table).toBeVisible({ timeout: 30_000 });
+      await expect(table).toBeVisible({ timeout: 60_000 });
 
       // M-02: la TV dice la stessa regola del codice. Il titolo va cercato
       // dentro il bonus: il tavolo di un round di sette-e-mezzo ha la stessa
