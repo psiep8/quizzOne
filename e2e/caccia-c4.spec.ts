@@ -172,6 +172,24 @@ async function phonePoints(phone: Page): Promise<{ points: number; treasures: nu
   });
 }
 
+/**
+ * B10: la regia accende i punti della caccia prima dell'AVVIA.
+ *
+ * Il pulsante parte OFF e da spento il tesoro si raccoglie ma non vale punti:
+ * le asserzioni su classifica e backend della C-4 hanno senso solo accesi.
+ */
+async function accendiPunti(admin: Page): Promise<void> {
+  const campo = admin.locator('.caccia-panel label.campo')
+    .filter({ hasText: /PUNTI\s*(ON|OFF)/ })
+    .first();
+  const pulsante = campo.getByRole('button');
+  await expect(pulsante).toBeVisible({ timeout: 15_000 });
+  if ((await pulsante.innerText()).trim() !== 'ON') {
+    await pulsante.click();
+  }
+  await expect(pulsante, 'i punti della caccia devono essere accesi').toHaveText('ON');
+}
+
 async function tvPhase(tv: Page, phase: string): Promise<void> {
   await tv.waitForFunction((expected) => {
     const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-tv'));
@@ -202,6 +220,9 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
       await expect(admin.locator('.caccia-panel .squadra')).toHaveCount(3, { timeout: 60_000 });
       const maps = admin.locator('.caccia-panel .campo select').first();
       await expect.poll(() => maps.locator('option').count(), { timeout: 60_000 }).toBeGreaterThan(0);
+      // B10: i punti nascono spenti, la caccia resta fuori classifica finché la
+      // regia non li accende. Senza, il tesoro si raccoglie ma vale zero.
+      await accendiPunti(admin);
       const avvia = admin.locator('.caccia-panel').getByRole('button', { name: 'AVVIA' });
       await expect(avvia).toBeEnabled({ timeout: 15_000 });
       const popup = adminContext.waitForEvent('page', { timeout: 30_000 });
@@ -277,6 +298,7 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
       }
 
       await expect(admin.locator('.caccia-panel .squadra')).toHaveCount(2, { timeout: 60_000 });
+      await accendiPunti(admin);
       const avvia = admin.locator('.caccia-panel').getByRole('button', { name: 'AVVIA' });
       await expect(avvia).toBeEnabled({ timeout: 15_000 });
       const popup = adminContext.waitForEvent('page', { timeout: 30_000 });

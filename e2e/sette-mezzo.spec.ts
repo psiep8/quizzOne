@@ -398,8 +398,14 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       // resta coperto, e al posto delle carte la TV mette un trattino.
       expect(call).toMatch(/BANCO (—|[A-Z]+|MEZZO|[A-Z ]+ E MEZZO|SBALLATO · [A-Z ]+)/);
       expect(call).not.toMatch(FORBIDDEN_TOTAL);
-      // Nessun punto: il premio lo consegnano barista e presentatore.
-      expect(call).not.toMatch(/[+−-]\d/);
+      // B1: la mano vinta paga 500, il naturale 1000; sconfitta e sballo nulla.
+      // Il premio lo vedono barista e presentatore, ma la TV lo annuncia.
+      const premio = outcome === 'SETTE E MEZZO!' ? 1000 : outcome === 'VINCE' ? 500 : 0;
+      if (premio > 0) {
+        expect(call, `premio della mano nel richiamo: ${call}`).toContain(`+${premio}`);
+      } else {
+        expect(call).not.toMatch(/[+−-]\d/);
+      }
 
       // M-01 sul telefono del tavolo: il totale è a parole, mai «5.5» o ½.
       const ownText = (await own.locator('.casino-hand-total').innerText()).trim();
