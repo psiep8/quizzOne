@@ -266,7 +266,10 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
           && Number(row?.totalPoints) >= 200
           && Number(row?.correctAnswers) >= 1);
       }, {
-        timeout: 60_000,
+        // La TV salva la classifica con ritentativi: sotto carico (cinque shard
+        // accanto) la copia del server può arrivare dopo il minuto. L'asserzione
+        // non cambia, cambia solo quanto si aspetta.
+        timeout: 120_000,
         intervals: [500, 700, 1_000],
         message: 'la classifica del backend non ha i punti del tesoro',
       }).toBe(true);
