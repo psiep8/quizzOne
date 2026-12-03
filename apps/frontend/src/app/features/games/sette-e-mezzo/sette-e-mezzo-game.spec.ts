@@ -82,7 +82,7 @@ describe('Sette e Mezzo — motore', () => {
     expect(game.snapshot().bank).toHaveLength(2);
   });
 
-  it('il naturale paga 500 salvo naturale del banco', () => {
+  it('il naturale paga 1000 salvo naturale del banco (B1)', () => {
     const game = new SetteEMezzoGame(fixedRandom);
     game.player = ['7-DENARI', 'RE-SPADE'];
     game.bank = ['7-DENARI', '7-COPPE'];
@@ -92,8 +92,8 @@ describe('Sette e Mezzo — motore', () => {
     game.stand();
 
     expect(game.snapshot().result?.outcome).toBe('NATURAL');
-    expect(game.snapshot().result?.points).toBe(500);
-    expect(game.snapshot().score).toBe(500);
+    expect(game.snapshot().result?.points).toBe(1000);
+    expect(game.snapshot().score).toBe(1000);
   });
 
   it('il banco chiama carte finché non batte lo sfidante [M-02]', () => {

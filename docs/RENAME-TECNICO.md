@@ -1,62 +1,76 @@
-# Rinomina tecnica — il piano, non l'esecuzione
+# Rinomina tecnica — da `PubGame` a `quizzOne`
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Piano, non eseguito.** Versione di gioco 3.9.1 — 3 dicembre 2026.
 
-Il nome del prodotto è **quizzOne**. I documenti lo dicono, ma gli
-identificatori tecnici portano ancora il nome vecchio: `pubgame`, `pub_game`,
-`PUBGAME_TAG`. Questo file è **solo il piano**: nulla è stato rinominato, perché
-tre di queste stringhe toccano dati o il server che proietta e vanno cambiate
-con una finestra di fermo, non in un commit di passaggio.
+Il nome visibile è già **quizzOne** ovunque (TV, telefono, documenti, sticker).
+Restano identificatori tecnici nati come `PubGame`/`pub_game`/`pubgame`: si
+cambiano **dopo** una serata stabile, in un ramo dedicato e in quattro passaggi
+separati, ognuno con la sua verifica. Nessun passaggio tocca le regole di gioco.
 
-## Stato del remote (verificato il 30/11/2026)
+## Perché a pezzi
 
-Il repository GitHub **è già rinominato**: `git remote -v` risponde
-`https://github.com/psiep8/quizzOne.git` (fetch e push), e l'API risponde `200`
-con `"full_name": "psiep8/quizzOne"`. Il vecchio indirizzo
-`psiep8/pub_game_FE` viene reindirizzato da GitHub: non è più la fonte, ma non
-rompe i link storici.
+Un rename globale in un colpo solo rompe tre cose invisibili: le sessioni dei
+telefoni già aperte (chiavi in `localStorage`), i volumi con le foto e i media
+(percorsi su disco) e i comandi di avvio documentati. Quattro passaggi piccoli
+si annullano uno per uno; un `sed` su tutto il repository no.
 
-Aggiornati di conseguenza: il link «Repository» in `README.md` (era ancora
-`pub_game_FE`). Non restano badge né altri link al nome vecchio: l'unica
-occorrenza viva è la riga sotto, che è storia dei crediti audio.
+## Passaggio 1 — solo etichette, nessun identificatore
 
-## Cosa resta
-
-| Identificatore | Dove | Rischio |
+| Cosa | Prima | Dopo |
 | --- | --- | --- |
-| `pubgame-fe` | workspace npm (`package.json`, `apps/frontend/package.json`) | basso: solo comandi interni |
-| `pubgameFE` | progetto Angular (`apps/frontend/angular.json`, 5 riferimenti) | basso: build e test |
-| `pub_game_BE` | artifactId Maven e nome del jar (`apps/backend/pom.xml`) | basso: cambia il nome del jar |
-| `pubgame` / `pubgame-backend` | immagine e container (`docker-compose.yml`, `deploy/docker-compose.service.yml`) | medio: il server che proietta usa quel nome |
-| `PUBGAME_TAG` | variabile del compose e del README | medio: chi ha un `.env` sul server si trova il tag vuoto |
-| `pubgame-data` | volume Docker | **alto**: un volume nuovo parte vuoto |
-| `/app/data/pubgame` | file H2 nel container | **alto**: è il database della serata |
-| `psiep8/pub_game_FE` | citazione storica nei crediti audio | nessuno: il remote è già `psiep8/quizzOne` e GitHub reindirizza |
+| Testi in build, log, schermata versione | `PubGame` | `quizzOne` |
+| Nome del pacchetto Docker | `pub-game` | `quizzone` |
 
-## Ordine proposto (quando c'è una finestra)
+Verifica: `npm test`, `ng build`, avvio Docker, nessuna differenza di comportamento.
 
-1. **Codice e build**, a repository fermo: `pubgame-fe` → `quizzone-fe`,
-   `pubgameFE` → `quizzoneFE`, `pub_game_BE` → `quizzone-be`. Un commit, i
-   comandi di build e test aggiornati insieme. Nessun dato toccato.
-2. **Immagini e container**: `pubgame` → `quizzone`, `pubgame-backend` →
-   `quizzone-backend`. Il compose vecchio continua a funzionare finché non si
-   cambia il server.
-3. **`PUBGAME_TAG` → `QUIZZONE_TAG`**, con **un giro di compatibilità**: il
-   compose legge `QUIZZONE_TAG` e, se vuota, `PUBGAME_TAG`. Solo dopo aver
-   aggiornato il `.env` del server si toglie il fallback.
-4. **Database e volume**, ultimi e con backup: `docker compose down`, copia del
-   volume, `pubgame-data` → `quizzone-data` e `DB_URL` →
-   `/app/data/quizzone`, riavvio, verifica che la classifica della serata
-   precedente ci sia ancora. Se il file H2 viene rinominato senza copiarlo, il
-   server riparte con un database vuoto: è l'unico passo che può perdere dati.
-5. **Link nei crediti**: fatti. Il repository GitHub è già `psiep8/quizzOne`,
-il link del README è aggiornato e il vecchio indirizzo reindirizza.
+## Passaggio 2 — pacchetti JavaScript
 
-## Perché non ora
+| Cosa | Prima | Dopo |
+| --- | --- | --- |
+| Radice | `pub-game` | `quizzone` |
+| Frontend | `pubgameFE` (cartella `apps/frontend`) | `quizzone-fe` |
+| Script | `--workspace pubgame-fe` | `--workspace quizzone-fe` |
 
-- Il nome del database e del volume sono dati, non testo: rinominarli richiede
-  una migrazione e un backup verificato.
-- Il server che proietta ha un `.env` con `PUBGAME_TAG`: senza il fallback del
-  punto 3, il prossimo `docker compose up` non trova l'immagine.
-- Il backlog della seconda serata ha priorità: questo è un cambio cosmetico che
-  può aspettare la prossima finestra.
+Verifica: `node scripts/versione.mjs --check` (il lock ha tre punti con la
+versione), `npm ci` da zero in una cartella temporanea, `npm test`, `ng build`.
+Attenzione: `package-lock.json` va rigenerato, non modificato a mano.
+
+## Passaggio 3 — backend
+
+| Cosa | Prima | Dopo |
+| --- | --- | --- |
+| `groupId`/`artifactId` | `com.pub_game_be` / `pub_game_BE` | `com.quizzone` / `quizzone-be` |
+| Pacchetto Java | `com.pub_game_be` | `com.quizzone` |
+| Jar | `pub_game_BE-<versione>.jar` | `quizzone-be-<versione>.jar` |
+
+Il rename del pacchetto Java è meccanico (cartelle + `package` + import) ma tocca
+~200 file: si fa con uno script, si controlla con `mvn -q -DskipTests compile` e
+poi `npm run test:backend` (283 test). `apps/backend/start-8090.cmd` e il
+`Dockerfile` citano il nome del jar: vanno aggiornati nello stesso commit.
+
+## Passaggio 4 — dati e sessioni
+
+| Cosa | Prima | Dopo | Rischio |
+| --- | --- | --- | --- |
+| Chiavi browser | `pubgame.*` | `quizzone.*` | un telefono già aperto perde la sessione: migrare leggendo la chiave vecchia una volta e riscrivendola |
+| Variabili | `PUBGAME_TAG` | `QUIZZONE_TAG` | aggiornare script, Docker e documenti insieme |
+| Volumi | `data/photos`, `data/media` | invariati | **non rinominare**: sono dati della serata, non codice |
+
+Verifica: telefono reale che ricarica la pagina a metà partita (la sessione
+riprende), TV che ricarica, partita nuova da zero.
+
+## Cosa non si rinomina
+
+- **Percorsi dei media** (`/media/music/...`, `questions/...`): sono citati nelle
+  banche e nelle cache; cambiarli non porta alcun vantaggio.
+- **Nomi dei canali WebSocket** e delle azioni: sono protocollo, non branding.
+- **Documenti storici** in `docs/archive/`: si lasciano come sono, sono verbali.
+
+## Ordine consigliato
+
+1. Passaggio 1 (mezz'ora, rischio basso).
+2. Passaggio 2 + 3 insieme (mezza giornata, rischio medio).
+3. Passaggio 4 solo con una serata di prova davanti.
+
+Dopo ogni passaggio: `npm test`, `npm run test:backend`, `ng build`, tag locale
+(`git tag -a v<versione> -m "quizzOne <versione>"`), nessun push senza richiesta.

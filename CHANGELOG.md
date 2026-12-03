@@ -1,5 +1,51 @@
 # Changelog
 
+
+## 3 dicembre 2026 — il giro dei fix della terza serata (3.9.1)
+
+Versione **3.9.1**, tag annotato locale, nessun push. Le voci seguono il piano
+`docs/fix/RIEPILOGO-DEFINITIVO-2026-12-03-v9.md`, un commit per fix, con il
+dettaglio nel registro `docs/fix/REGISTRO-V9.md`.
+
+- **Slot della Musica (T-6).** Mappa dei rulli, tick uno per nome, pausa e
+  jingle: tre effetti nuovi (`slotSpin`, `slotStop`, `slotWin`) nella pipeline
+  audio, `rollSlot` in TV con lo stop sul nome scelto.
+- **Colonne sonore (T-5).** Ogni brano porta `work` e `workKind`; la domanda è
+  «Da quale film, serie o cartone?», la TV scopre l'opera in grande e il payload
+  dei telefoni non contiene più l'opera prima della fine.
+- **Vinile (T-2).** Solchi in SVG, riflesso a bande, 33 giri reali con stop di
+  0,6 s, braccio con testina proporzionale a `currentTime/duration`, cinque
+  anelli sonori con `AnalyserNode` e scratch in/out.
+- **Caccia, TV (C-7).** Curve ogni 5 m, ogni 25 m più spesse e **quotate**,
+  ombreggiatura più incisiva, ombra degli edifici a due strati, vegetazione per
+  classi (bosco, macchia, oliveto, vigneto, seminativo). Concorrenti con anello
+  della squadra, ombra, targhetta in cache, corona al leader, impulso al tesoro,
+  ventaglio sulle sovrapposizioni e X bianca bordata con i punti accanto.
+- **Caccia, telefono (C-6).** Vera pixel art a tessere da 16 px (2 m) al posto
+  della mappa rimpicciolita: autotiling dei bordi, tetti per edificio, pareti,
+  finestre e porte, decorazioni deterministiche, pezzi PNG da 1024 px pre-cotti.
+  HUD in una barra sottile, niente footer, omino 32×32 con ombra e quattro passi.
+- **Caccia, residui (B8 · B10 · B12).** Punti spenti in regia con avviso quando
+  si accendono, telefoni che navigano da soli alla caccia e tornano alla pagina
+  di prima, estratto OSM e quote fuori dal repo (si rigenerano con
+  `npm run caccia:palata`).
+- **Temi, toni e gradienti (T-1 · B7).** Otto temi con la rampa `--tone-1`…`-7` e
+  tre gradienti statici (`--grad-bg`, `--grad-surface`, `--grad-accent`);
+  eccezione scritta in `DESIGN.md`, `AGENTS.md` e `docs/IMPECCABLE.md` (due stop,
+  ≤ 12% di luminosità, mai su testo). `check:temi` controlla token e contrasto.
+- **Sette e mezzo (B1 · B11 · B2).** Mano vinta 500 punti, naturale 1000, pagati
+  una volta sola anche dopo una ripresa; sticker solo logo tondo, nessun «BATTI
+  IL BANCO»; quinto difficile di Pop e Latino invariato.
+- **Karaoke (N-09 · B3).** `check:karaoke` avvisa in prova e fallisce con
+  `--require`; i testi si generano con `scripts/bonus/scarica-testi.mjs`.
+- **Audio e crediti.** Manifesto a 59 effetti / 79 file, crediti e `FONTI.txt`
+  aggiornati; gli scratch e i tick dello slot entrano nel catalogo con
+  `minIntervalMs`.
+- **Restano aperti.** Selfie e poster (N-52), demo unica del Quiz (N-53),
+  diploma stampabile (N-55), pulsante di diagnostica in regia (N-07b/N-42/N-43):
+  non sono in questa versione. I tre difetti senza riproduzione restano
+  «aperti, non riproducibili» con la diagnostica già in campo.
+
 ## 30 novembre 2026 — la seconda serata entra nel codice (3.2.0)
 
 Versione **3.2.0**, ancora **senza tag**: la build è pronta, la prova in sala

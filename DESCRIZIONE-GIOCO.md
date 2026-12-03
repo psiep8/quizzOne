@@ -1,6 +1,6 @@
 # quizzOne — descrizione del gioco
 
-> **VERSIONE 3.3.0 — 28 novembre 2026.**
+> **VERSIONE 3.9.1 — 28 novembre 2026.**
 > Se una regola non combacia col codice, vince il codice. Per la serata fanno fede
 > `README.md` e `docs/manuale-serata.html/PDF`.
 

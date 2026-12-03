@@ -50,7 +50,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             "GAME_PAUSED", "GAME_RESUMED", "QUIZ_STATE", "TIME_BUZZER_STATE", "TIME_BUZZER_START",
             "ULTIMA_SPIAGGIA_STATE", "AZZARDO_STATE", "AZZARDO_MESSAGE", "SETTE_MEZZO_STATE",
             "TENNIS_BATTLE_STATE", "CASINO_STATE", "KARAOKE_STATE", "CAVALLO_STATE", "BIGLIE_STATE", "ADMIN_STATE",
-            "MUSIC_PHASE", "CHRISTMAS_TOGGLE", "BUTTON_TEST_PING");
+            "MUSIC_PHASE", "CHRISTMAS_TOGGLE", "BUTTON_TEST_PING", "CACCIA_NAV");
     private static final Logger log = LoggerFactory.getLogger(WebSocketConfig.class);
     private final DeviceSessionService sessions;
     private final String[] origins;

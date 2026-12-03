@@ -1,6 +1,6 @@
 # QUIZZONE — Il copione del presentatore
 
-> **VERSIONE 3.3.0 — 28 novembre 2026.**
+> **VERSIONE 3.9.1 — 28 novembre 2026.**
 > Il copione descrive la serata alla seconda major. Per i pulsanti del pannello admin
 > vedi `docs/PANNELLO-ADMIN.md`; per il telefono delle squadre vedi `docs/MANUALE-TELEFONO.md`.
 > Se un gioco o un punteggio cambia, questo file va riallineato.

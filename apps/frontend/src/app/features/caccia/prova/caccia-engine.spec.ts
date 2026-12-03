@@ -5,6 +5,7 @@ import {
   FrameStats,
   MAX_FRAME_DT,
   MAX_SPEED_MPS,
+  PHONE_PPM,
   VIEW_METERS,
   axisDirection,
   boxIsWalkable,
@@ -118,16 +119,18 @@ describe('Caccia — camera', () => {
   it('resta dentro la mappa e si arrotonda al pixel', () => {
     const camera = newCamera(-50, 900);
     clampCamera(camera, VIEW_METERS, { width: 120, height: 56 });
-    expect(camera.x).toBeCloseTo(30, 6);
-    expect(camera.y).toBeCloseTo(42, 6);
+    // C-6: vista 30×14 m, quindi il bordo è a 15 m dai lati e 7 da sopra/sotto.
+    expect(camera.x).toBeCloseTo(15, 6);
+    expect(camera.y).toBeCloseTo(49, 6);
     snapCamera(camera);
-    expect(camera.x * 4).toBeCloseTo(Math.round(camera.x * 4), 9);
-    expect(camera.y * 4).toBeCloseTo(Math.round(camera.y * 4), 9);
+    expect(camera.x * PHONE_PPM).toBeCloseTo(Math.round(camera.x * PHONE_PPM), 9);
+    expect(camera.y * PHONE_PPM).toBeCloseTo(Math.round(camera.y * PHONE_PPM), 9);
   });
 
   it('misura lo scarto fra camera morbida e punto ideale', () => {
     expect(cameraDeviationPx({ x: 30, y: 14 }, { x: 30, y: 14 })).toBe(0);
-    expect(cameraDeviationPx({ x: 31, y: 14 }, { x: 30, y: 14 })).toBeCloseTo(4, 6);
+    // Un metro a 8 px/m è uno scarto di 8 px.
+    expect(cameraDeviationPx({ x: 31, y: 14 }, { x: 30, y: 14 })).toBeCloseTo(8, 6);
   });
 });
 

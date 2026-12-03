@@ -77,6 +77,9 @@ describe('Song — audio pulito della partita Musica', () => {
       context: () => ctx,
       output: () => fakeNode(),
       unlock: vi.fn(async () => undefined),
+      // T-2: la TV usa gli scratch anche nei test, come in produzione.
+      playMusicaScratchIn: vi.fn(),
+      playMusicaScratchOut: vi.fn(),
     };
     song.audioUnlocked = true;
     return ctx;
