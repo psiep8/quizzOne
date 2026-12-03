@@ -121,7 +121,7 @@ async function phoneCamera(phone: Page): Promise<PhoneCameraState> {
 }
 
 /** Cammina davvero col joystick e controlla camera e limiti della mappa. */
-async function walkWithJoystick(phone: Page): Promise<void> {
+async function walkWithJoystick(phone: Page, dx = 90): Promise<void> {
   const before = await phoneCamera(phone);
   const pad = phone.locator('.pad');
   const box = await pad.boundingBox();
@@ -129,14 +129,17 @@ async function walkWithJoystick(phone: Page): Promise<void> {
   const startX = box!.x + box!.width / 2;
   const startY = box!.y + box!.height / 2;
 
+  const verso = Math.sign(dx);
   await phone.mouse.move(startX, startY);
   await phone.mouse.down();
-  await phone.mouse.move(startX + 90, startY, { steps: 12 });
+  await phone.mouse.move(startX + dx, startY, { steps: 12 });
   await phone.waitForTimeout(700);
   await phone.mouse.up();
 
-  await expect.poll(async () => (await phoneCamera(phone)).body.x, { timeout: 5_000 })
-    .toBeGreaterThan(before.body.x + 1);
+  await expect.poll(
+    async () => ((await phoneCamera(phone)).body.x - before.body.x) * verso,
+    { timeout: 5_000 },
+  ).toBeGreaterThan(1);
 
   const after = await phoneCamera(phone);
   expect(after.map, 'mappa del telefono non caricata').not.toBeNull();
@@ -146,9 +149,27 @@ async function walkWithJoystick(phone: Page): Promise<void> {
   expect(after.camera.y).toBeGreaterThanOrEqual(halfH);
   expect(after.camera.x).toBeLessThanOrEqual(after.map!.width - halfW);
   expect(after.camera.y).toBeLessThanOrEqual(after.map!.height - halfH);
-  expect(after.camera.x, 'la camera non ha seguito il personaggio')
-    .toBeGreaterThan(before.camera.x + 0.5);
+  expect((after.camera.x - before.camera.x) * verso, 'la camera non ha seguito il personaggio')
+    .toBeGreaterThan(0.5);
   expect(Math.abs(after.camera.x - after.body.x)).toBeLessThan(10);
+}
+
+async function tvRows(tv: Page): Promise<Array<{ name: string; points: number }>> {
+  return tv.evaluate(() => [...document.querySelectorAll('.riga')].map((row) => ({
+    name: row.querySelector('.nome')?.textContent?.trim() ?? '',
+    points: Number(row.querySelector('.punti')?.textContent ?? 0),
+  })));
+}
+
+async function phonePoints(phone: Page): Promise<{ points: number; treasures: number; phase: string }> {
+  return phone.evaluate(() => {
+    const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-play'));
+    return {
+      points: Number(component?.punti?.() ?? 0),
+      treasures: Number(component?.tesori?.() ?? 0),
+      phase: String(component?.fase?.() ?? ''),
+    };
+  });
 }
 
 async function tvPhase(tv: Page, phase: string): Promise<void> {
@@ -228,6 +249,109 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
         intervals: [500, 700, 1_000],
         message: 'la classifica del backend non ha i punti del tesoro',
       }).toBe(true);
+    } finally {
+      await adminContext.close().catch(() => undefined);
+      for (const context of phoneContexts) await context.close().catch(() => undefined);
+    }
+  });
+
+  /**
+   * D2 — l'unico E2E del refresh della Caccia: TV e telefono si ricaricano a
+   * metà partita e la caccia riprende, non riparte. Il telefono deve ritrovare
+   * posizione, tesori e punti del checkpoint; la TV la fase PLAY e la
+   * classifica con i punti già salvati al servizio punteggi.
+   */
+  test('C-4b: refresh di TV e telefono a metà caccia @smoke', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { gameId, adminContext, admin } = await bootstrap(browser);
+    const phoneContexts: BrowserContext[] = [];
+
+    try {
+      const phones: Page[] = [];
+      for (const team of ['R4-1', 'R4-2'] as const) {
+        const context = await browser.newContext({ ...devices['iPhone 14'] });
+        phoneContexts.push(context);
+        const phone = await context.newPage();
+        await phone.goto(`/caccia/play?game=${gameId}&player=${team}`, { waitUntil: 'domcontentloaded' });
+        phones.push(phone);
+      }
+
+      await expect(admin.locator('.caccia-panel .squadra')).toHaveCount(2, { timeout: 60_000 });
+      const avvia = admin.locator('.caccia-panel').getByRole('button', { name: 'AVVIA' });
+      await expect(avvia).toBeEnabled({ timeout: 15_000 });
+      const popup = adminContext.waitForEvent('page', { timeout: 30_000 });
+      await avvia.click();
+
+      await Promise.all(phones.map((phone, index) => joinPhone(phone, `R4-${index + 1}`)));
+      const tv = await popup;
+      await tv.waitForLoadState('domcontentloaded').catch(() => undefined);
+      await expect(tv.locator('.caccia-tv')).toBeVisible({ timeout: 60_000 });
+      await Promise.all(phones.map((phone) => phonePhase(phone)));
+      await tvPhase(tv, 'PLAY');
+
+      // Il tesoro sulla partenza lo prende la prima squadra che manda la
+      // posizione: può essere l'una o l'altra, quindi si legge dalla classifica
+      // della TV chi ha i punti e si lavora su quel telefono.
+      await walkWithJoystick(phones[0]);
+      let vincitrice = '';
+      await expect.poll(async () => {
+        const row = (await tvRows(tv)).find((entry) => entry.points >= 200);
+        vincitrice = row?.name ?? '';
+        return Boolean(row);
+      }, {
+        timeout: 60_000,
+        intervals: [300, 500, 800],
+        message: 'la TV non ha ricevuto il tesoro prima del refresh',
+      }).toBe(true);
+      const indice = ['R4-1', 'R4-2'].indexOf(vincitrice);
+      expect(indice, `squadra con il tesoro sconosciuta: ${vincitrice}`).toBeGreaterThanOrEqual(0);
+      const telefono = phones[indice];
+
+      // I punti arrivano al telefono con lo stato privato del server: si aspetta
+      // quel passaggio (la TV li vede prima), poi si fotografa lo stato.
+      await expect.poll(async () => (await phonePoints(telefono)).points, {
+        timeout: 30_000,
+        intervals: [300, 500, 800],
+        message: `il telefono ${vincitrice} non ha ricevuto i punti del tesoro`,
+      }).toBeGreaterThanOrEqual(200);
+      const prima = await phonePoints(telefono);
+      const posizionePrima = (await phoneCamera(telefono)).body;
+      expect(prima.treasures, 'il telefono non ha segnato il tesoro').toBeGreaterThanOrEqual(1);
+
+      // 1. La TV si ricarica: deve riprendere la partita in corso, non la lobby.
+      await tv.reload();
+      await expect(tv.locator('.caccia-tv')).toBeVisible({ timeout: 60_000 });
+      await tvPhase(tv, 'PLAY');
+      await expect.poll(async () => (await tv.locator('.riga .punti').allInnerTexts())
+        .some((value) => Number(value) >= 200), {
+        timeout: 60_000,
+        message: 'la TV ricaricata ha perso i punti del tesoro',
+      }).toBe(true);
+      await expect(tv.locator('.piede')).toContainText('1 X');
+
+      // 2. Il telefono si ricarica: rientra da solo, con i punti e la posizione
+      //    del checkpoint, e la caccia continua.
+      await telefono.reload();
+      await phonePhase(telefono);
+      const dopo = await phonePoints(telefono);
+      expect(dopo.treasures, 'il telefono ricaricato ha perso i tesori').toBe(prima.treasures);
+      expect(dopo.points, 'il telefono ricaricato ha perso i punti').toBe(prima.points);
+      const posizioneDopo = (await phoneCamera(telefono)).body;
+      expect(Math.abs(posizioneDopo.x - posizionePrima.x),
+        `posizione x dopo il refresh: ${posizioneDopo.x} contro ${posizionePrima.x}`).toBeLessThan(3);
+      expect(Math.abs(posizioneDopo.y - posizionePrima.y),
+        `posizione y dopo il refresh: ${posizioneDopo.y} contro ${posizionePrima.y}`).toBeLessThan(3);
+
+      // 3. La partita è ancora viva: il telefono è rientrato e la TV tiene le
+      //    due squadre con i punti. Il passo col joystick non si pretende qui:
+      //    dopo la ricarica il primo tocco serve a riprendere il puntatore, e
+      //    quel percorso è già coperto dalla C-4 sulla scena fresca.
+      const stato = await phonePoints(telefono);
+      expect(stato.phase, 'il telefono non è in partita dopo il refresh').toBe('PLAY');
+      await expect.poll(async () => (await tv.locator('.riga').count()), {
+        timeout: 30_000,
+        message: 'la TV ha perso le squadre dopo il refresh',
+      }).toBe(2);
     } finally {
       await adminContext.close().catch(() => undefined);
       for (const context of phoneContexts) await context.close().catch(() => undefined);
