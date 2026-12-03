@@ -33,9 +33,9 @@ import {
   type Direction,
 } from '../prova/caccia-engine';
 import { CACCIA_BASE, CacciaChunks, CacciaMap } from '../prova/caccia-map';
+import { disegnaOmino, disegnaOmbra } from '../prova/caccia-omino';
 import {
   CACCIA_TEMA_DEFAULT,
-  disegnaPersonaggio,
   personaggioUrl,
   temaPersonaggio,
   type CacciaGenere,
@@ -62,15 +62,17 @@ const KNOB_RADIUS_PX = 44;
     <main class="pagina">
       <section class="telefono" #phone>
         <div class="cornice">
-          <header class="hud">
-            <span class="dato"><em>TEMPO</em><b>{{ tempoLabel() }}</b></span>
-            <span class="dato"><em>TESORI</em><b>{{ tesori() }}</b></span>
-            <span class="dato forte"><em>PUNTI</em><b>{{ punti() }}</b></span>
-            <span class="dato"><em>SQUADRA</em><b>{{ squadra() }}</b></span>
-          </header>
-
           <div class="schermo">
             <canvas #canvas width="240" height="112" aria-label="Mappa della caccia"></canvas>
+
+            <!-- C-6: HUD in una barra sottile sopra la mappa, non un blocco che
+                 si mangia il campo di gioco. -->
+            <header class="hud">
+              <span class="dato"><em>TEMPO</em><b>{{ tempoLabel() }}</b></span>
+              <span class="dato"><em>TESORI</em><b>{{ tesori() }}</b></span>
+              <span class="dato forte"><em>PUNTI</em><b>{{ punti() }}</b></span>
+              <span class="dato nome"><b>{{ squadra() }}</b></span>
+            </header>
 
             @if (fase() === 'PLAY' && bussola(); as direzione) {
               <div class="bussola" role="status">
@@ -140,10 +142,6 @@ const KNOB_RADIUS_PX = 44;
             </div>
           </div>
 
-          <footer class="fondo">
-            <span class="timbro">CACCIA · SERVER</span>
-            <span class="timbro">{{ nomeMappa() }}</span>
-          </footer>
         </div>
       </section>
 
@@ -155,15 +153,18 @@ const KNOB_RADIUS_PX = 44;
   styles: [`
     :host { display: block; min-height: 100vh; background: var(--bg-0); color: var(--coal); }
     .pagina { min-height: 100vh; display: grid; place-items: center; padding: 10px; gap: 8px; }
-    /* In orizzontale il telefono si stringe quanto basta per tenere dentro
-       anche joystick e footer: la vista camera resta 60×28 m. */
-    .telefono { width: min(100vw, 760px, calc((100vh - 125px) * 2.142857 + 28px)); }
-    .cornice { padding: 10px; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
-    .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 7px; }
-    .dato { min-width: 0; padding: 5px 6px; background: var(--paper-hi); border: 2px solid var(--coal); }
-    .dato em { display: block; font-family: var(--font-mono); font-size: .48rem; letter-spacing: .12em; font-style: normal; opacity: .62; }
-    .dato b { display: block; font-family: var(--font-mono); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* C-6: niente footer fisso e nessun blocco HUD fuori dallo schermo: il
+       campo di gioco prende tutto lo spazio della cornice. */
+    .telefono { width: min(100vw, 760px, calc(100vh * 2.142857)); }
+    .cornice { padding: 6px; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
+    .hud { position: absolute; inset: 0 0 auto 0; display: flex; align-items: stretch; gap: 3px; padding: 3px 4px; background: color-mix(in srgb, var(--paper) 78%, transparent); border-bottom: 2px solid var(--coal); pointer-events: none; }
+    .dato { min-width: 0; display: flex; align-items: baseline; gap: 4px; padding: 1px 5px; background: color-mix(in srgb, var(--paper-hi) 86%, transparent); border: 2px solid var(--coal); }
+    .dato em { font-family: var(--font-mono); font-size: .46rem; letter-spacing: .12em; font-style: normal; opacity: .66; }
+    .dato b { font-family: var(--font-mono); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dato.forte { background: var(--acid); }
+    .dato.nome { margin-left: auto; }
+    .dato.nome b { font-size: .68rem; letter-spacing: .06em; }
+    .dato.nome em { display: none; }
     .schermo { position: relative; aspect-ratio: 240 / 112; background: var(--paper); border: 4px solid var(--coal); overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
     .pannello { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: color-mix(in srgb, var(--paper) 92%, transparent); text-align: center; }
@@ -176,13 +177,15 @@ const KNOB_RADIUS_PX = 44;
     .anteprima { width: 18px; height: 24px; flex: none; background-repeat: no-repeat; background-size: 90px 96px; image-rendering: pixelated; }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
     .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; }
-    .bussola { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
+    .bussola { position: absolute; top: 28px; left: 4px; display: flex; flex-direction: column; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
     .bussola span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
     .bussola b { display: flex; align-items: center; gap: 4px; font-size: .72rem; letter-spacing: .06em; }
     .bussola i { display: inline-block; font-style: normal; font-size: .9rem; line-height: 1; transform-origin: center; }
-    .caldo { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
+    .caldo { position: absolute; top: 28px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
     .caldo span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
-    .caldo b { font-size: .68rem; letter-spacing: .06em; }
+    .caldo b { font-size: .6rem; letter-spacing: .06em; }
+    .caldo, .bussola { opacity: .92; }
+    .caldo span, .bussola span { font-size: .42rem; }
     .caldo.warm { background: var(--mustard); }
     .caldo.hot { background: var(--tomato); color: var(--paper-hi); }
     .pad { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
@@ -191,8 +194,6 @@ const KNOB_RADIUS_PX = 44;
     .base { position: absolute; left: 22px; bottom: 22px; width: 112px; height: 112px; display: grid; place-items: center; border: 3px solid var(--coal); border-radius: 50%; background: color-mix(in srgb, var(--paper-hi) 42%, transparent); opacity: .42; }
     .base.attiva { opacity: .75; }
     .manopola { width: 54px; height: 54px; border: 3px solid var(--coal); border-radius: 50%; background: var(--acid); }
-    .fondo { display: flex; justify-content: space-between; gap: 6px; margin-top: 7px; }
-    .timbro { font-family: var(--font-mono); font-size: .54rem; letter-spacing: .1em; color: var(--coal); background: var(--paper-hi); border: 2px solid var(--coal); padding: 2px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .errore { max-width: 720px; margin: 0; padding: 8px 10px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: .74rem; }
   `],
 })
@@ -549,18 +550,24 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
 
-    // La camera del telefono mostra 60×28 m: la mappa intera resta alla TV.
+    // C-6: omino 32×32 con ombra e nome a pixel; la camera mostra 30×14 m.
     const x = Math.round((this.body.x - leftM) * PHONE_PPM);
     const y = Math.round((this.body.y - topM) * PHONE_PPM);
-    disegnaPersonaggio(ctx, {
-      x, y, mapSlug: map.slug, tema: this.tema(), character: this.personaggio(),
-      direction: this.body.direction, scala: 1,
-      passo: walkColumn(this.passoFase, bodySpeed(this.body)),
+    disegnaOmbra(ctx, x, y);
+    disegnaOmino(ctx, {
+      x, y, direction: this.body.direction,
+      frame: walkColumn(this.passoFase, bodySpeed(this.body)),
+      genere: this.personaggio(),
+      maglia: '#d9ff43', pantaloni: '#2f5bff',
     });
-    ctx.fillStyle = '#15150f';
-    ctx.font = '5px "Space Mono", monospace';
+    const nome = this.squadra();
+    ctx.font = '6px "Space Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(this.squadra(), x, y - 38);
+    const larghezza = Math.ceil(ctx.measureText(nome).width);
+    ctx.fillStyle = '#fff8e8';
+    ctx.fillRect(x - Math.ceil(larghezza / 2) - 1, y - 45, larghezza + 2, 8);
+    ctx.fillStyle = '#15150f';
+    ctx.fillText(nome, x, y - 39);
   }
 }
 

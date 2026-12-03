@@ -9,10 +9,13 @@
 
 export type Direction = 'giu' | 'su' | 'sinistra' | 'destra';
 
-/** Vista del telefono: 60×28 m, che a 4 px/m fa 240×112 px logici. */
-export const VIEW_METERS = { width: 60, height: 28 };
-/** Pixel logici per metro: i pezzi della mappa sono a 2 px/m, quindi 2×. */
-export const PHONE_PPM = 4;
+/** Vista del telefono: 30×14 m, che a 8 px/m fa 240×112 px logici. */
+export const VIEW_METERS = { width: 30, height: 14 };
+/**
+ * Pixel logici per metro: le tessere del telefono sono da 16 px e valgono 2 m,
+ * quindi 8 px/m. È la scala della pixel art (C-6), non quella della TV.
+ */
+export const PHONE_PPM = 8;
 export const VIEW_PIXELS = {
   width: VIEW_METERS.width * PHONE_PPM,
   height: VIEW_METERS.height * PHONE_PPM,

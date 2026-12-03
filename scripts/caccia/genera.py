@@ -33,6 +33,7 @@ from geometry import parse_center  # noqa: E402
 from osm_source import OsmData, load_osm  # noqa: E402
 from publish import write_outputs  # noqa: E402
 from relief import attach_relief  # noqa: E402
+from render_phone import render_phone
 from render_tv import render_map, save_crop, save_tv_reference  # noqa: E402
 from scene import build_scene, choose_density_center, load_override  # noqa: E402
 
@@ -426,12 +427,13 @@ def main(argv: list[str] | None = None) -> int:
 
     title = args.titolo or f"CACCIA · {name.upper()}"
     image = render_map(scene, ppm=2.0, title=title)
-    phone_image = render_map(scene, ppm=4.0, labels=False, chrome=False, relief=False)
+    # C-6: il telefono non è più la mappa rimpicciolita, ma pixel art a tessere
+    # da 16 px (2 m) resa pezzo per pezzo.
     manifest = write_outputs(
         scene=scene,
         mask=mask,
         image=image,
-        phone_image=phone_image,
+        phone_render=lambda x0, y0, width_m, height_m: render_phone(scene, x0, y0, width_m, height_m),
         root=args.out,
         slug=slug,
         source=source,

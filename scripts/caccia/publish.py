@@ -12,10 +12,9 @@ from PIL import Image
 
 from scene import Mask, pack_mask
 
-CHUNK_PX = 512
-# Il telefono guarda 60×28 m per volta: i suoi pezzi sono a 4 px/m, senza le
-# targhette della TV (a quella distanza sarebbero alte come una casa).
-PHONE_PPM = 4.0
+# C-6: il telefono è pixel art a tessere da 16 px (2 m): 8 px/m.
+CHUNK_PX = 1024
+PHONE_PPM = 8.0
 
 
 def _utc_now() -> str:
@@ -37,16 +36,32 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
     )
 
 
-def _write_phone_chunks(image: Image.Image, folder: Path) -> list[dict[str, Any]]:
+def _write_phone_chunks(
+    render: Any,
+    folder: Path,
+    *,
+    width_m: float,
+    height_m: float,
+    ppm: float = PHONE_PPM,
+) -> list[dict[str, Any]]:
+    """Pezzi del telefono, disegnati a tessere uno per uno.
+
+    <p>A 8 px/m la mappa intera sarebbe un'immagine da centinaia di MB: ogni
+    pezzo viene reso dal generatore di tessere sul proprio ritaglio, allineato
+    alla griglia del mondo, così i confini combaciano senza cuciture.</p>
+    """
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("chunk-*.png"):
         old.unlink()
+    total_w = max(1, round(width_m * ppm))
+    total_h = max(1, round(height_m * ppm))
     chunks: list[dict[str, Any]] = []
-    for row, top in enumerate(range(0, image.height, CHUNK_PX)):
-        for column, left in enumerate(range(0, image.width, CHUNK_PX)):
-            chunk = image.crop(
-                (left, top, min(image.width, left + CHUNK_PX), min(image.height, top + CHUNK_PX))
-            )
+    for row, top in enumerate(range(0, total_h, CHUNK_PX)):
+        for column, left in enumerate(range(0, total_w, CHUNK_PX)):
+            chunk_w = min(CHUNK_PX, total_w - left)
+            chunk_h = min(CHUNK_PX, total_h - top)
+            chunk = render(left / ppm, top / ppm, chunk_w / ppm, chunk_h / ppm)
+            chunk = chunk.crop((0, 0, chunk_w, chunk_h))
             path = folder / f"chunk-{row:02d}-{column:02d}.png"
             chunk.save(path, "PNG", optimize=True)
             chunks.append(
@@ -68,7 +83,7 @@ def write_outputs(
     scene: dict[str, Any],
     mask: Mask,
     image: Image.Image,
-    phone_image: Image.Image,
+    phone_render: Any,
     phone_ppm: float = PHONE_PPM,
     root: Path,
     slug: str,
@@ -96,7 +111,13 @@ def write_outputs(
     walk_path.write_bytes(walk_payload)
     image_path = folder / "map-tv.png"
     image.save(image_path, "PNG", optimize=True)
-    chunks = _write_phone_chunks(phone_image, folder / "phone")
+    chunks = _write_phone_chunks(
+        phone_render,
+        folder / "phone",
+        width_m=float(scene["width_m"]),
+        height_m=float(scene["height_m"]),
+        ppm=phone_ppm,
+    )
 
     manifest = {
         "format_version": 1,
@@ -117,7 +138,10 @@ def write_outputs(
         "phone": "phone/",
         "phone_chunks": chunks,
         "phone_pixels_per_meter": phone_ppm,
-        "phone_image_size_px": [phone_image.width, phone_image.height],
+        "phone_image_size_px": [
+            round(float(scene["width_m"]) * phone_ppm),
+            round(float(scene["height_m"]) * phone_ppm),
+        ],
         "image_size_px": [image.width, image.height],
         "walk_grid": {
             "width": mask.width,

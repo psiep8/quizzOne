@@ -43,7 +43,7 @@ export interface CacciaManifest {
   map: string;
   phone: string;
   phone_chunks: CacciaChunk[];
-  /** I pezzi del telefono sono renderizzati a 4 px/m, senza targhette. */
+  /** I pezzi del telefono sono pixel art a tessere, 8 px/m (16 px = 2 m). */
   phone_pixels_per_meter?: number;
   phone_image_size_px?: [number, number];
   image_size_px: [number, number];
@@ -172,7 +172,7 @@ export class CacciaMap {
     return this.manifest.image_size_px[0] / this.manifest.width_m;
   }
 
-  /** I pezzi del telefono hanno una scala propria (4 px/m), senza targhette. */
+  /** I pezzi del telefono hanno una scala propria (8 px/m), senza targhette. */
   get phonePixelsPerMeter(): number {
     return this.manifest.phone_pixels_per_meter ?? this.mapPixelsPerMeter;
   }
@@ -191,9 +191,10 @@ export class CacciaMap {
 /**
  * Pezzi PNG del telefono, caricati a richiesta.
  *
- * <p>La mappa del telefono è un render dedicato a 4 px/m, ritagliato in pezzi da
- * 512 px (128 m): qui si disegna solo ciò che tocca la vista, in scala 1:1 coi
- * pixel logici. Niente targhette: a 60 m di vista sarebbero alte come una casa.</p>
+ * <p>La mappa del telefono è pixel art a tessere da 16 px (2 m), resa pezzo per
+ * pezzo dal generatore e ritagliata in pezzi da 1024 px: qui si disegna solo ciò
+ * che tocca la vista, in scala 1:1 coi pixel logici. Niente targhette: la TV
+ * resta l'unica mappa con i nomi dei luoghi.</p>
  */
 export class CacciaChunks {
   private readonly images = new Map<string, HTMLImageElement>();

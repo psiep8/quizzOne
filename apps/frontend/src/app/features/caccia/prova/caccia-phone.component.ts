@@ -5,7 +5,6 @@ import {
   ElementRef,
   OnDestroy,
   computed,
-  effect,
   inject,
   input,
   output,
@@ -41,13 +40,10 @@ import {
   type Direction,
 } from './caccia-engine';
 import { CACCIA_BASE, CacciaChunks, CacciaMap } from './caccia-map';
+import { disegnaOmino, disegnaOmbra } from './caccia-omino';
 
 /** Tema di partenza: le altre palette arrivano con la scelta in admin (D10). */
 const TEMA = 'editorial-acid';
-const SHEET_CELL = { width: 24, height: 32 };
-const SHEET_ROWS: Record<Direction, number> = { giu: 0, su: 1, sinistra: 2, destra: 3 };
-/** Piedi del personaggio dentro la cella: serve per appoggiarlo sulla posizione. */
-const FEET_PX = 30;
 const KNOB_RADIUS_PX = 46;
 const TEMPO_PROVA_S = 180;
 const MISURA_SECONDS = 60;
@@ -84,27 +80,27 @@ interface MisuraFrame {
   template: `
     <div class="phone" #phone>
       <div class="bezel">
-        <div class="hud">
-          <span class="cell">
-            <em>TEMPO</em>
-            <b>{{ tempoLabel() }}</b>
-          </span>
-          <span class="cell">
-            <em>TESORI</em>
-            <b>0 / —</b>
-          </span>
-          <span class="cell accento">
-            <em>PUNTI</em>
-            <b>0</b>
-          </span>
-          <span class="cell nome">
-            <em>SQUADRA</em>
-            <b>{{ nomeSquadra() }}</b>
-          </span>
-        </div>
-
         <div class="screen">
           <canvas #canvas [attr.aria-label]="'Mappa di ' + map().manifest.name"></canvas>
+
+          <!-- C-6: HUD in una barra sottile sopra la mappa. -->
+          <div class="hud">
+            <span class="cell">
+              <em>TEMPO</em>
+              <b>{{ tempoLabel() }}</b>
+            </span>
+            <span class="cell">
+              <em>TESORI</em>
+              <b>0 / —</b>
+            </span>
+            <span class="cell accento">
+              <em>PUNTI</em>
+              <b>0</b>
+            </span>
+            <span class="cell nome">
+              <b>{{ nomeSquadra() }}</b>
+            </span>
+          </div>
 
           @if (fase() === 'scelta') {
             <div class="pannello">
@@ -167,10 +163,6 @@ interface MisuraFrame {
           </div>
         </div>
 
-        <div class="fondo">
-          <span class="timbro">PROVA · SENZA SERVER</span>
-          <span class="timbro">{{ map().manifest.name }}</span>
-        </div>
       </div>
     </div>
   `,
@@ -212,7 +204,6 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
 
   private ctx: CanvasRenderingContext2D | null = null;
   private chunks: CacciaChunks | null = null;
-  private sheet: HTMLImageElement | null = null;
   private body: Body = newBody(0, 0);
   private previous = { x: 0, y: 0 };
   private camera: Camera = newCamera();
@@ -230,7 +221,6 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private paperColor = '#f1e4c9';
   private coalColor = '#15150f';
   private accentColor = '#d9ff43';
-  private sheetLoaded = '';
   /** Aggiornato dal ResizeObserver: niente letture di layout nel ciclo. */
   private verticale = false;
   /** Scratch del ciclo: nessuna allocazione per frame. */
@@ -247,12 +237,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private misuraDevSamples = 0;
   private lastPublish = 0;
 
-  constructor() {
-    effect(() => {
-      const url = this.sheetUrl();
-      if (this.ctx !== null) this.loadSheet(url);
-    });
-  }
+
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef().nativeElement;
@@ -263,7 +248,6 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     this.chunks = new CacciaChunks(this.map(), CACCIA_BASE);
     this.leggiColori();
     this.resetBody();
-    this.loadSheet(this.sheetUrl());
     this.observer = new ResizeObserver(() => this.fitCanvas());
     if (canvas.parentElement !== null) this.observer.observe(canvas.parentElement);
     this.fitCanvas();
@@ -382,15 +366,6 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     clampCamera(this.camera, VIEW_METERS, this.world);
     this.walkPhaseValue = 0;
     this.accumulator = 0;
-  }
-
-  private loadSheet(url: string): void {
-    if (url === this.sheetLoaded) return;
-    this.sheetLoaded = url;
-    const image = new Image();
-    image.decoding = 'async';
-    image.src = url;
-    this.sheet = image;
   }
 
   private fitCanvas(): void {
@@ -529,29 +504,19 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     leftM: number,
     topM: number,
   ): void {
-    const sheet = this.sheet;
     const px = Math.round((x - leftM) * PHONE_PPM);
     const py = Math.round((y - topM) * PHONE_PPM);
-    if (sheet === null || !sheet.complete || sheet.naturalWidth === 0) {
-      ctx.fillStyle = this.coalColor;
-      ctx.fillRect(px - 8, py - 24, 16, 24);
-      ctx.fillStyle = this.accentColor;
-      ctx.fillRect(px - 6, py - 22, 12, 10);
-      return;
-    }
-    const column = walkColumn(this.walkPhaseValue, bodySpeed(this.body));
-    const row = SHEET_ROWS[this.body.direction];
-    ctx.drawImage(
-      sheet,
-      column * SHEET_CELL.width,
-      row * SHEET_CELL.height,
-      SHEET_CELL.width,
-      SHEET_CELL.height,
-      px - SHEET_CELL.width / 2,
-      py - FEET_PX,
-      SHEET_CELL.width,
-      SHEET_CELL.height,
-    );
+    // C-6: omino 32×32 disegnato a pixel, con ombra ai piedi.
+    disegnaOmbra(ctx, px, py);
+    disegnaOmino(ctx, {
+      x: px,
+      y: py,
+      direction: this.body.direction,
+      frame: walkColumn(this.walkPhaseValue, bodySpeed(this.body)),
+      genere: this.genere(),
+      maglia: this.accentColor,
+      pantaloni: '#2f5bff',
+    });
   }
 
   private drawNome(
@@ -566,7 +531,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     ctx.textAlign = 'center';
     const width = Math.ceil(ctx.measureText(nome).width);
     const px = Math.round((x - leftM) * PHONE_PPM);
-    const py = Math.round((y - topM) * PHONE_PPM) - 38;
+    const py = Math.round((y - topM) * PHONE_PPM) - 46;
     ctx.fillStyle = this.paperColor;
     ctx.fillRect(px - Math.ceil(width / 2) - 1, py - 3, width + 2, 7);
     ctx.fillStyle = this.coalColor;

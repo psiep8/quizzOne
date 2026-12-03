@@ -112,3 +112,29 @@ della squadra, ombra piena e punti accanto senza etichette sovrapposte.
 (ombra lunga). In TV a 720p i nomi si leggono su prato, strada e tetto, la X
 bianca resta visibile, l'omino che prende il tesoro pulsa. Build frontend e
 `npm run caccia:test` (8) verdi.
+## Telefono della Caccia a tessere [C-6]
+
+**Stato attuale.** Il telefono riceveva `map-tv.png` rimpicciolita a 4 px/m e la
+mostrava ingrandita: i poligoni delle case diventavano pixel giganti con i bordi
+a scalini, la strada aveva un contorno a gradini e il terreno era beige piatto.
+La barra in alto si mangiava il 18% dell'altezza, bussola e AIUTO coprivano due
+angoli, il footer era fisso e il personaggio era una cella 24×32 fuori scala.
+
+**Cosa cambia.** Nuovo `scripts/caccia/render_phone.py`: griglia semantica di
+tessere da 16 px = 2 m a 8 px/m ricavata dalla scena vettoriale (strada, tetto,
+parete, porta, prato, bosco, macchia, orto, vigneto, campo, acqua, piazza, campo
+sportivo). I bordi si disegnano per diferenza col vicino (autotiling), i tetti
+hanno un colore per edificio e il fronte a sud ha parete, finestre e una porta.
+Le tessere sono pre-cotte in pezzi PNG da 1024 px (`publish.py`), niente disegno
+nel ciclo. HUD in una barra sottile trasparente dentro lo schermo, bussola e AIUTO
+in due pastiglie piccole agli angoli, footer rimosso. Personaggio **32×32**
+disegnato a pixel (`caccia-omino.ts`) con contorno, ombra ellittica, quattro passi
+e due generi, usato sia in `/caccia/play` sia in `/caccia/prova`.
+
+**Come si prova a mano.** `npm run caccia:palata` (PASS, 170 pezzi, 2,7 MB) e
+`python scripts/caccia/anteprime.py`: le tre immagini `docs/screens/caccia/c6-*`
+mostrano El Rancho, la piazza e la strada nel verde. In `/caccia/prova` il campo
+di gioco prende tutto lo schermo, l'omino ha l'ombra e il nome a pixel, la barra
+in alto è sottile e non c'è footer. Build frontend, `tsc` e `npm run caccia:test`
+(8) verdi. Non fatto: decorazioni da `natural=tree`, panchine e fontane (non sono
+nella scena) e i test E2E (restano al §6).

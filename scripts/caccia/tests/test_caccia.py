@@ -17,6 +17,7 @@ from geometry import LocalProjection, orthogonalize  # noqa: E402
 from osm_source import load_osm  # noqa: E402
 from publish import write_outputs  # noqa: E402
 from relief import _payload, contour_segments, elevation_at, load_or_sample  # noqa: E402
+from render_phone import render_phone  # noqa: E402
 from render_tv import render_map  # noqa: E402
 from scene import build_scene, pack_mask, unpack_mask  # noqa: E402
 from shapely.geometry import Polygon  # noqa: E402
@@ -135,7 +136,9 @@ class CacciaTests(unittest.TestCase):
                 scene=scene,
                 mask=mask,
                 image=image,
-                phone_image=image,
+                phone_render=lambda x0, y0, width_m, height_m: render_phone(
+                    scene, x0, y0, width_m, height_m
+                ),
                 root=root,
                 slug="el-rancho",
                 source={"kind": "fixture"},
@@ -149,7 +152,7 @@ class CacciaTests(unittest.TestCase):
             self.assertEqual(manifest["id"], "el-rancho")
             self.assertGreater(manifest["walk_grid"]["bytes"], 0)
             self.assertEqual(manifest["files"]["walk.bin"], manifest["files"]["walk.bin"])
-            self.assertEqual(manifest["phone_pixels_per_meter"], 4.0)
+            self.assertEqual(manifest["phone_pixels_per_meter"], 8.0)
             index = json.loads((root / "index.json").read_text(encoding="utf-8"))
             self.assertEqual(index["maps"][0]["id"], "el-rancho")
             self.assertTrue(index["maps"][0]["checks_passed"])

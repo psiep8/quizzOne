@@ -19,43 +19,62 @@
   box-shadow: 10px 10px 0 var(--coal);
 }
 
+/* C-6: barra sottile sopra la mappa, non un blocco che si mangia il campo. */
 .hud {
+  position: absolute;
+  inset: 0 0 auto 0;
   display: flex;
-  gap: 6px;
+  gap: 3px;
+  padding: 3px 4px;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  border-bottom: 2px solid var(--coal);
+  pointer-events: none;
 }
 
 .cell {
-  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   min-width: 0;
-  padding: 2px 6px;
-  background: var(--paper-hi);
+  padding: 1px 5px;
+  background: color-mix(in srgb, var(--paper-hi) 86%, transparent);
   border: 2px solid var(--coal);
   font-family: var(--font-mono);
 }
 
 .cell em {
-  display: block;
   font-style: normal;
-  font-size: 9px;
+  font-size: 8px;
   letter-spacing: 0.14em;
-  opacity: 0.65;
+  opacity: 0.66;
 }
 
 .cell b {
-  display: block;
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.cell.nome {
+  margin-left: auto;
+}
+
 .cell.nome b {
-  font-size: 12px;
+  font-size: 11px;
+}
+
+.cell.nome em {
+  display: none;
 }
 
 .cell.accento {
   background: var(--acid);
+}
+
+.cell.nome {
+  flex: none;
 }
 
 .screen {
@@ -216,21 +235,6 @@ canvas {
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.5;
-}
-
-.fondo {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-}
-
-.timbro {
-  padding: 1px 5px;
-  background: var(--paper-hi);
-  border: 2px solid var(--coal);
 }
 
 .gira {
