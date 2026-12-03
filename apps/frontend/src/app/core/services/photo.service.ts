@@ -37,12 +37,31 @@ export class PhotoService {
   remove(gameId: number | string, team: string): Observable<{ removed: number }> {
     return this.http.delete<{ removed: number }>(
       `${this.baseUrl}/games/${gameId}/photos/${encodeURIComponent(team)}`,
+      { headers: regiaHeaders(gameId) },
     );
   }
 
   removeAll(gameId: number | string): Observable<{ removed: number }> {
-    return this.http.delete<{ removed: number }>(`${this.baseUrl}/games/${gameId}/photos`);
+    return this.http.delete<{ removed: number }>(
+      `${this.baseUrl}/games/${gameId}/photos`,
+      { headers: regiaHeaders(gameId) },
+    );
   }
+}
+
+/**
+ * Cancellare una foto è una rotta di regia: `SessionAuthenticationFilter`
+ * accetta solo una sessione della stessa partita, e senza `X-Session-Token` il
+ * `DELETE` rispondeva 401 (la ✕ non toglieva niente). Il token vive nella
+ * stessa memoria della regia, un ruolo per partita; il telefono carica con la
+ * propria sessione e non passa di qui.
+ */
+function regiaHeaders(gameId: number | string): Record<string, string> {
+  for (const role of ['ADMIN', 'TV'] as const) {
+    const token = localStorage.getItem(`pubgame.session.${Number(gameId)}.${role}`);
+    if (token) return { 'X-Session-Token': token };
+  }
+  return {};
 }
 
 /** Nome squadra → stessa forma dello slug del server. */
