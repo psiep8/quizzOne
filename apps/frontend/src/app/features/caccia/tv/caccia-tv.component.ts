@@ -330,6 +330,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       value: Number(event.value) || 0, foundAt: Date.now(),
     };
     this.trovati.update((rows) => [...rows, found]);
+    this.ultimoTesoro.set(found.name, performance.now());
     this.giocatori.update((rows) => rows.map((player) => player.name === found.name
       ? { ...player, points: player.points + (Number(event.points) || 0), treasures: Number(event.treasures) || player.treasures + 1 }
       : player));
@@ -393,6 +394,66 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private sfondo: HTMLCanvasElement | null = null;
   private sfondoChiave = '';
 
+  /**
+   * C-7 — targhette in cache: un canvas per squadra, ridisegnato solo quando
+   * cambiano nome, colore o corona. Prima erano venti testi con bordo
+   * ridisegnati a ogni frame, ed erano proprio loro a sfondare i 50 ms.
+   */
+  private readonly targhette = new Map<string, HTMLCanvasElement>();
+  /** Ultimo tesoro per squadra: decide l'impulso attorno all'omino. */
+  private readonly ultimoTesoro = new Map<string, number>();
+
+  private targhetta(nome: string, colore: string, capo: boolean): HTMLCanvasElement {
+    const chiave = `${nome}|${colore}|${capo ? 'capo' : ''}`;
+    const cached = this.targhette.get(chiave);
+    if (cached) return cached;
+
+    const misura = document.createElement('canvas').getContext('2d');
+    const font = '700 15px "Space Mono", monospace';
+    let larghezza = 60;
+    if (misura) {
+      misura.font = font;
+      larghezza = Math.ceil(misura.measureText(nome).width);
+    }
+    const altezza = 22;
+    const canvas = document.createElement('canvas');
+    canvas.width = larghezza + 20;
+    canvas.height = altezza + 8;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    ctx.font = font;
+    ctx.textBaseline = 'middle';
+    // Ombra piena, bordo in inchiostro, barra del colore squadra a sinistra.
+    ctx.fillStyle = 'rgba(21, 21, 15, 0.28)';
+    ctx.fillRect(4, 4, larghezza + 14, altezza);
+    ctx.fillStyle = '#fff8e8';
+    ctx.fillRect(0, 0, larghezza + 14, altezza);
+    ctx.strokeStyle = '#15150f';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, larghezza + 12, altezza - 2);
+    ctx.fillStyle = colore;
+    ctx.fillRect(3, 3, 5, altezza - 6);
+    ctx.fillStyle = '#15150f';
+    ctx.fillText(nome, 12, altezza / 2 + 1);
+    if (capo) {
+      // Corona della squadra in testa: forma piena, niente emoji.
+      ctx.fillStyle = '#ffc53d';
+      ctx.beginPath();
+      ctx.moveTo(larghezza - 12, 4);
+      ctx.lineTo(larghezza - 6, 8);
+      ctx.lineTo(larghezza, 4);
+      ctx.lineTo(larghezza, 12);
+      ctx.lineTo(larghezza - 12, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#15150f';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    this.targhette.set(chiave, canvas);
+    return canvas;
+  }
+
   private preparaSfondo(
     canvas: HTMLCanvasElement,
     map: { slug: string; widthM: number; heightM: number },
@@ -423,6 +484,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     const ctx = this.canvas;
     const map = this.mappa();
     if (ctx === null || map === null) return;
+    const adesso = performance.now();
     const canvas = ctx.canvas;
     const scala = Math.min(canvas.width / map.widthM, canvas.height / map.heightM);
     const left = (canvas.width - map.widthM * scala) / 2;
@@ -435,43 +497,120 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     this.preparaSfondo(canvas, map, scala, left, top);
     ctx.drawImage(this.sfondo!, 0, 0);
 
-    // Il font dei nomi è lo stesso per tutti: si imposta una volta, non venti.
-    ctx.fillStyle = this.coal;
-    ctx.font = '700 15px "Space Mono", monospace';
-    ctx.textAlign = 'center';
-    this.giocatori().forEach((player, index) => {
-      const x = left + player.x * scala;
-      const y = top + player.y * scala;
-      disegnaPersonaggio(ctx, {
-        x, y, mapSlug: map.slug, tema: this.tema(), character: player.character,
-        direction: player.direction, scala: 1.45,
-      });
-      // La maglia è del tema, la barra ai piedi tiene il colore della squadra.
-      ctx.fillStyle = this.colore(index);
-      ctx.fillRect(x - 7, y + 2, 14, 3);
+    // C-7: concorrenti leggibili a 3 m. Anello del colore della squadra,
+    // ombra, targhetta piena in cache e ventaglio quando si sovrappongono.
+    const giocatori = this.giocatori();
+    const capo = giocatori.reduce<CacciaPlayerState | null>(
+      (best, player) => (best === null || player.points > best.points ? player : best),
+      null,
+    );
+    const posti: Array<{ player: CacciaPlayerState; x: number; y: number; index: number }> = [];
+    giocatori.forEach((player, index) => {
+      let x = left + player.x * scala;
+      let y = top + player.y * scala;
+      let tentativo = 0;
+      while (
+        tentativo < 8
+        && posti.some((posto) => Math.hypot(posto.x - x, posto.y - y) < 26)
+      ) {
+        const angolo = (Math.PI * 2 * tentativo) / 8;
+        x += Math.cos(angolo) * 17;
+        y += Math.sin(angolo) * 13;
+        tentativo += 1;
+      }
+      posti.push({ player, x, y, index });
+    });
+    posti.sort((a, b) => a.y - b.y);
+
+    for (const { player, x, y, index } of posti) {
+      const colore = this.colore(index);
+      // Ombra ellittica: l'omino sta sulla mappa, non ci galleggia sopra.
+      ctx.fillStyle = 'rgba(21, 21, 15, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 3, 15, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Anello della squadra, con contorno in inchiostro per il contrasto su
+      // prato, strada e tetto.
+      ctx.strokeStyle = colore;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(x, y - 2, 17, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.strokeStyle = this.coal;
       ctx.lineWidth = 1;
-      ctx.strokeRect(x - 7.5, y + 1.5, 15, 4);
-      ctx.fillStyle = this.coal;
-      ctx.fillText(player.name, x, y - 49);
-    });
+      ctx.beginPath();
+      ctx.arc(x, y - 2, 19.5, 0, Math.PI * 2);
+      ctx.stroke();
+      // Impulso quando la squadra prende un tesoro.
+      const preso = this.ultimoTesoro.get(player.name) ?? 0;
+      const eta = adesso - preso;
+      if (preso > 0 && eta < 900) {
+        const crescita = 20 + (eta / 900) * 26;
+        ctx.globalAlpha = Math.max(0, 1 - eta / 900) * 0.8;
+        ctx.strokeStyle = colore;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y - 2, crescita, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      disegnaPersonaggio(ctx, {
+        x, y, mapSlug: map.slug, tema: this.tema(), character: player.character,
+        direction: player.direction, scala: 1.6,
+      });
+      const placca = this.targhetta(player.name, colore, capo !== null && capo.name === player.name && giocatori.length > 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(placca, Math.round(x - placca.width / 2), Math.round(y - 78));
+    }
 
-    ctx.fillStyle = this.coal;
-    ctx.font = '700 14px "Space Mono", monospace';
+    // C-7: la X è bianca col bordo e l'ombra del colore della squadra, e mostra
+    // i punti accanto. Resta fino a fine caccia, leggibile su ogni fondo.
     ctx.textAlign = 'center';
+    ctx.font = '700 15px "Space Mono", monospace';
+    const ocupati: Array<[number, number, number, number]> = [];
     for (const found of this.trovati()) {
       const x = left + found.x * scala;
       const y = top + found.y * scala;
+      const indice = giocatori.findIndex((player) => player.name === found.name);
+      const colore = this.colore(indice < 0 ? 0 : indice);
+      const braccio = 15;
+      const croce = (spessore: number, colore: string, dx = 0, dy = 0): void => {
+        ctx.strokeStyle = colore;
+        ctx.lineWidth = spessore;
+        ctx.beginPath();
+        ctx.moveTo(x - braccio + dx, y - braccio + dy);
+        ctx.lineTo(x + braccio + dx, y + braccio + dy);
+        ctx.moveTo(x + braccio + dx, y - braccio + dy);
+        ctx.lineTo(x - braccio + dx, y + braccio + dy);
+        ctx.stroke();
+      };
+      croce(14, 'rgba(21, 21, 15, 0.22)', 3, 3);
+      croce(13, colore);
+      croce(7, '#fff8e8');
+      croce(1.5, this.coal);
+      // Etichetta dei punti: fondo carta, testo del colore squadra, e nessuna
+      // etichetta sopra un'altra.
+      const testo = `+${found.value}`;
+      const larghezza = 34;
+      const altezza = 20;
+      const etichetta: [number, number, number, number] = [
+        x + 16, y - 26, x + 16 + larghezza, y - 26 + altezza,
+      ];
+      const sovrapposta = ocupati.some((altra) => (
+        etichetta[0] < altra[2] && altra[0] < etichetta[2]
+        && etichetta[1] < altra[3] && altra[1] < etichetta[3]
+      ));
+      if (sovrapposta) continue;
+      ocupati.push(etichetta);
+      ctx.fillStyle = '#fff8e8';
+      ctx.fillRect(etichetta[0], etichetta[1], larghezza, altezza);
       ctx.strokeStyle = this.coal;
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(x - 12, y - 12);
-      ctx.lineTo(x + 12, y + 12);
-      ctx.moveTo(x + 12, y - 12);
-      ctx.lineTo(x - 12, y + 12);
-      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.strokeRect(etichetta[0], etichetta[1], larghezza, altezza);
+      ctx.fillStyle = colore;
+      ctx.fillRect(etichetta[0] + 1, etichetta[1] + 1, 4, altezza - 2);
       ctx.fillStyle = this.coal;
-      ctx.fillText(`X ${found.name}`, x, y - 18);
+      ctx.fillText(testo, etichetta[0] + larghezza / 2 + 3, etichetta[1] + altezza / 2 + 1);
     }
   };
 }

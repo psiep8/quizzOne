@@ -26,7 +26,17 @@ from geometry import (
 )
 from osm_source import Feature, OsmData, automatic_places, features_from_osm
 
-WALKABLE_AREA_KINDS = {"grass", "pitch", "square"}
+# C-7: anche la vegetazione coltivata e la macchia si attraversano: solo
+# l'acqua e il bosco fitto bloccano il passo.
+WALKABLE_AREA_KINDS = {
+    "grass",
+    "pitch",
+    "square",
+    "scrub",
+    "orchard",
+    "vineyard",
+    "farmland",
+}
 BLOCKING_AREA_KINDS = {"water", "woods"}
 SCENE_FORMAT = 1
 CELL_METERS = 1.0

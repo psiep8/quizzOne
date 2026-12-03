@@ -210,8 +210,18 @@ def classify(tags: dict[str, str]) -> str | None:
         return "water"
     if tags.get("landuse") in {"reservoir", "basin"}:
         return "water"
-    if tags.get("natural") in {"wood", "scrub"} or tags.get("landuse") == "forest":
+    if tags.get("natural") == "wood" or tags.get("landuse") == "forest":
         return "woods"
+    # C-7: la vegetazione non è un'unica macchia verde. Ogni classe ha il suo
+    # disegno: macchia, oliveto/frutteto, vigneto, seminativo.
+    if tags.get("natural") == "scrub":
+        return "scrub"
+    if tags.get("landuse") in {"orchard", "plant_nursery"} or tags.get("natural") == "orchard":
+        return "orchard"
+    if tags.get("landuse") == "vineyard":
+        return "vineyard"
+    if tags.get("landuse") in {"farmland", "farmyard"}:
+        return "farmland"
     if tags.get("leisure") == "pitch" or tags.get("landuse") == "recreation_ground":
         return "pitch"
     if tags.get("place") == "square" or tags.get("leisure") == "square":
@@ -331,7 +341,7 @@ def features_from_osm(data: OsmData) -> list[Feature]:
         points = [data.point(ref) for ref in way.refs]
         closed = points[0] == points[-1]
         is_area = closed and (
-            kind in {"building", "water", "woods", "grass", "pitch", "square"}
+            kind in {"building", "water", "woods", "scrub", "orchard", "vineyard", "farmland", "grass", "pitch", "square"}
             or way.tags.get("area") == "yes"
         )
         if is_area or kind == "square":
@@ -423,6 +433,10 @@ def automatic_places(data: OsmData, features: list[Feature]) -> list[dict[str, A
             "building",
             "pitch",
             "grass",
+            "scrub",
+            "orchard",
+            "vineyard",
+            "farmland",
             "square",
         }:
             continue

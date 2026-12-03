@@ -31,6 +31,14 @@ GRASS = "#ccd9ad"
 GRASS_DARK = "#b7c796"
 WOODS = "#9fb58a"
 WOODS_DARK = "#829b72"
+SCRUB = "#bcc9a0"
+SCRUB_DARK = "#9aac80"
+ORCHARD = "#c3d3a5"
+ORCHARD_ROW = "#94a97a"
+VINEYARD = "#cdd8aa"
+VINEYARD_ROW = "#8ba06f"
+FARM = "#d3ddb2"
+FARM_ROW = "#c2cf9f"
 WATER = "#a9c6cf"
 WATER_DARK = "#87adb9"
 ROAD = "#fff8e8"
@@ -42,10 +50,14 @@ ROOF_COLORS = ("#d9866b", "#c9785f", "#e09275", "#bf6f57")
 WALL = "#8f4a37"
 WALL_DARK = "#6d382b"
 SHADOW = "#cbbd9f"
-CONTOUR = "#bda680"
-CONTOUR_INDEX = "#a58b63"
-HILLSHADE_LOW = 78
-HILLSHADE_HIGH = 166
+# C-7: ombra degli edifici più morbida e più lunga: due strati, il lontano più
+# chiaro, così l'ombra si allunga senza diventare una macchia nera.
+SHADOW_SOFT = "#dfd1b2"
+CONTOUR = "#b39a72"
+CONTOUR_INDEX = "#8d744f"
+# C-7: ombreggiatura più leggibile a 3 m, senza glow: contrasto moderato.
+HILLSHADE_LOW = 64
+HILLSHADE_HIGH = 182
 PIN = TOMATO_INK
 FLAT_AREA_KINDS = {"water", "pitch", "square"}
 KIND_COLORS = {
@@ -121,26 +133,25 @@ def _draw_areas(image: Image.Image, scene: dict[str, Any], bounds: tuple[float, 
         if kind == "water":
             draw.polygon(points, fill=WATER, outline=WATER_DARK)
         elif kind == "woods":
+            # Bosco: alberi a pallino ombreggiati, fitti.
             draw.polygon(points, fill=WOODS, outline=WOODS_DARK)
-            min_x = min(point[0] for point in points)
-            max_x = max(point[0] for point in points)
-            min_y = min(point[1] for point in points)
-            max_y = max(point[1] for point in points)
-            step = max(8.0, ppm * 7.0)
-            index = 0
-            y = min_y + step / 2
-            while y < max_y:
-                x = min_x + (step / 2 if index % 2 == 0 else step)
-                while x < max_x:
-                    if _point_in_polygon((x, y), points):
-                        radius = max(1.5, ppm * 1.25)
-                        draw.ellipse(
-                            [x - radius, y - radius, x + radius, y + radius],
-                            fill=WOODS_DARK,
-                        )
-                    x += step
-                y += step
-                index += 1
+            _scatter_trees(draw, points, ppm, step_m=7.0, radius_m=1.25, light=WOODS, dark=WOODS_DARK)
+        elif kind == "scrub":
+            # Macchia e cespugli: punti più piccoli e radi, non alberi.
+            draw.polygon(points, fill=SCRUB, outline=SCRUB_DARK)
+            _scatter_trees(draw, points, ppm, step_m=5.0, radius_m=0.7, light=SCRUB, dark=SCRUB_DARK)
+        elif kind == "orchard":
+            # Oliveto o frutteto: file di punti regolari, come si vedono dall'alto.
+            draw.polygon(points, fill=ORCHARD, outline=ORCHARD_ROW)
+            _rows(draw, points, ppm, gap_m=6.0, dot_m=0.9, fill=ORCHARD_ROW)
+        elif kind == "vineyard":
+            # Vigneto: righe continue, non punti.
+            draw.polygon(points, fill=VINEYARD, outline=VINEYARD_ROW)
+            _rows(draw, points, ppm, gap_m=5.0, dot_m=0.0, fill=VINEYARD_ROW)
+        elif kind == "farmland":
+            # Seminativo: campi a righe in due toni, larghe come un passo d'aratro.
+            draw.polygon(points, fill=FARM)
+            _scatter_trees(draw, points, ppm, step_m=3.0, radius_m=0.0, light=FARM, dark=FARM_ROW, bars=True)
         else:
             fill = PITCH if kind == "pitch" else PLAZA if kind == "square" else GRASS
             if kind == "square":
@@ -158,6 +169,91 @@ def _draw_areas(image: Image.Image, scene: dict[str, Any], bounds: tuple[float, 
                     outline=PAPER_HI,
                     width=max(1, round(ppm * 0.45)),
                 )
+
+
+def _scatter_trees(
+    draw: ImageDraw.ImageDraw,
+    points: list[tuple[float, float]],
+    ppm: float,
+    *,
+    step_m: float,
+    radius_m: float,
+    light: str,
+    dark: str,
+    bars: bool = False,
+) -> None:
+    """Copertura vegetale a passo regolare, solo dentro il poligono.
+
+    Le posizioni vengono dalla griglia, non dal caso: lo stesso estratto dà
+    sempre la stessa mappa. `bars` disegna righe invece di punti (seminativo).
+    """
+    min_x = min(point[0] for point in points)
+    max_x = max(point[0] for point in points)
+    min_y = min(point[1] for point in points)
+    max_y = max(point[1] for point in points)
+    step = max(2.0, ppm * step_m)
+    index = 0
+    y = min_y + step / 2
+    while y < max_y:
+        x = min_x + step / 2
+        while x < max_x:
+            if _point_in_polygon((x, y), points):
+                if bars:
+                    draw.line([(x - step * 0.45, y), (x + step * 0.45, y)], fill=dark, width=1)
+                else:
+                    radius = max(1.0, ppm * radius_m)
+                    # Pallino con bordo in ombra: si legge come un albero, non
+                    # come una macchia di colore.
+                    draw.ellipse([x - radius, y - radius, x + radius, y + radius], fill=dark)
+                    draw.ellipse(
+                        [x - radius * 0.55, y - radius * 0.55, x + radius * 0.55, y + radius * 0.55],
+                        fill=light,
+                    )
+            x += step
+        y += step
+        index += 1
+
+
+def _rows(
+    draw: ImageDraw.ImageDraw,
+    points: list[tuple[float, float]],
+    ppm: float,
+    *,
+    gap_m: float,
+    dot_m: float,
+    fill: str,
+) -> None:
+    """File ordinate (oliveto, vigneto): righe orizzontali dentro il poligono."""
+    min_x = min(point[0] for point in points)
+    max_x = max(point[0] for point in points)
+    min_y = min(point[1] for point in points)
+    max_y = max(point[1] for point in points)
+    gap = max(3.0, ppm * gap_m)
+    y = min_y + gap / 2
+    while y < max_y:
+        segments: list[tuple[float, float]] = []
+        run_start: float | None = None
+        x = min_x
+        while x <= max_x:
+            inside = _point_in_polygon((x, y), points)
+            if inside and run_start is None:
+                run_start = x
+            elif not inside and run_start is not None:
+                segments.append((run_start, x))
+                run_start = None
+            x += max(2.0, ppm * 1.5)
+        if run_start is not None:
+            segments.append((run_start, max_x))
+        for start, end in segments:
+            if dot_m <= 0:
+                draw.line([(start, y), (end, y)], fill=fill, width=max(1, round(ppm * 0.35)))
+            else:
+                x = start
+                while x < end:
+                    radius = max(1.0, ppm * dot_m)
+                    draw.ellipse([x - radius, y - radius, x + radius, y + radius], fill=fill)
+                    x += max(3.0, ppm * 2.4)
+        y += gap
 
 
 def _point_in_polygon(point: tuple[float, float], polygon: list[tuple[float, float]]) -> bool:
@@ -192,7 +288,9 @@ def _hillshade(relief: dict[str, Any], width_m: float, height_m: float) -> Image
             nx, ny, nz = -dzdx, -dzdy, 1.0
             length = math.sqrt(nx * nx + ny * ny + nz * nz)
             dot = (nx * lx + ny * ly + nz * lz) / length
-            value = round(128 + (dot - 0.72) * 100)
+            # C-7: pendenza più incisiva (era 100) e gamma più ampia: a 3 m le
+            # coste si vedono, senza diventare un'ombra nera.
+            value = round(128 + (dot - 0.72) * 150)
             pixels[column, row] = max(HILLSHADE_LOW, min(HILLSHADE_HIGH, value))
     return shade
 
@@ -246,8 +344,14 @@ def _draw_relief(
         return
     flat = _flat_polygons(scene, bounds, ppm)
     draw = ImageDraw.Draw(image)
+    # Quota grande quanto un'etichetta di luogo: sulla TV la mappa è rimpicciolita.
+    label_size = max(14, round(ppm * 7))
+    labelled: list[tuple[float, float, float, float]] = []
     for level in range(low, high + 1, 5):
         index_line = level % 25 == 0
+        # Una quota ogni ~240 px di linea direttrice: si legge il rilievo, la
+        # mappa non diventa una tabella.
+        travelled = 0.0
         for start, end in contour_segments(relief, level, width_m, height_m):
             ax = (start[0] - x0) * ppm
             ay = (start[1] - y0) * ppm
@@ -265,8 +369,56 @@ def _draw_relief(
             draw.line(
                 [(ax, ay), (bx, by)],
                 fill=CONTOUR_INDEX if index_line else CONTOUR,
-                width=2 if index_line else 1,
+                width=3 if index_line else 1,
             )
+            if index_line:
+                travelled += math.hypot(bx - ax, by - ay)
+                if travelled >= 420:
+                    travelled = 0.0
+                    _draw_contour_label(
+                        draw,
+                        (ax + bx) / 2,
+                        (ay + by) / 2,
+                        level,
+                        image.size,
+                        labelled,
+                        label_size,
+                    )
+
+
+def _draw_contour_label(
+    draw: ImageDraw.ImageDraw,
+    x: float,
+    y: float,
+    level: int,
+    image_size: tuple[int, int],
+    occupied: list[tuple[float, float, float, float]],
+    size: int,
+) -> bool:
+    """Quota di una curva direttrice: fondo carta, inchiostro, senza collisioni."""
+    text = str(int(level))
+    label_font = font(size, bold=True)
+    bbox = draw.textbbox((0, 0), text, font=label_font)
+    width = bbox[2] - bbox[0] + size * 0.7
+    height = bbox[3] - bbox[1] + size * 0.4
+    left = x - width / 2
+    top = y - height / 2
+    if left < 2 or top < 2 or left + width > image_size[0] - 2 or top + height > image_size[1] - 2:
+        return False
+    rect = (left, top, left + width, top + height)
+    pad = size * 1.6
+    for other in occupied:
+        if (
+            rect[0] - pad < other[2]
+            and other[0] - pad < rect[2]
+            and rect[1] - pad < other[3]
+            and other[1] - pad < rect[3]
+        ):
+            return False
+    draw.rectangle(rect, fill=PAPER_2, outline=CONTOUR_INDEX, width=1)
+    draw.text((left + size * 0.35, top + size * 0.2 - bbox[1]), text, font=label_font, fill=COAL_2)
+    occupied.append(rect)
+    return True
 
 
 def _draw_roads(image: Image.Image, scene: dict[str, Any], bounds: tuple[float, float, float, float], ppm: float) -> None:
@@ -323,12 +475,16 @@ def _draw_start_plaza(
 
 def _draw_buildings(image: Image.Image, scene: dict[str, Any], bounds: tuple[float, float, float, float], ppm: float) -> None:
     draw = ImageDraw.Draw(image)
+    offset_soft = (ppm * 2.2, ppm * 2.7)
     offset_shadow = (ppm * 1.1, ppm * 1.35)
     offset_roof = (-ppm * 0.55, -ppm * 0.75)
     for building in scene["buildings"]:
         points = [_px(point, bounds, ppm) for point in building["polygon"]]
         if len(points) < 3:
             continue
+        # C-7: l'ombra è più lunga (sole più basso) e più morbida: lo strato
+        # lontano è chiaro, quello vicino tiene il contatto col muro.
+        draw.polygon([(x + offset_soft[0], y + offset_soft[1]) for x, y in points], fill=SHADOW_SOFT)
         shadow = [(x + offset_shadow[0], y + offset_shadow[1]) for x, y in points]
         draw.polygon(shadow, fill=SHADOW)
         draw.polygon(points, fill=WALL, outline=COAL)

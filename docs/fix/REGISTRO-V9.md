@@ -87,3 +87,28 @@ mano.
 accendendoli. Telefono su `/play`: all'AVVIA salta da solo a `/caccia/play`,
 alla FINE torna a `/play`. Build frontend e test backend `CacciaServiceTest` +
 `CacciaMapLoaderTest` verdi.
+## TV della Caccia [C-7]
+
+**Stato attuale.** La mappa TV aveva ombreggiatura e curve ogni 5 m ma senza
+quote, edifici con ombra corta e identica per tutti, una sola texture per tutta
+la vegetazione; i concorrenti erano un omino 14x3 px (la barra), il nome in
+inchiostro senza fondo e una X nera con etichetta: su piazza e prato il nero si
+perdeva, venti omini vicini diventavano una macchia.
+
+**Cosa cambia.** Generatore: ombreggiatura più incisiva (contrasto 64-182),
+direttrici ogni 25 m spesse 3 px e **quotate** ogni ~420 px con fondo carta e
+anti-collisione; ombra degli edifici a due strati (lontana chiara, vicina scura,
+sole più basso); vegetazione per classi — bosco, macchia, oliveto/frutteto a
+file, vigneto a righe, seminativo a righe larghe — con i nuovi tag `natural` e
+`landuse` in `osm_source.py` e le aree coltivate calpestabili in `scene.py`. TV:
+anello del colore della squadra con contorno in inchiostro, ombra ellittica ai
+piedi, targhetta piena (carta, bordo 2 px, barra colore, 15 px mono, corona alla
+squadra in testa) **in cache** per squadra, impulso di 0,9 s al tesoro, ventaglio
+a 8 direzioni quando due omini si sovrappongono, X bianca con bordo del colore
+della squadra, ombra piena e punti accanto senza etichette sovrapposte.
+
+**Come si prova a mano.** `npm run caccia:palata`: PASS, poi guardare
+`docs/screens/caccia/tv-palata.png` (quote sulle curve) e `vicoli-palata.png`
+(ombra lunga). In TV a 720p i nomi si leggono su prato, strada e tetto, la X
+bianca resta visibile, l'omino che prende il tesoro pulsa. Build frontend e
+`npm run caccia:test` (8) verdi.
