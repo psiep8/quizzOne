@@ -39,6 +39,10 @@ public class MusicRoundService {
 
     private static final String BLOB = "music-round";
 
+    /** Il tema che chiede l'opera: la domanda cambia solo qui. */
+    static final String SOUNDTRACK_THEME = "Colonne sonore";
+    static final String SOUNDTRACK_QUESTION = "Da quale film, serie o cartone?";
+
     private final LocalMediaBankService media;
     private final StateBlobService stateBlobs;
     private final KaraokeService karaoke;
@@ -148,7 +152,12 @@ public class MusicRoundService {
                     .put("year", track.year())
                     .put("startAt", track.startAt())
                     .put("previewUrl", media.url(track.file()))
-                    .put("albumCover", cover == null ? JSONObject.NULL : cover));
+                    .put("albumCover", cover == null ? JSONObject.NULL : cover)
+                    // T-5: l'opera esiste solo nei brani da colonna sonora.
+                    // Viaggia nel payload come il titolo: la TV la mostra solo
+                    // nel reveal, i telefoni non la ricevono mai (cleanValue).
+                    .put("work", track.hasWork() ? track.work() : "")
+                    .put("workKind", track.hasWork() ? track.workKind() : ""));
         }
 
         JSONArray themes = new JSONArray();
@@ -158,7 +167,7 @@ public class MusicRoundService {
 
         JSONObject payload = new JSONObject();
         payload.put("type", "MUSIC");
-        payload.put("question", "Indovina la canzone!");
+        payload.put("question", questionFor(theme));
         payload.put("round", round);
         payload.put("theme", theme);
         payload.put("themes", themes);
@@ -168,6 +177,11 @@ public class MusicRoundService {
         payload.put("audioReady", true);
         payload.put("payload", JSONObject.NULL);
         return payload.toString();
+    }
+
+    /** La domanda della manche: nei film, nelle serie e nei cartoni si chiede l'opera. */
+    static String questionFor(String theme) {
+        return SOUNDTRACK_THEME.equals(theme) ? SOUNDTRACK_QUESTION : "Indovina la canzone!";
     }
 
     /**
@@ -237,7 +251,11 @@ public class MusicRoundService {
                 break;
             }
             boolean duplicate = picked.stream().anyMatch(chosen ->
-                    chosen == candidate || sameArtist(chosen, candidate));
+                    chosen == candidate || sameArtist(chosen, candidate)
+                            // T-5: due brani della stessa opera non escono
+                            // nello stesso round: si chiede «quale film»,
+                            // non «quale delle due canzoni».
+                            || sameWork(chosen, candidate));
             if (!duplicate) {
                 picked.add(candidate);
             }
@@ -255,6 +273,15 @@ public class MusicRoundService {
         }
         Collections.shuffle(filtered, random);
         return filtered;
+    }
+
+    private boolean sameWork(LocalMediaBankService.TaggedTrack first,
+            LocalMediaBankService.TaggedTrack second) {
+        if (!first.hasWork() || !second.hasWork()) {
+            return false;
+        }
+        return QuestionHistoryService.normalize(first.work())
+                .equals(QuestionHistoryService.normalize(second.work()));
     }
 
     private boolean sameArtist(LocalMediaBankService.TaggedTrack first,

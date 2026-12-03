@@ -647,6 +647,8 @@ function auditCelebritaIndizi(indizi, ambitiFile) {
  */
 const MUSIC_ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
 const MUSIC_DIFFICULTIES = ['hit', 'medium', 'hard'];
+/** T-5: le tre forme dell'opera del tema «Colonne sonore». */
+const MUSIC_WORK_KINDS = ['film', 'serie', 'cartone'];
 const MUSIC_MANCHES = 5;
 
 function musicEraFor(year) {
@@ -728,6 +730,18 @@ function auditMusicThemes(bank, media) {
       problems.push({ theme, detail: `${label}: era «${era}», ma l'anno ${year} è «${eraExpected}»` });
     }
     if (!MUSIC_DIFFICULTIES.includes(difficulty)) missing.push({ track: label, field: 'difficulty', detail: difficulty });
+    // T-5: i brani da colonna sonora si chiedono per opera, quindi l'opera è
+    // obbligatoria lì e vietata altrove (dove la domanda è la canzone).
+    const work = String(track.work ?? '').trim();
+    const workKind = String(track.workKind ?? '').trim();
+    if (theme === 'Colonne sonore') {
+      if (!work) missing.push({ track: label, field: 'work' });
+      if (!MUSIC_WORK_KINDS.includes(workKind)) {
+        missing.push({ track: label, field: 'workKind', detail: workKind });
+      }
+    } else if (work || track.workKind !== undefined) {
+      problems.push({ theme, detail: `${label}: opera «${work}» fuori da «Colonne sonore»` });
+    }
     if (!file) missing.push({ track: label, field: 'file' });
     else if (!file.startsWith('/media/music/')) problems.push({ theme, detail: `${label}: file fuori da /media/music/ (${file})` });
 

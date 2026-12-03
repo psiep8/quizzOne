@@ -178,7 +178,9 @@ public class GameWebSocketController {
             JSONObject clean = new JSONObject();
             for (String key : object.keySet()) {
                 if (!Set.of("correctAnswer", "correctIndex", "explanation", "explain", "solution", "rawPayload", "proverb").contains(key)
-                        && !(musicPayload && Set.of("songTitle", "title", "artist", "previewUrl", "albumCover", "year").contains(key)))
+                        // T-5: `work`/`workKind` sono la soluzione del tema
+                        // Colonne sonore, come il titolo del brano.
+                        && !(musicPayload && Set.of("songTitle", "title", "artist", "previewUrl", "albumCover", "year", "work", "workKind").contains(key)))
                     clean.put(key, cleanValue(object.opt(key), musicPayload));
             }
             return clean;

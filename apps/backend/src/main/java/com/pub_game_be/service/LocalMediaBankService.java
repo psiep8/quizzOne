@@ -36,7 +36,13 @@ public class LocalMediaBankService {
      * era reale di uscita, più la difficoltà usata per il mix del round.
      */
     public record TaggedTrack(String title, String artist, String year, String albumCover, String file,
-            String theme, String era, String decade, String difficulty, double startAt) {
+            String theme, String era, String decade, String difficulty, double startAt,
+            String work, String workKind) {
+
+        /** Opera del brano (film, serie, cartone): vuota fuori da «Colonne sonore». */
+        public boolean hasWork() {
+            return work != null && !work.isBlank();
+        }
     }
 
     /** Volto con foto e testo biografico per gli indizi, tutto in locale. */
@@ -321,7 +327,11 @@ public class LocalMediaBankService {
                         item.optString("difficulty", ""),
                         // M-05: punto di partenza opzionale della clip. Zero se
                         // il brano non ne ha bisogno; nessun effetto sull'audio.
-                        Math.max(0, item.optDouble("startAt", 0)));
+                        Math.max(0, item.optDouble("startAt", 0)),
+                        // T-5: l'opera del tema «Colonne sonore» (film, serie,
+                        // cartone). Negli altri temi i campi non ci sono.
+                        item.optString("work", "").trim(),
+                        item.optString("workKind", "").trim());
                 taggedTracks.add(track);
                 tracksByTheme.computeIfAbsent(track.theme(), key -> new ArrayList<>()).add(track);
                 if (!track.era().isBlank()) {

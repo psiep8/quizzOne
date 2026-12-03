@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import { AudioService } from '../../../core/services/audio.service';
+import { workKindLabel } from './music.mode';
 
 /**
  * Audio del round Musica.
@@ -58,6 +59,11 @@ export class Song implements OnInit, OnDestroy, OnChanges {
 
   audioReady = signal(false);
   isPlaying = signal(false);
+
+  /** T-5: il timbro del reveal dice la forma dell'opera (film, serie, cartone). */
+  workKindLabel(kind: string | undefined | null): string {
+    return workKindLabel(kind);
+  }
   blurAmount = signal(26);
 
   private audioUnlocked = false;

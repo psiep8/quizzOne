@@ -38,6 +38,27 @@ interface MusicSong {
   albumCover?: string;
   /** Secondi da cui far partire la clip (M-05): zero se non serve. */
   startAt?: number;
+  /** T-5: opera del brano (film, serie, cartone) nel tema «Colonne sonore». */
+  work?: string;
+  workKind?: string;
+}
+
+/** Il tema che si gioca sull'opera: la domanda cambia solo qui. */
+const SOUNDTRACK_THEME = 'Colonne sonore';
+const SOUNDTRACK_QUESTION = 'Da quale film, serie o cartone?';
+
+/** Etichetta del timbro del reveal: la forma dell'opera, non il suo titolo. */
+export function workKindLabel(kind: string | undefined | null): string {
+  switch (String(kind ?? '').trim().toLowerCase()) {
+    case 'film':
+      return 'DAL FILM';
+    case 'serie':
+      return 'DALLA SERIE';
+    case 'cartone':
+      return 'DAL CARTONE';
+    default:
+      return 'SOLUZIONE';
+  }
 }
 
 export class MusicMode extends GameModeBase {
@@ -439,8 +460,10 @@ export class MusicMode extends GameModeBase {
   getDisplayData() {
     const song = this.currentSong();
     const revealed = this.isRevealed();
+    const soundtrack = this.theme.trim().toLowerCase() === SOUNDTRACK_THEME.toLowerCase();
     return {
-      question: 'Indovina la canzone!',
+      question: soundtrack ? SOUNDTRACK_QUESTION : 'Indovina la canzone!',
+      kicker: soundtrack ? 'COLONNE SONORE' : 'INDOVINA LA CANZONE',
       round: this.roundNumber,
       theme: this.theme,
       themes: Array.isArray(this.payload?.themes) ? this.payload.themes : [],
@@ -467,6 +490,9 @@ export class MusicMode extends GameModeBase {
       songTitle: revealed ? song.title ?? '' : '',
       artist: revealed ? song.artist ?? '' : '',
       year: revealed ? song.year ?? '' : '',
+      // L'opera è la soluzione del tema: si svela con il titolo, mai prima.
+      work: revealed ? song.work ?? '' : '',
+      workKind: revealed ? song.workKind ?? '' : '',
 
       buzzing: this.phase === 'BUZZ',
       buzzedPlayer: this.buzzedPlayer(),

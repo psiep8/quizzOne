@@ -1,7 +1,7 @@
 <div class="song-container">
 
   <header class="song-header">
-    <div class="song-kicker">INDOVINA LA CANZONE</div>
+    <div class="song-kicker">{{ displayData?.kicker || 'INDOVINA LA CANZONE' }}</div>
     <h1 class="song-title">{{ displayData?.question || 'Indovina la canzone!' }}</h1>
     @if (displayData?.label) {
       <div class="song-label">{{ displayData.label }}</div>
@@ -103,11 +103,21 @@
   @if (displayData?.revealed && displayData?.songTitle) {
     <div class="song-reveal">
       <div class="reveal-card">
-        <div class="reveal-stamp">SOLUZIONE</div>
-        <h2 class="reveal-title">{{ displayData.songTitle }}</h2>
-        <p class="reveal-artist">{{ displayData.artist }}</p>
-        @if (displayData.year) {
-          <p class="reveal-year">{{ displayData.year }}</p>
+        <div class="reveal-stamp">{{ displayData?.work ? workKindLabel(displayData?.workKind) : 'SOLUZIONE' }}</div>
+        @if (displayData?.work) {
+          <!-- T-5: nel tema Colonne sonore la soluzione è l'opera, in grande;
+               canzone e artista restano sotto, più piccoli. -->
+          <h2 class="reveal-work">{{ displayData.work }}</h2>
+          <p class="reveal-title-small">{{ displayData.songTitle }}</p>
+          <p class="reveal-artist">
+            {{ displayData.artist }}@if (displayData.year) { · {{ displayData.year }} }
+          </p>
+        } @else {
+          <h2 class="reveal-title">{{ displayData.songTitle }}</h2>
+          <p class="reveal-artist">{{ displayData.artist }}</p>
+          @if (displayData.year) {
+            <p class="reveal-year">{{ displayData.year }}</p>
+          }
         }
         @if (displayData.albumCover) {
           <div class="reveal-cover">

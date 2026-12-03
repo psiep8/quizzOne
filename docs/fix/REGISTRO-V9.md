@@ -22,3 +22,23 @@ m4a, manifesto (57 effetti, 77 file) e FONTI allineati.
 tick rallentano col nastro, il clack coincide con la scelta, il jingle non è
 quello del bonus; mettere in pausa a metà rullo e riprendere. Test:
 `slot-roll.spec.ts` (4 verdi: numero di tick e ritmo).
+
+## T-5 — Musica «Colonne sonore»: la domanda è l'opera [T-5]
+
+**Stato attuale.** Il tema aveva 18 brani in `music-themes.json` e la rivelazione
+mostrava solo titolo, artista e anno: «Time» era una canzone, non «Inception».
+
+**Cosa cambia.** Ogni brano del tema ha `work` e `workKind` (`film` / `serie` /
+`cartone`), aggiunti da `scripts/banche/work-colonne-sonore.mjs` (idempotente);
+negli altri temi i campi non esistono. La domanda del tema diventa «Da quale
+film, serie o cartone?» e il kicker dice «COLONNE SONORE»; il reveal mostra
+l'opera in grande e canzone/artista sotto, col timbro «DAL FILM / DALLA SERIE /
+DAL CARTONE». Due brani della stessa opera non escono nello stesso round.
+`work`/`workKind` vengono tolti dai payload dei telefoni (TV, WebSocket,
+reliability). `audit-banche --ci` controlla che i 18 abbiano un'opera e che
+nessun altro tema la porti.
+
+**Come si prova a mano.** Round Musica sul tema Colonne sonore: la TV chiede
+l'opera e la svela grande; aprire un telefono e ispezionare il payload
+(`?diag=1`): né `work` né `workKind` né il titolo. Test: `music-work.spec.ts`
+(3), `audit-musica.test.mjs` (7), `musica-temi.test.mjs` (5).

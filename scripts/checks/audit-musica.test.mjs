@@ -33,7 +33,7 @@ function tracksFor(themeIndex, theme) {
   const year = theme === "Anni 2010-oggi" ? 2015 : theme === "Anni '90-2000" ? 2000 : 1980;
   return MIX.map((difficulty, index) => {
     const ordinal = themeIndex * 5 + index;
-    return {
+    const track = {
       file: `/media/music/brano-${ordinal}.m4a`,
       title: `Brano ${ordinal}`,
       artist: `Artista ${ordinal}`,
@@ -43,6 +43,12 @@ function tracksFor(themeIndex, theme) {
       theme,
       difficulty,
     };
+    // T-5: i brani da colonna sonora hanno l'opera, gli altri no.
+    if (theme === 'Colonne sonore') {
+      track.work = `Opera ${ordinal}`;
+      track.workKind = 'film';
+    }
+    return track;
   });
 }
 

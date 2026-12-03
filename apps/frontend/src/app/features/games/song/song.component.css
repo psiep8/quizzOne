@@ -561,6 +561,26 @@
   text-transform: uppercase;
 }
 
+/* T-5: l'opera è la soluzione del tema Colonne sonore, canzone e artista
+   restano sotto. Stesso linguaggio: Anton per il titolo, mono per i dati. */
+.reveal-work {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 7vh, 76px);
+  font-weight: 400;
+  color: var(--coal);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.reveal-title-small {
+  font-family: var(--font-mono);
+  font-size: clamp(18px, 2.6vh, 26px);
+  color: color-mix(in srgb, var(--coal) 80%, transparent);
+  margin: 0;
+}
+
 .reveal-artist {
   font-family: var(--font-mono);
   font-size: clamp(18px, 2.8vh, 28px);

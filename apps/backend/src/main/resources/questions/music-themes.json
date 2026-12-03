@@ -37,7 +37,9 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "difficulty": "hit"
+      "work": "Dirty Dancing",
+      "difficulty": "hit",
+      "workKind": "film"
     },
     {
       "file": "/media/music/celine-dion-my-heart-will-go-on.m4a",
@@ -47,7 +49,9 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "difficulty": "hit"
+      "work": "Titanic",
+      "difficulty": "hit",
+      "workKind": "film"
     },
     {
       "file": "/media/music/cristina-d-avena-kiss-me-licia.m4a",
@@ -57,7 +61,9 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "difficulty": "medium"
+      "work": "Kiss Me Licia",
+      "difficulty": "medium",
+      "workKind": "cartone"
     },
     {
       "file": "/media/music/cristina-d-avena-occhi-di-gatto.m4a",
@@ -67,7 +73,9 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "difficulty": "medium"
+      "work": "Occhi di gatto",
+      "difficulty": "medium",
+      "workKind": "cartone"
     },
     {
       "file": "/media/music/elton-john-circle-of-life.m4a",
@@ -77,7 +85,9 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "difficulty": "medium"
+      "work": "Il re leone",
+      "difficulty": "medium",
+      "workKind": "film"
     },
     {
       "file": "/media/music/carolina-gaitan-la-gaita-mauro-castillo-adassa-rhenzy-feliz--we-don-t-talk-about-bruno.m4a",
@@ -87,7 +97,9 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Colonne sonore",
-      "difficulty": "medium"
+      "work": "Encanto",
+      "difficulty": "medium",
+      "workKind": "film"
     },
     {
       "file": "/media/music/ennio-morricone-the-good-the-bad-and-the-ugly-titles.m4a",
@@ -97,7 +109,9 @@
       "decade": 1960,
       "era": null,
       "theme": "Colonne sonore",
-      "difficulty": "hard"
+      "work": "Il buono, il brutto, il cattivo",
+      "difficulty": "hard",
+      "workKind": "film"
     },
     {
       "file": "/media/music/hans-zimmer-time.m4a",
@@ -107,7 +121,9 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Colonne sonore",
-      "difficulty": "hard"
+      "work": "Inception",
+      "difficulty": "hard",
+      "workKind": "film"
     },
     {
       "file": "/media/music/harold-faltermeyer-axel-f.m4a",
@@ -117,7 +133,9 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "difficulty": "medium"
+      "work": "Beverly Hills Cop",
+      "difficulty": "medium",
+      "workKind": "film"
     },
     {
       "file": "/media/music/idina-menzel-let-it-go.m4a",
@@ -127,7 +145,9 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Colonne sonore",
-      "difficulty": "hit"
+      "work": "Frozen - Il regno di ghiaccio",
+      "difficulty": "hit",
+      "workKind": "film"
     },
     {
       "file": "/media/music/irene-cara-flashdance-what-a-feeling.m4a",
@@ -137,7 +157,9 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "difficulty": "hit"
+      "work": "Flashdance",
+      "difficulty": "hit",
+      "workKind": "film"
     },
     {
       "file": "/media/music/kenny-loggins-footloose.m4a",
@@ -147,7 +169,9 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "difficulty": "medium"
+      "work": "Footloose",
+      "difficulty": "medium",
+      "workKind": "film"
     },
     {
       "file": "/media/music/ramin-djawadi-game-of-thrones-theme-armin-van-buuren-radio-edit.m4a",
@@ -157,7 +181,9 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Colonne sonore",
-      "difficulty": "medium"
+      "work": "Il Trono di Spade",
+      "difficulty": "medium",
+      "workKind": "serie"
     },
     {
       "file": "/media/music/randy-newman-you-ve-got-a-friend-in-me.m4a",
@@ -167,7 +193,9 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "difficulty": "medium"
+      "work": "Toy Story",
+      "difficulty": "medium",
+      "workKind": "film"
     },
     {
       "file": "/media/music/ray-parker-jr-ghostbusters.m4a",
@@ -177,7 +205,9 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "difficulty": "hit"
+      "work": "Ghostbusters",
+      "difficulty": "hit",
+      "workKind": "film"
     },
     {
       "file": "/media/music/survivor-eye-of-the-tiger.m4a",
@@ -187,7 +217,9 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "difficulty": "hit"
+      "work": "Rocky III",
+      "difficulty": "hit",
+      "workKind": "film"
     },
     {
       "file": "/media/music/the-rembrandts-i-ll-be-there-for-you.m4a",
@@ -197,7 +229,9 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "difficulty": "hit"
+      "work": "Friends",
+      "difficulty": "hit",
+      "workKind": "serie"
     },
     {
       "file": "/media/music/whitney-houston-i-will-always-love-you.m4a",
@@ -207,7 +241,9 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "difficulty": "hit"
+      "work": "The Bodyguard",
+      "difficulty": "hit",
+      "workKind": "film"
     },
     {
       "file": "/media/music/alan-walker-faded.m4a",
