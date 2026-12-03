@@ -25,6 +25,9 @@ export const AUDIO_FILES: Partial<Record<string, readonly string[]>> = {
   error: ['interface/error.m4a'],
   gong: ['gioco/gong.m4a'],
 
+  musicaScratchIn: ['gioco/musicaScratchIn.m4a'],
+  musicaScratchOut: ['gioco/musicaScratchOut.m4a'],
+
   slotSpin: ['interface/slotSpin.m4a'],
   slotStop: ['interface/slotStop.m4a'],
   slotWin: ['interface/slotWin.m4a'],

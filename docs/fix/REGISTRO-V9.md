@@ -42,3 +42,27 @@ nessun altro tema la porti.
 l'opera e la svela grande; aprire un telefono e ispezionare il payload
 (`?diag=1`): né `work` né `workKind` né il titolo. Test: `music-work.spec.ts`
 (3), `audit-musica.test.mjs` (7), `musica-temi.test.mjs` (5).
+
+## T-2 — Il vinile della Musica [T-2]
+
+**Stato attuale.** Il disco era piatto (due box-shadow), il braccio una barretta
+che si inclinava di 7° con la sola classe `playing`, la rotazione 3 s a giro e
+nessun suono di testina.
+
+**Cosa cambia.** Solchi in SVG (anelli pieni, nessuna sfumatura), riflesso a
+spicchio fisso a bande, foro al centro, bordo con anello e ombra a offset.
+Rotazione a **33 giri reali** (1,82 s/giro) scritta dal componente su un solo
+livello, con **stop in 0,6 s** in decelerazione (`vinyl.ts`, provato a parte).
+Braccio con perno e testina: si abbassa in 0,8 s, avanza verso il centro in
+proporzione al tempo ascoltato (0/50/100%), si solleva in pausa e a fine
+ascolto, anche nei 4 s e nei 12 s. Due suoni nuovi (`musicaScratchIn`,
+`musicaScratchOut`, resi da `scripts/audio/render-vinyl.mjs`, volume basso,
+1,5 s di distanza minima; l'attacco non si ripete al secondo ascolto). Cinque
+anelli sonori SVG attorno al disco, solo transform/opacity, ampiezza e velocità
+dall'`AnalyserNode` sul canale musica, fermi in pausa e statici con
+`prefers-reduced-motion`. Il layer del blur della copertina non è stato toccato
+(`will-change: filter; transform: translateZ(0)` restano).
+
+**Come si prova a mano.** TV su un round Musica: il braccio parte dal bordo e a
+metà ascolto è a metà corsa, in pausa risale, alla ripresa riscende; gli anelli
+si fermano in pausa. Build dell'area verde; test `vinyl.spec.ts` (4).

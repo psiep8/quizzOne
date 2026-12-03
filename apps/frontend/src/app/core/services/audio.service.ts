@@ -330,6 +330,18 @@ export class AudioService {
     this.play('slotSpin');
   }
 
+  /**
+   * Giradischi della Musica (T-2): la testina scende e si solleva. Stanno sotto
+   * il brano e non lo coprono: volumi bassi e distanza minima di 1,5 s.
+   */
+  playMusicaScratchIn(): void {
+    this.play('musicaScratchIn');
+  }
+
+  playMusicaScratchOut(): void {
+    this.play('musicaScratchOut');
+  }
+
   playSlotStop(): void {
     this.play('slotStop');
   }

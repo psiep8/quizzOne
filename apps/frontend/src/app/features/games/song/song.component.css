@@ -154,32 +154,96 @@
   transform: translateZ(0);
 }
 
-.vinyl-disc.spinning {
-  animation: spin 3s linear infinite;
-}
+/* T-2: la rotazione è a 33 giri reali (1,82 s/giro) e la scrive il componente
+   su un solo livello (`transform: rotate`). Qui non c'è più un'animazione CSS:
+   il disco rallenta e si ferma in 0,6 s, cosa che un `infinite` non sa fare. */
 
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Solchi: anelli pieni, nessuna sfumatura. */
+/* Solchi: anelli pieni disegnati, nessuna sfumatura. */
 .vinyl-grooves {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: none;
-  box-shadow:
-    inset 0 0 0 2px var(--paper),
-    inset 0 0 0 26px transparent,
-    inset 0 0 0 28px rgba(244, 231, 210, 0.22),
-    inset 0 0 0 60px transparent,
-    inset 0 0 0 62px rgba(244, 231, 210, 0.14);
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+}
+
+.grooves-dark circle {
+  fill: none;
+  stroke: var(--paper);
+  stroke-opacity: 0.16;
+  stroke-width: 1;
+}
+
+.grooves-dark circle:nth-child(even) {
+  stroke-opacity: 0.09;
+}
+
+.grooves-light circle {
+  fill: none;
+  stroke: var(--paper);
+  stroke-opacity: 0.07;
+  stroke-width: 6;
+}
+
+/* Riflesso a spicchio fisso: due bande piene, non un gradiente. */
+.shine {
+  fill: var(--paper);
+  fill-opacity: 0.07;
+}
+
+.shine--thin {
+  fill-opacity: 0.04;
+}
+
+/* Anelli sonori attorno al disco: 5 elementi, solo transform e opacity. */
+.sound-rings {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sound-ring {
+  fill: none;
+  stroke: var(--acid);
+  stroke-width: 1.4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-expand var(--ring-speed, 1.2s) linear infinite;
+  animation-play-state: paused;
+}
+
+.sound-rings.rings-on .sound-ring {
+  animation-play-state: running;
+}
+
+.sound-ring:nth-child(even) {
+  stroke: var(--mustard);
+}
+
+@keyframes ring-expand {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(calc(1.55 * var(--ring-gain, 1)));
+    opacity: 0;
+  }
+}
+
+/* Chi chiede meno movimento vede anelli fermi, sottili. */
+@media (prefers-reduced-motion: reduce) {
+  .sound-ring {
+    animation: none;
+    opacity: 0.26;
+  }
 }
 
 .vinyl-label {
@@ -237,32 +301,67 @@
   color: var(--coal, #1e1914);
 }
 
+/* Il foro del disco: piccolo, con l'anello di carta attorno. */
 .vinyl-center {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 8%;
-  height: 8%;
-  min-width: 20px;
-  min-height: 20px;
+  width: 3.5%;
+  height: 3.5%;
+  min-width: 10px;
+  min-height: 10px;
   border-radius: 50%;
   background: var(--coal);
+  box-shadow: 0 0 0 3px var(--paper);
+  z-index: 2;
 }
 
 .tonearm {
   position: absolute;
-  top: 18%;
-  right: -7%;
-  width: 56%;
-  height: 10px;
+  top: 16%;
+  right: -6%;
+  width: 54%;
+  height: 9px;
   background: var(--paper);
   border: 2px solid var(--coal);
   border-radius: 0;
   transform-origin: right center;
-  transform: rotate(18deg);
-  transition: transform 0.6s ease;
+  /* Il braccio segue il tempo del brano: passa da un tick all'altro in un
+     secondo lineare. In pausa risale in 0,8 s con una curva morbida. */
+  transition: transform 1s linear;
   box-shadow: 4px 4px 0 var(--coal);
+  z-index: 12;
+}
+
+.tonearm.lifted {
+  transition: transform 0.8s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Testina: un oggetto fisico, quindi un blocco squadrato con la puntina. */
+.tonearm-head {
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 16px;
+  background: var(--paper);
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--coal);
+}
+
+.tonearm-head::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  bottom: -8px;
+  width: 4px;
+  height: 8px;
+  background: var(--acid);
+  border: 1px solid var(--coal);
+  border-radius: 0;
 }
 
 .tonearm::before {
@@ -290,9 +389,8 @@
   border-radius: 50%;
 }
 
-.tonearm.playing {
-  transform: rotate(11deg);
-}
+/* Il vecchio `.tonearm.playing { rotate(11deg) }` è sparito: l'angolo lo
+   calcola `vinyl.ts` dal tempo ascoltato, passo per passo. */
 
 .music-ledger {
   width: min(360px, 92vw);

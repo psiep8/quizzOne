@@ -172,6 +172,8 @@ La durata è il **massimo** dopo il taglio; più corti vanno bene.
 | `fuse` | `gioco/fuse.m4a` | TV | 2 s | `fuse burning`, `sizzle`, `spark` | Nostra (sintesi renderizzata) |
 | `coins` | `gioco/coins.m4a` | TV | 2,5 s | `coins drop`, `casino chips stack`, `coin clink` | Nostra (sintesi renderizzata) |
 | `explosion` | `gioco/explosion.m4a` | telefono | 2 s | `boom`, `detonation`, `debris` | Nostra (sintesi renderizzata) |
+| `musicaScratchIn` | `gioco/musicaScratchIn.m4a` | TV | 0,7 s | testina che scende sul solco: tonfo, crepitio, breve scratch | Nostra (sintesi renderizzata) |
+| `musicaScratchOut` | `gioco/musicaScratchOut.m4a` | TV | 0,9 s | fine ascolto: tic del solco e sollevamento | Nostra (sintesi renderizzata) |
 | `racket` | `gioco/racket.m4a` | telefono | 0,5 s | `ping pong hit`, `tennis ball hit`, `puck hit table` | Nostra (sintesi renderizzata) |
 | `marbleHit` | `gioco/marbleHit.m4a` | TV | 0,4 s | `marble hit`, `glass marble clack`, `billiard ball click` | Nostra (sintesi renderizzata) |
 | `marbleWall` | `gioco/marbleWall.m4a` | TV | 0,4 s | `wood knock short`, `marble against rail` | Nostra (sintesi renderizzata) |
@@ -323,10 +325,10 @@ lettura dei file che ci sono, non un secondo elenco di desideri.
 
 ## Conto dei file
 
-- 57 effetti (47 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
+- 59 effetti (49 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
   `bonusEntrance` ×5, `cacciaPasso` ×2, `cacciaTesoro` ×3)
 - 20 loop: 5 basi d'atto, 14 giochi e bonus, il rotolamento delle Biglie
-- **77 file** previsti, tutti in casa. I venti loop pesano **21,00 MB** sui
+- **79 file** previsti, tutti in casa. I venti loop pesano **21,00 MB** sui
   22 MB del tetto; l'atto più carico (il 4) sta a 5,86 MB sui 6. Sette loop sono
   registrazioni scelte da librerie, tredici sono resi in casa da
   `scripts/audio/generate-loops.mjs` e nei crediti compaiono come «Nostra

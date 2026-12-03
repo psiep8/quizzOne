@@ -21,9 +21,31 @@
   <div class="music-board">
 
     <div class="vinyl-stage">
-      <div class="vinyl-disc"
-           [class.spinning]="isPlaying()">
-        <div class="vinyl-grooves"></div>
+      <!-- T-2: anelli sonori, solo transform e opacity. Si fermano in pausa e
+           restano fermi (sottili) con prefers-reduced-motion. -->
+      <svg class="sound-rings" #rings viewBox="0 0 200 200" aria-hidden="true"
+           [class.rings-on]="isPlaying()">
+        @for (ring of soundRings; track ring) {
+          <circle class="sound-ring" cx="100" cy="100" r="62"
+                  [style.animation-delay.s]="ring * 0.18"></circle>
+        }
+      </svg>
+      <div class="vinyl-disc" #disc>
+        <!-- Solchi disegnati: anelli pieni e un riflesso a spicchio fisso, a
+             bande. Nessuna sfumatura, nessun filtro. -->
+        <svg class="vinyl-grooves" viewBox="0 0 400 400" aria-hidden="true">
+          <g class="grooves-dark">
+            @for (radius of grooveRadii; track radius) {
+              <circle cx="200" cy="200" [attr.r]="radius"></circle>
+            }
+          </g>
+          <g class="grooves-light">
+            <circle cx="200" cy="200" r="118"></circle>
+            <circle cx="200" cy="200" r="156"></circle>
+          </g>
+          <path class="shine" d="M200 200 L386 74 A330 330 0 0 1 392 150 Z"></path>
+          <path class="shine shine--thin" d="M200 200 L396 176 A330 330 0 0 1 380 230 Z"></path>
+        </svg>
         <div class="vinyl-label">
           @if (displayData?.albumCover) {
             <img [src]="displayData.albumCover"
@@ -39,7 +61,10 @@
         </div>
         <div class="vinyl-center"></div>
       </div>
-      <div class="tonearm" [class.playing]="isPlaying()"></div>
+      <div class="tonearm" [class.playing]="isPlaying()" [class.lifted]="!isPlaying()"
+           [style.transform]="'rotate(' + tonearmAngle + 'deg)'">
+        <span class="tonearm-head"></span>
+      </div>
     </div>
 
     <aside class="music-ledger">
