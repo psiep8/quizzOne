@@ -41,6 +41,10 @@ dettaglio nel registro `docs/fix/REGISTRO-V9.md`.
 - **Audio e crediti.** Manifesto a 59 effetti / 79 file, crediti e `FONTI.txt`
   aggiornati; gli scratch e i tick dello slot entrano nel catalogo con
   `minIntervalMs`.
+- **E2E rimasti.** In `e2e/tv-telefoni.spec.ts`: il rullo da slot che suona con il
+  nastro e tace in pausa (T-6) e il selfie che va dal telefono a SELFIE TIME e al
+  poster, con la ✕ della regia (N-52). La ✕ prendeva un 401 — la cancellazione è
+  una rotta di regia e il servizio non mandava il token — e ora lo manda.
 - **Restano aperti.** Selfie e poster (N-52), demo unica del Quiz (N-53),
   diploma stampabile (N-55), pulsante di diagnostica in regia (N-07b/N-42/N-43):
   non sono in questa versione. I tre difetti senza riproduzione restano

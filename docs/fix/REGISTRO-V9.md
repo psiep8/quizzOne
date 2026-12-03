@@ -23,6 +23,13 @@ tick rallentano col nastro, il clack coincide con la scelta, il jingle non è
 quello del bonus; mettere in pausa a metà rullo e riprendere. Test:
 `slot-roll.spec.ts` (4 verdi: numero di tick e ritmo).
 
+**Prova E2E.** `e2e/tv-telefoni.spec.ts` › «T-6: il rullo da slot suona»
+(`@smoke`): spia su `AudioService.play` della TV vera, round Quiz della scaletta
+simulata. Il nastro parte con «ESTRAZIONE IN CORSO», i tick si contano, in pausa
+non ne parte più nessuno e alla ripresa la cadenza riprende; allo stop un solo
+`slotStop`, 140 ms dopo un solo `slotWin`, nessun tick dopo lo stop e nessun
+`tick` della classifica. **Verde in 30,7 s** con backend e `ng serve` veri.
+
 ## T-5 — Musica «Colonne sonore»: la domanda è l'opera [T-5]
 
 **Stato attuale.** Il tema aveva 18 brani in `music-themes.json` e la rivelazione
@@ -207,6 +214,23 @@ la regia ha foto, cancellazione, apertura poster e diploma.
 **Come si prova a mano.** Regia → 📷 FOTO, POSTER, DIPLOMI → 📱 PAGINA SELFIE dal
 telefono, scatta e invia: la foto appare in 📺 SELFIE TIME e nel 🖼 POSTER; la ✕
 la toglie. Backend: `PhotoStoreServiceTest` (6 test).
+
+**Prova E2E.** `e2e/tv-telefoni.spec.ts` › «N-52: il selfie del tavolo»
+(`@smoke`): il telefono carica un PNG generato nel test (multipart vero), la
+regia lo vede con «1 FOTO», SELFIE TIME mostra un'immagine con
+`naturalWidth > 0`, il poster prende la foto al posto delle iniziali — le altre
+due squadre restano con le iniziali — e la ✕ della regia la toglie, con SELFIE
+TIME che torna vuoto.
+
+**Difetto trovato dalla prova.** La ✕ cancellava un **401**: `DELETE
+/games/{id}/photos/{team}` è una rotta di regia (`SessionAuthenticationFilter`
+lascia pubblico solo il `POST` del telefono) e `PhotoService.remove`/`removeAll`
+non mandavano `X-Session-Token`, quindi il server rifiutava e la foto restava a
+schermo. Ora il token si legge dalla memoria della regia
+(`pubgame.session.<partita>.ADMIN`, poi `TV`) e viaggia nell'header; senza
+sessione la richiesta parte come prima e a rifiutarla è il server. Test:
+`photo.service.spec.ts` (3) — token in `remove`, in `removeAll`, TV abbinata e
+partita diversa senza header inventato.
 
 ## Il Quiz ha una demo sola, a tre schede [N-53]
 

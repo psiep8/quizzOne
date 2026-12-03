@@ -1,4 +1,5 @@
-import { devices, expect, test as base, type Browser, type Page } from 'playwright/test';
+import { deflateSync } from 'node:zlib';
+import { devices, expect, test as base, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
 
 /**
@@ -622,6 +623,253 @@ test.describe('N-49: la pallina del Casino suona', () => {
       expect(events, 'eventi audio della posa').toContain('rouletteLanding');
       expect(events, 'il Casino non deve usare il tick della classifica').not.toContain('tick');
     } finally {
+      await close();
+    }
+  });
+});
+
+/**
+ * T-6 — il rullo da slot suona con il nastro.
+ *
+ * La spia avvolge `AudioService.play` della TV vera, come per N-49: registra
+ * l'evento del catalogo solo quando è davvero partito (`play` risponde `false`
+ * in pausa e sotto la distanza minima). Il round è il primo della scaletta
+ * simulata, Quiz: 2,6 s di bolle, 5 s di rullo, poi il clack e il jingle.
+ */
+test.describe('T-6: il rullo da slot suona', () => {
+  let token = '';
+
+  test.beforeAll(async () => {
+    token = await bootstrapTvToken();
+  });
+
+  test('un tick a ogni nome, il clack allo stop e il jingle dopo @smoke', async ({ freshBrowser }) => {
+    test.setTimeout(300_000);
+    const { tv, close } = await setup(freshBrowser, token, 'T6');
+
+    try {
+      // Spia prima del rullo: è lo stesso servizio audio della scena.
+      await tv.evaluate(() => {
+        const component: any = (window as any).ng?.getComponent(
+          document.querySelector('app-game-component'),
+        );
+        const audio: any = component?.audioService;
+        const events: string[] = [];
+        (window as any).__slotAudio = events;
+        const original = audio.play.bind(audio);
+        audio.play = (event: string, variant = 0, offsetSeconds = 0, restart = false) => {
+          const played = original(event, variant, offsetSeconds, restart);
+          if (played) events.push(event);
+          return played;
+        };
+      });
+
+      // Primo round della scaletta simulata: Quiz, quindi bolle e rullo.
+      await advanceTo(tv, 'QUIZ');
+
+      const spins = () => tv.evaluate(() =>
+        ((window as any).__slotAudio ?? []).filter((event: string) => event === 'slotSpin').length);
+      const events = () => tv.evaluate(() => ((window as any).__slotAudio ?? []) as string[]);
+
+      await expect(tv.locator('.category-slot.rolling')).toBeVisible({ timeout: 60_000 });
+      await expect.poll(spins, {
+        timeout: 30_000,
+        message: 'il rullo non ha suonato nessun tick',
+      }).toBeGreaterThan(0);
+
+      // In pausa il nastro tace, alla ripresa riprende. La pausa si mette a
+      // rullo appena partito, così clack e jingle cadono dopo la ripresa.
+      const pause = tv.locator('.dock-btn[aria-label="Pausa"]');
+      await pause.click();
+      const durante = await spins();
+      await tv.waitForTimeout(1_200);
+      expect(await spins(), 'un tick è partito con la TV in pausa').toBe(durante);
+      await pause.click();
+      await expect.poll(spins, {
+        timeout: 20_000,
+        message: 'il rullo non è ripartito dopo la pausa',
+      }).toBeGreaterThan(durante);
+
+      // Il rullo finisce: un clack allo stop, poi il jingle della scelta.
+      await expect.poll(async () => (await events()).filter((event) => event === 'slotStop').length, {
+        timeout: 60_000,
+        message: 'il rullo non si è fermato con il clack',
+      }).toBe(1);
+      const finali = await events();
+      expect(finali.filter((event) => event === 'slotWin').length, 'il jingle della scelta').toBe(1);
+      expect(finali.lastIndexOf('slotStop'), 'lo stop deve venire prima del jingle')
+        .toBeLessThan(finali.indexOf('slotWin'));
+      // Nessun tick dopo lo stop: il tabellone è fermo.
+      expect(finali.slice(finali.lastIndexOf('slotStop')).filter((event) => event === 'slotSpin'))
+        .toEqual([]);
+      // E il rullo non usa il tick della classifica.
+      expect(finali, 'il rullo non deve usare il tick della classifica').not.toContain('tick');
+
+      // La categoria resta a schermo e la domanda parte: il round è vivo.
+      await expect(tv.locator('.question-area')).toBeVisible({ timeout: 60_000 });
+    } finally {
+      await close();
+    }
+  });
+});
+
+/** CRC32 del PNG: quattro righe, così il file si genera qui e non si versa in repo. */
+function crc32(data: Buffer): number {
+  let crc = 0xffffffff;
+  for (const byte of data) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+/** Un PNG vero (RGB 8 bit), piccolo e senza dipendenze: serve al multipart. */
+function pngBuffer(width = 8, height = 6): Buffer {
+  const stride = width * 3 + 1;
+  const raw = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y += 1) {
+    const row = y * stride;
+    raw[row] = 0;
+    for (let x = 0; x < width; x += 1) {
+      const at = row + 1 + x * 3;
+      raw[at] = 30 + x * 20;
+      raw[at + 1] = 90;
+      raw[at + 2] = 160 - y * 15;
+    }
+  }
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([length, body, crc]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;   // bit per canale
+  header[9] = 2;   // colore RGB
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+/**
+ * N-52 — il selfie del tavolo: telefono, TV e poster, con la ✕ della regia.
+ *
+ * Il caricamento passa dal multipart vero (`PhotoController`), quindi il file
+ * è un PNG generato qui: niente media nel repository, niente fotocamera finta.
+ * Il poster legge la classifica dal server e, quando è vuota, dal browser della
+ * regia: qui la si mette lì, come farebbe la TV a fine round.
+ */
+test.describe('N-52: il selfie del tavolo', () => {
+  let token = '';
+
+  test.beforeAll(async () => {
+    token = await bootstrapTvToken();
+  });
+
+  test('la foto arriva in SELFIE TIME, nel poster e si cancella dalla regia @smoke', async ({ freshBrowser }) => {
+    test.setTimeout(300_000);
+    const { gameId, tv, admin, phones, close } = await setup(freshBrowser, token, 'N52');
+    const extra: BrowserContext[] = [];
+
+    try {
+      const team = 'N52-1';
+      const phone = phones[0];
+      // La pagina del selfie vive nella stessa memoria del telefono: la squadra
+      // è quella entrata in partita, letta da `playerName`.
+      await phone.evaluate((name) => localStorage.setItem('playerName', name), team);
+      await phone.goto(`/selfie?gioco=${gameId}`);
+      await expect(phone.locator('.team-line')).toContainText(team);
+
+      await phone.locator('#photo').setInputFiles({
+        name: 'selfie.png',
+        mimeType: 'image/png',
+        buffer: pngBuffer(),
+      });
+      await expect(phone.locator('.frame img')).toBeVisible({ timeout: 15_000 });
+      await phone.getByRole('button', { name: 'USA QUESTA' }).click();
+      await expect(phone.locator('.notice')).toContainText('Foto salvata', { timeout: 30_000 });
+
+      // La regia la vede dal server: la lista si aggiorna col suo pulsante.
+      await admin.getByRole('button', { name: '↻ AGGIORNA', exact: true }).click();
+      await expect(admin.locator('.photo-count')).toHaveText('1 FOTO', { timeout: 20_000 });
+      await expect(admin.locator('.photo-card .photo-team')).toHaveText('n52-1');
+
+      // SELFIE TIME: pagina separata, si aggiorna da sola ogni 2,5 s.
+      const wallContext = await freshBrowser.newContext();
+      extra.push(wallContext);
+      const wall = await wallContext.newPage();
+      await wall.goto(`/selfie-tv?gioco=${gameId}`);
+      await expect(wall.locator('.count')).toHaveText('1 TAVOLO', { timeout: 20_000 });
+      await expect(wall.locator('.card')).toHaveCount(1);
+      await expect(wall.locator('.card b')).toHaveText('N52 1');
+      const foto = wall.locator('.card img');
+      await expect(foto).toBeVisible();
+      // La foto è un'immagine vera, non un riquadro rotto.
+      expect(await foto.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+
+      // La classifica la salva la TV a ogni variazione di punti: qui si fa la
+      // stessa `PUT`, così il poster legge il server e non un ripiego locale.
+      const tvToken = await tv.evaluate(
+        (id) => localStorage.getItem(`pubgame.session.${id}.TV`) ?? '', gameId);
+      expect(tvToken, 'token TV assente dalla partita').not.toBe('');
+      const salvata = await fetch(`${BACKEND}/games/${gameId}/leaderboard`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Session-Token': tvToken },
+        body: JSON.stringify({
+          entries: [
+            { playerName: 'N52-1', totalPoints: 300, position: 1 },
+            { playerName: 'N52-2', totalPoints: 200, position: 2 },
+            { playerName: 'N52-3', totalPoints: 100, position: 3 },
+          ],
+        }),
+      });
+      expect(salvata.ok, `PUT leaderboard ha risposto ${salvata.status}`).toBeTruthy();
+
+      // Poster: la foto del tavolo prende il posto delle iniziali.
+      const posterContext = await freshBrowser.newContext();
+      extra.push(posterContext);
+      const poster = await posterContext.newPage();
+      await poster.goto(`/poster?gioco=${gameId}`);
+      await expect(poster.locator('.empty'), 'il poster non ha trovato la classifica')
+        .toHaveCount(0, { timeout: 20_000 });
+      const card = poster.locator('.team').filter({ hasText: team });
+      await expect(card).toHaveCount(1, { timeout: 20_000 });
+      await expect(card.locator('img')).toBeVisible();
+      await expect(card.locator('.placeholder')).toHaveCount(0);
+      // Le altre due squadre restano con le iniziali.
+      await expect(poster.locator('.team .placeholder')).toHaveCount(2);
+
+      // La ✕ della regia toglie la foto e SELFIE TIME torna vuoto. La
+      // cancellazione chiede conferma al presentatore (Playwright chiuderebbe
+      // il dialogo rispondendo «no») e la richiesta va autenticata: la rotta
+      // non è pubblica.
+      admin.once('dialog', (dialog) => void dialog.accept());
+      const [risposta] = await Promise.all([
+        admin.waitForResponse(
+          (response) => response.request().method() === 'DELETE'
+            && response.url().includes(`/games/${gameId}/photos/`),
+          { timeout: 20_000 },
+        ),
+        admin.getByRole('button', { name: 'Cancella la foto di n52-1' }).click(),
+      ]);
+      expect(
+        risposta.status(),
+        `DELETE ${risposta.url()} → ${risposta.status()} (token: ${risposta.request().headers()['x-session-token'] ? 'presente' : 'assente'})`,
+      ).toBe(200);
+      await expect(admin.locator('.photo-count')).toHaveText('0 FOTO', { timeout: 20_000 });
+      await expect(wall.locator('.empty')).toBeVisible({ timeout: 20_000 });
+    } finally {
+      for (const context of extra) await context.close().catch(() => undefined);
       await close();
     }
   });
