@@ -389,6 +389,35 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
+  /** Fondo già composto: carta, mappa riscalata e bordo, ricostruito solo quando cambia qualcosa. */
+  private sfondo: HTMLCanvasElement | null = null;
+  private sfondoChiave = '';
+
+  private preparaSfondo(
+    canvas: HTMLCanvasElement,
+    map: { slug: string; widthM: number; heightM: number },
+    scala: number,
+    left: number,
+    top: number,
+  ): void {
+    const immagine = this.image?.complete && this.image.naturalWidth > 0 ? this.image.src : '';
+    const chiave = `${map.slug}|${canvas.width}x${canvas.height}|${immagine}|${scala.toFixed(4)}`;
+    if (this.sfondo !== null && this.sfondoChiave === chiave) return;
+    const off = this.sfondo ?? document.createElement('canvas');
+    off.width = canvas.width;
+    off.height = canvas.height;
+    const c = off.getContext('2d', { alpha: false });
+    if (c === null) return;
+    c.fillStyle = this.paper;
+    c.fillRect(0, 0, off.width, off.height);
+    if (immagine) c.drawImage(this.image!, left, top, map.widthM * scala, map.heightM * scala);
+    c.strokeStyle = this.coal;
+    c.lineWidth = 3;
+    c.strokeRect(left, top, map.widthM * scala, map.heightM * scala);
+    this.sfondo = off;
+    this.sfondoChiave = chiave;
+  }
+
   private readonly disegna = (): void => {
     this.frame = requestAnimationFrame(this.disegna);
     const ctx = this.canvas;
@@ -399,15 +428,17 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     const left = (canvas.width - map.widthM * scala) / 2;
     const top = (canvas.height - map.heightM * scala) / 2;
 
-    ctx.fillStyle = this.paper;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (this.image?.complete && this.image.naturalWidth > 0) {
-      ctx.drawImage(this.image, left, top, map.widthM * scala, map.heightM * scala);
-    }
-    ctx.strokeStyle = this.coal;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(left, top, map.widthM * scala, map.heightM * scala);
+    // Carta, mappa e bordo non cambiano fra un frame e l'altro: si compongono
+    // una volta su un canvas fuori schermo, poi ogni frame è una sola
+    // drawImage. A venti omini e CPU rallentata il fill del fondo (1600×900) e
+    // la mappa riscalata erano il costo maggiore di ogni frame.
+    this.preparaSfondo(canvas, map, scala, left, top);
+    ctx.drawImage(this.sfondo!, 0, 0);
 
+    // Il font dei nomi è lo stesso per tutti: si imposta una volta, non venti.
+    ctx.fillStyle = this.coal;
+    ctx.font = '700 15px "Space Mono", monospace';
+    ctx.textAlign = 'center';
     this.giocatori().forEach((player, index) => {
       const x = left + player.x * scala;
       const y = top + player.y * scala;
@@ -422,11 +453,12 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.lineWidth = 1;
       ctx.strokeRect(x - 7.5, y + 1.5, 15, 4);
       ctx.fillStyle = this.coal;
-      ctx.font = '700 15px "Space Mono", monospace';
-      ctx.textAlign = 'center';
       ctx.fillText(player.name, x, y - 49);
     });
 
+    ctx.fillStyle = this.coal;
+    ctx.font = '700 14px "Space Mono", monospace';
+    ctx.textAlign = 'center';
     for (const found of this.trovati()) {
       const x = left + found.x * scala;
       const y = top + found.y * scala;
@@ -439,8 +471,6 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.lineTo(x - 12, y + 12);
       ctx.stroke();
       ctx.fillStyle = this.coal;
-      ctx.font = '700 14px "Space Mono", monospace';
-      ctx.textAlign = 'center';
       ctx.fillText(`X ${found.name}`, x, y - 18);
     }
   };
