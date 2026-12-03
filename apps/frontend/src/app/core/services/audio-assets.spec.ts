@@ -55,7 +55,7 @@ function matchesPattern(pattern: string, url: string): boolean {
 }
 
 /**
- * Tetti del §4.4: i venti sottofondi (5 basi d'atto, 14 giochi e bonus, il
+ * Tetti del §4.4: i ventuno sottofondi (5 basi d'atto, 14 giochi e bonus, il
  * rotolamento delle Biglie) stanno sotto i 22 MB e nessun atto da solo sfonda i
  * 6 MB fra la sua base e i loop dei giochi che la scaletta gli assegna. Un
  * file che non è ancora in cartella non pesa: il conto è su quelli veri.
@@ -133,8 +133,8 @@ describe('File audio della serata', () => {
       .toBeLessThan(EFFECTS_BUDGET_BYTES);
   });
 
-  it('i venti sottofondi stanno sotto i 22 MB', () => {
-    expect(weightOf(bedFiles()), 'tetto del §4.4: 22 MB per i venti loop')
+  it('i ventuno sottofondi stanno sotto i 22 MB', () => {
+    expect(weightOf(bedFiles()), 'tetto del §4.4: 22 MB per i ventuno loop')
       .toBeLessThan(SOTTOFONDI_BUDGET_BYTES);
   });
 

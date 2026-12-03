@@ -1,4 +1,4 @@
-# Sottofondi — i venti loop, uno per uno
+# Sottofondi — i ventuno loop, uno per uno
 
 > **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
@@ -12,7 +12,7 @@ non stimati. Chi decide cosa suona è il codice, non questo documento:
 `core/services/bed-loops.ts` è il registro dei file e `core/services/bed-map.ts`
 la mappa dei giochi. Se un numero qui non torna, ha ragione il codice.
 
-**Stato al 2 dicembre 2026:** 20 loop su 20 in cartella, 21,00 MB sui 22 MB del
+**Stato al 3 dicembre 2026:** 21 loop su 21 in cartella, 21,97 MB sui 22 MB del
 tetto. I tredici arrivati — cinque basi d'atto e otto loop di gioco — sono resi
 in casa da `scripts/audio/generate-loops.mjs` e nei crediti compaiono come
 «Nostra (sintesi renderizzata)». Un brano registrato che li sostituisce prende lo
@@ -36,7 +36,7 @@ Il file da solo non basta: un atto entra in gioco quando il suo numero compare i
 `READY_ACTS` (`bed-map.ts`). Oggi ci sono tutti e cinque, e un test confronta
 l'elenco con i file su disco — scordarsi la riga fa fallire la suite.
 
-## Giochi e bonus (14 file)
+## Giochi e bonus (15 file)
 
 | File | Carattere | BPM | Ruolo (oggi) | Durata | Peso |
 |---|---|---|---|---|---|
@@ -53,6 +53,7 @@ l'elenco con i file su disco — scordarsi la riga fa fallire la suite.
 | `loop/gioco-ultima-spiaggia.m4a` | ultima occasione, tensione che sale | 100–120 | Ultima Spiaggia | 60,0 s | 0,85 MB |
 | `loop/gioco-azzardo.m4a` | casinò, ritmo medio | 100–115 | Azzardo | 60,0 s | 0,81 MB |
 | `loop/gioco-sette-e-mezzo.m4a` | jazz lento da tavolo | 80–95 | Sette e Mezzo | 60,0 s | 0,83 MB |
+| `loop/gioco-caccia.m4a` | sala giochi, chiptune allegro | 135–150 | Caccia al tesoro (fuori scaletta, dalla regia) | 60,0 s | 0,99 MB |
 | `loop/gioco-casino-finale.m4a` | l'ultimo giro: drammatico, solenne | 70–90 | l'ultima classifica della serata (`setBedLoop('gioco-casino-finale')`), forzata o automatica | 60,0 s | 0,83 MB |
 
 Sei nomi sono già quelli nuovi: `casino.m4a` è `gioco-casino`, `tensione.m4a` è
@@ -86,6 +87,7 @@ d'atto» significa la base dell'atto aperto — oggi il suo file, non più la lo
 | Biglie | `gioco-biglie` |
 | Azzardo | `gioco-azzardo` |
 | Sette e Mezzo | `gioco-sette-e-mezzo` |
+| Caccia al tesoro (fuori scaletta) | `gioco-caccia` |
 
 Fuori dalla mappa: nessun round aperto e tipi sconosciuti prendono la base
 d'atto; classifiche e podio chiamano `classifica` dalla regia, tranne l'ultima
@@ -115,14 +117,14 @@ arrivati con la finestra 60–120 s restano al loro tetto: `lobby`, `classifica`
 `gioco-casino`, `gioco-bomba`, `gioco-tennis` e `gioco-cavallo` pesano più dei
 nuovi perché durano ancora 99–117 s.
 
-Il vincolo vero è il **totale**: i venti loop fanno **21,00 MB** sui 22 del
-manifesto, **0,30 MB di margine**. È quel numero da guardare quando si rifà un
+Il vincolo vero è il **totale**: i ventuno loop fanno **21,97 MB** sui 22 del
+manifesto, **0,03 MB di margine**. È quel numero da guardare quando si rifà un
 file: se uno è più lungo, meglio rifilarlo che allungare il tetto. Il test
 `bed-act-budget.spec.ts` rifà questi conti da `ACT_DECKS` e `bed-map.ts` a ogni
 giro, e controlla anche che nessun loop superi i 60 s (i sei storici e il
 rotolamento delle Biglie sono dichiarati come eccezioni).
 
-Sul volume percepito, tutti e venti stanno a **−23,0/−23,2 LUFS** misurati. Il
+Sul volume percepito, tutti e ventuno stanno a **−23,0/−23,2 LUFS** misurati. Il
 RMS dei campioni non è la loudness, ma dice quanto è denso un brano: i sottofondi
 stanno fra −19,7 e −25,5 dB, e `gioco-ultima-spiaggia` era a **−16,6 dB** perché
 l'ostinato era un sub a 27 Hz che sui diffusori della TV non si sente. Ora il sub

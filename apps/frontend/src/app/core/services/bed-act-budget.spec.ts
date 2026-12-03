@@ -42,12 +42,12 @@ const AUDIO_ROOT = [
 /** Il minimo delle regole dei file: 60 s a 112 kbps. */
 const LOOP_FLOOR_BYTES = Math.round(60 * (112_000 / 8));
 
-/** Tetti del manifesto: 22 MB per i venti loop, 6 MB per un atto. */
+/** Tetti del manifesto: 22 MB per i ventuno loop, 6 MB per un atto. */
 const TOTAL_BUDGET_BYTES = 22 * 1024 * 1024;
 const ACT_BUDGET_BYTES = 6 * 1024 * 1024;
 
 /** Quanti loop promette il manifesto. Se cambia, cambia anche il §4.7. */
-const MANIFEST_LOOPS = 20;
+const MANIFEST_LOOPS = 21;
 
 /**
  * Il loop che spetta a ogni gioco quando arriva. Finché il file non c'è,
@@ -104,7 +104,7 @@ function weightOf(files: readonly string[]): number {
   return [...new Set(files)].reduce((total, file) => total + sizeOf(file), 0);
 }
 
-/** I venti loop del manifesto: quelli della mappa, il piano e i due fuori orario. */
+/** I ventuno loop del manifesto: quelli della mappa, il piano e i due fuori orario. */
 function catalogue(): string[] {
   return [...new Set([...allBedFiles(), ...Object.values(PLANNED), ...OFF_SCHEDULE])];
 }
@@ -112,8 +112,8 @@ function catalogue(): string[] {
 /** I loop già in cartella, chiunque li suoni. */
 function onDisk(): string[] {
   return readdirSync(join(AUDIO_ROOT, 'loop'))
-    .filter((name) => name.endsWith('.m4a'))
-    .map((name) => `loop/${name}`);
+    .filter((name: string) => name.endsWith('.m4a'))
+    .map((name: string) => `loop/${name}`);
 }
 
 const mb = (bytes: number): string => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -163,15 +163,15 @@ describe('Peso dei sottofondi per atto', () => {
     }
   });
 
-  it('i venti loop del manifesto stanno sotto i 22 MB', () => {
+  it('i ventuno loop del manifesto stanno sotto i 22 MB', () => {
     const loops = catalogue();
     expect(
       loops.length,
-      'il manifesto promette venti loop: se l’elenco è cambiato, cambia anche §4.7',
+      'il manifesto promette ventuno loop: se l’elenco è cambiato, cambia anche §4.7',
     ).toBe(MANIFEST_LOOPS);
 
     const weight = weightOf(loops);
-    expect(weight, `venti loop = ${mb(weight)}`).toBeLessThanOrEqual(TOTAL_BUDGET_BYTES);
+    expect(weight, `ventuno loop = ${mb(weight)}`).toBeLessThanOrEqual(TOTAL_BUDGET_BYTES);
   });
 
   it('nessun loop in cartella resta fuori dal conto', () => {

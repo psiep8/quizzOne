@@ -560,6 +560,63 @@ const TRACKS = [
     },
   },
   {
+    // Caccia al tesoro: chiptune da sala giochi, 144 BPM = 36 battute in 60 s.
+    file: 'gioco-caccia',
+    bpm: 120,
+    title: 'Caccia al tesoro — Sala giochi',
+    compose(s) {
+      const roots = [45, 41, 48, 43];
+      const pent = [69, 72, 74, 76, 79, 81, 84];
+      const hooks = [
+        [0, 2, 4, 2, 5, 4, 2, 0],
+        [2, 4, 5, 4, 7, 5, 4, 2],
+        [4, 5, 7, 9, 7, 5, 4, 2],
+        [0, 2, 4, 7, 4, 2, 0, -1],
+      ];
+      for (let b = 0; b < s.bars; b += 1) {
+        const t = b * s.bar;
+        const root = roots[b % 4];
+        // Ritmica da cabinato: cassa 1 e 3, rullante 2 e 4, charleston a sedicesimi.
+        kick(s.tr, t, 0.5);
+        kick(s.tr, t + s.beat * 2, 0.46);
+        kick(s.tr, t + s.beat * 3.5, 0.3);
+        snare(s.tr, t + s.beat, 0.24);
+        snare(s.tr, t + s.beat * 3, 0.26);
+        for (let i = 0; i < 16; i += 1) hat(s.tr, t + (s.beat / 4) * i, i % 2 ? 0.035 : 0.055);
+
+        // Basso a onde quadre: ottavi, quinta in levare, ottava sotto.
+        for (let i = 0; i < 8; i += 1) {
+          const note = root - 12 + (i % 2 ? 7 : 0) + (i === 6 ? 12 : 0);
+          addVoice(s.tr, {
+            start: t + s.beat * i * 0.5, freq: midi(note), dur: 0.11, gain: 0.15,
+            wave: 'square', attack: 0.002, decay: 0.06, sustain: 0.35, release: 0.04, cutoff: 1200,
+          });
+        }
+
+        // Arpeggio veloce che tiene il motore acceso.
+        for (let i = 0; i < 16; i += 1) {
+          const note = pent[(i + b) % 5] + 12;
+          addVoice(s.tr, {
+            start: t + (s.beat / 4) * i, freq: midi(note), dur: 0.03, gain: 0.045,
+            wave: 'pulse', attack: 0.001, decay: 0.02, sustain: 0.12, release: 0.03, cutoff: 5000, pan: 0.2,
+          });
+        }
+
+        // Gancio melodico ogni due battute, all'ottava alta.
+        if (b % 2 === 0) {
+          const hook = hooks[(b / 2) % 4];
+          hook.forEach((step, index) => {
+            if (step < 0) return;
+            addVoice(s.tr, {
+              start: t + s.beat * index * 0.5, freq: midi(pent[step % pent.length] + 12), dur: 0.1, gain: 0.11,
+              wave: 'square', attack: 0.003, decay: 0.08, sustain: 0.5, release: 0.06, cutoff: 7000, pan: -0.15,
+            });
+          });
+        }
+      }
+    },
+  },
+  {
     file: 'gioco-timeline',
     bpm: 96,
     title: 'Timeline — Orologeria',

@@ -171,6 +171,10 @@ interface MisuraFrame {
 export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   readonly map = input.required<CacciaMap>();
   readonly nomeSquadra = input('PROVA 1');
+  /** Solo per le anteprime: punto di partenza in metri invece dello start della mappa. */
+  readonly spawn = input<{ x: number; y: number } | null>(null);
+  /** Solo per le anteprime: salta la scelta del personaggio. */
+  readonly saltaScelta = input(false);
   readonly position = output<{ x: number; y: number; direction: Direction; nome: string }>();
 
   readonly fase = signal<Fase>('scelta');
@@ -254,6 +258,8 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     this.frameHandle = requestAnimationFrame(this.loop);
     // La misura parte da sola e non chiede schermo intero: nessun gesto, nessun avviso.
     if (this.misura) this.avvia();
+    // Anteprime: si entra già in gioco, senza passare dalla scelta.
+    if (this.saltaScelta()) this.avvia();
   }
 
   ngOnDestroy(): void {
@@ -355,9 +361,24 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Punto di partenza dell'anteprima: se è dentro un edificio, il più vicino libero. */
+  private puntoLibero(map: CacciaMap, wanted: { x: number; y: number } | null): { x: number; y: number } {
+    if (!wanted) return map.start;
+    if (map.isWalkable(wanted.x, wanted.y)) return wanted;
+    for (let raggio = 1; raggio <= 24; raggio += 1) {
+      for (let passo = 0; passo < 16; passo += 1) {
+        const angolo = (passo / 16) * Math.PI * 2;
+        const x = wanted.x + Math.cos(angolo) * raggio;
+        const y = wanted.y + Math.sin(angolo) * raggio;
+        if (map.isWalkable(x, y)) return { x, y };
+      }
+    }
+    return map.start;
+  }
+
   private resetBody(): void {
     const map = this.map();
-    const start = map.start;
+    const start = this.puntoLibero(map, this.spawn());
     this.body = newBody(start.x, start.y, 'giu');
     this.previous = { x: start.x, y: start.y };
     this.camera = newCamera(start.x, start.y);

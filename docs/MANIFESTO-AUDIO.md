@@ -30,7 +30,7 @@ quella basta resta il valore misurato invece di schiacciare i transienti
 - **Licenze ammesse:** CC0, Pixabay, Mixkit, royalty-free Sonniss, CC-BY **solo**
   con attribuzione scritta nei crediti. Mai CC-BY-NC, «solo uso personale»,
   estratti da film o da giochi.
-- **Peso:** i venti sottofondi sotto **22 MB** e nessun atto oltre **6 MB** fra
+- **Peso:** i ventuno sottofondi sotto **24 MB** e nessun atto oltre **6 MB** fra
   la sua base e i loop dei suoi giochi; gli effetti hanno un tetto loro,
   **4 MB** (oggi 1,05 MB per 53 file), e restano fuori dai conti degli atti.
 - **Se un file manca:** nessun suono e un avviso in console. Non si torna alla
@@ -132,7 +132,7 @@ apps/frontend/public/assets/audio/
 ├── bonus/             # i cinque ingressi bonus
 ├── attesa/            # battito, ticchettio (loop brevi)
 ├── caccia/            # i tredici suoni Game Boy della caccia al tesoro
-└── loop/              # i venti sottofondi (5 atti + 14 giochi + rotolamento)
+└── loop/              # i ventuno sottofondi (5 atti + 15 giochi + rotolamento)
 ```
 
 ## Effetti: tabella evento → ricerca → file atteso
@@ -245,9 +245,9 @@ fisso. Sono la nostra sintesi, quindi in `FONTI.txt` e nei crediti risultano
 Il suono `caccia-bed` (sottofondo opzionale della TV) resta fuori da questa
 fase: si valuterà in sala.
 
-## Sottofondi: venti loop, per atto e per gioco
+## Sottofondi: ventuno loop, per atto e per gioco
 
-Niente più generazione a ogni battuta: **venti file in cartella**, con
+Niente più generazione a ogni battuta: **ventuno file in cartella**, con
 dissolvenza incrociata di 1,5 s a ogni cambio. Sette sono registrazioni scelte
 dalle librerie, tredici sono resi in casa da `scripts/audio/generate-loops.mjs`.
 Volume basso, sotto la voce del presentatore. Strumentali, loop pulito senza
@@ -305,6 +305,7 @@ I sei file già arrivati hanno preso il nome nuovo: `casino.m4a` è
 | Timeline | `loop/gioco-timeline.m4a` | concentrazione leggera, orologeria | 90-105 | `thinking music`, `light puzzle`, `quirky pizzicato` | Mixkit / Pixabay |
 | Ultima Spiaggia | `loop/gioco-ultima-spiaggia.m4a` | ultima occasione, tensione che sale | 100-120 | `suspense light`, `heist`, `countdown tension` | Mixkit / Pixabay |
 | Azzardo | `loop/gioco-azzardo.m4a` | casinò, ritmo medio | 100-115 | `vegas lounge`, `crime jazz`, `poker night` | Incompetech (CC-BY) / Pixabay |
+| Caccia al tesoro | `loop/gioco-caccia.m4a` | sala giochi, chiptune allegro | 135-150 | `chiptune adventure`, `8-bit arcade loop`, `playful retro game` | Nostra (sintesi 8-bit) |
 | Sette e Mezzo | `loop/gioco-sette-e-mezzo.m4a` | jazz lento da tavolo | 80-95 | `smoky jazz`, `late night piano`, `noir` | Incompetech (CC-BY) / Pixabay |
 | Casino Finale | `loop/gioco-casino-finale.m4a` | l'ultimo giro: drammatico, solenne | 70-90 | `cinematic tension`, `high stakes`, `dramatic strings` | Mixkit / Pixabay |
 
@@ -327,8 +328,8 @@ lettura dei file che ci sono, non un secondo elenco di desideri.
 
 - 59 effetti (49 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
   `bonusEntrance` ×5, `cacciaPasso` ×2, `cacciaTesoro` ×3)
-- 20 loop: 5 basi d'atto, 14 giochi e bonus, il rotolamento delle Biglie
-- **79 file** previsti, tutti in casa. I venti loop pesano **21,00 MB** sui
+- 21 loop: 5 basi d'atto, 15 giochi e bonus, il rotolamento delle Biglie
+- **80 file** previsti, tutti in casa. I ventuno loop pesano **21,97 MB** sui
   22 MB del tetto; l'atto più carico (il 4) sta a 5,86 MB sui 6. Sette loop sono
   registrazioni scelte da librerie, tredici sono resi in casa da
   `scripts/audio/generate-loops.mjs` e nei crediti compaiono come «Nostra

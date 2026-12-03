@@ -1,6 +1,6 @@
 # Crediti audio
 
-> **Versione di gioco 3.3.0 — 2026-12-03.**
+> **Versione di gioco 3.9.1 — 2026-12-03.**
 
 Generato da `node scripts/audio/process-audio.mjs --credits`.
 Non si modifica a mano: i dati vengono da `apps/frontend/public/assets/audio/FONTI.txt`
@@ -16,7 +16,7 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 
 ## Licenze usate
 
-- **Nostra (sintesi renderizzata)** — 30 file
+- **Nostra (sintesi renderizzata)** — 31 file
 - **Mixkit License** — 23 file
 - **Nostra (sintesi Game Boy)** — 13 file
 - **CC0** — 7 file
@@ -86,7 +86,7 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 | `caccia/caccia-ultimi10.m4a` | Caccia — ultimi dieci secondi | PubGame | Nostra (sintesi Game Boy) | 0.9 s | 16 KB | -22.7 | -3.1 dBFS |
 | `caccia/caccia-fine.m4a` | Caccia — fine partita | PubGame | Nostra (sintesi Game Boy) | 1.8 s | 23 KB | -17.6 | -2.4 dBFS |
 
-## Sottofondi (20)
+## Sottofondi (21)
 
 | File | Brano | Autore | Licenza | Durata | Peso | LUFS | Salto di loop |
 |---|---|---|---|---|---|---|---|
@@ -107,6 +107,7 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 | `loop/gioco-timeline.m4a` | Timeline — Orologeria — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 868 KB | -23.1 | 2.8% |
 | `loop/gioco-ultima-spiaggia.m4a` | Ultima spiaggia — Tensione — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 866 KB | -23 | 2.1% |
 | `loop/gioco-azzardo.m4a` | Azzardo — Lounge da tavolo — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 834 KB | -23.1 | 0.3% |
+| `loop/gioco-caccia.m4a` | Caccia al tesoro — Sala giochi — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.5 s | 989 KB | -23.1 | 0% |
 | `loop/gioco-sette-e-mezzo.m4a` | Sette e Mezzo — Jazz lento — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 847 KB | -23 | 1.1% |
 | `loop/gioco-casino-finale.m4a` | Casino — Finale — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 845 KB | -23 | 0.9% |
 | `loop/biglie.m4a` | Rotolamento delle Biglie | PubGame | Nostra (sintesi renderizzata) | 24.0 s | 381 KB | -23.2 | 2.8% |
@@ -192,13 +193,14 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 - `loop/gioco-timeline.m4a` — Timeline — Orologeria — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/gioco-ultima-spiaggia.m4a` — Ultima spiaggia — Tensione — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/gioco-azzardo.m4a` — Azzardo — Lounge da tavolo — PubGame: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-caccia.m4a` — Caccia al tesoro — Sala giochi — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/gioco-sette-e-mezzo.m4a` — Sette e Mezzo — Jazz lento — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/gioco-casino-finale.m4a` — Casino — Finale — PubGame: <https://github.com/psiep8/pub_game_FE>
 - `loop/biglie.m4a` — Rotolamento delle Biglie: <https://github.com/psiep8/pub_game_FE>
 
 ## Totale
 
-79 file, 22.10 MB. Effetti: bersaglio -16 LUFS con picco ≤ -1 dBTP; sottofondi a -23 LUFS con picco ≤ -1.5 dBTP.
+80 file, 23.06 MB. Effetti: bersaglio -16 LUFS con picco ≤ -1 dBTP; sottofondi a -23 LUFS con picco ≤ -1.5 dBTP.
 
 I suoni sotto 1,2 s sono normalizzati sul picco a −3 dBFS, non sul LUFS:
 sono troppo corti perché la misura integrata abbia senso, quindi in tabella

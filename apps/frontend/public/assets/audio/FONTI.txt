@@ -69,6 +69,7 @@ loop/atto-2.m4a | Si scalda — PubGame | PubGame | https://github.com/psiep8/pu
 loop/atto-3.m4a | Notte di sala — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 loop/atto-4.m4a | Sale l’energia — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 loop/atto-5.m4a | Finale — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
+loop/gioco-caccia.m4a | Caccia al tesoro — Sala giochi — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 loop/gioco-arena.m4a | Arena — Scontro — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 loop/gioco-speed-rush.m4a | Speed Rush — Corsa — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 loop/gioco-biglie.m4a | Biglie — Corsa allegra — PubGame | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)

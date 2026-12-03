@@ -88,6 +88,8 @@ interface PosizioneTelefono {
           @if (mappa(); as mappaPronta) {
             <app-caccia-phone
               [map]="mappaPronta"
+              [spawn]="spawnAnteprima"
+              [saltaScelta]="saltaScelta"
               nomeSquadra="PROVA 1"
               (position)="onPosizione($event)"
             />
@@ -106,6 +108,19 @@ export class CacciaProvaComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly mappa = signal<CacciaMap | null>(null);
   readonly errore = signal<string | null>(null);
+  /** Anteprima posizionata: `?x=796&y=280&salta=1` apre il telefono già lì. */
+  readonly spawnAnteprima: { x: number; y: number } | null;
+  readonly saltaScelta: boolean;
+
+  constructor() {
+    const params = new URLSearchParams(window.location.search);
+    const x = Number(params.get('x'));
+    const y = Number(params.get('y'));
+    this.spawnAnteprima = Number.isFinite(x) && Number.isFinite(y) && params.has('x') && params.has('y')
+      ? { x, y }
+      : null;
+    this.saltaScelta = params.get('salta') === '1';
+  }
 
   private readonly tvRef = viewChild.required<ElementRef<HTMLCanvasElement>>('tv');
   private tvCtx: CanvasRenderingContext2D | null = null;

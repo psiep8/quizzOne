@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -22,6 +23,7 @@ import {
 } from '../personaggi/caccia-personaggi';
 import { CacciaApiService, type CacciaFound, type CacciaPlayerState, type CacciaPublicState } from '../../../core/services/caccia-api.service';
 import { CacciaAudioCues } from '../../../core/services/caccia-audio-cues';
+import { AudioService } from '../../../core/services/audio.service';
 import { ReliabilityService } from '../../../core/services/reliability.service';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 
@@ -181,6 +183,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly api = inject(CacciaApiService);
   private readonly audio = inject(CacciaAudioCues);
+  private readonly bed = inject(AudioService);
   private readonly reliability = inject(ReliabilityService);
   private readonly ws = inject(WebSocketService);
   private readonly destroyRef = inject(DestroyRef);
@@ -197,6 +200,16 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly colori = ['#ff4d2e', '#2f5bff', '#8be3c4', '#f2b632', '#d9ff43'];
   private readonly paper = '#f1e4c9';
   private readonly coal = '#15150f';
+
+  constructor() {
+    // Sottofondo della caccia: parte con INTRO/PLAY/PAUSA, torna alla lobby
+    // appena la partita finisce o si esce dalla schermata.
+    effect(() => {
+      const fase = this.fase();
+      const inCaccia = fase === 'INTRO' || fase === 'PLAY' || fase === 'PAUSA';
+      this.bed.setBedLoop(inCaccia ? 'gioco-caccia' : 'lobby');
+    });
+  }
 
   readonly faseLabel = computed(() => ({
     LOBBY: 'LOBBY', INTRO: 'INTRO', PLAY: 'IN CORSO', PAUSA: 'PAUSA', FINE: 'FINITA',
@@ -226,6 +239,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
+    this.bed.setBedLoop('lobby');
   }
 
   colore(index: number): string {

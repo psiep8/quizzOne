@@ -62,7 +62,7 @@ evento in cui il pubblico partecipa.
 
 ### 2.1 I loop interni: la parte tranquilla
 
-I 20 sottofondi e i 41 effetti in `apps/frontend/public/assets/audio` sono:
+I 21 sottofondi e i 41 effetti in `apps/frontend/public/assets/audio` sono:
 
 - **Mixkit License** e **Mixkit Stock Music Free License** — uso gratuito anche
   commerciale, senza obbligo di attribuzione; non si possono ridistribuire come
