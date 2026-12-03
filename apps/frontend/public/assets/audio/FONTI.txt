@@ -11,6 +11,9 @@
 # Senza questi dati il file non entra in docs/CREDITI-AUDIO.md e non si usa.
 interface/countdownTick.m4a | Tick 001 | Kenney | https://kenney.nl/assets/interface-sounds | CC0
 interface/join.m4a | Select 004 | Kenney | https://kenney.nl/assets/interface-sounds | CC0
+interface/slotSpin.m4a | Rullo da slot — tick | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
+interface/slotStop.m4a | Rullo da slot — stop | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
+interface/slotWin.m4a | Rullo da slot — scelta | PubGame | https://github.com/psiep8/pub_game_FE | Nostra (sintesi renderizzata)
 interface/tick.m4a | Tick 002 | Kenney | https://kenney.nl/assets/interface-sounds | CC0
 interface/rankReveal-1.m4a | Magic sparkle whoosh | Mixkit | https://mixkit.co/free-sound-effects/whoosh/ | Mixkit License
 interface/rankReveal-2.m4a | Cinematic trailer riser | Mixkit | https://mixkit.co/free-sound-effects/riser/ | Mixkit License

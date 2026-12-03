@@ -148,6 +148,9 @@ La durata è il **massimo** dopo il taglio; più corti vanno bene.
 | `countdownBong` | `interface/countdownBong.m4a` | TV | 2 s | `low bell hit`, `timpani hit`, `gong low single` | Nostra (sintesi renderizzata) |
 | `join` | `interface/join.m4a` | TV | 1 s | `wooden knock`, `ui pop short`, `marimba ding` | Kenney UI Audio |
 | `tick` | `interface/tick.m4a` | TV | 0,25 s | `click tick single`, `ui tick`, `wooden click` | Kenney Interface |
+| `slotSpin` | `interface/slotSpin.m4a` | TV | 0,12 s | tick meccanico del rullo: uno per ogni cambio di nome | Nostra (sintesi renderizzata) |
+| `slotStop` | `interface/slotStop.m4a` | TV | 0,4 s | clack del nastro che si ferma sulla scelta | Nostra (sintesi renderizzata) |
+| `slotWin` | `interface/slotWin.m4a` | TV | 1,2 s | jingle breve della scelta, diverso dall'ingresso bonus | Nostra (sintesi renderizzata) |
 | `rankReveal` (5°) | `interface/rankReveal-1.m4a` | TV | 1,5 s | `whoosh short`, `paper slide`, `drum fill short` | Pixabay / Freesound CC0 |
 | `rankReveal` (4°) | `interface/rankReveal-2.m4a` | TV | 1,5 s | `cymbal swell short`, `riser short` | Pixabay |
 | `whoosh` | `interface/whoosh.m4a` | TV | 1 s | `whoosh transition`, `air swoosh short` | Nostra (sintesi renderizzata) |
@@ -320,10 +323,10 @@ lettura dei file che ci sono, non un secondo elenco di desideri.
 
 ## Conto dei file
 
-- 54 effetti (44 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
+- 57 effetti (47 eventi con varianti: `rankReveal` ×2, `podiumReveal` ×3,
   `bonusEntrance` ×5, `cacciaPasso` ×2, `cacciaTesoro` ×3)
 - 20 loop: 5 basi d'atto, 14 giochi e bonus, il rotolamento delle Biglie
-- **74 file** previsti, tutti in casa. I venti loop pesano **21,00 MB** sui
+- **77 file** previsti, tutti in casa. I venti loop pesano **21,00 MB** sui
   22 MB del tetto; l'atto più carico (il 4) sta a 5,86 MB sui 6. Sette loop sono
   registrazioni scelte da librerie, tredici sono resi in casa da
   `scripts/audio/generate-loops.mjs` e nei crediti compaiono come «Nostra

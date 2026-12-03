@@ -36,6 +36,7 @@ import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/butto
 import { AppTheme, ThemeService } from '../../core/services/theme.service';
 import { ReliabilityService } from '../../core/services/reliability.service';
 import { DiagnosticLog, stuckTickLoops } from '../../core/services/diagnostic-log';
+import { slotTickSchedule } from './slot-roll';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
 
 import { ImageBlur } from '../games/image-blur/image-blur.component';
@@ -1612,9 +1613,16 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Rullo da slot machine: i nomi delle categorie scorrono per `durationMs`,
-   * poi il nastro si ferma sulla scelta. Serve a dare suspense all'estrazione,
-   * non è decorazione: senza si passa dal buio alla domanda.
+   * Rullo da slot machine: i nomi delle categorie (o dei temi Musica) scorrono
+   * per `durationMs`, poi il nastro si ferma sulla scelta. Serve a dare
+   * suspense all'estrazione, non è decorazione: senza si passa dal buio alla
+   * domanda.
+   *
+   * T-6: il suono segue il rullo, non il contrario. La cadenza viene da
+   * `slotTickSchedule` (parte veloce, rallenta) e a ogni cambio di nome parte un
+   * tick; allo stop un clack solo, poi il jingle della scelta. In pausa gli
+   * eventi tacciono da soli (`AudioService.play` risponde `false`), alla ripresa
+   * la cadenza continua da dove era.
    */
   private async rollSlot(
     pool: ReadonlyArray<{ id: number; name?: string }>,
@@ -1627,16 +1635,30 @@ export class GameComponent implements OnInit, OnDestroy {
 
     this.slotRolling.set(true);
     const startedAt = Date.now();
+    const ticks = slotTickSchedule(durationMs);
     let index = 0;
-    while (Date.now() - startedAt < durationMs) {
+    for (const tick of ticks) {
+      const wait = startedAt + tick.atMs - Date.now();
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
       this.slotRollName.set(names[index % names.length]);
       index += 1;
-      await new Promise((resolve) => setTimeout(resolve, 90));
+      this.audioService.playSlotSpin();
+    }
+
+    // Un ultimo tick se la coda del nastro supera l'ultimo passo della tabella.
+    if (Date.now() - startedAt < durationMs && ticks.length > 0) {
+      const wait = startedAt + durationMs - Date.now();
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      this.slotRollName.set(names[index % names.length]);
+      this.audioService.playSlotSpin();
     }
 
     const chosen = pool.find((category) => category.id === this.selectedCategoryId())?.name;
     this.slotRollName.set(String(chosen ?? names[0]));
     this.slotRolling.set(false);
+    this.audioService.playSlotStop();
+    await new Promise((resolve) => setTimeout(resolve, 140));
+    this.audioService.playSlotWin();
   }
 
   /**

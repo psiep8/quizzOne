@@ -1,6 +1,6 @@
 # Crediti audio
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Versione di gioco 3.3.0 — 2026-12-03.**
 
 Generato da `node scripts/audio/process-audio.mjs --credits`.
 Non si modifica a mano: i dati vengono da `apps/frontend/public/assets/audio/FONTI.txt`
@@ -10,19 +10,19 @@ Quasi tutti i suoni sono registrazioni scelte da librerie con licenza
 compatibile con un'app pubblica. Fanno eccezione gli effetti marcati
 «Nostra» (gong del via, bong del countdown, transizione, gettoni,
 racchetta, scoppio e miccia della bomba, quattro urti delle Biglie e i
-12 suoni Game Boy della caccia) e i tredici sottofondi resi da
+13 suoni Game Boy della caccia) e i tredici sottofondi resi da
 `scripts/audio/generate-loops.mjs`: sono la nostra sintesi renderizzata in
 file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 
 ## Licenze usate
 
-- **Nostra (sintesi renderizzata)** — 25 file
+- **Nostra (sintesi renderizzata)** — 28 file
 - **Mixkit License** — 23 file
-- **Nostra (sintesi Game Boy)** — 12 file
+- **Nostra (sintesi Game Boy)** — 13 file
 - **CC0** — 7 file
 - **Mixkit Stock Music Free License** — 6 file
 
-## Effetti (53)
+## Effetti (57)
 
 | File | Titolo | Autore | Licenza | Durata | Peso | LUFS | Picco |
 |---|---|---|---|---|---|---|---|
@@ -30,6 +30,9 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 | `interface/countdownBong.m4a` | Bong di fine countdown | PubGame | Nostra (sintesi renderizzata) | 0.5 s | 7 KB | -16 | -3.9 dBFS |
 | `interface/join.m4a` | Select 004 | Kenney | CC0 | 0.4 s | 5 KB | — (vedi picco) | -3.2 dBFS |
 | `interface/tick.m4a` | Tick 002 | Kenney | CC0 | 0.0 s | 1 KB | — (vedi picco) | -3.4 dBFS |
+| `interface/slotSpin.m4a` | Rullo da slot — tick | PubGame | Nostra (sintesi renderizzata) | 0.1 s | 2 KB | — (vedi picco) | -2.2 dBFS |
+| `interface/slotStop.m4a` | Rullo da slot — stop | PubGame | Nostra (sintesi renderizzata) | 0.3 s | 4 KB | — (vedi picco) | -1.3 dBFS |
+| `interface/slotWin.m4a` | Rullo da slot — scelta | PubGame | Nostra (sintesi renderizzata) | 0.9 s | 11 KB | -15 | -3.1 dBFS |
 | `interface/rankReveal-1.m4a` | Magic sparkle whoosh | Mixkit | Mixkit License | 1.5 s | 19 KB | -15.8 | -6 dBFS |
 | `interface/rankReveal-2.m4a` | Cinematic trailer riser | Mixkit | Mixkit License | 1.5 s | 20 KB | -16.4 | -2.8 dBFS |
 | `interface/whoosh.m4a` | Transizione di schermata | PubGame | Nostra (sintesi renderizzata) | 0.9 s | 16 KB | -18.5 | -4.2 dBFS |
@@ -72,6 +75,7 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 | `caccia/caccia-passo-1.m4a` | Caccia — passo A | PubGame | Nostra (sintesi Game Boy) | 0.1 s | 2 KB | — (vedi picco) | -3.5 dBFS |
 | `caccia/caccia-passo-2.m4a` | Caccia — passo B | PubGame | Nostra (sintesi Game Boy) | 0.1 s | 2 KB | — (vedi picco) | -2.4 dBFS |
 | `caccia/caccia-muro.m4a` | Caccia — colpo sul muro | PubGame | Nostra (sintesi Game Boy) | 0.2 s | 3 KB | — (vedi picco) | -3 dBFS |
+| `caccia/caccia-caldo.m4a` | Caccia — caldo/freddo | PubGame | Nostra (sintesi Game Boy) | 0.1 s | 3 KB | — (vedi picco) | -2.1 dBFS |
 | `caccia/caccia-tesoro-50.m4a` | Caccia — tesoro 50 | PubGame | Nostra (sintesi Game Boy) | 0.3 s | 5 KB | — (vedi picco) | -3.4 dBFS |
 | `caccia/caccia-tesoro-100.m4a` | Caccia — tesoro 100 | PubGame | Nostra (sintesi Game Boy) | 0.4 s | 6 KB | -12.8 | -3.1 dBFS |
 | `caccia/caccia-tesoro-200.m4a` | Caccia — tesoro 200 | PubGame | Nostra (sintesi Game Boy) | 0.9 s | 12 KB | -12.4 | -3 dBFS |
@@ -114,6 +118,9 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 - `interface/countdownBong.m4a` — Bong di fine countdown: <https://github.com/psiep8/pub_game_FE>
 - `interface/join.m4a` — Select 004: <https://kenney.nl/assets/interface-sounds>
 - `interface/tick.m4a` — Tick 002: <https://kenney.nl/assets/interface-sounds>
+- `interface/slotSpin.m4a` — Rullo da slot — tick: <https://github.com/psiep8/pub_game_FE>
+- `interface/slotStop.m4a` — Rullo da slot — stop: <https://github.com/psiep8/pub_game_FE>
+- `interface/slotWin.m4a` — Rullo da slot — scelta: <https://github.com/psiep8/pub_game_FE>
 - `interface/rankReveal-1.m4a` — Magic sparkle whoosh: <https://mixkit.co/free-sound-effects/whoosh/>
 - `interface/rankReveal-2.m4a` — Cinematic trailer riser: <https://mixkit.co/free-sound-effects/riser/>
 - `interface/whoosh.m4a` — Transizione di schermata: <https://github.com/psiep8/pub_game_FE>
@@ -156,6 +163,7 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 - `caccia/caccia-passo-1.m4a` — Caccia — passo A: <https://github.com/psiep8/pub_game_FE>
 - `caccia/caccia-passo-2.m4a` — Caccia — passo B: <https://github.com/psiep8/pub_game_FE>
 - `caccia/caccia-muro.m4a` — Caccia — colpo sul muro: <https://github.com/psiep8/pub_game_FE>
+- `caccia/caccia-caldo.m4a` — Caccia — caldo/freddo: <https://github.com/psiep8/pub_game_FE>
 - `caccia/caccia-tesoro-50.m4a` — Caccia — tesoro 50: <https://github.com/psiep8/pub_game_FE>
 - `caccia/caccia-tesoro-100.m4a` — Caccia — tesoro 100: <https://github.com/psiep8/pub_game_FE>
 - `caccia/caccia-tesoro-200.m4a` — Caccia — tesoro 200: <https://github.com/psiep8/pub_game_FE>
@@ -186,7 +194,7 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 
 ## Totale
 
-73 file, 22.06 MB. Effetti: bersaglio -16 LUFS con picco ≤ -1 dBTP; sottofondi a -23 LUFS con picco ≤ -1.5 dBTP.
+77 file, 22.08 MB. Effetti: bersaglio -16 LUFS con picco ≤ -1 dBTP; sottofondi a -23 LUFS con picco ≤ -1.5 dBTP.
 
 I suoni sotto 1,2 s sono normalizzati sul picco a −3 dBFS, non sul LUFS:
 sono troppo corti perché la misura integrata abbia senso, quindi in tabella

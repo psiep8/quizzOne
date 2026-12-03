@@ -134,7 +134,7 @@ function readManifest() {
 
   const effects = entries.filter((entry) => !entry.isLoop);
   const loops = entries.filter((entry) => entry.isLoop);
-  if (effects.length !== 54) fail(`Il manifesto elenca ${effects.length} effetti, attesi 54.`);
+  if (effects.length !== 57) fail(`Il manifesto elenca ${effects.length} effetti, attesi 57.`);
   if (loops.length !== 20) fail(`Il manifesto elenca ${loops.length} loop, attesi 20.`);
   const duplicates = entries.filter((entry, index) => entries.findIndex((other) => other.path === entry.path) !== index);
   if (duplicates.length > 0) fail(`File ripetuti nel manifesto: ${duplicates.map((entry) => entry.path).join(', ')}`);

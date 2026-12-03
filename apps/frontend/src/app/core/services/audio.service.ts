@@ -321,6 +321,23 @@ export class AudioService {
     this.play('gong');
   }
 
+  /**
+   * Rullo da slot (T-6): un tick per ogni cambio di nome, il clack dello stop e
+   * il jingle della scelta. La cadenza la decide la TV (`slot-roll.ts`), qui il
+   * suono è sempre lo stesso: riparte con l'animazione e tace in pausa.
+   */
+  playSlotSpin(): void {
+    this.play('slotSpin');
+  }
+
+  playSlotStop(): void {
+    this.play('slotStop');
+  }
+
+  playSlotWin(): void {
+    this.play('slotWin');
+  }
+
   playTimeUp(): void {
     this.play('timeUp');
   }
