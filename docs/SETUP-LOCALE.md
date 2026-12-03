@@ -254,3 +254,63 @@ cambia e i telefoni sono quelli degli amici.
 - Panoramica, giochi, architettura e stato del progetto: [`README.md`](../README.md).
 - Tunnel, dominio, Vercel, PWA e backup: [`DEPLOYMENT.md`](DEPLOYMENT.md).
 - Container unico e varianti di deploy: [`deploy/README.md`](../deploy/README.md).
+
+## 10. Come si lanciano i test E2E
+
+I test Playwright usano un backend E2E dedicato e, per smoke/full/frame, un
+**build statico** servito da `scripts/e2e/static-server.mjs`, senza la
+compilazione a richiesta di `ng serve`. Il build E2E è in configurazione
+`development` perché il build di produzione elimina `window.ng`, che i test
+usano per pilotare la TV; il tentativo col build di produzione è stato fatto e
+non può eseguire gli spec che leggono i componenti. I comandi fermano prima
+gli eventuali processi rimasti sulle porte E2E e controllano disco e RAM.
+
+```bash
+npm run e2e:fix     # solo gli spec cambiati rispetto a origin/main
+npm run e2e:smoke   # un test per area: TV+3, Quiz, Musica, Sette e Mezzo, Caccia
+npm run e2e:frame   # budget frame, da solo, senza altro carico
+npm run e2e:full    # suite intera: 3 shard + frame isolati
+```
+
+I tag sono nel titolo del test: `@smoke` (percorso breve), `@frame` (budget
+`framesOver50 === 0`) e `@lungo` (test che superano qualche minuto). `@frame`
+non entra mai negli shard paralleli e va eseguito da solo, in tempo reale.
+
+Il full usa `scripts/e2e/parallelo.mjs`: K shard (default 3, ridotto se la RAM
+libera è poca), ciascuno con `E2E_FRONTEND_PORT`, `E2E_BACKEND_PORT`, H2 in
+memoria e `--output` propri. I comandi costruiscono una volta frontend e jar
+backend; per riusare artefatti già pronti usare `E2E_SKIP_BUILD=1`. Se la corsa
+piena supera i 25 minuti fermarla e riportare lo spec lento (il 3/12 il limite
+è stato superato: N-10 9,1 min e Quiz 6,5 min sotto carico).
+
+Variabili utili: `E2E_SHARDS` (1–3), `E2E_MIN_FREE_GB` (default 3),
+`E2E_MIN_FREE_RAM_GB` (default 2), `E2E_FRONTEND_PORT`/`E2E_BACKEND_PORT` per
+una corsa singola. `npm test` **non** lancia Playwright: la suite E2E si lancia
+solo a fine giro, una volta, mai in due processi insieme.
+
+### Prima/dopo (misura del 3 dicembre)
+
+| Corsa | Prima | Dopo |
+|---|---:|---:|
+| `@frame` sul build statico | — | 1m24 (2/2 verdi) |
+| Smoke (5 test, 2 worker) | — | >5 min, N-06 rosso sotto carico; da solo verde |
+| Suite piena (3 shard) | ~50 min | fermata a 25 min; 2 rossi da carico |
+| Test più lenti (baseline) | N-10 5m38s, timer 1m51s, Azzardo 1m14s | N-10 9m06s sotto 3 shard |
+
+| # | Test (baseline) | Durata |
+|---:|---|---:|
+| 1 | N-10 ingressi | 5m38s |
+| 2 | N-07 nessun tic fuori dal conto alla rovescia | 1m51s |
+| 3 | Azzardo refresh | 1m14s |
+| 4 | Ultima spiaggia N-41 | 54s |
+| 5 | N-10 bonus Cavallo | 51s |
+| 6 | N-10b Musica (dev, poi verde su statico) | 48s |
+| 7 | N-33 20 squadre vere | 46s |
+| 8 | N-49 Casino | 45s |
+| 9 | N-10 cornice | 42s |
+| 10 | N-24 Timeline refresh | 42s |
+| 11 | N-10 rullo | 42s |
+| 12 | N-10 card Biglie | 41s |
+| 13 | N-10 badge | 41s |
+| 14 | classifica 20 squadre 1366×768 | 38s |
+| 15 | classifica 20 squadre 1366×768 125% | 38s |

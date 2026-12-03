@@ -152,7 +152,7 @@ async function assertSpeedCard(
 test.describe.configure({ mode: 'serial' });
 
 for (const phoneCount of [4, 8, 20]) {
-  test(`T-3: ${phoneCount} telefoni, Speed finita e Arena eliminata con refresh`, async ({ browser }) => {
+  test(`T-3: ${phoneCount} telefoni, Speed finita e Arena eliminata con refresh @lungo`, async ({ browser }) => {
     test.setTimeout(900_000);
     const tvToken = await tvSession(1);
     const gameId = await createGame(tvToken);

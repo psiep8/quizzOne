@@ -1,4 +1,5 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
+import { openFakePlayers } from './fake-players';
 import { BACKEND_PORT } from './ports';
 
 /**
@@ -196,7 +197,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
   });
 
   for (const size of SIZES) {
-    test(`${size} squadre: lobby e classifica rapida`, async ({ browser }) => {
+    test(`${size} squadre: lobby e classifica rapida${size >= 14 ? ' @lungo' : ''}`, async ({ browser }) => {
       // Venti telefoni veri con il reload di rientro: la sala grande è lenta
       // per costruzione, non per il gioco.
       test.setTimeout(1_200_000);
@@ -204,6 +205,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
       const step = (label: string) => console.log(`[${size}] ${label}: ${Math.round((Date.now() - t0) / 1000)}s`);
       const gameId = await createGame(bootstrapToken);
       const contexts: BrowserContext[] = [];
+      let fakePlayers: { close: () => void } | null = null;
       const open = async (mobile = false): Promise<Page> => {
         const context = await browser.newContext(mobile ? { ...devices['iPhone 14'] } : {});
         contexts.push(context);
@@ -219,8 +221,11 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
 
         const names = Array.from({ length: size }, (_, index) => `T${String(index + 1).padStart(2, '0')}`);
         const phones: Page[] = [];
-        for (let start = 0; start < names.length; start += PHONES_PER_BATCH) {
-          const batch = names.slice(start, start + PHONES_PER_BATCH);
+        // A 14/20 squadre la UI del telefono è già coperta da tre esemplari:
+        // il resto entra dallo stesso canale STOMP senza un Chromium per testa.
+        const realPhones = size >= 14 ? 3 : size;
+        for (let start = 0; start < realPhones; start += PHONES_PER_BATCH) {
+          const batch = names.slice(start, Math.min(start + PHONES_PER_BATCH, realPhones));
           const joined = await Promise.all(batch.map(async (name) => {
             const phone = await open(true);
             await joinPhone(phone, gameId, name);
@@ -228,6 +233,10 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
           }));
           phones.push(...joined);
           step(`telefoni ${phones.length}/${size}`);
+        }
+        if (realPhones < names.length) {
+          fakePlayers = await openFakePlayers(gameId, names.slice(realPhones));
+          step(`client WebSocket ${names.length - realPhones}/${size}`);
         }
 
         // 1. Lobby: una cella per squadra, tutte dentro il bordo della scena.
@@ -309,6 +318,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
           }
         }
       } finally {
+        fakePlayers?.close();
         await Promise.all(contexts.map((context) => context.close().catch(() => undefined)));
       }
     });

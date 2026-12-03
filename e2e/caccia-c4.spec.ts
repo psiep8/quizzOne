@@ -161,7 +161,7 @@ async function tvPhase(tv: Page, phase: string): Promise<void> {
 test.describe.configure({ mode: 'serial' });
 
 test.describe('C-4: regia, TV e tre telefoni', () => {
-  test('avvio dalla regia, join, un tesoro e classifica', async ({ browser }) => {
+  test('avvio dalla regia, join, un tesoro e classifica @smoke', async ({ browser }) => {
     test.setTimeout(300_000);
     const { gameId, adminContext, admin } = await bootstrap(browser);
     const phoneContexts: BrowserContext[] = [];

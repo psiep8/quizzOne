@@ -21,6 +21,10 @@ import { BACKEND_PORT } from './ports';
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
 const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 const VIEWPORT = { width: 1280, height: 720 };
+// Le attese fisse rimaste in questo file sono finestre di misura
+// (`MEASURE_MS`), animazioni di ingresso o cadenze di polling dei frame:
+// toglierle cambierebbe ciò che il test misura. Le sincronizzazioni vere usano
+// `expect.poll`/`waitForFunction`.
 const MEASURE_MS = 6_500;
 const PHONES = 3;
 const OUT = '.tools/ingressi.jsonl';
@@ -416,7 +420,7 @@ const ONLY = (process.env['N10_GAMES'] ?? '')
 const deck = ONLY.length ? GAMES.filter((target) => ONLY.includes(target.game)) : GAMES;
 
 test.describe('N-10: ingressi', () => {
-  test('layout shift e long task per i giochi della scaletta', async ({ browser }) => {
+  test('layout shift e long task per i giochi della scaletta @lungo', async ({ browser }) => {
     test.setTimeout(900_000);
     const token = await bootstrapToken(browser);
     const rows: Row[] = [];
@@ -448,7 +452,7 @@ test.describe('N-10: ingressi', () => {
  * audio, non dalla scena.
  */
 test.describe('N-10: Musica isolata', () => {
-  test('la scena entra senza payload né audio', async ({ browser }) => {
+  test('la scena entra senza payload né audio @frame', async ({ browser }) => {
     test.setTimeout(180_000);
     const token = await bootstrapToken(browser);
     const gameId = await createGame(token);
@@ -743,7 +747,7 @@ test.describe('N-10: rullo categorie', () => {
  * che gira sta ancora forzando un ricalcolo a ogni frame.
  */
 test.describe('N-10b: Musica a metà partita', () => {
-  test('scena e rullo senza frame oltre 50 ms', async ({ browser }) => {
+  test('scena e rullo senza frame oltre 50 ms @frame @lungo', async ({ browser }) => {
     test.setTimeout(300_000);
     const token = await bootstrapToken(browser);
     const gameId = await createGame(token);

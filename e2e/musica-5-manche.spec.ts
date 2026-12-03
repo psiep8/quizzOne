@@ -125,7 +125,7 @@ test.describe('Musica: cinque manche in un round', () => {
     }
   });
 
-  test('N-07: la Musica chiude le cinque manche e passa al gioco dopo', async ({ browser }) => {
+  test('N-07: la Musica chiude le cinque manche e passa al gioco dopo @smoke @lungo', async ({ browser }) => {
     test.setTimeout(300_000);
     const gameId = await createGame(bootstrapToken);
     const contexts: BrowserContext[] = [];

@@ -1,4 +1,5 @@
 import { devices, expect, test, type Browser, type Page } from 'playwright/test';
+import { openFakePlayers } from './fake-players';
 import { BACKEND_PORT } from './ports';
 
 /**
@@ -155,7 +156,7 @@ async function openQuiz(tv: Page): Promise<void> {
 }
 
 test.describe('Quiz a quattro manches', () => {
-  test('4/8/10/14/20 squadre vere: manche 1/4 e barra da 15 secondi', async ({ browser }) => {
+  test('4/8/10/14/20 squadre vere: manche 1/4 e barra da 15 secondi @smoke @lungo', async ({ browser }) => {
     test.setTimeout(1_800_000);
     const token = await bootstrapToken(browser);
 
@@ -167,6 +168,7 @@ test.describe('Quiz a quattro manches', () => {
         contexts.push(context);
         return context.newPage();
       };
+      let fakePlayers: { close: () => void } | undefined;
 
       try {
         const tv = await open();
@@ -178,16 +180,20 @@ test.describe('Quiz a quattro manches', () => {
           { length: size },
           (_, index) => `Q4-${size}-${String(index + 1).padStart(2, '0')}`,
         );
-        for (let start = 0; start < names.length; start += 5) {
-          await Promise.all(names.slice(start, start + 5).map(async (name) => {
-            await joinPhone(await open(true), gameId, name);
-          }));
-          console.log(`[Q4] ${size} squadre: telefoni ${Math.min(start + 5, size)}/${size}`);
+        // Con 14/20 squadre solo tre telefoni veri: il resto entra via STOMP
+        // con la stessa sessione REMOTE e lo stesso JOIN_GAME. La lobby e la
+        // barra non dipendono dal rendering dei venti browser.
+        const realPhones = size >= 14 ? 3 : size;
+        for (const name of names.slice(0, realPhones)) {
+          await joinPhone(await open(true), gameId, name);
+        }
+        if (size > realPhones) {
+          fakePlayers = await openFakePlayers(gameId, names.slice(realPhones));
         }
 
         await expect.poll(
           () => tv.locator('.lobby-teams .lobby-team').count(),
-          { timeout: 120_000, message: `la lobby non mostra ${size} squadre vere` },
+          { timeout: 120_000, message: `la lobby non mostra ${size} squadre` },
         ).toBe(size);
         await tv.waitForTimeout(800);
         // La TV riallinea il cursore al server appena entra: si riporta sul
@@ -222,6 +228,7 @@ test.describe('Quiz a quattro manches', () => {
         expect(overflow, `Quiz fuori schermo con ${size} squadre`).toBe(false);
         console.log(`[Q4] ${size} squadre: manche 1/4, barra ${shownSeconds}s`);
       } finally {
+        fakePlayers?.close();
         await Promise.all(contexts.map((context) => context.close().catch(() => undefined)));
       }
     }

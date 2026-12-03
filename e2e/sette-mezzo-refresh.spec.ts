@@ -133,7 +133,7 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
     await context.close().catch(() => undefined);
   });
 
-  test('N-06: la TV riprende le carte e la fase dopo un refresh', async ({ browser }) => {
+  test('N-06: la TV riprende le carte e la fase dopo un refresh @smoke', async ({ browser }) => {
     const { gameId, tv, admin, close } = await setup(browser, bootstrapToken);
 
     try {

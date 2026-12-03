@@ -90,6 +90,7 @@ async function openRecap(page: Page, count: number): Promise<void> {
   }, names(count));
 
   await expect(page.locator('.recap-sheet')).toBeVisible();
+  // 250 ms è l'entrata del foglio: la misura deve partire a foglio fermo.
   await page.waitForTimeout(250);
 }
 
@@ -172,7 +173,7 @@ const recapState = (page: Page) =>
 test.describe('N-11: riepilogo nella scena vera', () => {
   test.use({ viewport: VIEWPORT });
 
-  test('matrice 4/8/10/14/20 con dock e pausa ESC', async ({ page }) => {
+  test('matrice 4/8/10/14/20 con dock e pausa ESC @lungo', async ({ page }) => {
     test.setTimeout(240_000);
     await openTv(page);
 
@@ -221,6 +222,7 @@ test.describe('N-11: riepilogo nella scena vera', () => {
       await expect.poll(async () => (await recapState(page)).paused).toBe(true);
       const paused = await recapState(page);
       expect(paused.frozenMs).toBeGreaterThan(0);
+      // Verifica di durata reale: 1,3 s in pausa, non un'attesa di sincronia.
       await page.waitForTimeout(1_300);
       const stillPaused = await recapState(page);
       expect(stillPaused.frozenMs, 'il tempo scorre in pausa').toBe(paused.frozenMs);
@@ -234,6 +236,7 @@ test.describe('N-11: riepilogo nella scena vera', () => {
       expect(Math.abs((resumed.leftMs ?? 0) - paused.frozenMs)).toBeLessThan(400);
       const pageAtResume = resumed.page;
       const startedAt = Date.now();
+      // Verifica di durata reale: 1,1 s di ripresa misurato con Date.now().
       await page.waitForTimeout(1_100);
       const later = await recapState(page);
       const elapsed = Date.now() - startedAt;
@@ -249,6 +252,8 @@ test.describe('N-11: riepilogo nella scena vera', () => {
           const recap: any = (window as any).ng.getComponent(document.querySelector('app-round-recap'));
           recap.pageIndex.set(recap.lastPage());
         });
+        // Il podio entra con la stessa animazione del foglio: il tempo è il
+        // requisito visivo della misura, non una sincronizzazione di rete.
         await page.waitForTimeout(250);
         const podium = await layout(page);
         expect(podium.rows.length).toBe(count === 20 ? 6 : 7);

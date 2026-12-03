@@ -1,10 +1,15 @@
 import { defineConfig } from 'playwright/test';
-import { checkFreeDiskSpace } from './e2e/disk-space';
+import { checkFreeDiskSpace, checkFreeRam } from './e2e/disk-space';
 import { BACKEND_PORT, FRONTEND_PORT } from './e2e/ports';
 
-// Al caricamento della config, quindi prima dei webServer: un disco pieno deve
-// fallire subito e dire il perché, non sembrare un browser chiuso a metà corsa.
+// Al caricamento della config, quindi prima dei webServer: un disco pieno o la
+// RAM esaurita devono fallire subito e dire il perché, non sembrare un browser
+// chiuso a metà corsa.
 checkFreeDiskSpace();
+checkFreeRam();
+
+const staticMode = process.env.E2E_STATIC === '1';
+const dbName = process.env.E2E_DB_NAME || `pubgame-e2e-${BACKEND_PORT}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -13,7 +18,8 @@ export default defineConfig({
   timeout: 180_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
-  workers: 1,
+  workers: Number(process.env.E2E_WORKERS) || 1,
+  outputDir: process.env.E2E_OUTPUT_DIR || 'test-results',
   reporter: [['list']],
   use: {
     baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
@@ -32,7 +38,8 @@ export default defineConfig({
       env: {
         SERVER_PORT: String(BACKEND_PORT),
         SERVER_ADDRESS: '127.0.0.1',
-        DB_URL: 'jdbc:h2:mem:pubgame-e2e;DB_CLOSE_DELAY=-1',
+        // Ogni shard ha il proprio processo JVM e il proprio H2 in memoria.
+        DB_URL: `jdbc:h2:mem:${dbName};DB_CLOSE_DELAY=-1`,
         CONTROL_SECRET: 'e2e-control-secret-0000000000000000',
         ALLOWED_ORIGINS: `http://127.0.0.1:${FRONTEND_PORT},http://localhost:${FRONTEND_PORT}`,
         // Un'altra build Maven nella stessa cartella riscrive target/classes e
@@ -42,17 +49,25 @@ export default defineConfig({
         // La C-4 Playwright deve raccogliere un tesoro senza conoscere le
         // posizioni nascoste: il server mette il primo sulla partenza solo E2E.
         PUBGAME_CACCIA_E2E_NEAR_START: 'true',
+        // Gli shard passano un jar già compilato; senza, il launcher usa Maven.
+        E2E_BACKEND_JAR: process.env.E2E_BACKEND_JAR ?? '',
       },
     },
     {
-      command: `npx ng serve --port ${FRONTEND_PORT} --host 127.0.0.1`,
-      cwd: 'apps/frontend',
+      command: staticMode
+        ? 'node scripts/e2e/static-server.mjs'
+        : `npx ng serve --port ${FRONTEND_PORT} --host 127.0.0.1`,
+      cwd: staticMode ? undefined : 'apps/frontend',
       url: `http://127.0.0.1:${FRONTEND_PORT}/tv`,
       timeout: 240_000,
       reuseExistingServer: false,
       // La shell può esportare PORT=0: Angular lo preferisce a --port e
       // sceglierebbe una porta casuale, facendo scadere l'attesa di Playwright.
-      env: { BE_PORT: String(BACKEND_PORT), PORT: String(FRONTEND_PORT) },
+      env: {
+        BE_PORT: String(BACKEND_PORT),
+        PORT: String(FRONTEND_PORT),
+        E2E_STATIC_DIR: 'apps/frontend/dist/pubgameFE/browser',
+      },
     },
   ],
 });

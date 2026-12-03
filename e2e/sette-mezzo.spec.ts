@@ -162,7 +162,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
     await context.close().catch(() => undefined);
   });
 
-  test('M-01/M-02: totale a parole, banco che chiama fino a battere, refresh TV e telefono', async ({ browser }) => {
+  test('M-01/M-02: totale a parole, banco che chiama fino a battere, refresh TV e telefono @lungo', async ({ browser }) => {
     const { gameId, tv, admin, phones, close } = await setup(browser, bootstrapToken, ['Uno', 'Due', 'Tre', 'Quattro']);
 
     try {

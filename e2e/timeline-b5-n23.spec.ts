@@ -131,7 +131,9 @@ function advanceReady(tv: Page): Promise<boolean> {
  */
 async function ensureTvForeground(tv: Page): Promise<void> {
   await tv.bringToFront();
-  await tv.waitForTimeout(300);
+  // Condizione, non durata: il foreground può arrivare subito o dopo il
+  // passaggio di scheda; il tetto evita di restare appesi.
+  await tv.waitForFunction(() => !document.hidden, null, { timeout: 5_000 }).catch(() => undefined);
   const before = await tv.evaluate(() => {
     const component: any = (window as any).ng?.getComponent(
       document.querySelector('app-game-component'),
@@ -185,6 +187,8 @@ async function openTimeline(tv: Page, expectedCards: number, label: string): Pro
         if (Date.now() >= stageDeadline) {
           throw new Error(`${label}: la TV non è arrivata al via`);
         }
+        // Cadenza del controllo di foreground/pausa: il tempo qui non è
+        // un'attesa di rete, è il passo con cui si toglie una pausa scattata.
         await tv.waitForTimeout(1_000);
       }
     }
@@ -197,6 +201,8 @@ async function openTimeline(tv: Page, expectedCards: number, label: string): Pro
         .catch(() => undefined);
       lastClick = Date.now();
     }
+    // Cadenza dei tentativi AVANTI: il tempo è il requisito del retry, non
+    // una sincronizzazione (la condizione è già controllata sopra).
     await tv.waitForTimeout(400);
   }
 }
@@ -210,7 +216,7 @@ test.describe('B5/N-23: Timeline negli atti 2/4/5', () => {
   });
 
   for (const size of SIZES) {
-    test(`${size} squadre: 4/6/8 carte su TV e telefoni`, async ({ browser }) => {
+    test(`${size} squadre: 4/6/8 carte su TV e telefoni @lungo`, async ({ browser }) => {
       test.setTimeout(1_200_000);
       const gameId = await createGame(token);
       const contexts: BrowserContext[] = [];
@@ -245,6 +251,8 @@ test.describe('B5/N-23: Timeline negli atti 2/4/5', () => {
           () => tv.locator('.lobby-teams .lobby-team').count(),
           { timeout: 120_000, message: `la lobby non mostra ${size} squadre vere` },
         ).toBe(size);
+        // L'entrata delle squadre muove la lobby: si misura dopo l'animazione,
+        // non appena il conteggio è arrivato. La durata è il requisito visivo.
         await tv.waitForTimeout(1_000);
 
         for (const target of ACTS) {

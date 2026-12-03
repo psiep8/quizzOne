@@ -136,6 +136,61 @@ jobs:
           kill $SIM_PID 2>/dev/null || true
           test -f "$SUMMARY_PATH" || (echo "simulazione non conclusa"; exit 1)
 
+  e2e-shards:
+    name: E2E shard ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: npm ci
+      - name: Dipendenze della mappa
+        run: python -m pip install -r requirements.txt
+      - name: Mappa Palata
+        run: npm run caccia:palata -- --no-screens
+      - name: Build frontend E2E (development, window.ng per i test)
+        working-directory: apps/frontend
+        run: npx ng build --configuration development
+      - name: Build backend
+        run: npm run build:backend
+      - name: Browser E2E
+        run: npx playwright install --with-deps chromium
+      - name: Jar backend
+        shell: bash
+        run: echo "E2E_BACKEND_JAR=$(ls apps/backend/target/*.jar | head -1)" >> "$GITHUB_ENV"
+      - name: Shard ${{ matrix.shard }}/3 (frame esclusi)
+        env:
+          E2E_STATIC: '1'
+          E2E_WORKERS: '1'
+        run: >-
+          npx playwright test --shard=${{ matrix.shard }}/3 --grep-invert @frame
+          --workers=1 --output=test-results-shard-${{ matrix.shard }}
+      - name: Salva trace
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-shard-${{ matrix.shard }}
+          path: test-results-shard-${{ matrix.shard }}
+          if-no-files-found: ignore
+          retention-days: 7
+
   reproducibility:
     name: Riproducibilità (backend + E2E, checkout pulito)
     runs-on: ubuntu-latest

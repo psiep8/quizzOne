@@ -128,6 +128,7 @@ async function advanceTo(tv: Page, type: string, timeout = 60_000): Promise<void
         lastClick = now;
       }
     }
+    // Cadenza dei tentativi AVANTI: il tempo è il passo del retry.
     await tv.waitForTimeout(400);
   }
 }
@@ -157,6 +158,16 @@ async function pairAdmin(page: Page, gameId: number, code: string): Promise<void
   await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
   await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
   await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({ timeout: 60_000 });
+}
+
+/** La regia può disegnare i pulsanti prima che la sua STOMP sia aperta. */
+async function waitAdminSocket(admin: Page): Promise<void> {
+  await admin.waitForFunction(() => {
+    const component: any = (window as any).ng?.getComponent(
+      document.querySelector('app-admin-component'),
+    );
+    return component?.ws?.connected?.() === true;
+  }, null, { timeout: 20_000 });
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
@@ -220,13 +231,13 @@ test.describe.serial('TV + 3 telefoni', () => {
     bootstrapToken = await bootstrapTvToken();
   });
 
-  test('N-05: dopo ROUND_ENDED i telefoni non votano più', async ({ freshBrowser }) => {
+  test('N-05: dopo ROUND_ENDED i telefoni non votano più @smoke', async ({ freshBrowser }) => {
     const { admin, phones, close } = await setup(freshBrowser, bootstrapToken, 'N05', { phoneClock: true });
     const phone = phones[0];
 
     // La socket della regia può essere ancora in apertura subito dopo il
     // pairing: il primo PARTI può cadere nel vuoto, come in sala.
-    await admin.waitForTimeout(2500);
+    await waitAdminSocket(admin);
     const start = admin.getByRole('button', { name: /PARTI/ }).first();
     await start.click();
     await expect(phone.locator('.vote-btn').first()).toBeEnabled({ timeout: 60_000 });
@@ -242,7 +253,7 @@ test.describe.serial('TV + 3 telefoni', () => {
     await close();
   });
 
-  test('N-03: Indovina chi riarma il pulsante in tutte e tre le manche', async ({ freshBrowser }) => {
+  test('N-03: Indovina chi riarma il pulsante in tutte e tre le manche @lungo', async ({ freshBrowser }) => {
     // Il flusso ha tre manche con verdetto (3s l'una), tre passaggi di scena e
     // tre attese da 45s: sotto carico i 180 s globali non bastavano, e il test
     // moriva con "Test ended" mentre aspettava la manche 2. Il budget qui è
@@ -330,7 +341,7 @@ test.describe.serial('TV + 3 telefoni', () => {
     try {
       // La socket della regia può essere ancora in apertura subito dopo il
       // pairing: il primo comando può cadere nel vuoto, come in sala.
-      await admin.waitForTimeout(2500);
+      await waitAdminSocket(admin);
       await admin.getByRole('button', { name: /BONUS CAVALLO/ }).click();
 
       // Categoria: le tre squadre scelgono la stessa voce e la sfida parte
@@ -424,6 +435,7 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
   const sampleEvery = async (tv: Page, samples: number) => {
     const out: Array<Array<{ event?: string }>> = [];
     for (let index = 0; index < samples; index += 1) {
+      // Finestra di ascolto reale: serve a contare i tick in 5 s.
       await tv.waitForTimeout(5_000);
       out.push(await channels(tv));
     }
@@ -498,6 +510,7 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
       // Pausa e ripresa a metà round: il tick non deve tornare.
       const pause = tv.locator('.dock-btn[aria-label="Pausa"]');
       await pause.click();
+      // Verifica di durata reale: in pausa non deve arrivare nessun tick.
       await tv.waitForTimeout(1_500);
       await pause.click();
       const afterPause = (await sampleEvery(tv, 3)).flat()
@@ -564,7 +577,7 @@ test.describe('N-49: la pallina del Casino suona', () => {
         };
       });
 
-      await admin.waitForTimeout(2500);
+      await waitAdminSocket(admin);
       await admin.getByRole('button', { name: '🎰 CASINO 5 MANCHE', exact: true }).click();
 
       // Prima manche: colore. Tutti puntano lo stesso colore e il voto chiude.
@@ -585,9 +598,11 @@ test.describe('N-49: la pallina del Casino suona', () => {
         async () => tv.evaluate(() => ((window as any).__casinoTicks ?? []).length),
         { timeout: 30_000 },
       ).toBeGreaterThan(0);
+      // Finestra reale in cui il campione deve produrre tick prima della pausa.
       await tv.waitForTimeout(700);
       const pause = tv.locator('.dock-btn[aria-label="Pausa"]');
       await pause.click();
+      // Pausa reale: il campione non deve avanzare per 1,2 s.
       await tv.waitForTimeout(1_200);
       await pause.click();
 
