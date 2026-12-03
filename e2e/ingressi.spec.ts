@@ -26,6 +26,18 @@ const VIEWPORT = { width: 1280, height: 720 };
 // toglierle cambierebbe ciò che il test misura. Le sincronizzazioni vere usano
 // `expect.poll`/`waitForFunction`.
 const MEASURE_MS = 6_500;
+
+/**
+ * I test @frame misurano tempi veri: il backend deve girare a tempo reale.
+ * `PUBGAME_E2E_TIMESCALE` è spento di default e qui si controlla che nessuno
+ * lo abbia acceso per la corsa, altrimenti la misura non varrebbe nulla.
+ */
+async function expectRealTime(): Promise<void> {
+  const response = await fetch(`${BACKEND}/health`);
+  expect(response.ok, 'health del backend raggiungibile').toBe(true);
+  const body: any = await response.json();
+  expect(Number(body?.timeScale ?? 1), 'tempo accelerato attivo in un test @frame').toBe(1);
+}
 const PHONES = 3;
 const OUT = '.tools/ingressi.jsonl';
 
@@ -454,6 +466,7 @@ test.describe('N-10: ingressi', () => {
 test.describe('N-10: Musica isolata', () => {
   test('la scena entra senza payload né audio @frame', async ({ browser }) => {
     test.setTimeout(180_000);
+    await expectRealTime();
     const token = await bootstrapToken(browser);
     const gameId = await createGame(token);
     const context = await browser.newContext({ viewport: VIEWPORT });
@@ -749,6 +762,7 @@ test.describe('N-10: rullo categorie', () => {
 test.describe('N-10b: Musica a metà partita', () => {
   test('scena e rullo senza frame oltre 50 ms @frame @lungo', async ({ browser }) => {
     test.setTimeout(300_000);
+    await expectRealTime();
     const token = await bootstrapToken(browser);
     const gameId = await createGame(token);
     const context = await browser.newContext({ viewport: VIEWPORT });

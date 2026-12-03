@@ -1,9 +1,24 @@
 // Shard Playwright isolati: ogni processo ha porta frontend, porta backend,
 // database H2 e output propri. I test @frame restano fuori dagli shard e
 // girano dopo, da soli, sul build di produzione.
+//
+// Due scelte reggono i tempi della corsa piena:
+// - `ingressi.spec.ts` misura i frame (`framesOver50 === 0`) e da solo pesa
+//   più di dieci minuti: i suoi test N-10 stanno in un processo loro, così
+//   nessun altro test gli ruba CPU e la misura resta valida anche se gli altri
+//   shard lavorano.
+// - il resto dei file è bilanciato per **durata misurata**, non per numero di
+//   test: `--shard` di Playwright divide per numero di test e lasciava N-10
+//   insieme ad altri dieci.
+//
+// Un worker per shard, sempre: due test nello stesso backend si contendono la
+// partita attiva (`/games/active`, localStorage gameId) e sotto carico fanno
+// fallire Azzardo e N-06. Gli shard in più sono processi separati, ognuno con
+// il proprio backend.
 import { spawn } from 'node:child_process';
-import { createWriteStream } from 'node:fs';
-import { cpus, freemem } from 'node:os';
+import { createRequire } from 'node:module';
+import { createWriteStream, readdirSync } from 'node:fs';
+import { cpus, freemem, totalmem } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureBuild } from './build.mjs';
@@ -12,20 +27,152 @@ import { cleanupPorts } from './port-utils.mjs';
 const rootDir = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const requested = Number(process.env.E2E_SHARDS || 0);
 const freeGb = freemem() / 1024 ** 3;
+const totalGb = totalmem() / 1024 ** 3;
 // Ogni shard avvia un backend, un Chromium e fino a 20 contesti: sotto 2 GB
-// liberi per shard si riduce, invece di riempire la macchina di swap.
-const byRam = Math.max(1, Math.floor(freeGb / 2));
+// liberi per shard si riduce, invece di riempire la macchina di swap. Windows
+// chiama «libera» solo la RAM davvero a zero e conta la cache in standby come
+// occupata, quindi il conto usa anche il 40% della RAM totale, che il sistema
+// può recuperare.
+const usableGb = Math.max(freeGb, totalGb * 0.4);
+const byRam = freeGb < 3 ? 1 : Math.max(1, Math.floor(usableGb / 2));
 const byCpu = Math.max(1, Math.floor(cpus().length / 2));
-const shards = Math.max(
-  1,
-  Math.min(3, requested || 3, byRam, byCpu),
-);
+// Cinque shard per il resto della suite, che da solo vale più di quaranta
+// minuti; i test che misurano foto, frame e timer girano prima, uno per volta.
+const shards = Math.max(1, Math.min(5, requested || 5, byRam, byCpu));
 const frameRequested = process.argv.includes('--frame');
+const frameArg = '@frame';
+// Playwright si lancia con node e senza shell: con `shell: true` su Windows gli
+// argomenti non vengono quotati, quindi uno spazio o una `|` dentro `--grep`
+// spezzavano il comando («'frame' non è riconosciuto come comando»).
+const require = createRequire(import.meta.url);
+// `playwright/cli.js` non è esportato dal pacchetto: si passa dal package.json,
+// che invece lo è.
+const playwrightCli = resolve(
+  require.resolve('playwright/package.json'),
+  '..',
+  'cli.js',
+);
+
+/** Minuti per spec misurati con tre shard (tabella di docs/SETUP-LOCALE.md). */
+const WEIGHTS_MINUTES = {
+  'ingressi.spec.ts': 14.6,
+  'timeline-b5-n23.spec.ts': 10.1,
+  'quiz-quattro-manche.spec.ts': 6.5,
+  'liste-squadre.spec.ts': 4.4,
+  't3-speed-arena.spec.ts': 4.2,
+  'classifica-film.spec.ts': 3.7,
+  'sette-mezzo.spec.ts': 3.5,
+  'tv-telefoni.spec.ts': 2.6,
+  'musica-5-manche.spec.ts': 2.3,
+  'caccia-c4.spec.ts': 2,
+  'azzardo-refresh.spec.ts': 1.3,
+  'sette-mezzo-refresh.spec.ts': 1,
+  'riepilogo.spec.ts': 0.8,
+  'time-buzzer-riepilogo.spec.ts': 0.2,
+};
+
+/**
+ * I due test che misurano l'ingresso di una foto e i frame del giro completo:
+ * con altri shard accanto la foto del round può non arrivare e la misura non
+ * vale più. Girano da soli, uno dietro l'altro.
+ *
+ * Gli altri test N-10 (Cavallo, badge, card, rullo) misurano solo layout shift e
+ * sono passati anche sotto carico: restano negli shard.
+ */
+const QUIET_UNITS = [
+  {
+    file: 'e2e/ingressi.spec.ts',
+    grep: 'N-10: ingressi',
+    minutes: 6,
+    quiet: true,
+  },
+  {
+    file: 'e2e/ingressi.spec.ts',
+    grep: 'la cornice di Indovina chi non si allarga',
+    minutes: 2,
+    quiet: true,
+  },
+];
+
+/** I test esclusi dal resto di ingressi, perché girano nella fase tranquilla. */
+const QUIET_GREP = QUIET_UNITS.map((unit) => unit.grep).join('|');
+
+/**
+ * Test che misurano il tempo vero o l'ingresso di una foto: con altri shard
+ * accanto il clock della scena scivola e la foto del round può non arrivare.
+ * Girano nella fase tranquilla, uno per volta.
+ */
+const QUIET_SPECS = new Set(['riepilogo.spec.ts', 'azzardo-refresh.spec.ts']);
+
+function weightOf(file) {
+  return WEIGHTS_MINUTES[file.replace(/^e2e[\\/]/, '')] ?? 1;
+}
+
+const specFiles = readdirSync(resolve(rootDir, 'e2e'))
+  .filter((name) => name.endsWith('.spec.ts'))
+  .sort()
+  .map((name) => `e2e/${name}`);
+
+const units = [];
+for (const file of specFiles) {
+  if (file.endsWith('ingressi.spec.ts')) {
+    units.push(...QUIET_UNITS);
+    const quietMinutes = QUIET_UNITS.reduce((sum, unit) => sum + unit.minutes, 0);
+    units.push({
+      file,
+      // Il resto di ingressi esclude i test della fase tranquilla e i @frame,
+      // che girano dopo gli shard sul build di produzione.
+      grepInvert: `${QUIET_GREP}|${frameArg}`,
+      minutes: Math.max(0.5, weightOf(file) - quietMinutes),
+    });
+    continue;
+  }
+  units.push({
+    file,
+    minutes: weightOf(file),
+    quiet: QUIET_SPECS.has(file.replace(/^e2e[\\/]/, '')),
+  });
+}
+
+/** Gruppi bilanciati per durata: il più lungo va sempre nel gruppo più scarico. */
+function balance(items, count) {
+  const groups = Array.from({ length: count }, () => ({ minutes: 0, units: [] }));
+  for (const item of [...items].sort((left, right) => right.minutes - left.minutes)) {
+    groups.sort((left, right) => left.minutes - right.minutes);
+    groups[0].minutes += item.minutes;
+    groups[0].units.push(item);
+  }
+  return groups.filter((group) => group.units.length);
+}
+
+const soloFrame = units.filter((unit) => unit.quiet);
+const rest = units.filter((unit) => !unit.quiet);
+// Prima la fase tranquilla, poi gli shard. I test N-10 misurano layout shift,
+// ratio della foto e frame: con altre tre macchine da gioco accanto la foto del
+// round a volte non arriva e la misura non vale. Girano quindi da soli, uno
+// dietro l'altro, e solo dopo partono gli shard del resto della suite.
+const quietGroups = soloFrame.map((unit) => ({ minutes: unit.minutes, units: [unit], workers: 1 }));
+const groups = balance(rest, Math.max(1, shards)).map((group) => ({
+  ...group,
+  workers: 1,
+}));
 
 console.log(
-  `[E2E] ${shards} shard (RAM libera ${freeGb.toFixed(1)} GB, ${cpus().length} CPU); `
-  + 'frame esclusi dagli shard.',
+  `[E2E] ${quietGroups.length + groups.length} processi (RAM libera ${freeGb.toFixed(1)} GB, `
+  + `${cpus().length} CPU); frame esclusi dagli shard.`,
 );
+for (const group of quietGroups) {
+  console.log(
+    `[E2E] fase tranquilla: ${group.minutes.toFixed(1)} min stimati, `
+    + `${group.units.map((unit) => unit.file).join(', ')}`,
+  );
+}
+for (const [index, group] of groups.entries()) {
+  console.log(
+    `[E2E] shard ${index + 1}: ${group.minutes.toFixed(1)} min stimati, `
+    + `${group.units.length} unità`,
+  );
+}
 
 const { jar } = ensureBuild();
 cleanupPorts([4295, 8095], { label: 'E2E' });
@@ -35,13 +182,27 @@ const backendBase = Number(process.env.E2E_SHARD_BACKEND_BASE) || 8100;
 const outputRoot = 'test-results/shard';
 const ports = [];
 
+function argsFor(group) {
+  const files = [...new Set(group.units.map((unit) => unit.file))];
+  const args = [...files];
+  const greps = group.units.map((unit) => unit.grep).filter(Boolean);
+  const inverted = group.units.map((unit) => unit.grepInvert).filter(Boolean);
+  if (greps.length) args.push('--grep', greps.join('|'));
+  // Niente `|` negli argomenti: con `shell: true` su Windows la barra verticale
+  // è una pipe di cmd.exe e il comando dopo di essa viene eseguito a parte
+  // ("'frame' non è riconosciuto come comando"). Si passa quindi un solo
+  // pattern: i test @frame stanno solo in ingressi.spec.ts, così l'unità che
+  // esclude N-10 esclude già anche loro.
+  args.push('--grep-invert', inverted.length ? inverted[0] : frameArg);
+  return args;
+}
+
 function run(args, env, label) {
   const logPath = `${outputRoot}-${label}.log`;
   const log = createWriteStream(logPath, { flags: 'w' });
-  const child = spawn('npx', ['playwright', 'test', ...args], {
+  const child = spawn(process.execPath, [playwrightCli, 'test', ...args], {
     cwd: rootDir,
     env: { ...process.env, ...env },
-    shell: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const prefix = (chunk) => {
@@ -63,53 +224,43 @@ function run(args, env, label) {
   });
 }
 
-let code = 0;
-if (shards === 1) {
-  cleanupPorts([frontendBase, backendBase], { label: 'E2E' });
-  ports.push([frontendBase, backendBase]);
-  code = await run(
-    ['--workers=1', '--grep-invert', '@frame', '--output=test-results/shard-1'],
+let slot = 0;
+function launch(group) {
+  const index = slot;
+  slot += 1;
+  const frontend = frontendBase + index * 10;
+  const backend = backendBase + index * 10;
+  const label = `shard-${index + 1}`;
+  ports.push([frontend, backend]);
+  cleanupPorts([frontend, backend], { label: 'E2E' });
+  return run(
+    [
+      ...argsFor(group),
+      `--workers=${group.workers}`,
+      `--output=test-results/${label}`,
+    ],
     {
       E2E_STATIC: '1',
       E2E_BACKEND_JAR: jar,
       E2E_SKIP_BUILD: '1',
-      E2E_FRONTEND_PORT: String(frontendBase),
-      E2E_BACKEND_PORT: String(backendBase),
-      E2E_DB_NAME: `pubgame-e2e-${backendBase}`,
-      E2E_OUTPUT_DIR: 'test-results/shard-1',
+      E2E_FRONTEND_PORT: String(frontend),
+      E2E_BACKEND_PORT: String(backend),
+      E2E_DB_NAME: `pubgame-e2e-${backend}`,
+      E2E_OUTPUT_DIR: `test-results/${label}`,
     },
-    'shard-1',
+    label,
   );
-} else {
-  const jobs = [];
-  for (let index = 0; index < shards; index += 1) {
-    const frontend = frontendBase + index * 10;
-    const backend = backendBase + index * 10;
-    ports.push([frontend, backend]);
-    cleanupPorts([frontend, backend], { label: 'E2E' });
-    jobs.push(
-      run(
-        [
-          `--shard=${index + 1}/${shards}`,
-          '--workers=1',
-          '--grep-invert',
-          '@frame',
-          `--output=test-results/shard-${index + 1}`,
-        ],
-        {
-          E2E_STATIC: '1',
-          E2E_BACKEND_JAR: jar,
-          E2E_SKIP_BUILD: '1',
-          E2E_FRONTEND_PORT: String(frontend),
-          E2E_BACKEND_PORT: String(backend),
-          E2E_DB_NAME: `pubgame-e2e-${backend}`,
-          E2E_OUTPUT_DIR: `test-results/shard-${index + 1}`,
-        },
-        `shard-${index + 1}`,
-      ),
-    );
-  }
-  const results = await Promise.all(jobs);
+}
+
+let code = 0;
+// Fase tranquilla: un processo per volta, con la macchina libera.
+for (const group of quietGroups) {
+  code = await launch(group);
+  if (code !== 0) break;
+}
+
+if (code === 0) {
+  const results = await Promise.all(groups.map((group) => launch(group)));
   code = results.some((value) => value !== 0) ? 1 : 0;
 }
 
@@ -118,7 +269,7 @@ cleanupPorts(ports.flat(), { label: 'E2E' });
 if (code === 0 && frameRequested) {
   cleanupPorts([4295, 8095], { label: 'E2E frame' });
   const result = await run(
-    ['--grep', '@frame', '--workers=1', '--output=test-results/frame'],
+    ['--grep', frameArg, '--workers=1', '--output=test-results/frame'],
     {
       E2E_STATIC: '1',
       E2E_BACKEND_JAR: jar,

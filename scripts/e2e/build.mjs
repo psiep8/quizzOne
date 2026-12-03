@@ -23,7 +23,11 @@ function backendJar() {
 
 function run(command, args) {
   console.log(`[E2E build] ${command} ${args.join(' ')}`);
-  execFileSync(command, args, { cwd: rootDir, stdio: 'inherit', shell: process.platform === 'win32' });
+  // Solo `npm` è un .cmd e ha bisogno della shell; node invece va lanciato
+  // diretto: passandolo per cmd.exe il percorso con lo spazio
+  // («C:\Program Files\nodejs\node.exe») veniva spezzato e il comando falliva.
+  const shell = command === 'npm' && process.platform === 'win32';
+  execFileSync(command, args, { cwd: rootDir, stdio: 'inherit', shell });
 }
 
 /** Ritorna il percorso del jar; con E2E_SKIP_BUILD=1 usa gli artefatti presenti. */
