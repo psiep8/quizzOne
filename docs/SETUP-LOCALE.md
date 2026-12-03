@@ -269,33 +269,66 @@ gli eventuali processi rimasti sulle porte E2E e controllano disco e RAM.
 npm run e2e:fix     # solo gli spec cambiati rispetto a origin/main
 npm run e2e:smoke   # un test per area: TV+3, Quiz, Musica, Sette e Mezzo, Caccia
 npm run e2e:frame   # budget frame, da solo, senza altro carico
-npm run e2e:full    # suite intera: 3 shard + frame isolati
+npm run e2e:full    # suite intera: 4 shard per durata + frame isolati
 ```
 
 I tag sono nel titolo del test: `@smoke` (percorso breve), `@frame` (budget
 `framesOver50 === 0`) e `@lungo` (test che superano qualche minuto). `@frame`
 non entra mai negli shard paralleli e va eseguito da solo, in tempo reale.
 
-Il full usa `scripts/e2e/parallelo.mjs`: K shard (default 3, ridotto se la RAM
-libera è poca), ciascuno con `E2E_FRONTEND_PORT`, `E2E_BACKEND_PORT`, H2 in
-memoria e `--output` propri. I comandi costruiscono una volta frontend e jar
-backend; per riusare artefatti già pronti usare `E2E_SKIP_BUILD=1`. Se la corsa
-piena supera i 25 minuti fermarla e riportare lo spec lento (il 3/12 il limite
-è stato superato: N-10 9,1 min e Quiz 6,5 min sotto carico).
+Il full usa `scripts/e2e/parallelo.mjs` in due fasi. Prima una **fase
+tranquilla**, un processo per volta: i test che misurano tempi veri o l'ingresso
+di una foto (N-10 ingressi, N-10 cornice, Azzardo, Riepilogo) con altri shard
+accanto falliscono — la foto del round non arriva, il clock della scena scivola.
+Poi cinque shard (meno se la RAM è poca), ciascuno con `E2E_FRONTEND_PORT`,
+`E2E_BACKEND_PORT`, H2 in memoria e `--output` propri, bilanciati sulla **durata
+misurata** e non sul numero di test. La corsa stampa il piano prima di partire.
 
-Variabili utili: `E2E_SHARDS` (1–3), `E2E_MIN_FREE_GB` (default 3),
+Un worker per shard, sempre. Due test nello stesso backend si contendono la
+partita attiva (`/games/active`, `localStorage` con il `gameId`) e a due worker
+Azzardo e N-06 falliscono: la concorrenza si guadagna con processi separati,
+ognuno con il proprio backend, non con due test nello stesso shard.
+
+I comandi costruiscono una volta frontend e jar backend; per riusare artefatti
+già pronti usare `E2E_SKIP_BUILD=1`. Se la corsa piena supera i 25 minuti
+fermarla e riportare lo spec lento.
+
+Variabili utili: `E2E_SHARDS` (1–4), `E2E_MIN_FREE_GB` (default 3),
 `E2E_MIN_FREE_RAM_GB` (default 2), `E2E_FRONTEND_PORT`/`E2E_BACKEND_PORT` per
 una corsa singola. `npm test` **non** lancia Playwright: la suite E2E si lancia
 solo a fine giro, una volta, mai in due processi insieme.
+
+### Tempo accelerato dei test (`PUBGAME_E2E_TIMESCALE`)
+
+Il backend legge `PUBGAME_E2E_TIMESCALE` (binding di `pubgame.e2e.timescale`):
+`1` è tempo reale, un valore più basso accorcia solo i tempi che decide il
+server (oggi l'intro della Caccia, prima di `PLAY`). È **spento di default**;
+con il profilo `prod` un valore diverso da 1 ferma l'avvio, e il test JUnit
+`E2ETimeScaleTest` lo dimostra: in sala un backend accelerato falserebbe tempi,
+punteggi e prove. `GET /health` riporta `timeScale`, e i test `@frame` lo
+leggono prima di misurare, perché `framesOver50 === 0` vale solo a tempo reale.
+Anche i test che misurano una durata (la barra da 15 secondi del Quiz, le prove
+a 20 telefoni veri) non accendono il flag.
 
 ### Prima/dopo (misura del 3 dicembre)
 
 | Corsa | Prima | Dopo |
 |---|---:|---:|
-| `@frame` sul build statico | — | 1m24 (2/2 verdi) |
+| `@frame` sul build statico | — | 1m24 → **1m30, 2/2 verdi** |
 | Smoke (5 test, 2 worker) | — | >5 min, N-06 rosso sotto carico; da solo verde |
-| Suite piena (3 shard) | ~50 min | fermata a 25 min; 2 rossi da carico |
-| Test più lenti (baseline) | N-10 5m38s, timer 1m51s, Azzardo 1m14s | N-10 9m06s sotto 3 shard |
+| Suite piena (3 shard) | ~50 min, fermata a 25 | **verde: 58 test, 32m43s** (5 shard) |
+| Test più lenti (baseline) | N-10 5m38s, timer 1m51s, Azzardo 1m14s | N-10 5m30s, Timeline 22m4s sotto 5 shard |
+
+**Il target di 20 minuti non è raggiunto.** La corsa del 3/12 chiude i 58 test
+in 32m43s (exit 0): 8m48s di fase tranquilla, 22m4s sullo shard più lento e
+1m30s di frame. Il conto dice perché: i test valgono circa 58 minuti di lavoro
+in fila, e sulla macchina da 12 CPU ogni shard in più li allunga (5 shard:
+17 test in 17m, 7 test in 22m4s, cioè circa 1,7× la stima). Con tre shard la
+corsa scende a ~27-30 minuti ma i quattro test della fase tranquilla tornano a
+fallire, e i rossi non sono accettabili. Per stare sotto i 20 servono meno
+minuti di lavoro, non più processi: il candidato è la matrice a 20 telefoni
+veri (Timeline, M-03, T-3), che l'accordo già prevede con 3 telefoni e client
+WebSocket, lasciando una sola prova a 20 telefoni veri nello smoke notturno.
 
 | # | Test (baseline) | Durata |
 |---:|---|---:|
