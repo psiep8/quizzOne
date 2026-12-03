@@ -14,6 +14,10 @@ toccare.
 - **`/caccia/prova?mappa=<slug>`**: TV con la mappa e tre squadre finte a sinistra,
   telefono Game Boy a destra. La posizione del telefono arriva alla TV 10 volte al
   secondo, lo stesso ritmo che userà il server.
+- **Anteprime per le catture**: `?x=&y=&salta=1` apre il telefono già in un punto
+  della mappa e `&vista=660` allarga il riquadro da 60 × 28 m a 82,5 × 38,5 m (il
+  gioco resta a 60 × 28). Le immagini `screens/caccia/luogo-*.png` si rigenerano con
+  `node scripts/caccia/catture-luoghi.mjs http://127.0.0.1:4300`.
 - **Scelta del personaggio** uomo/donna con anteprima del foglio sprite del tema.
 - **Joystick mobile** nella metà sinistra: compare dove atterra il pollice, rientra al
   rilascio, zona morta 12%, intensità analogica, un solo dito comanda.
@@ -107,6 +111,8 @@ con la D10.
   render del telefono.
 - `scripts/caccia/publish.py` — pezzi del telefono e campi del manifest.
 - `scripts/caccia/misura-telefono.mjs` — misura Playwright della tabella qui sopra.
+- `scripts/caccia/catture-luoghi.mjs` — catture 2× del telefono nei luoghi, col
+  riquadro allargato.
 
 ## Cosa non c'è ancora
 

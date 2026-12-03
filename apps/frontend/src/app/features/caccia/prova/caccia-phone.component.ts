@@ -19,7 +19,6 @@ import {
   BODY_RADIUS_M,
   FrameStats,
   PHONE_PPM,
-  PHONE_VIEW_METERS,
   PHONE_VIEW_PIXELS,
   PHYSICS_HZ,
   bodySpeed,
@@ -60,8 +59,8 @@ interface MisuraFrame {
   work_ms: ReturnType<FrameStats['report']>;
   gap_ms: ReturnType<FrameStats['report']>;
   camera_dev_px: { max: number; avg: number };
-  view_m: typeof PHONE_VIEW_METERS;
-  view_px: typeof PHONE_VIEW_PIXELS;
+  view_m: { width: number; height: number };
+  view_px: { width: number; height: number };
   ppm: number;
   source: string;
   note: string;
@@ -179,6 +178,8 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   readonly saltaScelta = input(false);
   /** Solo per le anteprime: direzione iniziale del personaggio. */
   readonly direzione = input<Direction>('giu');
+  /** Solo per le anteprime: larghezza del riquadro in pixel logici (480 = vista di gioco). */
+  readonly vista = input(PHONE_VIEW_PIXELS.width);
   readonly position = output<{ x: number; y: number; direction: Direction; nome: string }>();
 
   readonly fase = signal<Fase>('scelta');
@@ -196,6 +197,21 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   /** Accumulatore dei passi: un suono ogni ~1,7 m, non a ogni frame. */
   private passoAccum = 1.7;
   private passoVariante = 0;
+
+  /**
+   * Riquadro effettivo della mappa: 15 px di larghezza in più restano interi in
+   * altezza (224/480), così la pixel art non finisce su mezzi pixel.
+   */
+  readonly vistaPixels = computed(() => {
+    const raw = Math.round(this.vista() / 15) * 15;
+    const width = Number.isFinite(raw) ? Math.min(900, Math.max(480, raw)) : PHONE_VIEW_PIXELS.width;
+    return { width, height: (width * PHONE_VIEW_PIXELS.height) / PHONE_VIEW_PIXELS.width };
+  });
+
+  readonly vistaMetri = computed(() => ({
+    width: this.vistaPixels().width / PHONE_PPM,
+    height: this.vistaPixels().height / PHONE_PPM,
+  }));
 
   readonly tempoLabel = computed(() => {
     const secondi = Math.max(0, this.tempo());
@@ -250,8 +266,8 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef().nativeElement;
-    canvas.width = PHONE_VIEW_PIXELS.width;
-    canvas.height = PHONE_VIEW_PIXELS.height;
+    canvas.width = this.vistaPixels().width;
+    canvas.height = this.vistaPixels().height;
     this.ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     if (this.ctx !== null) this.ctx.imageSmoothingEnabled = false;
     this.chunks = new CacciaChunks(this.map(), CACCIA_BASE);
@@ -389,7 +405,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     this.camera = newCamera(start.x, start.y);
     this.world.width = map.widthM;
     this.world.height = map.heightM;
-    clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
+    clampCamera(this.camera, this.vistaMetri(), this.world);
     this.luogo.set(null);
     this.walkPhaseValue = 0;
     this.accumulator = 0;
@@ -402,12 +418,10 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     const rect = parent.getBoundingClientRect();
     if (rect.width < 8 || rect.height < 8) return;
     this.verticale = rect.height > rect.width;
-          const scale = Math.min(
-        rect.width / PHONE_VIEW_PIXELS.width,
-        rect.height / PHONE_VIEW_PIXELS.height,
-      );
-      canvas.style.width = `${Math.floor(PHONE_VIEW_PIXELS.width * scale)}px`;
-      canvas.style.height = `${Math.floor(PHONE_VIEW_PIXELS.height * scale)}px`;
+    const view = this.vistaPixels();
+    const scale = Math.min(rect.width / view.width, rect.height / view.height);
+    canvas.style.width = `${Math.floor(view.width * scale)}px`;
+    canvas.style.height = `${Math.floor(view.height * scale)}px`;
   }
 
   private readonly loop = (now: number): void => {
@@ -485,7 +499,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     // La camera inquadra il centro dell'omino: la figura resta al centro.
     this.camera.x = this.body.x;
     this.camera.y = this.body.y - CENTRO_OMINO_M;
-    clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
+    clampCamera(this.camera, this.vistaMetri(), this.world);
     this.leggiLuogo();
     if (this.misuraActive) {
       const deviation = cameraDeviationPx(this.camera, this.body);
@@ -516,10 +530,11 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     this.camera.y = y - CENTRO_OMINO_M;
     this.probe.x = this.camera.x;
     this.probe.y = this.camera.y;
-    clampCamera(this.probe, PHONE_VIEW_METERS, this.world);
+    clampCamera(this.probe, this.vistaMetri(), this.world);
     snapCamera(this.probe);
-    const leftM = this.probe.x - PHONE_VIEW_METERS.width / 2;
-    const topM = this.probe.y - PHONE_VIEW_METERS.height / 2;
+    const view = this.vistaMetri();
+    const leftM = this.probe.x - view.width / 2;
+    const topM = this.probe.y - view.height / 2;
 
     ctx.fillStyle = this.paperColor;
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -636,8 +651,8 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
         max: Math.round(this.misuraDevMax * 100) / 100,
         avg: Math.round((this.misuraDevSum / Math.max(1, this.misuraDevSamples)) * 100) / 100,
       },
-      view_m: PHONE_VIEW_METERS,
-      view_px: PHONE_VIEW_PIXELS,
+      view_m: this.vistaMetri(),
+      view_px: this.vistaPixels(),
       ppm: PHONE_PPM,
       source: 'caccia/prova?misura=1',
       note: 'lavoro per frame misurato con performance.now attorno ad advance+render',

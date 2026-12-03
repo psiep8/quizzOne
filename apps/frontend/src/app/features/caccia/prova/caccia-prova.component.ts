@@ -12,7 +12,14 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
-import { BODY_RADIUS_M, newBody, stepBody, type Body, type Direction } from './caccia-engine';
+import {
+  BODY_RADIUS_M,
+  PHONE_VIEW_PIXELS,
+  newBody,
+  stepBody,
+  type Body,
+  type Direction,
+} from './caccia-engine';
 import {
   CACCIA_BASE,
   CacciaMap,
@@ -91,6 +98,7 @@ interface PosizioneTelefono {
               [spawn]="spawnAnteprima"
               [saltaScelta]="saltaScelta"
               [direzione]="direzioneAnteprima"
+              [vista]="vistaAnteprima"
               nomeSquadra="PROVA 1"
               (position)="onPosizione($event)"
             />
@@ -113,6 +121,8 @@ export class CacciaProvaComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly spawnAnteprima: { x: number; y: number } | null;
   readonly saltaScelta: boolean;
   readonly direzioneAnteprima: Direction;
+  /** Anteprima più larga: `&vista=660` allarga il riquadro a 82,5 × 38,5 m. */
+  readonly vistaAnteprima: number;
 
   constructor() {
     const params = new URLSearchParams(window.location.search);
@@ -122,6 +132,8 @@ export class CacciaProvaComponent implements OnInit, AfterViewInit, OnDestroy {
       ? { x, y }
       : null;
     this.saltaScelta = params.get('salta') === '1';
+    const vista = Number(params.get('vista'));
+    this.vistaAnteprima = Number.isFinite(vista) && vista > 0 ? vista : PHONE_VIEW_PIXELS.width;
     const dir = params.get('dir');
     this.direzioneAnteprima =
       dir === 'su' || dir === 'sinistra' || dir === 'destra' ? dir : 'giu';
