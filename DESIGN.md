@@ -48,7 +48,11 @@ moderno".
 - Carta e inchiostro, con ombre offset piene e bordi spessi.
 - Tipografia display enorme e compressa; dati sempre in mono.
 - Radius 0 su ogni superficie; i cerchi solo per oggetti fisici.
-- Nessun gradiente, vetro, blur o glow.
+- Nessun gradiente, vetro, blur o glow. **Eccezione T-1 (B7, 3 dicembre 2026):**
+  sono ammessi solo i tre token `--grad-bg`, `--grad-surface`, `--grad-accent`,
+  sottili (variazione di luminosità ≤ 12%, due stop), statici, applicati a fondi
+  e superfici — mai a testo, mai a icone, mai con glow/blur/`backdrop-filter`.
+  Le rampe `--tone-1` … `--tone-7` sono i soli toni intermedi ammessi.
 - Otto temi che cambiano **solo i colori**, mai forma, tipografia o movimento.
 
 ## Colors
@@ -194,7 +198,9 @@ area di tocco ≥44 px.
 ### Don't:
 - **Don't** fissare un hex in un componente o in questo documento: il valore vive
   nel tema.
-- **Don't** usare gradienti, `backdrop-filter`, glow, neon o vetro.
+- **Don't** usare gradienti liberi, `backdrop-filter`, glow, neon o vetro. Gli
+  unici gradienti sono `--grad-bg`, `--grad-surface`, `--grad-accent` (eccezione
+  T-1: due stop, ≤ 12% di luminosità, statici, solo su fondi e superfici).
 - **Don't** arrotondare superfici (radius 10–26 px) o creare pillole.
 - **Don't** usare emoji come decorazione animata o copiare skin legacy
   (`restyle.css`) con il linguaggio vecchio.

@@ -26,6 +26,11 @@ token in `apps/frontend/src/styles.css` vincono su qualunque suggerimento della
 skill: Impeccable serve a trovare le mancanze *dentro* il linguaggio carta e
 inchiostro, non a importare gradienti, vetro o card arrotondate.
 
+**Eccezione T-1 (B7):** i soli gradienti ammessi sono `--grad-bg`,
+`--grad-surface`, `--grad-accent` — due stop, ≤ 12% di luminosità, statici, solo
+su fondi e superfici, mai su testo. Il detector che li segnala va ignorato solo
+per quei token; ogni altro gradiente resta una violazione.
+
 `DESIGN.md` non fissa hex: descrive il contratto dei token e gli **otto temi**
 (`editorial-acid` è il predefinito). I valori vivono solo in `styles.css`, così
 cambiare palette non richiede di riscrivere la doc.

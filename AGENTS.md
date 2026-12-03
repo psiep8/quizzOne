@@ -36,6 +36,14 @@ Nessuna eccezione: prima di scrivere CSS o markup, leggere i token in
 - Emoji che fluttuano o ruotano come decorazione; animazioni decorative gratuite.
 - Ombre morbide `0 20px 60px rgba(...)`, gradienti "glass", testi con gradiente.
 
+### Eccezione scritta — gradienti di tema (T-1, B7, 3 dicembre 2026)
+
+Sono ammessi **solo** i gradienti dei token `--grad-bg`, `--grad-surface`,
+`--grad-accent`, due stop, variazione di luminosità ≤ 12%, statici, su fondi e
+superfici: mai su testo, mai su icone, mai con glow, blur, vetro o
+`backdrop-filter`. Le rampe `--tone-1` … `--tone-7` sono i soli toni intermedi
+ammessi. Qualsiasi altro gradiente resta vietato.
+
 ### Prima di consegnare
 
 - Confrontare la schermata con un tabellone già esistente: stesso spessore dei
@@ -59,7 +67,7 @@ installata in `.claude/skills/impeccable/` e documentata in
   server attivo e `IMPECCABLE_BROWSER` verso un Chromium).
 - **Precedenza:** `AGENTS.md`, `DESIGN.md` e i token di `styles.css` vincono su
   qualsiasi suggerimento della skill. Impeccable trova le mancanze, non cambia il
-  linguaggio: niente gradienti, vetro, glow, radius arrotondati o palette fuori
+  linguaggio: niente gradienti liberi, vetro, glow, radius arrotondati o palette fuori
   tema, nemmeno se il detector li propone.
 - Gli avvisi `bounce-easing` sono advisory: valutarli caso per caso, non
   applicarli a oggetti fisici (fiche, palline) che devono rimbalzare.

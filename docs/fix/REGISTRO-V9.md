@@ -138,3 +138,22 @@ di gioco prende tutto lo schermo, l'omino ha l'ombra e il nome a pixel, la barra
 in alto è sottile e non c'è footer. Build frontend, `tsc` e `npm run caccia:test`
 (8) verdi. Non fatto: decorazioni da `natural=tree`, panchine e fontane (non sono
 nella scena) e i test E2E (restano al §6).
+## Temi, toni e gradienti [T-1 · B7 = sì]
+
+**Stato attuale.** Gli 8 temi avevano i colori base ma nessun tono intermedio;
+la scena usava sempre il colore pieno e `DESIGN.md`, `AGENTS.md` e
+`docs/IMPECCABLE.md` vietavano i gradienti senza eccezioni.
+
+**Cosa cambia.** `scripts/temi-toni.mjs` genera per ognuno degli 8 temi la rampa
+`--tone-1`…`--tone-7` (dal fondo alla carta, interpolata in luce lineare) e tre
+gradienti statici: `--grad-bg` (bg-1 → bg-0), `--grad-surface` (paper-hi → tono 6),
+`--grad-accent` (accento ±10% di luminosità). Il fondo dell'applicazione usa
+`--grad-bg`. I tre documenti di stile hanno **l'eccezione scritta**: due stop,
+≤12% di luminosità, statici, solo su fondi e superfici, mai su testo. `npm test`
+esegue `check:temi`, che verifica tutti i token e il contrasto carta/inchiostro
+≥ 4,5:1 su ogni tema; `node scripts/temi-toni.mjs --check` è idempotente.
+
+**Come si prova a mano.** `npm run check:temi` (8 temi completi), cambiare tema in
+TV e telefono: il fondo è una sfumatura appena percettibile, testo e card restano
+pieni. Build frontend e `audit:design` senza nuove violazioni (restano solo gli
+avvisi storici su radius e bounce).
