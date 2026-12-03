@@ -31,11 +31,11 @@ export const MATTA_ATTIVA = true;
 export const MATTA_MIN = 0.5;
 export const MATTA_MAX = 7;
 
-/** Punti di una mano vinta contro il banco. */
-export const SETTE_E_MEZZO_WIN = 250;
+/** Punti di una mano vinta contro il banco (B1: 500). */
+export const SETTE_E_MEZZO_WIN = 500;
 
-/** Il naturale (7 + figura) paga il doppio. */
-export const SETTE_E_MEZZO_NATURAL_WIN = 500;
+/** Il naturale (7 + figura) paga il doppio (B1: 1000). */
+export const SETTE_E_MEZZO_NATURAL_WIN = 1000;
 
 /** Punti persi in una mano persa: sempre gli stessi, senza cumuli. */
 export const SETTE_E_MEZZO_LOSS = 250;

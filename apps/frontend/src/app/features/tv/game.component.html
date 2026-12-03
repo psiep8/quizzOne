@@ -528,6 +528,7 @@
         [paused]="isPaused()"
         [manual]="manualHand()"
         (checkpoint)="onSetteEMezzoBonusCheckpoint($event)"
+        (result)="onBonusResult($event)"
         (finished)="finishBonus()" />
     }
     @case ('CAVALLO') {

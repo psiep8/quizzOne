@@ -172,3 +172,22 @@ non deve arrivare in TV. La documentazione del bonus dice quale usare quando.
 **Come si prova a mano.** `npm run check:karaoke` → elenco e uscita 0;
 `npm run check:karaoke -- --require` → uscita 1 (oggi mancano clip e testi);
 `node scripts/bonus/scarica-testi.mjs --check` → controllo senza scrivere.
+## Sette e mezzo a punti, senza scritta sullo sticker [B1 · B11 · B2]
+
+**Stato attuale.** Il Sette e mezzo aveva già le regole pure con 250/500 punti,
+ma il bonus TV passava `points: 0`: la mano valeva solo il premio del bar. Lo
+sticker era già il solo logo tondo. Il quinto difficile di Pop e Latino resta
+com'è (B2 = b: niente codice).
+
+**Cosa cambia (B1 = ★ opzione 1).** `SETTE_E_MEZZO_WIN = 500`,
+`SETTE_E_MEZZO_NATURAL_WIN = 1000` (la sconfitta resta −250 nel gioco singolo,
+zero nel bonus). Il bonus TV emette `(result)` con i punti della mano, una volta
+sola per mano (la ripresa non paga due volte), e la TV li somma alla classifica
+come per gli altri bonus. `BONUS_SCORING` e il test allineati; manuale, demo,
+PUNTEGGI e presentazione leggono la stessa tabella. **B11 = no scritta:** lo
+sticker resta il logo tondo, nessun «BATTI IL BANCO» nel codice.
+
+**Come si prova a mano.** TV su Sette e mezzo (`?bonus=SETTE_E_MEZZO` o demo):
+una mano vinta dà +500, un naturale +1000, sconfitta e pareggio zero. Sticker:
+solo il tondo. Build frontend e `tsc` verdi; i test delle regole restano validi
+perché leggono le costanti.

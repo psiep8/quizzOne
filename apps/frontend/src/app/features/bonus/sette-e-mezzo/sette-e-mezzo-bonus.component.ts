@@ -16,7 +16,9 @@ import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { SetteEMezzoTavolo } from '../../games/sette-e-mezzo-tavolo/sette-e-mezzo-tavolo.component';
 import {
   BANCO_REGOLA,
+  SETTE_E_MEZZO_NATURAL_WIN,
   SETTE_E_MEZZO_TARGET,
+  SETTE_E_MEZZO_WIN,
   SetteEMezzoOutcome,
   bankShouldDraw,
   handTotal,
@@ -91,6 +93,8 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
   }
   @Output() finished = new EventEmitter<void>();
   @Output() checkpoint = new EventEmitter<any>();
+  /** B1: la mano pagata 500, il naturale 1000. La TV li somma alla classifica. */
+  @Output() result = new EventEmitter<{ playerName: string; score: number }>();
 
   private readonly ws = inject(WebSocketService);
   private readonly destroyRef = inject(DestroyRef);
@@ -109,6 +113,8 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
   private destroyed = false;
   /** La sfida si è chiusa senza che il banco scoprisse le carte. */
   private bankConcealed = false;
+  /** Mani già pagate: la ripresa non raddoppia i punti. */
+  private readonly pagata = new Set<number>();
   /**
    * Identità della scena: cambia a ogni bonus e resta la stessa nella ripresa
    * della TV, così il telefono riconosce una ripartenza senza euristiche.
@@ -315,15 +321,26 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     const settlement = settleHand(this.hand, this.bank);
     const outcome = settlement.outcome;
     const current = this.currentPlayer();
+    // B1: vittoria 500, naturale 1000. Sconfitta e sballo non tolgono nulla:
+    // nel bonus il premio del bar resta, i punti sono un di più.
+    const premio = outcome === 'NATURAL' ? SETTE_E_MEZZO_NATURAL_WIN
+      : outcome === 'WIN' ? SETTE_E_MEZZO_WIN
+        : 0;
 
     this.rows = this.rows.map((row) => row.playerName === current
-      ? { ...row, status: outcome, points: 0 }
+      ? { ...row, status: outcome, points: premio }
       : row);
 
     this.secondsLeft = this.preview ? PREVIEW_REVEAL_SECONDS : REVEAL_SECONDS;
+    if (premio > 0 && !this.pagata.has(this.index)) {
+      // Una sola volta per mano: la ripresa della TV non paga due volte.
+      this.pagata.add(this.index);
+      this.result.emit({ playerName: current, score: premio });
+    }
+
     this.publish('REVEAL', stood ? 'STAND' : 'HIT', {
       outcome,
-      points: 0,
+      points: premio,
       round: this.index + 1,
       handTotal: playerTotal,
       bankTotal: this.bankConcealed ? null : bankTotal,

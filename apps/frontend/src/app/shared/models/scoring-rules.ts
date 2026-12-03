@@ -216,10 +216,10 @@ export const BONUS_SCORING: Record<string, ScoringRule> = {
     note: `Cinque manche, una girata per manche: colore (${BONUS_CASINO_FIVE_POINTS[0]}), dozzina (${BONUS_CASINO_FIVE_POINTS[1]}), parità (${BONUS_CASINO_FIVE_POINTS[2]}), alto/basso (${BONUS_CASINO_FIVE_POINTS[3]}), numero secco (${BONUS_CASINO_FIVE_POINTS[4]}). Sullo zero il banco incassa.`,
   },
   BONUS_SETTE_E_MEZZO: {
-    correct: 'premio del bar a chi batte il banco, nessun punto',
+    correct: '+500 a chi batte il banco, +1000 col sette e mezzo naturale',
     wrong: '0: la sconfitta non toglie nulla',
     missed: '0; il pareggio è del banco',
-    note: 'Una sola mano, un turno per squadra: il banco chiama carte finché non vi batte e vince i pareggi. Il premio lo consegnano barista e presentatore; l’app non assegna punti.',
+    note: 'Una sola mano, un turno per squadra: il banco chiama carte finché non vi batte e vince i pareggi. Il premio del bar lo consegnano barista e presentatore; la vittoria vale 500 punti, il naturale 1000.',
   },
   BONUS_CASINO_PARITY: {
     correct: `+${BONUS_CASINO_PARITY_POINTS} sulla parità giusta`,
