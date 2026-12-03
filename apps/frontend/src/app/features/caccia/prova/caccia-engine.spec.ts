@@ -109,11 +109,11 @@ describe('Caccia — camera', () => {
     expect(slow.x).toBeGreaterThan(29);
   });
 
-  it('guarda avanti nella direzione di marcia', () => {
+  it('tiene il corpo al centro, senza guardare avanti', () => {
     const body = newBody(30, 14, 'destra');
-    expect(cameraTarget(body).x).toBeGreaterThan(body.x);
-    body.direction = 'sinistra';
-    expect(cameraTarget(body).x).toBeLessThan(body.x);
+    expect(cameraTarget(body)).toEqual({ x: 30, y: 14 });
+    body.direction = 'su';
+    expect(cameraTarget(body)).toEqual({ x: 30, y: 14 });
   });
 
   it('resta dentro la mappa e si arrotonda al pixel', () => {

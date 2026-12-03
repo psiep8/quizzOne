@@ -19,19 +19,17 @@ import {
   BODY_RADIUS_M,
   FrameStats,
   PHONE_PPM,
+  PHONE_VIEW_METERS,
+  PHONE_VIEW_PIXELS,
   PHYSICS_HZ,
-  VIEW_METERS,
-  VIEW_PIXELS,
   bodySpeed,
   cameraDeviationPx,
-  cameraTarget,
   clampCamera,
   clampFrameDt,
   newBody,
   newCamera,
   snapCamera,
   stepBody,
-  stepCamera,
   stickInput,
   walkColumn,
   walkPhase,
@@ -40,13 +38,17 @@ import {
   type Direction,
 } from './caccia-engine';
 import { CACCIA_BASE, CacciaChunks, CacciaMap } from './caccia-map';
-import { disegnaOmino, disegnaOmbra } from './caccia-omino';
+import { OMINO_CELL, disegnaOmino, disegnaOmbra } from './caccia-omino';
 
 /** Tema di partenza: le altre palette arrivano con la scelta in admin (D10). */
 const TEMA = 'editorial-acid';
 const KNOB_RADIUS_PX = 46;
 const TEMPO_PROVA_S = 180;
 const MISURA_SECONDS = 60;
+/** Raggio in cui il telefono legge il nome del luogo che si sta passando. */
+const LUOGO_RAGGIO_M = 16;
+/** Metri dal corpo al centro dell'omino: la camera inquadra la figura intera. */
+const CENTRO_OMINO_M = OMINO_CELL / PHONE_PPM / 2;
 
 type Fase = 'scelta' | 'gioco' | 'fine';
 
@@ -58,8 +60,8 @@ interface MisuraFrame {
   work_ms: ReturnType<FrameStats['report']>;
   gap_ms: ReturnType<FrameStats['report']>;
   camera_dev_px: { max: number; avg: number };
-  view_m: typeof VIEW_METERS;
-  view_px: typeof VIEW_PIXELS;
+  view_m: typeof PHONE_VIEW_METERS;
+  view_px: typeof PHONE_VIEW_PIXELS;
   ppm: number;
   source: string;
   note: string;
@@ -175,11 +177,15 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   readonly spawn = input<{ x: number; y: number } | null>(null);
   /** Solo per le anteprime: salta la scelta del personaggio. */
   readonly saltaScelta = input(false);
+  /** Solo per le anteprime: direzione iniziale del personaggio. */
+  readonly direzione = input<Direction>('giu');
   readonly position = output<{ x: number; y: number; direction: Direction; nome: string }>();
 
   readonly fase = signal<Fase>('scelta');
   readonly genere = signal<'uomo' | 'donna'>('uomo');
   readonly tempo = signal(TEMPO_PROVA_S);
+  /** Nome del luogo più vicino: si legge passandoci accanto. */
+  readonly luogo = signal<string | null>(null);
 
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly padRef = viewChild.required<ElementRef<HTMLElement>>('pad');
@@ -229,7 +235,6 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private verticale = false;
   /** Scratch del ciclo: nessuna allocazione per frame. */
   private readonly world = { width: 0, height: 0 };
-  private readonly targetPoint = { x: 0, y: 0 };
   private readonly probe = { x: 0, y: 0 };
   private readonly walkable = (x: number, y: number): boolean => this.map().isWalkable(x, y);
 
@@ -245,8 +250,8 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef().nativeElement;
-    canvas.width = VIEW_PIXELS.width;
-    canvas.height = VIEW_PIXELS.height;
+    canvas.width = PHONE_VIEW_PIXELS.width;
+    canvas.height = PHONE_VIEW_PIXELS.height;
     this.ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     if (this.ctx !== null) this.ctx.imageSmoothingEnabled = false;
     this.chunks = new CacciaChunks(this.map(), CACCIA_BASE);
@@ -379,12 +384,13 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private resetBody(): void {
     const map = this.map();
     const start = this.puntoLibero(map, this.spawn());
-    this.body = newBody(start.x, start.y, 'giu');
+    this.body = newBody(start.x, start.y, this.direzione());
     this.previous = { x: start.x, y: start.y };
     this.camera = newCamera(start.x, start.y);
     this.world.width = map.widthM;
     this.world.height = map.heightM;
-    clampCamera(this.camera, VIEW_METERS, this.world);
+    clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
+    this.luogo.set(null);
     this.walkPhaseValue = 0;
     this.accumulator = 0;
   }
@@ -396,12 +402,12 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     const rect = parent.getBoundingClientRect();
     if (rect.width < 8 || rect.height < 8) return;
     this.verticale = rect.height > rect.width;
-    const scale = Math.max(
-      1,
-      Math.floor(Math.min(rect.width / VIEW_PIXELS.width, rect.height / VIEW_PIXELS.height)),
-    );
-    canvas.style.width = `${VIEW_PIXELS.width * scale}px`;
-    canvas.style.height = `${VIEW_PIXELS.height * scale}px`;
+          const scale = Math.min(
+        rect.width / PHONE_VIEW_PIXELS.width,
+        rect.height / PHONE_VIEW_PIXELS.height,
+      );
+      canvas.style.width = `${Math.floor(PHONE_VIEW_PIXELS.width * scale)}px`;
+      canvas.style.height = `${Math.floor(PHONE_VIEW_PIXELS.height * scale)}px`;
   }
 
   private readonly loop = (now: number): void => {
@@ -441,7 +447,8 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
 
   private advance(dt: number): void {
     if (this.fase() !== 'gioco' || dt === 0) return;
-    if (this.verticale) return;
+    // In verticale la caccia si ferma, ma l'anteprima continua per le catture.
+    if (this.verticale && !this.saltaScelta()) return;
 
     this.tempoSecondi -= dt;
     if (this.tempoSecondi <= 0) {
@@ -475,11 +482,13 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
 
     this.suoniPassi(dt);
 
-    const target = cameraTarget(this.body, this.targetPoint);
-    stepCamera(this.camera, target, dt);
-    clampCamera(this.camera, VIEW_METERS, this.world);
+    // La camera inquadra il centro dell'omino: la figura resta al centro.
+    this.camera.x = this.body.x;
+    this.camera.y = this.body.y - CENTRO_OMINO_M;
+    clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
+    this.leggiLuogo();
     if (this.misuraActive) {
-      const deviation = cameraDeviationPx(this.camera, target);
+      const deviation = cameraDeviationPx(this.camera, this.body);
       this.misuraDevMax = Math.max(this.misuraDevMax, deviation);
       this.misuraDevSum += deviation;
       this.misuraDevSamples += 1;
@@ -500,22 +509,26 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   private render(): void {
     const ctx = this.ctx;
     if (ctx === null) return;
-    this.probe.x = this.camera.x;
-    this.probe.y = this.camera.y;
-    clampCamera(this.probe, VIEW_METERS, this.world);
-    snapCamera(this.probe);
-    const leftM = this.probe.x - VIEW_METERS.width / 2;
-    const topM = this.probe.y - VIEW_METERS.height / 2;
-
     const alpha = Math.min(1, this.accumulator * PHYSICS_HZ);
     const x = this.previous.x + (this.body.x - this.previous.x) * alpha;
     const y = this.previous.y + (this.body.y - this.previous.y) * alpha;
+    this.camera.x = x;
+    this.camera.y = y - CENTRO_OMINO_M;
+    this.probe.x = this.camera.x;
+    this.probe.y = this.camera.y;
+    clampCamera(this.probe, PHONE_VIEW_METERS, this.world);
+    snapCamera(this.probe);
+    const leftM = this.probe.x - PHONE_VIEW_METERS.width / 2;
+    const topM = this.probe.y - PHONE_VIEW_METERS.height / 2;
 
     ctx.fillStyle = this.paperColor;
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
     this.drawCharacter(ctx, x, y, leftM, topM);
-    if (this.fase() === 'gioco') this.drawNome(ctx, x, y, leftM, topM);
+    if (this.fase() === 'gioco') {
+      this.drawNome(ctx, x, y, leftM, topM);
+      this.drawLuogo(ctx);
+    }
   }
 
   private drawCharacter(
@@ -527,7 +540,7 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
   ): void {
     const px = Math.round((x - leftM) * PHONE_PPM);
     const py = Math.round((y - topM) * PHONE_PPM);
-    // C-6: omino 32×32 disegnato a pixel, con ombra ai piedi.
+    // Omino 48×48 disegnato a pixel, con ombra ai piedi.
     disegnaOmbra(ctx, px, py);
     disegnaOmino(ctx, {
       x: px,
@@ -552,11 +565,44 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
     ctx.textAlign = 'center';
     const width = Math.ceil(ctx.measureText(nome).width);
     const px = Math.round((x - leftM) * PHONE_PPM);
-    const py = Math.round((y - topM) * PHONE_PPM) - 46;
+    const py = Math.round((y - topM) * PHONE_PPM) - 58;
     ctx.fillStyle = this.paperColor;
     ctx.fillRect(px - Math.ceil(width / 2) - 1, py - 3, width + 2, 7);
     ctx.fillStyle = this.coalColor;
     ctx.fillText(nome, px, py + 3);
+  }
+
+  /** Scrive in basso il luogo che si sta passando, come una targa sul telefono. */
+  private drawLuogo(ctx: CanvasRenderingContext2D): void {
+    const nome = this.luogo();
+    if (nome === null) return;
+    ctx.font = '6px "Space Mono", monospace';
+    ctx.textAlign = 'center';
+    const testo = `SEI A ${nome}`;
+    const larghezza = Math.ceil(ctx.measureText(testo).width);
+    const px = Math.round(ctx.canvas.width / 2);
+    const py = ctx.canvas.height - 13;
+    ctx.fillStyle = this.paperColor;
+    ctx.fillRect(px - Math.ceil(larghezza / 2) - 4, py - 3, larghezza + 8, 13);
+    ctx.fillStyle = this.coalColor;
+    ctx.fillRect(px - Math.ceil(larghezza / 2) - 4, py - 3, larghezza + 8, 1);
+    ctx.fillRect(px - Math.ceil(larghezza / 2) - 4, py + 9, larghezza + 8, 1);
+    ctx.fillText(testo, px, py + 6);
+  }
+
+  /** Legge il nome del luogo più vicino, dentro il raggio del telefono. */
+  private leggiLuogo(): void {
+    let migliore: string | null = null;
+    let distanza = LUOGO_RAGGIO_M;
+    for (const luogo of this.map().scene.places) {
+      if (!luogo.name) continue;
+      const d = Math.hypot(luogo.x - this.body.x, luogo.y - this.body.y);
+      if (d <= distanza) {
+        distanza = d;
+        migliore = luogo.short;
+      }
+    }
+    if (this.luogo() !== migliore) this.luogo.set(migliore);
   }
 
   private publishMisura(now: number): void {
@@ -590,8 +636,8 @@ export class CacciaPhoneComponent implements AfterViewInit, OnDestroy {
         max: Math.round(this.misuraDevMax * 100) / 100,
         avg: Math.round((this.misuraDevSum / Math.max(1, this.misuraDevSamples)) * 100) / 100,
       },
-      view_m: VIEW_METERS,
-      view_px: VIEW_PIXELS,
+      view_m: PHONE_VIEW_METERS,
+      view_px: PHONE_VIEW_PIXELS,
       ppm: PHONE_PPM,
       source: 'caccia/prova?misura=1',
       note: 'lavoro per frame misurato con performance.now attorno ad advance+render',

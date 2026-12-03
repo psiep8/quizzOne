@@ -19,13 +19,11 @@ import {
   PHONE_PPM,
   VIEW_METERS,
   bodySpeed,
-  cameraTarget,
   clampCamera,
   newBody,
   newCamera,
   snapCamera,
   stepBody,
-  stepCamera,
   walkColumn,
   walkPhase,
   type Body,
@@ -239,7 +237,6 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private chunks: CacciaChunks | null = null;
   private body: Body = newBody(0, 0);
   private camera: Camera = newCamera();
-  private readonly targetPoint = { x: 0, y: 0 };
   private readonly world = { width: 0, height: 0 };
   private pointerId: number | null = null;
   private baseClient = { x: 0, y: 0 };
@@ -512,8 +509,9 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       const input = stickInput(this.stick.x, this.stick.y);
       stepBody(this.body, input, dt, (x, y) => map.isWalkable(x, y), BODY_RADIUS_M);
       this.passoFase = walkPhase(this.passoFase, bodySpeed(this.body), dt);
-      const target = cameraTarget(this.body, this.targetPoint);
-      stepCamera(this.camera, target, dt);
+      // La figura intera resta al centro: la camera guarda 3 m sopra i piedi.
+      this.camera.x = this.body.x;
+      this.camera.y = this.body.y - 3;
       this.world.width = map.widthM;
       this.world.height = map.heightM;
       clampCamera(this.camera, VIEW_METERS, this.world);
@@ -550,7 +548,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
 
-    // C-6: omino 32×32 con ombra e nome a pixel; la camera mostra 30×14 m.
+    // Omino 48×48 con ombra e nome a pixel; la camera mostra 30×14 m.
     const x = Math.round((this.body.x - leftM) * PHONE_PPM);
     const y = Math.round((this.body.y - topM) * PHONE_PPM);
     disegnaOmbra(ctx, x, y);
@@ -565,9 +563,9 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.textAlign = 'center';
     const larghezza = Math.ceil(ctx.measureText(nome).width);
     ctx.fillStyle = '#fff8e8';
-    ctx.fillRect(x - Math.ceil(larghezza / 2) - 1, y - 45, larghezza + 2, 8);
+    ctx.fillRect(x - Math.ceil(larghezza / 2) - 1, y - 58, larghezza + 2, 8);
     ctx.fillStyle = '#15150f';
-    ctx.fillText(nome, x, y - 39);
+    ctx.fillText(nome, x, y - 52);
   }
 }
 

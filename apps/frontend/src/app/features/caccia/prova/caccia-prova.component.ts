@@ -90,6 +90,7 @@ interface PosizioneTelefono {
               [map]="mappaPronta"
               [spawn]="spawnAnteprima"
               [saltaScelta]="saltaScelta"
+              [direzione]="direzioneAnteprima"
               nomeSquadra="PROVA 1"
               (position)="onPosizione($event)"
             />
@@ -111,6 +112,7 @@ export class CacciaProvaComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Anteprima posizionata: `?x=796&y=280&salta=1` apre il telefono già lì. */
   readonly spawnAnteprima: { x: number; y: number } | null;
   readonly saltaScelta: boolean;
+  readonly direzioneAnteprima: Direction;
 
   constructor() {
     const params = new URLSearchParams(window.location.search);
@@ -120,6 +122,9 @@ export class CacciaProvaComponent implements OnInit, AfterViewInit, OnDestroy {
       ? { x, y }
       : null;
     this.saltaScelta = params.get('salta') === '1';
+    const dir = params.get('dir');
+    this.direzioneAnteprima =
+      dir === 'su' || dir === 'sinistra' || dir === 'destra' ? dir : 'giu';
   }
 
   private readonly tvRef = viewChild.required<ElementRef<HTMLCanvasElement>>('tv');

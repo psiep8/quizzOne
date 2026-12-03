@@ -83,8 +83,8 @@ schermo: le targhette dei luoghi sono alte quanto una casa. Riusarlo sul telefon
 - nel manifest `phone_pixels_per_meter` e `phone_image_size_px`, così il client sa che
   i pezzi hanno una scala propria e li disegna 1:1 con i pixel logici.
 
-La vista del telefono è **30×14 m = 240×112 px logici** a 8 px/m. Il personaggio è un
-**32×32** disegnato a pixel (contorno scuro, ombra ellittica, quattro passi, due
+La vista del telefono è **60×28 m = 480×224 px logici** a 8 px/m. Il personaggio è un
+**48×48** disegnato a pixel (contorno scuro, ombra ellittica, quattro passi, due
 generi): alto 4 m sulla mappa, la misura normale della pixel art.
 
 I fogli sprite sono generati da `npm run caccia:personaggi` per **8 temi × 2 generi**

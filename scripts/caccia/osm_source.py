@@ -28,24 +28,26 @@ NON_PEDESTRIAN_HIGHWAYS = {
     "abandoned",
 }
 NON_PEDESTRIAN_ACCESS = {"no", "private", "agricultural"}
+# Larghezze leggermente più generose dell'OSM: a 16 px per tessera una strada
+# da 2,6 m spariva sotto un personaggio largo 2,5 m. Restano misure in metri.
 ROAD_WIDTHS = {
-    "primary": 6.0,
-    "primary_link": 4.5,
-    "secondary": 5.0,
-    "secondary_link": 4.0,
-    "tertiary": 4.5,
-    "tertiary_link": 3.5,
-    "residential": 3.8,
-    "unclassified": 3.6,
-    "living_street": 3.2,
-    "service": 2.6,
-    "track": 2.2,
-    "pedestrian": 3.0,
-    "footway": 1.8,
-    "path": 1.6,
-    "cycleway": 1.8,
-    "steps": 1.8,
-    "bridleway": 1.8,
+    "primary": 7.2,
+    "primary_link": 5.4,
+    "secondary": 6.2,
+    "secondary_link": 4.8,
+    "tertiary": 5.6,
+    "tertiary_link": 4.4,
+    "residential": 5.0,
+    "unclassified": 4.8,
+    "living_street": 4.2,
+    "service": 4.0,
+    "track": 2.8,
+    "pedestrian": 4.2,
+    "footway": 2.4,
+    "path": 2.2,
+    "cycleway": 2.4,
+    "steps": 2.4,
+    "bridleway": 2.4,
 }
 
 
