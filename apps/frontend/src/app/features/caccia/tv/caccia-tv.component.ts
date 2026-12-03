@@ -254,6 +254,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       this.secondi.set(Number(state.secondsLeft) || 0);
       this.giocatori.set(state.players as CacciaPlayerState[]);
       this.trovati.set(state.found as CacciaFound[]);
+      // Un tesoro che arriva già dentro lo snapshot non passa dall'evento: con
+      // un WebSocket lento la classifica del server resterebbe indietro per
+      // sempre. Il salvataggio è un'istantanea, quindi si fa anche da qui.
+      this.salvaTesoriDelloSnapshot(state.found as CacciaFound[]);
       // Lo snapshot arriva di continuo: la cronaca si semina una volta sola,
       // altrimenti ogni aggiornamento cancellerebbe fasi, X ed eventi live.
       if (!this.cronacaInizializzata) {
@@ -334,6 +338,16 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       image.src = mapImageUrl(map, CACCIA_BASE);
       image.addEventListener('load', () => { this.image = image; });
     }).catch((error) => this.errore.set(`Mappa non disponibile: ${messaggio(error)}`));
+  }
+
+  /** Classifica lato server anche per i tesori visti solo nello snapshot. */
+  private salvaTesoriDelloSnapshot(found: CacciaFound[]): void {
+    for (const tesoro of found) {
+      const id = Number(tesoro.id);
+      if (!Number.isFinite(id) || this.scoreSalvati.has(id)) continue;
+      this.scoreSalvati.add(id);
+      this.salvaClassifica(id);
+    }
   }
 
   private tesoro(event: any): void {

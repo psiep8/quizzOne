@@ -205,6 +205,51 @@ describe('CacciaTvComponent — stato pubblico', () => {
     expect(component.rimasti()).toBe(1);
   });
 
+  it('salva la classifica anche per un tesoro visto solo nello snapshot', () => {
+    // C-4 sotto carico: il tesoro arriva prima che lo snapshot sia applicato,
+    // quindi l'evento non passa più dal ramo `tesoro()` e la classifica del
+    // server restava a zero. Lo snapshot deve salvare gli id non ancora salvati,
+    // una volta sola.
+    let salvataggi = 0;
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [CacciaTvComponent],
+      providers: [
+        {
+          provide: CacciaApiService,
+          useValue: {
+            saveScoreboard: () => ({
+              subscribe: (observer: any) => {
+                salvataggi += 1;
+                observer.next({ saved: 1, gameId: 1 });
+              },
+            }),
+          },
+        },
+        { provide: CacciaAudioCues, useValue: { handle: vi.fn() } },
+        { provide: ReliabilityService, useValue: {} },
+        { provide: WebSocketService, useValue: { connectedAt$: EMPTY, cacciaPublic$: EMPTY } },
+      ],
+    });
+    const component = TestBed.createComponent(CacciaTvComponent).componentInstance;
+    const snapshot = {
+      gameId: 1,
+      phase: 'PLAY',
+      secondsLeft: 120,
+      map: {},
+      players: [{ name: 'Anna', points: 200, treasures: 1 }],
+      found: [{ id: 5, name: 'Anna', x: 1, y: 1, value: 200, foundAt: 1 }],
+      remaining: 2,
+    };
+
+    component.applica({ ...snapshot });
+    expect(salvataggi).toBe(1);
+
+    // Lo stesso snapshot che si ripete (riconnessione) non risalva due volte.
+    component.applica({ ...snapshot });
+    expect(salvataggi).toBe(1);
+  });
+
   it('ritenta il salvataggio della classifica quando la richiesta cade', () => {
     // C-4 sotto carico: un solo POST perso lasciava i punti del tesoro fuori dal
     // tabellone del server. Il salvataggio deve riprovare da solo.

@@ -45,6 +45,15 @@ dettaglio nel registro `docs/fix/REGISTRO-V9.md`.
   nastro e tace in pausa (T-6) e il selfie che va dal telefono a SELFIE TIME e al
   poster, con la ✕ della regia (N-52). La ✕ prendeva un 401 — la cancellazione è
   una rotta di regia e il servizio non mandava il token — e ora lo manda.
+- **Suite E2E, tre corse.** `e2e:full` gira tutta la suite tranne `@frame`
+  (parte solo con tutti gli shard verdi). Tre corse: 54/4/1, 57/1/0 e 54/4/1
+  (passati/rossi/saltati). Corretti due richiami stantii — la mano vinta di B1
+  ora paga 500 punti e la Caccia accende PUNTI prima di AVVIA — e un difetto
+  vero: la TV salva la classifica solo sull'evento `TREASURE_FOUND`, così un
+  tesoro arrivato dentro lo snapshot lasciava i punti fuori dal server; ora
+  `applica()` salva gli id non ancora salvati. Restano rossi sotto carico
+  C-4 (da riverificare con una corsa piena), M-01 del Sette e Mezzo, N-07 della
+  Musica e B5/N-23 di Timeline.
 - **Restano aperti.** Selfie e poster (N-52), demo unica del Quiz (N-53),
   diploma stampabile (N-55), pulsante di diagnostica in regia (N-07b/N-42/N-43):
   non sono in questa versione. I tre difetti senza riproduzione restano

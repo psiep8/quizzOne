@@ -258,3 +258,20 @@ presentatore; stampa o PDF dal browser. La classifica arriva dal server
 
 **Come si prova a mano.** Regia → 🎓 DIPLOMI → STAMPA / SALVA PDF: un diploma
 per pagina, A4.
+## Suite E2E piena: tre corse e i richiami stantii [C-4 · B1 · B10]
+
+**Stato attuale.** `e2e:full` era documentata ma mai eseguita dopo l'ultimo giro
+di fix. Tre corse hanno dato 54/4/1, 57/1/0 e 54/4/1 (passati/rossi/saltati);
+la fase `@frame` parte solo con tutti gli shard verdi, quindi non è mai partita.
+
+**Cosa cambia.** `e2e/sette-mezzo.spec.ts` controlla il premio di B1 (mano vinta
+500 punti, naturale 1000) invece di pretendere «nessun punto»; `e2e/caccia-c4.spec.ts`
+accende PUNTI in regia prima di AVVIA (B10 parte spento) e aspetta 120 s la
+classifica del server. Il difetto vero era in TV: `salvaClassifica` partiva solo
+dal case `TREASURE_FOUND`, così un tesoro già dentro lo snapshot non arrivava mai
+al server; ora `applica()` salva gli id di `state.found` non ancora salvati, con
+la stessa guardia `scoreSalvati` (test in `caccia-tv.component.spec.ts`).
+
+**Come si prova a mano.** `npm run e2e:full`; da soli
+`npx playwright test e2e/caccia-c4.spec.ts --workers=1`. Restano rossi sotto
+carico M-01 del Sette e Mezzo, N-07 della Musica e B5/N-23 di Timeline.
