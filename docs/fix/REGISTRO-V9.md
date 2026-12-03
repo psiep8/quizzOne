@@ -157,3 +157,18 @@ esegue `check:temi`, che verifica tutti i token e il contrasto carta/inchiostro
 TV e telefono: il fondo è una sfumatura appena percettibile, testo e card restano
 pieni. Build frontend e `audit:design` senza nuove violazioni (restano solo gli
 avvisi storici su radius e bounce).
+## Karaoke: testi con un comando e controllo che avvisa [N-09 · B3]
+
+**Stato attuale.** `npm run check:karaoke` usciva 1 quando mancavano clip o testi,
+quindi il controllo era rosso in ogni corsa; i testi si generano già con
+`node scripts/bonus/scarica-testi.mjs` (LRCLIB), la demo `?karaoke-demo=1` esiste
+e il bonus non parte senza testi.
+
+**Cosa cambia.** Il controllo ha due modalità: senza argomenti **avvisa** (elenca
+cosa manca e ricorda il comando che genera i testi, uscita 0), con `--require`
+**fallisce** con uscita 1: è la modalità della serata, quando un buco nei media
+non deve arrivare in TV. La documentazione del bonus dice quale usare quando.
+
+**Come si prova a mano.** `npm run check:karaoke` → elenco e uscita 0;
+`npm run check:karaoke -- --require` → uscita 1 (oggi mancano clip e testi);
+`node scripts/bonus/scarica-testi.mjs --check` → controllo senza scrivere.

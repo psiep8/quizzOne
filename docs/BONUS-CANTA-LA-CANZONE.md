@@ -54,6 +54,11 @@ node scripts/bonus/scarica-testi.mjs           # scrive lyrics-bonus-it.json (lo
 Controlli bloccanti dello script: almeno 4 righe prima dello stop, almeno 2
 righe da cantare dopo, stop a fine riga fra 5 e 25 secondi, tempi crescenti.
 
+`npm run check:karaoke` in prova **avvisa e basta** (elenca clip e testi mancanti,
+uscita 0): la serata salta il bonus Karaoke invece di partire rotta. In serata si
+lancia `npm run check:karaoke -- --require`: con un buco nei media il comando
+esce 1 e ferma tutto prima del pubblico.
+
 ## Candidati (8) — scelta finale a chi conduce
 
 Tutte le clip sono già nella banca locale (`/media/music/...`). «Testo» dice se

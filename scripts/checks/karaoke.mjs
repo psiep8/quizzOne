@@ -78,10 +78,19 @@ if (playable.length < MIN_MANCHE) {
   problems.push(`solo ${playable.length} canzoni hanno testi completi (servono ${MIN_MANCHE})`);
 }
 
+const richiesto = process.argv.includes('--require');
 if (problems.length) {
-  console.error('Karaoke NON pronto:');
+  // N-09: in prova l'avviso basta (il bonus si salta da solo); in serata il
+  // comando si lancia con `--require` e un buco nei media ferma tutto prima.
+  const etichetta = richiesto ? 'Karaoke NON pronto' : 'Karaoke da completare';
+  console.error(`${etichetta}:`);
   for (const problem of problems) console.error(` - ${problem}`);
-  process.exit(1);
+  if (richiesto) process.exit(1);
+  console.error(
+    `La serata salta il bonus Karaoke finché i testi non ci sono: ` +
+      `genera con \`npm run karaoke:testi\` dopo aver scritto i file sorgente.`,
+  );
+  process.exit(0);
 }
 
 console.log(`Karaoke OK: ${songs.length} brani in banca, ${playable.length} con testi completi, almeno ${MIN_MANCHE} manche.`);
