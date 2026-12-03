@@ -280,6 +280,11 @@ Il full usa `scripts/e2e/parallelo.mjs` in due fasi. Prima una **fase
 tranquilla**, un processo per volta: i test che misurano tempi veri o l'ingresso
 di una foto (N-10 ingressi, N-10 cornice, Azzardo, Riepilogo) con altri shard
 accanto falliscono — la foto del round non arriva, il clock della scena scivola.
+Nella stessa fase stanno le prove che sotto carico sforavano l'attesa: N-07 della
+Musica (cinque manche di fila), M-01/M-02 del Sette e Mezzo (tavolo rifrescato a
+metà mano), B5/N-23 a 4 squadre (la serata intera più corta) e il `@smoke` di
+T-5, che ha bisogno del pin del tema. Isolarle costa qualche minuto di fila e
+risparmia attese allungate per tutti gli altri giorni.
 Poi cinque shard (meno se la RAM è poca), ciascuno con `E2E_FRONTEND_PORT`,
 `E2E_BACKEND_PORT`, H2 in memoria e `--output` propri, bilanciati sulla **durata
 misurata** e non sul numero di test. La corsa stampa il piano prima di partire.
@@ -309,6 +314,21 @@ punteggi e prove. `GET /health` riporta `timeScale`, e i test `@frame` lo
 leggono prima di misurare, perché `framesOver50 === 0` vale solo a tempo reale.
 Anche i test che misurano una durata (la barra da 15 secondi del Quiz, la prova
 a venti telefoni veri) non accendono il flag.
+
+### Tema della Musica fissato nei test (`PUBGAME_MUSIC_THEME`)
+
+Il tema della Musica lo sceglie il server a caso tra quelli non ancora usati
+nella partita, quindi «Colonne sonore» esce una volta su dieci. Il backend legge
+`PUBGAME_MUSIC_THEME` (binding di `pubgame.music.theme`): quando è valorizzato
+mette quel tema in testa al sacchetto, senza cambiare la regola dei brani nuovi.
+È **spento di default**; con il profilo `prod` un tema fissato ferma l'avvio, e
+`MusicThemePinTest` lo dimostra. Lo usa il solo `e2e/musica-colonne-sonore.spec.ts`:
+`parallelo.mjs` passa la variabile al backend di quel processo, mentre senza la
+variabile la prova si salta con un messaggio esplicito.
+
+```bash
+PUBGAME_MUSIC_THEME="Colonne sonore" npx playwright test e2e/musica-colonne-sonore.spec.ts --workers=1
+```
 
 ### Prima/dopo (misura del 3 dicembre)
 

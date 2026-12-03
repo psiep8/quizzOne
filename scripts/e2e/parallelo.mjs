@@ -65,6 +65,7 @@ const WEIGHTS_MINUTES = {
   'tv-telefoni.spec.ts': 2.6,
   'musica-5-manche.spec.ts': 2.3,
   'caccia-c4.spec.ts': 2,
+  'musica-colonne-sonore.spec.ts': 2,
   'azzardo-refresh.spec.ts': 1.3,
   'sette-mezzo-refresh.spec.ts': 1,
   'riepilogo.spec.ts': 0.8,
@@ -72,9 +73,19 @@ const WEIGHTS_MINUTES = {
 };
 
 /**
- * I due test che misurano l'ingresso di una foto e i frame del giro completo:
- * con altri shard accanto la foto del round può non arrivare e la misura non
- * vale più. Girano da soli, uno dietro l'altro.
+ * Unità che con altri shard accanto non valgono: misurano un tempo, aspettano
+ * un ingresso o un reveal, oppure giocano una serata intera. Girano una per
+ * volta nella fase tranquilla, prima degli shard, invece di allungare le attese
+ * di tutti i giorni.
+ *
+ * - N-10 ingressi/photo/frame: la foto del round può non arrivare.
+ * - N-07 Musica: cinque manche di fila; sotto carico il reveal della TV slitta.
+ * - M-01 Sette e Mezzo: tavolo vero rifrescato a metà mano; sotto carico la
+ *   TV non ridisegna il banco entro l'attesa.
+ * - B5/N-23 a 4 squadre: la serata intera più corta, quella che sotto carico
+ *   sfora il limite del test.
+ * - T-5 Colonne sonore: ha bisogno del pin del tema (env per il solo processo),
+ *   quindi non può stare in uno shard con gli altri.
  *
  * Gli altri test N-10 (Cavallo, badge, card, rullo) misurano solo layout shift e
  * sono passati anche sotto carico: restano negli shard.
@@ -101,10 +112,45 @@ const QUIET_UNITS = [
     minutes: 1.5,
     quiet: true,
   },
+  {
+    file: 'e2e/musica-5-manche.spec.ts',
+    grep: 'N-07: la Musica chiude',
+    minutes: 2.3,
+    quiet: true,
+    // Il file ha solo questa prova: non resta un'unità da mandare negli shard.
+    all: true,
+  },
+  {
+    file: 'e2e/sette-mezzo.spec.ts',
+    grep: 'M-01/M-02: totale a parole',
+    minutes: 3.5,
+    quiet: true,
+    all: true,
+  },
+  {
+    file: 'e2e/timeline-b5-n23.spec.ts',
+    grep: '4 squadre: 4/6/8 carte',
+    minutes: 3,
+    quiet: true,
+  },
+  {
+    file: 'e2e/musica-colonne-sonore.spec.ts',
+    grep: 'T-5: la TV chiede',
+    minutes: 2,
+    quiet: true,
+    all: true,
+    // Tema fissato per il solo backend di questo processo.
+    env: { PUBGAME_MUSIC_THEME: 'Colonne sonore' },
+  },
 ];
 
-/** I test esclusi dal resto di ingressi, perché girano nella fase tranquilla. */
-const QUIET_GREP = QUIET_UNITS.map((unit) => unit.grep).join('|');
+/** Unità tranquille raggruppate per file: il resto del file va negli shard. */
+const quietByFile = new Map();
+for (const unit of QUIET_UNITS) {
+  const list = quietByFile.get(unit.file) ?? [];
+  list.push(unit);
+  quietByFile.set(unit.file, list);
+}
 
 /**
  * Test che misurano il tempo vero o l'ingresso di una foto: con altri shard
@@ -128,22 +174,26 @@ for (const file of specFiles) {
   // costerebbe minuti di Chromium, e la copertura a 20 squadre la danno i tre
   // telefoni veri più i client WebSocket di Timeline, M-03 e T-3.
   if (file.endsWith('venti-telefoni.spec.ts')) continue;
-  if (file.endsWith('ingressi.spec.ts')) {
-    units.push(...QUIET_UNITS);
-    const quietMinutes = QUIET_UNITS.reduce((sum, unit) => sum + unit.minutes, 0);
+  const quiet = quietByFile.get(file) ?? [];
+  if (!quiet.length) {
     units.push({
       file,
-      // Il resto di ingressi esclude i test della fase tranquilla e i @frame,
-      // che girano dopo gli shard sul build di produzione.
-      grepInvert: `${QUIET_GREP}|${frameArg}`,
-      minutes: Math.max(0.5, weightOf(file) - quietMinutes),
+      minutes: weightOf(file),
+      quiet: QUIET_SPECS.has(file.replace(/^e2e[\\/]/, '')),
     });
     continue;
   }
+  units.push(...quiet);
+  // File con la sola prova tranquilla: nessun resto da mandare agli shard
+  // (un `--grep-invert` che non lascia test fa fallire il processo).
+  if (quiet.some((unit) => unit.all)) continue;
+  const quietMinutes = quiet.reduce((sum, unit) => sum + unit.minutes, 0);
   units.push({
     file,
-    minutes: weightOf(file),
-    quiet: QUIET_SPECS.has(file.replace(/^e2e[\\/]/, '')),
+    // Il resto del file esclude le prove tranquille e i @frame, che girano
+    // dopo gli shard sul build di produzione.
+    grepInvert: [...quiet.map((unit) => unit.grep), frameArg].join('|'),
+    minutes: Math.max(0.5, weightOf(file) - quietMinutes),
   });
 }
 
@@ -246,6 +296,9 @@ function launch(group) {
   const label = `shard-${index + 1}`;
   ports.push([frontend, backend]);
   cleanupPorts([frontend, backend], { label: 'E2E' });
+  // Un'unità può chiedere variabili sue (il pin del tema T-5): valgono per il
+  // solo backend di questo processo.
+  const extraEnv = Object.assign({}, ...group.units.map((unit) => unit.env ?? {}));
   return run(
     [
       ...argsFor(group),
@@ -260,6 +313,7 @@ function launch(group) {
       E2E_BACKEND_PORT: String(backend),
       E2E_DB_NAME: `pubgame-e2e-${backend}`,
       E2E_OUTPUT_DIR: `test-results/${label}`,
+      ...extraEnv,
     },
     label,
   );

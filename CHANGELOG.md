@@ -54,6 +54,13 @@ dettaglio nel registro `docs/fix/REGISTRO-V9.md`.
   `applica()` salva gli id non ancora salvati. Restano rossi sotto carico
   C-4 (da riverificare con una corsa piena), M-01 del Sette e Mezzo, N-07 della
   Musica e B5/N-23 di Timeline.
+- **Musica, tema fissato per i test (T-5).** `PUBGAME_MUSIC_THEME` mette in testa
+  al sacchetto il tema chiesto dai soli test E2E (vuoto di default, rifiutato in
+  produzione); il nuovo `@smoke` gioca un round «Colonne sonore», controlla che la
+  TV chieda l'opera e la sveli in grande, e che il telefono non la riceva mai.
+- **Suite piena verde.** `e2e:full` chiude 60/60 con `@frame` 2/2: N-07, M-01/M-02,
+  B5/N-23 a 4 squadre e T-5 stanno nella fase tranquilla di `parallelo.mjs`,
+  isolati invece di allungare le attese a tutti.
 - **Restano aperti.** Selfie e poster (N-52), demo unica del Quiz (N-53),
   diploma stampabile (N-55), pulsante di diagnostica in regia (N-07b/N-42/N-43):
   non sono in questa versione. I tre difetti senza riproduzione restano

@@ -275,3 +275,25 @@ la stessa guardia `scoreSalvati` (test in `caccia-tv.component.spec.ts`).
 **Come si prova a mano.** `npm run e2e:full`; da soli
 `npx playwright test e2e/caccia-c4.spec.ts --workers=1`. Restano rossi sotto
 carico M-01 del Sette e Mezzo, N-07 della Musica e B5/N-23 di Timeline.
+## T-5 — round «Colonne sonore» e prove da carico isolate [T-5 · N-07 · M-01 · B5/N-23]
+
+**Stato attuale.** Il tema della Musica lo sceglie il server a caso, quindi il
+`@smoke` di T-5 avrebbe avuto un round su «Colonne sonore» una volta su dieci.
+N-07 (Musica), M-01/M-02 (Sette e Mezzo) e B5/N-23 a 4 squadre erano verdi da
+soli ma rossi nelle corse piene: sotto carico il reveal della TV slitta, il
+tavolo rifrescato non ridisegna il banco e la serata più corta sfora il limite.
+
+**Cosa cambia.** `MusicThemePin` legge `PUBGAME_MUSIC_THEME` (binding
+`pubgame.music.theme`): vuoto di default, in produzione un tema fissato ferma
+l'avvio (`MusicThemePinTest`). Con il pin attivo `MusicRoundService` mette quel
+tema in testa al sacchetto, senza cambiare la regola dei brani nuovi. Il nuovo
+`e2e/musica-colonne-sonore.spec.ts` chiede l'opera (`.song-title`), controlla il
+reveal (`.reveal-work` grande, `.reveal-stamp` DAL FILM/DALLA SERIE/DAL CARTONE,
+`.reveal-title-small` sotto) e verifica che il telefono non contenga mai l'opera,
+né durante la manche né dopo. `parallelo.mjs` ora isola nella fase tranquilla
+qualsiasi unità dichiarata, non solo ingressi: N-07, M-01/M-02, B5/N-23 a 4
+squadre e il T-5 (con il pin nel solo backend di quel processo).
+
+**Come si prova a mano.** `PUBGAME_MUSIC_THEME="Colonne sonore" npx playwright
+test e2e/musica-colonne-sonore.spec.ts --workers=1`: la TV chiede «Da quale
+film, serie o cartone?» e svela l'opera; il telefono mostra solo il brano.
