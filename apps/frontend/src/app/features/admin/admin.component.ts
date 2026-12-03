@@ -637,7 +637,8 @@ export class Admin implements OnInit, OnDestroy {
 
   /** Pagina selfie per i telefoni (stesso link sul QR della regia). */
   selfieLink(): string {
-    return `/selfie?gioco=${this.activeGameId()}`;
+    // `quad=1` lascia aprire la pagina anche dal PC della regia; sul telefono è ininfluente.
+    return `/selfie?gioco=${this.activeGameId()}&quad=1`;
   }
 
   posterLink(): string {
