@@ -106,41 +106,16 @@ async function bootstrapToken(browser: Browser): Promise<string> {
 }
 
 /**
- * Chiude il round aperto con la stessa strada della scadenza (quella che usa
- * anche T-3) e aspetta che la TV sia davvero senza scena.
+ * Porta la TV sul round indicato della scaletta, con un restore solo.
  *
- * `restoreRound` su un round ancora vivo viene sovrascritto dai suoi timer: la
- * Timeline appena ripristinata sparisce e la TV passa al gioco dopo della
- * scaletta (QUIZ), dove `openTimeline` preme AVANTI per due minuti senza
- * tornare più indietro. Chiudere prima, e aspettare la scena vuota, toglie di
- * mezzo quegli avvisi; `currentMode().stop()` non va bene, perché ferma il
- * mode senza far avanzare il round manager e il restore resta senza round.
+ * Provato a chiudere prima il round aperto: `currentMode().stop()` ferma il
+ * mode senza far avanzare il manager e il restore resta senza round (tutte le
+ * dimensioni rosse con «nessuna scena»); `currentMode().onTimeout()` non chiude
+ * la Timeline in coda all'apertura di un atto, e la TV resta sulla Timeline
+ * vecchia (poll «la TV non ha chiuso il round aperto»). Il restore singolo è
+ * l'unica variante che regge, e resta quella.
  */
-async function closeOpenRound(tv: Page): Promise<void> {
-  // Solo una Timeline ancora aperta può sovrascrivere il restore: la lobby e
-  // le altre scene hanno un mode che non si chiude con la scadenza, e toccarlo
-  // lascerebbe la TV senza round da ripristinare (atto 2 falliva li').
-  const open = await sceneType(tv);
-  if (open !== 'TIMELINE') return;
-  await tv.evaluate(() => {
-    const component: any = (window as any).ng?.getComponent(
-      document.querySelector('app-game-component'),
-    );
-    try {
-      component?.currentMode?.()?.onTimeout?.();
-    } catch {
-      // mode senza scadenza: si prosegue, il restore sotto è comunque uno solo
-    }
-  });
-  await expect.poll(() => sceneType(tv), {
-    timeout: 10_000,
-    message: 'la TV non ha chiuso il round aperto',
-  }).toBeNull();
-}
-
-/** Porta la TV sul round indicato della scaletta, dopo aver chiuso quello aperto. */
 async function seekRound(tv: Page, round: number): Promise<void> {
-  await closeOpenRound(tv);
   await tv.evaluate((index) => {
     const component: any = (window as any).ng?.getComponent(
       document.querySelector('app-game-component'),

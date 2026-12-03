@@ -252,6 +252,10 @@ export class QuizMode extends GameModeBase {
     const tick = () => {
       if (this.isPaused()) return;
 
+      // La scadenza arriva dal server: finché non c'è (manche appena aperta,
+      // o scena ricostruita) la barra resta piena invece di mostrare zero,
+      // che sembra una manche già scaduta.
+      if (this.mancheDeadlineAt <= 0) return;
       const leftMs = Math.max(0, this.mancheDeadlineAt - this.serverNow());
       // La scadenza arriva dal server: se l'orologio della TV è qualche
       // millisecondo indietro, il tempo che resta supera la manche e la barra

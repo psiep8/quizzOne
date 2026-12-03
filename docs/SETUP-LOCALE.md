@@ -307,8 +307,8 @@ con il profilo `prod` un valore diverso da 1 ferma l'avvio, e il test JUnit
 `E2ETimeScaleTest` lo dimostra: in sala un backend accelerato falserebbe tempi,
 punteggi e prove. `GET /health` riporta `timeScale`, e i test `@frame` lo
 leggono prima di misurare, perché `framesOver50 === 0` vale solo a tempo reale.
-Anche i test che misurano una durata (la barra da 15 secondi del Quiz, le prove
-a 20 telefoni veri) non accendono il flag.
+Anche i test che misurano una durata (la barra da 15 secondi del Quiz, la prova
+a venti telefoni veri) non accendono il flag.
 
 ### Prima/dopo (misura del 3 dicembre)
 
@@ -316,19 +316,25 @@ a 20 telefoni veri) non accendono il flag.
 |---|---:|---:|
 | `@frame` sul build statico | — | 1m24 → **1m30, 2/2 verdi** |
 | Smoke (5 test, 2 worker) | — | >5 min, N-06 rosso sotto carico; da solo verde |
-| Suite piena (3 shard) | ~50 min, fermata a 25 | **verde: 58 test, 32m43s** (5 shard) |
-| Test più lenti (baseline) | N-10 5m38s, timer 1m51s, Azzardo 1m14s | N-10 5m30s, Timeline 22m4s sotto 5 shard |
+| Suite piena (3 shard) | ~50 min, fermata a 25 | **27m26s** (5 shard, 1 rosso da carico) |
+| Taglio 20 telefoni veri | Timeline 10m1s, T-3 4m2s, liste 4m4s | **27m26s → 30m59s** con il taglio |
+| Test più lenti (baseline) | N-10 5m38s, timer 1m51s, Azzardo 1m14s | N-10 5m30s, Timeline 9m, shard più lento 21m3s |
 
-**Il target di 20 minuti non è raggiunto.** La corsa del 3/12 chiude i 58 test
-in 32m43s (exit 0): 8m48s di fase tranquilla, 22m4s sullo shard più lento e
-1m30s di frame. Il conto dice perché: i test valgono circa 58 minuti di lavoro
-in fila, e sulla macchina da 12 CPU ogni shard in più li allunga (5 shard:
-17 test in 17m, 7 test in 22m4s, cioè circa 1,7× la stima). Con tre shard la
-corsa scende a ~27-30 minuti ma i quattro test della fase tranquilla tornano a
-fallire, e i rossi non sono accettabili. Per stare sotto i 20 servono meno
-minuti di lavoro, non più processi: il candidato è la matrice a 20 telefoni
-veri (Timeline, M-03, T-3), che l'accordo già prevede con 3 telefoni e client
-WebSocket, lasciando una sola prova a 20 telefoni veri nello smoke notturno.
+**Il target di 20 minuti non è raggiunto, e il taglio dei 20 telefoni non basta.**
+A 14 e 20 squadre Timeline, M-03 e T-3 usano tre telefoni veri più i client
+WebSocket (la prova a venti telefoni veri resta una sola, in
+`venti-telefoni.spec.ts`, `@smoke`, misurata 39 s), e la suite scende da 32m43s
+a **27m26s**. Ma il muro resta: la fase tranquilla costa **9m28s** (azzardo 1m42s,
+N-10 ingressi 5m30s, cornice 50s, rullo 50s, riepilogo 30s), gli shard da 14m6s
+a 21m3s. Il lavoro in fila è ~50 minuti, e sulla macchina da 12 CPU ogni shard in
+più allunga i test di 1,5-1,7×: con cinque shard il minimo misurato è 27m26s,
+con meno shard il totale sale. Le corse con il taglio hanno chiuso con **un
+rosso solo, ma diverso ogni volta** (barra Quiz a 0, Sette e Mezzo dopo il
+refresh: 1 carta visibile su 2), sempre test lunghi guidati da animazioni o
+tempi veri che qui non stanno sotto carico. Per stare sotto i 20 serve meno
+lavoro ancora: i candidati sono Quiz (6m in un test solo, cinque dimensioni) e
+le matrici con telefoni veri a 10/8, oppure rinunciare a una parte delle
+asserzioni real-time, che il vincolo esclude.
 
 | # | Test (baseline) | Durata |
 |---:|---|---:|
