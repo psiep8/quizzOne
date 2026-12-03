@@ -1,4 +1,5 @@
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
+import { openFakePlayers } from './fake-players';
 import { BACKEND_PORT } from './ports';
 import { finishSpeedRush } from './t3-speed-solver';
 
@@ -7,6 +8,12 @@ import { finishSpeedRush } from './t3-speed-solver';
  * telefoni. Speed Rush si chiude rispondendo davvero alle microprove; Arena
  * elimina una sola squadra dal mode TV, che passa dallo stesso callback e
  * dallo stesso checkpoint usati dall'inattività.
+ *
+ * A 20 telefoni i Chromium veri sono tre: le altre squadre entrano dallo stesso
+ * canale STOMP che userebbe il telefono e contano nei totali del server («20°
+ * su 20», «su 20», punti), quindi le asserzioni restano quelle di una sala da
+ * venti. La prova a venti telefoni veri è una sola, in
+ * `venti-telefoni.spec.ts` (@smoke).
  */
 
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
@@ -160,19 +167,31 @@ for (const phoneCount of [4, 8, 20]) {
     const contexts: BrowserContext[] = [];
     const newPage = async (mobile = false): Promise<Page> => {
       const context = await browser.newContext(mobile ? { ...devices['iPhone 14'] } : {});
-      contexts.push(context);
-      return context.newPage();
-    };
+              contexts.push(context);
+        return context.newPage();
+      };
 
-    try {
-      const tv = await newPage();
+      let fakePlayers: { close: () => void } | null = null;
+
+      try {
+        const tv = await newPage();
       await openTv(tv, gameId);
 
       const phones: Page[] = [];
-      for (let index = 0; index < phoneCount; index += 1) {
+      // A venti squadre la UI del telefono è già coperta da tre esemplari: il
+      // resto entra dal canale STOMP e conta nei totali calcolati dal server.
+      const realPhones = phoneCount >= 20 ? 3 : phoneCount;
+      const names = Array.from(
+        { length: phoneCount },
+        (_, index) => `T3-${phoneCount}-${index + 1}`,
+      );
+      for (let index = 0; index < realPhones; index += 1) {
         const phone = await newPage(true);
-        await joinPhone(phone, gameId, `T3-${phoneCount}-${index + 1}`);
+        await joinPhone(phone, gameId, names[index]);
         phones.push(phone);
+      }
+      if (realPhones < names.length) {
+        fakePlayers = await openFakePlayers(gameId, names.slice(realPhones));
       }
       const target = phones[0];
       await tv.waitForTimeout(1_500);
@@ -225,6 +244,7 @@ for (const phoneCount of [4, 8, 20]) {
       await target.reload();
       await assertSpeedCard(target, { total: phoneCount, points: '+800 PUNTI' });
     } finally {
+      fakePlayers?.close();
       await Promise.all(contexts.map((context) => context.close().catch(() => undefined)));
     }
   });

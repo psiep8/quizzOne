@@ -56,10 +56,10 @@ const playwrightCli = resolve(
 /** Minuti per spec misurati con tre shard (tabella di docs/SETUP-LOCALE.md). */
 const WEIGHTS_MINUTES = {
   'ingressi.spec.ts': 14.6,
-  'timeline-b5-n23.spec.ts': 10.1,
+  'timeline-b5-n23.spec.ts': 5.5,
   'quiz-quattro-manche.spec.ts': 6.5,
   'liste-squadre.spec.ts': 4.4,
-  't3-speed-arena.spec.ts': 4.2,
+  't3-speed-arena.spec.ts': 2.5,
   'classifica-film.spec.ts': 3.7,
   'sette-mezzo.spec.ts': 3.5,
   'tv-telefoni.spec.ts': 2.6,
@@ -92,6 +92,15 @@ const QUIET_UNITS = [
     minutes: 2,
     quiet: true,
   },
+  {
+    // Misura il layout del rullo (nomi diversi in 5,5 s) con la CPU rallentata
+    // di proposito: con altri shard accanto il nastro avanza di meno e la
+    // misura non vale più.
+    file: 'e2e/ingressi.spec.ts',
+    grep: 'N-10: rullo categorie',
+    minutes: 1.5,
+    quiet: true,
+  },
 ];
 
 /** I test esclusi dal resto di ingressi, perché girano nella fase tranquilla. */
@@ -115,6 +124,10 @@ const specFiles = readdirSync(resolve(rootDir, 'e2e'))
 
 const units = [];
 for (const file of specFiles) {
+  // La prova a venti telefoni veri vive nello smoke: nella corsa piena
+  // costerebbe minuti di Chromium, e la copertura a 20 squadre la danno i tre
+  // telefoni veri più i client WebSocket di Timeline, M-03 e T-3.
+  if (file.endsWith('venti-telefoni.spec.ts')) continue;
   if (file.endsWith('ingressi.spec.ts')) {
     units.push(...QUIET_UNITS);
     const quietMinutes = QUIET_UNITS.reduce((sum, unit) => sum + unit.minutes, 0);

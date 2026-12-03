@@ -48,6 +48,18 @@ describe('QuizMode', () => {
     expect(questions.reduce((sum, row) => sum + row.maxPoints, 0)).toBe(1000);
   });
 
+  it('la barra non supera i 15 secondi della manche se la scadenza del server è in avanti', () => {
+    const { mode } = setup(payload);
+
+    // La TV può avere l'orologio qualche millisecondo dietro il server: la
+    // scadenza sembra 15,4 s via e senza il tetto la barra mostrerebbe 16.
+    (mode as any).applyServerDeadline({ deadlineAt: Date.now() + 15_400 });
+    (mode as any).startClock();
+
+    expect((mode as any).timer()).toBeLessThanOrEqual(15);
+    mode.stop();
+  });
+
   it('non calcola punti in TV: il voto lo arbitra il server', () => {
     const { mode, received } = setup(payload);
 

@@ -148,7 +148,13 @@ async function answer(page: Page, task: any): Promise<void> {
  * test non la calcola e non la corregge.
  */
 export async function finishSpeedRush(page: Page): Promise<void> {
-  for (let step = 0; step < 45; step += 1) {
+  // Il budget è il tempo, non il numero di giri: fra una prova e la successiva
+  // il componente resta senza `task` per qualche frame, e contare quei giri
+  // come passi consumava i quarantacinque tentativi mentre la corsa era ancora
+  // in corso (sotto carico la corsa si chiudeva con «Speed Rush non chiusa»).
+  const deadline = Date.now() + 180_000;
+  let answered = 0;
+  while (Date.now() < deadline) {
     const state = await readState(page);
     if (!state) throw new Error('componente telefono non disponibile');
     if (state.outcome?.finished) return;
@@ -158,8 +164,9 @@ export async function finishSpeedRush(page: Page): Promise<void> {
     }
     const taskId = String(state.task.taskId ?? '');
     await answer(page, state.task);
+    answered += 1;
     await waitForTaskChange(page, taskId);
   }
   const state = await readState(page);
-  throw new Error(`Speed Rush non chiusa: ${JSON.stringify(state)}`);
+  throw new Error(`Speed Rush non chiusa dopo ${answered} risposte: ${JSON.stringify(state)}`);
 }

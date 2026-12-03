@@ -253,7 +253,10 @@ export class QuizMode extends GameModeBase {
       if (this.isPaused()) return;
 
       const leftMs = Math.max(0, this.mancheDeadlineAt - this.serverNow());
-      const seconds = Math.ceil(leftMs / 1000);
+      // La scadenza arriva dal server: se l'orologio della TV è qualche
+      // millisecondo indietro, il tempo che resta supera la manche e la barra
+      // mostrerebbe 16 secondi per una manche da 15. Il tetto è la manche.
+      const seconds = Math.min(this.timerDuration, Math.ceil(leftMs / 1000));
       if (seconds !== this.secondsLeft) {
         this.secondsLeft = seconds;
         this.timer.set(seconds);

@@ -1,4 +1,5 @@
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
+import { openFakePlayers } from './fake-players';
 import { BACKEND_PORT } from './ports';
 
 /**
@@ -8,7 +9,11 @@ import { BACKEND_PORT } from './ports';
  * all'atto 2, sei al 4, otto al 5. Per ogni dimensione di sala (4, 8, 10, 14 e
  * 20 squadre) si apre una partita nuova, entrano telefoni veri e si saltano i
  * round intermedi con la dock della TV. La prova guarda la scena vera: le carte
- * sul tabellone della TV e su ogni telefono, non solo il payload del server.
+ * sul tabellone della TV e su ogni telefono vero, non solo il payload del
+ * server. A 14 e 20 squadre i telefoni veri sono tre, come in M-03: il resto
+ * entra dallo stesso canale STOMP che userebbe il telefono, senza un Chromium
+ * per testa. La prova a venti telefoni veri è una sola, in
+ * `venti-telefoni.spec.ts` (@smoke).
  *
  * Il round della scaletta viene passato alla generazione del round: senza,
  * il backend dedurrebbe l'atto dall'indice dei round salvati, che qui resta a
@@ -100,8 +105,43 @@ async function bootstrapToken(browser: Browser): Promise<string> {
   return token;
 }
 
-function seekRound(tv: Page, round: number): Promise<void> {
-  return tv.evaluate((index) => {
+/**
+ * Chiude il round aperto con la stessa strada della scadenza (quella che usa
+ * anche T-3) e aspetta che la TV sia davvero senza scena.
+ *
+ * `restoreRound` su un round ancora vivo viene sovrascritto dai suoi timer: la
+ * Timeline appena ripristinata sparisce e la TV passa al gioco dopo della
+ * scaletta (QUIZ), dove `openTimeline` preme AVANTI per due minuti senza
+ * tornare più indietro. Chiudere prima, e aspettare la scena vuota, toglie di
+ * mezzo quegli avvisi; `currentMode().stop()` non va bene, perché ferma il
+ * mode senza far avanzare il round manager e il restore resta senza round.
+ */
+async function closeOpenRound(tv: Page): Promise<void> {
+  // Solo una Timeline ancora aperta può sovrascrivere il restore: la lobby e
+  // le altre scene hanno un mode che non si chiude con la scadenza, e toccarlo
+  // lascerebbe la TV senza round da ripristinare (atto 2 falliva li').
+  const open = await sceneType(tv);
+  if (open !== 'TIMELINE') return;
+  await tv.evaluate(() => {
+    const component: any = (window as any).ng?.getComponent(
+      document.querySelector('app-game-component'),
+    );
+    try {
+      component?.currentMode?.()?.onTimeout?.();
+    } catch {
+      // mode senza scadenza: si prosegue, il restore sotto è comunque uno solo
+    }
+  });
+  await expect.poll(() => sceneType(tv), {
+    timeout: 10_000,
+    message: 'la TV non ha chiuso il round aperto',
+  }).toBeNull();
+}
+
+/** Porta la TV sul round indicato della scaletta, dopo aver chiuso quello aperto. */
+async function seekRound(tv: Page, round: number): Promise<void> {
+  await closeOpenRound(tv);
+  await tv.evaluate((index) => {
     const component: any = (window as any).ng?.getComponent(
       document.querySelector('app-game-component'),
     );
@@ -163,6 +203,8 @@ async function ensureTvForeground(tv: Page): Promise<void> {
  * il passaggio all'atto successivo sembrerebbe già avvenuto.
  */
 async function openTimeline(tv: Page, expectedCards: number, label: string): Promise<void> {
+  // `restoreRound` lascia il round in coda: la scena diventa Timeline quando
+  // AVANTI la apre, quindi non si aspetta qui il tipo (sarebbe un blocco).
   const deadline = Date.now() + 120_000;
   let lastClick = 0;
   for (;;) {
@@ -226,6 +268,8 @@ test.describe('B5/N-23: Timeline negli atti 2/4/5', () => {
         return context.newPage();
       };
 
+      let fakePlayers: { close: () => void } | null = null;
+
       try {
         const tv = await open();
         await tv.setViewportSize(VIEWPORT);
@@ -236,20 +280,27 @@ test.describe('B5/N-23: Timeline negli atti 2/4/5', () => {
           (_, index) => `TL-${size}-${String(index + 1).padStart(2, '0')}`,
         );
         const phones: Page[] = [];
-        for (let start = 0; start < names.length; start += 5) {
-          const batch = names.slice(start, start + 5);
+        // A 14/20 squadre la UI del telefono è già coperta da tre esemplari:
+        // il resto entra dallo stesso canale STOMP senza un Chromium per testa.
+        const realPhones = size >= 14 ? 3 : size;
+        for (let start = 0; start < realPhones; start += 5) {
+          const batch = names.slice(start, Math.min(start + 5, realPhones));
           const joined = await Promise.all(batch.map(async (name) => {
             const phone = await open(true);
             await joinPhone(phone, gameId, name);
             return phone;
           }));
           phones.push(...joined);
-          console.log(`[TL${size}] telefoni ${phones.length}/${size}`);
+          console.log(`[TL${size}] telefoni ${phones.length}/${realPhones}`);
+        }
+        if (realPhones < names.length) {
+          fakePlayers = await openFakePlayers(gameId, names.slice(realPhones));
+          console.log(`[TL${size}] client WebSocket ${names.length - realPhones}/${size}`);
         }
 
         await expect.poll(
           () => tv.locator('.lobby-teams .lobby-team').count(),
-          { timeout: 120_000, message: `la lobby non mostra ${size} squadre vere` },
+          { timeout: 120_000, message: `la lobby non mostra ${size} squadre` },
         ).toBe(size);
         // L'entrata delle squadre muove la lobby: si misura dopo l'animazione,
         // non appena il conteggio è arrivato. La durata è il requisito visivo.
@@ -294,10 +345,11 @@ test.describe('B5/N-23: Timeline negli atti 2/4/5', () => {
           ).toBe(target.cards)));
 
           console.log(
-            `[TL${size}] atto ${target.act} (round ${target.round}): ${target.cards} carte su TV e ${phones.length} telefoni`,
+            `[TL${size}] atto ${target.act} (round ${target.round}): ${target.cards} carte su TV e ${phones.length} telefoni veri`,
           );
         }
       } finally {
+        fakePlayers?.close();
         await Promise.all(contexts.map((context) => context.close().catch(() => undefined)));
       }
     });
