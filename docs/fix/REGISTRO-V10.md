@@ -134,14 +134,15 @@ paga due volte. Test: `casino-bonus.component.spec.ts` (14).
 **M-8 — mappa della regia e caccia senza tavoli.** La mappa del bonus
 non è più `palata` nel codice: `CacciaRegiaService` (`core/services`) la
 salva quando la regia la sceglie nel pannello admin e la TV la legge da
-lì, con la prima mappa di `index.json` come ripiego; la scelta vive nel
-browser della regia e della TV (su due dispositivi diversi non passa:
-limite noto). Una Caccia con zero tavoli collegati non va più in scena: si
+lì, con la prima mappa di `index.json` come ripiego. La scelta è salvata
+sul server (`GET`/`POST /games/caccia/regia` su `StateBlobService`) e
+quindi vale anche se la TV è su un altro dispositivo; la copia nel browser
+resta solo per l'avvio senza rete. Una Caccia con zero tavoli collegati non va più in scena: si
 salta come il Karaoke senza testi (atto chiuso e ricordato, round che
-continua) sia all'avvio diretto sia nel flusso degli atti. Test:
-`caccia-regia.service.spec.ts` (3, con memoria al refresh) e
-`game.component.spec.ts` (173, con mappa dalla regia, zero tavoli e salto
-nel flusso). `ng test` 1145 pass, `check:docs` ok.
+continua) sia all'avvio diretto sia nel flusso degli atti. Test: `CacciaRegiaMapTest` (3, scelta salvata sul server e
+sopravvissuta a un riavvio), `caccia-regia.service.spec.ts` (5, con
+server, memoria e avvio senza rete) e `game.component.spec.ts` (173).
+`mvn test` 296 pass, `ng test` 1147 pass, `check:docs` ok.
 
 **Fonti dei brani nuovi — secondo giro.** Confermati con fonte: He's a
 Pirate 2003 (AllMusic, 22 luglio 2003), Married Life 2009 (sito di

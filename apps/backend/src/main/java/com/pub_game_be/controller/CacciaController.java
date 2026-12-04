@@ -38,6 +38,21 @@ public class CacciaController {
         this.scoreboard = scoreboard;
     }
 
+    /** Mappa scelta dalla regia: la legge la TV, anche su un altro dispositivo. */
+    @GetMapping("/caccia/regia")
+    public ResponseEntity<String> regia() {
+        return json(caccia.regia());
+    }
+
+    @PostMapping("/caccia/regia")
+    public ResponseEntity<String> regia(@RequestBody Map<String, Object> body) {
+        try {
+            return json(caccia.setRegia(readString(body.get("mapSlug"))));
+        } catch (IllegalArgumentException | IllegalStateException error) {
+            return error(error.getMessage());
+        }
+    }
+
     @PostMapping("/{gameId}/caccia/start")
     public ResponseEntity<String> start(@PathVariable("gameId") Long gameId,
             @RequestBody Map<String, Object> body) {

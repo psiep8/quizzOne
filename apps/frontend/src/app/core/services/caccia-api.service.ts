@@ -82,6 +82,17 @@ export class CacciaApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiUrl;
 
+  /** Mappa scelta dalla regia, letta dal server (vale anche per un'altra TV). */
+  regiaMap(): Observable<{ mapSlug: string }> {
+    return this.http.get<{ mapSlug: string }>(`${this.baseUrl}/games/caccia/regia`);
+  }
+
+  /** Salva la mappa scelta dalla regia, così la TV la legge dal server. */
+  saveRegiaMap(mapSlug: string): Observable<{ mapSlug: string }> {
+    return this.http.post<{ mapSlug: string }>(
+      `${this.baseUrl}/games/caccia/regia`, { mapSlug });
+  }
+
   start(gameId: number, body: {
     mapSlug: string;
     theme: string;

@@ -135,8 +135,11 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
-    // La scelta della regia sopravvive al refresh del pannello.
+    // La scelta della regia è quella salvata sul server, anche dopo un refresh.
     this.mappa.set(this.regia.mapSlug());
+    this.regia.load().subscribe((slug) => {
+      if (slug) this.mappa.set(slug);
+    });
     void this.caricaMappe();
     void this.aggiornaSquadre();
     this.timer = setInterval(() => void this.aggiornaSquadre(), 4000);
@@ -159,7 +162,8 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   /** La mappa scelta resta quella della TV anche dopo un refresh. */
   scegliMappa(slug: string): void {
     this.mappa.set(slug);
-    this.regia.choose(slug);
+    // La scelta della regia si salva sul server anche se è la stessa mappa.
+    this.regia.choose(slug, true);
   }
 
   async aggiornaSquadre(): Promise<void> {

@@ -773,6 +773,32 @@ public class CacciaService {
         return positions.stream().anyMatch(point -> distance(point[0], point[1], x, y) < 0.5);
     }
 
+    /** Blob della scelta della regia: vale per la serata, non per una partita. */
+    private static final String REGIA_BLOB = "caccia-regia";
+    /** La regia non ha una partita propria: la scelta vale per la serata. */
+    private static final long REGIA_GAME_ID = 0L;
+
+    /** Mappa scelta dalla regia; vuota finché non ne sceglie una. */
+    public JSONObject regia() {
+        String slug = stateBlobs.load(REGIA_GAME_ID, REGIA_BLOB)
+                .map(payload -> new JSONObject(payload).optString("mapSlug", ""))
+                .orElse("");
+        return new JSONObject().put("mapSlug", slug);
+    }
+
+    /** Salva la mappa scelta dalla regia: vale anche per la TV su un altro dispositivo. */
+    public JSONObject setRegia(String rawSlug) {
+        String slug = rawSlug == null ? "" : rawSlug.trim();
+        if (slug.isEmpty()) {
+            throw new IllegalArgumentException("Serve la mappa scelta dalla regia");
+        }
+        // Se la mappa non esiste il caricatore lancia: niente slug inventati.
+        CacciaMap map = maps.load(slug);
+        stateBlobs.save(REGIA_GAME_ID, REGIA_BLOB,
+                new JSONObject().put("mapSlug", map.slug()).toString());
+        return new JSONObject().put("mapSlug", map.slug());
+    }
+
     // ------------------------------------------------------------- persistenza
 
     private void persist(Round round) {

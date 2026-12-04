@@ -3372,7 +3372,9 @@ export class GameComponent implements OnInit, OnDestroy {
    * mai uno slug fissato nel codice. Senza mappe disponibili il bonus si salta.
    */
   private async cacciaMapSlug(): Promise<string> {
-    const chosen = this.cacciaRegia.mapSlug();
+    // La mappa è quella salvata sul server dalla regia: vale anche se la TV
+    // è un altro dispositivo. La copia locale serve solo se il server tace.
+    const chosen = await firstValueFrom(this.cacciaRegia.load());
     if (chosen) return chosen;
     try {
       const index = await loadCacciaIndex(CACCIA_BASE);
