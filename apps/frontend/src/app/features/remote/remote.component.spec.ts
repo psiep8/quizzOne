@@ -1117,6 +1117,52 @@ describe('RemoteComponent', () => {
     expect(ws.broadcasted.filter((entry) => entry.body.action === 'ULTIMA_SPIAGGIA_ACTION')).toHaveLength(1);
   });
 
+  it('un START_VOTING in ritardo non cancella il livello già scelto', async () => {
+    component.nickname.set('Anna');
+    component.tempNickname = 'Anna';
+    component.roundActive.set(true);
+    const state = {
+      phase: 'LEVEL',
+      occurrenceId: 'occ-1',
+      levels: [100, 200],
+      rows: [{ playerName: 'Anna', level: null, used: [] }],
+    };
+    (component as any).applyUltimaSpiaggiaState(state);
+
+    component.ultimaSpiaggiaPickLevel(200);
+    expect(component.ultimaSpiaggiaLevel()).toBe(200);
+
+    // La TV annuncia il via dopo aver pubblicato il primo stato della fase:
+    // il tocco è già arrivato al server e non deve sparire dal telefono.
+    component.onStartVoting('ULTIMA_SPIAGGIA', { round: 7 });
+    (component as any).applyUltimaSpiaggiaState({
+      ...state,
+      rows: [{ playerName: 'Anna', level: 200, used: [200] }],
+    });
+
+    expect(component.ultimaSpiaggiaLevel()).toBe(200);
+  });
+
+  it('una nuova occorrenza riazzera il livello scelto', async () => {
+    component.nickname.set('Anna');
+    component.tempNickname = 'Anna';
+    component.roundActive.set(true);
+    const state = {
+      phase: 'LEVEL',
+      occurrenceId: 'occ-1',
+      levels: [100, 200],
+      rows: [{ playerName: 'Anna', level: null, used: [] }],
+    };
+    (component as any).applyUltimaSpiaggiaState(state);
+    component.ultimaSpiaggiaPickLevel(200);
+    expect(component.ultimaSpiaggiaLevel()).toBe(200);
+
+    component.onStartVoting('ULTIMA_SPIAGGIA', { round: 8 });
+    (component as any).applyUltimaSpiaggiaState({ ...state, occurrenceId: 'occ-2' });
+
+    expect(component.ultimaSpiaggiaLevel()).toBeNull();
+  });
+
   it('resta sul pannello Ultima Spiaggia al reveal, per leggere la penalità', () => {
     component.nickname.set('Anna');
     component.tempNickname = 'Anna';

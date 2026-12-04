@@ -1952,9 +1952,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.questionType.set('BONUS_CAVALLO');
     } else if (type === 'ULTIMA_SPIAGGIA') {
       this.ultimaSpiaggiaState.set(null);
-      this.ultimaSpiaggiaLevel.set(null);
+      // Il livello scelto resta: appartiene all'occorrenza, e START_VOTING può
+      // arrivare dopo il primo stato LEVEL (la TV avvia la modalità e poi
+      // annuncia il via). Azzerarlo qui perdeva un tocco già registrato dal
+      // server e il telefono mostrava la scelta come «usata» ma non selezionata.
+      // A riazzerarlo per una nuova occorrenza pensa `applyUltimaSpiaggiaState`,
+      // che cambia chiave sull'occurrenceId.
       this.ultimaSpiaggiaChoice.set(null);
-      this.ultimaSpiaggiaKey = '';
     } else if (type === 'SPEED_RUSH') {
       this.startSpeedRush();
     } else if (type === 'TENNIS_BATTLE') {
