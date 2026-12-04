@@ -1,7 +1,7 @@
 /**
  * C — la Musica misurata, non raccontata.
  *
- * <p>La banca ha 277 brani e 10 temi (3 per epoca + 7 famiglie). Questo script
+ * <p>La banca ha i brani delle otto famiglie (3 per epoca + 8 famiglie). Questo script
  * risponde a tre domande che il registro non aveva:</p>
  * <ol>
  *   <li>quanti round completi (2 hit + 2 medi + 1 difficile, artisti distinti)
@@ -34,6 +34,7 @@ export const FAMILY_THEMES = [
   'Italiano',
   'Latino & tormentoni',
   'Pop',
+  'Pubblicità',
   'Rap & trap',
   'Rock',
 ];
@@ -120,13 +121,16 @@ function shuffle(list, random) {
 }
 
 /**
- * Un round: 2 hit + 2 medi + 1 difficile, cinque artisti diversi, brani non
- * ancora usati nella serata. Se il tema non basta accetta il riuso (come il
- * servizio) e lo segnala.
+ * Un round: 2 hit + 2 medi + 1 difficile, cinque artisti diversi e — dove il
+ * tema ha una soluzione (opera o campagna) — cinque soluzioni diverse, brani
+ * non ancora usati nella serata. Se il tema non basta accetta il riuso (come
+ * il servizio) e lo segnala.
  */
 export function pickRound(pool, usedSongs, random) {
   const picked = [];
   const artists = new Set();
+  const solutions = new Set();
+  const solutionOf = (track) => norm(track.campaign ?? track.work ?? '');
   let reused = 0;
 
   for (const band of MIX) {
@@ -135,14 +139,18 @@ export function pickRound(pool, usedSongs, random) {
       random,
     );
     const fresh = candidates.find(
-      (track) => !usedSongs.has(songKey(track)) && !artists.has(norm(track.artist)),
+      (track) => !usedSongs.has(songKey(track))
+        && !artists.has(norm(track.artist))
+        && !(solutionOf(track) && solutions.has(solutionOf(track))),
     );
-    const fallback = candidates.find((track) => !artists.has(norm(track.artist))) ?? candidates[0];
+    const fallback = candidates.find((track) => !artists.has(norm(track.artist))
+      && !(solutionOf(track) && solutions.has(solutionOf(track)))) ?? candidates[0];
     const chosen = fresh ?? fallback;
     if (!chosen) return null;
     if (!fresh) reused += 1;
     picked.push(chosen);
     artists.add(norm(chosen.artist));
+    if (solutionOf(chosen)) solutions.add(solutionOf(chosen));
     usedSongs.add(songKey(chosen));
   }
 

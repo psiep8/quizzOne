@@ -650,8 +650,10 @@ const MUSIC_DIFFICULTIES = ['hit', 'medium', 'hard'];
 /** T-5: le tre forme dell'opera del tema «Colonne sonore». */
 const MUSIC_WORK_KINDS = ['film', 'serie', 'cartone'];
 const MUSIC_MANCHES = 5;
-/** La soluzione che un tema chiede: l'opera per «Colonne sonore». */
-const MUSIC_SOLUTION_BY_THEME = { 'Colonne sonore': 'work' };
+/** La soluzione che un tema chiede: l'opera, oppure la campagna dello spot. */
+const MUSIC_SOLUTION_BY_THEME = { 'Colonne sonore': 'work', 'Pubblicità': 'campaign' };
+/** F-2: gli spot della banca sono tutti dentro questa finestra. */
+const PUBBLICITA_YEARS = { from: 2006, to: 2026 };
 
 function musicEraFor(year) {
   if (year >= 2010) return 'Anni 2010-oggi';
@@ -709,6 +711,7 @@ function auditMusicThemes(bank, media) {
   const missing = [];
   const seen = new Map();
   const files = new Map();
+  const campaigns = new Map();
 
   if (!tracks.length) {
     problems.push({ theme: '(banca)', detail: 'music-themes.json vuoto: la Musica non può aprire un round' });
@@ -766,6 +769,31 @@ function auditMusicThemes(bank, media) {
       }
     } else if (work || track.workKind !== undefined) {
       problems.push({ theme, detail: `${label}: opera «${work}» fuori da «Colonne sonore»` });
+    }
+    // F-2: nel tema Pubblicità la soluzione è la campagna, con il suo anno.
+    // La usano la domanda «Da quale pubblicità?» e il reveal; senza campagna
+    // il round non si può giocare. Fuori dal tema la campagna è sbagliata.
+    const campaign = String(track.campaign ?? '').trim();
+    if (theme === 'Pubblicità') {
+      if (!campaign) {
+        missing.push({ track: label, field: 'campaign' });
+      } else {
+        const match = /(\d{4})\s*\)\s*$/.exec(campaign);
+        const campaignYear = match ? Number(match[1]) : NaN;
+        if (!Number.isInteger(campaignYear)
+          || campaignYear < PUBBLICITA_YEARS.from || campaignYear > PUBBLICITA_YEARS.to) {
+          problems.push({
+            theme,
+            detail: `${label}: campagna «${campaign}» senza anno ${PUBBLICITA_YEARS.from}-${PUBBLICITA_YEARS.to}`,
+          });
+        }
+        if (campaigns.has(normalizeText(campaign))) {
+          duplicates.push({ track: label, other: `campagna già usata da ${campaigns.get(normalizeText(campaign))}` });
+        }
+        campaigns.set(normalizeText(campaign), label);
+      }
+    } else if (campaign || track.campaign !== undefined) {
+      problems.push({ theme, detail: `${label}: campagna «${campaign}» fuori da «Pubblicità»` });
     }
     if (!file) missing.push({ track: label, field: 'file' });
     else if (!file.startsWith('/media/music/')) problems.push({ theme, detail: `${label}: file fuori da /media/music/ (${file})` });

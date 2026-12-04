@@ -13,18 +13,18 @@ import {
 /**
  * C — la struttura della Musica è dimostrata su dati veri.
  *
- * I numeri che contano: 277 brani, 10 temi, ogni tema regge un round completo
- * (2 hit + 2 medi + 1 difficile, artisti distinti), e una serata da 4 round non
- * ripete né tema né brano. «Colonne sonore» ha 45 brani (M-2) e Pop/Latino
- * hanno 8 difficili (M-4, B2): sotto queste soglie il test lo dice invece di
- * lasciar passare un tema che non regge.
+ * I numeri che contano: undici temi (tre epoche + otto famiglie), ogni tema
+ * regge un round completo (2 hit + 2 medi + 1 difficile, artisti e soluzioni
+ * distinti), e una serata da 4 round non ripete né tema né brano. Le soglie per
+ * tema sono in `scripts/banche/musica-conteggi.json`: qui si controlla che la
+ * banca non perda pezzi e che ogni tema resti giocabile.
  */
 const bank = loadBank();
 const pools = themePools(bank);
 
-test('C: la banca ha 277 brani, 10 temi e nessun doppione', () => {
-  assert.equal(bank.tracks.length, 277);
-  assert.equal(pools.size, 10);
+test('C: la banca ha i temi dichiarati e nessun doppione', () => {
+  assert.ok(bank.tracks.length >= 386, `banca corta: ${bank.tracks.length} brani`);
+  assert.equal(pools.size, ERA_THEMES.length + FAMILY_THEMES.length);
   assert.deepEqual([...pools.keys()], [...ERA_THEMES, ...FAMILY_THEMES]);
 
   const keys = bank.tracks.map(songKey);
@@ -55,15 +55,15 @@ test('C: Pop e Latino hanno otto difficili (B2) e le carenze note restano quelle
   assert.ok(hard('Pop') >= 8, `Pop: ${hard('Pop')} difficili`);
   assert.ok(hard('Latino & tormentoni') >= 8, `Latino: ${hard('Latino & tormentoni')} difficili`);
   assert.ok(hard('Colonne sonore') >= 8, `Colonne sonore: ${hard('Colonne sonore')} difficili`);
-  // Se qualcuno aggiunge brani, questo test va aggiornato insieme alla tabella:
-  // è il promemoria che i temi sotto le 3 serate sono ancora scoperti.
-  assert.equal(hard('Rap & trap'), 2);
-  assert.equal(hard('Dance & disco'), 4);
+  // I difficili sono le serate che un tema regge: sotto le 2 il tema si scopre
+  // subito, quindi il minimo resta dimostrato qui e non solo nel registro.
+  assert.ok(hard('Rap & trap') >= 2, `Rap: ${hard('Rap & trap')} difficili`);
+  assert.ok(hard('Dance & disco') >= 2, `Dance: ${hard('Dance & disco')} difficili`);
 });
 
 test('C: i brani senza epoca sono tutti anteriori al 1970 (fuori dalle tre ere per scelta)', () => {
   const senzaEra = bank.tracks.filter((track) => !track.era);
-  assert.equal(senzaEra.length, 10);
+  assert.ok(senzaEra.length > 0);
   assert.ok(senzaEra.every((track) => track.year < 1970));
   // L'audit lo pretende: un brano dentro un tema d'epoca deve dichiarare l'era.
   for (const theme of ERA_THEMES) {

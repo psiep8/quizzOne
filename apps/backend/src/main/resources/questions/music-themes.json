@@ -12,7 +12,8 @@
     "Pop",
     "Latino & tormentoni",
     "Rap & trap",
-    "Colonne sonore"
+    "Colonne sonore",
+    "Pubblicità"
   ],
   "eraThemes": [
     "Anni '70-'80",
@@ -26,9 +27,22 @@
     "Pop",
     "Latino & tormentoni",
     "Rap & trap",
-    "Colonne sonore"
+    "Colonne sonore",
+    "Pubblicità"
   ],
   "tracks": [
+    {
+      "file": "/media/music/actarus-ufo-robot.m4a",
+      "title": "UFO Robot",
+      "artist": "Actarus",
+      "year": 1978,
+      "decade": 1970,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "UFO Robot Goldrake",
+      "workKind": "cartone"
+    },
     {
       "file": "/media/music/aerosmith-i-don-t-want-to-miss-a-thing.m4a",
       "title": "I Don't Want to Miss a Thing",
@@ -90,6 +104,18 @@
       "workKind": "film"
     },
     {
+      "file": "/media/music/celine-dion-peabo-bryson-beauty-and-the-beast.m4a",
+      "title": "Beauty and the Beast",
+      "artist": "Céline Dion & Peabo Bryson",
+      "year": 1991,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "La bella e la bestia",
+      "workKind": "film"
+    },
+    {
       "file": "/media/music/cristina-d-avena-kiss-me-licia.m4a",
       "title": "Kiss Me Licia",
       "artist": "Cristina D'Avena",
@@ -123,6 +149,18 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "I Simpson",
+      "workKind": "serie"
+    },
+    {
+      "file": "/media/music/dave-porter-breaking-bad-main-title-theme-extended-version.m4a",
+      "title": "Breaking Bad Main Title Theme",
+      "artist": "Dave Porter",
+      "year": 2008,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Breaking Bad",
       "workKind": "serie"
     },
     {
@@ -172,6 +210,42 @@
       "work": "Il buono, il brutto, il cattivo",
       "difficulty": "hard",
       "workKind": "film"
+    },
+    {
+      "file": "/media/music/giorgio-vanni-all-arrembaggio.m4a",
+      "title": "All'arrembaggio!",
+      "artist": "Giorgio Vanni",
+      "year": 2001,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "One Piece",
+      "workKind": "cartone"
+    },
+    {
+      "file": "/media/music/giorgio-vanni-naruto-shippuden.m4a",
+      "title": "Naruto Shippuden",
+      "artist": "Giorgio Vanni",
+      "year": 2011,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Naruto Shippuden",
+      "workKind": "cartone"
+    },
+    {
+      "file": "/media/music/giorgio-vanni-what-s-my-destiny-dragon-ball.m4a",
+      "title": "What's My Destiny Dragon Ball",
+      "artist": "Giorgio Vanni",
+      "year": 1999,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Dragon Ball",
+      "workKind": "cartone"
     },
     {
       "file": "/media/music/hans-zimmer-cornfield-chase.m4a",
@@ -232,6 +306,18 @@
       "difficulty": "hit",
       "work": "Ritorno al futuro",
       "workKind": "film"
+    },
+    {
+      "file": "/media/music/i-cavalieri-del-re-lady-oscar.m4a",
+      "title": "Lady Oscar",
+      "artist": "I Cavalieri del Re",
+      "year": 1982,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "Lady Oscar",
+      "workKind": "cartone"
     },
     {
       "file": "/media/music/idina-menzel-let-it-go.m4a",
@@ -328,6 +414,18 @@
       "difficulty": "medium",
       "work": "Il mago di Oz",
       "workKind": "film"
+    },
+    {
+      "file": "/media/music/kate-bush-running-up-that-hill-a-deal-with-god-2018-remaster.m4a",
+      "title": "Running Up That Hill",
+      "artist": "Kate Bush",
+      "year": 1985,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Stranger Things",
+      "workKind": "serie"
     },
     {
       "file": "/media/music/kenny-loggins-danger-zone.m4a",
@@ -570,12 +668,32 @@
       "workKind": "film"
     },
     {
+      "file": "/media/music/2-unlimited-no-limit.m4a",
+      "title": "No Limit",
+      "artist": "2 Unlimited",
+      "year": 1993,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "medium"
+    },
+    {
       "file": "/media/music/alan-walker-faded.m4a",
       "title": "Faded",
       "artist": "Alan Walker",
       "year": 2015,
       "decade": 2010,
       "era": "Anni 2010-oggi",
+      "theme": "Dance & disco",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/alice-deejay-better-off-alone.m4a",
+      "title": "Better Off Alone",
+      "artist": "Alice Deejay",
+      "year": 1998,
+      "decade": 1990,
+      "era": "Anni '90-2000",
       "theme": "Dance & disco",
       "difficulty": "medium"
     },
@@ -610,6 +728,16 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/benny-benassi-the-biz-satisfaction.m4a",
+      "title": "Satisfaction",
+      "artist": "Benny Benassi",
+      "year": 2002,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/calvin-harris-summer.m4a",
       "title": "Summer",
       "artist": "Calvin Harris",
@@ -618,6 +746,16 @@
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/cece-peniston-finally.m4a",
+      "title": "Finally",
+      "artist": "CeCe Peniston",
+      "year": 1991,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/chic-le-freak.m4a",
@@ -638,6 +776,16 @@
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/culture-beat-mr-vain.m4a",
+      "title": "Mr. Vain",
+      "artist": "Culture Beat",
+      "year": 1993,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/daft-punk-around-the-world.m4a",
@@ -690,6 +838,16 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/darude-sandstorm.m4a",
+      "title": "Sandstorm",
+      "artist": "Darude",
+      "year": 1999,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/david-guetta-titanium-feat-sia.m4a",
       "title": "Titanium",
       "artist": "David Guetta",
@@ -730,6 +888,46 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/eric-prydz-call-on-me.m4a",
+      "title": "Call on Me",
+      "artist": "Eric Prydz",
+      "year": 2004,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/faithless-insomnia.m4a",
+      "title": "Insomnia",
+      "artist": "Faithless",
+      "year": 1995,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/gabry-ponte-geordie-radio-mix.m4a",
+      "title": "Geordie",
+      "artist": "Gabry Ponte",
+      "year": 2002,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/gala-freed-from-desire.m4a",
+      "title": "Freed from Desire",
+      "artist": "Gala",
+      "year": 1996,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
       "file": "/media/music/gigi-d-agostino-l-amour-toujours.m4a",
       "title": "L'amour toujours",
       "artist": "Gigi D'Agostino",
@@ -740,12 +938,52 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/gigi-d-agostino-the-riddle.m4a",
+      "title": "The Riddle",
+      "artist": "Gigi D'Agostino",
+      "year": 1999,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/gloria-gaynor-i-will-survive.m4a",
       "title": "I Will Survive",
       "artist": "Gloria Gaynor",
       "year": 1978,
       "decade": 1970,
       "era": "Anni '70-'80",
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/haddaway-what-is-love-7-mix.m4a",
+      "title": "What Is Love",
+      "artist": "Haddaway",
+      "year": 1993,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/k-klass-rhythm-is-a-mystery.m4a",
+      "title": "Rhythm Is a Mystery",
+      "artist": "K-Klass",
+      "year": 1991,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/kylie-minogue-can-t-get-you-out-of-my-head.m4a",
+      "title": "Can't Get You Out of My Head",
+      "artist": "Kylie Minogue",
+      "year": 2001,
+      "decade": 2000,
+      "era": "Anni '90-2000",
       "theme": "Dance & disco",
       "difficulty": "hit"
     },
@@ -768,6 +1006,16 @@
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/prezioso-tell-me-why-radio-edit-mix-feat-marvin.m4a",
+      "title": "Tell Me Why",
+      "artist": "Prezioso feat. Marvin",
+      "year": 1999,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/robert-miles-children.m4a",
@@ -800,6 +1048,16 @@
       "difficulty": "hard"
     },
     {
+      "file": "/media/music/snap-rhythm-is-a-dancer.m4a",
+      "title": "Rhythm Is a Dancer",
+      "artist": "Snap!",
+      "year": 1992,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
       "file": "/media/music/swedish-house-mafia-don-t-you-worry-child-feat-john-martin-radio-edit.m4a",
       "title": "Don't You Worry Child",
       "artist": "Swedish House Mafia",
@@ -810,6 +1068,36 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/technotronic-pump-up-the-jam.m4a",
+      "title": "Pump Up the Jam",
+      "artist": "Technotronic",
+      "year": 1989,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/black-eyed-peas-i-gotta-feeling.m4a",
+      "title": "I Gotta Feeling",
+      "artist": "The Black Eyed Peas",
+      "year": 2009,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/the-bucketheads-the-bomb-these-sounds-fall-into-my-mind.m4a",
+      "title": "The Bomb! (These Sounds Fall into My Mind)",
+      "artist": "The Bucketheads",
+      "year": 1995,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/vengaboys-boom-boom-boom-boom.m4a",
       "title": "Boom, Boom, Boom, Boom!!",
       "artist": "Vengaboys",
@@ -818,6 +1106,16 @@
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/zombie-nation-kernkraft-400.m4a",
+      "title": "Kernkraft 400",
+      "artist": "Zombie Nation",
+      "year": 1999,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Dance & disco",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/achille-lauro-rolling-stones.m4a",
@@ -1480,6 +1778,26 @@
       "difficulty": "hard"
     },
     {
+      "file": "/media/music/aventura-obsesion.m4a",
+      "title": "Obsesión",
+      "artist": "Aventura",
+      "year": 2002,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/baby-k-roma-bangkok-feat-giusy-ferreri.m4a",
+      "title": "Roma-Bangkok",
+      "artist": "Baby K feat. Giusy Ferreri",
+      "year": 2015,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hit"
+    },
+    {
       "file": "/media/music/bad-bunny-jhayco-dakiti.m4a",
       "title": "Dákiti",
       "artist": "Bad Bunny",
@@ -1500,6 +1818,16 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/benji-fede-moscow-mule.m4a",
+      "title": "Moscow Mule",
+      "artist": "Benji & Fede",
+      "year": 2017,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/boomdabash-per-un-milione.m4a",
       "title": "Per un milione",
       "artist": "Boomdabash",
@@ -1508,6 +1836,26 @@
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/boomdabash-alessandra-amoroso-karaoke.m4a",
+      "title": "Karaoke",
+      "artist": "Boomdabash feat. Alessandra Amoroso",
+      "year": 2020,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/boomdabash-alessandra-amoroso-mambo-salentino.m4a",
+      "title": "Mambo Salentino",
+      "artist": "Boomdabash feat. Alessandra Amoroso",
+      "year": 2019,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/camila-cabello-daddy-yankee-havana-remix.m4a",
@@ -1520,6 +1868,16 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/celia-cruz-la-vida-es-un-carnaval.m4a",
+      "title": "La Vida Es un Carnaval",
+      "artist": "Celia Cruz",
+      "year": 1998,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/daddy-yankee-gasolina.m4a",
       "title": "Gasolina",
       "artist": "Daddy Yankee",
@@ -1528,6 +1886,36 @@
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
       "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/daddy-yankee-limbo.m4a",
+      "title": "Limbo",
+      "artist": "Daddy Yankee",
+      "year": 2012,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/daddy-yankee-con-calma-feat-snow.m4a",
+      "title": "Con Calma",
+      "artist": "Daddy Yankee feat. Snow",
+      "year": 2019,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/dj-snake-taki-taki-feat-selena-gomez-ozuna-cardi-b.m4a",
+      "title": "Taki Taki",
+      "artist": "DJ Snake feat. Selena Gomez, Ozuna & Cardi B",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/don-omar-lucenzo-danza-kuduro.m4a",
@@ -1540,6 +1928,16 @@
       "difficulty": "hard"
     },
     {
+      "file": "/media/music/elvis-crespo-suavemente.m4a",
+      "title": "Suavemente",
+      "artist": "Elvis Crespo",
+      "year": 1998,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
       "file": "/media/music/enrique-iglesias-bailando-feat-descemer-bueno-gente-de-zona-spanish-version.m4a",
       "title": "Bailando",
       "artist": "Enrique Iglesias",
@@ -1548,6 +1946,46 @@
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/fabio-rovazzi-andiamo-a-comandare-special-version.m4a",
+      "title": "Andiamo a comandare",
+      "artist": "Fabio Rovazzi",
+      "year": 2016,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/fedez-tananai-mara-sattei-la-dolce-vita.m4a",
+      "title": "La dolce vita",
+      "artist": "Fedez, Tananai & Mara Sattei",
+      "year": 2022,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/fred-de-palma-d-estate-non-vale-feat-ana-mena.m4a",
+      "title": "D'estate non vale",
+      "artist": "Fred De Palma feat. Ana Mena",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/fred-de-palma-una-volta-ancora-feat-ana-mena.m4a",
+      "title": "Una volta ancora",
+      "artist": "Fred De Palma feat. Ana Mena",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/gipsy-kings-bamboleo.m4a",
@@ -1640,6 +2078,16 @@
       "difficulty": "hard"
     },
     {
+      "file": "/media/music/michel-telo-ai-se-eu-te-pego.m4a",
+      "title": "Ai Se Eu Te Pego",
+      "artist": "Michel Teló",
+      "year": 2011,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hit"
+    },
+    {
       "file": "/media/music/o-zone-dragostea-din-tei.m4a",
       "title": "Dragostea Din Tei",
       "artist": "O-Zone",
@@ -1648,6 +2096,16 @@
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
       "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/pedro-capo-farruko-calma-remix.m4a",
+      "title": "Calma (Remix)",
+      "artist": "Pedro Capó & Farruko",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/pitbull-afrojack-ne-yo-give-me-everything-feat-nayer.m4a",
@@ -1700,12 +2158,42 @@
       "difficulty": "hard"
     },
     {
+      "file": "/media/music/rocco-hunt-ti-volevo-dedicare-feat-j-ax-boomdabash.m4a",
+      "title": "Ti volevo dedicare",
+      "artist": "Rocco Hunt feat. J-Ax & Boomdabash",
+      "year": 2019,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/romeo-santos-propuesta-indecente.m4a",
+      "title": "Propuesta Indecente",
+      "artist": "Romeo Santos",
+      "year": 2013,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/rosalia-despecha.m4a",
       "title": "Despechá",
       "artist": "Rosalía",
       "year": 2022,
       "decade": 2020,
       "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/santana-oye-como-va.m4a",
+      "title": "Oye Como Va",
+      "artist": "Santana",
+      "year": 1970,
+      "decade": 1970,
+      "era": "Anni '70-'80",
       "theme": "Latino & tormentoni",
       "difficulty": "medium"
     },
@@ -1740,6 +2228,26 @@
       "difficulty": "hard"
     },
     {
+      "file": "/media/music/shakira-la-tortura-feat-alejandro-sanz.m4a",
+      "title": "La Tortura",
+      "artist": "Shakira feat. Alejandro Sanz",
+      "year": 2005,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/tacabro-tacata.m4a",
+      "title": "Tacatá",
+      "artist": "Tacabro",
+      "year": 2011,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hit"
+    },
+    {
       "file": "/media/music/takagi-ketra-l-esercito-del-selfie-feat-lorenzo-fragola-arisa.m4a",
       "title": "L'esercito del selfie",
       "artist": "Takagi & Ketra",
@@ -1748,6 +2256,26 @@
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/takagi-ketra-amore-e-capoeira-feat-giusy-ferreri-sean-kingston.m4a",
+      "title": "Amore e Capoeira",
+      "artist": "Takagi & Ketra feat. Giusy Ferreri & Sean Kingston",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/the-kolors-italodisco.m4a",
+      "title": "Italodisco",
+      "artist": "The Kolors",
+      "year": 2023,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hit"
     },
     {
       "file": "/media/music/a-ha-take-on-me.m4a",
@@ -2270,6 +2798,346 @@
       "difficulty": "hard"
     },
     {
+      "file": "/media/music/alfa-bellissimissima.m4a",
+      "title": "Bellissimissima",
+      "artist": "Alfa",
+      "year": 2023,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Birra Moretti — «Filtrata a freddo» (2024)"
+    },
+    {
+      "file": "/media/music/chairlift-bruises.m4a",
+      "title": "Bruises",
+      "artist": "Chairlift",
+      "year": 2008,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Apple — iPod nano «Paint», nano-chromatic (2008)"
+    },
+    {
+      "file": "/media/music/css-music-is-my-hot-hot-sex.m4a",
+      "title": "Music Is My Hot, Hot Sex",
+      "artist": "CSS",
+      "year": 2006,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Apple — iPod touch «Touch» (2007)"
+    },
+    {
+      "file": "/media/music/domenico-modugno-nel-blu-dipinto-di-blu.m4a",
+      "title": "Nel blu dipinto di blu",
+      "artist": "Domenico Modugno",
+      "year": 1958,
+      "decade": 1950,
+      "era": "",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Amazon Prime Video — «Vola con noi», Sanremo (2021)"
+    },
+    {
+      "file": "/media/music/fedez-j-ax-italiana.m4a",
+      "title": "Italiana",
+      "artist": "Fedez & J-Ax",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Cornetto Algida — spot Cornetto (2018)"
+    },
+    {
+      "file": "/media/music/fedez-annalisa-articolo-31-disco-paradise.m4a",
+      "title": "Disco Paradise",
+      "artist": "Fedez, Annalisa & Articolo 31",
+      "year": 2023,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Cornetto Algida — campagna estiva (2023)"
+    },
+    {
+      "file": "/media/music/feist-1234.m4a",
+      "title": "1234",
+      "artist": "Feist",
+      "year": 2007,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Apple — iPod nano «1234» (2007)"
+    },
+    {
+      "file": "/media/music/feist-pleasure.m4a",
+      "title": "Pleasure",
+      "artist": "Feist",
+      "year": 2017,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Campari — «Creation» di Paolo Sorrentino (2017)"
+    },
+    {
+      "file": "/media/music/giovanni-allevi-back-to-life.m4a",
+      "title": "Back to Life",
+      "artist": "Giovanni Allevi",
+      "year": 2006,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Fiat — Nuova 500 «La nuova Fiat appartiene a tutti noi» (2007)"
+    },
+    {
+      "file": "/media/music/imagine-dragons-walking-the-wire.m4a",
+      "title": "Walking the Wire",
+      "artist": "Imagine Dragons",
+      "year": 2017,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Kinder Bueno — spot Kinder Bueno (2017)"
+    },
+    {
+      "file": "/media/music/la-rappresentante-di-lista-ciao-ciao.m4a",
+      "title": "Ciao ciao",
+      "artist": "La Rappresentante di Lista",
+      "year": 2022,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)"
+    },
+    {
+      "file": "/media/music/lou-johnson-there-s-always-something-there-to-remind-me.m4a",
+      "title": "There's Always Something There to Remind Me",
+      "artist": "Lou Johnson",
+      "year": 1964,
+      "decade": 1960,
+      "era": "",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Amazon Prime — «Separation», It’s on Prime (2023)"
+    },
+    {
+      "file": "/media/music/luis-miguel-noi-ragazzi-di-oggi.m4a",
+      "title": "Noi ragazzi di oggi",
+      "artist": "Luis Miguel",
+      "year": 1985,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Birra Moretti — «Come piace a noi» (2025)"
+    },
+    {
+      "file": "/media/music/mahmood-blanco-brividi.m4a",
+      "title": "Brividi",
+      "artist": "Mahmood & Blanco",
+      "year": 2022,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)"
+    },
+    {
+      "file": "/media/music/maneskin-baby-said.m4a",
+      "title": "Baby Said",
+      "artist": "Måneskin",
+      "year": 2023,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "TIM — spot TIM (2023)"
+    },
+    {
+      "file": "/media/music/maneskin-fear-for-nobody.m4a",
+      "title": "Fear for Nobody",
+      "artist": "Måneskin",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "TIM — spot TIM (2019)"
+    },
+    {
+      "file": "/media/music/paul-mccartney-dance-tonight.m4a",
+      "title": "Dance Tonight",
+      "artist": "Paul McCartney",
+      "year": 2007,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Apple — iPod + iTunes «Mandolin» (2007)"
+    },
+    {
+      "file": "/media/music/plastic-bertrand-ca-plane-pour-moi.m4a",
+      "title": "Ça plane pour moi",
+      "artist": "Plastic Bertrand",
+      "year": 1977,
+      "decade": 1970,
+      "era": "Anni '70-'80",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Heineken — 150 anni «Whatever You Call Us» (2023)"
+    },
+    {
+      "file": "/media/music/rescue-your-eyes.m4a",
+      "title": "Your Eyes",
+      "artist": "Rescue",
+      "year": 2015,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Birra Moretti — «Le Regionali» (2015)"
+    },
+    {
+      "file": "/media/music/roger-hodgson-give-a-little-bit.m4a",
+      "title": "Give a Little Bit",
+      "artist": "Roger Hodgson",
+      "year": 1977,
+      "decade": 1970,
+      "era": "Anni '70-'80",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Nutella — spot Natale (2020)"
+    },
+    {
+      "file": "/media/music/sister-sledge-we-are-family.m4a",
+      "title": "We Are Family",
+      "artist": "Sister Sledge",
+      "year": 1979,
+      "decade": 1970,
+      "era": "Anni '70-'80",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Wind — spot con Fabio Rovazzi (2019)"
+    },
+    {
+      "file": "/media/music/the-killers-all-these-things-that-i-ve-done.m4a",
+      "title": "All These Things That I've Done",
+      "artist": "The Killers",
+      "year": 2004,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Nike — «Courage», 20 anni di Just Do It (2008)"
+    },
+    {
+      "file": "/media/music/the-kolors-karma.m4a",
+      "title": "Karma",
+      "artist": "The Kolors",
+      "year": 2024,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Cornetto Algida — campagna estiva (2024)"
+    },
+    {
+      "file": "/media/music/the-ting-tings-shut-up-and-let-me-go.m4a",
+      "title": "Shut Up and Let Me Go",
+      "artist": "The Ting Tings",
+      "year": 2008,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Apple — iPod + iTunes «Gamma» (2008)"
+    },
+    {
+      "file": "/media/music/tiziano-ferro-la-differenza-tra-me-e-te.m4a",
+      "title": "La differenza tra me e te",
+      "artist": "Tiziano Ferro",
+      "year": 2011,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Vodafone — spot Vodafone (2018)"
+    },
+    {
+      "file": "/media/music/tiziano-ferro-lento-veloce.m4a",
+      "title": "Lento/Veloce",
+      "artist": "Tiziano Ferro",
+      "year": 2017,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Cornetto Algida — spot Cornetto (2017)"
+    },
+    {
+      "file": "/media/music/tony-dallara-come-prima.m4a",
+      "title": "Come prima",
+      "artist": "Tony Dallara",
+      "year": 1957,
+      "decade": 1950,
+      "era": "",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Coca-Cola — «Pool Boy», Taste the Feeling (2017)"
+    },
+    {
+      "file": "/media/music/vinicio-capossela-che-coss-e-l-amor.m4a",
+      "title": "Che coss'è l'amor",
+      "artist": "Vinicio Capossela",
+      "year": 1996,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Barilla — Pesto «Il gusto amato da tutti» (2022)"
+    },
+    {
+      "file": "/media/music/war-why-can-t-we-be-friends.m4a",
+      "title": "Why Can't We Be Friends?",
+      "artist": "War",
+      "year": 1975,
+      "decade": 1970,
+      "era": "Anni '70-'80",
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Peroni — 175° anniversario (2021)"
+    },
+    {
+      "file": "/media/music/yael-naim-new-soul.m4a",
+      "title": "New Soul",
+      "artist": "Yael Naim",
+      "year": 2007,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Apple — MacBook Air «New Soul» (2008)"
+    },
+    {
+      "file": "/media/music/2pac-california-love-feat-dr-dre-roger-troutman-remix.m4a",
+      "title": "California Love",
+      "artist": "2Pac feat. Dr. Dre",
+      "year": 1995,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
       "file": "/media/music/50-cent-in-da-club.m4a",
       "title": "In da Club",
       "artist": "50 Cent",
@@ -2278,6 +3146,56 @@
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
       "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/achille-lauro-rolls-royce-feat-boss-doms-frenetik-orang3.m4a",
+      "title": "Rolls Royce",
+      "artist": "Achille Lauro",
+      "year": 2019,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/anna-bando.m4a",
+      "title": "Bando",
+      "artist": "Anna",
+      "year": 2020,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/articolo-31-domani-smetto.m4a",
+      "title": "Domani Smetto",
+      "artist": "Articolo 31",
+      "year": 2002,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/blackstreet-no-diggity-feat-dr-dre-queen-pen.m4a",
+      "title": "No Diggity",
+      "artist": "Blackstreet feat. Dr. Dre",
+      "year": 1996,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/caparezza-vengo-dalla-luna.m4a",
+      "title": "Vengo dalla Luna",
+      "artist": "Caparezza",
+      "year": 2003,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/capo-plaza-20.m4a",
@@ -2300,6 +3218,16 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/coolio-gangsta-s-paradise-feat-l-v.m4a",
+      "title": "Gangsta's Paradise",
+      "artist": "Coolio feat. L.V.",
+      "year": 1995,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/dr-dre-still-d-r-e-instrumental.m4a",
       "title": "Still D.R.E.",
       "artist": "Dr. Dre",
@@ -2320,10 +3248,40 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/drake-hotline-bling.m4a",
+      "title": "Hotline Bling",
+      "artist": "Drake",
+      "year": 2015,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
       "file": "/media/music/eminem-lose-yourself.m4a",
       "title": "Lose Yourself",
       "artist": "Eminem",
       "year": 2002,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/eminem-stan-feat-dido.m4a",
+      "title": "Stan",
+      "artist": "Eminem",
+      "year": 2000,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/eminem-the-real-slim-shady.m4a",
+      "title": "The Real Slim Shady",
+      "artist": "Eminem",
+      "year": 2000,
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
@@ -2340,6 +3298,26 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/fabri-fibra-applausi-per-fibra.m4a",
+      "title": "Applausi per Fibra",
+      "artist": "Fabri Fibra",
+      "year": 2006,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/fabri-fibra-fenomeno.m4a",
+      "title": "Fenomeno",
+      "artist": "Fabri Fibra",
+      "year": 2017,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/fabri-fibra-tranne-te.m4a",
       "title": "Tranne te",
       "artist": "Fabri Fibra",
@@ -2348,6 +3326,16 @@
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/geolier-i-p-me-tu-p-te.m4a",
+      "title": "I p' me, tu p' te",
+      "artist": "Geolier",
+      "year": 2024,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hit"
     },
     {
       "file": "/media/music/ghali-cara-italia.m4a",
@@ -2360,6 +3348,36 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/ghali-ninna-nanna-instrumental.m4a",
+      "title": "Ninna Nanna",
+      "artist": "Ghali",
+      "year": 2016,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/gue-brivido-feat-marracash.m4a",
+      "title": "Brivido",
+      "artist": "Guè feat. Marracash",
+      "year": 2013,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/house-of-pain-jump-around.m4a",
+      "title": "Jump Around",
+      "artist": "House of Pain",
+      "year": 1992,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/jay-z-99-problems.m4a",
       "title": "99 Problems",
       "artist": "JAY-Z",
@@ -2368,6 +3386,16 @@
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/jay-z-empire-state-of-mind-feat-alicia-keys.m4a",
+      "title": "Empire State of Mind",
+      "artist": "JAY-Z feat. Alicia Keys",
+      "year": 2009,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/kanye-west-stronger.m4a",
@@ -2390,10 +3418,70 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/lazza-cenere.m4a",
+      "title": "Cenere",
+      "artist": "Lazza",
+      "year": 2023,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/lazza-takagi-ketra-panico.m4a",
+      "title": "Panico",
+      "artist": "Lazza feat. Takagi & Ketra",
+      "year": 2022,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/lil-nas-x-old-town-road.m4a",
+      "title": "Old Town Road",
+      "artist": "Lil Nas X",
+      "year": 2019,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
       "file": "/media/music/marracash-badabum-cha-cha.m4a",
       "title": "Badabum Cha Cha",
       "artist": "Marracash",
       "year": 2008,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/marracash-king-del-rap.m4a",
+      "title": "King del Rap",
+      "artist": "Marracash",
+      "year": 2011,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/massimo-pericolo-7-miliardi.m4a",
+      "title": "7 Miliardi",
+      "artist": "Massimo Pericolo",
+      "year": 2019,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/missy-elliott-lose-control-featuring-ciara-fat-man-scoop-extended-version.m4a",
+      "title": "Lose Control",
+      "artist": "Missy Elliott",
+      "year": 2005,
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
@@ -2410,6 +3498,16 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/outkast-ms-jackson-radio-mix.m4a",
+      "title": "Ms. Jackson",
+      "artist": "OutKast",
+      "year": 2000,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
       "file": "/media/music/salmo-90min.m4a",
       "title": "90MIN",
       "artist": "Salmo",
@@ -2420,6 +3518,26 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/salmo-il-cielo-nella-stanza-feat-nstasia.m4a",
+      "title": "Il cielo nella stanza",
+      "artist": "Salmo feat. Nstasia",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/sfera-ebbasta-ciny.m4a",
+      "title": "Ciny",
+      "artist": "Sfera Ebbasta",
+      "year": 2015,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/sfera-ebbasta-tran-tran.m4a",
       "title": "Tran Tran",
       "artist": "Sfera Ebbasta",
@@ -2428,6 +3546,26 @@
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/shablo-geolier-sfera-ebbasta-m-manc.m4a",
+      "title": "M' manc",
+      "artist": "Shablo, Geolier & Sfera Ebbasta",
+      "year": 2020,
+      "decade": 2020,
+      "era": "Anni 2010-oggi",
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/snoop-dogg-drop-it-like-it-s-hot-feat-pharrell-williams.m4a",
+      "title": "Drop It Like It's Hot",
+      "artist": "Snoop Dogg feat. Pharrell Williams",
+      "year": 2004,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Rap & trap",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/travis-scott-sicko-mode.m4a",

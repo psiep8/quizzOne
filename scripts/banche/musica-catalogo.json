@@ -10,7 +10,8 @@
     "Pop",
     "Latino & tormentoni",
     "Rap & trap",
-    "Colonne sonore"
+    "Colonne sonore",
+    "Pubblicità"
   ],
   "tracks": [
     {
@@ -2035,6 +2036,815 @@
       "year": 2013,
       "theme": "Latino & tormentoni",
       "difficulty": "hard"
+    },
+    {
+      "title": "Freed from Desire",
+      "artist": "Gala",
+      "year": 1996,
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "title": "What Is Love",
+      "artist": "Haddaway",
+      "year": 1993,
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Rhythm Is a Dancer",
+      "artist": "Snap!",
+      "year": 1992,
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Pump Up the Jam",
+      "artist": "Technotronic",
+      "year": 1989,
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Can't Get You Out of My Head",
+      "artist": "Kylie Minogue",
+      "year": 2001,
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "title": "I Gotta Feeling",
+      "artist": "The Black Eyed Peas",
+      "year": 2009,
+      "theme": "Dance & disco",
+      "difficulty": "hit"
+    },
+    {
+      "title": "No Limit",
+      "artist": "2 Unlimited",
+      "year": 1993,
+      "theme": "Dance & disco",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Better Off Alone",
+      "artist": "Alice Deejay",
+      "year": 1998,
+      "theme": "Dance & disco",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Call on Me",
+      "artist": "Eric Prydz",
+      "year": 2004,
+      "theme": "Dance & disco",
+      "difficulty": "medium"
+    },
+    {
+      "title": "The Bomb! (These Sounds Fall into My Mind)",
+      "artist": "The Bucketheads",
+      "year": 1995,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Sandstorm",
+      "artist": "Darude",
+      "year": 1999,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Finally",
+      "artist": "CeCe Peniston",
+      "year": 1991,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Mr. Vain",
+      "artist": "Culture Beat",
+      "year": 1993,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Rhythm Is a Mystery",
+      "artist": "K-Klass",
+      "year": 1991,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Satisfaction",
+      "artist": "Benny Benassi",
+      "year": 2002,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "The Riddle",
+      "artist": "Gigi D'Agostino",
+      "year": 1999,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Geordie",
+      "artist": "Gabry Ponte",
+      "year": 2002,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Tell Me Why",
+      "artist": "Prezioso feat. Marvin",
+      "year": 1999,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Kernkraft 400",
+      "artist": "Zombie Nation",
+      "year": 1999,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Insomnia",
+      "artist": "Faithless",
+      "year": 1995,
+      "theme": "Dance & disco",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Tacatá",
+      "artist": "Tacabro",
+      "year": 2011,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Ai Se Eu Te Pego",
+      "artist": "Michel Teló",
+      "year": 2011,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Roma-Bangkok",
+      "artist": "Baby K feat. Giusy Ferreri",
+      "year": 2015,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Italodisco",
+      "artist": "The Kolors",
+      "year": 2023,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Oye Como Va",
+      "artist": "Santana",
+      "year": 1970,
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Obsesión",
+      "artist": "Aventura",
+      "year": 2002,
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "title": "La Tortura",
+      "artist": "Shakira feat. Alejandro Sanz",
+      "year": 2005,
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Suavemente",
+      "artist": "Elvis Crespo",
+      "year": 1998,
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Andiamo a comandare",
+      "artist": "Fabio Rovazzi",
+      "year": 2016,
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Amore e Capoeira",
+      "artist": "Takagi & Ketra feat. Giusy Ferreri & Sean Kingston",
+      "year": 2018,
+      "theme": "Latino & tormentoni",
+      "difficulty": "medium"
+    },
+    {
+      "title": "La Vida Es un Carnaval",
+      "artist": "Celia Cruz",
+      "year": 1998,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Limbo",
+      "artist": "Daddy Yankee",
+      "year": 2012,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Propuesta Indecente",
+      "artist": "Romeo Santos",
+      "year": 2013,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Con Calma",
+      "artist": "Daddy Yankee feat. Snow",
+      "year": 2019,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Taki Taki",
+      "artist": "DJ Snake feat. Selena Gomez, Ozuna & Cardi B",
+      "year": 2018,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Calma (Remix)",
+      "artist": "Pedro Capó & Farruko",
+      "year": 2018,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Mambo Salentino",
+      "artist": "Boomdabash feat. Alessandra Amoroso",
+      "year": 2019,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Karaoke",
+      "artist": "Boomdabash feat. Alessandra Amoroso",
+      "year": 2020,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Una volta ancora",
+      "artist": "Fred De Palma feat. Ana Mena",
+      "year": 2018,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "D'estate non vale",
+      "artist": "Fred De Palma feat. Ana Mena",
+      "year": 2018,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Ti volevo dedicare",
+      "artist": "Rocco Hunt feat. J-Ax & Boomdabash",
+      "year": 2019,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "La dolce vita",
+      "artist": "Fedez, Tananai & Mara Sattei",
+      "year": 2022,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Moscow Mule",
+      "artist": "Benji & Fede",
+      "year": 2017,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "title": "M' manc",
+      "artist": "Shablo, Geolier & Sfera Ebbasta",
+      "year": 2020,
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "title": "The Real Slim Shady",
+      "artist": "Eminem",
+      "year": 2000,
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "title": "California Love",
+      "artist": "2Pac feat. Dr. Dre",
+      "year": 1995,
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Old Town Road",
+      "artist": "Lil Nas X",
+      "year": 2019,
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Domani Smetto",
+      "artist": "Articolo 31",
+      "year": 2002,
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Bando",
+      "artist": "Anna",
+      "year": 2020,
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Ninna Nanna",
+      "artist": "Ghali",
+      "year": 2016,
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "title": "I p' me, tu p' te",
+      "artist": "Geolier",
+      "year": 2024,
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Cenere",
+      "artist": "Lazza",
+      "year": 2023,
+      "theme": "Rap & trap",
+      "difficulty": "hit"
+    },
+    {
+      "title": "Stan",
+      "artist": "Eminem",
+      "year": 2000,
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Ms. Jackson",
+      "artist": "OutKast",
+      "year": 2000,
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Hotline Bling",
+      "artist": "Drake",
+      "year": 2015,
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Il cielo nella stanza",
+      "artist": "Salmo feat. Nstasia",
+      "year": 2018,
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Applausi per Fibra",
+      "artist": "Fabri Fibra",
+      "year": 2006,
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Rolls Royce",
+      "artist": "Achille Lauro",
+      "year": 2019,
+      "theme": "Rap & trap",
+      "difficulty": "medium"
+    },
+    {
+      "title": "Jump Around",
+      "artist": "House of Pain",
+      "year": 1992,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Gangsta's Paradise",
+      "artist": "Coolio feat. L.V.",
+      "year": 1995,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "No Diggity",
+      "artist": "Blackstreet feat. Dr. Dre",
+      "year": 1996,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Drop It Like It's Hot",
+      "artist": "Snoop Dogg feat. Pharrell Williams",
+      "year": 2004,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Empire State of Mind",
+      "artist": "JAY-Z feat. Alicia Keys",
+      "year": 2009,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Lose Control",
+      "artist": "Missy Elliott",
+      "year": 2005,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Fenomeno",
+      "artist": "Fabri Fibra",
+      "year": 2017,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Vengo dalla Luna",
+      "artist": "Caparezza",
+      "year": 2003,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "King del Rap",
+      "artist": "Marracash",
+      "year": 2011,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Brivido",
+      "artist": "Guè feat. Marracash",
+      "year": 2013,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Ciny",
+      "artist": "Sfera Ebbasta",
+      "year": 2015,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "7 Miliardi",
+      "artist": "Massimo Pericolo",
+      "year": 2019,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Panico",
+      "artist": "Lazza feat. Takagi & Ketra",
+      "year": 2022,
+      "theme": "Rap & trap",
+      "difficulty": "hard"
+    },
+    {
+      "title": "Lady Oscar",
+      "artist": "I Cavalieri del Re",
+      "year": 1982,
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "Lady Oscar",
+      "workKind": "cartone"
+    },
+    {
+      "title": "Running Up That Hill",
+      "artist": "Kate Bush",
+      "year": 1985,
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Stranger Things",
+      "workKind": "serie"
+    },
+    {
+      "title": "What's My Destiny Dragon Ball",
+      "artist": "Giorgio Vanni",
+      "year": 1999,
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Dragon Ball",
+      "workKind": "cartone"
+    },
+    {
+      "title": "UFO Robot",
+      "artist": "Actarus",
+      "year": 1978,
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "UFO Robot Goldrake",
+      "workKind": "cartone"
+    },
+    {
+      "title": "All'arrembaggio!",
+      "artist": "Giorgio Vanni",
+      "year": 2001,
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "One Piece",
+      "workKind": "cartone"
+    },
+    {
+      "title": "Beauty and the Beast",
+      "artist": "Céline Dion & Peabo Bryson",
+      "year": 1991,
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "La bella e la bestia",
+      "workKind": "film"
+    },
+    {
+      "title": "Breaking Bad Main Title Theme",
+      "artist": "Dave Porter",
+      "year": 2008,
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Breaking Bad",
+      "workKind": "serie"
+    },
+    {
+      "title": "Naruto Shippuden",
+      "artist": "Giorgio Vanni",
+      "year": 2011,
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Naruto Shippuden",
+      "workKind": "cartone"
+    },
+    {
+      "title": "1234",
+      "artist": "Feist",
+      "year": 2007,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Apple — iPod nano «1234» (2007)"
+    },
+    {
+      "title": "New Soul",
+      "artist": "Yael Naim",
+      "year": 2007,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Apple — MacBook Air «New Soul» (2008)"
+    },
+    {
+      "title": "Music Is My Hot, Hot Sex",
+      "artist": "CSS",
+      "year": 2006,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Apple — iPod touch «Touch» (2007)"
+    },
+    {
+      "title": "Shut Up and Let Me Go",
+      "artist": "The Ting Tings",
+      "year": 2008,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Apple — iPod + iTunes «Gamma» (2008)"
+    },
+    {
+      "title": "Bruises",
+      "artist": "Chairlift",
+      "year": 2008,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Apple — iPod nano «Paint», nano-chromatic (2008)"
+    },
+    {
+      "title": "Back to Life",
+      "artist": "Giovanni Allevi",
+      "year": 2006,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Fiat — Nuova 500 «La nuova Fiat appartiene a tutti noi» (2007)"
+    },
+    {
+      "title": "All These Things That I've Done",
+      "artist": "The Killers",
+      "year": 2004,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Nike — «Courage», 20 anni di Just Do It (2008)"
+    },
+    {
+      "title": "Brividi",
+      "artist": "Mahmood & Blanco",
+      "year": 2022,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)"
+    },
+    {
+      "title": "Ciao ciao",
+      "artist": "La Rappresentante di Lista",
+      "year": 2022,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)"
+    },
+    {
+      "title": "Bellissimissima",
+      "artist": "Alfa",
+      "year": 2023,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Birra Moretti — «Filtrata a freddo» (2024)"
+    },
+    {
+      "title": "Noi ragazzi di oggi",
+      "artist": "Luis Miguel",
+      "year": 1985,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Birra Moretti — «Come piace a noi» (2025)"
+    },
+    {
+      "title": "Why Can't We Be Friends?",
+      "artist": "War",
+      "year": 1975,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Peroni — 175° anniversario (2021)"
+    },
+    {
+      "title": "Lento/Veloce",
+      "artist": "Tiziano Ferro",
+      "year": 2017,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Cornetto Algida — spot Cornetto (2017)"
+    },
+    {
+      "title": "Italiana",
+      "artist": "Fedez & J-Ax",
+      "year": 2018,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Cornetto Algida — spot Cornetto (2018)"
+    },
+    {
+      "title": "Disco Paradise",
+      "artist": "Fedez, Annalisa & Articolo 31",
+      "year": 2023,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Cornetto Algida — campagna estiva (2023)"
+    },
+    {
+      "title": "Karma",
+      "artist": "The Kolors",
+      "year": 2024,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Cornetto Algida — campagna estiva (2024)"
+    },
+    {
+      "title": "Fear for Nobody",
+      "artist": "Måneskin",
+      "year": 2018,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "TIM — spot TIM (2019)"
+    },
+    {
+      "title": "Baby Said",
+      "artist": "Måneskin",
+      "year": 2023,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "TIM — spot TIM (2023)"
+    },
+    {
+      "title": "We Are Family",
+      "artist": "Sister Sledge",
+      "year": 1979,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Wind — spot con Fabio Rovazzi (2019)"
+    },
+    {
+      "title": "La differenza tra me e te",
+      "artist": "Tiziano Ferro",
+      "year": 2011,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Vodafone — spot Vodafone (2018)"
+    },
+    {
+      "title": "Your Eyes",
+      "artist": "Rescue",
+      "year": 2015,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Birra Moretti — «Le Regionali» (2015)"
+    },
+    {
+      "title": "Che coss'è l'amor",
+      "artist": "Vinicio Capossela",
+      "year": 1996,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Barilla — Pesto «Il gusto amato da tutti» (2022)"
+    },
+    {
+      "title": "Give a Little Bit",
+      "artist": "Roger Hodgson",
+      "year": 1977,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Nutella — spot Natale (2020)"
+    },
+    {
+      "title": "Come prima",
+      "artist": "Tony Dallara",
+      "year": 1957,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Coca-Cola — «Pool Boy», Taste the Feeling (2017)"
+    },
+    {
+      "title": "Pleasure",
+      "artist": "Feist",
+      "year": 2017,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Campari — «Creation» di Paolo Sorrentino (2017)"
+    },
+    {
+      "title": "Nel blu dipinto di blu",
+      "artist": "Domenico Modugno",
+      "year": 1958,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Amazon Prime Video — «Vola con noi», Sanremo (2021)"
+    },
+    {
+      "title": "There's Always Something There to Remind Me",
+      "artist": "Lou Johnson",
+      "year": 1964,
+      "theme": "Pubblicità",
+      "difficulty": "hard",
+      "campaign": "Amazon Prime — «Separation», It’s on Prime (2023)"
+    },
+    {
+      "title": "Ça plane pour moi",
+      "artist": "Plastic Bertrand",
+      "year": 1977,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Heineken — 150 anni «Whatever You Call Us» (2023)"
+    },
+    {
+      "title": "Walking the Wire",
+      "artist": "Imagine Dragons",
+      "year": 2017,
+      "theme": "Pubblicità",
+      "difficulty": "medium",
+      "campaign": "Kinder Bueno — spot Kinder Bueno (2017)"
+    },
+    {
+      "title": "Dance Tonight",
+      "artist": "Paul McCartney",
+      "year": 2007,
+      "theme": "Pubblicità",
+      "difficulty": "hit",
+      "campaign": "Apple — iPod + iTunes «Mandolin» (2007)"
     }
   ]
 }

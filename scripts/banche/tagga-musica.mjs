@@ -7,7 +7,7 @@
  *
  * Regole:
  *  - theme è una sola famiglia per brano (Italiano, Rock, Dance & disco, Pop,
- *    Latino & tormentoni, Rap & trap, Colonne sonore);
+ *    Latino & tormentoni, Rap & trap, Colonne sonore, Pubblicità);
  *  - era si deriva dall'anno REALE di uscita, non dall'anno del file:
  *      '70-80 = 1970-1989, '90-2000 = 1990-2009, 2010-oggi = 2010+;
  *    i brani anni '60 restano raggiungibili solo dalle famiglie (era null).
@@ -44,6 +44,7 @@ const FAMILY_THEMES = [
   'Latino & tormentoni',
   'Rap & trap',
   'Colonne sonore',
+  'Pubblicità',
 ];
 const THEMES = [...ERA_THEMES, ...FAMILY_THEMES];
 const DIFFICULTIES = ['hit', 'medium', 'hard'];
@@ -53,11 +54,14 @@ const DIFFICULTIES = ['hit', 'medium', 'hard'];
  * ci sono, il file già prodotto. Toglierli è la regressione che ha cancellato
  * le opere del tema «Colonne sonore» (M-1).
  */
-const SOLUTION_FIELDS = ['work', 'workKind'];
+const SOLUTION_FIELDS = ['work', 'workKind', 'campaign'];
 /** Quali soluzioni appartiene a quale tema: fuori dal tema sono un errore. */
 const SOLUTIONS_BY_THEME = {
   'Colonne sonore': ['work', 'workKind'],
+  'Pubblicità': ['campaign'],
 };
+/** F-2: la finestra degli spot. Una campagna fuori da qui non entra in banca. */
+const CAMPAIGN_YEARS = { from: 2006, to: 2026 };
 
 const normalize = (value) =>
   String(value ?? '')
@@ -205,6 +209,14 @@ for (const entry of catalog.tracks) {
     fail(`difficoltà non valida per ${entry.artist} - ${entry.title}: ${entry.difficulty}`);
   }
   const solutions = solutionsFor(entry, written, theme);
+  if (theme === 'Pubblicità') {
+    const match = /(\d{4})\s*\)\s*$/.exec(String(solutions.campaign ?? ''));
+    const campaignYear = match ? Number(match[1]) : NaN;
+    if (!Number.isInteger(campaignYear)
+      || campaignYear < CAMPAIGN_YEARS.from || campaignYear > CAMPAIGN_YEARS.to) {
+      fail(`campagna senza anno ${CAMPAIGN_YEARS.from}-${CAMPAIGN_YEARS.to}: ${entry.artist} - ${entry.title}`);
+    }
+  }
 
   const item = matchMedia(entry, music);
   if (!item || !item.file) {

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "nota": "Minimi per tema del catalogo Musica e brani in catalogo che non entrano nella banca generata. Aggiornare questo file solo con un motivo scritto nel registro: serve a far fallire un merge che perde brani (F-1).",
+  "minimi": {
+    "Italiano": 66,
+    "Rock": 45,
+    "Dance & disco": 45,
+    "Pop": 45,
+    "Latino & tormentoni": 45,
+    "Rap & trap": 45,
+    "Colonne sonore": 45,
+    "Pubblicità": 30
+  },
+  "esatti": {
+    "Pubblicità": 30
+  },
+  "inCatalogoSenzaBanca": [
+    {
+      "theme": "Latino & tormentoni",
+      "artist": "Las Ketchup",
+      "title": "Aserejé (The Ketchup Song)",
+      "motivo": "nell'indice media non c'era l'anteprima locale quando è stata generata la banca: entra alla prossima rigenerazione con l'audio"
+    },
+    {
+      "theme": "Rap & trap",
+      "artist": "Geolier",
+      "title": "Ipocrita",
+      "motivo": "nell'indice media non c'era l'anteprima locale quando è stata generata la banca: entra alla prossima rigenerazione con l'audio"
+    },
+    {
+      "theme": "Colonne sonore",
+      "artist": "Kyle Dixon & Michael Stein",
+      "title": "Stranger Things Theme",
+      "motivo": "senza file audio la rigenerazione scarta il brano: resta in catalogo e lo segnala check:musica-audio"
+    },
+    {
+      "theme": "Colonne sonore",
+      "artist": "I Cavalieri del Re",
+      "title": "La canzone dell'Uomo Tigre",
+      "motivo": "senza file audio la rigenerazione scarta il brano: resta in catalogo e lo segnala check:musica-audio"
+    }
+  ]
+}

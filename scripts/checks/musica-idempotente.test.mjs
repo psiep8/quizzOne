@@ -34,16 +34,18 @@ const THEMES = [
   'Latino & tormentoni',
   'Rap & trap',
   'Colonne sonore',
+  'Pubblicità',
 ];
 const MIX = ['hit', 'hit', 'medium', 'medium', 'hard'];
 
 function yearFor(theme) {
+  if (theme === 'Pubblicità') return 2016;
   if (theme === 'Anni 2010-oggi') return 2014;
   if (theme === "Anni '90-2000") return 1996;
   return 1982;
 }
 
-/** Dieci temi da cinque brani: artisti distinti e mix 2 hit + 2 medi + 1 difficile. */
+/** Gli undici temi da cinque brani: artisti distinti e mix 2 hit + 2 medi + 1 difficile. */
 function fixture({ workInCatalog = true } = {}) {
   const catalog = { version: 1, themes: THEMES, tracks: [] };
   const media = { music: [] };
@@ -63,6 +65,8 @@ function fixture({ workInCatalog = true } = {}) {
         entry.work = `Opera ${ordinal}`;
         entry.workKind = 'film';
       }
+      // F-2: la campagna è la soluzione del tema Pubblicità, con l'anno dentro.
+      if (theme === 'Pubblicità') entry.campaign = `Marca — spot ${ordinal} (2016)`;
       catalog.tracks.push(entry);
       media.music.push({ file: `/media/music/brano-${ordinal}.m4a`, title, artist, albumCover: '/x.jpg' });
     });
