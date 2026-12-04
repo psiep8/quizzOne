@@ -11,7 +11,7 @@ import { esitoDaFile, shardRosso } from './verdetto.mjs';
  */
 export function eseguiShard({ cli, args, env, label, cwd, logPath }) {
   const log = createWriteStream(logPath, { flags: 'w' });
-  const child = spawn(process.execPath, [cli, ...args], {
+  const child = spawn(process.execPath, [cli, 'test', ...args], {
     cwd,
     env: { ...process.env, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
