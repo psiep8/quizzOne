@@ -10,7 +10,8 @@ export function shardRosso(uscita, esito) {
 
 /** Esito dichiarato nel log dello shard: 'failed', 'passed' o null. */
 export function esitoDaLog(testo) {
-  if (/\b\d+ failed\b/.test(testo)) return 'failed';
+  // «0 failed» non è un rosso: conta solo un conteggio positivo.
+  if (/\b[1-9]\d* failed\b/.test(testo)) return 'failed';
   if (/\b\d+ passed\b/.test(testo)) return 'passed';
   return null;
 }

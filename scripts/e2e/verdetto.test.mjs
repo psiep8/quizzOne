@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { esitoDaLog, rigaRossi, shardRosso, uscitaFinale } from './verdetto.mjs';
 
@@ -15,6 +18,25 @@ test('un processo uscito male è rosso comunque', () => {
   assert.equal(shardRosso(1, null), true);
   assert.equal(shardRosso(2, 'passed'), true);
 });
+
+const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+
+// Prova integrata: un finto shard passa dal vero `eseguiShard` (spawn, log,
+// verdetto) e il processo chiude con il codice del runner.
+for (const caso of [
+  { nome: 'rosso', flag: '--rosso', esce: 1, riga: '[E2E] falliti: shard-1' },
+  { nome: 'verde', flag: '--verde', esce: 0, riga: null },
+]) {
+  test(`un finto shard ${caso.nome} chiude con EXIT ${caso.esce}`, () => {
+    const esito = spawnSync(process.execPath, ['scripts/e2e/runner-prova.mjs', caso.flag], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    assert.equal(esito.status, caso.esce);
+    if (caso.riga) assert.match(esito.stderr, new RegExp(caso.riga.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    else assert.equal(esito.stderr.trim(), '');
+  });
+}
 
 test('elenco e codice finale raccolgono tutti i rossi', () => {
   assert.equal(rigaRossi([]), null);
