@@ -329,6 +329,7 @@ export class FakeAudioService {
     this.played.push(`play-${id}`);
     return true;
   };
+  readonly recentTicks = () => [];
   readonly playJoin = () => this.played.push('join');
   readonly playChip = () => this.played.push('chip');
   readonly playGong = () => this.played.push('gong');

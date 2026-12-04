@@ -573,7 +573,22 @@ export class AudioService {
       console.warn(`[audio] nessun file per l'evento «${event}»`);
       return false;
     }
+    // N-07b: il tick è un colpo singolo, non un loop; la diagnostica conta
+    // questi colpi per vedere un ticchettio che resta acceso senza timer.
+    if (event === 'tick') this.rememberTick(now);
     return true;
+  }
+
+  private readonly tickTimes: number[] = [];
+
+  /** Ultimi colpi di ticchettio andati a segno (N-07b). */
+  recentTicks(): readonly number[] {
+    return this.tickTimes;
+  }
+
+  private rememberTick(at: number): void {
+    this.tickTimes.push(at);
+    if (this.tickTimes.length > 40) this.tickTimes.shift();
   }
 
   /** Volume generale 0–1, applicato al bus master senza click. */

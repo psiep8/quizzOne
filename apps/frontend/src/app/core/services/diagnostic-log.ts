@@ -67,6 +67,25 @@ export function stuckTickLoops(
   });
 }
 
+/** Il ticchettio è un colpo singolo, non un loop: si contano i colpi in 5 s. */
+export const TICK_STORM_WINDOW_MS = 5000;
+export const TICK_STORM_LIMIT = 6;
+
+/**
+ * N-07b — il tick non è un loop, quindi `stuckTickLoops` non lo vedeva mai:
+ * resta acceso se i colpi continuano senza conto alla rovescia né classifica.
+ * Torna il numero di colpi nella finestra, o 0 se sono legittimi.
+ */
+export function tickStorm(
+  tickTimes: readonly number[],
+  now: number,
+  context: { countdownActive: boolean; leaderboardVisible: boolean },
+): number {
+  if (context.countdownActive || context.leaderboardVisible) return 0;
+  const recent = tickTimes.filter((at) => now - at <= TICK_STORM_WINDOW_MS).length;
+  return recent >= TICK_STORM_LIMIT ? recent : 0;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DiagnosticLog {
   private buffer: DiagnosticEntry[] = [];

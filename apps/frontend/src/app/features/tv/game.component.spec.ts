@@ -3270,6 +3270,23 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     expect(component.lastBonusAction()).toContain('nessun tavolo');
   });
 
+  it('una raffica di ticchettio finisce nel registro (N-07b)', () => {
+    const component = create();
+    const audio = TestBed.inject(AudioService);
+    const diagnostic = TestBed.inject(DiagnosticLog);
+    diagnostic.clear();
+    const now = Date.now();
+    vi.spyOn(audio, 'channelSnapshot').mockReturnValue([]);
+    vi.spyOn(audio, 'recentTicks').mockReturnValue(
+      [600, 500, 400, 300, 200, 100].map((ago) => now - ago),
+    );
+    vi.spyOn(component as any, 'showQuestion').mockReturnValue(false);
+
+    (component as any).sampleAudioDiagnostics();
+
+    expect(diagnostic.entries().some((row) => row.code === 'N-07b')).toBe(true);
+  });
+
   it('la lobby non copre il bonus in scena', () => {
     const local = TestBed.createComponent(GameComponent);
     const instance = local.componentInstance;

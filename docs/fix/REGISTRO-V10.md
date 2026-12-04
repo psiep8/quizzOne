@@ -157,6 +157,18 @@ che riapre il microfono, corretto con punti, classifica finale. Test:
 sbagliato, manche senza telefoni) e `game.component.spec.ts` (lobby che non
 copre il bonus). `ng test` 1151 pass, `test:sim` 78, `check:docs` ok.
 
+**N-07b — la causa del «tick infinito».** Il ticchettio non è un loop:
+`AudioService.playTick()` è un **colpo singolo** (`play('tick')`), mentre la
+diagnostica campionava solo i loop (`channelSnapshot()` + `stuckTickLoops`),
+quindi il caso non poteva mai comparire e `AudioService.startClock()` non è
+chiamato da nessuno. Ora i colpi andati a segno si ricordano in
+`AudioService.recentTicks()` e `tickStorm` scrive nel registro un ticchettio
+ripetuto (≥ 6 colpi in 5 s) senza conto alla rovescia né classifica, come i
+loop. Il caso della raffica non è stato visto in sala: la diagnostica adesso
+può vederlo. Test: `diagnostic-log.spec.ts` (11), `audio.service.spec.ts`
+(14), `game.component.spec.ts` (172). `ng test` 1156 pass, `test:sim` 78,
+`check:docs` ok.
+
 **Fonti dei brani nuovi — secondo giro.** Confermati con fonte: He's a
 Pirate 2003 (AllMusic, 22 luglio 2003), Married Life 2009 (sito di
 Giacchino e AllMusic, 26 maggio 2009), A Whole New World 1992 (AFI

@@ -39,7 +39,7 @@ import { CacciaApiService } from '../../core/services/caccia-api.service';
 import { CacciaRegiaService } from '../../core/services/caccia-regia.service';
 import { CACCIA_BASE, loadCacciaIndex } from '../caccia/prova/caccia-map';
 import { CACCIA_TEMA_DEFAULT } from '../caccia/personaggi/caccia-personaggi';
-import { DiagnosticLog, stuckTickLoops } from '../../core/services/diagnostic-log';
+import { DiagnosticLog, stuckTickLoops, tickStorm } from '../../core/services/diagnostic-log';
 import { slotTickSchedule } from './slot-roll';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
 
@@ -698,18 +698,23 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   private sampleAudioDiagnostics(): void {
     const rows = this.audioService.channelSnapshot();
-    const stuck = stuckTickLoops(rows, {
+    const context = {
       countdownActive: this.showQuestion() && !this.isPaused() && this.timer() > 0,
       leaderboardVisible: this.isShowingLeaderboard(),
-    });
-    if (!stuck.length) return;
-    this.diagnostic.record('audio', 'N-07b', 'loop di ticchettio acceso senza countdown', {
+    };
+    const stuck = stuckTickLoops(rows, context);
+    // Il ticchettio è un colpo singolo: senza questo conteggio la diagnostica
+    // dei soli loop non lo vedeva mai (per questo N-07b non si riproduceva).
+    const storm = tickStorm(this.audioService.recentTicks(), Date.now(), context);
+    if (!stuck.length && !storm) return;
+    this.diagnostic.record('audio', 'N-07b', 'ticchettio acceso senza countdown', {
       phase: this.phase(),
       mode: this.currentMode()?.type ?? null,
       round: this.roundManager.getCurrentRound(),
       timer: this.timer(),
       paused: this.isPaused(),
       question: this.showQuestion(),
+      ticksIn5s: storm,
       loops: stuck.map((row) => `${row.event}:${row.owner}:${row.label}`),
     });
   }

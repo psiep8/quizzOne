@@ -3,6 +3,7 @@ import {
   DiagnosticLog,
   diagnosticClock,
   stuckTickLoops,
+  tickStorm,
 } from './diagnostic-log';
 
 describe('diagnosticClock', () => {
@@ -62,6 +63,30 @@ describe('stuckTickLoops (N-07b)', () => {
   it('segnala orologio e countdown quando il tempo non scorre', () => {
     expect(stuckTickLoops([clock, countdown], { countdownActive: false, leaderboardVisible: false }))
       .toEqual([clock, countdown]);
+  });
+
+  it('una raffica di ticchettio senza conto alla rovescia è un tick infinito', () => {
+    const now = 10_000;
+    const ticks = [6500, 7000, 7600, 8200, 9000, 9800];
+
+    expect(tickStorm(ticks, now, { countdownActive: false, leaderboardVisible: false })).toBe(6);
+  });
+
+  it('con il conto alla rovescia o la classifica i colpi sono legittimi', () => {
+    const now = 10_000;
+    const ticks = [6500, 7000, 7600, 8200, 9000, 9800];
+
+    expect(tickStorm(ticks, now, { countdownActive: true, leaderboardVisible: false })).toBe(0);
+    expect(tickStorm(ticks, now, { countdownActive: false, leaderboardVisible: true })).toBe(0);
+  });
+
+  it('pochi colpi o colpi vecchi non sono una raffica', () => {
+    const now = 10_000;
+
+    expect(tickStorm([9000, 9500, 9800], now, { countdownActive: false, leaderboardVisible: false }))
+      .toBe(0);
+    expect(tickStorm([1000, 2000, 3000, 3500, 4000, 4500], now,
+      { countdownActive: false, leaderboardVisible: false })).toBe(0);
   });
 
   it('lascia stare gli altri loop e le righe senza evento', () => {

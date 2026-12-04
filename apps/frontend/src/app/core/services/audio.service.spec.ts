@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AUDIO_EVENTS } from './audio-catalog';
 import { AudioService } from './audio.service';
@@ -28,6 +28,21 @@ describe('AudioService — pausa della TV', () => {
       calls.push(`play:${event}`);
       return true;
     };
+  });
+
+  it('ricorda i colpi di ticchettio per la diagnostica (N-07b)', () => {
+    vi.useFakeTimers();
+    try {
+      for (let i = 0; i < 6; i++) {
+        // `restart` scavalca la distanza minima: qui si conta, non si suona.
+        audio.play('tick', 0, 0, true);
+        vi.advanceTimersByTime(100);
+      }
+
+      expect(audio.recentTicks()).toHaveLength(6);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('in pausa ferma musica e rotolamento', () => {
