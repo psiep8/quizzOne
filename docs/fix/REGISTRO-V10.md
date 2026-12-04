@@ -22,7 +22,7 @@ sta nella riga stessa, non in una nota a parte.
 | D-5 | `campaign` porta l'anno dentro il testo: `Marca — spot (anno)`. L'anno si estrae con `/(\d{4})\s*\)\s*$/`; non esiste un campo `campaignYear`. | Un solo campo, validato dal generatore e dall'audit. |
 | D-6 | Push e tag solo a passata finale verde. | Nessun push forzato, mai. |
 | ★ V-1 | La risposta era vuota: si usa il ★ → **versione 4.0.0**. | Non ancora applicata: vedi «Cosa resta». |
-| ★ V-2 | La risposta era vuota: si usa il ★ → **nessun rename**, resta il piano in `docs/fix/RINOMINA-QUIZZONE.md`. | Nessun rename in questo giro. |
+| V-2 | Risposta data: **rinominare tutto in quizzOne**. Il percorso è già scritto in `docs/RENAME-TECNICO.md` (quattro passaggi: etichette, pacchetti JS, backend, dati/sessioni). | **Non eseguito in questo giro**: è un refactor da mezza giornata che tocca ~200 file Java, il lock npm e le sessioni; va fatto in un ramo dedicato, non a metà degli altri fix. |
 | ★ V-3 | La risposta era vuota: si usa il ★ → **screenshot 1280×720 TV e 390 telefono, tema default**. | Non ancora rifatti: vedi «Cosa resta». |
 
 ## Fix chiusi
@@ -66,6 +66,10 @@ sta nella riga stessa, non in una nota a parte.
 
 ## Cosa resta, in ordine
 
+0. **Rename tecnico `PubGame` → `quizzOne`** (V-2), in ramo dedicato e nei quattro
+   passaggi di `docs/RENAME-TECNICO.md`: etichette, pacchetti JS, backend,
+   dati/sessioni. Non eseguito qui perché va isolato e provato dopo ogni
+   passaggio, non insieme alla chiusura dei fix.
 1. **§3 del piano**, da aprire solo ora: `VERSION` 4.0.0 con `scripts/versione.mjs`,
    LTS da fonti ufficiali (un commit per area), riscrittura di README,
    DESCRIZIONE-GIOCO, PRESENTAZIONE, manuale serata (HTML, PDF e B/N),
