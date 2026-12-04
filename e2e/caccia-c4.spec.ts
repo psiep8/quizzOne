@@ -361,6 +361,18 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
       const dopo = await phonePoints(telefono);
       expect(dopo.treasures, 'il telefono ricaricato ha perso i tesori').toBe(prima.treasures);
       expect(dopo.points, 'il telefono ricaricato ha perso i punti').toBe(prima.points);
+      // La posizione arriva con lo stato privato dopo il rientro: la si attende
+      // (la scena compare prima del checkpoint). Sotto carico la prima lettura
+      // era ancora il centro della mappa, (0, 0), non la posizione salvata.
+      await expect.poll(async () => {
+        const camera = (await phoneCamera(telefono)).body;
+        return Math.abs(camera.x - posizionePrima.x) < 3
+          && Math.abs(camera.y - posizionePrima.y) < 3;
+      }, {
+        timeout: 30_000,
+        intervals: [300, 500, 800],
+        message: 'il telefono non ha ripreso la posizione del checkpoint dopo il refresh',
+      }).toBe(true);
       const posizioneDopo = (await phoneCamera(telefono)).body;
       expect(Math.abs(posizioneDopo.x - posizionePrima.x),
         `posizione x dopo il refresh: ${posizioneDopo.x} contro ${posizionePrima.x}`).toBeLessThan(3);
