@@ -74,7 +74,8 @@
   </div>
 
 
-  @if (phase() === 'IDLE') {
+  <!-- Un bonus (anche il banco di prova) è in scena: la lobby non deve coprirlo. -->
+  @if (phase() === 'IDLE' && !bonusActive()) {
   <div class="central-action full-screen lobby" [class.lobby-hidden]="!pageVisible()">
     <div class="lobby-glow glow-a"></div>
     <div class="lobby-glow glow-b"></div>
@@ -491,7 +492,7 @@
         [gameId]="currentGameId()"
         [preview]="karaokeDemo()"
         [players]="bonusPlayers()"
-        [regia]="regiaMode()"
+        [regia]="regiaMode() || karaokeDemo()"
         [resume]="bonusResume()"
         [paused]="isPaused()"
         (checkpoint)="onBonusCheckpoint('KARAOKE', $event)"

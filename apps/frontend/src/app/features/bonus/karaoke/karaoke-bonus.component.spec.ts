@@ -135,6 +135,84 @@ describe('KaraokeBonus — microfono conteso', () => {
     fixture.destroy();
   });
 
+  it('in prova il banco prenota da solo e la regia assegna i punti', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(KaraokeBonus);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', ['Anna', 'Bruno']);
+    fixture.componentRef.setInput('preview', true);
+    fixture.componentRef.setInput('regia', true);
+    fixture.componentRef.setInput('resume', { ...STEAL_RESUME });
+    const results: Array<{ playerName: string; score: number }> = [];
+    component.result.subscribe((result) => results.push(result));
+    fixture.detectChanges();
+
+    // Senza telefoni la demo si fermava su «TEMPO SCADUTO»: il banco prenota.
+    vi.advanceTimersByTime(1300);
+    fixture.detectChanges();
+    expect(component.phase()).toBe('JUDGE');
+    expect(component.micPlayer()).toBe('Anna');
+
+    const good = fixture.nativeElement.querySelector('.karaoke-good') as HTMLButtonElement | null;
+    expect(good).not.toBeNull();
+    good!.click();
+    fixture.detectChanges();
+
+    expect(component.phase()).toBe('REVEAL');
+    expect(results).toEqual([{ playerName: 'Anna', score: 100 }]);
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
+  it('in prova dopo uno sbagliato prenota l’altro tavolo', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(KaraokeBonus);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', []);
+    fixture.componentRef.setInput('preview', true);
+    fixture.componentRef.setInput('resume', { ...STEAL_RESUME });
+    fixture.detectChanges();
+
+    vi.advanceTimersByTime(1300);
+    fixture.detectChanges();
+    expect(component.micPlayer()).toBe('TAVOLO DEMO 1');
+
+    component.judge('WRONG');
+    fixture.detectChanges();
+    expect(component.phase()).toBe('STEAL');
+
+    vi.advanceTimersByTime(1300);
+    fixture.detectChanges();
+    expect(component.phase()).toBe('JUDGE');
+    expect(component.micPlayer()).toBe('TAVOLO DEMO 2');
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
+  it('in prova senza telefoni prenota un tavolo finto', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(KaraokeBonus);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', []);
+    fixture.componentRef.setInput('preview', true);
+    fixture.componentRef.setInput('resume', { ...STEAL_RESUME });
+    fixture.detectChanges();
+
+    vi.advanceTimersByTime(1300);
+    fixture.detectChanges();
+
+    expect(component.phase()).toBe('JUDGE');
+    expect(component.micPlayer()).toBe('TAVOLO DEMO 1');
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
   it('la scadenza della prenotazione chiude la manche senza punti e passa alla successiva', () => {
     vi.useFakeTimers();
     const { fixture, component } = mount(1, { ...STEAL_RESUME, secondsLeft: 1 });
@@ -156,6 +234,9 @@ describe('KaraokeBonus — microfono conteso', () => {
   it('la pausa ferma il conto alla rovescia e la ripresa lo riarma', () => {
     vi.useFakeTimers();
     const { fixture, component } = mount(1, { ...STEAL_RESUME, secondsLeft: 2 });
+    // Serata vera, senza banco di prova: qui conta la scadenza della prenotazione.
+    fixture.componentRef.setInput('preview', false);
+    fixture.detectChanges();
 
     component.paused = true;
     vi.advanceTimersByTime(5000);

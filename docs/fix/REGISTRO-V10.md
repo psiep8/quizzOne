@@ -144,6 +144,20 @@ sopravvissuta a un riavvio), `caccia-regia.service.spec.ts` (5, con
 server, memoria e avvio senza rete) e `game.component.spec.ts` (173).
 `mvn test` 296 pass, `ng test` 1147 pass, `check:docs` ok.
 
+**N-09 — banco di prova del Karaoke.** `?karaoke-demo=1` apriva il bonus ma
+si fermava su «TEMPO SCADUTO»: senza telefoni collegati nessuno prenotava e
+il verdetto non arrivava mai. Ora in prova il banco prenota da solo il primo
+tavolo libero (con tavoli finti se non ce ne sono) e la TV mostra i pulsanti
+CORRETTO/SBAGLIATO anche senza `?regia=1`. Seconda causa: la lobby a tutto
+schermo restava sopra il bonus (si vede solo con `phase === 'IDLE'`) e
+copriva i pulsanti — ora sparisce quando un bonus è in scena. Giro completo
+fatto a mano con `?karaoke-demo=1`: cinque manche, prenotazione, sbagliato
+che riapre il microfono, corretto con punti, classifica finale. Test:
+`karaoke-bonus.component.spec.ts` 10 (prenotazione finta anche dopo uno
+sbagliato, manche senza telefoni) e `game.component.spec.ts` 173+ (lobby che
+non copre il bonus, lettura di `?karaoke-demo=1`). `ng test` 1152 pass,
+`test:sim` 78, `check:docs` ok.
+
 **Fonti dei brani nuovi — secondo giro.** Confermati con fonte: He's a
 Pirate 2003 (AllMusic, 22 luglio 2003), Married Life 2009 (sito di
 Giacchino e AllMusic, 26 maggio 2009), A Whole New World 1992 (AFI

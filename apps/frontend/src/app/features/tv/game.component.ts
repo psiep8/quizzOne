@@ -142,6 +142,11 @@ const MUSIC_THEME_LAYOUT = [
   { top: '78%', left: '86%', color: 'var(--mint)' },
 ] as const;
 
+/** Il banco di prova del Karaoke si chiede con `?karaoke-demo=1`: solo il valore 1. */
+export function karaokeDemoFromSearch(search: string): boolean {
+  return new URLSearchParams(search).get('karaoke-demo') === '1';
+}
+
 @Component({
   selector: 'app-game-component',
   standalone: true,
@@ -196,6 +201,7 @@ const MUSIC_THEME_LAYOUT = [
   ]
 })
 export class GameComponent implements OnInit, OnDestroy {
+
   public ws = inject(WebSocketService);
   private gameService = inject(GameService);
   private aiService = inject(AiGeneratorService);
@@ -293,9 +299,7 @@ export class GameComponent implements OnInit, OnDestroy {
    * finti e clip muta, per percorrere stop, silenzio, prenotazione, verdetto,
    * riapertura, pausa e ricarica senza toccare i testi protetti.
    */
-  readonly karaokeDemo = signal(
-    new URLSearchParams(window.location.search).get('karaoke-demo') === '1',
-  );
+  readonly karaokeDemo = signal(karaokeDemoFromSearch(window.location.search));
   /** Canzoni cantabili: la lobby le dichiara, la scaletta salta il bonus se mancano. */
   readonly karaokeStatus = signal<KaraokeStatus | null>(null);
   /** Modalità regia: mostra il copione del presentatore accanto alla demo. */

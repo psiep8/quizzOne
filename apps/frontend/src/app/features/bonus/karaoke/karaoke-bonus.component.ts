@@ -9,6 +9,7 @@ import {
   OnInit,
   Output,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -414,6 +415,26 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   /** Numero della prenotazione nella manche: il telefono si riarma a ogni
    *  riapertura dopo un verdetto sbagliato. */
   private buzzAttempt = 0;
+  /**
+   * Tavoli del banco di prova: senza telefoni collegati la demo non avrebbe
+   * nessuno che prenota e si fermerebbe su «TEMPO SCADUTO».
+   */
+  private readonly demoTables = ['TAVOLO DEMO 1', 'TAVOLO DEMO 2'];
+
+  /** Tavoli in scena: quelli veri, o quelli finti quando si prova senza telefoni. */
+  private get tables(): string[] {
+    return this.preview && !this.players.length ? this.demoTables : this.players;
+  }
+
+  /**
+   * Banco di prova: senza telefoni prenota il primo tavolo libero. Sta in una
+   * effect perché la prenotazione arriva anche da una ripresa (resume), che
+   * salta `beginSteal` e altrimenti lascerebbe la demo su «TEMPO SCADUTO».
+   */
+  private readonly demoBooking = effect(() => {
+    if (!this.preview || this.phase() !== Phase.STEAL) return;
+    this.later(1200, () => this.demoBook());
+  });
 
   ngOnInit(): void {
     this.pausedReady = true;
@@ -532,7 +553,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.micPlayer.set(null);
     this.answerLines.set([]);
     this.audio.play('wrong');
-    if (this.blocked().length >= Math.max(1, this.players.length)) {
+    if (this.blocked().length >= Math.max(1, this.tables.length)) {
       this.revealNoPoints('NESSUN TAVOLO HA CANTATO GIUSTO');
       return;
     }
@@ -549,9 +570,18 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       return;
     }
     if (status.action !== 'KARAOKE_ACTION') return;
+    this.book(String(status.playerName ?? '').trim());
+  }
+
+  /**
+   * Prenotazione del microfono: dal telefono (socket) o dal banco di prova
+   * (`?karaoke-demo=1`). Un tavolo già fuori e il microfono già preso non
+   * riaprono la prenotazione.
+   */
+  private book(rawName: string): void {
     if (this.phase() !== Phase.STEAL || this.pause.isSuspended) return;
-    const playerName = String(status.playerName ?? '').trim();
-    if (!playerName || !this.players.includes(playerName)) return;
+    const playerName = rawName;
+    if (!playerName || !this.tables.includes(playerName)) return;
     if (this.blocked().includes(playerName) || this.micPlayer()) return;
     this.micPlayer.set(playerName);
     this.answerLines.set(this.correctLines());
@@ -659,6 +689,17 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.publish();
     this.emitCheckpoint();
     this.startBuzzClock();
+  }
+
+  /** Prenotazione finta del banco di prova: aspetta la pausa invece di perdere il turno. */
+  private demoBook(): void {
+    if (!this.preview || this.phase() !== Phase.STEAL) return;
+    if (this.pause.isSuspended) {
+      this.later(800, () => this.demoBook());
+      return;
+    }
+    const singer = this.tables.find((player) => !this.blocked().includes(player));
+    if (singer) this.book(singer);
   }
 
   private startBuzzClock(): void {
