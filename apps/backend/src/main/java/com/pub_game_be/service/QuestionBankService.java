@@ -862,6 +862,11 @@ public class QuestionBankService {
         });
     }
 
+    /** Banca caricata, in sola lettura: la usano le prove del Cavallo (N-36). */
+    List<BankQuestion> bankQuestions() {
+        return List.copyOf(bank);
+    }
+
     private List<BankQuestion> allQuestions() {
         return bank.isEmpty() ? EMERGENCY : bank;
     }
