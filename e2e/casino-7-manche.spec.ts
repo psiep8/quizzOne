@@ -172,6 +172,12 @@ test.describe('Casino 7 manche — refresh e riconnessione', () => {
 
       // Settima manche chiusa: classifica del bonus.
       await expect(tv.locator('.casino-finale')).toBeVisible({ timeout: 45_000 });
+      // Il pannello compare prima delle righe: leggerle subito dava 0 o 1 riga
+      // (visto il 4 dicembre, «classifica del Casino»). Si aspetta la classifica
+      // vera, senza indebolire l'asserzione.
+      await expect
+        .poll(() => tv.locator('.casino-finale-row').count(), { timeout: 20_000 })
+        .toBeGreaterThanOrEqual(2);
       const rows = await tv.locator('.casino-finale-row').allInnerTexts();
       expect(rows.length, 'classifica del Casino').toBeGreaterThanOrEqual(2);
       for (const row of rows) {
