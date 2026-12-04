@@ -38,7 +38,10 @@ const byRam = freeGb < 3 ? 1 : Math.max(1, Math.floor(usableGb / 2));
 const byCpu = Math.max(1, Math.floor(cpus().length / 2));
 // Cinque shard per il resto della suite, che da solo vale più di quaranta
 // minuti; i test che misurano foto, frame e timer girano prima, uno per volta.
-const shards = Math.max(1, Math.min(5, requested || 5, byRam, byCpu));
+// Tre shard in parallelo, non cinque: ogni shard è un backend + un frontend
+// completi, e con cinque il bootstrap della TV (`.pairing-code`) scadeva a
+// volte sotto carico. `E2E_SHARDS` può alzarlo o abbassarlo a mano.
+const shards = Math.max(1, Math.min(3, requested || 3, byRam, byCpu));
 const frameRequested = process.argv.includes('--frame');
 const frameArg = '@frame';
 // Playwright si lancia con node e senza shell: con `shell: true` su Windows gli
