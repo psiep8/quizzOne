@@ -174,11 +174,35 @@ test.describe('Ultima spiaggia — N-41', () => {
 
       await expect(tv.locator('.tm-title')).toContainText('CATEGORIA ESTRATTA', { timeout: 30_000 });
 
-      for (let index = 0; index < phones.length; index += 1) {
-        const button = phones[index].locator('.azzardo-stake').filter({ hasText: String(LEVELS[index]) });
-        await expect(button).toBeEnabled({ timeout: 30_000 });
-        await button.click({ force: true });
-      }
+      // La fase LEVEL dura 12 s e passa a QUESTION quando tutti hanno scelto:
+      // i quattro tocchi vanno dati insieme, poi si controlla che ogni telefono
+      // li abbia registrati (sotto carico un tocco può cadere e la TV resta a
+      // tre penalità). L'handler ignora i doppi tocchi.
+      const stakes = phones.map((phone, index) =>
+        phone.locator('.azzardo-stake').filter({ hasText: String(LEVELS[index]) }));
+      await Promise.all(stakes.map((button) => expect(button).toBeEnabled({ timeout: 30_000 })));
+      const scelti = () => Promise.all(phones.map((phone) => phone.evaluate(() => {
+        const component: any = (window as any).ng?.getComponent(
+          document.querySelector('app-remote-component'),
+        );
+        return Number(component?.ultimaSpiaggiaLevel?.() ?? 0);
+      })));
+      await Promise.all(stakes.map((button) => button.click({ force: true })));
+      await expect.poll(async () => {
+        const levels = await scelti();
+        if (levels.every((level, index) => level === LEVELS[index])) return true;
+        await Promise.all(phones.map(async (_phone, index) => {
+          if (levels[index] === LEVELS[index]) return;
+          if (await stakes[index].isEnabled().catch(() => false)) {
+            await stakes[index].click({ force: true }).catch(() => undefined);
+          }
+        }));
+        return false;
+      }, {
+        timeout: 8_000,
+        intervals: [150, 300, 600],
+        message: 'i quattro livelli non sono stati registrati prima della fine della fase',
+      }).toBe(true);
 
       // Ogni telefono riceve la domanda del proprio livello: si sceglie la
       // risposta sbagliata leggendo la soluzione dal motore della TV (solo test).

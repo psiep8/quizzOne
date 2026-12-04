@@ -224,9 +224,16 @@ test.describe('Musica: cinque manche in un round', () => {
         // Le pagine animate non diventano mai "stabili": il verdetto va forzato.
         await confirmCorrect(admin);
 
-        // Risposta giusta: reveal con titolo e artista del brano, non un segnaposto.
-        const title = tv.locator('.song-reveal .reveal-title');
-        await expect(title, `reveal della manca ${step}`).toHaveText(/\S/, { timeout: 20_000 });
+        // Risposta giusta: reveal con titolo e artista del brano, non un
+        // segnaposto. Il tema però può essere «Colonne sonore» (una volta su
+        // dieci): lì la soluzione è l'opera in grande e il brano sta sotto, in
+        // `.reveal-title-small`. Senza questo ramo la prova era rossa a caso.
+        const reveal = tv.locator('.song-reveal');
+        await expect(reveal, `reveal della manca ${step}`).toBeVisible({ timeout: 20_000 });
+        const title = (await reveal.locator('.reveal-work').count())
+          ? reveal.locator('.reveal-title-small')
+          : reveal.locator('.reveal-title');
+        await expect(title, `brano della manca ${step}`).toHaveText(/\S/, { timeout: 20_000 });
         const text = ((await title.textContent()) ?? '').trim();
         expect(titles, `brano ripetuto nella manca ${step}`).not.toContain(text);
         titles.push(text);

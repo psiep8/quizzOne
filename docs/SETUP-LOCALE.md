@@ -282,8 +282,9 @@ di una foto (N-10 ingressi, N-10 cornice, Azzardo, Riepilogo) con altri shard
 accanto falliscono — la foto del round non arriva, il clock della scena scivola.
 Nella stessa fase stanno le prove che sotto carico sforavano l'attesa: N-07 della
 Musica (cinque manche di fila), M-01/M-02 del Sette e Mezzo (tavolo rifrescato a
-metà mano), B5/N-23 a 4 squadre (la serata intera più corta) e il `@smoke` di
-T-5, che ha bisogno del pin del tema. Isolarle costa qualche minuto di fila e
+metà mano), B5/N-23 a 4 squadre (la serata intera più corta), il `@smoke` di
+T-5, che ha bisogno del pin del tema, e quello di T-2, che misura il giro del
+disco (con altri shard i frame scattano e la misura non vale). Isolarle costa qualche minuto di fila e
 risparmia attese allungate per tutti gli altri giorni.
 Poi cinque shard (meno se la RAM è poca), ciascuno con `E2E_FRONTEND_PORT`,
 `E2E_BACKEND_PORT`, H2 in memoria e `--output` propri, bilanciati sulla **durata
@@ -329,6 +330,20 @@ variabile la prova si salta con un messaggio esplicito.
 ```bash
 PUBGAME_MUSIC_THEME="Colonne sonore" npx playwright test e2e/musica-colonne-sonore.spec.ts --workers=1
 ```
+
+### Brani della Musica nei test (`@smoke` di T-2)
+
+I media musicali non sono nel repository: `apps/backend/src/main/resources/static/media/`
+è ignorata e in un clone pulito `/media/music/<brano>.m4a` risponde 404, quindi
+`audio.play()` viene rifiutata e il giradischi resta fermo. `e2e/musica-vinile.spec.ts`
+intercetta `**/media/music/*.m4a` con `page.route` e serve una clip **già
+versionata** (`apps/frontend/public/assets/audio/loop/gioco-casino.m4a`, 117 s):
+niente media nuovi, niente codice di produzione. Un click sulla scena sblocca
+l'`AudioContext`, poi la prova misura disco (transform che avanza), braccio (da
+12° verso 3°) e anelli (`--ring-speed`), e infine lo stop fisico.
+
+Limite dichiarato: prova che il vinile gira con audio vero, non che il file del
+brano esista in un clone pulito.
 
 ### Prima/dopo (misura del 3 dicembre)
 

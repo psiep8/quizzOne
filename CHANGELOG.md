@@ -60,9 +60,23 @@ dettaglio nel registro `docs/fix/REGISTRO-V9.md`.
   al sacchetto il tema chiesto dai soli test E2E (vuoto di default, rifiutato in
   produzione); il nuovo `@smoke` gioca un round «Colonne sonore», controlla che la
   TV chieda l'opera e la sveli in grande, e che il telefono non la riceva mai.
-- **Suite piena verde.** `e2e:full` chiude 60/60 con `@frame` 2/2: N-07, M-01/M-02,
-  B5/N-23 a 4 squadre e T-5 stanno nella fase tranquilla di `parallelo.mjs`,
-  isolati invece di allungare le attese a tutti.
+- **Suite piena verde.** `e2e:full` chiude 61/61 con `@frame` 2/2 (un solo
+  `test.fixme`, il D2 dei venti omini): N-07, M-01/M-02, B5/N-23 a 4 squadre,
+  T-5, T-2 e N-41 stanno nella fase tranquilla di `parallelo.mjs`, isolati
+  invece di allungare le attese a tutti. La corsa #11 ha chiuso 14 unità
+  tranquille verdi più i cinque shard.
+- **Vinile nei test (T-2).** `e2e/musica-vinile.spec.ts` intercetta i brani e li
+  serve con una clip versionata da 117 s: disco, braccio e anelli si muovono in
+  riproduzione e si fermano alla fine. Il `@smoke` non richiede media nel repo.
+- **Refresh della Caccia (C-4b).** La mappa che finiva di caricare dopo la
+  posizione del server riportava il telefono alla partenza; ora `caricaMappa`
+  non sovrascrive la posizione già dettata dal server. Il `@smoke` del refresh
+  resta negli shard.
+- **Ultima spiaggia (N-41).** Il telefono azzerava il livello appena scelto
+  quando `START_VOTING` arrivava dopo il primo stato LEVEL (la TV avvia la
+  modalità e poi annuncia il via): il tocco era già sul server ma il telefono
+  lo mostrava come «usato» e non selezionato, e la prova piena restava senza la
+  quarta penalità. Ora il livello resta; si azzera solo al cambio di occorrenza.
 - **Restano aperti.** Selfie e poster (N-52), demo unica del Quiz (N-53),
   diploma stampabile (N-55), pulsante di diagnostica in regia (N-07b/N-42/N-43):
   non sono in questa versione. I tre difetti senza riproduzione restano
