@@ -405,22 +405,29 @@ async function measureGame(
   const metrics = await readMetrics(tv);
   // Cornice della foto contro la proporzione vera, o contro quella riservata
   // dal round quando la foto manca: in nessun caso una striscia con bande nere.
-  const frame = await tv.evaluate(() => {
-    const host = document.querySelector('app-image-blur');
-    const box = host?.querySelector('.blur-main-container');
-    if (!host || !box) return null;
-    const img = host.querySelector('.blur-img') as HTMLImageElement | null;
-    const rect = box.getBoundingClientRect();
-    const data: any = (window as any).ng?.getComponent(host)?.displayData ?? {};
-    const width = Number(data?.imageWidth ?? 0);
-    const height = Number(data?.imageHeight ?? 0);
-    return {
-      frame: { w: Math.round(rect.width), h: Math.round(rect.height) },
-      natural: img && img.naturalWidth ? { w: img.naturalWidth, h: img.naturalHeight } : null,
-      reserved: width > 0 && height > 0 ? Math.min(2, Math.max(0.5, width / height)) : null,
-      placeholder: Boolean(host.querySelector('.blur-placeholder')),
-    };
-  }).catch(() => null);
+  // Sotto carico (shard in parallelo) il payload del round può arrivare dopo la
+  // scena: si aspetta la proporzione, senza inventarla.
+  let frame: FrameBox | null = null;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    frame = await tv.evaluate(() => {
+      const host = document.querySelector('app-image-blur');
+      const box = host?.querySelector('.blur-main-container');
+      if (!host || !box) return null;
+      const img = host.querySelector('.blur-img') as HTMLImageElement | null;
+      const rect = box.getBoundingClientRect();
+      const data: any = (window as any).ng?.getComponent(host)?.displayData ?? {};
+      const width = Number(data?.imageWidth ?? 0);
+      const height = Number(data?.imageHeight ?? 0);
+      return {
+        frame: { w: Math.round(rect.width), h: Math.round(rect.height) },
+        natural: img && img.naturalWidth ? { w: img.naturalWidth, h: img.naturalHeight } : null,
+        reserved: width > 0 && height > 0 ? Math.min(2, Math.max(0.5, width / height)) : null,
+        placeholder: Boolean(host.querySelector('.blur-placeholder')),
+      };
+    }).catch(() => null);
+    if (!frame || frame.natural || frame.reserved) break;
+    await tv.waitForTimeout(250);
+  }
   await Promise.all([...phoneContexts.map((each) => each.close().catch(() => undefined)), context.close().catch(() => undefined)]);
   return { game: target.game, round: target.round, pressed, scene: type, frame, ...metrics };
 }
