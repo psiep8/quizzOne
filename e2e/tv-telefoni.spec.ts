@@ -541,7 +541,7 @@ test.describe('N-07: il tick del timer ha un proprietario', () => {
  *
  * La spia avvolge `AudioService.play` della TV vera: registra l'evento del
  * catalogo senza dipendere dall'autoplay del browser. Il test guarda il primo
- * giro del Casino 5 manche, con tre telefoni che chiudono subito la puntata.
+ * giro del Casino 7 manche, con tre telefoni che chiudono subito la puntata.
  */
 test.describe('N-49: la pallina del Casino suona', () => {
   let token = '';
@@ -579,7 +579,7 @@ test.describe('N-49: la pallina del Casino suona', () => {
       });
 
       await waitAdminSocket(admin);
-      await admin.getByRole('button', { name: '🎰 CASINO 5 MANCHE', exact: true }).click();
+      await admin.getByRole('button', { name: '🎰 CASINO 7 MANCHE', exact: true }).click();
 
       // Prima manche: colore. Tutti puntano lo stesso colore e il voto chiude.
       const firstChoice = phones[0].locator('.casino-cell').first();
