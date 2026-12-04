@@ -66,6 +66,7 @@ const WEIGHTS_MINUTES = {
   'musica-5-manche.spec.ts': 2.3,
   'caccia-c4.spec.ts': 2,
   'musica-colonne-sonore.spec.ts': 2,
+  'musica-vinile.spec.ts': 2,
   'azzardo-refresh.spec.ts': 1.3,
   'sette-mezzo-refresh.spec.ts': 1,
   'riepilogo.spec.ts': 0.8,
@@ -141,6 +142,46 @@ const QUIET_UNITS = [
     all: true,
     // Tema fissato per il solo backend di questo processo.
     env: { PUBGAME_MUSIC_THEME: 'Colonne sonore' },
+  },
+  {
+    // T-2: misura il giro del disco e l'avanzata del braccio su una clip
+    // servita dal test; con altri shard accanto i frame scattano e la misura
+    // non vale più.
+    file: 'e2e/musica-vinile.spec.ts',
+    grep: 'T-2: disco, braccio',
+    minutes: 2,
+    quiet: true,
+    all: true,
+  },
+  {
+    // I tre spec più pesanti (tre telefoni veri, cinque formati, refresh a
+    // metà partita): sotto cinque shard la barra del Quiz resta a zero, Speed
+    // Rush non si chiude e ROUND_ENDED non arriva al telefono. Da soli sono
+    // verdi e misurano quello che devono.
+    file: 'e2e/quiz-quattro-manche.spec.ts',
+    minutes: 4,
+    quiet: true,
+    all: true,
+  },
+  {
+    file: 'e2e/t3-speed-arena.spec.ts',
+    minutes: 2.8,
+    quiet: true,
+    all: true,
+  },
+  {
+    file: 'e2e/tv-telefoni.spec.ts',
+    minutes: 2.6,
+    quiet: true,
+    all: true,
+  },
+  {
+    // Quattro telefoni veri e una TV: sotto cinque shard un tocco del livello
+    // può cadere e la TV resta a tre penalità invece di quattro.
+    file: 'e2e/ultima-penalita.spec.ts',
+    minutes: 3,
+    quiet: true,
+    all: true,
   },
 ];
 
