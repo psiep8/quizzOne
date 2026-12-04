@@ -35,6 +35,7 @@
     "e2e:smoke": "node scripts/e2e/run.mjs smoke",
     "e2e:frame": "node scripts/e2e/run.mjs frame",
     "e2e:full": "node scripts/e2e/run.mjs full",
+    "check:e2e-verdetto": "node --test scripts/e2e/verdetto.test.mjs",
     "e2e:shards": "node scripts/e2e/parallelo.mjs --frame",
     "check:karaoke": "node scripts/checks/karaoke.mjs",
     "check:musica-audio": "node scripts/checks/musica-audio.mjs",

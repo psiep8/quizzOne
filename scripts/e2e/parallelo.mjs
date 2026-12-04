@@ -17,7 +17,8 @@
 // il proprio backend.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { createWriteStream, readdirSync, readFileSync } from 'node:fs';
+import { createWriteStream, readdirSync } from 'node:fs';
+import { esitoDaFile, rigaRossi, shardRosso, uscitaFinale } from './verdetto.mjs';
 import { cpus, freemem, totalmem } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -384,7 +385,7 @@ function launch(group) {
   // uscire con 0. Si leggono quindi entrambi, e basta un segnale rosso.
   return finished.then((value) => {
     const report = runStatus(label);
-    if (value === 0 && report !== 'failed') return 0;
+    if (!shardRosso(value, report)) return 0;
     rossi.push(label);
     console.error(`[E2E] ${label} rosso (uscita ${value}, esito ${report ?? 'assente'})`);
     return 1;
@@ -396,14 +397,7 @@ const rossi = [];
 
 /** Esito dichiarato da Playwright nel log dello shard. */
 function runStatus(label) {
-  try {
-    const text = readFileSync(resolve(rootDir, `${outputRoot}-${label}.log`), 'utf8');
-    if (/\b\d+ failed\b/.test(text)) return 'failed';
-    if (/\b\d+ passed\b/.test(text)) return 'passed';
-    return null;
-  } catch {
-    return null;
-  }
+  return esitoDaFile(resolve(rootDir, `${outputRoot}-${label}.log`));
 }
 let code = 0;
 // Fase tranquilla: un processo per volta, con la macchina libera. Un rosso non
@@ -440,9 +434,8 @@ if (code === 0 && frameRequested) {
   if (result !== 0 || runStatus('frame') === 'failed') rossi.push('frame');
 }
 
-if (rossi.length) {
-  console.error(`[E2E] falliti: ${rossi.join(', ')}`);
-  code = 1;
-}
+const riga = rigaRossi(rossi);
+if (riga) console.error(riga);
+code = uscitaFinale(rossi);
 
 process.exit(code);
