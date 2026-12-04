@@ -63,7 +63,7 @@ class MusicRoundTest {
 
         assertThat(payload.getString("type")).isEqualTo("MUSIC");
         assertThat(payload.getInt("round")).isEqualTo(1);
-        assertThat(payload.getJSONArray("themes").length()).isEqualTo(10);
+        assertThat(payload.getJSONArray("themes").length()).isEqualTo(11);
         assertThat(payload.getString("theme")).isIn(
                 toList(payload.getJSONArray("themes")));
 
@@ -203,8 +203,59 @@ class MusicRoundTest {
         MusicRoundService service = new MusicRoundService(media, blobs, karaoke);
 
         assertThat(media.hasMusicThemes()).isTrue();
-        assertThat(media.musicThemes()).hasSize(10);
+        assertThat(media.musicThemes()).hasSize(11);
         assertThat(service.unavailableThemes()).isEmpty();
+    }
+
+    /** F-2: nel tema Pubblicità la domanda è la campagna, non la canzone. */
+    @Test
+    void ilTemaPubblicitaChiedeLaCampagnaENonLaCanzone() {
+        MusicRoundService service = new MusicRoundService(media, blobs, karaoke,
+                new MusicThemePin(MusicRoundService.AD_THEME, ""));
+
+        JSONObject payload = next(service, 5L);
+
+        assertThat(payload.getString("theme")).isEqualTo(MusicRoundService.AD_THEME);
+        assertThat(payload.getString("question")).isEqualTo(MusicRoundService.AD_QUESTION);
+        JSONArray songs = payload.getJSONArray("songs");
+        for (int index = 0; index < songs.length(); index++) {
+            assertThat(songs.getJSONObject(index).getString("campaign"))
+                    .as("campagna del brano " + index).isNotBlank();
+        }
+    }
+
+    /** F-2: due spot della stessa marca non escono nello stesso round. */
+    @Test
+    void ilRoundPubblicitaNonRipeteLaStessaCampagna() {
+        LocalMediaBankService adMedia = mock(LocalMediaBankService.class);
+        List<LocalMediaBankService.TaggedTrack> tracks = List.of(
+                adTrack("Hit 1", "Artista 1", "hit", "Marca A — spot (2010)"),
+                adTrack("Hit 2", "Artista 2", "hit", "Marca A — spot (2010)"),
+                adTrack("Hit 3", "Artista 3", "hit", "Marca B — spot (2011)"),
+                adTrack("Medium 1", "Artista 4", "medium", "Marca C — spot (2012)"),
+                adTrack("Medium 2", "Artista 5", "medium", "Marca D — spot (2013)"),
+                adTrack("Medium 3", "Artista 6", "medium", "Marca E — spot (2014)"),
+                adTrack("Hard 1", "Artista 7", "hard", "Marca F — spot (2015)"));
+        when(adMedia.musicThemes()).thenReturn(List.of(MusicRoundService.AD_THEME));
+        when(adMedia.byTheme(MusicRoundService.AD_THEME)).thenReturn(tracks);
+        MusicRoundService service = new MusicRoundService(adMedia, blobs, karaoke,
+                new MusicThemePin(MusicRoundService.AD_THEME, ""));
+
+        JSONArray songs = next(service, 6L).getJSONArray("songs");
+        Set<String> campaigns = new HashSet<>();
+        for (int index = 0; index < songs.length(); index++) {
+            assertThat(campaigns.add(songs.getJSONObject(index).getString("campaign")))
+                    .as("campagna ripetuta nel round").isTrue();
+        }
+        assertThat(campaigns).hasSize(5);
+    }
+
+    private LocalMediaBankService.TaggedTrack adTrack(
+            String title, String artist, String difficulty, String campaign) {
+        return new LocalMediaBankService.TaggedTrack(title, artist, "2010", "",
+                "/media/music/" + title.toLowerCase().replace(' ', '-') + ".m4a",
+                MusicRoundService.AD_THEME, "Anni 2010-oggi", "2010", difficulty, 0,
+                "", "", campaign);
     }
 
     private List<String> toList(JSONArray array) {

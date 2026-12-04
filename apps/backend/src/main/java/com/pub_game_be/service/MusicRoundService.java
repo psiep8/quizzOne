@@ -45,6 +45,10 @@ public class MusicRoundService {
     static final String SOUNDTRACK_THEME = "Colonne sonore";
     static final String SOUNDTRACK_QUESTION = "Da quale film, serie o cartone?";
 
+    /** F-2: nel tema Pubblicità la soluzione è lo spot, non il titolo. */
+    static final String AD_THEME = "Pubblicità";
+    static final String AD_QUESTION = "Da quale pubblicità?";
+
     private final LocalMediaBankService media;
     private final StateBlobService stateBlobs;
     private final KaraokeService karaoke;
@@ -185,7 +189,10 @@ public class MusicRoundService {
                     // Viaggia nel payload come il titolo: la TV la mostra solo
                     // nel reveal, i telefoni non la ricevono mai (cleanValue).
                     .put("work", track.hasWork() ? track.work() : "")
-                    .put("workKind", track.hasWork() ? track.workKind() : ""));
+                    .put("workKind", track.hasWork() ? track.workKind() : "")
+                    // F-2: la campagna viaggia come l'opera, solo nel payload
+                    // della TV: i telefoni non la ricevono (cleanValue).
+                    .put("campaign", track.hasCampaign() ? track.campaign() : ""));
         }
 
         JSONArray themes = new JSONArray();
@@ -207,9 +214,11 @@ public class MusicRoundService {
         return payload.toString();
     }
 
-    /** La domanda della manche: nei film, nelle serie e nei cartoni si chiede l'opera. */
+    /** La domanda della manche: l'opera nel tema film, lo spot in Pubblicità. */
     static String questionFor(String theme) {
-        return SOUNDTRACK_THEME.equals(theme) ? SOUNDTRACK_QUESTION : "Indovina la canzone!";
+        if (SOUNDTRACK_THEME.equals(theme)) return SOUNDTRACK_QUESTION;
+        if (AD_THEME.equals(theme)) return AD_QUESTION;
+        return "Indovina la canzone!";
     }
 
     /**
@@ -278,12 +287,15 @@ public class MusicRoundService {
             if (picked.size() - before >= count) {
                 break;
             }
-            boolean duplicate = picked.stream().anyMatch(chosen ->
+                        boolean duplicate = picked.stream().anyMatch(chosen ->
                     chosen == candidate || sameArtist(chosen, candidate)
                             // T-5: due brani della stessa opera non escono
                             // nello stesso round: si chiede «quale film»,
                             // non «quale delle due canzoni».
-                            || sameWork(chosen, candidate));
+                            || sameWork(chosen, candidate)
+                            // F-2: due spot della stessa campagna si svelerebbero
+                            // a vicenda: nel round la marca è una soltanto.
+                            || sameCampaign(chosen, candidate));
             if (!duplicate) {
                 picked.add(candidate);
             }
@@ -310,6 +322,15 @@ public class MusicRoundService {
         }
         return QuestionHistoryService.normalize(first.work())
                 .equals(QuestionHistoryService.normalize(second.work()));
+    }
+
+    private boolean sameCampaign(LocalMediaBankService.TaggedTrack first,
+            LocalMediaBankService.TaggedTrack second) {
+        if (!first.hasCampaign() || !second.hasCampaign()) {
+            return false;
+        }
+        return QuestionHistoryService.normalize(first.campaign())
+                .equals(QuestionHistoryService.normalize(second.campaign()));
     }
 
     private boolean sameArtist(LocalMediaBankService.TaggedTrack first,

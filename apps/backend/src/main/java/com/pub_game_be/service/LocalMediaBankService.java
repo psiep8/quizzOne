@@ -37,11 +37,16 @@ public class LocalMediaBankService {
      */
     public record TaggedTrack(String title, String artist, String year, String albumCover, String file,
             String theme, String era, String decade, String difficulty, double startAt,
-            String work, String workKind) {
+            String work, String workKind, String campaign) {
 
         /** Opera del brano (film, serie, cartone): vuota fuori da «Colonne sonore». */
         public boolean hasWork() {
             return work != null && !work.isBlank();
+        }
+
+        /** Campagna dello spot (marca, soggetto, anno): solo in «Pubblicità». */
+        public boolean hasCampaign() {
+            return campaign != null && !campaign.isBlank();
         }
     }
 
@@ -331,7 +336,9 @@ public class LocalMediaBankService {
                         // T-5: l'opera del tema «Colonne sonore» (film, serie,
                         // cartone). Negli altri temi i campi non ci sono.
                         item.optString("work", "").trim(),
-                        item.optString("workKind", "").trim());
+                        item.optString("workKind", "").trim(),
+                        // F-2: la campagna è la soluzione del tema Pubblicità.
+                        item.optString("campaign", "").trim());
                 taggedTracks.add(track);
                 tracksByTheme.computeIfAbsent(track.theme(), key -> new ArrayList<>()).add(track);
                 if (!track.era().isBlank()) {
