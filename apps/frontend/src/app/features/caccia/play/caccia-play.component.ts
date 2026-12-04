@@ -237,6 +237,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private chunks: CacciaChunks | null = null;
   private body: Body = newBody(0, 0);
   private camera: Camera = newCamera();
+  /** Il server ha già dettato la posizione: la mappa non deve sovrascriverla. */
+  private posizioneDalServer = false;
   private readonly world = { width: 0, height: 0 };
   private pointerId: number | null = null;
   private baseClient = { x: 0, y: 0 };
@@ -479,17 +481,22 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     this.body.x = Number(state.x);
     this.body.y = Number(state.y);
     this.body.direction = direction(state.direction);
+    this.posizioneDalServer = true;
   }
 
   private caricaMappa(slug?: string): void {
     if (!slug || this.map?.slug === slug) return;
     this.mappaSlug.set(slug);
+    // La posizione privata può arrivare prima che la mappa finisca di
+    // caricarsi: se il server l'ha già dettata (refresh a metà caccia), il
+    // via della mappa non deve riportare il telefono alla partenza.
+    this.posizioneDalServer = false;
     void CacciaMap.load(slug, CACCIA_BASE).then(async (map) => {
       this.map = map;
       this.chunks = new CacciaChunks(map, CACCIA_BASE);
       const start = map.start;
-      this.body = newBody(start.x, start.y);
-      this.camera = newCamera(start.x, start.y);
+      if (!this.posizioneDalServer) this.body = newBody(start.x, start.y);
+      this.camera = newCamera(this.body.x, this.body.y);
       this.world.width = map.widthM;
       this.world.height = map.heightM;
       clampCamera(this.camera, VIEW_METERS, this.world);
