@@ -223,7 +223,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
   /** L'intro è una fase della TV, non una modale separata: così il resto
    *  della schermata sa sempre cosa sta mostrando. */
-  private readonly introSeenKey = 'pubgame.intro.seen';
+  private readonly introSeenKey = 'quizzone.intro.seen';
   private readonly introSeen = localStorage.getItem(this.introSeenKey) === '1';
   phase = signal<TvPhase>(this.introSeen ? 'IDLE' : GamePhase.INTRO);
   readonly introVisible = computed(() => this.phase() === GamePhase.INTRO);
@@ -852,12 +852,12 @@ export class GameComponent implements OnInit, OnDestroy {
     // finirebbe nella cronologia del browser della serata.
     const regiaFromUrl = params.get('regia')?.trim();
     if (regiaFromUrl) {
-      localStorage.setItem('pubgame.regia', regiaFromUrl);
+      localStorage.setItem('quizzone.regia', regiaFromUrl);
       params.delete('regia');
       const query = params.toString();
       history.replaceState(null, '', `${location.pathname}${query ? '?' + query : ''}${location.hash}`);
     }
-    this.reliability.setControlSecret(regiaFromUrl || localStorage.getItem('pubgame.regia'));
+    this.reliability.setControlSecret(regiaFromUrl || localStorage.getItem('quizzone.regia'));
 
     // La partita non è più solo quella dell'ultimo browser: si riparte
     // dall'ID salvato e si chiede al server quale serata è in corso.

@@ -110,9 +110,9 @@ function run(paths) {
     encoding: 'utf8',
     env: {
       ...process.env,
-      PUBGAME_MUSIC_CATALOG: paths.catalogPath,
-      PUBGAME_MUSIC_MEDIA: paths.mediaPath,
-      PUBGAME_MUSIC_OUT: paths.outPath,
+      QUIZZONE_MUSIC_CATALOG: paths.catalogPath,
+      QUIZZONE_MUSIC_MEDIA: paths.mediaPath,
+      QUIZZONE_MUSIC_OUT: paths.outPath,
     },
   });
 }

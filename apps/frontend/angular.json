@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "pubgameFE": {
+    "quizzone-fe": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -100,16 +100,16 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "pubgameFE:build:production"
+              "buildTarget": "quizzone-fe:build:production"
             },
             "development": {
-              "buildTarget": "pubgameFE:build:development"
+              "buildTarget": "quizzone-fe:build:development"
             },
             "test-night": {
-              "buildTarget": "pubgameFE:build:test-night"
+              "buildTarget": "quizzone-fe:build:test-night"
             },
             "tunnel": {
-              "buildTarget": "pubgameFE:build:tunnel"
+              "buildTarget": "quizzone-fe:build:tunnel"
             }
           },
           "defaultConfiguration": "development"

@@ -40,7 +40,7 @@ const onlyIndex = args.indexOf('--only');
 const only = onlyIndex >= 0 ? String(args[onlyIndex + 1] ?? '').toLowerCase() : '';
 
 const API = 'https://it.wikipedia.org/w/api.php';
-const USER_AGENT = 'PubGameCelebrityBank/1.0 (banca indizi per una serata privata; no crawl)';
+const USER_AGENT = 'quizzOneCelebrityBank/1.0 (banca indizi per una serata privata; no crawl)';
 const BLOCCO = 20;
 
 /**

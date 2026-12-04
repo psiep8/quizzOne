@@ -38,7 +38,7 @@ apps/frontend/public/assets/treasure-hunt/<slug>/
 
 `CacciaMapLoader` prova la radice del repository, `../frontend/...` (avvio da
 `apps/backend`) e `public/...`; in produzione si può fissare
-`pubgame.caccia.assets-root`. Gli asset restano ignorati da Git: i test usano
+`quizzone.caccia.assets-root`. Gli asset restano ignorati da Git: i test usano
 una fixture temporanea.
 
 La partenza è quella di `scene.json` (a Palata `796.5, 280.5`). Le 20 partenze
@@ -135,7 +135,7 @@ payload, altrimenti il frame viene rifiutato prima del controller.
 `seq` è un intero crescente per quel giocatore. Il server:
 
 1. rifiuta `seq <= lastSeq` (`reason: "stale"`);
-2. rifiuta una velocità superiore a `pubgame.caccia.max-speed-mps` (default
+2. rifiuta una velocità superiore a `quizzone.caccia.max-speed-mps` (default
    6 m/s) più una tolleranza di rete (`reason: "speed"`);
 3. rifiuta una cella non calpestabile (`reason: "wall"`, cue `cacciaMuro`);
 4. fuori da `PLAY` rifiuta con `reason: "phase"`.
@@ -219,10 +219,10 @@ tempo residuo.
 ## Configurazione
 
 ```properties
-pubgame.caccia.assets-root=
-pubgame.caccia.intro-seconds=3
-pubgame.caccia.max-speed-mps=6
-pubgame.caccia.treasure-radius-m=1.5
+quizzone.caccia.assets-root=
+quizzone.caccia.intro-seconds=3
+quizzone.caccia.max-speed-mps=6
+quizzone.caccia.treasure-radius-m=1.5
 ```
 
 La velocità di 6 m/s lascia margine alla camminata della C-1; la distanza di

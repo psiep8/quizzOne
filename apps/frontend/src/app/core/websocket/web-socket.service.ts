@@ -55,7 +55,7 @@ export class WebSocketService {
   /** Ultimo stato pubblicato per azione: la TV lo ripete a chi rientra. */
   private lastStates?: Map<string, { gameId: number; payload: any }>;
   /** La memoria vive nella scheda: un refresh della TV non deve perderla. */
-  private static readonly LAST_STATES_KEY = 'pubgame.tv.last-states';
+  private static readonly LAST_STATES_KEY = 'quizzone.tv.last-states';
 
   constructor() {
     this.client = new Client({

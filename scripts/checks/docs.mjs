@@ -5,7 +5,7 @@
  * <ol>
  *   <li><b>Link rotti.</b> Ogni `[testo](percorso)` relativo deve esistere.
  *       Ancore, URL esterni e mail restano fuori: non li possiamo verificare.</li>
- *   <li><b>Parole vietate.</b> «Blackjack», «PubGame» e «7,25» sono nomi che il
+ *   <li><b>Parole vietate.</b> «Blackjack», «quizzOne» e «7,25» sono nomi che il
  *       gioco non usa più; restano solo dove sono storia (CHANGELOG) o tecnica
  *       (nomi di pacchetti e tag immagine), e quei casi sono elencati.</li>
  *   <li><b>Versione.</b> Ogni documento vivo dichiara la versione di gioco in
@@ -162,12 +162,12 @@ export const DOC_GUARDS = [
   },
   {
     path: 'docs/AVVIO-SERATA-ADMIN.md',
-    required: ['PUBGAME_TAG=3.3.0'],
+    required: ['QUIZZONE_TAG=3.3.0'],
     forbidden: ['3.2.0', '3.1.1'],
   },
   {
     path: 'docs/DEPLOYMENT.md',
-    required: ['v3.3.0', 'pub_game_BE-3.3.0.jar'],
+    required: ['v3.3.0', 'quizzone-be-3.3.0.jar'],
     forbidden: ['3.1.1'],
   },
   {

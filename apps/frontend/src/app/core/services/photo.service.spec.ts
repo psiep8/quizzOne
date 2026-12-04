@@ -17,7 +17,7 @@ describe('PhotoService', () => {
   let service: PhotoService;
   let http: HttpTestingController;
 
-  const TOKEN_KEY = 'pubgame.session.7.ADMIN';
+  const TOKEN_KEY = 'quizzone.session.7.ADMIN';
 
   beforeEach(() => {
     localStorage.clear();
@@ -54,7 +54,7 @@ describe('PhotoService', () => {
   });
 
   it('una TV abbinata basta, e la partita sbagliata non presta il token', () => {
-    localStorage.setItem('pubgame.session.7.TV', 'token-tv');
+    localStorage.setItem('quizzone.session.7.TV', 'token-tv');
     service.remove(7, 'anna').subscribe();
     const request = http.expectOne(`${environment.apiUrl}/games/7/photos/anna`);
     expect(request.request.headers.get('X-Session-Token')).toBe('token-tv');

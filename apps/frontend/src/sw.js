@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pub-game-v1';
+const CACHE_NAME = 'quizzone-v1';
 const urlsToCache = [
   '/',
   '/play',
@@ -39,7 +39,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   
-  if (event.request.url.includes('/ws-pubgame') || event.request.method !== 'GET') {
+  if (event.request.url.includes('/ws-quizzone') || event.request.method !== 'GET') {
     return;
   }
 

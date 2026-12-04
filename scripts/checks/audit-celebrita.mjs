@@ -20,7 +20,7 @@ const ambitiPath = join(root, 'apps', 'backend', 'src', 'main', 'resources', 'qu
 const outputPath = join(root, 'docs', 'AUDIT-CELEBRITA.md');
 const write = process.argv.includes('--write');
 const API = 'https://it.wikipedia.org/w/api.php';
-const USER_AGENT = 'PubGameCelebrityAudit/1.0 (audit banca per una serata privata)';
+const USER_AGENT = 'quizzOneCelebrityAudit/1.0 (audit banca per una serata privata)';
 
 const GRUPPI = {
   1: 'Arte, Letteratura, Storia, Scienza',

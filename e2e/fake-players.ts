@@ -6,7 +6,7 @@
 import { BACKEND_PORT } from './ports';
 
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
-const WS_URL = `ws://127.0.0.1:${BACKEND_PORT}/ws-pubgame`;
+const WS_URL = `ws://127.0.0.1:${BACKEND_PORT}/ws-quizzone`;
 
 interface FakePlayer {
   name: string;

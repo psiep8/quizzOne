@@ -29,7 +29,7 @@ const MEASURE_MS = 6_500;
 
 /**
  * I test @frame misurano tempi veri: il backend deve girare a tempo reale.
- * `PUBGAME_E2E_TIMESCALE` è spento di default e qui si controlla che nessuno
+ * `QUIZZONE_E2E_TIMESCALE` è spento di default e qui si controlla che nessuno
  * lo abbia acceso per la corsa, altrimenti la misura non varrebbe nulla.
  */
 async function expectRealTime(): Promise<void> {
@@ -312,7 +312,7 @@ async function bootstrapToken(browser: Browser): Promise<string> {
   const id = await activeGameId();
   expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
   const token = (await page.evaluate(
-    (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+    (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
     id!,
   )) || '';
   expect(token, 'token TV assente nella lobby').not.toBe('');

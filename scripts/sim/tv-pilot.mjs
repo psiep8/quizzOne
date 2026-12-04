@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { simRounds } from './schedule.mjs';
 
 const API = process.env.API || 'http://127.0.0.1:8080';
-const WS = process.env.WS_URL || 'ws://127.0.0.1:8080/ws-pubgame';
+const WS = process.env.WS_URL || 'ws://127.0.0.1:8080/ws-quizzone';
 const STATE_PATH = process.env.STATE_PATH || fileURLToPath(new URL('./.state8.json', import.meta.url));
 
 const ROUNDS = simRounds();

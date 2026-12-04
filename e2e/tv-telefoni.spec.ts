@@ -820,7 +820,7 @@ test.describe('N-52: il selfie del tavolo', () => {
       // La classifica la salva la TV a ogni variazione di punti: qui si fa la
       // stessa `PUT`, così il poster legge il server e non un ripiego locale.
       const tvToken = await tv.evaluate(
-        (id) => localStorage.getItem(`pubgame.session.${id}.TV`) ?? '', gameId);
+        (id) => localStorage.getItem(`quizzone.session.${id}.TV`) ?? '', gameId);
       expect(tvToken, 'token TV assente dalla partita').not.toBe('');
       const salvata = await fetch(`${BACKEND}/games/${gameId}/leaderboard`, {
         method: 'PUT',

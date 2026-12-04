@@ -26,5 +26,5 @@ export default {
   // Canzoni e foto della banca locale: il payload torna percorsi relativi e il
   // client li chiede alla propria origine (telefono compreso).
   '/media': { target, secure: false, changeOrigin: true },
-  '/ws-pubgame': { target, secure: false, ws: true, changeOrigin: true }
+  '/ws-quizzone': { target, secure: false, ws: true, changeOrigin: true }
 };

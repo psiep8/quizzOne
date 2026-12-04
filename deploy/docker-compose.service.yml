@@ -12,7 +12,7 @@ services:
       dockerfile: Dockerfile
       args:
         NG_CONFIG: production
-    image: pubgame:${PUBGAME_TAG:-3.9.1}
+    image: quizzone:${QUIZZONE_TAG:-3.9.1}
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod
@@ -20,10 +20,10 @@ services:
       ALLOWED_ORIGINS: https://${DOMAIN:?imposta DOMAIN in deploy/.env}
       MEDIA_BASE_URL: https://${DOMAIN:?imposta DOMAIN in deploy/.env}
       SERVER_FORWARD_HEADERS_STRATEGY: framework
-      DB_URL: "jdbc:h2:file:/app/data/pubgame;DB_CLOSE_DELAY=-1"
+      DB_URL: "jdbc:h2:file:/app/data/quizzone;DB_CLOSE_DELAY=-1"
       JAVA_OPTS: "-XX:MaxRAMPercentage=75.0"
     volumes:
-      - pubgame-data:/app/data
+      - quizzone-data:/app/data
     expose:
       - "8080"
 
@@ -43,6 +43,6 @@ services:
       - caddy-config:/config
 
 volumes:
-  pubgame-data:
+  quizzone-data:
   caddy-data:
   caddy-config:

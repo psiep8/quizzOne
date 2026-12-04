@@ -21,18 +21,18 @@ WORKDIR /app
 
 # L'app usa H2 su file: la cartella data è un volume, così partite e round
 # sopravvivono al riavvio del container.
-RUN groupadd --system pubgame \
-    && useradd --system --gid pubgame --home-dir /app pubgame \
+RUN groupadd --system quizzone \
+    && useradd --system --gid quizzone --home-dir /app quizzone \
     && mkdir -p /app/data \
-    && chown -R pubgame:pubgame /app
+    && chown -R quizzone:quizzone /app
 
-COPY --from=build --chown=pubgame:pubgame /workspace/target/pub_game_BE-*.jar /app/app.jar
+COPY --from=build --chown=quizzone:quizzone /workspace/target/quizzone-be-*.jar /app/app.jar
 
-USER pubgame
+USER quizzone
 
 ENV SERVER_PORT=8080 \
     SERVER_ADDRESS=0.0.0.0 \
-    DB_URL="jdbc:h2:file:/app/data/pubgame;DB_CLOSE_DELAY=-1" \
+    DB_URL="jdbc:h2:file:/app/data/quizzone;DB_CLOSE_DELAY=-1" \
     JAVA_OPTS="-XX:MaxRAMPercentage=75.0"
 
 EXPOSE 8080

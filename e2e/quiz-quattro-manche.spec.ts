@@ -104,7 +104,7 @@ async function bootstrapToken(browser: Browser): Promise<string> {
   const id = await activeGameId();
   expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
   const token = (await page.evaluate(
-    (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+    (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
     id!,
   )) || '';
   expect(token, 'token TV assente nella lobby').not.toBe('');

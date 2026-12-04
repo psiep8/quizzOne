@@ -1,4 +1,4 @@
-# PubGame — ambienti e rilascio (v3.3.0)
+# quizzOne — ambienti e rilascio (v3.3.0)
 
 > **Versione di gioco 3.3.0 — 2 dicembre 2026.**
 
@@ -14,9 +14,9 @@ e variabili d'ambiente.
 
 | Ambiente | Build frontend | Profilo backend | Diagnostica | Database |
 |---|---|---|---|---|
-| Locale | `npm run dev` | default | accesa | `apps/backend/data/pubgame` |
-| Serata di prova | `npm run build:test-night` | `test-night` | accesa | `data/pubgame-test-night` |
-| Pub | `npm run build:prod` | `prod` | spenta | `data/pubgame-prod` |
+| Locale | `npm run dev` | default | accesa | `apps/backend/data/quizzone` |
+| Serata di prova | `npm run build:test-night` | `test-night` | accesa | `data/quizzone-test-night` |
+| Pub | `npm run build:prod` | `prod` | spenta | `data/quizzone-prod` |
 | Test amici (container) | `deploy/docker-compose.test.yml` | `test-night` | accesa | volume Docker |
 | Servizio (container) | `deploy/docker-compose.service.yml` | `prod` | spenta | volume Docker |
 
@@ -117,7 +117,7 @@ Internet / LAN
       │
    Caddy (HTTPS)  ── /            → file statici Angular
       │            ── /games, /categories, /media
-      │            ── /ws-pubgame → Spring Boot :8080
+      │            ── /ws-quizzone → Spring Boot :8080
       ▼
   Spring Boot + H2 su disco
 ```
@@ -139,8 +139,8 @@ dai file della macchina di sviluppo.
 
 Risultati:
 
-- frontend: `apps/frontend/dist/pubgameFE/browser`
-- backend: `apps/backend/target/pub_game_BE-3.3.0.jar`
+- frontend: `apps/frontend/dist/quizzone-fe/browser`
+- backend: `apps/backend/target/quizzone-be-3.3.0.jar`
 
 ### Avvio backend
 
@@ -149,8 +149,8 @@ SPRING_PROFILES_ACTIVE=prod \
 CONTROL_SECRET='...' \
 ALLOWED_ORIGINS='https://play.example.it' \
 MEDIA_BASE_URL='https://play.example.it' \
-DB_URL='jdbc:h2:file:/srv/pubgame/data/pubgame;DB_CLOSE_DELAY=-1' \
-java -jar apps/backend/target/pub_game_BE-3.3.0.jar
+DB_URL='jdbc:h2:file:/srv/quizzone/data/quizzone;DB_CLOSE_DELAY=-1' \
+java -jar apps/backend/target/quizzone-be-3.3.0.jar
 ```
 
 In produzione `ddl-auto` resta `update`: il database H2 su file conserva partite,
@@ -161,14 +161,14 @@ round e punteggi. Fai un backup di `data/` prima di ogni aggiornamento.
 ```caddyfile
 play.example.it {
     encode gzip zstd
-    root * /srv/pubgame/browser
+    root * /srv/quizzone/browser
 
     @api path /games/* /categories/* /media/*
     handle @api {
         reverse_proxy 127.0.0.1:8080
     }
 
-    @ws path /ws-pubgame /ws-pubgame/*
+    @ws path /ws-quizzone /ws-quizzone/*
     handle @ws {
         reverse_proxy 127.0.0.1:8080
     }
@@ -181,7 +181,7 @@ play.example.it {
 ```
 
 Con nginx l'equivalente richiede `location /games/`, `/categories/`, `/media/`
-e `/ws-pubgame` con `proxy_pass http://127.0.0.1:8080;` e
+e `/ws-quizzone` con `proxy_pass http://127.0.0.1:8080;` e
 `proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`
 per il WebSocket.
 
@@ -189,15 +189,15 @@ per il WebSocket.
 
 ```ini
 [Unit]
-Description=PubGame backend
+Description=quizzOne backend
 After=network.target
 
 [Service]
-WorkingDirectory=/srv/pubgame
-EnvironmentFile=/srv/pubgame/.env
-ExecStart=/usr/bin/java -jar /srv/pubgame/pub_game_BE-3.3.0.jar
+WorkingDirectory=/srv/quizzone
+EnvironmentFile=/srv/quizzone/.env
+ExecStart=/usr/bin/java -jar /srv/quizzone/quizzone-be-3.3.0.jar
 Restart=always
-User=pubgame
+User=quizzone
 
 [Install]
 WantedBy=multi-user.target
@@ -206,7 +206,7 @@ WantedBy=multi-user.target
 ## 5b. Variante A: un solo container
 
 L'immagine fullstack compila Angular e lo copia dentro il jar Spring Boot:
-`/tv`, `/play`, `/admin`, le API e `/ws-pubgame` stanno sulla stessa origine.
+`/tv`, `/play`, `/admin`, le API e `/ws-quizzone` stanno sulla stessa origine.
 Non serve Caddy per il routing: serve solo per HTTPS quando c'è un dominio.
 
 ### Test tra amici, senza dominio
@@ -259,7 +259,7 @@ La guida operativa completa, con backup e media locali, è in
 
 ### Vercel va bene?
 
-**Per il frontend sì, per PubGame intero no.** Vercel serve file statici e funzioni
+**Per il frontend sì, per quizzOne intero no.** Vercel serve file statici e funzioni
 serverless; qui il backend è Spring Boot con WebSocket STOMP e database H2 su file.
 Non può girare su Vercel. Servirebbero due deploy separati, URL assoluti nel
 frontend, CORS con origini multiple e un hosting persistente per il backend:
@@ -283,7 +283,7 @@ complessità inutile per una serata in un pub.
 Un dominio costa 10-15 €/anno (Cloudflare Registrar, Porkbun, Namecheap). Esempio:
 `play.example.it` con DNS su Cloudflare. Punta al server o al tunnel; Caddy gestisce
 il certificato HTTPS da solo. Per la serata in LAN puoi anche usare un nome locale
-(`pubgame.local`) con DNS del router, ma HTTPS richiede comunque un certificato.
+(`quizzone.local`) con DNS del router, ma HTTPS richiede comunque un certificato.
 
 ## 7. PWA e scorciatoia sul telefono
 
@@ -332,7 +332,7 @@ riaprendo la TV sulla serata corrente.
 
 ```bash
 # con il server fermo
-cp -a apps/backend/data /srv/backup/pubgame-$(date +%F)
+cp -a apps/backend/data /srv/backup/quizzone-$(date +%F)
 git pull
 npm ci
 npm run build:prod

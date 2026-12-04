@@ -17,7 +17,7 @@ import { BACKEND_PORT } from './ports';
  */
 
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
-const WS_URL = `ws://127.0.0.1:${BACKEND_PORT}/ws-pubgame`;
+const WS_URL = `ws://127.0.0.1:${BACKEND_PORT}/ws-quizzone`;
 const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 const VIEWPORT = { width: 1280, height: 720 };
 const PLAYERS = 20;

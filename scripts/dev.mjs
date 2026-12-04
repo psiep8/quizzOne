@@ -21,7 +21,7 @@ function lanAddress() {
 
 const lan = lanAddress();
 console.log('');
-console.log('  PubGame — configurazione da .env');
+console.log('  quizzOne — configurazione da .env');
 console.log(`  Porte: frontend ${env.fePort}, backend ${env.bePort} (host ${env.host})`);
 if (runFrontend) {
   console.log(`  PC:     http://localhost:${env.fePort}/tv`);

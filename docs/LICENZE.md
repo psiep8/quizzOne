@@ -242,7 +242,7 @@ CREDITI E LICENZE
 
 AUDIO DEL GIOCO
 Loop ed effetti: Mixkit License, Mixkit Stock Music Free,
-CC0 (Kenney), sintesi PubGame. Elenco completo in docs/CREDITI-AUDIO.md.
+CC0 (Kenney), sintesi quizzOne. Elenco completo in docs/CREDITI-AUDIO.md.
 
 IMMAGINI
 Wikimedia Commons — autore e licenza per ogni foto.

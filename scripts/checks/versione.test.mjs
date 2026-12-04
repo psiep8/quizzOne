@@ -17,20 +17,20 @@ test('E: VERSION è semver e tutti i file portano la stessa versione', () => {
 
 test('E: il pom cambia la versione del progetto, non quella del parent Spring', () => {
   const pom = '<parent><artifactId>spring-boot-starter-parent</artifactId><version>4.2.0</version></parent>'
-    + '<artifactId>pub_game_BE</artifactId><version>3.1.1</version>';
+    + '<artifactId>quizzone-be</artifactId><version>3.1.1</version>';
   const next = applyVersion('apps/backend/pom.xml', pom, '3.2.0');
   assert.match(next, /spring-boot-starter-parent<\/artifactId><version>4\.2\.0<\/version>/);
-  assert.match(next, /pub_game_BE<\/artifactId><version>3\.2\.0<\/version>/);
+  assert.match(next, /quizzone-be<\/artifactId><version>3\.2\.0<\/version>/);
 });
 
 test('E: il lock porta la stessa versione in radice e nei due workspace', () => {
   const lock = JSON.stringify({
-    name: 'pub-game',
+    name: 'quizzone',
     version: '3.1.1',
     lockfileVersion: 3,
     packages: {
-      '': { name: 'pub-game', version: '3.1.1' },
-      'apps/frontend': { name: 'pubgame-fe', version: '3.1.1' },
+      '': { name: 'quizzone', version: '3.1.1' },
+      'apps/frontend': { name: 'quizzone-fe', version: '3.1.1' },
     },
   }, null, 2) + '\n';
   const next = applyVersion('package-lock.json', lock, '3.2.0');
@@ -47,12 +47,12 @@ test('E: il lock con i fine riga di Windows resta identico quando la versione è
   // divergere per intero e `test:sim` diceva «package-lock.json: non porta
   // 3.2.0» anche con i valori giusti.
   const lock = JSON.stringify({
-    name: 'pub-game',
+    name: 'quizzone',
     version: '3.2.0',
     lockfileVersion: 3,
     packages: {
-      '': { name: 'pub-game', version: '3.2.0' },
-      'apps/frontend': { name: 'pubgame-fe', version: '3.2.0' },
+      '': { name: 'quizzone', version: '3.2.0' },
+      'apps/frontend': { name: 'quizzone-fe', version: '3.2.0' },
     },
   }, null, 2).replace(/\n/g, '\r\n') + '\r\n';
 
@@ -65,25 +65,25 @@ test('E: il lock con i fine riga di Windows resta identico quando la versione è
 });
 
 test('E: il Dockerfile aggiorna il tag di esempio, non i nomi delle immagini', () => {
-  const dockerfile = '# docker build -t pubgame:3.1.1 .\n# docker build -t pubgame:test .';
+  const dockerfile = '# docker build -t quizzone:3.1.1 .\n# docker build -t quizzone:test .';
   const next = applyVersion('Dockerfile', dockerfile, '3.2.0');
-  assert.match(next, /pubgame:3\.2\.0/);
-  assert.match(next, /pubgame:test/);
+  assert.match(next, /quizzone:3\.2\.0/);
+  assert.match(next, /quizzone:test/);
   assert.equal(next.includes('3.1.1'), false);
 });
 
 test('E: l\'avvio 8090 lancia il jar della versione giusta', () => {
-  const script = 'javaw.exe -jar target\\pub_game_BE-3.1.1.jar --server.port=%PORT%';
+  const script = 'javaw.exe -jar target\\quizzone-be-3.1.1.jar --server.port=%PORT%';
   const next = applyVersion('apps/backend/start-8090.cmd', script, '3.2.0');
-  assert.match(next, /pub_game_BE-3\.2\.0\.jar/);
+  assert.match(next, /quizzone-be-3\.2\.0\.jar/);
   assert.equal(next.includes('3.1.1'), false);
 });
 
 test('E: README e documenti seguono la versione senza toccare la data', () => {
-  const readme = 'La versione è **3.1.1**.\nPUBGAME_TAG=3.1.1 docker compose up -d';
+  const readme = 'La versione è **3.1.1**.\nQUIZZONE_TAG=3.1.1 docker compose up -d';
   const nextReadme = applyVersion('README.md', readme, '3.2.0');
   assert.match(nextReadme, /La versione è \*\*3\.2\.0\*\*\./);
-  assert.match(nextReadme, /PUBGAME_TAG=3\.2\.0 docker/);
+  assert.match(nextReadme, /QUIZZONE_TAG=3\.2\.0 docker/);
 
   const doc = '> **VERSIONE 3.1.1 — 28 novembre 2026.**';
   assert.equal(

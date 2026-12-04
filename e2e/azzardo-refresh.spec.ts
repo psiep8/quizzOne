@@ -42,7 +42,7 @@ async function openTv(page: Page, gameId: number): Promise<void> {
   await page.addInitScript(({ id, demos }) => {
     localStorage.setItem('activeGameId', String(id));
     localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
-    localStorage.setItem('pubgame.intro.seen', '1');
+    localStorage.setItem('quizzone.intro.seen', '1');
   }, { id: gameId, demos: DEMO_TYPES });
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&debug=1`);
   await openLobby(page);
@@ -102,7 +102,7 @@ async function sync(gameId: number, token: string): Promise<any> {
 }
 
 async function tvToken(tv: Page, gameId: number): Promise<string> {
-  return tv.evaluate((id) => localStorage.getItem(`pubgame.session.${id}.TV`) ?? '', gameId);
+  return tv.evaluate((id) => localStorage.getItem(`quizzone.session.${id}.TV`) ?? '', gameId);
 }
 
 async function resumeUntilRunning(gameId: number, token: string): Promise<void> {
@@ -176,7 +176,7 @@ test.describe('Azzardo — refresh TV durante la manche', () => {
     const id = await activeGameId();
     expect(id).not.toBeNull();
     bootstrapToken = await page.evaluate(
-      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+      (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
       id!,
     );
     expect(bootstrapToken).not.toBe('');

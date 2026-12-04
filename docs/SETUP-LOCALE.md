@@ -304,9 +304,9 @@ Variabili utili: `E2E_SHARDS` (1–4), `E2E_MIN_FREE_GB` (default 3),
 una corsa singola. `npm test` **non** lancia Playwright: la suite E2E si lancia
 solo a fine giro, una volta, mai in due processi insieme.
 
-### Tempo accelerato dei test (`PUBGAME_E2E_TIMESCALE`)
+### Tempo accelerato dei test (`QUIZZONE_E2E_TIMESCALE`)
 
-Il backend legge `PUBGAME_E2E_TIMESCALE` (binding di `pubgame.e2e.timescale`):
+Il backend legge `QUIZZONE_E2E_TIMESCALE` (binding di `quizzone.e2e.timescale`):
 `1` è tempo reale, un valore più basso accorcia solo i tempi che decide il
 server (oggi l'intro della Caccia, prima di `PLAY`). È **spento di default**;
 con il profilo `prod` un valore diverso da 1 ferma l'avvio, e il test JUnit
@@ -316,11 +316,11 @@ leggono prima di misurare, perché `framesOver50 === 0` vale solo a tempo reale.
 Anche i test che misurano una durata (la barra da 15 secondi del Quiz, la prova
 a venti telefoni veri) non accendono il flag.
 
-### Tema della Musica fissato nei test (`PUBGAME_MUSIC_THEME`)
+### Tema della Musica fissato nei test (`QUIZZONE_MUSIC_THEME`)
 
 Il tema della Musica lo sceglie il server a caso tra quelli non ancora usati
 nella partita, quindi «Colonne sonore» esce una volta su dieci. Il backend legge
-`PUBGAME_MUSIC_THEME` (binding di `pubgame.music.theme`): quando è valorizzato
+`QUIZZONE_MUSIC_THEME` (binding di `quizzone.music.theme`): quando è valorizzato
 mette quel tema in testa al sacchetto, senza cambiare la regola dei brani nuovi.
 È **spento di default**; con il profilo `prod` un tema fissato ferma l'avvio, e
 `MusicThemePinTest` lo dimostra. Lo usa il solo `e2e/musica-colonne-sonore.spec.ts`:
@@ -328,7 +328,7 @@ mette quel tema in testa al sacchetto, senza cambiare la regola dei brani nuovi.
 variabile la prova si salta con un messaggio esplicito.
 
 ```bash
-PUBGAME_MUSIC_THEME="Colonne sonore" npx playwright test e2e/musica-colonne-sonore.spec.ts --workers=1
+QUIZZONE_MUSIC_THEME="Colonne sonore" npx playwright test e2e/musica-colonne-sonore.spec.ts --workers=1
 ```
 
 ### Brani della Musica nei test (`@smoke` di T-2)

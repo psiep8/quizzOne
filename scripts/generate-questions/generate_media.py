@@ -135,7 +135,7 @@ def get_json(url: str, timeout: int = 30, attempts: int = 3):
     last_error = None
     for attempt in range(attempts):
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PubGame"})
+            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 quizzOne"})
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
         except Exception as error:
@@ -148,7 +148,7 @@ def download(url: str, destination: str) -> str:
     last_error = None
     for attempt in range(3):
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PubGame"})
+            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 quizzOne"})
             with urllib.request.urlopen(request, timeout=60) as response:
                 content_type = (response.headers.get("Content-Type") or "").split(";")[0].strip().lower()
                 data = response.read()

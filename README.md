@@ -249,7 +249,7 @@ apps/
 │   ├── core/          environment, WebSocket, servizi condivisi, guardie
 │   ├── features/      tv/, remote/, admin/, games/, bonus/
 │   └── shared/        modelli, enum, schedule, manuale, doppi di test
-└── backend/src/main/java/com/pub_game_be/
+└── backend/src/main/java/com/quizzone/
     ├── config/        sicurezza, WebSocket, forward SPA
     ├── controller/    REST e STOMP
     ├── domain/        entità e enum
@@ -306,7 +306,7 @@ Prima di una serata con telefoni veri:
 1. `cp .env.test-night.example .env` e compila `CONTROL_SECRET` (≥ 32 caratteri) e `ALLOWED_ORIGINS` con IP LAN del PC.
 2. `npm run db:backup` (copia in `backups/`, fuori dal repository).
 3. `npm run dev`, poi `curl http://localhost:8080/health` deve rispondere `{"status":"ok"}`.
-   Con Docker: `PUBGAME_TAG=3.9.1 docker compose up -d` fissa la versione, così un
+   Con Docker: `QUIZZONE_TAG=3.9.1 docker compose up -d` fissa la versione, così un
    aggiornamento sbagliato si annulla cambiando tag.
 4. Giro a vuoto con un iPhone e un Android: ingresso, un round, refresh della TV, blocco schermo di 60 secondi.
 

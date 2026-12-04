@@ -1,6 +1,6 @@
 // Server statico del build di produzione per Playwright.
 //
-// Serve `dist/pubgameFE/browser` e inoltra API e WebSocket al backend E2E sulla
+// Serve `dist/quizzone-fe/browser` e inoltra API e WebSocket al backend E2E sulla
 // stessa origine, come il deploy di sala. Non usa il dev-server Angular: il
 // test misura il bundle che verrà davvero usato.
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -11,13 +11,13 @@ import { fileURLToPath } from 'node:url';
 
 const rootDir = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const frontendDir = resolve(
-  process.env.E2E_STATIC_DIR || join(rootDir, 'apps', 'frontend', 'dist', 'pubgameFE', 'browser'),
+  process.env.E2E_STATIC_DIR || join(rootDir, 'apps', 'frontend', 'dist', 'quizzone-fe', 'browser'),
 );
 const frontendPort = Number(process.env.PORT || process.env.E2E_FRONTEND_PORT) || 4295;
 const backendPort = Number(process.env.BE_PORT || process.env.E2E_BACKEND_PORT) || 8095;
 const backendHost = '127.0.0.1';
 
-const proxyPrefixes = ['/categories', '/games', '/karaoke', '/media', '/ws-pubgame', '/health', '/diagnostics'];
+const proxyPrefixes = ['/categories', '/games', '/karaoke', '/media', '/ws-quizzone', '/health', '/diagnostics'];
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -118,7 +118,7 @@ const server = createServer((req, res) => {
   serveStatic(req, res);
 });
 
-// SockJS apre una WebSocket sotto /ws-pubgame: il proxy raw conserva handshake
+// SockJS apre una WebSocket sotto /ws-quizzone: il proxy raw conserva handshake
 // e frame senza implementare STOMP nel server statico.
 server.on('upgrade', (req, socket, head) => {
   const pathname = new URL(req.url ?? '/', 'http://e2e').pathname;

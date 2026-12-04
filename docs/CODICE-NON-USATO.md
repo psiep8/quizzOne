@@ -39,7 +39,7 @@ le altre 69 restano.
 
 ### `ScreamDto` — rimosso
 
-`apps/backend/src/main/java/com/pub_game_be/dto/ScreamDto.java` era un DTO di 17
+`apps/backend/src/main/java/com/quizzone/dto/ScreamDto.java` era un DTO di 17
 righe senza chiamanti: il frontend manda `{gameId, playerName, intensity}` come
 oggetto semplice su `sendScream`, e il backend non lo deserializzava in quella
 classe. La rimozione è del 23 novembre 2026, dopo `grep` su tutto il progetto
@@ -47,7 +47,7 @@ classe. La rimozione è del 23 novembre 2026, dopo `grep` su tutto il progetto
 
 ### `QuestionGeneratorService`
 
-`apps/backend/src/main/java/com/pub_game_be/service/QuestionGeneratorService.java`
+`apps/backend/src/main/java/com/quizzone/service/QuestionGeneratorService.java`
 (592 righe) genera domande e indizi con l'API Groq. Oggi:
 
 - non è iniettato in nessun altro bean: nessun costruttore o campo lo chiede;

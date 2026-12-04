@@ -5,7 +5,7 @@ import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-t
 const TURN_SECONDS = 20;
 /** Ogni squadra gioca un turno: il round dura quanto le squadre in tavola. */
 export const BOMBA_TURN_SECONDS = TURN_SECONDS;
-/** Lettura iniziale del tabellone; il backend usa `pubgame.bomba.reading-seconds` (default 30). */
+/** Lettura iniziale del tabellone; il backend usa `quizzone.bomba.reading-seconds` (default 30). */
 export const BOMBA_READING_SECONDS = 30;
 /** Malus della prima bomba: il server manda quello vero con l'evento. */
 const BOMB_PENALTY_FALLBACK = 500;

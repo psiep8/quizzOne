@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { WebSocketService } from '../websocket/web-socket.service';
 
-const STORAGE_KEY = 'pubgame.avatars';
+const STORAGE_KEY = 'quizzone.avatars';
 /** Un avatar compresso sta sotto i 30 KB: oltre questa soglia è un errore. */
 const MAX_AVATAR_LENGTH = 240_000;
 

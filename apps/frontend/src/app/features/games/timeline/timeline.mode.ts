@@ -106,7 +106,7 @@ export class TimelineMode extends GameModeBase {
     const controller = new AbortController();
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
-      const token = localStorage.getItem(`pubgame.session.${this.config.gameId}.TV`);
+      const token = localStorage.getItem(`quizzone.session.${this.config.gameId}.TV`);
       const request = (async () => {
         const response = await fetch(`${environment.apiUrl}/games/${this.config.gameId}/timeline/reveal`, {
           headers: token ? { 'X-Session-Token': token } : {},

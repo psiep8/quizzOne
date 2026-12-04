@@ -27,18 +27,18 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 | File | Titolo | Autore | Licenza | Durata | Peso | LUFS | Picco |
 |---|---|---|---|---|---|---|---|
 | `interface/countdownTick.m4a` | Tick 001 | Kenney | CC0 | 0.0 s | 2 KB | — (vedi picco) | -3.1 dBFS |
-| `interface/countdownBong.m4a` | Bong di fine countdown | PubGame | Nostra (sintesi renderizzata) | 0.5 s | 7 KB | -16 | -3.9 dBFS |
+| `interface/countdownBong.m4a` | Bong di fine countdown | quizzOne | Nostra (sintesi renderizzata) | 0.5 s | 7 KB | -16 | -3.9 dBFS |
 | `interface/join.m4a` | Select 004 | Kenney | CC0 | 0.4 s | 5 KB | — (vedi picco) | -3.2 dBFS |
 | `interface/tick.m4a` | Tick 002 | Kenney | CC0 | 0.0 s | 1 KB | — (vedi picco) | -3.4 dBFS |
-| `interface/slotSpin.m4a` | Rullo da slot — tick | PubGame | Nostra (sintesi renderizzata) | 0.1 s | 2 KB | — (vedi picco) | -2.2 dBFS |
-| `interface/slotStop.m4a` | Rullo da slot — stop | PubGame | Nostra (sintesi renderizzata) | 0.3 s | 4 KB | — (vedi picco) | -1.3 dBFS |
-| `interface/slotWin.m4a` | Rullo da slot — scelta | PubGame | Nostra (sintesi renderizzata) | 0.9 s | 11 KB | -15 | -3.1 dBFS |
+| `interface/slotSpin.m4a` | Rullo da slot — tick | quizzOne | Nostra (sintesi renderizzata) | 0.1 s | 2 KB | — (vedi picco) | -2.2 dBFS |
+| `interface/slotStop.m4a` | Rullo da slot — stop | quizzOne | Nostra (sintesi renderizzata) | 0.3 s | 4 KB | — (vedi picco) | -1.3 dBFS |
+| `interface/slotWin.m4a` | Rullo da slot — scelta | quizzOne | Nostra (sintesi renderizzata) | 0.9 s | 11 KB | -15 | -3.1 dBFS |
 | `interface/rankReveal-1.m4a` | Magic sparkle whoosh | Mixkit | Mixkit License | 1.5 s | 19 KB | -15.8 | -6 dBFS |
 | `interface/rankReveal-2.m4a` | Cinematic trailer riser | Mixkit | Mixkit License | 1.5 s | 20 KB | -16.4 | -2.8 dBFS |
-| `interface/whoosh.m4a` | Transizione di schermata | PubGame | Nostra (sintesi renderizzata) | 0.9 s | 16 KB | -18.5 | -4.2 dBFS |
+| `interface/whoosh.m4a` | Transizione di schermata | quizzOne | Nostra (sintesi renderizzata) | 0.9 s | 16 KB | -18.5 | -4.2 dBFS |
 | `interface/confirm.m4a` | Confirmation 001 | Kenney | CC0 | 0.3 s | 5 KB | — (vedi picco) | -3.8 dBFS |
 | `interface/error.m4a` | Error 004 | Kenney | CC0 | 0.1 s | 3 KB | — (vedi picco) | -2.4 dBFS |
-| `gioco/gong.m4a` | Gong del via | PubGame | Nostra (sintesi renderizzata) | 0.3 s | 6 KB | — (vedi picco) | -4.4 dBFS |
+| `gioco/gong.m4a` | Gong del via | quizzOne | Nostra (sintesi renderizzata) | 0.3 s | 6 KB | — (vedi picco) | -4.4 dBFS |
 | `gioco/correct.m4a` | Alert quick chime | Mixkit | Mixkit License | 0.8 s | 11 KB | -15.8 | -2.5 dBFS |
 | `gioco/wrong.m4a` | Wrong answer bass buzzer | Mixkit | Mixkit License | 1.5 s | 19 KB | -16.1 | -2.4 dBFS |
 | `gioco/timeUp.m4a` | Basketball buzzer | Mixkit | Mixkit License | 1.7 s | 22 KB | -15.6 | -5.7 dBFS |
@@ -46,16 +46,16 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 | `gioco/elimination.m4a` | Sad game over trombone | Mixkit | Mixkit License | 2.0 s | 25 KB | -15.9 | -5.7 dBFS |
 | `gioco/uuuh.m4a` | Crowd disappointment long boo | Mixkit | Mixkit License | 2.0 s | 25 KB | -15.9 | -5.9 dBFS |
 | `gioco/bombSiren.m4a` | Police siren | Mixkit | Mixkit License | 4.0 s | 50 KB | -16 | -5.8 dBFS |
-| `gioco/fuse.m4a` | Miccia della bomba | PubGame | Nostra (sintesi renderizzata) | 1.7 s | 32 KB | -17.3 | -2.4 dBFS |
-| `gioco/coins.m4a` | Gettoni che cadono | PubGame | Nostra (sintesi renderizzata) | 0.8 s | 10 KB | -18.8 | -2 dBFS |
-| `gioco/explosion.m4a` | Scoppio della Bomba | PubGame | Nostra (sintesi renderizzata) | 0.5 s | 9 KB | -16.9 | -4.4 dBFS |
-| `gioco/musicaScratchIn.m4a` | Musica — testina sul solco | PubGame | Nostra (sintesi renderizzata) | 0.4 s | 6 KB | -17.7 | -3 dBFS |
-| `gioco/musicaScratchOut.m4a` | Musica — fine ascolto, sollevamento | PubGame | Nostra (sintesi renderizzata) | 0.6 s | 13 KB | -16.7 | -3.6 dBFS |
-| `gioco/racket.m4a` | Colpo di racchetta | PubGame | Nostra (sintesi renderizzata) | 0.1 s | 3 KB | — (vedi picco) | -9.1 dBFS |
-| `gioco/marbleHit.m4a` | Urti delle Biglie — biglia contro biglia | PubGame | Nostra (sintesi renderizzata) | 0.2 s | 4 KB | — (vedi picco) | -3.2 dBFS |
-| `gioco/marbleWall.m4a` | Urti delle Biglie — biglia contro muro | PubGame | Nostra (sintesi renderizzata) | 0.3 s | 5 KB | — (vedi picco) | -3.3 dBFS |
-| `gioco/marbleSurfaceHard.m4a` | Urti delle Biglie — fondo duro | PubGame | Nostra (sintesi renderizzata) | 0.2 s | 3 KB | — (vedi picco) | -4.1 dBFS |
-| `gioco/marbleSurfaceSoft.m4a` | Urti delle Biglie — fondo morbido | PubGame | Nostra (sintesi renderizzata) | 0.4 s | 6 KB | — (vedi picco) | -2.7 dBFS |
+| `gioco/fuse.m4a` | Miccia della bomba | quizzOne | Nostra (sintesi renderizzata) | 1.7 s | 32 KB | -17.3 | -2.4 dBFS |
+| `gioco/coins.m4a` | Gettoni che cadono | quizzOne | Nostra (sintesi renderizzata) | 0.8 s | 10 KB | -18.8 | -2 dBFS |
+| `gioco/explosion.m4a` | Scoppio della Bomba | quizzOne | Nostra (sintesi renderizzata) | 0.5 s | 9 KB | -16.9 | -4.4 dBFS |
+| `gioco/musicaScratchIn.m4a` | Musica — testina sul solco | quizzOne | Nostra (sintesi renderizzata) | 0.4 s | 6 KB | -17.7 | -3 dBFS |
+| `gioco/musicaScratchOut.m4a` | Musica — fine ascolto, sollevamento | quizzOne | Nostra (sintesi renderizzata) | 0.6 s | 13 KB | -16.7 | -3.6 dBFS |
+| `gioco/racket.m4a` | Colpo di racchetta | quizzOne | Nostra (sintesi renderizzata) | 0.1 s | 3 KB | — (vedi picco) | -9.1 dBFS |
+| `gioco/marbleHit.m4a` | Urti delle Biglie — biglia contro biglia | quizzOne | Nostra (sintesi renderizzata) | 0.2 s | 4 KB | — (vedi picco) | -3.2 dBFS |
+| `gioco/marbleWall.m4a` | Urti delle Biglie — biglia contro muro | quizzOne | Nostra (sintesi renderizzata) | 0.3 s | 5 KB | — (vedi picco) | -3.3 dBFS |
+| `gioco/marbleSurfaceHard.m4a` | Urti delle Biglie — fondo duro | quizzOne | Nostra (sintesi renderizzata) | 0.2 s | 3 KB | — (vedi picco) | -4.1 dBFS |
+| `gioco/marbleSurfaceSoft.m4a` | Urti delle Biglie — fondo morbido | quizzOne | Nostra (sintesi renderizzata) | 0.4 s | 6 KB | — (vedi picco) | -2.7 dBFS |
 | `gioco/bell.m4a` | Service bell | Mixkit | Mixkit License | 0.4 s | 6 KB | -15.5 | -2.2 dBFS |
 | `casino/rouletteTicks.m4a` | Balin in casino roulette | Mixkit | Mixkit License | 8.0 s | 98 KB | -15.9 | -4 dBFS |
 | `casino/rouletteLanding.m4a` | Casino Roulette ball | Mixkit | Mixkit License | 2.0 s | 26 KB | -16.5 | -2.2 dBFS |
@@ -72,45 +72,45 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 | `bonus/bonusEntrance-5.m4a` | Casino winning reward | Mixkit | Mixkit License | 3.5 s | 43 KB | -16.1 | -6.2 dBFS |
 | `attesa/heartbeat.m4a` | Heartbeat medium speed | Mixkit | Mixkit License | 2.0 s | 25 KB | -16 | -2.3 dBFS |
 | `attesa/clock.m4a` | Clock ticker single | Mixkit | Mixkit License | 0.5 s | 8 KB | -24.5 | -3.2 dBFS |
-| `caccia/caccia-scelta.m4a` | Caccia — blip di selezione | PubGame | Nostra (sintesi Game Boy) | 0.2 s | 3 KB | — (vedi picco) | -2.8 dBFS |
-| `caccia/caccia-conferma.m4a` | Caccia — jingle di conferma | PubGame | Nostra (sintesi Game Boy) | 0.6 s | 8 KB | -11.8 | -3 dBFS |
-| `caccia/caccia-passo-1.m4a` | Caccia — passo A | PubGame | Nostra (sintesi Game Boy) | 0.1 s | 2 KB | — (vedi picco) | -3.5 dBFS |
-| `caccia/caccia-passo-2.m4a` | Caccia — passo B | PubGame | Nostra (sintesi Game Boy) | 0.1 s | 2 KB | — (vedi picco) | -2.4 dBFS |
-| `caccia/caccia-muro.m4a` | Caccia — colpo sul muro | PubGame | Nostra (sintesi Game Boy) | 0.2 s | 3 KB | — (vedi picco) | -3 dBFS |
-| `caccia/caccia-caldo.m4a` | Caccia — caldo/freddo | PubGame | Nostra (sintesi Game Boy) | 0.1 s | 3 KB | — (vedi picco) | -2.1 dBFS |
-| `caccia/caccia-tesoro-50.m4a` | Caccia — tesoro 50 | PubGame | Nostra (sintesi Game Boy) | 0.3 s | 5 KB | — (vedi picco) | -3.4 dBFS |
-| `caccia/caccia-tesoro-100.m4a` | Caccia — tesoro 100 | PubGame | Nostra (sintesi Game Boy) | 0.4 s | 6 KB | -12.8 | -3.1 dBFS |
-| `caccia/caccia-tesoro-200.m4a` | Caccia — tesoro 200 | PubGame | Nostra (sintesi Game Boy) | 0.9 s | 12 KB | -12.4 | -3 dBFS |
-| `caccia/caccia-x.m4a` | Caccia — X sulla TV | PubGame | Nostra (sintesi Game Boy) | 0.6 s | 9 KB | -13.7 | -3.2 dBFS |
-| `caccia/caccia-via.m4a` | Caccia — 3-2-1 via | PubGame | Nostra (sintesi Game Boy) | 1.0 s | 16 KB | -19.1 | -2.7 dBFS |
-| `caccia/caccia-ultimi10.m4a` | Caccia — ultimi dieci secondi | PubGame | Nostra (sintesi Game Boy) | 0.9 s | 16 KB | -22.7 | -3.1 dBFS |
-| `caccia/caccia-fine.m4a` | Caccia — fine partita | PubGame | Nostra (sintesi Game Boy) | 1.8 s | 23 KB | -17.6 | -2.4 dBFS |
+| `caccia/caccia-scelta.m4a` | Caccia — blip di selezione | quizzOne | Nostra (sintesi Game Boy) | 0.2 s | 3 KB | — (vedi picco) | -2.8 dBFS |
+| `caccia/caccia-conferma.m4a` | Caccia — jingle di conferma | quizzOne | Nostra (sintesi Game Boy) | 0.6 s | 8 KB | -11.8 | -3 dBFS |
+| `caccia/caccia-passo-1.m4a` | Caccia — passo A | quizzOne | Nostra (sintesi Game Boy) | 0.1 s | 2 KB | — (vedi picco) | -3.5 dBFS |
+| `caccia/caccia-passo-2.m4a` | Caccia — passo B | quizzOne | Nostra (sintesi Game Boy) | 0.1 s | 2 KB | — (vedi picco) | -2.4 dBFS |
+| `caccia/caccia-muro.m4a` | Caccia — colpo sul muro | quizzOne | Nostra (sintesi Game Boy) | 0.2 s | 3 KB | — (vedi picco) | -3 dBFS |
+| `caccia/caccia-caldo.m4a` | Caccia — caldo/freddo | quizzOne | Nostra (sintesi Game Boy) | 0.1 s | 3 KB | — (vedi picco) | -2.1 dBFS |
+| `caccia/caccia-tesoro-50.m4a` | Caccia — tesoro 50 | quizzOne | Nostra (sintesi Game Boy) | 0.3 s | 5 KB | — (vedi picco) | -3.4 dBFS |
+| `caccia/caccia-tesoro-100.m4a` | Caccia — tesoro 100 | quizzOne | Nostra (sintesi Game Boy) | 0.4 s | 6 KB | -12.8 | -3.1 dBFS |
+| `caccia/caccia-tesoro-200.m4a` | Caccia — tesoro 200 | quizzOne | Nostra (sintesi Game Boy) | 0.9 s | 12 KB | -12.4 | -3 dBFS |
+| `caccia/caccia-x.m4a` | Caccia — X sulla TV | quizzOne | Nostra (sintesi Game Boy) | 0.6 s | 9 KB | -13.7 | -3.2 dBFS |
+| `caccia/caccia-via.m4a` | Caccia — 3-2-1 via | quizzOne | Nostra (sintesi Game Boy) | 1.0 s | 16 KB | -19.1 | -2.7 dBFS |
+| `caccia/caccia-ultimi10.m4a` | Caccia — ultimi dieci secondi | quizzOne | Nostra (sintesi Game Boy) | 0.9 s | 16 KB | -22.7 | -3.1 dBFS |
+| `caccia/caccia-fine.m4a` | Caccia — fine partita | quizzOne | Nostra (sintesi Game Boy) | 1.8 s | 23 KB | -17.6 | -2.4 dBFS |
 
 ## Sottofondi (21)
 
 | File | Brano | Autore | Licenza | Durata | Peso | LUFS | Salto di loop |
 |---|---|---|---|---|---|---|---|
-| `loop/atto-1.m4a` | Aperitivo — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 880 KB | -23 | 0.6% |
-| `loop/atto-2.m4a` | Si scalda — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 985 KB | -23.1 | 0.1% |
-| `loop/atto-3.m4a` | Notte di sala — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 850 KB | -23.1 | 2.2% |
-| `loop/atto-4.m4a` | Sale l’energia — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 878 KB | -23.2 | 0.6% |
-| `loop/atto-5.m4a` | Finale — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 867 KB | -23 | 0.3% |
+| `loop/atto-1.m4a` | Aperitivo — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 880 KB | -23 | 0.6% |
+| `loop/atto-2.m4a` | Si scalda — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 985 KB | -23.1 | 0.1% |
+| `loop/atto-3.m4a` | Notte di sala — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 850 KB | -23.1 | 2.2% |
+| `loop/atto-4.m4a` | Sale l’energia — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 878 KB | -23.2 | 0.6% |
+| `loop/atto-5.m4a` | Finale — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 867 KB | -23 | 0.3% |
 | `loop/gioco-casino.m4a` | Groovy Jazz — Francisco Alvear | Francisco Alvear | Mixkit Stock Music Free License | 117.0 s | 1.84 MB | -23 | 1.2% |
 | `loop/gioco-bomba.m4a` | Epical Drums 01 — Grigoriy Nuzhny | Grigoriy Nuzhny | Mixkit Stock Music Free License | 102.9 s | 931 KB | -22.9 | 0.4% |
 | `loop/gioco-tennis.m4a` | Sports Rock — Ahjay Stelino | Ahjay Stelino | Mixkit Stock Music Free License | 98.8 s | 1.57 MB | -23 | 0.2% |
 | `loop/gioco-cavallo.m4a` | Comical — Ahjay Stelino | Ahjay Stelino | Mixkit Stock Music Free License | 111.5 s | 1.78 MB | -23 | 0.2% |
 | `loop/lobby.m4a` | Upbeat Jazz — Francisco Alvear | Francisco Alvear | Mixkit Stock Music Free License | 107.2 s | 1.65 MB | -23 | 0.1% |
 | `loop/classifica.m4a` | Feeling Happy — Ahjay Stelino | Ahjay Stelino | Mixkit Stock Music Free License | 117.0 s | 1.85 MB | -23 | 1.1% |
-| `loop/gioco-arena.m4a` | Arena — Scontro — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 832 KB | -23 | 0.2% |
-| `loop/gioco-speed-rush.m4a` | Speed Rush — Corsa — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 897 KB | -23 | 0% |
-| `loop/gioco-biglie.m4a` | Biglie — Corsa allegra — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 856 KB | -23 | 0.8% |
-| `loop/gioco-timeline.m4a` | Timeline — Orologeria — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 868 KB | -23.1 | 2.8% |
-| `loop/gioco-ultima-spiaggia.m4a` | Ultima spiaggia — Tensione — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 866 KB | -23 | 2.1% |
-| `loop/gioco-azzardo.m4a` | Azzardo — Lounge da tavolo — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 834 KB | -23.1 | 0.3% |
-| `loop/gioco-caccia.m4a` | Caccia al tesoro — Sala giochi — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.5 s | 989 KB | -23.1 | 0% |
-| `loop/gioco-sette-e-mezzo.m4a` | Sette e Mezzo — Jazz lento — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 847 KB | -23 | 1.1% |
-| `loop/gioco-casino-finale.m4a` | Casino — Finale — PubGame | PubGame | Nostra (sintesi renderizzata) | 60.0 s | 845 KB | -23 | 0.9% |
-| `loop/biglie.m4a` | Rotolamento delle Biglie | PubGame | Nostra (sintesi renderizzata) | 24.0 s | 381 KB | -23.2 | 2.8% |
+| `loop/gioco-arena.m4a` | Arena — Scontro — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 832 KB | -23 | 0.2% |
+| `loop/gioco-speed-rush.m4a` | Speed Rush — Corsa — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 897 KB | -23 | 0% |
+| `loop/gioco-biglie.m4a` | Biglie — Corsa allegra — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 856 KB | -23 | 0.8% |
+| `loop/gioco-timeline.m4a` | Timeline — Orologeria — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 868 KB | -23.1 | 2.8% |
+| `loop/gioco-ultima-spiaggia.m4a` | Ultima spiaggia — Tensione — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 866 KB | -23 | 2.1% |
+| `loop/gioco-azzardo.m4a` | Azzardo — Lounge da tavolo — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 834 KB | -23.1 | 0.3% |
+| `loop/gioco-caccia.m4a` | Caccia al tesoro — Sala giochi — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.5 s | 989 KB | -23.1 | 0% |
+| `loop/gioco-sette-e-mezzo.m4a` | Sette e Mezzo — Jazz lento — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 847 KB | -23 | 1.1% |
+| `loop/gioco-casino-finale.m4a` | Casino — Finale — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 845 KB | -23 | 0.9% |
+| `loop/biglie.m4a` | Rotolamento delle Biglie | quizzOne | Nostra (sintesi renderizzata) | 24.0 s | 381 KB | -23.2 | 2.8% |
 
 Il salto di loop è la differenza fra l'ultimo e il primo campione sul confine:
 sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
@@ -176,26 +176,26 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 - `caccia/caccia-via.m4a` — Caccia — 3-2-1 via: <https://github.com/psiep8/pub_game_FE>
 - `caccia/caccia-ultimi10.m4a` — Caccia — ultimi dieci secondi: <https://github.com/psiep8/pub_game_FE>
 - `caccia/caccia-fine.m4a` — Caccia — fine partita: <https://github.com/psiep8/pub_game_FE>
-- `loop/atto-1.m4a` — Aperitivo — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/atto-2.m4a` — Si scalda — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/atto-3.m4a` — Notte di sala — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/atto-4.m4a` — Sale l’energia — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/atto-5.m4a` — Finale — PubGame: <https://github.com/psiep8/pub_game_FE>
+- `loop/atto-1.m4a` — Aperitivo — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/atto-2.m4a` — Si scalda — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/atto-3.m4a` — Notte di sala — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/atto-4.m4a` — Sale l’energia — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/atto-5.m4a` — Finale — quizzOne: <https://github.com/psiep8/pub_game_FE>
 - `loop/gioco-casino.m4a` — Groovy Jazz — Francisco Alvear: <https://mixkit.co/free-stock-music/lounge/>
 - `loop/gioco-bomba.m4a` — Epical Drums 01 — Grigoriy Nuzhny: <https://mixkit.co/free-stock-music/percussion-trailer/>
 - `loop/gioco-tennis.m4a` — Sports Rock — Ahjay Stelino: <https://mixkit.co/free-stock-music/rock/>
 - `loop/gioco-cavallo.m4a` — Comical — Ahjay Stelino: <https://mixkit.co/free-stock-music/children/>
 - `loop/lobby.m4a` — Upbeat Jazz — Francisco Alvear: <https://mixkit.co/free-stock-music/jazz/>
 - `loop/classifica.m4a` — Feeling Happy — Ahjay Stelino: <https://mixkit.co/free-stock-music/children/>
-- `loop/gioco-arena.m4a` — Arena — Scontro — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-speed-rush.m4a` — Speed Rush — Corsa — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-biglie.m4a` — Biglie — Corsa allegra — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-timeline.m4a` — Timeline — Orologeria — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-ultima-spiaggia.m4a` — Ultima spiaggia — Tensione — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-azzardo.m4a` — Azzardo — Lounge da tavolo — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-caccia.m4a` — Caccia al tesoro — Sala giochi — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-sette-e-mezzo.m4a` — Sette e Mezzo — Jazz lento — PubGame: <https://github.com/psiep8/pub_game_FE>
-- `loop/gioco-casino-finale.m4a` — Casino — Finale — PubGame: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-arena.m4a` — Arena — Scontro — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-speed-rush.m4a` — Speed Rush — Corsa — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-biglie.m4a` — Biglie — Corsa allegra — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-timeline.m4a` — Timeline — Orologeria — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-ultima-spiaggia.m4a` — Ultima spiaggia — Tensione — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-azzardo.m4a` — Azzardo — Lounge da tavolo — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-caccia.m4a` — Caccia al tesoro — Sala giochi — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-sette-e-mezzo.m4a` — Sette e Mezzo — Jazz lento — quizzOne: <https://github.com/psiep8/pub_game_FE>
+- `loop/gioco-casino-finale.m4a` — Casino — Finale — quizzOne: <https://github.com/psiep8/pub_game_FE>
 - `loop/biglie.m4a` — Rotolamento delle Biglie: <https://github.com/psiep8/pub_game_FE>
 
 ## Totale

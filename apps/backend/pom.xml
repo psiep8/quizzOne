@@ -9,10 +9,10 @@
         <relativePath/>
     </parent>
     <groupId>com.example</groupId>
-    <artifactId>pub_game_BE</artifactId>
+    <artifactId>quizzone-be</artifactId>
     <version>3.9.1</version>
-    <name>pub_game_BE</name>
-    <description>pub_game_BE</description>
+    <name>quizzone-be</name>
+    <description>quizzone-be</description>
     <properties>
         <!-- Ultima LTS: la 25 è obbligatoria, maven-enforcer blocca la build con JDK precedenti -->
         <java.version>25</java.version>

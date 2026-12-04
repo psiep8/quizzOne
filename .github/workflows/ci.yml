@@ -45,7 +45,7 @@ jobs:
       - name: Build
         run: npm run build
       - name: Test
-        run: npm run test --workspace pubgame-fe -- --watch=false
+        run: npm run test --workspace quizzone-fe -- --watch=false
 
   banks:
     name: Banche (audit)
@@ -118,7 +118,7 @@ jobs:
       - name: Partita simulata corta
         env:
           API: http://127.0.0.1:8090
-          WS_URL: ws://127.0.0.1:8090/ws-pubgame
+          WS_URL: ws://127.0.0.1:8090/ws-quizzone
           CONTROL_SECRET: ci-secret-ci-secret-ci-secret-32
           PLAYERS: '8'
           ROUNDS_LIMIT: '3'

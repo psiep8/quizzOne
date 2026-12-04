@@ -13,6 +13,6 @@ export const environment: AppEnvironment = {
   profile: 'production',
   diagnostics: false,
   apiUrl: '',
-  wsUrl: wsHost ? `${wsProtocol}//${wsHost}/ws-pubgame` : '',
+  wsUrl: wsHost ? `${wsProtocol}//${wsHost}/ws-quizzone` : '',
   frontendUrl: origin,
 };

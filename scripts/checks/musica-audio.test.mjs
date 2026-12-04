@@ -37,8 +37,8 @@ function run(fixture, args = []) {
     encoding: 'utf8',
     env: {
       ...process.env,
-      PUBGAME_STATIC_DIR: fixture.staticDir,
-      PUBGAME_MUSIC_BANK: fixture.bankPath,
+      QUIZZONE_STATIC_DIR: fixture.staticDir,
+      QUIZZONE_MUSIC_BANK: fixture.bankPath,
     },
   });
 }

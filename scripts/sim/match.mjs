@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const API = process.env.API || 'http://127.0.0.1:18080';
-const WS = process.env.WS_URL || 'ws://127.0.0.1:18080/ws-pubgame';
+const WS = process.env.WS_URL || 'ws://127.0.0.1:18080/ws-quizzone';
 const STATE_PATH = process.env.STATE_PATH || fileURLToPath(new URL('./.state.json', import.meta.url));
 const TEAMS = ['Anna', 'Bruno', 'Carla', 'Dario'];
 const ROUNDS = [

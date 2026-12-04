@@ -951,7 +951,7 @@ serata su tre; Colonne e Rap, con due, ne reggono due. Tre strade:
 
 **Causa.** La versione era scritta a mano in sei posti e ne bastava uno
 dimenticato perché la build dicesse 3.1.1 e il manuale 3.2.0. Ne ho trovato uno
-vero: `deploy/docker-compose.service.yml` aveva `PUBGAME_TAG:-3.1.1` come
+vero: `deploy/docker-compose.service.yml` aveva `QUIZZONE_TAG:-3.1.1` come
 default, quindi il compose di servizio avrebbe tirato su l'immagine vecchia
 anche dopo il bump. I documenti, intanto, si erano accumulati: dieci rapporti
 delle prime prove restavano in `docs/` come se fossero vivi, la presentazione si
@@ -961,7 +961,7 @@ radice.
 **Cosa c'è ora.**
 - **`VERSION` è la fonte unica.** `scripts/versione.mjs` la propaga a:
   `package.json`, `apps/frontend/package.json`, `apps/backend/pom.xml`,
-  `deploy/docker-compose.service.yml`, `README.md` (frase e `PUBGAME_TAG`),
+  `deploy/docker-compose.service.yml`, `README.md` (frase e `QUIZZONE_TAG`),
   `DESCRIZIONE-GIOCO.md`, `PRESENTAZIONE-QUIZZONE.md`, `docs/SETUP-LOCALE.md`.
   `--check` non scrive ed esce 1 se uno resta indietro. Il pom cambia solo la
   versione del progetto, non il parent Spring (4.2.0): c'è un test apposta.
@@ -986,13 +986,13 @@ radice.
 - **`check:docs`** (`scripts/checks/docs.mjs`): link relativi rotti, loop audio
   citati ma assenti (il caso vero: `gioco-blackjack.m4a` citato dopo la rinomina
   in `gioco-sette-e-mezzo.m4a`), parole vietate nei documenti che leggono
-  presentatore e squadre (Blackjack, PubGame, 7,25) e versione in testa a ogni
+  presentatore e squadre (Blackjack, quizzOne, 7,25) e versione in testa a ogni
   documento vivo. 29 documenti controllati.
 - **Versione in testa** a 29 documenti vivi (`> **Versione di gioco 3.2.0 — 30
   novembre 2026.**`), con l'eccezione del README che la dichiara nella frase di
   apertura.
 - **Rinomina tecnica: solo il piano**, in `docs/RENAME-TECNICO.md`. Nulla è
-  stato rinominato: volume, file H2 e `PUBGAME_TAG` toccano i dati e il server,
+  stato rinominato: volume, file H2 e `QUIZZONE_TAG` toccano i dati e il server,
   e vanno cambiati con una finestra e un backup.
 
 **Verifiche.**
@@ -1234,9 +1234,9 @@ frontend) li leggeva:
 1. **`package-lock.json`** — radice, workspace `""` e `apps/frontend` erano
    fermi a **3.1.1** mentre `VERSION` diceva 3.2.0: il test rosso appena la
    catena `npm test` include i controlli;
-2. **`Dockerfile`** — l'esempio di build diceva `pubgame:3.1.1`, quindi chi
+2. **`Dockerfile`** — l'esempio di build diceva `quizzone:3.1.1`, quindi chi
    copiava quel comando costruiva il tag vecchio;
-3. **`apps/backend/start-8090.cmd`** — lanciava `pub_game_BE-3.1.1.jar`, un
+3. **`apps/backend/start-8090.cmd`** — lanciava `quizzone-be-3.1.1.jar`, un
    file che dopo il bump non esiste più: il comando partiva e non trovava il
    jar.
 
@@ -1247,7 +1247,7 @@ E: il test era rosso per un file che non c'è più.
 **Fix.** `VERSION_TARGETS` passa da 8 a **11 file**. `applyVersion` sa
 riscrivere i tre punti nuovi: il lock (radice + i due workspace, con
 `JSON.stringify(…, 2)` che riproduce il formato di npm), il tag di esempio del
-Dockerfile (`pubgame:x.y.z`, senza toccare `pubgame:test`) e il nome del jar
+Dockerfile (`quizzone:x.y.z`, senza toccare `quizzone:test`) e il nome del jar
 nell'avvio 8090. Lo spec legge la presentazione col nome vero.
 
 **Verifica.** `npm test` completo: **951 passati, 2 saltati, 0 falliti** (84

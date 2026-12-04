@@ -33,7 +33,7 @@ describe('WebSocketService — memoria degli stati', () => {
     // Un secondo di tick delle Biglie: la fotografia resta in RAM.
     before.broadcastStatus(1, { action: 'BIGLIE_STATE', state: { secondsLeft: 3 } });
     before.broadcastStatus(1, { action: 'BIGLIE_STATE', state: { secondsLeft: 2 } });
-    expect(sessionStorage.getItem('pubgame.tv.last-states')).toBeNull();
+    expect(sessionStorage.getItem('quizzone.tv.last-states')).toBeNull();
 
     // La TV salva quando la sala va in pausa.
     before.persistLastStates();

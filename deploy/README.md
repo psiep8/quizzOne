@@ -1,4 +1,4 @@
-# PubGame — variante A in un container
+# quizzOne — variante A in un container
 
 Due configurazioni, stesso codice e stessa immagine:
 
@@ -61,8 +61,8 @@ Caddy ottiene e rinnova il certificato da solo. Apri `https://play.example.it/tv
 
 ## Cosa viene salvato
 
-- Test: volume Docker `deploy_pubgame-test-data` → `/app/data`.
-- Servizio: volume Docker `deploy_pubgame-data` → `/app/data`.
+- Test: volume Docker `deploy_quizzone-test-data` → `/app/data`.
+- Servizio: volume Docker `deploy_quizzone-data` → `/app/data`.
 - Il database H2 e la classifica vivono nel volume; i container possono essere
   ricreati senza perdere le partite.
 
@@ -70,9 +70,9 @@ Backup del volume del servizio:
 
 ```bash
 docker run --rm \
-  -v deploy_pubgame-data:/data:ro \
+  -v deploy_quizzone-data:/data:ro \
   -v "$PWD:/backup" \
-  alpine tar czf /backup/pubgame-data-$(date +%F).tgz -C /data .
+  alpine tar czf /backup/quizzone-data-$(date +%F).tgz -C /data .
 ```
 
 Fermati prima il container se vuoi un backup coerente di H2:

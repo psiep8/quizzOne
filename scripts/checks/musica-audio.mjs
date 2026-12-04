@@ -8,8 +8,8 @@
  * mentre con `--require` **fallisce** (esce 1): è la modalità della serata,
  * quando un brano muto in scaletta non deve arrivare in TV.
  *
- * La cartella statica si sovrascrive con `PUBGAME_STATIC_DIR` e la banca con
- * `PUBGAME_MUSIC_BANK`, così le prove lavorano su una banca finta.
+ * La cartella statica si sovrascrive con `QUIZZONE_STATIC_DIR` e la banca con
+ * `QUIZZONE_MUSIC_BANK`, così le prove lavorano su una banca finta.
  *
  * Uso: node scripts/checks/musica-audio.mjs [--require]
  */
@@ -41,11 +41,11 @@ export function missingAudioFiles(bank, staticDir = resolve(ROOT, DEFAULT_STATIC
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const requireAudio = process.argv.slice(2).includes('--require');
-  const bankPath = process.env.PUBGAME_MUSIC_BANK
-    ? resolve(ROOT, process.env.PUBGAME_MUSIC_BANK)
+  const bankPath = process.env.QUIZZONE_MUSIC_BANK
+    ? resolve(ROOT, process.env.QUIZZONE_MUSIC_BANK)
     : resolve(ROOT, DEFAULT_BANK);
-  const staticDir = process.env.PUBGAME_STATIC_DIR
-    ? resolve(ROOT, process.env.PUBGAME_STATIC_DIR)
+  const staticDir = process.env.QUIZZONE_STATIC_DIR
+    ? resolve(ROOT, process.env.QUIZZONE_STATIC_DIR)
     : resolve(ROOT, DEFAULT_STATIC);
 
   const bank = JSON.parse(readFileSync(bankPath, 'utf8'));

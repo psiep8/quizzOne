@@ -15,7 +15,7 @@ import { basename, join, resolve } from 'node:path';
 const dataDir = resolve('apps/backend/data');
 const backupDir = resolve('backups');
 const candidates = [
-  join(dataDir, 'pubgame.mv.db'),
+  join(dataDir, 'quizzone.mv.db'),
   join(dataDir, 'sim-run.mv.db'),
 ];
 
@@ -39,7 +39,7 @@ if (!source) {
 
 mkdirSync(backupDir, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-const target = join(backupDir, `pubgame-${stamp}.mv.db`);
+const target = join(backupDir, `quizzone-${stamp}.mv.db`);
 copyFileSync(source, target);
 
 const size = statSync(target).size;

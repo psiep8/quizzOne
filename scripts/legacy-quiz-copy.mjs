@@ -5,8 +5,8 @@
  * Serve a R14: la TV deve rifiutare la ripresa e il telefono non deve offrire
  * voti. Il file sorgente viene solo copiato, mai aperto in scrittura.
  *
- *   npm run db:legacy-copy -- --source backups/pubgame-....mv.db
- *   npm run db:legacy-copy -- --source ... --target /tmp/pubgame-prova-legacy.mv.db
+ *   npm run db:legacy-copy -- --source backups/quizzone-....mv.db
+ *   npm run db:legacy-copy -- --source ... --target /tmp/quizzone-prova-legacy.mv.db
  *
  * La copia deve contenere un Quiz aperto (game_state con round_type QUIZ) e il
  * relativo evento ROUND_STARTED. Se il backup non ne ha uno, usare --game-id
@@ -52,9 +52,9 @@ const args = parseArgs(process.argv.slice(2));
 if (args.help) {
   console.log(`Uso: npm run db:legacy-copy -- [opzioni]
 
-  --source <file.mv.db>   copia di partenza (default: pubgame-test-night.mv.db,
-                          poi pubgame.mv.db in apps/backend/data)
-  --target <file.mv.db>   copia da creare (default: ${join(tmpdir(), 'pubgame-prova-legacy.mv.db')})
+  --source <file.mv.db>   copia di partenza (default: quizzone-test-night.mv.db,
+                          poi quizzone.mv.db in apps/backend/data)
+  --target <file.mv.db>   copia da creare (default: ${join(tmpdir(), 'quizzone-prova-legacy.mv.db')})
   --game-id <id>          partita Quiz da rendere legacy (default: ultimo Quiz aperto)
   --java <path>           eseguibile Java (default: JAVA_HOME, .tools/jdk*, PATH)
   --h2-jar <path>         jar H2 (default: ~/.m2 o BOOT-INF/lib del backend)
@@ -66,7 +66,7 @@ if (args.help) {
 function findSource() {
   if (args.source) return resolve(args.source);
   const dataDir = join(rootDir, 'apps', 'backend', 'data');
-  for (const name of ['pubgame-test-night.mv.db', 'pubgame.mv.db']) {
+  for (const name of ['quizzone-test-night.mv.db', 'quizzone.mv.db']) {
     const candidate = join(dataDir, name);
     if (existsSync(candidate)) return candidate;
   }
@@ -75,7 +75,7 @@ function findSource() {
 
 const source = findSource();
 if (!existsSync(source)) fail(`sorgente non trovato: ${source}`);
-const target = resolve(args.target ?? join(tmpdir(), 'pubgame-prova-legacy.mv.db'));
+const target = resolve(args.target ?? join(tmpdir(), 'quizzone-prova-legacy.mv.db'));
 if (source.toLowerCase() === target.toLowerCase()) fail('sorgente e destinazione coincidono');
 if (existsSync(target) && !args.force) {
   fail(`esiste già ${target}: usa --force per ricrearla`);
@@ -128,7 +128,7 @@ function findBackendJar() {
 }
 
 function extractFromBackendJar(backendJar) {
-  const output = join(tmpdir(), `pubgame-h2-${process.pid}.jar`);
+  const output = join(tmpdir(), `quizzone-h2-${process.pid}.jar`);
   let result = spawnSync('unzip', ['-p', backendJar, 'BOOT-INF/lib/h2-*.jar'],
     { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
   if (!result.error && result.status === 0 && result.stdout.length > 0) {
@@ -147,7 +147,7 @@ open(sys.argv[2],'wb').write(z.read(n))`, backendJar, output], { encoding: 'utf8
   const entry = (listing.stdout ?? '').split(/\r?\n/)
     .find((name) => /^BOOT-INF\/lib\/h2-.*\.jar$/.test(name));
   if (!listing.error && listing.status === 0 && entry) {
-    const dir = mkdtempSync(join(tmpdir(), 'pubgame-h2-'));
+    const dir = mkdtempSync(join(tmpdir(), 'quizzone-h2-'));
     const extracted = spawnSync(jarTool, ['xf', backendJar, entry], { cwd: dir });
     if (!extracted.error && extracted.status === 0) return join(dir, entry);
   }

@@ -6,7 +6,7 @@ import { BACKEND_PORT } from './ports';
  *
  * Il tema lo sceglie il server a caso, quindi la prova avrebbe un round su
  * «Colonne sonore» una volta su dieci. Il backend ha un pin dei soli test E2E
- * (`PUBGAME_MUSIC_THEME`, rifiutato in produzione): qui lo accendiamo con la
+ * (`QUIZZONE_MUSIC_THEME`, rifiutato in produzione): qui lo accendiamo con la
  * variabile d'ambiente, e senza di essa la prova si salta invece di misurare
  * un tema qualunque.
  *
@@ -16,7 +16,7 @@ import { BACKEND_PORT } from './ports';
  */
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
 const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
-const PIN = (process.env.PUBGAME_MUSIC_THEME ?? '').trim();
+const PIN = (process.env.QUIZZONE_MUSIC_THEME ?? '').trim();
 
 const DEMO_TYPES = [
   'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE', 'TIME_BUZZER',
@@ -97,7 +97,7 @@ function norm(value: string): string {
 test.describe('T-5: Musica «Colonne sonore»', () => {
   test.skip(
     norm(PIN) !== 'colonne sonore',
-    'serve PUBGAME_MUSIC_THEME=Colonne sonore: il tema della Musica lo sceglie il server',
+    'serve QUIZZONE_MUSIC_THEME=Colonne sonore: il tema della Musica lo sceglie il server',
   );
 
   let bootstrapToken = '';
@@ -110,7 +110,7 @@ test.describe('T-5: Musica «Colonne sonore»', () => {
       const id = await activeGameId();
       expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
       bootstrapToken = (await page.evaluate(
-        (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+        (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
         id!,
       )) || '';
       expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');

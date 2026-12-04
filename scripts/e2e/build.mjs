@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-const frontendIndex = join(rootDir, 'apps', 'frontend', 'dist', 'pubgameFE', 'browser', 'index.html');
+const frontendIndex = join(rootDir, 'apps', 'frontend', 'dist', 'quizzone-fe', 'browser', 'index.html');
 const backendTarget = join(rootDir, 'apps', 'backend', 'target');
 
 function backendJar() {
@@ -34,7 +34,7 @@ function run(command, args) {
 export function ensureBuild() {
   const skip = process.env.E2E_SKIP_BUILD === '1';
   if (!skip || !existsSync(frontendIndex)) {
-    if (!skip) run('npm', ['run', 'build', '--workspace', 'pubgame-fe', '--', '--configuration', 'development']);
+    if (!skip) run('npm', ['run', 'build', '--workspace', 'quizzone-fe', '--', '--configuration', 'development']);
   }
   if (!existsSync(frontendIndex)) {
     throw new Error(

@@ -200,7 +200,7 @@ indizio ogni 15) e **Timeline** (45 s, punteggi con un solo segno: mai «+-200»
   "Round ripristinabile" e il timer riparte dal tempo rimasto. Annota i secondi
   di recupero e se il telefono resta allineato.
 - **Non cambiare le regole a caldo.** Se i turni della Bomba sembrano corti, il
-  backend accetta `PUBGAME_BOMBA_TURN_SECONDS=25` senza toccare il codice. Tutto
+  backend accetta `QUIZZONE_BOMBA_TURN_SECONDS=25` senza toccare il codice. Tutto
   il resto si annota e si decide con i log davanti.
 
 #### Foglio dell'osservatore
@@ -268,7 +268,7 @@ su Timeline, Azzardo o Bomba, non su un gioco senza checkpoint.
 | Tutto fermo e nessuno sa perché | pausa dall'admin, respira, guarda i log: non riavviare a caso |
 
 I log da guardare: console del browser TV (`F12`), terminale di `npm run dev`,
-`apps/backend/data/pubgame.trace.db` solo se serve ricostruire.
+`apps/backend/data/quizzone.trace.db` solo se serve ricostruire.
 
 ---
 

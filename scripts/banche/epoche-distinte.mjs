@@ -45,7 +45,7 @@ const limitIndex = args.indexOf('--limit');
 const limite = limitIndex >= 0 ? Number(args[limitIndex + 1]) : 0;
 
 const API = 'https://it.wikipedia.org/w/api.php';
-const UA = 'PubGameCelebrityBank/1.0 (banca indizi per una serata privata; no crawl)';
+const UA = 'quizzOneCelebrityBank/1.0 (banca indizi per una serata privata; no crawl)';
 const BLOCCO = 20;
 
 const SECOLI = /^(Primo|Secondo|Terzo|Quarto|Quinto|Sesto|Settimo)?\s*secolo|^(Trecento|Quattrocento|Cinquecento|Seicento|Settecento|Ottocento|Novecento|Duemila)/i;

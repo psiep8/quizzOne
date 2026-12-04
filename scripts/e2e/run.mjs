@@ -32,7 +32,7 @@ function staticEnv(jar, output) {
     E2E_SKIP_BUILD: '1',
     E2E_FRONTEND_PORT: String(frontendPort),
     E2E_BACKEND_PORT: String(backendPort),
-    E2E_DB_NAME: `pubgame-e2e-${backendPort}`,
+    E2E_DB_NAME: `quizzone-e2e-${backendPort}`,
     E2E_OUTPUT_DIR: output,
   };
 }

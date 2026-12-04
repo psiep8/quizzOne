@@ -14,7 +14,7 @@ services:
       dockerfile: Dockerfile
       args:
         NG_CONFIG: test-night
-    image: pubgame:${PUBGAME_TAG:-3.1.1}
+    image: quizzone:${QUIZZONE_TAG:-3.1.1}
     restart: unless-stopped
     ports:
       - "${TEST_PORT:-8080}:8080"
@@ -22,10 +22,10 @@ services:
       SPRING_PROFILES_ACTIVE: test-night
       CONTROL_SECRET: ${CONTROL_SECRET:?imposta CONTROL_SECRET in deploy/.env}
       ALLOWED_ORIGINS: "*"
-      DB_URL: "jdbc:h2:file:/app/data/pubgame-test;DB_CLOSE_DELAY=-1"
+      DB_URL: "jdbc:h2:file:/app/data/quizzone-test;DB_CLOSE_DELAY=-1"
       JAVA_OPTS: "-XX:MaxRAMPercentage=75.0"
     volumes:
-      - pubgame-test-data:/app/data
+      - quizzone-test-data:/app/data
 
 volumes:
-  pubgame-test-data:
+  quizzone-test-data:
