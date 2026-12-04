@@ -274,6 +274,12 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
         message: 'la classifica del backend non ha i punti del tesoro',
       }).toBe(true);
     } finally {
+      // La caccia di questo test non deve restare attiva per la C-4b: nella
+      // corsa piena la classifica della C-4b mostrava anche C4-3, eredità di
+      // questa partita. Il RESET toglie round e checkpoint.
+      await admin.locator('.caccia-panel').getByRole('button', { name: 'RESET' })
+        .click({ force: true }).catch(() => undefined);
+      await admin.waitForTimeout(500);
       await adminContext.close().catch(() => undefined);
       for (const context of phoneContexts) await context.close().catch(() => undefined);
     }
@@ -390,6 +396,9 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
         message: 'la TV ha perso le squadre dopo il refresh',
       }).toBe(2);
     } finally {
+      await admin.locator('.caccia-panel').getByRole('button', { name: 'RESET' })
+        .click({ force: true }).catch(() => undefined);
+      await admin.waitForTimeout(500);
       await adminContext.close().catch(() => undefined);
       for (const context of phoneContexts) await context.close().catch(() => undefined);
     }
