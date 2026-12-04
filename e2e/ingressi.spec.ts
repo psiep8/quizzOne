@@ -192,9 +192,19 @@ async function openTv(page: Page, gameId: number): Promise<void> {
     localStorage.setItem('activeGameId', String(id));
     localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
   }, { id: gameId, demos: DEMO_TYPES });
-  await page.goto(`/tv?regia=${REGIA_SECRET}&debug=1`);
-  await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
+  // Con venti contesti aperti la TV può non pubblicare il codice al primo
+  // colpo: si riapre la lobby fino a tre volte, poi si fallisce davvero.
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await page.goto(`/tv?regia=${REGIA_SECRET}&debug=1`);
+    await openLobby(page);
+    try {
+      await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 30_000 });
+      return;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await page.waitForTimeout(2_000);
+    }
+  }
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {

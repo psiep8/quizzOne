@@ -69,15 +69,26 @@ async function openTv(page: Page, gameId: number): Promise<void> {
     // E2E la saltiamo, come una serata in cui i giochi sono già stati visti.
     localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
   }, { id: gameId, demos: DEMO_TYPES });
-  await page.goto(`/tv?regia=${REGIA_SECRET}&sim=1&debug=1`);
-  // La lobby fa fluttuare le squadre con una trasformazione continua: per
-  // misurare il layout (e non il respiro dell'animazione) le animazioni CSS
-  // restano ferme. I timer del gioco non c'entrano e continuano a girare.
-  await page.addStyleTag({
-    content: '*,*::before,*::after{animation:none!important;transition:none!important}',
-  });
-  await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
+  // Con venti contesti aperti la TV può non pubblicare il codice al primo
+  // colpo (visto il 4 dicembre): si riapre la lobby, non si dichiara fallito
+  // il giro. Le asserzioni restano identiche.
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await page.goto(`/tv?regia=${REGIA_SECRET}&sim=1&debug=1`);
+    // La lobby fa fluttuare le squadre con una trasformazione continua: per
+    // misurare il layout (e non il respiro dell'animazione) le animazioni CSS
+    // restano ferme. I timer del gioco non c'entrano e continuano a girare.
+    await page.addStyleTag({
+      content: '*,*::before,*::after{animation:none!important;transition:none!important}',
+    });
+    await openLobby(page);
+    try {
+      await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 30_000 });
+      return;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await page.waitForTimeout(2_000);
+    }
+  }
 }
 
 async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
