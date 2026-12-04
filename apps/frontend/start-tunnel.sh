@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ============================================================
-# 🚇 PubGame — Tunnel Cloudflare (un solo tunnel)
+# 🚇 quizzOne — Tunnel Cloudflare (un solo tunnel)
 #
 # Il frontend chiama sempre la propria origine: /games, /categories e
-# /ws-pubgame vengono inoltrati dal dev-server al backend
+# /ws-quizzone vengono inoltrati dal dev-server al backend
 # (proxy.conf.mjs). Un tunnel verso la porta del frontend basta quindi per
 # TV, admin e per tutti i telefoni: un URL solo, nessun tunnel backend.
 #
@@ -31,7 +31,7 @@ FE_PORT="${FE_PORT:-4200}"
 
 echo ""
 echo "========================================"
-echo "  PubGame Tunnel Starter"
+echo "  quizzOne Tunnel Starter"
 echo "========================================"
 echo ""
 
@@ -51,7 +51,7 @@ if ! curl -fsS -m 3 -o /dev/null "http://localhost:$FE_PORT"; then
 fi
 echo "  dev-server attivo"
 
-TUNNEL_LOG="${TMPDIR:-/tmp}/pubgame-tunnel.log"
+TUNNEL_LOG="${TMPDIR:-/tmp}/quizzone-tunnel.log"
 rm -f "$TUNNEL_LOG"
 
 cleanup() {

@@ -245,7 +245,7 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
       // 4. La TV chiude il tesoro, salva la classifica e la mostra; i punti
       //    non sono nel payload telefono.
       const adminToken = await admin.evaluate(
-        (id) => localStorage.getItem(`pubgame.session.${id}.ADMIN`),
+        (id) => localStorage.getItem(`quizzone.session.${id}.ADMIN`),
         gameId,
       );
       expect(adminToken, 'token admin assente dopo il pairing').toBeTruthy();

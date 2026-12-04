@@ -53,7 +53,7 @@ Scegli una strada.
 docker compose -f deploy/docker-compose.test.yml --env-file deploy/.env up -d --build
 ```
 
-Per fissare la versione 3.3.0 aggiungi `PUBGAME_TAG=3.3.0` prima del comando.
+Per fissare la versione 3.3.0 aggiungi `QUIZZONE_TAG=3.3.0` prima del comando.
 Aggiornamenti sbagliati si annullano cambiando tag.
 
 **Npm:**

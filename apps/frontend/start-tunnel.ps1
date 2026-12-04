@@ -1,8 +1,8 @@
 # ============================================================
-#  PubGame — Tunnel Cloudflare (un solo tunnel)
+#  quizzOne — Tunnel Cloudflare (un solo tunnel)
 #
 #  Il frontend chiama sempre la propria origine: /games, /categories,
-#  /ws-pubgame viene inoltrato dal dev-server al backend
+#  /ws-quizzone viene inoltrato dal dev-server al backend
 #  (proxy.conf.mjs). Un tunnel verso la porta del frontend basta quindi per
 #  TV, admin e per tutti i telefoni: un URL solo, nessun tunnel backend.
 #
@@ -41,7 +41,7 @@ if ($FePort -le 0) {
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "  PubGame Tunnel Starter" -ForegroundColor Cyan
+Write-Host "  quizzOne Tunnel Starter" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -64,7 +64,7 @@ try {
 }
 Write-Host "  dev-server attivo" -ForegroundColor Green
 
-$tunnelLog = Join-Path $env:TEMP "pubgame-tunnel.log"
+$tunnelLog = Join-Path $env:TEMP "quizzone-tunnel.log"
 if (Test-Path $tunnelLog) { Remove-Item $tunnelLog -Force }
 
 Write-Host ""

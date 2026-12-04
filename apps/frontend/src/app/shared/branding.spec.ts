@@ -39,7 +39,7 @@ describe('nome visibile quizzOne', () => {
 
   it('non rinomina le chiavi di archiviazione tecniche', () => {
     const theme = read('src/app/core/services/theme.service.ts');
-    expect(theme).toContain("'pubgame-theme'");
-    expect(theme).toContain("'pubgame-xmas'");
+    expect(theme).toContain("'quizzone-theme'");
+    expect(theme).toContain("'quizzone-xmas'");
   });
 });

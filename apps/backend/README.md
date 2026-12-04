@@ -45,7 +45,7 @@ pre-generata. La configurazione sta in `src/main/resources/application*.yml`.
 ## Struttura
 
 ```text
-src/main/java/com/pub_game_be/
+src/main/java/com/quizzone/
 ├── config/        WebSocket (STOMP + SockJS), forward delle route SPA
 ├── controller/    REST e STOMP
 ├── domain/        entità e enum

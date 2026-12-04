@@ -279,7 +279,7 @@ export class TennisBattleMode extends GameModeBase {
   /** Sfide della seconda partita, in attesa che la prima finisca. */
   private pendingCourts: Court[] = [];
   private eventCounter = 0;
-  private pairsKey = 'pubgame.tennis.pairs';
+  private pairsKey = 'quizzone.tennis.pairs';
   private tickInterval?: ReturnType<typeof setInterval>;
   private questions: TennisQuestion[] = [];
   /** Domande già uscite in questo round: nessuna deve tornare. */
@@ -341,7 +341,7 @@ export class TennisBattleMode extends GameModeBase {
     const ranked = [...(this.config.activePlayers ?? [])];
     const resting = ranked.length % 2 === 1 ? ranked[0] : null;
     const players = this.shufflePlayers(resting ? ranked.slice(1) : ranked);
-    this.pairsKey = `pubgame.tennis.pairs.${this.config.gameId || 0}`;
+    this.pairsKey = `quizzone.tennis.pairs.${this.config.gameId || 0}`;
     const usedPairs = this.loadPairs();
     const next: Court[] = [];
     const waiting = [...players];

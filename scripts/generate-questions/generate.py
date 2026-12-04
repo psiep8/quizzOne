@@ -1,4 +1,4 @@
-"""Genera la banca domande di PubGame (una volta, offline, su qualsiasi macchina).
+"""Genera la banca domande di quizzOne (una volta, offline, su qualsiasi macchina).
 
 Non ha dipendenze: solo Python 3.9+ e la libreria standard.
 
@@ -196,7 +196,7 @@ def validate(item: dict, category: str, difficulty: str) -> tuple[bool, str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Genera la banca domande di PubGame.")
+    parser = argparse.ArgumentParser(description="Genera la banca domande di quizzOne.")
     parser.add_argument("--out", default="apps/backend/src/main/resources/questions/questions-it.json")
     parser.add_argument("--per-category", type=int, default=10, help="domande richieste per categoria")
     parser.add_argument("--batch", type=int, default=12, help="domande per singola chiamata")

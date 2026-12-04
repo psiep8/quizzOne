@@ -17,11 +17,11 @@ describe(`versione ${VERSION} coerente`, () => {
 
   it('backend, container e avvio locale usano la stessa versione', () => {
     const pom = read('../backend/pom.xml');
-    const projectVersion = /<artifactId>pub_game_BE<\/artifactId>\s*<version>([^<]+)<\/version>/.exec(pom);
+    const projectVersion = /<artifactId>quizzone-be<\/artifactId>\s*<version>([^<]+)<\/version>/.exec(pom);
     expect(projectVersion?.[1]).toBe(VERSION);
-    expect(read('../../Dockerfile')).toContain(`pubgame:${VERSION}`);
-    expect(read('../../deploy/docker-compose.service.yml')).toContain(`PUBGAME_TAG:-${VERSION}`);
-    expect(read('../backend/start-8090.cmd')).toContain(`pub_game_BE-${VERSION}.jar`);
+    expect(read('../../Dockerfile')).toContain(`quizzone:${VERSION}`);
+    expect(read('../../deploy/docker-compose.service.yml')).toContain(`QUIZZONE_TAG:-${VERSION}`);
+    expect(read('../backend/start-8090.cmd')).toContain(`quizzone-be-${VERSION}.jar`);
   });
 
   it(`README e presentazione dichiarano ${VERSION}`, () => {

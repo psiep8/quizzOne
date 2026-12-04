@@ -155,7 +155,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
     const id = await activeGameId();
     expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
     bootstrapToken = (await page.evaluate(
-      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+      (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
       id!,
     )) || '';
     expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
@@ -177,7 +177,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       // Round chiuso sul server: al refresh la TV non deve proporre il recupero
       // del round al posto del bonus.
       const closeRound = () => tv.evaluate(async (id) => {
-        const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+        const token = localStorage.getItem(`quizzone.session.${id}.TV`) ?? '';
         const response = await fetch(`/games/${id}/round/close`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
@@ -196,7 +196,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
         // Il server è la fonte autorevole: sotto carico la diagnostica a schermo
         // può arrivare dopo l'evento che l'ha già aperto.
         || await tv.evaluate(async (id) => {
-          const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+          const token = localStorage.getItem(`quizzone.session.${id}.TV`) ?? '';
           const response = await fetch(`/games/${id}/diagnostics`, {
             headers: { 'X-Session-Token': token },
           }).catch(() => null);
@@ -242,7 +242,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       // (o fallisce con il suo messaggio), l'asserzione non cambia.
       const readState = () => Promise.race([
         tv.evaluate(async (id) => {
-          const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+          const token = localStorage.getItem(`quizzone.session.${id}.TV`) ?? '';
           const response = await fetch(`/games/${id}/sync`, {
             headers: { 'X-Session-Token': token },
           });
@@ -288,7 +288,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
           ].join(' ');
         }).catch((err) => `lettura fallita: ${err}`)));
         const presence = await tv.evaluate(async (id) => {
-          const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+          const token = localStorage.getItem(`quizzone.session.${id}.TV`) ?? '';
           const response = await fetch(`/games/${id}/diagnostics`, {
             headers: { 'X-Session-Token': token },
           }).catch(() => null);

@@ -21,10 +21,10 @@ import { join } from 'node:path';
 import { apiClient, setupGame, sleep, StompClient } from '../sim/client.mjs';
 
 const API = process.env.API || 'http://127.0.0.1:8091';
-const WS = process.env.WS_URL || 'ws://127.0.0.1:8091/ws-pubgame';
+const WS = process.env.WS_URL || 'ws://127.0.0.1:8091/ws-quizzone';
 const SECRET = process.env.CONTROL_SECRET || '';
 const PLAYERS = Math.max(1, Math.min(20, Number(process.env.PLAYERS || 4)));
-const STATE_PATH = process.env.STRESS_STATE || join(tmpdir(), 'pubgame-stress-state.json');
+const STATE_PATH = process.env.STRESS_STATE || join(tmpdir(), 'quizzone-stress-state.json');
 const WAIT_MS = Number(process.env.WAIT_MS || 60000);
 const SETTLE_MS = Math.max(0, Number(process.env.SETTLE_MS || 1500));
 const KEYS = ['version', 'status', 'roundIndex', 'paused', 'hasState', 'scores', 'leaderboard', 'seq'];

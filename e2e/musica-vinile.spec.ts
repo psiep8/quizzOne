@@ -112,7 +112,7 @@ test.describe('T-2: il giradischi suona', () => {
       const id = await activeGameId();
       expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
       bootstrapToken = (await page.evaluate(
-        (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+        (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
         id!,
       )) || '';
       expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');

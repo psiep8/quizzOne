@@ -128,7 +128,7 @@ test('M-03b: venti telefoni veri riempiono la lobby @smoke', async ({ browser })
     const bootstrapId = await activeGameId();
     expect(bootstrapId, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
     const tvToken = (await bootstrap.evaluate(
-      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+      (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
       bootstrapId!,
     )) || '';
     expect(tvToken, 'token TV assente nella lobby').not.toBe('');

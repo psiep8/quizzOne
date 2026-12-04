@@ -105,8 +105,8 @@ const shotToken = shotGame.token;
 log(`partita ${shotGameId} pronta con la sessione TV`);
 await tvContext.addInitScript(([gameId, token, slots]) => {
   localStorage.setItem('activeGameId', String(gameId));
-  localStorage.setItem('pubgame.deviceId', `shot-tv-${gameId}`);
-  localStorage.setItem(`pubgame.session.${gameId}.TV`, token);
+  localStorage.setItem('quizzone.deviceId', `shot-tv-${gameId}`);
+  localStorage.setItem(`quizzone.session.${gameId}.TV`, token);
   localStorage.setItem('roundProgress', JSON.stringify({
     totalRounds: 40,
     currentRound: 0,
@@ -129,7 +129,7 @@ tv.on('response', (response) => {
 const readServer = () =>
   tv.evaluate(async () => {
     const game = Number(localStorage.getItem('activeGameId')) || 0;
-    const token = game ? localStorage.getItem(`pubgame.session.${game}.TV`) : null;
+    const token = game ? localStorage.getItem(`quizzone.session.${game}.TV`) : null;
     if (!game || !token) return { game, snapshot: null };
     const response = await fetch(`/games/${game}/sync?sinceSeq=0`, {
       headers: { 'X-Session-Token': token },

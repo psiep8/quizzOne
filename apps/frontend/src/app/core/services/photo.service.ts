@@ -58,7 +58,7 @@ export class PhotoService {
  */
 function regiaHeaders(gameId: number | string): Record<string, string> {
   for (const role of ['ADMIN', 'TV'] as const) {
-    const token = localStorage.getItem(`pubgame.session.${Number(gameId)}.${role}`);
+    const token = localStorage.getItem(`quizzone.session.${Number(gameId)}.${role}`);
     if (token) return { 'X-Session-Token': token };
   }
   return {};

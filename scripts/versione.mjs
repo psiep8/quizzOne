@@ -70,27 +70,27 @@ export function applyVersion(path, text, version) {
     }
 
     case 'Dockerfile':
-      return text.replace(/pubgame:\d+\.\d+\.\d+/g, `pubgame:${version}`);
+      return text.replace(/quizzone:\d+\.\d+\.\d+/g, `quizzone:${version}`);
 
     case 'apps/backend/start-8090.cmd':
-      return text.replace(/pub_game_BE-\d+\.\d+\.\d+\.jar/g, `pub_game_BE-${version}.jar`);
+      return text.replace(/quizzone-be-\d+\.\d+\.\d+\.jar/g, `quizzone-be-${version}.jar`);
 
     case 'apps/backend/pom.xml':
       // Solo la versione del progetto: quella del parent Spring resta sua.
       return text.replace(
-        /(<artifactId>pub_game_BE<\/artifactId>\s*<version>)[^<]*(<\/version>)/,
+        /(<artifactId>quizzone-be<\/artifactId>\s*<version>)[^<]*(<\/version>)/,
         `$1${version}$2`,
       );
 
     case 'deploy/docker-compose.service.yml':
       // Il tag di default del compose di servizio: se resta indietro, il
       // server tira su l'immagine vecchia.
-      return text.replace(/pubgame:\$\{PUBGAME_TAG:-[^}]+\}/, `pubgame:\${PUBGAME_TAG:-${version}}`);
+      return text.replace(/quizzone:\$\{QUIZZONE_TAG:-[^}]+\}/, `quizzone:\${QUIZZONE_TAG:-${version}}`);
 
     case 'README.md':
       return text
         .replace(/La versione è \*\*[^*]+\*\*\./, `La versione è **${version}**.`)
-        .replace(/PUBGAME_TAG=[^\s`]+/g, `PUBGAME_TAG=${version}`);
+        .replace(/QUIZZONE_TAG=[^\s`]+/g, `QUIZZONE_TAG=${version}`);
 
     case 'DESCRIZIONE-GIOCO.md':
     case 'PRESENTAZIONE-QUIZZONE.md':
@@ -140,8 +140,8 @@ export function checkVersions(root = ROOT) {
   }
 
   const docker = readFileSync(resolve(root, 'docker-compose.yml'), 'utf8');
-  if (!docker.includes('${PUBGAME_TAG:-latest}')) {
-    errors.push('docker-compose.yml: PUBGAME_TAG non è più il punto della versione');
+  if (!docker.includes('${QUIZZONE_TAG:-latest}')) {
+    errors.push('docker-compose.yml: QUIZZONE_TAG non è più il punto della versione');
   }
 
   return errors;

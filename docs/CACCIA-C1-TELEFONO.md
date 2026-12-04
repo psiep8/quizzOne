@@ -134,7 +134,7 @@ cd apps/frontend && npx ng test --include "src/app/features/caccia/prova/*.spec.
 cd apps/frontend && npx ng build
 ```
 
-Poi si serve `apps/frontend/dist/pubgameFE/browser` su `127.0.0.1` e si lancia
+Poi si serve `apps/frontend/dist/quizzone-fe/browser` su `127.0.0.1` e si lancia
 `npm run caccia:misura -- http://127.0.0.1:4300/caccia/prova?misura=1`: aspetta i
 60 secondi e stampa `window.__cacciaFrameStats`. La misura non chiede schermo
 intero, quindi non lascia avvisi in console.

@@ -22,17 +22,17 @@ test('B4: i canali sono SETTE_MEZZO_STATE e SETTE_MEZZO_ACTION ovunque', () => {
   assert.match(wsAction, /SETTE_MEZZO_STATE: 'SETTE_MEZZO_STATE'/);
   assert.match(wsAction, /SETTE_MEZZO_ACTION: 'SETTE_MEZZO_ACTION'/);
 
-  const config = read('apps/backend/src/main/java/com/pub_game_be/config/WebSocketConfig.java');
+  const config = read('apps/backend/src/main/java/com/quizzone/config/WebSocketConfig.java');
   assert.match(config, /"SETTE_MEZZO_ACTION"/, 'il server deve accettare l’azione del telefono');
   assert.match(config, /"SETTE_MEZZO_STATE"/, 'il server deve inoltrare lo stato della TV');
 });
 
 test('B4: il checkpoint ha un nome solo, dal blob all’endpoint', () => {
-  const state = read('apps/backend/src/main/java/com/pub_game_be/reliability/GameStateService.java');
+  const state = read('apps/backend/src/main/java/com/quizzone/reliability/GameStateService.java');
   assert.match(state, /SETTE_MEZZO_BLOB = "sette-mezzo-hand"/);
   assert.match(state, /out\.put\("setteMezzoState"/);
 
-  const controller = read('apps/backend/src/main/java/com/pub_game_be/reliability/ReliabilityController.java');
+  const controller = read('apps/backend/src/main/java/com/quizzone/reliability/ReliabilityController.java');
   assert.match(controller, /@PostMapping\("\/sette-mezzo-state"\)/);
   assert.match(controller, /snapshot\.put\("setteMezzoState"/);
 

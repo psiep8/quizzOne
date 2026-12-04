@@ -30,8 +30,8 @@ async function openTv(page: Page): Promise<void> {
 
   // La regia serve al POST /games: senza, il server risponde 403.
   await page.addInitScript((secret) => {
-    localStorage.setItem('pubgame.regia', secret);
-    localStorage.setItem('pubgame.intro.seen', '1');
+    localStorage.setItem('quizzone.regia', secret);
+    localStorage.setItem('quizzone.intro.seen', '1');
   }, REGIA_SECRET);
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&debug=1`);
   await ready();
@@ -47,7 +47,7 @@ async function openTv(page: Page): Promise<void> {
   expect(gameId).toBeGreaterThan(0);
   await page.evaluate((id) => {
     localStorage.setItem('activeGameId', String(id));
-    localStorage.setItem('pubgame.intro.seen', '1');
+    localStorage.setItem('quizzone.intro.seen', '1');
   }, gameId);
   await page.reload();
   await ready();

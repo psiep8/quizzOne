@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const STATE_PATH = join(here, '.state.json');
-const WS = process.env.WS_URL || 'ws://127.0.0.1:8080/ws-pubgame';
+const WS = process.env.WS_URL || 'ws://127.0.0.1:8080/ws-quizzone';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 

@@ -7,7 +7,7 @@
  * ciò che la simulazione non misura: latenza risposta → eco del server,
  * risposte perse e doppioni, con fan-out reale su ogni socket.
  *
- *   API=http://127.0.0.1:8091 WS_URL=ws://127.0.0.1:8091/ws-pubgame \
+ *   API=http://127.0.0.1:8091 WS_URL=ws://127.0.0.1:8091/ws-quizzone \
  *   CONTROL_SECRET=... PLAYERS=20 ROUNDS=3 node scripts/stress/ws-load.mjs
  *
  * Non usa mai il database della serata: crea una partita nuova sul backend a
@@ -16,7 +16,7 @@
 import { apiClient, setupGame, sleep, StompClient } from '../sim/client.mjs';
 
 const API = process.env.API || 'http://127.0.0.1:8091';
-const WS = process.env.WS_URL || 'ws://127.0.0.1:8091/ws-pubgame';
+const WS = process.env.WS_URL || 'ws://127.0.0.1:8091/ws-quizzone';
 const SECRET = process.env.CONTROL_SECRET || '';
 const PLAYERS = Math.max(1, Math.min(48, Number(process.env.PLAYERS || 20)));
 const ROUNDS = Math.max(1, Number(process.env.ROUNDS || 3));

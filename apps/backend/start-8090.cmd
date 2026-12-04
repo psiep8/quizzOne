@@ -3,14 +3,14 @@ rem Backend di gioco sulla porta 8090, con la configurazione del .env della
 rem radice (stessa fonte di npm run dev). Il processo gira senza console, così
 rem chiudere un terminale non lo ferma.
 rem
-rem   start-8090.cmd            avvia (task Windows "PubGame-BE-8090")
+rem   start-8090.cmd            avvia (task Windows "quizzOne-BE-8090")
 rem   start-8090.cmd stop       ferma il server sulla 8090
 rem   start-8090.cmd restart    ferma, attende la porta libera, riavvia
 rem   start-8090.cmd status     dice se il server risponde e chi occupa la porta
 rem   start-8090.cmd run        avvio in primo piano: lo usa il task
 setlocal EnableExtensions
 cd /d "%~dp0"
-set "TASK=PubGame-BE-8090"
+set "TASK=quizzOne-BE-8090"
 set "PORT=8090"
 
 if /i "%~1"=="stop" goto :stop
@@ -35,7 +35,7 @@ for /f "usebackq eol=# tokens=1,* delims==" %%A in ("..\..\.env") do (
 
 rem javaw: nessuna console agganciata, quindi la chiusura di un terminale
 rem (o di una sessione dell'editor) non manda CTRL_CLOSE al server.
-"..\..\.tools\jdk-25.0.5+8\bin\javaw.exe" -jar target\pub_game_BE-3.9.1.jar --server.port=%PORT% >> "target\backend-8090.log" 2>&1
+"..\..\.tools\jdk-25.0.5+8\bin\javaw.exe" -jar target\quizzone-be-3.9.1.jar --server.port=%PORT% >> "target\backend-8090.log" 2>&1
 exit /b %ERRORLEVEL%
 
 :start

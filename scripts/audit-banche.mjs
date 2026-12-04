@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const questionsDir = join(rootDir, 'apps', 'backend', 'src', 'main', 'resources', 'questions');
 const staticDir = join(rootDir, 'apps', 'backend', 'src', 'main', 'resources', 'static');
-const bankServiceFile = join(rootDir, 'apps', 'backend', 'src', 'main', 'java', 'com', 'pub_game_be', 'service', 'QuestionBankService.java');
+const bankServiceFile = join(rootDir, 'apps', 'backend', 'src', 'main', 'java', 'com', 'quizzone', 'service', 'QuestionBankService.java');
 const celebritaAmbitiFile = join(questionsDir, 'celebrita-ambiti.json');
 const celebritaIndiziFile = join(questionsDir, 'celebrita-indizi.json');
 

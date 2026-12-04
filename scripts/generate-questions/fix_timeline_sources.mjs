@@ -32,7 +32,7 @@ const write = args.has('--write');
 const asJson = args.has('--json');
 
 const API = 'https://it.wikipedia.org/w/api.php';
-const UA = 'PubGame-bank-audit/1.0 (controllo fonti Timeline)';
+const UA = 'quizzOne-bank-audit/1.0 (controllo fonti Timeline)';
 
 /**
  * Un titolo (o più, in ordine di preferenza) per ogni evento. La chiave è

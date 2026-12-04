@@ -22,7 +22,7 @@
  * distinti, o se una soluzione del tema non è completa.
  *
  * Per le prove su una banca finta si sovrascrivono i percorsi con
- * `PUBGAME_MUSIC_CATALOG`, `PUBGAME_MUSIC_MEDIA` e `PUBGAME_MUSIC_OUT`.
+ * `QUIZZONE_MUSIC_CATALOG`, `QUIZZONE_MUSIC_MEDIA` e `QUIZZONE_MUSIC_OUT`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,9 +31,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const resolvePath = (fromEnv, fallback) =>
   process.env[fromEnv] ? path.resolve(ROOT, process.env[fromEnv]) : path.join(ROOT, fallback);
-const CATALOG_PATH = resolvePath('PUBGAME_MUSIC_CATALOG', 'scripts/banche/musica-catalogo.json');
-const MEDIA_PATH = resolvePath('PUBGAME_MUSIC_MEDIA', 'apps/backend/src/main/resources/questions/media-it.json');
-const OUT_PATH = resolvePath('PUBGAME_MUSIC_OUT', 'apps/backend/src/main/resources/questions/music-themes.json');
+const CATALOG_PATH = resolvePath('QUIZZONE_MUSIC_CATALOG', 'scripts/banche/musica-catalogo.json');
+const MEDIA_PATH = resolvePath('QUIZZONE_MUSIC_MEDIA', 'apps/backend/src/main/resources/questions/media-it.json');
+const OUT_PATH = resolvePath('QUIZZONE_MUSIC_OUT', 'apps/backend/src/main/resources/questions/music-themes.json');
 
 const ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
 const FAMILY_THEMES = [

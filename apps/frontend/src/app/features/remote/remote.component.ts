@@ -569,7 +569,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private claimExclusiveTab(): void {
     const locks = (navigator as any)?.locks;
     if (!locks?.request || this.holdsTabLock) return;
-    void locks.request('pubgame-remote-tab', { mode: 'exclusive', ifAvailable: true }, (lock: unknown) => {
+    void locks.request('quizzone-remote-tab', { mode: 'exclusive', ifAvailable: true }, (lock: unknown) => {
       if (!lock) {
         this.duplicateTab.set(true);
         return;

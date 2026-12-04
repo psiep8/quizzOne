@@ -18,7 +18,7 @@
     try {
       var themes = ['editorial-acid', 'desert-heritage', 'arctic-noir', 'deep-ocean', 'kpop-aesthetic', 'neon-cyberpunk', 'sunset-pop', 'premium-gold'];
       var legacy = { ink: 'editorial-acid', sabbia: 'desert-heritage' };
-      var saved = localStorage.getItem('pubgame-theme');
+      var saved = localStorage.getItem('quizzone-theme');
       var theme = legacy[saved] || (themes.indexOf(saved) !== -1 ? saved : 'editorial-acid');
       document.documentElement.setAttribute('data-theme', theme);
     } catch (e) { }

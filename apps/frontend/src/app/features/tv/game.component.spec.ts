@@ -134,7 +134,7 @@ describe('GameComponent', () => {
   });
 
   it('N-01: il segreto di regia è applicato prima di aprire la sessione', async () => {
-    localStorage.setItem('pubgame.regia', 'segreto-di-prova');
+    localStorage.setItem('quizzone.regia', 'segreto-di-prova');
     reliability.controlSecrets.length = 0;
     reliability.secretAtStart.length = 0;
     reliability.startFailures = 0;
@@ -1566,7 +1566,7 @@ describe('GameComponent', () => {
 
   it('shows the intro once and remembers it after dismissal', () => {
     expect(component.phase()).toBe(GamePhase.INTRO);
-    expect(localStorage.getItem('pubgame.intro.seen')).toBe('1');
+    expect(localStorage.getItem('quizzone.intro.seen')).toBe('1');
 
     component.dismissIntro();
 

@@ -126,7 +126,7 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
     const id = await activeGameId();
     expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
     bootstrapToken = (await page.evaluate(
-      (gameId) => localStorage.getItem(`pubgame.session.${gameId}.TV`) ?? '',
+      (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
       id!,
     )) || '';
     expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
@@ -145,7 +145,7 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
       // Il bonus parte fuori dal round, come a fine serata: chiudiamo il QUIZ
       // sul server, altrimenti al refresh la TV propone il recupero del round.
       const closed = await tv.evaluate(async (id) => {
-        const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+        const token = localStorage.getItem(`quizzone.session.${id}.TV`) ?? '';
         const response = await fetch(`/games/${id}/round/close`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
@@ -169,7 +169,7 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
 
       const readState = () => tv.evaluate(async (id) => {
-        const token = localStorage.getItem(`pubgame.session.${id}.TV`) ?? '';
+        const token = localStorage.getItem(`quizzone.session.${id}.TV`) ?? '';
         const response = await fetch(`/games/${id}/sync`, {
           headers: { 'X-Session-Token': token },
         });

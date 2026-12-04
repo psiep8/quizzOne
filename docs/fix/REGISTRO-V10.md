@@ -22,7 +22,7 @@ sta nella riga stessa, non in una nota a parte.
 | D-5 | `campaign` porta l'anno dentro il testo: `Marca — spot (anno)`. L'anno si estrae con `/(\d{4})\s*\)\s*$/`; non esiste un campo `campaignYear`. | Un solo campo, validato dal generatore e dall'audit. |
 | D-6 | Push e tag solo a passata finale verde. | Nessun push forzato, mai. |
 | ★ V-1 | La risposta era vuota: si usa il ★ → **versione 4.0.0**. | Non ancora applicata: vedi «Cosa resta». |
-| V-2 | Risposta data: **rinominare tutto in quizzOne**. Il percorso è già scritto in `docs/RENAME-TECNICO.md` (quattro passaggi: etichette, pacchetti JS, backend, dati/sessioni). | **Non eseguito in questo giro**: è un refactor da mezza giornata che tocca ~200 file Java, il lock npm e le sessioni; va fatto in un ramo dedicato, non a metà degli altri fix. |
+| V-2 | Risposta data: **rinominare tutto in quizzOne**. Eseguito sul ramo `rename/quizzone` in un colpo solo (270 file): etichette, `quizzone`/`quizzone-fe`, `com.quizzone`/`quizzone-be`, `QUIZZONE_*`, chiavi `quizzone.*` con migrazione da `pubgame.*` in `main.ts`. | Non rinominati: database MySQL `pub_game` (dato, non etichetta), percorsi media, canali WebSocket, URL del repository esterno, documenti storici. |
 | ★ V-3 | La risposta era vuota: si usa il ★ → **screenshot 1280×720 TV e 390 telefono, tema default**. | Non ancora rifatti: vedi «Cosa resta». |
 
 ## Fix chiusi
@@ -40,7 +40,7 @@ sta nella riga stessa, non in una nota a parte.
 | **N-36** | Le domande del Cavallo arrivano dalla banca: accessor `bankQuestions()` e test dedicato. | `afdcb918` | `CavalloQuestionsTest` (3 verdi) |
 | **N-07b** | La diagnostica audio conta i colpi di ticchettio, non i loop. Resta la nota di sala: la raffica non è mai stata vista dal vivo. | `7bdbf940` | test audio del giro precedente |
 | **N-49** | Il test N-49 cerca il pulsante del Casino a **7 manche** (la scaletta era già passata a 7). | `5c3f1245` | `e2e/tv-telefoni.spec.ts` (N-49) |
-| **N-50** | La revisione dei checkpoint era `Date.now()`: due salvataggi nello stesso millisecondo (due telefoni che votano insieme) davano 409, e il rifiuto su `roundIndex -1` zittiva **tutti** i checkpoint del bonus. Ora la revisione cresce sempre e un rifiuto di un bonus non viene ricordato. | `da committare` | `e2e/casino-7-manche.spec.ts` **1 passed (4,8 min)** |
+| **N-50** | La revisione dei checkpoint era `Date.now()`: due salvataggi nello stesso millisecondo (due telefoni che votano insieme) davano 409, e il rifiuto su `roundIndex -1` zittiva **tutti** i checkpoint del bonus. Ora la revisione cresce sempre e un rifiuto di un bonus non viene ricordato. | `58c126d4` | `e2e/casino-7-manche.spec.ts` **1 passed (4,8 min)** |
 | **Documenti** | `RIEPILOGO-V-FINALE` in `docs/fix/`; `RIEPILOGO-FINALE-…-v10`, `FIX-SECONDA-SERATA-2026-11-27`, `REGISTRO-V9` in `docs/archive/`. | questo commit | `check:docs` |
 
 ## Aperti, con motivo
@@ -67,10 +67,6 @@ sta nella riga stessa, non in una nota a parte.
 
 ## Cosa resta, in ordine
 
-0. **Rename tecnico `PubGame` → `quizzOne`** (V-2), in ramo dedicato e nei quattro
-   passaggi di `docs/RENAME-TECNICO.md`: etichette, pacchetti JS, backend,
-   dati/sessioni. Non eseguito qui perché va isolato e provato dopo ogni
-   passaggio, non insieme alla chiusura dei fix.
 1. **§3 del piano**, da aprire solo ora: `VERSION` 4.0.0 con `scripts/versione.mjs`,
    LTS da fonti ufficiali (un commit per area), riscrittura di README,
    DESCRIZIONE-GIOCO, PRESENTAZIONE, manuale serata (HTML, PDF e B/N),

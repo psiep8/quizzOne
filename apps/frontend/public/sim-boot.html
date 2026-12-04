@@ -27,8 +27,8 @@
 
       try {
         localStorage.setItem('activeGameId', String(game));
-        localStorage.setItem('pubgame.deviceId', device);
-        if (token) localStorage.setItem(`pubgame.session.${game}.${role}`, token);
+        localStorage.setItem('quizzone.deviceId', device);
+        if (token) localStorage.setItem(`quizzone.session.${game}.${role}`, token);
         if (name) {
           localStorage.setItem('nickname', name);
           localStorage.setItem('playerName', name);

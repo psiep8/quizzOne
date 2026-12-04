@@ -1,6 +1,6 @@
 // Prova dal vivo con 4 telefoni simulati + 1 admin, contro il backend avviato.
 //
-// I telefoni parlano lo stesso protocollo dell'app: STOMP su /ws-pubgame per
+// I telefoni parlano lo stesso protocollo dell'app: STOMP su /ws-quizzone per
 // JOIN_GAME e gli eventi dei giochi simultanei, REST per Arena/Timeline/Prezzo.
 // L'admin ascolta i topic e conferma la risposta dei giochi a prenotazione.
 //
@@ -8,7 +8,7 @@
 // Variabili: API (default http://127.0.0.1:8080), WS_URL, GAME_ID.
 
 const API = process.env.API || 'http://127.0.0.1:8080';
-const WS_URL = process.env.WS_URL || 'ws://127.0.0.1:8080/ws-pubgame';
+const WS_URL = process.env.WS_URL || 'ws://127.0.0.1:8080/ws-quizzone';
 const GAME_ID = Number(process.env.GAME_ID || 1);
 const TEAMS = ['Rossi', 'Blu', 'Verdi', 'Gialli'];
 

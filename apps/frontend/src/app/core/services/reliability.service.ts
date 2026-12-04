@@ -6,10 +6,10 @@ import { WebSocketService } from '../websocket/web-socket.service';
 
 export type DeviceRole = 'TV' | 'REMOTE' | 'ADMIN';
 
-const DEVICE_KEY = 'pubgame.deviceId';
+const DEVICE_KEY = 'quizzone.deviceId';
 // Un token per ruolo: TV, admin e telefono possono condividere lo stesso
 // browser/profile senza rubarsi la sessione a vicenda.
-const sessionKey = (gameId: number, role: DeviceRole) => `pubgame.session.${gameId}.${role}`;
+const sessionKey = (gameId: number, role: DeviceRole) => `quizzone.session.${gameId}.${role}`;
 /** Oltre questo numero di eventi ricordati si riparte: evita memoria infinita. */
 const MAX_SEEN_EVENTS = 200;
 

@@ -9,7 +9,7 @@ checkFreeDiskSpace();
 checkFreeRam();
 
 const staticMode = process.env.E2E_STATIC === '1';
-const dbName = process.env.E2E_DB_NAME || `pubgame-e2e-${BACKEND_PORT}`;
+const dbName = process.env.E2E_DB_NAME || `quizzone-e2e-${BACKEND_PORT}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -48,10 +48,10 @@ export default defineConfig({
         SPRING_DEVTOOLS_RESTART_ENABLED: 'false',
         // La C-4 Playwright deve raccogliere un tesoro senza conoscere le
         // posizioni nascoste: il server mette il primo sulla partenza solo E2E.
-        PUBGAME_CACCIA_E2E_NEAR_START: 'true',
+        QUIZZONE_CACCIA_E2E_NEAR_START: 'true',
         // Solo la prova T-5 lo accende: fissa il tema «Colonne sonore», che il
         // sorteggio darebbe una volta su dieci. Vuoto = pin spento.
-        PUBGAME_MUSIC_THEME: process.env.PUBGAME_MUSIC_THEME ?? '',
+        QUIZZONE_MUSIC_THEME: process.env.QUIZZONE_MUSIC_THEME ?? '',
         // Gli shard passano un jar già compilato; senza, il launcher usa Maven.
         E2E_BACKEND_JAR: process.env.E2E_BACKEND_JAR ?? '',
       },
@@ -69,7 +69,7 @@ export default defineConfig({
       env: {
         BE_PORT: String(BACKEND_PORT),
         PORT: String(FRONTEND_PORT),
-        E2E_STATIC_DIR: 'apps/frontend/dist/pubgameFE/browser',
+        E2E_STATIC_DIR: 'apps/frontend/dist/quizzone-fe/browser',
       },
     },
   ],

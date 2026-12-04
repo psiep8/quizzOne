@@ -24,6 +24,6 @@ export const environment: AppEnvironment = {
   profile: 'local',
   diagnostics: true,
   apiUrl: '',
-  wsUrl: wsHost ? `${wsProtocol}//${wsHost}/ws-pubgame` : '',
+  wsUrl: wsHost ? `${wsProtocol}//${wsHost}/ws-quizzone` : '',
   frontendUrl: origin,
 };

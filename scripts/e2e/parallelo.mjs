@@ -141,7 +141,7 @@ const QUIET_UNITS = [
     quiet: true,
     all: true,
     // Tema fissato per il solo backend di questo processo.
-    env: { PUBGAME_MUSIC_THEME: 'Colonne sonore' },
+    env: { QUIZZONE_MUSIC_THEME: 'Colonne sonore' },
   },
   {
     file: 'e2e/musica-pubblicita.spec.ts',
@@ -150,7 +150,7 @@ const QUIET_UNITS = [
     quiet: true,
     all: true,
     // F-2: tema fissato per il solo backend di questo processo.
-    env: { PUBGAME_MUSIC_THEME: 'Pubblicità' },
+    env: { QUIZZONE_MUSIC_THEME: 'Pubblicità' },
   },
   {
     // T-2: misura il giro del disco e l'avanzata del braccio su una clip
@@ -369,7 +369,7 @@ function launch(group) {
       E2E_SKIP_BUILD: '1',
       E2E_FRONTEND_PORT: String(frontend),
       E2E_BACKEND_PORT: String(backend),
-      E2E_DB_NAME: `pubgame-e2e-${backend}`,
+      E2E_DB_NAME: `quizzone-e2e-${backend}`,
       E2E_OUTPUT_DIR: `test-results/${label}`,
       ...extraEnv,
     },
@@ -401,7 +401,7 @@ if (code === 0 && frameRequested) {
       E2E_SKIP_BUILD: '1',
       E2E_FRONTEND_PORT: '4295',
       E2E_BACKEND_PORT: '8095',
-      E2E_DB_NAME: 'pubgame-e2e-frame',
+      E2E_DB_NAME: 'quizzone-e2e-frame',
       E2E_OUTPUT_DIR: 'test-results/frame',
     },
     'frame',

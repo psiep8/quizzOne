@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 
 export const DEFAULT_API = 'http://127.0.0.1:8080';
-export const DEFAULT_WS = 'ws://127.0.0.1:8080/ws-pubgame';
+export const DEFAULT_WS = 'ws://127.0.0.1:8080/ws-quizzone';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

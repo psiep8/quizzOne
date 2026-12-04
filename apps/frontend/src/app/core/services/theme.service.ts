@@ -14,11 +14,11 @@ export const THEMES = [
 
 export type AppTheme = (typeof THEMES)[number];
 
-const STORAGE_KEY = 'pubgame-theme';
-const XMAS_KEY = 'pubgame-xmas';
-const TEAM_DEFAULTS_KEY = 'pubgame.team-defaults';
-const TEAM_CHOSEN_KEY = 'pubgame.team-themes';
-const TEAM_HISTORY_KEY = 'pubgame.team-history';
+const STORAGE_KEY = 'quizzone-theme';
+const XMAS_KEY = 'quizzone-xmas';
+const TEAM_DEFAULTS_KEY = 'quizzone.team-defaults';
+const TEAM_CHOSEN_KEY = 'quizzone.team-themes';
+const TEAM_HISTORY_KEY = 'quizzone.team-history';
 
 /** Nome corto mostrato dal tasto tema su TV, telefono e regia. */
 export const LABELS: Record<AppTheme, string> = {

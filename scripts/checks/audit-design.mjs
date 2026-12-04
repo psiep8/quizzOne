@@ -7,7 +7,7 @@
  *   BASE_URL=http://127.0.0.1:4210 node scripts/checks/audit-design.mjs
  *
  * Per ogni tema e superficie apre la pagina con Playwright, imposta
- * `pubgame-theme` in localStorage, salva il DOM renderizzato e lo serve da un
+ * `quizzone-theme` in localStorage, salva il DOM renderizzato e lo serve da un
  * piccolo proxy HTTP (le richieste di CSS/font vanno al dev server). Poi lancia
  * `impeccable detect` su ogni snapshot e scrive:
  *   - docs/AUDIT-GRAFICO/IMPECCABLE-RENDERED.md
@@ -160,7 +160,7 @@ for (const theme of THEMES) {
       deviceScaleFactor: 1,
       reducedMotion: 'reduce',
     });
-    await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ['pubgame-theme', theme.id]);
+    await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ['quizzone-theme', theme.id]);
     const page = await context.newPage();
     const entry = { theme: theme.id, themeLabel: theme.label, surface: surface.id, surfaceLabel: surface.label };
     try {

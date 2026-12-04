@@ -1,6 +1,14 @@
 # Rinomina tecnica — da `PubGame` a `quizzOne`
 
-> **Piano, non eseguito.** Versione di gioco 3.9.1 — 3 dicembre 2026.
+> **Eseguito** il 4 dicembre 2026 sul ramo `rename/quizzone`. Versione di gioco
+> 3.9.1 — 3 dicembre 2026 (il numero si alza con la 4.0.0).
+>
+> Fatto: etichette, pacchetti JS (`quizzone`, `quizzone-fe`), backend
+> (`com.quizzone`, `quizzone-be`), variabili `QUIZZONE_*`, chiavi browser
+> `quizzone.*` con migrazione una tantum da `pubgame.*` in `main.ts`.
+> **Non** rinominati: il nome del database MySQL `pub_game` (è un dato, non
+> un'etichetta), i percorsi dei media, i nomi dei canali WebSocket, gli URL del
+> repository esterno citati nei crediti e i documenti storici in `docs/archive/`.
 
 Il nome visibile è già **quizzOne** ovunque (TV, telefono, documenti, sticker).
 Restano identificatori tecnici nati come `PubGame`/`pub_game`/`pubgame`: si
@@ -65,6 +73,14 @@ riprende), TV che ricarica, partita nuova da zero.
   banche e nelle cache; cambiarli non porta alcun vantaggio.
 - **Nomi dei canali WebSocket** e delle azioni: sono protocollo, non branding.
 - **Documenti storici** in `docs/archive/`: si lasciano come sono, sono verbali.
+
+## Esito
+
+Tutti e quattro i passaggi sono stati applicati in un colpo solo sul ramo
+`rename/quizzone` (270 file riscritti), con `mvn test`, `ng build`,
+`check:docs`, `check:versione` e `audit:banche --ci` dopo. La migrazione delle
+chiavi sta in `apps/frontend/src/main.ts`: un telefono aperto a metà serata
+ritrova sessione, tema e foto.
 
 ## Ordine consigliato
 

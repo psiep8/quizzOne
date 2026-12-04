@@ -31,7 +31,7 @@ const dry = args.has('--dry');
 
 const API = 'https://it.wikipedia.org/w/api.php';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
-const USER_AGENT = 'PubGameCelebrityBank/1.0 (banca volti per una serata privata; no crawl)';
+const USER_AGENT = 'quizzOneCelebrityBank/1.0 (banca volti per una serata privata; no crawl)';
 const BLOCCO = 20;
 const THUMB = 900;
 
