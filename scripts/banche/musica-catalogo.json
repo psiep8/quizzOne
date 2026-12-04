@@ -1967,9 +1967,10 @@
     {
       "title": "Toxic",
       "artist": "Britney Spears",
-      "year": 2003,
+      "year": 2004,
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "decade": 2000
     },
     {
       "title": "Poker Face",
@@ -2016,9 +2017,10 @@
     {
       "title": "La Camisa Negra",
       "artist": "Juanes",
-      "year": 2004,
+      "year": 2005,
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "decade": 2000
     },
     {
       "title": "Danza Kuduro",
