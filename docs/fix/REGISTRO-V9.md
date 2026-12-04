@@ -297,3 +297,99 @@ squadre e il T-5 (con il pin nel solo backend di quel processo).
 **Come si prova a mano.** `PUBGAME_MUSIC_THEME="Colonne sonore" npx playwright
 test e2e/musica-colonne-sonore.spec.ts --workers=1`: la TV chiede «Da quale
 film, serie o cartone?» e svela l'opera; il telefono mostra solo il brano.
+## T-2 — il giradischi suona nei test, senza media nel repo [T-2]
+
+**Stato attuale.** `previewUrl` punta a `/media/music/<brano>.m4a`, ma
+`apps/backend/src/main/resources/static/media/` è ignorata da git e in un clone
+pulito non esiste: `audio.play()` viene rifiutata, `isPlaying` resta falso e
+disco, braccio e anelli non si muovono. Il `@smoke` di T-2 non poteva esistere
+senza media, e copiare le clip nel repo era escluso.
+
+**Cosa cambia.** `e2e/musica-vinile.spec.ts` intercetta `**/media/music/*.m4a`
+con `page.route` e risponde con una clip **già versionata** e lunga abbastanza
+(`apps/frontend/public/assets/audio/loop/gioco-casino.m4a`, 117 s). Un click
+sulla scena sblocca l'`AudioContext`; al secondo ascolto la prova misura il
+disco (transform che avanza di oltre 20° in 0,9 s), il braccio (da 12° verso 3°,
+in avanti di oltre mezzo grado), gli anelli (`--ring-speed` scritta dal brano) e
+poi lo stop fisico: `.tonearm.lifted`, `rings-on` via, disco fermo entro 0,5°.
+Chiude con zero `Play error` in console. Nessun media nuovo, nessun codice di
+produzione; la prova sta nella fase tranquilla di `parallelo.mjs`, perché con
+altri shard i frame scattano.
+
+**Come si prova a mano.** `npx playwright test e2e/musica-vinile.spec.ts
+--workers=1`: la TV apre la Musica, il disco gira e il braccio scende. Il file
+del brano vero non è richiesto.
+## N-07 — il reveal della Musica può essere l'opera [N-07 · T-5]
+
+**Stato attuale.** N-07 era rossa «a caso» nelle corse piene (una volta su
+dieci) con `locator('.song-reveal .reveal-title')` non trovato. La causa non era
+il carico: quando il server sorteggia il tema «Colonne sonore» il reveal mostra
+l'opera in `.reveal-work` e il brano in `.reveal-title-small`, quindi
+`.reveal-title` non esiste. L'isolamento nella fase tranquilla riduceva il
+rumore ma non il dado.
+
+**Cosa cambia.** `e2e/musica-5-manche.spec.ts` aspetta `.song-reveal`, poi usa
+`.reveal-title-small` se c'è `.reveal-work`, altrimenti `.reveal-title`. Provata
+da sola due volte: senza pin (tema qualunque) e con
+`PUBGAME_MUSIC_THEME="Colonne sonore"` per forzare il ramo dell'opera.
+
+**Come si prova a mano.** `PUBGAME_MUSIC_THEME="Colonne sonore" npx playwright
+test e2e/musica-5-manche.spec.ts --workers=1`: cinque manche con l'opera in
+grande, tutte verdi.
+
+La stessa sovrapposizione ha colpito T-5: il controllo «il brano non è l'opera»
+era rosso per i quattro brani in cui titolo e opera coincidono davvero
+(Ghostbusters, Footloose, Kiss Me Licia, Occhi di gatto, 4 su 18 del tema). Ora
+la prova verifica che sotto l'opera ci siano brano e artista, senza confrontare
+le due stringhe per disuguaglianza.
+## C-4b — il refresh non riporta il telefono alla partenza [C-4b]
+
+**Stato attuale.** Nella corsa piena #8, con cinque shard in parallelo, C-4b è
+rossa: dopo il refresh la posizione x del telefono è 0 contro 796,5. Non è un
+drift: `caricaMappa` è asincrona e al ritorno rifaceva `body = newBody(start)`,
+sovrascrivendo la posizione appena dettata dal server (`correggi`). Con la mappa
+in cache la promessa risolveva prima e l'ordine era giusto; sotto carico la
+posizione privata arrivava prima e la mappa la cancellava. Il telefono
+ricaricato sarebbe ripartito dal via, non dal checkpoint.
+
+**Cosa cambia.** `caccia-play.component.ts` tiene un flag `posizioneDalServer`
+(alzato da `correggi`): il caricamento della mappa non riporta più il corpo alla
+partenza e la camera si ricentra sul corpo. Il flag si azzera solo quando cambia
+la mappa.
+
+**Come si prova a mano.** `npx playwright test e2e/caccia-c4.spec.ts --grep
+"C-4b" --workers=1`: TV e telefono si ricaricano a metà caccia e il telefono
+ritrova punti, tesori e posizione.
+## N-41 — i quattro livelli si toccano insieme [N-41]
+
+**Stato attuale.** Nella corsa piena #9, con cinque shard, N-41 è rossa: la TV
+mostra tre righe `bad` invece di quattro. La fase LEVEL dura 12 s e passa a
+QUESTION quando tutti hanno scelto; la prova toccava i quattro telefoni uno
+alla volta e sotto carico l'ultimo tocco cadeva dopo la chiusura della fase.
+
+**Cosa cambia (prova).** I quattro tocchi partono insieme (`Promise.all`)
+appena i pulsanti sono abilitati; poi la prova legge `ultimaSpiaggiaLevel()` dal
+componente di ogni telefono e ritocca solo quelli che non hanno registrato la
+scelta. Lo spec sta anche nella fase tranquilla di `parallelo.mjs`.
+
+**La causa vera.** Anche da sola, nella fase tranquilla della corsa #10, la
+prova è caduta con il poll a 8 s: il frame del telefono mostrava 200 selezionato
+e il server aveva già `used: [200]`, ma `ultimaSpiaggiaLevel()` leggeva `null`.
+Nel trace la TV pubblica il primo stato `LEVEL` e solo dopo annuncia
+`START_VOTING` (avvia la modalità, poi il via); il telefono, arrivato il via,
+rifaceva `onStartVoting('ULTIMA_SPIAGGIA')` che azzerava livello, stato e chiave.
+Un tocco nel mezzo era già stato registrato dal server ma spariva dal telefono,
+che mostrava il livello come «usato» e non selezionato; la prova non poteva più
+leggere la scelta e la penalità restava a tre.
+
+**Cosa cambia (app).** `remote.component.ts`, ramo `ULTIMA_SPIAGGIA` di
+`onStartVoting`: non si azzerano più `ultimaSpiaggiaLevel` e la chiave
+dell'occorrenza; si azzera solo lo stato e la risposta. Il livello si azzera
+quando cambia davvero l'occorrenza, in `applyUltimaSpiaggiaState` (chiave
+sull'`occurrenceId`). Due prove unitarie nuove in `remote.component.spec.ts`:
+un `START_VOTING` in ritardo non cancella il livello; una nuova occorrenza lo
+riazzera. Il file passa 170/170.
+
+**Come si prova a mano.** `npx playwright test e2e/ultima-penalita.spec.ts
+--workers=1`: quattro telefoni, quattro livelli, quattro penalità piene,
+nessun overflow. Due corse da solo dopo il fix: 55,7 s e 53,2 s, verdi.
