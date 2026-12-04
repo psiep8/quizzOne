@@ -56,6 +56,22 @@ function foglio(mapSlug: string, tema: string, genere: CacciaGenere): HTMLImageE
   return null;
 }
 
+/**
+ * Vero quando il foglio del personaggio è già decodificato: solo allora il
+ * segnaposto composto si può mettere in cache, invece di congelare la sagoma
+ * di ripiego del primo frame.
+ */
+export function personaggioPronto(
+  mapSlug: string,
+  tema: string,
+  character: unknown,
+  base: string = CACCIA_BASE,
+): boolean {
+  const url = personaggioUrl(mapSlug, temaPersonaggio(tema), generePersonaggio(character), base);
+  const cached = fogli.get(url);
+  return cached !== undefined && cached.complete && cached.naturalWidth > 0;
+}
+
 /** Hanno la stessa forma, ma gonna e capelli lunghi distinguono la donna. */
 function sagoma(
   ctx: CanvasRenderingContext2D,

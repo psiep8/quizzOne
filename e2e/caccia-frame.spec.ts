@@ -7,7 +7,9 @@ import { BACKEND_PORT } from './ports';
  * Il documento chiede `framesOver50 === 0` a 1280×720 con la CPU rallentata 4×
  * e venti omini in movimento: è l'unica misura che mancava (quella verde di
  * N-10 riguarda la TV del Quizzone). Uno spec `@frame`, quindi fuori dagli
- * shard: gira da solo, sul build di produzione.
+ * shard: gira da solo, sul build di sviluppo (`window.ng` serve ai test).
+ *
+ * Misura dopo D2: 602-614 frame in 10 s, massimo 17-33 ms, zero oltre 50 ms.
  *
  * I venti omini non sono venti Chromium: entrano dallo stesso canale STOMP dei
  * telefoni (`CACCIA_JOIN`, poi `CACCIA_POS` a raffica). Un solo browser, la TV
@@ -155,11 +157,25 @@ function instrumentFrames(page: Page): Promise<void> {
   });
 }
 
+/** Long task > 30 ms: dice se a sfondare è il disegno o la scheda del browser. */
+function instrumentLongTasks(page: Page): Promise<void> {
+  return page.evaluate(() => {
+    const w = window as any;
+    w.__longTasks = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        w.__longTasks.push({ ms: Math.round(entry.duration), at: Math.round(entry.startTime) });
+      }
+    }).observe({ type: 'longtask', buffered: true } as any);
+  });
+}
+
 /** Azzera il campione: la misura parte da una scena già avviata. */
 function resetFrames(page: Page): Promise<void> {
   return page.evaluate(() => {
     const w = window as any;
     w.__frames = [];
+    w.__longTasks = [];
     w.__since = performance.now();
   });
 }
@@ -183,16 +199,12 @@ const readFrames = (page: Page) => page.evaluate(() => {
 test.describe.configure({ mode: 'serial' });
 
 /**
- * `fixme` di proposito: lo spec è scritto e misura, ma il criterio
- * `framesOver50 === 0` **non** è rispettato. Misura del 3/12 su questa macchina,
- * dopo aver precomposto lo sfondo e impostato il font una volta sola:
- * 430 frame in 10 s, **7 oltre 50 ms** (50-83 ms), contro i 36 di prima
- * dell'ottimizzazione (254 frame). Restano i venti sprite e le venti targhette
- * ridisegnati a ogni frame: il prossimo passo è la cache delle targhette.
- * Lasciarlo attivo renderebbe rossa `e2e:frame` e la corsa piena per un difetto
- * vero ma aperto, non per un test sbagliato.
+ * Attivo dopo C-7: lo sfondo è precomposto una volta e le targhette stanno in
+ * cache per squadra, quindi il criterio `framesOver50 === 0` adesso si misura.
+ * La misura che aveva lasciato il `fixme` (3/12): 430 frame in 10 s, 7 oltre
+ * 50 ms, con sprite e targhette ridisegnati a ogni frame.
  */
-test.fixme('D2: la TV della Caccia regge venti omini a 720p, CPU 4× @frame', async ({ browser }) => {
+test('D2: la TV della Caccia regge venti omini a 720p, CPU 4× @frame', async ({ browser }) => {
   test.setTimeout(420_000);
   const contexts: BrowserContext[] = [];
   const omini: Omino[] = [];
@@ -250,6 +262,7 @@ test.fixme('D2: la TV della Caccia regge venti omini a 720p, CPU 4× @frame', as
     const session = await tv.context().newCDPSession(tv);
     await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await instrumentFrames(tv);
+    await instrumentLongTasks(tv);
     // La prima raffica di posizioni e il primo disegno con la CPU rallentata
     // non sono il regime: si lascia assestare la scena, poi si azzera il
     // campione e si misurano dieci secondi pieni.
@@ -279,10 +292,12 @@ test.fixme('D2: la TV della Caccia regge venti omini a 720p, CPU 4× @frame', as
     }
 
     const frames = await readFrames(tv);
+    const longTasks = await tv.evaluate(() => (window as any).__longTasks ?? []).catch(() => []);
     await session.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => undefined);
     console.log(
       `D2 caccia: ${frames.total} frame a CPU 4×, max ${frames.maxFrameMs}ms, `
-      + `oltre 50ms: ${frames.framesOver50} ${JSON.stringify(frames.over50)}`,
+      + `oltre 50ms: ${frames.framesOver50} ${JSON.stringify(frames.over50)}`
+      + ` · long task: ${JSON.stringify(longTasks.slice(0, 8))}`,
     );
 
     // La misura non vale se la scena era ferma o vuota.

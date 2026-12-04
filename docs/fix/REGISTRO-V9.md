@@ -119,6 +119,21 @@ della squadra, ombra piena e punti accanto senza etichette sovrapposte.
 (ombra lunga). In TV a 720p i nomi si leggono su prato, strada e tetto, la X
 bianca resta visibile, l'omino che prende il tesoro pulsa. Build frontend e
 `npm run caccia:test` (8) verdi.
+
+**D2 — budget frame (4 dicembre 2026).** `e2e/caccia-frame.spec.ts` era
+`test.fixme`: venti omini, 10 s, 1280×720 a CPU 4×, e il primo giro dava 430
+frame con 7 oltre i 50 ms (50-83). La cache delle targhette di C-7 ha portato a
+un solo frame al limite; poi il resto: ombra, anello, personaggio e targhetta
+**composti in un canvas per squadra** (un `drawImage` per omino, ricostruito
+solo se cambiano nome, colore, corona, direzione, tema o mappa), fondo (carta,
+mappa, bordo) su un **canvas statico separato** con lo strato degli omini
+trasparente pulito con `clearRect`, e nessun ridisegno quando posizioni, punti,
+direzioni e tesori non cambiano (si ridisegna a ogni frame solo durante
+l'impulso di 0,9 s). La scena è ferma perché il passo degli omini in regia è 0:
+ridisegnarla 60 volte al secondo teneva occupato il raster senza cambiare un
+pixel. Misura finale su tre giri: **602, 614 e 611 frame**, massimo **17, 17 e
+33 ms**, zero oltre 50. Lo spec resta fuori dagli shard (`@frame`) e gira sul
+build di sviluppo.
 ## Telefono della Caccia a tessere [C-6]
 
 **Stato attuale.** Il telefono riceveva `map-tv.png` rimpicciolita a 4 px/m e la

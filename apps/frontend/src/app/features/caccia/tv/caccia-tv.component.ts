@@ -19,6 +19,7 @@ import { CACCIA_BASE, CacciaMap, mapImageUrl } from '../prova/caccia-map';
 import {
   CACCIA_TEMA_DEFAULT,
   disegnaPersonaggio,
+  personaggioPronto,
   temaPersonaggio,
 } from '../personaggi/caccia-personaggi';
 import { CacciaApiService, type CacciaFound, type CacciaPlayerState, type CacciaPublicState } from '../../../core/services/caccia-api.service';
@@ -70,6 +71,7 @@ interface CronacaRow {
       }
 
       <section class="palco">
+        <canvas #sfondo class="sfondo" width="1600" height="900" aria-hidden="true"></canvas>
         <canvas #canvas width="1600" height="900" aria-label="Mappa della caccia"></canvas>
         @if (fase() === 'LOBBY') {
           <div class="velo"><b>IN ATTESA DELLE SQUADRE</b><span>APRI /caccia/play SUL TELEFONO</span></div>
@@ -127,7 +129,8 @@ interface CronacaRow {
     .interruttore { padding: 8px 12px; background: var(--acid); color: var(--coal); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; cursor: pointer; }
     .errore { margin: 0; padding: 10px 12px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: .8rem; }
     .palco { position: relative; flex: 1; min-height: 62vh; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 14px 14px 0 var(--coal); overflow: hidden; }
-    canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .palco > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+    .palco > canvas.sfondo { pointer-events: none; }
     .velo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: color-mix(in srgb, var(--coal) 82%, transparent); color: var(--paper); text-align: center; padding: 24px; }
     .velo b { font-family: var(--font-display); font-size: clamp(3rem, 12vw, 9rem); line-height: .9; text-transform: uppercase; }
     .velo span { font-family: var(--font-mono); font-size: .9rem; letter-spacing: .18em; }
@@ -151,14 +154,12 @@ interface CronacaRow {
     .piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; font-family: var(--font-mono); font-size: .64rem; letter-spacing: .1em; color: color-mix(in srgb, var(--paper) 62%, transparent); flex-wrap: wrap; }
     @media (max-width: 900px) {
       .classifica, .classifica.doppia, .cronaca { position: static; width: auto; margin: 10px; }
-      .palco { display: flex; flex-direction: column; }
-      canvas { min-height: 46vh; }
+      .palco { display: flex; flex-direction: column; min-height: 46vh; }
     }
     @media (max-height: 780px) {
       .caccia-tv { height: 100vh; min-height: 0; padding: 10px; gap: 8px; overflow: hidden; }
       h1 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
       .palco { flex: 1 1 0; min-height: 0; }
-      canvas { height: 100%; min-height: 0; }
       .cronaca { max-height: 32vh; overflow: auto; }
       .piede { flex: none; font-size: .58rem; }
     }
@@ -188,7 +189,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly ws = inject(WebSocketService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly sfondoRef = viewChild.required<ElementRef<HTMLCanvasElement>>('sfondo');
   private canvas: CanvasRenderingContext2D | null = null;
+  /** Fondo statico (carta, mappa, bordo): si disegna una volta, non a ogni frame. */
+  private fondo: CanvasRenderingContext2D | null = null;
   private image: HTMLImageElement | null = null;
   private frame = 0;
   private gameId = 1;
@@ -233,7 +237,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef().nativeElement;
-    this.canvas = canvas.getContext('2d', { alpha: false });
+    // Sopra il fondo statico il canvas degli omini è trasparente: ogni frame
+    // pulisce solo il proprio strato e ridisegna i segnaposti.
+    this.canvas = canvas.getContext('2d', { alpha: true });
+    this.fondo = this.sfondoRef().nativeElement.getContext('2d', { alpha: false });
     this.frame = requestAnimationFrame(this.disegna);
   }
 
@@ -418,9 +425,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
-  /** Fondo già composto: carta, mappa riscalata e bordo, ricostruito solo quando cambia qualcosa. */
-  private sfondo: HTMLCanvasElement | null = null;
+  /** Chiave del fondo già composto: carta, mappa riscalata e bordo cambiano poco. */
   private sfondoChiave = '';
+  /** Ultima scena disegnata: se non cambia nulla non si ridisegna. */
+  private ultimoDisegno = '';
 
   /**
    * C-7 — targhette in cache: un canvas per squadra, ridisegnato solo quando
@@ -428,6 +436,14 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
    * ridisegnati a ogni frame, ed erano proprio loro a sfondare i 50 ms.
    */
   private readonly targhette = new Map<string, HTMLCanvasElement>();
+  /**
+   * D2 — il segnaposto intero in cache: ombra, anello, personaggio e targhetta
+   * in un solo canvas per squadra. Prima ogni frame faceva due archi, un'ellisse
+   * e due drawImage per ognuno dei venti omini; a CPU 4× bastava un frame sfortunato
+   * per superare i 50 ms. Il passo del personaggio è fermo (0), quindi il disegno
+   * è statico e si può cuocere.
+   */
+  private readonly segnaposti = new Map<string, HTMLCanvasElement>();
   /** Ultimo tesoro per squadra: decide l'impulso attorno all'omino. */
   private readonly ultimoTesoro = new Map<string, number>();
 
@@ -482,6 +498,72 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     return canvas;
   }
 
+  /** Segnaposto composto in cache: un solo drawImage per omino a ogni frame. */
+  private segnaposto(
+    player: CacciaPlayerState,
+    colore: string,
+    capo: boolean,
+    mapSlug: string,
+    tema: string,
+    placca: HTMLCanvasElement,
+  ): HTMLCanvasElement {
+    const chiave = `${player.name}|${colore}|${capo ? 'capo' : ''}|${player.character ?? ''}`
+      + `|${player.direction ?? ''}|${mapSlug}|${tema}`;
+    const cached = this.segnaposti.get(chiave);
+    if (cached) return cached;
+
+    const larghezza = Math.max(placca.width, 44);
+    const canvas = document.createElement('canvas');
+    canvas.width = larghezza;
+    canvas.height = 86;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      this.disegnaSegnaposto(ctx, larghezza / 2, 78, player, colore, capo, mapSlug, tema, placca);
+    }
+    this.segnaposti.set(chiave, canvas);
+    return canvas;
+  }
+
+  /**
+   * Ombra, anello, personaggio e targhetta con i piedi in (x, y): lo stesso
+   * disegno sia nel canvas in cache sia a schermo finché il foglio non è pronto.
+   */
+  private disegnaSegnaposto(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    player: CacciaPlayerState,
+    colore: string,
+    capo: boolean,
+    mapSlug: string,
+    tema: string,
+    placca: HTMLCanvasElement,
+  ): void {
+    // Ombra ellittica: l'omino sta sulla mappa, non ci galleggia sopra.
+    ctx.fillStyle = 'rgba(21, 21, 15, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 3, 15, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Anello della squadra, con contorno in inchiostro per il contrasto su
+    // prato, strada e tetto.
+    ctx.strokeStyle = colore;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(x, y - 2, 17, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = this.coal;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y - 2, 19.5, 0, Math.PI * 2);
+    ctx.stroke();
+    disegnaPersonaggio(ctx, {
+      x, y, mapSlug, tema, character: player.character,
+      direction: player.direction, scala: 1.6,
+    });
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(placca, Math.round(x - placca.width / 2), Math.round(y - 78));
+  }
+
   private preparaSfondo(
     canvas: HTMLCanvasElement,
     map: { slug: string; widthM: number; heightM: number },
@@ -491,19 +573,16 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   ): void {
     const immagine = this.image?.complete && this.image.naturalWidth > 0 ? this.image.src : '';
     const chiave = `${map.slug}|${canvas.width}x${canvas.height}|${immagine}|${scala.toFixed(4)}`;
-    if (this.sfondo !== null && this.sfondoChiave === chiave) return;
-    const off = this.sfondo ?? document.createElement('canvas');
-    off.width = canvas.width;
-    off.height = canvas.height;
-    const c = off.getContext('2d', { alpha: false });
+    if (this.sfondoChiave === chiave) return;
+    const c = this.fondo;
     if (c === null) return;
+    const off = c.canvas;
     c.fillStyle = this.paper;
     c.fillRect(0, 0, off.width, off.height);
     if (immagine) c.drawImage(this.image!, left, top, map.widthM * scala, map.heightM * scala);
     c.strokeStyle = this.coal;
     c.lineWidth = 3;
     c.strokeRect(left, top, map.widthM * scala, map.heightM * scala);
-    this.sfondo = off;
     this.sfondoChiave = chiave;
   }
 
@@ -518,16 +597,31 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     const left = (canvas.width - map.widthM * scala) / 2;
     const top = (canvas.height - map.heightM * scala) / 2;
 
-    // Carta, mappa e bordo non cambiano fra un frame e l'altro: si compongono
-    // una volta su un canvas fuori schermo, poi ogni frame è una sola
-    // drawImage. A venti omini e CPU rallentata il fill del fondo (1600×900) e
-    // la mappa riscalata erano il costo maggiore di ogni frame.
+    // D2: fra un aggiornamento di posizione e l'altro la scena è identica (il
+    // passo degli omini è fermo). Ridisegnarla sessanta volte al secondo tiene
+    // occupato il raster e basta: si ridisegna solo quando cambia qualcosa, o
+    // finché gira l'impulso del tesoro.
+    const giocatori = this.giocatori();
+    const pronto = this.image?.complete && this.image.naturalWidth > 0;
+    const chiave = `${map.slug}|${canvas.width}x${canvas.height}|${this.tema()}|${pronto}`
+      + `|${giocatori.map((p) => `${p.name},${Math.round(p.x * 10)},${Math.round(p.y * 10)},`
+        + `${p.direction},${p.points},${p.character}`).join(';')}`
+      + `|${this.trovati().length}`;
+    const impulso = giocatori.some((p) => {
+      const preso = this.ultimoTesoro.get(p.name) ?? 0;
+      return preso > 0 && adesso - preso < 900;
+    });
+    if (!impulso && chiave === this.ultimoDisegno) return;
+    this.ultimoDisegno = chiave;
+
+    // D2: carta, mappa e bordo stanno su un canvas statico sotto questo strato,
+    // composti una volta sola. Qui basta pulire lo strato degli omini: il fill
+    // del fondo 1600×900 a ogni frame era il costo maggiore a CPU 4×.
     this.preparaSfondo(canvas, map, scala, left, top);
-    ctx.drawImage(this.sfondo!, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // C-7: concorrenti leggibili a 3 m. Anello del colore della squadra,
     // ombra, targhetta piena in cache e ventaglio quando si sovrappongono.
-    const giocatori = this.giocatori();
     const capo = giocatori.reduce<CacciaPlayerState | null>(
       (best, player) => (best === null || player.points > best.points ? player : best),
       null,
@@ -550,26 +644,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     posti.sort((a, b) => a.y - b.y);
 
+    const tema = this.tema();
     for (const { player, x, y, index } of posti) {
       const colore = this.colore(index);
-      // Ombra ellittica: l'omino sta sulla mappa, non ci galleggia sopra.
-      ctx.fillStyle = 'rgba(21, 21, 15, 0.2)';
-      ctx.beginPath();
-      ctx.ellipse(x, y + 3, 15, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Anello della squadra, con contorno in inchiostro per il contrasto su
-      // prato, strada e tetto.
-      ctx.strokeStyle = colore;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(x, y - 2, 17, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = this.coal;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(x, y - 2, 19.5, 0, Math.PI * 2);
-      ctx.stroke();
-      // Impulso quando la squadra prende un tesoro.
+      // Impulso quando la squadra prende un tesoro: resta dinamico (0,9 s).
       const preso = this.ultimoTesoro.get(player.name) ?? 0;
       const eta = adesso - preso;
       if (preso > 0 && eta < 900) {
@@ -582,13 +660,17 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
-      disegnaPersonaggio(ctx, {
-        x, y, mapSlug: map.slug, tema: this.tema(), character: player.character,
-        direction: player.direction, scala: 1.6,
-      });
-      const placca = this.targhetta(player.name, colore, capo !== null && capo.name === player.name && giocatori.length > 1);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(placca, Math.round(x - placca.width / 2), Math.round(y - 78));
+      // D2: ombra, anello, personaggio e targhetta in un solo canvas per
+      // squadra. Finché il foglio degli sprite non è decodificato si disegna
+      // a schermo, senza congelare la sagoma di ripiego in cache.
+      const capoQui = capo !== null && capo.name === player.name && giocatori.length > 1;
+      const placca = this.targhetta(player.name, colore, capoQui);
+      if (personaggioPronto(map.slug, tema, player.character)) {
+        const segnaposto = this.segnaposto(player, colore, capoQui, map.slug, tema, placca);
+        ctx.drawImage(segnaposto, Math.round(x - segnaposto.width / 2), Math.round(y - 78));
+      } else {
+        this.disegnaSegnaposto(ctx, x, y, player, colore, capoQui, map.slug, tema, placca);
+      }
     }
 
     // C-7: la X è bianca col bordo e l'ombra del colore della squadra, e mostra
