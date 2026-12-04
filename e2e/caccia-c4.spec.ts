@@ -96,7 +96,11 @@ async function joinPhone(phone: Page, team: string): Promise<void> {
 
 async function phonePhase(phone: Page): Promise<void> {
   await phone.waitForFunction(() => {
-    const component = (window as any).ng?.getComponent(document.querySelector('app-caccia-play'));
+    // Dopo il reload il componente può non esserci ancora: `getComponent(null)`
+    // lancia e la wait fallisce subito invece di aspettare.
+    const host = document.querySelector('app-caccia-play');
+    if (!host) return false;
+    const component = (window as any).ng?.getComponent(host);
     return component?.fase?.() === 'PLAY';
   }, null, { timeout: 60_000 });
 }
