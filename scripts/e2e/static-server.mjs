@@ -142,6 +142,19 @@ server.on('upgrade', (req, socket, head) => {
   socket.on('error', () => upstream.destroy());
 });
 
+// Un errore del server (porta già occupata, socket rotto) chiudeva il processo
+// con uno stack e senza un codice leggibile: Playwright vedeva una porta
+// occupata da altri rispondere a /tv, dava il server per pronto e il test
+// finiva con ERR_CONNECTION_REFUSED a metà shard. Ora l'errore dice la porta e
+// esce con 1, così lo shard fallisce subito e in chiaro.
+server.on('error', (error) => {
+  console.error(
+    `[E2E static] errore sulla porta ${frontendPort} (backend ${backendPort}): `
+    + `${error.code ?? ''} ${error.message}`,
+  );
+  process.exit(1);
+});
+
 server.listen(frontendPort, '127.0.0.1', () => {
   console.log(`[E2E static] ${frontendDir} su http://127.0.0.1:${frontendPort} (API/WS -> ${backendPort})`);
 });
