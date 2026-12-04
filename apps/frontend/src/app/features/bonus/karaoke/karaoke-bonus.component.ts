@@ -9,7 +9,6 @@ import {
   OnInit,
   Output,
   computed,
-  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -426,16 +425,6 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     return this.preview && !this.players.length ? this.demoTables : this.players;
   }
 
-  /**
-   * Banco di prova: senza telefoni prenota il primo tavolo libero. Sta in una
-   * effect perché la prenotazione arriva anche da una ripresa (resume), che
-   * salta `beginSteal` e altrimenti lascerebbe la demo su «TEMPO SCADUTO».
-   */
-  private readonly demoBooking = effect(() => {
-    if (!this.preview || this.phase() !== Phase.STEAL) return;
-    this.later(1200, () => this.demoBook());
-  });
-
   ngOnInit(): void {
     this.pausedReady = true;
     this.ws.status$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status: any) => this.onStatus(status));
@@ -578,9 +567,8 @@ export class KaraokeBonus implements OnInit, OnDestroy {
    * (`?karaoke-demo=1`). Un tavolo già fuori e il microfono già preso non
    * riaprono la prenotazione.
    */
-  private book(rawName: string): void {
+  private book(playerName: string): void {
     if (this.phase() !== Phase.STEAL || this.pause.isSuspended) return;
-    const playerName = rawName;
     if (!playerName || !this.tables.includes(playerName)) return;
     if (this.blocked().includes(playerName) || this.micPlayer()) return;
     this.micPlayer.set(playerName);
@@ -689,9 +677,15 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.publish();
     this.emitCheckpoint();
     this.startBuzzClock();
+    this.armDemoBooking();
   }
 
-  /** Prenotazione finta del banco di prova: aspetta la pausa invece di perdere il turno. */
+  /** Banco di prova senza telefoni: dopo un attimo prenota il primo tavolo libero. */
+  private armDemoBooking(): void {
+    if (this.preview) this.later(1200, () => this.demoBook());
+  }
+
+  /** La prenotazione finta aspetta la pausa invece di perdere il turno. */
   private demoBook(): void {
     if (!this.preview || this.phase() !== Phase.STEAL) return;
     if (this.pause.isSuspended) {
@@ -807,7 +801,11 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.secondsLeft.set(Number(state?.secondsLeft) || 0);
     this.answerLines.set(phase === Phase.JUDGE || phase === Phase.REVEAL ? this.correctLines() : []);
     this.publish();
-    if (phase === Phase.STEAL) this.startBuzzClock();
+    if (phase === Phase.STEAL) {
+      this.startBuzzClock();
+      // Anche una ripresa salta `beginSteal`: il banco deve prenotare lo stesso.
+      this.armDemoBooking();
+    }
     if (phase === Phase.JUDGE) this.startJudgeClock();
     if (phase === Phase.REVEAL) {
       this.later(this.preview ? 1400 : 4200, () => this.startManche(this.manche()));

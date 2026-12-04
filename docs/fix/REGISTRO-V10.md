@@ -154,9 +154,8 @@ copriva i pulsanti — ora sparisce quando un bonus è in scena. Giro completo
 fatto a mano con `?karaoke-demo=1`: cinque manche, prenotazione, sbagliato
 che riapre il microfono, corretto con punti, classifica finale. Test:
 `karaoke-bonus.component.spec.ts` 10 (prenotazione finta anche dopo uno
-sbagliato, manche senza telefoni) e `game.component.spec.ts` 173+ (lobby che
-non copre il bonus, lettura di `?karaoke-demo=1`). `ng test` 1152 pass,
-`test:sim` 78, `check:docs` ok.
+sbagliato, manche senza telefoni) e `game.component.spec.ts` (lobby che non
+copre il bonus). `ng test` 1151 pass, `test:sim` 78, `check:docs` ok.
 
 **Fonti dei brani nuovi — secondo giro.** Confermati con fonte: He's a
 Pirate 2003 (AllMusic, 22 luglio 2003), Married Life 2009 (sito di

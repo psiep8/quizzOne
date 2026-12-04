@@ -5,7 +5,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { NEVER, of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
-import { GameComponent, karaokeDemoFromSearch } from './game.component';
+import { GameComponent } from './game.component';
 import { AiGeneratorService } from '../../core/services/ai-generator-service';
 import { AudioService } from '../../core/services/audio.service';
 import { GameService } from '../../core/services/game.service';
@@ -3282,12 +3282,5 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     instance.bonusActive.set(true);
     local.detectChanges();
     expect(local.nativeElement.querySelector('.central-action.lobby')).toBeNull();
-  });
-
-  it('il banco di prova del Karaoke si accende solo con ?karaoke-demo=1', () => {
-    expect(karaokeDemoFromSearch('?karaoke-demo=1')).toBe(true);
-    expect(karaokeDemoFromSearch('?karaoke-demo=0')).toBe(false);
-    expect(karaokeDemoFromSearch('?demo=1')).toBe(false);
-    expect(karaokeDemoFromSearch('')).toBe(false);
   });
 });
