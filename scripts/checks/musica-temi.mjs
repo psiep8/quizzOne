@@ -1,16 +1,16 @@
 /**
  * C — la Musica misurata, non raccontata.
  *
- * <p>La banca ha 236 brani e 10 temi (3 per epoca + 7 famiglie). Questo script
+ * <p>La banca ha 366 brani e 11 temi (3 per epoca + 8 famiglie). Questo script
  * risponde a tre domande che il registro non aveva:</p>
  * <ol>
  *   <li>quanti round completi (2 hit + 2 medi + 1 difficile, artisti distinti)
- *       regge ogni tema <b>senza ripetere un brano</b>;</li>
+ *       regge ogni tema senza ripetere brani, opere o campagne;</li>
  *   <li>quante serate di fila regge, cioè quanti «difficili» ha a disposizione
  *       (una serata usa un tema una volta sola);</li>
  *   <li>una simulazione di 3 serate da 4 round × 5 manche in cui nessun tema si
  *       ripete nella serata, nessun brano si ripete nella serata e nessun
- *       artista compare due volte nello stesso round.</li>
+ *       artista o soluzione compare due volte nello stesso round.</li>
  * </ol>
  *
  * <p>I brani con `era` vuota sono quelli anteriori al 1970: le tre epoche
@@ -34,6 +34,7 @@ export const FAMILY_THEMES = [
   'Italiano',
   'Latino & tormentoni',
   'Pop',
+  'Pubblicità',
   'Rap & trap',
   'Rock',
 ];
@@ -57,7 +58,7 @@ export function loadBank(root = ROOT) {
   return JSON.parse(readFileSync(resolve(root, BANK_PATH), 'utf8'));
 }
 
-/** I dieci pool veri: i tre d'epoca filtrano per `era`, gli altri per `theme`. */
+/** Gli undici pool veri: i tre d'epoca filtrano per `era`, gli altri per `theme`. */
 export function themePools(bank) {
   const pools = new Map();
   for (const theme of ERA_THEMES) {
@@ -121,36 +122,42 @@ function shuffle(list, random) {
 
 /**
  * Un round: 2 hit + 2 medi + 1 difficile, cinque artisti diversi, brani non
- * ancora usati nella serata. Se il tema non basta accetta il riuso (come il
- * servizio) e lo segnala.
+ * ancora usati nella serata. Se il tema non basta, viene saltato.
  */
 export function pickRound(pool, usedSongs, random) {
   const picked = [];
   const artists = new Set();
-  let reused = 0;
+  const answerField = pool.some((track) => track.work)
+    ? 'work'
+    : pool.some((track) => track.campaign) ? 'campaign' : null;
+  const answers = new Set();
+  const trialUsed = new Set(usedSongs);
 
   for (const band of MIX) {
     const candidates = shuffle(
       pool.filter((track) => track.difficulty === band),
       random,
     );
-    const fresh = candidates.find(
-      (track) => !usedSongs.has(songKey(track)) && !artists.has(norm(track.artist)),
+    const chosen = candidates.find(
+      (track) => !trialUsed.has(songKey(track))
+        && !artists.has(norm(track.artist))
+        && (!answerField || !answers.has(norm(track[answerField]))),
     );
-    const fallback = candidates.find((track) => !artists.has(norm(track.artist))) ?? candidates[0];
-    const chosen = fresh ?? fallback;
     if (!chosen) return null;
-    if (!fresh) reused += 1;
     picked.push(chosen);
     artists.add(norm(chosen.artist));
-    usedSongs.add(songKey(chosen));
+    if (answerField) answers.add(norm(chosen[answerField]));
+    trialUsed.add(songKey(chosen));
   }
 
-  return { songs: picked, reused };
+  for (const key of trialUsed) {
+    usedSongs.add(key);
+  }
+  return { songs: picked };
 }
 
 /**
- * Simula `evenings` serate: ogni serata pesca `rounds` temi diversi dai dieci,
+ * Simula `evenings` serate: ogni serata pesca `rounds` temi diversi dagli undici,
  * un round per tema. Restituisce i round e le violazioni trovate.
  */
 export function simulateEvenings(bank, { evenings = 3, rounds = 4, seed = 2026 } = {}) {
@@ -160,26 +167,38 @@ export function simulateEvenings(bank, { evenings = 3, rounds = 4, seed = 2026 }
   const report = [];
 
   for (let evening = 1; evening <= evenings; evening += 1) {
-    const drawn = shuffle(themes, random).slice(0, rounds);
+    const remaining = shuffle(themes, random);
+    const drawn = [];
     const usedSongs = new Set();
     const errors = [];
     const picks = [];
 
-    for (const theme of drawn) {
-      const round = pickRound(pools.get(theme), usedSongs, random);
-      if (!round) {
-        errors.push(`${theme}: round impossibile`);
-        continue;
+    for (let roundIndex = 0; roundIndex < rounds; roundIndex += 1) {
+      let selected = null;
+      let selectedIndex = -1;
+      for (let index = 0; index < remaining.length; index += 1) {
+        const theme = remaining[index];
+        const round = pickRound(pools.get(theme), usedSongs, random);
+        if (round) {
+          selected = { theme, round };
+          selectedIndex = index;
+          break;
+        }
       }
+      if (!selected) {
+        errors.push(`nessun tema disponibile per il round ${roundIndex + 1} senza riusi`);
+        break;
+      }
+
+      const { theme, round } = selected;
+      remaining.splice(selectedIndex, 1);
+      drawn.push(theme);
       const artists = round.songs.map((track) => norm(track.artist));
       if (new Set(artists).size !== 5) {
         errors.push(`${theme}: artisti doppi nel round`);
       }
       if (round.songs.length !== 5) {
         errors.push(`${theme}: ${round.songs.length} brani invece di 5`);
-      }
-      if (round.reused > 0) {
-        errors.push(`${theme}: ${round.reused} brani riusati`);
       }
       picks.push({ theme, songs: round.songs.map((track) => `${track.artist} — ${track.title}`) });
     }

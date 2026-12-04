@@ -4071,15 +4071,14 @@ export class GameComponent implements OnInit, OnDestroy {
   private phoneSafeState<T>(state: T): T {
     if (!state || typeof state !== 'object') return state;
     const copy: any = { ...(state as any) };
-    // T-5: `work`/`workKind` sono la soluzione del tema Colonne sonore: nessun
-    // telefono li riceve prima della fine, come titolo e artista.
-    for (const field of ['previewUrl', 'nextPreviewUrl', 'albumCover', 'songTitle', 'artist', 'year', 'work', 'workKind']) {
+    // Le soluzioni musicali (opera o campagna) restano solo sulla TV.
+    for (const field of ['previewUrl', 'nextPreviewUrl', 'albumCover', 'songTitle', 'artist', 'year', 'work', 'workKind', 'campaign']) {
       delete copy[field];
     }
     if (Array.isArray(copy.songs)) {
       copy.songs = copy.songs.map((song: any) => {
         if (!song || typeof song !== 'object') return song;
-        const { title, artist, previewUrl, albumCover, work, workKind, ...rest } = song;
+        const { title, artist, previewUrl, albumCover, work, workKind, campaign, ...rest } = song;
         return rest;
       });
     }

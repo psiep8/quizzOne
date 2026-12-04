@@ -7,14 +7,14 @@
  *
  * Regole:
  *  - theme è una sola famiglia per brano (Italiano, Rock, Dance & disco, Pop,
- *    Latino & tormentoni, Rap & trap, Colonne sonore);
+ *    Latino & tormentoni, Rap & trap, Colonne sonore, Pubblicità);
  *  - era si deriva dall'anno REALE di uscita, non dall'anno del file:
  *      '70-80 = 1970-1989, '90-2000 = 1990-2009, 2010-oggi = 2010+;
  *    i brani anni '60 restano raggiungibili solo dalle famiglie (era null).
  *  - decade è l'anno d'inizio del decennio reale.
  *
- * Il generatore FALLISCE se un brano non ha tema o anno, o se uno dei 10 temi
- * non regge 5 brani con il mix 2 hit + 2 medi + 1 difficile e artisti distinti.
+ * Il generatore FALLISCE se mancano i metadati di soluzione o se un tema non
+ * regge il mix 2 hit + 2 medi + 1 difficile con artisti e soluzioni distinti.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,9 +34,17 @@ const FAMILY_THEMES = [
   'Latino & tormentoni',
   'Rap & trap',
   'Colonne sonore',
+  'Pubblicità',
 ];
 const THEMES = [...ERA_THEMES, ...FAMILY_THEMES];
 const DIFFICULTIES = ['hit', 'medium', 'hard'];
+const BALANCED_THEME_TRACKS_PER_LEVEL = new Map([
+  ['Dance & disco', 15],
+  ['Latino & tormentoni', 15],
+  ['Colonne sonore', 15],
+  ['Rap & trap', 15],
+  ['Pubblicità', 10],
+]);
 
 const normalize = (value) =>
   String(value ?? '')
@@ -45,6 +53,9 @@ const normalize = (value) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+
+const normalizeArtist = (value) =>
+  normalize(value).replace(/\b(feat|featuring|ft|with)\b/g, ' ').replace(/\s+/g, ' ').trim();
 
 function eraFor(year) {
   if (year >= 2010) return 'Anni 2010-oggi';
@@ -63,10 +74,10 @@ function loadJson(file) {
 
 function matchMedia(entry, music) {
   const title = normalize(entry.title);
-  const artist = normalize(entry.artist);
+  const artist = normalizeArtist(entry.artist);
   const sameTitle = (item) => normalize(item.title) === title;
   const artistMatches = (item) => {
-    const candidate = normalize(item.artist);
+    const candidate = normalizeArtist(item.artist);
     if (!artist || !candidate) return false;
     return artist.includes(candidate) || candidate.includes(artist);
   };
@@ -80,8 +91,8 @@ function matchMedia(entry, music) {
   return loose ?? null;
 }
 
-/** 2 hit + 2 medium + 1 hard, tutti di artisti diversi. */
-function canField(pool) {
+/** 2 hit + 2 medium + 1 hard, con artisti e, dove richiesto, soluzioni diverse. */
+function canField(pool, answerField = null) {
   const byDifficulty = (level) => pool.filter((track) => track.difficulty === level);
   const hits = byDifficulty('hit');
   const mediums = byDifficulty('medium');
@@ -94,9 +105,14 @@ function canField(pool) {
       for (let m1 = 0; m1 < mediums.length; m1++) {
         for (let m2 = 0; m2 < mediums.length; m2++) {
           if (m1 === m2) continue;
-          const used = new Set([hits[h1].artist, hits[h2].artist, mediums[m1].artist, mediums[m2].artist].map(normalize));
+          const selected = [hits[h1], hits[h2], mediums[m1], mediums[m2]];
+          const used = new Set(selected.map((track) => normalize(track.artist)));
           if (used.size < 4) continue;
-          const hard = hards.find((track) => !used.has(normalize(track.artist)));
+          const usedAnswers = new Set(selected.map((track) => normalize(track[answerField])));
+          if (answerField && usedAnswers.size < 4) continue;
+          const hard = hards.find((track) =>
+            !used.has(normalize(track.artist))
+            && (!answerField || !usedAnswers.has(normalize(track[answerField]))));
           if (hard) return true;
         }
       }
@@ -134,6 +150,21 @@ for (const entry of catalog.tracks) {
   if (!DIFFICULTIES.includes(difficulty)) {
     fail(`difficoltà non valida per ${entry.artist} - ${entry.title}: ${entry.difficulty}`);
   }
+  const work = String(entry.work ?? '').trim();
+  const workKind = String(entry.workKind ?? '').trim();
+  if (theme === 'Colonne sonore' && (!work || !['film', 'serie', 'cartone'].includes(workKind))) {
+    fail(`opera o tipo opera mancante per ${entry.artist} - ${entry.title}`);
+  }
+  if (theme !== 'Colonne sonore' && (work || workKind)) {
+    fail(`opera fuori dal tema Colonne sonore: ${entry.artist} - ${entry.title}`);
+  }
+  const campaign = String(entry.campaign ?? '').trim();
+  if (theme === 'Pubblicità' && !campaign) {
+    fail(`campagna pubblicitaria mancante per ${entry.artist} - ${entry.title}`);
+  }
+  if (theme !== 'Pubblicità' && campaign) {
+    fail(`campagna pubblicitaria fuori dal tema Pubblicità: ${entry.artist} - ${entry.title}`);
+  }
 
   const item = matchMedia(entry, music);
   if (!item || !item.file) {
@@ -154,6 +185,8 @@ for (const entry of catalog.tracks) {
     era: eraFor(year),
     theme,
     difficulty,
+    ...(work ? { work, workKind } : {}),
+    ...(campaign ? { campaign } : {}),
   });
 }
 
@@ -165,8 +198,23 @@ if (unmatched.length > 0) {
 for (const theme of THEMES) {
   const pool = tracks.filter((track) => (ERA_THEMES.includes(theme) ? track.era === theme : track.theme === theme));
   if (pool.length < 5) fail(`tema "${theme}": ${pool.length} brani, servono almeno 5`);
-  if (!canField(pool)) {
-    fail(`tema "${theme}": non regge il mix 2 hit + 2 medi + 1 difficile con artisti distinti`);
+  const answerField = theme === 'Colonne sonore' ? 'work' : theme === 'Pubblicità' ? 'campaign' : null;
+  if (!canField(pool, answerField)) {
+    fail(`tema "${theme}": non regge il mix con artisti e soluzioni distinti`);
+  }
+}
+
+for (const [theme, tracksPerLevel] of BALANCED_THEME_TRACKS_PER_LEVEL) {
+  const pool = tracks.filter((track) => track.theme === theme);
+  const expectedTotal = tracksPerLevel * DIFFICULTIES.length;
+  if (pool.length !== expectedTotal) {
+    fail(`tema "${theme}": ${pool.length} brani, ne servono esattamente ${expectedTotal}`);
+  }
+  for (const difficulty of DIFFICULTIES) {
+    const count = pool.filter((track) => track.difficulty === difficulty).length;
+    if (count !== tracksPerLevel) {
+      fail(`tema "${theme}": ${count} brani "${difficulty}", ne servono esattamente ${tracksPerLevel}`);
+    }
   }
 }
 

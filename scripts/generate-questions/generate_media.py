@@ -406,23 +406,29 @@ def grab_music(static_dir: str, count: int,
 
 def grab_song(title: str, artist: str, music_dir: str, covers_dir: str,
               seen: set[tuple[str, str]]) -> dict | None:
-    results: list[dict] = []
-    try:
-        results = find_itunes(f"{title} {artist}", 10)
-    except Exception as error:
-        print(f"  {artist} - {title}: ricerca fallita ({error})")
-
     wanted_title = norm(title)
     wanted_artist = norm(artist)
-    best = next((item for item in results
-                 if norm(item.get("trackName")) == wanted_title
-                 and wanted_artist in norm(item.get("artistName"))), None)
-    if not best:
+    best = None
+    for term in (f"{artist} {title}", f"{title} {artist}"):
+        try:
+            results = find_itunes(term, 10)
+        except Exception as error:
+            print(f"  {artist} - {title}: ricerca fallita ({error})")
+            continue
+
         best = next((item for item in results
-                     if wanted_title in norm(item.get("trackName"))
-                     and (wanted_artist in norm(item.get("artistName"))
-                          or norm(item.get("artistName")) in wanted_artist)
-                     and "live" not in norm(item.get("trackName"))), None)
+                     if item.get("previewUrl")
+                     and norm(item.get("trackName")) == wanted_title
+                     and wanted_artist in norm(item.get("artistName"))), None)
+        if not best:
+            best = next((item for item in results
+                         if item.get("previewUrl")
+                         and wanted_title in norm(item.get("trackName"))
+                         and (wanted_artist in norm(item.get("artistName"))
+                              or norm(item.get("artistName")) in wanted_artist)
+                         and "live" not in norm(item.get("trackName"))), None)
+        if best:
+            break
 
     if not best:
         # La ricerca per titolo non basta (cover, edizioni straniere, omonimie):

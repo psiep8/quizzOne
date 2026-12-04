@@ -642,8 +642,8 @@ function auditCelebritaIndizi(indizi, ambitiFile) {
  * L'indice media (`media-it.json`) non è versionato e contiene anche i brani
  * scaricati fuori catalogo: validarlo era la causa del fallimento «251 brani con
  * 5 campi/file mancanti» e, in un checkout pulito, di un controllo saltato in
- * silenzio. Qui si controlla il file che `tagga-musica.mjs` produce: tema, era,
- * decennio, difficoltà e mix 2 hit + 2 medi + 1 difficile per ogni tema.
+ * silenzio. Qui si controlla il file che `tagga-musica.mjs` produce: tag,
+ * soluzioni di colonna sonora/pubblicità e mix senza ripetere risposte.
  */
 const MUSIC_ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
 const MUSIC_DIFFICULTIES = ['hit', 'medium', 'hard'];
@@ -658,8 +658,8 @@ function musicEraFor(year) {
   return null;
 }
 
-/** 2 hit + 2 medi + 1 difficile, tutti di artisti diversi. */
-function musicThemeHoldsMix(pool) {
+/** 2 hit + 2 medi + 1 difficile, con le risposte distinte dove richiesto. */
+function musicThemeHoldsMix(pool, answerField = null) {
   const byDifficulty = (level) => pool.filter((track) => track.difficulty === level);
   const hits = byDifficulty('hit');
   const mediums = byDifficulty('medium');
@@ -670,10 +670,14 @@ function musicThemeHoldsMix(pool) {
       for (let m1 = 0; m1 < mediums.length; m1 += 1) {
         for (let m2 = 0; m2 < mediums.length; m2 += 1) {
           if (m1 === m2) continue;
-          const used = new Set([hits[h1], hits[h2], mediums[m1], mediums[m2]]
-            .map((track) => normalizeText(track.artist)));
+          const selected = [hits[h1], hits[h2], mediums[m1], mediums[m2]];
+          const used = new Set(selected.map((track) => normalizeText(track.artist)));
           if (used.size < 4) continue;
-          if (hards.some((track) => !used.has(normalizeText(track.artist)))) return true;
+          const usedAnswers = new Set(selected.map((track) => normalizeText(track[answerField])));
+          if (answerField && usedAnswers.size < 4) continue;
+          if (hards.some((track) =>
+            !used.has(normalizeText(track.artist))
+            && (!answerField || !usedAnswers.has(normalizeText(track[answerField]))))) return true;
         }
       }
     }
@@ -694,8 +698,8 @@ function auditMusicThemes(bank, media) {
   if (!tracks.length) {
     problems.push({ theme: '(banca)', detail: 'music-themes.json vuoto: la Musica non può aprire un round' });
   }
-  if (themes.length !== 10) {
-    problems.push({ theme: '(banca)', detail: `temi ${themes.length}, attesi 10` });
+  if (themes.length !== 11) {
+    problems.push({ theme: '(banca)', detail: `temi ${themes.length}, attesi 11` });
   }
 
   for (const track of tracks) {
@@ -742,6 +746,12 @@ function auditMusicThemes(bank, media) {
     } else if (work || track.workKind !== undefined) {
       problems.push({ theme, detail: `${label}: opera «${work}» fuori da «Colonne sonore»` });
     }
+    const campaign = String(track.campaign ?? '').trim();
+    if (theme === 'Pubblicità') {
+      if (!campaign) missing.push({ track: label, field: 'campaign' });
+    } else if (campaign || track.campaign !== undefined) {
+      problems.push({ theme, detail: `${label}: campagna pubblicitaria fuori da «Pubblicità»` });
+    }
     if (!file) missing.push({ track: label, field: 'file' });
     else if (!file.startsWith('/media/music/')) problems.push({ theme, detail: `${label}: file fuori da /media/music/ (${file})` });
 
@@ -774,8 +784,9 @@ function auditMusicThemes(bank, media) {
       problems.push({ theme, detail: `${pool.length} brani, servono almeno ${MUSIC_MANCHES}` });
       continue;
     }
-    if (!musicThemeHoldsMix(pool)) {
-      problems.push({ theme, detail: 'non regge il mix 2 hit + 2 medi + 1 difficile con artisti distinti' });
+    const answerField = theme === 'Colonne sonore' ? 'work' : theme === 'Pubblicità' ? 'campaign' : null;
+    if (!musicThemeHoldsMix(pool, answerField)) {
+      problems.push({ theme, detail: 'non regge il mix 2 hit + 2 medi + 1 difficile: servono artisti e soluzioni non ripetuti' });
     }
   }
   for (const theme of familyThemes) {

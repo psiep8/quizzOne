@@ -180,7 +180,7 @@ public class GameWebSocketController {
                 if (!Set.of("correctAnswer", "correctIndex", "explanation", "explain", "solution", "rawPayload", "proverb").contains(key)
                         // T-5: `work`/`workKind` sono la soluzione del tema
                         // Colonne sonore, come il titolo del brano.
-                        && !(musicPayload && Set.of("songTitle", "title", "artist", "previewUrl", "albumCover", "year", "work", "workKind").contains(key)))
+                        && !(musicPayload && Set.of("songTitle", "title", "artist", "previewUrl", "albumCover", "year", "work", "workKind", "campaign").contains(key)))
                     clean.put(key, cleanValue(object.opt(key), musicPayload));
             }
             return clean;

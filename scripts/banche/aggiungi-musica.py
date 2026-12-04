@@ -43,13 +43,26 @@ def load_json(path: str) -> dict:
 
 
 def already_indexed(entry: dict, music: list[dict], norm) -> bool:
-    """Il brano è già nell'indice? Titolo uguale e artista compatibile."""
+    """Il brano è già nell'indice? Titolo compatibile e artista compatibile."""
     wanted_title = norm(entry["title"])
     wanted_artist = norm(entry["artist"])
+    wanted_artist = " ".join(
+        word for word in wanted_artist.split()
+        if word not in {"feat", "featuring", "ft", "with"}
+    )
     for item in music:
         title = norm(item.get("title", ""))
         artist = norm(item.get("artist", ""))
-        if title != wanted_title:
+        artist = " ".join(
+            word for word in artist.split()
+            if word not in {"feat", "featuring", "ft", "with"}
+        )
+        same_title = (
+            title == wanted_title
+            or wanted_title in title
+            or title in wanted_title
+        )
+        if not same_title:
             continue
         if not wanted_artist or not artist:
             return True
@@ -65,7 +78,11 @@ def main() -> int:
 
     gm = load_generator()
     catalog = load_json(CATALOG)
-    index = load_json(INDEX)
+    if os.path.exists(INDEX):
+        index = load_json(INDEX)
+    else:
+        print("indice media assente: inizializzo una banca musicale vuota")
+        index = {"music": [], "people": []}
     music: list[dict] = list(index.get("music") or [])
 
     seen: set[tuple[str, str]] = {

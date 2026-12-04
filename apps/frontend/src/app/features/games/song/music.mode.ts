@@ -41,11 +41,15 @@ interface MusicSong {
   /** T-5: opera del brano (film, serie, cartone) nel tema «Colonne sonore». */
   work?: string;
   workKind?: string;
+  /** Campagna da indovinare nel tema «Pubblicità». */
+  campaign?: string;
 }
 
 /** Il tema che si gioca sull'opera: la domanda cambia solo qui. */
 const SOUNDTRACK_THEME = 'Colonne sonore';
 const SOUNDTRACK_QUESTION = 'Da quale film, serie o cartone?';
+const AD_THEME = 'Pubblicità';
+const AD_QUESTION = 'A quale pubblicità è associato questo brano?';
 
 /** Etichetta del timbro del reveal: la forma dell'opera, non il suo titolo. */
 export function workKindLabel(kind: string | undefined | null): string {
@@ -460,10 +464,12 @@ export class MusicMode extends GameModeBase {
   getDisplayData() {
     const song = this.currentSong();
     const revealed = this.isRevealed();
-    const soundtrack = this.theme.trim().toLowerCase() === SOUNDTRACK_THEME.toLowerCase();
+    const theme = this.theme.trim().toLowerCase();
+    const soundtrack = theme === SOUNDTRACK_THEME.toLowerCase();
+    const advertising = theme === AD_THEME.toLowerCase();
     return {
-      question: soundtrack ? SOUNDTRACK_QUESTION : 'Indovina la canzone!',
-      kicker: soundtrack ? 'COLONNE SONORE' : 'INDOVINA LA CANZONE',
+      question: soundtrack ? SOUNDTRACK_QUESTION : advertising ? AD_QUESTION : 'Indovina la canzone!',
+      kicker: soundtrack ? 'COLONNE SONORE' : advertising ? 'INDOVINA LA PUBBLICITÀ' : 'INDOVINA LA CANZONE',
       round: this.roundNumber,
       theme: this.theme,
       themes: Array.isArray(this.payload?.themes) ? this.payload.themes : [],
@@ -493,11 +499,26 @@ export class MusicMode extends GameModeBase {
       // L'opera è la soluzione del tema: si svela con il titolo, mai prima.
       work: revealed ? song.work ?? '' : '',
       workKind: revealed ? song.workKind ?? '' : '',
+      // Nel tema Pubblicità si indovina la campagna, non il titolo del brano.
+      campaign: advertising && revealed ? song.campaign ?? '' : '',
 
       buzzing: this.phase === 'BUZZ',
       buzzedPlayer: this.buzzedPlayer(),
       wrongPlayers: [...this.wrongPlayers],
       revealed,
     };
+  }
+
+  /** Soluzione per la regia: il presentatore giudica la risposta a voce. */
+  currentSolution(): string {
+    const song = this.currentSong();
+    const theme = this.theme.trim().toLowerCase();
+    if (theme === AD_THEME.toLowerCase()) {
+      return song.campaign || 'Soluzione in TV';
+    }
+    if (theme === SOUNDTRACK_THEME.toLowerCase()) {
+      return song.work || 'Soluzione in TV';
+    }
+    return [song.title, song.artist].filter(Boolean).join(' — ') || 'Soluzione in TV';
   }
 }

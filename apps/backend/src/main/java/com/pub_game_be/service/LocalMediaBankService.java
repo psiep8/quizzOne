@@ -32,16 +32,21 @@ public class LocalMediaBankService {
     }
 
     /**
-     * Brano della banca Musica con i tag della serata: famiglia (`theme`) e
-     * era reale di uscita, più la difficoltà usata per il mix del round.
+     * Brano della banca Musica con tema, era, difficoltà e la soluzione
+     * specifica del tema: opera per le colonne sonore o campagna per gli spot.
      */
     public record TaggedTrack(String title, String artist, String year, String albumCover, String file,
             String theme, String era, String decade, String difficulty, double startAt,
-            String work, String workKind) {
+            String work, String workKind, String campaign) {
 
         /** Opera del brano (film, serie, cartone): vuota fuori da «Colonne sonore». */
         public boolean hasWork() {
             return work != null && !work.isBlank();
+        }
+
+        /** Pubblicità da indovinare: vuota fuori dal tema «Pubblicità». */
+        public boolean hasCampaign() {
+            return campaign != null && !campaign.isBlank();
         }
     }
 
@@ -102,7 +107,7 @@ public class LocalMediaBankService {
         return List.copyOf(taggedTracks);
     }
 
-    /** I dieci temi della serata, nell'ordine dichiarato dal file. */
+    /** Temi della serata, nell'ordine dichiarato dal file. */
     public List<String> musicThemes() {
         return List.copyOf(musicThemes);
     }
@@ -285,7 +290,7 @@ public class LocalMediaBankService {
     }
 
     /**
-     * Banca Musica: i dieci temi e i brani taggati dal generatore
+     * Banca Musica: i temi e i brani taggati dal generatore
      * `scripts/banche/tagga-musica.mjs`. La copertina arriva dall'indice media,
      * così il tema non duplica i dati del download.
      */
@@ -331,7 +336,8 @@ public class LocalMediaBankService {
                         // T-5: l'opera del tema «Colonne sonore» (film, serie,
                         // cartone). Negli altri temi i campi non ci sono.
                         item.optString("work", "").trim(),
-                        item.optString("workKind", "").trim());
+                        item.optString("workKind", "").trim(),
+                        item.optString("campaign", "").trim());
                 taggedTracks.add(track);
                 tracksByTheme.computeIfAbsent(track.theme(), key -> new ArrayList<>()).add(track);
                 if (!track.era().isBlank()) {

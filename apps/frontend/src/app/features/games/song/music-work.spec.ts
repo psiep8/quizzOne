@@ -12,6 +12,7 @@ const SONGS = [
     albumCover: '/a.jpg',
     work: 'Titanic',
     workKind: 'film',
+    campaign: 'Bauli — A Natale puoi',
   },
   { title: 'Seconda', artist: 'Artista B', year: '1995', previewUrl: '/b.m4a' },
   { title: 'Terza', artist: 'Artista C', year: '2001', previewUrl: '/c.m4a' },
@@ -91,5 +92,28 @@ describe('T-5 — Musica «Colonne sonore»', () => {
     expect(workKindLabel('cartone')).toBe('DAL CARTONE');
     expect(workKindLabel('')).toBe('SOLUZIONE');
     expect(workKindLabel(undefined)).toBe('SOLUZIONE');
+  });
+});
+
+describe('Musica «Pubblicità»', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('chiede la pubblicità e rivela la campagna solo alla soluzione', async () => {
+    vi.useFakeTimers();
+    const mode = createMode('Pubblicità');
+    await mode.start();
+
+    expect(mode.getDisplayData().question).toBe('A quale pubblicità è associato questo brano?');
+    expect(mode.getDisplayData().kicker).toBe('INDOVINA LA PUBBLICITÀ');
+    expect(mode.getDisplayData().campaign).toBe('');
+    expect(mode.currentSolution()).toBe('Bauli — A Natale puoi');
+
+    await runToReveal(mode);
+    const revealed = mode.getDisplayData();
+    expect(revealed.revealed).toBe(true);
+    expect(revealed.campaign).toBe('Bauli — A Natale puoi');
+    expect(revealed.songTitle).toBe('My Heart Will Go On');
   });
 });

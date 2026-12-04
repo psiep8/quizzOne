@@ -5,7 +5,7 @@ import { BACKEND_PORT } from './ports';
  * T-5 — Musica sul tema «Colonne sonore».
  *
  * Il tema lo sceglie il server a caso, quindi la prova avrebbe un round su
- * «Colonne sonore» una volta su dieci. Il backend ha un pin dei soli test E2E
+ * «Colonne sonore» una volta su undici. Il backend ha un pin dei soli test E2E
  * (`PUBGAME_MUSIC_THEME`, rifiutato in produzione): qui lo accendiamo con la
  * variabile d'ambiente, e senza di essa la prova si salta invece di misurare
  * un tema qualunque.

@@ -36,6 +36,8 @@ dettaglio nel registro `docs/fix/REGISTRO-V9.md`.
 - **Sette e mezzo (B1 · B11 · B2).** Mano vinta 500 punti, naturale 1000, pagati
   una volta sola anche dopo una ripresa; sticker solo logo tondo, nessun «BATTI
   IL BANCO»; quinto difficile di Pop e Latino invariato.
+- **Musica — Pubblicità.** Nuova famiglia con 30 brani, bilanciati in 10 facili,
+  10 medi e 10 difficili; anteprime aggiunte alla banca locale.
 - **Karaoke (N-09 · B3).** `check:karaoke` avvisa in prova e fallisce con
   `--require`; i testi si generano con `scripts/bonus/scarica-testi.mjs`.
 - **Audio e crediti.** Manifesto a 59 effetti / 79 file, crediti e `FONTI.txt`

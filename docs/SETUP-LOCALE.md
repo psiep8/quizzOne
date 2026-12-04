@@ -318,7 +318,7 @@ a venti telefoni veri) non accendono il flag.
 ### Tema della Musica fissato nei test (`PUBGAME_MUSIC_THEME`)
 
 Il tema della Musica lo sceglie il server a caso tra quelli non ancora usati
-nella partita, quindi «Colonne sonore» esce una volta su dieci. Il backend legge
+nella partita, quindi «Colonne sonore» esce una volta su undici. Il backend legge
 `PUBGAME_MUSIC_THEME` (binding di `pubgame.music.theme`): quando è valorizzato
 mette quel tema in testa al sacchetto, senza cambiare la regola dei brani nuovi.
 È **spento di default**; con il profilo `prod` un tema fissato ferma l'avvio, e

@@ -44,6 +44,9 @@ public class MusicRoundService {
     /** Il tema che chiede l'opera: la domanda cambia solo qui. */
     static final String SOUNDTRACK_THEME = "Colonne sonore";
     static final String SOUNDTRACK_QUESTION = "Da quale film, serie o cartone?";
+    /** Il tema in cui si indovina la campagna, non il brano. */
+    static final String AD_THEME = "Pubblicità";
+    static final String AD_QUESTION = "A quale pubblicità è associato questo brano?";
 
     private final LocalMediaBankService media;
     private final StateBlobService stateBlobs;
@@ -139,27 +142,6 @@ public class MusicRoundService {
                 return payload(theme, next.themes().size(), picked);
             }
 
-            // Nessun tema disponibile con brani nuovi: si riapre il sacchetto
-            // dei brani (non quello dei temi, che resta senza ripetizioni).
-            for (String theme : media.musicThemes()) {
-                if (state.themes().contains(theme)) {
-                    continue;
-                }
-                List<LocalMediaBankService.TaggedTrack> picked = pickManches(theme, List.of(), reserved);
-                if (picked == null) {
-                    continue;
-                }
-                List<String> themes = new ArrayList<>(state.themes());
-                themes.add(theme);
-                List<String> songs = new ArrayList<>();
-                for (LocalMediaBankService.TaggedTrack track : picked) {
-                    songs.add(songKey(track));
-                }
-                RoundState next = new RoundState(List.copyOf(themes), List.copyOf(songs));
-                states.put(gameId, next);
-                persist(gameId, next);
-                return payload(theme, next.themes().size(), picked);
-            }
             return null;
         }
     }
@@ -185,7 +167,8 @@ public class MusicRoundService {
                     // Viaggia nel payload come il titolo: la TV la mostra solo
                     // nel reveal, i telefoni non la ricevono mai (cleanValue).
                     .put("work", track.hasWork() ? track.work() : "")
-                    .put("workKind", track.hasWork() ? track.workKind() : ""));
+                    .put("workKind", track.hasWork() ? track.workKind() : "")
+                    .put("campaign", track.hasCampaign() ? track.campaign() : ""));
         }
 
         JSONArray themes = new JSONArray();
@@ -207,9 +190,11 @@ public class MusicRoundService {
         return payload.toString();
     }
 
-    /** La domanda della manche: nei film, nelle serie e nei cartoni si chiede l'opera. */
+    /** La domanda cambia quando la soluzione è un'opera o una campagna pubblicitaria. */
     static String questionFor(String theme) {
-        return SOUNDTRACK_THEME.equals(theme) ? SOUNDTRACK_QUESTION : "Indovina la canzone!";
+        if (SOUNDTRACK_THEME.equals(theme)) return SOUNDTRACK_QUESTION;
+        if (AD_THEME.equals(theme)) return AD_QUESTION;
+        return "Indovina la canzone!";
     }
 
     /**
@@ -234,12 +219,7 @@ public class MusicRoundService {
             }
         }
         List<LocalMediaBankService.TaggedTrack> picked = pickMix(fresh);
-        if (picked != null) {
-            return picked;
-        }
-        // Banca corta: si accetta il riuso, meglio un round misto che nessuno.
-        // Restano esclusi i brani del Karaoke: quelli non si ripetono mai.
-        return pickMix(new ArrayList<>(pool));
+        return picked;
     }
 
     /**
@@ -283,7 +263,8 @@ public class MusicRoundService {
                             // T-5: due brani della stessa opera non escono
                             // nello stesso round: si chiede «quale film»,
                             // non «quale delle due canzoni».
-                            || sameWork(chosen, candidate));
+                            || sameWork(chosen, candidate)
+                            || sameCampaign(chosen, candidate));
             if (!duplicate) {
                 picked.add(candidate);
             }
@@ -310,6 +291,15 @@ public class MusicRoundService {
         }
         return QuestionHistoryService.normalize(first.work())
                 .equals(QuestionHistoryService.normalize(second.work()));
+    }
+
+    private boolean sameCampaign(LocalMediaBankService.TaggedTrack first,
+            LocalMediaBankService.TaggedTrack second) {
+        if (!first.hasCampaign() || !second.hasCampaign()) {
+            return false;
+        }
+        return QuestionHistoryService.normalize(first.campaign())
+                .equals(QuestionHistoryService.normalize(second.campaign()));
     }
 
     private boolean sameArtist(LocalMediaBankService.TaggedTrack first,

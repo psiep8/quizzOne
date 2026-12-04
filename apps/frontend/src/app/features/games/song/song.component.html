@@ -128,11 +128,11 @@
   @if (displayData?.revealed && displayData?.songTitle) {
     <div class="song-reveal">
       <div class="reveal-card">
-        <div class="reveal-stamp">{{ displayData?.work ? workKindLabel(displayData?.workKind) : 'SOLUZIONE' }}</div>
-        @if (displayData?.work) {
+        <div class="reveal-stamp">{{ displayData?.work ? workKindLabel(displayData?.workKind) : displayData?.campaign ? 'CAMPAGNA' : 'SOLUZIONE' }}</div>
+        @if (displayData?.work || displayData?.campaign) {
           <!-- T-5: nel tema Colonne sonore la soluzione è l'opera, in grande;
-               canzone e artista restano sotto, più piccoli. -->
-          <h2 class="reveal-work">{{ displayData.work }}</h2>
+               nel tema Pubblicità è la campagna. Canzone e artista restano sotto. -->
+          <h2 class="reveal-work">{{ displayData.work || displayData.campaign }}</h2>
           <p class="reveal-title-small">{{ displayData.songTitle }}</p>
           <p class="reveal-artist">
             {{ displayData.artist }}@if (displayData.year) { · {{ displayData.year }} }

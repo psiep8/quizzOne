@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { auditMusicThemes } from '../audit-banche.mjs';
 
@@ -14,12 +15,17 @@ const THEMES = [
   'Latino & tormentoni',
   'Rap & trap',
   'Colonne sonore',
+  'Pubblicità',
   "Anni '70-'80",
   "Anni '90-2000",
   'Anni 2010-oggi',
 ];
 const ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
 const MIX = ['hit', 'hit', 'medium', 'medium', 'hard'];
+const MEDIA_FILES = JSON.parse(readFileSync(
+  new URL('../../apps/backend/src/main/resources/questions/music-themes.json', import.meta.url),
+  'utf8',
+)).tracks.map((track) => track.file);
 
 function eraFor(year) {
   if (year >= 2010) return 'Anni 2010-oggi';
@@ -34,7 +40,7 @@ function tracksFor(themeIndex, theme) {
   return MIX.map((difficulty, index) => {
     const ordinal = themeIndex * 5 + index;
     const track = {
-      file: `/media/music/brano-${ordinal}.m4a`,
+      file: MEDIA_FILES[ordinal] ?? `/media/music/brano-${ordinal}.m4a`,
       title: `Brano ${ordinal}`,
       artist: `Artista ${ordinal}`,
       year,
@@ -47,6 +53,9 @@ function tracksFor(themeIndex, theme) {
     if (theme === 'Colonne sonore') {
       track.work = `Opera ${ordinal}`;
       track.workKind = 'film';
+    }
+    if (theme === 'Pubblicità') {
+      track.campaign = `Campagna ${ordinal}`;
     }
     return track;
   });
@@ -65,8 +74,8 @@ test('la banca Musica completa passa senza problemi', () => {
   const report = auditMusicThemes(fullBank(), null);
   assert.deepEqual(report.problems, []);
   assert.deepEqual(report.missing, []);
-  assert.equal(report.total, 50);
-  assert.equal(report.artists, 50);
+  assert.equal(report.total, 55);
+  assert.equal(report.artists, 55);
 });
 
 test("un brano senza tema o senza decennio fa fallire l'audit", () => {
@@ -115,4 +124,38 @@ test('i brani anni 60 con era vuota per scelta non sono un errore', () => {
   const report = auditMusicThemes(bank, null);
   assert.deepEqual(report.problems, []);
   assert.deepEqual(report.missing, []);
+});
+
+test("una pubblicità senza soluzione di campagna fallisce l'audit", () => {
+  const bank = fullBank();
+  const track = bank.tracks.find((row) => row.theme === 'Pubblicità');
+  delete track.campaign;
+  const report = auditMusicThemes(bank, null);
+  assert.ok(report.missing.some((row) => row.field === 'campaign'));
+});
+
+test('una colonna sonora senza opera fallisce l’audit', () => {
+  const bank = fullBank();
+  const track = bank.tracks.find((row) => row.theme === 'Colonne sonore');
+  delete track.work;
+  const report = auditMusicThemes(bank, null);
+  assert.ok(report.missing.some((row) => row.field === 'work'));
+});
+
+test('un tema colonne sonore non regge un round se le opere hit coincidono', () => {
+  const bank = fullBank();
+  const soundtracks = bank.tracks.filter(
+    (row) => row.theme === 'Colonne sonore' && row.difficulty === 'hit',
+  );
+  soundtracks[1].work = soundtracks[0].work;
+  const report = auditMusicThemes(bank, null);
+  assert.ok(report.problems.some((row) => row.theme === 'Colonne sonore'));
+});
+
+test('un tema non regge un round se le risposte hit coincidono', () => {
+  const bank = fullBank();
+  const ads = bank.tracks.filter((row) => row.theme === 'Pubblicità' && row.difficulty === 'hit');
+  ads[1].campaign = ads[0].campaign;
+  const report = auditMusicThemes(bank, null);
+  assert.ok(report.problems.some((row) => row.theme === 'Pubblicità' && /soluzioni non ripetuti/.test(row.detail)));
 });
