@@ -114,6 +114,70 @@ export const BONUS_CASINO_FIVE_POINTS = [
   BONUS_CASINO_HIGH_LOW_POINTS,
   BONUS_CASINO_NUMBER_POINTS,
 ] as const;
+
+/**
+ * §4 / D-3 — il Casino dell'atto 5 ha sette manche: le quattro di
+ * configurazione (colore, dozzina, parità, alto/basso) più tre «numero secco».
+ * Il numero si sceglie una volta sola, prima delle tre girate, e paga 1000 una
+ * volta sola anche se esce più di una volta (BONUS_CASINO_NUMBER_POINTS).
+ */
+export const CASINO_MANCHES = 7;
+export const CASINO_NUMBER_MANCHES = 3;
+/** Punti delle quattro manche di configurazione, nell'ordine in cui si giocano. */
+export const CASINO_CONFIG_MANCHES_POINTS = [
+  BONUS_CASINO_COLOR_POINTS,
+  BONUS_CASINO_DOZEN_POINTS,
+  BONUS_CASINO_PARITY_POINTS,
+  BONUS_CASINO_HIGH_LOW_POINTS,
+] as const;
+
+/** Punti di una manche di configurazione (1-based); 0 alle manche del numero. */
+export function casinoManchePoints(manche: number, hit: boolean): number {
+  if (!hit || manche < 1 || manche > CASINO_CONFIG_MANCHES_POINTS.length) return 0;
+  return CASINO_CONFIG_MANCHES_POINTS[manche - 1];
+}
+
+/**
+ * Punteggio del Casino a sette manche: le quattro di configurazione più il
+ * numero beccato, che paga una volta sola. Massimo 1500 (100 + 200 + 100 +
+ * 100 + 1000), zero se non si azzecca nulla.
+ */
+export function casinoSevenManchesPoints(
+  configManches: readonly boolean[],
+  numberHit: boolean,
+): number {
+  let total = 0;
+  for (let index = 0; index < CASINO_CONFIG_MANCHES_POINTS.length; index += 1) {
+    if (configManches[index] === true) total += CASINO_CONFIG_MANCHES_POINTS[index];
+  }
+  if (numberHit) total += BONUS_CASINO_NUMBER_POINTS;
+  return total;
+}
+
+/**
+ * §4 / D-2 — Caccia al tesoro: **solo bonus, nessun malus**. Ogni tesoro
+ * raccolto vale 100 (posto scontato), 200 (un po' più impegnativo) o 500
+ * (molto raro); i punti sono cumulabili e mai negativi. In mappa ci sono due
+ * premi per partecipante, e i premi non raccolti alla scadenza si perdono.
+ */
+export const CACCIA_TREASURE_POINTS = { scontato: 100, impegnativo: 200, raro: 500 } as const;
+export type CacciaTreasure = keyof typeof CACCIA_TREASURE_POINTS;
+export const CACCIA_PRIZES_PER_PLAYER = 2;
+
+/** Valore di un tesoro raccolto; un tipo sconosciuto vale 0, mai meno. */
+export function cacciaTreasurePoints(kind: CacciaTreasure): number {
+  return CACCIA_TREASURE_POINTS[kind] ?? 0;
+}
+
+/** Punti di squadra: la somma dei tesori raccolti, senza malus. */
+export function cacciaTeamPoints(collected: readonly CacciaTreasure[]): number {
+  return collected.reduce((total, kind) => total + cacciaTreasurePoints(kind), 0);
+}
+
+/** Quanti premi disegnare sulla mappa: due per partecipante. */
+export function cacciaPrizesFor(players: number): number {
+  return Math.max(0, Math.floor(players)) * CACCIA_PRIZES_PER_PLAYER;
+}
 export const BONUS_KARAOKE_MANCHE_POINTS = [100, 150, 200, 250, 300] as const;
 export const BONUS_KARAOKE_SECONDS = 30;
 export const BONUS_KARAOKE_BUZZ_SECONDS = 30;
@@ -244,6 +308,18 @@ export const BONUS_SCORING: Record<string, ScoringRule> = {
     wrong: '0',
     missed: '0',
     note: `Un numero da 0 a 36 scelto una volta in ${BONUS_CHOICE_SECONDS} secondi e tenuto per tutte e tre le girate. Chi ha scelto il numero che esce prende ${BONUS_CASINO_NUMBER_POINTS} punti una volta sola: se esce di nuovo in una girata successiva non paga il doppio.`,
+  },
+  BONUS_CASINO: {
+    correct: `+${BONUS_CASINO_COLOR_POINTS} colore, +${BONUS_CASINO_DOZEN_POINTS} dozzina, +${BONUS_CASINO_PARITY_POINTS} parità, +${BONUS_CASINO_HIGH_LOW_POINTS} alto/basso, +${BONUS_CASINO_NUMBER_POINTS} numero (massimo +${casinoSevenManchesPoints([true, true, true, true], true)})`,
+    wrong: '0',
+    missed: '0: chi non sceglie resta a zero',
+    note: `D-3: sette manche, le quattro di configurazione più tre «numero secco». Il numero da 0 a 36 si sceglie una volta in ${BONUS_CHOICE_SECONDS} secondi, prima delle tre girate, e paga ${BONUS_CASINO_NUMBER_POINTS} una volta sola. Massimo +${casinoSevenManchesPoints([true, true, true, true], true)}.`,
+  },
+  BONUS_CACCIA: {
+    correct: `+${CACCIA_TREASURE_POINTS.scontato} / +${CACCIA_TREASURE_POINTS.impegnativo} / +${CACCIA_TREASURE_POINTS.raro} per tesoro raccolto`,
+    wrong: '0: la Caccia non toglie punti',
+    missed: '0: il tesoro non raccolto si perde, non si paga',
+    note: `D-2: solo bonus, nessun malus. I punti sono cumulabili e mai negativi; in mappa ci sono ${CACCIA_PRIZES_PER_PLAYER} premi per partecipante e i premi non raccolti alla scadenza si perdono.`,
   },
 };
 

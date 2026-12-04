@@ -68,3 +68,40 @@ non sono versionati, e i controlli sui file restano «salta con avviso» in CI.
 | `node --test scripts/checks/musica-temi.test.mjs` | **5/5** |
 | `node scripts/checks/docs.mjs` | **ok** (38 documenti vivi) |
 | `node scripts/checks/musica-temi.mjs` | ok: 277 brani, 10 temi, 3 serate simulate verdi |
+
+## Aggiornamento serale — 4 dicembre 2026
+
+**Verifica sulle fonti dei 41 brani nuovi (27 opere + 14 difficili).**
+Confermati: Bamboléo 1987 (singolo 12 luglio 1987; Wikipedia/Nonesuch),
+California 2002 (Phantom Planet, sigla di The O.C.; Wikipedia), Blue Bird
+2008 (Ikimonogakari, terza sigla di Naruto Shippuden; Wikipedia),
+The Simpsons Theme 1989 (Danny Elfman; Wikipedia), Succession (Main Title
+Theme) 2018 (Nicholas Britell; Wikipedia), Mission: Impossible 1966 (Lalo
+Schifrin, serie 1966-1973; Wikipedia), The Pink Panther Theme 1963 (Henry
+Mancini; Wikipedia), Danza Kuduro 2010 (Don Omar e Lucenzo; Wikipedia).
+Corretti due anni sbagliati: **Toxic 2003 → 2004** (singolo 12 gennaio
+2004) e **La Camisa Negra 2004 → 2005** (singolo 24 gennaio 2005). Le altre
+associazioni sono quelle note (opera, tipo, anno) e non sono state smentite:
+restano, ma non le ho trovate tutte su una fonte nella stessa ricerca.
+
+**Nessun brano senza audio.** `npm run check:musica-audio` elenca i brani
+senza file; con `--require` fallisce. In questo clone i file `.m4a` non ci
+sono (277 su 277 in avviso): è il comportamento voluto, la modalità della
+serata è `--require`. Test: `musica-audio.test.mjs` (4).
+
+**§4 — ripresa del flusso, funzioni pure prima della UI.**
+`scoring-rules.ts`: `CASINO_MANCHES = 7`, `CASINO_NUMBER_MANCHES = 3`,
+`casinoManchePoints`, `casinoSevenManchesPoints` (massimo 1500; il numero
+paga 1000 una volta sola) e `BONUS_CASINO` in `BONUS_SCORING`. Per la
+Caccia (D-2): `CACCIA_TREASURE_POINTS` 100/200/500, `cacciaTeamPoints`
+(solo somma, mai negativa), `cacciaPrizesFor` = 2 × partecipanti,
+`BONUS_CACCIA`. Tabella in `docs/PUNTEGGI-MASSIMI-MINIMI.md`. Test:
+`scoring-bonus-flusso.spec.ts` (8).
+
+**Ancora aperto: la Caccia all'atto 3 non è in scaletta.** Manca
+`BonusType.CACCIA`, il suo slot in `BONUS_AFTER_ACT`, il ciclo di vita
+(ingresso, avvio, durata, stop, pausa/ripresa, refresh e riconnessione), i
+punti nel registro, e il Casino unico con 7 manche da collegare a TV,
+telefoni, backend e demo. Senza il codice dei consumatori (TV, telefono,
+sim, E2E) cambiare `BONUS_AFTER_ACT` romperebbe build e serata: le regole
+pure sono il primo pezzo, non l'ultimo.
