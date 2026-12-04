@@ -4,6 +4,7 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { CACCIA_BASE, loadCacciaIndex, type CacciaIndexMap } from '../prova/caccia-map';
 import { CacciaApiService } from '../../../core/services/caccia-api.service';
 import { ReliabilityService } from '../../../core/services/reliability.service';
+import { CacciaRegiaService } from '../../../core/services/caccia-regia.service';
 
 const THEMES = [
   'editorial-acid', 'desert-heritage', 'arctic-noir', 'deep-ocean',
@@ -32,7 +33,7 @@ const THEMES = [
       <div class="campi">
         <label class="campo">
           <span>MAPPA</span>
-          <select [value]="mappa()" (change)="mappa.set(valore($event))">
+          <select [value]="mappa()" (change)="scegliMappa(valore($event))">
             @for (map of mappe(); track map.id) { <option [value]="map.id">{{ map.name }}</option> }
             @empty { <option value="">NESSUNA MAPPA</option> }
           </select>
@@ -129,9 +130,13 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   readonly tesoriAuto = computed(() => Math.max(3, Math.ceil(this.squadre().length * 1.5)));
   private readonly api = inject(CacciaApiService);
   private readonly reliability = inject(ReliabilityService);
+  /** La mappa scelta qui è quella che la TV usa nel bonus. */
+  private readonly regia = inject(CacciaRegiaService);
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
+    // La scelta della regia sopravvive al refresh del pannello.
+    this.mappa.set(this.regia.mapSlug());
     void this.caricaMappe();
     void this.aggiornaSquadre();
     this.timer = setInterval(() => void this.aggiornaSquadre(), 4000);
@@ -145,10 +150,16 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
     try {
       const index = await loadCacciaIndex(CACCIA_BASE);
       this.mappe.set(index.maps);
-      if (!this.mappa() && index.maps[0]) this.mappa.set(index.maps[0].id);
+      if (!this.mappa() && index.maps[0]) this.scegliMappa(index.maps[0].id);
     } catch (error) {
       this.errore.set(`Mappe non caricate: ${messaggio(error)}. Rigenera gli asset.`);
     }
+  }
+
+  /** La mappa scelta resta quella della TV anche dopo un refresh. */
+  scegliMappa(slug: string): void {
+    this.mappa.set(slug);
+    this.regia.choose(slug);
   }
 
   async aggiornaSquadre(): Promise<void> {

@@ -36,6 +36,8 @@ import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/butto
 import { AppTheme, ThemeService } from '../../core/services/theme.service';
 import { ReliabilityService } from '../../core/services/reliability.service';
 import { CacciaApiService } from '../../core/services/caccia-api.service';
+import { CacciaRegiaService } from '../../core/services/caccia-regia.service';
+import { CACCIA_BASE, loadCacciaIndex } from '../caccia/prova/caccia-map';
 import { CACCIA_TEMA_DEFAULT } from '../caccia/personaggi/caccia-personaggi';
 import { DiagnosticLog, stuckTickLoops } from '../../core/services/diagnostic-log';
 import { slotTickSchedule } from './slot-roll';
@@ -105,7 +107,6 @@ const BONUS_STATE_ACTIONS: Record<BonusType, WsAction> = {
 
 /** D-1: la Caccia gioca cinque minuti sulla mappa della serata. */
 const CACCIA_GAME_SECONDS = 300;
-const CACCIA_DEFAULT_MAP = 'palata';
 import { CasinoBonus } from '../bonus/casino/casino-bonus.component';
 import { KaraokeService, type KaraokeStatus } from '../bonus/karaoke/karaoke.service';
 import { KaraokeBonus } from '../bonus/karaoke/karaoke-bonus.component';
@@ -207,6 +208,7 @@ export class GameComponent implements OnInit, OnDestroy {
   private leaderboardService = inject(LeaderboardService);
   private karaokeService = inject(KaraokeService);
   private cacciaApi = inject(CacciaApiService);
+  private cacciaRegia = inject(CacciaRegiaService);
   private buttonTests = inject(ButtonTestService);
   public audioService = inject(AudioService);
   public theme = inject(ThemeService);
@@ -2861,6 +2863,14 @@ export class GameComponent implements OnInit, OnDestroy {
       console.warn('[BONUS] Karaoke saltato: testi incompleti', karaoke);
       return false;
     }
+    // Anche la Caccia senza tavoli si salta in automatico, senza round perso.
+    if (bonus === 'CACCIA' && !this.bonusPlayers().length) {
+      this.markBonusAct('CACCIA', 'CLOSED');
+      this.rememberClosedBonus(this.currentGameId(), act);
+      this.lastBonusAction.set('CACCIA saltata: nessun tavolo collegato');
+      console.warn('[BONUS] Caccia saltata: nessun tavolo collegato');
+      return false;
+    }
     if (this.closedBonusActsOf(this.currentGameId()).has(act)) return false;
     // Un bonus già segnato sul server (avviato in questa schermata o prima di
     // un refresh) non riparte da capo: la ripresa la gestisce `offerBonusRecovery`.
@@ -3316,6 +3326,19 @@ export class GameComponent implements OnInit, OnDestroy {
     this.cacciaStopped = false;
     const gameId = this.currentGameId();
     if (!gameId) return;
+    // Senza tavoli la mappa non ha squadre: il bonus si salta come il Karaoke
+    // senza testi, invece di andare in scena con zero omini.
+    const teams = this.bonusPlayers();
+    if (!teams.length) {
+      this.skipCacciaBonus('CACCIA saltata: nessun tavolo collegato');
+      return;
+    }
+    // La mappa è quella scelta in regia, non uno slug fisso nel codice.
+    const mapSlug = await this.cacciaMapSlug();
+    if (!mapSlug) {
+      this.skipCacciaBonus('CACCIA saltata: nessuna mappa generata');
+      return;
+    }
     try {
       const state: any = await firstValueFrom(this.cacciaApi.state(gameId));
       if (state?.phase && state.phase !== 'FINE'
@@ -3326,12 +3349,12 @@ export class GameComponent implements OnInit, OnDestroy {
       // Nessuna caccia avviata per questa partita: si parte adesso.
     }
     this.cacciaApi.start(gameId, {
-      mapSlug: CACCIA_DEFAULT_MAP,
+      mapSlug,
       theme: CACCIA_TEMA_DEFAULT,
       durationSeconds: CACCIA_GAME_SECONDS,
       assignPoints: true,
       capPoints: 0,
-      players: this.bonusPlayers(),
+      players: teams,
     }).subscribe({
       next: () => {
         // I tavoli sono già registrati: l'intro è breve e la mappa parte.
@@ -3342,6 +3365,32 @@ export class GameComponent implements OnInit, OnDestroy {
         this.finishBonus();
       },
     });
+  }
+
+  /**
+   * La mappa della regia; se non ne ha scelta una si usa la prima generata,
+   * mai uno slug fissato nel codice. Senza mappe disponibili il bonus si salta.
+   */
+  private async cacciaMapSlug(): Promise<string> {
+    const chosen = this.cacciaRegia.mapSlug();
+    if (chosen) return chosen;
+    try {
+      const index = await loadCacciaIndex(CACCIA_BASE);
+      return index.maps[0]?.id ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  /** Come il Karaoke senza testi: la serata riparte senza mettere il bonus. */
+  private skipCacciaBonus(reason: string): void {
+    const act = this.roundManager.bonusActIndex();
+    this.markBonusAct('CACCIA', 'CLOSED');
+    if (act >= 0) this.rememberClosedBonus(this.currentGameId(), act);
+    this.lastBonusAction.set(reason);
+    this.cacciaStopped = true;
+    console.warn('[BONUS]', reason);
+    this.finishBonus();
   }
 
   /** Punti della mappa: entrano in classifica una volta sola, alla chiusura. */

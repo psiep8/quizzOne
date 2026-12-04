@@ -28,6 +28,7 @@ import { FakeButtonTestService } from '../../shared/testing/fake-button-test.ser
 import { FakeKaraokeService } from '../../shared/testing/fake-karaoke.service';
 import { KaraokeService } from '../bonus/karaoke/karaoke.service';
 import { CacciaApiService } from '../../core/services/caccia-api.service';
+import { CacciaRegiaService } from '../../core/services/caccia-regia.service';
 import { GamePhase } from '../../shared/enums/game-phase';
 import { WsAction } from '../../shared/enums/ws-action';
 import { bonusEntranceFor } from '../../shared/bonus-entrances';
@@ -3157,6 +3158,7 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     const component = create();
     const api = TestBed.inject(CacciaApiService);
     vi.spyOn(api, 'state').mockReturnValue(throwError(() => new Error('non avviata')) as any);
+    TestBed.inject(CacciaRegiaService).choose('palata');
     vi.spyOn(component, 'bonusPlayers').mockReturnValue(['Anna', 'Bruno']);
     const start = vi.spyOn(api, 'start').mockReturnValue(of({ phase: 'LOBBY' }) as any);
     const begin = vi.spyOn(api, 'begin').mockReturnValue(of({ phase: 'INTRO' }) as any);
@@ -3205,6 +3207,7 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     const api = TestBed.inject(CacciaApiService);
     vi.spyOn(api, 'state').mockReturnValue(of({ gameId: 5, phase: 'PLAY', players: [{ name: 'Anna' }] }) as any);
     vi.spyOn(component, 'bonusPlayers').mockReturnValue(['Anna']);
+    TestBed.inject(CacciaRegiaService).choose('palata');
     await (component as any).startCacciaBonus();
     const stop = vi.spyOn(api, 'stop').mockReturnValue(of({ phase: 'FINE' }) as any);
 
@@ -3216,5 +3219,54 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     vi.spyOn(component as any, 'finishBonus').mockImplementation(() => undefined);
     component.onCacciaFinished();
     expect(stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('usa la mappa scelta in regia, non uno slug fisso', async () => {
+    const component = create();
+    const api = TestBed.inject(CacciaApiService);
+    TestBed.inject(CacciaRegiaService).choose('mercato');
+    vi.spyOn(api, 'state').mockReturnValue(throwError(() => new Error('non avviata')) as any);
+    vi.spyOn(component, 'bonusPlayers').mockReturnValue(['Anna', 'Bruno']);
+    const start = vi.spyOn(api, 'start').mockReturnValue(of({ phase: 'LOBBY' }) as any);
+    vi.spyOn(api, 'begin').mockReturnValue(of({ phase: 'INTRO' }) as any);
+
+    await (component as any).startCacciaBonus();
+
+    expect(start).toHaveBeenCalledWith(5, expect.objectContaining({
+      mapSlug: 'mercato',
+      players: ['Anna', 'Bruno'],
+    }));
+  });
+
+  it('non mette in scena una caccia con zero tavoli', async () => {
+    localStorage.clear();
+    const component = create();
+    const api = TestBed.inject(CacciaApiService);
+    vi.spyOn(api, 'state').mockReturnValue(throwError(() => new Error('non avviata')) as any);
+    vi.spyOn(component, 'bonusPlayers').mockReturnValue([]);
+    const start = vi.spyOn(api, 'start');
+    const finish = vi.spyOn(component as any, 'finishBonus').mockImplementation(() => undefined);
+
+    await (component as any).startCacciaBonus();
+
+    expect(start).not.toHaveBeenCalled();
+    // La serata riparte: il bonus si chiude come il Karaoke senza testi.
+    expect(finish).toHaveBeenCalledTimes(1);
+    expect(component.lastBonusAction()).toContain('nessun tavolo');
+  });
+
+  it('nel flusso salta la caccia senza tavoli senza perdere il round', () => {
+    const component = create();
+    const rounds = TestBed.inject(RoundManagerService);
+    vi.spyOn(rounds, 'bonusAfterRound').mockReturnValue('CACCIA');
+    vi.spyOn(rounds, 'bonusActIndex').mockReturnValue(0);
+    vi.spyOn(component, 'bonusPlayers').mockReturnValue([]);
+    const finish = vi.spyOn(component as any, 'finishBonus').mockImplementation(() => undefined);
+
+    expect((component as any).startScheduledBonus()).toBe(false);
+
+    expect(finish).not.toHaveBeenCalled();
+    expect((component as any).closedBonusActsOf(5).has(0)).toBe(true);
+    expect(component.lastBonusAction()).toContain('nessun tavolo');
   });
 });
