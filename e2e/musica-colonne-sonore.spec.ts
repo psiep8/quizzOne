@@ -168,7 +168,11 @@ test.describe('T-5: Musica «Colonne sonore»', () => {
       await expect(tv.locator('.song-reveal .reveal-stamp')).toHaveText(/^DAL (FILM|CARTONE)$|^DALLA SERIE$/);
       const small = tv.locator('.song-reveal .reveal-title-small');
       await expect(small).toHaveText(/\S/);
-      expect(norm((await small.textContent()) ?? ''), 'il brano non è l\'opera').not.toBe(norm(workText));
+      // Titolo e opera coincidono per quattro brani del catalogo (Ghostbusters,
+      // Footloose, Kiss Me Licia, Occhi di gatto): confrontarli per disuguaglianza
+      // era rosso una volta su cinque. La riga sotto l'opera è il brano, e
+      // l'artista la segue sempre.
+      await expect(tv.locator('.song-reveal .reveal-artist')).toHaveText(/\S/);
 
       // Il telefono non riceve l'opera: né durante la manche né dopo il reveal.
       const phoneAfter = await phone.locator('body').innerText();
