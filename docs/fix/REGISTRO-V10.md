@@ -109,13 +109,27 @@ tutti i consumatori: ingressi (`bonus-entrances.ts`, con tre ingressi
 Caccia), audio (`BONUS_ENTRANCE_TYPES`), schermata d'ingresso, manuale,
 demo, pannello admin, banco di prova (`/bonus-preview`), TV e il Casino
 `SEVEN` (quattro puntate, poi numero scelto una volta e tre girate).
-La Caccia in TV ha il suo stage: un minuto di regole, cinque di mappa,
-`CACCIA_NAV PLAY` ai telefoni e tabellone letto da `cacciaPublic$`; la
-mappa resta la sua schermata. Test: `schedule-bonus.spec.ts` (8, con
+La Caccia in TV è **la mappa vera**, dentro lo stage del bonus:
+`app-caccia-tv` con `gameIdOverride` e `embedded`, avviata sul server con i
+tavoli della serata (mappa `palata`, 300 secondi, punti attivi), pausa e
+ripresa che passano da `caccia/pause` e `caccia/resume`, e chiusura del
+bonus alla FINE del server con i punti di tutte le squadre. Nel bonus la
+TV non riscrive la classifica generale (il tabellone Caccia la
+sostituirebbe con i soli tavoli della mappa): i punti si sommano una volta
+sola alla chiusura. Dopo un refresh la caccia in corso viene ripresa, non
+riavviata. Test: `caccia-tv.component.spec.ts` (12, con FINE, pausa e
+nessuna scrittura del tabellone) e `game.component.spec.ts` (167, con
+avvio, ripresa, punti e STOP). Test: `schedule-bonus.spec.ts` (8, con
 slot e adiacenza), `casino-bonus.component.spec.ts` (12, con sette
 manche e prima puntata sul colore), `bonus-preview.component.spec.ts`
 (9), `timings-consistency.spec.ts` (3), `round-manager.service.spec.ts`
-(17). `ng test` 1129 pass, `test:sim` 78/78, `check:docs` ok.
+(17). `ng test` 1139 pass, `test:sim` 78/78, `check:docs` ok.
+
+**M-7 — ripresa del Casino durante le girate del numero.** `applyResume`
+non riapre più il voto alla sesta e alla settima manche: se la manche è
+del numero e la scelta è già stata fatta, la TV rigira e basta. Se il
+numero era già uscito, la ripresa rigira verso lo stesso numero e non
+paga due volte. Test: `casino-bonus.component.spec.ts` (14).
 
 **Fonti dei brani nuovi — secondo giro.** Confermati con fonte: He's a
 Pirate 2003 (AllMusic, 22 luglio 2003), Married Life 2009 (sito di

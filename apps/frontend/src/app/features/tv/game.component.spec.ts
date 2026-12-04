@@ -27,6 +27,7 @@ import { ButtonTestService } from '../../core/services/button-test.service';
 import { FakeButtonTestService } from '../../shared/testing/fake-button-test.service';
 import { FakeKaraokeService } from '../../shared/testing/fake-karaoke.service';
 import { KaraokeService } from '../bonus/karaoke/karaoke.service';
+import { CacciaApiService } from '../../core/services/caccia-api.service';
 import { GamePhase } from '../../shared/enums/game-phase';
 import { WsAction } from '../../shared/enums/ws-action';
 import { bonusEntranceFor } from '../../shared/bonus-entrances';
@@ -3123,5 +3124,97 @@ describe('GameComponent', () => {
         vi.useRealTimers();
       }
     });
+  });
+});
+
+describe('GameComponent — la Caccia dentro il bonus', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [GameComponent],
+      providers: [
+        provideNoopAnimations(),
+        { provide: WebSocketService, useClass: FakeWebSocketService },
+        { provide: ReliabilityService, useClass: FakeReliabilityService as any },
+        { provide: GameService, useClass: FakeGameService },
+        { provide: AiGeneratorService, useClass: FakeAiGeneratorService },
+        { provide: AudioService, useClass: FakeAudioService },
+        { provide: ButtonTestService, useClass: FakeButtonTestService },
+        { provide: KaraokeService, useClass: FakeKaraokeService },
+      ],
+    }).compileComponents();
+  });
+
+  /** Senza detectChanges non parte il boot della lobby: qui serve solo il flusso. */
+  function create(): GameComponent {
+    const component = TestBed.createComponent(GameComponent).componentInstance;
+    component.currentGameId.set(5);
+    return component;
+  }
+
+  it('avvia la caccia della serata con la mappa e i cinque minuti', async () => {
+    const component = create();
+    const api = TestBed.inject(CacciaApiService);
+    vi.spyOn(api, 'state').mockReturnValue(throwError(() => new Error('non avviata')) as any);
+    vi.spyOn(component, 'bonusPlayers').mockReturnValue(['Anna', 'Bruno']);
+    const start = vi.spyOn(api, 'start').mockReturnValue(of({ phase: 'LOBBY' }) as any);
+    const begin = vi.spyOn(api, 'begin').mockReturnValue(of({ phase: 'INTRO' }) as any);
+
+    await (component as any).startCacciaBonus();
+
+    expect(start).toHaveBeenCalledWith(5, expect.objectContaining({
+      mapSlug: 'palata',
+      durationSeconds: 300,
+      assignPoints: true,
+      players: ['Anna', 'Bruno'],
+    }));
+    expect(begin).toHaveBeenCalledWith(5);
+  });
+
+  it('dopo un refresh riattacca la caccia in corso senza riavviarla', async () => {
+    const component = create();
+    const api = TestBed.inject(CacciaApiService);
+    vi.spyOn(api, 'state').mockReturnValue(of({
+      gameId: 5, phase: 'PLAY', players: [{ name: 'Anna' }],
+    }) as any);
+    const start = vi.spyOn(api, 'start');
+
+    await (component as any).startCacciaBonus();
+
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('i punti della mappa entrano in classifica e la FINE chiude il bonus', () => {
+    const component = create();
+    const finish = vi.spyOn(component as any, 'finishBonus').mockImplementation(() => undefined);
+
+    component.onCacciaPoints([
+      { playerName: 'Anna', score: 300 },
+      { playerName: 'Bruno', score: 0 },
+    ]);
+    expect((component as any).bonusScoresMap.get('Anna')).toBe(300);
+    expect((component as any).bonusScoresMap.get('Bruno')).toBe(0);
+
+    component.onCacciaFinished();
+    expect(finish).toHaveBeenCalledTimes(1);
+  });
+
+  it('lo STOP della regia ferma la caccia, e una caccia già finita non si ferma due volte', async () => {
+    const component = create();
+    const api = TestBed.inject(CacciaApiService);
+    vi.spyOn(api, 'state').mockReturnValue(of({ gameId: 5, phase: 'PLAY', players: [{ name: 'Anna' }] }) as any);
+    vi.spyOn(component, 'bonusPlayers').mockReturnValue(['Anna']);
+    await (component as any).startCacciaBonus();
+    const stop = vi.spyOn(api, 'stop').mockReturnValue(of({ phase: 'FINE' }) as any);
+
+    (component as any).stopCacciaBonus();
+    (component as any).stopCacciaBonus();
+    expect(stop).toHaveBeenCalledTimes(1);
+
+    (component as any).cacciaStopped = true;
+    vi.spyOn(component as any, 'finishBonus').mockImplementation(() => undefined);
+    component.onCacciaFinished();
+    expect(stop).toHaveBeenCalledTimes(1);
   });
 });

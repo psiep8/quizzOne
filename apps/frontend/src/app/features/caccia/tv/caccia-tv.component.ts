@@ -4,8 +4,11 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  EventEmitter,
+  Input,
   OnDestroy,
   OnInit,
+  Output,
   computed,
   effect,
   inject,
@@ -49,7 +52,7 @@ interface CronacaRow {
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="caccia-tv">
+    <main class="caccia-tv" [class.embedded]="embedded">
       <header class="testata">
         <div>
           <p class="occhiello">CACCIA AL TESORO · REGIA</p>
@@ -119,6 +122,8 @@ interface CronacaRow {
   styles: [`
     :host { display: block; min-height: 100vh; background: var(--bg-0); color: var(--paper); }
     .caccia-tv { min-height: 100vh; display: flex; flex-direction: column; padding: 18px; gap: 14px; }
+    /* Dentro il bonus la mappa occupa la scena della TV, senza margini esterni. */
+    .caccia-tv.embedded { min-height: 100vh; height: 100vh; padding: 10px; gap: 8px; overflow: hidden; }
     .testata { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .occhiello { margin: 0 0 4px; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .22em; color: var(--mustard); }
     h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: .92; text-transform: uppercase; }
@@ -166,6 +171,31 @@ interface CronacaRow {
   `],
 })
 export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
+  /** Partita decisa dal chiamante: dentro il bonus è quella della serata. */
+  @Input() gameIdOverride: number | null = null;
+  /**
+   * Modalità bonus: la TV della serata ha già la sessione di regia, quindi
+   * niente secondo abbinamento, niente scrittura della classifica generale
+   * (sovrascriverebbe i punti dei round) e chiusura segnalata al bonus.
+   */
+  @Input() embedded = false;
+  /** Pausa globale della TV: ferma e riprende la caccia sul server. */
+  @Input() set paused(value: boolean) {
+    if (!this.embedded || value === this.pausaVista) return;
+    this.pausaVista = value;
+    this.pausaCaccia(value);
+  }
+  get paused(): boolean {
+    return this.pausaVista;
+  }
+  /** La caccia è finita: la TV chiude il bonus. */
+  @Output() finished = new EventEmitter<void>();
+  /** Punti per squadra alla fine: il bonus li mette in classifica una volta. */
+  @Output() points = new EventEmitter<Array<{ playerName: string; score: number }>>();
+
+  private pausaVista = false;
+  private chiusuraEmessa = false;
+
   readonly mappa = signal<CacciaMap | null>(null);
   readonly fase = signal<'LOBBY' | 'INTRO' | 'PLAY' | 'PAUSA' | 'FINE'>('LOBBY');
   readonly secondi = signal(0);
@@ -226,7 +256,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     const params = new URLSearchParams(window.location.search);
-    this.gameId = Number(params.get('game')) || Number(localStorage.getItem('activeGameId')) || 1;
+    this.gameId = Number(this.gameIdOverride)
+      || Number(params.get('game'))
+      || Number(localStorage.getItem('activeGameId'))
+      || 1;
     this.ws.connectedAt$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => void this.ricarica());
     this.ws.cacciaPublic$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       this.audio.handle(event);
@@ -282,11 +315,13 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       this.totale.set((state.found as CacciaFound[]).length + (Number(state.remaining) || 0));
       this.tema.set(temaPersonaggio(state.theme));
       this.caricaMappa(state.map?.slug);
+      this.segnalaFine(state.phase);
       return;
     }
     switch (state.kind) {
       case 'PHASE':
         this.fase.set(state.phase);
+        this.segnalaFine(state.phase);
         if (state.phase === 'LOBBY' || state.phase === 'FINE') this.secondi.set(0);
         this.racconta({
           LOBBY: 'Lobby riaperta',
@@ -310,10 +345,42 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Dentro il bonus la fine la decide il server: si emettono una volta sola i
+   * punti di tutte le squadre e si chiude lo stage. Fuori dal bonus la schermata
+   * resta sulla classifica finale.
+   */
+  private segnalaFine(fase: string): void {
+    if (!this.embedded || this.chiusuraEmessa || fase !== 'FINE') return;
+    this.chiusuraEmessa = true;
+    this.points.emit(this.classifica().map((row) => ({
+      playerName: row.name,
+      score: Number(row.points) || 0,
+    })));
+    this.finished.emit();
+  }
+
+  /** Pausa e ripresa sono fasi del server: la TV non le simula. */
+  private pausaCaccia(value: boolean): void {
+    const gameId = this.gameId;
+    if (!gameId) return;
+    const fase = this.fase();
+    if (value) {
+      if (fase !== 'PLAY' && fase !== 'INTRO') return;
+      this.api.pause(gameId).subscribe({ next: () => undefined, error: () => undefined });
+      return;
+    }
+    if (fase === 'PAUSA') {
+      this.api.resume(gameId).subscribe({ next: () => undefined, error: () => undefined });
+    }
+  }
+
   private async avvia(): Promise<void> {
     try {
+      // Nel bonus la sessione è quella della TV che ospita lo stage: se
+      // l'abbinamento non c'è, la mappa arriva lo stesso dallo stato REST.
       const paired = await this.reliability.start(this.gameId, 'TV', '');
-      if (!paired) {
+      if (!paired && !this.embedded) {
         this.errore.set('Regia non abbinata: apri la TV e inserisci il codice.');
         return;
       }
@@ -330,6 +397,8 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
         this.api.state(this.gameId).subscribe({ next: (value) => resolve(value as CacciaPublicState), error: reject });
       });
       this.applica(state);
+      // Ripresa a sala ferma: la pausa globale vale anche per la mappa.
+      if (this.embedded && this.pausaVista) this.pausaCaccia(true);
     } catch (error) {
       // Il gioco potrebbe non essere ancora avviato: resta la lobby.
       this.errore.set(`Stato non disponibile: ${messaggio(error)}`);
@@ -349,6 +418,9 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Classifica lato server anche per i tesori visti solo nello snapshot. */
   private salvaTesoriDelloSnapshot(found: CacciaFound[]): void {
+    // Nel bonus la classifica generale è della serata: il salvataggio del
+    // tabellone Caccia la sostituirebbe con i soli tavoli della mappa.
+    if (this.embedded) return;
     for (const tesoro of found) {
       const id = Number(tesoro.id);
       if (!Number.isFinite(id) || this.scoreSalvati.has(id)) continue;
@@ -389,6 +461,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
    * cui ripeterlo non somma due volte.</p>
    */
   private salvaClassifica(id: number, tentativo = 0): void {
+    if (this.embedded) return;
     this.api.saveScoreboard(this.gameId).subscribe({
       next: () => undefined,
       error: () => {

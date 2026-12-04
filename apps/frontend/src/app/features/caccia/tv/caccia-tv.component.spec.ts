@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import { CacciaTvComponent } from './caccia-tv.component';
@@ -293,5 +293,126 @@ describe('CacciaTvComponent — stato pubblico', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('CacciaTvComponent — mappa dentro il bonus', () => {
+  let api: {
+    state: ReturnType<typeof vi.fn>;
+    pause: ReturnType<typeof vi.fn>;
+    resume: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+    saveScoreboard: ReturnType<typeof vi.fn>;
+  };
+
+  beforeEach(() => {
+    const ok = () => ({ subscribe: () => undefined });
+    api = {
+      state: vi.fn(() => ({ subscribe: () => undefined })),
+      pause: vi.fn(ok),
+      resume: vi.fn(ok),
+      stop: vi.fn(ok),
+      saveScoreboard: vi.fn(ok),
+    };
+    TestBed.configureTestingModule({
+      imports: [CacciaTvComponent],
+      providers: [
+        { provide: CacciaApiService, useValue: api },
+        { provide: CacciaAudioCues, useValue: { handle: vi.fn() } },
+        { provide: ReliabilityService, useValue: { start: async () => true } },
+        {
+          provide: WebSocketService,
+          useValue: {
+            connectedAt$: EMPTY,
+            cacciaPublic$: new Subject(),
+            subscribeToCaccia: vi.fn(),
+          },
+        },
+      ],
+    });
+  });
+
+  function mount() {
+    const fixture = TestBed.createComponent(CacciaTvComponent);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameIdOverride', 7);
+    fixture.componentRef.setInput('embedded', true);
+    const finished = vi.fn();
+    const points = vi.fn();
+    component.finished.subscribe(finished);
+    component.points.subscribe(points);
+    fixture.detectChanges();
+    return { fixture, component, finished, points };
+  }
+
+  const snapshot = (overrides: Record<string, unknown> = {}) => ({
+    gameId: 7,
+    phase: 'PLAY',
+    secondsLeft: 120,
+    theme: 'neon-cyberpunk',
+    map: {},
+    players: [
+      { name: 'Anna', character: 'donna', x: 20, y: 20, direction: 'su', points: 300, treasures: 2, joined: true },
+      { name: 'Bruno', character: 'uomo', x: 10, y: 10, direction: 'giu', points: 100, treasures: 1, joined: true },
+    ],
+    found: [],
+    remaining: 3,
+    ...overrides,
+  });
+
+  it('alla FINE chiude il bonus con i punti della mappa, una volta sola', () => {
+    const { component, finished, points } = mount();
+
+    component.applica(snapshot());
+    component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
+
+    expect(points).toHaveBeenCalledTimes(1);
+    expect(points).toHaveBeenCalledWith([
+      { playerName: 'Anna', score: 300 },
+      { playerName: 'Bruno', score: 100 },
+    ]);
+    expect(finished).toHaveBeenCalledTimes(1);
+
+    // Un secondo evento di FINE non chiude due volte.
+    component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
+    expect(finished).toHaveBeenCalledTimes(1);
+  });
+
+  it('nel bonus non riscrive la classifica generale', () => {
+    const { component, fixture } = mount();
+
+    component.applica(snapshot({
+      found: [{ id: 1, name: 'Anna', x: 20, y: 20, value: 100, foundAt: 1 }],
+    }));
+
+    expect(api.saveScoreboard).not.toHaveBeenCalled();
+    fixture.destroy();
+  });
+
+  it('la pausa del bonus ferma e riprende la caccia sul server', () => {
+    const { component, fixture } = mount();
+    component.applica(snapshot());
+
+    fixture.componentRef.setInput('paused', true);
+    fixture.detectChanges();
+    expect(api.pause).toHaveBeenCalledWith(7);
+
+    // La pausa non si ripete se il valore non cambia.
+    fixture.componentRef.setInput('paused', true);
+    fixture.detectChanges();
+    expect(api.pause).toHaveBeenCalledTimes(1);
+
+    component.applica({ kind: 'PHASE', gameId: 7, phase: 'PAUSA' });
+    fixture.componentRef.setInput('paused', false);
+    fixture.detectChanges();
+    expect(api.resume).toHaveBeenCalledWith(7);
+  });
+
+  it('ignora lo stato di un’altra partita', () => {
+    const { component, finished } = mount();
+
+    component.applica(snapshot({ gameId: 9, phase: 'FINE' }));
+    expect(component.fase()).toBe('LOBBY');
+    expect(finished).not.toHaveBeenCalled();
   });
 });

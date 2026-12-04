@@ -35,6 +35,8 @@ import { PlayerAvatarService } from '../../core/services/player-avatar.service';
 import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/button-test.service';
 import { AppTheme, ThemeService } from '../../core/services/theme.service';
 import { ReliabilityService } from '../../core/services/reliability.service';
+import { CacciaApiService } from '../../core/services/caccia-api.service';
+import { CACCIA_TEMA_DEFAULT } from '../caccia/personaggi/caccia-personaggi';
 import { DiagnosticLog, stuckTickLoops } from '../../core/services/diagnostic-log';
 import { slotTickSchedule } from './slot-roll';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
@@ -101,9 +103,9 @@ const BONUS_STATE_ACTIONS: Record<BonusType, WsAction> = {
   CASINO: WsAction.CASINO_STATE,
 };
 
-/** D-1: la Caccia ha un minuto di regole e cinque di gioco. */
-const CACCIA_RULES_SECONDS = 60;
+/** D-1: la Caccia gioca cinque minuti sulla mappa della serata. */
 const CACCIA_GAME_SECONDS = 300;
+const CACCIA_DEFAULT_MAP = 'palata';
 import { CasinoBonus } from '../bonus/casino/casino-bonus.component';
 import { KaraokeService, type KaraokeStatus } from '../bonus/karaoke/karaoke.service';
 import { KaraokeBonus } from '../bonus/karaoke/karaoke-bonus.component';
@@ -111,6 +113,7 @@ import { CavalloBonus } from '../bonus/cavallo/cavallo-bonus.component';
 import { Biglie } from '../games/biglie/biglie.component';
 import { SetteEMezzoBonus } from '../bonus/sette-e-mezzo/sette-e-mezzo-bonus.component';
 import { BonusEntrance } from '../bonus/bonus-entrance/bonus-entrance.component';
+import { CacciaTvComponent } from '../caccia/tv/caccia-tv.component';
 import { CASINO_BONUS_TYPES } from '../../shared/models/bonus-type';
 
 type TvPhase = 'IDLE' | 'SPINNING' | 'SELECTED' | 'QUESTION' | typeof GamePhase.INTRO;
@@ -162,6 +165,7 @@ const MUSIC_THEME_LAYOUT = [
     CasinoBonus,
     KaraokeBonus,
     CavalloBonus,
+    CacciaTvComponent,
     Biglie,
     SetteEMezzoBonus,
     BonusEntrance,
@@ -202,6 +206,7 @@ export class GameComponent implements OnInit, OnDestroy {
   public roundManager = inject(RoundManagerService);
   private leaderboardService = inject(LeaderboardService);
   private karaokeService = inject(KaraokeService);
+  private cacciaApi = inject(CacciaApiService);
   private buttonTests = inject(ButtonTestService);
   public audioService = inject(AudioService);
   public theme = inject(ThemeService);
@@ -331,12 +336,8 @@ export class GameComponent implements OnInit, OnDestroy {
   bonusType = signal<BonusType | null>(null);
   /** Stato del bonus da riaprire dopo un refresh (per ora solo Casino). */
   bonusResume = signal<any | null>(null);
-  /** Caccia: regole, cronometro e tabellone letto dallo stato pubblico. */
-  readonly cacciaIntroLeft = signal(0);
-  readonly cacciaLeft = signal(0);
-  readonly cacciaTeams = signal<Array<{ name?: string; points?: number; treasures?: number }>>([]);
-  private cacciaTick?: ReturnType<typeof setInterval>;
-  private cacciaSub?: { unsubscribe: () => void };
+  /** Caccia: la mappa gira nello stage e la chiusura arriva dalla sua FINE. */
+  private cacciaStopped = false;
   /** Mano del Sette e Mezzo senza timer: solo in simulazione (`?sim=1&mano=telefono`). */
   readonly manualHand = signal(false);
   /** Ingresso scenografico in corso: il bonus vero parte alla fine. */
@@ -3286,11 +3287,10 @@ export class GameComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // La Caccia non ha una schermata dentro la TV: si gioca sulla sua mappa.
-    // La TV apre lo stage con regole e tabellone e manda i telefoni sulla route
-    // di gioco; il bonus si chiude da solo alla fine dei cinque minuti.
+    // La Caccia è la sua mappa, dentro lo stage: il server tiene fase, tempo e
+    // punti, la TV ospita il canvas e chiude il bonus alla FINE.
     if (type === 'CACCIA') {
-      this.startCacciaStage();
+      await this.startCacciaBonus();
       return;
     }
 
@@ -3308,48 +3308,64 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Caccia all'atto 3: un minuto di regole, cinque di mappa.
-   *
-   * La mappa vera vive nella schermata Caccia, che ha già il suo canale e i
-   * suoi punti; qui la TV tiene il tempo, manda i telefoni sulla route di
-   * gioco e mostra il tabellone che arriva dallo stato pubblico.
+   * Caccia all'atto 3: si avvia sul server con i tavoli della serata e la
+   * mappa predefinita. Dopo un refresh la caccia è già in scena: si riattacca
+   * allo stato esistente invece di ripartire da zero.
    */
-  private startCacciaStage(): void {
-    this.clearCacciaStage();
+  private async startCacciaBonus(): Promise<void> {
+    this.cacciaStopped = false;
     const gameId = this.currentGameId();
-    if (gameId) {
-      this.ws.broadcastStatus(gameId, { action: WsAction.CACCIA_NAV, to: 'PLAY' });
+    if (!gameId) return;
+    try {
+      const state: any = await firstValueFrom(this.cacciaApi.state(gameId));
+      if (state?.phase && state.phase !== 'FINE'
+          && Array.isArray(state.players) && state.players.length) {
+        return;
+      }
+    } catch {
+      // Nessuna caccia avviata per questa partita: si parte adesso.
     }
-    this.cacciaIntroLeft.set(CACCIA_RULES_SECONDS);
-    this.cacciaLeft.set(CACCIA_GAME_SECONDS);
-    this.cacciaSub = this.ws.cacciaPublic$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event: any) => {
-      if (!event || Number(event.gameId) !== Number(this.currentGameId())) return;
-      this.cacciaTeams.set(Array.isArray(event.players) ? event.players : []);
-    });
-    this.cacciaTick = setInterval(() => {
-      if (this.isPaused()) return;
-      const intro = this.cacciaIntroLeft();
-      if (intro > 0) {
-        this.cacciaIntroLeft.set(intro - 1);
-        return;
-      }
-      const left = this.cacciaLeft();
-      if (left <= 0) {
+    this.cacciaApi.start(gameId, {
+      mapSlug: CACCIA_DEFAULT_MAP,
+      theme: CACCIA_TEMA_DEFAULT,
+      durationSeconds: CACCIA_GAME_SECONDS,
+      assignPoints: true,
+      capPoints: 0,
+      players: this.bonusPlayers(),
+    }).subscribe({
+      next: () => {
+        // I tavoli sono già registrati: l'intro è breve e la mappa parte.
+        this.cacciaApi.begin(gameId).subscribe({ next: () => undefined, error: () => undefined });
+      },
+      error: (error: unknown) => {
+        console.warn('[BONUS] Caccia non avviata', error);
         this.finishBonus();
-        return;
-      }
-      this.cacciaLeft.set(left - 1);
-    }, 1000);
+      },
+    });
   }
 
-  private clearCacciaStage(): void {
-    if (this.cacciaTick) clearInterval(this.cacciaTick);
-    this.cacciaTick = undefined;
-    this.cacciaSub?.unsubscribe();
-    this.cacciaSub = undefined;
-    this.cacciaIntroLeft.set(0);
-    this.cacciaLeft.set(0);
-    this.cacciaTeams.set([]);
+  /** Punti della mappa: entrano in classifica una volta sola, alla chiusura. */
+  onCacciaPoints(rows: Array<{ playerName: string; score: number }>): void {
+    for (const row of rows) {
+      const name = String(row?.playerName ?? '').trim();
+      if (!name) continue;
+      this.bonusScoresMap.set(name, Number(row.score) || 0);
+    }
+  }
+
+  /** FINE della caccia: il bonus si chiude come un qualsiasi altro bonus. */
+  onCacciaFinished(): void {
+    this.cacciaStopped = true;
+    this.finishBonus();
+  }
+
+  /** STOP della regia: ferma anche la caccia, se non è già finita. */
+  private stopCacciaBonus(): void {
+    if (this.cacciaStopped) return;
+    this.cacciaStopped = true;
+    const gameId = this.currentGameId();
+    if (!gameId) return;
+    this.cacciaApi.stop(gameId).subscribe({ next: () => undefined, error: () => undefined });
   }
 
   /**
@@ -3449,7 +3465,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!this.bonusActive() || this.bonusAwarded) return;
     this.bonusAwarded = true;
     this.clearBonusTimer();
-    this.clearCacciaStage();
+    this.stopCacciaBonus();
     // Il bonus è chiuso: il checkpoint non deve riaprirlo al prossimo refresh.
     const closed = this.bonusType();
     if (closed) {
@@ -3699,7 +3715,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.bonusEntranceTimer = undefined;
     this.bonusEntrance.set(null);
     this.bonusEntranceEntry.set(null);
-    this.clearCacciaStage();
+    this.cacciaStopped = false;
     // Reset della scena: loop, sottofondo e memoria di ripresa si azzerano.
     this.audioService.resetAudio();
     this.audioService.stopSuspense();

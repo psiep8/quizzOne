@@ -301,3 +301,77 @@ describe('CasinoBonus — sette manche (atto 5)', () => {
     vi.useRealTimers();
   });
 });
+
+describe('CasinoBonus — ripresa a sette manche durante il numero', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CasinoBonus],
+      providers: [
+        { provide: WebSocketService, useClass: FakeWebSocketService },
+        { provide: AudioService, useClass: FakeAudioService },
+      ],
+    }).compileComponents();
+  });
+
+  it('alla sesta manche non riapre il voto del numero e rigira', () => {
+    const fixture = TestBed.createComponent(CasinoBonus);
+    const component = fixture.componentInstance;
+    const spin = vi.spyOn(component as any, 'spinManche').mockResolvedValue(undefined);
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', ['Anna', 'Bruno']);
+    fixture.componentRef.setInput('variant', 'SEVEN');
+    fixture.componentRef.setInput('resume', {
+      manche: 6,
+      votes: [{ playerName: 'Anna', choice: '17' }],
+      scores: [],
+      secondsLeft: 10,
+      savedAt: Date.now(),
+      winner: null,
+    });
+
+    fixture.detectChanges();
+
+    // Girata 2 del numero: il voto non si riapre, la ruota riparte.
+    expect(spin).toHaveBeenCalledTimes(1);
+    expect(component.manche()).toBe(6);
+    expect(component.phase()).toBe('SPIN');
+    expect(component.votesView()).toEqual([{ playerName: 'Anna', choice: '17' }]);
+
+    const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+    ws.status$.next({ action: 'CASINO_ACTION', playerName: 'Bruno', manche: 6, choice: '17' });
+    fixture.detectChanges();
+    expect(component.votesView()).toEqual([{ playerName: 'Anna', choice: '17' }]);
+
+    vi.useRealTimers();
+    fixture.destroy();
+  });
+
+  it('alla settima manche con il numero già uscito non paga due volte', async () => {
+    const fixture = TestBed.createComponent(CasinoBonus);
+    const component = fixture.componentInstance;
+    const spinOnce = vi.spyOn(component as any, 'spinOnce').mockResolvedValue(undefined);
+    const addPoints = vi.spyOn(component as any, 'addPoints');
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', ['Anna']);
+    fixture.componentRef.setInput('variant', 'SEVEN');
+    fixture.componentRef.setInput('resume', {
+      manche: 7,
+      votes: [{ playerName: 'Anna', choice: '17' }],
+      scores: [{ playerName: 'Anna', score: 1000 }],
+      secondsLeft: 0,
+      savedAt: Date.now(),
+      winner: 17,
+      awarded: true,
+    });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.manche()).toBe(7);
+    expect(spinOnce).toHaveBeenCalledWith(17, expect.anything());
+    // Il premio era già stato pagato: la ripresa non lo somma di nuovo.
+    expect(addPoints).not.toHaveBeenCalled();
+    expect(component.totals()).toEqual([{ playerName: 'Anna', score: 1000 }]);
+    fixture.destroy();
+  });
+});

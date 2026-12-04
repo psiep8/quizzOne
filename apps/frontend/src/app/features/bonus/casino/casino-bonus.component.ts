@@ -864,6 +864,16 @@ export class CasinoBonus implements OnInit, OnDestroy {
       return;
     }
 
+    // D-3: alla sesta e alla settima manche il numero è già stato scelto.
+    // La ripresa dopo un refresh non riapre il voto: si rigira e basta.
+    if (manche.id === 'NUMBER' && this.skipsNumberVote(this.manche() - 1)) {
+      this.phase.set(Phase.SPIN);
+      this.secondsLeft.set(0);
+      this.publish();
+      void this.spinManche();
+      return;
+    }
+
     const seconds = this.remainingSeconds(state);
     if (seconds <= 0) {
       this.phase.set(Phase.PICK);

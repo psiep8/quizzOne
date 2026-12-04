@@ -510,28 +510,13 @@
         (finished)="finishBonus()" />
     }
     @case ('CACCIA') {
-      <div class="caccia-stage">
-        <div class="caccia-stage-card">
-          <div class="caccia-stage-kicker">BONUS DELL'ATTO 3</div>
-          <h2 class="caccia-stage-title">CACCIA AL TESORO</h2>
-          @if (cacciaIntroLeft() > 0) {
-            <div class="caccia-stage-clock">{{ cacciaIntroLeft() }}</div>
-            <p class="caccia-stage-hint">Regole: muovetevi con il telefono e passate sopra ai tesori. 100, 200 e 500 punti.</p>
-          } @else {
-            <div class="caccia-stage-clock">{{ (cacciaLeft() / 60 | number: '1.0-0') }}:{{ (cacciaLeft() % 60 | number: '2.0-0') }}</div>
-            <p class="caccia-stage-hint">Caccia in corso sulla mappa. I tesori non raccolti si perdono.</p>
-          }
-          <div class="caccia-stage-kicker">TABELLONE</div>
-          <ul class="caccia-stage-teams">
-            @for (team of cacciaTeams(); track team.name) {
-              <li>
-                <span>{{ team.name }}</span>
-                <b>{{ team.points || 0 }}</b>
-                <small>{{ team.treasures || 0 }} tesori</small>
-              </li>
-            }
-          </ul>
-        </div>
+      <div class="caccia-live">
+        <app-caccia-tv
+          [gameIdOverride]="currentGameId()"
+          [embedded]="true"
+          [paused]="isPaused()"
+          (points)="onCacciaPoints($event)"
+          (finished)="onCacciaFinished()" />
       </div>
     }
     @case ('SETTE_E_MEZZO') {
