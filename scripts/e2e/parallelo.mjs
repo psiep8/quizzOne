@@ -379,9 +379,6 @@ function launch(group) {
 const rossi = [];
 
 /** Esito dichiarato da Playwright nel log dello shard. */
-function runStatus(label) {
-  return esitoDaFile(resolve(rootDir, `${outputRoot}-${label}.log`));
-}
 let code = 0;
 // Fase tranquilla: un processo per volta, con la macchina libera. Un rosso non
 // ferma il giro: si raccolgono tutti i fallimenti e si chiude con 1 alla fine.
