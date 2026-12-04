@@ -94,10 +94,16 @@ const ROUND_STATE_ACTIONS: Partial<Record<GameModeType, WsAction>> = {
 const BONUS_STATE_ACTIONS: Record<BonusType, WsAction> = {
   KARAOKE: WsAction.KARAOKE_STATE,
   SETTE_E_MEZZO: WsAction.SETTE_MEZZO_STATE,
-  CASINO_FIVE: WsAction.CASINO_STATE,
+  // La Caccia vive sulla sua schermata: dopo un refresh si rimanda il PLAY
+  // ai telefoni, che è l'unico stato che la TV conserva.
+  CACCIA: WsAction.CACCIA_NAV,
   CAVALLO: WsAction.CAVALLO_STATE,
-  CASINO_NUMBER: WsAction.CASINO_STATE,
+  CASINO: WsAction.CASINO_STATE,
 };
+
+/** D-1: la Caccia ha un minuto di regole e cinque di gioco. */
+const CACCIA_RULES_SECONDS = 60;
+const CACCIA_GAME_SECONDS = 300;
 import { CasinoBonus } from '../bonus/casino/casino-bonus.component';
 import { KaraokeService, type KaraokeStatus } from '../bonus/karaoke/karaoke.service';
 import { KaraokeBonus } from '../bonus/karaoke/karaoke-bonus.component';
@@ -325,6 +331,12 @@ export class GameComponent implements OnInit, OnDestroy {
   bonusType = signal<BonusType | null>(null);
   /** Stato del bonus da riaprire dopo un refresh (per ora solo Casino). */
   bonusResume = signal<any | null>(null);
+  /** Caccia: regole, cronometro e tabellone letto dallo stato pubblico. */
+  readonly cacciaIntroLeft = signal(0);
+  readonly cacciaLeft = signal(0);
+  readonly cacciaTeams = signal<Array<{ name?: string; points?: number; treasures?: number }>>([]);
+  private cacciaTick?: ReturnType<typeof setInterval>;
+  private cacciaSub?: { unsubscribe: () => void };
   /** Mano del Sette e Mezzo senza timer: solo in simulazione (`?sim=1&mano=telefono`). */
   readonly manualHand = signal(false);
   /** Ingresso scenografico in corso: il bonus vero parte alla fine. */
@@ -3274,8 +3286,16 @@ export class GameComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Casino 5 manche e numero secco usano la stessa ruota: il telefono
-    // riceve sempre BONUS_CASINO e sceglie dalla griglia della manche.
+    // La Caccia non ha una schermata dentro la TV: si gioca sulla sua mappa.
+    // La TV apre lo stage con regole e tabellone e manda i telefoni sulla route
+    // di gioco; il bonus si chiude da solo alla fine dei cinque minuti.
+    if (type === 'CACCIA') {
+      this.startCacciaStage();
+      return;
+    }
+
+    // Casino 7 manche: una sola ruota, il telefono riceve sempre BONUS_CASINO
+    // e sceglie dalla griglia della manche.
     if (CASINO_BONUS_TYPES.includes(type)) {
       const publicPayload = JSON.stringify({ type: 'BONUS_CASINO', question: BONUS_LABELS[type] });
       this.ws.broadcastStatus(this.currentGameId(), {
@@ -3285,6 +3305,51 @@ export class GameComponent implements OnInit, OnDestroy {
         rawPayload: publicPayload,
       });
     }
+  }
+
+  /**
+   * Caccia all'atto 3: un minuto di regole, cinque di mappa.
+   *
+   * La mappa vera vive nella schermata Caccia, che ha già il suo canale e i
+   * suoi punti; qui la TV tiene il tempo, manda i telefoni sulla route di
+   * gioco e mostra il tabellone che arriva dallo stato pubblico.
+   */
+  private startCacciaStage(): void {
+    this.clearCacciaStage();
+    const gameId = this.currentGameId();
+    if (gameId) {
+      this.ws.broadcastStatus(gameId, { action: WsAction.CACCIA_NAV, to: 'PLAY' });
+    }
+    this.cacciaIntroLeft.set(CACCIA_RULES_SECONDS);
+    this.cacciaLeft.set(CACCIA_GAME_SECONDS);
+    this.cacciaSub = this.ws.cacciaPublic$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event: any) => {
+      if (!event || Number(event.gameId) !== Number(this.currentGameId())) return;
+      this.cacciaTeams.set(Array.isArray(event.players) ? event.players : []);
+    });
+    this.cacciaTick = setInterval(() => {
+      if (this.isPaused()) return;
+      const intro = this.cacciaIntroLeft();
+      if (intro > 0) {
+        this.cacciaIntroLeft.set(intro - 1);
+        return;
+      }
+      const left = this.cacciaLeft();
+      if (left <= 0) {
+        this.finishBonus();
+        return;
+      }
+      this.cacciaLeft.set(left - 1);
+    }, 1000);
+  }
+
+  private clearCacciaStage(): void {
+    if (this.cacciaTick) clearInterval(this.cacciaTick);
+    this.cacciaTick = undefined;
+    this.cacciaSub?.unsubscribe();
+    this.cacciaSub = undefined;
+    this.cacciaIntroLeft.set(0);
+    this.cacciaLeft.set(0);
+    this.cacciaTeams.set([]);
   }
 
   /**
@@ -3384,6 +3449,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!this.bonusActive() || this.bonusAwarded) return;
     this.bonusAwarded = true;
     this.clearBonusTimer();
+    this.clearCacciaStage();
     // Il bonus è chiuso: il checkpoint non deve riaprirlo al prossimo refresh.
     const closed = this.bonusType();
     if (closed) {
@@ -3633,6 +3699,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.bonusEntranceTimer = undefined;
     this.bonusEntrance.set(null);
     this.bonusEntranceEntry.set(null);
+    this.clearCacciaStage();
     // Reset della scena: loop, sottofondo e memoria di ripresa si azzerano.
     this.audioService.resetAudio();
     this.audioService.stopSuspense();

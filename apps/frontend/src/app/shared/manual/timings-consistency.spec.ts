@@ -4,7 +4,7 @@ import { GAME_TIMINGS } from '../models/game-timings';
 import {
   BONUS_CHOICE_SECONDS,
   BONUS_KARAOKE_SECONDS,
-  CASINO_FIVE_MANCHES,
+  CASINO_MANCHES,
 } from '../models/scoring-rules';
 import { MANUAL_ENTRIES } from './manual-content';
 
@@ -42,9 +42,9 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
   BIGLIE: [],
   BONUS_KARAOKE: [BONUS_KARAOKE_SECONDS, BONUS_CHOICE_SECONDS],
   BONUS_SETTE_E_MEZZO: [],
-  BONUS_CASINO_FIVE: [BONUS_CHOICE_SECONDS],
+  BONUS_CACCIA: [],
   BONUS_CAVALLO: [],
-  BONUS_CASINO_NUMBER: [BONUS_CHOICE_SECONDS],
+  BONUS_CASINO: [BONUS_CHOICE_SECONDS],
 };
 
 const MANCHES_CITED: Record<string, readonly number[]> = {
@@ -54,7 +54,7 @@ const MANCHES_CITED: Record<string, readonly number[]> = {
   TIME_BUZZER: [GAME_TIMINGS.TIME_BUZZER.manches],
   AZZARDO: [8],
   BONUS_KARAOKE: [5],
-  BONUS_CASINO_FIVE: [CASINO_FIVE_MANCHES],
+  BONUS_CASINO: [CASINO_MANCHES],
 };
 
 function numbers(text: string, unit: RegExp): number[] {

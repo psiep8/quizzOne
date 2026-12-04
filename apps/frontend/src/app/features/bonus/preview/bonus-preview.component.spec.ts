@@ -15,7 +15,7 @@ class CasinoStub {
   @Input() gameId = 1;
   @Input() players: string[] = [];
   @Input() preview = false;
-  @Input() variant: 'FIVE' | 'NUMBER' | 'COLOR' | 'DOZEN' = 'FIVE';
+  @Input() variant: 'SEVEN' | 'FIVE' | 'NUMBER' | 'COLOR' | 'DOZEN' = 'SEVEN';
 }
 
 @Component({ standalone: true, selector: 'app-sette-e-mezzo-bonus', template: '' })
@@ -81,16 +81,16 @@ describe('BonusPreview — il banco di prova dei cinque bonus', () => {
     expect(component.cards.map((card) => card.id)).toEqual([
       'karaoke',
       'sette',
-      'casino5',
+      'caccia',
       'cavallo',
-      'numero',
+      'casino',
     ]);
     expect(component.cards.map((card) => card.title)).toEqual([
       'KARAOKE',
       'SETTE E MEZZO',
-      'CASINO 5 MANCHE',
+      'CACCIA AL TESORO',
       'CAVALLO',
-      'CASINO NUMERO SECCO',
+      'CASINO · 7 MANCHE',
     ]);
 
     const links = Array.from(
@@ -100,9 +100,9 @@ describe('BonusPreview — il banco di prova dei cinque bonus', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/bonus-preview/karaoke',
       '/bonus-preview/sette',
-      '/bonus-preview/casino5',
+      '/bonus-preview/caccia',
       '/bonus-preview/cavallo',
-      '/bonus-preview/numero',
+      '/bonus-preview/casino',
     ]);
   });
 
@@ -121,17 +121,19 @@ describe('BonusPreview — il banco di prova dei cinque bonus', () => {
     expect(karaoke(fixture)?.regia).toBe(true);
   });
 
-  it('apre il Casino 5 manche', () => {
-    const fixture = mount('casino5');
+  it('apre il Casino a sette manche', () => {
+    const fixture = mount('casino');
 
-    expect(casino(fixture)?.variant).toBe('FIVE');
+    expect(casino(fixture)?.variant).toBe('SEVEN');
     expect(casino(fixture)?.preview).toBe(true);
   });
 
-  it('apre il numero secco', () => {
-    const fixture = mount('numero');
+  it('la Caccia rimanda alla sua schermata', () => {
+    const fixture = mount('caccia');
 
-    expect(casino(fixture)?.variant).toBe('NUMBER');
+    const link = fixture.nativeElement.querySelector('.bp-caccia a') as HTMLAnchorElement | null;
+    expect(link?.getAttribute('href')).toBe('/caccia');
+    expect(casino(fixture)).toBeUndefined();
   });
 
   it('apre il Sette e Mezzo con i tavoli demo', () => {
@@ -160,7 +162,7 @@ describe('BonusPreview — il banco di prova dei cinque bonus', () => {
   });
 
   it('?capture nasconde la barra di navigazione', () => {
-    const fixture = mount('casino5', '?capture');
+    const fixture = mount('casino', '?capture');
 
     expect(fixture.componentInstance.capture).toBe(true);
     expect(fixture.nativeElement.querySelector('.bp-bar')).toBeFalsy();

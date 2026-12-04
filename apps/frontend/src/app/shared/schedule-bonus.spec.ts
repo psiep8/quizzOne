@@ -1,4 +1,5 @@
 import {
+  ACT_DECKS,
   BONUS_AFTER_ACT,
   BONUS_ROUND_SLOTS,
   bonusForRound,
@@ -13,9 +14,9 @@ describe('scaletta dei cinque bonus', () => {
     expect(BONUS_TYPES).toEqual([
       'KARAOKE',
       'SETTE_E_MEZZO',
-      'CASINO_FIVE',
+      'CACCIA',
       'CAVALLO',
-      'CASINO_NUMBER',
+      'CASINO',
     ]);
     expect(BONUS_AFTER_ACT).toEqual(BONUS_TYPES);
   });
@@ -45,6 +46,32 @@ describe('scaletta dei cinque bonus', () => {
         expect(BONUS_ROUND_SLOTS).toContain(local);
         expect(local).toBeGreaterThan(1);
         expect(local).toBeLessThan(ROUNDS_PER_ACT);
+      }
+    }
+  });
+
+  it('mette la Caccia all’atto 3 e il Casino unico all’atto 5', () => {
+    expect(BONUS_AFTER_ACT[2]).toBe('CACCIA');
+    expect(BONUS_AFTER_ACT[4]).toBe('CASINO');
+    for (const seed of [1, 42, 123456789, 0xffffffff]) {
+      const slots = planBonusSlots(seed);
+      expect(slots.find((slot) => slot.type === 'CACCIA')?.act).toBe(2);
+      expect(slots.find((slot) => slot.type === 'CASINO')?.act).toBe(4);
+    }
+  });
+
+  it('dopo la Caccia non mette un gioco in tempo reale, quando può', () => {
+    const realTime = ['BOMBA', 'ARENA', 'SPEED_RUSH', 'TENNIS_BATTLE', 'BIGLIE'];
+    for (const seed of [1, 7, 42, 999, 123456789, 0xffffffff]) {
+      const caccia = planBonusSlots(seed).find((slot) => slot.type === 'CACCIA');
+      expect(caccia).toBeDefined();
+      const deck = ACT_DECKS[caccia!.act];
+      const local = caccia!.round - caccia!.act * ROUNDS_PER_ACT;
+      const nextRound = deck[local];
+      if (realTime.includes(nextRound)) {
+        // Nessuno slot di quell'atto aveva un round successivo tranquillo.
+        const calm = BONUS_ROUND_SLOTS.filter((slot) => !realTime.includes(deck[slot]));
+        expect(calm.length).toBe(0);
       }
     }
   });

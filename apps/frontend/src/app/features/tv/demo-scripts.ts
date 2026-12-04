@@ -3,8 +3,6 @@ import { GameModeType } from '../../shared/enums/game-mode-type';
 import {
   BIGLIE_FIRST,
   BIGLIE_LAST,
-  BONUS_CASINO_FIVE_POINTS,
-  BONUS_CASINO_NUMBER_POINTS,
   BONUS_KARAOKE_BUZZ_SECONDS,
   BONUS_KARAOKE_MANCHE_POINTS,
   BONUS_KARAOKE_SECONDS,
@@ -432,17 +430,22 @@ const BONUS_COPY: Record<BonusType, DemoCopy> = {
     lose: ['Sconfitte e pareggi non tolgono nulla.', 'Sballare non costa nulla in classifica.'],
     example: 'Due tavoli battono il banco: il premio lo consegnano barista e presentatore.',
   },
-  CASINO_FIVE: {
-    title: 'CASINO 5 MANCHE',
-    icon: '🎰',
+  CACCIA: {
+    title: 'CACCIA AL TESORO',
+    icon: '🗺️',
     objective: [
-      'Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso, numero secco.',
-      `Punti: ${BONUS_CASINO_FIVE_POINTS.map((value) => `+${value}`).join(' / ')}.`,
+      'Un minuto di regole, poi cinque minuti di mappa.',
+      'I tesori valgono 100, 200 e 500 punti e si raccolgono passandoci sopra.',
+      'I premi in mappa sono il doppio dei partecipanti; quelli non raccolti si perdono.',
     ],
-    phone: ['Scegli la casella a ogni manche, entro dieci secondi.', 'La TV mostra numero, casella vincente e punti.'],
-    win: [`Punti per manche: ${BONUS_CASINO_FIVE_POINTS.map((value) => `+${value}`).join(' / ')}; massimo +${BONUS_CASINO_FIVE_POINTS.reduce((a, b) => a + b, 0)}.`],
-    lose: ['Casella sbagliata o zero: 0 punti.', 'Nessuna penalità.'],
-    example: `Cinque caselle azzeccate: +${BONUS_CASINO_FIVE_POINTS.reduce((a, b) => a + b, 0)}.`,
+    phone: [
+      'Entra nella lobby con il personaggio scelto.',
+      'Muoviti con il joystick: la TV corregge la posizione.',
+      'Passa sopra a un tesoro per raccoglierlo: monete e «yeaaaaa» sul telefono.',
+    ],
+    win: ['Solo punti: la somma dei tesori raccolti.'],
+    lose: ['Nessun malus: chi non raccoglie resta a zero.', 'I tesori non raccolti non tornano.'],
+    example: 'Tre tesori da 100, 200 e 500: +800 per il tavolo.',
   },
   CAVALLO: {
     title: 'CAVALLO DI BATTAGLIA',
@@ -456,17 +459,17 @@ const BONUS_COPY: Record<BonusType, DemoCopy> = {
     lose: ['Gli altri tavoli non ricevono nulla.', 'Risposta sbagliata o non data: nessun punto.'],
     example: 'Il tavolo con più risposte esatte vince il premio del bar.',
   },
-  CASINO_NUMBER: {
-    title: 'CASINO NUMERO SECCO',
-    icon: '🎯',
+  CASINO: {
+    title: 'CASINO · 7 MANCHE',
+    icon: '🎰',
     objective: [
-      `Un numero da 0 a 36 scelto una volta, poi tre girate.`,
-      'Se nessuno becca il numero, nessuno prende punti.',
+      'Sette manche: colore, dozzina, parità, alto/basso, poi il numero secco su tre girate.',
+      'Le quattro puntate pagano 100 / 200 / 100 / 100; il numero vale 1000 una volta sola.',
     ],
-    phone: ['Scegli un numero, una volta sola, entro dieci secondi: resta quello per tutte e tre le girate.', `La pallina esce ${CASINO_SPINS} volte, con un ultimo giro di suspense.`],
-    win: [`Numero esatto: +${BONUS_CASINO_NUMBER_POINTS}, una volta sola.`],
-    lose: ['Numero sbagliato o nessuno sul numero: 0 punti.', 'Nessuna penalità.'],
-    example: `Punti sul 17 ed esce 17: +${BONUS_CASINO_NUMBER_POINTS}. Se esce di nuovo, non paga il doppio.`,
+    phone: ['Scegli la casella a ogni manche, entro dieci secondi.', 'Alla quinta manche scegli un numero: resta quello per le tre girate.', `La pallina esce ${CASINO_SPINS} volte.`],
+    win: ['Quattro puntate e numero: massimo +1500.'],
+    lose: ['Casella sbagliata o zero: 0 punti.', 'Nessuna penalità.'],
+    example: 'Quattro caselle azzeccate e il numero: +1500. Se il numero esce di nuovo, non paga il doppio.',
   },
 };
 

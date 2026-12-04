@@ -50,9 +50,9 @@ import type { BonusEntranceEntry } from '../../../shared/bonus-entrances';
     }
     .be-KARAOKE { --be-accent: var(--tomato); }
     .be-SETTE_E_MEZZO { --be-accent: var(--mustard); }
-    .be-CASINO_FIVE { --be-accent: var(--acid); }
+    .be-CACCIA { --be-accent: var(--acid); }
     .be-CAVALLO { --be-accent: var(--paper-hi); }
-    .be-CASINO_NUMBER { --be-accent: var(--mustard); background: #070706; }
+    .be-CASINO { --be-accent: var(--mustard); background: #070706; }
 
     /* La pausa ferma anche l'ingresso: la scena resta, il tempo no. */
     .be-paused, .be-paused * { animation-play-state: paused !important; }
@@ -73,8 +73,8 @@ import type { BonusEntranceEntry } from '../../../shared/bonus-entrances';
       opacity: .8;
       pointer-events: none;
     }
-    .be-CASINO_FIVE .be-beam { animation-duration: 3.2s; }
-    .be-CASINO_NUMBER .be-beam { animation-duration: 4.2s; opacity: .5; }
+    .be-CACCIA .be-beam { animation-duration: 3.2s; }
+    .be-CASINO .be-beam { animation-duration: 4.2s; opacity: .5; }
     .be-SETTE_E_MEZZO .be-beam { animation-duration: 3.8s; }
     .be-CAVALLO .be-beam { animation-duration: 1.8s; }
 
@@ -90,13 +90,14 @@ import type { BonusEntranceEntry } from '../../../shared/bonus-entrances';
       animation: be-alarm 2.6s ease-in-out infinite;
       pointer-events: none;
     }
-    .be-CASINO_FIVE .be-alarm { opacity: .7; animation-duration: 1.1s; }
+    .be-CACCIA .be-alarm { opacity: .7; animation-duration: 1.1s; }
     .be-SETTE_E_MEZZO .be-alarm { opacity: .35; }
 
     .be-shock { animation: be-shock 2.6s cubic-bezier(.2, .8, .2, 1) both; }
     .be-CAVALLO .be-shock { animation-duration: 1.2s; }
     .be-KARAOKE .be-shock { animation-duration: 1.6s; }
-    .be-CASINO_NUMBER .be-shock { animation-duration: 3.4s; }
+    .be-CASINO .be-shock { animation-duration: 3.4s; }
+    .be-CACCIA .be-shock { animation-duration: 2.2s; }
 
     .be-card {
       position: relative;
@@ -113,8 +114,8 @@ import type { BonusEntranceEntry } from '../../../shared/bonus-entrances';
       text-align: center;
       transform: rotate(-1deg);
     }
-    .be-CASINO_FIVE .be-card { transform: rotate(1.2deg); }
-    .be-CASINO_NUMBER .be-card { transform: none; }
+    .be-CACCIA .be-card { transform: rotate(1.2deg); }
+    .be-CASINO .be-card { transform: none; }
     .be-icon { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1; animation: be-drop 1.2s cubic-bezier(.2, .8, .2, 1.3) both; }
     .be-kicker {
       padding: 3px 10px;
@@ -197,9 +198,9 @@ export class BonusEntrance {
     if (this.entry?.icon) return this.entry.icon;
     switch (this.type) {
       case 'SETTE_E_MEZZO': return '🃏';
-      case 'CASINO_FIVE': return '🎰';
+      case 'CACCIA': return '🗺️';
       case 'CAVALLO': return '🐎';
-      case 'CASINO_NUMBER': return '🎯';
+      case 'CASINO': return '🎰';
       default: return '🎤';
     }
   }
@@ -208,9 +209,9 @@ export class BonusEntrance {
     if (this.entry?.kicker) return this.entry.kicker;
     switch (this.type) {
       case 'SETTE_E_MEZZO': return 'IL BANCO SI APRE';
-      case 'CASINO_FIVE': return 'CINQUE GIRI, UN TAVOLO';
+      case 'CACCIA': return 'LA MAPPA È APERTA';
       case 'CAVALLO': return 'AI CANCELLI';
-      case 'CASINO_NUMBER': return 'ULTIMO GIRO';
+      case 'CASINO': return 'SETTE GIRI, UN TAVOLO';
       default: return 'SI ACCENDE IL PALCO';
     }
   }
@@ -218,9 +219,9 @@ export class BonusEntrance {
   heading(): string {
     switch (this.type) {
       case 'SETTE_E_MEZZO': return 'SETTE E MEZZO';
-      case 'CASINO_FIVE': return 'CINQUE MANCHE';
+      case 'CACCIA': return 'CACCIA AL TESORO';
       case 'CAVALLO': return 'CAVALLO DI BATTAGLIA';
-      case 'CASINO_NUMBER': return 'UN NUMERO, TUTTO';
+      case 'CASINO': return 'SETTE MANCHE';
       default: return 'KARAOKE';
     }
   }
@@ -228,9 +229,9 @@ export class BonusEntrance {
   sub(): string {
     switch (this.type) {
       case 'SETTE_E_MEZZO': return 'Un turno per tavolo, dal fondo della classifica: il banco chiama carte finché non vi batte.';
-      case 'CASINO_FIVE': return 'Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso, numero.';
+      case 'CACCIA': return 'Un minuto di regole, poi cinque di mappa: i tesori si raccolgono muovendosi con il telefono.';
       case 'CAVALLO': return 'Otto domande, un podio: il premio lo consegnano barista e presentatore.';
-      case 'CASINO_NUMBER': return 'La finale: una pallina, trentasette caselle, 1000 punti sul numero esatto.';
+      case 'CASINO': return 'Sette manche: colore, dozzina, parità, alto/basso, poi il numero secco su tre girate.';
       default: return 'Cinque manche, un microfono: il primo tavolo che prenota canta e incassa il gettone.';
     }
   }
@@ -238,9 +239,9 @@ export class BonusEntrance {
   rule(): string {
     switch (this.type) {
       case 'SETTE_E_MEZZO': return 'VITTORIA: PREMIO DEL BAR · SCONFITTA 0';
-      case 'CASINO_FIVE': return '100 · 200 · 100 · 100 · 1000';
+      case 'CACCIA': return 'TESORI 100 / 200 / 500 · PREMI 2 × PARTECIPANTI';
       case 'CAVALLO': return 'PREMIO DEL BAR AL VINCITORE';
-      case 'CASINO_NUMBER': return 'NUMERO ESATTO +1000';
+      case 'CASINO': return 'MAX +1500 · IL NUMERO PAGA UNA VOLTA';
       default: return 'GETTONI +100 / +150 / +200 / +250 / +300';
     }
   }

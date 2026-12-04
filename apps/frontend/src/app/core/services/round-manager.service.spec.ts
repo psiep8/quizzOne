@@ -141,9 +141,9 @@ describe('RoundManagerService', () => {
     const expected: string[] = [
       'KARAOKE',
       'SETTE_E_MEZZO',
-      'CASINO_FIVE',
+      'CACCIA',
       'CAVALLO',
-      'CASINO_NUMBER',
+      'CASINO',
     ];
     // Tre round dentro l'atto: né l'apertura, né la classifica di fine atto.
     const slots = expected.map((type, act) => ({ act, type, round: act * 8 + 3 }));

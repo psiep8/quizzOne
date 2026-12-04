@@ -620,9 +620,10 @@ export const AUDIO_EVENT_FOR_METHOD = {
 /** Tipi di bonus che hanno un richiamo d'ingresso proprio. */
 export const BONUS_ENTRANCE_TYPES = [
   'KARAOKE',
-  'CASINO_FIVE',
+  'SETTE_E_MEZZO',
+  'CACCIA',
   'CAVALLO',
-  'CASINO_NUMBER',
+  'CASINO',
 ] as const;
 
 /** Ordine con cui la regia mostra gli eventi: prima la sala, poi il telefono. */

@@ -253,3 +253,51 @@ describe('CasinoBonus — ripresa dopo un refresh della TV', () => {
     fixture.destroy();
   });
 });
+
+describe('CasinoBonus — sette manche (atto 5)', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CasinoBonus],
+      providers: [
+        { provide: WebSocketService, useClass: FakeWebSocketService },
+        { provide: AudioService, useClass: FakeAudioService },
+      ],
+    }).compileComponents();
+  });
+
+  function mountSeven() {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(CasinoBonus);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', ['Anna', 'Bruno']);
+    fixture.componentRef.setInput('variant', 'SEVEN');
+    fixture.detectChanges();
+    return { fixture, component };
+  }
+
+  it('mostra sette manche: quattro puntate e tre girate, il numero paga una volta', () => {
+    const { fixture, component } = mountSeven();
+
+    expect(component.spins()).toBe(7);
+    expect(component.rounds.map((round) => round.points)).toEqual([100, 200, 100, 100, 1000, 0, 0]);
+    expect(component.rounds[0].label).toContain('COLORE');
+    expect(component.rounds[4].label).toContain('NUMERO');
+    expect(component.title()).toBe('CASINO · 7 MANCHE');
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
+  it('apre la prima puntata sul colore, non sul numero', () => {
+    const { fixture, component } = mountSeven();
+    vi.advanceTimersByTime(2600);
+
+    expect(component.manche()).toBe(1);
+    expect(component.options()).toEqual(['NERO', 'ROSSO']);
+    expect(component.isNumberManche()).toBe(false);
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+});

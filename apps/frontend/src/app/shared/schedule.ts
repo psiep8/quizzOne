@@ -54,9 +54,9 @@ export const DETAILED_LEADERBOARD_ROUNDS = [8, 16, 24, 32, 40] as const;
 export const BONUS_AFTER_ACT: readonly (BonusType | null)[] = [
   'KARAOKE',
   'SETTE_E_MEZZO',
-  'CASINO_FIVE',
+  'CACCIA',
   'CAVALLO',
-  'CASINO_NUMBER',
+  'CASINO',
 ];
 
 /**
@@ -84,6 +84,31 @@ function seededRandom(seed: number): () => number {
   };
 }
 
+/** Giochi in tempo reale: dopo la Caccia non devono arrivare subito. */
+const REAL_TIME_MODES: readonly GameModeType[] = [
+  'BOMBA',
+  'ARENA',
+  'SPEED_RUSH',
+  'TENNIS_BATTLE',
+  'BIGLIE',
+];
+
+/**
+ * La Caccia è l'unico bonus giocato in piedi: dopo la mappa serve un round che
+ * riporti la sala al tavolo. Fra gli slot interni si sceglie quello il cui
+ * round successivo non è un gioco in tempo reale; se in quell'atto non ce
+ * n'è nessuno, si ripiega sulla scaletta normale del seme.
+ */
+function cacciaRoundSlot(act: number, next: () => number): number {
+  const deck = ACT_DECKS[act] ?? [];
+  const calm = BONUS_ROUND_SLOTS.filter((local) => {
+    const after = deck[local];
+    return !after || !REAL_TIME_MODES.includes(after);
+  });
+  const pool = calm.length ? calm : BONUS_ROUND_SLOTS;
+  return pool[Math.floor(next() * pool.length)];
+}
+
 /**
  * Sparpaglia i cinque bonus dentro gli atti: uno per atto, in un round interno
  * scelto dal seme. La posizione resta la stessa per tutta la serata, anche
@@ -93,7 +118,9 @@ export function planBonusSlots(seed: number): BonusSlot[] {
   const next = seededRandom(seed);
   return BONUS_AFTER_ACT.flatMap((type, act) => {
     if (!type) return [];
-    const local = BONUS_ROUND_SLOTS[Math.floor(next() * BONUS_ROUND_SLOTS.length)];
+    const local = type === 'CACCIA'
+      ? cacciaRoundSlot(act, next)
+      : BONUS_ROUND_SLOTS[Math.floor(next() * BONUS_ROUND_SLOTS.length)];
     return [{ act, type, round: act * ROUNDS_PER_ACT + local }];
   });
 }

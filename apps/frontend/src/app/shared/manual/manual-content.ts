@@ -3,8 +3,6 @@ import { GameModeType } from '../enums/game-mode-type';
 import {
   BIGLIE_FIRST,
   BIGLIE_LAST,
-  BONUS_CASINO_FIVE_POINTS,
-  BONUS_CASINO_NUMBER_POINTS,
   BONUS_KARAOKE_BUZZ_SECONDS,
   BONUS_KARAOKE_MANCHE_POINTS,
   BONUS_KARAOKE_SECONDS,
@@ -281,17 +279,17 @@ const BONUS_COPY: Record<BonusType, EntryCopy> = {
     ],
     tip: 'Fermarsi alti costringe il banco a rischiare: più il vostro totale è alto, più spesso il banco sballa. Il premio lo consegnano barista e presentatore.',
   },
-  CASINO_FIVE: {
-    name: 'CASINO 5 MANCHE',
-    icon: '🎰',
-    summary: 'Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso, numero secco.',
-    objective: `Scegliere la casella giusta a ogni manche. La ruota gira una volta per manche; lo zero è del banco.`,
+  CACCIA: {
+    name: 'CACCIA AL TESORO',
+    icon: '🗺️',
+    summary: 'Un minuto di regole e cinque di mappa: i tesori valgono 100, 200 e 500 punti.',
+    objective: 'Muoversi con il telefono sulla mappa della TV e passare sopra ai tesori per raccoglierli. I premi in mappa sono il doppio dei partecipanti; quelli non raccolti si perdono.',
     phone: [
-      'Scegli una casella a ogni manche, entro dieci secondi.',
-      'La TV mostra numero, casella vincente e punti.',
-      `Punti per manche: ${BONUS_CASINO_FIVE_POINTS.map((value) => `+${value}`).join(' / ')}.`,
+      'Entra nella lobby con il personaggio scelto.',
+      'Muoviti con il joystick: il telefono manda la posizione e la TV la corregge.',
+      'Passa sopra a un tesoro per raccoglierlo: sul telefono arrivano monete e «yeaaaaa».',
     ],
-    tip: `Massimo +${BONUS_CASINO_FIVE_POINTS.reduce((a, b) => a + b, 0)} se azzecchi tutte e cinque le manche; lo zero non paga nessuno.`,
+    tip: 'Cinque minuti di gioco e un minuto di regole. Solo punti: la Caccia non toglie nulla, e i tesori non raccolti non tornano.',
   },
   CAVALLO: {
     name: 'CAVALLO DI BATTAGLIA',
@@ -305,17 +303,18 @@ const BONUS_COPY: Record<BonusType, EntryCopy> = {
     ],
     tip: 'Il vincitore riceve il premio concordato con il bar, non punti: lo consegnano barista e presentatore. A pari merito vince chi ha finito prima.',
   },
-  CASINO_NUMBER: {
-    name: 'CASINO NUMERO SECCO',
-    icon: '🎯',
-    summary: `Un numero da 0 a 36 scelto una volta, poi tre girate.`,
-    objective: 'Scegliere un numero prima delle tre girate: chi lo becca prende 1000 punti una volta sola.',
+  CASINO: {
+    name: 'CASINO · 7 MANCHE',
+    icon: '🎰',
+    summary: 'Sette manche: colore, dozzina, parità, alto/basso, poi il numero secco su tre girate.',
+    objective: 'Scegliere la casella giusta a ogni manche. Le prime quattro pagano 100 / 200 / 100 / 100; poi si sceglie un numero, una volta sola, e la ruota gira tre volte: se esce vale 1000 punti, una volta sola.',
     phone: [
-      'Scegli un numero, una volta sola, entro dieci secondi: resta quello per tutte e tre le girate.',
+      'Scegli una casella a ogni manche, entro dieci secondi.',
+      'Alla quinta manche scegli un numero: resta quello per tutte e tre le girate.',
       `La pallina esce ${CASINO_SPINS} volte, con un ultimo giro di suspense.`,
-      `Il numero scelto vale ${BONUS_CASINO_NUMBER_POINTS} punti, una volta sola: se esce di nuovo non paga il doppio.`,
+      'La TV mostra numero, casella vincente e punti.',
     ],
-    tip: `Trentasette caselle: massimo ${BONUS_CASINO_NUMBER_POINTS} punti, è il bonus più alto della serata.`,
+    tip: 'Massimo +1500 se azzecchi le quattro puntate e il numero; lo zero non paga nessuno e sbagliare non toglie punti.',
   },
 };
 

@@ -98,10 +98,32 @@ Caccia (D-2): `CACCIA_TREASURE_POINTS` 100/200/500, `cacciaTeamPoints`
 `BONUS_CACCIA`. Tabella in `docs/PUNTEGGI-MASSIMI-MINIMI.md`. Test:
 `scoring-bonus-flusso.spec.ts` (8).
 
-**Ancora aperto: la Caccia all'atto 3 non è in scaletta.** Manca
-`BonusType.CACCIA`, il suo slot in `BONUS_AFTER_ACT`, il ciclo di vita
-(ingresso, avvio, durata, stop, pausa/ripresa, refresh e riconnessione), i
-punti nel registro, e il Casino unico con 7 manche da collegare a TV,
-telefoni, backend e demo. Senza il codice dei consumatori (TV, telefono,
-sim, E2E) cambiare `BONUS_AFTER_ACT` romperebbe build e serata: le regole
-pure sono il primo pezzo, non l'ultimo.
+**M-5 — Caccia all'atto 3 e Casino unico a 7 manche in scaletta.**
+`BonusType` è ora `KARAOKE`, `SETTE_E_MEZZO`, `CACCIA`, `CAVALLO`,
+`CASINO`: i due tipi del Casino sono fusi in uno solo (D-3) e
+`BONUS_AFTER_ACT` mette la Caccia all'atto 3 e il Casino all'atto 5.
+`planBonusSlots` sceglie per la Caccia uno slot il cui round successivo
+non sia un gioco in tempo reale (Bomba, Arena, Speed Rush, Tennis,
+Biglie) e ripiega sul seme solo se l'atto non ne ha nessuno. Aggiornati
+tutti i consumatori: ingressi (`bonus-entrances.ts`, con tre ingressi
+Caccia), audio (`BONUS_ENTRANCE_TYPES`), schermata d'ingresso, manuale,
+demo, pannello admin, banco di prova (`/bonus-preview`), TV e il Casino
+`SEVEN` (quattro puntate, poi numero scelto una volta e tre girate).
+La Caccia in TV ha il suo stage: un minuto di regole, cinque di mappa,
+`CACCIA_NAV PLAY` ai telefoni e tabellone letto da `cacciaPublic$`; la
+mappa resta la sua schermata. Test: `schedule-bonus.spec.ts` (8, con
+slot e adiacenza), `casino-bonus.component.spec.ts` (12, con sette
+manche e prima puntata sul colore), `bonus-preview.component.spec.ts`
+(9), `timings-consistency.spec.ts` (3), `round-manager.service.spec.ts`
+(17). `ng test` 1129 pass, `test:sim` 78/78, `check:docs` ok.
+
+**Fonti dei brani nuovi — secondo giro.** Confermati con fonte: He's a
+Pirate 2003 (AllMusic, 22 luglio 2003), Married Life 2009 (sito di
+Giacchino e AllMusic, 26 maggio 2009), A Whole New World 1992 (AFI
+Catalog e MusicBrainz), Yo Home to Bel-Air 1990 (prima come sigla NBC;
+il singolo è del 1992), La Bamba 1958 (ottobre 1958), Take On Me (prima
+versione ottobre 1984, hit internazionale 1985: il catalogo tiene il
+1985 della versione conosciuta). Restano da controllare su fonte, senza
+smentite: The Avengers 2012, Cornfield Chase 2014, Hedwig's Theme 2001,
+Raiders March 1981, Danger Zone 1986, Now We Are Free 2000, Torn 1997,
+La Copa de la Vida 1998, Vivir Mi Vida 2013. Nessun brano scartato.

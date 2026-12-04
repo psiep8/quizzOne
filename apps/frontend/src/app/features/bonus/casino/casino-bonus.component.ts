@@ -17,6 +17,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { AudioService } from '../../../core/services/audio.service';
 import { TvPause } from '../../../shared/tv-pause';
+import { CASINO_MANCHES } from '../../../shared/models/scoring-rules';
 
 /**
  * Fasi del Casino. Le fasi comuni arrivano da `GamePhase`.
@@ -655,8 +656,11 @@ export class CasinoBonus implements OnInit, OnDestroy {
   @Input() players: string[] = [];
   /** Banco di prova: manche da 2 secondi, voti demo e reveal accorciato. */
   @Input() preview = false;
-  /** `FIVE`: cinque manche da una girata. `NUMBER`: numero secco su tre girate. */
-  @Input() variant: 'FIVE' | 'NUMBER' | 'COLOR' | 'DOZEN' = 'FIVE';
+  /**
+   * `SEVEN`: il bonus dell'atto 5 — quattro puntate e numero secco su tre girate.
+   * `FIVE` e `NUMBER` restano per il banco di prova della regia.
+   */
+  @Input() variant: 'SEVEN' | 'FIVE' | 'NUMBER' | 'COLOR' | 'DOZEN' = 'SEVEN';
   /** Stato salvato prima di un refresh della TV: la manche riprende da qui. */
   @Input() resume: any | null = null;
   /**
@@ -688,8 +692,9 @@ export class CasinoBonus implements OnInit, OnDestroy {
 
   /** Configurazione della manche in corso: nella versione FIVE cambia a ogni giro. */
   private currentManche(): Manche {
-    if (this.variant === 'FIVE') {
-      return this.manches[Math.min(this.manches.length - 1, Math.max(0, this.manche() - 1))] ?? this.manches[0];
+    if (this.variant === 'FIVE' || this.variant === 'SEVEN') {
+      const index = Math.max(0, this.manche() - 1);
+      return MANCHES[Math.min(MANCHES.length - 1, index)] ?? MANCHES[0];
     }
     return this.manches[0];
   }
@@ -699,6 +704,20 @@ export class CasinoBonus implements OnInit, OnDestroy {
   get rounds(): Array<{ label: string; points: number }> {
     if (this.variant === 'FIVE') {
       return this.manches.map((manche) => ({ label: `M${this.manches.indexOf(manche) + 1} · ${manche.title}`, points: manche.points }));
+    }
+    if (this.variant === 'SEVEN') {
+      // Quattro puntate, poi il numero: la striscia mostra sette manche, ma il
+      // numero paga una volta sola, quindi le girate 2 e 3 non promettono 1000.
+      const config = MANCHES.slice(0, 4).map((manche: Manche, index: number) => ({
+        label: `M${index + 1} · ${manche.title}`,
+        points: manche.points,
+      }));
+      return [
+        ...config,
+        { label: 'M5 · NUMERO SECCO', points: MANCHES[4].points },
+        { label: 'GIRATA 2', points: 0 },
+        { label: 'GIRATA 3', points: 0 },
+      ];
     }
     const manche = this.manches[0];
     const number = manche?.id === 'NUMBER';
@@ -767,6 +786,11 @@ export class CasinoBonus implements OnInit, OnDestroy {
       this.spins.set(this.manches.length);
       this.title.set('CASINO · 5 MANCHE');
       this.rule.set('Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso, numero.');
+    } else if (this.variant === 'SEVEN') {
+      this.manches = MANCHES.slice();
+      this.spins.set(CASINO_MANCHES);
+      this.title.set('CASINO · 7 MANCHE');
+      this.rule.set('Quattro puntate, poi il numero secco su tre girate: paga una volta sola.');
     } else {
       this.manches = MANCHES.filter((manche) => manche.id === this.variant);
       this.spins.set(this.manches[0]?.spins ?? 1);
@@ -894,6 +918,8 @@ export class CasinoBonus implements OnInit, OnDestroy {
 
   introText(): string {
     switch (this.variant) {
+      case 'SEVEN':
+        return 'Sette manche: colore, dozzina, parità e alto/basso pagano la casella; poi un numero scelto una volta e tre girate. Il numero vale 1000 una volta sola.';
       case 'FIVE':
         return 'Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso, numero secco. Ogni manche paga la sua casella.';
       case 'DOZEN':
@@ -916,7 +942,9 @@ export class CasinoBonus implements OnInit, OnDestroy {
     if (Number(status.manche) !== this.manche()) return;
     // Numero secco: il numero si sceglie nella prima girata, poi resta quello.
     // Nella versione FIVE il numero è l'ultima manche e la scelta è una sola.
-    if (this.isNumberManche() && this.manche() > 1 && this.variant !== 'FIVE') return;
+    // Il numero si sceglie una volta sola: nella versione a sette manche il
+    // voto si riapre solo alla quinta, non nella sesta e nella settima.
+    if (this.isNumberManche() && this.manche() > this.firstNumberManche()) return;
 
     const choice = String(status.choice ?? '').trim();
     if (!this.options().includes(choice)) return;
@@ -943,7 +971,7 @@ export class CasinoBonus implements OnInit, OnDestroy {
     this.reveal.set(null);
     this.settled.set(false);
     this.spinNumber.set(null);
-    if (manche.id === 'NUMBER' && index > 0 && this.variant !== 'FIVE') {
+    if (manche.id === 'NUMBER' && this.skipsNumberVote(index)) {
       // Numero scelto una volta sola: le girate 2 e 3 non riaprono il voto.
       this.phase.set(Phase.SPIN);
       this.secondsLeft.set(0);
@@ -1347,6 +1375,18 @@ export class CasinoBonus implements OnInit, OnDestroy {
     this.later(this.preview ? 1500 : REVEAL_MS, () => this.startManche(this.manche()));
   }
 
+  /** La manche in cui si sceglie il numero: la quinta in FIVE e SEVEN. */
+  private firstNumberManche(): number {
+    return this.variant === 'SEVEN' || this.variant === 'FIVE' ? 5 : 1;
+  }
+
+  /** La manche del numero è già stata votata? Allora si gira e basta. */
+  private skipsNumberVote(index: number): boolean {
+    if (this.variant === 'FIVE') return false;
+    if (this.variant === 'SEVEN') return index >= 5;
+    return index > 0;
+  }
+
   private labelFor(manche: Manche['id'], number: number): string {
     if (manche === 'NUMBER') return String(number);
     if (number === 0) return 'BANCO';
@@ -1361,7 +1401,9 @@ export class CasinoBonus implements OnInit, OnDestroy {
 
   private finale(): void {
     this.phase.set(Phase.FINALE);
-    this.title.set(this.variant === 'FIVE' ? 'CASINO · 5 MANCHE' : 'CASINO');
+    this.title.set(this.variant === 'FIVE'
+      ? 'CASINO · 5 MANCHE'
+      : this.variant === 'SEVEN' ? 'CASINO · 7 MANCHE' : 'CASINO');
     this.rule.set('Manche chiusa: classifica del bonus.');
     this.secondsLeft.set(0);
     this.publish();

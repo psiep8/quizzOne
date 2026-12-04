@@ -8,7 +8,7 @@ import { CasinoBonus } from '../casino/casino-bonus.component';
 import { CavalloBonus } from '../cavallo/cavallo-bonus.component';
 import { KaraokeBonus } from '../karaoke/karaoke-bonus.component';
 
-type PreviewKind = 'karaoke' | 'sette' | 'casino5' | 'cavallo' | 'numero';
+type PreviewKind = 'karaoke' | 'sette' | 'caccia' | 'cavallo' | 'casino';
 
 interface PreviewCard {
   id: PreviewKind;
@@ -35,11 +35,11 @@ const PREVIEW_CARDS: PreviewCard[] = [
     note: 'La TV fa il banco, i tavoli scelgono carta o stai: vince chi si avvicina di più a SETTE E MEZZO senza sballare. Premio del bar, nessun punto.',
   },
   {
-    id: 'casino5',
-    icon: '🎰',
-    title: 'CASINO 5 MANCHE',
-    subtitle: 'COLORE · DOZZINA · PARITÀ · ALTO/BASSO · NUMERO',
-    note: 'Cinque manche, una girata ciascuna: 100, 200, 100, 100 e 1000 punti.',
+    id: 'caccia',
+    icon: '🗺️',
+    title: 'CACCIA AL TESORO',
+    subtitle: 'UN MINUTO DI REGOLE · CINQUE DI MAPPA',
+    note: 'I tesori valgono 100, 200 e 500: si raccolgono muovendosi con il telefono. Solo punti, nessun malus.',
   },
   {
     id: 'cavallo',
@@ -49,11 +49,11 @@ const PREVIEW_CARDS: PreviewCard[] = [
     note: 'Categoria scelta dai tavoli e tabellone che si riordina.',
   },
   {
-    id: 'numero',
-    icon: '🎯',
-    title: 'CASINO NUMERO SECCO',
-    subtitle: 'LA FINALE · 0–36',
-    note: 'Numero scelto una volta, poi tre girate: chi lo becca prende 1000 punti, una volta sola.'
+    id: 'casino',
+    icon: '🎰',
+    title: 'CASINO · 7 MANCHE',
+    subtitle: 'QUATTRO PUNTATE · NUMERO SECCO SU TRE GIRATE',
+    note: 'Colore, dozzina, parità e alto/basso, poi il numero: 100, 200, 100, 100 e 1000 una volta sola.'
   },
 ];
 
@@ -115,11 +115,14 @@ const PREVIEW_TYPES: readonly PreviewKind[] = PREVIEW_CARDS.map((card) => card.i
           @case ('karaoke') {
           <app-karaoke-bonus [gameId]="1" [players]="players" [preview]="true" [regia]="true" />
         }
-        @case ('casino5') {
-          <app-casino-bonus [gameId]="1" [players]="players" [preview]="true" [variant]="'FIVE'" />
+        @case ('caccia') {
+          <div class="bp-caccia">
+            <p>La Caccia si gioca sulla sua schermata, con la mappa in TV e il joystick sul telefono.</p>
+            <a routerLink="/caccia">APRI LA CACCIA →</a>
+          </div>
         }
-        @case ('numero') {
-          <app-casino-bonus [gameId]="1" [players]="players" [preview]="true" [variant]="'NUMBER'" />
+        @case ('casino') {
+          <app-casino-bonus [gameId]="1" [players]="players" [preview]="true" [variant]="'SEVEN'" />
         }
         @case ('sette') {
           <app-sette-e-mezzo-bonus [gameId]="1" [players]="players" [preview]="true" />
@@ -137,6 +140,23 @@ const PREVIEW_TYPES: readonly PreviewKind[] = PREVIEW_CARDS.map((card) => card.i
       min-height: 100dvh;
       color: var(--paper);
       font-family: var(--font);
+    }
+    .bp-caccia {
+      display: grid;
+      place-items: center;
+      gap: 18px;
+      min-height: 60vh;
+      padding: 24px;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+    .bp-caccia a {
+      padding: 10px 16px;
+      border: 3px solid var(--paper);
+      color: var(--paper);
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: .1em;
     }
     .bp-index {
       height: 100dvh;
