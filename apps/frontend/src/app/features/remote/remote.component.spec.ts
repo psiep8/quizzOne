@@ -1143,6 +1143,31 @@ describe('RemoteComponent', () => {
     expect(component.ultimaSpiaggiaLevel()).toBe(200);
   });
 
+  it('un annuncio LEVEL con chiave nuova rilegge il livello dal server', () => {
+    component.nickname.set('Anna');
+    component.tempNickname = 'Anna';
+    component.roundActive.set(true);
+    const state = {
+      phase: 'LEVEL',
+      occurrenceId: 'occ-1',
+      levels: [100, 200],
+      rows: [{ playerName: 'Anna', level: null, used: [] }],
+    };
+    (component as any).applyUltimaSpiaggiaState(state);
+    component.ultimaSpiaggiaPickLevel(200);
+    expect(component.ultimaSpiaggiaLevel()).toBe(200);
+
+    // La ripresa annuncia la stessa fase con una chiave diversa: il tocco è
+    // già sul server, e la riga della squadra lo riporta.
+    (component as any).applyUltimaSpiaggiaState({
+      ...state,
+      occurrenceId: 'occ-1-ripresa',
+      rows: [{ playerName: 'Anna', level: 200, used: [200] }],
+    });
+
+    expect(component.ultimaSpiaggiaLevel()).toBe(200);
+  });
+
   it('una nuova occorrenza riazzera il livello scelto', async () => {
     component.nickname.set('Anna');
     component.tempNickname = 'Anna';

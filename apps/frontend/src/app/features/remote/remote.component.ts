@@ -2109,6 +2109,14 @@ export class RemoteComponent implements OnInit, OnDestroy {
       if (state.phase === 'LEVEL') this.ultimaSpiaggiaLevel.set(null);
       if (state.phase === 'QUESTION') this.ultimaSpiaggiaChoice.set(null);
     }
+    // N-41 — il server è la fonte del livello: se la riga della squadra lo
+    // riporta (ripresa, refresh, annuncio LEVEL con chiave nuova), il telefono
+    // lo riadotta invece di mostrarlo libero. Il tocco era già registrato.
+    if (state.phase === 'LEVEL') {
+      const mia = (state.rows ?? []).find((row: any) => row.playerName === this.nickname());
+      const dalServer = Number(mia?.level);
+      if (Number.isFinite(dalServer) && dalServer > 0) this.ultimaSpiaggiaLevel.set(dalServer);
+    }
     // Anche il reveal resta dentro il pannello Ultima spiaggia: la squadra deve
     // leggere la penalità piena, non sparire dietro la schermata d'attesa.
     this.gameState.set(

@@ -6,6 +6,9 @@
   (ombra, anello, sprite, targhetta) in un canvas per squadra, fondo su uno
   strato statico e niente ridisegni quando la scena non cambia. Tre giri verdi:
   602-614 frame in 10 s a CPU 4×, massimo 17-33 ms, zero oltre 50.
+- **Ultima spiaggia (N-41).** Il telefono riadotta il livello che il server
+  riporta nella riga della squadra: un annuncio `LEVEL` con chiave nuova non lo
+  mostra più libero dopo un tocco già registrato. Unit 171/171, spec 3/3.
 
 ## 3 dicembre 2026 — il giro dei fix della terza serata (3.9.1)
 

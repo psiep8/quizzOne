@@ -408,3 +408,14 @@ riazzera. Il file passa 170/170.
 **Come si prova a mano.** `npx playwright test e2e/ultima-penalita.spec.ts
 --workers=1`: quattro telefoni, quattro livelli, quattro penalità piene,
 nessun overflow. Due corse da solo dopo il fix: 55,7 s e 53,2 s, verdi.
+
+**Ritorno nella corsa #12 (4 dicembre 2026).** La stessa prova è caduta di
+nuovo, da sola, con il poll a 8 s: le quattro domande erano già state servite
+ai telefoni, quindi il server aveva i quattro livelli, ma un telefono leggeva
+`null`. Un annuncio `LEVEL` può arrivare con una chiave nuova (ripresa,
+refresh, annuncio ripetuto) **dopo** il tocco: `applyUltimaSpiaggiaState`
+azzerava il livello e non lo rileggeva mai dalla riga della squadra. Ora ogni
+stato `LEVEL` riadotta il livello che il server riporta in `rows[].level`, così
+un tocco già registrato non sparisce dal telefono. Una prova unitaria in più
+(`remote.component.spec.ts`, 171/171) e tre corse E2E da solo verdi (1,1, 1,0
+e 1,0 min).
