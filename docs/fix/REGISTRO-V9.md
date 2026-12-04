@@ -131,9 +131,14 @@ trasparente pulito con `clearRect`, e nessun ridisegno quando posizioni, punti,
 direzioni e tesori non cambiano (si ridisegna a ogni frame solo durante
 l'impulso di 0,9 s). La scena è ferma perché il passo degli omini in regia è 0:
 ridisegnarla 60 volte al secondo teneva occupato il raster senza cambiare un
-pixel. Misura finale su tre giri: **602, 614 e 611 frame**, massimo **17, 17 e
-33 ms**, zero oltre 50. Lo spec resta fuori dagli shard (`@frame`) e gira sul
-build di sviluppo.
+pixel. Misura dopo il taglio: **602, 614 e 611 frame** da solo, massimo **17, 17
+e 33 ms**, zero oltre 50. Nella corsa piena il primo giro è però caduto (592
+frame, 3 oltre 50, il peggiore 150 ms): il controllo a ogni frame componeva
+ancora una chiave **stringa** con venti nomi, abbastanza spazzatura da svegliare
+il GC. Ora la firma è numerica (`Math.imul`, nessuna allocazione) e due giri
+completi della suite `@frame` danno **613 e 601 frame**, massimo **17 ms**,
+zero oltre 50. Lo spec resta fuori dagli shard (`@frame`) e gira sul build di
+sviluppo.
 ## Telefono della Caccia a tessere [C-6]
 
 **Stato attuale.** Il telefono riceveva `map-tv.png` rimpicciolita a 4 px/m e la

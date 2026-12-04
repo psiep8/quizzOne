@@ -427,8 +427,12 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Chiave del fondo già composto: carta, mappa riscalata e bordo cambiano poco. */
   private sfondoChiave = '';
-  /** Ultima scena disegnata: se non cambia nulla non si ridisegna. */
-  private ultimoDisegno = '';
+  /** Firma numerica dell'ultima scena: se non cambia nulla non si ridisegna. */
+  private ultimoDisegno = 0;
+  private ultimoMap = '';
+  private ultimoTema = '';
+  private ultimoPronto = false;
+  private ultimiTesori = -1;
 
   /**
    * C-7 — targhette in cache: un canvas per squadra, ridisegnato solo quando
@@ -602,17 +606,32 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     // occupato il raster e basta: si ridisegna solo quando cambia qualcosa, o
     // finché gira l'impulso del tesoro.
     const giocatori = this.giocatori();
-    const pronto = this.image?.complete && this.image.naturalWidth > 0;
-    const chiave = `${map.slug}|${canvas.width}x${canvas.height}|${this.tema()}|${pronto}`
-      + `|${giocatori.map((p) => `${p.name},${Math.round(p.x * 10)},${Math.round(p.y * 10)},`
-        + `${p.direction},${p.points},${p.character}`).join(';')}`
-      + `|${this.trovati().length}`;
+    const tema = this.tema();
+    const pronto = this.image !== null && this.image.complete && this.image.naturalWidth > 0;
+    const tesori = this.trovati().length;
+    // Firma numerica, senza stringhe: il controllo gira a ogni frame e una
+    // chiave composta con venti nomi faceva abbastanza spazzatura da svegliare
+    // il GC (il frame da 150 ms nella corsa piena).
+    let firma = 2166136261;
+    for (const p of giocatori) {
+      firma = Math.imul(firma ^ Math.round(p.x * 10), 16777619);
+      firma = Math.imul(firma ^ Math.round(p.y * 10), 16777619);
+      firma = Math.imul(firma ^ p.points, 16777619);
+      firma = Math.imul(firma ^ (p.direction?.length ?? 0), 16777619);
+      firma = Math.imul(firma ^ (p.character === 'donna' ? 1 : 0), 16777619);
+    }
     const impulso = giocatori.some((p) => {
       const preso = this.ultimoTesoro.get(p.name) ?? 0;
       return preso > 0 && adesso - preso < 900;
     });
-    if (!impulso && chiave === this.ultimoDisegno) return;
-    this.ultimoDisegno = chiave;
+    if (!impulso && firma === this.ultimoDisegno && map.slug === this.ultimoMap
+        && tema === this.ultimoTema && pronto === this.ultimoPronto
+        && tesori === this.ultimiTesori) return;
+    this.ultimoDisegno = firma;
+    this.ultimoMap = map.slug;
+    this.ultimoTema = tema;
+    this.ultimoPronto = pronto;
+    this.ultimiTesori = tesori;
 
     // D2: carta, mappa e bordo stanno su un canvas statico sotto questo strato,
     // composti una volta sola. Qui basta pulire lo strato degli omini: il fill
@@ -644,7 +663,6 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     posti.sort((a, b) => a.y - b.y);
 
-    const tema = this.tema();
     for (const { player, x, y, index } of posti) {
       const colore = this.colore(index);
       // Impulso quando la squadra prende un tesoro: resta dinamico (0,9 s).
