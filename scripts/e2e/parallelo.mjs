@@ -342,8 +342,9 @@ function run(args, env, label) {
       resolveCode(1);
     });
     child.on('exit', (code) => {
-      log.end();
-      resolveCode(code ?? 1);
+      // Il verdetto si legge dal log dello shard: si aspetta che il file sia
+      // davvero chiuso, altrimenti lo si legge a metà.
+      log.end(() => resolveCode(code ?? 1));
     });
   });
 }
@@ -396,27 +397,27 @@ function launch(group) {
 
 const failed = { units: [] };
 
-/** Esito dichiarato da Playwright in `test-results/<shard>/.last-run.json`. */
+/** Esito dichiarato da Playwright nel log dello shard. */
 function runStatus(label) {
   try {
-    const report = JSON.parse(
-      readFileSync(resolve(rootDir, outputRoot + '-' + label, '.last-run.json'), 'utf8'),
-    );
-    return typeof report.status === 'string' ? report.status : null;
+    const text = readFileSync(resolve(rootDir, `${outputRoot}-${label}.log`), 'utf8');
+    if (/\b\d+ failed\b/.test(text)) return 'failed';
+    if (/\b\d+ passed\b/.test(text)) return 'passed';
+    return null;
   } catch {
     return null;
   }
 }
 let code = 0;
-// Fase tranquilla: un processo per volta, con la macchina libera.
+// Fase tranquilla: un processo per volta, con la macchina libera. Un rosso non
+// ferma il giro: si raccolgono tutti i fallimenti e si chiude con 1 alla fine.
 for (const group of quietGroups) {
-  code = await launch(group);
-  if (code !== 0) break;
+  if ((await launch(group)) !== 0) code = 1;
 }
 
-if (code === 0) {
+{
   const results = await Promise.all(groups.map((group) => launch(group)));
-  code = results.some((value) => value !== 0) ? 1 : 0;
+  if (results.some((value) => value !== 0)) code = 1;
 }
 
 cleanupPorts(ports.flat(), { label: 'E2E' });
