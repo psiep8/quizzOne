@@ -144,6 +144,15 @@ const QUIET_UNITS = [
     env: { PUBGAME_MUSIC_THEME: 'Colonne sonore' },
   },
   {
+    file: 'e2e/musica-pubblicita.spec.ts',
+    grep: 'F-2: la TV chiede',
+    minutes: 2,
+    quiet: true,
+    all: true,
+    // F-2: tema fissato per il solo backend di questo processo.
+    env: { PUBGAME_MUSIC_THEME: 'Pubblicità' },
+  },
+  {
     // T-2: misura il giro del disco e l'avanzata del braccio su una clip
     // servita dal test; con altri shard accanto i frame scattano e la misura
     // non vale più.
