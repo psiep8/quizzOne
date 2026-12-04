@@ -17,7 +17,7 @@
 // il proprio backend.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { createWriteStream, readdirSync } from 'node:fs';
+import { createWriteStream, readdirSync, readFileSync } from 'node:fs';
 import { cpus, freemem, totalmem } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -360,7 +360,7 @@ function launch(group) {
   // Un'unità può chiedere variabili sue (il pin del tema T-5): valgono per il
   // solo backend di questo processo.
   const extraEnv = Object.assign({}, ...group.units.map((unit) => unit.env ?? {}));
-  return run(
+  const finished = run(
     [
       ...argsFor(group),
       `--workers=${group.workers}`,
@@ -378,8 +378,35 @@ function launch(group) {
     },
     label,
   );
+  // Il verdetto non può fidarsi del solo codice d'uscita: nel giro del 4
+  // dicembre lo shard 13 ha scritto `1 failed` e `.last-run.json` con
+  // `status: failed`, ma il processo è risultato uscire con 0 e la suite ha
+  // chiuso con EXIT:0. Playwright, da solo, esce 1 (provato con un test rosso
+  // volontario): il segnale che manca è il suo esito dichiarato. Si leggono
+  // quindi entrambi, e si fallisce se anche uno solo dice rosso.
+  return finished.then((value) => {
+    const report = runStatus(label);
+    if (value !== 0 || report === 'failed') {
+      failed.units.push(label);
+      console.error(`[E2E] ${label} rosso (uscita ${value}, esito ${report ?? 'assente'})`);
+    }
+    return value !== 0 ? value : report === 'failed' ? 1 : 0;
+  });
 }
 
+const failed = { units: [] };
+
+/** Esito dichiarato da Playwright in `test-results/<shard>/.last-run.json`. */
+function runStatus(label) {
+  try {
+    const report = JSON.parse(
+      readFileSync(resolve(rootDir, outputRoot + '-' + label, '.last-run.json'), 'utf8'),
+    );
+    return typeof report.status === 'string' ? report.status : null;
+  } catch {
+    return null;
+  }
+}
 let code = 0;
 // Fase tranquilla: un processo per volta, con la macchina libera.
 for (const group of quietGroups) {
@@ -411,6 +438,13 @@ if (code === 0 && frameRequested) {
   );
   cleanupPorts([4295, 8095], { label: 'E2E frame' });
   code = result;
+  // Anche la fase frame vale per il verdetto, non solo per il suo codice.
+  if (result !== 0 || runStatus('frame') === 'failed') failed.units.push('frame');
+}
+
+if (failed.units.length) {
+  console.error(`[E2E] falliti: ${failed.units.join(', ')}`);
+  code = 1;
 }
 
 process.exit(code);

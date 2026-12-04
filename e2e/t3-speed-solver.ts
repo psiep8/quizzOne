@@ -38,7 +38,9 @@ async function waitForTaskChange(page: Page, taskId: string): Promise<void> {
     const outcome = component.speedOutcome?.();
     const task = component.speedTask?.();
     return !!outcome || !task || String(task.taskId ?? '') !== before;
-  }, taskId, { timeout: 8_000 });
+    // Con venti telefoni la TV impiega più di otto secondi a servire il cambio
+    // del compito quando la macchina è carica: si aspetta, non si fallisce.
+  }, taskId, { timeout: 30_000 });
 }
 
 function mathAnswer(text: string): number {
