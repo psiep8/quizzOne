@@ -650,6 +650,8 @@ const MUSIC_DIFFICULTIES = ['hit', 'medium', 'hard'];
 /** T-5: le tre forme dell'opera del tema «Colonne sonore». */
 const MUSIC_WORK_KINDS = ['film', 'serie', 'cartone'];
 const MUSIC_MANCHES = 5;
+/** La soluzione che un tema chiede: l'opera per «Colonne sonore». */
+const MUSIC_SOLUTION_BY_THEME = { 'Colonne sonore': 'work' };
 
 function musicEraFor(year) {
   if (year >= 2010) return 'Anni 2010-oggi';
@@ -658,22 +660,39 @@ function musicEraFor(year) {
   return null;
 }
 
-/** 2 hit + 2 medi + 1 difficile, tutti di artisti diversi. */
-function musicThemeHoldsMix(pool) {
+/**
+ * La soluzione di un brano, quando il tema ne ha una: l'opera di «Colonne
+ * sonore», la campagna di «Pubblicità». Altrove è vuota.
+ */
+function musicSolutionFor(theme, track) {
+  const field = MUSIC_SOLUTION_BY_THEME[theme];
+  return field ? normalizeText(track[field]) : '';
+}
+
+/**
+ * 2 hit + 2 medi + 1 difficile, tutti di artisti diversi e, dove il tema ha
+ * una soluzione (l'opera), cinque soluzioni distinte: due brani dello stesso
+ * film nello stesso round si svelerebbero a vicenda.
+ */
+function musicThemeHoldsMix(pool, theme) {
   const byDifficulty = (level) => pool.filter((track) => track.difficulty === level);
   const hits = byDifficulty('hit');
   const mediums = byDifficulty('medium');
   const hards = byDifficulty('hard');
   if (hits.length < 2 || mediums.length < 2 || hards.length < 1) return false;
+  const needsSolutions = MUSIC_SOLUTION_BY_THEME[theme] !== undefined;
   for (let h1 = 0; h1 < hits.length; h1 += 1) {
     for (let h2 = h1 + 1; h2 < hits.length; h2 += 1) {
       for (let m1 = 0; m1 < mediums.length; m1 += 1) {
         for (let m2 = 0; m2 < mediums.length; m2 += 1) {
           if (m1 === m2) continue;
-          const used = new Set([hits[h1], hits[h2], mediums[m1], mediums[m2]]
-            .map((track) => normalizeText(track.artist)));
+          const round = [hits[h1], hits[h2], mediums[m1], mediums[m2]];
+          const used = new Set(round.map((track) => normalizeText(track.artist)));
           if (used.size < 4) continue;
-          if (hards.some((track) => !used.has(normalizeText(track.artist)))) return true;
+          const solutions = new Set(round.map((track) => musicSolutionFor(theme, track)));
+          if (needsSolutions && solutions.size < 4) continue;
+          if (hards.some((track) => !used.has(normalizeText(track.artist))
+            && (!needsSolutions || !solutions.has(musicSolutionFor(theme, track))))) return true;
         }
       }
     }
@@ -694,8 +713,14 @@ function auditMusicThemes(bank, media) {
   if (!tracks.length) {
     problems.push({ theme: '(banca)', detail: 'music-themes.json vuoto: la Musica non può aprire un round' });
   }
-  if (themes.length !== 10) {
-    problems.push({ theme: '(banca)', detail: `temi ${themes.length}, attesi 10` });
+  // La lista dei temi la dichiara il file (epoche + famiglie): un tema in più o
+  // in meno rispetto a quella lista è un errore, non un numero fisso.
+  const expectedThemes = new Set([...MUSIC_ERA_THEMES, ...familyThemes]);
+  if (expectedThemes.size > MUSIC_ERA_THEMES.length && themes.length !== expectedThemes.size) {
+    problems.push({ theme: '(banca)', detail: `temi ${themes.length}, attesi ${expectedThemes.size}` });
+  }
+  for (const theme of themes) {
+    if (!expectedThemes.has(theme)) problems.push({ theme, detail: 'tema fuori dalle epoche e dalle famiglie dichiarate' });
   }
 
   for (const track of tracks) {
@@ -774,8 +799,11 @@ function auditMusicThemes(bank, media) {
       problems.push({ theme, detail: `${pool.length} brani, servono almeno ${MUSIC_MANCHES}` });
       continue;
     }
-    if (!musicThemeHoldsMix(pool)) {
-      problems.push({ theme, detail: 'non regge il mix 2 hit + 2 medi + 1 difficile con artisti distinti' });
+    if (!musicThemeHoldsMix(pool, theme)) {
+      problems.push({
+        theme,
+        detail: 'non regge il mix 2 hit + 2 medi + 1 difficile con artisti e soluzioni distinti',
+      });
     }
   }
   for (const theme of familyThemes) {

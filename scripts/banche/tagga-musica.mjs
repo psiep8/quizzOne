@@ -12,18 +12,28 @@
  *      '70-80 = 1970-1989, '90-2000 = 1990-2009, 2010-oggi = 2010+;
  *    i brani anni '60 restano raggiungibili solo dalle famiglie (era null).
  *  - decade è l'anno d'inizio del decennio reale.
+ *  - work/workKind vivono nel catalogo (fonte) e, dove mancano, si conservano
+ *    dal file già prodotto: una rigenerazione non deve mai perdere la soluzione
+ *    di un tema (T-5). Se l'opera manca in tutti e due i posti, lo script
+ *    FALLISCE invece di produrre un brano senza domanda.
  *
- * Il generatore FALLISCE se un brano non ha tema o anno, o se uno dei 10 temi
- * non regge 5 brani con il mix 2 hit + 2 medi + 1 difficile e artisti distinti.
+ * Il generatore FALLISCE se un brano non ha tema o anno, se uno dei 10 temi
+ * non regge 5 brani con il mix 2 hit + 2 medi + 1 difficile e artisti
+ * distinti, o se una soluzione del tema non è completa.
+ *
+ * Per le prove su una banca finta si sovrascrivono i percorsi con
+ * `PUBGAME_MUSIC_CATALOG`, `PUBGAME_MUSIC_MEDIA` e `PUBGAME_MUSIC_OUT`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const CATALOG_PATH = path.join(ROOT, 'scripts/banche/musica-catalogo.json');
-const MEDIA_PATH = path.join(ROOT, 'apps/backend/src/main/resources/questions/media-it.json');
-const OUT_PATH = path.join(ROOT, 'apps/backend/src/main/resources/questions/music-themes.json');
+const resolvePath = (fromEnv, fallback) =>
+  process.env[fromEnv] ? path.resolve(ROOT, process.env[fromEnv]) : path.join(ROOT, fallback);
+const CATALOG_PATH = resolvePath('PUBGAME_MUSIC_CATALOG', 'scripts/banche/musica-catalogo.json');
+const MEDIA_PATH = resolvePath('PUBGAME_MUSIC_MEDIA', 'apps/backend/src/main/resources/questions/media-it.json');
+const OUT_PATH = resolvePath('PUBGAME_MUSIC_OUT', 'apps/backend/src/main/resources/questions/music-themes.json');
 
 const ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
 const FAMILY_THEMES = [
@@ -38,6 +48,17 @@ const FAMILY_THEMES = [
 const THEMES = [...ERA_THEMES, ...FAMILY_THEMES];
 const DIFFICULTIES = ['hit', 'medium', 'hard'];
 
+/**
+ * Campi che non si generano dai tag: la loro fonte è il catalogo e, se lì non
+ * ci sono, il file già prodotto. Toglierli è la regressione che ha cancellato
+ * le opere del tema «Colonne sonore» (M-1).
+ */
+const SOLUTION_FIELDS = ['work', 'workKind'];
+/** Quali soluzioni appartiene a quale tema: fuori dal tema sono un errore. */
+const SOLUTIONS_BY_THEME = {
+  'Colonne sonore': ['work', 'workKind'],
+};
+
 const normalize = (value) =>
   String(value ?? '')
     .normalize('NFD')
@@ -45,6 +66,9 @@ const normalize = (value) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+
+/** Chiave dello stesso brano fra catalogo e file prodotto. */
+const trackKey = (title, artist) => `${normalize(title)}|${normalize(artist)}`;
 
 function eraFor(year) {
   if (year >= 2010) return 'Anni 2010-oggi';
@@ -59,6 +83,23 @@ function decadeFor(year) {
 
 function loadJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+/** Soluzioni già scritte nel file prodotto, per non perderle alla rigenerazione. */
+function loadWrittenSolutions(file) {
+  if (!fs.existsSync(file)) return new Map();
+  const bank = loadJson(file);
+  const written = new Map();
+  for (const track of Array.isArray(bank.tracks) ? bank.tracks : []) {
+    const solution = {};
+    for (const field of SOLUTION_FIELDS) {
+      if (track[field] !== undefined) solution[field] = track[field];
+    }
+    if (Object.keys(solution).length > 0) {
+      written.set(trackKey(track.title, track.artist), solution);
+    }
+  }
+  return written;
 }
 
 function matchMedia(entry, music) {
@@ -110,9 +151,38 @@ function fail(message) {
   process.exit(1);
 }
 
+/** Mescola le soluzioni del catalogo con quelle già scritte, senza perdere. */
+function solutionsFor(entry, written, theme) {
+  const allowed = SOLUTIONS_BY_THEME[theme] ?? [];
+  const fromCatalog = {};
+  for (const field of SOLUTION_FIELDS) {
+    if (entry[field] !== undefined) {
+      if (!allowed.includes(field)) {
+        fail(`soluzione «${field}» fuori dal tema «${theme}»: ${entry.artist} - ${entry.title}`);
+      }
+      fromCatalog[field] = entry[field];
+    }
+  }
+  const fromWritten = written.get(trackKey(entry.title, entry.artist)) ?? {};
+  const merged = {};
+  for (const field of allowed) {
+    const value = fromCatalog[field] ?? fromWritten[field];
+    if (value !== undefined) merged[field] = value;
+  }
+  // Una soluzione del file prodotto ma non ammessa dal tema si scarta: il tema
+  // può essere cambiato nel catalogo.
+  return merged;
+}
+
+/** Una soluzione è completa quando ci sono tutti i campi del tema. */
+function solutionComplete(theme, track) {
+  return (SOLUTIONS_BY_THEME[theme] ?? []).every((field) => track[field] !== undefined);
+}
+
 const catalog = loadJson(CATALOG_PATH);
 const media = loadJson(MEDIA_PATH);
 const music = media.music ?? [];
+const written = loadWrittenSolutions(OUT_PATH);
 
 if (!Array.isArray(catalog.tracks) || catalog.tracks.length === 0) {
   fail('catalogo Musica vuoto');
@@ -134,6 +204,7 @@ for (const entry of catalog.tracks) {
   if (!DIFFICULTIES.includes(difficulty)) {
     fail(`difficoltà non valida per ${entry.artist} - ${entry.title}: ${entry.difficulty}`);
   }
+  const solutions = solutionsFor(entry, written, theme);
 
   const item = matchMedia(entry, music);
   if (!item || !item.file) {
@@ -154,6 +225,7 @@ for (const entry of catalog.tracks) {
     era: eraFor(year),
     theme,
     difficulty,
+    ...solutions,
   });
 }
 
@@ -163,18 +235,43 @@ if (unmatched.length > 0) {
 }
 
 for (const theme of THEMES) {
+  const allowed = SOLUTIONS_BY_THEME[theme] ?? [];
   const pool = tracks.filter((track) => (ERA_THEMES.includes(theme) ? track.era === theme : track.theme === theme));
   if (pool.length < 5) fail(`tema "${theme}": ${pool.length} brani, servono almeno 5`);
   if (!canField(pool)) {
     fail(`tema "${theme}": non regge il mix 2 hit + 2 medi + 1 difficile con artisti distinti`);
   }
+  if (allowed.length > 0) {
+    const incomplete = pool.filter((track) => !solutionComplete(theme, track));
+    if (incomplete.length > 0) {
+      fail(
+        `tema "${theme}": ${incomplete.length} brani senza ${allowed.join('/')} ` +
+          `(${incomplete.map((track) => track.title).join(', ')})`,
+      );
+    }
+  }
 }
 
 tracks.sort((a, b) => a.theme.localeCompare(b.theme) || a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
 
+/**
+ * `generatedAt` cambia solo quando cambiano i brani: se la rigenerazione dà
+ * gli stessi brani il file resta identico byte per byte (M-1), altrimenti ogni
+ * giro sporcherebbe la storia di git con una data nuova.
+ */
+let previous = null;
+if (fs.existsSync(OUT_PATH)) {
+  try {
+    previous = loadJson(OUT_PATH);
+  } catch {
+    previous = null;
+  }
+}
+const unchanged = previous !== null && JSON.stringify(previous.tracks) === JSON.stringify(tracks);
+
 const out = {
   version: 1,
-  generatedAt: new Date().toISOString().slice(0, 19),
+  generatedAt: unchanged ? previous.generatedAt : new Date().toISOString().slice(0, 19),
   source: 'scripts/banche/tagga-musica.mjs',
   themes: THEMES,
   eraThemes: ERA_THEMES,
@@ -182,8 +279,10 @@ const out = {
   tracks,
 };
 
+const next = `${JSON.stringify(out, null, 2)}\n`;
+const original = fs.existsSync(OUT_PATH) ? fs.readFileSync(OUT_PATH, 'utf8') : null;
 fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
-fs.writeFileSync(OUT_PATH, `${JSON.stringify(out, null, 2)}\n`, 'utf8');
+if (next !== original) fs.writeFileSync(OUT_PATH, next, 'utf8');
 
 const counts = Object.fromEntries(
   THEMES.map((theme) => [
