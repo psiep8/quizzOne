@@ -17,8 +17,9 @@
 // il proprio backend.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { createWriteStream, readdirSync } from 'node:fs';
-import { esitoDaFile, rigaRossi, shardRosso, uscitaFinale } from './verdetto.mjs';
+import { readdirSync } from 'node:fs';
+import { rigaRossi, uscitaFinale } from './verdetto.mjs';
+import { eseguiShard } from './shard-run.mjs';
 import { cpus, freemem, totalmem } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -322,32 +323,19 @@ function argsFor(group) {
   return args;
 }
 
-function run(args, env, label) {
-  const logPath = `${outputRoot}-${label}.log`;
-  const log = createWriteStream(logPath, { flags: 'w' });
-  const child = spawn(process.execPath, [playwrightCli, 'test', ...args], {
+async function run(args, env, label) {
+  const { uscita, esito, rosso } = await eseguiShard({
+    cli: playwrightCli,
+    args,
+    env,
+    label,
     cwd: rootDir,
-    env: { ...process.env, ...env },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    logPath: `${outputRoot}-${label}.log`,
   });
-  const prefix = (chunk) => {
-    const text = chunk.toString();
-    log.write(text);
-    for (const line of text.split(/\r?\n/)) if (line) console.log(`[${label}] ${line}`);
-  };
-  child.stdout.on('data', prefix);
-  child.stderr.on('data', prefix);
-  return new Promise((resolveCode) => {
-    child.on('error', (error) => {
-      log.write(`${error.stack ?? error.message}\n`);
-      log.end(() => resolveCode(1));
-    });
-    child.on('exit', (code) => {
-      // Il verdetto si legge dal log dello shard: si aspetta che il file sia
-      // davvero chiuso, altrimenti lo si legge a metà.
-      log.end(() => resolveCode(code ?? 1));
-    });
-  });
+  if (!rosso) return 0;
+  rossi.push(label);
+  console.error(`[E2E] ${label} rosso (uscita ${uscita}, esito ${esito ?? 'assente'})`);
+  return 1;
 }
 
 let slot = 0;
@@ -383,13 +371,8 @@ function launch(group) {
   // Il verdetto non può fidarsi del solo codice d'uscita: nel giro del 4
   // dicembre lo shard 13 ha scritto `1 failed` ma il processo è risultato
   // uscire con 0. Si leggono quindi entrambi, e basta un segnale rosso.
-  return finished.then((value) => {
-    const report = runStatus(label);
-    if (!shardRosso(value, report)) return 0;
-    rossi.push(label);
-    console.error(`[E2E] ${label} rosso (uscita ${value}, esito ${report ?? 'assente'})`);
-    return 1;
-  });
+  // Il verdetto e l'eventuale riga rossa li produce `run`.
+  return finished;
 }
 
 /** Shard e fasi chiuse in rosso, per il riepilogo finale. */
@@ -430,8 +413,7 @@ if (code === 0 && frameRequested) {
   );
   cleanupPorts([4295, 8095], { label: 'E2E frame' });
   code = result;
-  // Anche la fase frame vale per il verdetto, non solo per il suo codice.
-  if (result !== 0 || runStatus('frame') === 'failed') rossi.push('frame');
+  // Anche la fase frame vale per il verdetto: se rosso, `run` l'ha già elencata.
 }
 
 const riga = rigaRossi(rossi);
