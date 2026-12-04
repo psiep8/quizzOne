@@ -1,7 +1,7 @@
 /**
  * C — la Musica misurata, non raccontata.
  *
- * <p>La banca ha 236 brani e 10 temi (3 per epoca + 7 famiglie). Questo script
+ * <p>La banca ha 277 brani e 10 temi (3 per epoca + 7 famiglie). Questo script
  * risponde a tre domande che il registro non aveva:</p>
  * <ol>
  *   <li>quanti round completi (2 hit + 2 medi + 1 difficile, artisti distinti)

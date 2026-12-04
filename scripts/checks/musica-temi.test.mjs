@@ -13,17 +13,17 @@ import {
 /**
  * C — la struttura della Musica è dimostrata su dati veri.
  *
- * I numeri che contano: 236 brani, 10 temi, ogni tema regge un round completo
+ * I numeri che contano: 277 brani, 10 temi, ogni tema regge un round completo
  * (2 hit + 2 medi + 1 difficile, artisti distinti), e una serata da 4 round non
- * ripete né tema né brano. Le carenze note (Pop e Latino con un solo difficile)
- * sono fissate qui: se la banca cambia, il test lo dice invece di lasciar
- * passare un tema che non regge.
+ * ripete né tema né brano. «Colonne sonore» ha 45 brani (M-2) e Pop/Latino
+ * hanno 8 difficili (M-4, B2): sotto queste soglie il test lo dice invece di
+ * lasciar passare un tema che non regge.
  */
 const bank = loadBank();
 const pools = themePools(bank);
 
-test('C: la banca ha 236 brani, 10 temi e nessun doppione', () => {
-  assert.equal(bank.tracks.length, 236);
+test('C: la banca ha 277 brani, 10 temi e nessun doppione', () => {
+  assert.equal(bank.tracks.length, 277);
   assert.equal(pools.size, 10);
   assert.deepEqual([...pools.keys()], [...ERA_THEMES, ...FAMILY_THEMES]);
 
@@ -48,20 +48,22 @@ test('C: ogni tema regge un round completo di 5 brani con artisti distinti', () 
   }
 });
 
-test('C: le carenze note restano quelle misurate (Pop e Latino 1 difficile, Colonne e Rap 2)', () => {
+test('C: Pop e Latino hanno otto difficili (B2) e le carenze note restano quelle misurate', () => {
   const hard = (theme) => themeStats(pools.get(theme)).hard;
+  // M-4 / B2: un tema regge tante serate quanti sono i suoi difficili, perché
+  // il difficile di un round è uno solo. Sotto 8 serate il tema si scopre.
+  assert.ok(hard('Pop') >= 8, `Pop: ${hard('Pop')} difficili`);
+  assert.ok(hard('Latino & tormentoni') >= 8, `Latino: ${hard('Latino & tormentoni')} difficili`);
+  assert.ok(hard('Colonne sonore') >= 8, `Colonne sonore: ${hard('Colonne sonore')} difficili`);
   // Se qualcuno aggiunge brani, questo test va aggiornato insieme alla tabella:
   // è il promemoria che i temi sotto le 3 serate sono ancora scoperti.
-  assert.equal(hard('Pop'), 1);
-  assert.equal(hard('Latino & tormentoni'), 1);
-  assert.equal(hard('Colonne sonore'), 2);
   assert.equal(hard('Rap & trap'), 2);
   assert.equal(hard('Dance & disco'), 4);
 });
 
-test('C: i 6 brani senza epoca sono tutti anteriori al 1970 (fuori dalle tre ere per scelta)', () => {
+test('C: i brani senza epoca sono tutti anteriori al 1970 (fuori dalle tre ere per scelta)', () => {
   const senzaEra = bank.tracks.filter((track) => !track.era);
-  assert.equal(senzaEra.length, 6);
+  assert.equal(senzaEra.length, 10);
   assert.ok(senzaEra.every((track) => track.year < 1970));
   // L'audit lo pretende: un brano dentro un tema d'epoca deve dichiarare l'era.
   for (const theme of ERA_THEMES) {

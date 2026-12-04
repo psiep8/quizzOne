@@ -30,6 +30,30 @@
   ],
   "tracks": [
     {
+      "file": "/media/music/aerosmith-i-don-t-want-to-miss-a-thing.m4a",
+      "title": "I Don't Want to Miss a Thing",
+      "artist": "Aerosmith",
+      "year": 1998,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "Armageddon - Giudizio finale",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/alan-silvestri-the-avengers.m4a",
+      "title": "The Avengers",
+      "artist": "Alan Silvestri",
+      "year": 2012,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "The Avengers",
+      "workKind": "film"
+    },
+    {
       "file": "/media/music/bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.m4a",
       "title": "(I've Had) The Time of My Life",
       "artist": "Bill Medley & Jennifer Warnes",
@@ -39,6 +63,18 @@
       "theme": "Colonne sonore",
       "work": "Dirty Dancing",
       "difficulty": "hit",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/bryan-adams-everything-i-do-i-do-it-for-you.m4a",
+      "title": "(Everything I Do) I Do It for You",
+      "artist": "Bryan Adams",
+      "year": 1991,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "Robin Hood - Principe dei ladri",
       "workKind": "film"
     },
     {
@@ -78,6 +114,30 @@
       "workKind": "cartone"
     },
     {
+      "file": "/media/music/danny-elfman-the-simpsons-theme.m4a",
+      "title": "The Simpsons Theme",
+      "artist": "Danny Elfman",
+      "year": 1989,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "I Simpson",
+      "workKind": "serie"
+    },
+    {
+      "file": "/media/music/dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.m4a",
+      "title": "Yo Home to Bel-Air",
+      "artist": "DJ Jazzy Jeff & The Fresh Prince",
+      "year": 1990,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Willy, il principe di Bel-Air",
+      "workKind": "serie"
+    },
+    {
       "file": "/media/music/elton-john-circle-of-life.m4a",
       "title": "Circle of Life",
       "artist": "Elton John",
@@ -114,6 +174,18 @@
       "workKind": "film"
     },
     {
+      "file": "/media/music/hans-zimmer-cornfield-chase.m4a",
+      "title": "Cornfield Chase",
+      "artist": "Hans Zimmer",
+      "year": 2014,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "Interstellar",
+      "workKind": "film"
+    },
+    {
       "file": "/media/music/hans-zimmer-time.m4a",
       "title": "Time",
       "artist": "Hans Zimmer",
@@ -138,6 +210,30 @@
       "workKind": "film"
     },
     {
+      "file": "/media/music/henry-mancini-the-pink-panther-theme.m4a",
+      "title": "The Pink Panther Theme",
+      "artist": "Henry Mancini",
+      "year": 1963,
+      "decade": 1960,
+      "era": null,
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "La pantera rosa",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/huey-lewis-and-the-news-the-power-of-love.m4a",
+      "title": "The Power of Love",
+      "artist": "Huey Lewis and the News",
+      "year": 1985,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "Ritorno al futuro",
+      "workKind": "film"
+    },
+    {
       "file": "/media/music/idina-menzel-let-it-go.m4a",
       "title": "Let It Go",
       "artist": "Idina Menzel",
@@ -148,6 +244,18 @@
       "work": "Frozen - Il regno di ghiaccio",
       "difficulty": "hit",
       "workKind": "film"
+    },
+    {
+      "file": "/media/music/ikimono-gakari-blue-bird.m4a",
+      "title": "Blue Bird",
+      "artist": "Ikimono-gakari",
+      "year": 2008,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "Naruto Shippuden",
+      "workKind": "serie"
     },
     {
       "file": "/media/music/irene-cara-flashdance-what-a-feeling.m4a",
@@ -162,6 +270,78 @@
       "workKind": "film"
     },
     {
+      "file": "/media/music/john-williams-hedwig-s-theme.m4a",
+      "title": "Hedwig's Theme",
+      "artist": "John Williams",
+      "year": 2001,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "Harry Potter e la pietra filosofale",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/john-williams-jurassic-park-theme.m4a",
+      "title": "Jurassic Park Theme",
+      "artist": "John Williams",
+      "year": 1993,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "Jurassic Park",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/john-williams-raiders-march.m4a",
+      "title": "Raiders March",
+      "artist": "John Williams",
+      "year": 1981,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "I predatori dell'arca perduta",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/john-williams-the-imperial-march.m4a",
+      "title": "The Imperial March",
+      "artist": "John Williams",
+      "year": 1980,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "L'Impero colpisce ancora",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/judy-garland-over-the-rainbow.m4a",
+      "title": "Over the Rainbow",
+      "artist": "Judy Garland",
+      "year": 1939,
+      "decade": 1930,
+      "era": null,
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "Il mago di Oz",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/kenny-loggins-danger-zone.m4a",
+      "title": "Danger Zone",
+      "artist": "Kenny Loggins",
+      "year": 1986,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "Top Gun",
+      "workKind": "film"
+    },
+    {
       "file": "/media/music/kenny-loggins-footloose.m4a",
       "title": "Footloose",
       "artist": "Kenny Loggins",
@@ -172,6 +352,126 @@
       "work": "Footloose",
       "difficulty": "medium",
       "workKind": "film"
+    },
+    {
+      "file": "/media/music/klaus-badelt-he-s-a-pirate.m4a",
+      "title": "He's a Pirate",
+      "artist": "Klaus Badelt",
+      "year": 2003,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "Pirati dei Caraibi - La maledizione della prima luna",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/lalo-schifrin-mission-impossible-theme.m4a",
+      "title": "Mission: Impossible Theme",
+      "artist": "Lalo Schifrin",
+      "year": 1966,
+      "decade": 1960,
+      "era": null,
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Mission: Impossible",
+      "workKind": "serie"
+    },
+    {
+      "file": "/media/music/lea-salonga-brad-kane-a-whole-new-world.m4a",
+      "title": "A Whole New World",
+      "artist": "Lea Salonga & Brad Kane",
+      "year": 1992,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hit",
+      "work": "Aladdin",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/lisa-gerrard-hans-zimmer-now-we-are-free.m4a",
+      "title": "Now We Are Free",
+      "artist": "Lisa Gerrard & Hans Zimmer",
+      "year": 2000,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "Il gladiatore",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/mark-snow-the-x-files-theme.m4a",
+      "title": "The X-Files Theme",
+      "artist": "Mark Snow",
+      "year": 1993,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "X-Files",
+      "workKind": "serie"
+    },
+    {
+      "file": "/media/music/michael-giacchino-married-life.m4a",
+      "title": "Married Life",
+      "artist": "Michael Giacchino",
+      "year": 2009,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "Up",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/nicholas-britell-succession-theme.m4a",
+      "title": "Succession Theme",
+      "artist": "Nicholas Britell",
+      "year": 2018,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Succession",
+      "workKind": "serie"
+    },
+    {
+      "file": "/media/music/nicola-piovani-buongiorno-principessa.m4a",
+      "title": "Buongiorno Principessa",
+      "artist": "Nicola Piovani",
+      "year": 1997,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "La vita è bella",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/nino-rota-the-godfather-waltz.m4a",
+      "title": "The Godfather Waltz",
+      "artist": "Nino Rota",
+      "year": 1972,
+      "decade": 1970,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Il padrino",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/phantom-planet-california.m4a",
+      "title": "California",
+      "artist": "Phantom Planet",
+      "year": 2002,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "The O.C.",
+      "workKind": "serie"
     },
     {
       "file": "/media/music/ramin-djawadi-game-of-thrones-theme-armin-van-buuren-radio-edit.m4a",
@@ -207,6 +507,30 @@
       "theme": "Colonne sonore",
       "work": "Ghostbusters",
       "difficulty": "hit",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/seal-kiss-from-a-rose.m4a",
+      "title": "Kiss from a Rose",
+      "artist": "Seal",
+      "year": 1995,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Colonne sonore",
+      "difficulty": "medium",
+      "work": "Batman Forever",
+      "workKind": "film"
+    },
+    {
+      "file": "/media/music/simple-minds-don-t-you-forget-about-me.m4a",
+      "title": "Don't You (Forget About Me)",
+      "artist": "Simple Minds",
+      "year": 1985,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Colonne sonore",
+      "difficulty": "hard",
+      "work": "Breakfast Club",
       "workKind": "film"
     },
     {
@@ -1206,6 +1530,16 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/don-omar-lucenzo-danza-kuduro.m4a",
+      "title": "Danza Kuduro",
+      "artist": "Don Omar & Lucenzo",
+      "year": 2010,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/enrique-iglesias-bailando-feat-descemer-bueno-gente-de-zona-spanish-version.m4a",
       "title": "Bailando",
       "artist": "Enrique Iglesias",
@@ -1214,6 +1548,16 @@
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/gipsy-kings-bamboleo.m4a",
+      "title": "Bamboléo",
+      "artist": "Gipsy Kings",
+      "year": 1987,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/j-balvin-willy-william-mi-gente.m4a",
@@ -1231,6 +1575,16 @@
       "artist": "Jovanotti",
       "year": 1994,
       "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/juanes-la-camisa-negra.m4a",
+      "title": "La Camisa Negra",
+      "artist": "Juanes",
+      "year": 2004,
+      "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
       "difficulty": "hard"
@@ -1276,6 +1630,16 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/marc-anthony-vivir-mi-vida.m4a",
+      "title": "Vivir Mi Vida",
+      "artist": "Marc Anthony",
+      "year": 2013,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/o-zone-dragostea-din-tei.m4a",
       "title": "Dragostea Din Tei",
       "artist": "O-Zone",
@@ -1296,6 +1660,16 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/ricky-martin-la-copa-de-la-vida.m4a",
+      "title": "La Copa de la Vida",
+      "artist": "Ricky Martin",
+      "year": 1998,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/ricky-martin-livin-la-vida-loca.m4a",
       "title": "Livin' la Vida Loca",
       "artist": "Ricky Martin",
@@ -1314,6 +1688,16 @@
       "era": "Anni '70-'80",
       "theme": "Latino & tormentoni",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/ritchie-valens-la-bamba.m4a",
+      "title": "La Bamba",
+      "artist": "Ritchie Valens",
+      "year": 1958,
+      "decade": 1950,
+      "era": null,
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/rosalia-despecha.m4a",
@@ -1346,6 +1730,16 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/shakira-whenever-wherever.m4a",
+      "title": "Whenever, Wherever",
+      "artist": "Shakira",
+      "year": 2001,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Latino & tormentoni",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/takagi-ketra-l-esercito-del-selfie-feat-lorenzo-fragola-arisa.m4a",
       "title": "L'esercito del selfie",
       "artist": "Takagi & Ketra",
@@ -1354,6 +1748,16 @@
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
       "difficulty": "medium"
+    },
+    {
+      "file": "/media/music/a-ha-take-on-me.m4a",
+      "title": "Take On Me",
+      "artist": "a-ha",
+      "year": 1985,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Pop",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/abba-dancing-queen.m4a",
@@ -1476,6 +1880,16 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/britney-spears-toxic.m4a",
+      "title": "Toxic",
+      "artist": "Britney Spears",
+      "year": 2003,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pop",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/dua-lipa-don-t-start-now.m4a",
       "title": "Don't Start Now",
       "artist": "Dua Lipa",
@@ -1536,6 +1950,26 @@
       "difficulty": "medium"
     },
     {
+      "file": "/media/music/fleetwood-mac-everywhere.m4a",
+      "title": "Everywhere",
+      "artist": "Fleetwood Mac",
+      "year": 1987,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Pop",
+      "difficulty": "hard"
+    },
+    {
+      "file": "/media/music/gotye-feat-kimbra-somebody-that-i-used-to-know.m4a",
+      "title": "Somebody That I Used to Know",
+      "artist": "Gotye feat. Kimbra",
+      "year": 2011,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pop",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/harry-styles-as-it-was.m4a",
       "title": "As It Was",
       "artist": "Harry Styles",
@@ -1584,6 +2018,16 @@
       "era": "Anni '90-2000",
       "theme": "Pop",
       "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/lady-gaga-poker-face.m4a",
+      "title": "Poker Face",
+      "artist": "Lady Gaga",
+      "year": 2008,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pop",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/lady-gaga-bradley-cooper-shallow.m4a",
@@ -1716,6 +2160,16 @@
       "difficulty": "hit"
     },
     {
+      "file": "/media/music/natalie-imbruglia-torn.m4a",
+      "title": "Torn",
+      "artist": "Natalie Imbruglia",
+      "year": 1997,
+      "decade": 1990,
+      "era": "Anni '90-2000",
+      "theme": "Pop",
+      "difficulty": "hard"
+    },
+    {
       "file": "/media/music/one-direction-what-makes-you-beautiful.m4a",
       "title": "What Makes You Beautiful",
       "artist": "One Direction",
@@ -1804,6 +2258,16 @@
       "era": "Anni 2010-oggi",
       "theme": "Pop",
       "difficulty": "hit"
+    },
+    {
+      "file": "/media/music/whitney-houston-i-wanna-dance-with-somebody-who-loves-me.m4a",
+      "title": "I Wanna Dance with Somebody (Who Loves Me)",
+      "artist": "Whitney Houston",
+      "year": 1987,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Pop",
+      "difficulty": "hard"
     },
     {
       "file": "/media/music/50-cent-in-da-club.m4a",
