@@ -40,6 +40,7 @@ sta nella riga stessa, non in una nota a parte.
 | **N-36** | Le domande del Cavallo arrivano dalla banca: accessor `bankQuestions()` e test dedicato. | `afdcb918` | `CavalloQuestionsTest` (3 verdi) |
 | **N-07b** | La diagnostica audio conta i colpi di ticchettio, non i loop. Resta la nota di sala: la raffica non è mai stata vista dal vivo. | `7bdbf940` | test audio del giro precedente |
 | **N-49** | Il test N-49 cerca il pulsante del Casino a **7 manche** (la scaletta era già passata a 7). | `5c3f1245` | `e2e/tv-telefoni.spec.ts` (N-49) |
+| **N-50** | La revisione dei checkpoint era `Date.now()`: due salvataggi nello stesso millisecondo (due telefoni che votano insieme) davano 409, e il rifiuto su `roundIndex -1` zittiva **tutti** i checkpoint del bonus. Ora la revisione cresce sempre e un rifiuto di un bonus non viene ricordato. | `da committare` | `e2e/casino-7-manche.spec.ts` **1 passed (4,8 min)** |
 | **Documenti** | `RIEPILOGO-V-FINALE` in `docs/fix/`; `RIEPILOGO-FINALE-…-v10`, `FIX-SECONDA-SERATA-2026-11-27`, `REGISTRO-V9` in `docs/archive/`. | questo commit | `check:docs` |
 
 ## Aperti, con motivo
@@ -48,8 +49,7 @@ sta nella riga stessa, non in una nota a parte.
 | --- | --- | --- |
 | **N-42 / N-43** | **Aperto** | La causa non è stata riprodotta in laboratorio: senza una riproduzione non si può correggere senza indovinare. Restano nel piano con la descrizione del sintomo. |
 | **Audio dei 30 spot e degli 80 brani** | **Aperto (ambiente)** | Nel clone mancano `media-it.json` e i file `.m4a`: i percorsi in banca sono giusti, ma finché non si esegue `generate_media.py` i brani non possono suonare. `check:musica-audio` li elenca. Non è un errore di dati. |
-| **Casino 7 manche: refresh in Playwright** | **Pronta, rossa su N-50** | `e2e/casino-7-manche.spec.ts` gioca le sette manche con due telefoni veri e arriva alla sesta; al refresh la TV riapre il Casino **dalla manche 1** invece di applicare il checkpoint. La prova è marcata `test.fixme` con il motivo (N-50) per non lasciare la suite rossa; si riaccende quando N-50 è chiuso. |
-| **N-50** | **Aperto** | Dopo un refresh della TV durante il Casino il checkpoint del bonus è sul server ma `offerBonusRecovery` non lo applica (verificato con la prova sopra, traccia Playwright). Ipotesi: il round ripristinato occupa la scena e la ripresa del bonus esce prima di leggere il checkpoint. |
+| **Casino 7 manche: refresh in Playwright** | **Chiusa** | `e2e/casino-7-manche.spec.ts`: sette manche con due telefoni, refresh della TV alla sesta (riprende dalla manche 6, non dalla 1), telefono ricaricato che resta nel bonus, finale e nessuna riapertura dopo il refresh. |
 | **Caccia all'atto 3** | **Coperto** | Il refresh di TV e telefono a metà caccia è già la prova **C-4b** di `e2e/caccia-c4.spec.ts` (posizione e fase conservate). La collocazione del bonus nell'atto 3 è verificata da `round-manager.service.spec.ts` (un bonus per atto, CACCIA al terzo). Nessuna nuova prova duplicata. |
 | **§3 — versione 4.0.0 e allineamento** | **Non iniziato** | Per scelta di ordine: prima i fix. Il blocco §3 (VERSION, LTS, manuali, punteggi, demo, screenshot, sticker, archivi, passata finale, tag e push) è il prossimo lavoro e non è stato aperto a metà. |
 
@@ -84,6 +84,4 @@ sta nella riga stessa, non in una nota a parte.
 3. **Tag annotato `v4.0.0` e push (D-6)** solo a passata verde.
 4. **N-42 / N-43** quando arriva una riproduzione; **audio** eseguendo
    `generate_media.py` sulla macchina che ha i media.
-5. **N-50 e la prova del Casino**: correggere la ripresa del bonus dopo il
-   refresh (il checkpoint c'è, non viene applicato) e togliere `test.fixme` da
-   `e2e/casino-7-manche.spec.ts`.
+

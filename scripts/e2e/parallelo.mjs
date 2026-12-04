@@ -185,6 +185,14 @@ const QUIET_UNITS = [
     all: true,
   },
   {
+    // N-50: le sette manche vere, refresh della TV alla sesta e telefono
+    // ricaricato. Da solo: la ruota e i due telefoni vogliono la macchina.
+    file: 'e2e/casino-7-manche.spec.ts',
+    minutes: 5,
+    quiet: true,
+    all: true,
+  },
+  {
     // Quattro telefoni veri e una TV: sotto cinque shard un tocco del livello
     // può cadere e la TV resta a tre penalità invece di quattro.
     file: 'e2e/ultima-penalita.spec.ts',

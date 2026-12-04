@@ -113,11 +113,6 @@ test.describe('Casino 7 manche — refresh e riconnessione', () => {
   });
 
   test('sette manche, refresh della TV e del telefono alla sesta @smoke', async ({ browser }) => {
-    // N-50: la prova arriva alla sesta manche e il refresh riapre il Casino
-    // dalla prima. Il checkpoint del bonus è scritto sul server ma non viene
-    // applicato al ritorno: resta da correggere `offerBonusRecovery`. La prova
-    // è completa: si riaccende togliendo questa riga quando N-50 è chiuso.
-    test.fixme(true, 'N-50: dopo il refresh la TV riapre il Casino dalla manche 1');
     test.setTimeout(420_000);
     const gameId = await createGame(bootstrapToken);
     const contexts: BrowserContext[] = [];
@@ -180,11 +175,15 @@ test.describe('Casino 7 manche — refresh e riconnessione', () => {
       const rows = await tv.locator('.casino-finale-row').allInnerTexts();
       expect(rows.length, 'classifica del Casino').toBeGreaterThanOrEqual(2);
       for (const row of rows) {
-        const score = Number(row.replace(/^.*?(\d[\d.]*)$/, '$1').replace(/\./g, ''));
+        // La riga è «1. C7-1\n100»: il punteggio è l'ultima riga.
+        const last = row.trim().split(/\s+/).pop() ?? '';
+        const score = Number(last.replace(/\./g, ''));
         expect(Number.isFinite(score), `punteggio leggibile in «${row}»`).toBeTruthy();
         expect(score, `massimo del Casino 7 manche in «${row}»`).toBeLessThanOrEqual(1500);
       }
 
+      // La finale resta in scena sette secondi, poi il bonus si chiude e paga.
+      await expect(tv.locator('app-casino-bonus')).toHaveCount(0, { timeout: 25_000 });
       // Bonus chiuso e pagato: un refresh della TV non lo rigioca.
       await tv.reload();
       await tv.waitForTimeout(6_000);

@@ -69,6 +69,8 @@ export class ReliabilityService {
   readonly regia = signal(false);
   /** Round il cui checkpoint il server ha già scartato: non si ritenta. */
   private rejectedTvCheckpointRound: number | null = null;
+  /** Ultima revisione mandata: due checkpoint non possono portare lo stesso ms. */
+  private lastCheckpointRevision = 0;
 
   /** Avvia sessione e heartbeat per questo dispositivo (idempotente). */
   async start(
@@ -265,19 +267,29 @@ export class ReliabilityService {
   ): void {
     const token = this.sessionToken();
     if (!token || this.role !== 'TV' || this.gameId == null) return;
+    // Due checkpoint nello stesso millisecondo (due telefoni che votano
+    // insieme) arriverbbero con la stessa revisione: il server tiene il primo
+    // e risponde 409 al secondo. La revisione deve crescere sempre.
+    this.lastCheckpointRevision = Math.max(
+      checkpoint.revision,
+      this.lastCheckpointRevision + 1,
+    );
+    const body = { ...checkpoint, revision: this.lastCheckpointRevision };
     // Il server risponde 409 quando il round è già chiuso, è un altro o la
     // modalità non coincide: insistere con lo stesso round produce solo una
     // raffica di errori in console (20 in una serata di prova).
-    if (this.rejectedTvCheckpointRound === checkpoint.roundIndex) return;
-    this.http.post(`${this.baseUrl}/games/${this.gameId}/tv-state`, checkpoint, {
+    if (this.rejectedTvCheckpointRound === body.roundIndex) return;
+    this.http.post(`${this.baseUrl}/games/${this.gameId}/tv-state`, body, {
       headers: { 'X-Session-Token': token },
     }).subscribe({
       next: () => {
         this.rejectedTvCheckpointRound = null;
       },
       error: (error: unknown) => {
-        if ((error as HttpErrorResponse)?.status === 409) {
-          this.rejectedTvCheckpointRound = checkpoint.roundIndex;
+        // Un bonus vive fuori dal round (-1): un rifiuto lì non deve zittire
+        // per sempre tutti i checkpoint successivi del bonus (N-50).
+        if ((error as HttpErrorResponse)?.status === 409 && body.roundIndex >= 0) {
+          this.rejectedTvCheckpointRound = body.roundIndex;
         }
       },
     });
