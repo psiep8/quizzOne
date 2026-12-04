@@ -123,7 +123,12 @@ Giacchino e AllMusic, 26 maggio 2009), A Whole New World 1992 (AFI
 Catalog e MusicBrainz), Yo Home to Bel-Air 1990 (prima come sigla NBC;
 il singolo è del 1992), La Bamba 1958 (ottobre 1958), Take On Me (prima
 versione ottobre 1984, hit internazionale 1985: il catalogo tiene il
-1985 della versione conosciuta). Restano da controllare su fonte, senza
-smentite: The Avengers 2012, Cornfield Chase 2014, Hedwig's Theme 2001,
-Raiders March 1981, Danger Zone 1986, Now We Are Free 2000, Torn 1997,
-La Copa de la Vida 1998, Vivir Mi Vida 2013. Nessun brano scartato.
+1985 della versione conosciuta). Confermati anche: Hedwig's Theme 2001 (colonna sonora, 30 ottobre
+2001), Raiders March 1981 (I predatori dell'arca perduta), Danger Zone
+1986 (singolo 24 aprile 1986), Now We Are Free 2000 (Gladiator, 25
+aprile 2000), Torn 1997 (singolo 27 ottobre 1997), La Copa de la Vida
+1998 (9 marzo 1998), Vivir Mi Vida 2013 (26 aprile 2013). The Avengers
+(2012) e Cornfield Chase (Interstellar, 2014) restano quelli del film
+di uscita. **Nessun brano scartato in questo giro: nessuna fonte ha
+smentito un anno.** Restano da passare al setaccio le altre voci del
+catalogo (277 brani), una per una, nella stessa forma.
