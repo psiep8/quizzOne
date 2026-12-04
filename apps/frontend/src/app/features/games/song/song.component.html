@@ -128,20 +128,32 @@
   @if (displayData?.revealed && displayData?.songTitle) {
     <div class="song-reveal">
       <div class="reveal-card">
-        <div class="reveal-stamp">{{ displayData?.work ? workKindLabel(displayData?.workKind) : 'SOLUZIONE' }}</div>
-        @if (displayData?.work) {
-          <!-- T-5: nel tema Colonne sonore la soluzione è l'opera, in grande;
-               canzone e artista restano sotto, più piccoli. -->
-          <h2 class="reveal-work">{{ displayData.work }}</h2>
-          <p class="reveal-title-small">{{ displayData.songTitle }}</p>
-          <p class="reveal-artist">
-            {{ displayData.artist }}@if (displayData.year) { · {{ displayData.year }} }
-          </p>
-        } @else {
-          <h2 class="reveal-title">{{ displayData.songTitle }}</h2>
-          <p class="reveal-artist">{{ displayData.artist }}</p>
+        @if (displayData?.campaign) {
+          <!-- F-2: nel tema Pubblicità la soluzione è lo spot. La marca va in
+               grande; claim, canzone e artista restano sotto, più piccoli. -->
+          <div class="reveal-stamp">DALLO SPOT</div>
+          <h2 class="reveal-work">{{ campaignBrand(displayData.campaign) }}</h2>
+          <p class="reveal-title-small">{{ campaignDetail(displayData.campaign) }}</p>
+          <p class="reveal-artist">{{ displayData.songTitle }} · {{ displayData.artist }}</p>
           @if (displayData.year) {
             <p class="reveal-year">{{ displayData.year }}</p>
+          }
+        } @else {
+          <div class="reveal-stamp">{{ displayData?.work ? workKindLabel(displayData?.workKind) : 'SOLUZIONE' }}</div>
+          @if (displayData?.work) {
+            <!-- T-5: nel tema Colonne sonore la soluzione è l'opera, in grande;
+                 canzone e artista restano sotto, più piccoli. -->
+            <h2 class="reveal-work">{{ displayData.work }}</h2>
+            <p class="reveal-title-small">{{ displayData.songTitle }}</p>
+            <p class="reveal-artist">
+              {{ displayData.artist }}@if (displayData.year) { · {{ displayData.year }} }
+            </p>
+          } @else {
+            <h2 class="reveal-title">{{ displayData.songTitle }}</h2>
+            <p class="reveal-artist">{{ displayData.artist }}</p>
+            @if (displayData.year) {
+              <p class="reveal-year">{{ displayData.year }}</p>
+            }
           }
         }
         @if (displayData.albumCover) {

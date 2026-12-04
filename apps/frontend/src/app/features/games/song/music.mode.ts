@@ -41,11 +41,26 @@ interface MusicSong {
   /** T-5: opera del brano (film, serie, cartone) nel tema «Colonne sonore». */
   work?: string;
   workKind?: string;
+  /** F-2: campagna dello spot (marca, soggetto, anno) nel tema Pubblicità. */
+  campaign?: string;
 }
 
-/** Il tema che si gioca sull'opera: la domanda cambia solo qui. */
+/** I due temi che giocano sulla soluzione: la domanda cambia solo qui. */
 const SOUNDTRACK_THEME = 'Colonne sonore';
 const SOUNDTRACK_QUESTION = 'Da quale film, serie o cartone?';
+const AD_THEME = 'Pubblicità';
+const AD_QUESTION = 'Da quale pubblicità?';
+
+/**
+ * F-2 — la campagna è «Marca — spot/slogan (anno)». Nel reveal la marca va in
+ * grande e il resto resta piccolo: stessa gerarchia dell'opera T-5.
+ */
+export function campaignParts(campaign: string | undefined | null): { brand: string; detail: string } {
+  const text = String(campaign ?? '').trim();
+  if (!text) return { brand: '', detail: '' };
+  const [brand, ...rest] = text.split('—');
+  return { brand: brand.trim(), detail: rest.join('—').trim() };
+}
 
 /** Etichetta del timbro del reveal: la forma dell'opera, non il suo titolo. */
 export function workKindLabel(kind: string | undefined | null): string {
@@ -461,9 +476,10 @@ export class MusicMode extends GameModeBase {
     const song = this.currentSong();
     const revealed = this.isRevealed();
     const soundtrack = this.theme.trim().toLowerCase() === SOUNDTRACK_THEME.toLowerCase();
+    const advertising = this.theme.trim().toLowerCase() === AD_THEME.toLowerCase();
     return {
-      question: soundtrack ? SOUNDTRACK_QUESTION : 'Indovina la canzone!',
-      kicker: soundtrack ? 'COLONNE SONORE' : 'INDOVINA LA CANZONE',
+      question: advertising ? AD_QUESTION : soundtrack ? SOUNDTRACK_QUESTION : 'Indovina la canzone!',
+      kicker: advertising ? 'PUBBLICITÀ' : soundtrack ? 'COLONNE SONORE' : 'INDOVINA LA CANZONE',
       round: this.roundNumber,
       theme: this.theme,
       themes: Array.isArray(this.payload?.themes) ? this.payload.themes : [],
@@ -493,6 +509,9 @@ export class MusicMode extends GameModeBase {
       // L'opera è la soluzione del tema: si svela con il titolo, mai prima.
       work: revealed ? song.work ?? '' : '',
       workKind: revealed ? song.workKind ?? '' : '',
+      // F-2: la campagna è la soluzione della Pubblicità, come l'opera. Arriva
+      // già pulita dai telefoni: qui la vede solo la TV.
+      campaign: revealed ? song.campaign ?? '' : '',
 
       buzzing: this.phase === 'BUZZ',
       buzzedPlayer: this.buzzedPlayer(),

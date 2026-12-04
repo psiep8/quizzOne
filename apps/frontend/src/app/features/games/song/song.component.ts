@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import { AudioService } from '../../../core/services/audio.service';
-import { workKindLabel } from './music.mode';
+import { campaignParts, workKindLabel } from './music.mode';
 import {
   DISC_DEGREES_PER_SECOND,
   DISC_STOP_SECONDS,
@@ -72,6 +72,15 @@ export class Song implements OnInit, OnDestroy, OnChanges {
   /** T-5: il timbro del reveal dice la forma dell'opera (film, serie, cartone). */
   workKindLabel(kind: string | undefined | null): string {
     return workKindLabel(kind);
+  }
+
+  /** F-2: la marca dello spot va in grande, il resto del claim resta piccolo. */
+  campaignBrand(campaign: string | undefined | null): string {
+    return campaignParts(campaign).brand;
+  }
+
+  campaignDetail(campaign: string | undefined | null): string {
+    return campaignParts(campaign).detail;
   }
   blurAmount = signal(26);
 
