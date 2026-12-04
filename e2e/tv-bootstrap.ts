@@ -1,0 +1,112 @@
+import { expect, type Page } from 'playwright/test';
+import { BACKEND_PORT } from './ports';
+
+/**
+ * Bootstrap della TV per i test E2E: una sola copia di `openLobby` e `openTv`.
+ *
+ * Prima ogni spec aveva la sua: tre copie identiche a meno di un dettaglio
+ * (`sim=1`, animazioni ferme, numero di tentativi), e una correzione alla
+ * lobby andava ripetuta a mano in ognuna. Qui ci sono le varianti vere come
+ * opzioni, così un test sceglie il comportamento e non ricopia il codice.
+ */
+
+export const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
+// Deve combaciare con CONTROL_SECRET del backend in playwright.config.ts.
+export const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
+
+/**
+ * Le demo che la TV salta quando la partita è già «vista»: la prima
+ * apparizione di un gioco apre una demo che ferma il round, e in E2E va
+ * saltata come in una serata in cui i giochi sono già stati mostrati.
+ */
+export const DEMO_TYPES = [
+  'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE', 'TIME_BUZZER',
+  'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'ARENA',
+  'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
+  'BONUS_CACCIA', 'BONUS_SETTE_E_MEZZO', 'BONUS_CASINO',
+];
+
+export async function activeGameId(): Promise<number | null> {
+  const response = await fetch(`${BACKEND}/games/active`);
+  if (!response.ok) return null;
+  const body: any = await response.json().catch(() => null);
+  const id = Number(body?.id ?? body?.gameId ?? 0);
+  return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+export async function createGame(tvToken: string): Promise<number> {
+  const response = await fetch(`${BACKEND}/games`, {
+    method: 'POST',
+    headers: { 'X-Session-Token': tvToken },
+  });
+  expect(response.ok, `POST /games ha risposto ${response.status}`).toBeTruthy();
+  const body: any = await response.json();
+  const id = Number(body?.id ?? 0);
+  expect(id).toBeGreaterThan(0);
+  return id;
+}
+
+/**
+ * Intro e «APRI LOBBY»: la TV non mostra il codice finché la lobby non è aperta.
+ * I click hanno un timeout proprio: quello di default (pari al budget del test)
+ * faceva sembrare «lento il gioco» un'intro che non si lasciava cliccare.
+ */
+export async function openLobby(page: Page): Promise<void> {
+  const intro = page.locator('.intro-screen');
+  await intro.waitFor({ state: 'visible', timeout: 8_000 }).catch(() => undefined);
+  if (await intro.isVisible().catch(() => false)) {
+    await intro.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+    await page.keyboard.press('Enter').catch(() => undefined);
+  }
+  const lobby = page.getByRole('button', { name: /APRI LOBBY/ });
+  await lobby.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
+  if (await lobby.isVisible().catch(() => false)) {
+    await lobby.click({ force: true, timeout: 10_000 }).catch(() => undefined);
+  }
+}
+
+export interface OpenTvOptions {
+  /** `sim=1`: la TV accetta la simulazione della regia. */
+  sim?: boolean;
+  /**
+   * Ferma animazioni e transizioni CSS: serve alle misure di layout (lobby che
+   * fluttua, squadre che respirano). I timer del gioco non c'entrano e
+   * continuano a girare.
+   */
+  freezeAnimations?: boolean;
+  /** Riaperture della lobby prima di dichiarare fallito il giro. */
+  attempts?: number;
+}
+
+/**
+ * Apre la TV su una partita e aspetta il codice di accoppiamento.
+ *
+ * Sotto carico (venti contesti, shard paralleli) la prima sessione TV può non
+ * arrivare: si riapre la lobby, non si dichiara fallito il giro. Le asserzioni
+ * dei test restano identiche.
+ */
+export async function openTv(page: Page, gameId: number, options: OpenTvOptions = {}): Promise<void> {
+  const { sim = false, freezeAnimations = false, attempts = 3 } = options;
+  await page.addInitScript(({ id, demos }) => {
+    localStorage.setItem('activeGameId', String(id));
+    localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
+  }, { id: gameId, demos: DEMO_TYPES });
+
+  const query = `/tv?regia=${REGIA_SECRET}${sim ? '&sim=1' : ''}&debug=1`;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    await page.goto(query);
+    if (freezeAnimations) {
+      await page.addStyleTag({
+        content: '*,*::before,*::after{animation:none!important;transition:none!important}',
+      });
+    }
+    await openLobby(page);
+    try {
+      await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 30_000 });
+      return;
+    } catch (error) {
+      if (attempt === attempts) throw error;
+      await page.waitForTimeout(2_000);
+    }
+  }
+}

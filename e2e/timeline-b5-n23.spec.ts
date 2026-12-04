@@ -1,6 +1,6 @@
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { openFakePlayers } from './fake-players';
-import { BACKEND_PORT } from './ports';
+import { activeGameId, createGame, openTv } from './tv-bootstrap';
 
 /**
  * B5 / N-23 — Timeline negli atti 2, 4 e 5.
@@ -20,8 +20,6 @@ import { BACKEND_PORT } from './ports';
  * zero perché il test salta direttamente al gioco.
  */
 
-const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
-const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 const VIEWPORT = { width: 1280, height: 720 };
 const SIZES = [4, 8, 10, 14, 20];
 const ACTS = [
@@ -29,66 +27,6 @@ const ACTS = [
   { act: 4, round: 30, index: 29, cards: 6 },
   { act: 5, round: 33, index: 32, cards: 8 },
 ] as const;
-
-const DEMO_TYPES = [
-  'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE', 'TIME_BUZZER',
-  'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'ARENA',
-  'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
-];
-
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
-
-async function createGame(tvToken: string): Promise<number> {
-  const response = await fetch(`${BACKEND}/games`, {
-    method: 'POST',
-    headers: { 'X-Session-Token': tvToken },
-  });
-  expect(response.ok, `POST /games ha risposto ${response.status}`).toBeTruthy();
-  const body: any = await response.json();
-  const id = Number(body?.id ?? 0);
-  expect(id).toBeGreaterThan(0);
-  return id;
-}
-
-async function openLobby(page: Page): Promise<void> {
-  const intro = page.locator('.intro-screen');
-  await intro.waitFor({ state: 'visible', timeout: 8_000 }).catch(() => undefined);
-  if (await intro.isVisible().catch(() => false)) {
-    await intro.click({ force: true, timeout: 10_000 }).catch(() => undefined);
-    await page.keyboard.press('Enter').catch(() => undefined);
-  }
-  const lobby = page.getByRole('button', { name: /APRI LOBBY/ });
-  await lobby.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
-  if (await lobby.isVisible().catch(() => false)) {
-    await lobby.click({ force: true, timeout: 10_000 }).catch(() => undefined);
-  }
-}
-
-async function openTv(page: Page, gameId: number): Promise<void> {
-  await page.addInitScript(({ id, demos }) => {
-    localStorage.setItem('activeGameId', String(id));
-    localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
-  }, { id: gameId, demos: DEMO_TYPES });
-  // Sotto carico la prima sessione TV può non arrivare (visto con 8 squadre
-  // negli shard paralleli): si riapre la lobby, non si dichiara fallito il giro.
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    await page.goto(`/tv?regia=${REGIA_SECRET}&debug=1`);
-    await openLobby(page);
-    try {
-      await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 30_000 });
-      return;
-    } catch (error) {
-      if (attempt === 3) throw error;
-      await page.waitForTimeout(2_000);
-    }
-  }
-}
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
   await page.goto(`/play?game=${gameId}`);

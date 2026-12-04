@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { openFakePlayers } from './fake-players';
-import { BACKEND_PORT } from './ports';
+import { activeGameId, createGame, openTv } from './tv-bootstrap';
 
 /**
  * M-03 — tutto ciò che in TV mostra un elenco, con 4, 8, 10, 14 e 20 squadre.
@@ -15,81 +15,8 @@ import { BACKEND_PORT } from './ports';
  *   un'altra, perché a venti squadre un elenco che sborda è illeggibile in sala.
  */
 
-const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
-// Deve combaciare con CONTROL_SECRET del backend in playwright.config.ts.
-const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 const SIZES = [4, 8, 10, 14, 20];
 const PHONES_PER_BATCH = 6;
-
-const DEMO_TYPES = [
-  'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE', 'TIME_BUZZER',
-  'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'ARENA',
-  'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
-];
-
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
-
-async function createGame(tvToken: string): Promise<number> {
-  const response = await fetch(`${BACKEND}/games`, {
-    method: 'POST',
-    headers: { 'X-Session-Token': tvToken },
-  });
-  expect(response.ok, `POST /games ha risposto ${response.status}`).toBeTruthy();
-  const body: any = await response.json();
-  const id = Number(body?.id ?? 0);
-  expect(id).toBeGreaterThan(0);
-  return id;
-}
-
-/** Intro e «APRI LOBBY»: la TV non mostra il codice finché la lobby non è aperta. */
-async function openLobby(page: Page): Promise<void> {
-  const intro = page.locator('.intro-screen');
-  await intro.waitFor({ state: 'visible', timeout: 8_000 }).catch(() => undefined);
-  if (await intro.isVisible().catch(() => false)) {
-    await intro.click({ force: true });
-    await page.keyboard.press('Enter');
-  }
-  const lobby = page.getByRole('button', { name: /APRI LOBBY/ });
-  await lobby.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
-  if (await lobby.isVisible().catch(() => false)) {
-    await lobby.click();
-  }
-}
-
-async function openTv(page: Page, gameId: number): Promise<void> {
-  await page.addInitScript(({ id, demos }) => {
-    localStorage.setItem('activeGameId', String(id));
-    // La prima apparizione di un gioco apre una demo che ferma il round: in
-    // E2E la saltiamo, come una serata in cui i giochi sono già stati visti.
-    localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
-  }, { id: gameId, demos: DEMO_TYPES });
-  // Con venti contesti aperti la TV può non pubblicare il codice al primo
-  // colpo (visto il 4 dicembre): si riapre la lobby, non si dichiara fallito
-  // il giro. Le asserzioni restano identiche.
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    await page.goto(`/tv?regia=${REGIA_SECRET}&sim=1&debug=1`);
-    // La lobby fa fluttuare le squadre con una trasformazione continua: per
-    // misurare il layout (e non il respiro dell'animazione) le animazioni CSS
-    // restano ferme. I timer del gioco non c'entrano e continuano a girare.
-    await page.addStyleTag({
-      content: '*,*::before,*::after{animation:none!important;transition:none!important}',
-    });
-    await openLobby(page);
-    try {
-      await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 30_000 });
-      return;
-    } catch (error) {
-      if (attempt === 3) throw error;
-      await page.waitForTimeout(2_000);
-    }
-  }
-}
 
 async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
   await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
@@ -196,7 +123,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
     test.setTimeout(240_000);
     const context = await browser.newContext();
     const page = await context.newPage();
-    await openTv(page, 1);
+    await openTv(page, 1, { sim: true, freezeAnimations: true });
     const id = await activeGameId();
     expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
     bootstrapToken = (await page.evaluate(
@@ -225,7 +152,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
 
       try {
         const tv = await open();
-        await openTv(tv, gameId);
+        await openTv(tv, gameId, { sim: true, freezeAnimations: true });
         const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
         const admin = await open();
         await pairAdmin(admin, gameId, code);

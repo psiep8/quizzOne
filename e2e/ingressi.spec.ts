@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
-import { BACKEND_PORT } from './ports';
+import { BACKEND, activeGameId, createGame, openTv } from './tv-bootstrap';
 
 /**
  * N-10 — misura dell'ingresso di ogni gioco.
@@ -18,8 +18,6 @@ import { BACKEND_PORT } from './ports';
  * Uscita: `.tools/ingressi.jsonl`, una riga per gioco, più la tabella in console.
  */
 
-const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
-const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 const VIEWPORT = { width: 1280, height: 720 };
 // Le attese fisse rimaste in questo file sono finestre di misura
 // (`MEASURE_MS`), animazioni di ingresso o cadenze di polling dei frame:
@@ -41,12 +39,6 @@ async function expectRealTime(): Promise<void> {
 const PHONES = 3;
 const OUT = '.tools/ingressi.jsonl';
 
-const DEMO_TYPES = [
-  'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE', 'TIME_BUZZER',
-  'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'ARENA',
-  'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
-];
-
 /**
  * Round 0-based della scaletta vera che apre ogni gioco (ACT_DECKS): si semina
  * l'indice e il primo AVANTI apre quella scena.
@@ -66,44 +58,12 @@ const GAMES: Array<{ game: string; round: number }> = [
   { game: 'BOMBA', round: 25 },
 ];
 
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
-
-async function createGame(tvToken: string): Promise<number> {
-  const response = await fetch(`${BACKEND}/games`, {
-    method: 'POST',
-    headers: { 'X-Session-Token': tvToken },
-  });
-  expect(response.ok, `POST /games ha risposto ${response.status}`).toBeTruthy();
-  const body: any = await response.json();
-  return Number(body?.id ?? 0);
-}
-
 /**
  * Intro e "APRI LOBBY". I click hanno un timeout proprio: con quello di
  * default (pari al budget del test) un'intro che non si lascia cliccare si
  * mangiava i 300 s della misura, che finiva in timeout dentro questa funzione
  * senza dire niente del gioco. Se il click non passa si prosegue con Enter.
  */
-async function openLobby(page: Page): Promise<void> {
-  const intro = page.locator('.intro-screen');
-  await intro.waitFor({ state: 'visible', timeout: 8_000 }).catch(() => undefined);
-  if (await intro.isVisible().catch(() => false)) {
-    await intro.click({ force: true, timeout: 10_000 }).catch(() => undefined);
-    await page.keyboard.press('Enter').catch(() => undefined);
-  }
-  const lobby = page.getByRole('button', { name: /APRI LOBBY/ });
-  await lobby.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
-  if (await lobby.isVisible().catch(() => false)) {
-    await lobby.click({ force: true, timeout: 10_000 }).catch(() => undefined);
-  }
-}
-
 /**
  * Osservatori accesi per tutta la pagina. Per ogni shift si salva anche il nodo
  * che si è spostato (`entry.sources`): è quello che dice la causa, non il numero.
@@ -185,26 +145,6 @@ function seekRound(tv: Page, round: number): Promise<void> {
     );
     component?.roundManager?.restoreRound?.(index);
   }, round);
-}
-
-async function openTv(page: Page, gameId: number): Promise<void> {
-  await page.addInitScript(({ id, demos }) => {
-    localStorage.setItem('activeGameId', String(id));
-    localStorage.setItem(`demoSeen:${id}`, JSON.stringify(demos));
-  }, { id: gameId, demos: DEMO_TYPES });
-  // Con venti contesti aperti la TV può non pubblicare il codice al primo
-  // colpo: si riapre la lobby fino a tre volte, poi si fallisce davvero.
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    await page.goto(`/tv?regia=${REGIA_SECRET}&debug=1`);
-    await openLobby(page);
-    try {
-      await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 30_000 });
-      return;
-    } catch (error) {
-      if (attempt === 3) throw error;
-      await page.waitForTimeout(2_000);
-    }
-  }
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
