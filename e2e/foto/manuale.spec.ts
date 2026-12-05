@@ -23,8 +23,6 @@ import { BONUS_LABELS, BONUS_TYPES } from '../../apps/frontend/src/app/shared/en
  */
 const OUT = 'docs/screens/manuale';
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
-/** Combacia con CONTROL_SECRET del backend in playwright.config.ts. */
-const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -179,38 +177,6 @@ async function autoGioca(phones: Page[]): Promise<void> {
 }
 
 /**
- * Porta la scaletta sulla modalità richiesta.
- *
- * Si preme «PARTI» sulla regia (il metodo vero del componente, lo stesso del
- * pulsante) e si aspetta solo che la TV cambi scena: niente attese di fine
- * round, che per Bomba (round 36) mangiavano il timeout del test.
- */
-/** Il round in onda sulla TV, letto dal RoundManager vero. */
-async function roundInOnda(tv: Page): Promise<number> {
-  // Dal testo della TV («ROUND 21/40»): il componente non è sempre lo stesso
-  // a seconda della schermata, il numero scritto invece c'è sempre.
-  const testo = await tv.evaluate(() => document.body.innerText).catch(() => '');
-  const trovato = /ROUND\s+(\d{1,2})\s*\/\s*40/i.exec(testo);
-  return trovato ? Number(trovato[1]) : 0;
-}
-
-/**
- * Salto diretto al round: `POST /games/{id}/round` crea il round successivo
- * lato server e lo trasmette a TV e telefoni. Non passa dal WebSocket della
- * regia, che in questo banco resta a intermittenza scollegato.
- */
-/** Sessione ADMIN del banco: è l'unica credenziale che apre un round. */
-async function tokenAdmin(gameId: number): Promise<string> {
-  const risposta = await fetch(`${BACKEND}/games/${gameId}/session`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Control-Secret': REGIA_SECRET },
-    body: JSON.stringify({ deviceId: 'e2e-foto-manuale', role: 'ADMIN' }),
-  }).catch(() => null);
-  const corpo: any = risposta ? await risposta.json().catch(() => null) : null;
-  return String(corpo?.sessionToken ?? '');
-}
-
-/**
  * Salto al round, istantaneo.
  *
  * La scaletta la conosce la TV: `restoreRound(n-1)` riporta il suo cursore al
@@ -233,13 +199,7 @@ async function saltaAlRound(tv: Page, target: number): Promise<boolean> {
     .catch(() => false);
 }
 
-async function raggiungi(
-  tv: Page,
-  admin: Page,
-  phones: Page[],
-  mode: string,
-  gameId: number,
-): Promise<void> {
+async function raggiungi(tv: Page, admin: Page, phones: Page[], mode: string): Promise<void> {
   // Prima il salto diretto: se il round giusto esiste, ci si arriva in pochi
   // secondi anche per Bomba (round 36).
   const target = (SCHEDULE as readonly string[]).indexOf(mode) + 1;
@@ -501,8 +461,8 @@ for (const mode of scheduledModes()) {
     test.setTimeout(600_000);
     const contexts: BrowserContext[] = [];
     try {
-      const { gameId, tv, admin, phones } = await tavolo(browser, contexts, 2);
-      await raggiungi(tv, admin, phones, mode, gameId);
+      const { tv, admin, phones } = await tavolo(browser, contexts, 2);
+      await raggiungi(tv, admin, phones, mode);
       await attendiScena(tv, phones[0]);
       await gioca(mode, tv, phones, admin);
       await autoGioca(phones);
@@ -520,11 +480,40 @@ for (const bonus of BONUS_TYPES) {
     const contexts: BrowserContext[] = [];
     try {
       const { tv, admin, phones } = await tavolo(browser, contexts, bonus === 'CACCIA' ? 2 : 1);
+      const scenaBonus =
+        'app-karaoke-bonus, app-sette-e-mezzo-bonus, .caccia-live, app-cavallo-bonus, app-casino-bonus';
       const button = admin.getByRole('button', { name: BONUS_BUTTON[bonus] }).first();
       await expect(button, `la regia non ha il pulsante del bonus ${bonus}`).toBeVisible({
         timeout: 30_000,
       });
-      await button.click({ force: true });
+      // Il bonus lo apre la TV (`startBonus`): è la stessa funzione che esegue
+      // quando la regia manda l'ordine via WebSocket. Passare dal pulsante in
+      // questo banco non arriva mai, perché il socket della regia cade.
+      let avviato = false;
+      for (let tentativo = 0; tentativo < 3 && !avviato; tentativo += 1) {
+        await tv
+          .evaluate(async (tipo) => {
+            const componente: any = (window as any).ng?.getComponent(
+              document.querySelector('app-game-component'),
+            );
+            if (!componente?.startBonus) return false;
+            try {
+              await componente.startBonus(tipo);
+              return true;
+            } catch {
+              return false;
+            }
+          }, bonus)
+          .catch(() => undefined);
+        avviato = await tv
+          .locator(scenaBonus)
+          .first()
+          .waitFor({ state: 'visible', timeout: 12_000 })
+          .then(() => true)
+          .catch(() => false);
+        if (!avviato) await tv.waitForTimeout(800);
+      }
+      if (!avviato) await button.click({ force: true }).catch(() => undefined);
 
       if (bonus === 'CACCIA') {
         for (const phone of phones) {
@@ -537,8 +526,7 @@ for (const bonus of BONUS_TYPES) {
         }
       }
 
-      await tv.locator('.caccia-tv, .casino-manche, app-karaoke, app-sette-e-mezzo, app-cavallo').first()
-        .waitFor({ state: 'visible', timeout: 60_000 });
+      await tv.locator(scenaBonus).first().waitFor({ state: 'visible', timeout: 60_000 });
       await gioca(bonus, tv, phones, admin);
       await autoGioca(phones);
       await scenaPronta(tv, phones[0]);
