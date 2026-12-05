@@ -72,6 +72,8 @@ sta nella riga stessa, non in una nota a parte.
 | `node scripts/audit-banche.mjs --ci` | 0 doppioni, 0 segnalazioni, 0 campi mancanti |
 | `npm run build:frontend` | build completata (solo i warning storici CommonJS e budget) |
 | `npm run e2e:frame` | **3 passed (2,0 min)**: Caccia 613 frame, max 17 ms, **0 oltre 50 ms** |
+| `npm run e2e:full` (19 shard) | **1 flake su 19 shard**: `timeline-b5-n23` (8 squadre) non ha visto `.pairing-code` entro 30 s per tre tentativi, con la TV riconnessa e la partita a round 0. Tutto il resto verde. |
+| `npx playwright test e2e/timeline-b5-n23.spec.ts --workers=1` | **5 passed (9,0 min)** in isolamento: il caso 8 squadre passa con tre atti (4/6/8 carte). Il rosso non si riproduce fuori dal carico dei 19 shard. |
 
 ## Demo — tabella voce per voce (05/12/2026)
 
