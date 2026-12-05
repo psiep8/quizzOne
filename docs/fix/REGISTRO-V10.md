@@ -236,3 +236,108 @@ lo spazio sopra e sotto la cornice è ≤ 8 px. Rosso prima del fix
 `docker build -t quizzone:4.0.0-check .` → **EXIT 0** (frontend, Maven, jar e
 immagine finale). Il tag Node è l'unica cosa cambiata nel Dockerfile.
 
+## Giro 4.0.1 — 5 dicembre 2026 (dopo il tag `v4.0.0`)
+
+`v4.0.0` resta su `b4d24e0`: questo giro mette commit **sopra**, senza spostare
+il tag e senza `push --force`. Chiude in una sessione le versioni, T-7 e la demo.
+
+**Niente tag `v4.0.1` e niente push**: la passata finale non è tutta verde, e la
+regola D-6 dice tag e push solo a passata verde. I due rossi sono in fondo, con
+la causa.
+
+### Versioni — un commit per area, build e test dopo ciascuno
+
+| Area | Cosa è cambiato | Commit | Prova |
+| --- | --- | --- | --- |
+| npm | Angular **22.3.2** sul framework; tooling fermo a 22.3.0 perché `@angular/build`, `@angular/cli` e `@angular/pwa` non hanno la 22.3.2 (E404); impeccable 4.13.2, playwright 1.65.2, vitest 5.1.2 | `49efd2dc` | `npm test` (1168 verdi, 2 saltati), `ng build` |
+| Ambiente | Node **26.14.0**, npm **12.2.3** in `.nvmrc`, `engines`, `packageManager`, Dockerfile `node:26.14.0-bookworm-slim`, README §4, `docs/SETUP-LOCALE.md`, `docs/AVVIO-SERATA-ADMIN.md` | `949fb85a` | `npm test`, `check:versione` (11 file), `mvn clean test` |
+| Backend | Nessun commit: Spring Boot **4.2.0** è già l'ultima GA; `versions:display-dependency-updates` → «No dependencies … have newer versions»; `versions:display-plugin-updates` → «All plugins with a version specified are using the latest versions» | — | `mvn clean test`: 302 test, BUILD SUCCESS |
+| TypeScript | Resta **6.0.3**: il peer di Angular 22.3.2 è `typescript >=6.0 <6.1`, la 7.0.2 romperebbe il contratto | — | `npm ls typescript` |
+
+**Perché le prove girano in WSL.** `node_modules` ha i binari linux-arm64 e il
+Node Windows della macchina (24.18) non serve: `npm install` sul percorso UNC
+fallisce (`EISDIR`, poi «Maximum call stack size exceeded» con `npx`). Tutto il
+giro è stato eseguito in WSL Ubuntu con Node 26.14.0 e JDK 25, tramite
+`.tools/wsl-run.sh` (non versionato). Il `clean` su Maven è obbligatorio: senza,
+le classi stale in `target/` fanno sembrare rossi 9 test.
+
+### T-7 — onde radiali attorno al vinile
+
+| Cosa | Com'è fatto | Prova |
+| --- | --- | --- |
+| Corona | 64 barre SVG (32 al telefono) fra i raggi 52% e 72% del lato, piene, `acid` con una `tomato` ogni quattro, `mint` al reveal; niente glow, blur, sfumature, neon o viola | `.onda` in `song.component.css` |
+| Movimento | Solo `transform: scaleY` e `opacity`, inviluppo sintetico deterministico (seme dal brano), mai `AnalyserNode` sul canale musica | `onde.ts` + `onde.spec.ts` (funzione pura) |
+| Costo | Un solo `requestAnimationFrame`, lo stesso della rotazione T-2: disco a 60 Hz, barre a **30 Hz**; spento in pausa e con `prefers-reduced-motion` | `e2e/musica-vinile.spec.ts`: **245 frame a CPU 4×, 0 oltre 50 ms**; barre ferme a brano fermo |
+| Sfocatura copertina | Non toccata: la regola T-2 resta | `'.album-cover'` invariato |
+| Documenti | Riga del manuale e battuta GUARDA della demo aggiornate | `manual-content.ts`, `demo-copy.ts` |
+
+Commit `2c2bcb5e`. La corona sta **sopra** il disco come livello (`z-index: 2`):
+con il disco in `translateZ(0)` le barre nei quattro angoli finivano sotto il
+riquadro composto del vinile e la corona sembrava tagliata a metà.
+
+### Demo — le 59 foto, voce per voce
+
+Rigenerate tutte le 59 foto (`docs/screens/demo/`, 19 voci × 3 battute) a
+1280×720 con il telefono a 390 px. Commit `3f9ffea3`. Il giro di prova
+`e2e/demo-battute.spec.ts` è **20/20 verde** (19 voci + reduced-motion) e
+controlla overflow della scena e larghezza del telefono.
+
+| Voce | Cosa è stato corretto |
+| --- | --- |
+| **Caccia** | GUARDA passa dal riquadro schematico con le monete a `app-caccia-tv` vero: intestazione con fase/tempo/tesori, classifica con nomi, punti e tesori, cronaca, palco della mappa. Nuovo `@Input() demo` con un `CacciaPublicState` di prova: nessuna rete, nessun WebSocket. **La mappa resta vuota**: mancano gli asset (vedi sotto). |
+| **Casino** | La cornice del telefono non tocca più l'intestazione (padding `22px 0 16px` in `.dp-wrap`) e il dito non è più un cerchio grigio: è una mano SVG (punta `mustard`, mano `paper-hi`, bordo `coal`) che si abbassa sul controllo. |
+| **Musica** | GUARDA usa `app-song` vero con `[demoPlaying]="true"`: vinile T-2, corona T-7, etichetta, pannello del round e reveal al secondo battito. |
+| **Quiz, Sette e Mezzo, Image Blur, Time Buzzer** | TOCCA usa già il componente telefono vero: ora condividono la mano al posto del pallino. |
+| **Bomba** | GUARDA già con `app-bomba` vero: invariata. |
+| **Intro, Ruota, Timeline, Tennis, Speed Rush, Ultima Spiaggia, Azzardo, Biglie, Arena, Karaoke, Cavallo, Punti** | Riaprire una per una: scene coerenti, nessuna modifica di codice necessaria. Restano disegni statici (non hanno un componente TV con `displayData`). |
+| **Punti (tutte)** | Tre cifre, `mint` per il giusto, `tomato` per lo sbagliato, carta per il non risposto: invariate. |
+
+### Passata finale sull'ultimo commit (`3f9ffea3`)
+
+| Comando | Esito |
+| --- | --- |
+| `npm test` (frontend + docs + versione + manuali + temi) | **verde**: 1168 passati, 2 saltati; 35 documenti, 11 file di versione, 8+8 pagine di manuale |
+| `mvn clean test` | **verde**: 302 test, BUILD SUCCESS |
+| `npm run test:sim` | **verde**: 82 passati, 0 falliti |
+| `npm run audit:banche --ci` | **verde**: «Audit banche: OK» (banca media non versionata: controlli media saltati) |
+| `npm run build --workspace quizzone-fe` | **verde** (solo i warning CommonJS noti di `matter-js`) |
+| `npm run e2e:frame` | **rosso**: 1 verde, 2 rossi — D2 Caccia e N-10b Musica, cause sotto |
+| `npm run caccia:test` | **rosso d'ambiente**: `ModuleNotFoundError: No module named 'shapely'`; il Python 3.14 di WSL non ha `pip` (`No module named pip`) e installarlo richiede `sudo` |
+| `npm run e2e:full` | **non eseguito**: `e2e:full` costruisce prima il bundle con `build:frontend`, che si ferma sul check della mappa; e contiene gli stessi due spec rossi qui sopra |
+
+### Cosa non si chiude, e perché
+
+1. **La mappa vera della Caccia non si vede** (e `build`, `build:prod`,
+   `e2e:frame`, `e2e:full` si fermano). `npm run check:caccia-mappa` esce con
+   «la mappa Palata non c'è»: mancano `apps/frontend/public/assets/treasure-hunt/index.json`,
+   `palata/manifest.json`, `map-tv.png`, `walk.bin`, `scene.json` e, a monte,
+   l'input versionato `data/caccia/palata/palata.osm` (c'è solo `luoghi.json`).
+   Senza l'estratto OSM `npm run caccia:palata` si ferma subito («Estratto OSM
+   mancante»): non si può rigenerare la mappa, e inventarla non è un'opzione.
+   La foto `bonus-caccia-1-guarda.png` mostra perciò il componente vero con la
+   sua striscia d'errore «Mappa non disponibile», non un finto disegno.
+2. **D2 — la TV della Caccia a venti omini**: dipende dal punto 1, la scena non
+   arriva in `PLAY` perché la mappa non carica.
+3. **N-10b — Musica a metà partita**: 10 frame oltre 50 ms (max 150 ms) a CPU 4×.
+   **Non è T-7**: lo stesso test sullo stesso commit senza T-7 (`949fb85a`,
+   ramo temporaneo poi cancellato) dà 10 frame oltre 50 ms con max 117 ms. È il
+   budget di questa macchina WSL (4× su CPU virtuale, 6 GB liberi), non il
+   codice: la prova isolata della scena Musica, `e2e/musica-vinile.spec.ts`, dà
+   0 frame oltre 50 ms con le onde accese.
+4. **`caccia:test`**: manca `shapely` e manca `pip` nell'immagine Ubuntu; non
+   installo pacchetti di sistema senza chiedere.
+5. **N-42 / N-43** restano aperti come richiesto. **Audio e prova in sala** sono
+   del presentatore: non li ho toccati.
+
+### Cosa serve per chiudere il giro
+
+Mettere in `data/caccia/palata/palata.osm` l'estratto OSM versionato (o
+recuperarlo dal clone completo), poi `npm run caccia:palata && npm run build`,
+`npm run e2e:frame` e `npm run e2e:full`. Con quelli verdi si può versionare
+4.0.1 (`node scripts/versione.mjs 4.0.1`), committare, creare il tag annotato
+`v4.0.1` e pushare. Il codice di questo giro è già committato e non richiede
+altre modifiche.
+
+Un residuo noto, preesistente e non committato: `apps/backend/mvnw` ha perso il
+bit eseguibile (`100755 → 100644`) nel working tree. Non l'ho toccato.
+
