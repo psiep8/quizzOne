@@ -108,7 +108,7 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   MUSIC: {
     name: 'INDOVINA LA CANZONE',
     icon: '🎵',
-    summary: 'Quattro round da cinque manche: un tema, cinque brani. Primo ascolto 4 secondi, secondo 12.',
+    summary: 'Quattro round da cinque manche: un tema, cinque brani. Primo ascolto 4 secondi, secondo 12. Attorno al disco una corona di barre segue la musica e si ferma in pausa.',
     objective: 'Riconoscere cinque brani dello stesso tema, uno per manca. Si prenota solo nella finestra di 5 secondi ad audio fermo, subito dopo ogni ascolto.',
     phone: [
       'Ascolta il brano: prima 4 secondi, poi 12 dall’inizio.',

@@ -152,6 +152,7 @@
      oltre 50 ms visti all'ingresso di Musica. */
   will-change: transform;
   transform: translateZ(0);
+  z-index: 1;
 }
 
 /* T-2: la rotazione è a 33 giri reali (1,82 s/giro) e la scrive il componente
@@ -193,6 +194,54 @@
 
 .shine--thin {
   fill-opacity: 0.04;
+}
+
+/* T-7: onde radiali. 64 barre piene disposte a corona attorno al disco: il
+   riquadro è il 144% dello stage (i raggi 52% e 72% del lato cadono dentro),
+   quindi la corona non sposta il braccio e non sborda dalla scena. */
+.sound-waves {
+  position: absolute;
+  left: -22%;
+  top: -22%;
+  width: 144%;
+  height: 144%;
+  overflow: visible;
+  pointer-events: none;
+  /* Sopra il disco: il disco è un livello composto e coprirebbe la corona con
+     il proprio riquadro. Le barre stanno fuori dal bordo, quindi non lo
+     nascondono. */
+  z-index: 2;
+  /* Lo strato si compone una volta: le barre cambiano solo trasformazione. */
+  will-change: transform;
+}
+
+.onda {
+  stroke: var(--acid);
+  /* 1,1 unità su un riquadro da 144: ~3,6 px a 720p, pieno e leggibile. */
+  stroke-width: 1.1;
+  stroke-linecap: butt;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.14);
+  opacity: 0.35;
+}
+
+/* Ogni quarta barra è rossa: la corona ha un ritmo, non un colore unico. */
+.onda-quarta {
+  stroke: var(--tomato);
+}
+
+/* Al reveal le onde passano al verde: il brano è svelato. */
+.waves-reveal .onda {
+  stroke: var(--mint);
+}
+
+/* Chi chiede meno movimento le vede ferme a lunghezza media: nessuna
+   animazione CSS, il componente le dipinge una volta sola. */
+@media (prefers-reduced-motion: reduce) {
+  .sound-waves {
+    will-change: auto;
+  }
 }
 
 /* Anelli sonori attorno al disco: 5 elementi, solo transform e opacity. */

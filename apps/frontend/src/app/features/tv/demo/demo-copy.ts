@@ -33,7 +33,7 @@ export const GAME_COPY: Record<GameModeType, DemoCopy> = {
   MUSIC: {
     title: 'INDOVINA LA CANZONE',
     icon: '🎵',
-    watch: ['Il vinile gira, la musica parte.', 'Poi la TV svela titolo e artista.'],
+    watch: ['Il vinile gira, le onde si muovono attorno al disco.', 'Poi la TV svela titolo e artista.'],
     touch: ['Tocca PRENOTA E RISPONDI.', 'Dì titolo o artista al presentatore.'],
   },
   WHEEL_OF_FORTUNE: {

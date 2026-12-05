@@ -162,6 +162,44 @@ test.describe('T-2: il giradischi suona', () => {
       expect(armStart, 'braccio fuori dal solco').toBeLessThanOrEqual(12);
       expect(armStart - armEnd, 'il braccio non è avanzato').toBeGreaterThan(0.5);
 
+      // T-7: la corona di onde non deve costare un frame. Stessa scena, 1280×720
+      // e CPU rallentata 4×, nella finestra in cui il brano suona e le barre
+      // lavorano a 30 Hz: si azzera il campione dopo l'assestamento e si contano
+      // i frame oltre 50 ms.
+      await tv.setViewportSize({ width: 1280, height: 720 });
+      const onde = tv.locator('.sound-waves .onda');
+      await expect(onde).toHaveCount(64);
+      const barStart = await onde.first().evaluate((element) => (element as HTMLElement).style.transform);
+      await tv.waitForTimeout(400);
+      const barEnd = await onde.first().evaluate((element) => (element as HTMLElement).style.transform);
+      expect(barEnd, 'le barre non si muovono mentre il brano suona').not.toBe(barStart);
+
+      await tv.evaluate(() => {
+        const w = window as any;
+        w.__frames = [];
+        let last = performance.now();
+        const tick = (now: number) => {
+          w.__frames.push(Math.round(now - last));
+          last = now;
+          if (w.__frames.length < 2_000) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      const cdp = await tv.context().newCDPSession(tv);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      await tv.waitForTimeout(1_000);
+      await tv.evaluate(() => { (window as any).__frames = []; });
+      await tv.waitForTimeout(4_000);
+      const frames: number[] = await tv.evaluate(() => (window as any).__frames ?? []);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => undefined);
+      const over50 = frames.filter((ms) => ms > 50);
+      console.log(
+        `T-7 onde: ${frames.length} frame a CPU 4×, oltre 50 ms: ${over50.length}`
+        + ` ${JSON.stringify(over50.slice(0, 8))}`,
+      );
+      expect(frames.length, 'nessun frame misurato: la scena non disegnava').toBeGreaterThan(60);
+      expect(over50, `frame oltre 50 ms: ${JSON.stringify(over50.slice(0, 8))}`).toEqual([]);
+
       // Fine dell'ascolto: il braccio si alza, gli anelli si spengono e il
       // disco rallenta fino a fermarsi (stop fisico da 0,6 s).
       await expect(tonearm).toHaveClass(/lifted/, { timeout: 20_000 });
@@ -171,6 +209,12 @@ test.describe('T-2: il giradischi suona', () => {
       await tv.waitForTimeout(800);
       const stoppedB = await angleOf(disc);
       expect(Math.abs(stoppedB - stoppedA), 'il disco gira ancora da fermo').toBeLessThan(0.5);
+
+      // T-7: in pausa le barre restano ferme, senza rAF che le riscriva.
+      const restA = await onde.first().evaluate((element) => (element as HTMLElement).style.transform);
+      await tv.waitForTimeout(400);
+      const restB = await onde.first().evaluate((element) => (element as HTMLElement).style.transform);
+      expect(restB, 'le onde continuano a muoversi a brano fermo').toBe(restA);
 
       // Nessun errore di riproduzione: se il media non decodificasse, il
       // componente lascerebbe `❌ Play error` in console.

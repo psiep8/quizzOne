@@ -30,6 +30,17 @@
                   [style.animation-delay.s]="ring * 0.18"></circle>
         }
       </svg>
+      <!-- T-7: corona di 64 barre piene attorno al disco. Nessun glow, nessuna
+           sfumatura: solo transform e opacity, scritte dal ciclo condiviso. -->
+      <svg class="sound-waves" viewBox="0 0 144 144" aria-hidden="true"
+           [class.waves-on]="isPlaying()" [class.waves-reveal]="displayData?.revealed">
+        @for (barra of onde(); track $index) {
+          <g [attr.transform]="'rotate(' + barra.angolo + ' 72 72)'">
+            <line class="onda" #onda x1="72" y1="20" x2="72" y2="0"
+                  [class.onda-quarta]="barra.quarta"></line>
+          </g>
+        }
+      </svg>
       <div class="vinyl-disc" #disc>
         <!-- Solchi disegnati: anelli pieni e un riflesso a spicchio fisso, a
              bande. Nessuna sfumatura, nessun filtro. -->

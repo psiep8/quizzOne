@@ -1,9 +1,11 @@
 import {
+  AfterViewInit,
   Component,
   Input,
   OnInit,
   OnDestroy,
   signal,
+  computed,
   SimpleChanges,
   OnChanges,
   EventEmitter,
@@ -11,6 +13,8 @@ import {
   inject,
   ElementRef,
   ViewChild,
+  ViewChildren,
+  QueryList,
   ChangeDetectionStrategy
 } from '@angular/core';
 import {CommonModule} from '@angular/common';
@@ -23,6 +27,15 @@ import {
   discStopAngle,
   tonearmAngle,
 } from './vinyl';
+import {
+  ONDE_BARRE,
+  ONDE_BARRE_TELEFONO,
+  ONDE_HZ,
+  angoloBarra,
+  energiaOnde,
+  ondeBarre,
+  semeOnde,
+} from './onde';
 
 /**
  * Audio del round Musica.
@@ -44,11 +57,22 @@ const FADE_SECONDS = 0.06;
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './song.component.css',
 })
-export class Song implements OnInit, OnDestroy, OnChanges {
+export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   @Input() displayData: any;
   @Input() timer: number = 0;
   /** Il cerchio del timer resta visibile finché si può prenotare. */
   @Input() timerVisible = true;
+  /**
+   * Demo (T-7): fa girare disco e onde senza audio. Non tocca la riproduzione:
+   * serve solo alla scena della demo, che non ha un brano da suonare.
+   */
+  @Input() set demoPlaying(value: boolean) {
+    this.demoAcceso = Boolean(value);
+    if (!this.demoAcceso) return;
+    this.isPlaying.set(true);
+    this.startScene();
+  }
+  private demoAcceso = false;
 
   @Output() onConfirmCorrect = new EventEmitter<void>();
   @Output() onConfirmWrong = new EventEmitter<void>();
@@ -88,25 +112,56 @@ export class Song implements OnInit, OnDestroy, OnChanges {
   readonly grooveRadii = [68, 76, 84, 92, 100, 108, 116, 132, 140, 148, 164, 172, 180];
   readonly soundRings = [0, 1, 2, 3, 4];
 
+  /**
+   * T-7: barre della corona radiale. A telefono il disco è piccolo e le barre
+   * diventano 32; su TV sono 64. Il numero si decide una volta, all'ingresso.
+   */
+  readonly barreOnde = signal(
+    typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches
+      ? ONDE_BARRE_TELEFONO
+      : ONDE_BARRE,
+  );
+  /** Le barre da disegnare: angolo fisso e ogni quarta in rosso. */
+  readonly onde = computed(() => {
+    const totale = this.barreOnde();
+    return Array.from({ length: totale }, (_, index) => ({
+      angolo: angoloBarra(index, totale),
+      quarta: index % 4 === 0,
+    }));
+  });
+  /** Chi chiede meno movimento vede le barre ferme a lunghezza media. */
+  private readonly ridottoMovimento = typeof matchMedia === 'function'
+    && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   @ViewChild('disc') private discRef?: ElementRef<HTMLDivElement>;
   @ViewChild('rings') private ringsRef?: ElementRef<SVGSVGElement>;
+  @ViewChildren('onda') private ondeRefs?: QueryList<ElementRef<SVGLineElement>>;
 
   /** Angolo in corso del disco: lo scrive il ciclo, non un'animazione CSS. */
   private discAngle = 0;
-  private discFrame?: number;
-  private discStopFrame?: number;
-  private discLastFrame = 0;
-
-  /** Analyser sul canale musica: gli anelli respirano sull'energia del brano. */
-  private analyser?: AnalyserNode;
-  private ringData = new Uint8Array(128);
-  private ringTimer?: ReturnType<typeof setInterval>;
+  /** Un solo rAF (T-2 + T-7): disco, decelerazione e onde. */
+  private scenaFrame?: number;
+  private scenaLast = 0;
+  /** Ultimo aggiornamento delle barre: 30 Hz, non un frame per schermo. */
+  private ondeLast = 0;
+  private ondeDipinte = false;
+  /** Stop fisico in corso: angolo e istante di partenza. */
+  private stopAt: { startedAt: number; startAngle: number } | null = null;
+  /** Seme delle onde: stesso brano, stessa forma. */
+  private seme = 0;
   /** In uscita non si fa partire lo scratch di fine: il componente sta sparendo. */
   private destroying = false;
 
   private audioUnlocked = false;
   private listenToken = '';
   private stopTimeout?: ReturnType<typeof setTimeout>;
+
+  ngAfterViewInit(): void {
+    // La corona esiste anche a brano fermo: barre corte, leggibili.
+    this.seme = semeOnde(`${this.displayData?.songTitle ?? ''}|${this.displayData?.artist ?? ''}`);
+    this.paintOnde(this.demoAcceso, performance.now());
+    if (this.demoAcceso) this.startScene();
+  }
 
   ngOnInit() {
     const autoUnlock = async () => {
@@ -209,6 +264,8 @@ export class Song implements OnInit, OnDestroy, OnChanges {
 
     this.audio = element;
     this.currentUrl = url;
+    // T-7: il seme dell'onda è del brano (titolo e artista), non del round.
+    this.seme = semeOnde(`${this.displayData?.songTitle ?? ''}|${this.displayData?.artist ?? ''}`);
 
     try {
       this.audioContext ??= this.audioEngine.context();
@@ -231,17 +288,12 @@ export class Song implements OnInit, OnDestroy, OnChanges {
     this.compressor.ratio.value = 2.5;
     this.compressor.attack.value = 0.003;
     this.compressor.release.value = 0.25;
-    // T-2: l'analyser legge l'energia del brano per gli anelli sonori. Non
-    // colora il suono e non costa niente all'orecchio: è un nodo in più sulla
-    // stessa catena.
-    this.analyser = ctx.createAnalyser();
-    this.analyser.fftSize = 256;
-    this.analyser.smoothingTimeConstant = 0.8;
-    this.ringData = new Uint8Array(this.analyser.fftSize);
+    // T-7: nessun AnalyserNode sul canale della musica. L'onda è sintetica,
+    // quindi la catena resta quella di sempre e l'unico proprietario del
+    // canale è il brano: source → gain → compressore → uscita.
     this.sourceNode
       .connect(this.gainNode)
       .connect(this.compressor)
-      .connect(this.analyser)
       .connect(out);
   }
 
@@ -277,8 +329,7 @@ export class Song implements OnInit, OnDestroy, OnChanges {
       }
       await this.audio.play();
       this.isPlaying.set(true);
-      this.startDisc();
-      this.startRings();
+      this.startScene();
       // T-2: la testina scende sul solco. Al secondo ascolto (metà punti) non
       // si aggiunge un altro attacco: il suono vive una volta per manca.
       const listen = Number(this.displayData?.listen) || 1;
@@ -304,43 +355,48 @@ export class Song implements OnInit, OnDestroy, OnChanges {
     return (total - left) / total;
   }
 
-  /** 33 giri: un `transform: rotate` su un solo livello, scritto dal ciclo. */
-  private startDisc(): void {
-    if (this.discFrame || this.discStopFrame) return;
-    this.discLastFrame = performance.now();
+  /**
+   * T-2 + T-7: **un solo** rAF per la scena. Il disco gira a 33 giri, le barre
+   * si aggiornano a 30 Hz e lo stop fisico (0,6 s) è lo stesso ciclo che
+   * rallenta invece di fermarsi a taglio. Finito lo stop il ciclo si spegne:
+   * niente rAF a vuoto quando non suona.
+   */
+  private startScene(): void {
+    if (this.scenaFrame) return;
+    this.stopAt = null;
+    this.scenaLast = performance.now();
     const step = (now: number) => {
-      const dt = Math.min(0.1, Math.max(0, (now - this.discLastFrame) / 1000));
-      this.discLastFrame = now;
-      this.discAngle = discAngleAfter(this.discAngle, DISC_DEGREES_PER_SECOND * dt);
-      this.paintDisc();
-      this.discFrame = requestAnimationFrame(step);
+      this.scenaFrame = undefined;
+      const dt = Math.min(0.1, Math.max(0, (now - this.scenaLast) / 1000));
+      this.scenaLast = now;
+      if (this.stopAt) {
+        const elapsed = (now - this.stopAt.startedAt) / 1000;
+        this.discAngle = discStopAngle(this.stopAt.startAngle, elapsed, DISC_DEGREES_PER_SECOND);
+        this.paintDisc();
+        this.paintOnde(false, now);
+        if (elapsed >= DISC_STOP_SECONDS) {
+          this.stopAt = null;
+          // Ultimo giro dipinto con le barre a riposo, poi il ciclo finisce.
+          return;
+        }
+      } else {
+        this.discAngle = discAngleAfter(this.discAngle, DISC_DEGREES_PER_SECOND * dt);
+        this.paintDisc();
+        this.paintOnde(true, now);
+      }
+      this.scenaFrame = requestAnimationFrame(step);
     };
-    this.discFrame = requestAnimationFrame(step);
+    this.scenaFrame = requestAnimationFrame(step);
   }
 
   /** Stop fisico: il disco rallenta in 0,6 s invece di fermarsi a taglio. */
-  private stopDisc(): void {
-    if (this.discFrame) {
-      cancelAnimationFrame(this.discFrame);
-      this.discFrame = undefined;
+  private stopScene(): void {
+    if (this.scenaFrame) {
+      this.stopAt = { startedAt: performance.now(), startAngle: this.discAngle };
+      return;
     }
-    if (this.discStopFrame) {
-      cancelAnimationFrame(this.discStopFrame);
-      this.discStopFrame = undefined;
-    }
-    const startAngle = this.discAngle;
-    const startedAt = performance.now();
-    const step = (now: number) => {
-      const elapsed = (now - startedAt) / 1000;
-      this.discAngle = discStopAngle(startAngle, elapsed, DISC_DEGREES_PER_SECOND);
-      this.paintDisc();
-      if (elapsed < DISC_STOP_SECONDS) {
-        this.discStopFrame = requestAnimationFrame(step);
-      } else {
-        this.discStopFrame = undefined;
-      }
-    };
-    this.discStopFrame = requestAnimationFrame(step);
+    // Ciclo già spento: le barre tornano a riposo subito.
+    this.paintOnde(false, performance.now());
   }
 
   private paintDisc(): void {
@@ -348,37 +404,36 @@ export class Song implements OnInit, OnDestroy, OnChanges {
     if (disc) disc.style.transform = `rotate(${this.discAngle.toFixed(2)}deg)`;
   }
 
-  /** Energia del brano → velocità e ampiezza degli anelli, ogni 200 ms. */
-  private startRings(): void {
-    if (this.ringTimer) return;
-    this.paintRings();
-    this.ringTimer = setInterval(() => this.paintRings(), 200);
-  }
-
-  private stopRings(): void {
-    if (this.ringTimer) clearInterval(this.ringTimer);
-    this.ringTimer = undefined;
-  }
-
-  private paintRings(): void {
-    const svg = this.ringsRef?.nativeElement;
-    if (!svg) return;
-    let gain = 1;
-    let speed = 1.2;
-    if (this.analyser) {
-      this.analyser.getByteTimeDomainData(this.ringData);
-      let sum = 0;
-      for (const value of this.ringData) {
-        const delta = (value - 128) / 128;
-        sum += delta * delta;
-      }
-      const rms = Math.sqrt(sum / this.ringData.length);
-      const energy = Math.min(1, rms * 4);
-      gain = 0.92 + energy * 0.22;
-      speed = 1.35 - energy * 0.5;
+  /**
+   * T-7: scrive la corona. Solo `transform: scaleY()` e `opacity`, con
+   * l'inviluppo sintetico di `onde.ts`. A 30 Hz, un solo passaggio per frame:
+   * niente `getBoundingClientRect`, niente letture di layout.
+   */
+  private paintOnde(suona: boolean, now: number): void {
+    const nodi = this.ondeRefs?.toArray() ?? [];
+    if (nodi.length === 0) return;
+    if (!this.ridottoMovimento && now - this.ondeLast < 1000 / ONDE_HZ) return;
+    if (this.ridottoMovimento) {
+      // Ferme a lunghezza media: si dipingono una volta, il tempo non scorre.
+      if (this.ondeDipinte) return;
+    } else {
+      this.ondeLast = now;
     }
-    svg.style.setProperty('--ring-gain', gain.toFixed(3));
-    svg.style.setProperty('--ring-speed', `${speed.toFixed(2)}s`);
+    const valori = ondeBarre(nodi.length, this.ridottoMovimento ? 0 : now / 1000, this.seme,
+      this.ridottoMovimento ? true : suona);
+    for (let index = 0; index < nodi.length; index += 1) {
+      const stile = nodi[index].nativeElement.style;
+      stile.transform = `scaleY(${valori[index].scala.toFixed(3)})`;
+      stile.opacity = valori[index].opacita.toFixed(3);
+    }
+    this.ondeDipinte = true;
+    // T-2: gli anelli respirano con la stessa onda, senza leggere l'audio.
+    const rings = this.ringsRef?.nativeElement;
+    if (rings) {
+      const energia = energiaOnde(valori);
+      rings.style.setProperty('--ring-gain', (0.92 + energia * 0.22).toFixed(3));
+      rings.style.setProperty('--ring-speed', `${(1.35 - energia * 0.5).toFixed(2)}s`);
+    }
   }
 
   /** Taglio con fade di 60 ms in coda: nessun click fra gli ascolti. */
@@ -409,9 +464,8 @@ export class Song implements OnInit, OnDestroy, OnChanges {
     const wasPlaying = this.isPlaying();
     this.isPlaying.set(false);
     if (wasPlaying) {
-      // Il disco rallenta, gli anelli si fermano, la testina si alza.
-      this.stopDisc();
-      this.stopRings();
+      // Il disco rallenta, le onde si fermano, la testina si alza.
+      this.stopScene();
       if (!this.destroying) this.audioEngine.playMusicaScratchOut();
     }
   }
@@ -428,11 +482,9 @@ export class Song implements OnInit, OnDestroy, OnChanges {
   ngOnDestroy() {
     this.destroying = true;
     this.stopAudio();
-    this.stopRings();
-    if (this.discFrame) cancelAnimationFrame(this.discFrame);
-    if (this.discStopFrame) cancelAnimationFrame(this.discStopFrame);
-    this.discFrame = undefined;
-    this.discStopFrame = undefined;
+    if (this.scenaFrame) cancelAnimationFrame(this.scenaFrame);
+    this.scenaFrame = undefined;
+    this.stopAt = null;
     if (this.stopTimeout) clearTimeout(this.stopTimeout);
     this.teardown();
     if (this.preloaded) this.preloaded.src = '';
@@ -449,11 +501,9 @@ export class Song implements OnInit, OnDestroy, OnChanges {
     this.sourceNode?.disconnect();
     this.gainNode?.disconnect();
     this.compressor?.disconnect();
-    this.analyser?.disconnect();
     this.sourceNode = undefined;
     this.gainNode = undefined;
     this.compressor = undefined;
-    this.analyser = undefined;
     this.audio = undefined;
     this.currentUrl = '';
     this.audioReady.set(false);
