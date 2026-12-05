@@ -3,22 +3,48 @@
 //   elimina `window.ng`, che i test usano per pilotare la TV);
 // - jar backend (gli shard lo avviano in processi Java separati).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const frontendIndex = join(rootDir, 'apps', 'frontend', 'dist', 'quizzone-fe', 'browser', 'index.html');
 const backendTarget = join(rootDir, 'apps', 'backend', 'target');
+const versionFile = join(rootDir, 'VERSION');
 
-function backendJar() {
+/**
+ * Fra i jar presenti sceglie quello della versione di gioco; se non c'è, il più
+ * recente. Prima si ordinava per dimensione: il 5 dicembre 2026 un
+ * `quizzone-be-3.9.1.jar` rimasto in `target/` era più grosso di cinque byte del
+ * 4.0.0 appena compilato, e la suite intera girò sul backend vecchio senza dirlo.
+ */
+export function scegliJar(voci, version) {
+  const jars = voci.filter(
+    (voce) => voce.name.endsWith('.jar')
+      && !voce.name.endsWith('-sources.jar')
+      && !voce.name.endsWith('-javadoc.jar'),
+  );
+  const atteso = jars.find((voce) => voce.name === `quizzone-be-${version}.jar`);
+  if (atteso) return atteso;
+  return [...jars].sort((a, b) => b.mtimeMs - a.mtimeMs || b.size - a.size)[0] ?? null;
+}
+
+function backendJar(version) {
   if (!existsSync(backendTarget)) return null;
-  const jars = readdirSync(backendTarget)
-    .filter((name) => name.endsWith('.jar') && !name.endsWith('-sources.jar') && !name.endsWith('-javadoc.jar'))
-    .map((name) => join(backendTarget, name))
-    .filter((path) => statSync(path).isFile())
-    .sort((a, b) => statSync(b).size - statSync(a).size);
-  return jars[0] ?? null;
+  const voci = readdirSync(backendTarget)
+    .map((name) => {
+      const path = join(backendTarget, name);
+      const stat = statSync(path);
+      return stat.isFile() ? { name, path, size: stat.size, mtimeMs: stat.mtimeMs } : null;
+    })
+    .filter(Boolean);
+  const scelto = scegliJar(voci, version);
+  if (!scelto) return null;
+  const atteso = `quizzone-be-${version}.jar`;
+  if (scelto.name !== atteso) {
+    console.log(`[E2E build] nessun ${atteso} in target: uso ${scelto.name} (il più recente)`);
+  }
+  return scelto.path;
 }
 
 function run(command, args) {
@@ -42,10 +68,11 @@ export function ensureBuild() {
     );
   }
 
-  let jar = backendJar();
+  const version = readFileSync(versionFile, 'utf8').trim();
+  let jar = backendJar(version);
   if (!skip || !jar) {
     if (!skip) run(process.execPath, ['scripts/mvn.mjs', '-DskipTests', 'package']);
-    jar = backendJar();
+    jar = backendJar(version);
   }
   if (!jar) {
     throw new Error(
