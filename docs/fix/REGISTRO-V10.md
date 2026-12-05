@@ -162,12 +162,54 @@ la forma è questa, e la deviazione è scritta invece che nascosta.
    indovinare.
 2. **Audio dei 30 spot e degli 80 brani**: `generate_media.py` sulla macchina che
    ha i media; il clone non li ha.
-3. **Screenshot di partita in corso** (Caccia TV e telefono, Casino 7 manche,
-   Musica Pubblicità, Colonne sonore): le foto di questo giro sono le demo, non
-   partite vere. Rifarle richiede una serata di prova con Playwright e i dati
-   giusti; le vecchie restano in `docs/AUDIT-GRAFICO/screens/`.
 
 Chiusi dopo il tag, il 5 dicembre 2026: il **push** (D-6: `main` e `v4.0.0` sul
 remote), il **flake `.pairing-code`** (`78c4eb9c`), la **scelta del jar**
-(`42fab8bf`) e il **riallineamento Node/npm** a 26.11.1 / 11.8.0 (`f47fcc1f`).
+(`42fab8bf`), il **riallineamento Node/npm** a 26.11.1 / 11.8.0 (`f47fcc1f`),
+le **foto di partita vera** (`e2e/foto/partita.spec.ts`, sezione qui sotto) e la
+**build Docker** con il tag Node nuovo.
+
+## Foto di partita vera (5 dicembre 2026)
+
+`e2e/foto/partita.spec.ts` gioca le quattro scene e le fotografa a 1280×720 con
+un iPhone 14 (390×844) accanto. Sta in `e2e/foto/` di proposito: il giro pieno
+legge solo i `*.spec.ts` nella radice di `e2e/`, quindi queste prove non
+allungano `e2e:full`.
+
+| Scena | File | Come |
+| --- | --- | --- |
+| Caccia all'atto 3 | `docs/screens/partita/caccia-tv-1280x720.png`, `caccia-telefono-390x844.png` | regia accoppiata, due telefoni su `/caccia/play`, AVVIA, fase PLAY e un passo col joystick |
+| Casino 7 manche | `casino-7-manche-tv-1280x720.png`, `casino-7-manche-telefono-390x844.png` | `🎰 CASINO 7 MANCHE` dalla regia, voto della prima manche, reveal del colore |
+| Musica «Pubblicità» | `musica-pubblicita-tv-1280x720.png` | pin `QUIZZONE_MUSIC_THEME=Pubblicità`, una manche con prenotazione e verdetto, reveal della marca |
+| Musica «Colonne sonore» | `musica-colonne-sonore-tv-1280x720.png` | pin `QUIZZONE_MUSIC_THEME=Colonne sonore`, stesso giro, reveal dell'opera |
+
+Cosa si toglie dalla scena prima dello scatto: dock di debug (AVANTI, pausa,
+tema) e riquadro `BONUS · DEBUG`, il popup del verdetto che copre il reveal e il
+banner «Installa su iPhone» dei telefoni. Il telefono della Caccia si fotografa
+sulla cornice (`.cornice`, 240:112): a pagina intera restava una striscia su
+fondo nero. Niente foto del telefono per la Musica: durante la manche le due
+scene sono identiche (il tema lo mostra la TV), dopo il reveal la schermata è
+sempre «guarda la TV».
+
+Comandi (una passata per i due temi, perché il pin è del backend):
+
+```bash
+E2E_STATIC=1 E2E_SKIP_BUILD=1 E2E_FRONTEND_PORT=4550 E2E_BACKEND_PORT=8550 \
+  E2E_DB_NAME=quizzone-foto E2E_BACKEND_JAR=apps/backend/target/quizzone-be-4.0.0.jar \
+  npx playwright test e2e/foto/partita.spec.ts --grep "@foto-caccia|@foto-casino"
+QUIZZONE_MUSIC_THEME=Pubblicità … --grep @foto-pubblicita
+QUIZZONE_MUSIC_THEME="Colonne sonore" … --grep @foto-colonne
+```
+
+Esito del 5 dicembre: **2 passed (1,3 min)** e **1 passed** per ciascun tema.
+Le foto sono nel README (galleria «partita vera»).
+
+### Docker con il tag Node nuovo
+
+`docker build --target frontend -t quizzone-node-check:tmp .` → **EXIT 0**:
+`npm ci` e `ng build --configuration production` dentro
+`node:26.11.1-bookworm-slim` (bundle in 9,6 s). Il tag esiste nel registry
+(`docker manifest inspect`). Anche l'immagine intera si costruisce:
+`docker build -t quizzone:4.0.0-check .` → **EXIT 0** (frontend, Maven, jar e
+immagine finale). Il tag Node è l'unica cosa cambiata nel Dockerfile.
 

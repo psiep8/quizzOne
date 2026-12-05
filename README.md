@@ -53,7 +53,7 @@ I punteggi della tabella vengono da `apps/frontend/src/app/shared/models/scoring
 
 ### Galleria TV: i giochi
 
-Le immagini qui sotto sono la prima battuta (**GUARDA**) delle demo, catturate dall’app vera a 1280×720 dalla route `/demo/<gioco>?beat=0`; le altre due battute di ogni voce sono in [`docs/screens/demo/`](docs/screens/demo/) (una foto per battuta, 19 voci). Le schermate di partita in corso restano in [`docs/AUDIT-GRAFICO/screens/`](docs/AUDIT-GRAFICO/screens/).
+Le immagini qui sotto sono la prima battuta (**GUARDA**) delle demo, catturate dall’app vera a 1280×720 dalla route `/demo/<gioco>?beat=0`; le altre due battute di ogni voce sono in [`docs/screens/demo/`](docs/screens/demo/) (una foto per battuta, 19 voci). Le schermate di partita vera sono in [`docs/screens/partita/`](docs/screens/partita/) (galleria più sotto); quelle storiche restano in [`docs/AUDIT-GRAFICO/screens/`](docs/AUDIT-GRAFICO/screens/).
 
 | TV | TV |
 |---|---|
@@ -86,6 +86,19 @@ Le schermate dei bonus vengono dalle route reali dei componenti (`/bonus-preview
 | **Karaoke**<br>![Bonus Karaoke](docs/screenshots/readme/bonus-karaoke-tv-720p.png) | **Sette e Mezzo**<br>![Bonus Sette e Mezzo](docs/screenshots/readme/bonus-sette-mezzo-tv-720p.png) |
 | **Casino · 7 manche**<br>![Bonus Casino 7 manche](docs/screens/demo/bonus-casino-1-guarda.png) | **Cavallo di battaglia**<br>![Bonus Cavallo](docs/screens/demo/bonus-cavallo-1-guarda.png) |
 | **Caccia al tesoro**<br>![Bonus Caccia al tesoro](docs/screens/demo/bonus-caccia-1-guarda.png) | |
+
+### Galleria: partita vera
+
+Quattro scene giocate davvero, non le demo: le cattura `e2e/foto/partita.spec.ts` a 1280×720 con un telefono da 390 px accanto. Caccia all'atto 3, Casino a sette manche all'atto 5, Musica sul tema «Pubblicità» e su «Colonne sonore»; i file stanno in [`docs/screens/partita/`](docs/screens/partita/).
+
+| TV | TV |
+|---|---|
+| **Caccia all'atto 3: mappa, classifica e cronaca**<br>![Caccia in partita](docs/screens/partita/caccia-tv-1280x720.png) | **Casino a 7 manche: il reveal del colore**<br>![Casino in partita](docs/screens/partita/casino-7-manche-tv-1280x720.png) |
+| **Musica «Pubblicità»: la marca al reveal**<br>![Musica Pubblicità](docs/screens/partita/musica-pubblicita-tv-1280x720.png) | **Musica «Colonne sonore»: l'opera al reveal**<br>![Musica Colonne sonore](docs/screens/partita/musica-colonne-sonore-tv-1280x720.png) |
+
+| Telefono | Telefono |
+|---|---|
+| **Caccia: joystick, bussola e caldo/freddo**<br>![Telefono Caccia](docs/screens/partita/caccia-telefono-390x844.png) | **Casino: la manche e il numero uscito**<br>![Telefono Casino](docs/screens/partita/casino-7-manche-telefono-390x844.png) |
 
 ### Galleria: telefoni e regia
 

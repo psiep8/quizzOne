@@ -25,6 +25,10 @@ vivi; gli status e la roadmap delle serate precedenti sono in `docs/archive/`;
 - **LTS verificata, non inseguita.** Spring Boot 4.2.0 (GA 19 novembre 2026),
 Java 25 LTS, Angular 22.3, Node 26 LTS: la macchina era già all'ultima linea,
 quindi niente salti di versione a ridosso del tag.
+- **Foto di partita vera.** `e2e/foto/partita.spec.ts` gioca e fotografa Caccia
+(all'atto 3, TV e telefono), Casino a 7 manche (TV e telefono), Musica
+«Pubblicità» e «Colonne sonore» (TV): sei file a 1280×720 e 390×844 in
+`docs/screens/partita/`, fuori dal giro pieno perché vivono in `e2e/foto/`.
 - **Dopo il tag.** `main` e `v4.0.0` sono sul remote; il giro pieno è **86
 test, 0 rossi**. Il bootstrap E2E della TV chiede il token a
 `POST /games/{id}/session` invece di aprire una pagina su `game 1`: era questa
