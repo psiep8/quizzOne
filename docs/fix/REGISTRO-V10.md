@@ -65,6 +65,46 @@ sta nella riga stessa, non in una nota a parte.
 | `npx playwright test e2e/musica-pubblicita.spec.ts` | **1 passed (1,6 min)** |
 | `node scripts/checks/docs.mjs` | verde: 38 documenti vivi, nessun link rotto |
 
+## Demo — tabella voce per voce (05/12/2026)
+
+Scritta **prima** del codice, come chiedeva il piano. «Componenti riusati» dice
+cosa è davvero lo stesso pezzo della serata; «manca» dice cosa non esiste e
+come è stato sostituito.
+
+| Voce | Cosa si vede (GUARDA) | Cosa si tocca (TOCCA) | Componenti riusati | Cosa manca |
+| --- | --- | --- | --- | --- |
+| Quiz | domanda, 4 risposte A–D, barra del tempo, la giusta si illumina | A/B/C/D, un invio | **`app-quiz` vero**, payload di demo | — |
+| Indovina chi | foto che si schiarisce, tre indizi, nome al reveal | PRENOTATI! | token e gerarchia TV; nessun componente acceso | `ImageBlur` legge dal vivo: scena minima fedele |
+| Musica | vinile che gira, onda, card «DALLO SPOT / ???» che si svela | PRENOTA E RISPONDI! | token, etichette del telefono vero | `Song` dipende dal modo live |
+| Ruota della fortuna | proverbio con le lettere che si aprono | PRENOTA E RISPONDI! | token, WHEEL_MANCHE_POINTS | `WheelFortune` legge dal vivo |
+| Timeline | 4 carte che si riordinano dal passato al presente | trascinamento (miniatura) | token, TIMELINE_POSITION_POINTS_BY_SIZE | `Timeline` legge dal vivo |
+| Time Buzzer | quadrante che si ferma vicino al bersaglio | STOP (cerchio fisico) | token, TIME_BUZZER_* | `TimeBuzzer` legge dal vivo |
+| Bomba | tabellone 15 caselle, turno, casella presa | 3×3, «TOCCA A TE» | **`app-bomba` vero**, payload di demo | — |
+| Speed Rush | cinque corsie con i gettoni che avanzano | domanda + 2 risposte | token, SPEED_RUSH_* | `SpeedRush` legge dal vivo |
+| Tennis Battle | campo, rete, pallina, punteggio 30–40 | risposta quando arriva la palla | token, TENNIS_WIN | `TennisBattle` legge dal vivo |
+| Arena | cerchio che si chiude con i gettoni dentro | VERO/FALSO | token, punteggio Arena | `ArenaComponent` legge dal vivo |
+| Ultima spiaggia | cinque livelli, due già consumati | scelta del livello | token, livelli 100–500 | `UltimaSpiaggia` legge dal vivo |
+| Azzardo | quattro numeri con le fiche e la copertura | − / + sulle puntate | token, regola Azzardo | `Azzardo` legge dal vivo |
+| Biglie | tre piste con le biglie che corrono | scelta della biglia | token, BIGLIE_* | `Biglie` legge dal vivo |
+| Karaoke | due righe di testo, parole che si accendono, microfono libero | PRENOTA IL MICROFONO | token, BONUS_KARAOKE_MANCHE_POINTS | `KaraokeBonus` legge dal vivo |
+| Sette e mezzo | tre carte, totale, banco | CARTA / STO | token, regola banco | `SetteEMezzoBonus` legge dal vivo |
+| Caccia (atto 3) | mappa con avatar, tesori 100/200/500, 2 premi per tavolo | joystick a pollice | token, CACCIA_TREASURE_POINTS, 2× partecipanti | `CacciaTvComponent` vuole `gameId` e canale live |
+| Cavallo | otto caselle che si accendono, tabellone dei tavoli | risposta flash | token, 8 domande | `CavalloBonus` legge dal vivo |
+| Casino (atto 5, 7 manche) | ruota con la pallina, 7 manche, numero secco ×3 | scelta casella / numero | token, `casinoSevenManchesPoints` (max 1500) | `CasinoBonus` legge dal vivo |
+| Intro | 5 schermi: TV/regia/telefono, squadre, 40 round in 5 atti, 5 bonus, classifica | — | scaletta e BONUS_AFTER_ACT veri | — |
+
+**Telefono.** La cornice è da 390 px e le schermate sono fedeli al telefono vero
+(stesse etichette: PRENOTATI!, PRENOTA E RISPONDI!, CARTA/STO, STOP, CONFERMA E
+ENTRA). Il componente `RemoteComponent` non si può accendere senza partita e
+token: la schermata è una miniatura, non il componente vero. È l'unico punto in
+cui il piano è stato ridotto, ed è dichiarato qui.
+
+**Ordine dei commit.** Il piano chiedeva cinque commit per gruppo. Il sistema è
+arrivato in un blocco solo (copione + scene + telefono + regia): spezzarlo per
+gruppo avrebbe creato commit che non compilano. Sono quindi tre commit: codice e
+test unitari, prove e foto Playwright, README. La sostanza è quella del piano;
+la forma è questa, e la deviazione è scritta invece che nascosta.
+
 ## Cosa resta, in ordine
 
 1. **§3 del piano**, da aprire solo ora: `VERSION` 4.0.0 con `scripts/versione.mjs`,
