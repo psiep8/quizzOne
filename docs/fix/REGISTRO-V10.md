@@ -458,11 +458,15 @@ Buzzer** (STOP col cronometro che corre), **Arena** (cerchio con due squadre),
 **Bomba** (tabellone con 2/5 caselle aperte), **Speed Rush** (corsa avviata) e
 **Biglie** (pista con le biglie al via). `docs/screens/manuale/` è a 12 coppie.
 
-Restano i **cinque bonus**: si avviano solo dal pulsante della regia via
-WebSocket, e in questo banco la connessione cade a intermittenza (12 errori
-su 12 nei test bonus: la TV non mostra mai `app-karaoke`/`app-cavallo`/ecc.).
-Prossimo passo: partire dal `broadcastStatus` della regia con retry finché la
-TV non cambia scena, oppure esporre un endpoint REST di avvio bonus per l'E2E.
+Restano i **cinque bonus**. Il test ora li apre davvero: semina lo stato Karaoke
+«pronto», porta la TV al round 1 (in lobby il bonus è attivo ma non si vede) e
+chiama `startBonus()` sulla TV, cioè la funzione che esegue all'ordine della
+regia, con 8 tentativi. La guardia è superata (nessun «non avviato»), ma la
+scena **si chiude entro un secondo**: senza la mano dal server il componente
+finisce da solo e `typeOf(tv)` torna vuoto, quindi `scatta()` rifiuta il frame
+(«la TV non è più su …»). Per le foto serve seminare anche la mano del bonus
+(turno e carte) sul server, non basta lo stato della TV. Il test riporta
+guardia, ultima azione, ingresso/attivo/rullo/round nel messaggio d'errore.
 
 ### Gruppi 2–7: stato preciso (nessuno iniziato)
 

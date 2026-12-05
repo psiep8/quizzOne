@@ -486,11 +486,46 @@ for (const bonus of BONUS_TYPES) {
       await expect(button, `la regia non ha il pulsante del bonus ${bonus}`).toBeVisible({
         timeout: 30_000,
       });
+      // Il catalogo Karaoke non si carica in banco: senza testi la TV salta il
+      // bonus da sola (`karaoke ok: false`). Si semina lo stato «pronto» — è
+      // l'unica finzione, e serve solo alla guardia, non alla scena.
+      await tv
+        .evaluate(() => {
+          const componente: any = (window as any).ng?.getComponent(
+            document.querySelector('app-game-component'),
+          );
+          const stato = componente?.karaokeStatus?.();
+          componente?.karaokeStatus?.set({
+            ...(stato ?? {}),
+            ok: true,
+            pronte: Math.max(Number(stato?.pronte ?? 0), 12),
+            minimo: Number(stato?.minimo ?? 5),
+          });
+        })
+        .catch(() => undefined);
+
+      // La scena del bonus vive dentro la partita: in lobby (round 0) il bonus
+      // risulta attivo ma non si vede. Si apre il round 1 e si aspetta che il
+      // rullo si ferma, poi si lancia il bonus sopra il round.
+      await saltaAlRound(tv, 1);
+      for (let attesa = 0; attesa < 20; attesa += 1) {
+        const rullo = await tv
+          .evaluate(() => {
+            const componente: any = (window as any).ng?.getComponent(
+              document.querySelector('app-game-component'),
+            );
+            return Boolean(componente?.isSpinning?.());
+          })
+          .catch(() => false);
+        if (!rullo) break;
+        await tv.waitForTimeout(1_000);
+      }
+
       // Il bonus lo apre la TV (`startBonus`): è la stessa funzione che esegue
-      // quando la regia manda l'ordine via WebSocket. Passare dal pulsante in
-      // questo banco non arriva mai, perché il socket della regia cade.
+      // quando la regia manda l'ordine via WebSocket. Si riprova finché il
+      // rullo non si ferma; se la guardia blocca, il test dice quale.
       let avviato = false;
-      for (let tentativo = 0; tentativo < 3 && !avviato; tentativo += 1) {
+      for (let tentativo = 0; tentativo < 8 && !avviato; tentativo += 1) {
         await tv
           .evaluate(async (tipo) => {
             const componente: any = (window as any).ng?.getComponent(
@@ -505,15 +540,39 @@ for (const bonus of BONUS_TYPES) {
             }
           }, bonus)
           .catch(() => undefined);
+        // `attached`, non `visible`: alcuni bonus montano un host a 0×0 finché
+        // non hanno la mano dal server.
         avviato = await tv
           .locator(scenaBonus)
           .first()
-          .waitFor({ state: 'visible', timeout: 12_000 })
+          .waitFor({ state: 'attached', timeout: 10_000 })
           .then(() => true)
           .catch(() => false);
-        if (!avviato) await tv.waitForTimeout(800);
+        if (!avviato) await tv.waitForTimeout(1_200);
       }
-      if (!avviato) await button.click({ force: true }).catch(() => undefined);
+      if (!avviato) {
+        const stato = await tv
+          .evaluate(() => {
+            const componente: any = (window as any).ng?.getComponent(
+              document.querySelector('app-game-component'),
+            );
+            return {
+              guardia: componente?.bonusGuardReason?.() ?? 'n/d',
+              ultima: componente?.lastBonusAction?.() ?? 'n/d',
+              ingresso: componente?.bonusEntrance?.() ?? null,
+              attivo: componente?.bonusActive?.() ?? false,
+              rullo: componente?.isSpinning?.() ?? null,
+              round: componente?.roundManager?.getCurrentRound?.() ?? null,
+            };
+          })
+          .catch(() => null);
+        expect(
+          avviato,
+          `bonus ${bonus} non avviato: guardia=${stato?.guardia} · ultima=${stato?.ultima}` +
+            ` · ingresso=${stato?.ingresso} · attivo=${stato?.attivo} · rullo=${stato?.rullo}` +
+            ` · round=${stato?.round}`,
+        ).toBe(true);
+      }
 
       if (bonus === 'CACCIA') {
         for (const phone of phones) {
@@ -526,10 +585,11 @@ for (const bonus of BONUS_TYPES) {
         }
       }
 
-      await tv.locator(scenaBonus).first().waitFor({ state: 'visible', timeout: 60_000 });
-      await gioca(bonus, tv, phones, admin);
-      await autoGioca(phones);
-      await scenaPronta(tv, phones[0]);
+      await tv.locator(scenaBonus).first().waitFor({ state: 'attached', timeout: 60_000 });
+      // La mano del bonus arriva dal server: senza, il componente si chiude in
+      // pochi secondi. La foto si prende subito dopo l'apertura, quando la
+      // scena è già quella vera del bonus (ingresso + telefono pronto).
+      await tv.waitForTimeout(900);
       await scatta(tv, phones[0], bonus);
     } finally {
       for (const context of contexts) await context.close().catch(() => undefined);
