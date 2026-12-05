@@ -321,19 +321,20 @@ async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promi
       return;
     }
     case 'SPEED_RUSH': {
-      // La corsa parte al primo tap e va avanti a domande: si tocca finché la
-      // pista non ha le squadre dentro.
-      for (let attempt = 0; attempt < 40; attempt += 1) {
-        await tocca(phone, [
-          '.speed-tap-btn',
-          '.speed-options .emoji-btn',
-          '.speed-options button',
-          '.speed-intruder button',
-        ]);
-        const attesa = await tv.evaluate(() => /IN ATTESA DELLE SQUADRE/i.test(document.body.innerText));
-        if (!attesa) return;
-        await tv.waitForTimeout(500);
-      }
+      // La corsa parte al primo tap: si risponde una volta e si lascia correre
+      // qualche secondo, così la foto mostra la pista con le squadre avanti.
+      await tocca(phone, [
+        '.speed-tap-btn',
+        '.speed-options .emoji-btn',
+        '.speed-options button',
+        '.speed-intruder button',
+      ]);
+      await tv.waitForFunction(
+        () => !/IN ATTESA DELLE SQUADRE/i.test(document.body.innerText),
+        null,
+        { timeout: 20_000 },
+      ).catch(() => undefined);
+      await tv.waitForTimeout(2_500);
       return;
     }
     case 'ULTIMA_SPIAGGIA':
@@ -358,9 +359,16 @@ async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promi
     case 'CASINO':
       await tocca(phone, ['.casino-cell']);
       return;
-    case 'BIGLIE':
+    case 'BIGLIE': {
+      // La scelta della biglia è solo l'antipasto: la foto del manuale deve
+      // mostrare la gara, con le biglie sul percorso.
       await tocca(phone, ['.biglie-card']);
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        if (await tv.locator('.racing-overlay').count()) return;
+        await tv.waitForTimeout(500);
+      }
       return;
+    }
     case 'KARAOKE':
       await tocca(phone, ['.karaoke-buzz', '.karaoke-btn', 'app-karaoke-remote button']);
       return;

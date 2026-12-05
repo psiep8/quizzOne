@@ -38,8 +38,10 @@ import { CommonModule } from '@angular/common';
       </header>
 
       @if (displayData?.phase !== AzzardoPhase.FINALE) {
-        <div class="az-question">{{ displayData?.question }}</div>
-        <div class="az-category">{{ displayData?.category || 'AZZARDO' }} · in {{ displayData?.unit }}</div>
+        @if (!(displayData?.phase === AzzardoPhase.BET && displayData?.media?.kind === 'celebrity')) {
+          <div class="az-question">{{ displayData?.question }}</div>
+          <div class="az-category">{{ displayData?.category || 'AZZARDO' }} · in {{ displayData?.unit }}</div>
+        }
 
         @if (displayData?.phase === AzzardoPhase.BET && displayData?.media; as media) {
           <div class="az-media">
@@ -52,6 +54,11 @@ import { CommonModule } from '@angular/common';
                   } @else {
                     <span class="az-media-fallback">{{ media.name?.charAt(0) || '?' }}</span>
                   }
+                </div>
+                <div class="az-media-copy">
+                  <span class="az-media-label">{{ displayData?.category || 'AZZARDO' }} · in {{ displayData?.unit }}</span>
+                  <b class="az-media-title az-media-question">{{ displayData?.question }}</b>
+                  <span class="az-media-text">LIVELLO {{ displayData?.level ?? 1 }} · {{ levelLabel }} · ×{{ displayData?.odds ?? 2 }} · MANCHE {{ displayData?.manche ?? 1 }} / {{ displayData?.total ?? totalManches }}</span>
                 </div>
               }
               @case ('song') {
@@ -213,6 +220,8 @@ import { CommonModule } from '@angular/common';
     .az-media-label { align-self: flex-start; padding: 2px 8px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.62rem, 1vw, .82rem); font-weight: 800; letter-spacing: .16em; }
     .az-media-title { font-family: var(--font-display); font-size: clamp(1.6rem, 3.6vw, 2.9rem); font-weight: 400; line-height: 1; text-transform: uppercase; }
     .az-media-text { margin: 0; font-family: var(--font-mono); font-size: clamp(.82rem, 1.5vw, 1.15rem); line-height: 1.25; }
+    /* La domanda sta nella banda accanto alla foto: niente striscia vuota. */
+    .az-media-question { font-size: clamp(1.15rem, 2.1vw, 1.9rem); line-height: 1.08; }
     .az-clue { font-family: var(--font); font-size: clamp(1rem, 1.9vw, 1.5rem); font-weight: 700; line-height: 1.25; }
     .az-play { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--acid); color: var(--coal); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-size: clamp(.7rem, 1.1vw, .95rem); font-weight: 800; letter-spacing: .08em; }
     .az-play:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--coal); }
