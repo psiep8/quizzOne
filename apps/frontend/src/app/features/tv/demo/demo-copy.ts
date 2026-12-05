@@ -108,7 +108,7 @@ export const BONUS_COPY: Record<BonusType, DemoCopy> = {
   SETTE_E_MEZZO: {
     title: 'SETTE E MEZZO',
     icon: '🃏',
-    watch: ['Un turno per tavolo contro il banco.', 'Il banco chiama finché non vi batte.'],
+    watch: ['Il banco gioca dopo e chiama.', 'Il pareggio è suo, non vostro.'],
     touch: ['Scegli CARTA o STAI.', 'Il Re di denari è la matta.'],
   },
   CACCIA: {

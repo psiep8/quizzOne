@@ -25,7 +25,10 @@ export const LIVE_FILES = [
   'docs/PRESENTATORE.md',
   'docs/MANUALE-TELEFONO.md',
   'apps/frontend/src/app/shared/manual/manual-content.ts',
-  'apps/frontend/src/app/features/tv/demo-scripts.ts',
+  // Le parole delle demo stanno in demo-copy.ts: demo-scripts.ts costruisce
+  // solo struttura e cifre, e dalla riscrittura in tre battute non contiene più
+  // il testo che arriva in sala.
+  'apps/frontend/src/app/features/tv/demo/demo-copy.ts',
   'apps/frontend/src/app/features/bonus/sette-e-mezzo/sette-e-mezzo-bonus.component.ts',
   'apps/frontend/src/app/features/games/sette-e-mezzo/sette-e-mezzo-rules.ts',
 ];
@@ -43,7 +46,7 @@ export const RULE_FILES = [
   'docs/PRESENTATORE.md',
   'docs/MANUALE-TELEFONO.md',
   'apps/frontend/src/app/shared/manual/manual-content.ts',
-  'apps/frontend/src/app/features/tv/demo-scripts.ts',
+  'apps/frontend/src/app/features/tv/demo/demo-copy.ts',
 ];
 
 /** Forme vietate: soglie fisse e il vecchio 7,25. */
