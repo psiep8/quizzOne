@@ -54,10 +54,10 @@
     "stress:restart": "node scripts/stress/restart-check.mjs"
   },
   "devDependencies": {
-    "@angular/service-worker": "^22.3.0",
-    "impeccable": "^4.10.0",
-    "playwright": "^1.65.1",
-    "vitest": "^5.1.1"
+    "@angular/service-worker": "^22.3.2",
+    "impeccable": "^4.13.2",
+    "playwright": "^1.65.2",
+    "vitest": "^5.1.2"
   },
   "packageManager": "npm@11.8.0"
 }
