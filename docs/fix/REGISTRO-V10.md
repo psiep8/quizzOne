@@ -284,7 +284,7 @@ controlla overflow della scena e larghezza del telefono.
 
 | Voce | Cosa è stato corretto |
 | --- | --- |
-| **Caccia** | GUARDA passa dal riquadro schematico con le monete a `app-caccia-tv` vero: intestazione con fase/tempo/tesori, classifica con nomi, punti e tesori, cronaca, palco della mappa. Nuovo `@Input() demo` con un `CacciaPublicState` di prova: nessuna rete, nessun WebSocket. **La mappa resta vuota**: mancano gli asset (vedi sotto). |
+| **Caccia** | GUARDA passa dal riquadro schematico con le monete a `app-caccia-tv` vero: intestazione con fase/tempo/tesori, classifica con nomi, punti e tesori, cronaca, palco della mappa. Nuovo `@Input() demo` con un `CacciaPublicState` di prova: nessuna rete, nessun WebSocket. La mappa è quella **vera** (edifici, strade, luoghi, avatar con nome, X dei tesori), rigenerata dall'estratto OSM recuperato dalla storia (vedi sotto). |
 | **Casino** | La cornice del telefono non tocca più l'intestazione (padding `22px 0 16px` in `.dp-wrap`) e il dito non è più un cerchio grigio: è una mano SVG (punta `mustard`, mano `paper-hi`, bordo `coal`) che si abbassa sul controllo. |
 | **Musica** | GUARDA usa `app-song` vero con `[demoPlaying]="true"`: vinile T-2, corona T-7, etichetta, pannello del round e reveal al secondo battito. |
 | **Quiz, Sette e Mezzo, Image Blur, Time Buzzer** | TOCCA usa già il componente telefono vero: ora condividono la mano al posto del pallino. |
@@ -300,25 +300,39 @@ controlla overflow della scena e larghezza del telefono.
 | `mvn clean test` | **verde**: 302 test, BUILD SUCCESS |
 | `npm run test:sim` | **verde**: 82 passati, 0 falliti |
 | `npm run audit:banche --ci` | **verde**: «Audit banche: OK» (banca media non versionata: controlli media saltati) |
-| `npm run build --workspace quizzone-fe` | **verde** (solo i warning CommonJS noti di `matter-js`) |
-| `npm run e2e:frame` | **rosso**: 1 verde, 2 rossi — D2 Caccia e N-10b Musica, cause sotto |
+| `npm run build` (personaggi + mappa + `ng build`) | **verde**: «MAPPA — ok: Palata 2100×1181 m, 170 pezzi del telefono, hash coerenti» |
+| `npm run e2e:frame` | **D2 Caccia verde**: 607 frame a CPU 4× 1280×720, max 34 ms, **0 oltre 50 ms**. Resta **N-10b Musica** (6 frame oltre 50 ms, max 67 ms) |
 | `npm run caccia:test` | **rosso d'ambiente**: `ModuleNotFoundError: No module named 'shapely'`; il Python 3.14 di WSL non ha `pip` (`No module named pip`) e installarlo richiede `sudo` |
-| `npm run e2e:full` | **non eseguito**: `e2e:full` costruisce prima il bundle con `build:frontend`, che si ferma sul check della mappa; e contiene gli stessi due spec rossi qui sopra |
+| `npm run e2e:full` | **18 shard, 83 prove passate, 2 rosse**: shard-9 `musica-vinile` T-2 (il proxy WebSocket del server statico non accoppia la regia) e shard-18 `caccia-c4` C-4b (timeout 120 s sul rientro del telefono, **anche da solo**, non è il carico). D2 Caccia **verde** (607 frame, 0 oltre 50 ms) |
 
 ### Cosa non si chiude, e perché
 
-1. **La mappa vera della Caccia non si vede** (e `build`, `build:prod`,
-   `e2e:frame`, `e2e:full` si fermano). `npm run check:caccia-mappa` esce con
-   «la mappa Palata non c'è»: mancano `apps/frontend/public/assets/treasure-hunt/index.json`,
-   `palata/manifest.json`, `map-tv.png`, `walk.bin`, `scene.json` e, a monte,
-   l'input versionato `data/caccia/palata/palata.osm` (c'è solo `luoghi.json`).
-   Senza l'estratto OSM `npm run caccia:palata` si ferma subito («Estratto OSM
-   mancante»): non si può rigenerare la mappa, e inventarla non è un'opzione.
-   La foto `bonus-caccia-1-guarda.png` mostra perciò il componente vero con la
-   sua striscia d'errore «Mappa non disponibile», non un finto disegno.
-2. **D2 — la TV della Caccia a venti omini**: dipende dal punto 1, la scena non
-   arriva in `PLAY` perché la mappa non carica.
-3. **N-10b — Musica a metà partita**: 10 frame oltre 50 ms (max 150 ms) a CPU 4×.
+**Recupero della mappa — chiuso.** Restava il blocco del giro prima; si è risolto così. `check:caccia-mappa`
+   usciva con «la mappa Palata non c'è»: `data/caccia/palata/palata.osm` e
+   `rilievo.json` erano stati **cancellati** da `cc3730aa` («dati fuori dal repo»)
+   e `.gitignore` li esclude apposta (righe 99–107). Sono però nella storia:
+   l'estratto in `148be22b` (1.257.311 byte) e le quote in `374d97dc` (12.964
+   byte). Recuperati in quei percorsi, `npm run caccia:palata` ha rigenerato
+   gli asset: **Palata 2100×1181 m, 4200×2362 px, 628 edifici, 80 strade, 17
+   luoghi, componente connessa 100%, partenza e luoghi raggiungibili, PASS**.
+   Gli asset restano fuori da Git come previsto. Per il generatore serviva un
+   Python con `shapely` e `Pillow`: il Python 3.14 di WSL non ha `pip` né
+   `ensurepip`, quindi è stato creato `.tools/venv-caccia` (ignorato, `.tools/`)
+   con il Python **3.14.7 di Windows** (shapely 2.1.2, Pillow 12.0.0) e passato
+   con `CACCIA_PYTHON`, eseguito da WSL (i `.exe` di Windows partono da lì).
+1. **C-4b — refresh a metà caccia**: il telefono ricaricato non arriva a
+   `posizioneDalServer === true` entro 120 s, anche correndo lo spec da solo
+   (`e2e/caccia-c4.spec.ts --grep C-4b`, 1 rosso). La TV ricaricata riprende
+   partita e punti; è il rientro del telefono che non riceve il punto dal
+   server. È l'unico rosso che non ha una causa già scritta in questo registro:
+   va preso come lavoro a sé (lato telefono/server della Caccia), non dentro il
+   giro delle versioni o della demo.
+2. **T-2 Musica su statico**: `musica-vinile.spec.ts` passa con il dev server
+   (prova eseguita in questo giro, 1 verde) e fallisce sotto `e2e:full` perché
+   il server statico (`scripts/e2e/static-server.mjs`) non accoppia la regia: il
+   test aspetta `admin.ws.connected() === true` e va in timeout. Non riguarda il
+   codice dell'app.
+3. **N-10b — Musica a metà partita**: 6 frame oltre 50 ms (max 67 ms) a CPU 4×.
    **Non è T-7**: lo stesso test sullo stesso commit senza T-7 (`949fb85a`,
    ramo temporaneo poi cancellato) dà 10 frame oltre 50 ms con max 117 ms. È il
    budget di questa macchina WSL (4× su CPU virtuale, 6 GB liberi), non il
@@ -329,14 +343,19 @@ controlla overflow della scena e larghezza del telefono.
 5. **N-42 / N-43** restano aperti come richiesto. **Audio e prova in sala** sono
    del presentatore: non li ho toccati.
 
-### Cosa serve per chiudere il giro
+### Chiusura dopo la mappa
 
-Mettere in `data/caccia/palata/palata.osm` l'estratto OSM versionato (o
-recuperarlo dal clone completo), poi `npm run caccia:palata && npm run build`,
-`npm run e2e:frame` e `npm run e2e:full`. Con quelli verdi si può versionare
-4.0.1 (`node scripts/versione.mjs 4.0.1`), committare, creare il tag annotato
-`v4.0.1` e pushare. Il codice di questo giro è già committato e non richiede
-altre modifiche.
+Con la mappa vera, `npm run build` è **verde** e D2 Caccia è **verde** (607
+frame, 0 oltre 50 ms): gli asset mancanti non erano «un componente da
+rifare», erano due file cancellati dalla storia. Il giro però non si chiude
+ancora: resta **N-10b**, budget frame di questa macchina (6 frame oltre 50 ms,
+max 67 ms; senza T-7 il baseline dava 10, max 117 ms), quindi niente tag
+`v4.0.1` e niente push per la regola D-6. `caccia:test` resta d'ambiente:
+manca `shapely` al Python di WSL e non c'è `pip`; la rigenerazione della
+mappa non lo richiede, il test sí. Per chiuderlo servono una macchina che
+stia nel budget frame (o un N-10b dichiarato per questa macchina) e un Python
+con `shapely` per `caccia:test`. Il codice di questo giro è committato e non
+richiede altre modifiche.
 
 Un residuo noto, preesistente e non committato: `apps/backend/mvnw` ha perso il
 bit eseguibile (`100755 → 100644`) nel working tree. Non l'ho toccato.
