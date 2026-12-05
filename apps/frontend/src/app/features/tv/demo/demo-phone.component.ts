@@ -185,14 +185,24 @@ import { DEMO_FIXTURES } from './demo-fixtures';
             <span class="dp-foot-dot"></span>
           </footer>
         </div>
-        <span class="dp-finger" [class.tap]="tapped()" aria-hidden="true"></span>
+        <!-- Il dito: una mano che indica, non un pallino. La punta tocca il
+             controllo e il resto resta fuori dalla cornice. -->
+        <svg class="dp-finger" [class.tap]="tapped()" viewBox="0 0 64 84"
+          aria-hidden="true" focusable="false">
+          <path class="dp-finger-hand"
+            d="M14 46h36a8 8 0 0 1 8 8v16a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10V46z" />
+          <path class="dp-finger-tip"
+            d="M26 40V10a7 7 0 0 1 14 0v30z" />
+          <path class="dp-finger-nail" d="M29 8h8" />
+        </svg>
       </div>
       <span class="dp-end" aria-hidden="true"></span>
     </div>
   `,
   styles: [`
     :host { display: block; height: 100%; min-height: 0; }
-    .dp-wrap { position: relative; height: 100%; min-height: 0; display: flex; align-items: stretch; justify-content: center; }
+    /* La cornice non tocca l'intestazione: la fascia respira sopra e sotto. */
+    .dp-wrap { position: relative; box-sizing: border-box; height: 100%; min-height: 0; display: flex; align-items: stretch; justify-content: center; padding: 22px 0 16px; }
     .dp-device { position: relative; box-sizing: border-box; width: 390px; height: auto; padding: 10px; background: var(--coal); border-radius: 30px; box-shadow: 12px 12px 0 var(--mustard); }
     .dp-screen { position: relative; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; min-height: 0; background: var(--paper); color: var(--coal); border: 3px solid var(--coal); overflow: hidden; }
     .dp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--bg-0); color: var(--paper); }
@@ -227,11 +237,16 @@ import { DEMO_FIXTURES } from './demo-fixtures';
     .dp-foot-team { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
     .dp-foot-points { margin-left: auto; margin-right: 10px; font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: var(--tomato); }
     .dp-foot-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--acid); border: 2px solid var(--coal); }
-    .dp-finger { position: absolute; right: 18%; bottom: 16%; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--coal) 40%, transparent); border: 3px solid var(--paper-hi); animation: dp-finger 2.8s ease-in-out forwards; }
+    /* Il dito è una mano disegnata: carta e inchiostro, punta tonda perché è
+       un dito vero, non una decorazione. */
+    .dp-finger { position: absolute; right: 16%; bottom: 14%; width: 58px; height: 76px; overflow: visible; transform-origin: 50% 100%; transform: rotate(-8deg); animation: dp-finger 2.8s ease-in-out forwards; }
+    .dp-finger-hand, .dp-finger-tip { fill: var(--paper-hi); stroke: var(--coal); stroke-width: 3; stroke-linejoin: round; }
+    .dp-finger-tip { fill: var(--mustard); }
+    .dp-finger-nail { stroke: var(--coal); stroke-width: 2; stroke-linecap: round; }
     .dp-end { position: absolute; inset: 0; pointer-events: none; animation: demoSceneEnd 5s linear forwards; }
 
     @keyframes dp-stick { from { transform: translate(-34px, 8px); } to { transform: translate(26px, -18px); } }
-    @keyframes dp-finger { 0%, 45% { transform: translate(0, 0) scale(1); opacity: .55; } 62% { transform: translate(0, 0) scale(.82); opacity: 1; } 74% { transform: translate(0, 0) scale(1); opacity: .55; } 100% { transform: translate(0, 0) scale(1); opacity: .55; } }
+    @keyframes dp-finger { 0%, 45% { transform: rotate(-8deg) translate(0, 6px) scale(1); opacity: .8; } 62% { transform: rotate(-4deg) translate(0, 0) scale(.94); opacity: 1; } 74% { transform: rotate(-8deg) translate(0, 6px) scale(1); opacity: .8; } 100% { transform: rotate(-8deg) translate(0, 6px) scale(1); opacity: .8; } }
     @keyframes demoSceneEnd { from { opacity: 0; } to { opacity: 0; } }
 
     .dp-reduced .dp-stick, .dp-reduced .dp-finger, .dp-reduced .dp-end { animation: none; }

@@ -12,7 +12,9 @@ import {
 } from '@angular/core';
 import { Bomba } from '../../games/bomba/bomba.component';
 import { Quiz } from '../../games/quiz/quiz.component';
-import { DEMO_FIXTURES } from './demo-fixtures';
+import { Song } from '../../games/song/song.component';
+import { CacciaTvComponent } from '../../caccia/tv/caccia-tv.component';
+import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
 
 /**
  * La battuta GUARDA: la scena del gioco in TV.
@@ -30,7 +32,7 @@ import { DEMO_FIXTURES } from './demo-fixtures';
 @Component({
   selector: 'app-demo-watch',
   standalone: true,
-  imports: [Quiz, Bomba],
+  imports: [Quiz, Bomba, Song, CacciaTvComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="dw" [class.dw-reduced]="reduced"
@@ -61,18 +63,10 @@ import { DEMO_FIXTURES } from './demo-fixtures';
           </div>
         }
         @case ('MUSIC') {
-          <div class="dw-row">
-            <div class="dw-vinyl"><span>♪</span></div>
-            <div class="dw-wave">
-              @for (bar of f.MUSIC.wave; track $index) {
-                <span [style.height.px]="bar * 12"></span>
-              }
-            </div>
-            <div class="dw-reveal" [class.on]="phase() >= 2">
-              <span class="dw-reveal-kicker">{{ phase() >= 2 ? f.MUSIC.campaign : 'DALLO SPOT' }}</span>
-              <b class="dw-reveal-title">{{ phase() >= 2 ? f.MUSIC.title : '???' }}</b>
-              <span class="dw-reveal-sub">{{ phase() >= 2 ? f.MUSIC.artist + ' · ' + f.MUSIC.year : 'TITOLO E ARTISTA' }}</span>
-            </div>
+          <!-- Il componente vero della Musica: vinile, onde radiali (T-7),
+               etichetta mono e reveal. Nessuna copia disegnata a mano. -->
+          <div class="dw-real dw-song">
+            <app-song [displayData]="songData()" [timer]="4" [demoPlaying]="true"></app-song>
           </div>
         }
         @case ('WHEEL_OF_FORTUNE') {
@@ -214,18 +208,10 @@ import { DEMO_FIXTURES } from './demo-fixtures';
           </div>
         }
         @case ('BONUS_CACCIA') {
-          <div class="dw-center">
-            <span class="dw-kicker">MAPPA · {{ f.CACCIA.seconds / 60 }} MINUTI · {{ f.CACCIA.prizes }} PREMI PER {{ f.CACCIA.players }} TAVOLI</span>
-            <div class="dw-map">
-              @for (coin of f.CACCIA.coins; track $index; let i = $index) {
-                <span class="dw-coin" [class.scontato]="coin.kind === 'scontato'"
-                  [class.impegnativo]="coin.kind === 'impegnativo'" [class.raro]="coin.kind === 'raro'"
-                  [class.taken]="phase() >= 2 && i === 1"
-                  [style.left.%]="coin.x" [style.top.%]="coin.y">{{ value(coin.kind) }}</span>
-              }
-              <span class="dw-avatar" [style.left.%]="phase() >= 1 ? 44 : f.CACCIA.avatar.x"
-                [style.top.%]="phase() >= 1 ? 56 : f.CACCIA.avatar.y">▲</span>
-            </div>
+          <!-- La regia della Caccia vera: mappa, avatar, X con i punti,
+               classifica e cronaca. Stesso rendering della TV della serata. -->
+          <div class="dw-real dw-caccia">
+            <app-caccia-tv [demo]="cacciaState" [embedded]="true"></app-caccia-tv>
           </div>
         }
         @case ('BONUS_CAVALLO') {
@@ -320,6 +306,12 @@ import { DEMO_FIXTURES } from './demo-fixtures';
     .dw-quiz { zoom: 1.2; }
     .dw-quiz app-quiz { display: block; width: 100%; height: auto; }
     .dw-bomba { zoom: .92; }
+
+    /* Musica e Caccia usano i componenti veri: qui si toglie solo il loro
+       posizionamento a tutto schermo, perché la scena è dentro la battuta. */
+    .dw-song, .dw-caccia { position: relative; }
+    .dw-song app-song { position: absolute; inset: 0; z-index: 0; }
+    .dw-caccia app-caccia-tv { position: absolute; inset: 0; z-index: 0; }
 
     /* Indovina chi */
     .dw-row { display: flex; align-items: center; justify-content: center; gap: 34px; height: 100%; }
@@ -498,6 +490,15 @@ export class DemoWatchComponent implements OnChanges, OnDestroy {
   private timers: ReturnType<typeof setTimeout>[] = [];
   private clock?: ReturnType<typeof setInterval>;
 
+  /** Musica: al reveal il componente vero mostra la soluzione. */
+  readonly songData = computed(() => ({
+    ...DEMO_FIXTURES.SONG,
+    revealed: this.reduced || this.phase() >= 2,
+    phase: this.reduced || this.phase() >= 2 ? 'REVEAL' : 'LISTEN',
+  }));
+
+  readonly cacciaState = DEMO_CACCIA_STATE;
+
   readonly quizData = computed(() => ({
     ...DEMO_FIXTURES.QUIZ,
     answerIndex: this.reduced || this.phase() >= 2 ? DEMO_FIXTURES.QUIZ.answer : -1,
@@ -572,11 +573,6 @@ export class DemoWatchComponent implements OnChanges, OnDestroy {
   /** Le parole si accendono a coppie: la riga in corso non parte spenta. */
   wordOn(line: number, word: number): boolean {
     return line === 0 || this.phase() >= Math.floor(word / 2);
-  }
-
-  /** Un tesoro vale i punti che dice la regola, non un numero inventato. */
-  value(kind: string): string {
-    return kind === 'raro' ? '500' : kind === 'impegnativo' ? '200' : '100';
   }
 
   @HostListener('animationend', ['$event'])

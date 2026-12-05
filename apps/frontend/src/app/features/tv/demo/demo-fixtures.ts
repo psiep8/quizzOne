@@ -6,6 +6,8 @@
  * dei payload veri, così le scene riusano i componenti del gioco.
  */
 
+import type { CacciaPublicState } from '../../../core/services/caccia-api.service';
+
 export interface DemoLetter {
   ch: string;
   /** Fase in cui la lettera si apre (0 = già visibile). */
@@ -35,6 +37,27 @@ export const DEMO_FIXTURES = {
     year: 2007,
     campaign: 'Apple — iPod nano (2007)',
     wave: [3, 6, 4, 8, 5, 7, 2, 6, 4, 5],
+  },
+
+  /** Payload del componente vero `app-song`: la scena è quella della TV. */
+  SONG: {
+    kicker: 'INDOVINA LA CANZONE',
+    question: 'Titolo o artista?',
+    label: 'Round 2 · manca 3 di 5 · 1° ascolto',
+    round: 2,
+    manche: 3,
+    mancheTotal: 5,
+    listen: 1,
+    points: 200,
+    theme: 'PUBBLICITÀ',
+    phase: 'LISTEN',
+    phaseSeconds: 4,
+    revealed: false,
+    songTitle: '1234',
+    artist: 'Feist',
+    campaign: 'Apple — iPod nano (2007)',
+    work: null,
+    workKind: null,
   },
 
   WHEEL_OF_FORTUNE: {
@@ -152,6 +175,43 @@ export const DEMO_FIXTURES = {
     turn: 'TAVOLO 2',
   },
 
+  /**
+   * Stato finto della Caccia: è il payload pubblico del server, quindi la TV
+   * disegna la mappa vera (avatar, X, classifica, cronaca) senza partita.
+   */
+  CACCIA_STATE: {
+    type: 'CACCIA' as const,
+    action: 'STATE',
+    gameId: 9001,
+    phase: 'PLAY' as const,
+    secondsLeft: 243,
+    durationSeconds: 300,
+    theme: 'editorial-acid',
+    map: {
+      slug: 'palata',
+      name: 'PALATA',
+      width_m: 2100,
+      height_m: 1400,
+      attribution: '© OpenStreetMap contributors',
+    },
+    players: [
+      { name: 'TAVOLO 1', character: 'uomo', x: 820, y: 620, direction: 'S', points: 600, treasures: 2, joined: true },
+      { name: 'TAVOLO 2', character: 'donna', x: 1010, y: 720, direction: 'E', points: 500, treasures: 1, joined: true },
+      { name: 'TAVOLO 3', character: 'donna', x: 760, y: 840, direction: 'N', points: 300, treasures: 1, joined: true },
+      { name: 'TAVOLO 4', character: 'uomo', x: 1120, y: 540, direction: 'O', points: 200, treasures: 1, joined: true },
+      { name: 'TAVOLO 5', character: 'uomo', x: 930, y: 900, direction: 'S', points: 100, treasures: 0, joined: true },
+      { name: 'TAVOLO 6', character: 'donna', x: 690, y: 560, direction: 'E', points: 0, treasures: 0, joined: true },
+    ],
+    found: [
+      { id: 11, name: 'TAVOLO 1', x: 790, y: 560, value: 200, foundAt: 1_760_000_000_000 },
+      { id: 12, name: 'TAVOLO 3', x: 1020, y: 760, value: 500, foundAt: 1_760_000_060_000 },
+    ],
+    remaining: 10,
+    assignPoints: true,
+    capPoints: 1500,
+    introSeconds: 60,
+  },
+
   CACCIA: {
     players: 6,
     prizes: 12,
@@ -188,3 +248,14 @@ export const DEMO_FIXTURES = {
 } as const;
 
 export type DemoFixtureKey = keyof typeof DEMO_FIXTURES;
+
+/**
+ * Lo stato della Caccia come lo manda il server, ma scrivibile: la regia della
+ * TV lo applica con `applica()` e ne riordina gli array.
+ */
+export const DEMO_CACCIA_STATE: CacciaPublicState = {
+  ...DEMO_FIXTURES.CACCIA_STATE,
+  map: { ...DEMO_FIXTURES.CACCIA_STATE.map },
+  players: DEMO_FIXTURES.CACCIA_STATE.players.map((player) => ({ ...player })),
+  found: DEMO_FIXTURES.CACCIA_STATE.found.map((row) => ({ ...row })),
+};

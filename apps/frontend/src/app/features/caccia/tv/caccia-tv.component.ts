@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  HostBinding,
   ElementRef,
   EventEmitter,
   Input,
@@ -52,7 +53,7 @@ interface CronacaRow {
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="caccia-tv" [class.embedded]="embedded">
+    <main class="caccia-tv" [class.embedded]="embedded" [class.demo]="demo !== null">
       <header class="testata">
         <div>
           <p class="occhiello">CACCIA AL TESORO · REGIA</p>
@@ -121,6 +122,13 @@ interface CronacaRow {
   `,
   styles: [`
     :host { display: block; min-height: 100vh; background: var(--bg-0); color: var(--paper); }
+    /* Dentro la demo la scena occupa lo stage della battuta, non il viewport. */
+    :host(.demo-caccia) { min-height: 0; height: 100%; }
+    .caccia-tv.demo { height: 100%; min-height: 0; padding: 8px; gap: 6px; overflow: hidden; }
+    .caccia-tv.demo h1 { font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
+    .caccia-tv.demo .palco { min-height: 0; }
+    .caccia-tv.demo .classifica { width: min(260px, 26vw); padding: 8px; }
+    .caccia-tv.demo .cronaca { width: min(240px, 26vw); padding: 6px 8px; }
     .caccia-tv { min-height: 100vh; display: flex; flex-direction: column; padding: 18px; gap: 14px; }
     /* Dentro il bonus la mappa occupa la scena della TV, senza margini esterni. */
     .caccia-tv.embedded { min-height: 100vh; height: 100vh; padding: 10px; gap: 8px; overflow: hidden; }
@@ -188,6 +196,11 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   get paused(): boolean {
     return this.pausaVista;
   }
+  /**
+   * Demo: stato finto, nessuna partita. La scena disegna la mappa vera (avatar,
+   * X e monete) con il payload di prova e non apre rete né WebSocket.
+   */
+  @Input() demo: CacciaPublicState | null = null;
   /** La caccia è finita: la TV chiude il bonus. */
   @Output() finished = new EventEmitter<void>();
   /** Punti per squadra alla fine: il bonus li mette in classifica una volta. */
@@ -254,7 +267,17 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     return `${Math.floor(secondi / 60)}:${String(secondi % 60).padStart(2, '0')}`;
   });
 
+  /** Nella demo il componente sta in uno stage, non a tutto schermo. */
+  @HostBinding('class.demo-caccia') get inDemo(): boolean {
+    return this.demo !== null;
+  }
+
   ngOnInit(): void {
+    if (this.demo) {
+      this.gameId = Number(this.demo.gameId) || 1;
+      this.applica(this.demo);
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     this.gameId = Number(this.gameIdOverride)
       || Number(params.get('game'))
