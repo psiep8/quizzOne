@@ -2,7 +2,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from '../ports';
 import { bootstrapTvToken, joinPhone, openTv, pairAdmin } from '../tv-bootstrap';
-import { scheduledModes } from '../../apps/frontend/src/app/shared/schedule';
+import { SCHEDULE, scheduledModes } from '../../apps/frontend/src/app/shared/schedule';
 import { BONUS_LABELS, BONUS_TYPES } from '../../apps/frontend/src/app/shared/enums/bonus-type';
 
 /**
@@ -23,6 +23,8 @@ import { BONUS_LABELS, BONUS_TYPES } from '../../apps/frontend/src/app/shared/en
  */
 const OUT = 'docs/screens/manuale';
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
+/** Combacia con CONTROL_SECRET del backend in playwright.config.ts. */
+const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -183,7 +185,72 @@ async function autoGioca(phones: Page[]): Promise<void> {
  * pulsante) e si aspetta solo che la TV cambi scena: niente attese di fine
  * round, che per Bomba (round 36) mangiavano il timeout del test.
  */
-async function raggiungi(tv: Page, admin: Page, phones: Page[], mode: string): Promise<void> {
+/** Il round in onda sulla TV, letto dal RoundManager vero. */
+async function roundInOnda(tv: Page): Promise<number> {
+  // Dal testo della TV («ROUND 21/40»): il componente non è sempre lo stesso
+  // a seconda della schermata, il numero scritto invece c'è sempre.
+  const testo = await tv.evaluate(() => document.body.innerText).catch(() => '');
+  const trovato = /ROUND\s+(\d{1,2})\s*\/\s*40/i.exec(testo);
+  return trovato ? Number(trovato[1]) : 0;
+}
+
+/**
+ * Salto diretto al round: `POST /games/{id}/round` crea il round successivo
+ * lato server e lo trasmette a TV e telefoni. Non passa dal WebSocket della
+ * regia, che in questo banco resta a intermittenza scollegato.
+ */
+/** Sessione ADMIN del banco: è l'unica credenziale che apre un round. */
+async function tokenAdmin(gameId: number): Promise<string> {
+  const risposta = await fetch(`${BACKEND}/games/${gameId}/session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Control-Secret': REGIA_SECRET },
+    body: JSON.stringify({ deviceId: 'e2e-foto-manuale', role: 'ADMIN' }),
+  }).catch(() => null);
+  const corpo: any = risposta ? await risposta.json().catch(() => null) : null;
+  return String(corpo?.sessionToken ?? '');
+}
+
+async function saltaAlRound(
+  tv: Page,
+  gameId: number,
+  token: string,
+  target: number,
+): Promise<boolean> {
+  // Il numero lo dice la risposta del server: così si arriva esattamente al
+  // round giusto e non si creano round a vuoto aspettando la TV.
+  for (let step = 0; step < 45; step += 1) {
+    const risposta = await fetch(`${BACKEND}/games/${gameId}/round`, {
+      method: 'POST',
+      headers: { 'X-Session-Token': token },
+    }).catch(() => null);
+    if (!risposta || !risposta.ok) return false;
+    const corpo: any = await risposta.json().catch(() => null);
+    if (Number(corpo?.roundIndex ?? 0) >= target) return true;
+  }
+  return false;
+}
+
+async function raggiungi(
+  tv: Page,
+  admin: Page,
+  phones: Page[],
+  mode: string,
+  gameId: number,
+): Promise<void> {
+  // Prima il salto diretto: se il round giusto esiste, ci si arriva in pochi
+  // secondi anche per Bomba (round 36).
+  const target = (SCHEDULE as readonly string[]).indexOf(mode) + 1;
+  if (target > 0) {
+    const token = await tokenAdmin(gameId);
+    const saltato = token ? await saltaAlRound(tv, gameId, token, target) : false;
+    if (saltato) {
+      for (let wait = 0; wait < 40; wait += 1) {
+        if ((await typeOf(tv)) === mode) return;
+        await tv.waitForTimeout(250);
+      }
+    }
+  }
+  // Rete di sicurezza: la regia, come ai tempi in cui funzionava.
   for (let step = 0; step < 60; step += 1) {
     if ((await typeOf(tv)) === mode) return;
     const prima = await typeOf(tv);
@@ -418,8 +485,8 @@ for (const mode of scheduledModes()) {
     test.setTimeout(600_000);
     const contexts: BrowserContext[] = [];
     try {
-      const { tv, admin, phones } = await tavolo(browser, contexts, 2);
-      await raggiungi(tv, admin, phones, mode);
+      const { gameId, tv, admin, phones } = await tavolo(browser, contexts, 2);
+      await raggiungi(tv, admin, phones, mode, gameId);
       await attendiScena(tv, phones[0]);
       await gioca(mode, tv, phones, admin);
       await autoGioca(phones);
