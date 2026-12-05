@@ -1,8 +1,9 @@
-# Registro V10 — 4 dicembre 2026
+# Registro V10 — 5 dicembre 2026
 
-> Versione di gioco **3.9.1**. Questo registro copre il giro aperto dal
-> `RIEPILOGO-V-FINALE-2026-12-04.md` (in questa cartella): prima tutti i fix,
-> poi — e solo dopo — versione 4.0.0 e allineamento dei documenti.
+> Versione di gioco **4.0.0**, tag annotato `v4.0.0`, nessun push. Questo
+> registro copre il giro aperto dal `RIEPILOGO-V-FINALE-2026-12-04.md` (in
+> questa cartella): prima tutti i fix, poi la demo in tre battute, poi
+> l'allineamento dei documenti e la passata finale.
 
 ## Come leggerlo
 
@@ -21,9 +22,9 @@ sta nella riga stessa, non in una nota a parte.
 | D-4 | La differenza catalogo/banca è **dichiarata**, non cancellata: `inCatalogoSenzaBanca` in `musica-conteggi.json`. | I brani senza audio restano in catalogo e sono elencati. |
 | D-5 | `campaign` porta l'anno dentro il testo: `Marca — spot (anno)`. L'anno si estrae con `/(\d{4})\s*\)\s*$/`; non esiste un campo `campaignYear`. | Un solo campo, validato dal generatore e dall'audit. |
 | D-6 | Push e tag solo a passata finale verde. | Nessun push forzato, mai. |
-| ★ V-1 | La risposta era vuota: si usa il ★ → **versione 4.0.0**. | Non ancora applicata: vedi «Cosa resta». |
+| ★ V-1 | La risposta era vuota: si usa il ★ → **versione 4.0.0**. | Applicata: `VERSION` 4.0.0, `node scripts/versione.mjs 4.0.0` (11 file), tabella Azzardo rigenerata. |
 | V-2 | Risposta data: **rinominare tutto in quizzOne**. Eseguito sul ramo `rename/quizzone` in un colpo solo (270 file): etichette, `quizzone`/`quizzone-fe`, `com.quizzone`/`quizzone-be`, `QUIZZONE_*`, chiavi `quizzone.*` con migrazione da `pubgame.*` in `main.ts`. | Non rinominati: database MySQL `pub_game` (dato, non etichetta), percorsi media, canali WebSocket, URL del repository esterno, documenti storici. |
-| ★ V-3 | La risposta era vuota: si usa il ★ → **screenshot 1280×720 TV e 390 telefono, tema default**. | Non ancora rifatti: vedi «Cosa resta». |
+| ★ V-3 | La risposta era vuota: si usa il ★ → **screenshot 1280×720 TV e 390 telefono, tema default**. | Applicata sulle demo: 59 foto (19 voci × 3 battute) dalla route `/demo/:key` a 1280×720 con telefono 390 px, in `docs/screens/demo/`; le schermate di partita restano in `docs/AUDIT-GRAFICO/screens/`. |
 
 ## Fix chiusi
 
@@ -51,7 +52,7 @@ sta nella riga stessa, non in una nota a parte.
 | **Audio dei 30 spot e degli 80 brani** | **Aperto (ambiente)** | Nel clone mancano `media-it.json` e i file `.m4a`: i percorsi in banca sono giusti, ma finché non si esegue `generate_media.py` i brani non possono suonare. `check:musica-audio` li elenca. Non è un errore di dati. |
 | **Casino 7 manche: refresh in Playwright** | **Chiusa** | `e2e/casino-7-manche.spec.ts`: sette manche con due telefoni, refresh della TV alla sesta (riprende dalla manche 6, non dalla 1), telefono ricaricato che resta nel bonus, finale e nessuna riapertura dopo il refresh. |
 | **Caccia all'atto 3** | **Coperto** | Il refresh di TV e telefono a metà caccia è già la prova **C-4b** di `e2e/caccia-c4.spec.ts` (posizione e fase conservate). La collocazione del bonus nell'atto 3 è verificata da `round-manager.service.spec.ts` (un bonus per atto, CACCIA al terzo). Nessuna nuova prova duplicata. |
-| **§3 — versione 4.0.0 e allineamento** | **Non iniziato** | Per scelta di ordine: prima i fix. Il blocco §3 (VERSION, LTS, manuali, punteggi, demo, screenshot, sticker, archivi, passata finale, tag e push) è il prossimo lavoro e non è stato aperto a metà. |
+| **§3 — versione 4.0.0 e allineamento** | **Chiuso** | Vedi «Allineamento 4.0.0» qui sotto: versione, documenti, manuali HTML/PDF, archivi, `check:docs` sulle immagini, passata finale. Restano fuori solo le voci elencate in «Cosa resta». |
 
 ## Test eseguiti in questo giro
 
@@ -64,6 +65,13 @@ sta nella riga stessa, non in una nota a parte.
 | `npm run build --workspace pubgame-fe` | build completata (solo i warning storici di budget CSS e CommonJS) |
 | `npx playwright test e2e/musica-pubblicita.spec.ts` | **1 passed (1,6 min)** |
 | `node scripts/checks/docs.mjs` | verde: 38 documenti vivi, nessun link rotto |
+| `npm test` (5/12) | **1162 test, 1160 passati, 2 saltati**, 112 file; `check:docs` 35 documenti, `check:versione` 11 file, `check:manuali` 2 manuali 8+8 pagine |
+| `npm run test:backend` | BUILD SUCCESS, **302 test** |
+| `npm run test:sim` | exit 0 (17 file) |
+| `npm run caccia:test` | 8 test Python verdi |
+| `node scripts/audit-banche.mjs --ci` | 0 doppioni, 0 segnalazioni, 0 campi mancanti |
+| `npm run build:frontend` | build completata (solo i warning storici CommonJS e budget) |
+| `npm run e2e:frame` | **3 passed (2,0 min)**: Caccia 613 frame, max 17 ms, **0 oltre 50 ms** |
 
 ## Demo — tabella voce per voce (05/12/2026)
 
@@ -105,19 +113,30 @@ gruppo avrebbe creato commit che non compilano. Sono quindi tre commit: codice e
 test unitari, prove e foto Playwright, README. La sostanza è quella del piano;
 la forma è questa, e la deviazione è scritta invece che nascosta.
 
-## Cosa resta, in ordine
+## Allineamento 4.0.0 — cosa è stato toccato
 
-1. **§3 del piano**, da aprire solo ora: `VERSION` 4.0.0 con `scripts/versione.mjs`,
-   LTS da fonti ufficiali (un commit per area), riscrittura di README,
-   DESCRIZIONE-GIOCO, PRESENTAZIONE, manuale serata (HTML, PDF e B/N),
-   PRESENTATORE, MANUALE-TELEFONO, PANNELLO-ADMIN, PUNTEGGI, TEMPI, crediti e
-   licenze; punteggi ricontrollati con i test; demo; screenshot del README con
-   Playwright vero (via Blackjack e Casino 5 manche, dentro Caccia TV e telefono,
-   Casino 7 manche, Musica Pubblicità e Colonne sonore) e controllo delle immagini
-   in `check:docs`; sticker 4.0.0; archiviazione degli md obsoleti.
-2. **Passata finale completa** (`npm test`, `mvn test`, sim, `caccia:test`,
-   `audit:banche --ci`, `check:*`, `ng build`, `e2e:full`, `e2e:frame`).
-3. **Tag annotato `v4.0.0` e push (D-6)** solo a passata verde.
-4. **N-42 / N-43** quando arriva una riproduzione; **audio** eseguendo
-   `generate_media.py` sulla macchina che ha i media.
+| Area | Cosa | Commit | Prova |
+| --- | --- | --- | --- |
+| Versione | `VERSION` 4.0.0, propagata a package.json, lock, Dockerfile, pom, compose, avvio del jar; tabella Azzardo rigenerata (455 combinazioni identiche, cambia il numero). | `3be542bd`, `0bad3a24` | `check:versione` verde (11 file), `azzardo-table.spec` |
+| LTS | Verificata, non inseguita: Spring Boot **4.2.0** (GA 19/11/2026, supporto OSS al 31/12/2027), Java **25 LTS** (25.0.5 in uso), Angular **22.3** (22.3.0 nel progetto, ultima 22.3.2), Node **26 LTS** (Lithium; 26.11.1 su questa macchina, ultima 26.14.0), Maven 3.9.12, npm 11.8.0. Nessun salto di major a ridosso del tag: erano già l'ultima linea. | `53da57bf` | README §4, `pom.xml`, `package.json` |
+| Documenti | README, DESCRIZIONE-GIOCO, PRESENTAZIONE-QUIZZONE, PUNTEGGI, MANUALE-TELEFONO e manuali: Caccia all'atto 3, Casino a 7 manche all'atto 5, demo in tre battute. Intestazioni e date a 4.0.0 in 35 documenti vivi; status e roadmap delle serate precedenti in `docs/archive/`. | `53da57bf`, `0250d3ae` | `check:docs`, `check:versione` |
+| Manuali | `manuale-serata.html` e `-bn.html`: voce 4.0.0, bonus veri, demo in tre battute; PDF IT e B/N rigenerati dall'HTML con Chromium (8 + 8 pagine). | `53da57bf` | `check:manuali`, conteggio pagine dei PDF |
+| Immagini | `check:docs` ora verifica anche le immagini: un `![...](path)` che non esiste è rosso con la parola «immagine». La galleria del README punta alle foto vere delle demo. | `53da57bf` | `docs.test.mjs` (4 verdi), `check:docs` |
+| Demo | 19 voci in tre battute, 59 foto, README delle demo riscritto, tabella voce per voce qui sopra. Regola del banco ripristinata nella copia. | `68eab73c`, `e4f0310d`, `253b47fe`, `7871baf3` | `e2e/demo-battute.spec.ts` (20 passed), `npm run test:sim` |
+| Sticker | Il set non porta né versioni né nomi di bonus: nessuna rigenerazione necessaria. | — | `grep` su `scripts/stickers` |
+
+## Cosa resta
+
+1. **N-42 / N-43** quando arriva una riproduzione: senza, correggere sarebbe
+   indovinare.
+2. **Audio dei 30 spot e degli 80 brani**: `generate_media.py` sulla macchina che
+   ha i media; il clone non li ha.
+3. **Screenshot di partita in corso** (Caccia TV e telefono, Casino 7 manche,
+   Musica Pubblicità, Colonne sonore): le foto di questo giro sono le demo, non
+   partite vere. Rifarle richiede una serata di prova con Playwright e i dati
+   giusti; le vecchie restano in `docs/AUDIT-GRAFICO/screens/`.
+4. **npm/Node**: `engines` chiede Node ≥ 26.13.1 e npm ≥ 11.20.0, questa macchina
+   ha 26.11.1 e 11.8.0. npm non lo impone e nulla è rosso, ma il numero va
+   riallineato o alla macchina o alla richiesta.
+5. **Push**: nessuno, per scelta (D-6). Il tag `v4.0.0` è annotato in locale.
 
