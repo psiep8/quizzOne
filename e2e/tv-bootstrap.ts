@@ -90,6 +90,31 @@ export async function bootstrapTvToken(gameId = 1): Promise<string> {
   return token;
 }
 
+/**
+ * Regia accoppiata al codice della lobby, in attesa che il suo WebSocket sia
+ * connesso. Le foto di partita e le prove che partono dalla regia usano questa.
+ */
+export async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
+  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
+  await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
+  await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({ timeout: 60_000 });
+  await page.waitForFunction(() => {
+    const admin = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
+    return admin?.ws?.connected?.() === true;
+  }, null, { timeout: 30_000 });
+}
+
+/** Un telefono in sala: nome, conferma e la schermata di gioco dopo il reload. */
+export async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
+  await page.goto(`/play?game=${gameId}`);
+  await page.locator('#team-name').fill(name);
+  await page.getByRole('button', { name: 'AVANTI' }).click({ force: true });
+  await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
+  await expect(page.locator('.header-round, app-button-test')).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
+}
+
 export interface OpenTvOptions {
   /** `sim=1`: la TV accetta la simulazione della regia. */
   sim?: boolean;
