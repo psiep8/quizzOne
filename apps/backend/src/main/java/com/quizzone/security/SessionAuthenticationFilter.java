@@ -93,6 +93,8 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
                 || "OPTIONS".equals(method) || path.equals("/ws-quizzone") || path.startsWith("/ws-quizzone/sockjs")
                 || ("GET".equals(method) && (path.equals("/categories") || path.equals("/categories/admin")
                         || path.startsWith("/media/")))
+                // Banco E2E del bonus: si autentica da sé con X-Control-Secret.
+                || path.startsWith("/e2e/")
                 || ("POST".equals(method) && game.matches() && SESSION_POST.contains(game.group(2)))) {
             if (path.endsWith("/session")) response.setHeader("Cache-Control", "no-store");
             chain.doFilter(request, response);

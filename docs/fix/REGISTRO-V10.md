@@ -447,6 +447,24 @@ regia non completa (`admin.ws.connected()` falso) e il test si ferma lì tre
 volte su tre. Stesso intoppo visto due volte nella corsa del manuale
 (`pairAdmin` in timeout): è la rete di test, non il gioco.
 
+### Mano dei bonus creata dal server (banco E2E)
+
+I bonus non si potevano fotografare: partivano e si chiudevano in meno di un
+secondo, perché la TV non aveva né una mano né i testi. Ora c'è
+`POST /e2e/games/{id}/bonus/{tipo}/hand` (`E2eBonusController`, protetto da
+`X-Control-Secret`) che costruisce la mano lato server e trasmette
+`ADMIN_START_BONUS` con il `resume` sul topic di stato; la TV inoltra il
+`resume` a `startBonus`, che quindi apre la scena dalle carte vere invece di
+rifare un turno vuoto. `SessionAuthenticationFilter` lascia passare `/e2e/`
+(il segreto lo verifica il controller).
+
+Coppie **committate** dopo averle guardate: **Sette e mezzo** (banco con carta
+coperta e tavolo CARTA/STAI), **Cavallo** (56 s, domanda 1/8, categoria Storia
+e VERO/FALSO sul telefono) e **Casino** (roulette, manche 1/7, NERO/ROSSO).
+Scartate: **Karaoke** (la TV dice «TESTO NON DISPONIBILE»: servono i testi veri)
+e **Caccia** (i telefoni non ricevono la lobby `DONNA`/`ENTRA IN LOBBY`
+partendo dal solo WebSocket).
+
 ### Aggiornamento sera (salto al round risolto)
 
 Il salto non passa più da `POST /round` (creava sempre un round QUIZ e una

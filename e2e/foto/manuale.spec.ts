@@ -23,6 +23,8 @@ import { BONUS_LABELS, BONUS_TYPES } from '../../apps/frontend/src/app/shared/en
  */
 const OUT = 'docs/screens/manuale';
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
+/** Lo stesso segreto della regia: apre l'endpoint E2E della mano bonus. */
+const CONTROL_SECRET = 'e2e-control-secret-0000000000000000';
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -127,6 +129,8 @@ async function tavolo(browser: Browser, contexts: BrowserContext[], telefoni = 1
 function typeOf(tv: Page): Promise<string | null> {
   return tv.evaluate(() => {
     const component: any = (window as any).ng?.getComponent(document.querySelector('app-game-component'));
+    // Durante un bonus non c'è un round in onda: la scena è il bonus stesso.
+    if (component?.bonusActive?.()) return `BONUS_${component?.bonusType?.()}`;
     return (component?.currentMode?.()?.type as string) ?? null;
   });
 }
@@ -479,7 +483,7 @@ for (const bonus of BONUS_TYPES) {
     test.setTimeout(300_000);
     const contexts: BrowserContext[] = [];
     try {
-      const { tv, admin, phones } = await tavolo(browser, contexts, bonus === 'CACCIA' ? 2 : 1);
+      const { gameId, tv, admin, phones } = await tavolo(browser, contexts, bonus === 'CACCIA' ? 2 : 1);
       const scenaBonus =
         'app-karaoke-bonus, app-sette-e-mezzo-bonus, .caccia-live, app-cavallo-bonus, app-casino-bonus';
       const button = admin.getByRole('button', { name: BONUS_BUTTON[bonus] }).first();
@@ -504,42 +508,22 @@ for (const bonus of BONUS_TYPES) {
         })
         .catch(() => undefined);
 
-      // La scena del bonus vive dentro la partita: in lobby (round 0) il bonus
-      // risulta attivo ma non si vede. Si apre il round 1 e si aspetta che il
-      // rullo si ferma, poi si lancia il bonus sopra il round.
-      await saltaAlRound(tv, 1);
-      for (let attesa = 0; attesa < 20; attesa += 1) {
-        const rullo = await tv
-          .evaluate(() => {
-            const componente: any = (window as any).ng?.getComponent(
-              document.querySelector('app-game-component'),
-            );
-            return Boolean(componente?.isSpinning?.());
-          })
-          .catch(() => false);
-        if (!rullo) break;
-        await tv.waitForTimeout(1_000);
-      }
-
-      // Il bonus lo apre la TV (`startBonus`): è la stessa funzione che esegue
-      // quando la regia manda l'ordine via WebSocket. Si riprova finché il
-      // rullo non si ferma; se la guardia blocca, il test dice quale.
+      // Niente round aperto: la scena del bonus si monta da sola e così non
+      // c'è il cartello «MODALITÀ ESTRATTA» del round 1 sopra il tavolo.
+      // La mano la crea il server (endpoint E2E) e la spinge via WebSocket: la
+      // TV riceve `ADMIN_START_BONUS` con le carte già pronte, così la scena
+      // non si chiude subito come succedeva partendo senza mano.
       let avviato = false;
-      for (let tentativo = 0; tentativo < 8 && !avviato; tentativo += 1) {
-        await tv
-          .evaluate(async (tipo) => {
-            const componente: any = (window as any).ng?.getComponent(
-              document.querySelector('app-game-component'),
-            );
-            if (!componente?.startBonus) return false;
-            try {
-              await componente.startBonus(tipo);
-              return true;
-            } catch {
-              return false;
-            }
-          }, bonus)
-          .catch(() => undefined);
+      for (let tentativo = 0; tentativo < 4 && !avviato; tentativo += 1) {
+        const risposta = await fetch(`${BACKEND}/e2e/games/${gameId}/bonus/${bonus}/hand`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Control-Secret': CONTROL_SECRET },
+          body: JSON.stringify({ players: ['MANUALE-1', 'MANUALE-2'] }),
+        }).catch(() => null);
+        expect(
+          risposta?.ok,
+          `la mano di ${bonus} non è partita dal server (${risposta?.status ?? 'rete'})`,
+        ).toBe(true);
         // `attached`, non `visible`: alcuni bonus montano un host a 0×0 finché
         // non hanno la mano dal server.
         avviato = await tv
@@ -586,10 +570,37 @@ for (const bonus of BONUS_TYPES) {
       }
 
       await tv.locator(scenaBonus).first().waitFor({ state: 'attached', timeout: 60_000 });
+      // Il Cavallo si sblocca col voto della categoria dal telefono: senza, la
+      // TV resta sul cartello «Preparazione...» e la foto è un momento morto.
+      if (bonus === 'CAVALLO') {
+        const categoria = phones[0].locator('.cavallo-category').first();
+        await categoria.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+        await categoria.click({ force: true }).catch(() => undefined);
+        await tv.waitForTimeout(2_500);
+      }
+
       // La mano del bonus arriva dal server: senza, il componente si chiude in
-      // pochi secondi. La foto si prende subito dopo l'apertura, quando la
-      // scena è già quella vera del bonus (ingresso + telefono pronto).
-      await tv.waitForTimeout(900);
+      // pochi secondi. Si aspetta che l'ingresso sia finito e che il tavolo sia
+      // disegnato: fotografare durante il cartello «MODALITÀ ESTRATTA» dava un
+      // fotogramma di transizione, non la scena.
+      for (let attesa = 0; attesa < 20; attesa += 1) {
+        const pronta = await tv
+          .evaluate(() => {
+            const componente: any = (window as any).ng?.getComponent(
+              document.querySelector('app-game-component'),
+            );
+            return Boolean(componente?.bonusActive?.()) && !componente?.bonusEntrance?.();
+          })
+          .catch(() => false);
+        const cartello = await tv
+          .locator('.round-intro, .round-overlay, .mode-reveal')
+          .first()
+          .isVisible()
+          .catch(() => false);
+        if (pronta && !cartello) break;
+        await tv.waitForTimeout(1_000);
+      }
+      await tv.waitForTimeout(1_500);
       await scatta(tv, phones[0], bonus);
     } finally {
       for (const context of contexts) await context.close().catch(() => undefined);

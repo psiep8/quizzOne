@@ -1131,7 +1131,9 @@ export class GameComponent implements OnInit, OnDestroy {
       } else if (status.action === WsAction.ADMIN_HIDE_DEMO) {
         this.closeDemo();
       } else if (status.action === 'ADMIN_START_BONUS') {
-        if (status.type) void this.startBonus(status.type);
+        // `resume` arriva dal server quando la mano è già creata (banco E2E): la
+        // scena parte da quelle carte invece di rifare la mano da zero.
+        if (status.type) void this.startBonus(status.type, status.resume ?? null);
       } else if (status.action === 'ADMIN_STOP_BONUS') {
         this.finishBonus();
       } else if (status.action === WsAction.ADMIN_RESUME_ACT) {
