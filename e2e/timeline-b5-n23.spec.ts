@@ -1,6 +1,6 @@
-import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
+import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { openFakePlayers } from './fake-players';
-import { activeGameId, createGame, openTv } from './tv-bootstrap';
+import { bootstrapTvToken, createGame, openTv } from './tv-bootstrap';
 
 /**
  * B5 / N-23 — Timeline negli atti 2, 4 e 5.
@@ -38,19 +38,8 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }
 
-async function bootstrapToken(browser: Browser): Promise<string> {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await openTv(page, 1);
-  const id = await activeGameId();
-  expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-  const token = (await page.evaluate(
-    (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
-    id!,
-  )) || '';
-  expect(token, 'token TV assente nella lobby').not.toBe('');
-  await context.close().catch(() => undefined);
-  return token;
+async function bootstrapToken(): Promise<string> {
+  return bootstrapTvToken();
 }
 
 /**
@@ -177,7 +166,7 @@ test.describe('B5/N-23: Timeline negli atti 2/4/5', () => {
 
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(240_000);
-    token = await bootstrapToken(browser);
+    token = await bootstrapToken();
   });
 
   for (const size of SIZES) {

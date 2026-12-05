@@ -1,5 +1,6 @@
-import { devices, expect, test, type Browser, type Page } from 'playwright/test';
+import { devices, expect, test, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { bootstrapTvToken } from './tv-bootstrap';
 
 /**
  * N-41 — la penalità piena si vede davvero.
@@ -20,14 +21,6 @@ const DEMO_TYPES = [
   'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'ARENA',
   'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
 ];
-
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
 
 async function createGame(tvToken: string): Promise<number> {
   const response = await fetch(`${BACKEND}/games`, {
@@ -86,19 +79,8 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }
 
-async function bootstrapToken(browser: Browser): Promise<string> {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await openTv(page, 1);
-  const id = await activeGameId();
-  expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-  const token = (await page.evaluate(
-    (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
-    id!,
-  )) || '';
-  expect(token, 'token TV assente nella lobby').not.toBe('');
-  await context.close().catch(() => undefined);
-  return token;
+async function bootstrapToken(): Promise<string> {
+  return bootstrapTvToken();
 }
 
 function sceneType(tv: Page): Promise<string | null> {
@@ -141,7 +123,7 @@ function seekRound(tv: Page, round: number): Promise<void> {
 test.describe('Ultima spiaggia — N-41', () => {
   test('quattro telefoni scelgono 100/200/300/400 e perdono tutto il livello', async ({ browser }) => {
     test.setTimeout(360_000);
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const gameId = await createGame(token);
     const contexts = [];
     const open = async (mobile = false) => {

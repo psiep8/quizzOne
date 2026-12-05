@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { openFakePlayers } from './fake-players';
-import { activeGameId, createGame, openTv } from './tv-bootstrap';
+import { bootstrapTvToken, createGame, openTv } from './tv-bootstrap';
 
 /**
  * M-03 — tutto ciò che in TV mostra un elenco, con 4, 8, 10, 14 e 20 squadre.
@@ -119,19 +119,8 @@ test.describe.configure({ mode: 'serial' });
 test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
   let bootstrapToken = '';
 
-  test.beforeAll(async ({ browser }) => {
-    test.setTimeout(240_000);
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await openTv(page, 1, { sim: true, freezeAnimations: true });
-    const id = await activeGameId();
-    expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-    bootstrapToken = (await page.evaluate(
-      (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
-      id!,
-    )) || '';
-    expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
-    await context.close().catch(() => undefined);
+  test.beforeAll(async () => {
+    bootstrapToken = await bootstrapTvToken();
   });
 
   for (const size of SIZES) {

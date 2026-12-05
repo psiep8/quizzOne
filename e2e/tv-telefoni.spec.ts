@@ -1,6 +1,7 @@
 import { deflateSync } from 'node:zlib';
 import { devices, expect, test as base, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { bootstrapTvToken } from './tv-bootstrap';
 
 /**
  * Un browser per test, non uno condiviso dal worker. Il file apre e chiude
@@ -35,29 +36,6 @@ async function createGame(tvToken: string): Promise<number> {
   const id = Number(body?.id ?? 0);
   expect(id).toBeGreaterThan(0);
   return id;
-}
-
-/**
- * Token TV di regia senza aprire una pagina. Il vecchio bootstrap aperiva la
- * TV sulla partita 1 e aspettava `.pairing-code`: con il disco pieno la
- * scrittura del contesto falliva e il `beforeAll` moriva come "browser
- * closed", portandosi via tre test. La sessione TV si registra via API col
- * segreto di regia.
- */
-async function bootstrapTvToken(): Promise<string> {
-  const response = await fetch(`${BACKEND}/games/1/session`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Control-Secret': REGIA_SECRET,
-    },
-    body: JSON.stringify({ deviceId: 'e2e-tv-bootstrap', role: 'TV' }),
-  });
-  expect(response.ok, `POST /games/1/session ha risposto ${response.status}`).toBeTruthy();
-  const body: any = await response.json().catch(() => null);
-  const token = String(body?.sessionToken ?? '');
-  expect(token, 'token TV assente dalla sessione').not.toBe('');
-  return token;
 }
 
 const DEMO_TYPES = [

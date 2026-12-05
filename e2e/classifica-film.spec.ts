@@ -1,5 +1,6 @@
 import { expect, test, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { bootstrapTvToken } from './tv-bootstrap';
 
 /**
  * N-15 — il layout della classifica «da film».
@@ -41,16 +42,6 @@ const SCENARIOS: Scenario[] = [
 const FILM = 'app-leaderboard-detailed';
 
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
-// Deve combaciare con CONTROL_SECRET del backend in playwright.config.ts.
-const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
-
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
 
 async function createGame(tvToken: string): Promise<number> {
   const response = await fetch(`${BACKEND}/games`, {
@@ -72,23 +63,9 @@ async function createGame(tvToken: string): Promise<number> {
  */
 let filmGameId = 0;
 
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext();
-  try {
-    const page = await context.newPage();
-    await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1`);
-    await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
-    const id = await activeGameId();
-    expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-    const token = await page.evaluate(
-      (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
-      id!,
-    );
-    expect(token, 'token TV assente nella lobby').not.toBe('');
-    filmGameId = await createGame(token);
-  } finally {
-    await context.close().catch(() => undefined);
-  }
+test.beforeAll(async () => {
+  const token = await bootstrapTvToken();
+  filmGameId = await createGame(token);
 });
 
 interface Rect {

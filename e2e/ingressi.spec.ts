@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
-import { BACKEND, activeGameId, createGame, openTv } from './tv-bootstrap';
+import { bootstrapTvToken, BACKEND, createGame, openTv } from './tv-bootstrap';
 
 /**
  * N-10 — misura dell'ingresso di ogni gioco.
@@ -255,19 +255,8 @@ async function pressAdvance(tv: Page): Promise<boolean> {
   return true;
 }
 
-async function bootstrapToken(browser: Browser): Promise<string> {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await openTv(page, 1);
-  const id = await activeGameId();
-  expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-  const token = (await page.evaluate(
-    (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
-    id!,
-  )) || '';
-  expect(token, 'token TV assente nella lobby').not.toBe('');
-  await context.close().catch(() => undefined);
-  return token;
+async function bootstrapToken(): Promise<string> {
+  return bootstrapTvToken();
 }
 
 interface Metrics {
@@ -391,7 +380,7 @@ const deck = ONLY.length ? GAMES.filter((target) => ONLY.includes(target.game)) 
 test.describe('N-10: ingressi', () => {
   test('layout shift e long task per i giochi della scaletta @lungo', async ({ browser }) => {
     test.setTimeout(900_000);
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const rows: Row[] = [];
     writeFileSync(OUT, '');
 
@@ -424,7 +413,7 @@ test.describe('N-10: Musica isolata', () => {
   test('la scena entra senza payload né audio @frame', async ({ browser }) => {
     test.setTimeout(180_000);
     await expectRealTime();
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const gameId = await createGame(token);
     const context = await browser.newContext({ viewport: VIEWPORT });
     const tv = await context.newPage();
@@ -522,7 +511,7 @@ test.describe('N-10: Musica isolata', () => {
 test.describe('N-10: bonus Cavallo', () => {
   test('l\'ingresso del Cavallo non sposta la scena', async ({ browser }) => {
     test.setTimeout(300_000);
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const gameId = await createGame(token);
     const context = await browser.newContext({ viewport: VIEWPORT });
     const tv = await context.newPage();
@@ -593,7 +582,7 @@ test.describe('N-10: bonus Cavallo', () => {
 test.describe('N-10: foto e card', () => {
   test('la cornice di Indovina chi non si allarga', async ({ browser }) => {
     test.setTimeout(300_000);
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const row = await measureGame(browser, token, { game: 'IMAGE_BLUR', round: 4 });
     console.log(`N-10 cornice cls=${row.cls} shift=${row.shifts} nodi=${JSON.stringify(row.nodes)}`);
     expect(row.scene).toBe('IMAGE_BLUR');
@@ -619,7 +608,7 @@ test.describe('N-10: foto e card', () => {
 
   test('la badge di connessione non sposta la scena', async ({ browser }) => {
     test.setTimeout(300_000);
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const row = await measureGame(browser, token, { game: 'QUIZ', round: 1 });
     console.log(`N-10 badge cls=${row.cls} shift=${row.shifts} nodi=${JSON.stringify(row.nodes)}`);
     expect(row.scene).toBe('QUIZ');
@@ -629,7 +618,7 @@ test.describe('N-10: foto e card', () => {
 
   test('la card di Biglie non cambia altezza', async ({ browser }) => {
     test.setTimeout(300_000);
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const row = await measureGame(browser, token, { game: 'BIGLIE', round: 10 });
     console.log(`N-10 card cls=${row.cls} shift=${row.shifts} nodi=${JSON.stringify(row.nodes)}`);
     expect(row.scene).toBe('BIGLIE');
@@ -647,7 +636,7 @@ test.describe('N-10: foto e card', () => {
 test.describe('N-10: rullo categorie', () => {
   test('il rullo non sposta la scena', async ({ browser }) => {
     test.setTimeout(300_000);
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const gameId = await createGame(token);
     const context = await browser.newContext({ viewport: VIEWPORT });
     const tv = await context.newPage();
@@ -720,7 +709,7 @@ test.describe('N-10b: Musica a metà partita', () => {
   test('scena e rullo senza frame oltre 50 ms @frame @lungo', async ({ browser }) => {
     test.setTimeout(300_000);
     await expectRealTime();
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
     const gameId = await createGame(token);
     const context = await browser.newContext({ viewport: VIEWPORT });
     const tv = await context.newPage();
@@ -856,7 +845,7 @@ test.describe('N-33: griglia Speed Rush a 4/8/10/14/20 squadre', () => {
   // Il token TV basta per tutte le partite del gruppo: si apre una volta sola.
   let token = '';
   test.beforeAll(async ({ browser }) => {
-    token = await bootstrapToken(browser);
+    token = await bootstrapToken();
   });
 
   for (const size of [4, 8, 10, 14, 20]) {

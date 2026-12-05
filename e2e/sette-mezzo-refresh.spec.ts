@@ -1,5 +1,6 @@
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { bootstrapTvToken } from './tv-bootstrap';
 
 // Stessa porta del webServer: E2E_BACKEND_PORT sposta entrambi.
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
@@ -11,14 +12,6 @@ const DEMO_TYPES = [
   'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'SETTE_E_MEZZO', 'ARENA',
   'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
 ];
-
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
 
 async function createGame(tvToken: string): Promise<number> {
   const response = await fetch(`${BACKEND}/games`, {
@@ -119,18 +112,8 @@ async function setup(
 test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
   let bootstrapToken = '';
 
-  test.beforeAll(async ({ browser }) => {
-    const context = await browser.newContext();
-    const page = await context.newPage();
-    await openTv(page, 1);
-    const id = await activeGameId();
-    expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-    bootstrapToken = (await page.evaluate(
-      (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
-      id!,
-    )) || '';
-    expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
-    await context.close().catch(() => undefined);
+  test.beforeAll(async () => {
+    bootstrapToken = await bootstrapTvToken();
   });
 
   test('N-06: la TV riprende le carte e la fase dopo un refresh @smoke', async ({ browser }) => {

@@ -1,6 +1,7 @@
-import { devices, expect, test, type Browser, type Page } from 'playwright/test';
+import { devices, expect, test, type Page } from 'playwright/test';
 import { openFakePlayers } from './fake-players';
 import { BACKEND_PORT } from './ports';
+import { bootstrapTvToken } from './tv-bootstrap';
 
 /**
  * N-17/N-18/N-41 — il Quiz vero, con le squadre vere.
@@ -22,14 +23,6 @@ const DEMO_TYPES = [
   'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'ARENA',
   'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
 ];
-
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
 
 async function createGame(tvToken: string): Promise<number> {
   const response = await fetch(`${BACKEND}/games`, {
@@ -97,19 +90,8 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }
 
-async function bootstrapToken(browser: Browser): Promise<string> {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await openTv(page, 1);
-  const id = await activeGameId();
-  expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-  const token = (await page.evaluate(
-    (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
-    id!,
-  )) || '';
-  expect(token, 'token TV assente nella lobby').not.toBe('');
-  await context.close().catch(() => undefined);
-  return token;
+async function bootstrapToken(): Promise<string> {
+  return bootstrapTvToken();
 }
 
 function quizState(tv: Page): Promise<{
@@ -158,7 +140,7 @@ async function openQuiz(tv: Page): Promise<void> {
 test.describe('Quiz a quattro manches', () => {
   test('4/8/10/14/20 squadre vere: manche 1/4 e barra da 15 secondi @smoke @lungo', async ({ browser }) => {
     test.setTimeout(1_800_000);
-    const token = await bootstrapToken(browser);
+    const token = await bootstrapToken();
 
     for (const size of SIZES) {
       const gameId = await createGame(token);

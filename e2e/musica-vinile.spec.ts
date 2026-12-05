@@ -1,5 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { bootstrapTvToken } from './tv-bootstrap';
 
 /**
  * T-2 — il giradischi suona davvero.
@@ -26,14 +27,6 @@ const DEMO_TYPES = [
   'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'ARENA',
   'SPEED_RUSH', 'BIGLIE', 'BONUS_CAVALLO', 'BONUS_KARAOKE', 'BONUS_BIGLIE',
 ];
-
-async function activeGameId(): Promise<number | null> {
-  const response = await fetch(`${BACKEND}/games/active`);
-  if (!response.ok) return null;
-  const body: any = await response.json().catch(() => null);
-  const id = Number(body?.id ?? body?.gameId ?? 0);
-  return Number.isFinite(id) && id > 0 ? id : null;
-}
 
 async function createGame(tvToken: string): Promise<number> {
   const response = await fetch(`${BACKEND}/games`, {
@@ -104,21 +97,8 @@ async function angleOf(locator: ReturnType<Page['locator']>): Promise<number> {
 test.describe('T-2: il giradischi suona', () => {
   let bootstrapToken = '';
 
-  test.beforeAll(async ({ browser }) => {
-    const context = await browser.newContext();
-    try {
-      const page = await context.newPage();
-      await openTv(page, 1);
-      const id = await activeGameId();
-      expect(id, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-      bootstrapToken = (await page.evaluate(
-        (gameId) => localStorage.getItem(`quizzone.session.${gameId}.TV`) ?? '',
-        id!,
-      )) || '';
-      expect(bootstrapToken, 'token TV assente nella lobby').not.toBe('');
-    } finally {
-      await context.close().catch(() => undefined);
-    }
+  test.beforeAll(async () => {
+    bootstrapToken = await bootstrapTvToken();
   });
 
   test('T-2: disco, braccio e anelli girano mentre il brano suona @smoke', async ({ browser }) => {

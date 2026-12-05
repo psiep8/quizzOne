@@ -73,7 +73,23 @@ sta nella riga stessa, non in una nota a parte.
 | `npm run build:frontend` | build completata (solo i warning storici CommonJS e budget) |
 | `npm run e2e:frame` | **3 passed (2,0 min)**: Caccia 613 frame, max 17 ms, **0 oltre 50 ms** |
 | `npm run e2e:full` (19 shard) | **1 flake su 19 shard**: `timeline-b5-n23` (8 squadre) non ha visto `.pairing-code` entro 30 s per tre tentativi, con la TV riconnessa e la partita a round 0. Tutto il resto verde. |
-| `npx playwright test e2e/timeline-b5-n23.spec.ts --workers=1` | **5 passed (9,0 min)** in isolamento: il caso 8 squadre passa con tre atti (4/6/8 carte). Il rosso non si riproduce fuori dal carico dei 19 shard. |
+| `npx playwright test e2e/timeline-b5-n23.spec.ts --workers=1` | **5 passed (9,0 min)** in isolamento. |
+| `npx playwright test e2e/classifica-film.spec.ts e2e/sette-mezzo-refresh.spec.ts e2e/timeline-b5-n23.spec.ts --grep "coriandoli di carta, 4 squadre a 720p\|N-06\|8 squadre"` | **5 passed (2,6 min)** con la stessa sequenza dello shard 19: classifica, Sette e Mezzo, Timeline 8 squadre. La partita lasciata a metà bonus non impedisce più alla TV di aprire il codice. |
+
+### Il flake di `.pairing-code` (5 dicembre 2026)
+
+La causa non era il carico. Ogni spec apriva una TV su `game 1` solo per
+leggere il token, ma la TV adotta sempre la partita più recente
+(`/games/active`). Nello shard 19 l'ultima partita era quella lasciata da
+`sette-mezzo-refresh`, ferma su «ATTESA · PROSSIMO ROUND» con il bonus appena
+chiuso: la lobby non era in scena, quindi `.pairing-code` non esisteva e la TV
+interrogava il server per nulla (`/games/3/pairing-code`, 17 richieste nel
+trace). Da qui i tre tentativi da 30 s e il rosso a 0 ms nel `beforeAll`.
+
+Fix: `bootstrapTvToken()` in `e2e/tv-bootstrap.ts` chiede la sessione TV con
+`POST /games/{id}/session` — come faceva già `tv-telefoni` — e tutti gli spec
+la usano al posto della pagina su `game 1`. Il bootstrap non dipende più dallo
+stato della partita attiva; le prove Timeline 8/10/20 restano invariate.
 
 ## Demo — tabella voce per voce (05/12/2026)
 

@@ -65,6 +65,31 @@ export async function openLobby(page: Page): Promise<void> {
   }
 }
 
+/**
+ * Token di una TV di servizio, senza aprire una pagina.
+ *
+ * La pagina TV adotta sempre la partita più recente del server
+ * (`/games/active`): aperta alla fine di un'altra spec può cadere su un round
+ * o un bonus ancora in scena, dove la lobby — e quindi il codice di
+ * abbinamento — non esiste. Il token serve solo a creare la partita del test,
+ * quindi si chiede alla stessa rotta che userebbe la TV.
+ */
+export async function bootstrapTvToken(gameId = 1): Promise<string> {
+  const response = await fetch(`${BACKEND}/games/${gameId}/session`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Control-Secret': REGIA_SECRET,
+    },
+    body: JSON.stringify({ deviceId: 'e2e-tv-bootstrap', role: 'TV' }),
+  });
+  expect(response.ok, `POST /games/${gameId}/session ha risposto ${response.status}`).toBeTruthy();
+  const body: any = await response.json().catch(() => null);
+  const token = String(body?.sessionToken ?? '');
+  expect(token, 'token TV assente dalla sessione').not.toBe('');
+  return token;
+}
+
 export interface OpenTvOptions {
   /** `sim=1`: la TV accetta la simulazione della regia. */
   sim?: boolean;
