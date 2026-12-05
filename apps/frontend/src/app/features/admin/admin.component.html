@@ -287,13 +287,13 @@
           <span class="demo-phone-kicker">ANTEPRIMA TELEFONO</span>
           <b class="demo-phone-title">{{ preview.icon }} {{ preview.title }}</b>
           <ul>
-            @for (line of preview.scenes[1].lines; track line) { <li>{{ line }}</li> }
+            @for (line of preview.beats[1].caption; track line) { <li>{{ line }}</li> }
           </ul>
           <span class="demo-phone-btn">TOCCA QUI</span>
         </div>
         <div class="demo-admin-info">
           <b>{{ preview.kind === 'INTRO' ? 'INTRODUZIONE' : preview.kind === 'BONUS' ? 'BONUS' : 'GIOCO' }}</b>
-          <span>{{ preview.scenes.length }} scene · {{ preview.scoring.length ? 'tabella punti da SCORING_RULES' : 'nessuna tabella punti' }}</span>
+          <span>{{ preview.beats.length }} battute · {{ preview.points.length ? 'cifre da SCORING_RULES' : 'nessuna cifra' }}</span>
           <p>{{ preview.note }}</p>
           <div class="flow-grid">
             <button class="flow-btn primary" type="button" (click)="openDemo(demoPreview())">▶️ APRI IN TV</button>

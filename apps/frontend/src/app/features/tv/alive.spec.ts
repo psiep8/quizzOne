@@ -10,6 +10,7 @@ import {
 
 const TEMPLATE = readFileSync('src/app/features/tv/game.component.html', 'utf8');
 const CSS = readFileSync('src/app/features/tv/alive.css', 'utf8');
+const DEMO_SCENE = readFileSync('src/app/features/tv/demo/demo-watch.component.ts', 'utf8');
 
 describe('alive — bolle di sfondo', () => {
   it('rispetta il budget: 8–20 bolle, opacità 5–15%, deriva entro 4 px', () => {
@@ -112,7 +113,6 @@ describe('alive — ogni schermata TV ha un elemento vivo', () => {
       'auto-advance',
       'recent-item',
       'bonus-card',
-      'demo-frame',
       'pause-card',
     ];
     for (const screen of screens) {
@@ -122,6 +122,14 @@ describe('alive — ogni schermata TV ha un elemento vivo', () => {
       expect(tags.length, `${screen} non è nel template`).toBeGreaterThan(0);
       expect(tags.some((tag) => tag.includes('alive=')), `${screen} senza livello alive`).toBe(true);
     }
+  });
+
+  it('la demo ha una scena che si anima da sola, non il respiro del frame', () => {
+    // La scena della demo chiude la battuta con l'animazione `demoSceneEnd` e
+    // ferma tutto con `dw-reduced`: è il suo livello vivo, non quello della TV.
+    expect(DEMO_SCENE).toContain('demoSceneEnd');
+    expect(DEMO_SCENE).toContain('dw-reduced');
+    expect(DEMO_SCENE).toContain('prefers-reduced-motion');
   });
 
   it('la pausa rallenta il movimento invece di fermarlo', () => {

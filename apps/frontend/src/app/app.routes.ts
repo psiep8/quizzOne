@@ -26,6 +26,8 @@ const selfie = () => import('./features/foto/selfie.component').then((module) =>
 const selfieTv = () =>
   import('./features/foto/selfie-tv.component').then((module) => module.SelfieTv);
 const poster = () => import('./features/foto/poster.component').then((module) => module.Poster);
+const demo = () =>
+  import('./features/tv/demo-page.component').then((module) => module.DemoPageComponent);
 
 export const routes: Routes = [
   {
@@ -95,6 +97,10 @@ export const routes: Routes = [
   {
     path: 'bonus-preview/:type',
     loadComponent: bonusPreview
+  },
+  {
+    path: 'demo/:key',
+    loadComponent: demo
   },
   { path: '', redirectTo: 'tv', pathMatch: 'full' }
 ];

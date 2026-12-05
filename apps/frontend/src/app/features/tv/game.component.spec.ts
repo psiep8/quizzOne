@@ -2795,12 +2795,10 @@ describe('GameComponent', () => {
     const open = vi.fn();
     c.pendingRoundOpen = open;
     component.demoType.set('QUIZ');
-    component.demoScene.set(3);
 
     ws.status$.next({ action: WsAction.ADMIN_HIDE_DEMO });
 
     expect(component.demoType()).toBeNull();
-    expect(component.demoScene()).toBe(0);
     expect(open).toHaveBeenCalledTimes(1);
     expect(c.pendingRoundOpen).toBeUndefined();
   });

@@ -88,10 +88,11 @@ describe('demo e manuale allineati ai tempi del gioco', () => {
   it('ogni demo cita i secondi veri', () => {
     for (const [key, script] of Object.entries(DEMO_SCRIPTS)) {
       if (key === 'INTRO') continue;
-      // Le cinque scene sono obiettivo, telefono, vittoria, sconfitta, esempio.
+      // Le tre battute sono GUARDA, TOCCA, PUNTI; la nota porta la regola vera.
       const text = [
-        ...script.scenes.flatMap((scene) => [scene.title, ...scene.lines]),
-        ...script.scoring.map((row) => row.value),
+        script.title,
+        ...script.beats.flatMap((beat) => beat.caption),
+        ...script.points.map((row) => row.value),
         script.note,
       ].join(' ');
       expectKnown(key, text);

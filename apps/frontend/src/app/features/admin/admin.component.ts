@@ -174,7 +174,7 @@ export class Admin implements OnInit, OnDestroy {
   buzzedPlayer = signal<string | null>(null);
   showAdminControls = signal(false);
   // N-53: in regia resta solo la demo del Quiz (e l'introduzione della serata).
-  readonly demoOrder = DEMO_ORDER.filter((key) => key === 'INTRO' || key === 'QUIZ');
+  readonly demoOrder = DEMO_ORDER;
   readonly demoScripts = DEMO_SCRIPTS;
   demoPreview = signal<string>('INTRO');
   gameState = signal<'WAITING' | 'ACTIVE' | 'ROUND_ENDED'>('WAITING');

@@ -67,7 +67,8 @@ import { UltimaSpiaggia } from '../games/ultima-spiaggia/ultima-spiaggia.compone
 import { Azzardo } from '../games/azzardo/azzardo.component';
 import { levelForOccurrence } from '../games/azzardo/azzardo-rules';
 import { preloadSetteCards } from '../games/sette-e-mezzo/carte-napoletane';
-import { DemoScript, demoScriptFor } from './demo-scripts';
+import { demoScriptFor } from './demo-scripts';
+import { DemoStageComponent } from './demo-stage.component';
 import { StageRunner } from './stage-runner';
 import { ALIVE_SEED, AliveDirective, AliveRuntime, aliveBubbles } from './alive';
 import { TV_TIMING, countdownNumbers, stageFor, type StagePhase } from './tv-timing';
@@ -170,10 +171,11 @@ const MUSIC_THEME_LAYOUT = [
     Biglie,
     SetteEMezzoBonus,
     BonusEntrance,
+    DemoStageComponent,
     AliveDirective
   ],
   templateUrl: './game.component.html',
-  styleUrls: ['./game.component.css', './restyle.css', './demo.css', './alive.css'],
+  styleUrls: ['./game.component.css', './restyle.css', './alive.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // La classifica occupa lo schermo intero e la dock le sta sopra: la scena
   // usa questa classe per lasciare libera la fascia in alto.
@@ -287,7 +289,6 @@ export class GameComponent implements OnInit, OnDestroy {
   /** Serata finita: il pannello resta in scena al posto di un alert bloccante. */
   gameOverNotice = signal(false);
   demoType = signal<string | null>(null);
-  demoScene = signal(0);
   /**
    * Banco di prova del Karaoke (`?karaoke-demo=1`): cinque manche con testi
    * finti e clip muta, per percorrere stop, silenzio, prenotazione, verdetto,
@@ -562,7 +563,6 @@ export class GameComponent implements OnInit, OnDestroy {
    * chiudere, far ripartire o sovrascrivere il round appena aperto dalla regia.
    */
   private activeModeToken: object | null = null;
-  private demoTimer?: ReturnType<typeof setInterval>;
   private demoCloseTimer?: ReturnType<typeof setTimeout>;
   /** Round in attesa che la demo della prima apparizione finisca. */
   private pendingRoundOpen?: () => void;
@@ -3802,7 +3802,6 @@ export class GameComponent implements OnInit, OnDestroy {
     this.currentMode.set(null);
     this.activeModeToken = null;
     this.stopDemo();
-    this.demoScene.set(0);
   }
 
   openResetModal() {
@@ -3851,36 +3850,24 @@ export class GameComponent implements OnInit, OnDestroy {
     });
   }
 
-  // ── Demo animate (TV, remote, punti) ────────────────────────────────
+  // ── Demo animate (TV, regia) ────────────────────────────────────────
   startDemo(type: string): void {
-    // N-53: in sala resta una sola demo, quella del Quiz (più l'introduzione).
-    if (type !== 'QUIZ' && type !== 'INTRO') return;
     const script = demoScriptFor(type);
     if (!script) return;
     this.stopDemoTimer();
     this.demoType.set(type);
-    this.demoScene.set(0);
     this.markDemoSeen(type);
-    // N-53: le tre schede del Quiz durano sei secondi l'una.
-    const sceneMs = type === 'QUIZ' ? 6000 : 5000;
-    this.demoTimer = setInterval(() => {
-      if (!this.demoType()) return;
-      // L'ultima scena resta a schermo: la demo non torna all'inizio da sola.
-      this.demoScene.update((scene) => Math.min(scene + 1, script.scenes.length - 1));
-    }, sceneMs);
-    // Demo che apre un round: se il presentatore non salta, si chiude da sola.
+    // Demo che apre un round: se il presentatore non salta, si chiude da sola
+    // quando tutte le battute hanno finito la loro animazione.
     if (this.pendingRoundOpen) {
-      this.demoCloseTimer = setTimeout(
-        () => this.skipDemo(),
-        script.scenes.length * (type === 'QUIZ' ? 6000 : 5000),
-      );
+      const total = script.beats.reduce((sum, beat) => sum + beat.ms, 0);
+      this.demoCloseTimer = setTimeout(() => this.skipDemo(), total);
     }
   }
 
   stopDemo(): void {
     this.stopDemoTimer();
     this.demoType.set(null);
-    this.demoScene.set(0);
   }
 
   /**
@@ -3895,31 +3882,9 @@ export class GameComponent implements OnInit, OnDestroy {
     pending?.();
   }
 
-  /** Ripeti demo: torna alla prima scena senza chiudere la scena. */
-  repeatDemo(): void {
-    this.goDemoScene(0);
-  }
-
   /** Salta: chiude la demo e, se aspettava un round, lo apre subito. */
   skipDemo(): void {
     this.closeDemo();
-  }
-
-  goDemoScene(scene: number): void {
-    const count = this.getDemoScript(this.demoType() ?? '')?.scenes.length ?? 1;
-    this.demoScene.set(((scene % count) + count) % count);
-  }
-
-  nextDemoScene(): void {
-    this.goDemoScene(this.demoScene() + 1);
-  }
-
-  prevDemoScene(): void {
-    this.goDemoScene(this.demoScene() - 1);
-  }
-
-  getDemoScript(type: string): DemoScript | null {
-    return demoScriptFor(type);
   }
 
   /**
@@ -4059,10 +4024,6 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   private stopDemoTimer(): void {
-    if (this.demoTimer) {
-      clearInterval(this.demoTimer);
-      this.demoTimer = undefined;
-    }
     if (this.demoCloseTimer) {
       clearTimeout(this.demoCloseTimer);
       this.demoCloseTimer = undefined;
@@ -4076,6 +4037,10 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   private firstAppearance(type: string): boolean {
     if (!demoScriptFor(type)) return false;
+    // In modalità test (`?sim=1`) la demo non si apre: fermerebbe una prova.
+    // Nella serata la demo si mette *prima* del conto alla rovescia del round
+    // (il round resta in attesa dietro `pendingRoundOpen`), mai durante.
+    if (new URLSearchParams(window.location.search).get('sim') === '1') return false;
     return !this.demoSeenForGame().has(type);
   }
 

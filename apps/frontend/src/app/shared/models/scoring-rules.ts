@@ -22,6 +22,10 @@ export function signedPoints(value: number): string {
   return `${value < 0 ? '−' : '+'}${Math.abs(value)}`;
 }
 
+/** Quiz: quattro manche, dal massimo pieno al malus pieno. */
+export const QUIZ_ROUND_MAX = 1000;
+export const QUIZ_ROUND_MIN = -1000;
+
 /**
  * Musica: un round sono cinque manche (cinque brani sullo stesso tema).
  * Il brano vale 200 al primo ascolto e 100 al secondo; chi sbaglia al secondo
