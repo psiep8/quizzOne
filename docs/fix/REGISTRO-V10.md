@@ -447,6 +447,23 @@ regia non completa (`admin.ws.connected()` falso) e il test si ferma lì tre
 volte su tre. Stesso intoppo visto due volte nella corsa del manuale
 (`pairAdmin` in timeout): è la rete di test, non il gioco.
 
+### Aggiornamento sera (salto al round risolto)
+
+Il salto non passa più da `POST /round` (creava sempre un round QUIZ e una
+domanda per passo, minuti per arrivare a Bomba): la TV riporta il cursore col
+suo `RoundManager` (`restoreRound(n-1)` + `adminNextRound()`) e apre il round
+vero, telefoni compresi. Con questo sono state rigenerate e **committate** sei
+coppie guardate una per una: **Musica** (vinile + «PRENOTA E RISPONDI»), **Time
+Buzzer** (STOP col cronometro che corre), **Arena** (cerchio con due squadre),
+**Bomba** (tabellone con 2/5 caselle aperte), **Speed Rush** (corsa avviata) e
+**Biglie** (pista con le biglie al via). `docs/screens/manuale/` è a 12 coppie.
+
+Restano i **cinque bonus**: si avviano solo dal pulsante della regia via
+WebSocket, e in questo banco la connessione cade a intermittenza (12 errori
+su 12 nei test bonus: la TV non mostra mai `app-karaoke`/`app-cavallo`/ecc.).
+Prossimo passo: partire dal `broadcastStatus` della regia con retry finché la
+TV non cambia scena, oppure esporre un endpoint REST di avvio bonus per l'E2E.
+
 ### Gruppi 2–7: stato preciso (nessuno iniziato)
 
 | Gruppo | Stato | Cosa manca, in concreto |
