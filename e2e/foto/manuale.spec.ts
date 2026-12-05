@@ -210,24 +210,27 @@ async function tokenAdmin(gameId: number): Promise<string> {
   return String(corpo?.sessionToken ?? '');
 }
 
-async function saltaAlRound(
-  tv: Page,
-  gameId: number,
-  token: string,
-  target: number,
-): Promise<boolean> {
-  // Il numero lo dice la risposta del server: così si arriva esattamente al
-  // round giusto e non si creano round a vuoto aspettando la TV.
-  for (let step = 0; step < 45; step += 1) {
-    const risposta = await fetch(`${BACKEND}/games/${gameId}/round`, {
-      method: 'POST',
-      headers: { 'X-Session-Token': token },
-    }).catch(() => null);
-    if (!risposta || !risposta.ok) return false;
-    const corpo: any = await risposta.json().catch(() => null);
-    if (Number(corpo?.roundIndex ?? 0) >= target) return true;
-  }
-  return false;
+/**
+ * Salto al round, istantaneo.
+ *
+ * La scaletta la conosce la TV: `restoreRound(n-1)` riporta il suo cursore al
+ * round prima del bersaglio, poi `adminNextRound()` apre il round vero (modalità
+ * dalla scaletta, stato sul server, telefoni compresi). Passare da `POST
+ * /round` non va: quella chiamata crea sempre un round QUIZ e costa una
+generazione di domanda per ogni passo.
+ */
+async function saltaAlRound(tv: Page, target: number): Promise<boolean> {
+  return tv
+    .evaluate((n) => {
+      const componente: any = (window as any).ng?.getComponent(
+        document.querySelector('app-game-component'),
+      );
+      if (!componente?.roundManager?.restoreRound || !componente?.adminNextRound) return false;
+      componente.roundManager.restoreRound(n - 1);
+      componente.adminNextRound();
+      return true;
+    }, target)
+    .catch(() => false);
 }
 
 async function raggiungi(
@@ -241,8 +244,7 @@ async function raggiungi(
   // secondi anche per Bomba (round 36).
   const target = (SCHEDULE as readonly string[]).indexOf(mode) + 1;
   if (target > 0) {
-    const token = await tokenAdmin(gameId);
-    const saltato = token ? await saltaAlRound(tv, gameId, token, target) : false;
+    const saltato = await saltaAlRound(tv, target);
     if (saltato) {
       for (let wait = 0; wait < 40; wait += 1) {
         if ((await typeOf(tv)) === mode) return;
@@ -390,6 +392,23 @@ async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promi
     case 'ARENA':
       await tocca(phone, ['.arena-grid .vote-btn', '.vote-btn']);
       return;
+    case 'TIME_BUZZER': {
+      // «ATTENDI» è il momento morto prima del via: la foto buona è col
+      // cronometro che corre e il telefono su STOP.
+      const stop = phone.locator('.buzz-btn').filter({ hasText: 'STOP' });
+      await stop.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
+      await tv.waitForTimeout(600);
+      return;
+    }
+    case 'BOMBA': {
+      // Il primo mezzo minuto è la lettura dell'argomento: si aspetta il turno
+      // e si apre una casella, così la TV mostra il tabellone in gioco.
+      const casella = phone.locator('.bomba-cell:not([disabled])').first();
+      await casella.waitFor({ state: 'visible', timeout: 45_000 }).catch(() => undefined);
+      await casella.click({ force: true }).catch(() => undefined);
+      await tv.waitForTimeout(1_200);
+      return;
+    }
     case 'CACCIA': {
       // Il bonus apre le regole, poi la mappa: la foto vera è la mappa con il
       // personaggio dentro, e la partita si avvia dal pannello della regia.
@@ -459,10 +478,7 @@ async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promi
     case 'KARAOKE':
       await tocca(phone, ['.karaoke-buzz', '.karaoke-btn', 'app-karaoke-remote button']);
       return;
-    case 'BOMBA':
-      // Le caselle si aprono solo al proprio turno: se tocca a noi, si apre.
-      await tocca(phone, ['.bomba-cell']);
-      return;
+
     default:
       return;
   }
