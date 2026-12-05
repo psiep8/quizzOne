@@ -196,15 +196,20 @@
   fill-opacity: 0.04;
 }
 
-/* T-7: onde radiali. 64 barre piene disposte a corona attorno al disco: il
-   riquadro è il 144% dello stage (i raggi 52% e 72% del lato cadono dentro),
-   quindi la corona non sposta il braccio e non sborda dalla scena. */
+/* T-7: onde radiali. 64 barre piene disposte a corona attorno al disco.
+   Il riquadro è il 150% dello stage e le barre stanno a 49–57 unità su 144:
+   fra 1,02 e 1,18 volte il raggio del disco. Fuori dal vinile, appena oltre
+   il bordo, senza finire sopra i solchi né mangiarsi la scena. */
 .sound-waves {
   position: absolute;
-  left: -22%;
-  top: -22%;
-  width: 144%;
-  height: 144%;
+  left: -25%;
+  top: -25%;
+  width: 150%;
+  height: 150%;
+  /* La regola globale `svg { max-width: 100% }` (styles.css) teneva la corona
+     dentro il riquadro del disco: la corona va lasciata sbordare. */
+  max-width: none;
+  max-height: none;
   overflow: visible;
   pointer-events: none;
   /* Sopra il disco: il disco è un livello composto e coprirebbe la corona con
@@ -217,8 +222,8 @@
 
 .onda {
   stroke: var(--acid);
-  /* 1,1 unità su un riquadro da 144: ~3,6 px a 720p, pieno e leggibile. */
-  stroke-width: 1.1;
+  /* 1,2 unità su un riquadro da 144: ~2,7 px nella demo, ~4 px a 720p. */
+  stroke-width: 1.2;
   stroke-linecap: butt;
   transform-box: fill-box;
   transform-origin: 50% 100%;

@@ -61,8 +61,8 @@ export const DEMO_FIXTURES = {
   },
 
   WHEEL_OF_FORTUNE: {
-    answer: 'CHI DORME NON PIGLIA PESCI',
-    letters: 'CHI DORME NON PIGLIA PESCI'.split('').map((ch, index): DemoLetter => ({
+    answer: 'TRA IL DIRE E IL FARE',
+    letters: 'TRA IL DIRE E IL FARE'.split('').map((ch, index): DemoLetter => ({
       ch: ch === ' ' ? ' ' : ch,
       at: Math.floor(index / 4),
     })),

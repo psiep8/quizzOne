@@ -36,7 +36,7 @@
            [class.waves-on]="isPlaying()" [class.waves-reveal]="displayData?.revealed">
         @for (barra of onde(); track $index) {
           <g [attr.transform]="'rotate(' + barra.angolo + ' 72 72)'">
-            <line class="onda" #onda x1="72" y1="20" x2="72" y2="0"
+            <line class="onda" #onda x1="72" y1="15" x2="72" y2="23"
                   [class.onda-quarta]="barra.quarta"></line>
           </g>
         }
