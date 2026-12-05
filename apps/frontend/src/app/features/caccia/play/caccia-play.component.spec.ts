@@ -163,4 +163,24 @@ describe('CacciaPlayComponent — vista privata', () => {
     expect(component.punti()).toBe(150);
     expect(component.tesori()).toBe(2);
   });
+
+  it('la push del socket non riazzera il punto del server mentre la mappa carica', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance as any;
+    // Dopo un refresh: il server ha già dettato la posizione (x = 50) e la
+    // mappa sta ancora caricando (map ancora null, slug in corso).
+    component.posizioneDalServer = true;
+    component.mappaInCorso = 'palata';
+
+    // La push del socket arriva senza correzione: non chiama correggi, quindi
+    // senza guardia la mappa ripartita dal via avrebbe sovrascritto il corpo.
+    component.applica({
+      gameId: 1, type: 'CACCIA', action: 'CACCIA_POSITION', phase: 'PLAY',
+      secondsLeft: 100, points: 200, treasures: 1, x: 50, y: 50,
+      direction: 'destra', corrected: false, lastSeq: 9, map: { slug: 'palata' },
+    });
+
+    expect(component.posizioneDalServer).toBe(true);
+    expect(component.mappaInCorso).toBe('palata');
+  });
 });

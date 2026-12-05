@@ -250,6 +250,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private camera: Camera = newCamera();
   /** Il server ha già dettato la posizione: la mappa non deve sovrascriverla. */
   private posizioneDalServer = false;
+  /** Slug della mappa in caricamento: due stati privati non avviano due load. */
+  private mappaInCorso: string | null = null;
   private readonly world = { width: 0, height: 0 };
   private pointerId: number | null = null;
   private baseClient = { x: 0, y: 0 };
@@ -496,13 +498,20 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private caricaMappa(slug?: string): void {
-    if (!slug || this.map?.slug === slug) return;
+    // Dopo un refresh arrivano due stati privati (la risposta HTTP e la push
+    // del socket) mentre la mappa carica: senza questa guardia il secondo
+    // avviava un altro load e riazzera`posizioneDalServer`, così il via della
+    // mappa riportava il telefono alla partenza. Sotto carico la mappa è lenta
+    // e la gara si apre; da sola no.
+    if (!slug || this.map?.slug === slug || this.mappaInCorso === slug) return;
     this.mappaSlug.set(slug);
     // La posizione privata può arrivare prima che la mappa finisca di
     // caricarsi: se il server l'ha già dettata (refresh a metà caccia), il
     // via della mappa non deve riportare il telefono alla partenza.
+    this.mappaInCorso = slug;
     this.posizioneDalServer = false;
     void CacciaMap.load(slug, CACCIA_BASE).then(async (map) => {
+      this.mappaInCorso = null;
       this.map = map;
       this.chunks = new CacciaChunks(map, CACCIA_BASE);
       const start = map.start;
@@ -511,7 +520,10 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.world.width = map.widthM;
       this.world.height = map.heightM;
       clampCamera(this.camera, VIEW_METERS, this.world);
-    }).catch((error) => this.errore.set(`Mappa non disponibile: ${messaggio(error)}`));
+    }).catch((error) => {
+      this.mappaInCorso = null;
+      this.errore.set(`Mappa non disponibile: ${messaggio(error)}`);
+    });
   }
 
   private setKnob(x: number, y: number): void {
