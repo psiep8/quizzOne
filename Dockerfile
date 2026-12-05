@@ -5,7 +5,7 @@
 # container serve TV, telefoni, API e WebSocket sulla stessa origine.
 #
 # Build:
-#   docker build -t quizzone:3.9.1 .
+#   docker build -t quizzone:4.0.0 .
 #   docker build --build-arg NG_CONFIG=test-night -t quizzone:test .
 #
 # NG_CONFIG: production (pub/dominio) oppure test-night (serata di prova).
