@@ -1,6 +1,6 @@
 # Caccia al tesoro — C-5, le rifiniture
 
-> Versione di gioco 3.2.0 — 2 dicembre 2026.
+> Versione di gioco 4.0.0 — 5 dicembre 2026.
 
 La C-5 chiude i contorni della caccia: aiuti a fasce sul telefono, bussola a
 otto settori, cronaca in TV, classifica leggibile con venti squadre, crediti

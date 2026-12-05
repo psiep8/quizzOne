@@ -1,6 +1,6 @@
 # quizzOne — Manuale del telefono
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
 > Per le squadre. Il telefono è il pulsante della serata: scegli, prenota, rispondi.
 > Descrive l'app così come funziona oggi; se un'etichetta cambia, questo file va
@@ -67,7 +67,8 @@ presentatore per sapere che ogni telefono è pronto.
 | **Azzardo** | Metti tutte e dodici le fiches con **−** e **+** sulle quattro risposte: la puntata parte da sola e vale l’ultima. |
 | **Ultima spiaggia** | Scegli il livello (100–500), poi rispondi alla domanda. |
 | **Biglie** | Scegli la tua biglia: una scelta sola, vale per le due gare del round. |
-| **Bonus Casino 5 manche** | Tocca la casella della manche: colore, dozzina, parità, alto/basso o numero secco. |
+| **Bonus Caccia al tesoro** | Muoviti con il joystick e passa sopra ai tesori: due premi per partecipante, i non raccolti si perdono. |
+| **Bonus Casino · 7 manche** | Tocca la casella della manche: colore, dozzina, parità, alto/basso; poi scegli il numero che resta per tre girate. |
 | **Bonus Sette e Mezzo** | Al tuo turno: **CARTA** o **STAI**. Il banco gioca dopo e chiama finché non vi batte, il pareggio è suo; la prima carta resta coperta. |
 | **Bonus Cavallo** | Scegli la categoria, poi rispondi alle otto domande flash. |
 

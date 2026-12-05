@@ -1,6 +1,6 @@
 # Caccia al tesoro — controlli C-0
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
 Fase **C-0** del §10 della [SPEC](./SPEC-CACCIA-AL-TESORO-SU-MAIN.md): generatore,
 scena vettoriale, maschera calpestabile, luoghi, controlli, Palata rigenerata e

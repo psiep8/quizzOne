@@ -1,6 +1,6 @@
 # Crediti delle immagini della banca Celebrità
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
 Generato da `node scripts/banche/genera-volti.mjs`. Ogni volto della banca
 locale arriva da Wikimedia Commons: autore e licenza sono registrati qui.

@@ -1,5 +1,31 @@
 # Changelog
 
+## 5 dicembre 2026 — quizzOne 4.0.0
+
+Versione **4.0.0**, tag annotato `v4.0.0`. Il giro è raccontato voce per voce in
+`docs/fix/REGISTRO-V10.md`.
+
+- **Demo in tre battute.** La scheda demo non è più una slide di testo: ogni
+gioco e ogni bonus si racconta in **GUARDA → TOCCA → PUNTI**, con il telefono a
+390 px accanto alla scena TV, il testo mai sotto i 40 px, SALTA per andare
+dritti al round e nessun cambio a tempo fisso. Diciannove voci, tre battute
+ciascuna, una foto per battuta in `docs/screens/demo/`. `app-quiz` e
+`app-bomba` sono i componenti veri; gli altri giochi e il telefono sono
+miniature fedeli, dichiarate nel registro.
+- **Un solo bootstrap E2E.** `e2e/tv-bootstrap.ts` apre lobby e TV per tutte le
+prove: prima ogni spec aveva la sua copia e le divergenze si vedevano solo nel
+rosso.
+- **Casino a sette manche e Caccia al tesoro.** Il quinto bonus è la Caccia
+(atto 3); il Casino dell'atto 5 ha quattro puntate e il numero su tre girate.
+Documenti, manuali HTML/PDF (anche B/N), punteggi e manuale del telefono dicono
+la stessa cosa del codice.
+- **Allineamento 4.0.0.** Intestazioni, date, tag Docker e versioni nei documenti
+vivi; gli status e la roadmap delle serate precedenti sono in `docs/archive/`;
+`check:docs` ora controlla anche che ogni immagine citata esista.
+- **LTS verificata, non inseguita.** Spring Boot 4.2.0 (GA 19 novembre 2026),
+Java 25 LTS, Angular 22.3, Node 26 LTS: la macchina era già all'ultima linea,
+quindi niente salti di versione a ridosso del tag.
+
 ## 4 dicembre 2026 — budget frame della Caccia (D2)
 
 - **Caccia, TV (D2).** `caccia-frame` non è più `test.fixme`: segnaposto intero

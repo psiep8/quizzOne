@@ -1,6 +1,6 @@
 # Caccia al tesoro — C-1, il telefono Game Boy
 
-> Versione di gioco 3.2.0 — 1 dicembre 2026.
+> Versione di gioco 4.0.0 — 5 dicembre 2026.
 
 La C-1 porta il telefono della caccia dentro `/caccia/prova`, **senza server**: mappa
 vera di Palata, personaggio uomo o donna, joystick del pollice e camera fluida. Tesori,

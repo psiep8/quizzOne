@@ -1,6 +1,6 @@
-# quizzOne — ambienti e rilascio (v3.3.0)
+# quizzOne — ambienti e rilascio (v4.0.0)
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
 Questa guida copre due scenari:
 
@@ -140,7 +140,7 @@ dai file della macchina di sviluppo.
 Risultati:
 
 - frontend: `apps/frontend/dist/quizzone-fe/browser`
-- backend: `apps/backend/target/quizzone-be-3.3.0.jar`
+- backend: `apps/backend/target/quizzone-be-4.0.0.jar`
 
 ### Avvio backend
 
@@ -150,7 +150,7 @@ CONTROL_SECRET='...' \
 ALLOWED_ORIGINS='https://play.example.it' \
 MEDIA_BASE_URL='https://play.example.it' \
 DB_URL='jdbc:h2:file:/srv/quizzone/data/quizzone;DB_CLOSE_DELAY=-1' \
-java -jar apps/backend/target/quizzone-be-3.3.0.jar
+java -jar apps/backend/target/quizzone-be-4.0.0.jar
 ```
 
 In produzione `ddl-auto` resta `update`: il database H2 su file conserva partite,
@@ -195,7 +195,7 @@ After=network.target
 [Service]
 WorkingDirectory=/srv/quizzone
 EnvironmentFile=/srv/quizzone/.env
-ExecStart=/usr/bin/java -jar /srv/quizzone/quizzone-be-3.3.0.jar
+ExecStart=/usr/bin/java -jar /srv/quizzone/quizzone-be-4.0.0.jar
 Restart=always
 User=quizzone
 

@@ -1,6 +1,6 @@
 # quizzOne — Guida al pannello admin
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
 > Per chi tiene il pannello durante la serata (telefono o tablet del presentatore).
 > Descrive i pulsanti così come appaiono oggi nell'interfaccia. Se un'etichetta cambia,

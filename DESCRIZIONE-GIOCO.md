@@ -1,6 +1,6 @@
 # quizzOne — descrizione del gioco
 
-> **VERSIONE 3.9.1 — 28 novembre 2026.**
+> **VERSIONE 4.0.0 — 5 dicembre 2026.**
 > Se una regola non combacia col codice, vince il codice. Per la serata fanno fede
 > `README.md` e `docs/manuale-serata.html/PDF`.
 
@@ -81,9 +81,9 @@ accreditati **una sola volta, alla chiusura**.
 | --- | --- | --- | --- |
 | 1 | **Karaoke** | Cinque canzoni, clip che si ferma a fine riga, microfono al primo tavolo che prenota | +100 / +150 / +200 / +250 / +300 per manche (max +1500); sbagliare non toglie punti |
 | 2 | **Sette e Mezzo** | Bonus 1v1: **il banco gioca dopo e chiama finché non vi batte, il pareggio è suo**; 15 s per tavolo, carta o stai, la prima carta è coperta | premio del bar, non punti |
-| 3 | **Casino 5 manche** | Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso e numero secco; scelta in 10 s | +100 / +200 / +100 / +100 / +1000 (max +1500); sullo zero incassa il banco |
+| 3 | **Caccia al tesoro** | Cinque minuti di mappa sul telefono: joystick, due premi per partecipante, i non raccolti si perdono | +100 / +200 / +500 per tesoro, cumulabili (solo bonus, nessun malus) |
 | 4 | **Cavallo di battaglia** | Categoria votata, otto domande flash | premio del bar, non punti |
-| 5 | **Casino numero secco** | Un numero da 0 a 36 scelto una volta, poi tre girate | +1000 se il numero esce, una volta sola (max +1000) |
+| 5 | **Casino · 7 manche** | Quattro puntate (colore, dozzina, parità, alto/basso) in 10 s, poi un numero tenuto per tre girate | +100 / +200 / +100 / +100 / +1000 (max +1500); sullo zero incassa il banco |
 
 Ogni bonus ha un ingresso TV scenografico distinto. Dopo quello dell'atto 5 si chiude con
 la classifica finale.
@@ -105,8 +105,8 @@ la classifica finale.
 
 - **PROSSIMO ROUND**, **MOSTRA CLASSIFICA**, **PAUSA / RIPRENDI**.
 - **DEMO** per spiegare un gioco, **CHIUDI DEMO** per tornare alla partita.
-- Bonus dell'atto: **Karaoke**, **Sette e Mezzo**, **Casino 5 manche**, **Cavallo**,
-  **Casino numero secco**; partono da soli nel round dello slot, **CHIUDI BONUS** per
+- Bonus dell'atto: **Karaoke**, **Sette e Mezzo**, **Caccia al tesoro**, **Cavallo**,
+  **Casino · 7 manche**; partono da soli nel round dello slot, **CHIUDI BONUS** per
   uscire prima.
 - **PARTITA #** per comandare la TV da un altro dispositivo.
 - Fra un round e l'altro si avanza con **▶️ PARTI** (o **AVANTI** in TV). Chiuso il
@@ -123,6 +123,6 @@ la classifica finale.
 - La ripresa completa dei bonus non è ancora salvata sul server.
 - Alcuni tempi e stati vivono ancora nella TV; i punteggi critici sono validati dal
   server dove previsto.
-- La roadmap operativa è in `docs/ROADMAP-SECONDA-SERATA.md`.
+- La roadmap operativa è in `docs/fix/REGISTRO-V10.md`.
 
 Per installazione e configurazione: `README.md`.

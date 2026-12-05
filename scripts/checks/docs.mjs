@@ -162,13 +162,13 @@ export const DOC_GUARDS = [
   },
   {
     path: 'docs/AVVIO-SERATA-ADMIN.md',
-    required: ['QUIZZONE_TAG=3.3.0'],
-    forbidden: ['3.2.0', '3.1.1'],
+    required: ['QUIZZONE_TAG=4.0.0'],
+    forbidden: ['3.3.0', '3.2.0', '3.1.1'],
   },
   {
     path: 'docs/DEPLOYMENT.md',
-    required: ['v3.3.0', 'quizzone-be-3.3.0.jar'],
-    forbidden: ['3.1.1'],
+    required: ['v4.0.0', 'quizzone-be-4.0.0.jar'],
+    forbidden: ['3.3.0', '3.1.1'],
   },
   {
     path: 'docs/TEMPI-SERATA.md',
@@ -200,10 +200,36 @@ export function missingAudio(text, root = ROOT) {
   return missing;
 }
 
+/**
+ * Ogni immagine citata da un documento deve esistere.
+ *
+ * `brokenLinks` vede già anche le immagini (`![alt](path)` contiene
+ * `[alt](path)`), ma qui il controllo è esplicito: un manuale che cita uno
+ * screenshot cancellato è un manuale sbagliato, e il messaggio deve dire
+ * «immagine», non «link».
+ */
+export function brokenImages(path, text, root = ROOT) {
+  const missing = [];
+  const pattern = /!\[[^\]]*\]\(([^)\s]+)\)/g;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    const target = match[1];
+    if (/^(https?:|data:|#)/.test(target) || target.startsWith('/_asset/')) continue;
+    const absolute = resolve(root, dirname(path), target.split('#')[0]);
+    if (!existsSync(absolute)) {
+      missing.push({ target, line: text.slice(0, match.index).split('\n').length });
+    }
+  }
+  return missing;
+}
+
 export function scanDocs(root = ROOT) {
   const problems = [];
   for (const path of liveDocs(root)) {
     const text = readFileSync(resolve(root, path), 'utf8');
+    for (const image of brokenImages(path, text, root)) {
+      problems.push({ kind: 'immagine', path, line: image.line, detail: `${image.target} non esiste` });
+    }
     for (const audio of missingAudio(text, root)) {
       problems.push({ kind: 'audio', path, line: audio.line, detail: `${audio.target} non esiste` });
     }
@@ -250,5 +276,5 @@ if (isMain) {
     }
     process.exit(1);
   }
-  console.log(`DOCS — ok: ${liveDocs().length} documenti vivi, nessun link rotto, nessuna parola vietata, nessun numero vecchio`);
+      console.log(`DOCS — ok: ${liveDocs().length} documenti vivi, nessun link o immagine rotti, nessuna parola vietata, nessun numero vecchio`);
 }

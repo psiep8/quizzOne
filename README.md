@@ -1,6 +1,6 @@
 # quizzOne
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
 **La serata di quiz da pub, con la TV come tabellone e il telefono come pulsantiera.**
 quizzOne è un gioco multigiocatore per locali e feste: la TV mostra domande, tabelloni e classifiche, ogni squadra risponde dal proprio telefono e il presentatore conduce la serata da `/admin`. Frontend Angular e backend Spring Boot vivono in questo monorepo.
@@ -17,7 +17,7 @@ quizzOne è un gioco multigiocatore per locali e feste: la TV mostra domande, ta
 
 quizzOne porta in sala un quiz a squadre in stile pub: nessuna app da installare, nessun account, un QR code sulla TV e il browser del telefono. La regia decide quando parte un round e quando si passa al successivo; il backend tiene sessioni, stato e recupero dopo un refresh.
 
-La versione è **3.9.1**. Il codice è la fonte di verità: se una frase di questo README non combacia con il comportamento, vale il codice.
+La versione è **4.0.0**. Il codice è la fonte di verità: se una frase di questo README non combacia con il comportamento, vale il codice.
 
 ## 2. Come si gioca
 
@@ -25,9 +25,9 @@ La versione è **3.9.1**. Il codice è la fonte di verità: se una frase di ques
 - **Telefoni (`/play`)**: ogni squadra entra con un nickname e gioca dal browser. In attesa può aprire il **Manuale dei giochi**; durante un round il manuale si chiude e il pulsante sparisce.
 - **Regia (`/admin`)**: il presentatore avvia e chiude i round, mette in pausa, mostra le classifiche, lancia i bonus e apre le demo. Non è un pannello di voto: le risposte arrivano dai telefoni.
 
-La serata è una scaletta fissa di **40 round divisi in 5 atti da 8** (`shared/schedule.ts`). Dopo i round **4, 12, 20, 28 e 36** compare la classifica rapida; dopo **8, 16, 24, 32 e 40** quella dettagliata. Le **Biglie sono quattro round separati** (11, 22, 28, 38), ognuno con due gare su due delle otto piste (rally, F1, neve, acqua, vetro, sabbia, spazio, magma); il **Sette e Mezzo** è il bonus dell'atto 2; il tavolo del 21 resta fuori dal flusso. In **un round interno di ognuno** dei cinque atti (mai il primo, mai l'ultimo, scelto dal seme all'inizio della serata) parte un bonus diverso: **Karaoke**, **Sette e Mezzo**, **Casino 5 manche** (colore, dozzina, parità, alto/basso, numero), **Cavallo** e **Casino numero secco**. I punti del bonus entrano in classifica alla chiusura e nessun bonus toglie punti; i premi di Sette e Mezzo e Cavallo li consegnano barista e presentatore, fuori dall'app. Il primo bonus di ogni tipo entra con una scena a sorpresa scelta dal seme della partita: dodici ingressi diversi, nessuno dei quali è annunciato in regia o nel manuale.
+La serata è una scaletta fissa di **40 round divisi in 5 atti da 8** (`shared/schedule.ts`). Dopo i round **4, 12, 20, 28 e 36** compare la classifica rapida; dopo **8, 16, 24, 32 e 40** quella dettagliata. Le **Biglie sono quattro round separati** (11, 22, 28, 38), ognuno con due gare su due delle otto piste (rally, F1, neve, acqua, vetro, sabbia, spazio, magma); il **Sette e Mezzo** è il bonus dell'atto 2. In **un round interno di ognuno** dei cinque atti (mai il primo, mai l'ultimo, scelto dal seme all'inizio della serata) parte un bonus diverso: **Karaoke**, **Sette e Mezzo**, **Caccia al tesoro**, **Cavallo** e **Casino · 7 manche** (quattro puntate e il numero secco in tre girate). I punti del bonus entrano in classifica alla chiusura e nessun bonus toglie punti; i premi di Sette e Mezzo e Cavallo li consegnano barista e presentatore, fuori dall'app. Il primo bonus di ogni tipo entra con una scena a sorpresa scelta dal seme della partita: dodici ingressi diversi, nessuno dei quali è annunciato in regia o nel manuale.
 
-**La TV detta il ritmo.** Ogni gioco entra con una dissolvenza breve ed esce con uno scorrimento, mai un taglio secco. La prima volta che un gioco compare nella serata la TV ne mostra la scheda demo — titolo, regola, esempio, tabella punti e i comandi indietro/avanti/ripeti/salta — poi va dritta al round. La domanda resta a schermo senza timer per una pausa di lettura (almeno 3 secondi, più 1 secondo ogni 8 parole), le opzioni entrano sfalsate, seguono 1–2 secondi di respiro e il 3-2-1: cronometro e telefoni partono solo dopo. La riga per il presentatore compare soltanto con `?regia=1`.
+**La TV detta il ritmo.** Ogni gioco entra con una dissolvenza breve ed esce con uno scorrimento, mai un taglio secco. La prima volta che un gioco compare nella serata la TV ne mostra la demo in tre battute — **GUARDA** cosa succede in TV, **TOCCA** cosa fa il tavolo sul telefono, **PUNTI** quanto vale — con **SALTA** per andare dritti al round. La domanda resta a schermo senza timer per una pausa di lettura (almeno 3 secondi, più 1 secondo ogni 8 parole), le opzioni entrano sfalsate, seguono 1–2 secondi di respiro e il 3-2-1: cronometro e telefoni partono solo dopo. La riga per il presentatore compare soltanto con `?regia=1`.
 
 Una serata completa dura indicativamente **3–4 ore**: è una stima, non un dato misurato, e dipende da quanto il presentatore allunga i tempi tra un round e l'altro. Il numero di telefoni consigliato è **4–10 squadre**; il codice non impone un limite rigido.
 
@@ -53,17 +53,17 @@ I punteggi della tabella vengono da `apps/frontend/src/app/shared/models/scoring
 
 ### Galleria TV: i giochi
 
-Le schede qui sotto sono le demo della TV **all’ultima versione**, catturate dall’app vera a 1280×720 con `/tv?demo=<gioco>`: ogni gioco mostra regola, esempio, tabella punti e i quattro comandi (indietro, avanti, ripeti, salta). Le schermate di partita in corso restano in [`docs/AUDIT-GRAFICO/screens/`](docs/AUDIT-GRAFICO/screens/). Biglie mantiene la sua pista illustrata; Sette e Mezzo compare perché è il bonus dell'atto 2, al posto del tavolo del 21.
+Le immagini qui sotto sono la prima battuta (**GUARDA**) delle demo, catturate dall’app vera a 1280×720 dalla route `/demo/<gioco>?beat=0`; le altre due battute di ogni voce sono in [`docs/screens/demo/`](docs/screens/demo/) (una foto per battuta, 19 voci). Le schermate di partita in corso restano in [`docs/AUDIT-GRAFICO/screens/`](docs/AUDIT-GRAFICO/screens/).
 
 | TV | TV |
 |---|---|
-| **Quiz**<br>![TV Quiz](docs/screenshots/readme/tv-gioco-quiz-720p.png) | **Indovina la canzone**<br>![TV Indovina la canzone](docs/screenshots/readme/tv-gioco-musica-720p.png) |
-| **Indovina chi**<br>![TV Indovina chi](docs/screenshots/readme/tv-gioco-indovina-chi-720p.png) | **Ruota della fortuna**<br>![TV Ruota della fortuna](docs/screenshots/readme/tv-gioco-ruota-720p.png) |
-| **Timeline**<br>![TV Timeline](docs/screenshots/readme/tv-gioco-timeline-720p.png) | **Time Buzzer**<br>![TV Time Buzzer](docs/screenshots/readme/tv-gioco-time-buzzer-720p.png) |
-| **Bomba**<br>![TV Bomba](docs/screenshots/readme/tv-gioco-bomba-720p.png) | **Tennis Battle**<br>![TV Tennis Battle](docs/screenshots/readme/tv-gioco-tennis-720p.png) |
-| **Ultima spiaggia**<br>![TV Ultima spiaggia](docs/screenshots/readme/tv-gioco-ultima-spiaggia-720p.png) | **Azzardo**<br>![TV Azzardo](docs/screenshots/readme/tv-gioco-azzardo-720p.png) |
-| **Arena Battle Royale**<br>![TV Arena](docs/screenshots/readme/tv-gioco-arena-720p.png) | **Speed Rush**<br>![TV Speed Rush](docs/screenshots/readme/tv-gioco-speed-rush-720p.png) |
-| **Biglie**<br>![TV Biglie](docs/screenshots/readme/tv-gioco-biglie-720p.png) | **Sette e Mezzo (bonus)**<br>![TV Sette e Mezzo](docs/screenshots/readme/bonus-sette-mezzo-tv-720p.png) |
+| **Quiz**<br>![TV Quiz](docs/screens/demo/quiz-1-guarda.png) | **Indovina la canzone**<br>![TV Indovina la canzone](docs/screens/demo/music-1-guarda.png) |
+| **Indovina chi**<br>![TV Indovina chi](docs/screens/demo/image-blur-1-guarda.png) | **Ruota della fortuna**<br>![TV Ruota della fortuna](docs/screens/demo/wheel-of-fortune-1-guarda.png) |
+| **Timeline**<br>![TV Timeline](docs/screens/demo/timeline-1-guarda.png) | **Time Buzzer**<br>![TV Time Buzzer](docs/screens/demo/time-buzzer-1-guarda.png) |
+| **Bomba**<br>![TV Bomba](docs/screens/demo/bomba-1-guarda.png) | **Tennis Battle**<br>![TV Tennis Battle](docs/screens/demo/tennis-battle-1-guarda.png) |
+| **Ultima spiaggia**<br>![TV Ultima spiaggia](docs/screens/demo/ultima-spiaggia-1-guarda.png) | **Azzardo**<br>![TV Azzardo](docs/screens/demo/azzardo-1-guarda.png) |
+| **Arena Battle Royale**<br>![TV Arena](docs/screens/demo/arena-1-guarda.png) | **Speed Rush**<br>![TV Speed Rush](docs/screens/demo/speed-rush-1-guarda.png) |
+| **Biglie**<br>![TV Biglie](docs/screens/demo/biglie-1-guarda.png) | **Sette e Mezzo (bonus)**<br>![TV Sette e Mezzo](docs/screens/demo/bonus-sette-e-mezzo-1-guarda.png) |
 
 ### I bonus della serata
 
@@ -71,9 +71,9 @@ Le schede qui sotto sono le demo della TV **all’ultima versione**, catturate d
 |---|---|---|---|
 | **Karaoke** | in un round dell'atto 1 | Clip di 30 s con testo sincronizzato; la musica si ferma a fine riga e il primo tavolo che prenota prende il microfono fisico e canta le frasi successive. La regia dice CORRETTO o SBAGLIATO. | **+100 / +150 / +200 / +250 / +300** secondo la manche (5 manche pescate senza ripetizioni da una banca di 64 canzoni; entrano nella scaletta solo quelle con il testo sincronizzato locale, 29 su questa macchina). Sbagliare non toglie punti: blocca il tavolo per la manche e riapre le prenotazioni. |
 | **Sette e Mezzo** | in un round dell'atto 2 | Bonus 1v1: **il banco gioca dopo e chiama finché non vi batte, il pareggio è suo**; 15 s per tavolo, carta o stai, la prima carta della squadra è coperta e la vede solo il telefono. | Chi batte il banco riceve il **premio concordato con il bar**, non punti; premio e consegna li gestiscono barista e presentatore. |
-| **Casino 5 manche** | in un round dell'atto 3 | Cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso, numero secco. | **+100** colore, **+200** dozzina, **+100** parità, **+100** alto/basso, **+1000** numero: massimo **+1500**. Sullo zero il banco incassa. |
+| **Casino · 7 manche** | in un round dell'atto 5 | Sette manche: colore, dozzina, parità e alto/basso, una girata ciascuna con scelta entro dieci secondi; poi un numero scelto una volta e tenuto per tre girate. | **+100** colore, **+200** dozzina, **+100** parità, **+100** alto/basso, **+1000** numero beccato una volta sola: massimo **+1500**. Sullo zero il banco incassa. |
 | **Cavallo di battaglia** | in un round dell'atto 4 | Categoria votata dai telefoni, otto domande flash. | Il vincitore riceve il **premio concordato con il bar**; a pari merito vince chi ha finito prima. Premio e consegna li gestiscono barista e presentatore. |
-| **Casino numero secco** | in un round dell'atto 5 | Un numero da 0 a 36 scelto una volta, poi tre girate con lo stesso numero. | Numero beccato **+1000 una volta sola**; se esce di nuovo non paga il doppio, e chi non lo becca prende 0. |
+| **Caccia al tesoro** | in un round dell'atto 3 | Cinque minuti di mappa sul telefono: joystick, tesori da passare sopra per raccoglierli, due premi per partecipante. I premi non raccolti alla scadenza si perdono. | **+100** tesoro scontato, **+200** impegnativo, **+500** raro; si sommano, **nessun malus**. |
 
 **Karaoke e Casino pagano punti, che entrano nella classifica della serata una sola volta, alla chiusura del bonus; i premi di Sette e Mezzo e Cavallo li gestiscono barista e presentatore, non l'app.** Dopo il bonus dell’atto 5 la TV mostra la classifica finale aggiornata.
 
@@ -84,8 +84,8 @@ Le schermate dei bonus vengono dalle route reali dei componenti (`/bonus-preview
 | Bonus | Bonus |
 |---|---|
 | **Karaoke**<br>![Bonus Karaoke](docs/screenshots/readme/bonus-karaoke-tv-720p.png) | **Sette e Mezzo**<br>![Bonus Sette e Mezzo](docs/screenshots/readme/bonus-sette-mezzo-tv-720p.png) |
-| **Casino 5 manche**<br>![Bonus Casino 5 manche](docs/screenshots/readme/bonus-casino5-720p.png) | **Cavallo di battaglia**<br>![Bonus Cavallo](docs/screenshots/readme/bonus-cavallo-720p.png) |
-| **Casino numero secco**<br>![Bonus Casino numero secco](docs/screenshots/readme/bonus-numero-720p.png) | |
+| **Casino · 7 manche**<br>![Bonus Casino 7 manche](docs/screens/demo/bonus-casino-1-guarda.png) | **Cavallo di battaglia**<br>![Bonus Cavallo](docs/screens/demo/bonus-cavallo-1-guarda.png) |
+| **Caccia al tesoro**<br>![Bonus Caccia al tesoro](docs/screens/demo/bonus-caccia-1-guarda.png) | |
 
 ### Galleria: telefoni e regia
 
@@ -150,7 +150,7 @@ flowchart LR
 
 1. **Quando.** Il seme della serata sceglie uno slot interno per ogni atto (2, 3, 5, 6 o 7). Il bonus non è un round della scaletta: si apre dopo il round scelto e non consuma un numero.
 2. **Introduzione.** La TV annuncia il bonus dell’atto; i telefoni mostrano la pulsantiera dedicata. Il presentatore può lanciarlo anche a mano dalla regia.
-3. **Gioco.** Il Karaoke fa cantare cinque manche con la clip che si ferma a fine riga; il Casino 5 manche fa colore, dozzina, parità, alto/basso e numero (una girata ciascuno, scelta entro dieci secondi); il numero secco tiene lo stesso numero per tre girate; Sette e Mezzo dà un turno per tavolo; il Cavallo fa votare la categoria e pone otto domande flash.
+3. **Gioco.** Il Karaoke fa cantare cinque manche con la clip che si ferma a fine riga; il Casino fa sette manche (colore, dozzina, parità, alto/basso, scelta entro dieci secondi) e poi tiene lo stesso numero per tre girate; la Caccia apre la mappa per cinque minuti; Sette e Mezzo dà un turno per tavolo; il Cavallo fa votare la categoria e pone otto domande flash.
 4. **Chiusura.** La TV mostra il risultato. I punti Casino entrano in classifica una sola volta, alla chiusura; nessun bonus toglie punti. Sette e Mezzo e Cavallo non danno punti: il premio concordato con il bar lo consegnano barista e presentatore.
 5. **Dopo.** La serata riprende dal round successivo; dopo il bonus dell’atto 5 si chiude con la classifica finale.
 
@@ -158,9 +158,9 @@ flowchart LR
 
 - **Karaoke** — cinque manche da una banca di 64 canzoni (29 con testo sincronizzato su questa macchina), pescate senza ripetizioni con il seed della partita. La clip si ferma a fine riga, in TV restano la riga corrente e quella appena passata con le parole che si anneriscono seguendo la voce. Il primo tavolo che prenota prende il microfono fisico e canta le frasi successive; la regia dice **CORRETTO** o **SBAGLIATO**. Sbagliare non toglie punti, blocca il tavolo per la manche e riapre le prenotazioni.
 - **Sette e Mezzo** — bonus 1v1 con il banco che gioca dopo e chiama finché non vi batte: 15 secondi per tavolo, carta o stai; la prima carta della squadra è coperta e la vede solo il telefono. Chi batte il banco riceve il premio del bar, non punti; pari e sconfitte non tolgono nulla.
-- **Casino 5 manche** — cinque manche, una girata ciascuna: colore, dozzina, parità, alto/basso e numero secco, con scelta entro dieci secondi. Punti **+100 / +200 / +100 / +100 / +1000**, massimo **+1500**; sullo zero il banco incassa.
+- **Casino · 7 manche** — quattro puntate (colore, dozzina, parità, alto/basso) con scelta entro dieci secondi, poi un numero da 0 a 36 scelto una volta e tenuto per tre girate. Punti **+100 / +200 / +100 / +100** più **+1000** al numero beccato una volta sola: massimo **+1500**; sullo zero il banco incassa.
 - **Cavallo di battaglia** — i telefoni votano la categoria, poi otto domande flash. Vince chi ha più risposte esatte; a pari merito chi ha finito prima. Premio del bar, nessun punto in classifica.
-- **Casino numero secco** — un numero da **0 a 36** scelto una volta, entro dieci secondi, e tenuto per tutte e tre le girate. Numero beccato **+1000 una volta sola**: se esce di nuovo in una girata successiva non paga il doppio; chi non lo becca prende 0; nessuna penalità.
+- **Caccia al tesoro** — cinque minuti di mappa sul telefono, joystick per muoversi e tesori da passare sopra; in mappa ci sono **due premi per partecipante** e quelli non raccolti alla scadenza si perdono. Punti **+100** (scontato), **+200** (impegnativo), **+500** (raro), cumulabili: solo bonus, nessun malus.
 
 ### Flusso dei telefoni
 
@@ -282,7 +282,7 @@ npm run build:frontend   # ng build
 npm run build:backend    # Maven package
 ```
 
-Il frontend ha **76 file di spec (834 test al 27 novembre 2026, tutti eseguiti)**; il backend ha **228 test**. Le verifiche coprono, tra l'altro: regole di punteggio e scaletta, contenuti del manuale, copertura delle demo, round manager, apertura/chiusura del manuale sul telefono, modalità TV, sessioni e riconnessione, prova dei pulsanti, API e servizi del backend.
+Il frontend ha **112 file di spec (1160 test al 5 dicembre 2026, tutti eseguiti)**; il backend ha **228 test**. Le verifiche coprono, tra l'altro: regole di punteggio e scaletta, contenuti del manuale, copertura delle demo, round manager, apertura/chiusura del manuale sul telefono, modalità TV, sessioni e riconnessione, prova dei pulsanti, API e servizi del backend.
 
 **Limiti noti dei test**: la suite frontend deve compilare per intero (un solo errore TypeScript in una spec ferma tutti i test);  non esiste ancora una prova end-to-end multi-dispositivo in rete; i controlli visivi sono manuali (TV e telefono); i timer dichiarati dal client non sono interamente verificabili dal server.
 
@@ -306,20 +306,20 @@ Prima di una serata con telefoni veri:
 1. `cp .env.test-night.example .env` e compila `CONTROL_SECRET` (≥ 32 caratteri) e `ALLOWED_ORIGINS` con IP LAN del PC.
 2. `npm run db:backup` (copia in `backups/`, fuori dal repository).
 3. `npm run dev`, poi `curl http://localhost:8080/health` deve rispondere `{"status":"ok"}`.
-   Con Docker: `QUIZZONE_TAG=3.9.1 docker compose up -d` fissa la versione, così un
+   Con Docker: `QUIZZONE_TAG=4.0.0 docker compose up -d` fissa la versione, così un
    aggiornamento sbagliato si annulla cambiando tag.
 4. Giro a vuoto con un iPhone e un Android: ingresso, un round, refresh della TV, blocco schermo di 60 secondi.
 
-Il programma completo (ruoli, tempi, prove di caduta, cosa annotare, emergenze) è in **`docs/SERATA-PROVA.md`**. La checklist rapida dei dieci minuti prima è in **`docs/SETUP-LOCALE.md`** (§6). Le voci aperte e lo stato delle correzioni sono in **`docs/ROADMAP-SECONDA-SERATA.md`**.
+Il programma completo (ruoli, tempi, prove di caduta, cosa annotare, emergenze) è in **`docs/SERATA-PROVA.md`**. La checklist rapida dei dieci minuti prima è in **`docs/SETUP-LOCALE.md`** (§6). Le voci aperte e lo stato delle correzioni sono in **`docs/fix/REGISTRO-V10.md`**.
 
 ## 12. Stato e roadmap
 
-Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con stato e prova di ciascuno, è in [`docs/ROADMAP-SECONDA-SERATA.md`](docs/ROADMAP-SECONDA-SERATA.md). Una voce «corretta nel codice» significa verificata con test, **non** provata in sala.
+Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con stato e prova di ciascuno, è in [`docs/fix/REGISTRO-V10.md`](docs/fix/REGISTRO-V10.md). Una voce «corretta nel codice» significa verificata con test, **non** provata in sala.
 
 **Pronto**
 
 - Scaletta di 40 round in 5 atti, 13 modalità e 5 bonus sparsi nei round degli atti.
-- Ingresso con QR, squadre con token, ripresa dopo refresh o cambio dispositivo; la TV e la regia riprendono la maggior parte dei giochi e dei bonus dopo un refresh (matrice in `docs/ROADMAP-SECONDA-SERATA.md`).
+- Ingresso con QR, squadre con token, ripresa dopo refresh o cambio dispositivo; la TV e la regia riprendono la maggior parte dei giochi e dei bonus dopo un refresh (matrice in `docs/fix/REGISTRO-V10.md`).
 - Manuale dei giochi sul telefono, apribile solo fuori dai round.
 - Sezione Demo nell'admin (introduzione, 13 giochi, 5 bonus) con tabella punti generata da `SCORING_RULES`.
 - Classifiche rapide e dettagliate, pausa, ripresa, diagnostica di regia, espulsione di una squadra dalla regia.
@@ -370,7 +370,7 @@ Per segnalazioni o proposte: apri una issue nel repository.
 | [`docs/PRESENTATORE.md`](docs/PRESENTATORE.md), [`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md), [`docs/AVVIO-SERATA-ADMIN.md`](docs/AVVIO-SERATA-ADMIN.md) | Condurre la serata dalla regia |
 | [`docs/MANUALE-TELEFONO.md`](docs/MANUALE-TELEFONO.md), [`docs/manuale-serata.pdf`](docs/manuale-serata.pdf) | Guida per le squadre |
 | [`docs/SERATA-PROVA.md`](docs/SERATA-PROVA.md) | Programma e checklist della prova con telefoni veri |
-| [`docs/ROADMAP-SECONDA-SERATA.md`](docs/ROADMAP-SECONDA-SERATA.md) | Registro dei difetti e stato delle correzioni |
+| [`docs/fix/REGISTRO-V10.md`](docs/fix/REGISTRO-V10.md) | Registro dei difetti e stato delle correzioni |
 | [`docs/SOTTOFONDI.md`](docs/SOTTOFONDI.md), [`docs/MANIFESTO-AUDIO.md`](docs/MANIFESTO-AUDIO.md), [`docs/AUDIO-CATALOGO.md`](docs/AUDIO-CATALOGO.md), [`docs/CREDITI-AUDIO.md`](docs/CREDITI-AUDIO.md) | Audio: loop, file, catalogo, crediti |
 | [`docs/LICENZE.md`](docs/LICENZE.md) | SIAE, SCF, karaoke, YouTube, anteprime: cosa serve e come mostrarlo in app |
 | [`DESCRIZIONE-GIOCO.md`](DESCRIZIONE-GIOCO.md), [`PRESENTAZIONE-QUIZZONE.md`](PRESENTAZIONE-QUIZZONE.md) | Descrizione e copione di presentazione |

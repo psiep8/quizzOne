@@ -1,6 +1,6 @@
 # Caccia al tesoro — C-2, i suoni Game Boy
 
-> Versione di gioco 3.2.0 — 2 dicembre 2026.
+> Versione di gioco 4.0.0 — 5 dicembre 2026.
 
 La C-2 porta i suoni della caccia: tredici file `.m4a` in stile Game Boy, il
 catalogo degli eventi e i metodi di `AudioService`; la C-5 aggiunge

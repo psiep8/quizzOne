@@ -1,6 +1,6 @@
 # Punteggi per round — massimo e minimo con N = 6 e N = 10
 
-> **Versione di gioco 3.3.0 — 2 dicembre 2026.**
+> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
 Tabella costruita dalle costanti reali, non da stime: `shared/models/scoring-rules.ts`,
 `shared/models/rank-points.ts`, i motori in `features/games/*`, e il server dove il
@@ -140,8 +140,6 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
 | Bonus | Max per occorrenza | Min | Fonte |
 |---|---:|---:|---|
 | Karaoke | +1000 (100 + 150 + 200 + 250 + 300) | 0 | `BONUS_KARAOKE_MANCHE_POINTS` |
-| Casino 5 manche | +1500 (100 + 200 + 100 + 100 + 1000) | 0 | `BONUS_CASINO_FIVE_POINTS` |
-| Casino numero secco | +1000 (una volta sola) | 0 | `BONUS_CASINO_NUMBER_POINTS` |
 | Casino unico dell'atto 5 (7 manche, D-3) | +1500 (100 + 200 + 100 + 100 + 1000 una volta sola) | 0 | `CASINO_CONFIG_MANCHES_POINTS`, `casinoSevenManchesPoints` |
 | Caccia al tesoro (atto 3, D-2) | +100 / +200 / +500 per tesoro, cumulabili | 0 | `CACCIA_TREASURE_POINTS`; premi in mappa = 2 × partecipanti, i non raccolti si perdono |
 | Sette e Mezzo | 0 (premio del bar) | 0 | `BONUS_SCORING` |

@@ -1,6 +1,6 @@
 # QUIZZONE — Il copione del presentatore
 
-> **VERSIONE 3.9.1 — 28 novembre 2026.**
+> **VERSIONE 4.0.0 — 5 dicembre 2026.**
 > Il copione descrive la serata alla seconda major. Per i pulsanti del pannello admin
 > vedi `docs/PANNELLO-ADMIN.md`; per il telefono delle squadre vedi `docs/MANUALE-TELEFONO.md`.
 > Se un gioco o un punteggio cambia, questo file va riallineato.
@@ -89,9 +89,9 @@ Bonus, uno dentro ognuno dei cinque atti:
 | --- | --- | --- |
 | 1 | 🎤 Karaoke | +100 / +150 / +200 / +250 / +300 per manche; sbagliare non toglie punti |
 | 2 | 🃏 Sette e Mezzo | premio del bar, non punti |
-| 3 | 🎰 Casino 5 manche | +100 / +200 / +100 / +100 / +1000; massimo +1500 |
+| 3 | 🗺️ Caccia al tesoro | +100 / +200 / +500 per tesoro, cumulabili; nessun malus |
 | 4 | 🐎 Cavallo di Battaglia | premio del bar, non punti |
-| 5 | 🎯 Casino numero secco | +1000 se il numero esce, una volta sola |
+| 5 | 🎰 Casino · 7 manche | +100 / +200 / +100 / +100 / +1000; massimo +1500 |
 
 Chiuso il riepilogo di un bonus, la scaletta riparte dal round successivo; dopo il round 40 si chiude con la classifica finale aggiornata.
 
@@ -195,20 +195,20 @@ Non consumano un round: la TV li apre da sola in **un round interno dell'atto**,
 - La prima carta della squadra resta coperta e la vede solo il telefono. Chi batte il banco riceve il **premio concordato con il bar**, non punti; premio e consegna li gestiscono barista e presentatore.
 - *Da dire:* «Il banco deve battervi: fermarsi alti lo costringe a rischiare.»
 
-### 🎰 Casino 5 manche — nell'atto 3
-- **Cinque manche, una girata ciascuna**: colore, dozzina, parità, alto/basso e numero secco; scelta in dieci secondi.
-- Punti: **+100** colore, **+200** dozzina, **+100** parità, **+100** alto/basso, **+1000** numero; massimo **+1500**. Sullo zero incassa il banco.
-- *Da dire:* «Cinque giri, cinque scelte: il numero secco vale da solo più di tutte le altre manche.»
+### 🗺️ Caccia al tesoro — nell'atto 3
+- Un minuto di regole, poi **cinque minuti di mappa** sul telefono: joystick per muoversi e tesori da passare sopra per raccoglierli. In mappa ci sono **due premi per partecipante**.
+- Punti: **+100** tesoro scontato, **+200** impegnativo, **+500** raro; si sommano e non si perde mai nulla. I premi non raccolti alla scadenza si perdono.
+- *Da dire:* «Cinque minuti, occhio alla mappa: quello che non prendi resta lì.»
 
 ### 🐎 Cavallo di Battaglia — nell'atto 4
 - La categoria la votano i telefoni; poi **otto domande difficili**, una dietro l'altra.
 - Vince chi ha più risposte giuste, a pari merito chi ha finito prima: premio concordato con il bar, consegnato da barista e presentatore.
 - *Da dire:* «La domanda è sul telefono: guardate il tabellone e correte.»
 
-### 🎯 Casino numero secco — nell'atto 5
-- Un numero da **0 a 36** scelto **una volta sola**, in dieci secondi, e tenuto per **tre girate**.
-- Numero esatto **+1000 una volta sola**; se esce di nuovo non paga il doppio; chi non lo becca prende **0**, senza penalità. Poi la TV mostra la **classifica finale aggiornata**.
-- *Da dire:* «Un numero, tutto: l'ultima carta della serata.»
+### 🎰 Casino · 7 manche — nell'atto 5
+- Quattro puntate — colore, dozzina, parità, alto/basso — una girata ciascuna con scelta entro dieci secondi; poi un numero da **0 a 36** scelto **una volta sola** e tenuto per **tre girate**.
+- Punti: **+100** colore, **+200** dozzina, **+100** parità, **+100** alto/basso, **+1000** numero beccato una volta sola; massimo **+1500**. Sullo zero incassa il banco. Poi la TV mostra la **classifica finale aggiornata**.
+- *Da dire:* «Sette giri, una pallina: il numero vale da solo più di tutte le altre manche.»
 
 ---
 

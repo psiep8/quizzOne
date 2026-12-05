@@ -1,6 +1,6 @@
 # Caccia al tesoro — C-3, stato autorevole e suoni del server
 
-> Versione di gioco 3.2.0 — 2 dicembre 2026.
+> Versione di gioco 4.0.0 — 5 dicembre 2026.
 
 La C-3 porta la caccia fuori dalla prova locale: il server tiene fase, timer,
 giocatori, tesori e punti; il telefono manda solo la posizione; la TV riceve gli
