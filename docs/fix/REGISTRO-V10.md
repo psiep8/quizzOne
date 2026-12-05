@@ -357,6 +357,55 @@ stia nel budget frame (o un N-10b dichiarato per questa macchina) e un Python
 con `shapely` per `caccia:test`. Il codice di questo giro è committato e non
 richiede altre modifiche.
 
+## Refactoring documenti (05/12, dopo le demo)
+
+Il piano completo è in `docs/fix/REFACTORING-DOCUMENTI-2026-12-05.md`. Qui lo
+stato reale, gruppo per gruppo.
+
+### Fatto: i PNG della demo
+
+| Cosa | Prima | Ora |
+| --- | --- | --- |
+| Corona delle onde (T-7) | Sembrava tagliata e passava sopra il vinile | `styles.css` mette `max-width: 100%` a ogni `svg`: la corona era schiacciata dentro il riquadro del disco. Ora sborda davvero (150% dello stage, raggi 1,02–1,18 volte il disco), gira a 360° con `acid`, `mustard` e `tomato` |
+| Icone della demo | 🎵 🗺️ 🎡 uscivano come quadratini vuoti | Manca un font emoji nel Chromium di WSL: copiato `seguiemj.ttf` in `~/.local/share/fonts` (fuori dal repo) e `fc-cache`. Tutte le icone si vedono |
+| Ruota della Fortuna | Il proverbio andava a capo su due righe con due caselle orfane | Proverbio più corto («TRA IL DIRE E IL FARE»), una riga sola |
+| Foto | 59 | Rigenerate tutte, guardate a campione (Musica, Caccia, Ruota, Quiz): commit `31a1bf8c` |
+
+### Fatto a metà: le foto vere del manuale (§1)
+
+`e2e/foto/manuale.spec.ts` esiste e funziona **sul flusso vero**: partita,
+regia accoppiata, un telefono iPhone 14 a 390×844, nessuna route `/demo`.
+Il driver giusto è il pulsante della regia (`▶️ PARTI` → `nextRound()`), non
+la dock della TV: la dock muove solo la TV e lascia i telefoni al round
+precedente. La scena si aspetta su `showQuestion()` del componente vero, dopo
+rullo, categoria e bolle.
+
+Con questo, `QUIZ` produce due foto corrette (domanda in TV, quattro risposte
+sul telefono, stesso istante). **Non basta per tutte le voci**: `SPEED_RUSH`
+finisce con la TV su «IN ATTESA DELLE SQUADRE…» e il telefono ancora sul round
+precedente, perché quel gioco vuole un tocco dei tavoli per partire. Servono
+driver per gioco, come in `e2e/foto/partita.spec.ts` (uno per Musica, uno per
+Casino, uno per Caccia): la parte generica da sola produce foto vere ma vuote.
+
+Per questo le 14 foto prodotte in prova **non** sono state committate e la
+cartella `docs/screens/manuale/` non esiste ancora: meglio nessuna foto che una
+foto che non spiega il gioco. Il test di copertura («ogni voce di
+`scheduledModes()` e di `BONUS_TYPES` ha le sue due foto») è già nel file e
+fallisce finché le foto non ci sono, come deve.
+
+### Non fatto: gruppi 2–7
+
+Restano da fare, nell'ordine del piano: generatore comune delle tabelle dai dati
+(`scoring-rules.ts`, `game-timings.ts`, `schedule.ts`), manuale della serata
+(HTML + PDF colori e B/N, una scheda per gioco), PDF del presentatore, README a
+~200 righe con `ARCHITETTURA.md`, allineamento degli altri documenti e pulizia
+delle immagini, demo sui fotogrammi veri (`demo-annotazioni.json`, sequenze
+tv+telefono), estensione di `check:docs`/`check:manuali`.
+
+Nessuno di questi gruppi è iniziato: sarebbero nati su foto che ancora non
+esistono (le schede e le gallerie si costruiscono sopra §1), e senza le foto
+sarebbero documenti da rifare una seconda volta.
+
 Un residuo noto, preesistente e non committato: `apps/backend/mvnw` ha perso il
 bit eseguibile (`100755 → 100644`) nel working tree. Non l'ho toccato.
 
