@@ -40,8 +40,8 @@ Opzioni:
 Output:
 
 ```
-docs/stickers/quizzone-*.svg          33 SVG, testo in tracciati
-docs/stickers/png/quizzone-*.png      33 PNG a 300 dpi (2126×992 badge, 1063×1063 loghi)
+docs/stickers/quizzone-*.svg          34 SVG, testo in tracciati
+docs/stickers/png/quizzone-*.png      34 PNG a 300 dpi (2126×992 badge, 1063×1063 loghi)
 docs/stickers/pdf/quizzone-fogli-90x42.pdf     foglio A4, 12 sticker
 docs/stickers/pdf/quizzone-fogli-180x84.pdf    fogli A4, 3 sticker per foglio
 docs/stickers/pdf/quizzone-fogli-loghi.pdf     fogli A4, 4 loghi tondi per foglio (7 pagine)

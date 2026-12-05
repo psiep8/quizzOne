@@ -432,6 +432,18 @@ const LOGHI = {
       <path d="M330 376h30" fill="none" stroke="${p.ink}" stroke-width="9"/>
       <rect x="168" y="470" width="264" height="58" fill="${p.second}" stroke="${p.ink}" stroke-width="16"/>`,
   },
+  caccia: {
+    box: { x0: 100, y0: 160, x1: 500, y1: 520 },
+    disegna: (p) => `<rect x="120" y="320" width="360" height="180" fill="${p.accent}" stroke="${p.ink}" stroke-width="18"/>
+      <path d="M110 320 Q300 150 490 320 Z" fill="${p.second}" stroke="${p.ink}" stroke-width="18" stroke-linejoin="miter"/>
+      <rect x="120" y="392" width="360" height="24" fill="${p.ink}" opacity="0.3"/>
+      <circle cx="300" cy="320" r="26" fill="${p.paper}" stroke="${p.ink}" stroke-width="14"/>
+      <rect x="292" y="312" width="16" height="22" fill="${p.ink}"/>
+      <circle cx="226" cy="198" r="20" fill="${p.paper}" stroke="${p.ink}" stroke-width="12"/>
+      <circle cx="300" cy="172" r="20" fill="${p.paper}" stroke="${p.ink}" stroke-width="12"/>
+      <circle cx="374" cy="198" r="20" fill="${p.paper}" stroke="${p.ink}" stroke-width="12"/>
+      <path d="M218 192l6 4M292 166l6 4M366 192l6 4" fill="none" stroke="${p.ink}" stroke-width="8" stroke-linecap="round"/>`,
+  },
   corona: {
     box: { x0: 96, y0: 120, x1: 504, y1: 500 },
     disegna: (p) => `<path d="M112 432V208l104 78 84-140 84 140 104-78v224Z" fill="${p.accent}" stroke="${p.ink}" stroke-width="18" stroke-linejoin="miter"/>

@@ -89,6 +89,14 @@
       "formato": "logo",
       "logo": "microfono"
     },
+    {
+      "slug": "quizzone-caccia",
+      "titolo": "Caccia al tesoro",
+      "tema": "editorial-acid",
+      "tappa": 1,
+      "formato": "logo",
+      "logo": "caccia"
+    },
 
     {
       "slug": "quizzone-biglie",
