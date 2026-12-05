@@ -7,7 +7,7 @@ import { bootstrapTvToken, joinPhone, openTv, pairAdmin } from '../tv-bootstrap'
  * Foto di partita vera — le quattro scene che il README raccontava con le demo.
  *
  * Caccia, Casino a sette manche, Musica «Pubblicità» e Musica «Colonne sonore»
- * giocate davvero: TV a 1280×720 e telefono a 390×844, un PNG per scena in
+ * giocate davvero: TV a 1280×720 e telefono 390×844, un PNG per scena in
  * `docs/screens/partita/`.
  *
  * Sta in `e2e/foto/` perché il giro pieno legge solo i `*.spec.ts` nella radice
@@ -45,9 +45,18 @@ async function createGame(): Promise<number> {
   return id;
 }
 
-/** Un telefono vero: 390×844 come iPhone 14, la misura usata dalle demo. */
+/**
+ * Un telefono vero: iPhone 14 con lo schermo intero a 390×844.
+ *
+ * Il device di Playwright dichiara 390×664 perché conta la barra del browser:
+ * per la foto serve quello che vede il giocatore, quindi il viewport è fissato
+ * allo schermo.
+ */
 async function openPhone(browser: Browser, contexts: BrowserContext[]): Promise<Page> {
-  const context = await browser.newContext({ ...devices['iPhone 14'] });
+  const context = await browser.newContext({
+    ...devices['iPhone 14'],
+    viewport: { width: 390, height: 844 },
+  });
   contexts.push(context);
   return context.newPage();
 }
@@ -164,6 +173,7 @@ test('Caccia: TV e telefono a caccia aperta @foto-caccia', async ({ browser }) =
     await fase(tv, 'PLAY');
 
     // Un passo col joystick: la mappa mostra il personaggio lontano dal bordo.
+    // Il tocco apre anche lo schermo pieno sul telefono, che è la scena vera.
     const pad = phones[0].locator('.pad');
     const box = await pad.boundingBox().catch(() => null);
     if (box) {
@@ -178,12 +188,7 @@ test('Caccia: TV e telefono a caccia aperta @foto-caccia', async ({ browser }) =
     await respiro(phones[0], 1_500);
 
     await foto(tv, 'caccia-tv-1280x720.png');
-    // Il telefono della Caccia è una cornice larga (240:112): a pagina intera
-    // resterebbe una striscia su fondo nero, quindi si fotografa la cornice.
-    await phones[0].locator('.cornice').screenshot({
-      path: `${OUT}/caccia-telefono-390x844.png`,
-      animations: 'disabled',
-    });
+    await foto(phones[0], 'caccia-telefono-390x844.png');
   } finally {
     for (const context of contexts) await context.close().catch(() => undefined);
   }
@@ -225,11 +230,7 @@ const DOMANDA: Record<string, string> = {
   'colonne sonore': 'Da quale film, serie o cartone?',
 };
 
-async function musica(
-  browser: Browser,
-  tema: string,
-  nomi: { tv: string; telefono: string },
-): Promise<void> {
+async function musica(browser: Browser, tema: string, nomeTv: string): Promise<void> {
   const contexts: BrowserContext[] = [];
   try {
     const { tv, admin, phones } = await tavolo(browser, contexts, 1);
@@ -245,7 +246,6 @@ async function musica(
 
     const buzz = phone.locator('.buzz-button.music-theme');
     await expect(buzz).toBeEnabled({ timeout: 45_000 });
-
     await buzz.click({ force: true });
     await expect(tv.locator('.buzz-alert .alert-name')).toHaveText('FOTO-1', { timeout: 20_000 });
 
@@ -259,7 +259,7 @@ async function musica(
     await respiro(tv, 1_200);
 
     await senzaDebug(tv);
-    await foto(tv, nomi.tv);
+    await foto(tv, nomeTv);
   } finally {
     for (const context of contexts) await context.close().catch(() => undefined);
   }
@@ -271,12 +271,9 @@ test.describe('Musica «Pubblicità»', () => {
     'serve QUIZZONE_MUSIC_THEME=Pubblicità: il tema lo sceglie il server',
   );
 
-  test('Musica Pubblicità: TV e telefono al reveal @foto-pubblicita', async ({ browser }) => {
+  test('Musica Pubblicità: TV al reveal @foto-pubblicita', async ({ browser }) => {
     test.setTimeout(300_000);
-    await musica(browser, 'Pubblicità', {
-      tv: 'musica-pubblicita-tv-1280x720.png',
-      telefono: 'musica-pubblicita-telefono-390x844.png',
-    });
+    await musica(browser, 'Pubblicità', 'musica-pubblicita-tv-1280x720.png');
   });
 });
 
@@ -286,12 +283,9 @@ test.describe('Musica «Colonne sonore»', () => {
     'serve QUIZZONE_MUSIC_THEME=Colonne sonore: il tema lo sceglie il server',
   );
 
-  test('Musica Colonne sonore: TV e telefono al reveal @foto-colonne', async ({ browser }) => {
+  test('Musica Colonne sonore: TV al reveal @foto-colonne', async ({ browser }) => {
     test.setTimeout(300_000);
-    await musica(browser, 'Colonne sonore', {
-      tv: 'musica-colonne-sonore-tv-1280x720.png',
-      telefono: 'musica-colonne-sonore-telefono-390x844.png',
-    });
+    await musica(browser, 'Colonne sonore', 'musica-colonne-sonore-tv-1280x720.png');
   });
 });
 

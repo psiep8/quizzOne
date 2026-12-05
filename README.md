@@ -98,7 +98,7 @@ Quattro scene giocate davvero, non le demo: le cattura `e2e/foto/partita.spec.ts
 
 | Telefono | Telefono |
 |---|---|
-| **Caccia: joystick, bussola e caldo/freddo**<br>![Telefono Caccia](docs/screens/partita/caccia-telefono-390x844.png) | **Casino: la manche e il numero uscito**<br>![Telefono Casino](docs/screens/partita/casino-7-manche-telefono-390x844.png) |
+| **Caccia a schermo pieno: joystick, bussola e caldo/freddo**<br>![Telefono Caccia](docs/screens/partita/caccia-telefono-390x844.png) | **Casino: la manche e il numero uscito**<br>![Telefono Casino](docs/screens/partita/casino-7-manche-telefono-390x844.png) |
 
 ### Galleria: telefoni e regia
 

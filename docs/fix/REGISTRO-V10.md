@@ -186,10 +186,10 @@ allungano `e2e:full`.
 Cosa si toglie dalla scena prima dello scatto: dock di debug (AVANTI, pausa,
 tema) e riquadro `BONUS · DEBUG`, il popup del verdetto che copre il reveal e il
 banner «Installa su iPhone» dei telefoni. Il telefono della Caccia si fotografa
-sulla cornice (`.cornice`, 240:112): a pagina intera restava una striscia su
-fondo nero. Niente foto del telefono per la Musica: durante la manche le due
-scene sono identiche (il tema lo mostra la TV), dopo il reveal la schermata è
-sempre «guarda la TV».
+a schermo intero (390×844) con la cornice centrata nella sua fascia, come la
+vede il giocatore dopo il primo tocco del joystick. Niente foto del telefono
+per la Musica: durante la manche le due scene sono identiche (il tema lo mostra
+la TV), dopo il reveal la schermata è sempre «guarda la TV».
 
 Comandi (una passata per i due temi, perché il pin è del backend):
 
@@ -203,6 +203,29 @@ QUIZZONE_MUSIC_THEME="Colonne sonore" … --grep @foto-colonne
 
 Esito del 5 dicembre: **2 passed (1,3 min)** e **1 passed** per ciascun tema.
 Le foto sono nel README (galleria «partita vera»).
+
+### Il difetto del fullscreen sul telefono della Caccia (5 dicembre 2026)
+
+**Sintomo.** Nella foto verticale a 390×844 la cornice stava in cima e sotto
+restavano circa 470 px di fondo scuro: sembrava una griglia sbagliata.
+
+**Causa.** Non era la griglia. Al primo tocco del joystick `onPadDown` chiede
+`requestFullscreen` su `#phone` (serve a togliere la barra del browser mentre si
+gioca): il browser applica a un elemento in `:fullscreen` lo stile UA
+`position: fixed; inset: 0`, e la `.cornice` resta un blocco in cima a una
+fascia alta quanto lo schermo. Nessun foglio dell'app lo dichiarava — con tutti
+i `document.styleSheets` disattivati `getComputedStyle(.telefono).position`
+restava `fixed` — e per questo per due giri di misure il CSS sembrava innocente.
+
+**Fix.** `.telefono:fullscreen` è un contenitore centrato (flex,
+`align-items`/`justify-content: center`, fondo `var(--bg-0)`) e
+`.telefono:fullscreen .cornice` tiene la larghezza della fascia: la cornice
+resta al centro. Fuori dal fullscreen il layout non cambia.
+
+**Prova.** In `e2e/caccia-c4.spec.ts`, subito dopo il passo col joystick: la TV
+è in `PLAY`, `document.fullscreenElement` è il `.telefono` e la differenza fra
+lo spazio sopra e sotto la cornice è ≤ 8 px. Rosso prima del fix
+(«la cornice non è centrata: 0 px sopra, 471 sotto»), verde dopo.
 
 ### Docker con il tag Node nuovo
 

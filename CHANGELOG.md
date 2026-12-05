@@ -29,6 +29,11 @@ quindi niente salti di versione a ridosso del tag.
 (all'atto 3, TV e telefono), Casino a 7 manche (TV e telefono), Musica
 «Pubblicità» e «Colonne sonore» (TV): sei file a 1280×720 e 390×844 in
 `docs/screens/partita/`, fuori dal giro pieno perché vivono in `e2e/foto/`.
+- **Telefono della Caccia a schermo pieno.** Al primo tocco del joystick il
+componente chiede il fullscreen e il browser applica `position: fixed;
+inset: 0`: la cornice restava in cima con il resto del telefono vuoto. Ora in
+fullscreen si centra, con un test E2E in `caccia-c4.spec.ts` che misura lo
+spazio sopra e sotto (rosso prima, verde dopo).
 - **Dopo il tag.** `main` e `v4.0.0` sono sul remote; il giro pieno è **86
 test, 0 rossi**. Il bootstrap E2E della TV chiede il token a
 `POST /games/{id}/session` invece di aprire una pagina su `game 1`: era questa
