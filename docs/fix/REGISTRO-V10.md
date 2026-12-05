@@ -380,18 +380,32 @@ la dock della TV: la dock muove solo la TV e lascia i telefoni al round
 precedente. La scena si aspetta su `showQuestion()` del componente vero, dopo
 rullo, categoria e bolle.
 
-Con questo, `QUIZ` produce due foto corrette (domanda in TV, quattro risposte
-sul telefono, stesso istante). **Non basta per tutte le voci**: `SPEED_RUSH`
-finisce con la TV su «IN ATTESA DELLE SQUADRE…» e il telefono ancora sul round
-precedente, perché quel gioco vuole un tocco dei tavoli per partire. Servono
-driver per gioco, come in `e2e/foto/partita.spec.ts` (uno per Musica, uno per
-Casino, uno per Caccia): la parte generica da sola produce foto vere ma vuote.
+Ora ogni gioco ha il suo driver (`gioca()`): la corsa si avvia coi tap di Speed
+Rush, Ultima spiaggia sceglie il livello, Azzardo mette una fiche, Cavallo la
+categoria, Sette e mezzo «STAI», Casino la casella, Biglie la biglia, Tennis
+risponde da due telefoni (le sfide a due umani altrimenti bloccano la scaletta
+e la TV resta su «in attesa delle squadre»). Prima di fotografare si aspetta che
+**TV e telefono** escano insieme da pausa/attesa/rullo (`scenaPronta()`), e la
+foto si scatta solo se la TV è ancora su quel gioco: se il round è scaduto il
+test fallisce invece di salvare una foto sbagliata.
 
-Per questo le 14 foto prodotte in prova **non** sono state committate e la
-cartella `docs/screens/manuale/` non esiste ancora: meglio nessuna foto che una
-foto che non spiega il gioco. Il test di copertura («ogni voce di
-`scheduledModes()` e di `BONUS_TYPES` ha le sue due foto») è già nel file e
-fallisce finché le foto non ci sono, come deve.
+**Otto coppie buone, guardate una per una**: Quiz, Ruota della Fortuna, Speed
+Rush, Ultima spiaggia, Azzardo, Biglie, Timeline, Tennis Battle. Mancano Musica,
+Time Buzzer, Arena, Bomba e i cinque bonus: le prime perché il round scade
+mentre si aspetta la scena (la pausa del telefono arriva dopo l'apertura), gli
+ultimi perché il test finisce prima. Una coppia (Indovina chi) è stata scartata:
+la TV era giusta ma il telefono era su «IN PAUSA».
+
+Sul frame: il test che isola la scena dà `N-10 MUSIC isolata frame=33ms/0`,
+cioè **zero frame oltre 50 ms con la corona nuova**. Il test in partita
+(`N-10b MUSIC round=27`) resta quello di prima: 10 frame oltre 50 ms nel picco
+di apertura su questa macchina a CPU 4×, con il peggiore a 950 ms nei primi
+250 ms; è il N-10b già aperto, non la corona.
+
+`e2e/musica-vinile.spec.ts` T-2 non è arrivato a misurare: l'accoppiamento della
+regia non completa (`admin.ws.connected()` falso) e il test si ferma lì tre
+volte su tre. Stesso intoppo visto due volte nella corsa del manuale
+(`pairAdmin` in timeout): è la rete di test, non il gioco.
 
 ### Non fatto: gruppi 2–7
 

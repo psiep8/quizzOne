@@ -152,14 +152,50 @@ async function prossimoRound(admin: Page): Promise<boolean> {
   return true;
 }
 
-/** Porta la scaletta sulla modalità richiesta, avanzando di round in round. */
-async function raggiungi(tv: Page, admin: Page, mode: string): Promise<void> {
-  for (let step = 0; step < 45; step += 1) {
+/**
+ * Porta la scaletta sulla modalità richiesta, avanzando di round in round.
+ *
+ * I round lontani (Bomba è il 36°) costano qualche minuto: si preme appena la
+ * regia riabilita il pulsante e si guarda subito la scena, senza aspettare
+ * l'animazione intera a ogni passo.
+ */
+/**
+ * Le azioni che sbloccano un round: senza un tocco i giochi che aspettano le
+ * squadre non finiscono mai e la scaletta si ferma lì.
+ */
+const AZIONI = [
+  '.speed-tap-btn',
+  '.speed-options button',
+  '.buzz-button',
+  '.azzardo-chip-stack',
+  '.azzardo-stake',
+  '.casino-cell',
+  '.biglie-card',
+  '.tennis-option',
+  '.vote-btn',
+  '.cavallo-category',
+  '.cavallo-option',
+  '.casino-stand',
+  '.bomba-cell',
+  'app-karaoke-remote button',
+];
+
+async function autoGioca(phones: Page[]): Promise<void> {
+  for (const phone of phones) await tocca(phone, AZIONI);
+}
+
+async function raggiungi(tv: Page, admin: Page, phones: Page[], mode: string): Promise<void> {
+  const scadenza = Date.now() + 420_000;
+  while (Date.now() < scadenza) {
     if ((await typeOf(tv)) === mode) return;
-    if (!(await prossimoRound(admin))) break;
-    for (let wait = 0; wait < 60; wait += 1) {
+    if (!(await prossimoRound(admin))) {
+      await autoGioca(phones);
+      await tv.waitForTimeout(400);
+      continue;
+    }
+    for (let wait = 0; wait < 20; wait += 1) {
       if ((await typeOf(tv)) === mode) return;
-      await tv.waitForTimeout(250);
+      await tv.waitForTimeout(150);
     }
   }
   expect(await typeOf(tv), `la scaletta non ha mai mostrato ${mode}`).toBe(mode);
@@ -167,8 +203,8 @@ async function raggiungi(tv: Page, admin: Page, mode: string): Promise<void> {
 
 /** Il telefono è nella sua scena della partita: il round è arrivato anche lì. */
 async function telefonoPronto(phone: Page): Promise<void> {
-  await phone.locator('.header-round').waitFor({ state: 'visible', timeout: 60_000 });
-  await phone.waitForTimeout(1_200);
+  await phone.locator('.header-round').waitFor({ state: 'visible', timeout: 20_000 });
+  await phone.waitForTimeout(400);
 }
 
 /**
@@ -181,7 +217,7 @@ async function attendiScena(tv: Page, phone: Page): Promise<void> {
       document.querySelector('app-game-component'),
     );
     return component?.slotRolling?.() === false;
-  }, null, { timeout: 60_000 });
+  }, null, { timeout: 20_000 }).catch(() => undefined);
   // Il round passa da rullo, categoria e bolle: la domanda è in scena quando
   // il componente alza `showQuestion()`. Solo allora il telefono si sblocca.
   await tv.waitForFunction(() => {
@@ -189,19 +225,160 @@ async function attendiScena(tv: Page, phone: Page): Promise<void> {
       document.querySelector('app-game-component'),
     );
     return component?.showQuestion?.() === true;
-  }, null, { timeout: 120_000 }).catch(() => undefined);
+  }, null, { timeout: 8_000 }).catch(() => undefined);
   // Il telefono riceve il round dallo stato del server e resta «IN PAUSA»
   // finché la domanda non parte: la foto si scatta a pausa finita.
   await phone.waitForFunction(
     () => !/IN PAUSA/i.test(document.body.innerText),
     null,
-    { timeout: 60_000 },
+    { timeout: 8_000 },
   ).catch(() => undefined);
   await telefonoPronto(phone);
   await tv.waitForTimeout(800);
 }
 
+/**
+ * Parole che dicono «non ancora»: pausa, attesa, rullo, preparazione. Una foto
+ * scattata mentre una di queste è a schermo non spiega il gioco.
+ */
+const NON_ANCORA = /IN PAUSA|IN ATTESA|ESTRAZIONE IN CORSO|PREPARAZIONE|CARICAMENTO/i;
+
+/**
+ * TV e telefono devono stare **entrambi** nella scena, e restarci: la pausa
+ * arriva sul telefono quando il round nuovo sostituisce il vecchio, quindi
+ * aspettare una volta sola non basta.
+ */
+async function scenaPronta(tv: Page, phone: Page): Promise<void> {
+  const scadenza = Date.now() + 90_000;
+  let quietaDa = 0;
+  while (Date.now() < scadenza) {
+    const [tvTesto, telefonoTesto] = await Promise.all([
+      tv.evaluate(() => document.body.innerText).catch(() => 'x'),
+      phone.evaluate(() => document.body.innerText).catch(() => 'x'),
+    ]);
+    if (!NON_ANCORA.test(tvTesto) && !NON_ANCORA.test(telefonoTesto)) {
+      quietaDa += 800;
+      if (quietaDa >= 2_400) return;
+    } else {
+      quietaDa = 0;
+    }
+    await tv.waitForTimeout(800);
+  }
+}
+
+/** Primo elemento abilitato di una lista di selettori: il tocco che serve. */
+async function tocca(phone: Page, selettori: string[]): Promise<boolean> {
+  for (const selettore of selettori) {
+    const locator = phone.locator(selettore);
+    const count = await locator.count().catch(() => 0);
+    for (let index = 0; index < Math.min(count, 6); index += 1) {
+      const item = locator.nth(index);
+      if (!(await item.isVisible().catch(() => false))) continue;
+      if (await item.isDisabled().catch(() => false)) continue;
+      await item.click({ force: true }).catch(() => undefined);
+      await phone.waitForTimeout(400);
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Il tocco che rende vera la scena, gioco per gioco.
+ *
+ * Ogni gioco ha il suo modo di partire: Speed Rush vuole i tap dei tavoli,
+ * Ultima spiaggia il livello, Azzardo una fiche, il Cavallo la categoria, il
+ * Sette e mezzo «STAI», il Casino la casella, la Biglia la biglia. Senza quel
+ * tocco la TV mostra «IN ATTESA DELLE SQUADRE» e la foto non spiega niente.
+ */
+async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promise<void> {
+  const phone = phones[0];
+  switch (mode) {
+    case 'TENNIS_BATTLE': {
+      // Il servizio è di un tavolo alla volta: appena il telefono ha la
+      // domanda si risponde (max 15 s), poi la foto va presa subito, prima che
+      // il round scada e la TV passi al gioco dopo.
+      const scadenza = Date.now() + 15_000;
+      while (Date.now() < scadenza) {
+        for (const each of phones) await tocca(each, ['.tennis-option']);
+        if (!(await tv.evaluate(() => /In attesa delle squadre/i.test(document.body.innerText)))) return;
+        await tv.waitForTimeout(500);
+      }
+      return;
+    }
+    case 'ARENA':
+      await tocca(phone, ['.arena-grid .vote-btn', '.vote-btn']);
+      return;
+    case 'CACCIA': {
+      // Il bonus apre le regole, poi la mappa: la foto vera è la mappa con il
+      // personaggio dentro, e la partita si avvia dal pannello della regia.
+      const avvia = admin.locator('.caccia-panel').getByRole('button', { name: 'AVVIA' });
+      if (await avvia.isVisible().catch(() => false)) {
+        await avvia.click().catch(() => undefined);
+      }
+      await tv.locator('.caccia-tv').waitFor({ state: 'visible', timeout: 90_000 }).catch(() => undefined);
+      await phone.waitForTimeout(1_500);
+      return;
+    }
+    case 'SPEED_RUSH': {
+      // La corsa parte al primo tap e va avanti a domande: si tocca finché la
+      // pista non ha le squadre dentro.
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        await tocca(phone, [
+          '.speed-tap-btn',
+          '.speed-options .emoji-btn',
+          '.speed-options button',
+          '.speed-intruder button',
+        ]);
+        const attesa = await tv.evaluate(() => /IN ATTESA DELLE SQUADRE/i.test(document.body.innerText));
+        if (!attesa) return;
+        await tv.waitForTimeout(500);
+      }
+      return;
+    }
+    case 'ULTIMA_SPIAGGIA':
+      await tocca(phone, ['.azzardo-stake']);
+      return;
+    case 'AZZARDO': {
+      // Le fiche si possono mettere solo a input pronto: si riprova finché il
+      // tavolo non ha almeno una fiche sopra.
+      for (let attempt = 0; attempt < 12; attempt += 1) {
+        await tocca(phone, ['.azzardo-chip-stack']);
+        if (await phone.locator('.azzardo-chip-row.filled').count().catch(() => 0)) return;
+        await phone.waitForTimeout(800);
+      }
+      return;
+    }
+    case 'CAVALLO':
+      await tocca(phone, ['.cavallo-category']);
+      return;
+    case 'SETTE_E_MEZZO':
+      await tocca(phone, ['.casino-stand', '.casino-hit']);
+      return;
+    case 'CASINO':
+      await tocca(phone, ['.casino-cell']);
+      return;
+    case 'BIGLIE':
+      await tocca(phone, ['.biglie-card']);
+      return;
+    case 'KARAOKE':
+      await tocca(phone, ['.karaoke-buzz', '.karaoke-btn', 'app-karaoke-remote button']);
+      return;
+    case 'BOMBA':
+      // Le caselle si aprono solo al proprio turno: se tocca a noi, si apre.
+      await tocca(phone, ['.bomba-cell']);
+      return;
+    default:
+      return;
+  }
+}
+
 async function scatta(tv: Page, phone: Page, key: string, extra = ''): Promise<void> {
+  // Il round scade: se la TV è già passata al gioco dopo, la foto sarebbe
+  // giusta di forma e sbagliata di sostanza.
+  expect([key, `BONUS_${key}`], `la TV non è più su ${key}: foto non valida`).toContain(
+    await typeOf(tv),
+  );
   await senzaDebug(tv);
   await chiudiBanner(phone);
   await foto(tv, `${slug(key)}-tv${extra}.png`);
@@ -210,12 +387,14 @@ async function scatta(tv: Page, phone: Page, key: string, extra = ''): Promise<v
 
 for (const mode of scheduledModes()) {
   test(`${mode}: TV e telefono in gioco @manuale`, async ({ browser }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(600_000);
     const contexts: BrowserContext[] = [];
     try {
-      const { tv, admin, phones } = await tavolo(browser, contexts, 1);
-      await raggiungi(tv, admin, mode);
+      const { tv, admin, phones } = await tavolo(browser, contexts, 2);
+      await raggiungi(tv, admin, phones, mode);
       await attendiScena(tv, phones[0]);
+      await gioca(mode, tv, phones, admin);
+      await scenaPronta(tv, phones[0]);
       await scatta(tv, phones[0], mode);
     } finally {
       for (const context of contexts) await context.close().catch(() => undefined);
@@ -248,8 +427,9 @@ for (const bonus of BONUS_TYPES) {
 
       await tv.locator('.caccia-tv, .casino-manche, app-karaoke, app-sette-e-mezzo, app-cavallo').first()
         .waitFor({ state: 'visible', timeout: 60_000 });
-      await telefonoPronto(phones[0]);
       await attendiScena(tv, phones[0]);
+      await gioca(bonus, tv, phones, admin);
+      await scenaPronta(tv, phones[0]);
       await scatta(tv, phones[0], bonus);
     } finally {
       for (const context of contexts) await context.close().catch(() => undefined);
