@@ -371,30 +371,70 @@ stato reale, gruppo per gruppo.
 | Ruota della Fortuna | Il proverbio andava a capo su due righe con due caselle orfane | Proverbio più corto («TRA IL DIRE E IL FARE»), una riga sola |
 | Foto | 59 | Rigenerate tutte, guardate a campione (Musica, Caccia, Ruota, Quiz): commit `31a1bf8c` |
 
-### Fatto a metà: le foto vere del manuale (§1)
+### Foto vere del manuale (§1): stato al 05/12, sera
 
-`e2e/foto/manuale.spec.ts` esiste e funziona **sul flusso vero**: partita,
-regia accoppiata, un telefono iPhone 14 a 390×844, nessuna route `/demo`.
-Il driver giusto è il pulsante della regia (`▶️ PARTI` → `nextRound()`), non
-la dock della TV: la dock muove solo la TV e lascia i telefoni al round
-precedente. La scena si aspetta su `showQuestion()` del componente vero, dopo
-rullo, categoria e bolle.
+`e2e/foto/manuale.spec.ts` lavora **sul flusso vero**: partita, regia
+accoppiata, due telefoni iPhone 14 a 390×844 (due servono: Tennis con un solo
+tavolo resta su «in attesa delle squadre» e blocca tutta la scaletta), nessuna
+route `/demo`. Ogni gioco ha il suo driver (`gioca()`): tap per Speed Rush,
+livello per Ultima spiaggia, fiche per Azzardo, categoria+risposta per Cavallo,
+«STAI» per Sette e mezzo, casella per Casino, biglia per Biglie, risposta da
+entrambi i telefoni per Tennis, `AVVIA` dal pannello per Caccia.
 
-Ora ogni gioco ha il suo driver (`gioca()`): la corsa si avvia coi tap di Speed
-Rush, Ultima spiaggia sceglie il livello, Azzardo mette una fiche, Cavallo la
-categoria, Sette e mezzo «STAI», Casino la casella, Biglie la biglia, Tennis
-risponde da due telefoni (le sfide a due umani altrimenti bloccano la scaletta
-e la TV resta su «in attesa delle squadre»). Prima di fotografare si aspetta che
-**TV e telefono** escano insieme da pausa/attesa/rullo (`scenaPronta()`), e la
-foto si scatta solo se la TV è ancora su quel gioco: se il round è scaduto il
-test fallisce invece di salvare una foto sbagliata.
+**Barra di qualità** (decisa dall'utente): niente foto con «IN PAUSA»,
+«IN ATTESA», rullo o momento morto; niente schermate irrilevanti. Musica deve
+mostrare **il vinile in TV** e **il bottone da prenotare** sul telefono; Biglie
+la **gara sul percorso**, non la scelta; Azzardo la banda piena accanto alla
+foto.
 
-**Otto coppie buone, guardate una per una**: Quiz, Ruota della Fortuna, Speed
-Rush, Ultima spiaggia, Azzardo, Biglie, Timeline, Tennis Battle. Mancano Musica,
-Time Buzzer, Arena, Bomba e i cinque bonus: le prime perché il round scade
-mentre si aspetta la scena (la pausa del telefono arriva dopo l'apertura), gli
-ultimi perché il test finisce prima. Una coppia (Indovina chi) è stata scartata:
-la TV era giusta ma il telefono era su «IN PAUSA».
+#### Coppie presenti in `docs/screens/manuale/`
+
+| Voce | Foto | Stato |
+| --- | --- | --- |
+| Quiz | `quiz-tv`, `quiz-telefono` | **Buona**: domanda + A/B/C/D |
+| Ruota della Fortuna | `ruota-della-fortuna-*` | **Buona**: proverbio mascherato + «PRENOTA E RISPONDI» |
+| Ultima spiaggia | `ultima-spiaggia-*` | **Buona**: categoria in TV, domanda e 4 opzioni sul telefono |
+| Azzardo | `azzardo-*` | **Buona**: banda piena con domanda/livello, fiche sul tavolo |
+| Timeline | `timeline-*` | **Buona**: 4 carte da ordinare in entrambi |
+| Tennis Battle | `tennis-battle-*` | **Buona**: campo con palla in gioco + domanda |
+| Speed Rush | `speed-rush-*` | **Da rifare**: mostra la griglia a 0% con «AL VIA CON LA PRIMA RISPOSTA», è un momento morto |
+| Biglie | `biglie-*` | **Da rifare**: mostra la scelta con 1s residuo, non la gara (`racing-overlay`) |
+
+#### Coppie mancanti e perché
+
+| Voce | Cosa è successo | Cosa serve |
+| --- | --- | --- |
+| Musica | Prova generata e **scartata**: TV su «CATEGORIA ESTRATTA» (rullo) e telefono «IN PAUSA» | Aspettare la fine del rullo e la pausa; TV col vinile, telefono col bottone «PRENOTA E RISPONDI» |
+| Time Buzzer | Round **mai raggiunto**: `nextRound()` del componente e il pulsante «PARTI» non muovono la TV in modo affidabile; 60 tentativi (~10 min) senza cambio scena | Stabilizzare l'accoppiamento regia–TV e l'avanzamento round nel banco E2E |
+| Arena | Stesso blocco di raggiungimento; il test è arrivato al round ma è morto sul timeout | Come Time Buzzer |
+| Bomba | Round 36: irraggiungibile se ogni avanzamento costa secondi o non arriva | Salto round affidabile (o round di partenza configurabile) |
+| Karaoke | Mai eseguito fino in fondo (run interrotta) | Buzz dal telefono karaoke, poi scatto |
+| Sette e mezzo | Mai eseguito fino in fondo | «STAI» dal tavolo di turno, poi scatto |
+| Caccia al tesoro | Mai eseguito fino in fondo; richiede due telefoni in lobby (DONNA + ENTRA IN LOBBY) e `AVVIA` dal pannello regia | Driver già scritto, manca la corsa completa |
+| Cavallo | Mai eseguito fino in fondo | Categoria + risposta, poi scatto |
+| Casino · 7 manche | Mai eseguito fino in fondo | Casella della manche, poi scatto |
+
+Nessuna coppia nuova è stata committata dopo l'ultima corsa: le foto di Musica
+prodotte (22:26) sono state **cancellate** perché in pausa, e anche la vecchia
+coppia di Indovina chi era stata scartata per lo stesso motivo (telefono in
+pausa).
+
+#### Diagnosi già fatte (non rifarle)
+
+- La pausa del telefono arriva **dopo** che la TV ha estratto la categoria:
+  aspettare una volta sola produce foto in pausa. `scenaPronta()` ora pretende
+  TV fuori da rullo/attesa **e** telefono fuori da «IN PAUSA», con conferma di
+  600 ms; `scatta()` verifica che la TV sia ancora su quel gioco.
+- L'avanzamento dei round: il metodo vero è `nextRound()` sul pannello regia
+  (broadcast WS `ADMIN_START_ROUND`), non la dock della TV (muove solo la TV e
+  lascia i telefoni indietro). Nel banco E2E però `admin.ws.connected()` resta
+  falso a intermittenza (~30 s) e la TV non cambia scena: i round avanzano solo
+  da soli a timeout (~30–45 s), per questo i round alti sono impraticabili.
+- Aspettare `showQuestion()` non va bene per tutti i giochi: Musica, Ruota e
+  Indovina chi non lo alzano e si perdeva mezzo round. Ora si aspetta solo il
+  rullo, poi la scena vera.
+- `AL VIA CON LA PRIMA RISPOSTA` (Speed) e `.racing-overlay` (Biglie) sono i
+  segnali giusti per capire che la scena è partita.
 
 Sul frame: il test che isola la scena dà `N-10 MUSIC isolata frame=33ms/0`,
 cioè **zero frame oltre 50 ms con la corona nuova**. Il test in partita
@@ -407,18 +447,30 @@ regia non completa (`admin.ws.connected()` falso) e il test si ferma lì tre
 volte su tre. Stesso intoppo visto due volte nella corsa del manuale
 (`pairAdmin` in timeout): è la rete di test, non il gioco.
 
-### Non fatto: gruppi 2–7
+### Gruppi 2–7: stato preciso (nessuno iniziato)
 
-Restano da fare, nell'ordine del piano: generatore comune delle tabelle dai dati
-(`scoring-rules.ts`, `game-timings.ts`, `schedule.ts`), manuale della serata
-(HTML + PDF colori e B/N, una scheda per gioco), PDF del presentatore, README a
-~200 righe con `ARCHITETTURA.md`, allineamento degli altri documenti e pulizia
-delle immagini, demo sui fotogrammi veri (`demo-annotazioni.json`, sequenze
-tv+telefono), estensione di `check:docs`/`check:manuali`.
+| Gruppo | Stato | Cosa manca, in concreto |
+| --- | --- | --- |
+| 2. Generatore tabelle | Non iniziato | Script unico che legga `scoring-rules.ts`, `game-timings.ts`, `schedule.ts` e produca le tabelle di punteggi/tempi per manuale e README |
+| 3. Manuale serata | Solo l'esistente | `docs/manuale-serata.html` e `-bn.html`: 8 + 8 pagine, **zero immagini** (nessun tag `img`), struttura raggruppata per tema. I PDF `docs/manuale-serata.pdf` e `-bn.pdf` sono rigenerabili dall'HTML col Chromium (fatto in `53da57bf`). Manca la riscrittura: una scheda a pagina per ogni gioco/bonus, con le due foto vere e i numeri dal generatore |
+| 4. PDF presentatore | Non iniziato | `docs/PRESENTATORE.md` (198 righe) è una guida di regia; `docs/presentatore.pdf` non esiste. Servono copione minuto per minuto, schede, trasversali, frasi pronte, tabella dei 40 round, versione B/N |
+| 5. README + ARCHITETTURA | Non iniziato | `README.md` è 391 righe e la galleria usa ancora `docs/screens/demo/*` (59 immagini demo) e `docs/screenshots/*`; `docs/ARCHITETTURA.md` non esiste |
+| 6. Allineamento e pulizia | Non iniziato | Documenti con numeri vecchi da allineare, una sola cartella `docs/screens/manuale`, rimozione delle immagini non citate |
+| 6-bis. Demo su fotogrammi veri | Non iniziato | `demo-annotazioni.json`, sequenze TV+telefono con frecce/cerchi, sottotitolo ≥ 40 px, comando `npm run foto:manuale` (non esiste ancora) |
+| 7. Controlli | Base esistente | `check:docs` verde (35 documenti) e `check:manuali` verde (2 manuali, 8+8 pagine, numeri allineati, parità IT/B-N). Da estendere: una scheda e due foto per voce, niente termini vecchi («Blackjack», «Casino 5 manche», «.5»), PDF non più vecchio del sorgente |
 
-Nessuno di questi gruppi è iniziato: sarebbero nati su foto che ancora non
-esistono (le schede e le gallerie si costruiscono sopra §1), e senza le foto
-sarebbero documenti da rifare una seconda volta.
+Nessun gruppo è iniziato perché schede, gallerie e README si costruiscono sopra
+le foto di §1: senza le dieci coppie mancanti sarebbero documenti da rifare.
+
+### Prossimo passo, in ordine
+
+1. Stabilizzare il banco E2E: pairing regia–TV con retry e avanzamento round
+   che non dipenda dal timeout (per Bomba serve un salto al round 36).
+2. Rigenerare **solo** le voci mancanti e le due da rifare (Speed, Biglie) e
+   guardarle una per una prima di committare.
+3. Da lì i gruppi 2→7 nell'ordine della tabella, un commit per gruppo.
+
+---
 
 Un residuo noto, preesistente e non committato: `apps/backend/mvnw` ha perso il
 bit eseguibile (`100755 → 100644`) nel working tree. Non l'ho toccato.
