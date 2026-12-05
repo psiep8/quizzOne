@@ -323,18 +323,22 @@ async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promi
     case 'SPEED_RUSH': {
       // La corsa parte al primo tap: si risponde una volta e si lascia correre
       // qualche secondo, così la foto mostra la pista con le squadre avanti.
-      await tocca(phone, [
-        '.speed-tap-btn',
-        '.speed-options .emoji-btn',
-        '.speed-options button',
-        '.speed-intruder button',
-      ]);
-      await tv.waitForFunction(
-        () => !/IN ATTESA DELLE SQUADRE/i.test(document.body.innerText),
-        null,
-        { timeout: 20_000 },
-      ).catch(() => undefined);
-      await tv.waitForTimeout(2_500);
+      const scadenza = Date.now() + 25_000;
+      while (Date.now() < scadenza) {
+        await tocca(phone, [
+          '.speed-tap-btn',
+          '.speed-options .emoji-btn',
+          '.speed-options button',
+          '.speed-intruder button',
+        ]);
+        const avanzata = await tv.evaluate(() => {
+          const testo = document.body.innerText;
+          return !/IN ATTESA DELLE SQUADRE/i.test(testo) && !/AL VIA CON LA PRIMA RISPOSTA/i.test(testo);
+        });
+        if (avanzata) break;
+        await tv.waitForTimeout(600);
+      }
+      await tv.waitForTimeout(1_500);
       return;
     }
     case 'ULTIMA_SPIAGGIA':
@@ -361,11 +365,13 @@ async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promi
       return;
     case 'BIGLIE': {
       // La scelta della biglia è solo l'antipasto: la foto del manuale deve
-      // mostrare la gara, con le biglie sul percorso.
-      await tocca(phone, ['.biglie-card']);
-      for (let attempt = 0; attempt < 40; attempt += 1) {
+      // mostrare la gara. Si sceglie a turno su entrambi i telefoni finché la
+      // pista non va in onda.
+      const scadenza = Date.now() + 60_000;
+      while (Date.now() < scadenza) {
         if (await tv.locator('.racing-overlay').count()) return;
-        await tv.waitForTimeout(500);
+        for (const each of phones) await tocca(each, ['.biglie-card']);
+        await tv.waitForTimeout(600);
       }
       return;
     }
