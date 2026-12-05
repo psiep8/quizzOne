@@ -1,9 +1,10 @@
 # Registro V10 — 5 dicembre 2026
 
-> Versione di gioco **4.0.0**, tag annotato `v4.0.0`, nessun push. Questo
-> registro copre il giro aperto dal `RIEPILOGO-V-FINALE-2026-12-04.md` (in
-> questa cartella): prima tutti i fix, poi la demo in tre battute, poi
-> l'allineamento dei documenti e la passata finale.
+> Versione di gioco **4.0.0**, tag annotato `v4.0.0` e pushato su `main` il
+> 5 dicembre 2026: D-6 è chiuso. Questo registro copre il giro aperto dal
+> `RIEPILOGO-V-FINALE-2026-12-04.md` (in questa cartella): prima tutti i fix,
+> poi la demo in tre battute, poi l'allineamento dei documenti, la passata
+> finale e ciò che è stato fatto dopo il tag.
 
 ## Come leggerlo
 
@@ -75,6 +76,9 @@ sta nella riga stessa, non in una nota a parte.
 | `npm run e2e:full` (19 shard) | **1 flake su 19 shard**: `timeline-b5-n23` (8 squadre) non ha visto `.pairing-code` entro 30 s per tre tentativi, con la TV riconnessa e la partita a round 0. Tutto il resto verde. |
 | `npx playwright test e2e/timeline-b5-n23.spec.ts --workers=1` | **5 passed (9,0 min)** in isolamento. |
 | `npx playwright test e2e/classifica-film.spec.ts e2e/sette-mezzo-refresh.spec.ts e2e/timeline-b5-n23.spec.ts --grep "coriandoli di carta, 4 squadre a 720p\|N-06\|8 squadre"` | **5 passed (2,6 min)** con la stessa sequenza dello shard 19: classifica, Sette e Mezzo, Timeline 8 squadre. La partita lasciata a metà bonus non impedisce più alla TV di aprire il codice. |
+| `npm run e2e:full` (5/12, dopo il fix) | **86 test, 0 rossi, EXIT 0**: 16 fasi tranquille + 3 shard + `@frame`, nessun `[E2E] falliti`. Timeline 8/10/20 squadre, N-06 e N-15 a 8 e 20 squadre verdi. |
+| `npm run check:e2e-verdetto` | 11 verdi (verdetto + scelta del jar). |
+| `E2E_SKIP_BUILD=1 node -e "…ensureBuild()"` | sceglie `quizzone-be-4.0.0.jar`, non il 3.9.1 rimasto in `target/`. |
 
 ### Il flake di `.pairing-code` (5 dicembre 2026)
 
@@ -90,6 +94,15 @@ Fix: `bootstrapTvToken()` in `e2e/tv-bootstrap.ts` chiede la sessione TV con
 `POST /games/{id}/session` — come faceva già `tv-telefoni` — e tutti gli spec
 la usano al posto della pagina su `game 1`. Il bootstrap non dipende più dallo
 stato della partita attiva; le prove Timeline 8/10/20 restano invariate.
+
+## Dopo il push — 5 dicembre 2026
+
+| Cosa | Commit | Prova |
+| --- | --- | --- |
+| Push di `main` e del tag `v4.0.0` senza force: D-6 chiuso. | `b4d24e03`, `78c4eb9c` | `git rev-parse HEAD origin/main` uguali; `v4.0.0` sul remote |
+| Il bootstrap TV prende il token dalla sessione: il flake `.pairing-code` non dipende più dalla partita attiva. | `78c4eb9c` | `e2e:full` 86/0; Timeline 8/10/20 verdi |
+| La suite lancia il jar della versione, non il più grosso: `scegliJar` legge `VERSION` e ripiega sul più recente dicendolo nel log. | `42fab8bf` | `check:e2e-verdetto` 11 verdi; jar scelto = 4.0.0 |
+| Node e npm dichiarati sono quelli provati: 26.11.1 / 11.8.0 in `.nvmrc`, `engines`, `packageManager`, Dockerfile e README. | `f47fcc1f` | `check:versione` (11 file), `npm test` |
 
 ## Demo — tabella voce per voce (05/12/2026)
 
@@ -153,8 +166,8 @@ la forma è questa, e la deviazione è scritta invece che nascosta.
    Musica Pubblicità, Colonne sonore): le foto di questo giro sono le demo, non
    partite vere. Rifarle richiede una serata di prova con Playwright e i dati
    giusti; le vecchie restano in `docs/AUDIT-GRAFICO/screens/`.
-4. **npm/Node**: `engines` chiede Node ≥ 26.13.1 e npm ≥ 11.20.0, questa macchina
-   ha 26.11.1 e 11.8.0. npm non lo impone e nulla è rosso, ma il numero va
-   riallineato o alla macchina o alla richiesta.
-5. **Push**: nessuno, per scelta (D-6). Il tag `v4.0.0` è annotato in locale.
+
+Chiusi dopo il tag, il 5 dicembre 2026: il **push** (D-6: `main` e `v4.0.0` sul
+remote), il **flake `.pairing-code`** (`78c4eb9c`), la **scelta del jar**
+(`42fab8bf`) e il **riallineamento Node/npm** a 26.11.1 / 11.8.0 (`f47fcc1f`).
 

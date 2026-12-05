@@ -25,6 +25,13 @@ vivi; gli status e la roadmap delle serate precedenti sono in `docs/archive/`;
 - **LTS verificata, non inseguita.** Spring Boot 4.2.0 (GA 19 novembre 2026),
 Java 25 LTS, Angular 22.3, Node 26 LTS: la macchina era già all'ultima linea,
 quindi niente salti di versione a ridosso del tag.
+- **Dopo il tag.** `main` e `v4.0.0` sono sul remote; il giro pieno è **86
+test, 0 rossi**. Il bootstrap E2E della TV chiede il token a
+`POST /games/{id}/session` invece di aprire una pagina su `game 1`: era questa
+la causa del `.pairing-code` che sotto carico non arrivava entro 30 s. La suite
+lancia il jar di `VERSION` e non il più grosso rimasto in `target/`, e Node/npm
+dichiarati sono `26.11.1` / `11.8.0`, quelli della macchina che ha prodotto il
+verde.
 
 ## 4 dicembre 2026 — budget frame della Caccia (D2)
 
