@@ -154,6 +154,17 @@ const KNOB_RADIUS_PX = 44;
     /* C-6: niente footer fisso e nessun blocco HUD fuori dallo schermo: il
        campo di gioco prende tutto lo spazio della cornice. */
     .telefono { width: min(100vw, 760px, calc(100vh * 2.142857)); }
+    /* Al primo tocco del joystick il telefono chiede lo schermo pieno: il
+       browser applica lì position fixed e inset 0 (stile UA, non un nostro
+       foglio) e la cornice restava in cima con il resto del telefono vuoto.
+       In fullscreen la cornice si centra nella sua fascia. */
+    .telefono:fullscreen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-0);
+    }
+    .telefono:fullscreen .cornice { width: min(100%, calc(100dvh * 2.142857)); }
     .cornice { padding: 6px; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
     .hud { position: absolute; inset: 0 0 auto 0; display: flex; align-items: stretch; gap: 3px; padding: 3px 4px; background: color-mix(in srgb, var(--paper) 78%, transparent); border-bottom: 2px solid var(--coal); pointer-events: none; }
     .dato { min-width: 0; display: flex; align-items: baseline; gap: 4px; padding: 1px 5px; background: color-mix(in srgb, var(--paper-hi) 86%, transparent); border: 2px solid var(--coal); }

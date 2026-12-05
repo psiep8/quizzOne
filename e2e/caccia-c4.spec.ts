@@ -242,6 +242,27 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
       await tvPhase(tv, 'PLAY');
       await walkWithJoystick(phones[0]);
 
+      // C-8: il primo tocco del joystick chiede lo schermo pieno. Il browser
+      // mette sul telefono `position: fixed; inset: 0`: la cornice deve
+      // restare al centro della fascia, non in cima con centinaia di pixel
+      // vuoti sotto (visto il 5 dicembre 2026 a 390×844).
+      const pieno = await phones[0].evaluate(() => {
+        const telefono = document.querySelector('.telefono') as HTMLElement;
+        const cornice = document.querySelector('.cornice') as HTMLElement;
+        const fascia = telefono.getBoundingClientRect();
+        const riquadro = cornice.getBoundingClientRect();
+        return {
+          schermoPieno: document.fullscreenElement === telefono,
+          sopra: Math.round(riquadro.top - fascia.top),
+          sotto: Math.round(fascia.bottom - riquadro.bottom),
+        };
+      });
+      expect(pieno.schermoPieno, 'il tocco del joystick non apre lo schermo pieno').toBe(true);
+      expect(
+        Math.abs(pieno.sopra - pieno.sotto),
+        `la cornice non è centrata: ${pieno.sopra} px sopra, ${pieno.sotto} sotto`,
+      ).toBeLessThanOrEqual(8);
+
       // 4. La TV chiude il tesoro, salva la classifica e la mostra; i punti
       //    non sono nel payload telefono.
       const adminToken = await admin.evaluate(
