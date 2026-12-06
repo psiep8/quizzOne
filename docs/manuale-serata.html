@@ -202,14 +202,6 @@
     .page:last-child .closing p{font-size:7.7pt;line-height:1.22}
   }
 
-
-    .gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:2.2mm;margin-top:2.5mm}
-    .gallery.phones{grid-template-columns:repeat(6,1fr);gap:2mm}
-    .shot{margin:0;border:2px solid var(--coal);box-shadow:4px 4px 0 var(--coal);background:var(--paper-hi)}
-    .shot img{display:block;width:100%;height:auto}
-    .shot figcaption{font:700 5.4pt/1.18 var(--mono);letter-spacing:.02em;text-transform:uppercase;padding:.8mm 1mm;border-top:2px solid var(--coal)}
-    .gallery.phones .shot figcaption{font-size:5.8pt;padding:.9mm 1mm}
-
 /* GALLERIA:STILE:INIZIO */
 
     .gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:2.2mm;margin-top:2.5mm}
@@ -244,6 +236,18 @@
   /* In stampa la pagina è un filo più bassa del foglio (scala 94%): la striscia
      che resta in fondo deve essere carta, non il bianco del foglio. */
   @media print{body{background:var(--paper)}}
+/* GALLERIA:STILE:INIZIO */
+
+    .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:3mm}
+    /* Tre colonne da 50 mm: a 390 px lo schermo del telefono si legge (7 colonne
+       lo riducevano a 22 mm, dove il testo dentro le schermate spariva). */
+    .gallery.phones{grid-template-columns:repeat(3,50mm);justify-content:center;gap:3.5mm}
+    .shot{margin:0;border:2px solid var(--coal);box-shadow:4px 4px 0 var(--coal);background:var(--paper-hi)}
+    .shot img{display:block;width:100%;height:auto}
+    .shot figcaption{font:700 6.2pt/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:1mm 1.3mm;border-top:2px solid var(--coal)}
+    .gallery.phones .shot figcaption{font-size:6pt;padding:.8mm 1mm}
+
+    /* GALLERIA:STILE:FINE */
 </style>
 </head>
 <body>
@@ -808,10 +812,12 @@
 
 
 
+
+
 <!-- GALLERIA:INIZIO -->
 <section class="page tight">
   <div class="topline"><span class="tag">quizzOne / schede</span><span class="folio">09</span></div>
-  <div class="kicker">diciassette giochi e bonus · TV</div>
+  <div class="kicker">diciotto giochi e bonus · TV</div>
   <h2>LE SCHEDE<br>SUL VIDEO</h2>
   <div class="gallery"><figure class="shot"><img src="screens/manuale/quiz-tv.png" alt="Quiz"><figcaption>Quiz</figcaption></figure><figure class="shot"><img src="screens/manuale/musica-tv.png" alt="Indovina la canzone"><figcaption>Indovina la canzone</figcaption></figure><figure class="shot"><img src="screens/manuale/indovina-chi-tv.png" alt="Indovina chi"><figcaption>Indovina chi</figcaption></figure><figure class="shot"><img src="screens/manuale/ruota-della-fortuna-tv.png" alt="Ruota della fortuna"><figcaption>Ruota della fortuna</figcaption></figure><figure class="shot"><img src="screens/manuale/timeline-tv.png" alt="Timeline"><figcaption>Timeline</figcaption></figure><figure class="shot"><img src="screens/manuale/time-buzzer-tv.png" alt="Time Buzzer"><figcaption>Time Buzzer</figcaption></figure><figure class="shot"><img src="screens/manuale/bomba-tv.png" alt="Bomba"><figcaption>Bomba</figcaption></figure><figure class="shot"><img src="screens/manuale/tennis-battle-tv.png" alt="Tennis Battle"><figcaption>Tennis Battle</figcaption></figure><figure class="shot"><img src="screens/manuale/ultima-spiaggia-tv.png" alt="Ultima spiaggia"><figcaption>Ultima spiaggia</figcaption></figure><figure class="shot"><img src="screens/manuale/azzardo-tv.png" alt="Azzardo"><figcaption>Azzardo</figcaption></figure><figure class="shot"><img src="screens/manuale/arena-tv.png" alt="Arena Battle Royale"><figcaption>Arena Battle Royale</figcaption></figure><figure class="shot"><img src="screens/manuale/speed-rush-tv.png" alt="Speed Rush"><figcaption>Speed Rush</figcaption></figure><figure class="shot"><img src="screens/manuale/biglie-tv.png" alt="Biglie"><figcaption>Biglie</figcaption></figure><figure class="shot"><img src="screens/manuale/karaoke-tv.png" alt="Bonus · Karaoke"><figcaption>Bonus · Karaoke</figcaption></figure><figure class="shot"><img src="screens/manuale/sette-e-mezzo-tv.png" alt="Bonus · Sette e Mezzo"><figcaption>Bonus · Sette e Mezzo</figcaption></figure><figure class="shot"><img src="screens/manuale/caccia-tv.png" alt="Bonus · Caccia al tesoro"><figcaption>Bonus · Caccia al tesoro</figcaption></figure><figure class="shot"><img src="screens/manuale/cavallo-tv.png" alt="Bonus · Cavallo di battaglia"><figcaption>Bonus · Cavallo di battaglia</figcaption></figure><figure class="shot"><img src="screens/manuale/casino-tv.png" alt="Bonus · Casino 7 manche"><figcaption>Bonus · Casino 7 manche</figcaption></figure></div>
 </section>
@@ -820,9 +826,27 @@
 <!-- GALLERIA:INIZIO -->
 <section class="page tight">
   <div class="topline"><span class="tag">quizzOne / schede</span><span class="folio">10</span></div>
-  <div class="kicker">le stesse voci · 390 px</div>
+  <div class="kicker">le stesse voci · 390 px · tavola 1/3</div>
   <h2>LE SCHEDE<br>SUL TELEFONO</h2>
-  <div class="gallery phones"><figure class="shot"><img src="screens/manuale/quiz-telefono.png" alt="Quiz"><figcaption>Quiz</figcaption></figure><figure class="shot"><img src="screens/manuale/musica-telefono.png" alt="Indovina la canzone"><figcaption>Indovina la canzone</figcaption></figure><figure class="shot"><img src="screens/manuale/indovina-chi-telefono.png" alt="Indovina chi"><figcaption>Indovina chi</figcaption></figure><figure class="shot"><img src="screens/manuale/ruota-della-fortuna-telefono.png" alt="Ruota della fortuna"><figcaption>Ruota della fortuna</figcaption></figure><figure class="shot"><img src="screens/manuale/timeline-telefono.png" alt="Timeline"><figcaption>Timeline</figcaption></figure><figure class="shot"><img src="screens/manuale/time-buzzer-telefono.png" alt="Time Buzzer"><figcaption>Time Buzzer</figcaption></figure><figure class="shot"><img src="screens/manuale/bomba-telefono.png" alt="Bomba"><figcaption>Bomba</figcaption></figure><figure class="shot"><img src="screens/manuale/tennis-battle-telefono.png" alt="Tennis Battle"><figcaption>Tennis Battle</figcaption></figure><figure class="shot"><img src="screens/manuale/ultima-spiaggia-telefono.png" alt="Ultima spiaggia"><figcaption>Ultima spiaggia</figcaption></figure><figure class="shot"><img src="screens/manuale/azzardo-telefono.png" alt="Azzardo"><figcaption>Azzardo</figcaption></figure><figure class="shot"><img src="screens/manuale/arena-telefono.png" alt="Arena Battle Royale"><figcaption>Arena Battle Royale</figcaption></figure><figure class="shot"><img src="screens/manuale/speed-rush-telefono.png" alt="Speed Rush"><figcaption>Speed Rush</figcaption></figure><figure class="shot"><img src="screens/manuale/biglie-telefono.png" alt="Biglie"><figcaption>Biglie</figcaption></figure><figure class="shot"><img src="screens/manuale/karaoke-telefono.png" alt="Bonus · Karaoke"><figcaption>Bonus · Karaoke</figcaption></figure><figure class="shot"><img src="screens/manuale/sette-e-mezzo-telefono.png" alt="Bonus · Sette e Mezzo"><figcaption>Bonus · Sette e Mezzo</figcaption></figure><figure class="shot"><img src="screens/manuale/caccia-telefono.png" alt="Bonus · Caccia al tesoro"><figcaption>Bonus · Caccia al tesoro</figcaption></figure><figure class="shot"><img src="screens/manuale/cavallo-telefono.png" alt="Bonus · Cavallo di battaglia"><figcaption>Bonus · Cavallo di battaglia</figcaption></figure><figure class="shot"><img src="screens/manuale/casino-telefono.png" alt="Bonus · Casino 7 manche"><figcaption>Bonus · Casino 7 manche</figcaption></figure></div>
+  <div class="gallery phones"><figure class="shot"><img src="screens/manuale/quiz-telefono.png" alt="Quiz"><figcaption>Quiz</figcaption></figure><figure class="shot"><img src="screens/manuale/musica-telefono.png" alt="Indovina la canzone"><figcaption>Indovina la canzone</figcaption></figure><figure class="shot"><img src="screens/manuale/indovina-chi-telefono.png" alt="Indovina chi"><figcaption>Indovina chi</figcaption></figure><figure class="shot"><img src="screens/manuale/ruota-della-fortuna-telefono.png" alt="Ruota della fortuna"><figcaption>Ruota della fortuna</figcaption></figure><figure class="shot"><img src="screens/manuale/timeline-telefono.png" alt="Timeline"><figcaption>Timeline</figcaption></figure><figure class="shot"><img src="screens/manuale/time-buzzer-telefono.png" alt="Time Buzzer"><figcaption>Time Buzzer</figcaption></figure></div>
+</section>
+<!-- GALLERIA:FINE -->
+
+<!-- GALLERIA:INIZIO -->
+<section class="page tight">
+  <div class="topline"><span class="tag">quizzOne / schede</span><span class="folio">11</span></div>
+  <div class="kicker">le stesse voci · 390 px · tavola 2/3</div>
+  <h2>LE SCHEDE<br>SUL TELEFONO<br>(SEGUE)</h2>
+  <div class="gallery phones"><figure class="shot"><img src="screens/manuale/bomba-telefono.png" alt="Bomba"><figcaption>Bomba</figcaption></figure><figure class="shot"><img src="screens/manuale/tennis-battle-telefono.png" alt="Tennis Battle"><figcaption>Tennis Battle</figcaption></figure><figure class="shot"><img src="screens/manuale/ultima-spiaggia-telefono.png" alt="Ultima spiaggia"><figcaption>Ultima spiaggia</figcaption></figure><figure class="shot"><img src="screens/manuale/azzardo-telefono.png" alt="Azzardo"><figcaption>Azzardo</figcaption></figure><figure class="shot"><img src="screens/manuale/arena-telefono.png" alt="Arena Battle Royale"><figcaption>Arena Battle Royale</figcaption></figure><figure class="shot"><img src="screens/manuale/speed-rush-telefono.png" alt="Speed Rush"><figcaption>Speed Rush</figcaption></figure></div>
+</section>
+<!-- GALLERIA:FINE -->
+
+<!-- GALLERIA:INIZIO -->
+<section class="page tight">
+  <div class="topline"><span class="tag">quizzOne / schede</span><span class="folio">12</span></div>
+  <div class="kicker">le stesse voci · 390 px · tavola 3/3</div>
+  <h2>LE SCHEDE<br>SUL TELEFONO<br>(SEGUE)</h2>
+  <div class="gallery phones"><figure class="shot"><img src="screens/manuale/biglie-telefono.png" alt="Biglie"><figcaption>Biglie</figcaption></figure><figure class="shot"><img src="screens/manuale/karaoke-telefono.png" alt="Bonus · Karaoke"><figcaption>Bonus · Karaoke</figcaption></figure><figure class="shot"><img src="screens/manuale/sette-e-mezzo-telefono.png" alt="Bonus · Sette e Mezzo"><figcaption>Bonus · Sette e Mezzo</figcaption></figure><figure class="shot"><img src="screens/manuale/caccia-telefono.png" alt="Bonus · Caccia al tesoro"><figcaption>Bonus · Caccia al tesoro</figcaption></figure><figure class="shot"><img src="screens/manuale/cavallo-telefono.png" alt="Bonus · Cavallo di battaglia"><figcaption>Bonus · Cavallo di battaglia</figcaption></figure><figure class="shot"><img src="screens/manuale/casino-telefono.png" alt="Bonus · Casino 7 manche"><figcaption>Bonus · Casino 7 manche</figcaption></figure></div>
 </section>
 <!-- GALLERIA:FINE -->
 </body>

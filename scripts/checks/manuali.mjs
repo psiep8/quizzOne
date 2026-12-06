@@ -157,9 +157,11 @@ export function scanManuals(root = ROOT) {
   }));
 
   for (const { path, html } of documents) {
-    // Otto pagine di regole più le due schede fotografiche (TV e telefono).
-    if (pageCount(html) !== 10) {
-      issue(problems, path, 'pagine', `attese 10 pagine, trovate ${pageCount(html)}`);
+    // Otto pagine di regole più le quattro tavole fotografiche: la TV e i
+    // telefoni in tre tavole da sei, altrimenti a sette colonne il testo
+    // dentro le schermate era illeggibile.
+    if (pageCount(html) !== 12) {
+      issue(problems, path, 'pagine', `attese 12 pagine, trovate ${pageCount(html)}`);
     }
 
     const all = flatText(html);

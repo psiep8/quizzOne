@@ -513,12 +513,12 @@ guardia, ultima azione, ingresso/attivo/rullo/round nel messaggio d'errore.
 | Gruppo | Stato | Cosa manca, in concreto |
 | --- | --- | --- |
 | 2. Generatore tabelle | Non iniziato | Script unico che legga `scoring-rules.ts`, `game-timings.ts`, `schedule.ts` e produca le tabelle di punteggi/tempi per manuale e README. Oggi i numeri restano scritti a mano e li controlla `check:manuali` |
-| 3. Manuale serata | **Fatto** (10 + 10 pagine) | `npm run docs:galleria` riscrive le due pagine di schede (TV e telefono, 18 coppie da `docs/screens/manuale/`, foto in b/n nel manuale B/N); `npm run docs:pdf` rifà i PDF col Chromium. Resta aperto solo il «una scheda a pagina»: adesso le foto stanno in due tavole, non accanto al testo della regola |
-| 4. PDF presentatore | **Fatto** | `npm run docs:pdf` converte `docs/PRESENTATORE.md` in `docs/presentatore.html` (impaginazione carta/inchiostro) e poi in `docs/presentatore.pdf`, 6 pagine. Manca la versione B/N del copione |
+| 3. Manuale serata | **Fatto** (12 + 12 pagine) | `npm run docs:galleria` riscrive le quattro tavole di schede (la TV e i telefoni in tre tavole da sei, 18 coppie da `docs/screens/manuale/`, foto in b/n nel manuale B/N); `npm run docs:pdf` rifà i PDF col Chromium. Resta aperto solo il «una scheda accanto alla regola»: le foto stanno in tavole separate |
+| 4. PDF presentatore | **Fatto** | `npm run docs:pdf` converte `docs/PRESENTATORE.md` in `docs/presentatore.html` e `docs/presentatore-bn.html` (impaginazione carta/inchiostro) e poi nei due PDF, 5 pagine ciascuno; la versione B/N esce senza i glifi emoji |
 | 5. README + ARCHITETTURA | Parziale | La galleria del README ora usa le 18 coppie vere (`docs/screens/manuale/`), non più le demo, e le due sezioni «Galleria TV» sono diventate TV + telefono. Resta da fare `docs/ARCHITETTURA.md` e la potatura delle vecchie cartelle demo |
 | 6. Allineamento e pulizia | Non iniziato | Documenti con numeri vecchi da allineare; restano `docs/screens/demo/`, `docs/screens/partita/`, `docs/screenshots/` accanto a `docs/screens/manuale/`; immagini non citate ancora da togliere |
 | 6-bis. Demo su fotogrammi veri | Non iniziato | `demo-annotazioni.json`, sequenze TV+telefono con frecce/cerchi, sottotitolo ≥ 40 px, comando `npm run foto:manuale` |
-| 7. Controlli | Base estesa | `check:docs` verde; `check:manuali` verde con **10 + 10 pagine** (era 8, le due tavole foto sono pagine nuove) e parità IT/B-N. `npm run docs:pdf:check` dice se un PDF è più vecchio del sorgente (non è ancora dentro `npm test`). Da aggiungere: una scheda e due foto per voce, niente termini vecchi |
+| 7. Controlli | Base estesa | `check:docs` verde; `check:manuali` verde con **12 + 12 pagine** (era 8, le quattro tavole foto sono pagine nuove) e parità IT/B-N. `docs:pdf:check` è dentro `npm test`: elenca i PDF vecchi, esce 1 e non li riscrive. Da aggiungere: una scheda e due foto per voce, niente termini vecchi |
 
 ### Giro 6 dicembre — PDF, copione e manuale
 
@@ -533,25 +533,23 @@ Tutto già su `origin/main`: nessun tag nuovo, nessun `push --force`.
 | In stampa niente banda grigia in B/N e niente striscia bianca a colori: il fondo del foglio prende il colore della carta (la pagina è 277 mm su 278 utili, con la scala al 94% ne avanzavano 17) | `4d25eb3b` | pixel in fondo al foglio nei due PDF |
 | B/N tutto inchiostro: il token del rosso vale `#15150f`, quindi kicker, titolo di copertina, numeri del flusso e tag degli atti si stampano neri | `ea9e5b84` | colori estratti dal PDF: solo `#15150f`, `#5e594d`, `#111111` |
 | Pagina `05/08`: l'ARENA stava 28 pt sotto il piede di pagina (813 contro 755) e la colonna accanto era vuota. Ora le card si stringono e quella colonna porta il riquadro «DA SAPERE · 4 ERRORI CHE COSTANO» | `735351de` | PDF, pagina guardata a colori e in B/N |
-| Copione in B/N: `docs/presentatore-bn.html` e `docs/presentatore-bn.pdf` dallo stesso `PRESENTATORE.md`, con i token in inchiostro (`--tomato` → `#15150f`, carta bianca, grigi neutri). `docs:pdf:check` copre tutte e quattro le uscite | questo commit | PDF B/N 5 pagine, un solo colore di testo (`#15150f`); prova di freschezza: HTML toccato → esce 1 e nomina `presentatore-bn.pdf` |
+| Copione in B/N: `docs/presentatore-bn.html` e `docs/presentatore-bn.pdf` dallo stesso `PRESENTATORE.md`, con i token in inchiostro (`--tomato` → `#15150f`, carta bianca, grigi neutri). `docs:pdf:check` copre tutte e quattro le uscite | `a4dd85d5` | PDF B/N 5 pagine, un solo colore di testo (`#15150f`); prova di freschezza: HTML toccato → esce 1 e nomina `presentatore-bn.pdf` |
+| Niente emoji a colori nel copione B/N: `font-variant-emoji:text` non esiste in questo Chromium (prova su un PDF di controllo: le tre righe `auto`/`text`/`emoji` escono tutte a colori), quindi il convertitore toglie i glifi dal Markdown solo per la versione bianco e nero. I manuali non ne avevano | questo commit | PDF B/N: zero pixel colorati su cinque pagine (prima 17–387 per pagina), 1072 → 83 KB |
+| Tavola dei telefoni del manuale: da sette colonne (22 mm di schermo, testo illeggibile) a tre colonne da 50 mm, sei per tavola, tre tavole. Il manuale passa a `12 + 12` pagine | questo commit | PDF B/N rigenerato, tavola 1/3 guardata: nomi dei giochi e testo dentro gli schermi leggibili |
 
 ### Cosa resta aperto, in ordine
 
-1. **Tavole foto → schede**: le 18 coppie stanno in due pagine di galleria; il
-   piano prevedeva una scheda accanto a ogni voce di regola. È l'unico pezzo del
-   gruppo 3 non fatto. Nota di stampa: nella tavola dei telefoni (7 colonne) le
-   didascalie si leggono, il testo dentro gli schermi da 390 px no.
+1. **Tavole foto → schede**: le 18 coppie stanno in quattro tavole di galleria
+   (la TV e i telefoni in tre tavole da sei, tre colonne da 50 mm: ora anche il
+   testo dentro gli schermi si legge); il piano prevedeva una scheda accanto a
+   ogni voce di regola. È l'unico pezzo del gruppo 3 non fatto.
 2. **Generatore tabelle** (gruppo 2): punteggi e tempi nel manuale sono ancora
    scritti a mano, con `check:manuali` a fare da guardia.
 3. **`docs/ARCHITETTURA.md`** e potatura delle gallerie vecchie
    (`docs/screens/demo/`, `docs/screens/partita/`, `docs/screenshots/`).
-4. **Emoji nei documenti B/N**: testo e tabelle sono in inchiostro, ma i glifi emoji
-   (🔒 📡 ✅ ❌ 🎵) escono ancora a colori, come nei manuali B/N. Se serve il
-   risparmio pieno vanno tolti dai due HTML oppure stampati con un font emoji
-   monocromatico (da valutare: un `filter` sul corpo rasterizzerebbe la pagina).
-5. **Karaoke**: la banca testi si genera (`npm run karaoke:testi`) ma le clip
+4. **Karaoke**: la banca testi si genera (`npm run karaoke:testi`) ma le clip
    `.m4a` mancano in questo workspace, quindi la TV resta su «AVVIA LA CLIP».
-6. **Banco E2E**: il salto al round e la mano dei bonus funzionano; la Caccia si
+5. **Banco E2E**: il salto al round e la mano dei bonus funzionano; la Caccia si
    avvia dal server. Restano i due telefoni obbligatori per il Tennis e la RAM
    minima di 2 GB prima di ogni giro.
 

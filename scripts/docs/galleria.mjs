@@ -42,11 +42,13 @@ const STILE_INIZIO = '/* GALLERIA:STILE:INIZIO */';
 const STILE_FINE = '/* GALLERIA:STILE:FINE */';
 const STILE = `
     .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:3mm}
-    .gallery.phones{grid-template-columns:repeat(7,1fr);gap:2mm}
+    /* Tre colonne da 50 mm: a 390 px lo schermo del telefono si legge (7 colonne
+       lo riducevano a 22 mm, dove il testo dentro le schermate spariva). */
+    .gallery.phones{grid-template-columns:repeat(3,50mm);justify-content:center;gap:3.5mm}
     .shot{margin:0;border:2px solid var(--coal);box-shadow:4px 4px 0 var(--coal);background:var(--paper-hi)}
     .shot img{display:block;width:100%;height:auto}
     .shot figcaption{font:700 6.2pt/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:1mm 1.3mm;border-top:2px solid var(--coal)}
-    .gallery.phones .shot figcaption{font-size:4.8pt;padding:.7mm .9mm}
+    .gallery.phones .shot figcaption{font-size:6pt;padding:.8mm 1mm}
 `;
 
 /* GALLERIA:STILE */
@@ -77,10 +79,18 @@ function blocco(manuale, bn) {
     console.warn(`Coppie mancanti (${mancanti.length}): ${mancanti.join(', ')}`);
   }
   const tv = VOCI.map(([slug, label]) => scheda(slug, label, 'tv')).join('');
-  const telefoni = VOCI.map(([slug, label]) => scheda(slug, label, 'telefono')).join('');
+  // I telefoni stanno sei per tavola: tre tavole, schermo leggibile.
+  const gruppi = [VOCI.slice(0, 6), VOCI.slice(6, 12), VOCI.slice(12)];
+  const telefoni = gruppi.map((gruppo, indice) => pagina(
+    String(10 + indice).padStart(2, '0'),
+    indice === 0 ? 'LE SCHEDE<br>SUL TELEFONO' : 'LE SCHEDE<br>SUL TELEFONO<br>(SEGUE)',
+    `le stesse voci · 390 px · tavola ${indice + 1}/3`,
+    ' phones',
+    gruppo.map(([slug, label]) => scheda(slug, label, 'telefono')).join(''),
+  ));
   const pagine = [
-    pagina(String(9).padStart(2, '0'), 'LE SCHEDE<br>SUL VIDEO', 'diciassette giochi e bonus · TV', '', tv),
-    pagina(String(10).padStart(2, '0'), 'LE SCHEDE<br>SUL TELEFONO', 'le stesse voci · 390 px', ' phones', telefoni),
+    pagina(String(9).padStart(2, '0'), 'LE SCHEDE<br>SUL VIDEO', 'diciotto giochi e bonus · TV', '', tv),
+    ...telefoni,
   ].join('\n');
   return { testo: pagine, mancanti };
 }

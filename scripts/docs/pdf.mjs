@@ -239,13 +239,19 @@ const styleFor = (bn) => `
 
 function presentatoreHtml(bn = false) {
   const markdown = readFileSync(PRESENTATORE_MD, 'utf8');
+  // Nel B/N i glifi emoji stampano a colori e questo Chromium non conosce
+  // `font-variant-emoji` (provato: nessun effetto). Si tolgono i simboli
+  // decorativi — le parole restano, l'icona accanto era ridondante.
+  const testo = bn
+    ? markdown.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+ ?/gu, '')
+    : markdown;
   const titolo = bn
     ? 'quizzOne — Copione del presentatore (B/N)'
     : 'quizzOne — Copione del presentatore';
   return `<!doctype html>
 <html lang="it"><head><meta charset="utf-8">
 <title>${titolo}</title><style>${styleFor(bn)}</style></head>
-<body>${renderMarkdown(markdown)}</body></html>`;
+<body>${renderMarkdown(testo)}</body></html>`;
 }
 
 /* --------------------------------------------------------------------- pdf */
