@@ -207,6 +207,14 @@
   .game-card .scoreline b{text-decoration:underline}
   .cover-changes li::before{background:#111}
 
+  /* In stampa il foglio deve essere bianco fino in fondo: con la scala al 94%
+     la pagina è un filo più bassa del foglio e la striscia che resta in basso
+     prendeva il grigio della scrivania invece del bianco della carta. */
+  @media print{
+    body{background:#fff}
+    .page{box-shadow:none}
+  }
+
     .shot img{filter:grayscale(1) contrast(1.04)}
 
     .shot img{filter:grayscale(1) contrast(1.04)}
@@ -263,7 +271,7 @@
 <section class="page cover">
   <div class="cover-top">
     <span class="stamp">quizzOne / documento operativo</span>
-    <span class="stamp tomato">30.11.2026 · quizzOne 3.2.0</span>
+    <span class="stamp tomato">05.12.2026 · quizzOne 4.0.0</span>
   </div>
 
   <div class="kicker">Manuale per presentatore, regia e staff</div>

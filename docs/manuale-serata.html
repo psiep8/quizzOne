@@ -226,6 +226,10 @@
     .gallery.phones .shot figcaption{font-size:4.8pt;padding:.7mm .9mm}
 
     /* GALLERIA:STILE:FINE */
+
+  /* In stampa la pagina è un filo più bassa del foglio (scala 94%): la striscia
+     che resta in fondo deve essere carta, non il bianco del foglio. */
+  @media print{body{background:var(--paper)}}
 </style>
 </head>
 <body>
@@ -235,7 +239,7 @@
 <section class="page cover">
   <div class="cover-top">
     <span class="stamp">quizzOne / documento operativo</span>
-    <span class="stamp tomato">30.11.2026 · quizzOne 3.2.0</span>
+    <span class="stamp tomato">05.12.2026 · quizzOne 4.0.0</span>
   </div>
 
   <div class="kicker">Manuale per presentatore, regia e staff</div>
