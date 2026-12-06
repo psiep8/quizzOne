@@ -318,7 +318,8 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       }
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
       expect(await countCards('.bj-side.table', '.back'), 'prima carta coperta').toBe(1);
-      expect(await countCards('.bj-side.bank', '.back'), 'banco coperto').toBe(1);
+      // Il banco resta tutto coperto fino alla rivelazione: due dorsi, non uno.
+      expect(await countCards('.bj-side.bank', '.back'), 'banco coperto').toBe(2);
       expect(await cardImages('.bj-side.bank'), 'nessuna carta del banco scoperta').toHaveLength(0);
 
       // Il telefono del tavolo si ricarica a mano aperta: rientrando rilegge
