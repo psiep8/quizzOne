@@ -243,11 +243,11 @@ cambia e i telefoni sono quelli degli amici.
 - Senza HTTPS (rete locale in HTTP) i telefoni **non possono installare la scorciatoia PWA** e alcune funzioni del browser (per esempio il blocco dello spegnimento) non sono disponibili. Il gioco funziona lo stesso.
 - Per HTTPS: tunnel Cloudflare (`apps/frontend/start-tunnel.sh` o `.ps1`) o servizio con dominio (`deploy/README.md`). Il tunnel dipende da internet.
 - Sicurezza: non esporre `/admin` a internet senza il segreto di regia; non condividere il segreto con i giocatori.
-- **Speed Rush** è bloccato in serata reale: `startNewRound()` mostra un avviso e la scaletta si ferma quando raggiunge quel round, perché il punteggio non è ancora verificato dal server. È disponibile solo in simulazione (`?sim=1`).
-- **Sette e Mezzo** non è più un gioco di round: resta come bonus dopo l’atto 2.
+- **Speed Rush** è in scaletta tre volte (round 7, 18 e 31) e si gioca in serata reale: il punteggio lo calcola il server (`SpeedRushService`: +800 al primo, −400 all’ultimo). Non esiste più nessun blocco in `startNewRound()`.
+- **Sette e Mezzo** non è un gioco di round: è il bonus che si gioca dopo l’atto 2 (`BONUS_AFTER_ACT`).
 - I cinque bonus entrano in classifica alla chiusura; dopo l’atto 5 si vede la classifica finale aggiornata.
 - **Banca media locale**: musica, copertine e volti non sono nel repository (`.gitignore` esclude `static/media/` e `questions/media-it.json`). Per giocare offline vanno generati con `python scripts/generate-questions/generate_media.py --from-azzardo` o copiati prima della build; senza, il backend usa iTunes/TMDB/Wikipedia e, se manca la rete, audio e immagini possono restare vuoti.
-- Per una serata completa in locale servono le correzioni descritte nella roadmap del README; non forzare l'avanzamento oltre Speed Rush per aggirare il blocco.
+- Per una serata completa in locale servono le correzioni descritte nella roadmap del README; la scaletta dei quaranta round è quella di `shared/schedule.ts`.
 
 ## 9. Dove trovare il resto
 
@@ -264,6 +264,20 @@ compilazione a richiesta di `ng serve`. Il build E2E è in configurazione
 usano per pilotare la TV; il tentativo col build di produzione è stato fatto e
 non può eseguire gli spec che leggono i componenti. I comandi fermano prima
 gli eventuali processi rimasti sulle porte E2E e controllano disco e RAM.
+
+### `caccia:test` e `shapely` (6 dicembre 2026)
+
+I test Python della Caccia usano `shapely` e `Pillow`. Il Python 3.14 di WSL
+non ha `pip`, quindi si usa quello di Windows:
+
+```bash
+py -3.14 -m pip install --user shapely Pillow
+CACCIA_PYTHON=/mnt/c/Users/<utente>/AppData/Local/Python/pythoncore-3.14-64/python.exe npm run caccia:test
+```
+
+Senza `CACCIA_PYTHON`, da WSL il comando si ferma con
+`ModuleNotFoundError: No module named 'shapely'`: è l'ambiente, non il codice.
+Con il Python di Windows i test sono 8 e passano in meno di un secondo.
 
 ```bash
 npm run e2e:fix     # solo gli spec cambiati rispetto a origin/main

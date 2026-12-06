@@ -568,6 +568,34 @@ Tutto già su `origin/main`: nessun tag nuovo, nessun `push --force`.
 
 ---
 
-Un residuo noto, preesistente e non committato: `apps/backend/mvnw` ha perso il
-bit eseguibile (`100755 → 100644`) nel working tree. Non l'ho toccato.
+## Passata 6 dicembre 2026 — verso `v4.0.1`
+
+> Questa sezione è l'autorità sul giro in corso e sostituisce le voci «niente
+tag v4.0.1», «Gruppi 2–7: nessuno iniziato» e «mvnw senza bit eseguibile».
+> Base: `d9b664a7`; il tag `v4.0.0` resta su `b4d24e0` e non si sposta. Stato:
+> **fase 1 chiusa, fase 2 chiusa**, fasi 3–5 in corso.
+
+### Fase 1 — i rossi della passata finale
+
+| Voce | Causa vera | Prova |
+| --- | --- | --- |
+| **C-4b** | `CacciaService.playerState` non metteva `joined`: la TV ricaricata ripartiva con il telefono non entrato e la vista privata non veniva applicata. Ora `joined` viaggia nello stato e il telefono applica sempre la prima posizione autorevole, ripartendo da `lastSeq`. | `CacciaServiceTest` 16 verdi, `CacciaPlayComponent` 8 verdi, `e2e/caccia-c4.spec.ts --grep C-4b` **1 passed (36,3 s)**. Commit `d9b664a7`. |
+| **T-2 statico** | Non era il proxy: il server statico stava servendo un **build di produzione** (12:13) dove `window.ng` non esiste, e la regia non poteva dire `ws.connected()`. `e2e:full` costruisce in configurazione **development**; con quel bundle lo stesso test passa. | `npm run build --workspace quizzone-fe -- --configuration development` + `E2E_STATIC=1 E2E_SKIP_BUILD=1 npx playwright test e2e/musica-vinile.spec.ts` → **1 passed (1,2 min)**; il giro misura anche **242 frame a CPU 4×, 0 oltre 50 ms**. |
+| **N-10b** | La scena Musica a metà partita era a 6 frame oltre 50 ms. Ora il rullo e la scena stanno nel budget. | `npm run e2e:frame` → **3 passed (2,0 min)**: D2 Caccia 606 frame max 17 ms, N-10 isolata 0, **N-10b round 27: 581 ricalcoli, frame max 33 ms, 0 oltre 50 ms**. |
+| **`caccia:test`** | L'ambiente WSL non ha `shapely` e il suo Python 3.14 non ha `pip`. Non è un problema del codice: si esegue col Python di Windows. | Installati `shapely 2.2.0` e `Pillow 13.0.0` con `py -3.14 -m pip install --user shapely Pillow`; poi `CACCIA_PYTHON=/mnt/c/Users/peppa/AppData/Local/Python/pythoncore-3.14-64/python.exe npm run caccia:test` → **8 test OK**. Documentato in `SETUP-LOCALE.md`. |
+| **`mvnw`** | Non era vero: è `100755` in Git e `-rwxr-xr-x` su disco. | `git ls-files -s` e `ls -l`, nessuna modifica. |
+| **Documenti falsi** | Speed Rush **non** è bloccato: sta nei round 7, 18 e 31 (`shared/schedule.ts`) e il punteggio lo dà il server (+800/−400). Sette e Mezzo è il **bonus dopo l'atto 2** (`BONUS_AFTER_ACT[1]`). | `SETUP-LOCALE.md` e `DEPLOYMENT.md` §11 corretti; verificato nel codice. |
+
+### Fase 2 — avvio del telefono in quattro passi
+
+- Barra fissa **1 NOME · 2 COLORE · 3 PROVA · 4 PRONTO**, passo attivo in acido e passi fatti in menta.
+- Nome con titolo grande e «Poi: scegli il colore»; colore con «Poi: la prova (15 secondi)».
+- Prova automatica in una schermata: **5 ping e mediana** (verde < 150 ms, giallo < 400, rosso ≥ 400), **la TV ti vede? SÌ/NO**, tocco grande, **wake lock** non bloccante, **vibrazione non supportata = ok**, trascinamento facoltativo che si chiude dopo 1,2 s. Se il segnale è rosso restano RIPROVA e CONTINUA COMUNQUE; SALTA registra i passi mancanti e segnala la squadra.
+- La prova vive sul server: un telefono ricaricato a metà riprende da dove era e la testata dice **«RIPRENDIAMO DA: PROVA»**; chi ha già finito va dritto in sala senza riepilogo.
+- **Semaforo condiviso** (`teamReadiness`: pronto/in prova/da controllare) nella lobby TV e nel pannello admin; il motivo breve è latenza ≥ 400 ms, prova saltata o segnalata. La vibrazione non entra nel giudizio.
+- **PRONTO**: nome della squadra, cosa guardare, cosa toccare, AIUTO; sparisce al primo round.
+- Riga **prima volta** presa dalla battuta TOCCA di `demo-scripts.ts` (stessa fonte della demo), sparisce al primo tocco; **AIUTO fisso** apre il manuale sulla scheda del gioco in corso; banner **«TI STIAMO RICOLLEGANDO…»** quando il socket cade e **«CONNESSIONE RIPRISTINATA»** per 4 s al ritorno.
+- **`?diag=1`** scrive su `window.__quizzoneSetup` solo passo e millisecondi (nome, colore, prova, pronto): nessun dato personale.
+- Test: 177 unit verdi tra remote, prova, semaforo, soglie, timing e riga prima volta. Playwright `e2e/telefono-avvio.spec.ts` con **4, 8 e 20 telefoni veri**: mediane **4,1 s / 4,7 s** (max 5,5 s), tutte sotto i 30 s, semaforo della lobby a 4/4; le quattro foto vere dei passi sono in `docs/screens/setup-telefono/`.
+
 

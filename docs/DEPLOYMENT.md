@@ -352,4 +352,4 @@ scrive può risultare incoerente: ferma il backend prima del backup.
   lasciarlo attivo per giorni.
 - Chi perde il token di squadra non può riprendere il nome senza la regia: è una
   limitazione nota della 2.2.0.
-- Speed Rush resta bloccato finché il punteggio non è verificato dal server.
+- Speed Rush non è bloccato: la scaletta lo mette nei round 7, 18 e 31 e il punteggio lo calcola il server (`SpeedRushService`, +800 al primo e −400 all'ultimo).
