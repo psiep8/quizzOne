@@ -28,6 +28,9 @@ playwright-report/
 apps/frontend/public/assets/audio/_src/
 apps/frontend/public/assets/audio/**/*.part.m4a
 
+# --- Sito: fixture e cache del server di sviluppo ---
+apps/sito/.dev-kit/
+
 # --- Build backend (Maven / Java) ---
 target/
 *.class
