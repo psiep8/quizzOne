@@ -470,13 +470,15 @@ telefoni entrano da `/caccia/play?game=…&player=…` con DONNA / ENTRA IN LOBB
 `POST /e2e/games/{id}/caccia/begin` fa partire il gioco quando i tavoli sono
 dentro.
 
-Scartato: **Karaoke**, la TV dice «TESTO NON DISPONIBILE»: servono i testi veri.
-Per chiuderlo basta la banca locale, che per copyright non sta nel repo:
-copiare `questions/lyrics-bonus-it.example.json` in `questions/bonus-scelte.json`
-(git-ignored) con le canzoni scelte, lanciare `node scripts/bonus/scarica-testi.mjs`
-(scrive `lyrics-bonus-it.json`, anch'esso ignorato) e riavviare il backend: il
-bonus arriva con le righe sincronizzate e il seme `karaokeStatus` nel test non
-serve più.
+**Karaoke**: chiuso. La banca testi non sta nel repo (copyright), ma si genera
+con un comando: `npm run karaoke:testi` (`--dal-banca`) sceglie cinque brani
+dalla banca del karaoke, scrive `questions/bonus-scelte.json`, chiede le righe
+sincronizzate a LRCLIB e produce `questions/lyrics-bonus-it.json` — entrambi
+git-ignored. `npm run karaoke:testi:check` controlla senza scrivere. La coppia
+di foto mostra «SALLY» con la riga di testo vera, il telefono allineato.
+Restano da mettere le clip `.m4a` sotto `public/media/music` (in questo
+workspace mancano tutte): senza audio la TV resta sul «AVVIA LA CLIP» e la
+riga non si illumina.
 
 Il contatore ora è lo stesso su TV e telefono: `getProgress()` parte da 1 anche
 prima del primo round (`Math.max(1, currentRound)`), quindi la TV non mostra più

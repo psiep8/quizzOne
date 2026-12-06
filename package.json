@@ -38,6 +38,8 @@
     "check:e2e-verdetto": "node --test scripts/e2e/verdetto.test.mjs scripts/e2e/build.test.mjs",
     "e2e:shards": "node scripts/e2e/parallelo.mjs --frame",
     "check:karaoke": "node scripts/checks/karaoke.mjs",
+    "karaoke:testi": "node scripts/bonus/scarica-testi.mjs --dal-banca",
+    "karaoke:testi:check": "node scripts/bonus/scarica-testi.mjs --dal-banca --check",
     "check:musica-audio": "node scripts/checks/musica-audio.mjs",
     "check:docs": "node scripts/checks/docs.mjs",
     "check:caccia-personaggi": "node scripts/checks/caccia-personaggi.mjs",

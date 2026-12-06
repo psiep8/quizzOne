@@ -19,8 +19,11 @@
  *     dopo, e lo stop deve cadere a fine riga fra 5 e 25 secondi.
  *
  * Uso:
- *   node scripts/bonus/scarica-testi.mjs            # scarica e scrive il file locale
- *   node scripts/bonus/scarica-testi.mjs --check    # non scrive: controlla e stampa
+ *   node scripts/bonus/scarica-testi.mjs              # scarica e scrive il file locale
+ *   node scripts/bonus/scarica-testi.mjs --check      # non scrive: controlla e stampa
+ *   node scripts/bonus/scarica-testi.mjs --dal-banca  # crea bonus-scelte.json dalla
+ *                                                     # banca se manca, poi scarica
+ *   node scripts/bonus/scarica-testi.mjs --forza      # rigenera scelte e testi
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -39,6 +42,34 @@ const MIN_RIGHE_DOPO = 2;
 
 const args = new Set(process.argv.slice(2));
 const checkOnly = args.has('--check');
+const dalBanca = args.has('--dal-banca') || args.has('--forza');
+const forza = args.has('--forza');
+const bankPath = join(questionsDir, 'karaoke-bank.json');
+
+/**
+ * «Generabile ogni volta»: le canzoni le sceglie la banca, non una mano.
+ *
+ * <p>Dieci brani (due per manca) bastano al bonus: cinque manche, i punti
+ * 100/150/200/250/300 come in partita. Il file resta locale e ignorato.</p>
+ */
+function scelteDallaBanca() {
+  const banca = JSON.parse(readFileSync(bankPath, 'utf8'));
+  const canzoni = Array.isArray(banca.canzoni) ? banca.canzoni : [];
+  const manche = [];
+  for (let numero = 1; numero <= 5; numero += 1) {
+    const brano = canzoni.find((canzone) => Number(canzone.manche) === numero);
+    if (!brano) continue;
+    manche.push({
+      manche: numero,
+      punti: 100 + (numero - 1) * 50,
+      titolo: String(brano.titolo ?? '').trim(),
+      artista: String(brano.artista ?? '').trim(),
+      file: String(brano.file ?? '').trim(),
+      offsetMs: Math.max(0, Number(brano.offsetMs) || 0),
+    });
+  }
+  return { version: 1, nota: 'Generato dalla banca del karaoke (locale, ignorato da git).', manche };
+}
 
 const LRCLIB_GET = 'https://lrclib.net/api/get';
 const LRCLIB_SEARCH = 'https://lrclib.net/api/search';
@@ -119,6 +150,16 @@ function chooseStop(lines, wantedIndex) {
 }
 
 async function main() {
+  if (dalBanca && (forza || !existsSync(sceltePath))) {
+    const scelte = scelteDallaBanca();
+    if (!scelte.manche.length) {
+      console.error('La banca non ha canzoni con una manca: niente da scegliere.');
+      process.exitCode = 1;
+      return;
+    }
+    writeFileSync(sceltePath, `${JSON.stringify(scelte, null, 2)}\n`, 'utf8');
+    console.log(`Scelte create dalla banca: ${scelte.manche.length} manche in ${sceltePath}`);
+  }
   if (!existsSync(sceltePath)) {
     console.error(`Manca ${sceltePath}: è il file locale con le canzoni scelte (ignorato da git).`);
     console.error('Copia la struttura da lyrics-bonus-it.example.json e metti i brani veri.');
