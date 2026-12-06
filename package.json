@@ -43,6 +43,7 @@
     "check:musica-audio": "node scripts/checks/musica-audio.mjs",
     "check:docs": "node scripts/checks/docs.mjs",
     "docs:galleria": "node scripts/docs/galleria.mjs",
+    "docs:punteggi": "node --experimental-strip-types scripts/docs/punteggi.mjs",
     "docs:pdf": "node scripts/docs/pdf.mjs",
     "docs:pdf:check": "node scripts/docs/pdf.mjs --check",
     "check:caccia-personaggi": "node scripts/checks/caccia-personaggi.mjs",
