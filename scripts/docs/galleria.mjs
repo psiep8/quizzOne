@@ -95,6 +95,27 @@ function blocco(manuale, bn) {
   return { testo: pagine, mancanti };
 }
 
+/**
+ * Toglie ogni blocco compreso fra i due marcatori, riga compresa.
+ *
+ * <p>I marcatori contengono `/*` e `*`: costruiti in una RegExp diventavano
+ * quantificatori e il replace ne toglieva uno solo per volta. A ogni giro ne
+ * restava una copia di stile in più, con la vecchia regola a sette colonne.</p>
+ */
+function togliBlocchi(html, inizio, fine) {
+  let testo = html;
+  for (;;) {
+    let da = testo.indexOf(inizio);
+    if (da < 0) return testo;
+    const a = testo.indexOf(fine, da);
+    if (a < 0) return testo;
+    if (da > 0 && testo[da - 1] === '\n') da -= 1;
+    let fino = a + fine.length;
+    if (testo[fino] === '\n') fino += 1;
+    testo = testo.slice(0, da) + testo.slice(fino);
+  }
+}
+
 function inietta(file, bn) {
   const html = readFileSync(file, 'utf8');
   const { testo, mancanti } = blocco(file, bn);
@@ -102,10 +123,8 @@ function inietta(file, bn) {
   const stileFoto = bn ? `${STILE}\n    .shot img{filter:grayscale(1) contrast(1.04)}` : STILE;
   // Il CSS si riscrive a ogni giro: senza marcatori le correzioni restavano
   // dentro il file e le colonne non cambiavano più.
-  const legacy = /\n\s*\.gallery\{display:grid[\s\S]*?\.gallery\.phones \.shot figcaption\{[^}]*\}/;
-  const pulito = html
-    .replace(new RegExp(`${STILE_INIZIO}[\\s\\S]*?${STILE_FINE}`), '')
-    .replace(legacy, '');
+  const legacy = /\n\s*\.gallery\{display:grid[\s\S]*?\.gallery\.phones \.shot figcaption\{[^}]*\}/g;
+  const pulito = togliBlocchi(html, STILE_INIZIO, STILE_FINE).replace(legacy, '');
   const stile = pulito.replace(
     '</style>',
     `${STILE_INIZIO}\n${stileFoto}\n    ${STILE_FINE}\n</style>`,

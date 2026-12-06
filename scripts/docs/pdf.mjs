@@ -241,9 +241,11 @@ function presentatoreHtml(bn = false) {
   const markdown = readFileSync(PRESENTATORE_MD, 'utf8');
   // Nel B/N i glifi emoji stampano a colori e questo Chromium non conosce
   // `font-variant-emoji` (provato: nessun effetto). Si tolgono i simboli
-  // decorativi — le parole restano, l'icona accanto era ridondante.
+  // decorativi — le parole restano, l'icona accanto era ridondante. Con loro
+  // va via anche la freccia circolare di «↺ RIVEDI INTRO»: non è un'emoji,
+  // quindi il filtro per `Extended_Pictographic` la lasciava passare.
   const testo = bn
-    ? markdown.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+ ?/gu, '')
+    ? markdown.replace(/[\p{Extended_Pictographic}\u21BA\u21BB\uFE0F\u200D]+ ?/gu, '')
     : markdown;
   const titolo = bn
     ? 'quizzOne — Copione del presentatore (B/N)'
