@@ -464,9 +464,23 @@ async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promi
 async function scatta(tv: Page, phone: Page, key: string, extra = ''): Promise<void> {
   // Il round scade: se la TV è già passata al gioco dopo, la foto sarebbe
   // giusta di forma e sbagliata di sostanza.
-  expect([key, `BONUS_${key}`], `la TV non è più su ${key}: foto non valida`).toContain(
-    await typeOf(tv),
-  );
+  const stato = await tv
+    .evaluate(() => {
+      const componente: any = (window as any).ng?.getComponent(
+        document.querySelector('app-game-component'),
+      );
+      return {
+        attivo: componente?.bonusActive?.() ?? false,
+        tipo: componente?.bonusType?.() ?? null,
+        manuale: componente?.manualHand?.() ?? false,
+        resto: document.body.innerText.replace(/\s+/g, ' ').slice(0, 200),
+      };
+    })
+    .catch(() => null);
+  expect(
+    [key, `BONUS_${key}`],
+    `la TV non è più su ${key}: foto non valida · stato=${JSON.stringify(stato)}`,
+  ).toContain(await typeOf(tv));
   await senzaDebug(tv);
   await chiudiBanner(phone);
   await foto(tv, `${slug(key)}-tv${extra}.png`);
@@ -497,23 +511,40 @@ for (const bonus of BONUS_TYPES) {
     test.setTimeout(bonus === 'CACCIA' ? 480_000 : 300_000);
     const contexts: BrowserContext[] = [];
     try {
-      const { gameId, tv, phones } = await tavolo(browser, contexts, bonus === 'CACCIA' ? 2 : 1);
+      // Caccia e Sette e Mezzo vogliono due telefoni: la Caccia per la lobby, il
+      // Sette e Mezzo perché la mano attiva deve avere il suo telefono. Senza il
+      // secondo, il tavolo chiamato non ha nessuno che mostri le carte.
+      const dueTelefoni = bonus === 'CACCIA' || bonus === 'SETTE_E_MEZZO';
+      const { gameId, tv, phones } = await tavolo(browser, contexts, dueTelefoni ? 2 : 1);
       const scenaBonus =
         'app-karaoke-bonus, app-sette-e-mezzo-bonus, .caccia-live, app-cavallo-bonus, app-casino-bonus';
       // La mano la crea il server e la spinge via WebSocket: la TV riceve
       // `ADMIN_START_BONUS` con le carte già pronte, così la scena non si chiude
       // subito come succedeva partendo senza mano. Niente round aperto: non
       // c'è il cartello «MODALITÀ ESTRATTA» sopra il tavolo.
+      // Sette e Mezzo e Caccia si avviano dalla regia, come in serata: la mano
+      // la crea la TV dai tavoli in lobby e lo stato arriva anche ai telefoni.
+      // L'endpoint E2E crea la mano sul server ma i telefoni restavano muti.
+      const avvioDaAdmin = bonus === 'SETTE_E_MEZZO' || bonus === 'CACCIA';
       let avviato = false;
       for (let tentativo = 0; tentativo < 3 && !avviato; tentativo += 1) {
-        const risposta = await chiamaE2e(gameId, `bonus/${bonus}/hand`, {
-          players: ['MANUALE-1', 'MANUALE-2'],
-        });
-        const corpo = risposta ? await risposta.text().catch(() => '') : '';
-        expect(
-          risposta?.ok,
-          `la mano di ${bonus} non è partita (${risposta?.status ?? 'rete'}): ${corpo}`,
-        ).toBe(true);
+        if (avvioDaAdmin) {
+          const etichetta = bonus === 'SETTE_E_MEZZO' ? /BONUS SETTE E MEZZO/ : /CACCIA AL TESORO/;
+          await admin
+            .getByRole('button', { name: etichetta })
+            .first()
+            .click({ force: true })
+            .catch(() => undefined);
+        } else {
+          const risposta = await chiamaE2e(gameId, `bonus/${bonus}/hand`, {
+            players: ['MANUALE-1', 'MANUALE-2'],
+          });
+          const corpo = risposta ? await risposta.text().catch(() => '') : '';
+          expect(
+            risposta?.ok,
+            `la mano di ${bonus} non è partita (${risposta?.status ?? 'rete'}): ${corpo}`,
+          ).toBe(true);
+        }
         // `attached`, non `visible`: alcuni bonus montano un host a 0×0 finché
         // non hanno la mano.
         avviato = await tv
@@ -567,7 +598,12 @@ for (const bonus of BONUS_TYPES) {
         await tv.waitForTimeout(1_500);
       }
 
-      await tv.locator(scenaBonus).first().waitFor({ state: 'attached', timeout: 60_000 });
+      // La Caccia resta attaccata anche durante l'avvio: il suo `.caccia-live`
+      // è già stato aspettato sopra, e un secondo wait qui scadeva mentre la
+      // scena era passata alla partita.
+      if (bonus !== 'CACCIA') {
+        await tv.locator(scenaBonus).first().waitFor({ state: 'attached', timeout: 60_000 });
+      }
       // Il Cavallo si sblocca col voto della categoria dal telefono: senza, la
       // TV resta sul cartello «Preparazione...» e la foto è un momento morto.
       if (bonus === 'CAVALLO') {
@@ -577,29 +613,49 @@ for (const bonus of BONUS_TYPES) {
         await tv.waitForTimeout(2_500);
       }
 
-      // La mano del bonus arriva dal server: senza, il componente si chiude in
-      // pochi secondi. Si aspetta che l'ingresso sia finito e che il tavolo sia
-      // disegnato: fotografare durante il cartello «MODALITÀ ESTRATTA» dava un
-      // fotogramma di transizione, non la scena.
-      for (let attesa = 0; attesa < 20; attesa += 1) {
-        const pronta = await tv
-          .evaluate(() => {
-            const componente: any = (window as any).ng?.getComponent(
-              document.querySelector('app-game-component'),
-            );
-            return Boolean(componente?.bonusActive?.()) && !componente?.bonusEntrance?.();
-          })
-          .catch(() => false);
-        const cartello = await tv
-          .locator('.round-intro, .round-overlay, .mode-reveal')
-          .first()
-          .isVisible()
-          .catch(() => false);
-        if (pronta && !cartello) break;
-        await tv.waitForTimeout(1_000);
+      if (bonus === 'SETTE_E_MEZZO') {
+        // La mano dura 15 secondi: si fotografa appena il tavolo è disegnato.
+        // Il bonus parte dal fondo classifica, quindi il tavolo al banco è
+        // MANUALE-2: è il suo telefono a mostrare le carte.
+        const telefono = phones[1] ?? phones[0];
+        await tv.locator('.bj-table').waitFor({ state: 'visible', timeout: 30_000 });
+        await telefono.locator('.casino-hand').waitFor({ state: 'visible', timeout: 30_000 });
+        await tv.waitForTimeout(700);
+        await senzaDebug(tv);
+        await chiudiBanner(telefono);
+        await foto(tv, `${slug(bonus)}-tv.png`);
+        await foto(telefono, `${slug(bonus)}-telefono.png`);
+      } else {
+        // La mano del bonus arriva dal server: senza, il componente si chiude in
+        // pochi secondi. Si aspetta che l'ingresso sia finito e che il tavolo sia
+        // disegnato: fotografare durante il cartello «MODALITÀ ESTRATTA» dava un
+        // fotogramma di transizione, non la scena.
+        for (let attesa = 0; attesa < 20; attesa += 1) {
+          const pronta = await tv
+            .evaluate(() => {
+              const componente: any = (window as any).ng?.getComponent(
+                document.querySelector('app-game-component'),
+              );
+              return Boolean(componente?.bonusActive?.()) && !componente?.bonusEntrance?.();
+            })
+            .catch(() => false);
+          const cartello = await tv
+            .locator('.round-intro, .round-overlay, .mode-reveal')
+            .first()
+            .isVisible()
+            .catch(() => false);
+          if (pronta && !cartello) break;
+          await tv.waitForTimeout(1_000);
+        }
+        // La Caccia si gioca col telefono in orizzontale: la foto del manuale
+        // deve mostrare lo schermo vero, non la pagina in verticale.
+        if (bonus === 'CACCIA') {
+          await phones[0].setViewportSize({ width: 844, height: 390 });
+          await phones[0].waitForTimeout(1_200);
+        }
+        await tv.waitForTimeout(1_500);
+        await scatta(tv, phones[0], bonus);
       }
-      await tv.waitForTimeout(1_500);
-      await scatta(tv, phones[0], bonus);
     } finally {
       for (const context of contexts) await context.close().catch(() => undefined);
     }

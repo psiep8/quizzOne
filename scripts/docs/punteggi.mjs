@@ -9,6 +9,11 @@
  * torna, elenca le differenze ed esce 1 senza toccare niente. Con `--scrivi`
  * sostituisce la tavola, ma solo quando le differenze sono zero.</p>
  *
+ * <p>Dalla stessa fonte genera anche la tavola dei tempi di pagina 08: manche e
+ * secondi dei sei giochi che dichiarano i propri tempi in `GAME_TIMINGS`. Il
+ * blocco sta fra i marcatori `<!-- TEMPI:INIZIO -->` e `<!-- TEMPI:FINE -->`,
+ * così si confronta e si sostituisce senza toccare il resto della pagina.</p>
+ *
  * <p>Le clausole che i due file non contengono (i secondi di Bomba, Speed Rush
  * e Arena, gli atti della Timeline, i numeri dell'Azzardo, che stanno nel
  * motore Azzardo) restano scritte qui e sono segnalate riga per riga: il
@@ -312,34 +317,173 @@ export function differenze(scritta = tavolaScritta(readFileSync(resolve(ROOT, MA
   return trovate;
 }
 
+/** Le righe della tavola dei tempi: solo i giochi che dichiarano i tempi in `GAME_TIMINGS`. */
+export const RIGHE_TEMPI = [
+  {
+    gioco: 'QUIZ',
+    manche: () => `${GAME_TIMINGS.QUIZ.manches}`,
+    tempo: () => `${GAME_TIMINGS.QUIZ.mancheSeconds} s ciascuna`,
+    note: () => "Pesi 1/2/3: l'ultima manche prende il resto.",
+  },
+  {
+    gioco: 'INDOVINA CHI',
+    manche: () => `${GAME_TIMINGS.IMAGE_BLUR.manches}`,
+    tempo: () => `${GAME_TIMINGS.IMAGE_BLUR.seconds} s ciascuna`,
+    note: () =>
+      `Un indizio ogni ${GAME_TIMINGS.IMAGE_BLUR.clueEverySeconds} s; ` +
+      `${GAME_TIMINGS.IMAGE_BLUR.revealSeconds} s di reveal.`,
+  },
+  {
+    gioco: 'MUSICA',
+    manche: () => `${GAME_TIMINGS.MUSIC.manches} brani`,
+    tempo: () => `${GAME_TIMINGS.MUSIC.listenSeconds[0]} s + ${GAME_TIMINGS.MUSIC.listenSeconds[1]} s`,
+    note: () => `${GAME_TIMINGS.MUSIC.buzzSeconds} s per prenotare dopo ogni ascolto.`,
+  },
+  {
+    gioco: 'RUOTA',
+    manche: () => `${GAME_TIMINGS.WHEEL_OF_FORTUNE.manches}`,
+    tempo: () => `${GAME_TIMINGS.WHEEL_OF_FORTUNE.mancheSeconds} s ciascuna`,
+    note: () =>
+      `Un proverbio per manche; il round dura ${GAME_TIMINGS.WHEEL_OF_FORTUNE.seconds} s.`,
+  },
+  {
+    gioco: 'TIMELINE',
+    manche: () => '—',
+    tempo: () => `${GAME_TIMINGS.TIMELINE.seconds} s`,
+    note: () => 'Un round: si schierano gli eventi.',
+  },
+  {
+    gioco: 'TIME BUZZER',
+    manche: () => `${GAME_TIMINGS.TIME_BUZZER.manches}`,
+    tempo: () => `${GAME_TIMINGS.TIME_BUZZER.mancheSeconds} s ciascuna`,
+    note: () =>
+      `Bersaglio nascosto fra ${GAME_TIMINGS.TIME_BUZZER.minTargetSeconds} e ` +
+      `${GAME_TIMINGS.TIME_BUZZER.maxTargetSeconds} s.`,
+  },
+];
+
+const INTESTAZIONI_TEMPI = ['Gioco', 'Manche', 'Tempo', 'Note'];
+
+/** La tavola dei tempi come markup, dentro i marcatori del manuale. */
+export function tabellaTempi() {
+  const righe = RIGHE_TEMPI.map((riga) =>
+    `<tr><td>${riga.gioco}</td><td>${riga.manche()}</td><td>${riga.tempo()}</td><td>${riga.note()}</td></tr>`)
+    .join('\n      ');
+  return `<table class="mini-table tempi">
+      <thead><tr>${INTESTAZIONI_TEMPI.map((label) => `<th>${label}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${righe}
+      </tbody>
+    </table>`;
+}
+
+/** Il contenuto dei marcatori `TEMPI`, oppure null se i marcatori mancano. */
+export function bloccoTempi(html) {
+  const trovato = /<!-- TEMPI:INIZIO -->([\s\S]*?)<!-- TEMPI:FINE -->/.exec(html);
+  return trovato ? trovato[1] : null;
+}
+
+/** Le righe della tavola dei tempi scritta a mano: `{ gioco, celle }`. */
+export function tempiScritti(html) {
+  const blocco = bloccoTempi(html) ?? '';
+  const body = /<tbody>([\s\S]*?)<\/tbody>/.exec(blocco)?.[1] ?? '';
+  return (body.match(/<tr>[\s\S]*?<\/tr>/g) ?? []).map((tr) => {
+    const celle = (tr.match(/<td>[\s\S]*?<\/td>/g) ?? []).map(testo);
+    return { gioco: celle[0] ?? '', celle };
+  });
+}
+
+/** Confronto cella per cella della tavola dei tempi. */
+export function differenzeTempi(html) {
+  const attesa = RIGHE_TEMPI.map((riga) => ({
+    gioco: riga.gioco,
+    celle: [riga.gioco, riga.manche(), riga.tempo(), riga.note()],
+  }));
+  const trovate = [];
+  const blocco = bloccoTempi(html);
+  if (blocco === null) {
+    trovate.push({ gioco: 'tempi', colonna: 'blocco', scritto: '(mancano i marcatori)', generato: '' });
+    return trovate;
+  }
+  const scritta = tempiScritti(html);
+  if (scritta.length !== attesa.length) {
+    trovate.push({ gioco: 'tempi', colonna: 'righe', scritto: `${scritta.length}`, generato: `${attesa.length}` });
+  }
+  attesa.forEach((riga, index) => {
+    const mano = scritta[index];
+    if (!mano) return;
+    if (mano.gioco !== riga.gioco) {
+      trovate.push({ gioco: riga.gioco, colonna: 'Gioco', scritto: mano.gioco, generato: riga.gioco });
+      return;
+    }
+    riga.celle.forEach((generato, colonna) => {
+      if (mano.celle[colonna] !== generato) {
+        trovate.push({
+          gioco: riga.gioco,
+          colonna: INTESTAZIONI_TEMPI[colonna],
+          scritto: mano.celle[colonna] ?? '(manca)',
+          generato,
+        });
+      }
+    });
+  });
+  return trovate;
+}
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const scrivi = process.argv.includes('--scrivi');
   let uscita = 0;
-  const nuovo = tabella();
-  for (const path of MANUALS) {
-    const html = readFileSync(resolve(ROOT, path), 'utf8');
-    const trovate = differenze(tavolaScritta(html));
-    if (!trovate.length) {
-      console.log(`${path}: tavola identica (${RIGHE.length} righe)`);
-      if (scrivi) {
-        writeFileSync(
-          resolve(ROOT, path),
-          html.replace(/<table class="score-table">[\s\S]*?<\/table>/, nuovo),
-          'utf8',
-        );
-        console.log(`${path}: tavola sostituita`);
-      }
-      continue;
-    }
+  const nuovaTavola = tabella();
+  const nuoviTempi = tabellaTempi();
+
+  /** Stampa le differenze di una delle due tavole. */
+  const racconta = (path, nome, trovate) => {
     uscita = 1;
-    console.error(`${path}: ${trovate.length} differenze`);
+    console.error(`${path}: ${trovate.length} differenze (${nome})`);
     for (const differenza of trovate) {
       console.error(`- ${differenza.gioco} · ${differenza.colonna}`);
       console.error(`    manuale:  «${differenza.scritto}»`);
       console.error(`    generato: «${differenza.generato}»`);
     }
-    if (scrivi) console.error(`${path}: non scrivo, prima va allineata la tavola`);
+  };
+
+  for (const path of MANUALS) {
+    const html = readFileSync(resolve(ROOT, path), 'utf8');
+    const tavola = differenze(tavolaScritta(html));
+    const blocco = bloccoTempi(html);
+    // Blocco vuoto (marcatori appena messi): non c'è nulla da confrontare, la
+    // tavola dei tempi nasce con `--scrivi`.
+    const tempi = blocco !== null && blocco.trim() === '' ? [] : differenzeTempi(html);
+
+    if (!tavola.length) console.log(`${path}: tavola identica (${RIGHE.length} righe)`);
+    else racconta(path, 'punteggi', tavola);
+    if (blocco === null) {
+      racconta(path, 'tempi', differenzeTempi(html));
+    } else if (!tempi.length) {
+      console.log(`${path}: tempi identici (${RIGHE_TEMPI.length} righe)`);
+    } else {
+      racconta(path, 'tempi', tempi);
+    }
+
+    if (!scrivi) continue;
+
+    let aggiornato = html;
+    if (!tavola.length) {
+      aggiornato = aggiornato.replace(/<table class="score-table">[\s\S]*?<\/table>/, nuovaTavola);
+      console.log(`${path}: tavola sostituita`);
+    }
+    if (blocco !== null && !tempi.length) {
+      aggiornato = aggiornato.replace(
+        /<!-- TEMPI:INIZIO -->[\s\S]*?<!-- TEMPI:FINE -->/,
+        `<!-- TEMPI:INIZIO -->\n  ${nuoviTempi}\n  <!-- TEMPI:FINE -->`,
+      );
+      console.log(`${path}: tempi sostituiti`);
+    }
+    if (aggiornato !== html) writeFileSync(resolve(ROOT, path), aggiornato, 'utf8');
+    if (tavola.length || (blocco === null || tempi.length)) {
+      console.error(`${path}: non scrivo le tavole con differenze, prima vanno allineate`);
+    }
   }
   process.exit(uscita);
 }

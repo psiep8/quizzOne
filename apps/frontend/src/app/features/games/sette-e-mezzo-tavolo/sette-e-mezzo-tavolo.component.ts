@@ -57,16 +57,20 @@ import {
             <span class="bj-label">{{ isSette() ? 'IL BANCO · ' + bankRule : 'IL BANCO · TV' }}</span>
             <div class="bj-cards">
               @if (isSette()) {
-                @for (card of displayData?.bank?.cards ?? []; track $index) {
-                  <span class="bj-card picture" [class.matta]="matta(card)">
-                    <img [src]="setteCardImage(card)" [alt]="setteCardAlt(card)" draggable="false">
-                    @if (matta(card)) { <span class="bj-matta">MATTA</span> }
-                  </span>
-                }
                 @if (displayData?.bank?.hidden) {
-                  <span class="bj-card picture back">
-                    <img [src]="dorso()" alt="Carta coperta" draggable="false">
-                  </span>
+                  <!-- Banco coperto fino alla rivelazione: solo dorsi, nessuna carta. -->
+                  @for (slot of [0, 1]; track slot) {
+                    <span class="bj-card picture back">
+                      <img [src]="dorso()" alt="Carta coperta" draggable="false">
+                    </span>
+                  }
+                } @else {
+                  @for (card of displayData?.bank?.cards ?? []; track $index) {
+                    <span class="bj-card picture" [class.matta]="matta(card)">
+                      <img [src]="setteCardImage(card)" [alt]="setteCardAlt(card)" draggable="false">
+                      @if (matta(card)) { <span class="bj-matta">MATTA</span> }
+                    </span>
+                  }
                 }
               } @else {
                 @for (card of displayData?.bank?.cards ?? []; track $index) {
@@ -96,8 +100,9 @@ import {
             <div class="bj-cards">
               @if (isSette()) {
                 @for (card of displayData?.cards ?? []; track $index) {
-                  @if ($index === 0 && displayData?.phase !== SetteEMezzoPhase.REVEAL && displayData?.phase !== SetteEMezzoPhase.FINALE) {
-                    <!-- La prima carta della squadra è coperta: la vede solo il suo telefono. -->
+                  @if ($index > 0 && displayData?.phase !== SetteEMezzoPhase.REVEAL && displayData?.phase !== SetteEMezzoPhase.FINALE) {
+                    <!-- La prima carta è scoperta (la vedono tutti); quelle chieste
+                         restano coperte in TV e le vede solo il telefono del tavolo. -->
                     <span class="bj-card picture back">
                       <img [src]="dorso()" alt="Carta coperta" draggable="false">
                     </span>

@@ -50,9 +50,35 @@ describe('Sette e Mezzo — esiti del bonus senza punti', () => {
 
     const bank = fixture.nativeElement.querySelector('.bj-side.bank');
     expect(bank.querySelector('.bj-total').textContent.trim()).toBe('?');
-    // Solo il dorso: nessuna carta scoperta del banco.
+    // Solo dorsi: nessuna carta scoperta del banco.
     expect(bank.querySelectorAll('.bj-card.picture:not(.back)')).toHaveLength(0);
-    expect(bank.querySelectorAll('.bj-card.picture.back')).toHaveLength(1);
+    expect(bank.querySelectorAll('.bj-card.picture.back')).toHaveLength(2);
+
+    fixture.destroy();
+  });
+
+  it('in mano la prima carta è scoperta e quelle chieste restano coperte in TV', () => {
+    const fixture = mount({
+      type: 'SETTE_E_MEZZO',
+      phase: 'DECIDE',
+      index: 1,
+      total: 2,
+      currentTable: 'Anna',
+      stake: 0,
+      cards: ['7♥', '7♠', '2♦'],
+      handTotal: 16,
+      bank: { cards: [], total: null, hidden: true },
+      choice: 'HIT',
+      rows: [{ playerName: 'Anna', status: 'ACTIVE', points: 0 }],
+    });
+
+    const table = fixture.nativeElement.querySelector('.bj-side.table');
+    const cards = table.querySelectorAll('.bj-card.picture');
+    expect(cards).toHaveLength(3);
+    // La prima la vedono tutti; dalla seconda in poi solo il telefono.
+    expect(cards[0].classList).not.toContain('back');
+    expect(cards[1].classList).toContain('back');
+    expect(cards[2].classList).toContain('back');
 
     fixture.destroy();
   });
