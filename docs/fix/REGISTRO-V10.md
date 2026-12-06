@@ -520,17 +520,32 @@ guardia, ultima azione, ingresso/attivo/rullo/round nel messaggio d'errore.
 | 6-bis. Demo su fotogrammi veri | Non iniziato | `demo-annotazioni.json`, sequenze TV+telefono con frecce/cerchi, sottotitolo ≥ 40 px, comando `npm run foto:manuale` |
 | 7. Controlli | Base estesa | `check:docs` verde; `check:manuali` verde con **10 + 10 pagine** (era 8, le due tavole foto sono pagine nuove) e parità IT/B-N. `npm run docs:pdf:check` dice se un PDF è più vecchio del sorgente (non è ancora dentro `npm test`). Da aggiungere: una scheda e due foto per voce, niente termini vecchi |
 
+### Giro 6 dicembre — PDF, copione e manuale
+
+Tutto già su `origin/main`: nessun tag nuovo, nessun `push --force`.
+
+| Cosa | Commit | Prova |
+| --- | --- | --- |
+| Copione del presentatore: blockquote veri (niente più `>` stampati), numerazione che continua (1–6 e 1–4) con le sotto-voci dentro il `<li>`, niente frasi spezzate; tabelle che si possono spezzare ripetendo l'intestazione; stampa a corpo pieno (5 pagine) | `0c48b8fc` | `docs/presentatore.pdf` guardato pagina per pagina |
+| `docs:pdf:check` dentro `npm test`: elenca i PDF vecchi ed esce 1 **senza** riscriverli (prima li rigenerava e usciva 0) | `0c48b8fc` | `npm test`, prova con un sorgente toccato a mano |
+| Spec allineate al contatore (`1/40`, `2,5%`, niente `alive` sul numero) e B3 del Sette e Mezzo con mazzo fissato: era flaky perché una mano naturale chiudeva dopo mezzo secondo | `b0331ae7` | `npm test`: 1169 verdi, 113 file |
+| Timbro di copertina `05.12.2026 · quizzone 4.0.0` (diceva 30.11.2026 · 3.2.0) | `4d25eb3b` | testo estratto dal PDF |
+| In stampa niente banda grigia in B/N e niente striscia bianca a colori: il fondo del foglio prende il colore della carta (la pagina è 277 mm su 278 utili, con la scala al 94% ne avanzavano 17) | `4d25eb3b` | pixel in fondo al foglio nei due PDF |
+| B/N tutto inchiostro: il token del rosso vale `#15150f`, quindi kicker, titolo di copertina, numeri del flusso e tag degli atti si stampano neri | `ea9e5b84` | colori estratti dal PDF: solo `#15150f`, `#5e594d`, `#111111` |
+| Pagina `05/08`: l'ARENA stava 28 pt sotto il piede di pagina (813 contro 755) e la colonna accanto era vuota. Ora le card si stringono e quella colonna porta il riquadro «DA SAPERE · 4 ERRORI CHE COSTANO» | questo commit | PDF, pagina guardata a colori e in B/N |
+
 ### Cosa resta aperto, in ordine
 
 1. **Tavole foto → schede**: le 18 coppie stanno in due pagine di galleria; il
    piano prevedeva una scheda accanto a ogni voce di regola. È l'unico pezzo del
-   gruppo 3 non fatto.
+   gruppo 3 non fatto. Nota di stampa: nella tavola dei telefoni (7 colonne) le
+   didascalie si leggono, il testo dentro gli schermi da 390 px no.
 2. **Generatore tabelle** (gruppo 2): punteggi e tempi nel manuale sono ancora
    scritti a mano, con `check:manuali` a fare da guardia.
 3. **`docs/ARCHITETTURA.md`** e potatura delle gallerie vecchie
    (`docs/screens/demo/`, `docs/screens/partita/`, `docs/screenshots/`).
-4. **PDF dentro `npm test`**: `docs:pdf:check` esiste ma non è agganciato, e
-   `presentatore.pdf` non ha una versione B/N.
+4. **Copione in B/N**: `presentatore.pdf` esiste solo a colori, anche se ora il
+   controllo di freschezza è dentro `npm test` (`docs:pdf:check`).
 5. **Karaoke**: la banca testi si genera (`npm run karaoke:testi`) ma le clip
    `.m4a` mancano in questo workspace, quindi la TV resta su «AVVIA LA CLIP».
 6. **Banco E2E**: il salto al round e la mano dei bonus funzionano; la Caccia si
