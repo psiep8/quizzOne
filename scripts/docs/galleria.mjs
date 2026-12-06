@@ -41,11 +41,11 @@ const VOCI = [
 const STILE_INIZIO = '/* GALLERIA:STILE:INIZIO */';
 const STILE_FINE = '/* GALLERIA:STILE:FINE */';
 const STILE = `
-    .gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:2.2mm;margin-top:2.5mm}
-    .gallery.phones{grid-template-columns:repeat(8,1fr);gap:1.8mm}
+    .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:3mm}
+    .gallery.phones{grid-template-columns:repeat(7,1fr);gap:2mm}
     .shot{margin:0;border:2px solid var(--coal);box-shadow:4px 4px 0 var(--coal);background:var(--paper-hi)}
     .shot img{display:block;width:100%;height:auto}
-    .shot figcaption{font:700 5.4pt/1.18 var(--mono);letter-spacing:.02em;text-transform:uppercase;padding:.8mm 1mm;border-top:2px solid var(--coal)}
+    .shot figcaption{font:700 6.2pt/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:1mm 1.3mm;border-top:2px solid var(--coal)}
     .gallery.phones .shot figcaption{font-size:4.8pt;padding:.7mm .9mm}
 `;
 
