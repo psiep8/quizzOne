@@ -28,8 +28,21 @@ const selfieTv = () =>
 const poster = () => import('./features/foto/poster.component').then((module) => module.Poster);
 const demo = () =>
   import('./features/tv/demo-page.component').then((module) => module.DemoPageComponent);
+const home = () => import('./features/home/home.component').then((module) => module.HomeComponent);
+const joinShort = () =>
+  import('./features/remote/join-short.component').then((module) => module.JoinShortComponent);
 
 export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: home,
+    pathMatch: 'full'
+  },
+  {
+    path: 'p/:code',
+    loadComponent: joinShort,
+    canActivate: [MobileOnlyGuard]
+  },
   {
     path: 'tv',
     loadComponent: tv,
@@ -102,5 +115,4 @@ export const routes: Routes = [
     path: 'demo/:key',
     loadComponent: demo
   },
-  { path: '', redirectTo: 'tv', pathMatch: 'full' }
 ];

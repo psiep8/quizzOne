@@ -3,9 +3,9 @@
  * Persistenza sotto crash: fotografa lo stato a metà round, aspetta che il
  * backend torni su dopo un kill -9 e confronta round, punteggi e classifica.
  *
- *   API=... CONTROL_SECRET=... PLAYERS=4 node scripts/stress/restart-check.mjs start
+ *   CONTROL_SECRET=... PLAYERS=4 node scripts/stress/restart-check.mjs --url https://play.example start
  *   # kill -9 del backend, poi riavvio
- *   API=... node scripts/stress/restart-check.mjs verify
+ *   node scripts/stress/restart-check.mjs --url https://play.example verify
  *
  * `start` scrive un file di stato con i token di prova (mai usare contro il
  * database della serata). Il confronto ignora presenza, orologi e sessioni:
@@ -20,8 +20,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { apiClient, setupGame, sleep, StompClient } from '../sim/client.mjs';
 
-const API = process.env.API || 'http://127.0.0.1:8091';
-const WS = process.env.WS_URL || 'ws://127.0.0.1:8091/ws-quizzone';
+const argomento = (nome) => {
+  const indice = process.argv.indexOf(nome);
+  return indice >= 0 ? (process.argv[indice + 1] || '').replace(/\/$/, '') : '';
+};
+const TARGET = argomento('--url');
+const API = TARGET || process.env.API || 'http://127.0.0.1:8091';
+const WS = process.env.WS_URL
+  || (TARGET ? `${TARGET.replace(/^http/, 'ws')}/ws-quizzone` : 'ws://127.0.0.1:8091/ws-quizzone');
 const SECRET = process.env.CONTROL_SECRET || '';
 const PLAYERS = Math.max(1, Math.min(20, Number(process.env.PLAYERS || 4)));
 const STATE_PATH = process.env.STRESS_STATE || join(tmpdir(), 'quizzone-stress-state.json');
@@ -152,7 +158,7 @@ async function verify() {
   if (diff) process.exitCode = 1;
 }
 
-const mode = process.argv[2];
+const mode = process.argv.find((argomento) => argomento === 'start' || argomento === 'verify');
 if (mode === 'start') start().catch((error) => { console.error(error.message); process.exit(1); });
 else if (mode === 'verify') verify().catch((error) => { console.error(error.message); process.exit(1); });
 else {

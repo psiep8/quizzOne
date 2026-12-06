@@ -1,0 +1,142 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--coal);
+  font-family: var(--font);
+}
+
+.home {
+  width: min(1240px, 100%);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 56px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vw, 48px);
+}
+
+.head {
+  border-bottom: 5px solid var(--coal);
+  padding-bottom: clamp(14px, 2vw, 22px);
+}
+
+.kicker {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 5px 12px;
+  background: var(--tomato);
+  color: var(--on-tomato);
+  border: 2px solid var(--coal);
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.9vw, 0.8rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 9vw, 7.4rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+h1 span {
+  color: var(--tomato);
+}
+
+.sub {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.35;
+}
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.door {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(260px, 30vw, 360px);
+  padding: clamp(18px, 2.4vw, 28px);
+  background: var(--paper-hi);
+  border: 3px solid var(--coal);
+  box-shadow: 8px 8px 0 var(--coal);
+  color: inherit;
+  text-decoration: none;
+  transition: translate 120ms ease, box-shadow 120ms ease;
+}
+
+.door:hover,
+.door:focus-visible {
+  translate: 3px 3px;
+  box-shadow: 5px 5px 0 var(--coal);
+}
+
+.door:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 4px;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--tomato-ink);
+}
+
+h2 {
+  margin: 10px 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.6vw, 2.6rem);
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.door p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(0.92rem, 1.1vw, 1.05rem);
+  line-height: 1.4;
+}
+
+.go {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 2px solid var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 2px solid var(--coal);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .doors {
+    grid-template-columns: 1fr;
+  }
+
+  .door {
+    min-height: 220px;
+  }
+}

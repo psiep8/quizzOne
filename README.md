@@ -399,6 +399,8 @@ Per segnalazioni o proposte: apri una issue nel repository.
 | Documento | A cosa serve |
 |---|---|
 | [`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md) | Installare e far girare il gioco su un computer, TV e telefoni |
+| [`docs/PRODUZIONE.md`](docs/PRODUZIONE.md) | VPS, dominio, HTTPS, backup, QR corto, collaudo |
+| [`docs/SPEC-DASHBOARD-BAR.md`](docs/SPEC-DASHBOARD-BAR.md) | Specifica della dashboard (non implementata) |
 | [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md) | Processi, stato per ruolo, WebSocket, database, test, limiti |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`deploy/README.md`](deploy/README.md) | Tunnel, dominio, container unico, backup |
 | [`docs/GUIDA-SERATA-LOCALE.md`](docs/GUIDA-SERATA-LOCALE.md), [`docs/checklist-serata.pdf`](docs/checklist-serata.pdf) | Aprire TV e regia, rete, telefoni, checklist stampabile |

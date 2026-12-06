@@ -34,6 +34,7 @@ import { AudioService } from '../../core/services/audio.service';
 import { PlayerAvatarService } from '../../core/services/player-avatar.service';
 import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/button-test.service';
 import { teamReadiness } from '../../shared/models/team-readiness';
+import { gameCode } from '../../shared/game-code';
 import { AppTheme, ThemeService } from '../../core/services/theme.service';
 import { ReliabilityService } from '../../core/services/reliability.service';
 import { CacciaApiService } from '../../core/services/caccia-api.service';
@@ -596,7 +597,8 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   readonly remoteUrl = computed(() => {
     const gameId = this.currentGameId();
-    return `${environment.frontendUrl}/play${gameId > 0 ? `?game=${gameId}` : ''}`;
+    const code = gameCode(gameId);
+    return `${environment.frontendUrl}${code ? `/p/${code}` : '/play'}`;
   });
 
   /**

@@ -7,16 +7,25 @@
  * ciò che la simulazione non misura: latenza risposta → eco del server,
  * risposte perse e doppioni, con fan-out reale su ogni socket.
  *
- *   API=http://127.0.0.1:8091 WS_URL=ws://127.0.0.1:8091/ws-quizzone \
- *   CONTROL_SECRET=... PLAYERS=20 ROUNDS=3 node scripts/stress/ws-load.mjs
+ *   CONTROL_SECRET=... PLAYERS=20 ROUNDS=3 \
+ *     node scripts/stress/ws-load.mjs --url https://play.example
+ *
+ * `--url` basta per un server pubblicato: API diventa l'URL, la WebSocket
+ * `wss://…/ws-quizzone`. API e WS_URL restano per i test in locale.
  *
  * Non usa mai il database della serata: crea una partita nuova sul backend a
  * cui punta `API`. Non stampa il segreto.
  */
 import { apiClient, setupGame, sleep, StompClient } from '../sim/client.mjs';
 
-const API = process.env.API || 'http://127.0.0.1:8091';
-const WS = process.env.WS_URL || 'ws://127.0.0.1:8091/ws-quizzone';
+const argomento = (nome) => {
+  const indice = process.argv.indexOf(nome);
+  return indice >= 0 ? (process.argv[indice + 1] || '').replace(/\/$/, '') : '';
+};
+const TARGET = argomento('--url');
+const API = TARGET || process.env.API || 'http://127.0.0.1:8091';
+const WS = process.env.WS_URL
+  || (TARGET ? `${TARGET.replace(/^http/, 'ws')}/ws-quizzone` : 'ws://127.0.0.1:8091/ws-quizzone');
 const SECRET = process.env.CONTROL_SECRET || '';
 const PLAYERS = Math.max(1, Math.min(48, Number(process.env.PLAYERS || 20)));
 const ROUNDS = Math.max(1, Number(process.env.ROUNDS || 3));
