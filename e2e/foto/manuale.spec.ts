@@ -515,17 +515,18 @@ for (const bonus of BONUS_TYPES) {
       // Sette e Mezzo perché la mano attiva deve avere il suo telefono. Senza il
       // secondo, il tavolo chiamato non ha nessuno che mostri le carte.
       const dueTelefoni = bonus === 'CACCIA' || bonus === 'SETTE_E_MEZZO';
-      const { gameId, tv, phones } = await tavolo(browser, contexts, dueTelefoni ? 2 : 1);
+      const { gameId, tv, admin, phones } = await tavolo(browser, contexts, dueTelefoni ? 2 : 1);
+
       const scenaBonus =
         'app-karaoke-bonus, app-sette-e-mezzo-bonus, .caccia-live, app-cavallo-bonus, app-casino-bonus';
       // La mano la crea il server e la spinge via WebSocket: la TV riceve
       // `ADMIN_START_BONUS` con le carte già pronte, così la scena non si chiude
       // subito come succedeva partendo senza mano. Niente round aperto: non
       // c'è il cartello «MODALITÀ ESTRATTA» sopra il tavolo.
-      // Sette e Mezzo e Caccia si avviano dalla regia, come in serata: la mano
-      // la crea la TV dai tavoli in lobby e lo stato arriva anche ai telefoni.
-      // L'endpoint E2E crea la mano sul server ma i telefoni restavano muti.
-      const avvioDaAdmin = bonus === 'SETTE_E_MEZZO' || bonus === 'CACCIA';
+      // Il Sette e Mezzo si avvia dalla regia, come in serata: la mano la crea
+      // la TV dai tavoli in lobby e lo stato arriva anche ai telefoni.
+      // L'endpoint E2E creava la mano sul server ma i telefoni restavano muti.
+      const avvioDaAdmin = bonus === 'SETTE_E_MEZZO';
       let avviato = false;
       for (let tentativo = 0; tentativo < 3 && !avviato; tentativo += 1) {
         if (avvioDaAdmin) {
@@ -598,12 +599,7 @@ for (const bonus of BONUS_TYPES) {
         await tv.waitForTimeout(1_500);
       }
 
-      // La Caccia resta attaccata anche durante l'avvio: il suo `.caccia-live`
-      // è già stato aspettato sopra, e un secondo wait qui scadeva mentre la
-      // scena era passata alla partita.
-      if (bonus !== 'CACCIA') {
-        await tv.locator(scenaBonus).first().waitFor({ state: 'attached', timeout: 60_000 });
-      }
+      await tv.locator(scenaBonus).first().waitFor({ state: 'attached', timeout: 60_000 });
       // Il Cavallo si sblocca col voto della categoria dal telefono: senza, la
       // TV resta sul cartello «Preparazione...» e la foto è un momento morto.
       if (bonus === 'CAVALLO') {
