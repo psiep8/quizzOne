@@ -668,10 +668,17 @@ test.describe('T-6: il rullo da slot suona', () => {
         message: 'il rullo non è ripartito dopo la pausa',
       }).toBeGreaterThan(durante);
 
-      // Il rullo finisce: un clack allo stop, poi il jingle della scelta.
+      // Il rullo finisce: un clack allo stop, poi il jingle della scelta. Sono
+      // due eventi ravvicinati ma distinti: si aspetta che il jingle sia nel
+      // registro, invece di leggerlo nell'istante esatto in cui compare lo stop
+      // (sotto carico il jingle può arrivare un frame dopo).
       await expect.poll(async () => (await events()).filter((event) => event === 'slotStop').length, {
         timeout: 60_000,
         message: 'il rullo non si è fermato con il clack',
+      }).toBe(1);
+      await expect.poll(async () => (await events()).filter((event) => event === 'slotWin').length, {
+        timeout: 30_000,
+        message: 'il jingle della scelta non è partito',
       }).toBe(1);
       const finali = await events();
       expect(finali.filter((event) => event === 'slotWin').length, 'il jingle della scelta').toBe(1);

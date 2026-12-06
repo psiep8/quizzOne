@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureBuild } from './build.mjs';
 import { cleanupPorts } from './port-utils.mjs';
+import { attendiQuiete } from './quiete.mjs';
 
 const rootDir = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const mode = process.argv[2] ?? 'full';
@@ -62,6 +63,9 @@ const { jar } = ensureBuild();
 // Il build può essere lungo: un server rimasto da una corsa interrotta non
 // deve rubare la porta a questa.
 cleanupPorts([frontendPort, backendPort], { label: 'E2E' });
+// Il budget frame vale solo a macchina ferma: qui `e2e:frame` parte da solo,
+// ma può trovare browser o backend di un giro precedente ancora in chiusura.
+if (mode === 'frame') await attendiQuiete();
 const args = [
   '--grep',
   '@' + mode,

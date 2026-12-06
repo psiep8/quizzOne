@@ -641,4 +641,22 @@ Rilancio integrale dopo il tag, per chiudere il limite dichiarato qui sopra.
 | `npm run e2e:frame` da solo | **3 passed (1,7 min)**: D2 604 frame, max 33 ms, **0** oltre 50; N-10b max 33 ms, **0** oltre 50 (recalc 558/596 ms) |
 | Nota sul log | La riga `FULL_EXIT=0` è un artefatto: la shell ha espanso `$?` al lancio, prima che la suite partisse. Il verdetto vero è `[E2E] falliti: frame` (uscita 1). Nessun tag spostato e nessuna modifica al codice |
 
+### Causa del rosso `@frame` e correzione (6 dicembre 2026)
+
+La fase `@frame` non falliva per il disegno. Dopo circa un'ora di shard la macchina non era più in condizioni di misura: nessun processo restava sulle porte (la pulizia non ha trovato listener), la RAM era libera (4,6 GB) e gli stessi test da soli chiudevano a 33 ms; nella corsa piena N-10b faceva **16 frame oltre 50 ms** (max 117 ms, recalc 398/547 ms) e D2 un frame a 50,4 ms. WSL non espone frequenze né temperature, ma il divario fra macchina calda e macchina ferma è l'unica variabile: il codice non è cambiato.
+
+Correzioni, senza alzare la soglia dei 50 ms:
+
+- `@frame` gira **per primo**, subito dopo il build, non dopo gli shard (`scripts/e2e/parallelo.mjs`).
+- `scripts/e2e/quiete.mjs` (con test) aspetta che non ci siano backend, server statici o Chromium E2E vivi, che la CPU sia sotto il 25% per due campioni e la RAM sopra 2 GB; dopo 120 s misura lo stesso e lo scrive nel log. Lo usano `e2e:full` (prima del frame e prima delle fasi tranquille) e `e2e:frame`.
+- Timeline **8 squadre** passa nella fase tranquilla: con un altro shard accanto ha chiuso l'atto 4 su QUIZ con 0 carte; da solo passa.
+- T-6 aspetta il jingle `slotWin` (max 30 s) invece di leggerlo nell'istante esatto di `slotStop`; ordine e unicità restano verificati.
+
+| Controllo | Esito |
+| --- | --- |
+| `npm run e2e:frame` con il gate | **3 passed (1,7 min)**: D2 601 frame max 33 ms, 0 oltre 50; N-10b 0 oltre 50; attesa 1,8 s |
+| `npm run e2e:full` (primo tentativo) | frame **3/3 verde**; un rosso: Timeline 8 squadre (`shard-17`, atto 4 su QUIZ con 0 carte) |
+| `npm run e2e:full` (secondo tentativo) | frame **3/3 verde**; un rosso: T-6 (`slotWin` assente) |
+| `npm run e2e:full` (correzione completa) | **FULL_OK**: frame + 19 fasi/shard, **20 processi, 89 test passati, 0 rossi**; gate 1,8 s prima e 1,8 s dopo il frame; Timeline 8 e T-6 verdi |
+
 

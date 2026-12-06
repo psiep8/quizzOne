@@ -1,6 +1,6 @@
 // Shard Playwright isolati: ogni processo ha porta frontend, porta backend,
 // database H2 e output propri. I test @frame restano fuori dagli shard e
-// girano dopo, da soli, sul build di produzione.
+// girano per primi, da soli, sul build di produzione.
 //
 // Due scelte reggono i tempi della corsa piena:
 // - `ingressi.spec.ts` misura i frame (`framesOver50 === 0`) e da solo pesa
@@ -25,6 +25,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureBuild } from './build.mjs';
 import { cleanupPorts } from './port-utils.mjs';
+import { attendiQuiete } from './quiete.mjs';
 
 const rootDir = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const requested = Number(process.env.E2E_SHARDS || 0);
@@ -88,8 +89,9 @@ const WEIGHTS_MINUTES = {
  * - N-07 Musica: cinque manche di fila; sotto carico il reveal della TV slitta.
  * - M-01 Sette e Mezzo: tavolo vero rifrescato a metà mano; sotto carico la
  *   TV non ridisegna il banco entro l'attesa.
- * - B5/N-23 a 4 squadre: la serata intera più corta, quella che sotto carico
- *   sfora il limite del test.
+ * - B5/N-23 a 4 e 8 squadre: le serate intere che sotto carico sforano il
+ *   limite del test (l'8 squadre, con un altro shard accanto, ha chiuso l'atto
+ *   4 su QUIZ con 0 carte; da solo passa).
  * - T-5 Colonne sonore: ha bisogno del pin del tema (env per il solo processo),
  *   quindi non può stare in uno shard con gli altri.
  *
@@ -137,6 +139,12 @@ const QUIET_UNITS = [
     file: 'e2e/timeline-b5-n23.spec.ts',
     grep: '4 squadre: 4/6/8 carte',
     minutes: 3,
+    quiet: true,
+  },
+  {
+    file: 'e2e/timeline-b5-n23.spec.ts',
+    grep: '8 squadre: 4/6/8 carte',
+    minutes: 4,
     quiet: true,
   },
   {
@@ -380,22 +388,16 @@ const rossi = [];
 
 /** Esito dichiarato da Playwright nel log dello shard. */
 let code = 0;
-// Fase tranquilla: un processo per volta, con la macchina libera. Un rosso non
-// ferma il giro: si raccolgono tutti i fallimenti e si chiude con 1 alla fine.
-for (const group of quietGroups) {
-  if ((await launch(group)) !== 0) code = 1;
-}
 
-{
-  const results = await Promise.all(groups.map((group) => launch(group)));
-  if (results.some((value) => value !== 0)) code = 1;
-}
-
-cleanupPorts(ports.flat(), { label: 'E2E' });
-
-if (code === 0 && frameRequested) {
+// Il budget frame si misura per primo, a macchina ferma. Il 6 dicembre 2026,
+// dopo un'ora di shard, N-10b dava 16 frame oltre 50 ms (max 117) e D2 un
+// frame a 50,4 ms; gli stessi test da soli stavano a 33 ms. Non era il
+// disegno: era la macchina ancora calda. Qui si parte dal build appena fatto,
+// con l'attesa che nessun backend o browser del giro precedente sia vivo.
+if (frameRequested) {
   cleanupPorts([4295, 8095], { label: 'E2E frame' });
-  const result = await run(
+  await attendiQuiete();
+  code = await run(
     ['--grep', frameArg, '--workers=1', '--output=test-results/frame'],
     {
       E2E_STATIC: '1',
@@ -409,9 +411,23 @@ if (code === 0 && frameRequested) {
     'frame',
   );
   cleanupPorts([4295, 8095], { label: 'E2E frame' });
-  code = result;
-  // Anche la fase frame vale per il verdetto: se rosso, `run` l'ha già elencata.
+  // Anche le fasi tranquille misurano frame e layout shift: si aspetta che il
+  // backend e il browser del frame siano davvero usciti.
+  await attendiQuiete();
 }
+
+// Fase tranquilla: un processo per volta, con la macchina libera. Un rosso non
+// ferma il giro: si raccolgono tutti i fallimenti e si chiude con 1 alla fine.
+for (const group of quietGroups) {
+  if ((await launch(group)) !== 0) code = 1;
+}
+
+{
+  const results = await Promise.all(groups.map((group) => launch(group)));
+  if (results.some((value) => value !== 0)) code = 1;
+}
+
+cleanupPorts(ports.flat(), { label: 'E2E' });
 
 const riga = rigaRossi(rossi);
 if (riga) console.error(riga);
