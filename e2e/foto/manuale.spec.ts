@@ -480,7 +480,8 @@ for (const mode of scheduledModes()) {
 
 for (const bonus of BONUS_TYPES) {
   test(`Bonus ${BONUS_LABELS[bonus]}: TV e telefono @manuale`, async ({ browser }) => {
-    test.setTimeout(300_000);
+    // La Caccia carica mappa e scena sul telefono: è l'unico bonus sopra i 5 minuti.
+    test.setTimeout(bonus === 'CACCIA' ? 480_000 : 300_000);
     const contexts: BrowserContext[] = [];
     try {
       const { gameId, tv, admin, phones } = await tavolo(browser, contexts, bonus === 'CACCIA' ? 2 : 1);
@@ -518,11 +519,15 @@ for (const bonus of BONUS_TYPES) {
         const risposta = await fetch(`${BACKEND}/e2e/games/${gameId}/bonus/${bonus}/hand`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Control-Secret': CONTROL_SECRET },
-          body: JSON.stringify({ players: ['MANUALE-1', 'MANUALE-2'] }),
+          body: JSON.stringify({
+            players: ['MANUALE-1', 'MANUALE-2'],
+            mapSlug: 'palata',
+          }),
         }).catch(() => null);
+        const corpo = risposta ? await risposta.text().catch(() => '') : '';
         expect(
           risposta?.ok,
-          `la mano di ${bonus} non è partita dal server (${risposta?.status ?? 'rete'})`,
+          `la mano di ${bonus} non è partita dal server (${risposta?.status ?? 'rete'}): ${corpo}`,
         ).toBe(true);
         // `attached`, non `visible`: alcuni bonus montano un host a 0×0 finché
         // non hanno la mano dal server.
@@ -559,7 +564,12 @@ for (const bonus of BONUS_TYPES) {
       }
 
       if (bonus === 'CACCIA') {
-        for (const phone of phones) {
+        for (const [indice, phone] of phones.entries()) {
+          // La Caccia ha la sua schermata telefono: senza questa rotta i
+          // pulsanti della lobby non ci sono proprio.
+          await phone.goto(`/caccia/play?game=${gameId}&player=MANUALE-${indice + 1}`, {
+            waitUntil: 'domcontentloaded',
+          });
           const donna = phone.getByRole('button', { name: 'DONNA' });
           await expect(donna).toBeVisible({ timeout: 30_000 });
           await donna.click();
@@ -567,6 +577,49 @@ for (const bonus of BONUS_TYPES) {
           await expect(entra).toBeVisible({ timeout: 15_000 });
           await entra.click();
         }
+        // Con i tavoli in lobby la Caccia parte dal server, come farebbe la
+        // regia: prima il `begin` i pulsanti della lobby devono restare.
+        const avvio = await fetch(`${BACKEND}/e2e/games/${gameId}/caccia/begin`, {
+          method: 'POST',
+          headers: { 'X-Control-Secret': CONTROL_SECRET },
+        }).catch(() => null);
+        expect(avvio?.ok, `la Caccia non è partita (${avvio?.status ?? 'rete'})`).toBe(true);
+        // L'intro è un cartello d'attesa: si aspetta il gioco vero, col pad e la
+        // mappa sul telefono.
+        for (const phone of phones) {
+          await phone
+            .waitForFunction(
+              () => {
+                const host = document.querySelector('app-caccia-play');
+                if (!host) return false;
+                const componente: any = (window as any).ng?.getComponent(host);
+                return componente?.fase?.() === 'PLAY';
+              },
+              null,
+              { timeout: 60_000 },
+            )
+            .catch(() => undefined);
+          // Il join può cadere mentre il socket si apre: la riga rossa
+          // «Join non inviato» non deve finire nel manuale. Si ricarica una
+          // volta, che rimanda il join a connessione pronta.
+          const avviso = phone.getByText('Join non inviato');
+          if (await avviso.isVisible().catch(() => false)) {
+            await phone.reload({ waitUntil: 'domcontentloaded' });
+            await phone
+              .waitForFunction(
+                () => {
+                  const host = document.querySelector('app-caccia-play');
+                  if (!host) return false;
+                  const componente: any = (window as any).ng?.getComponent(host);
+                  return componente?.fase?.() === 'PLAY';
+                },
+                null,
+                { timeout: 60_000 },
+              )
+              .catch(() => undefined);
+          }
+        }
+        await tv.waitForTimeout(1_500);
       }
 
       await tv.locator(scenaBonus).first().waitFor({ state: 'attached', timeout: 60_000 });

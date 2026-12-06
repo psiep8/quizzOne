@@ -266,10 +266,13 @@ export class RoundManagerService {
 
   getProgress() {
     const config = this.roundConfig();
+    // Prima del primo round il cursore è a 0, ma la serata è già «round 1»: TV
+    // e telefono mostrano lo stesso numero (il telefono usava già questo minimo).
+    const round = Math.max(1, config.currentRound);
 
     return {
-      percentage: (config.currentRound / config.totalRounds) * 100,
-      text: `${config.currentRound}/${config.totalRounds}`,
+      percentage: (round / config.totalRounds) * 100,
+      text: `${round}/${config.totalRounds}`,
     };
   }
 

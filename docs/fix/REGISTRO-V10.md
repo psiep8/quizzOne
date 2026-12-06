@@ -460,10 +460,22 @@ rifare un turno vuoto. `SessionAuthenticationFilter` lascia passare `/e2e/`
 
 Coppie **committate** dopo averle guardate: **Sette e mezzo** (banco con carta
 coperta e tavolo CARTA/STAI), **Cavallo** (56 s, domanda 1/8, categoria Storia
-e VERO/FALSO sul telefono) e **Casino** (roulette, manche 1/7, NERO/ROSSO).
-Scartate: **Karaoke** (la TV dice «TESTO NON DISPONIBILE»: servono i testi veri)
-e **Caccia** (i telefoni non ricevono la lobby `DONNA`/`ENTRA IN LOBBY`
-partendo dal solo WebSocket).
+e VERO/FALSO sul telefono), **Casino** (roulette, manche 1/7, NERO/ROSSO) e
+**Caccia** (mappa di Palata, «IN CORSO», classifica e cronaca in TV; pad e
+bussola sul telefono).
+
+La Caccia ha anche la lobby dal server: `POST /e2e/games/{id}/bonus/CACCIA/hand`
+chiama `CacciaService.start` con la mappa `palata` (tema `editorial-acid`), i
+telefoni entrano da `/caccia/play?game=…&player=…` con DONNA / ENTRA IN LOBBY e
+`POST /e2e/games/{id}/caccia/begin` fa partire il gioco quando i tavoli sono
+dentro.
+
+Scartato: **Karaoke**, la TV dice «TESTO NON DISPONIBILE»: servono i testi veri.
+
+Il contatore ora è lo stesso su TV e telefono: `getProgress()` parte da 1 anche
+prima del primo round (`Math.max(1, currentRound)`), quindi la TV non mostra più
+«ROUND 0/40» accanto al «ROUND 1/40» del telefono; il badge del round non ha più
+l'animazione di deriva che lasciava un residuo sporco sotto il numero.
 
 ### Aggiornamento sera (salto al round risolto)
 
