@@ -403,6 +403,7 @@ Per segnalazioni o proposte: apri una issue nel repository.
 | [`docs/SPEC-DASHBOARD-BAR.md`](docs/SPEC-DASHBOARD-BAR.md) | Specifica della dashboard (non implementata) |
 | [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md) | Processi, stato per ruolo, WebSocket, database, test, limiti |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`deploy/README.md`](deploy/README.md) | Tunnel, dominio, container unico, backup |
+| [`docs/CHECKLIST-DEPLOY-4G.md`](docs/CHECKLIST-DEPLOY-4G.md) | Deploy Cloudflare del sito e del kit, prova reale da un telefono in 4G |
 | [`docs/GUIDA-SERATA-LOCALE.md`](docs/GUIDA-SERATA-LOCALE.md), [`docs/checklist-serata.pdf`](docs/checklist-serata.pdf) | Aprire TV e regia, rete, telefoni, checklist stampabile |
 | [`docs/PRESENTATORE.md`](docs/PRESENTATORE.md), [`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md) | Condurre la serata dalla regia |
 | [`docs/MANUALE-TELEFONO.md`](docs/MANUALE-TELEFONO.md), [`docs/manuale-serata.pdf`](docs/manuale-serata.pdf) | Guida per le squadre |

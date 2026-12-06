@@ -2,7 +2,9 @@
 
 > **Versione di gioco 4.0.0 — 6 dicembre 2026.** Architettura del kit in
 > [`KIT.md`](KIT.md). Comandi di produzione in [`DEPLOYMENT.md`](DEPLOYMENT.md)
-> per il gioco; qui ci sono solo sito, funzioni e download.
+> per il gioco; la procedura operativa completa, con la prova da un telefono in
+> 4G, è in [`CHECKLIST-DEPLOY-4G.md`](CHECKLIST-DEPLOY-4G.md). Qui ci sono solo
+> sito, funzioni e download.
 
 Il prototipo `sito-quizzone-prototipo.zip` è stato **portato in
 `apps/sito/`** e completato: stesse pagine e stessa carta/inchiostro, ma con

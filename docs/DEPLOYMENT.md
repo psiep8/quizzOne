@@ -2,7 +2,10 @@
 
 > **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
-Questa guida copre due scenari:
+Per il deploy Cloudflare del sito e del kit, e per la prova da un telefono in
+4G, la procedura passo-passo è in
+[`CHECKLIST-DEPLOY-4G.md`](CHECKLIST-DEPLOY-4G.md). Questa guida copre gli
+ambienti del gioco e il percorso B.
 
 1. **serata di prova** con gli amici, TV + telefoni, senza rischiare la partita vera;
 2. **produzione nel pub**, con dominio, HTTPS e dati che sopravvivono ai riavvii.

@@ -2,7 +2,8 @@
 
 > **Versione di gioco 4.0.0 — 6 dicembre 2026.** Questo registro dice cosa è
 > stato **realmente eseguito**, con quale comando e con quale esito. Non elenca
-> ciò che “dovrebbe funzionare”.
+> ciò che “dovrebbe funzionare”. La procedura da seguire per il deploy e la
+> prova 4G è in [`CHECKLIST-DEPLOY-4G.md`](CHECKLIST-DEPLOY-4G.md).
 
 ## 1. Ambiente
 
