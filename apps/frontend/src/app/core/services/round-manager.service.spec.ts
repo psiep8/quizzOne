@@ -30,7 +30,9 @@ describe('RoundManagerService', () => {
   it('should start from round zero', () => {
     expect(service.getCurrentRound()).toBe(0);
     expect(service.getTotalRounds()).toBe(40);
-    expect(service.getProgress()).toEqual({ percentage: 0, text: '0/40' });
+    // Il cursore è a 0, ma la serata è già «round 1»: TV e telefono devono
+    // mostrare lo stesso numero fin dalla lobby.
+    expect(service.getProgress()).toEqual({ percentage: 2.5, text: '1/40' });
     expect(service.shouldShowLeaderboard()).toBeNull();
     expect(service.isGameOver()).toBe(false);
   });

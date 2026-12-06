@@ -103,10 +103,9 @@ describe('alive — ogni schermata TV ha un elemento vivo', () => {
     expect(TEMPLATE).toContain('visibleBubbles()');
   });
 
-  it('lobby, round, categoria, timer, classifica, bonus, pausa e demo hanno il loro livello', () => {
+  it('lobby, categoria, timer, classifica, bonus, pausa e demo hanno il loro livello', () => {
     const screens = [
       'lobby-brand',
-      'round-text',
       'question-category',
       'timer-bar',
       'category-slot',
@@ -122,6 +121,14 @@ describe('alive — ogni schermata TV ha un elemento vivo', () => {
       expect(tags.length, `${screen} non è nel template`).toBeGreaterThan(0);
       expect(tags.some((tag) => tag.includes('alive=')), `${screen} senza livello alive`).toBe(true);
     }
+  });
+
+  it('il contatore dei round non deriva: è un numero, non una decorazione', () => {
+    // La deriva sul «Round: 1/40» faceva sembrare che il numero cambiasse da
+    // solo mentre il round era aperto: resta fermo, come i numeri del tabellone.
+    const tags = TEMPLATE.match(/class="[^"]*\bround-text\b[^"]*"[^>]*/g) ?? [];
+    expect(tags.length).toBeGreaterThan(0);
+    expect(tags.some((tag) => tag.includes('alive='))).toBe(false);
   });
 
   it('la demo ha una scena che si anima da sola, non il respiro del frame', () => {

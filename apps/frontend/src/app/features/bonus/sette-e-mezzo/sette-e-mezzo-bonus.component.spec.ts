@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, vi } from 'vitest';
 import { SetteEMezzoBonus } from './sette-e-mezzo-bonus.component';
+import { isNatural } from '../../games/sette-e-mezzo/sette-e-mezzo-rules';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { FakeWebSocketService } from '../../../shared/testing/test-doubles';
 
@@ -12,7 +13,10 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     }).compileComponents();
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   function mount(resume: any = null, manual = false) {
     const fixture = TestBed.createComponent(SetteEMezzoBonus);
@@ -117,10 +121,17 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
 
   it('B3: senza mano pilotata il timer chiude la sfida in 15 secondi (sotto i 45 per squadra)', () => {
     vi.useFakeTimers();
+    // Mazzo fissato: con le carte a caso la prima mano può essere un naturale,
+    // che si chiude mezzo secondo dopo l'apertura e sposta il timer più avanti.
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     const { component, fixture } = mount(null, false);
 
     // La mano parte dopo mezzo secondo, poi ha 15 secondi di decisione.
-    vi.advanceTimersByTime(14_000);
+    vi.advanceTimersByTime(500);
+    expect(component.display().phase).toBe('DECIDE');
+    expect(isNatural(component.display().cards)).toBe(false);
+
+    vi.advanceTimersByTime(13_500);
     expect(component.display().phase).toBe('DECIDE');
 
     vi.advanceTimersByTime(2_000);

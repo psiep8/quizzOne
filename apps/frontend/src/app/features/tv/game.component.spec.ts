@@ -1315,21 +1315,23 @@ describe('GameComponent', () => {
     }
   });
 
-  it('riporta il contatore a zero quando la partita è nuova o resettata', () => {
+  // Il cursore torna a 0, ma il contatore resta «1/40»: il round 1 è quello
+  // che sta per aprire, e il telefono mostra lo stesso numero.
+  it('riporta il contatore al primo round quando la partita è nuova o resettata', () => {
     const rounds = TestBed.inject(RoundManagerService);
     const tv = component as unknown as { applyAuthoritativeState(snapshot: any): void };
 
     rounds.restoreRound(9);
     tv.applyAuthoritativeState({ hasState: false });
     expect(rounds.getCurrentRound()).toBe(0);
-    expect(component.roundInfo()).toBe('0/40');
+    expect(component.roundInfo()).toBe('1/40');
 
     rounds.restoreRound(9);
     tv.applyAuthoritativeState({
       hasState: true, status: 'CREATED', roundType: null, roundIndex: 0, roundKey: null,
     });
     expect(rounds.getCurrentRound()).toBe(0);
-    expect(component.roundInfo()).toBe('0/40');
+    expect(component.roundInfo()).toBe('1/40');
   });
 
   it('mostra 1/40 quando il server apre il primo round', () => {
