@@ -7,9 +7,10 @@
  * `core/server/quizzone-be-4.0.0.jar`). Lo zip è solo un comodo archivio di
  * distribuzione e non viene usato dal gate.</p>
  *
- * <p>Ordine di caricamento: prima tutti i file di dati, poi `manifest.json`.
- * Se qualcosa si interrompe, il sito continua a vedere il manifest vecchio e
- * non espone un kit incompleto.</p>
+ * <p>Ogni build va in una release immutabile `releases/<versione>-<hash>`; i
+ * file della release attiva non vengono mai sovrascritti. Solo `manifest.json`
+ * è mutabile e viene caricato per ultimo: se qualcosa si interrompe, il sito
+ * continua a vedere il manifest vecchio e non espone un kit incompleto.</p>
  *
  * <pre>
  * node scripts/sito/pubblica-r2.mjs --check
@@ -19,13 +20,35 @@
 
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { verifyManifest } from '../kit/crea-manifest.mjs';
 
 export const RADICE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const MANIFEST = 'manifest.json';
+
+/** Identificatore stabile: stessi file e stessa versione danno la stessa release. */
+export function idRelease(manifest) {
+  const materiale = JSON.stringify({
+    version: String(manifest?.version ?? ''),
+    packages: (manifest?.packages ?? []).map((pacchetto) => ({
+      id: pacchetto?.id,
+      files: (pacchetto?.files ?? []).map((file) => ({
+        path: file?.path,
+        bytes: file?.bytes,
+        sha256: file?.sha256,
+      })),
+    })),
+  });
+  return `${manifest.version}-${createHash('sha256').update(materiale).digest('hex').slice(0, 16)}`;
+}
+
+export function manifestConRelease(manifest, release = idRelease(manifest)) {
+  return { ...manifest, release: `releases/${release}` };
+}
 
 /**
  * Percorso di una chiave R2: deve restare relativo e non può uscire dalla
@@ -71,8 +94,11 @@ export async function vociDaPubblicare({
     throw new Error(`Manifest non coerente con ${radice}:\n${dettagli}${resto}`);
   }
 
+  const release = idRelease(manifest);
+  const releasePrefix = `releases/${release}`;
+  const manifestDaPubblicare = manifestConRelease(manifest, release);
   const visti = new Set();
-  const file = [];
+  const voci = [];
   for (const pacchetto of manifest.packages ?? []) {
     for (const voce of pacchetto.files ?? []) {
       const chiave = String(voce.path ?? '');
@@ -88,12 +114,23 @@ export async function vociDaPubblicare({
       }
       const sha256 = await sha256File(assoluto);
       if (sha256 !== voce.sha256) throw new Error(`${chiave}: sha256 diverso dal manifest`);
-      file.push({ key: chiave, file: assoluto, bytes, sha256 });
+      voci.push({ tipo: 'file', key: `${releasePrefix}/${chiave}`, file: assoluto, bytes, sha256 });
     }
   }
 
-  file.push({ key: MANIFEST, file: percorsoManifest, bytes: statSync(percorsoManifest).size });
-  return { manifest, manifestPath: percorsoManifest, root: radice, voci: file };
+  // Le due copie del manifest sono generate in una cartella temporanea solo
+  // al momento dell'upload: il manifest locale resta intatto.
+  voci.push({ tipo: 'manifest-release', key: `${releasePrefix}/${MANIFEST}`, manifest: manifestDaPubblicare });
+  voci.push({ tipo: 'manifest-corrente', key: MANIFEST, manifest: manifestDaPubblicare });
+  return {
+    manifest,
+    manifestPath: percorsoManifest,
+    root: radice,
+    release,
+    releasePrefix,
+    manifestDaPubblicare,
+    voci,
+  };
 }
 
 export function risolviWrangler(root = RADICE) {
@@ -122,27 +159,40 @@ export async function pubblica({
   log = console.log,
 } = {}) {
   const esito = await vociDaPubblicare({ manifestPath, root });
-  const dati = esito.voci.filter((voce) => voce.key !== MANIFEST);
-  log(`R2 — ${dati.length} file del manifest + manifest.json (${esito.manifest.totalBytes} byte dichiarati)`);
+  const dati = esito.voci.filter((voce) => voce.tipo === 'file');
+  log(`R2 — ${dati.length} file del manifest + manifest.json, release ${esito.release} (${esito.manifest.totalBytes} byte dichiarati)`);
 
   if (check || dryRun) {
     if (dryRun) {
-      log(`R2 — dry-run, bucket ${bucket}`);
+      log(`R2 — dry-run, bucket ${bucket}, release ${esito.releasePrefix}`);
       for (const voce of esito.voci) log(`  ${bucket}/${voce.key}`);
     } else {
-      log('R2 — verifica locale ok, nessun upload eseguito');
+      log(`R2 — verifica locale ok, release ${esito.releasePrefix}, nessun upload eseguito`);
     }
     return { ...esito, caricati: 0, dryRun, check };
   }
 
+  let cartellaTemporanea = null;
   let caricati = 0;
-  for (const voce of esito.voci) {
-    const { comando, argomenti } = comandoUpload({ bucket, key: voce.key, file: voce.file, wrangler });
-    const risultato = esegui(comando, argomenti, { stdio: 'inherit' });
-    if (risultato?.error) throw new Error(`wrangler non si avvia: ${risultato.error.message}`);
-    if (risultato?.status !== 0) throw new Error(`wrangler è uscito con codice ${risultato?.status} su ${voce.key}`);
-    caricati += 1;
-    if (caricati % 100 === 0) log(`R2 — ${caricati}/${esito.voci.length}`);
+  try {
+    cartellaTemporanea = await mkdtemp(join(tmpdir(), 'quizzone-r2-'));
+    for (const voce of esito.voci.filter((voce) => voce.tipo === 'manifest-release' || voce.tipo === 'manifest-corrente')) {
+      const percorso = join(cartellaTemporanea, `${voce.tipo}.json`);
+      await writeFile(percorso, `${JSON.stringify(voce.manifest, null, 2)}\n`, 'utf8');
+      voce.file = percorso;
+      voce.bytes = statSync(percorso).size;
+    }
+
+    for (const voce of esito.voci) {
+      const { comando, argomenti } = comandoUpload({ bucket, key: voce.key, file: voce.file, wrangler });
+      const risultato = esegui(comando, argomenti, { stdio: 'inherit' });
+      if (risultato?.error) throw new Error(`wrangler non si avvia: ${risultato.error.message}`);
+      if (risultato?.status !== 0) throw new Error(`wrangler è uscito con codice ${risultato?.status} su ${voce.key}`);
+      caricati += 1;
+      if (caricati % 100 === 0) log(`R2 — ${caricati}/${esito.voci.length}`);
+    }
+  } finally {
+    if (cartellaTemporanea) await rm(cartellaTemporanea, { recursive: true, force: true });
   }
   log(`R2 — ${caricati} oggetti caricati, manifest.json per ultimo`);
   return { ...esito, caricati, dryRun, check };

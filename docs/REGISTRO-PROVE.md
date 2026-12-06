@@ -23,7 +23,7 @@
 |---|---|---|---|
 | K-0 | manifest, zip deterministico, pacchetto con jlink iniettato | `node --test scripts/kit/*.test.mjs` | **20 pass, 1 skip, 0 fail** |
 | K-0 | build reale con JDK 25 e verifica del kit | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 205.266.601 byte, 773 file** |
-| K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **26 pass, 0 fail** |
+| K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **29 pass, 0 fail** |
 | K-1 | pagine a 390×844 e 1280×800 | `node node_modules/playwright/cli.js test --config apps/sito/playwright.config.ts` | **6 pass, 0 fail** |
 | K-1 | Functions sotto Wrangler/Miniflare | `wrangler pages dev` in WSL, KV/R2 seminati | **health, CSP, 403, validazioni, download, Range e limite 3: pass** |
 | K-2 | core Launcher e pannello | `node --test apps/launcher/test/*.test.mjs` | **52 pass, 0 fail** |
@@ -66,8 +66,9 @@ Coprono:
 - revoca, tunnel nominato idempotente, 503 senza configurazione Cloudflare;
 - creazione DNS del tunnel: CNAME proxied, riuso idempotente, aggiornamento di
   un target sbagliato e fallback della zona dal suffisso;
-- pubblicazione R2: tutti i 773 file del manifest, non solo lo zip, manifest
-  caricato per ultimo e rifiuto di file mancanti, corrotti o extra;
+- pubblicazione R2: tutti i 773 file in una release immutabile, manifest
+  caricato per ultimo, vecchia release ancora scaricabile dopo lo switch e
+  rifiuto di file mancanti, corrotti o extra;
 - stile carta/inchiostro, nessun radius/blur/glow, nessuno stile o gestore
   inline (CSP), link e font locali, pagine a norma.
 
@@ -90,8 +91,9 @@ server.
 **Non eseguiti**: deploy su Cloudflare Pages, invio e-mail reale (Resend),
 Turnstile reale. Mancano account, dominio, segreti e una site key. Le funzioni
 in produzione falliscono chiuse, non fingono. La pubblicazione R2 è verificata
-in locale con `node scripts/sito/pubblica-r2.mjs --check` (773 file, nessun
-upload); non è stata eseguita su un bucket reale.
+in locale con `node scripts/sito/pubblica-r2.mjs --check` (773 file dentro
+`releases/4.0.0-d9221390c9fa1f11`, nessun upload); non è stata eseguita su un
+bucket reale.
 
 ## 5. K-2 — Launcher
 
@@ -188,7 +190,9 @@ con i test eseguiti sopra. Le prove Miniflare e il guscio headless hanno
 confermato i percorsi principali. La revisione successiva ha trovato due
 lacune di **pubblicazione**, non di core: i comandi R2 caricavano solo lo zip e
 il tunnel non creava il record DNS. Entrambe sono state chiuse con
-`pubblica-r2.mjs` e con `creaTunnel`; i test del sito sono ora 26/26.
+`pubblica-r2.mjs` e con `creaTunnel`; i test del sito sono ora 29/29 e la
+pubblicazione è atomica: release immutabile, manifest corrente come ultimo
+oggetto e pin `release` nei download.
 
 L'unica incoerenza trovata era documentale: `LAUNCHER.md` diceva che il codice
 kit non arriva al renderer, mentre `statoPubblico()` lo espone per

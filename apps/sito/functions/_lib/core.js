@@ -244,16 +244,39 @@ export async function testoOggetto(oggetto) {
   return null;
 }
 
-export async function leggiManifest(env) {
+const RELEASE_RE = /^releases\/[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+
+export function releaseValido(release) {
+  return RELEASE_RE.test(String(release ?? ''));
+}
+
+export function releaseDaManifest(manifest) {
+  return releaseValido(manifest?.release) ? String(manifest.release) : null;
+}
+
+/** Chiave R2 del file: la release è immutabile, il manifest resta alla radice. */
+export function chiaveR2(manifest, percorso, release = releaseDaManifest(manifest)) {
+  return release ? `${release}/${percorso}` : percorso;
+}
+
+export async function leggiManifestDa(
+  env,
+  chiave = 'manifest.json',
+  { status = 503, code = 'manifest', messaggio = 'Manifest non ancora pubblicato' } = {},
+) {
   if (!env.KIT) throw new ErroreHttp(503, 'Archivio dei pacchetti non configurato', 'configurazione');
-  const oggetto = await env.KIT.get('manifest.json');
+  const oggetto = await env.KIT.get(chiave);
   const contenuto = await testoOggetto(oggetto);
-  if (!contenuto) throw new ErroreHttp(503, 'Manifest non ancora pubblicato', 'manifest');
+  if (!contenuto) throw new ErroreHttp(status, messaggio, code);
   try {
     return JSON.parse(contenuto);
   } catch {
     throw new ErroreHttp(503, 'Manifest non leggibile', 'manifest');
   }
+}
+
+export async function leggiManifest(env) {
+  return leggiManifestDa(env);
 }
 
 export function fileNelManifest(manifest, percorso) {

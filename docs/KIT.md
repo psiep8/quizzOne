@@ -174,9 +174,10 @@ npm run kit:pacchetto
 
 Per la pubblicazione sul sito non basta caricare lo zip: `/api/download` serve
 i singoli file dichiarati nel manifest. `node scripts/sito/pubblica-r2.mjs`
-verifica byte e sha256, carica tutti i 773 percorsi su R2 e mette
-`manifest.json` per ultimo. Lo zip resta un archivio comodo, non la sorgente
-del gate.
+verifica byte e sha256, carica tutti i 773 percorsi in una release immutabile
+`releases/<versione>-<hash>` e mette `manifest.json` per ultimo. La release
+attiva non viene sovrascritta; il manifest è l'unico oggetto che cambia. Lo zip
+resta un archivio comodo, non la sorgente del gate.
 
 Contenuto dello zip:
 

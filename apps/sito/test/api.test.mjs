@@ -146,15 +146,37 @@ async function attiva(env, { email = 'prova@example.it', device = 'a'.repeat(32)
   });
 }
 
-function linkManifest(dati) {
+function linkManifest(dati, { path = 'core/demo.bin', release } = {}) {
   const query = new URLSearchParams({
     kit: dati.kitCode,
     device: 'a'.repeat(32),
-    path: 'core/demo.bin',
+    path,
     e: String(dati.download.e),
     s: dati.download.s,
   });
-  return `/download?${query.toString()}`;
+  if (release) query.set('release', release);
+  return `${ORIGINE}/api/download?${query.toString()}`;
+}
+
+function manifestRelease(release, contenuto = CONTENUTO) {
+  const sha256 = createHash('sha256').update(contenuto).digest('hex');
+  return {
+    schema: 1,
+    version: '4.0.0',
+    generatedAt: '2026-12-06T00:00:00.000Z',
+    totalBytes: contenuto.length,
+    release,
+    packages: [
+      {
+        id: 'core',
+        name: 'Gioco e regia',
+        what: 'Server e regia',
+        required: true,
+        bytes: contenuto.length,
+        files: [{ path: 'core/demo.bin', bytes: contenuto.length, sha256 }],
+      },
+    ],
+  };
 }
 
 test('request-code valida l’e-mail e non la restituisce', async () => {
@@ -316,6 +338,82 @@ test('download: firma, scadenza e appartenenza al manifest', async () => {
 
   const manomesso = new Request(`${ORIGINE}/api/download?kit=${kitCode}&device=${deviceId}&path=core/demo.bin&e=${scadenza}&s=${'0'.repeat(64)}`);
   assert.equal((await download({ request: manomesso, env })).status, 401);
+});
+
+test('download usa la release immutabile e il manifest espone il pin', async () => {
+  const env = ambiente();
+  const attivazione = await attiva(env);
+  const release = 'releases/4.0.0-aaaaaaaaaaaaaaaa';
+  const nuovo = Buffer.from('contenuto della release nuova');
+  const manifestNuovo = manifestRelease(release, nuovo);
+  env.KIT.files.set('manifest.json', Buffer.from(JSON.stringify(manifestNuovo)));
+  env.KIT.files.set(`${release}/manifest.json`, Buffer.from(JSON.stringify(manifestNuovo)));
+  env.KIT.files.set(`${release}/core/demo.bin`, nuovo);
+
+  const dati = await chiama(manifest, env, {
+    method: 'GET',
+    url: `${ORIGINE}/api/manifest?kit=${attivazione.dati.kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(attivazione.dati.deviceToken)}`,
+  });
+  assert.equal(dati.status, 200, JSON.stringify(dati.dati));
+  assert.equal(dati.dati.release, release);
+  assert.equal(dati.dati.download.release, release);
+
+  const risposta = await download({
+    request: new Request(linkManifest(dati.dati, { release })),
+    env,
+  });
+  assert.equal(risposta.status, 200);
+  assert.deepEqual(Buffer.from(await risposta.arrayBuffer()), nuovo);
+
+  const senzaPin = await download({
+    request: new Request(linkManifest(dati.dati)),
+    env,
+  });
+  assert.equal(senzaPin.status, 200);
+  assert.deepEqual(Buffer.from(await senzaPin.arrayBuffer()), nuovo);
+});
+
+test('una release precedente resta scaricabile dopo lo switch del manifest', async () => {
+  const env = ambiente();
+  const attivazione = await attiva(env);
+  const vecchia = 'releases/4.0.0-bbbbbbbbbbbbbbbb';
+  const nuova = 'releases/4.0.0-cccccccccccccccc';
+  const vecchioContenuto = Buffer.from('contenuto vecchio');
+  const nuovoContenuto = Buffer.from('contenuto nuovo');
+  const manifestVecchio = manifestRelease(vecchia, vecchioContenuto);
+  const manifestNuovo = manifestRelease(nuova, nuovoContenuto);
+  env.KIT.files.set(`${vecchia}/manifest.json`, Buffer.from(JSON.stringify(manifestVecchio)));
+  env.KIT.files.set(`${vecchia}/core/demo.bin`, vecchioContenuto);
+  env.KIT.files.set('manifest.json', Buffer.from(JSON.stringify(manifestNuovo)));
+  env.KIT.files.set(`${nuova}/manifest.json`, Buffer.from(JSON.stringify(manifestNuovo)));
+  env.KIT.files.set(`${nuova}/core/demo.bin`, nuovoContenuto);
+
+  const dati = await chiama(manifest, env, {
+    method: 'GET',
+    url: `${ORIGINE}/api/manifest?kit=${attivazione.dati.kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(attivazione.dati.deviceToken)}`,
+  });
+  assert.equal(dati.status, 200, JSON.stringify(dati.dati));
+  assert.equal(dati.dati.download.release, nuova);
+
+  const vecchio = await download({
+    request: new Request(linkManifest(dati.dati, { release: vecchia })),
+    env,
+  });
+  assert.equal(vecchio.status, 200);
+  assert.deepEqual(Buffer.from(await vecchio.arrayBuffer()), vecchioContenuto);
+
+  const invalida = await download({
+    request: new Request(linkManifest(dati.dati, { release: 'releases/../fuori' })),
+    env,
+  });
+  assert.equal(invalida.status, 400);
+
+  const assente = await download({
+    request: new Request(linkManifest(dati.dati, { release: 'releases/4.0.0-dddddddddddddddd' })),
+    env,
+  });
+  assert.equal(assente.status, 404);
+  assert.equal((await assente.json()).code, 'release');
 });
 
 test('download supporta Range per la ripresa', async () => {

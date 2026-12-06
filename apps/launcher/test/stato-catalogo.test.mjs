@@ -68,15 +68,18 @@ test('i byte richiesti contano solo i pacchetti obbligatori', () => {
   assert.equal(fileTotali(m), 2);
 });
 
-test('urlFile costruisce un link firmato con kit, device e percorso', () => {
+test('urlFile costruisce un link firmato con kit, device, percorso e release', () => {
+  const conRelease = manifest();
+  conRelease.download.release = 'releases/4.0.0-aaaaaaaaaaaaaaaa';
   const url = new URL(
-    urlFile(manifest(), { sito: 'https://quizzone.it', kit: 'ABC234', device: 'd'.repeat(32), path: 'core/a.bin' }),
+    urlFile(conRelease, { sito: 'https://quizzone.it', kit: 'ABC234', device: 'd'.repeat(32), path: 'core/a.bin' }),
   );
   assert.equal(url.origin, 'https://quizzone.it');
   assert.equal(url.pathname, '/api/download');
   assert.equal(url.searchParams.get('kit'), 'ABC234');
   assert.equal(url.searchParams.get('path'), 'core/a.bin');
   assert.equal(url.searchParams.get('e'), '1893456000');
+  assert.equal(url.searchParams.get('release'), 'releases/4.0.0-aaaaaaaaaaaaaaaa');
 });
 
 test('GIOCA è spento finché i pacchetti obbligatori non sono registrati', () => {

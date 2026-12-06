@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { buildManifest } from '../../../scripts/kit/crea-manifest.mjs';
 import {
+  idRelease,
   percorsoR2Valido,
   pubblica,
   vociDaPubblicare,
@@ -27,18 +29,32 @@ async function fixture() {
   return { radice, staging, manifestPath };
 }
 
-test('la pubblicazione R2 prende tutti i file del manifest, manifest compreso e per ultimo', async () => {
+test('la pubblicazione R2 crea una release immutabile e cambia il manifest per ultimo', async () => {
   const { radice, staging, manifestPath } = await fixture();
   try {
     const voci = await vociDaPubblicare({ root: staging, manifestPath });
+    assert.match(voci.release, /^4\.0\.0-[a-f0-9]{16}$/);
+    assert.equal(voci.releasePrefix, `releases/${voci.release}`);
     assert.deepEqual(
       voci.voci.map((voce) => voce.key),
-      ['core/altro.txt', 'core/demo.bin', 'manifest.json'],
+      [
+        `${voci.releasePrefix}/core/altro.txt`,
+        `${voci.releasePrefix}/core/demo.bin`,
+        `${voci.releasePrefix}/manifest.json`,
+        'manifest.json',
+      ],
+    );
+    assert.equal(voci.voci.at(-1).key, 'manifest.json');
+    assert.equal(voci.manifestDaPubblicare.release, voci.releasePrefix);
+    assert.equal(
+      voci.voci.find((voce) => voce.tipo === 'manifest-release').manifest.release,
+      voci.releasePrefix,
     );
     assert.equal(
-      voci.voci.find((voce) => voce.key === 'core/demo.bin').bytes,
+      voci.voci.find((voce) => voce.key === `${voci.releasePrefix}/core/demo.bin`).bytes,
       Buffer.byteLength('contenuto demo'),
     );
+    assert.equal(voci.voci.filter((voce) => voce.tipo === 'file').every((voce) => voce.key.startsWith(`${voci.releasePrefix}/`)), true);
 
     const chiamate = [];
     const esito = await pubblica({
@@ -48,16 +64,47 @@ test('la pubblicazione R2 prende tutti i file del manifest, manifest compreso e 
       log: () => {},
       esegui: (comando, argomenti) => {
         chiamate.push({ comando, argomenti });
+        if (argomenti[4].endsWith('/manifest.json')) {
+          const manifest = JSON.parse(readFileSync(argomenti[6], 'utf8'));
+          assert.equal(manifest.release, voci.releasePrefix);
+        }
         return { status: 0 };
       },
     });
-    assert.equal(esito.caricati, 3);
+    assert.equal(esito.caricati, 4);
     assert.deepEqual(
       chiamate.map(({ argomenti }) => argomenti[4]),
-      ['quizzone-kit/core/altro.txt', 'quizzone-kit/core/demo.bin', 'quizzone-kit/manifest.json'],
+      [
+        `quizzone-kit/${voci.releasePrefix}/core/altro.txt`,
+        `quizzone-kit/${voci.releasePrefix}/core/demo.bin`,
+        `quizzone-kit/${voci.releasePrefix}/manifest.json`,
+        'quizzone-kit/manifest.json',
+      ],
     );
     assert.equal(chiamate.at(-1).argomenti.at(-1), '--remote');
     assert.equal(chiamate[0].comando, process.execPath);
+    assert.equal(
+      chiamate.some(({ argomenti }) => argomenti[4] === 'quizzone-kit/core/demo.bin'),
+      false,
+      'i file della versione attiva non vengono sovrascritti',
+    );
+  } finally {
+    await rm(radice, { recursive: true, force: true });
+  }
+});
+
+test('lo stesso contenuto dà la stessa release; un file cambiato ne dà una nuova', async () => {
+  const { radice, staging, manifestPath } = await fixture();
+  try {
+    const primo = await vociDaPubblicare({ root: staging, manifestPath });
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    assert.equal(idRelease({ ...manifest, generatedAt: 'data-diversa' }), primo.release);
+
+    const cambiato = {
+      ...manifest,
+      packages: manifest.packages.map((pacchetto) => ({ ...pacchetto, files: pacchetto.files.map((file) => ({ ...file, sha256: 'f'.repeat(64) })) })),
+    };
+    assert.notEqual(idRelease(cambiato), primo.release);
   } finally {
     await rm(radice, { recursive: true, force: true });
   }

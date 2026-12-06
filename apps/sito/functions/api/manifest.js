@@ -37,7 +37,7 @@ export async function onRequestGet({ request, env }) {
     return json({
       ...manifest,
       kitCode,
-      download: { base: '/api/download', e: scadenza, s: firma },
+      download: { base: '/api/download', e: scadenza, s: firma, release: manifest.release ?? null },
     });
   } catch (errore) {
     return erroreHttp(errore);

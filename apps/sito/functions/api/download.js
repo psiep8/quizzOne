@@ -1,11 +1,15 @@
 import {
   ErroreHttp,
+  chiaveR2,
   erroreHttp,
   fileNelManifest,
   kitRevocato,
   leggiKit,
   leggiManifest,
+  leggiManifestDa,
   percorsoSicuro,
+  releaseDaManifest,
+  releaseValido,
   tipoContenuto,
   verificaDownload,
 } from '../_lib/core.js';
@@ -32,17 +36,33 @@ export async function onRequestGet({ request, env }) {
     if (kitRevocato(kit)) throw new ErroreHttp(403, 'Questo kit è sospeso.', 'revocato');
 
     const launcher = percorso.startsWith('launcher/');
+    const releaseRichiesta = String(url.searchParams.get('release') || '').trim();
+    if (releaseRichiesta && !releaseValido(releaseRichiesta)) {
+      throw new ErroreHttp(400, 'Release non valida', 'release');
+    }
+
+    let manifest = null;
     if (!launcher) {
-      const manifest = await leggiManifest(env);
+      manifest = await leggiManifest(env);
+      if (releaseRichiesta && releaseRichiesta !== releaseDaManifest(manifest)) {
+        manifest = await leggiManifestDa(env, `${releaseRichiesta}/manifest.json`, {
+          status: 404,
+          code: 'release',
+          messaggio: 'Release non trovata.',
+        });
+      }
       if (!fileNelManifest(manifest, percorso)) {
         throw new ErroreHttp(404, 'File non presente nel kit.', 'file');
       }
     }
 
+    const chiave = launcher
+      ? percorso
+      : chiaveR2(manifest, percorso, releaseRichiesta || releaseDaManifest(manifest));
     const intervallo = request.headers.get('range');
     let oggetto;
     try {
-      oggetto = await env.KIT.get(percorso, intervallo ? { range: request.headers } : undefined);
+      oggetto = await env.KIT.get(chiave, intervallo ? { range: request.headers } : undefined);
     } catch {
       throw new ErroreHttp(416, 'Intervallo non valido', 'range');
     }

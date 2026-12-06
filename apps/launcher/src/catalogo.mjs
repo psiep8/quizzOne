@@ -107,5 +107,8 @@ export function urlFile(manifest, { sito, kit, device, path }) {
   base.searchParams.set('path', path);
   base.searchParams.set('e', String(manifest.download.e));
   base.searchParams.set('s', manifest.download.s);
+  // La release è immutabile: il link resta valido anche dopo uno switch del
+  // manifest corrente. I manifest vecchi senza release usano il fallback.
+  if (manifest.download.release) base.searchParams.set('release', manifest.download.release);
   return base.toString();
 }

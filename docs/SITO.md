@@ -83,8 +83,8 @@ cosa fare.
 | POST | `/api/request-code` | Turnstile (se attivo) | `{email, turnstileToken}` | `{ok:true}` — invia un codice a 6 cifre, 15 min |
 | POST | `/api/activate` | codice e-mail | `{email, code, deviceId, deviceName}` | `{kitCode, deviceToken, expiresAt, devices}` |
 | POST | `/api/dispositivo` | codice kit | `{kitCode, deviceId, deviceName}` | token del Launcher, stesso limite di 3 |
-| GET | `/api/manifest` | codice + device token | `?kit=…&device=…&token=…` | manifest con `files[]` e `download` firmato |
-| GET | `/api/download` | firma a tempo | `?kit&device&path&e&s` | stream del file da R2 |
+| GET | `/api/manifest` | codice + device token | `?kit=…&device=…&token=…` | manifest con `files[]`, `release` e `download` firmato |
+| GET | `/api/download` | firma a tempo | `?kit&device&path&release&e&s` (`release` facoltativo) | stream del file dalla release indicata |
 | GET | `/api/launcher` | firma a tempo | `?kit&device&os&e&s` | zip del Launcher per il sistema |
 | POST | `/api/revoke` | `X-Admin-Token` | `{kitCode, deviceId?}` | `{ok:true, devices}` |
 | POST | `/api/tunnel` | codice + device token | `{kit, device, token}` | `{host, token}` del tunnel del kit |
@@ -101,7 +101,12 @@ Dettagli che contano:
   risposta non contiene mai l'e-mail.
 - **Firma dei download.** `s = HMAC-SHA256(SIGNING_SECRET, "dl|kit|device|scadenza")`.
   `/api/download` verifica firma, scadenza e che `path` sia **dichiarato nel
-  manifest**: niente path traversal, niente file arbitrari.
+  manifest**: niente path traversal, niente file arbitrari. Se arriva `release`,
+  il file deve essere dichiarato anche nel manifest di quella release.
+- **release immutabile.** Ogni manifest pubblicato punta a
+  `releases/<versione>-<hash>`; il download senza `release` usa il manifest
+  corrente, quello con `release` resta ancorato alla release scelta. Le release
+  vecchie non vengono cancellate dallo switch del manifest.
 - **manifest**: il file è generato dalla build (`dist/kit/manifest.json`) e
   caricato su R2. La funzione lo legge da R2 e aggiunge `download` con la firma;
   non lo riscrive.
@@ -178,9 +183,9 @@ npx wrangler@latest pages secret put CF_ACCOUNT_ID --project-name quizzone-sito
 # CF_ZONE_ID è pubblico ma utile: zona che contiene KIT_ZONE (es. quizzone.it)
 npx wrangler@latest pages secret put CF_ZONE_ID --project-name quizzone-sito
 
-# 5. pubblica TUTTI i file del manifest, con il manifest per ultimo
+# 5. pubblica una release immutabile e cambia il manifest per ultimo
 node ../../scripts/sito/pubblica-r2.mjs --check   # verifica locale, nessun upload
-node ../../scripts/sito/pubblica-r2.mjs           # carica 773 file + manifest.json
+node ../../scripts/sito/pubblica-r2.mjs           # 773 file in releases/… + manifest.json
 
 # 6. deploy
 npx wrangler@latest pages deploy . --project-name quizzone-sito --branch main
@@ -231,10 +236,19 @@ risposto 200 (attivazione, dispositivo, manifest, download da 960 B), Range
 
 ### 7.1 Pubblicazione R2 e DNS del tunnel
 
-`pubblica-r2.mjs` legge il manifest, ricontrolla byte e sha256 di ogni file,
-carica **tutti** i percorsi dichiarati (`core/...`, `launcher/...` se presenti)
-e mette `manifest.json` per ultimo. Non carica soltanto lo zip: il gate serve i
-singoli file tramite `/api/download`.
+`pubblica-r2.mjs` legge il manifest, ricontrolla byte e sha256 di ogni file e
+carica **tutti** i percorsi dichiarati sotto una release immutabile
+`releases/<versione>-<hash>` (per esempio
+`releases/4.0.0-d9221390c9fa1f11/core/...`). L'hash dipende da versione,
+percorsi, byte e sha256: lo stesso contenuto riusa la stessa release, un file
+cambiato ne crea una nuova. `manifest.json` è l'unico oggetto mutabile e viene
+caricato **per ultimo**: fino a quel momento il sito continua a servire la
+release precedente, senza file mescolati.
+
+Il manifest pubblicato contiene `release`; `/api/manifest` lo espone anche in
+`download.release`, e il Launcher lo rimanda a `/api/download`. Così un download
+in corso resta sulla release con cui è iniziato anche dopo lo switch. Non si
+carica soltanto lo zip: il gate serve i singoli file tramite `/api/download`.
 
 Per il tunnel, dopo il deploy prova da un telefono con **Wi-Fi spento e dati
 mobili attivi**: il QR deve aprire `https://<codice>.<KIT_ZONE>/play`; poi apri
@@ -243,7 +257,7 @@ dal PC sulla LAN non basta: non attraversa il DNS pubblico, il certificato e il
 tunnel. Se l'hostname non risolve, controlla il CNAME creato da `creaTunnel` e
 i permessi del token Cloudflare.
 
-I test delle funzioni e dello stile sono **26/26**; le prove Playwright sono
+I test delle funzioni e dello stile sono **29/29**; le prove Playwright sono
 **6/6** a 390×844 e 1280×800. Le prove Playwright controllano, a entrambe le
 larghezze:
 
