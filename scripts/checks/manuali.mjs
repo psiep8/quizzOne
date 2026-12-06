@@ -159,10 +159,11 @@ export function scanManuals(root = ROOT) {
   }));
 
   for (const { path, html } of documents) {
-    // Otto pagine di regole, diciannove schede (una per gioco e bonus, con le
-    // due foto accanto) e quattro tavole fotografiche: 31 in tutto.
-    if (pageCount(html) !== 31) {
-      issue(problems, path, 'pagine', `attese 31 pagine, trovate ${pageCount(html)}`);
+    // Nove pagine di regole (l'ultima è tempi e numeri), diciannove schede
+    // (una per gioco e bonus, con le due foto accanto) e quattro tavole
+    // fotografiche: 32 in tutto.
+    if (pageCount(html) !== 32) {
+      issue(problems, path, 'pagine', `attese 32 pagine, trovate ${pageCount(html)}`);
     }
 
     // La galleria si riscrive a ogni `docs:galleria`: un solo blocco di stile.

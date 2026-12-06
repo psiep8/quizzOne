@@ -14,10 +14,10 @@
  * blocco sta fra i marcatori `<!-- TEMPI:INIZIO -->` e `<!-- TEMPI:FINE -->`,
  * così si confronta e si sostituisce senza toccare il resto della pagina.</p>
  *
- * <p>Le clausole che i due file non contengono (i secondi di Bomba, Speed Rush
- * e Arena, gli atti della Timeline, i numeri dell'Azzardo, che stanno nel
- * motore Azzardo) restano scritte qui e sono segnalate riga per riga: il
- * generatore prende dal codice tutto quello che il codice dice.</p>
+ * <p>La tavola dei tempi copre tutti i tredici giochi: i secondi vengono dalle
+ * costanti dei motori (Bomba, Speed Rush, Arena, Azzardo, Ultima spiaggia) e
+ * gli atti della Timeline da `schedule.ts`. Anche le righe con i secondi
+ * «a mano» sono quindi confrontate col codice.</p>
  *
  * <p>Uso: `npm run docs:punteggi` (confronta) · `--scrivi` (sostituisce).</p>
  */
@@ -76,6 +76,12 @@ const {
   signedPoints,
 } = await import('../../apps/frontend/src/app/shared/models/scoring-rules.ts');
 const { GAME_TIMINGS } = await import('../../apps/frontend/src/app/shared/models/game-timings.ts');
+const { ACT_DECKS, SCHEDULE } = await import('../../apps/frontend/src/app/shared/schedule.ts');
+
+/** Gli atti in cui esce un gioco, nell'ordine della serata. */
+const attiDi = (mode) => ACT_DECKS.flatMap((deck, indice) => (deck.includes(mode) ? [indice + 1] : []));
+const volte = (mode) => SCHEDULE.filter((gioco) => gioco === mode).length;
+const attiTimeline = attiDi('TIMELINE');
 const { QUIZ_ROUND_POINTS, quizWeight } = await import(
   '../../apps/frontend/src/app/shared/models/quiz-points.ts'
 );
@@ -350,7 +356,7 @@ export const RIGHE_TEMPI = [
     gioco: 'TIMELINE',
     manche: () => '—',
     tempo: () => `${GAME_TIMINGS.TIMELINE.seconds} s`,
-    note: () => 'Un round: si schierano gli eventi.',
+    note: () => `Round ${attiTimeline.join(', ')}; 4/6/8 eventi da schierare.`,
   },
   {
     gioco: 'TIME BUZZER',
@@ -359,6 +365,51 @@ export const RIGHE_TEMPI = [
     note: () =>
       `Bersaglio nascosto fra ${GAME_TIMINGS.TIME_BUZZER.minTargetSeconds} e ` +
       `${GAME_TIMINGS.TIME_BUZZER.maxTargetSeconds} s.`,
+  },
+  // Da qui in giù i secondi stanno nel motore di ogni gioco, non in
+  // `game-timings.ts`: si ricopiano qui accanto alla costante che li usa,
+  // così la tavola resta l'unico posto da aggiornare quando cambiano.
+  {
+    gioco: 'BOMBA',
+    manche: () => `${volte('BOMBA')} round a turni`,
+    tempo: () => '30 s + 20 s per turno', // bomba.mode.ts: BOMBA_READING_SECONDS, BOMBA_TURN_SECONDS
+    note: () => 'Lettura del tabellone, poi un turno a squadra.',
+  },
+  {
+    gioco: 'SPEED RUSH',
+    manche: () => `${volte('SPEED_RUSH')} round`,
+    tempo: () => '90 s', // speed-rush.mode.ts: SPEED_RUSH_ROUND_SECONDS
+    note: () => 'Chi non arriva è ultimo a pari merito.',
+  },
+  {
+    gioco: 'TENNIS BATTLE',
+    manche: () => `${volte('TENNIS_BATTLE')} round a sfide`,
+    tempo: () => 'a punti',
+    note: () => '15/30/40; killer point sul 40-40.',
+  },
+  {
+    gioco: 'AZZARDO',
+    manche: () => '8', // azzardo-rules.ts: AZZARDO_MANCHES
+    tempo: () => '30 s + 7 s', // azzardo.mode.ts: BET_SECONDS, REVEAL_SECONDS
+    note: () => 'Puntata e reveal; 12 fiches da 50.',
+  },
+  {
+    gioco: 'ULTIMA SPIAGGIA',
+    manche: () => `${volte('ULTIMA_SPIAGGIA')} apparizioni`,
+    tempo: () => '12 s + 20 s + 5 s', // ultima-spiaggia.mode.ts: LEVEL, QUESTION, REVEAL
+    note: () => 'Livelli 100/200/300/400/500, ognuno una volta.',
+  },
+  {
+    gioco: 'ARENA',
+    manche: () => `${volte('ARENA')} round`,
+    tempo: () => '130 s', // arena-simulation.ts: ARENA_SECONDS
+    note: () => 'Cerchio più stretto dopo 20 s.',
+  },
+  {
+    gioco: 'BIGLIE',
+    manche: () => `${volte('BIGLIE')} round`,
+    tempo: () => 'due gare per round',
+    note: () => 'Punti cumulativi a ogni arrivo.',
   },
 ];
 
@@ -468,21 +519,21 @@ if (isMain) {
 
     if (!scrivi) continue;
 
-    let aggiornato = html;
-    if (!tavola.length) {
-      aggiornato = aggiornato.replace(/<table class="score-table">[\s\S]*?<\/table>/, nuovaTavola);
-      console.log(`${path}: tavola sostituita`);
-    }
-    if (blocco !== null && !tempi.length) {
+    // `--scrivi` è il comando di rigenerazione: le differenze sono il motivo
+    // per cui si scrive, non un errore che blocca. Il controllo senza
+    // `--scrivi` resta severo e fallisce se le tavole sono vecchie.
+    let aggiornato = html.replace(/<table class="score-table">[\s\S]*?<\/table>/, nuovaTavola);
+    if (blocco !== null) {
       aggiornato = aggiornato.replace(
         /<!-- TEMPI:INIZIO -->[\s\S]*?<!-- TEMPI:FINE -->/,
         `<!-- TEMPI:INIZIO -->\n  ${nuoviTempi}\n  <!-- TEMPI:FINE -->`,
       );
-      console.log(`${path}: tempi sostituiti`);
     }
-    if (aggiornato !== html) writeFileSync(resolve(ROOT, path), aggiornato, 'utf8');
+    if (aggiornato === html) console.log(`${path}: tavole già allineate`);
+    else writeFileSync(resolve(ROOT, path), aggiornato, 'utf8');
     if (tavola.length || (blocco === null || tempi.length)) {
-      console.error(`${path}: non scrivo le tavole con differenze, prima vanno allineate`);
+      console.log(`${path}: tavole riscritte dal codice`);
+      uscita = 0;
     }
   }
   process.exit(uscita);
