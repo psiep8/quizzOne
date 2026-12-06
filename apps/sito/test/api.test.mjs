@@ -111,6 +111,7 @@ function ambiente(extra = {}) {
     MAX_DEVICES: '3',
     CF_ACCOUNT_ID: 'account-di-prova',
     CF_API_TOKEN: 'token-di-prova',
+    CF_ZONE_ID: 'zona-di-prova',
     KIT_ZONE: 'play.example.test',
     KIT_PORT: '8080',
     KIT_KV: kvFinto(),
@@ -383,32 +384,126 @@ test('la revoca toglie il dispositivo e il manifest lo rifiuta', async () => {
   assert.equal(dopo.status, 401);
 });
 
-test('il tunnel si crea una volta e riusa lo stesso host', async () => {
+function rispostaCloudflare(result, status = 200) {
+  return new Response(JSON.stringify({ success: true, result }), { status });
+}
+
+test('il tunnel crea il DNS del kit e riusa host, tunnel e record', async () => {
   const chiamate = [];
   const risposte = [
-    { success: true, result: [] },
-    { success: true, result: { id: 'tunnel-1', token: 'token-tunnel' } },
-    { success: true, result: {} },
+    rispostaCloudflare([]),
+    rispostaCloudflare({ id: 'tunnel-1', token: 'token-tunnel' }),
+    rispostaCloudflare({}),
+    rispostaCloudflare([]),
+    rispostaCloudflare({
+      id: 'dns-1',
+      type: 'CNAME',
+      name: 'abc234.play.example.test',
+      content: 'tunnel-1.cfargotunnel.com',
+      proxied: true,
+    }),
+    rispostaCloudflare({}),
+    rispostaCloudflare([
+      {
+        id: 'dns-1',
+        type: 'CNAME',
+        name: 'abc234.play.example.test',
+        content: 'tunnel-1.cfargotunnel.com',
+        proxied: true,
+      },
+    ]),
   ];
   const fetchFinto = async (url, opzioni = {}) => {
-    chiamate.push({ url, metodo: opzioni.method ?? 'GET' });
-    return new Response(JSON.stringify(risposte.shift()), { status: 200 });
+    chiamate.push({ url, metodo: opzioni.method ?? 'GET', body: opzioni.body });
+    return risposte.shift();
   };
   const env = ambiente({ __fetch: fetchFinto });
   const primo = await creaTunnel({ env, kitCode: 'ABC234' });
   assert.equal(primo.host, 'abc234.play.example.test');
   assert.equal(primo.token, 'token-tunnel');
-  assert.equal(chiamate.length, 3);
+  assert.equal(primo.dnsRecordId, 'dns-1');
+  assert.equal(primo.zoneId, 'zona-di-prova');
+  assert.equal(chiamate.length, 5);
+  assert.match(chiamate[3].url, /\/zones\/zona-di-prova\/dns_records\?type=CNAME&name=abc234\.play\.example\.test/);
+  assert.equal(chiamate[4].metodo, 'POST');
+  assert.deepEqual(JSON.parse(chiamate[4].body), {
+    type: 'CNAME',
+    name: 'abc234.play.example.test',
+    content: 'tunnel-1.cfargotunnel.com',
+    proxied: true,
+    ttl: 1,
+  });
 
   const secondo = await creaTunnel({ env, kitCode: 'ABC234' });
   assert.equal(secondo.host, primo.host);
-  assert.equal(chiamate.length, 3, 'il secondo giro non richiama Cloudflare');
+  assert.equal(secondo.dnsRecordId, 'dns-1');
+  assert.equal(chiamate.length, 7, 'il secondo giro ricontrolla il DNS ma non ricrea il tunnel');
+  assert.equal(
+    chiamate.slice(5).some((chiamata) => chiamata.metodo === 'POST' || chiamata.url.includes('/cfd_tunnel?')),
+    false,
+  );
 
   const endpoint = await chiama(tunnel, env, {
     path: '/tunnel',
     body: { kit: 'ABC234', device: 'a'.repeat(32), token: await firmaDispositivo(env, 'ABC234', 'a'.repeat(32), Math.floor(Date.now() / 1000) + 600) },
   });
   assert.equal(endpoint.status, 404, 'il kit non esiste: il tunnel non si regala');
+});
+
+test('il tunnel aggiorna un DNS esistente con target sbagliato', async () => {
+  const chiamate = [];
+  const risposte = [
+    rispostaCloudflare({}),
+    rispostaCloudflare([
+      {
+        id: 'dns-vecchio',
+        type: 'CNAME',
+        name: 'abc234.play.example.test',
+        content: 'tunnel-vecchio.cfargotunnel.com',
+        proxied: true,
+      },
+    ]),
+    rispostaCloudflare({ id: 'dns-vecchio', type: 'CNAME', name: 'abc234.play.example.test', content: 'tunnel-1.cfargotunnel.com', proxied: true }),
+  ];
+  const fetchFinto = async (url, opzioni = {}) => {
+    chiamate.push({ url, metodo: opzioni.method ?? 'GET', body: opzioni.body });
+    return risposte.shift();
+  };
+  const env = ambiente({ __fetch: fetchFinto });
+  await env.KIT_KV.put('tunnel:ABC234', JSON.stringify({ id: 'tunnel-1', host: 'abc234.play.example.test', token: 'token-tunnel' }));
+
+  const esito = await creaTunnel({ env, kitCode: 'ABC234' });
+  assert.equal(esito.dnsRecordId, 'dns-vecchio');
+  assert.equal(chiamate.length, 3);
+  assert.equal(chiamate[2].metodo, 'PATCH');
+  assert.match(chiamate[2].url, /\/dns_records\/dns-vecchio$/);
+  assert.deepEqual(JSON.parse(chiamate[2].body), {
+    content: 'tunnel-1.cfargotunnel.com',
+    proxied: true,
+  });
+});
+
+test('il tunnel ricava la zona dal suffisso se CF_ZONE_ID manca', async () => {
+  const chiamate = [];
+  const risposte = [
+    rispostaCloudflare({}),
+    rispostaCloudflare([]),
+    rispostaCloudflare([{ id: 'zona-2', name: 'example.test' }]),
+    rispostaCloudflare([]),
+    rispostaCloudflare({ id: 'dns-2', type: 'CNAME', name: 'abc234.play.example.test', content: 'tunnel-1.cfargotunnel.com', proxied: true }),
+  ];
+  const fetchFinto = async (url, opzioni = {}) => {
+    chiamate.push({ url, metodo: opzioni.method ?? 'GET', body: opzioni.body });
+    return risposte.shift();
+  };
+  const env = ambiente({ __fetch: fetchFinto, CF_ZONE_ID: '' });
+  await env.KIT_KV.put('tunnel:ABC234', JSON.stringify({ id: 'tunnel-1', host: 'abc234.play.example.test', token: 'token-tunnel' }));
+
+  const esito = await creaTunnel({ env, kitCode: 'ABC234' });
+  assert.equal(esito.zoneId, 'zona-2');
+  assert.match(chiamate[1].url, /\/zones\?name=play\.example\.test$/);
+  assert.match(chiamate[2].url, /\/zones\?name=example\.test$/);
+  assert.equal(chiamate.length, 5);
 });
 
 test('senza configurazione Cloudflare il tunnel risponde 503', async () => {

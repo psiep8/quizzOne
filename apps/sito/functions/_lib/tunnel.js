@@ -1,7 +1,10 @@
 import { ErroreHttp } from './core.js';
 
+const API = 'https://api.cloudflare.com/client/v4';
+
 /**
- * Crea (o riusa) un tunnel Cloudflare nominato per un kit.
+ * Crea (o riusa) un tunnel Cloudflare nominato per un kit e il record DNS
+ * `<kit>.<KIT_ZONE>` che lo rende raggiungibile dai telefoni.
  *
  * <p>La chiamata alle API la fa il backend del sito, non il browser: il token
  * del tunnel esce da qui solo verso il Launcher autenticato, non viene scritto
@@ -10,11 +13,14 @@ import { ErroreHttp } from './core.js';
  * <p>Il token di Cloudflare resta in `env.CF_API_TOKEN`, mai nel repo. Se
  * manca la configurazione, la funzione risponde 503 e il Launcher ripiega
  * sulla LAN: un tunnel non deve impedire di giocare.</p>
+ *
+ * <p>Il record DNS è un CNAME verso `<id>.cfargotunnel.com`, proxied. Se il
+ * record esiste già con un altro target viene aggiornato: così un vecchio
+ * tentativo interrotto non lascia un hostname rotto per sempre.</p>
  */
 export async function creaTunnel({ env, kitCode, fetchImpl = env.__fetch ?? fetch }) {
   const chiave = `tunnel:${kitCode}`;
   const esistente = await env.KIT_KV.get(chiave, 'json');
-  if (esistente?.host && esistente?.token) return esistente;
 
   if (!env.CF_API_TOKEN || !env.CF_ACCOUNT_ID || !env.KIT_ZONE) {
     throw new ErroreHttp(503, 'Tunnel non configurato sul server. Il Launcher userà la rete locale.', 'tunnel-config');
@@ -26,7 +32,7 @@ export async function creaTunnel({ env, kitCode, fetchImpl = env.__fetch ?? fetc
   }
   const host = `${String(kitCode).toLowerCase()}.${zona}`;
   const nome = `quizzone-${String(kitCode).toLowerCase()}`;
-  const base = `https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/cfd_tunnel`;
+  const base = `${API}/accounts/${env.CF_ACCOUNT_ID}/cfd_tunnel`;
   const intestazioni = {
     authorization: `Bearer ${env.CF_API_TOKEN}`,
     'content-type': 'application/json',
@@ -92,12 +98,75 @@ export async function creaTunnel({ env, kitCode, fetchImpl = env.__fetch ?? fetc
   });
   await leggi(configurazione, 'configurazione');
 
+  // La zona può essere passata esplicitamente (consigliato: evita una lettura
+  // API in più) oppure ricavata dal suffisso KIT_ZONE, provando dal nome più
+  // specifico al dominio registrabile.
+  const zoneId = await trovaZona({ env, fetchImpl, intestazioni, zona, leggi });
+  const dns = await assicuraDns({ fetchImpl, intestazioni, zoneId, host, id, leggi });
+
   const record = {
     id,
     host,
     token,
+    zoneId,
+    dnsRecordId: dns.id,
     createdAt: esistente?.createdAt ?? new Date().toISOString(),
   };
   await env.KIT_KV.put(chiave, JSON.stringify(record));
   return record;
+}
+
+async function trovaZona({ env, fetchImpl, intestazioni, zona, leggi }) {
+  if (env.CF_ZONE_ID) return String(env.CF_ZONE_ID);
+
+  const etichette = zona.split('.');
+  for (let i = 0; i < etichette.length - 1; i++) {
+    const nome = etichette.slice(i).join('.');
+    const risposta = await fetchImpl(`${API}/zones?name=${encodeURIComponent(nome)}`, {
+      headers: intestazioni,
+    });
+    const risultato = await leggi(risposta, 'zona');
+    const trovata = Array.isArray(risultato) ? risultato.find((voce) => voce.name === nome) : null;
+    if (trovata?.id) return trovata.id;
+  }
+  throw new ErroreHttp(
+    503,
+    'Zona DNS non configurata: imposta CF_ZONE_ID con la zona che contiene KIT_ZONE.',
+    'tunnel-config',
+  );
+}
+
+async function assicuraDns({ fetchImpl, intestazioni, zoneId, host, id, leggi }) {
+  const target = `${id}.cfargotunnel.com`;
+  const base = `${API}/zones/${zoneId}/dns_records`;
+  const elenco = await fetchImpl(`${base}?type=CNAME&name=${encodeURIComponent(host)}`, {
+    headers: intestazioni,
+  });
+  const records = await leggi(elenco, 'dns');
+  const record = Array.isArray(records) ? records.find((voce) => voce.name === host) : null;
+
+  if (record) {
+    if (record.type !== 'CNAME') {
+      throw new ErroreHttp(
+        502,
+        `Cloudflare ha già un record ${record.type} per ${host}: serve un CNAME per il tunnel.`,
+        'tunnel-dns',
+      );
+    }
+    if (record.content === target && record.proxied === true) return record;
+
+    const aggiornato = await fetchImpl(`${base}/${record.id}`, {
+      method: 'PATCH',
+      headers: intestazioni,
+      body: JSON.stringify({ content: target, proxied: true }),
+    });
+    return leggi(aggiornato, 'dns');
+  }
+
+  const creato = await fetchImpl(base, {
+    method: 'POST',
+    headers: intestazioni,
+    body: JSON.stringify({ type: 'CNAME', name: host, content: target, proxied: true, ttl: 1 }),
+  });
+  return leggi(creato, 'dns');
 }

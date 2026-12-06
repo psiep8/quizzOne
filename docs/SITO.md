@@ -121,7 +121,7 @@ Dettagli che contano:
 | `kit:<sha256(email)>` | codice kit | — |
 | `kit:<codice>` | `{email, createdAt, devices:[{id,name,at}], revoked}` | — |
 | `rl:<bucket>:<sha256(chiave)>` | contatore | 60–3600 s |
-| `tunnel:<codice>` | `{id, name, host, createdAt}` | — |
+| `tunnel:<codice>` | `{id, host, zoneId, dnsRecordId, createdAt}` (token fuori dal documento) | — |
 
 **Limite noto:** KV è alla fine consistente. Due attivazioni simultanee sullo
 stesso codice possono superare di uno il limite di 3 dispositivi per pochi
@@ -144,6 +144,9 @@ venga scoperto in produzione.
   `TURNSTILE_SECRET`, `ADMIN_TOKEN`, `CF_API_TOKEN`, `CF_ACCOUNT_ID`.
 - **Variabili pubbliche** in `wrangler.toml`: `SITO_ENV`, `MAIL_FROM`,
   `SITO_ORIGIN`, `KIT_ZONE`, `MAX_DEVICES=3`, `TURNSTILE_SITE_KEY`.
+- **Zona DNS dei tunnel**: `CF_ZONE_ID` (consigliato) è l'ID della zona che
+  contiene `KIT_ZONE`, per esempio `quizzone.it` se il suffisso è
+  `play.quizzone.it`. Senza, la funzione prova a ricavarlo via API.
 - I segreti si mettono con `npx wrangler pages secret put NOME` e non compaiono
   mai nei log: le funzioni non stampano richieste, e-mail o token.
 
@@ -171,11 +174,13 @@ npx wrangler@latest pages secret put RESEND_API_KEY --project-name quizzone-sito
 npx wrangler@latest pages secret put TURNSTILE_SECRET --project-name quizzone-sito
 npx wrangler@latest pages secret put ADMIN_TOKEN --project-name quizzone-sito
 npx wrangler@latest pages secret put CF_API_TOKEN --project-name quizzone-sito
+npx wrangler@latest pages secret put CF_ACCOUNT_ID --project-name quizzone-sito
+# CF_ZONE_ID è pubblico ma utile: zona che contiene KIT_ZONE (es. quizzone.it)
+npx wrangler@latest pages secret put CF_ZONE_ID --project-name quizzone-sito
 
-# 5. carica manifest, zip e launcher su R2 (una volta per build)
-npx wrangler@latest r2 object put quizzone-kit/manifest.json --file ../../dist/kit/manifest.json
-npx wrangler@latest r2 object put quizzone-kit/core/quizzone-kit-core-4.0.0.zip --file ../../dist/kit/quizzone-kit-core-4.0.0.zip
-npx wrangler@latest r2 object put quizzone-kit/launcher/quizzone-launcher-4.0.0-win-x64.zip --file ../../dist/kit/quizzone-launcher-4.0.0-win-x64.zip
+# 5. pubblica TUTTI i file del manifest, con il manifest per ultimo
+node ../../scripts/sito/pubblica-r2.mjs --check   # verifica locale, nessun upload
+node ../../scripts/sito/pubblica-r2.mjs           # carica 773 file + manifest.json
 
 # 6. deploy
 npx wrangler@latest pages deploy . --project-name quizzone-sito --branch main
@@ -183,14 +188,18 @@ npx wrangler@latest pages deploy . --project-name quizzone-sito --branch main
 
 Il comando `pages deploy .` usa `pages_build_output_dir = "./public"` e trova
 `functions/` nella stessa cartella. Il dominio si collega da **Pages → Custom
-domains**; per i tunnel serve un record DNS wildcard `*.play` gestito da
-Cloudflare (K-3) e il certificato lo emette Cloudflare.
+domains**. Per i tunnel il record DNS non è un wildcard unico: ogni kit ha il
+suo tunnel e il suo hostname `<codice>.<KIT_ZONE>`. La funzione `creaTunnel`
+crea o aggiorna un **CNAME proxied** verso `<tunnel-id>.cfargotunnel.com`;
+per farlo `CF_API_TOKEN` deve avere **Account → Cloudflare Tunnel → Edit** e
+**Zone → DNS → Edit** (più **Zone → Read** se `CF_ZONE_ID` non è impostato).
+Il certificato lo emette Cloudflare.
 
 **Prima di pubblicare**: `SITO_ORIGIN` deve essere l'origine esatta
 (`https://quizzone.it`), `MAIL_FROM` un mittente del dominio verificato, e il
 testo di Contatti l'indirizzo vero. Non esiste un deploy automatico in CI: il
 sito cambia raramente e un deploy a mano evita di pubblicare un manifest vecchio
-con un zip nuovo.
+con file nuovi.
 
 ## 7. Sviluppo e prove in locale
 
@@ -220,7 +229,21 @@ non ha un pacchetto ARM64 nativo. Con KV/R2 seminati il flusso completo ha
 risposto 200 (attivazione, dispositivo, manifest, download da 960 B), Range
 `206`, traversal 400 e quarto dispositivo 409 `limite-dispositivi`.
 
-I test delle funzioni e dello stile sono **20/20**; le prove Playwright sono
+### 7.1 Pubblicazione R2 e DNS del tunnel
+
+`pubblica-r2.mjs` legge il manifest, ricontrolla byte e sha256 di ogni file,
+carica **tutti** i percorsi dichiarati (`core/...`, `launcher/...` se presenti)
+e mette `manifest.json` per ultimo. Non carica soltanto lo zip: il gate serve i
+singoli file tramite `/api/download`.
+
+Per il tunnel, dopo il deploy prova da un telefono con **Wi-Fi spento e dati
+mobili attivi**: il QR deve aprire `https://<codice>.<KIT_ZONE>/play`; poi apri
+`https://<codice>.<KIT_ZONE>/health` e verifica `{"status":"ok"}`. La verifica
+dal PC sulla LAN non basta: non attraversa il DNS pubblico, il certificato e il
+tunnel. Se l'hostname non risolve, controlla il CNAME creato da `creaTunnel` e
+i permessi del token Cloudflare.
+
+I test delle funzioni e dello stile sono **26/26**; le prove Playwright sono
 **6/6** a 390×844 e 1280×800. Le prove Playwright controllano, a entrambe le
 larghezze:
 

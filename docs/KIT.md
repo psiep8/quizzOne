@@ -172,6 +172,12 @@ npm run kit:pacchetto
 # -> dist/kit/manifest.json
 ```
 
+Per la pubblicazione sul sito non basta caricare lo zip: `/api/download` serve
+i singoli file dichiarati nel manifest. `node scripts/sito/pubblica-r2.mjs`
+verifica byte e sha256, carica tutti i 773 percorsi su R2 e mette
+`manifest.json` per ultimo. Lo zip resta un archivio comodo, non la sorgente
+del gate.
+
 Contenuto dello zip:
 
 ```text
@@ -263,6 +269,9 @@ Launcher ──POST /api/tunnel (codice + device)──▶ sito ──API Cloudf
 
 - un tunnel **per kit**, creato alla prima attivazione e riusato; il token del
   tunnel non viene mai scritto nei log né restituito al browser;
+- un record DNS **CNAME proxied** per `<codice>.play.<dominio>` verso
+  `<tunnel-id>.cfargotunnel.com`, creato o aggiornato da `creaTunnel`; la zona
+  si passa con `CF_ZONE_ID` o si ricava dal suffisso;
 - `ALLOWED_ORIGINS` del server contiene **solo** loopback, il tunnel del kit e
   gli IP LAN di riserva, mai `*`; `originiConsentite()` rifiuta wildcard e schemi
   non `http(s)`;

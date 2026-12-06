@@ -23,12 +23,13 @@
 |---|---|---|---|
 | K-0 | manifest, zip deterministico, pacchetto con jlink iniettato | `node --test scripts/kit/*.test.mjs` | **20 pass, 1 skip, 0 fail** |
 | K-0 | build reale con JDK 25 e verifica del kit | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 205.266.601 byte, 773 file** |
-| K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **20 pass, 0 fail** |
+| K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **26 pass, 0 fail** |
 | K-1 | pagine a 390×844 e 1280×800 | `node node_modules/playwright/cli.js test --config apps/sito/playwright.config.ts` | **6 pass, 0 fail** |
 | K-1 | Functions sotto Wrangler/Miniflare | `wrangler pages dev` in WSL, KV/R2 seminati | **health, CSP, 403, validazioni, download, Range e limite 3: pass** |
 | K-2 | core Launcher e pannello | `node --test apps/launcher/test/*.test.mjs` | **52 pass, 0 fail** |
 | K-2 | guscio Electron headless | `node --test apps/launcher/test-guscio/*.test.mjs` | **1 pass, 0 fail** |
 | K-3 | tunnel nominato e origini ristrette | inclusi nei test Launcher (`relay`, `origini`, `api`) | **pass** |
+| K-3 | DNS del tunnel per kit | `creaTunnel` con API simulata (CNAME, riuso, PATCH, fallback zona) | **3 pass; prova reale 4G non eseguita** |
 | K-4/K-5 | firma/notarizzazione | solo documentazione | **non eseguita** |
 
 Lo skip di K-0 è il test sui permessi dei symlink: su Windows non è possibile
@@ -63,6 +64,10 @@ Coprono:
 - manifest firmato, download con Range, scadenza, firma manomessa, path fuori
   dal manifest;
 - revoca, tunnel nominato idempotente, 503 senza configurazione Cloudflare;
+- creazione DNS del tunnel: CNAME proxied, riuso idempotente, aggiornamento di
+  un target sbagliato e fallback della zona dal suffisso;
+- pubblicazione R2: tutti i 773 file del manifest, non solo lo zip, manifest
+  caricato per ultimo e rifiuto di file mancanti, corrotti o extra;
 - stile carta/inchiostro, nessun radius/blur/glow, nessuno stile o gestore
   inline (CSP), link e font locali, pagine a norma.
 
@@ -84,7 +89,9 @@ server.
 
 **Non eseguiti**: deploy su Cloudflare Pages, invio e-mail reale (Resend),
 Turnstile reale. Mancano account, dominio, segreti e una site key. Le funzioni
-in produzione falliscono chiuse, non fingono.
+in produzione falliscono chiuse, non fingono. La pubblicazione R2 è verificata
+in locale con `node scripts/sito/pubblica-r2.mjs --check` (773 file, nessun
+upload); non è stata eseguita su un bucket reale.
 
 ## 5. K-2 — Launcher
 
@@ -136,8 +143,10 @@ Testati con risposte simulate:
   503.
 
 **Prova sul campo non eseguita**: 20 telefoni (metà dati mobili), 40 round,
-riavvio forzato del PC. Servono relay reale, telefoni e una serata. Procedura
-per farla:
+riavvio forzato del PC. Servono relay reale, telefoni e una serata. La verifica
+DNS del tunnel è coperta con l'API simulata; **la prova reale da un telefono
+in 4G non è stata eseguita** perché mancano dominio, account Cloudflare,
+tunnel e telefono. Procedura per farla:
 
 1. kit su un PC con `cloudflared`, tunnel nominato attivo, `ALLOWED_ORIGINS`
    con il solo host del kit;
@@ -175,9 +184,11 @@ prova reale: dove non c'era il pezzo, il registro dice “non eseguita”.
 ## 9. Revisione dei quattro commit K-0→K-5
 
 Riletti i diff completi di `ab78e4e1`, `bbb6da7c`, `f982ed6c` e `58958073`
-con i test eseguiti sopra. Non è emerso un difetto funzionale nel kit, nelle
-Functions o nel core del Launcher; le prove Miniflare e il guscio headless
-hanno confermato i percorsi principali.
+con i test eseguiti sopra. Le prove Miniflare e il guscio headless hanno
+confermato i percorsi principali. La revisione successiva ha trovato due
+lacune di **pubblicazione**, non di core: i comandi R2 caricavano solo lo zip e
+il tunnel non creava il record DNS. Entrambe sono state chiuse con
+`pubblica-r2.mjs` e con `creaTunnel`; i test del sito sono ora 26/26.
 
 L'unica incoerenza trovata era documentale: `LAUNCHER.md` diceva che il codice
 kit non arriva al renderer, mentre `statoPubblico()` lo espone per

@@ -34,6 +34,7 @@
     "kit:manifest": "node scripts/kit/crea-manifest.mjs",
     "kit:pacchetto": "node scripts/kit/pacchetto.mjs",
     "dev:sito": "node apps/sito/dev.mjs",
+    "sito:pubblica-r2": "node scripts/sito/pubblica-r2.mjs",
     "e2e:sito": "playwright test --config apps/sito/playwright.config.ts",
     "test:frontend": "npm run test --workspace quizzone-fe",
     "test:backend": "node scripts/mvn.mjs test",
