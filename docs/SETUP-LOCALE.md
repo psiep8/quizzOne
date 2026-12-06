@@ -287,27 +287,37 @@ Con il Python di Windows i test sono 8 e passano in meno di un secondo.
 ```bash
 npm run e2e:fix     # solo gli spec cambiati rispetto a origin/main
 npm run e2e:smoke   # un test per area: TV+3, Quiz, Musica, Sette e Mezzo, Caccia
-npm run e2e:frame   # budget frame, da solo, senza altro carico
-npm run e2e:full    # suite intera: 4 shard per durata + frame isolati
+npm run e2e:frame   # budget frame, da solo, con attesa di quiete
+npm run e2e:full    # suite intera: frame per primo, poi fase tranquilla e shard
 ```
 
 I tag sono nel titolo del test: `@smoke` (percorso breve), `@frame` (budget
 `framesOver50 === 0`) e `@lungo` (test che superano qualche minuto). `@frame`
-non entra mai negli shard paralleli e va eseguito da solo, in tempo reale.
+non entra mai negli shard: è la **prima** fase della corsa piena, a macchina
+ferma, e va misurato in tempo reale.
 
-Il full usa `scripts/e2e/parallelo.mjs` in due fasi. Prima una **fase
-tranquilla**, un processo per volta: i test che misurano tempi veri o l'ingresso
-di una foto (N-10 ingressi, N-10 cornice, Azzardo, Riepilogo) con altri shard
-accanto falliscono — la foto del round non arriva, il clock della scena scivola.
-Nella stessa fase stanno le prove che sotto carico sforavano l'attesa: N-07 della
-Musica (cinque manche di fila), M-01/M-02 del Sette e Mezzo (tavolo rifrescato a
-metà mano), B5/N-23 a 4 squadre (la serata intera più corta), il `@smoke` di
-T-5, che ha bisogno del pin del tema, e quello di T-2, che misura il giro del
-disco (con altri shard i frame scattano e la misura non vale). Isolarle costa qualche minuto di fila e
+Il full usa `scripts/e2e/parallelo.mjs` in tre fasi, nell'ordine. Prima il
+**budget frame** (`@frame`, tre prove), subito dopo il build: è la misura più
+sensibile al carico e vale solo a macchina ferma. Prima di partire — e di nuovo
+dopo, prima delle fasi successive — `scripts/e2e/quiete.mjs` aspetta che non ci
+siano backend, server statici o Chromium E2E ancora vivi, che la CPU sia sotto
+il 25% per due campioni e la RAM sopra 2 GB; dopo 120 secondi misura lo stesso e
+scrive nel log il motivo. Poi una **fase tranquilla**, un processo per volta: i
+test che misurano tempi veri o l'ingresso di una foto (N-10 ingressi, N-10
+cornice, Azzardo, Riepilogo) con altri shard accanto falliscono — la foto del
+round non arriva, il clock della scena scivola. Nella stessa fase stanno le prove
+che sotto carico sforavano l'attesa: N-07 della Musica (cinque manche di fila),
+M-01/M-02 del Sette e Mezzo (tavolo rifrescato a metà mano), B5/N-23 a 4 e 8
+squadre (le serate intere più corte), il `@smoke` di T-5, che ha bisogno del pin
+del tema, e quello di T-2, che misura il giro del disco (con altri shard i frame
+scattano e la misura non vale). Isolarle costa qualche minuto di fila e
 risparmia attese allungate per tutti gli altri giorni.
-Poi cinque shard (meno se la RAM è poca), ciascuno con `E2E_FRONTEND_PORT`,
+Infine gli **shard** paralleli, ciascuno con `E2E_FRONTEND_PORT`,
 `E2E_BACKEND_PORT`, H2 in memoria e `--output` propri, bilanciati sulla **durata
-misurata** e non sul numero di test. La corsa stampa il piano prima di partire.
+misurata** e non sul numero di test. Il numero non è fisso: è al massimo 3
+(default 3), scende con `E2E_SHARDS` e viene ridotto dalla macchina — un processo
+ogni 2 CPU e 2 GB di RAM liberi per shard (1 solo se la RAM libera è sotto 3 GB).
+La corsa stampa il piano prima di partire.
 
 Un worker per shard, sempre. Due test nello stesso backend si contendono la
 partita attiva (`/games/active`, `localStorage` con il `gameId`) e a due worker
@@ -318,7 +328,7 @@ I comandi costruiscono una volta frontend e jar backend; per riusare artefatti
 già pronti usare `E2E_SKIP_BUILD=1`. Se la corsa piena supera i 25 minuti
 fermarla e riportare lo spec lento.
 
-Variabili utili: `E2E_SHARDS` (1–4), `E2E_MIN_FREE_GB` (default 3),
+Variabili utili: `E2E_SHARDS` (1–3), `E2E_MIN_FREE_GB` (default 3),
 `E2E_MIN_FREE_RAM_GB` (default 2), `E2E_FRONTEND_PORT`/`E2E_BACKEND_PORT` per
 una corsa singola. `npm test` **non** lancia Playwright: la suite E2E si lancia
 solo a fine giro, una volta, mai in due processi insieme.
