@@ -25,7 +25,7 @@
     "caccia:misura": "node scripts/caccia/misura-telefono.mjs",
     "audio:caccia": "node scripts/audio/render-caccia.mjs",
     "caccia:test": "node scripts/caccia/test.mjs",
-    "test": "npm run test:frontend && npm run check:docs && npm run check:versione && npm run check:manuali && npm run check:temi",
+    "test": "npm run test:frontend && npm run check:docs && npm run check:versione && npm run check:manuali && npm run check:temi && npm run docs:pdf:check",
     "test:frontend": "npm run test --workspace quizzone-fe",
     "test:backend": "node scripts/mvn.mjs test",
     "test:sim": "node --test scripts/sim/sette-mezzo.test.mjs scripts/sim/azzardo.test.mjs scripts/sim/serata-contract.test.mjs scripts/checks/audit-musica.test.mjs scripts/checks/sette-mezzo-format.test.mjs scripts/checks/regola-banco.test.mjs scripts/sim/sette-mezzo-alternative.test.mjs scripts/checks/protocollo-sette-mezzo.test.mjs scripts/checks/musica-temi.test.mjs scripts/checks/versione.test.mjs scripts/checks/docs.test.mjs scripts/checks/caccia-personaggi.test.mjs scripts/checks/caccia-mappa.test.mjs scripts/checks/epoche-idempotenti.mjs scripts/checks/musica-idempotente.test.mjs scripts/checks/musica-audio.test.mjs scripts/checks/musica-conteggi.test.mjs",

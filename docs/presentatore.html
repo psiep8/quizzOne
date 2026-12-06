@@ -8,54 +8,42 @@
   *{box-sizing:border-box}
   html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{margin:0;background:var(--paper);color:var(--coal);font:10.2pt/1.45 var(--sans)}
-  h1,h2,h3,h4{font-family:var(--display);text-transform:uppercase;line-height:.96;margin:7mm 0 2mm}
+  h1,h2,h3,h4{font-family:var(--display);text-transform:uppercase;line-height:.96;margin:6mm 0 2mm}
   h1{font-size:30pt;border-bottom:3px solid var(--coal);padding-bottom:3mm}
-  h2{font-size:19pt;margin-top:6mm;page-break-after:avoid}
+  h2{font-size:19pt;margin-top:4.5mm;page-break-after:avoid}
   h3{font-size:13pt;page-break-after:avoid}
   h4{font-size:11pt;letter-spacing:.04em;page-break-after:avoid}
-  p{margin:0 0 3mm}
+  p{margin:0 0 2.4mm}
+  blockquote{margin:0 0 3mm;padding:1mm 0 1mm 4mm;border-left:3px solid var(--tomato);break-inside:avoid}
+  blockquote p{margin:0}
   b{font-weight:800}
   code{font-family:var(--mono);font-size:9pt;background:var(--paper-hi);border:1px solid var(--coal);padding:0 2px}
   pre{border:2px solid var(--coal);background:var(--paper-hi);box-shadow:4px 4px 0 var(--coal);
     padding:3mm 4mm;overflow:hidden;page-break-inside:avoid}
   pre code{border:0;background:none}
   ul,ol{margin:0 0 3mm;padding-left:6mm}
-  li{margin-bottom:1.4mm}
-  hr{border:0;border-top:2px solid var(--coal);margin:6mm 0}
-  table{width:100%;border-collapse:collapse;margin:0 0 4mm;font-size:9pt;page-break-inside:avoid}
+  li{margin-bottom:1mm}
+  hr{border:0;border-top:2px solid var(--coal);margin:5mm 0}
+  table{width:100%;border-collapse:collapse;margin:0 0 3mm;font-size:9pt;page-break-inside:auto}
+  tr{page-break-inside:avoid}
   th,td{border:1.5px solid var(--coal);padding:1.4mm 2mm;text-align:left;vertical-align:top}
   th{background:var(--paper-hi);font-family:var(--mono);font-size:8pt;letter-spacing:.06em;text-transform:uppercase}
   a{color:var(--tomato);text-decoration:none;border-bottom:1px solid currentColor}
 </style></head>
 <body><h1>quizzOne — Guida del presentatore</h1>
-<p>&gt; <b>Versione di gioco 4.0.0 — 5 dicembre 2026.</b></p>
-<p>&gt; Per chi conduce la serata. Dice <b>cosa vedi</b>, <b>cosa premi</b> e <b>cosa succede</b> &gt; prima, durante e dopo ogni round. Il copione con le frasi da dire è in &gt; <a href="../PRESENTAZIONE-QUIZZONE.md"><code>../PRESENTAZIONE-QUIZZONE.md</code></a>; i pulsanti del &gt; pannello sono anche in <a href="PANNELLO-ADMIN.md"><code>PANNELLO-ADMIN.md</code></a>; le squadre &gt; hanno il loro manuale in <a href="MANUALE-TELEFONO.md"><code>MANUALE-TELEFONO.md</code></a>.</p>
+<blockquote><p><b>Versione di gioco 4.0.0 — 5 dicembre 2026.</b></p></blockquote>
+<blockquote><p>Per chi conduce la serata. Dice <b>cosa vedi</b>, <b>cosa premi</b> e <b>cosa succede</b> prima, durante e dopo ogni round. Il copione con le frasi da dire è in <a href="../PRESENTAZIONE-QUIZZONE.md"><code>../PRESENTAZIONE-QUIZZONE.md</code></a>; i pulsanti del pannello sono anche in <a href="PANNELLO-ADMIN.md"><code>PANNELLO-ADMIN.md</code></a>; le squadre hanno il loro manuale in <a href="MANUALE-TELEFONO.md"><code>MANUALE-TELEFONO.md</code></a>.</p></blockquote>
 <hr>
 <h2>1. I tre schermi</h2>
 <table><thead><tr><th>Schermo</th><th>Indirizzo</th><th>Chi lo guarda</th></tr></thead><tbody><tr><td><b>TV</b></td><td><code>/tv</code></td><td>Tutti. Mostra QR, domande, tabelloni, timer, classifiche.</td></tr><tr><td><b>Regia</b></td><td><code>/admin</code></td><td>Solo il presentatore, dal telefono o dal tablet.</td></tr><tr><td><b>Telefoni</b></td><td><code>/play</code></td><td>Ogni squadra, dopo aver inquadrato il QR.</td></tr></tbody></table>
 <p>La regia <b>non vota</b> e <b>non risponde</b>: decide solo se una risposta a voce è giusta o sbagliata, e quando la serata avanza.</p>
 <hr>
 <h2>2. Accendere e abbinare la regia</h2>
-<ol><li>Accendi il backend e apri la TV su <code>/tv</code>. Nella lobby compaiono</li></ol>
-<p><b>PARTITA #N</b> e il riquadro <b>REGIA</b>, con il codice a 6 cifre e il QR. Il codice compare <b>da solo</b>, si rinnova alla scadenza e dopo ogni uso.</p>
-<ol><li>Apri <code>/admin</code> sul telefono del presentatore e <b>inquadra il QR REGIA</b>: il link</li></ol>
-<p>è già <code>/admin?pair=&lt;codice&gt;</code> e l'abbinamento è immediato. In alternativa scrivi le 6 cifre: appena entra l'ultima, il pannello si abbina senza premere altro.</p>
-<ol><li>La regia <b>ricorda il dispositivo</b>: dopo un ricaricamento o una caduta di rete</li></ol>
-<p>non serve un nuovo codice. Se compare <b>🔒 REGIA NON ABBINATA</b>, il codice vecchio è scaduto: guarda la TV, ce n'è già uno nuovo.</p>
-<ol><li>La regia è abbinata quando il riquadro <b>📡 CONNESSIONI &amp; SALVATAGGIO</b></li></ol>
-<p>mostra lo stato della partita.</p>
-<p>&gt; Dopo 5 codici sbagliati la partita blocca i tentativi per un minuto: non è un &gt; guasto, aspettate e riprovate. Se la regia è già abbinata, riaprire <code>/admin</code> &gt; non richiede il codice: la sessione è salvata nel browser.</p>
+<ol><li>Accendi il backend e apri la TV su <code>/tv</code>. Nella lobby compaiono <b>PARTITA #N</b> e il riquadro <b>REGIA</b>, con il codice a 6 cifre e il QR. Il codice compare <b>da solo</b>, si rinnova alla scadenza e dopo ogni uso.</li><li>Apri <code>/admin</code> sul telefono del presentatore e <b>inquadra il QR REGIA</b>: il link è già <code>/admin?pair=&lt;codice&gt;</code> e l'abbinamento è immediato. In alternativa scrivi le 6 cifre: appena entra l'ultima, il pannello si abbina senza premere altro.</li><li>La regia <b>ricorda il dispositivo</b>: dopo un ricaricamento o una caduta di rete non serve un nuovo codice. Se compare <b>🔒 REGIA NON ABBINATA</b>, il codice vecchio è scaduto: guarda la TV, ce n'è già uno nuovo.</li><li>La regia è abbinata quando il riquadro <b>📡 CONNESSIONI &amp; SALVATAGGIO</b> mostra lo stato della partita.</li></ol>
+<blockquote><p>Dopo 5 codici sbagliati la partita blocca i tentativi per un minuto: non è un guasto, aspettate e riprovate. Se la regia è già abbinata, riaprire <code>/admin</code> non richiede il codice: la sessione è salvata nel browser.</p></blockquote>
 <hr>
 <h2>3. Pre-volo (5 minuti, prima di far entrare le squadre)</h2>
-<ol><li><b>Stato partita</b> nella diagnostica: deve rispondere, con **Dispositivi</li></ol>
-<p>online** a zero prima che entrino i telefoni.</p>
-<ol><li><b>Round aperto: no</b>. Se è <i>sì</i> c'è un round rimasto appeso: premi</li></ol>
-<p><b>⏸️ PAUSA / RIPRENDI</b> e poi di nuovo, oppure <b>▶️ PARTI</b> per chiuderlo.</p>
-<ol><li><b>🗂️ CATEGORIE &amp; TIMELINE</b>: accendi solo le categorie che vuoi giocare.</li></ol>
-<p>🕒 Timeline va acceso solo sulle categorie con eventi ordinabili.</p>
-<ol><li><b>🧪 PROVA DEI PULSANTI</b>: premi <b>▶️ AVVIA / RIFAI PROVA</b> e fai toccare ogni</li></ol>
-<p>telefono. La riga finale diventa <b>TUTTI PRONTI</b>; in alternativa <b>⏭️ SALTA PROVA</b> oppure <b>⚠️ AVVIA COMUNQUE</b>.</p>
-<ol><li><b>▶️ PARTI</b> è grigio finché la prova non è completa: è voluto.</li></ol>
+<ol><li><b>Stato partita</b> nella diagnostica: deve rispondere, con <b>Dispositivi online</b> a zero prima che entrino i telefoni.</li><li><b>Round aperto: no</b>. Se è <i>sì</i> c'è un round rimasto appeso: premi <b>⏸️ PAUSA / RIPRENDI</b> e poi di nuovo, oppure <b>▶️ PARTI</b> per chiuderlo.</li><li><b>🗂️ CATEGORIE &amp; TIMELINE</b>: accendi solo le categorie che vuoi giocare. 🕒 Timeline va acceso solo sulle categorie con eventi ordinabili.</li><li><b>🧪 PROVA DEI PULSANTI</b>: premi <b>▶️ AVVIA / RIFAI PROVA</b> e fai toccare ogni telefono. La riga finale diventa <b>TUTTI PRONTI</b>; in alternativa <b>⏭️ SALTA PROVA</b> oppure <b>⚠️ AVVIA COMUNQUE</b>.</li><li><b>▶️ PARTI</b> è grigio finché la prova non è completa: è voluto.</li></ol>
 <hr>
 <h2>4. Il pannello in un colpo d'occhio</h2>
 <table><thead><tr><th>Riquadro</th><th>A cosa serve</th></tr></thead><tbody><tr><td><b>✅ SOLUZIONE</b> (in alto)</td><td>La risposta corretta del round. Non leggerla alle squadre.</td></tr><tr><td><b>📡 CONNESSIONI &amp; SALVATAGGIO</b></td><td>Stato, round, eventi salvati, round aperto, domande usate, dispositivi online.</td></tr><tr><td><b>🧪 PROVA DEI PULSANTI</b></td><td>Il controllo dei telefoni.</td></tr><tr><td><b>🗂️ CATEGORIE &amp; TIMELINE</b></td><td>Accendere/spegnere categorie, flag Timeline, aggiungerne una.</td></tr><tr><td><b>🎬 DEMO</b></td><td>Spiegare un gioco in TV senza toccare la partita.</td></tr><tr><td><b>🎬 CONTROLLO FLUSSO</b></td><td>I pulsanti che fanno avanzare la serata.</td></tr><tr><td><b>Riquadro centrale</b></td><td>Prenotazione, decisione, tabella punti del round.</td></tr></tbody></table>
@@ -64,51 +52,25 @@
 <p>Sulla TV, in alto: <b>🔊 audio</b>, <b>⏸️ pausa</b>, <b>🎨 tema</b>, <b>AVANTI</b> (round successivo), <b>🔄 reset</b>. Il reset va usato solo se siete davvero fuori strada.</p>
 <hr>
 <h2>5. Un round, passo per passo</h2>
-<ol><li><b>Prima</b>: annuncia il gioco. Se serve, apri la <b>DEMO</b> del gioco e chiudila</li></ol>
-<p>con <b>✖️ CHIUDI DEMO</b>.</p>
-<ol><li>Premi <b>▶️ PARTI</b>. La TV estrae la modalità e la categoria, poi mostra la</li></ol>
-<p>domanda; i telefoni si accendono.</p>
-<ol><li><b>Durante</b>: guarda la TV per il tempo e la diagnostica per i telefoni.</li></ol>
-<p>I telefoni spenti compaiono come offline: non serve ricreare nulla.</p>
-<ol><li><b>Prenotazione</b> (Indovina chi, Musica, Ruota): quando il riquadro dice</li></ol>
-<p><b>🎤 Giocatore Prenotato!</b>, ascolta la risposta a voce.</p>
-<ul><li><b>✅ CORRETTO</b> assegna i punti mostrati in <b>Se corretto</b>.</li><li><b>❌ SBAGLIATO</b> applica la penalità mostrata in <b>Se sbagliato</b>.</li></ul>
-<ol><li><b>Giochi senza validazione</b> (Quiz, Timeline, Bomba, Azzardo, Time Buzzer,</li></ol>
-<p>Speed Rush, Tennis Battle, Arena, Biglie, Ultima spiaggia): il riquadro dice <b>Round in Corso</b> e i punti li calcola il server. Non premere nulla.</p>
-<ol><li><b>Chiusura</b>: la TV mostra il reveal e poi la classifica se è il momento.</li></ol>
-<p>Per il round dopo premi di nuovo <b>▶️ PARTI</b>.</p>
+<ol><li><b>Prima</b>: annuncia il gioco. Se serve, apri la <b>DEMO</b> del gioco e chiudila con <b>✖️ CHIUDI DEMO</b>.</li><li>Premi <b>▶️ PARTI</b>. La TV estrae la modalità e la categoria, poi mostra la domanda; i telefoni si accendono.</li><li><b>Durante</b>: guarda la TV per il tempo e la diagnostica per i telefoni. I telefoni spenti compaiono come offline: non serve ricreare nulla.</li><li><b>Prenotazione</b> (Indovina chi, Musica, Ruota): quando il riquadro dice <b>🎤 Giocatore Prenotato!</b>, ascolta la risposta a voce.<ul><li><b>✅ CORRETTO</b> assegna i punti mostrati in <b>Se corretto</b>.</li><li><b>❌ SBAGLIATO</b> applica la penalità mostrata in <b>Se sbagliato</b>.</li></ul></li><li><b>Giochi senza validazione</b> (Quiz, Timeline, Bomba, Azzardo, Time Buzzer, Speed Rush, Tennis Battle, Arena, Biglie, Ultima spiaggia): il riquadro dice <b>Round in Corso</b> e i punti li calcola il server. Non premere nulla.</li><li><b>Chiusura</b>: la TV mostra il reveal e poi la classifica se è il momento. Per il round dopo premi di nuovo <b>▶️ PARTI</b>.</li></ol>
 <p>La tabella <b>PUNTI</b> sotto il riquadro riporta <i>Corretto</i>, <i>Sbagliato</i> e <i>Non risposta</i> del gioco in corso: è la stessa che vedono i telefoni nel manuale.</p>
 <hr>
 <h2>6. Le due decisioni (e come non sbagliarle)</h2>
-<ul><li>Il nome grande è la squadra prenotata: leggi quello, non il primo che ricordi.</li><li>Le due anteprime dicono quanto vale la decisione <b>adesso</b>, non a fine round.</li><li>Dopo il tocco la decisione è registrata e la prenotazione si chiude. **Non si</li></ul>
-<p>annulla**: se sbagli, lascia il round com'è, spiega la correzione ad alta voce e continua. Ricreare la partita è peggio.</p>
-<ul><li>Se il pulsante non fa nulla, la socket della regia è caduta: il pannello tenta</li></ul>
-<p>di riconnettersi da solo. Aspetta la spia di connessione e riprova; la prenotazione resta valida.</p>
+<ul><li>Il nome grande è la squadra prenotata: leggi quello, non il primo che ricordi.</li><li>Le due anteprime dicono quanto vale la decisione <b>adesso</b>, non a fine round.</li><li>Dopo il tocco la decisione è registrata e la prenotazione si chiude. <b>Non si annulla</b>: se sbagli, lascia il round com'è, spiega la correzione ad alta voce e continua. Ricreare la partita è peggio.</li><li>Se il pulsante non fa nulla, la socket della regia è caduta: il pannello tenta di riconnettersi da solo. Aspetta la spia di connessione e riprova; la prenotazione resta valida.</li></ul>
 <hr>
 <h2>7. Giochi simultanei: cosa guardare (e cosa non toccare)</h2>
 <table><thead><tr><th>Gioco</th><th>Cosa fanno i telefoni</th><th>Cosa fa la regia</th></tr></thead><tbody><tr><td><b>Quiz</b></td><td>Ognuno tocca A/B/C/D.</td><td>Niente: punti dal server.</td></tr><tr><td><b>Timeline</b></td><td>Trascinano le carte; l'ordine parte da solo.</td><td>Niente.</td></tr><tr><td><b>Time Buzzer</b></td><td><b>STOP</b> al momento giusto, manche dopo manche.</td><td><b>🎵 PROSSIMA MANCHE</b> solo se vuoi anticipare.</td></tr><tr><td><b>Bomba</b></td><td>Un turno per squadra: scelgono una casella.</td><td>Niente: il turno lo gestisce il server.</td></tr><tr><td><b>Speed Rush</b></td><td>Minigiochi rapidi.</td><td>Niente.</td></tr><tr><td><b>Tennis Battle</b></td><td>Duello a coppie, a turno.</td><td>Niente: le coppie le decide il server.</td></tr><tr><td><b>Arena</b></td><td>Vero/Falso continuo, difficoltà crescente.</td><td>Niente: il cerchio e le eliminazioni sono in TV.</td></tr><tr><td><b>Azzardo</b></td><td>Distribuiscono le fiches.</td><td>Niente: le fiches le valida il server.</td></tr><tr><td><b>Ultima spiaggia</b></td><td>Scelgono livello e risposta.</td><td>Niente.</td></tr></tbody></table>
 <p>In tutti questi casi il pannello dice <b>«Questa modalità non richiede validazione admin»</b>: è la conferma che state facendo la cosa giusta, cioè niente.</p>
 <hr>
 <h2>8. Classifiche e bonus</h2>
-<ol><li>Dopo i round <b>4, 12, 20, 28, 36</b> la TV mostra la classifica <b>rapida</b>;</li></ol>
-<p>dopo <b>8, 16, 24, 32, 40</b> quella <b>dettagliata</b>, con podio e festeggiamento. La classifica resta in TV finché non premi <b>▶️ PARTI</b>.</p>
-<ol><li>I bonus previsti sono <b>KARAOKE</b> nell’atto 1, <b>SETTE E MEZZO</b> nel 2, <b>CACCIA AL TESORO</b> nel 3, <b>CAVALLO</b> nel 4 e <b>CASINO · 7 MANCHE</b> nel 5. Ognuno parte da solo in un round interno dell’atto (mai il primo, mai l’ultimo).</li></ol>
-<ul><li><b>Sette e Mezzo:</b> un tavolo alla volta, dal fondo della classifica, 15 secondi per decidere CARTA o STAI. <b>Il banco gioca dopo di voi e chiama finché non vi batte, il pareggio è suo.</b> Chi lo batte riceve il premio concordato con il bar: nessun punto, nessuna penalità.</li><li><b>Karaoke:</b> parte la clip, il testo scorre in TV e la musica si ferma a fine riga senza preavviso. Silenzio in aula: il primo tavolo che prenota dal telefono prende il microfono fisico e canta le frasi successive. Tu dalla regia premi <b>CORRETTO</b> o <b>SBAGLIATO</b>: sbagliare non toglie punti, blocca quel tavolo per la manche e riapre le prenotazioni alle altre squadre. Cinque manche, punti 100/150/200/250/300.</li></ul>
-<ol><li>Chiuso il bonus, la TV mostra il riepilogo per <b>otto secondi</b>, poi dieci di conto alla rovescia: in tutto diciotto secondi prima di ripartire da sola dal round successivo. <b>✖️ CHIUDI BONUS</b> serve solo a chiuderlo prima.</li><li><b>I punti dei bonus entrano in classifica alla chiusura del bonus</b>, una sola volta; dopo l’ultimo si vede la classifica finale aggiornata. Dillo tu: evita le proteste.</li></ol>
+<ol><li>Dopo i round <b>4, 12, 20, 28, 36</b> la TV mostra la classifica <b>rapida</b>; dopo <b>8, 16, 24, 32, 40</b> quella <b>dettagliata</b>, con podio e festeggiamento. La classifica resta in TV finché non premi <b>▶️ PARTI</b>.</li><li>I bonus previsti sono <b>KARAOKE</b> nell’atto 1, <b>SETTE E MEZZO</b> nel 2, <b>CACCIA AL TESORO</b> nel 3, <b>CAVALLO</b> nel 4 e <b>CASINO · 7 MANCHE</b> nel 5. Ognuno parte da solo in un round interno dell’atto (mai il primo, mai l’ultimo).<ul><li><b>Sette e Mezzo:</b> un tavolo alla volta, dal fondo della classifica, 15 secondi per decidere CARTA o STAI. <b>Il banco gioca dopo di voi e chiama finché non vi batte, il pareggio è suo.</b> Chi lo batte riceve il premio concordato con il bar: nessun punto, nessuna penalità.</li><li><b>Karaoke:</b> parte la clip, il testo scorre in TV e la musica si ferma a fine riga senza preavviso. Silenzio in aula: il primo tavolo che prenota dal telefono prende il microfono fisico e canta le frasi successive. Tu dalla regia premi <b>CORRETTO</b> o <b>SBAGLIATO</b>: sbagliare non toglie punti, blocca quel tavolo per la manche e riapre le prenotazioni alle altre squadre. Cinque manche, punti 100/150/200/250/300.</li></ul></li><li>Chiuso il bonus, la TV mostra il riepilogo per <b>otto secondi</b>, poi dieci di conto alla rovescia: in tutto diciotto secondi prima di ripartire da sola dal round successivo. <b>✖️ CHIUDI BONUS</b> serve solo a chiuderlo prima.</li><li><b>I punti dei bonus entrano in classifica alla chiusura del bonus</b>, una sola volta; dopo l’ultimo si vede la classifica finale aggiornata. Dillo tu: evita le proteste.</li></ol>
 <hr>
 <h2>9. Imprevisti</h2>
 <table><thead><tr><th>Cosa succede</th><th>Cosa fare</th></tr></thead><tbody><tr><td>La TV si blocca o si ricarica</td><td>Si ricollega e riprende dal server. Se compare <b>Round ripristinabile</b>, premi <b>Riprendi</b>.</td></tr><tr><td>Un telefono è offline</td><td>Chiedi di riaprire il link: riprende la stessa squadra. Non ricreare la partita.</td></tr><tr><td>Due squadre si prenotano insieme</td><td>Ne passa una sola, la prima arrivata. Il nome è in <b>Giocatore Prenotato</b>.</td></tr><tr><td>Una squadra protesta per i punti</td><td>Apri la tabella <b>PUNTI</b> del round e leggi la regola: è la stessa del manuale.</td></tr><tr><td>Hai deciso <b>SBAGLIATO</b> per errore</td><td>Non si annulla. Spiega la correzione e vai avanti.</td></tr><tr><td>La regia si spegne</td><td>Riapri <code>/admin</code> su un altro dispositivo: serve un <b>nuovo codice</b> dalla TV.</td></tr><tr><td>Il backend si riavvia</td><td>Alla riaccensione la partita riparte dall'ultimo stato salvato. Aspetta la diagnostica, poi <b>▶️ PARTI</b> se serve.</td></tr><tr><td>Il pubblico rumoreggia</td><td><b>⏸️ PAUSA / RIPRENDI</b>, sistema, poi riprendi: i timer ripartono da dove erano.</td></tr></tbody></table>
 <p><b>Non</b> ricaricare la TV per «sistemare» e <b>non</b> ricreare la partita: la diagnostica dice sempre se il problema è il backend o un telefono.</p>
 <hr>
 <h2>10. Chiusura della serata</h2>
-<ol><li>Ultimo round: <b>Arena</b>, poi classifica dettagliata finale.</li><li>Leggi il podio, ringrazia, annuncia il premio.</li><li>Non cancellare la partita subito: domande usate ed eventi servono per la</li></ol>
-<p>prossima serata.</p>
-<ol><li>Per la serata successiva crea una nuova partita: la banca domande riparte.</li></ol>
+<ol><li>Ultimo round: <b>Arena</b>, poi classifica dettagliata finale.</li><li>Leggi il podio, ringrazia, annuncia il premio.</li><li>Non cancellare la partita subito: domande usate ed eventi servono per la prossima serata.</li><li>Per la serata successiva crea una nuova partita: la banca domande riparte.</li></ol>
 <hr>
 <h2>11. Frasi pronte</h2>
-<ul><li>Apertura: «Benvenuti al quizzOne. Da adesso la TV è il tabellone: il telefono è</li></ul>
-<p>il vostro pulsante.»</p>
-<ul><li>Regole: «Una risposta per round, il tempo lo decide il server, le domande non</li></ul>
-<p>tornano.»</p>
-<ul><li>Prenotazione: «Chi si prenota per primo ha la parola, ma sbagliare costa.»</li><li>Classifica: «Il tabellone non sbaglia: i punti li ha calcolati il server.»</li><li>Chiusura: «Grazie a tutti: ci vediamo alla prossima, con domande che non avete</li></ul>
-<p>ancora sentito.»</p></body></html>
+<ul><li>Apertura: «Benvenuti al quizzOne. Da adesso la TV è il tabellone: il telefono è il vostro pulsante.»</li><li>Regole: «Una risposta per round, il tempo lo decide il server, le domande non tornano.»</li><li>Prenotazione: «Chi si prenota per primo ha la parola, ma sbagliare costa.»</li><li>Classifica: «Il tabellone non sbaglia: i punti li ha calcolati il server.»</li><li>Chiusura: «Grazie a tutti: ci vediamo alla prossima, con domande che non avete ancora sentito.»</li></ul></body></html>
