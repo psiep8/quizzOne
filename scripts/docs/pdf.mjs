@@ -201,7 +201,11 @@ function vecchio(sorgente, uscita) {
 }
 
 async function main() {
-  writeFileSync(PRESENTATORE_HTML, presentatoreHtml(), 'utf8');
+  // L'HTML si riscrive solo se cambia davvero: altrimenti il suo mtime nuovo
+  // farebbe sembrare vecchio il PDF a ogni `docs:pdf:check`.
+  const html = presentatoreHtml();
+  const attuale = existsSync(PRESENTATORE_HTML) ? readFileSync(PRESENTATORE_HTML, 'utf8') : '';
+  if (html !== attuale) writeFileSync(PRESENTATORE_HTML, html, 'utf8');
   const lavori = [
     ...HTML.map((voce) => ({ ...voce, pdf: voce.out })),
     { src: PRESENTATORE_HTML, out: PRESENTATORE_PDF },
