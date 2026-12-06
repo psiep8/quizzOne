@@ -38,7 +38,7 @@ const VOCI = [
   ['casino', 'Bonus · Casino 7 manche'],
 ];
 
-const STILE_INIZIO = '/* GALLERIA:STILE:INIZIO */';
+export const STILE_INIZIO = '/* GALLERIA:STILE:INIZIO */';
 const STILE_FINE = '/* GALLERIA:STILE:FINE */';
 const STILE = `
     .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:3mm}
@@ -68,11 +68,11 @@ function scheda(slug, label, suffisso) {
   return `<figure class="shot"><img src="screens/manuale/${slug}-${suffisso}.png" alt="${label}"><figcaption>${label}</figcaption></figure>`;
 }
 
-function blocco(manuale, bn) {
+function blocco(shots) {
   const mancanti = [];
   for (const [slug] of VOCI) {
     for (const suffisso of ['tv', 'telefono']) {
-      if (!existsSync(join(SHOTS, `${slug}-${suffisso}.png`))) mancanti.push(`${slug}-${suffisso}.png`);
+      if (!existsSync(join(shots, `${slug}-${suffisso}.png`))) mancanti.push(`${slug}-${suffisso}.png`);
     }
   }
   if (mancanti.length) {
@@ -109,16 +109,24 @@ function togliBlocchi(html, inizio, fine) {
     if (da < 0) return testo;
     const a = testo.indexOf(fine, da);
     if (a < 0) return testo;
-    if (da > 0 && testo[da - 1] === '\n') da -= 1;
+    // Si toglie il blocco con il solo a capo che segue: quello prima appartiene
+    // al documento e mangiarlo faceva derivare il file di qualche carattere a
+    // ogni giro, quindi due esecuzioni non erano identiche.
     let fino = a + fine.length;
     if (testo[fino] === '\n') fino += 1;
     testo = testo.slice(0, da) + testo.slice(fino);
   }
 }
 
-function inietta(file, bn) {
+/**
+ * Riscrive un manuale: stile e tavole della galleria.
+ *
+ * <p>`opzioni.docs` e `opzioni.shots` servono al test, che lavora su una copia
+ * temporanea; `opzioni.quiet` spegne il log quando il file è una copia.</p>
+ */
+export function inietta(file, bn, opzioni = {}) {
   const html = readFileSync(file, 'utf8');
-  const { testo, mancanti } = blocco(file, bn);
+  const { testo, mancanti } = blocco(opzioni.shots ?? SHOTS);
   // Nel manuale B/N le foto perdono il colore: stesso scatto, stessa lettura.
   const stileFoto = bn ? `${STILE}\n    .shot img{filter:grayscale(1) contrast(1.04)}` : STILE;
   // Il CSS si riscrive a ogni giro: senza marcatori le correzioni restavano
@@ -129,11 +137,22 @@ function inietta(file, bn) {
     '</style>',
     `${STILE_INIZIO}\n${stileFoto}\n    ${STILE_FINE}\n</style>`,
   );
-  const senzaPagine = stile.replace(/<!-- GALLERIA:INIZIO -->[\s\S]*?<!-- GALLERIA:FINE -->\n?/g, '');
+  // Le tavole si tolgono con tutta la riga bianca che le separa: prendendo un
+  // solo a capo ne restava uno per pagina, e due esecuzioni non erano identiche.
+  const senzaPagine = stile.replace(/\n*<!-- GALLERIA:INIZIO -->[\s\S]*?<!-- GALLERIA:FINE -->\n*/g, '');
   const chiuso = senzaPagine.replace('</body>', `${testo}\n</body>`);
   writeFileSync(file, chiuso, 'utf8');
-  console.log(`scritto ${file.replace(ROOT + '/', '')}${mancanti.length ? ` (mancano ${mancanti.length} file)` : ''}`);
+  if (!opzioni.quiet) {
+    console.log(`scritto ${file.replace(ROOT + '/', '')}${mancanti.length ? ` (mancano ${mancanti.length} file)` : ''}`);
+  }
 }
 
-inietta(join(DOCS, 'manuale-serata.html'), false);
-inietta(join(DOCS, 'manuale-serata-bn.html'), true);
+/** I due manuali: colori e B/N. */
+export function generaManuali(opzioni = {}) {
+  const docs = opzioni.docs ?? DOCS;
+  inietta(join(docs, 'manuale-serata.html'), false, opzioni);
+  inietta(join(docs, 'manuale-serata-bn.html'), true, opzioni);
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) generaManuali();
