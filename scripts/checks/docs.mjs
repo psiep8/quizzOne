@@ -55,7 +55,8 @@ export const PLAYER_DOCS = new Set([
   'docs/MANUALE-TELEFONO.md',
   'docs/SETUP-LOCALE.md',
   'docs/SERATA-PROVA.md',
-  'docs/AVVIO-SERATA-ADMIN.md',
+  'docs/GUIDA-SERATA-LOCALE.md',
+  'docs/checklist-serata.html',
   'docs/TEMPI-SERATA.md',
   'docs/PUNTEGGI-MASSIMI-MINIMI.md',
   'docs/BONUS-CANTA-LA-CANZONE.md',
@@ -161,8 +162,8 @@ export const DOC_GUARDS = [
     forbidden: ['5 occorrenze in serata', '150 persone, 7 categorie'],
   },
   {
-    path: 'docs/AVVIO-SERATA-ADMIN.md',
-    required: ['QUIZZONE_TAG=4.0.0'],
+    path: 'docs/GUIDA-SERATA-LOCALE.md',
+    required: ['?regia=', '5 minuti', '1 minuto', 'PARTITA #N'],
     forbidden: ['3.3.0', '3.2.0', '3.1.1'],
   },
   {

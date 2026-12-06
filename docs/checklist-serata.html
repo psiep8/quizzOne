@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>quizzOne — Checklist della serata</title>
+<style>
+  :root{--paper:#fbf4e4;--paper-hi:#fffdf7;--coal:#15150f;--muted:#5e594d;--tomato:#d9482b;
+    --mono:"Consolas","Courier New",monospace;--display:Impact,"Arial Black","Arial Narrow",sans-serif;
+    --sans:"Trebuchet MS","Segoe UI",Arial,sans-serif}
+  @page{size:A4 portrait;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--coal);font:10pt/1.4 var(--sans);
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{width:210mm;height:297mm;padding:13mm 15mm;display:flex;flex-direction:column;gap:3mm;overflow:hidden;page-break-after:always}
+  .page:last-child{page-break-after:auto}
+  .topline{display:flex;justify-content:space-between;font:700 6.4pt/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;border-bottom:2px solid var(--coal);padding-bottom:1.6mm}
+  .tag{display:inline-block;background:var(--tomato);color:var(--paper-hi);padding:.8mm 1.6mm;margin-right:1.5mm}
+  h1,h2{font-family:var(--display);text-transform:uppercase;line-height:.94;margin:0}
+  h1{font-size:27pt}
+  h2{font-size:15pt;margin-top:1mm}
+  .lede{font-size:9.2pt;color:var(--muted);margin:0}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:2mm;margin-top:1mm}
+  .field{border-bottom:1.5px solid var(--coal);font:700 6.6pt/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding-bottom:1mm}
+  .field span{display:block;height:7mm;border-bottom:1px dotted var(--coal);margin-bottom:.8mm}
+  section{border:2px solid var(--coal);background:var(--paper-hi);box-shadow:4px 4px 0 var(--coal);padding:3mm 3.5mm}
+  section h2{background:var(--coal);color:var(--paper-hi);font-size:12.5pt;padding:1.6mm 2mm;margin:-3mm -3.5mm 2.5mm}
+  ul{list-style:none;margin:0;padding:0}
+  li{display:flex;gap:2.4mm;align-items:flex-start;padding:1.5mm 0;border-bottom:1px dotted var(--muted);font-size:9.4pt}
+  li:last-child{border-bottom:0}
+  li::before{content:"";flex:0 0 4.4mm;height:4.4mm;border:1.6px solid var(--coal);margin-top:.5mm;background:var(--paper)}
+  li b{font-weight:800}
+  li small{display:block;color:var(--muted);font-size:8pt;line-height:1.25}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+  .footer{margin-top:auto;border-top:2px solid var(--coal);padding-top:1.4mm;display:flex;justify-content:space-between;font:700 6.2pt/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  .note{border-left:4px solid var(--tomato);padding:1mm 0 1mm 3mm;font-size:8.6pt;color:var(--muted)}
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm}
+  .teams div{height:6.4mm;border-bottom:1px dotted var(--muted);font:700 7pt/6.4mm var(--mono);color:var(--muted)}
+  .big{font:700 8pt/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="topline"><span><b class="tag">1 / 2</b> PRIMA DELLA SERATA</span><span>quizzOne · checklist</span></div>
+  <h1>CHECKLIST<br>DELLA SERATA</h1>
+  <p class="lede">Stampa questo foglio, spunta a penna. Se una voce non è spuntata, non si parte. La guida completa è in <b>GUIDA-SERATA-LOCALE.md</b>.</p>
+
+  <div class="meta">
+    <div class="field">Data<span></span></div>
+    <div class="field">Partita #<span></span></div>
+    <div class="field">Squadre attese<span></span></div>
+    <div class="field">Chi conduce<span></span></div>
+  </div>
+
+  <div class="two">
+    <section>
+      <h2>Prima (24 ore)</h2>
+      <ul>
+        <li><div><b>Gioco installato</b><small>Docker oppure npm, seguendo SETUP-LOCALE §3 o §4.</small></div></li>
+        <li><div><b>Segreto di regia</b><small>CONTROL_SECRET, almeno 32 caratteri, scritto in un posto sicuro.</small></div></li>
+        <li><div><b>Origini consentite</b><small>ALLOWED_ORIGINS con l'IP esatto del PC; in casa il compose usa *.</small></div></li>
+        <li><div><b>Backup del database</b><small>npm run db:backup, file in backups/ fuori dal repository.</small></div></li>
+        <li><div><b>Firewall</b><small>Porta 8080 (Docker) o 4200+8080 (npm) aperta sulle reti private.</small></div></li>
+        <li><div><b>Prova da 10 minuti</b><small>Un telefono, un round, un refresh della TV.</small></div></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Materiale in sala</h2>
+      <ul>
+        <li><div><b>PC e alimentatore</b><small>Resta acceso tutta la serata.</small></div></li>
+        <li><div><b>Cavo HDMI</b><small>PC → TV o proiettore.</small></div></li>
+        <li><div><b>Telefono della regia</b><small>Carico, sulla stessa Wi-Fi.</small></div></li>
+        <li><div><b>Premi del bar</b><small>Sette e Mezzo e Cavallo: li consegnano barista e presentatore.</small></div></li>
+        <li><div><b>Microfono</b><small>Per Karaoke e per le risposte a voce.</small></div></li>
+      </ul>
+    </section>
+  </div>
+
+  <section>
+    <h2>Accensione</h2>
+    <ul>
+      <li><div><b>Avvia il gioco</b><small>docker compose … up -d --build oppure npm run dev. Lascia aperto il terminale.</small></div></li>
+      <li><div><b>Health ok</b><small>http://localhost:8080/health risponde {"status":"ok"}.</small></div></li>
+      <li><div><b>TV con il segreto</b><small>http://IP:8080/tv?regia=CONTROL_SECRET — mai localhost sulla TV.</small></div></li>
+      <li><div><b>APRI LOBBY</b><small>La TV mostra PARTITA #N, SCANSIONA PER GIOCARE, REGIA · INQUADRA E SEI DENTRO.</small></div></li>
+      <li><div><b>Regia abbinata</b><small>Inquadra il QR REGIA o digita le 6 cifre. Codice: 5 minuti, 5 errori = 1 minuto di blocco.</small></div></li>
+    </ul>
+  </section>
+
+  <div class="footer"><span>quizzOne · versione 4.0.0</span><span>checklist · pagina 1</span></div>
+</section>
+
+<section class="page">
+  <div class="topline"><span><b class="tag">2 / 2</b> DIECI MINUTI PRIMA</span><span>quizzOne · checklist</span></div>
+  <h1>PRIMA<br>DI PARTIRE</h1>
+  <p class="lede">Con i telefoni in mano e la TV accesa. Qui si chiude tutto quello che può fermare il primo round.</p>
+
+  <div class="two">
+    <section>
+      <h2>Telefoni</h2>
+      <ul>
+        <li><div><b>Tutte le squadre entrano</b><small>QR SCANSIONA PER GIOCARE, nome, colore.</small></div></li>
+        <li><div><b>Prova superata</b><small>Ogni telefono arriva a SEI IN SALA. Semaforo verde in lobby.</small></div></li>
+        <li><div><b>Chi ha un problema</b><small>Leggi il rimedio sulla prova: segnale debole, TV non ti vede, tocco.</small></div></li>
+        <li><div><b>Manuale</b><small>AIUTO sul telefono apre il gioco in corso.</small></div></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Regia</h2>
+      <ul>
+        <li><div><b>PARTITA # giusta</b><small>Il numero in regia è quello della TV.</small></div></li>
+        <li><div><b>Round aperto: no</b><small>Nessun round è partito per sbaglio.</small></div></li>
+        <li><div><b>Categorie scelte</b><small>Solo quelle che volete giocare.</small></div></li>
+        <li><div><b>Prova dei pulsanti</b><small>Tutti pronti oppure AVVIA COMUNQUE.</small></div></li>
+      </ul>
+    </section>
+  </div>
+
+  <section>
+    <h2>TV, audio, rete</h2>
+    <ul>
+      <li><div><b>Audio acceso</b><small>Loop d'atto e effetti si sentono. /audio per la prova.</small></div></li>
+      <li><div><b>Luminosità e dimensioni</b><small>Il testo si legge dall'ultima fila.</small></div></li>
+      <li><div><b>Classifica vuota o azzerata</b><small>Il reset è solo nella barra TV con ?debug=1, o a fine partita.</small></div></li>
+      <li><div><b>Nessun altro sul Wi-Fi</b><small>Aggiornamenti e download fermi durante la serata.</small></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Durante</h2>
+    <div class="two">
+      <ul>
+        <li><div><b>Un round alla volta</b><small>PARTI apre il round o passa al successivo.</small></div></li>
+        <li><div><b>Verdetto a voce</b><small>CORRETTO o SBAGLIATO nei giochi a prenotazione.</small></div></li>
+        <li><div><b>Pausa</b><small>PAUSA / RIPRENDI ferma timer e input.</small></div></li>
+      </ul>
+      <ul>
+        <li><div><b>Classifiche</b><small>Rapida dopo 4, 12, 20, 28, 36; dettagliata dopo 8, 16, 24, 32, 40.</small></div></li>
+        <li><div><b>Bonus</b><small>Uno per atto; i punti entrano alla chiusura.</small></div></li>
+        <li><div><b>Telefono caduto</b><small>Ricarica la pagina: riprende la stessa squadra.</small></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Squadre in sala</h2>
+    <div class="teams">
+      <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div>
+    </div>
+  </section>
+
+  <div class="note">Se qualcosa non va: la TV si ricarica e riprende dal server. La regia si riabbina con un codice nuovo. Non ricreare la partita a punti già assegnati. Annota ora e gioco nel REGISTRO-V10.md.</div>
+
+  <div class="footer"><span>quizzOne · versione 4.0.0</span><span>checklist · pagina 2</span></div>
+</section>
+
+</body>
+</html>

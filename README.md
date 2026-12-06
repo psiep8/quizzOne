@@ -245,6 +245,8 @@ flowchart LR
 
 **Sicurezza.** `CONTROL_SECRET` (almeno 32 caratteri) protegge l'apertura delle sessioni TV/admin; `ALLOWED_ORIGINS` limita le origini esatte di REST e WebSocket. Non ci sono cookie di sessione: l'autenticazione viaggia in header. I punteggi critici vengono calcolati o validati dal server. Restano aperti i limiti elencati in [§12](#12-stato-e-roadmap).
 
+Il dettaglio tecnico — confini dei processi, stato per ruolo, protocollo STOMP, persistenza, test e limiti — è in **[`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md)**.
+
 ## 6. Avvio rapido
 
 ### Docker (consigliato per la serata)
@@ -397,8 +399,10 @@ Per segnalazioni o proposte: apri una issue nel repository.
 | Documento | A cosa serve |
 |---|---|
 | [`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md) | Installare e far girare il gioco su un computer, TV e telefoni |
+| [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md) | Processi, stato per ruolo, WebSocket, database, test, limiti |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`deploy/README.md`](deploy/README.md) | Tunnel, dominio, container unico, backup |
-| [`docs/PRESENTATORE.md`](docs/PRESENTATORE.md), [`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md), [`docs/AVVIO-SERATA-ADMIN.md`](docs/AVVIO-SERATA-ADMIN.md) | Condurre la serata dalla regia |
+| [`docs/GUIDA-SERATA-LOCALE.md`](docs/GUIDA-SERATA-LOCALE.md), [`docs/checklist-serata.pdf`](docs/checklist-serata.pdf) | Aprire TV e regia, rete, telefoni, checklist stampabile |
+| [`docs/PRESENTATORE.md`](docs/PRESENTATORE.md), [`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md) | Condurre la serata dalla regia |
 | [`docs/MANUALE-TELEFONO.md`](docs/MANUALE-TELEFONO.md), [`docs/manuale-serata.pdf`](docs/manuale-serata.pdf) | Guida per le squadre |
 | [`docs/SERATA-PROVA.md`](docs/SERATA-PROVA.md) | Programma e checklist della prova con telefoni veri |
 | [`docs/fix/REGISTRO-V10.md`](docs/fix/REGISTRO-V10.md) | Registro dei difetti e stato delle correzioni |

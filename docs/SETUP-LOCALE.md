@@ -4,6 +4,11 @@
 
 Guida per far girare il gioco su un computer, per una serata tra amici (PC collegato alla TV con HDMI, oppure browser della TV) o per un locale. I comandi sono quelli del repository (versione 4.0.0). I numeri su hardware e telefoni sono **indicazioni prudenti**, non limiti verificati: la prova con i telefoni veri resta il controllo finale.
 
+> **Per la serata usa [`GUIDA-SERATA-LOCALE.md`](GUIDA-SERATA-LOCALE.md)** e la
+> checklist [`checklist-serata.pdf`](checklist-serata.pdf): lì ci sono il
+> percorso unico, la rete, la TV, la regia e i telefoni. Questo documento resta
+> per installazione, sviluppo, test e problemi di configurazione.
+
 ## 1. Quale modo scegliere
 
 | Modo | Cosa serve sul computer | Quando |

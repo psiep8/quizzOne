@@ -23,6 +23,7 @@ const checkOnly = process.argv.includes('--check');
 const HTML = [
   { src: join(DOCS, 'manuale-serata.html'), out: join(DOCS, 'manuale-serata.pdf') },
   { src: join(DOCS, 'manuale-serata-bn.html'), out: join(DOCS, 'manuale-serata-bn.pdf') },
+  { src: join(DOCS, 'checklist-serata.html'), out: join(DOCS, 'checklist-serata.pdf') },
 ];
 
 const PRESENTATORE_MD = join(DOCS, 'PRESENTATORE.md');
