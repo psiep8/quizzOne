@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Il kit — quizzOne</title>
+    <meta
+      name="description"
+      content="Attiva il kit quizzOne con il codice ricevuto per e-mail, controlla il PC e scarica il Launcher. Il gioco parte solo quando ogni file è verificato."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script src="config.js" defer></script>
+    <script src="kit.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Salta al contenuto</a>
+
+    <header class="top">
+      <div class="wrap">
+        <a class="logo" href="index.html">quizz<b>O</b>ne <small>serate quiz</small></a>
+        <nav aria-label="Principale">
+          <a href="index.html">Home</a>
+          <a href="guida.html">Guida</a>
+          <a href="kit.html" aria-current="page">Kit</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero compact">
+        <div class="wrap">
+          <span class="kicker">Kit su invito · 3 dispositivi</span>
+          <h1 class="h1-kit">Scarica <em>tutto</em>,<br />poi gioca.</h1>
+          <p class="lead">
+            Il kit si attiva una volta sola e <b>non si avvia finché ogni file non è verificato</b>:
+            così la sera del gioco non ci sono sorprese.
+          </p>
+        </div>
+      </section>
+
+      <div class="strip" aria-hidden="true"></div>
+
+      <section class="section">
+        <div class="wrap">
+          <ol class="steps" id="steps">
+            <li class="step" id="passo-1" data-state="open">
+              <h3>Il tuo codice</h3>
+              <p>
+                Inserisci l'e-mail: ti mandiamo un codice a 6 cifre, valido 15 minuti. Serve per
+                attivare il kit e per ricevere gli aggiornamenti. Non salviamo altro.
+              </p>
+              <form id="form-email" novalidate>
+                <label for="email">E-mail</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  inputmode="email"
+                  placeholder="nome@esempio.it"
+                  maxlength="254"
+                  required
+                />
+                <div id="turnstile" class="turnstile" aria-hidden="true"></div>
+                <div class="row">
+                  <button class="btn" id="invia-codice" type="submit">Invia il codice</button>
+                  <span class="small" id="esito-email" role="status" aria-live="polite"></span>
+                </div>
+              </form>
+
+              <div id="codice-box" class="hidden">
+                <label for="codice">Codice ricevuto</label>
+                <input
+                  id="codice"
+                  name="codice"
+                  type="text"
+                  class="code"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                  placeholder="123456"
+                />
+                <div class="row">
+                  <button class="btn" id="attiva" type="button">Attiva il kit</button>
+                  <span class="small" id="esito-codice" role="status" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <p class="small">
+                Il codice del kit che ricevi qui va conservato: serve al Launcher alla prima
+                apertura. Puoi riattivare lo stesso codice su un altro dispositivo, fino a tre.
+              </p>
+            </li>
+
+            <li class="step" id="passo-2" data-state="locked">
+              <h3>Il tuo computer</h3>
+              <p class="hint">
+                Un controllo veloce dal browser. Il Launcher rifarà i controlli veri su disco,
+                spazio e audio prima di partire.
+              </p>
+              <ul class="check" id="controlli">
+                <li data-check="os" data-ok="wait">Sistema operativo…</li>
+                <li data-check="ram" data-ok="wait">Memoria…</li>
+                <li data-check="rete" data-ok="wait">Velocità di connessione…</li>
+                <li data-check="spazio" data-ok="wait">Spazio per i contenuti…</li>
+              </ul>
+              <div class="row">
+                <button class="btn" id="controlla" type="button">Controlla il PC</button>
+                <span class="small" id="esito-controlli" role="status" aria-live="polite"></span>
+              </div>
+              <div class="notice hidden" id="avviso-spazio"></div>
+            </li>
+
+            <li class="step" id="passo-3" data-state="locked">
+              <h3>Scarica il Launcher</h3>
+              <p>
+                Un programma piccolo: da lì in poi scarica e verifica lui i contenuti. Il link è
+                firmato e scade: se lo apri troppo tardi, riattiva il codice.
+              </p>
+              <div class="row">
+                <a
+                  class="btn"
+                  id="scarica-launcher"
+                  href="#"
+                  aria-disabled="true"
+                  tabindex="-1"
+                  download
+                  >Scarica il Launcher</a
+                >
+                <span class="small" id="info-launcher"></span>
+              </div>
+              <div class="notice" id="avviso-firma">
+                <p>
+                  <b>Windows o macOS dicono «sviluppatore non verificato»?</b> Il programma non è
+                  ancora firmato: su Windows scegli «Altre informazioni» → «Esegui comunque», su
+                  Mac fai tasto destro → «Apri». La firma arriverà prima della vendita ai pub.
+                </p>
+              </div>
+            </li>
+
+            <li class="step" id="passo-4" data-state="locked">
+              <h3>Il Launcher scarica e verifica</h3>
+              <p>
+                Alla prima apertura incolla il codice del kit. Il Launcher scarica i pacchetti a
+                pezzi, riprende se la rete cade e controlla lo sha256 di ogni file.
+                <b>GIOCA resta spento finché il 100% non è verificato.</b>
+              </p>
+              <div class="table-wrap">
+                <table id="tabella-pacchetti">
+                  <thead>
+                    <tr>
+                      <th scope="col">Pacchetto</th>
+                      <th scope="col">Contenuto</th>
+                      <th scope="col">Peso</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="3" class="small">Attiva il kit per vedere l'elenco.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="small" id="totale-pacchetti"></p>
+              <p class="small">
+                Se un file è danneggiato, il pulsante <b>RIPARA</b> riscarica solo quello. Se il
+                disco è pieno, il Launcher lo dice prima di iniziare.
+              </p>
+            </li>
+
+            <li class="step" id="passo-5" data-state="locked">
+              <h3>Gioca</h3>
+              <p>
+                Il Launcher apre la TV, mostra il QR per i telefoni e il codice per agganciare la
+                regia. Il QR funziona anche con i dati mobili; l'IP locale resta come riserva.
+              </p>
+              <div class="row">
+                <a class="btn" href="guida.html">Guida alla serata</a>
+                <span class="small"
+                  >Codice del kit: <b class="mono" id="codice-kit">------</b></span
+                >
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div><b>quizzOne</b> · gioco a punti, senza denaro.</div>
+          <div class="foot-links">
+            <a href="index.html">Home</a>
+            <a href="guida.html">Guida</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="contatti.html">Contatti</a>
+            <a href="crediti.html">Crediti</a>
+          </div>
+        </div>
+        <p class="fine">
+          Hai perso il codice? Richiedilo con la stessa e-mail: il kit resta legato a quella. La
+          revoca di un dispositivo si chiede dai Contatti.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

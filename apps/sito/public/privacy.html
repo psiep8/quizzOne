@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy — quizzOne</title>
+    <meta
+      name="description"
+      content="Quali dati tratta quizzOne: solo l'e-mail per inviare il codice del kit, nessun cookie e nessun tracciamento."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Salta al contenuto</a>
+
+    <header class="top">
+      <div class="wrap">
+        <a class="logo" href="index.html">quizz<b>O</b>ne <small>serate quiz</small></a>
+        <nav aria-label="Principale">
+          <a href="index.html">Home</a>
+          <a href="kit.html">Kit</a>
+          <a href="privacy.html" aria-current="page">Privacy</a>
+          <a href="contatti.html">Contatti</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="section">
+        <div class="wrap legal">
+          <h1>Privacy</h1>
+          <p class="small">Ultimo aggiornamento: 6 dicembre 2026 · versione 4.0.0</p>
+
+          <div class="notice info">
+            <p>
+              <b>In breve.</b> Per dare il kit raccogliamo <b>solo l'indirizzo e-mail</b>. Non
+              chiediamo nome, telefono, indirizzo o dati di pagamento. Non usiamo cookie di
+              profilazione, analytics o pubblicità. Il gioco non tocca denaro.
+            </p>
+          </div>
+
+          <h2>1. Titolare del trattamento</h2>
+          <p>
+            Il titolare è <b>quizzOne</b>. Per qualsiasi richiesta sui dati personali si scrive
+            dalla pagina <a href="contatti.html">Contatti</a>; l'indirizzo e-mail è indicato lì ed è
+            lo stesso canale per i diritti previsti dal Regolamento UE 2016/679 (GDPR).
+          </p>
+
+          <h2>2. Quali dati trattiamo</h2>
+          <ul>
+            <li>
+              <b>Indirizzo e-mail</b>: serve a inviare il codice di attivazione e a legare il kit a
+              te. È l'unico dato personale che chiediamo.
+            </li>
+            <li>
+              <b>Codice di attivazione</b>: lo conserviamo in forma di hash con un sale, per 15
+              minuti; non è leggibile da chi accede all'archivio.
+            </li>
+            <li>
+              <b>Codice del kit e identificativo del dispositivo</b>: il codice è casuale;
+              l'identificativo è generato dal Launcher e non contiene informazioni sul PC. Servono
+              a rispettare il limite di tre dispositivi e a revocare un accesso.
+            </li>
+            <li>
+              <b>Dati tecnici di connessione</b> (indirizzo IP, data e ora, percorso richiesto):
+              sono trattati da Cloudflare come fornitore di hosting per sicurezza e per limitare le
+              richieste. Non li usiamo per profilare.
+            </li>
+          </ul>
+          <p>
+            <b>Non trattiamo</b> nomi delle squadre, foto, punteggi, brani ascoltati o contenuti
+            della serata: quelli restano sul PC del kit. Il sito non ha un database delle partite.
+          </p>
+
+          <h2>3. Perché li trattiamo e con quale base giuridica</h2>
+          <ul>
+            <li>
+              <b>Consegnare il kit</b> (codice, download, aggiornamenti): esecuzione di un contratto
+              o di misure precontrattuali — art. 6.1.b GDPR.
+            </li>
+            <li>
+              <b>Sicurezza e abuso</b> (rate limit, blocco dei bot, revoca di dispositivi): interesse
+              legittimo a proteggere il servizio — art. 6.1.f GDPR.
+            </li>
+            <li>
+              <b>Obblighi di legge</b> (se arriveranno pagamenti o richieste dell'autorità):
+              art. 6.1.c GDPR. Oggi non c'è alcun pagamento.
+            </li>
+          </ul>
+          <p>Non usiamo i dati per marketing e non li vendiamo a nessuno.</p>
+
+          <h2>4. Per quanto tempo</h2>
+          <ul>
+            <li>Codice di attivazione: <b>15 minuti</b>, poi scade e viene rimosso.</li>
+            <li>
+              Kit attivo (e-mail, codice, dispositivi): finché il kit è attivo. Se chiedi la
+              cancellazione, viene rimosso entro <b>30 giorni</b>; i dispositivi già attivati
+              smettono di ricevere aggiornamenti.
+            </li>
+            <li>
+              Log tecnici del fornitore di hosting: secondo la sua politica, di norma fino a
+              <b>30 giorni</b>.
+            </li>
+          </ul>
+
+          <h2>5. A chi possono essere comunicati</h2>
+          <p>I dati passano solo ai fornitori necessari al servizio:</p>
+          <ul>
+            <li><b>Cloudflare</b> — hosting del sito, archiviazione dei file e limiti di richiesta;</li>
+            <li><b>Resend</b> (o fornitore equivalente) — invio dell'e-mail con il codice;</li>
+            <li>
+              autorità, se una norma o un ordine motivato lo richiede.
+            </li>
+          </ul>
+          <p>
+            I fornitori possono trattare dati fuori dall'Unione europea (in particolare negli Stati
+            Uniti) sulla base delle clausole contrattuali standard della Commissione europea e delle
+            garanzie previste dal GDPR. Non trasferiamo dati a inserzionisti.
+          </p>
+
+          <h2>6. Cookie e memoria del browser</h2>
+          <p>
+            Il sito <b>non usa cookie</b>. Dopo l'attivazione, la pagina tiene il codice del kit e il
+            token del dispositivo nella memoria della sessione del browser
+            (<span class="mono">sessionStorage</span>) per non richiederli a ogni passaggio: è una
+            funzione tecnica, non tracciamento, e si cancella chiudendo la scheda. L'immagine di
+            verifica anti-bot (Turnstile), se attiva, è caricata da Cloudflare e non imposta cookie
+            pubblicitari.
+          </p>
+
+          <h2>7. I tuoi diritti</h2>
+          <p>
+            Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opposizione
+            al trattamento, oltre alla revoca del consenso dove previsto. Scrivi dalla pagina
+            <a href="contatti.html">Contatti</a>: rispondiamo entro un mese. Se ritieni che il
+            trattamento non sia conforme, puoi rivolgerti al
+            <a href="https://www.garanteprivacy.it/" rel="noopener noreferrer" target="_blank"
+              >Garante per la protezione dei dati personali</a
+            >.
+          </p>
+
+          <h2>8. Sicurezza</h2>
+          <p>
+            Il sito usa HTTPS, link di download firmati e a scadenza, limiti di richiesta e token
+            per dispositivo. Il codice di attivazione è monouso e non viene mai scritto nei log. I
+            segreti stanno nel gestore del fornitore di hosting, non nel repository.
+          </p>
+
+          <h2>9. Minori</h2>
+          <p>
+            Il servizio non è rivolto a minori di 14 anni e non raccoglie consapevolmente dati di
+            minori. Il gioco in sé può essere usato in famiglia sotto la responsabilità di un adulto.
+          </p>
+
+          <h2>10. Modifiche</h2>
+          <p>
+            Se cambia qualcosa di sostanziale (per esempio l'introduzione dei pagamenti),
+            aggiorniamo questa pagina e la data in testa. Le modifiche non valgono per il passato.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div><b>quizzOne</b> · gioco a punti, senza denaro.</div>
+          <div class="foot-links">
+            <a href="index.html">Home</a>
+            <a href="kit.html">Kit</a>
+            <a href="contatti.html">Contatti</a>
+            <a href="crediti.html">Crediti</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

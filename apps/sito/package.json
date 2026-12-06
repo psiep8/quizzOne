@@ -1,0 +1,12 @@
+{
+  "name": "quizzone-sito",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sito pubblico e gate del kit quizzOne (Cloudflare Pages + Functions)",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "test": "node --test test/*.test.mjs",
+    "e2e": "playwright test"
+  }
+}

@@ -1,0 +1,258 @@
+# quizzOne — il sito e il gate del kit (K-1)
+
+> **Versione di gioco 4.0.0 — 6 dicembre 2026.** Architettura del kit in
+> [`KIT.md`](KIT.md). Comandi di produzione in [`DEPLOYMENT.md`](DEPLOYMENT.md)
+> per il gioco; qui ci sono solo sito, funzioni e download.
+
+Il prototipo `sito-quizzone-prototipo.zip` è stato **portato in
+`apps/sito/`** e completato: stesse pagine e stessa carta/inchiostro, ma con
+funzioni vere (KV, e-mail, Turnstile, rate limit, URL firmati, limite
+dispositivi), Privacy, Contatti, Crediti e test a 390 e 1280 px.
+
+## 1. La decisione K-1: sito pubblico, kit no
+
+La tua risposta — «il sito web ma non può essere preso e utilizzato da tutti
+(pagamento? codici?)» — qui diventa **codici**, non pagamento:
+
+- la home, la guida, Privacy, Contatti e Crediti sono **pubbliche**: servono a
+  spiegare il gioco e a rassicurare chi lo compra;
+- il **kit** no: per scaricarlo serve un codice del kit, legato a un indirizzo
+  e-mail, con **3 dispositivi** (K-3) e revoca dal pannello.
+- Il pagamento non c'è in questa versione. Quando servirà (K-5), Stripe si
+  innesta **dopo** l'attivazione: un pagamento riuscito emette lo stesso codice
+  kit, e il resto del flusso non cambia. Non è stato inventato un carrello che
+  non può incassare.
+
+Cosa impedisce, in pratica, che il kit sia «di tutti»:
+
+1. i file stanno su R2 **privato**; non esistono URL pubblici;
+2. `/api/manifest` e `/api/download` rispondono solo con codice kit + token del
+   dispositivo, e i link di download sono firmati con scadenza (15 minuti);
+3. il codice del kit nasce da un codice a 6 cifre inviato per e-mail, valido 15
+   minuti e con massimo 5 tentativi;
+4. il Launcher conserva il token del dispositivo e lo ripresenta; revocarlo dal
+   pannello lo esclude subito;
+5. ogni richiesta di codice è limitata per IP e per e-mail; Turnstile blocca i
+   bot quando è configurato.
+
+Un file già scaricato non si può «disattivare»: è il senso del kit locale. La
+licenza d'uso (cosa si può fare con il kit) è nei Termini che accompagneranno
+il pagamento; qui il gate impedisce la **distribuzione** non autorizzata, non
+il funzionamento offline.
+
+## 2. Le pagine
+
+| Pagina | Cosa fa | Note |
+|---|---|---|
+| `public/index.html` | cos'è, come funziona in 3 passi, giochi, per i pub | pubblica |
+| `public/kit.html` | percorso a 5 passi bloccanti: codice → controllo PC → Launcher → verifica → gioca | richiede attivazione per scaricare |
+| `public/guida.html` | la serata in 6 mosse, avvisi Windows/macOS, pre-volo | pubblica |
+| `public/privacy.html` | dati trattati, base giuridica, conservazione, diritti | pubblica, **solo e-mail** come dato personale |
+| `public/contatti.html` | come scrivere, tempi di risposta, segnalazioni | pubblico, nessun form (niente dati in più) |
+| `public/crediti.html` | TMDB, OpenStreetMap ODbL, font OFL, anteprime audio | pubblica, obbligatoria per le licenze |
+| `public/style.css` | token carta/inchiostro, font locali, responsive | niente blur, glow, radius sulle superfici |
+
+Il sito non usa cookie, analytics, font remoti o immagini protette. Le uniche
+richieste esterne sono quelle esplicite: Turnstile (solo se configurato) e il
+link a TMDB/OSM nei crediti.
+
+## 3. Architettura
+
+```text
+Browser ── HTTPS ──▶ Cloudflare Pages (statico + Pages Functions)
+                         │            │
+                         │            ├── KV  KIT_KV   (OTP, kit, device, rate limit, tunnel)
+                         │            ├── R2  KIT      (zip, manifest, launcher)
+                         │            ├── Resend       (e-mail del codice)
+                         │            └── Cloudflare API (tunnel nominato, K-3)
+                         └── nessun database esterno, nessun dato oltre l'e-mail
+```
+
+Le funzioni sono in `apps/sito/functions/api/` e usano solo API Web standard
+(`Request`, `Response`, `crypto.subtle`), così girano su Pages e nei test Node
+senza adattatori.
+
+## 4. API
+
+Tutte le risposte sono JSON, `cache-control: no-store`. Gli errori hanno la
+forma `{ "error": "…", "code": "…" }`; i messaggi sono in italiano e dicono
+cosa fare.
+
+| Metodo | Percorso | Autenticazione | Corpo / query | Risposta |
+|---|---|---|---|---|
+| POST | `/api/request-code` | Turnstile (se attivo) | `{email, turnstileToken}` | `{ok:true}` — invia un codice a 6 cifre, 15 min |
+| POST | `/api/activate` | codice e-mail | `{email, code, deviceId, deviceName}` | `{kitCode, deviceToken, expiresAt, devices}` |
+| POST | `/api/dispositivo` | codice kit | `{kitCode, deviceId, deviceName}` | token del Launcher, stesso limite di 3 |
+| GET | `/api/manifest` | codice + device token | `?kit=…&device=…&token=…` | manifest con `files[]` e `download` firmato |
+| GET | `/api/download` | firma a tempo | `?kit&device&path&e&s` | stream del file da R2 |
+| GET | `/api/launcher` | firma a tempo | `?kit&device&os&e&s` | zip del Launcher per il sistema |
+| POST | `/api/revoke` | `X-Admin-Token` | `{kitCode, deviceId?}` | `{ok:true, devices}` |
+| POST | `/api/tunnel` | codice + device token | `{kit, device, token}` | `{host, token}` del tunnel del kit |
+| GET | `/api/ping-bytes` | nessuna | — | 1 MB casuale per misurare la banda |
+| GET | `/api/health` | nessuna | — | `{status:"ok", version}` |
+
+Dettagli che contano:
+
+- **Launcher senza seconda e-mail.** `POST /api/dispositivo` è il ponte tra il
+  sito e il PC della TV: chi ha già il codice kit lo scambia con un token
+  dispositivo, senza rifare OTP e posta. Il codice kit è la credenziale; il
+  rate limit (20/10 min per IP, 10/ora per kit) e il limite di 3 dispositivi
+  impediscono che un codice perso diventi un lasciapassare illimitato. La
+  risposta non contiene mai l'e-mail.
+- **Firma dei download.** `s = HMAC-SHA256(SIGNING_SECRET, "dl|kit|device|scadenza")`.
+  `/api/download` verifica firma, scadenza e che `path` sia **dichiarato nel
+  manifest**: niente path traversal, niente file arbitrari.
+- **manifest**: il file è generato dalla build (`dist/kit/manifest.json`) e
+  caricato su R2. La funzione lo legge da R2 e aggiunge `download` con la firma;
+  non lo riscrive.
+- **device token**: HMAC del codice kit + id dispositivo + segreto, con
+  scadenza; il token non viene salvato in chiaro su KV.
+- **revoca**: `deviceId` assente = revoca tutti; il conteggio scende subito e il
+  dispositivo escluso riceve 401 al download successivo.
+- **rate limit**: `request-code` 8/ora per IP e 5/15 min per e-mail;
+  `activate` 10/10 min per IP; `dispositivo` 20/10 min per IP e 10/ora per kit;
+  `tunnel` 3/ora per kit. I contatori sono chiavi KV con TTL, non un log.
+
+### 4.1 Modello KV
+
+| Chiave | Valore | TTL |
+|---|---|---|
+| `otp:<sha256(email)>` | `{email, hash, salt, attempts, createdAt}` | 900 s |
+| `kit:<sha256(email)>` | codice kit | — |
+| `kit:<codice>` | `{email, createdAt, devices:[{id,name,at}], revoked}` | — |
+| `rl:<bucket>:<sha256(chiave)>` | contatore | 60–3600 s |
+| `tunnel:<codice>` | `{id, name, host, createdAt}` | — |
+
+**Limite noto:** KV è alla fine consistente. Due attivazioni simultanee sullo
+stesso codice possono superare di uno il limite di 3 dispositivi per pochi
+secondi. Per i primi bar è accettabile (l'Admin revoca); se il numero cresce, il
+contatore va spostato su D1 o su un Durable Object. È scritto qui perché non
+venga scoperto in produzione.
+
+## 5. E-mail, Turnstile, segreti
+
+- **Provider**: Resend (piano gratuito: 100 e-mail/giorno, 3.000/mese) oppure
+  Brevo. Si configura con `RESEND_API_KEY` e `MAIL_FROM` (dominio verificato,
+  SPF/DKIM). In assenza della chiave, in sviluppo il codice finisce in
+  `.cache/sito-mail.json` e la pagina lo dice; **in produzione la funzione
+  fallisce chiusa** (`503`) invece di spedire o loggare codici.
+- **Turnstile**: `TURNSTILE_SITE_KEY` (pubblico, nella pagina) e
+  `TURNSTILE_SECRET` (segreto). Se il segreto c'è, ogni `request-code` lo
+  verifica con `siteverify`; se manca e `SITO_ENV=production`, la richiesta è
+  rifiutata. In sviluppo il widget non viene caricato.
+- **Segreti Cloudflare** (mai nel repo): `SIGNING_SECRET`, `RESEND_API_KEY`,
+  `TURNSTILE_SECRET`, `ADMIN_TOKEN`, `CF_API_TOKEN`, `CF_ACCOUNT_ID`.
+- **Variabili pubbliche** in `wrangler.toml`: `SITO_ENV`, `MAIL_FROM`,
+  `SITO_ORIGIN`, `KIT_ZONE`, `MAX_DEVICES=3`, `TURNSTILE_SITE_KEY`.
+- I segreti si mettono con `npx wrangler pages secret put NOME` e non compaiono
+  mai nei log: le funzioni non stampano richieste, e-mail o token.
+
+## 6. Deploy su Cloudflare Pages
+
+Prerequisiti: account Cloudflare, dominio con DNS su Cloudflare, `wrangler`
+(non serve installarlo nel repo: `npx wrangler@latest`).
+
+```bash
+cd apps/sito
+
+# 1. namespace KV e bucket R2
+npx wrangler@latest kv namespace create KIT_KV
+npx wrangler@latest r2 bucket create quizzone-kit
+
+# 2. metti l'id del namespace in wrangler.toml (campo id)
+#    e il nome del bucket in r2_buckets.bucket_name
+
+# 3. progetto Pages
+npx wrangler@latest pages project create quizzone-sito --production-branch main
+
+# 4. segreti (te li chiede, non passarli come argomento)
+npx wrangler@latest pages secret put SIGNING_SECRET --project-name quizzone-sito
+npx wrangler@latest pages secret put RESEND_API_KEY --project-name quizzone-sito
+npx wrangler@latest pages secret put TURNSTILE_SECRET --project-name quizzone-sito
+npx wrangler@latest pages secret put ADMIN_TOKEN --project-name quizzone-sito
+npx wrangler@latest pages secret put CF_API_TOKEN --project-name quizzone-sito
+
+# 5. carica manifest, zip e launcher su R2 (una volta per build)
+npx wrangler@latest r2 object put quizzone-kit/manifest.json --file ../../dist/kit/manifest.json
+npx wrangler@latest r2 object put quizzone-kit/core/quizzone-kit-core-4.0.0.zip --file ../../dist/kit/quizzone-kit-core-4.0.0.zip
+npx wrangler@latest r2 object put quizzone-kit/launcher/quizzone-launcher-4.0.0-win-x64.zip --file ../../dist/kit/quizzone-launcher-4.0.0-win-x64.zip
+
+# 6. deploy
+npx wrangler@latest pages deploy . --project-name quizzone-sito --branch main
+```
+
+Il comando `pages deploy .` usa `pages_build_output_dir = "./public"` e trova
+`functions/` nella stessa cartella. Il dominio si collega da **Pages → Custom
+domains**; per i tunnel serve un record DNS wildcard `*.play` gestito da
+Cloudflare (K-3) e il certificato lo emette Cloudflare.
+
+**Prima di pubblicare**: `SITO_ORIGIN` deve essere l'origine esatta
+(`https://quizzone.it`), `MAIL_FROM` un mittente del dominio verificato, e il
+testo di Contatti l'indirizzo vero. Non esiste un deploy automatico in CI: il
+sito cambia raramente e un deploy a mano evita di pubblicare un manifest vecchio
+con un zip nuovo.
+
+## 7. Sviluppo e prove in locale
+
+```bash
+npm run dev:sito       # http://127.0.0.1:4321, KV in memoria, e-mail in .cache/sito-mail.json
+npm run test:sito      # funzioni: OTP, attivazione, limite 3, firma, scadenza, revoca
+npm run e2e:sito       # Playwright a 390×844 e 1280×800
+```
+
+Il server di sviluppo (`apps/sito/dev.mjs`) serve `public/` e monta le stesse
+funzioni con un KV in memoria e un finto provider e-mail; non è un emulatore
+Cloudflare, è un modo per provare il flusso senza rete. In sviluppo
+`/api/dev-mail` restituisce l'ultima e-mail **solo** con `SITO_DEV=1`; in
+produzione la rotta non esiste.
+
+I test delle funzioni e dello stile sono **20/20**; le prove Playwright sono
+**6/6** a 390×844 e 1280×800. Le prove Playwright controllano, a entrambe le
+larghezze:
+
+- home, kit, guida, Privacy, Contatti e Crediti si aprono e non hanno overflow
+  orizzontale;
+- il kit parte con i passi bloccati, l'attivazione sblocca il download e il
+  codice mostrato è quello restituito dal server;
+- il percorso di errore (e-mail non valida, codice sbagliato) resta leggibile;
+- il link «Scarica il Launcher» resta **spento** prima dell'attivazione;
+- nessun elemento con `border-radius` fuori dagli oggetti fisici, nessun
+  `filter: blur`, nessun `backdrop-filter` (§ stile nei test).
+
+## 8. Comandi di gestione
+
+| Cosa | Come |
+|---|---|
+| Emettere un codice a mano (pub senza e-mail) | `request-code` con l'e-mail del bar, poi comunicare il codice; oppure scrivere `kit:<codice>` su KV con `wrangler kv key put` |
+| Revocare un dispositivo | `POST /api/revoke` con `X-Admin-Token`, `{kitCode, deviceId}` |
+| Revocare tutto il kit | stesso endpoint senza `deviceId` |
+| Ruotare la firma | nuovo `SIGNING_SECRET`; i download in corso scadono, il Launcher li rifà |
+| Sospendere un kit | `kit:<codice>.revoked = true`; `/api/manifest` risponde 403 |
+| Controllare la salute | `GET /api/health` |
+
+## 9. Costi e limiti
+
+| Voce | Costo iniziale |
+|---|---|
+| Pages (statico + Functions) | 0 € nel piano gratuito (100.000 richieste/giorno) |
+| R2 (2–3 GB di kit) | 0 € fino a 10 GB; nessun costo di uscita dati |
+| KV | 0 € nel piano gratuito (100.000 letture/giorno) |
+| Resend | 0 € fino a 100 e-mail/giorno |
+| Dominio | ~12 €/anno |
+| Turnstile | 0 € |
+
+Limiti dichiarati: niente pagamenti, niente dashboard bar (è K-5), niente
+analytics, nessun dato oltre l'e-mail, KV non atomico sul limite dispositivi.
+Il sito non è stato pubblicato in questa sessione: mancano le credenziali
+Cloudflare e un dominio. I comandi qui sopra sono quelli da eseguire, non un
+riassunto.
+
+## 10. Cosa non si chiude, e perché
+
+- **Deploy reale**: servono account Cloudflare, dominio e i segreti; non sono
+  stati inventati né chiesti in chat.
+- **E-mail reale**: senza `RESEND_API_KEY` il flusso è provato con il finto
+  provider; la funzione in produzione fallisce chiusa, non finge di inviare.
+- **Turnstile reale**: il sito non ha una site key; il codice verifica il token
+  quando c'è e rifiuta in produzione quando manca il segreto.
+- **Firma dei binari**: documentata, non eseguita (K-4/K-5).

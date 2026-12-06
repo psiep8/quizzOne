@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guida alla serata — quizzOne</title>
+    <meta
+      name="description"
+      content="La serata quizzOne in sei mosse: pre-volo, TV, QR, regia, squadre, partita. Con i rimedi ai problemi più comuni."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Salta al contenuto</a>
+
+    <header class="top">
+      <div class="wrap">
+        <a class="logo" href="index.html">quizz<b>O</b>ne <small>serate quiz</small></a>
+        <nav aria-label="Principale">
+          <a href="index.html">Home</a>
+          <a href="guida.html" aria-current="page">Guida</a>
+          <a href="kit.html">Kit</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="section">
+        <div class="wrap legal">
+          <h1>La serata in sei mosse</h1>
+          <p class="lead">
+            Una serata = un PC, una TV, i telefoni delle squadre e il telefono della regia. Il resto
+            lo fa il Launcher.
+          </p>
+
+          <ol class="steps spaced">
+            <li class="step">
+              <h3>Apri il Launcher</h3>
+              <p>
+                Aspetta il verde: <b>«Tutto verificato»</b>. Se manca qualcosa, GIOCA resta spento e
+                il Launcher dice quale pacchetto scaricare o riparare.
+              </p>
+            </li>
+            <li class="step">
+              <h3>Fai il pre-volo</h3>
+              <p>
+                Un clic controlla rete, tunnel, audio TV, secondo schermo, media, spazio e ora del
+                PC. Ogni voce ha ✓ o ✗ con il rimedio in una riga. Se il tunnel non parte, il
+                Launcher ti dà l'indirizzo locale di riserva.
+              </p>
+            </li>
+            <li class="step">
+              <h3>Collega la TV</h3>
+              <p>
+                HDMI dal PC alla TV, sorgente giusta, risoluzione 1920×1080, audio sulla TV. Il
+                Launcher apre la pagina TV a schermo intero sul secondo schermo.
+              </p>
+            </li>
+            <li class="step">
+              <h3>Mostra i QR</h3>
+              <p>
+                Sulla TV compaiono il QR <b>giocatori</b> e il riquadro <b>regia</b> con il codice
+                a 6 cifre. Il QR giocatori punta al tunnel (o alla LAN): i telefoni entrano anche in
+                4G.
+              </p>
+            </li>
+            <li class="step">
+              <h3>Aggancia la regia</h3>
+              <p>
+                Dal telefono del presentatore inquadra il QR <b>regia</b> oppure scrivi il codice a
+                6 cifre. La regia ricorda il dispositivo: dopo un ricaricamento non serve un nuovo
+                codice. Il codice dura 5 minuti, è monouso e dopo 5 errori blocca l'abbinamento per
+                1 minuto.
+              </p>
+            </li>
+            <li class="step">
+              <h3>Fai entrare le squadre</h3>
+              <p>
+                Nome, colore, prova del telefono: in 30 secondi sono pronte. Il semaforo in regia
+                dice chi aiutare. Quando tutte sono verdi, premi <b>AVANTI</b> e parte la serata.
+              </p>
+            </li>
+          </ol>
+
+          <div class="notice">
+            <p>
+              <b>Windows dice «Protezione del PC»?</b> «Altre informazioni» → «Esegui comunque».
+              <b>Mac:</b> tasto destro sul Launcher → «Apri». Succede finché il programma non è
+              firmato: è una scelta dichiarata, non un errore del download.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt">
+        <div class="wrap legal">
+          <h2>Prima di aprire le porte</h2>
+          <ul class="check">
+            <li data-ok="true">Codice del kit inserito e manifest verificato al 100%</li>
+            <li data-ok="true">Pre-volo verde (o ✗ con rimedio applicato)</li>
+            <li data-ok="true">TV a schermo intero, audio sulla TV, sospensione bloccata</li>
+            <li data-ok="true">Tunnel attivo: il QR apre la pagina da un telefono in 4G</li>
+            <li data-ok="true">IP locale segnato come riserva</li>
+            <li data-ok="true">Backup del database recente</li>
+          </ul>
+
+          <h2>Se qualcosa non va</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Sintomo</th>
+                  <th scope="col">Causa probabile</th>
+                  <th scope="col">Cosa fare</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Il QR non apre la pagina</td>
+                  <td>Tunnel caduto o rete del telefono</td>
+                  <td>Usa l'IP locale di riserva; controlla il tunnel nel Launcher</td>
+                </tr>
+                <tr>
+                  <td>GIOCA è spento</td>
+                  <td>Un file manca o è diverso</td>
+                  <td>Premi RIPARA: riscarica solo i file con hash sbagliato</td>
+                </tr>
+                <tr>
+                  <td>Il codice regia non entra</td>
+                  <td>Scaduto, già usato o 5 errori</td>
+                  <td>Leggi il codice nuovo in TV; attendi 1 minuto</td>
+                </tr>
+                <tr>
+                  <td>Audio assente</td>
+                  <td>Uscita sbagliata o browser muto</td>
+                  <td>Uscita audio TV, volume, poi «ATTIVA AUDIO» in TV</td>
+                </tr>
+                <tr>
+                  <td>Telefono bloccato</td>
+                  <td>Sospensione o rete diversa</td>
+                  <td>Riapri la pagina: si riallinea da solo; stessa rete o dati mobili</td>
+                </tr>
+                <tr>
+                  <td>PC spento a metà</td>
+                  <td>—</td>
+                  <td>Riapri il Launcher: server e tunnel ripartono, i telefoni rientrano</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Dopo la serata</h2>
+          <ol>
+            <li>Fotografa la classifica finale.</li>
+            <li>Chiudi il Launcher: ferma server e tunnel e fa il backup del database.</li>
+            <li>Conserva la diagnostica se qualcosa non ha funzionato.</li>
+          </ol>
+          <p class="small">
+            La checklist stampabile e il manuale del telefono sono nel kit, nella cartella
+            <span class="mono">documenti</span>. Il gioco non tocca denaro: i bonus sono a punti.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div><b>quizzOne</b> · gioco a punti, senza denaro.</div>
+          <div class="foot-links">
+            <a href="index.html">Home</a>
+            <a href="kit.html">Kit</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="contatti.html">Contatti</a>
+            <a href="crediti.html">Crediti</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

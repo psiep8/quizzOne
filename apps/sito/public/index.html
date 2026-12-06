@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>quizzOne — la serata quiz a squadre</title>
+    <meta
+      name="description"
+      content="Il quiz a squadre per casa e per i pub: una TV, i telefoni di tutti, 40 round e 5 bonus. Il kit si scarica una volta e funziona anche con i dati mobili."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Salta al contenuto</a>
+
+    <header class="top">
+      <div class="wrap">
+        <a class="logo" href="index.html">quizz<b>O</b>ne <small>serate quiz</small></a>
+        <nav aria-label="Principale">
+          <a href="index.html" aria-current="page">Home</a>
+          <a href="#come">Come funziona</a>
+          <a href="#giochi">Giochi</a>
+          <a href="guida.html">Guida</a>
+          <a href="kit.html">Kit</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <span class="kicker">Kit su invito · 3 dispositivi per codice</span>
+          <h1>La TV chiede.<br /><em>I telefoni rispondono.</em></h1>
+          <p class="lead">
+            40 round, 5 atti, 5 bonus e una classifica che tiene tutti incollati. A casa con gli
+            amici o al pub: ogni squadra gioca col proprio telefono, la TV fa lo spettacolo.
+          </p>
+          <div class="row">
+            <a class="btn" href="kit.html#codice">Richiedi il codice del kit</a>
+            <a class="btn dark" href="#come">Come funziona</a>
+          </div>
+          <p class="small hero-note">
+            Gioco a punti, senza denaro. Nessun cookie, nessun tracciamento.
+          </p>
+        </div>
+      </section>
+
+      <div class="strip" aria-hidden="true"></div>
+
+      <section class="section" id="come">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Si parte in tre passi</h2>
+            <p>
+              Non serve installare niente ai giocatori. Il PC fa girare il gioco, la TV lo mostra,
+              i telefoni entrano dal QR.
+            </p>
+          </div>
+          <div class="grid g3">
+            <article class="card num">
+              <span class="stamp">01</span>
+              <h3>Attiva il kit</h3>
+              <p>
+                Ti arriva un codice per e-mail. Il Launcher lo usa per scaricare tutto, una volta
+                sola, e verifica ogni file con il suo hash.
+              </p>
+            </article>
+            <article class="card num">
+              <span class="stamp">02</span>
+              <h3>Collega la TV</h3>
+              <p>
+                Un cavo HDMI dal PC alla TV. Il Launcher apre la pagina TV a schermo intero e
+                mostra il QR per i telefoni.
+              </p>
+            </article>
+            <article class="card num">
+              <span class="stamp">03</span>
+              <h3>Squadre dal telefono</h3>
+              <p>
+                Inquadrano il QR e sono in sala. Funziona anche con i dati mobili: non dipendi dal
+                Wi-Fi di casa o del locale.
+              </p>
+            </article>
+          </div>
+          <div class="notice info">
+            <p>
+              <b>Il kit è bloccante per scelta.</b> Il pulsante GIOCA resta spento finché ogni file
+              non è scaricato e verificato al 100%. Se manca un brano o una foto, lo dice prima
+              della serata, non a metà round.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="giochi">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Tanti giochi, una sola serata</h2>
+            <p>
+              Velocità, memoria, fortuna e nervi. Ogni round ha la sua regola, ogni bonus può
+              ribaltare la classifica.
+            </p>
+          </div>
+          <div class="grid g3">
+            <article class="card">
+              <span class="tag">13 giochi</span>
+              <h3>Quiz e velocità</h3>
+              <p>
+                Quiz, Musica, Indovina chi, Arena, Biglie, Bomba, Ruota, Timeline, Speed Rush e
+                altri. Risposte dal telefono, punteggio calcolato dal server.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag alt">5 bonus</span>
+              <h3>Colpi di scena</h3>
+              <p>
+                Karaoke, Sette e mezzo, Caccia al tesoro, Cavallo di battaglia e Casino. Sono
+                giochi a punti: nessun denaro in gioco.
+              </p>
+            </article>
+            <article class="card">
+              <span class="tag">Regia</span>
+              <h3>Un telefono comanda</h3>
+              <p>
+                Il presentatore apre la regia col QR dedicato, vede le squadre pronte e manda
+                avanti la serata. La TV resta solo spettacolo.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap grid g2">
+          <div>
+            <h2>La rete non deve rovinare la serata</h2>
+            <p>
+              Il PC apre un tunnel <b>in uscita</b> verso un relay: i telefoni entrano da un
+              indirizzo <b>https</b> stabile, anche con i dati mobili. Niente porte da aprire,
+              niente IP da digitare, niente isolamento del Wi-Fi ospiti.
+            </p>
+            <p>
+              Se internet cade, il Launcher mostra anche l'indirizzo della rete locale: si gioca lo
+              stesso, finché il PC e i telefoni si vedono.
+            </p>
+            <p class="small">
+              Il tunnel non rende pubblici TV e regia: restano protetti dal segreto di serata e
+              dall'abbinamento con il codice a 6 cifre.
+            </p>
+          </div>
+          <article class="card">
+            <h3>Cosa serve</h3>
+            <ul class="check">
+              <li data-ok="true">Un PC Windows, macOS o Linux</li>
+              <li data-ok="true">Una TV con HDMI (o un cast)</li>
+              <li data-ok="true">Una connessione internet per il tunnel</li>
+              <li data-ok="true">I telefoni di tutti, anche in 4G</li>
+            </ul>
+            <p class="small mb-0">
+              Il kit include il runtime Java e <span class="mono">cloudflared</span>: non installi
+              altro.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="pub">
+        <div class="wrap grid g2">
+          <div>
+            <span class="tag">Per i pub</span>
+            <h2 class="mt-12">Un kit, tante serate</h2>
+            <p>
+              Lo usi tu a casa o lo porti nel locale. Lo stesso programma, lo stesso codice, gli
+              stessi giochi. Il PC del kit è l'unica cosa da accendere; i clienti non installano
+              nulla.
+            </p>
+            <p>
+              Il tunnel è creato per il tuo kit e la regia non vede le serate degli altri. I
+              contenuti protetti non passano dai nostri server: musica e volti si generano sul tuo
+              PC da fonti ufficiali, la mappa dal tuo estratto OpenStreetMap.
+            </p>
+            <div class="row">
+              <a class="btn" href="contatti.html">Parliamo del tuo pub</a>
+            </div>
+          </div>
+          <article class="card">
+            <h3>Prima di una serata vera</h3>
+            <p>
+              Il pre-volo del Launcher controlla rete, tunnel, audio TV, secondo schermo, media,
+              spazio e ora del PC. Ogni voce ha un rimedio scritto accanto.
+            </p>
+            <p class="small mb-0">
+              La guida completa, con la checklist da stampare, è in
+              <a href="guida.html">Guida alla serata</a>.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section tight">
+        <div class="wrap">
+          <h2>Domande secche</h2>
+          <div class="grid g2">
+            <article class="card">
+              <h3>Serve internet?</h3>
+              <p>
+                Per il tunnel sì. Se manca, il Launcher ripiega sull'indirizzo locale: si gioca
+                sulla stessa rete, senza internet.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Quante squadre?</h3>
+              <p>
+                La serata è pensata per 8–20 telefoni. Il carico è piccolo; il limite vero è la
+                rete, non il gioco.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Si paga?</h3>
+              <p>
+                In questa versione il kit si attiva con un codice su invito. Non c'è un carrello e
+                non ci sono abbonamenti attivi.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Che dati raccogliete?</h3>
+              <p>
+                Solo l'e-mail per inviarti il codice. Niente nomi, niente foto, niente analytics.
+                Vedi la <a href="privacy.html">Privacy</a>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <b>quizzOne</b> · gioco a punti, senza denaro.<br />
+            Nessun cookie, nessun tracciamento.
+          </div>
+          <div class="foot-links">
+            <a href="kit.html">Kit</a>
+            <a href="guida.html">Guida</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="contatti.html">Contatti</a>
+            <a href="crediti.html">Crediti</a>
+          </div>
+        </div>
+        <p class="fine">
+          I contenuti protetti non sono ospitati su questo sito: musica e immagini si generano sul
+          PC del kit da fonti ufficiali. Attribuzioni in <a href="crediti.html">Crediti</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+# Cloudflare Pages — sito e gate del kit.
+#
+# I segreti NON stanno qui: si mettono con
+#   npx wrangler pages secret put NOME --project-name quizzone-sito
+# Prima del deploy: sostituisci l'id del namespace KV e il nome del dominio.
+name = "quizzone-sito"
+compatibility_date = "2026-12-06"
+pages_build_output_dir = "./public"
+
+[vars]
+SITO_ENV = "production"
+SITO_ORIGIN = "https://quizzone.it"
+MAIL_FROM = "quizzOne <no-reply@quizzone.it>"
+MAX_DEVICES = "3"
+KIT_ZONE = "play.quizzone.it"
+KIT_PORT = "8080"
+TURNSTILE_SITE_KEY = ""
+
+[[kv_namespaces]]
+binding = "KIT_KV"
+id = "SOSTITUISCI_CON_L_ID_DEL_NAMESPACE"
+
+[[r2_buckets]]
+binding = "KIT"
+bucket_name = "quizzone-kit"
