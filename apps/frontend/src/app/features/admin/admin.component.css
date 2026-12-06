@@ -530,7 +530,7 @@
 .bt-admin-list { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
 .bt-admin-row {
   display: grid;
-  grid-template-columns: minmax(110px, 1fr) auto minmax(150px, auto) auto;
+  grid-template-columns: auto minmax(110px, 1fr) auto minmax(150px, auto) auto;
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
@@ -541,6 +541,15 @@
   font-size: .68rem;
 }
 .bt-admin-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-admin-light {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--coal);
+  border-radius: 50%;
+}
+.bt-admin-light.ready { background: var(--mint); }
+.bt-admin-light.testing { background: var(--mustard); }
+.bt-admin-light.problem { background: var(--tomato); }
 .bt-admin-dots { display: inline-flex; gap: 3px; }
 .bt-admin-dots i { width: 9px; height: 9px; background: var(--paper-2); border: 1px solid var(--coal); }
 .bt-admin-dots i.done { background: var(--acid); }

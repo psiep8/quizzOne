@@ -152,13 +152,17 @@
           <div class="lobby-readiness-title">PROVA DEL TELEFONO</div>
           @for (team of test.teams; track team.playerName) {
           <div class="lobby-ready-row">
+            <span class="lobby-ready-light" [class.ready]="teamReadiness(team) === 'ready'"
+              [class.testing]="teamReadiness(team) === 'testing'"
+              [class.problem]="teamReadiness(team) === 'problem'" aria-hidden="true"></span>
             <b>{{ team.playerName }}</b>
             <span class="lobby-ready-dots">
               @for (done of team.done; track $index) {
               <i [class.done]="done"></i>
               }
             </span>
-            @if (team.flagged) { <em>Da controllare</em> }
+            @if (teamReadiness(team) === 'problem') { <em>Da controllare</em> }
+            @else if (teamReadiness(team) === 'ready') { <em class="ok">Pronto</em> }
           </div>
           }
           @if (test.allReady) { <div class="lobby-all-ready">TUTTI PRONTI</div> }

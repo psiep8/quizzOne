@@ -3,24 +3,21 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
-  inject,
-  input,
   OnDestroy,
   OnInit,
+  computed,
+  inject,
+  input,
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ButtonTestService } from '../../../core/services/button-test.service';
-import { WebSocketService } from '../../../core/websocket/web-socket.service';
-import { WsAction } from '../../../shared/enums/ws-action';
+import { firstValueFrom } from 'rxjs';
+import { ButtonTestService, ButtonTestTeam } from '../../../core/services/button-test.service';
+import { latencyTone, type LatencyTone } from '../../../shared/models/connection-quality';
 
-const CARD_LABELS = ['A', 'B', 'C'];
+export { latencyTone };
 
-/**
- * Elementi sotto un punto, dal più alto al più basso. `elementsFromPoint` non
- * esiste ovunque (jsdom, browser vecchi): in quel caso basta il primo.
- */
+/** Elementi sotto un punto, dal più alto al più basso (jsdom non ha elementsFromPoint). */
 export function elementsUnder(x: number, y: number): HTMLElement[] {
   if (typeof document === 'undefined') return [];
   if (typeof document.elementsFromPoint === 'function') {
@@ -30,10 +27,21 @@ export function elementsUnder(x: number, y: number): HTMLElement[] {
   return single instanceof HTMLElement ? [single] : [];
 }
 
+const CARD_LABELS = ['A', 'B', 'C'];
+const PINGS = 5;
+const DRAG_WINDOW_MS = 1_200;
+
 /**
- * Prova rapida del telefono: tocco, scelta, trascinamento, vibrazione e
- * collegamento. I passi superati restano sul server, così un reload riprende
- * dal punto giusto invece di ricominciare.
+ * Prova del telefono: una sola schermata con i controlli che contano davvero.
+ *
+ * <p>Il collegamento parte da solo (cinque ping, mediana), la TV chiede
+ * «vedi il tuo nome?», il tocco è il pulsante grande, lo schermo prova il wake
+ * lock senza bloccare e la vibrazione non supportata vale come superata. Il
+ * trascinamento resta perché la Timeline lo usa, ma non tiene ferma la sala:
+ * dopo poco più di un secondo la prova va avanti.</p>
+ *
+ * <p>I passi completati vivono sul server: un telefono ricaricato riprende da
+ * dove era, non ricomincia. Il server non riceve mai un nome dal client.</p>
  */
 @Component({
   selector: 'app-button-test',
@@ -44,94 +52,121 @@ export function elementsUnder(x: number, y: number): HTMLElement[] {
 })
 export class ButtonTestComponent implements OnInit, OnDestroy {
   readonly gameId = input.required<number>();
-  readonly done = output<void>();
+  /** Un telefono ricaricato a metà prova lo dice in testa. */
+  readonly resumed = input(false);
+  /** `resumed`: la prova era già chiusa sul server, niente riepilogo da guardare. */
+  readonly done = output<{ resumed: boolean }>();
 
   private readonly tests = inject(ButtonTestService);
-  private readonly ws = inject(WebSocketService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly step = signal(1);
   readonly steps = signal(5);
   readonly doneSteps = signal<boolean[]>([false, false, false, false, false]);
-  readonly targetIndex = signal(1);
-  readonly targetLabel = signal('B');
-  readonly secondsLeft = signal(15);
-  readonly message = signal('');
+  readonly nextStep = signal(1);
   readonly latency = signal<number | null>(null);
-  readonly error = signal<string | null>(null);
+  readonly connection = signal<'pending' | LatencyTone>('pending');
+  readonly tvSeen = signal<boolean | null>(null);
+  readonly touched = signal(false);
+  readonly vibration = signal<'pending' | 'ok' | 'unsupported'>('pending');
+  readonly wakeLock = signal<'pending' | 'ok' | 'unsupported'>('pending');
+  readonly drag = signal<'pending' | 'ok'>('pending');
   readonly cards = signal([2, 0, 1]);
   readonly dragIndex = signal<number | null>(null);
   readonly dropIndex = signal<number | null>(null);
-  /** Spostamento del dito: la carta segue il trascinamento, non salta al rilascio. */
   readonly dragOffset = signal<{ x: number; y: number } | null>(null);
-  private dragStart: { x: number; y: number } | null = null;
+  readonly message = signal('');
+  readonly error = signal<string | null>(null);
+  readonly completing = signal(false);
   readonly cardLabels = CARD_LABELS;
   /** iPhone/Safari non ha `navigator.vibrate`: la prova passa lo stesso. */
   readonly vibrationSupported = signal(
-    typeof navigator !== 'undefined' && 'vibrate' in navigator
+    typeof navigator !== 'undefined' && 'vibrate' in navigator,
   );
+  readonly tone = computed(() => latencyTone(this.latency()));
+  readonly doneCount = computed(() => this.doneSteps().filter(Boolean).length);
+  readonly wakeLockNote = computed(() => {
+    const state = this.wakeLock();
+    if (state === 'ok') return 'schermo bloccato acceso';
+    if (state === 'unsupported') return 'blocco schermo non disponibile (ok)';
+    return 'verifica…';
+  });
+  readonly vibrationNote = computed(() => {
+    const state = this.vibration();
+    if (state === 'ok') return 'vibra';
+    if (state === 'unsupported') return 'niente vibrazione (ok)';
+    return 'col primo tocco';
+  });
+  readonly mandatoryOk = computed(() =>
+    this.touched()
+    && this.tvSeen() === true
+    && this.latency() !== null
+    && this.connection() !== 'bad',
+  );
+  readonly summary = computed(() => {
+    const rows: Array<{ label: string; ok: boolean }> = [
+      { label: 'Tocco', ok: this.touched() },
+      { label: 'La TV ti vede', ok: this.tvSeen() === true },
+      { label: 'Collegamento', ok: this.connection() !== 'bad' && this.latency() !== null },
+    ];
+    return rows;
+  });
 
-  private stepTimer?: ReturnType<typeof setInterval>;
-  private pollTimer?: ReturnType<typeof setInterval>;
-  private advanceTimer?: ReturnType<typeof setTimeout>;
-  private connectionDone = false;
-  private advancing = false;
+  private stepInFlight = false;
+  private finishing = false;
+  private tailStarted = false;
+  private dragStart: { x: number; y: number } | null = null;
+  private dragTimer?: ReturnType<typeof setTimeout>;
+  private summaryTimer?: ReturnType<typeof setTimeout>;
+  private retryTimer?: ReturnType<typeof setTimeout>;
+  private readonly alive = { value: true };
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => {
+      this.alive.value = false;
+      this.clearTimers();
+    });
     this.loadMe();
-    this.pollTimer = setInterval(() => this.refreshFromServer(), 3000);
-    this.ws.status$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((status: any) => {
-        if (status?.action !== WsAction.BUTTON_TEST_PING || this.step() !== 5) return;
-        const at = Number(status.at);
-        if (!Number.isFinite(at)) return;
-        this.completeConnection(Math.max(0, Date.now() - at));
-      });
+    void this.measureConnection();
+    void this.requestWakeLock();
   }
 
   ngOnDestroy(): void {
     this.clearTimers();
   }
 
-  retry(): void {
-    this.error.set(null);
-    this.loadMe();
+  /** Un tocco solo: il primo arma la vibrazione, il server registra il passo. */
+  touch(): void {
+    if (this.touched()) return;
+    this.touched.set(true);
+    this.vibrate();
+    void this.send(1);
   }
 
-  advance(step: number, extra: { vibrated?: boolean; latencyMs?: number; flagged?: boolean } = {}): void {
-    if (this.advancing || step !== this.step()) return;
-    this.advancing = true;
-    this.clearStepTimer();
-    this.tests
-      .step(this.gameId(), { step, ...extra })
-      .subscribe({
-        next: (team) => {
-          this.doneSteps.set(team.done ?? this.doneSteps());
-          this.advancing = false;
-          this.cdr.detectChanges();
-          if (team.completed) {
-            this.finish();
-            return;
-          }
-          this.enterStep(Math.min(this.steps(), team.nextStep));
-        },
-        error: () => {
-          this.advancing = false;
-          this.error.set('Passo non registrato: riprova.');
-          this.startStepTimer();
-        },
-      });
-  }
-
-  choose(index: number): void {
-    if (index === this.targetIndex()) {
-      this.message.set('Scelta corretta');
-      this.advance(2);
-    } else {
-      this.message.set(`Sulla TV è indicata la lettera ${this.targetLabel()}`);
+  answerTv(seen: boolean): void {
+    this.tvSeen.set(seen);
+    if (!seen) {
+      this.message.set('Riapri il link dal QR e riprova: se il nome non è in TV, la TV non ti vede.');
+      return;
     }
+    this.message.set('');
+    void this.send(2).then(() => this.tail());
+  }
+
+  /** Segnale bocciato: la sala non aspetta, ma il tavolo resta «da controllare». */
+  skip(): void {
+    void this.forceComplete();
+  }
+
+  retryConnection(): void {
+    this.message.set('');
+    this.connection.set('pending');
+    void this.measureConnection();
+  }
+
+  continueAnyway(): void {
+    this.message.set('Vado avanti con il segnale debole: la regia vedrà «da controllare».');
+    void this.forceComplete();
   }
 
   startDrag(index: number, event?: PointerEvent): void {
@@ -139,7 +174,6 @@ export class ButtonTestComponent implements OnInit, OnDestroy {
     this.dropIndex.set(index);
     this.dragStart = event ? { x: event.clientX, y: event.clientY } : null;
     this.dragOffset.set({ x: 0, y: 0 });
-    this.vibrate();
     const target = event?.currentTarget as HTMLElement | null | undefined;
     if (event && target?.setPointerCapture) target.setPointerCapture(event.pointerId);
   }
@@ -152,10 +186,6 @@ export class ButtonTestComponent implements OnInit, OnDestroy {
         y: event.clientY - this.dragStart.y,
       });
     }
-    // La carta trascinata sta sotto il dito che la segue: va esclusa, altrimenti
-    // il bersaglio è sempre se stessa e la carta non si "deposita" mai su
-    // un'altra. Si guarda la pila di elementi sotto il punto e si prende la
-    // prima carta che non è quella in mano.
     const index = elementsUnder(event.clientX, event.clientY)
       .map((element) => element.dataset['cardIndex'])
       .map((value) => (value === undefined ? NaN : Number(value)))
@@ -171,19 +201,10 @@ export class ButtonTestComponent implements OnInit, OnDestroy {
     if (target !== null) this.drop(target);
   }
 
-  /** Trasformazione della carta mentre il dito la trascina. */
   dragTransform(index: number): string | null {
     const offset = this.dragOffset();
     if (this.dragIndex() !== index || !offset) return null;
     return `translate(${offset.x}px, ${offset.y}px)`;
-  }
-
-  /** La richiesta parte da un tocco; solo il giocatore può confermare se l'ha sentita. */
-  vibrateNow(): void {
-    const requested = this.vibrate();
-    this.message.set(requested
-      ? 'Richiesta inviata: hai sentito la vibrazione?'
-      : 'Vibrazione non disponibile o non avviata: puoi continuare con NON VIBRA.');
   }
 
   drop(index: number): void {
@@ -195,135 +216,207 @@ export class ButtonTestComponent implements OnInit, OnDestroy {
     next.splice(index, 0, moved);
     this.cards.set(next);
     if (next.every((value, position) => value === position)) {
-      this.message.set('Ordine corretto');
-      this.advanceTimer = setTimeout(() => this.advance(3), 350);
+      this.drag.set('ok');
+      this.clearDragTimer();
+      this.message.set('Trascinamento riuscito');
+      void this.tail();
     }
-  }
-
-  vibration(answer: boolean): void {
-    this.advance(4, { vibrated: answer });
   }
 
   private loadMe(): void {
     this.tests.me(this.gameId()).subscribe({
-      next: (team) => {
-        this.applyTeam(team);
-      },
-      error: () => {
-        this.error.set('Prova non disponibile: controlla la connessione e riprova.');
-      },
+      next: (team) => this.applyTeam(team, true),
+      error: () => this.error.set('Prova non disponibile: controlla la connessione e riprova.'),
     });
   }
 
-  private refreshFromServer(): void {
-    if (this.error()) return;
-    this.tests.me(this.gameId()).subscribe({
-      next: (team) => {
-        if (team.completed) {
-          this.finish();
-          return;
-        }
-        if (team.nextStep !== this.step()) this.applyTeam(team);
-      },
-      error: () => {
-        // Un poll perso non deve interrompere la prova già aperta.
-      },
-    });
+  /** Cinque ping e la mediana: un picco isolato non boccia un telefono buono. */
+  private async measureConnection(): Promise<void> {
+    const samples: number[] = [];
+    for (let index = 0; index < PINGS; index += 1) {
+      const at = Date.now();
+      try {
+        await firstValueFrom(this.tests.ping(this.gameId(), at));
+        samples.push(Math.max(0, Date.now() - at));
+      } catch {
+        this.connection.set('bad');
+        this.message.set('Il server non risponde: avvicinati al router o passa ai dati mobili.');
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      if (!this.alive.value) return;
+    }
+    samples.sort((left, right) => left - right);
+    const median = samples[Math.floor(samples.length / 2)];
+    this.latency.set(median);
+    this.connection.set(latencyTone(median) ?? 'bad');
+    if ((latencyTone(median) ?? 'bad') === 'bad') {
+      this.message.set('Il segnale è debole: avvicinati al router o passa ai dati mobili.');
+    }
+    this.cdr.detectChanges();
+    await this.tail();
   }
 
-  private applyTeam(team: {
-    done: boolean[];
-    completedSteps: number;
-    nextStep: number;
-    completed: boolean;
-    targetLabel: string;
-    steps: number;
-  }): void {
-    this.steps.set(team.steps ?? 5);
-    this.targetLabel.set(team.targetLabel ?? 'B');
-    this.targetIndex.set(Math.max(0, (team.targetLabel ?? 'B').charCodeAt(0) - 65));
-    this.doneSteps.set(team.done ?? this.doneSteps());
-    if (team.completed) {
-      this.finish();
+  /**
+   * Il wake lock serve a non far spegnere lo schermo: se il browser non lo
+   * offre la prova non si blocca, lo dice e va avanti.
+   */
+  private async requestWakeLock(): Promise<void> {
+    const wakeLock = (navigator as any)?.wakeLock;
+    if (!wakeLock?.request) {
+      this.wakeLock.set('unsupported');
       return;
     }
-    // Il poll ogni 3 s rientrava nello stesso passo e riavviava il timer da 15 s:
-    // il "passa da solo" non scattava mai e il telefono restava fermo sul passo.
-    const next = Math.max(1, Math.min(this.steps(), team.nextStep));
-    if (!this.error() && (next !== this.step() || !this.stepTimer)) this.enterStep(next);
+    try {
+      await wakeLock.request('screen');
+      this.wakeLock.set('ok');
+    } catch {
+      this.wakeLock.set('unsupported');
+    }
   }
 
-  private enterStep(step: number): void {
-    this.step.set(step);
-    this.message.set('');
-    this.secondsLeft.set(15);
-    this.connectionDone = false;
-    if (step === 3) this.cards.set([2, 0, 1]);
-    if (step === 4 && !this.vibrationSupported()) {
-      this.message.set('Vibrazione non supportata dal browser: puoi continuare con NON VIBRA.');
+  private vibrate(): void {
+    if (!this.vibrationSupported()) {
+      this.vibration.set('unsupported');
+      return;
     }
-    this.startStepTimer();
-    if (step === 5) this.startConnection();
+    try {
+      navigator.vibrate(160);
+      this.vibration.set('ok');
+    } catch {
+      this.vibration.set('unsupported');
+    }
+  }
+
+  /**
+   * Coda automatica dopo i due controlli obbligatori: vibrazione, finestra per
+   * il trascinamento (facoltativo) e collegamento. Se il segnale è rosso non
+   * chiude da sola: lascia RIPROVA e CONTINUA COMUNQUE.
+   */
+  private async tail(): Promise<void> {
+    if (this.tailStarted || this.finishing || !this.alive.value) return;
+    if (!this.touched() || this.tvSeen() !== true) return;
+    this.tailStarted = true;
+
+    // Tocco e SÌ possono essere ancora in volo: si aspetta che il server abbia
+    // registrato i primi due passi prima di mandare il terzo.
+    for (let wait = 0; this.nextStep() < 3 && wait < 150 && this.alive.value; wait += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    if (this.nextStep() < 3) {
+      this.tailStarted = false;
+      return;
+    }
+    // Il collegamento può essere ancora in volo: si aspetta la misura.
+    for (let wait = 0; this.latency() === null && wait < 40 && this.alive.value; wait += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+
+    if (this.nextStep() === 3) {
+      await this.send(3, { vibrated: this.vibrationSupported() });
+    }
+    if (this.nextStep() === 4 && this.drag() !== 'ok') {
+      await new Promise<void>((resolve) => {
+        this.dragTimer = setTimeout(resolve, DRAG_WINDOW_MS);
+      });
+    }
+    if (this.nextStep() === 4) {
+      await this.send(4);
+    }
+    if (this.nextStep() === 5) {
+      if (this.connection() === 'bad') {
+        this.tailStarted = false;
+        this.message.set('Il segnale è debole: avvicinati al router o passa ai dati mobili.');
+        this.cdr.detectChanges();
+        return;
+      }
+      await this.send(5, { latencyMs: this.latency() ?? 0 });
+    }
     this.cdr.detectChanges();
   }
 
-  private startStepTimer(): void {
-    this.clearStepTimer();
-    const deadline = Date.now() + 15_000;
-    this.stepTimer = setInterval(() => {
-      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-      this.secondsLeft.set(left);
-      this.cdr.detectChanges();
-      if (left === 0) {
-        this.clearStepTimer();
-        // Il tempo scaduto non è una colpa: il passo passa senza marcare la
-        // squadra «Da controllare», che in sala marchiava sei squadre su sei.
-        this.message.set('Passo superato dal tempo');
-        this.advance(this.step());
-      }
-    }, 250);
-  }
-
-  private startConnection(): void {
-    this.message.set('Collegamento in corso...');
-    const startedAt = Date.now();
-    this.tests.ping(this.gameId(), startedAt).subscribe({
-      next: () => this.completeConnection(Date.now() - startedAt),
-      error: () => this.message.set('In attesa del segnale della TV...'),
-    });
-  }
-
-  private completeConnection(latencyMs: number): void {
-    if (this.step() !== 5 || this.connectionDone || this.advancing) return;
-    this.connectionDone = true;
-    this.latency.set(Math.max(0, Math.round(latencyMs)));
-    this.message.set(`Collegamento verificato · ${this.latency()} ms`);
-    this.advanceTimer = setTimeout(() => this.advance(5, { latencyMs: this.latency() ?? 0 }), 700);
-  }
-
-  private vibrate(): boolean {
-    try {
-      return typeof navigator.vibrate === 'function' && navigator.vibrate(160);
-    } catch {
-      return false;
+  /** Riempie i passi rimasti quando la prova va chiusa lo stesso. */
+  private async forceComplete(): Promise<void> {
+    if (this.finishing) return;
+    this.tailStarted = true;
+    for (let guard = 0; guard < 8 && this.nextStep() <= this.steps() && this.alive.value; guard += 1) {
+      const step = this.nextStep();
+      const ok = step === 5
+        ? await this.send(5, { latencyMs: this.latency() ?? 0, flagged: true })
+        : await this.send(step, step === 3 ? { vibrated: this.vibrationSupported() } : {});
+      if (!ok) break;
     }
   }
 
-  private finish(): void {
-    this.clearTimers();
-    this.done.emit();
+  private async send(
+    step: number,
+    extra: { vibrated?: boolean; latencyMs?: number; flagged?: boolean } = {},
+  ): Promise<boolean> {
+    // Un tocco e un SÌ arrivati insieme non devono superarsi: il server accetta
+    // solo il passo successivo, quindi si aspetta che il precedente sia chiuso.
+    for (let wait = 0; this.stepInFlight && wait < 150 && this.alive.value; wait += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    if (this.stepInFlight || this.finishing || !this.alive.value) return false;
+    if (this.doneSteps()[step - 1]) return true;
+    if (step !== this.nextStep()) return false;
+    this.stepInFlight = true;
+    try {
+      const team = await firstValueFrom(this.tests.step(this.gameId(), { step, ...extra }));
+      this.applyTeam(team);
+      return true;
+    } catch {
+      this.message.set('Passo non registrato: riprova.');
+      return false;
+    } finally {
+      this.stepInFlight = false;
+      this.cdr.detectChanges();
+    }
   }
 
-  private clearStepTimer(): void {
-    if (this.stepTimer) clearInterval(this.stepTimer);
-    this.stepTimer = undefined;
+  private applyTeam(team: ButtonTestTeam & { steps?: number }, resumed = false): void {
+    this.steps.set(team.steps ?? 5);
+    this.doneSteps.set(team.done?.slice(0, this.steps()) ?? this.doneSteps());
+    this.nextStep.set(Math.max(1, Math.min(this.steps(), Number(team.nextStep) || 1)));
+    if (team.done?.[0]) this.touched.set(true);
+    if (team.done?.[1]) this.tvSeen.set(true);
+    if (team.done?.[2]) {
+      this.vibration.set(this.vibrationSupported() ? 'ok' : 'unsupported');
+    }
+    if (team.done?.[3]) this.drag.set('ok');
+    if (team.latencyMs >= 0) this.latency.set(team.latencyMs);
+    if (team.completed) {
+      this.finish(resumed);
+      return;
+    }
+    if (this.touched() && this.tvSeen() === true) void this.tail();
+  }
+
+  /** Riepilogo per un attimo, poi la schermata Pronto. */
+  private finish(resumed = false): void {
+    if (this.finishing) return;
+    this.finishing = true;
+    if (resumed) {
+      this.done.emit({ resumed: true });
+      return;
+    }
+    this.completing.set(true);
+    this.cdr.detectChanges();
+    this.summaryTimer = setTimeout(() => {
+      if (this.alive.value) this.done.emit({ resumed: false });
+    }, 1_400);
+  }
+
+  private clearDragTimer(): void {
+    if (this.dragTimer) clearTimeout(this.dragTimer);
+    this.dragTimer = undefined;
   }
 
   private clearTimers(): void {
-    this.clearStepTimer();
-    if (this.pollTimer) clearInterval(this.pollTimer);
-    if (this.advanceTimer) clearTimeout(this.advanceTimer);
-    this.pollTimer = undefined;
-    this.advanceTimer = undefined;
+    this.clearDragTimer();
+    if (this.summaryTimer) clearTimeout(this.summaryTimer);
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.summaryTimer = undefined;
+    this.retryTimer = undefined;
   }
 }

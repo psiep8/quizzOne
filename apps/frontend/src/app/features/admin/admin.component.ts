@@ -14,6 +14,7 @@ import { AudioService } from '../../core/services/audio.service';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
 import { buildDiagnosticsExport } from './admin-diagnostics';
 import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/button-test.service';
+import { teamReadiness } from '../../shared/models/team-readiness';
 import { DEMO_ORDER, DEMO_SCRIPTS } from '../tv/demo-scripts';
 import { buildAdminStats } from './admin-stats';
 import { CacciaAdminPanelComponent } from '../caccia/admin/caccia-admin-panel.component';
@@ -102,6 +103,8 @@ export class Admin implements OnInit, OnDestroy {
   readonly roundScores = signal<RoundScoreHistory | null>(null);
   readonly stats = computed(() => buildAdminStats(this.roundScores()));
   buttonTest = signal<ButtonTestSnapshot | null>(null);
+  /** Stesso semaforo della lobby: pronto, in prova, da controllare. */
+  readonly teamReadiness = teamReadiness;
   forceStart = signal(false);
   /** Regia non abbinata: il codice si scrive nel pannello, non in un prompt. */
   readonly pairingNeeded = signal(false);

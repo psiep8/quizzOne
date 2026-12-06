@@ -33,6 +33,7 @@ import { LeaderboardService, PlayerScore } from '../../core/services/leaderboard
 import { AudioService } from '../../core/services/audio.service';
 import { PlayerAvatarService } from '../../core/services/player-avatar.service';
 import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/button-test.service';
+import { teamReadiness } from '../../shared/models/team-readiness';
 import { AppTheme, ThemeService } from '../../core/services/theme.service';
 import { ReliabilityService } from '../../core/services/reliability.service';
 import { CacciaApiService } from '../../core/services/caccia-api.service';
@@ -520,6 +521,8 @@ export class GameComponent implements OnInit, OnDestroy {
     new URLSearchParams(window.location.search).get('debug') === '1',
   );
   readonly buttonTestSnapshot = signal<ButtonTestSnapshot | null>(null);
+  /** Semaforo condiviso con la regia: pronto, in prova, da controllare. */
+  readonly teamReadiness = teamReadiness;
   readonly pageVisible = signal(!document.hidden);
 
   /** Pausa aperta dalla scheda nascosta: al ritorno si chiude da sola. */

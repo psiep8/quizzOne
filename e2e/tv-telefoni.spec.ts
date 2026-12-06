@@ -1,7 +1,7 @@
 import { deflateSync } from 'node:zlib';
 import { devices, expect, test as base, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
-import { bootstrapTvToken } from './tv-bootstrap';
+import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
 
 /**
  * Un browser per test, non uno condiviso dal worker. Il file apre e chiude
@@ -158,7 +158,7 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
   // All'ingresso parte la prova dei pulsanti. Un rientro con la stessa
   // sessione (refresh) salta la prova, come un telefono che si riconnette.
-  await expect(page.locator('.header-round, app-button-test')).toBeVisible({ timeout: 30_000 });
+  await completeButtonTest(page);
   await page.reload();
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }

@@ -47,6 +47,9 @@ import {
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
 import { SentStateComponent } from '../../shared/components/sent-state/sent-state.component';
 import { ButtonTestComponent } from './button-test/button-test.component';
+import { ButtonTestService } from '../../core/services/button-test.service';
+import { firstTimeHint, manualKeyFor } from './first-time-hint';
+import { SetupTiming } from './setup-timing';
 import { KaraokeRemote } from '../bonus/karaoke/karaoke-remote.component';
 import {
   MANUAL_BONUSES,
@@ -241,6 +244,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private gameService = inject(GameService);
+  private readonly buttonTests = inject(ButtonTestService);
   private diagnostic = inject(DiagnosticLog);
   private audio = inject(AudioService);
   private swUpdate = inject(SwUpdate);
@@ -257,6 +261,24 @@ export class RemoteComponent implements OnInit, OnDestroy {
   nickname = signal<string | null>(initialNicknameFromQuery() ?? localStorage.getItem('nickname'));
   /** La prova sta fra l'ingresso e la sala d'attesa del round. */
   showButtonTest = signal(false);
+  /** Passo 4: la schermata PRONTO spiega cosa succede finché non parte il round. */
+  readonly showReady = signal(false);
+  /** Vero se la prova è stata ripresa da un telefono ricaricato. */
+  readonly resumedTest = signal(false);
+  readonly setupLabels = ['NOME', 'COLORE', 'PROVA', 'PRONTO'];
+  /** Riga «prima volta» del gioco, dalla battuta TOCCA della demo. */
+  readonly hint = signal<string | null>(null);
+  readonly helpKey = signal<string | null>(null);
+  /** Banner breve dopo un riaggancio: la partita è ancora questa. */
+  readonly reconnected = signal(false);
+  /** Cronometro del setup, attivo solo con `?diag=1`. */
+  readonly setupTiming = new SetupTiming(
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('diag') === '1',
+  );
+  private readonly hintedTypes = new Set<string>();
+  private hintTimer?: ReturnType<typeof setTimeout>;
+  private reconnectTimer?: ReturnType<typeof setTimeout>;
+  private lastConnected: boolean | null = null;
   /** Passo 2 del setup: il colore si sceglie dopo foto e nome. */
   readonly themeStep = signal(false);
   /** La regia ha espulso questa squadra: si rientra dal setup. */
@@ -371,6 +393,14 @@ export class RemoteComponent implements OnInit, OnDestroy {
   readonly manualGames = MANUAL_GAMES;
   readonly manualBonuses = MANUAL_BONUSES;
   readonly manualSections = MANUAL_SECTIONS;
+  /** 0 = in partita: la barra dei quattro passi si vede solo nell'ingresso. */
+  readonly setupStep = computed(() => {
+    if (!this.nickname()) return this.themeStep() ? 2 : 1;
+    if (this.showButtonTest()) return 3;
+    if (this.showReady()) return 4;
+    return 0;
+  });
+
   readonly canOpenManual = computed(() =>
     !!this.nickname()
     && this.gameState() === PlayerStatus.WAITING
@@ -378,6 +408,22 @@ export class RemoteComponent implements OnInit, OnDestroy {
     && !this.paused()
     && !this.showButtonTest()
   );
+
+  /** Appena parte un round la schermata PRONTO ha finito il suo lavoro. */
+  private readonly readyWatch = effect(() => {
+    if (this.roundActive() && this.showReady()) this.showReady.set(false);
+  });
+
+  /** Un riaggancio dopo un momento offline non deve passare in silenzio. */
+  private readonly connectionWatch = effect(() => {
+    const connected = this.ws.connected();
+    if (this.lastConnected === false && connected) {
+      this.reconnected.set(true);
+      if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = setTimeout(() => this.reconnected.set(false), 4_000);
+    }
+    this.lastConnected = connected;
+  });
   roundNumber = signal(0);
   roundTotal = signal(40);
   private pauseStartedAt = 0;
@@ -646,12 +692,66 @@ export class RemoteComponent implements OnInit, OnDestroy {
     }
   }
 
-  closeButtonTest(): void {
+  /**
+   * Un telefono ricaricato a metà prova riprende dalla prova, non dalla sala:
+   * i passi sono sul server e il componente li rilegge. Chi ha già finito (o
+   * saltato) non rivede la schermata.
+   */
+  private resumePhoneTest(): void {
+    if (!this.nickname()) return;
+    this.buttonTests.me(this.gameId()).subscribe({
+      next: (team) => {
+        if (team.completed) return;
+        if (!team.done?.some(Boolean)) return;
+        this.showButtonTest.set(true);
+        this.showReady.set(false);
+        this.resumedTest.set(true);
+        this.cdr.detectChanges();
+      },
+      error: () => undefined,
+    });
+  }
+
+  closeButtonTest(event?: { resumed?: boolean }): void {
     this.showButtonTest.set(false);
+    // Un telefono che riapre la pagina con la prova già chiusa va dritto in
+    // sala: il riepilogo serve solo a chi ha appena finito i controlli.
+    this.showReady.set(!event?.resumed);
+    this.setupTiming.mark('pronto');
     this.cdr.detectChanges();
   }
 
+  /** AIUTO apre il manuale sulla scheda del gioco in corso. */
+  openHelp(): void {
+    const key = this.helpKey();
+    if (key) this.openManualAt(key);
+  }
+
+  /** La riga «prima volta» sparisce al primo tocco, non a tempo. */
+  hideHint(): void {
+    if (!this.hint()) return;
+    this.hint.set(null);
+    if (this.hintTimer) clearTimeout(this.hintTimer);
+    this.hintTimer = undefined;
+  }
+
+  /**
+   * La riga di istruzione compare una volta per gioco, non a ogni manche: è
+   * la battuta TOCCA della demo, quindi TV e telefono dicono la stessa cosa.
+   */
+  private showFirstTimeHint(type: string): void {
+    if (this.hintedTypes.has(type)) return;
+    const text = firstTimeHint(type);
+    if (!text) return;
+    this.hintedTypes.add(type);
+    this.hint.set(text);
+    this.helpKey.set(manualKeyFor(type));
+    if (this.hintTimer) clearTimeout(this.hintTimer);
+    this.hintTimer = setTimeout(() => this.hint.set(null), 8_000);
+  }
+
   ngOnInit(): void {
+    this.setupTiming.mark('nome');
     this.playerAvatars.connect(this.ws);
     this.setupPWA();
     this.checkForUpdates();
@@ -665,6 +765,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // questa iscrizione il telefono ascolta la partita di default e non vede
     // l'avvio del round, pur rispondendo sull'ID giusto.
     this.ws.subscribeToGame(this.gameId());
+    this.resumePhoneTest();
     this.startRoundDeadlineWatch();
 
     // Anteprima del manuale per la pagina sim-duo (`?quad=1&manuale=QUIZ`):
@@ -786,6 +887,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           // sbloccare chi ha già prenotato.
           const sameAnnouncedRound = this.isSameAnnouncedRound(status);
           this.questionType.set(status.type);
+          this.showFirstTimeHint(status.type);
           if (status.round) this.roundNumber.set(Number(status.round));
           if (status.roundTotal) this.roundTotal.set(Number(status.roundTotal));
           // N-24: l'annuncio porta già le carte Timeline. Precaricare qui
@@ -1453,6 +1555,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
       return;
     }
     this.reliability.lastError.set(null);
+    this.setupTiming.mark('colore');
     this.themeStep.set(true);
   }
 
@@ -1472,6 +1575,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.removedNotice.set(false);
     this.resetNotice.set(false);
     this.showButtonTest.set(true);
+    this.setupTiming.mark('prova');
     localStorage.setItem('nickname', name);
     this.joinGame(name);
     // Il colore si sceglie una volta sola: da qui in poi è la palette della
@@ -4116,6 +4220,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    if (this.hintTimer) clearTimeout(this.hintTimer);
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.azzardoPressEnd();
     this.invalidateQuizSummary();
     this.cancelTimelineSend();

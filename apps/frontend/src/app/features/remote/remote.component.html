@@ -14,9 +14,6 @@
 </div>
 }
 
-<!-- N-52: il selfie del tavolo resta a portata di pollice per tutta la serata. -->
-<a class="selfie-fab" href="/selfie" title="Scatta il selfie del tavolo" aria-label="Selfie del tavolo">📷</a>
-
 @if (roundClosed()) {
 <div class="round-closed-stamp" role="status" aria-live="polite">
   <b>ROUND FINITO</b>
@@ -61,6 +58,8 @@
 }
 
 <div class="remote-container">
+  <!-- N-52: il selfie del tavolo resta a portata di pollice per tutta la serata. -->
+  <a class="selfie-fab" href="/selfie" title="Scatta il selfie del tavolo" aria-label="Selfie del tavolo">📷</a>
 
   @if (manualOpen()) {
   <section class="manual-overlay" role="dialog" aria-modal="true" aria-labelledby="manual-title">
@@ -145,10 +144,23 @@
   </div>
   }
 
+  @if (setupStep() > 0) {
+  <nav class="setup-steps" aria-label="Passi dell'ingresso">
+    @for (label of setupLabels; track label; let i = $index) {
+    <span class="setup-step" [class.on]="setupStep() === i + 1" [class.done]="setupStep() > i + 1">
+      <b>{{ i + 1 }}</b>{{ label }}
+    </span>
+    }
+  </nav>
+  }
+  @if (!ws.connected() && setupStep() === 0) {
+  <div class="reconnect-banner offline" role="status" aria-live="polite">TI STIAMO RICOLLEGANDO… non toccare nulla</div>
+  }
+
   @if (!nickname()) {
   @if (themeStep()) {
   <div class="setup-screen theme-step">
-    <span class="theme-step-kicker">PASSO 2 DI 2</span>
+    <span class="theme-step-kicker">2 · COLORE · POI LA PROVA</span>
     <h1 class="theme-step-title">SCEGLI IL TUO TEMA</h1>
     <p class="theme-step-sub">Colora il telefono e la TV. Dopo l'ingresso non si cambia più.</p>
 
@@ -172,6 +184,7 @@
     </div>
 
     <button (click)="setNickname()" class="join-btn">CONFERMA E ENTRA</button>
+    <span class="setup-next">Poi: la prova del telefono (15 secondi)</span>
     <button type="button" class="theme-back" (click)="backToSetup()">TORNA INDIETRO</button>
   </div>
   } @else {
@@ -198,17 +211,32 @@
     } @else if (removedNotice()) {
     <p class="setup-error" role="alert">La regia ha rimosso la squadra. Puoi rientrare con un nuovo nome.</p>
     }
+    <h1 class="setup-big">CHI GIOCA?</h1>
     <label class="setup-name" for="team-name">Nome della squadra</label>
     <input id="team-name" [(ngModel)]="tempNickname" maxlength="16" autocomplete="off" placeholder="Nome della squadra" (keyup.enter)="goToThemeStep()">
     @if (reliability.lastError(); as error) { <p class="setup-error" role="alert">{{ error }}</p> }
     <button (click)="goToThemeStep()" class="join-btn">AVANTI</button>
-    <span class="setup-hint">Poi scegli il colore della partita</span>
+    <span class="setup-hint">Poi: scegli il colore della partita</span>
   </div>
   }
   } @else {
 
   @if (showButtonTest()) {
-  <app-button-test [gameId]="gameId()" (done)="closeButtonTest()" />
+  <app-button-test [gameId]="gameId()" [resumed]="resumedTest()" (done)="closeButtonTest($event)" />
+  } @else if (showReady()) {
+  <div class="ready-screen">
+    <span class="ready-kicker">4 · PRONTO</span>
+    <h1>SEI IN SALA</h1>
+    <span class="ready-name">{{ nickname() }}</span>
+    <p class="ready-lead">La TV ti vede. Tieni il telefono in mano: si accende e vibra da solo quando tocca a te.</p>
+    <ol class="ready-list">
+      <li><b>1</b><span>Guarda la TV: mostra il gioco e il tempo.</span></li>
+      <li><b>2</b><span>Tocca il pulsante grande sul telefono.</span></li>
+      <li><b>3</b><span>Se un gioco non è chiaro, AIUTO apre la sua scheda.</span></li>
+    </ol>
+    <button class="ready-help" type="button" (click)="openManual()">AIUTO</button>
+    <span class="ready-foot">La serata parte quando il presentatore dà il via.</span>
+  </div>
   } @else {
 
   <div class="header">
@@ -218,9 +246,15 @@
     <div class="header-side">
       <app-connection-badge role="remote"></app-connection-badge>
       @if (canOpenManual()) {
+      @if (helpKey()) {
+      <button class="header-manual-btn" type="button" (click)="openHelp()" aria-label="Aiuto sul gioco in corso">
+        ?<span> AIUTO</span>
+      </button>
+      } @else if (canOpenManual()) {
       <button class="header-manual-btn" type="button" (click)="openManual()" aria-label="Apri il manuale dei giochi">
         📖<span> MANUALE</span>
       </button>
+      }
       }
       <div class="player-info">
         @if (avatarPreview()) {
@@ -232,7 +266,7 @@
       </div>
     </div>
   </div>
-  <div class="game-content" [class.resyncing]="resyncing()">
+  <div class="game-content" [class.resyncing]="resyncing()" (pointerdown)="hideHint()">
     @if (resyncing()) {
     <div class="resync-veil" role="status" aria-live="polite">
       <span class="resync-title">Riallineamento…</span>
@@ -243,6 +277,15 @@
     <div class="resync-veil duplicate-notice" role="alert">
       <span class="resync-title">Partita aperta in un'altra scheda</span>
       <span class="resync-hint">Da qui non puoi rispondere: gioca dall'altra scheda o ricarica questa.</span>
+    </div>
+    }
+    @if (reconnected()) {
+    <div class="reconnect-banner" role="status" aria-live="polite">CONNESSIONE RIPRISTINATA · sei ancora in partita</div>
+    }
+    @if (hint(); as text) {
+    <div class="first-time-hint" role="status">
+      <span>{{ text }}</span>
+      @if (helpKey()) { <button type="button" (click)="openHelp()">AIUTO</button> }
     </div>
     }
     @if (reliability.lastError(); as error) { <p class="remote-error" role="alert">{{ error }}</p> }

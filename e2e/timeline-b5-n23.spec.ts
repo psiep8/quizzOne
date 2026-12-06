@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { openFakePlayers } from './fake-players';
-import { bootstrapTvToken, createGame, openTv } from './tv-bootstrap';
+import { bootstrapTvToken, createGame, openTv, completeButtonTest } from './tv-bootstrap';
 
 /**
  * B5 / N-23 — Timeline negli atti 2, 4 e 5.
@@ -33,7 +33,7 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   await page.locator('#team-name').fill(name);
   await page.getByRole('button', { name: 'AVANTI' }).click({ force: true });
   await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
-  await expect(page.locator('.header-round, app-button-test')).toBeVisible({ timeout: 30_000 });
+  await completeButtonTest(page);
   await page.reload();
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }

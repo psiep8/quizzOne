@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
-import { bootstrapTvToken } from './tv-bootstrap';
+import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
 
 /**
  * Musica: un round della serata vera, cinque manche.
@@ -92,7 +92,7 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   // "stable", quindi il click deve essere forzato.
   await page.getByRole('button', { name: 'AVANTI' }).click({ force: true });
   await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
-  await expect(page.locator('.header-round, app-button-test')).toBeVisible({ timeout: 30_000 });
+  await completeButtonTest(page);
   // Un rientro con la stessa sessione salta la prova dei pulsanti.
   await page.reload();
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });

@@ -1,50 +1,80 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
-import { ButtonTestComponent } from './button-test.component';
+import { ButtonTestComponent, latencyTone } from './button-test.component';
 import { ButtonTestService } from '../../../core/services/button-test.service';
-import { WebSocketService } from '../../../core/websocket/web-socket.service';
-import { FakeWebSocketService } from '../../../shared/testing/test-doubles';
 
-describe('ButtonTestComponent', () => {
+/** Aspetta che una condizione diventi vera, con un tetto di tempo reale. */
+async function attendi(condizione: () => boolean, ms = 4_000): Promise<void> {
+  const fine = Date.now() + ms;
+  while (!condizione() && Date.now() < fine) {
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  }
+  if (!condizione()) throw new Error('condizione non raggiunta');
+}
+
+describe('latencyTone — soglie del collegamento', () => {
+  it('verde sotto 150 ms, giallo sotto 400, rosso da 400 in su', () => {
+    expect(latencyTone(0)).toBe('ok');
+    expect(latencyTone(149)).toBe('ok');
+    expect(latencyTone(150)).toBe('warn');
+    expect(latencyTone(399)).toBe('warn');
+    expect(latencyTone(400)).toBe('bad');
+    expect(latencyTone(2_000)).toBe('bad');
+    expect(latencyTone(null)).toBeNull();
+    expect(latencyTone(undefined)).toBeNull();
+    expect(latencyTone(Number.NaN)).toBeNull();
+  });
+});
+
+describe('ButtonTestComponent — prova automatica', () => {
   let fixture: ComponentFixture<ButtonTestComponent>;
   let component: ButtonTestComponent;
-  let nextStep = 1;
-  let completed = false;
+  let nextStep: number;
+  let completed: boolean;
+  let done: boolean[];
+  let latencyMs: number;
+  let calls: Array<{ step: number; vibrated?: boolean; latencyMs?: number; flagged?: boolean }>;
+  let step: ReturnType<typeof vi.fn>;
+  let ping: ReturnType<typeof vi.fn>;
+
+  const team = () => ({
+    playerName: 'Anna',
+    completedSteps: done.filter(Boolean).length,
+    nextStep: completed ? 5 : nextStep,
+    done: [...done],
+    latencyMs,
+    vibrated: null,
+    flagged: false,
+    skipped: false,
+    completed,
+    updatedAt: 0,
+    steps: 5,
+    targetLabel: 'B',
+  });
 
   beforeEach(async () => {
     nextStep = 1;
     completed = false;
-    const team = () => ({
-      playerName: 'Anna',
-      completedSteps: nextStep - 1,
-      nextStep,
-      done: [1, 2, 3, 4, 5].map((step) => step < nextStep),
-      latencyMs: -1,
-      vibrated: null,
-      flagged: false,
-      skipped: false,
-      completed,
-      updatedAt: 0,
-      steps: 5,
-      targetLabel: 'B',
+    done = [false, false, false, false, false];
+    latencyMs = -1;
+    calls = [];
+    step = vi.fn((_gameId: number, result: any) => {
+      calls.push(result);
+      if (result.step !== nextStep) return throwError(() => new Error('fuori ordine'));
+      done[result.step - 1] = true;
+      nextStep = result.step + 1;
+      completed = result.step === 5;
+      if (result.latencyMs !== undefined) latencyMs = result.latencyMs;
+      return of(team());
     });
-    const service = {
-      me: () => of(team()),
-      step: vi.fn((_gameId: number, result: { step: number }) => {
-        nextStep = Math.min(5, result.step + 1);
-        completed = result.step === 5;
-        return of(team());
-      }),
-      ping: () => of({ serverTime: Date.now(), clientAt: Date.now() }),
-    };
+    ping = vi.fn(() => of({ serverTime: Date.now(), clientAt: Date.now() }));
 
     await TestBed.configureTestingModule({
       imports: [ButtonTestComponent],
       providers: [
-        { provide: ButtonTestService, useValue: service },
-        { provide: WebSocketService, useClass: FakeWebSocketService },
+        { provide: ButtonTestService, useValue: { me: () => of(team()), step, ping } },
       ],
     }).compileComponents();
 
@@ -52,88 +82,61 @@ describe('ButtonTestComponent', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('gameId', 1);
     fixture.detectChanges();
-    await fixture.whenStable();
   });
 
-  afterEach(() => fixture.destroy());
-
-  it('riprende dal primo passo non completato', () => {
-    expect(component.step()).toBe(1);
-    expect(component.doneSteps()).toEqual([false, false, false, false, false]);
+  afterEach(() => {
+    fixture.destroy();
+    vi.unstubAllGlobals();
   });
 
-  it('avanza al passo successivo e riordina le tre carte', () => {
-    component.advance(1);
+  it('misura il collegamento da solo con cinque ping', async () => {
+    await attendi(() => component.latency() !== null);
+    expect(ping).toHaveBeenCalledTimes(5);
+    expect(component.connection()).toBe('ok');
+  });
+
+  it('dopo tocco e SÌ chiude vibrazione, trascinamento e collegamento da sola', async () => {
+    await attendi(() => component.latency() !== null);
+    component.touch();
+    component.answerTv(true);
+
+    await attendi(() => calls.some((call) => call.step === 5));
+    expect(calls.map((call) => call.step)).toEqual([1, 2, 3, 4, 5]);
+    expect(calls.find((call) => call.step === 3)?.vibrated).toBe(false);
+    expect(calls.find((call) => call.step === 5)?.latencyMs).toBeGreaterThanOrEqual(0);
+    expect(component.completing()).toBe(true);
+  });
+
+  it('con NO la TV non è vista e il passo 2 non parte', async () => {
+    await attendi(() => component.latency() !== null);
+    component.touch();
+    component.answerTv(false);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(component.tvSeen()).toBe(false);
+    expect(calls.some((call) => call.step === 2)).toBe(false);
+    expect(component.message()).toContain('Riapri il link dal QR');
+  });
+
+  it('un telefono ricaricato riprende dai passi già fatti', async () => {
+    done = [true, true, false, false, false];
+    nextStep = 3;
+    fixture.destroy();
+
+    fixture = TestBed.createComponent(ButtonTestComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameId', 1);
     fixture.detectChanges();
-    expect(component.step()).toBe(2);
 
-    component.choose(1);
-    fixture.detectChanges();
-    expect(component.step()).toBe(3);
-    expect(component.cards()).toEqual([2, 0, 1]);
-
-    component.startDrag(0);
-    component.drop(1);
-    component.startDrag(1);
-    component.drop(2);
-    expect(component.cards()).toEqual([0, 1, 2]);
+    await attendi(() => calls.some((call) => call.step === 5));
+    expect(calls.map((call) => call.step)).toEqual([3, 4, 5]);
+    expect(component.touched()).toBe(true);
+    expect(component.tvSeen()).toBe(true);
   });
 
-  it('deposita la carta sulla carta sotto il dito, non su se stessa', () => {
-    component.advance(1);
-    component.choose(1);
-    fixture.detectChanges();
-    expect(component.cards()).toEqual([2, 0, 1]);
-
-    component.startDrag(0);
-    const dragged = document.createElement('div');
-    dragged.dataset['cardIndex'] = '0';
-    const under = document.createElement('div');
-    under.dataset['cardIndex'] = '2';
-    Object.defineProperty(document, 'elementsFromPoint', {
-      configurable: true,
-      value: () => [dragged, under],
-    });
-
-    component.onDragMove({ clientX: 10, clientY: 10 } as PointerEvent);
-    expect(component.dropIndex()).toBe(2);
-
-    component.endDrag();
-    expect(component.cards()).toEqual([0, 1, 2]);
-    expect(component.message()).toBe('Ordine corretto');
+  it('SALTA registra i passi mancanti e segnala la squadra', async () => {
+    component.skip();
+    await attendi(() => calls.some((call) => call.step === 5));
+    expect(calls.map((call) => call.step)).toEqual([1, 2, 3, 4, 5]);
+    expect(calls.find((call) => call.step === 5)?.flagged).toBe(true);
   });
-
-  it('consente di proseguire se il browser non supporta la vibrazione', () => {
-    expect(component.vibrationSupported()).toBe(false);
-    component.advance(1);
-    component.advance(2);
-    component.advance(3);
-    expect(component.message()).toContain('non supportata');
-    component.vibrateNow();
-    expect(component.message()).toContain('NON VIBRA');
-    component.vibration(false);
-    expect(component.step()).toBe(5);
-  });
-
-  it('non presume che il giocatore abbia sentito la vibrazione', () => {
-    vi.stubGlobal('navigator', { ...navigator, vibrate: vi.fn(() => true) });
-    try {
-      component.vibrateNow();
-      expect(navigator.vibrate).toHaveBeenCalledWith(160);
-      expect(component.message()).toContain('hai sentito');
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it('mostra il fallback quando la richiesta di vibrazione viene rifiutata', () => {
-    vi.stubGlobal('navigator', { ...navigator, vibrate: vi.fn(() => false) });
-    try {
-      component.vibrateNow();
-      expect(component.message()).toContain('NON VIBRA');
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
 });

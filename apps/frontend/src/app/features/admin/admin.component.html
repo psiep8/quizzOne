@@ -185,7 +185,8 @@
   <div class="flow-panel button-test-panel">
     <div class="flow-title">🧪 PROVA DEI PULSANTI</div>
     <p class="flow-note">
-      Ogni telefono prova tocco, scelta, trascinamento, vibrazione e collegamento. Se non vibra, può continuare.
+      Ogni telefono misura il collegamento, chiede se la TV lo vede, prova tocco, schermo acceso e vibrazione;
+      il trascinamento è facoltativo e dopo un secondo si va avanti. Se non vibra, può continuare lo stesso.
       Il primo round resta bloccato finché tutti hanno finito, salvo avvio esplicito.
     </p>
     <div class="flow-grid">
@@ -197,15 +198,18 @@
       <div class="bt-admin-list">
         @for (team of test.teams; track team.playerName) {
           <div class="bt-admin-row">
+            <span class="bt-admin-light" [class.ready]="teamReadiness(team) === 'ready'"
+              [class.testing]="teamReadiness(team) === 'testing'"
+              [class.problem]="teamReadiness(team) === 'problem'" aria-hidden="true"></span>
             <b>{{ team.playerName }}</b>
             <span class="bt-admin-dots">
               @for (done of team.done; track $index) { <i [class.done]="done"></i> }
             </span>
             <span class="bt-admin-meta">
-              {{ team.completed ? 'PRONTO' : 'IN CORSO' }}
+              {{ teamReadiness(team) === 'ready' ? 'PRONTO' : teamReadiness(team) === 'problem' ? 'DA CONTROLLARE' : 'IN CORSO' }}
               @if (team.latencyMs >= 0) { · {{ team.latencyMs }} ms }
-              @if (team.vibrated === false) { · VIBRAZIONE NO }
-              @if (team.flagged) { · DA CONTROLLARE }
+              @if (team.vibrated === false) { · VIBRAZIONE NON SUPPORTATA (OK) }
+              @if (team.skipped) { · PROVA SALTATA }
             </span>
             <button class="bt-admin-reset" (click)="resetButtonTest(team.playerName)">Rifai</button>
           </div>

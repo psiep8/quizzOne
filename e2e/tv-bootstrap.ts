@@ -124,13 +124,29 @@ export async function pairAdmin(page: Page, gameId: number, code: string): Promi
   // regia restano cliccabili anche se `ws.connected()` non risponde.
 }
 
-/** Un telefono in sala: nome, conferma e la schermata di gioco dopo il reload. */
+/**
+ * Dopo CONFERMA E ENTRA: la prova del telefono fino alla schermata PRONTO.
+ *
+ * Il collegamento si misura da solo, la TV chiede «c'è il tuo nome?», il tocco
+ * è il pulsante grande e il trascinamento si chiude da solo dopo un secondo.
+ */
+export async function completeButtonTest(page: Page): Promise<void> {
+  const touch = page.getByRole('button', { name: 'TOCCA QUI' });
+  await touch.waitFor({ state: 'visible', timeout: 30_000 });
+  await touch.click({ force: true });
+  const yes = page.getByRole('button', { name: /^SÌ$/ });
+  await yes.waitFor({ state: 'visible', timeout: 30_000 });
+  await yes.click({ force: true });
+  await expect(page.locator('.ready-screen')).toBeVisible({ timeout: 30_000 });
+}
+
+/** Un telefono in sala: nome, colore, prova e la schermata di gioco dopo il reload. */
 export async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
   await page.goto(`/play?game=${gameId}`);
   await page.locator('#team-name').fill(name);
   await page.getByRole('button', { name: 'AVANTI' }).click({ force: true });
   await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
-  await expect(page.locator('.header-round, app-button-test')).toBeVisible({ timeout: 30_000 });
+  await completeButtonTest(page);
   await page.reload();
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }

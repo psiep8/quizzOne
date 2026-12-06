@@ -1,5 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { completeButtonTest } from './tv-bootstrap';
 
 /**
  * M-03b — l'unica prova a **venti telefoni veri**.
@@ -73,7 +74,7 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   await page.locator('#team-name').fill(name);
   await page.getByRole('button', { name: 'AVANTI' }).click({ force: true });
   await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
-  await expect(page.locator('.header-round, app-button-test')).toBeVisible({ timeout: 30_000 });
+  await completeButtonTest(page);
   await page.reload();
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }

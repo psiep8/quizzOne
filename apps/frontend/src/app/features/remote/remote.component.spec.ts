@@ -74,6 +74,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({
       action: 'CAVALLO_STATE',
@@ -103,6 +104,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({
       action: 'SETTE_MEZZO_STATE',
@@ -243,6 +245,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({
       action: 'BIGLIE_STATE',
@@ -282,6 +285,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.header-round').textContent).not.toContain('Quiz');
 
@@ -316,6 +320,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.gameState.set('VOTING' as any);
     component.questionType.set('SPEED_RUSH');
     component.speedTask.set({
@@ -342,6 +347,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.gameState.set('VOTING' as any);
     component.questionType.set('SPEED_RUSH');
     component.speedTask.set({
@@ -368,6 +374,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.gameState.set('VOTING' as any);
     component.questionType.set('SPEED_RUSH');
     component.speedTask.set({ taskId: 'sr-tap-1', kind: 'tap', target: 3, answer: '3' });
@@ -386,6 +393,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.gameState.set('VOTING' as any);
     component.roundActive.set(true);
     component.questionType.set('SPEED_RUSH');
@@ -404,6 +412,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.questionType.set('BOMBA');
     component.gameState.set('WAITING' as any);
 
@@ -419,6 +428,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({
       action: 'QUIZ_STATE',
@@ -449,6 +459,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     reliability.syncState$.next({
       hasState: true,
@@ -474,6 +485,7 @@ describe('RemoteComponent', () => {
       phone.tempNickname = name;
       await phone.setNickname();
       phone.closeButtonTest();
+      phone.showReady.set(false);
     }
     const game = TestBed.inject(GameService) as unknown as FakeGameService;
     const submit = vi.spyOn(game, 'submitQuizAnswer')
@@ -511,6 +523,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.questionType.set('BOMBA');
     component.hasAnswered.set(true);
     component.answeredManche.set(1);
@@ -544,6 +557,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({ action: 'SHOW_QUESTION', type: 'BOMBA', payload: '{}' });
     ws.status$.next({
@@ -570,6 +584,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({ action: 'START_VOTING', type: 'TIME_BUZZER' });
     ws.status$.next({ action: 'TIME_BUZZER_START', manche: 1 });
@@ -584,6 +599,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({ action: 'START_VOTING', type: 'TIME_BUZZER' });
     ws.status$.next({
@@ -601,6 +617,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({ action: 'START_VOTING', type: 'TIME_BUZZER' });
     ws.status$.next({
@@ -628,6 +645,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     component.questionType.set('BOMBA');
     component.gameState.set('VOTING' as any);
@@ -649,6 +667,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     component.questionType.set('BOMBA');
     component.gameState.set('VOTING' as any);
@@ -673,6 +692,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.gameState.set('VOTING' as any);
     localStorage.setItem('playerName', 'Anna');
     localStorage.setItem('activeGameId', '7');
@@ -714,6 +734,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.roundNumber.set(3);
     component.gameState.set(PlayerStatus.VOTING);
     component.roundActive.set(true);
@@ -737,6 +758,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
 
     ws.status$.next({ action: 'GAME_RESET', players: ['Bruno'] });
     fixture.detectChanges();
@@ -1247,6 +1269,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     const game = TestBed.inject(GameService) as unknown as FakeGameService;
     const pending: Subject<any>[] = [];
     vi.spyOn(game, 'getArenaQuestion').mockImplementation(() => {
@@ -1351,6 +1374,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('QUIZ');
     ws.status$.next({ action: 'QUIZ_STATE', roundStartId: 'quiz-r1', state: { manche: 1 } });
     component.sendVote(2);
@@ -1364,6 +1388,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('MUSIC');
     component.sendBuzz();
     fixture.detectChanges();
@@ -1375,6 +1400,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('MUSIC');
     fixture.detectChanges();
 
@@ -1399,6 +1425,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('MUSIC');
 
     // La manca è di Bruno: Anna deve aspettare, non credere di essersi prenotata.
@@ -1718,6 +1745,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
 
     const standButton = (): HTMLButtonElement | null =>
@@ -1778,6 +1806,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
     ws.status$.next({
       action: 'SETTE_MEZZO_STATE',
@@ -1806,6 +1835,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
     ws.status$.next({
       action: 'SETTE_MEZZO_STATE',
@@ -1837,6 +1867,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (index: number, phase: string) => ({
       action: 'SETTE_MEZZO_STATE',
@@ -1861,6 +1892,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string) => ({
       action: 'SETTE_MEZZO_STATE',
@@ -1882,6 +1914,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string, index: number) => ({
       action: 'SETTE_MEZZO_STATE',
@@ -1911,6 +1944,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string, index: number) => ({
       action: 'SETTE_MEZZO_STATE',
@@ -1937,6 +1971,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string, index: number, sceneStartedAt: number) => ({
       action: 'SETTE_MEZZO_STATE',
@@ -1964,6 +1999,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.onStartVoting('SETTE_E_MEZZO', {});
     const hand = (phase: string, index: number, sceneStartedAt: number) => ({
       action: 'SETTE_MEZZO_STATE',
@@ -2195,6 +2231,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     const cards = [
       { id: 10, label: 'Prima carta' },
       { id: 11, label: 'Seconda carta' },
@@ -2223,6 +2260,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     const cards = [
       { id: 20, label: 'Carta A' },
       { id: 21, label: 'Carta B' },
@@ -3595,6 +3633,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     ws.status$.next({ action: 'START_VOTING', type: 'QUIZ', payload: {} });
     fixture.detectChanges();
     expect(component.gameState()).toBe(PlayerStatus.VOTING);
@@ -4143,6 +4182,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.gameState.set(PlayerStatus.VOTING);
     component.questionType.set('AZZARDO');
     component.azzardoState.set({
@@ -4337,6 +4377,7 @@ describe('RemoteComponent', () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
     component.closeButtonTest();
+    component.showReady.set(false);
     component.questionType.set('SETTE_E_MEZZO');
     component.gameState.set(PlayerStatus.VOTING);
 

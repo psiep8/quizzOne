@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { openFakePlayers } from './fake-players';
-import { bootstrapTvToken, createGame, openTv } from './tv-bootstrap';
+import { bootstrapTvToken, createGame, openTv, completeButtonTest } from './tv-bootstrap';
 
 /**
  * M-03 — tutto ciò che in TV mostra un elenco, con 4, 8, 10, 14 e 20 squadre.
@@ -31,7 +31,7 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   // "stable", quindi il click deve essere forzato.
   await page.getByRole('button', { name: 'AVANTI' }).click({ force: true });
   await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
-  await expect(page.locator('.header-round, app-button-test')).toBeVisible({ timeout: 30_000 });
+  await completeButtonTest(page);
   await page.reload();
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
 }
