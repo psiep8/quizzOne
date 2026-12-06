@@ -164,6 +164,20 @@ export function scanManuals(root = ROOT) {
       issue(problems, path, 'pagine', `attese 12 pagine, trovate ${pageCount(html)}`);
     }
 
+    // La galleria si riscrive a ogni `docs:galleria`: un solo blocco di stile.
+    // Due blocchi vogliono dire che il generatore ha appeso invece di
+    // sostituire, e con la copia in più tornano le vecchie regole.
+    const blocchiStile = (html.match(/GALLERIA:STILE:INIZIO/g) ?? []).length;
+    if (blocchiStile !== 1) {
+      issue(problems, path, 'galleria (blocchi)', `atteso 1 blocco GALLERIA:STILE, trovati ${blocchiStile}`);
+    }
+    // Sette colonne da 22 mm rendono il testo dentro gli schermi illeggibile:
+    // la tavola dei telefoni sta su tre colonne da 50 mm.
+    const setteColonne = html.match(/\.gallery\.phones\s*\{[^}]*repeat\(\s*7\s*,/g) ?? [];
+    if (setteColonne.length) {
+      issue(problems, path, 'galleria (colonne)', 'la tavola dei telefoni torna a sette colonne');
+    }
+
     const all = flatText(html);
     const coverText = flatText(cover(html));
     const quiz = article(html, 'QUIZ');
