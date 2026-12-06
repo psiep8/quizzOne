@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>quizzOne — Launcher</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenuto">Salta al contenuto</a>
+  <header class="testata">
+    <div class="marchio">
+      <span class="marchio-nome">quizzOne</span>
+      <span class="timbro">LAUNCHER</span>
+    </div>
+    <p class="testata-nota">Il PC della serata. Niente account, niente telemetria.</p>
+    <p class="testata-verso" id="versione">versione —</p>
+  </header>
+
+  <main id="contenuto">
+    <div id="errore" class="avviso" role="alert" hidden></div>
+    <div id="nota" class="nota" aria-live="polite"></div>
+
+    <div class="griglia">
+      <div class="colonna">
+        <section class="scheda" aria-labelledby="titolo-kit">
+          <h2 id="titolo-kit">1 · Kit</h2>
+          <p class="spiegazione">Il codice è quello ricevuto per e-mail. Il Launcher lo scambia con un token del dispositivo: niente seconda e-mail sul PC della TV.</p>
+          <form id="form-kit" class="riga">
+            <label class="etichetta" for="codice">Codice kit</label>
+            <input id="codice" name="codice" class="campo" inputmode="text" autocomplete="off" maxlength="6" placeholder="ABC234" spellcheck="false">
+            <button id="attiva" class="pulsante" type="submit">ATTIVA</button>
+          </form>
+          <dl class="dati">
+            <div><dt>Kit</dt><dd id="kit-codice">—</dd></div>
+            <div><dt>Dispositivo</dt><dd id="kit-dispositivo">—</dd></div>
+            <div><dt>Token</dt><dd id="kit-token">—</dd></div>
+          </dl>
+        </section>
+
+        <section class="scheda" aria-labelledby="titolo-pacchetti">
+          <h2 id="titolo-pacchetti">2 · Pacchetti</h2>
+          <p class="spiegazione">Il manifest dichiara ogni file e il suo sha256. Un file corrotto non diventa mai definitivo: resta <code>.part</code> e si ripara.</p>
+          <div class="tabella-scroll">
+            <table class="tabella">
+              <thead><tr><th>Pacchetto</th><th>Contenuto</th><th class="num">Peso</th><th class="num">File</th></tr></thead>
+              <tbody id="pacchetti"><tr><td colspan="4">Nessun manifest: attiva il kit.</td></tr></tbody>
+            </table>
+          </div>
+          <p id="manifest-nota" class="mono">—</p>
+          <div class="riga">
+            <button id="scarica" class="pulsante" type="button">SCARICA / AGGIORNA</button>
+            <button id="ripara" class="pulsante secondario" type="button">RIPARA</button>
+          </div>
+          <progress id="barra" class="barra" max="100" value="0" aria-label="Avanzamento del download"></progress>
+          <p id="progresso" class="mono" aria-live="polite">—</p>
+        </section>
+
+        <section class="scheda" aria-labelledby="titolo-prevolo">
+          <h2 id="titolo-prevolo">3 · Pre-volo</h2>
+          <p class="spiegazione">GIOCA resta spento finché rete, server, spazio e conferme non sono a posto. Audio e secondo schermo sono conferme: il Launcher non può indovinarli.</p>
+          <ul id="controlli" class="controlli"></ul>
+          <div class="riga">
+            <button id="prova-audio" class="pulsante secondario" type="button">PROVA AUDIO</button>
+            <label class="conferma"><input id="audio" type="checkbox"> Ho sentito il suono dalla TV</label>
+          </div>
+          <div class="riga">
+            <button id="avvia" class="pulsante" type="button">AVVIA SERVER E TUNNEL</button>
+            <button id="preflight" class="pulsante secondario" type="button">RIFAI CONTROLLI</button>
+          </div>
+          <div class="riga">
+            <button id="gioca" class="pulsante gioca" type="button" disabled>GIOCA</button>
+            <button id="ferma" class="pulsante secondario" type="button">FERMA</button>
+          </div>
+          <p id="preflight-nota" class="mono">—</p>
+        </section>
+      </div>
+
+      <aside class="colonna">
+        <section class="scheda qr-scheda" aria-labelledby="titolo-qr">
+          <h2 id="titolo-qr">4 · Inquadra</h2>
+          <div class="qr-blocco">
+            <h3>Giocatori</h3>
+            <img id="qr-giocatori" class="qr" alt="QR per aprire il telefono giocatore" width="180" height="180">
+            <p id="url-giocatori" class="mono"></p>
+          </div>
+          <div class="qr-blocco">
+            <h3>Regia</h3>
+            <img id="qr-regia" class="qr" alt="QR per aprire la regia" width="180" height="180">
+            <p id="codice-regia" class="codice-regia">—</p>
+            <p id="url-regia" class="mono"></p>
+            <button id="apri-regia" class="pulsante secondario" type="button">APRI REGIA</button>
+          </div>
+          <div class="riserva">
+            <h3>Rete di riserva</h3>
+            <ul id="lan" class="mono"><li>Nessun IP privato rilevato.</li></ul>
+            <p id="nota-rete" class="mono"></p>
+          </div>
+        </section>
+
+        <section class="scheda" aria-labelledby="titolo-aiuto">
+          <h2 id="titolo-aiuto">5 · Se qualcosa non torna</h2>
+          <p class="spiegazione">La diagnostica non contiene token, firme, segreti o e-mail. Il backup salva stato, database e media; i vecchi si ruotano.</p>
+          <div class="riga">
+            <button id="diagnostica" class="pulsante secondario" type="button">DIAGNOSTICA</button>
+            <button id="backup" class="pulsante secondario" type="button">BACKUP</button>
+          </div>
+          <div class="riga">
+            <button id="cartella" class="pulsante secondario" type="button">APRI CARTELLA</button>
+            <button id="sito" class="pulsante secondario" type="button">APRI IL SITO</button>
+          </div>
+          <p id="esito-aiuto" class="mono"></p>
+        </section>
+
+        <section class="scheda" aria-labelledby="titolo-avvisi">
+          <h2 id="titolo-avvisi">Avvisi</h2>
+          <ul id="avvisi" class="avvisi"><li>Nessun avviso.</li></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="piede">
+    <p>quizzOne · gioco locale · la sera comanda il PC, non il cloud</p>
+    <p id="stato-servizi" class="mono">server spento · tunnel spento</p>
+  </footer>
+</body>
+</html>

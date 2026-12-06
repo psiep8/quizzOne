@@ -1,0 +1,19 @@
+{
+  "name": "quizzone-launcher",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Launcher desktop di quizzOne: download verificato, pre-volo, TV, tunnel e regia.",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "cli": "node cli.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0"
+  }
+}
