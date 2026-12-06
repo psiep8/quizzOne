@@ -342,6 +342,35 @@ class CacciaServiceTest {
         assertThat(after.treasures).allMatch(treasure -> !treasure.found());
     }
 
+    /**
+     * C-4b: il telefono ricaricato a metà caccia chiede `GET /caccia/state` e
+     * riceve la vista privata. Fino al 6 dicembre quella vista non diceva
+     * `joined`: il telefono si credeva fuori dalla lobby, spegneva il joystick e
+     * smetteva di mandare posizioni, quindi il server non poteva né correggerlo
+     * né dargli i punti del tesoro. Il campo `joined` è quello che lo fa
+     * riprendere davvero.
+     */
+    @Test
+    void laVistaPrivataDiceCheLaSquadraERipresaDopoIlRefresh() {
+        service.start(3_020L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna"));
+        service.begin(3_020L);
+        JSONObject primaDiEntrare = service.state(3_020L, "Anna");
+        assertThat(primaDiEntrare.getBoolean("joined")).isFalse();
+
+        service.join(3_020L, "Anna", "donna");
+        JSONObject dopoIlRefresh = service.state(3_020L, "Anna");
+
+        assertThat(dopoIlRefresh.getString("action")).isEqualTo("CACCIA_POSITION");
+        assertThat(dopoIlRefresh.getBoolean("joined")).isTrue();
+        assertThat(dopoIlRefresh.getDouble("x")).isNotNaN();
+        assertThat(dopoIlRefresh.getDouble("y")).isNotNaN();
+        // La posizione resta quella del server: il telefono non deve
+        // ripartire dalla partenza della mappa. `lastSeq` può essere -1 se
+        // nessun passo è ancora arrivato: il campo deve esserci lo stesso, è
+        // quello da cui il telefono fa ripartire il proprio contatore.
+        assertThat(dopoIlRefresh.has("lastSeq")).isTrue();
+    }
+
     private CacciaMapLoader loader() {
         CacciaMapLoader loader = mock(CacciaMapLoader.class);
         when(loader.load("fixture")).thenReturn(map);

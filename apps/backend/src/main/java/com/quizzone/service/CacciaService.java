@@ -512,6 +512,11 @@ public class CacciaService {
         state.put("treasures", player.treasures);
         state.put("lastSeq", player.lastSeq);
         state.put("corrected", corrected);
+        // C-4b: dopo un refresh il telefono chiede di nuovo questa vista e
+        // deve sapere che la squadra è ancora dentro la caccia. Senza `joined`
+        // il joystick restava spento, nessuna posizione partiva e il telefono
+        // sembrava fuori dalla partita pur essendo in PLAY.
+        state.put("joined", player.joined);
         if (reason != null) {
             state.put("reason", reason);
         }

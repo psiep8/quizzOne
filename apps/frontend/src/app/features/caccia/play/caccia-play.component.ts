@@ -464,10 +464,25 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       if (state.character === 'uomo' || state.character === 'donna') this.personaggio.set(state.character);
       this.tema.set(temaPersonaggio(state.theme ?? this.tema()));
       if (state.hint) this.leggiHint(state.hint);
+      // C-4b: dopo un refresh la vista privata è l'unica fonte che dice che la
+      // squadra è ancora dentro. Senza `joined` il joystick restava spento e
+      // nessuna posizione partiva; senza il campo, il server non poteva né
+      // correggere il telefono né ridargli i punti del tesoro.
+      this.entrato.set(Boolean(state.joined) || this.entrato());
       // La prima vista privata porta la mappa e la posizione iniziale: senza
       // caricarla qui il telefono resta fermo a (0, 0) e non manda posizioni.
       this.caricaMappa(state.map?.slug);
-      if (state.corrected || Number(state.lastSeq) < 0) this.correggi(state);
+      // Il contatore locale riparte da zero dopo un refresh: il server rifiuta
+      // i `seq` non crescenti come «stale». Si riparte dall'ultimo noto, così
+      // il primo movimento non aspetta che il nuovo contatore lo superi.
+      const seqPrima = this.seq;
+      const lastSeq = Number(state.lastSeq);
+      if (Number.isFinite(lastSeq) && lastSeq >= 0) this.seq = Math.max(this.seq, lastSeq);
+      // Il server è autorevole quando corregge, quando il telefono non ha
+      // ancora una posizione (refresh) o quando conosce un passo più recente.
+      // Gli echi delle proprie posizioni non spostano il corpo: evita il
+      // tremolio di un pacchetto in ritardo.
+      if (state.corrected || !this.posizioneDalServer || lastSeq > seqPrima) this.correggi(state);
       if (state.corrected && state.reason === 'wall') this.avviso.set('MURO: CORREZIONE');
     }
   }

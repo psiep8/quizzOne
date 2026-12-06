@@ -50,6 +50,40 @@ describe('CacciaPlayComponent — vista privata', () => {
     expect(component.personaggio()).toBe('donna');
   });
 
+  it('C-4b: dopo un refresh riprende dalla posizione del server e resta dentro', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance as any;
+
+    // La vista privata di `GET /caccia/state` dopo un reload: nessun elenco
+    // pubblico, ma posizione, `joined` e `lastSeq` del server. Prima del fix
+    // `entrato` restava false, il joystick non mandava posizioni e
+    // `posizioneDalServer` non diventava mai true.
+    component.applica({
+      gameId: 1,
+      type: 'CACCIA',
+      action: 'CACCIA_POSITION',
+      phase: 'PLAY',
+      secondsLeft: 90,
+      points: 250,
+      treasures: 1,
+      joined: true,
+      x: 123.5,
+      y: 45.5,
+      direction: 'destra',
+      corrected: false,
+      lastSeq: 87,
+    });
+
+    expect(component.entrato()).toBe(true);
+    expect(component.posizioneDalServer).toBe(true);
+    expect(component.body.x).toBe(123.5);
+    expect(component.body.y).toBe(45.5);
+    expect(component.body.direction).toBe('destra');
+    // Il contatore riparte dall'ultimo `seq` del server: altrimenti il primo
+    // movimento verrebbe rifiutato come «stale» finché non lo supera.
+    expect(component.seq).toBe(87);
+  });
+
   it('prima dell’AVVIA mostra l’attesa, non una partita finita; la LOBBY porta il tempo', () => {
     const fixture = TestBed.createComponent(CacciaPlayComponent);
     const component = fixture.componentInstance;
