@@ -9,29 +9,29 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Mano di un bonus creata dal server per i test end-to-end.
+ * Bonus avviati dal server per i test end-to-end.
  *
  * <p>I bonus si aprono solo dall'ordine della regia via WebSocket e la scena si
  * chiude appena non arriva una mano: nei test la regia non è collegata, quindi
  * la TV mostrava il bonus per meno di un secondo. Qui il server costruisce la
- * mano (giocatori, mazzo, carte) e trasmette l'avvio sul topic di stato, così
- * la TV apre la scena con dati veri e la tiene aperta.</p>
+ * mano e trasmette l'avvio sul topic di stato, così la TV apre la scena con dati
+ * veri e la tiene aperta.</p>
  *
- * <p>Solo banco di prova: la chiamata richiede {@code X-Control-Secret}, lo
+ * <p>Solo banco di prova: ogni chiamata richiede {@code X-Control-Secret}, lo
  * stesso segreto della regia.</p>
  */
 @RestController
 @RequestMapping("/e2e")
 public class E2eBonusController {
 
-    private static final String CACCIA_MAP_DEFAULT = "palata";
-    private static final String CACCIA_THEME_DEFAULT = "editorial-acid";
+    private static final String CACCIA_MAP = "palata";
+    private static final String CACCIA_THEME = "editorial-acid";
     private static final int CACCIA_SECONDS = 180;
 
     private final SimpMessagingTemplate messaging;
@@ -50,8 +50,8 @@ public class E2eBonusController {
     /**
      * Crea la mano del bonus {@code type} e la trasmette alla TV.
      *
-     * <p>Body: {@code {"players": ["MANUALE-1", "MANUALE-2"]}}. Risposta: il
-     * messaggio trasmesso, così il test può controllare cosa è partito.</p>
+     * <p>Body: {@code {"players": ["MANUALE-1", "MANUALE-2"]}}; risposta: il
+     * messaggio trasmesso.</p>
      */
     @PostMapping("/games/{gameId}/bonus/{type}/hand")
     public ResponseEntity<String> mano(
@@ -59,79 +59,38 @@ public class E2eBonusController {
             @PathVariable String type,
             @RequestHeader(value = "X-Control-Secret", required = false) String suppliedSecret,
             @RequestBody(required = false) String body) {
-        if (!autorizzato(suppliedSecret)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("{\"error\":\"control secret\"}");
-        }
+        if (!autorizzato(suppliedSecret)) return nonAutorizzato();
 
-        String tipo = type == null ? "" : type.trim().toUpperCase();
+        String tipo = type.trim().toUpperCase();
         List<String> players = giocatori(body);
-        if (players.isEmpty()) players.add("MANUALE-1");
-        // La Caccia non vive di solo WebSocket: la lobby (e i pulsanti DONNA /
-        // ENTRA IN LOBBY sui telefoni) la crea il servizio, come fa la regia.
         if ("CACCIA".equals(tipo)) {
-            String errore = avviaLobbyCaccia(gameId, players, mapSlug(body));
-            if (errore != null) {
-                return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(new JSONObject().put("error", errore).toString());
-            }
+            // La lobby (e i pulsanti DONNA / ENTRA IN LOBBY) la crea il
+            // servizio, come fa la regia: senza, i telefoni restano fuori.
+            String errore = apriLobbyCaccia(gameId, players);
+            if (errore != null) return ResponseEntity.status(HttpStatus.CONFLICT).body(errore);
         }
 
-
-        JSONObject messaggio = new JSONObject()
-                .put("action", "ADMIN_START_BONUS")
-                .put("type", tipo)
-                .put("players", new JSONArray(players));
-        JSONObject resume = manoPerTipo(tipo, players);
-        if (resume != null) messaggio.put("resume", resume);
-
+        JSONObject messaggio = new JSONObject().put("action", "ADMIN_START_BONUS").put("type", tipo);
+        if ("SETTE_E_MEZZO".equals(tipo)) messaggio.put("resume", manoSetteEMezzo(players));
         messaging.convertAndSend("/topic/game/" + gameId + "/status", (Object) messaggio.toString());
         return ResponseEntity.ok(messaggio.toString());
     }
 
-    /**
-     * Apre la lobby della Caccia: i telefoni scelgono DONNA ed entrano.
-     *
-     * <p>Il `begin` non si chiama qui: la partita parte quando i tavoli sono
-     * dentro, altrimenti i pulsanti della lobby spariscono subito.</p>
-     */
-    private String avviaLobbyCaccia(long gameId, List<String> players, String mapSlug) {
-        try {
-            caccia.start(gameId, mapSlug, CACCIA_THEME_DEFAULT, CACCIA_SECONDS, true, 0, players);
-            return null;
-        } catch (IllegalArgumentException | IllegalStateException error) {
-            // Il messaggio va al test: senza lobby i telefoni non hanno DONNA.
-            return error.getMessage();
-        }
-    }
-
-    /** Fa partire la Caccia dopo che i tavoli sono entrati in lobby. */
+    /** La Caccia parte quando i tavoli sono in lobby (prima i pulsanti servono). */
     @PostMapping("/games/{gameId}/caccia/begin")
     public ResponseEntity<String> iniziaCaccia(
             @PathVariable long gameId,
             @RequestHeader(value = "X-Control-Secret", required = false) String suppliedSecret) {
-        if (!autorizzato(suppliedSecret)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("{\"error\":\"control secret\"}");
-        }
+        if (!autorizzato(suppliedSecret)) return nonAutorizzato();
         try {
             return ResponseEntity.ok(caccia.begin(gameId).toString());
         } catch (IllegalArgumentException | IllegalStateException error) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("{\"error\":\"begin\"}");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(messaggioErrore(error));
         }
     }
 
-    private String mapSlug(String body) {
-        if (body == null || body.isBlank()) return CACCIA_MAP_DEFAULT;
-        try {
-            String slug = new JSONObject(body).optString("mapSlug", CACCIA_MAP_DEFAULT).trim();
-            return slug.isEmpty() ? CACCIA_MAP_DEFAULT : slug;
-        } catch (RuntimeException ignored) {
-            return CACCIA_MAP_DEFAULT;
-        }
-    }
-
-    /** La mano vera, per i bonus che sanno ripartire da uno stato salvato. */
-    private JSONObject manoPerTipo(String tipo, List<String> players) {
-        if (!"SETTE_E_MEZZO".equals(tipo)) return null;
+    /** Mano già pronta: la TV riparte da queste carte invece di rifare il turno. */
+    private JSONObject manoSetteEMezzo(List<String> players) {
         return new JSONObject()
                 .put("order", new JSONArray(players))
                 .put("index", 0)
@@ -145,20 +104,45 @@ public class E2eBonusController {
                 .put("sceneStartedAt", System.currentTimeMillis());
     }
 
+    private String apriLobbyCaccia(long gameId, List<String> players) {
+        try {
+            caccia.start(gameId, CACCIA_MAP, CACCIA_THEME, CACCIA_SECONDS, true, 0, players);
+            return null;
+        } catch (IllegalArgumentException | IllegalStateException error) {
+            return messaggioErrore(error);
+        }
+    }
+
     private List<String> giocatori(String body) {
         List<String> players = new ArrayList<>();
-        if (body == null || body.isBlank()) return players;
-        try {
-            JSONArray array = new JSONObject(body).optJSONArray("players");
-            if (array == null) return players;
+        JSONObject json = leggi(body);
+        JSONArray array = json == null ? null : json.optJSONArray("players");
+        if (array != null) {
             for (int i = 0; i < array.length(); i += 1) {
                 String nome = String.valueOf(array.opt(i)).trim();
                 if (!nome.isEmpty()) players.add(nome);
             }
-        } catch (RuntimeException ignored) {
-            // Body non JSON: si usa il giocatore di default.
         }
+        if (players.isEmpty()) players.add("MANUALE-1");
         return players;
+    }
+
+    private JSONObject leggi(String body) {
+        if (body == null || body.isBlank()) return null;
+        try {
+            return new JSONObject(body);
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private String messaggioErrore(Exception error) {
+        String testo = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
+        return new JSONObject().put("error", testo).toString();
+    }
+
+    private ResponseEntity<String> nonAutorizzato() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("{\"error\":\"control secret\"}");
     }
 
     private boolean autorizzato(String supplied) {

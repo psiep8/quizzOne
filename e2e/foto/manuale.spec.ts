@@ -23,8 +23,29 @@ import { BONUS_LABELS, BONUS_TYPES } from '../../apps/frontend/src/app/shared/en
  */
 const OUT = 'docs/screens/manuale';
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
-/** Lo stesso segreto della regia: apre l'endpoint E2E della mano bonus. */
+/** Lo stesso segreto della regia: apre gli endpoint E2E del banco. */
 const CONTROL_SECRET = 'e2e-control-secret-0000000000000000';
+
+/** Banco E2E: le chiamate che la regia non può fare (il suo socket cade). */
+function chiamaE2e(gameId: number, percorso: string, corpo?: unknown): Promise<Response | null> {
+  return fetch(`${BACKEND}/e2e/games/${gameId}/${percorso}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Control-Secret': CONTROL_SECRET },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  }).catch(() => null);
+}
+
+/** Il telefono della Caccia è in gioco, non sul cartello «PRONTI» d'attesa. */
+async function attendiCacciaInGioco(phone: Page): Promise<void> {
+  await phone
+    .waitForFunction(() => {
+      const host = document.querySelector('app-caccia-play');
+      if (!host) return false;
+      const componente: any = (window as any).ng?.getComponent(host);
+      return componente?.fase?.() === 'PLAY';
+    }, null, { timeout: 60_000 })
+    .catch(() => undefined);
+}
 
 test.use({ viewport: { width: 1280, height: 720 } });
 
@@ -48,14 +69,6 @@ const SLUGS: Record<string, string> = {
   CACCIA: 'caccia',
   CAVALLO: 'cavallo',
   CASINO: 'casino',
-};
-
-const BONUS_BUTTON: Record<string, RegExp> = {
-  KARAOKE: /KARAOKE/i,
-  SETTE_E_MEZZO: /SETTE E MEZZO/i,
-  CACCIA: /CACCIA/i,
-  CAVALLO: /CAVALLO/i,
-  CASINO: /CASINO/i,
 };
 
 function slug(key: string): string {
@@ -484,17 +497,12 @@ for (const bonus of BONUS_TYPES) {
     test.setTimeout(bonus === 'CACCIA' ? 480_000 : 300_000);
     const contexts: BrowserContext[] = [];
     try {
-      const { gameId, tv, admin, phones } = await tavolo(browser, contexts, bonus === 'CACCIA' ? 2 : 1);
+      const { gameId, tv, phones } = await tavolo(browser, contexts, bonus === 'CACCIA' ? 2 : 1);
       const scenaBonus =
         'app-karaoke-bonus, app-sette-e-mezzo-bonus, .caccia-live, app-cavallo-bonus, app-casino-bonus';
-      const button = admin.getByRole('button', { name: BONUS_BUTTON[bonus] }).first();
-      await expect(button, `la regia non ha il pulsante del bonus ${bonus}`).toBeVisible({
-        timeout: 30_000,
-      });
       // Il catalogo Karaoke non si carica in banco: senza testi la TV salta il
-      // bonus da sola (`karaoke ok: false`). Si semina lo stato «pronto» — è
-      // l'unica finzione, e serve solo alla guardia, non alla scena.
-      await tv
+      // bonus da sola (`karaoke ok: false`). Si semina solo la guardia.
+      if (bonus === 'KARAOKE') await tv
         .evaluate(() => {
           const componente: any = (window as any).ng?.getComponent(
             document.querySelector('app-game-component'),
@@ -509,28 +517,22 @@ for (const bonus of BONUS_TYPES) {
         })
         .catch(() => undefined);
 
-      // Niente round aperto: la scena del bonus si monta da sola e così non
-      // c'è il cartello «MODALITÀ ESTRATTA» del round 1 sopra il tavolo.
-      // La mano la crea il server (endpoint E2E) e la spinge via WebSocket: la
-      // TV riceve `ADMIN_START_BONUS` con le carte già pronte, così la scena
-      // non si chiude subito come succedeva partendo senza mano.
+      // La mano la crea il server e la spinge via WebSocket: la TV riceve
+      // `ADMIN_START_BONUS` con le carte già pronte, così la scena non si chiude
+      // subito come succedeva partendo senza mano. Niente round aperto: non
+      // c'è il cartello «MODALITÀ ESTRATTA» sopra il tavolo.
       let avviato = false;
-      for (let tentativo = 0; tentativo < 4 && !avviato; tentativo += 1) {
-        const risposta = await fetch(`${BACKEND}/e2e/games/${gameId}/bonus/${bonus}/hand`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Control-Secret': CONTROL_SECRET },
-          body: JSON.stringify({
-            players: ['MANUALE-1', 'MANUALE-2'],
-            mapSlug: 'palata',
-          }),
-        }).catch(() => null);
+      for (let tentativo = 0; tentativo < 3 && !avviato; tentativo += 1) {
+        const risposta = await chiamaE2e(gameId, `bonus/${bonus}/hand`, {
+          players: ['MANUALE-1', 'MANUALE-2'],
+        });
         const corpo = risposta ? await risposta.text().catch(() => '') : '';
         expect(
           risposta?.ok,
-          `la mano di ${bonus} non è partita dal server (${risposta?.status ?? 'rete'}): ${corpo}`,
+          `la mano di ${bonus} non è partita (${risposta?.status ?? 'rete'}): ${corpo}`,
         ).toBe(true);
         // `attached`, non `visible`: alcuni bonus montano un host a 0×0 finché
-        // non hanno la mano dal server.
+        // non hanno la mano.
         avviato = await tv
           .locator(scenaBonus)
           .first()
@@ -539,29 +541,23 @@ for (const bonus of BONUS_TYPES) {
           .catch(() => false);
         if (!avviato) await tv.waitForTimeout(1_200);
       }
-      if (!avviato) {
-        const stato = await tv
-          .evaluate(() => {
-            const componente: any = (window as any).ng?.getComponent(
-              document.querySelector('app-game-component'),
-            );
-            return {
-              guardia: componente?.bonusGuardReason?.() ?? 'n/d',
-              ultima: componente?.lastBonusAction?.() ?? 'n/d',
-              ingresso: componente?.bonusEntrance?.() ?? null,
-              attivo: componente?.bonusActive?.() ?? false,
-              rullo: componente?.isSpinning?.() ?? null,
-              round: componente?.roundManager?.getCurrentRound?.() ?? null,
-            };
-          })
-          .catch(() => null);
-        expect(
-          avviato,
-          `bonus ${bonus} non avviato: guardia=${stato?.guardia} · ultima=${stato?.ultima}` +
-            ` · ingresso=${stato?.ingresso} · attivo=${stato?.attivo} · rullo=${stato?.rullo}` +
-            ` · round=${stato?.round}`,
-        ).toBe(true);
-      }
+      const stato = await tv
+        .evaluate(() => {
+          const componente: any = (window as any).ng?.getComponent(
+            document.querySelector('app-game-component'),
+          );
+          return {
+            guardia: componente?.bonusGuardReason?.() ?? 'n/d',
+            ultima: componente?.lastBonusAction?.() ?? 'n/d',
+            attivo: componente?.bonusActive?.() ?? false,
+          };
+        })
+        .catch(() => null);
+      expect(
+        avviato,
+        `bonus ${bonus} non avviato: guardia=${stato?.guardia} · ultima=${stato?.ultima}` +
+          ` · attivo=${stato?.attivo}`,
+      ).toBe(true);
 
       if (bonus === 'CACCIA') {
         for (const [indice, phone] of phones.entries()) {
@@ -570,53 +566,19 @@ for (const bonus of BONUS_TYPES) {
           await phone.goto(`/caccia/play?game=${gameId}&player=MANUALE-${indice + 1}`, {
             waitUntil: 'domcontentloaded',
           });
-          const donna = phone.getByRole('button', { name: 'DONNA' });
-          await expect(donna).toBeVisible({ timeout: 30_000 });
-          await donna.click();
-          const entra = phone.getByRole('button', { name: 'ENTRA IN LOBBY' });
-          await expect(entra).toBeVisible({ timeout: 15_000 });
-          await entra.click();
+          await phone.getByRole('button', { name: 'DONNA' }).click({ timeout: 30_000 });
+          await phone.getByRole('button', { name: 'ENTRA IN LOBBY' }).click({ timeout: 15_000 });
         }
-        // Con i tavoli in lobby la Caccia parte dal server, come farebbe la
-        // regia: prima il `begin` i pulsanti della lobby devono restare.
-        const avvio = await fetch(`${BACKEND}/e2e/games/${gameId}/caccia/begin`, {
-          method: 'POST',
-          headers: { 'X-Control-Secret': CONTROL_SECRET },
-        }).catch(() => null);
+        // Con i tavoli in lobby la Caccia parte dal server, come dalla regia.
+        const avvio = await chiamaE2e(gameId, 'caccia/begin');
         expect(avvio?.ok, `la Caccia non è partita (${avvio?.status ?? 'rete'})`).toBe(true);
-        // L'intro è un cartello d'attesa: si aspetta il gioco vero, col pad e la
-        // mappa sul telefono.
         for (const phone of phones) {
-          await phone
-            .waitForFunction(
-              () => {
-                const host = document.querySelector('app-caccia-play');
-                if (!host) return false;
-                const componente: any = (window as any).ng?.getComponent(host);
-                return componente?.fase?.() === 'PLAY';
-              },
-              null,
-              { timeout: 60_000 },
-            )
-            .catch(() => undefined);
-          // Il join può cadere mentre il socket si apre: la riga rossa
-          // «Join non inviato» non deve finire nel manuale. Si ricarica una
-          // volta, che rimanda il join a connessione pronta.
-          const avviso = phone.getByText('Join non inviato');
-          if (await avviso.isVisible().catch(() => false)) {
+          await attendiCacciaInGioco(phone);
+          // Il join può cadere mentre il socket si apre: la riga rossa «Join non
+          // inviato» non deve finire nel manuale. Un ricaricamento la toglie.
+          if (await phone.getByText('Join non inviato').isVisible().catch(() => false)) {
             await phone.reload({ waitUntil: 'domcontentloaded' });
-            await phone
-              .waitForFunction(
-                () => {
-                  const host = document.querySelector('app-caccia-play');
-                  if (!host) return false;
-                  const componente: any = (window as any).ng?.getComponent(host);
-                  return componente?.fase?.() === 'PLAY';
-                },
-                null,
-                { timeout: 60_000 },
-              )
-              .catch(() => undefined);
+            await attendiCacciaInGioco(phone);
           }
         }
         await tv.waitForTimeout(1_500);

@@ -471,6 +471,12 @@ telefoni entrano da `/caccia/play?game=…&player=…` con DONNA / ENTRA IN LOBB
 dentro.
 
 Scartato: **Karaoke**, la TV dice «TESTO NON DISPONIBILE»: servono i testi veri.
+Per chiuderlo basta la banca locale, che per copyright non sta nel repo:
+copiare `questions/lyrics-bonus-it.example.json` in `questions/bonus-scelte.json`
+(git-ignored) con le canzoni scelte, lanciare `node scripts/bonus/scarica-testi.mjs`
+(scrive `lyrics-bonus-it.json`, anch'esso ignorato) e riavviare il backend: il
+bonus arriva con le righe sincronizzate e il seme `karaokeStatus` nel test non
+serve più.
 
 Il contatore ora è lo stesso su TV e telefono: `getProgress()` parte da 1 anche
 prima del primo round (`Math.max(1, currentRound)`), quindi la TV non mostra più
