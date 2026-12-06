@@ -630,4 +630,15 @@ tag v4.0.1», «Gruppi 2–7: nessuno iniziato» e «mvnw senza bit eseguibile»
 | `npm run e2e:full` | **86 passati, 2 rossi** in 18 shard. I due rossi non sono regressioni del gioco: (1) `sette-mezzo` si aspettava **un** dorso del banco, ma la TV ne mostra **due** fino alla rivelazione — l'unit test del componente già lo fissava; aspettativa corretta in `2d83bf0d`, poi **1 passed (2,5 min)** da solo; (2) `timeline-b5-n23` 8 squadre ha fallito l'atto 4 dopo 3,2 min sotto il carico degli shard, e da solo passa in **1,9 min**. Nessuna modifica al codice di gioco. |
 | Tag `v4.0.1` e push | **eseguiti** sul commit `2d83bf0d` (tutto il lavoro delle fasi 1–5 più il fix del test), senza `--force` e senza spostare `v4.0.0`. La suite intera non è stata rilanciata dopo la correzione della sola aspettativa E2E: i due test rossi sono stati riprovati da soli e sono verdi; questo è il limite dichiarato della passata. |
 
+### Corsa `e2e:full` su `afc86d01` (6 dicembre 2026)
+
+Rilancio integrale dopo il tag, per chiudere il limite dichiarato qui sopra.
+
+| Controllo | Esito |
+| --- | --- |
+| `npm run e2e:full` | **18/18 shard verdi, 88 test passati, 0 rossi** (16 fasi tranquille + 2 shard lunghi: `shard-17` 18 test, `shard-18` 40 test), corsa di circa 65 minuti |
+| Fase `@frame` nella stessa corsa | **2 rossi su 3**: `caccia-frame` D2 `framesOver50 = 1` (un frame a 9023 ms, 50,4 ms arrotondato a 50 nella stampa) e `ingressi` N-10b Musica **16 frame oltre 50 ms, max 117 ms, recalc 398 (547 ms)**. Verdetto del runner: `[E2E] falliti: frame`, uscita **1** |
+| `npm run e2e:frame` da solo | **3 passed (1,7 min)**: D2 604 frame, max 33 ms, **0** oltre 50; N-10b max 33 ms, **0** oltre 50 (recalc 558/596 ms) |
+| Nota sul log | La riga `FULL_EXIT=0` è un artefatto: la shell ha espanso `$?` al lancio, prima che la suite partisse. Il verdetto vero è `[E2E] falliti: frame` (uscita 1). Nessun tag spostato e nessuna modifica al codice |
+
 
