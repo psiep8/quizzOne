@@ -251,6 +251,30 @@
 
     .shot img{filter:grayscale(1) contrast(1.04)}
     /* GALLERIA:STILE:FINE */
+/* SCHEDE:STILE:INIZIO */
+
+    .scheda{display:flex;flex-direction:column;gap:2.5mm}
+    .scheda-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--coal);padding-bottom:1.2mm}
+    .scheda-head h2{margin:0;font-size:23pt;line-height:.95}
+    .scheda-kind{font:700 6.4pt/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tomato);text-align:right}
+    .scheda-body{display:grid;grid-template-columns:minmax(0,1fr) 68mm;gap:4mm;align-items:start}
+    .scheda-note{margin-top:auto;margin-bottom:2mm;padding-top:1.5mm;border-top:1px solid var(--coal)}
+    .scheda-note span{font:700 6pt/1.2 var(--mono);letter-spacing:.1em;color:var(--tomato);text-transform:uppercase}
+    .scheda-note i{display:block;height:7mm;border-bottom:1px dotted var(--coal)}
+    .scheda-text{display:flex;flex-direction:column;gap:2mm;min-height:0}
+    .scheda-summary{margin:0;font-size:9.6pt;line-height:1.32}
+    .scheda-text h3{margin:1mm 0 0;font:700 7pt/1.2 var(--mono);letter-spacing:.1em;color:var(--tomato);text-transform:uppercase}
+    .scheda-how{margin:0;padding-left:4.5mm;font-size:8.7pt;line-height:1.3}
+    .scheda-how li{margin-bottom:.8mm}
+    .scheda-score{margin-top:auto;padding:2mm 2.4mm;background:var(--paper-hi);border:2px solid var(--coal);box-shadow:3px 3px 0 var(--coal);font:700 8.2pt/1.3 var(--mono)}
+    .scheda-score b{display:block;margin-bottom:.6mm;font-size:6.6pt;letter-spacing:.1em;color:var(--tomato)}
+    .scheda-shots{display:flex;flex-direction:column;gap:2mm}
+    .scheda-shots figure{margin:0}
+    .scheda-shots img{display:block;width:100%;border:2px solid var(--coal)}
+    .scheda-shots figcaption{padding:.7mm 1mm;border:2px solid var(--coal);border-top:0;background:var(--paper-hi);font:700 5.8pt/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+
+    .scheda-shots img{filter:grayscale(1) contrast(1.04)}
+    /* SCHEDE:STILE:FINE */
 </style>
 </head>
 <body>
@@ -815,6 +839,407 @@
 
   <div class="footer"><span>quizzOne · Manuale della serata</span><span>Bonus e punteggi · 08/08</span></div>
 </section>
+<!-- SCHEDE:INIZIO -->
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S01</b> / APERTURA</span><span class="folio">scheda 01 / 19</span></div>
+  <div class="scheda-head">
+    <h2>LA SERATA</h2>
+    <span class="scheda-kind">APERTURA</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Quaranta round in cinque atti, cinque bonus e una classifica che si muove fino all'ultimo gioco. La TV conduce, il telefono risponde, la regia dà il via.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Accendi la TV su /tv: la lobby mostra PARTITA #N, il QR GIOCATORI e il codice della regia.</li><li>Ogni squadra entra dal QR: nome, colore, prova del telefono, PRONTO.</li><li>Il presentatore apre la serata dalla regia; tra un gioco e l'altro la TV spiega cosa arriva.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Punti solo dalle regole dei giochi e dei bonus. Nessuna posta in denaro, nessun punto a caso.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/demo/intro-1-guarda.png" alt="LA SERATA in TV"><figcaption>TV · apertura</figcaption></figure>
+      <figure><img src="screens/setup-telefono/1-nome.png" alt="LA SERATA sul telefono"><figcaption>telefono · ingresso</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S02</b> / GIOCO</span><span class="folio">scheda 02 / 19</span></div>
+  <div class="scheda-head">
+    <h2>QUIZ</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Quattro manche da 15 secondi, quattro opzioni. La difficoltà decide la quota dei 1.000 punti del round: i più difficili valgono di più.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Leggi la domanda in TV e tocca A, B, C o D sul telefono.</li><li>Un solo invio per manche; il telefono si blocca dopo la scelta.</li><li>La risposta esatta vale in proporzione al tempo rimasto.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Giusto +quota × secondi/15 · Sbagliato −quota × secondi/15 · Nessuna 0 · Round da −1.000 a +1.000.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/quiz-tv.png" alt="QUIZ in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/quiz-telefono.png" alt="QUIZ sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S03</b> / GIOCO</span><span class="folio">scheda 03 / 19</span></div>
+  <div class="scheda-head">
+    <h2>INDOVINA LA CANZONE</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Quattro round da cinque brani sullo stesso tema. Ogni brano ha due ascolti: il primo corto e prezioso, il secondo lungo e più povero.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Primo ascolto: 4 secondi, poi 5 per prenotare il tavolo.</li><li>Secondo ascolto: 12 secondi, poi altri 5 per rispondere.</li><li>Titolo o artista si dicono a voce; la regia conferma.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Primo ascolto +200 / 0 · Secondo +100 / −50 · Cinque manche, massimo +1.000 per round.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/musica-tv.png" alt="INDOVINA LA CANZONE in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/musica-telefono.png" alt="INDOVINA LA CANZONE sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S04</b> / GIOCO</span><span class="folio">scheda 04 / 19</span></div>
+  <div class="scheda-head">
+    <h2>INDOVINA CHI</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Quattro manche da 45 secondi, una per ambito. La foto parte sfocata e si schiarisce: prima riconosci, più vale la risposta.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Tocca PRENOTATI appena riconosci il personaggio.</li><li>Un indizio ogni 15 secondi: vita, film, carriera, curiosità.</li><li>Dì il nome al presentatore; la conferma arriva dalla regia.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Ogni manche ±500 × secondi/45 · Totale round ±2.000 · Nessuna risposta 0.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/indovina-chi-tv.png" alt="INDOVINA CHI in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/indovina-chi-telefono.png" alt="INDOVINA CHI sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S05</b> / GIOCO</span><span class="folio">scheda 05 / 19</span></div>
+  <div class="scheda-head">
+    <h2>RUOTA DELLA FORTUNA</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Due proverbi per round, uno per manche. Le lettere si aprono una ogni 8 secondi, dalle più rare: chi rischia prima ha meno indizi e più punti.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Leggi la frase in TV e prenota il tavolo quando la riconosci.</li><li>La prima lettera arriva dopo 1 secondo, poi una ogni 8.</li><li>Dì la frase completa: l'host giudica.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Ogni manche ±500 × secondi/35 · Due manche · Totale round ±1.000.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/ruota-della-fortuna-tv.png" alt="RUOTA DELLA FORTUNA in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/ruota-della-fortuna-telefono.png" alt="RUOTA DELLA FORTUNA sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S06</b> / GIOCO</span><span class="folio">scheda 06 / 19</span></div>
+  <div class="scheda-head">
+    <h2>TIMELINE</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Quattro carte all'atto 2, sei al 4, otto al 5, da mettere in ordine cronologico. Conta la posizione esatta di ogni evento, non l'errore vicino.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Trascina le carte nella sequenza che credi giusta.</li><li>Hai 45 secondi; il telefono manda l'ordine alla TV.</li><li>Ogni evento al posto giusto vale 1, gli altri 0.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>4 eventi: +200/+100/0/−100/−200 · 6: +300 fino a −200 · 8: +400 fino a −200.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/timeline-tv.png" alt="TIMELINE in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/timeline-telefono.png" alt="TIMELINE sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S07</b> / GIOCO</span><span class="folio">scheda 07 / 19</span></div>
+  <div class="scheda-head">
+    <h2>TIME BUZZER</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Tre manche per round, un bersaglio nascosto tra 5 e 20 secondi. Il telefono non mostra il cronometro: conta la sensazione del tempo.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Premi START quando la TV dà il via.</li><li>Ferma con STOP al momento che credi giusto.</li><li>Tutte le squadre giocano ogni manche, nessuna eliminazione.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>1° +300, ultimo −200, gli altri a scalare · centro entro 50 ms +600 invece di 300.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/time-buzzer-tv.png" alt="TIME BUZZER in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/time-buzzer-telefono.png" alt="TIME BUZZER sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S08</b> / GIOCO</span><span class="folio">scheda 08 / 19</span></div>
+  <div class="scheda-head">
+    <h2>BOMBA</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Un tabellone di affermazioni quasi tutte vere e alcune bombe. Una squadra alla volta sceglie una casella: chi trova la bomba esce e paga.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Prima del turno ci sono 30 secondi per leggere l'argomento.</li><li>Al tuo turno hai 20 secondi per scegliere una casella.</li><li>Casella vera: resti in vita. Bomba: esci dal round.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Solo malus: −round10(500 × bombe rimaste / bombe iniziali) · con 4 bombe −500, −380, −250, −130.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/bomba-tv.png" alt="BOMBA in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/bomba-telefono.png" alt="BOMBA sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S09</b> / GIOCO</span><span class="folio">scheda 09 / 19</span></div>
+  <div class="scheda-head">
+    <h2>TENNIS BATTLE</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Con n tavoli si giocano n/2 sfide, fino a quattro campi in parallelo. Il disco passa a chi deve rispondere: sbagliare o tardare è un punto all'avversario.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Guarda solo la tua sfida sul telefono: la TV mostra gli altri campi.</li><li>Rispondi prima che scada il tempo del colpo.</li><li>15, 30, 40; sul 40-40 il punto dopo è il killer point.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Vincitore +500 · Perdente 0 · Ogni punto è un gol per chi lo vince.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/tennis-battle-tv.png" alt="TENNIS BATTLE in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/tennis-battle-telefono.png" alt="TENNIS BATTLE sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S10</b> / GIOCO</span><span class="folio">scheda 10 / 19</span></div>
+  <div class="scheda-head">
+    <h2>ULTIMA SPIAGGIA</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Cinque apparizioni in serata, cinque livelli da 100 a 500. Ogni livello si consuma una volta sola: alla fine resta una sola scelta.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Scegli il livello entro 12 secondi: 100, 200, 300, 400 o 500.</li><li>Rispondi alla domanda della categoria estratta entro 20 secondi.</li><li>Chi non sceglie gioca il livello più basso che gli resta.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Giusta +livello · Sbagliata o scaduta −livello intero · Massimo in serata +1.500.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/ultima-spiaggia-tv.png" alt="ULTIMA SPIAGGIA in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/ultima-spiaggia-telefono.png" alt="ULTIMA SPIAGGIA sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S11</b> / GIOCO</span><span class="folio">scheda 11 / 19</span></div>
+  <div class="scheda-head">
+    <h2>AZZARDO</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Otto manche, due giri da quattro categorie. Dodici fiches da 50 su quattro risposte vicine: centra quella esatta e moltiplica per la quota.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Distribuisci tutte e dodici le fiches entro 30 secondi.</li><li>La puntata parte a ogni tocco; le fiches lasciate sul banco si perdono.</li><li>Al reveal la TV mostra il valore esatto e paga.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Giuste 50 × quota × copertura (×2/×3/×4; 1/0,9/0,7/0,67) · Sbagliate −100%/80%/60%/40% · Tetti ±500 a manche, ±4.000 nel round.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/azzardo-tv.png" alt="AZZARDO in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/azzardo-telefono.png" alt="AZZARDO sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S12</b> / GIOCO</span><span class="folio">scheda 12 / 19</span></div>
+  <div class="scheda-head">
+    <h2>ARENA BATTLE ROYALE</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Ogni telefono riceve una domanda diversa, il server la assegna e la valida. Dopo 20 secondi il cerchio si stringe: chi resta fuori è eliminato.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Rispondi Vero o Falso il più in fretta possibile.</li><li>Ogni 1,5 secondi arriva la domanda successiva.</li><li>Resta dentro il cerchio fino alla fine del round.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Risposta +10 / −10 · Podio +1.000 / +500 · Metà bassa e fuori −300.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/arena-tv.png" alt="ARENA BATTLE ROYALE in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/arena-telefono.png" alt="ARENA BATTLE ROYALE sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S13</b> / GIOCO</span><span class="folio">scheda 13 / 19</span></div>
+  <div class="scheda-head">
+    <h2>SPEED RUSH</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Novanta secondi di microprove: tap, intruso, ordine, somma, colori, memoria. Una prova giusta avanza, una sbagliata arretra di sei.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Tocca la risposta giusta il più velocemente possibile.</li><li>La catena moltiplica solo la velocità della corsia, non il punteggio.</li><li>Arriva prima degli altri alla fine della pista.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>1° +800 · Ultimo −400 · Posto di mezzo 0 se N è dispari · Gli altri a scalare.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/speed-rush-tv.png" alt="SPEED RUSH in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/speed-rush-telefono.png" alt="SPEED RUSH sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S14</b> / GIOCO</span><span class="folio">scheda 14 / 19</span></div>
+  <div class="scheda-head">
+    <h2>BIGLIE</h2>
+    <span class="scheda-kind">GIOCO</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Quattro round, due gare ciascuno, otto piste con fisiche diverse. Ogni tavolo sceglie una biglia e la tiene per le due gare.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Scegli la biglia quando la TV apre le scelte: vale per tutto il round.</li><li>Segui le due gare in TV; il telefono non guida.</li><li>I punti entrano in classifica a ogni arrivo.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Ogni gara +500 al primo, −400 all'ultimo, 0 a metà se N è dispari · Due gare per round.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/biglie-tv.png" alt="BIGLIE in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/biglie-telefono.png" alt="BIGLIE sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S15</b> / BONUS · ATTO 1</span><span class="folio">scheda 15 / 19</span></div>
+  <div class="scheda-head">
+    <h2>KARAOKE</h2>
+    <span class="scheda-kind">BONUS · ATTO 1</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Cinque canzoni, la musica si ferma senza preavviso e il primo tavolo che prenota prende il microfono. La TV mostra solo la riga in corso e quella appena passata.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Prenota appena la musica si ferma.</li><li>Canta le frasi successive guardando la TV.</li><li>La regia dice CORRETTO o SBAGLIATO.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Punti per posizione di manche +100/+150/+200/+250/+300 · SBAGLIATO non toglie punti.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/karaoke-tv.png" alt="KARAOKE in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/karaoke-telefono.png" alt="KARAOKE sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S16</b> / BONUS · ATTO 2</span><span class="folio">scheda 16 / 19</span></div>
+  <div class="scheda-head">
+    <h2>SETTE E MEZZO</h2>
+    <span class="scheda-kind">BONUS · ATTO 2</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Un turno per tavolo, dal fondo della classifica: 15 secondi, CARTA o STAI. Traguardo 7½, Asso 1, figure ½, il Re di denari è la matta.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Guarda la prima carta scoperta e chiedi carta o stai.</li><li>Chi supera 7½ sballa e perde la mano.</li><li>Il banco gioca dopo e vince i pareggi.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Chi batte il banco +500, +1.000 col naturale, più il premio del bar · Il banco vince i pareggi.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/sette-e-mezzo-tv.png" alt="SETTE E MEZZO in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/sette-e-mezzo-telefono.png" alt="SETTE E MEZZO sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S17</b> / BONUS · ATTO 3</span><span class="folio">scheda 17 / 19</span></div>
+  <div class="scheda-head">
+    <h2>CACCIA AL TESORO</h2>
+    <span class="scheda-kind">BONUS · ATTO 3</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Mappa in TV, joystick sul telefono. Ogni partecipante ha due premi sulla mappa: passaci sopra col personaggio per raccoglierli.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Muovi il personaggio con il joystick del telefono.</li><li>Raccogli i due premi che ti spettano.</li><li>I premi non raccolti si perdono; la classifica si chiude alla fine.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Tesoro +100, +200, +500 per premio, cumulabili · Massimo 2 × partecipanti.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/caccia-tv.png" alt="CACCIA AL TESORO in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/caccia-telefono.png" alt="CACCIA AL TESORO sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S18</b> / BONUS · ATTO 4</span><span class="folio">scheda 18 / 19</span></div>
+  <div class="scheda-head">
+    <h2>CAVALLO DI BATTAGLIA</h2>
+    <span class="scheda-kind">BONUS · ATTO 4</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">La categoria la vota il telefono. Otto domande difficili, vince chi ha più risposte giuste; a pari merito chi finisce prima.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Vota la categoria che preferisci.</li><li>Rispondi alle otto domande del tuo turno.</li><li>Il vincitore prende il premio del bar, non punti.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Vincitore: premio del bar · Nessun punto in classifica.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/cavallo-tv.png" alt="CAVALLO DI BATTAGLIA in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/cavallo-telefono.png" alt="CAVALLO DI BATTAGLIA sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+
+<section class="page scheda">
+  <div class="topline"><span><b class="tag">S19</b> / BONUS · ATTO 5</span><span class="folio">scheda 19 / 19</span></div>
+  <div class="scheda-head">
+    <h2>CASINO 7 MANCHE</h2>
+    <span class="scheda-kind">BONUS · ATTO 5</span>
+  </div>
+  <div class="scheda-body">
+    <div class="scheda-text">
+      <p class="scheda-summary">Sette manche sulla roulette europea: colore, dozzina, parità, alto/basso e tre manche di numero secco. Il numero si sceglie una volta sola.</p>
+      <h3>Come si gioca</h3>
+      <ol class="scheda-how"><li>Scegli colore, dozzina, parità o alto/basso nelle prime manche.</li><li>Scegli il numero secco: vale per le tre girate finali.</li><li>I punti entrano in classifica una volta sola, alla chiusura.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Colore +100 · Dozzina +200 · Parità +100 · Alto/basso +100 · Numero secco +1.000 · Massimo +1.500.</div>
+    </div>
+    <div class="scheda-shots">
+      <figure><img src="screens/manuale/casino-tv.png" alt="CASINO 7 MANCHE in TV"><figcaption>TV</figcaption></figure>
+      <figure><img src="screens/manuale/casino-telefono.png" alt="CASINO 7 MANCHE sul telefono"><figcaption>telefono</figcaption></figure>
+    </div>
+  </div>
+  <div class="scheda-note"><span>Note della serata</span><i></i><i></i><i></i></div>
+</section>
+<!-- SCHEDE:FINE -->
 <!-- GALLERIA:INIZIO -->
 <section class="page tight">
   <div class="topline"><span class="tag">quizzOne / schede</span><span class="folio">09</span></div>

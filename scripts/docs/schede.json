@@ -1,0 +1,250 @@
+[
+  {
+    "slug": "serata",
+    "name": "LA SERATA",
+    "kind": "APERTURA",
+    "summary": "Quaranta round in cinque atti, cinque bonus e una classifica che si muove fino all'ultimo gioco. La TV conduce, il telefono risponde, la regia dà il via.",
+    "how": [
+      "Accendi la TV su /tv: la lobby mostra PARTITA #N, il QR GIOCATORI e il codice della regia.",
+      "Ogni squadra entra dal QR: nome, colore, prova del telefono, PRONTO.",
+      "Il presentatore apre la serata dalla regia; tra un gioco e l'altro la TV spiega cosa arriva."
+    ],
+    "score": "Punti solo dalle regole dei giochi e dei bonus. Nessuna posta in denaro, nessun punto a caso.",
+    "photos": ["demo/intro-1-guarda.png", "setup-telefono/1-nome.png"],
+    "captions": ["TV · apertura", "telefono · ingresso"]
+  },
+  {
+    "slug": "quiz",
+    "name": "QUIZ",
+    "kind": "GIOCO",
+    "summary": "Quattro manche da 15 secondi, quattro opzioni. La difficoltà decide la quota dei 1.000 punti del round: i più difficili valgono di più.",
+    "how": [
+      "Leggi la domanda in TV e tocca A, B, C o D sul telefono.",
+      "Un solo invio per manche; il telefono si blocca dopo la scelta.",
+      "La risposta esatta vale in proporzione al tempo rimasto."
+    ],
+    "score": "Giusto +quota × secondi/15 · Sbagliato −quota × secondi/15 · Nessuna 0 · Round da −1.000 a +1.000.",
+    "photos": ["manuale/quiz-tv.png", "manuale/quiz-telefono.png"]
+  },
+  {
+    "slug": "musica",
+    "name": "INDOVINA LA CANZONE",
+    "kind": "GIOCO",
+    "summary": "Quattro round da cinque brani sullo stesso tema. Ogni brano ha due ascolti: il primo corto e prezioso, il secondo lungo e più povero.",
+    "how": [
+      "Primo ascolto: 4 secondi, poi 5 per prenotare il tavolo.",
+      "Secondo ascolto: 12 secondi, poi altri 5 per rispondere.",
+      "Titolo o artista si dicono a voce; la regia conferma."
+    ],
+    "score": "Primo ascolto +200 / 0 · Secondo +100 / −50 · Cinque manche, massimo +1.000 per round.",
+    "photos": ["manuale/musica-tv.png", "manuale/musica-telefono.png"]
+  },
+  {
+    "slug": "indovina-chi",
+    "name": "INDOVINA CHI",
+    "kind": "GIOCO",
+    "summary": "Quattro manche da 45 secondi, una per ambito. La foto parte sfocata e si schiarisce: prima riconosci, più vale la risposta.",
+    "how": [
+      "Tocca PRENOTATI appena riconosci il personaggio.",
+      "Un indizio ogni 15 secondi: vita, film, carriera, curiosità.",
+      "Dì il nome al presentatore; la conferma arriva dalla regia."
+    ],
+    "score": "Ogni manche ±500 × secondi/45 · Totale round ±2.000 · Nessuna risposta 0.",
+    "photos": ["manuale/indovina-chi-tv.png", "manuale/indovina-chi-telefono.png"]
+  },
+  {
+    "slug": "ruota-della-fortuna",
+    "name": "RUOTA DELLA FORTUNA",
+    "kind": "GIOCO",
+    "summary": "Due proverbi per round, uno per manche. Le lettere si aprono una ogni 8 secondi, dalle più rare: chi rischia prima ha meno indizi e più punti.",
+    "how": [
+      "Leggi la frase in TV e prenota il tavolo quando la riconosci.",
+      "La prima lettera arriva dopo 1 secondo, poi una ogni 8.",
+      "Dì la frase completa: l'host giudica."
+    ],
+    "score": "Ogni manche ±500 × secondi/35 · Due manche · Totale round ±1.000.",
+    "photos": ["manuale/ruota-della-fortuna-tv.png", "manuale/ruota-della-fortuna-telefono.png"]
+  },
+  {
+    "slug": "timeline",
+    "name": "TIMELINE",
+    "kind": "GIOCO",
+    "summary": "Quattro carte all'atto 2, sei al 4, otto al 5, da mettere in ordine cronologico. Conta la posizione esatta di ogni evento, non l'errore vicino.",
+    "how": [
+      "Trascina le carte nella sequenza che credi giusta.",
+      "Hai 45 secondi; il telefono manda l'ordine alla TV.",
+      "Ogni evento al posto giusto vale 1, gli altri 0."
+    ],
+    "score": "4 eventi: +200/+100/0/−100/−200 · 6: +300 fino a −200 · 8: +400 fino a −200.",
+    "photos": ["manuale/timeline-tv.png", "manuale/timeline-telefono.png"]
+  },
+  {
+    "slug": "time-buzzer",
+    "name": "TIME BUZZER",
+    "kind": "GIOCO",
+    "summary": "Tre manche per round, un bersaglio nascosto tra 5 e 20 secondi. Il telefono non mostra il cronometro: conta la sensazione del tempo.",
+    "how": [
+      "Premi START quando la TV dà il via.",
+      "Ferma con STOP al momento che credi giusto.",
+      "Tutte le squadre giocano ogni manche, nessuna eliminazione."
+    ],
+    "score": "1° +300, ultimo −200, gli altri a scalare · centro entro 50 ms +600 invece di 300.",
+    "photos": ["manuale/time-buzzer-tv.png", "manuale/time-buzzer-telefono.png"]
+  },
+  {
+    "slug": "bomba",
+    "name": "BOMBA",
+    "kind": "GIOCO",
+    "summary": "Un tabellone di affermazioni quasi tutte vere e alcune bombe. Una squadra alla volta sceglie una casella: chi trova la bomba esce e paga.",
+    "how": [
+      "Prima del turno ci sono 30 secondi per leggere l'argomento.",
+      "Al tuo turno hai 20 secondi per scegliere una casella.",
+      "Casella vera: resti in vita. Bomba: esci dal round."
+    ],
+    "score": "Solo malus: −round10(500 × bombe rimaste / bombe iniziali) · con 4 bombe −500, −380, −250, −130.",
+    "photos": ["manuale/bomba-tv.png", "manuale/bomba-telefono.png"]
+  },
+  {
+    "slug": "tennis-battle",
+    "name": "TENNIS BATTLE",
+    "kind": "GIOCO",
+    "summary": "Con n tavoli si giocano n/2 sfide, fino a quattro campi in parallelo. Il disco passa a chi deve rispondere: sbagliare o tardare è un punto all'avversario.",
+    "how": [
+      "Guarda solo la tua sfida sul telefono: la TV mostra gli altri campi.",
+      "Rispondi prima che scada il tempo del colpo.",
+      "15, 30, 40; sul 40-40 il punto dopo è il killer point."
+    ],
+    "score": "Vincitore +500 · Perdente 0 · Ogni punto è un gol per chi lo vince.",
+    "photos": ["manuale/tennis-battle-tv.png", "manuale/tennis-battle-telefono.png"]
+  },
+  {
+    "slug": "ultima-spiaggia",
+    "name": "ULTIMA SPIAGGIA",
+    "kind": "GIOCO",
+    "summary": "Cinque apparizioni in serata, cinque livelli da 100 a 500. Ogni livello si consuma una volta sola: alla fine resta una sola scelta.",
+    "how": [
+      "Scegli il livello entro 12 secondi: 100, 200, 300, 400 o 500.",
+      "Rispondi alla domanda della categoria estratta entro 20 secondi.",
+      "Chi non sceglie gioca il livello più basso che gli resta."
+    ],
+    "score": "Giusta +livello · Sbagliata o scaduta −livello intero · Massimo in serata +1.500.",
+    "photos": ["manuale/ultima-spiaggia-tv.png", "manuale/ultima-spiaggia-telefono.png"]
+  },
+  {
+    "slug": "azzardo",
+    "name": "AZZARDO",
+    "kind": "GIOCO",
+    "summary": "Otto manche, due giri da quattro categorie. Dodici fiches da 50 su quattro risposte vicine: centra quella esatta e moltiplica per la quota.",
+    "how": [
+      "Distribuisci tutte e dodici le fiches entro 30 secondi.",
+      "La puntata parte a ogni tocco; le fiches lasciate sul banco si perdono.",
+      "Al reveal la TV mostra il valore esatto e paga."
+    ],
+    "score": "Giuste 50 × quota × copertura (×2/×3/×4; 1/0,9/0,7/0,67) · Sbagliate −100%/80%/60%/40% · Tetti ±500 a manche, ±4.000 nel round.",
+    "photos": ["manuale/azzardo-tv.png", "manuale/azzardo-telefono.png"]
+  },
+  {
+    "slug": "arena",
+    "name": "ARENA BATTLE ROYALE",
+    "kind": "GIOCO",
+    "summary": "Ogni telefono riceve una domanda diversa, il server la assegna e la valida. Dopo 20 secondi il cerchio si stringe: chi resta fuori è eliminato.",
+    "how": [
+      "Rispondi Vero o Falso il più in fretta possibile.",
+      "Ogni 1,5 secondi arriva la domanda successiva.",
+      "Resta dentro il cerchio fino alla fine del round."
+    ],
+    "score": "Risposta +10 / −10 · Podio +1.000 / +500 · Metà bassa e fuori −300.",
+    "photos": ["manuale/arena-tv.png", "manuale/arena-telefono.png"]
+  },
+  {
+    "slug": "speed-rush",
+    "name": "SPEED RUSH",
+    "kind": "GIOCO",
+    "summary": "Novanta secondi di microprove: tap, intruso, ordine, somma, colori, memoria. Una prova giusta avanza, una sbagliata arretra di sei.",
+    "how": [
+      "Tocca la risposta giusta il più velocemente possibile.",
+      "La catena moltiplica solo la velocità della corsia, non il punteggio.",
+      "Arriva prima degli altri alla fine della pista."
+    ],
+    "score": "1° +800 · Ultimo −400 · Posto di mezzo 0 se N è dispari · Gli altri a scalare.",
+    "photos": ["manuale/speed-rush-tv.png", "manuale/speed-rush-telefono.png"]
+  },
+  {
+    "slug": "biglie",
+    "name": "BIGLIE",
+    "kind": "GIOCO",
+    "summary": "Quattro round, due gare ciascuno, otto piste con fisiche diverse. Ogni tavolo sceglie una biglia e la tiene per le due gare.",
+    "how": [
+      "Scegli la biglia quando la TV apre le scelte: vale per tutto il round.",
+      "Segui le due gare in TV; il telefono non guida.",
+      "I punti entrano in classifica a ogni arrivo."
+    ],
+    "score": "Ogni gara +500 al primo, −400 all'ultimo, 0 a metà se N è dispari · Due gare per round.",
+    "photos": ["manuale/biglie-tv.png", "manuale/biglie-telefono.png"]
+  },
+  {
+    "slug": "karaoke",
+    "name": "KARAOKE",
+    "kind": "BONUS · ATTO 1",
+    "summary": "Cinque canzoni, la musica si ferma senza preavviso e il primo tavolo che prenota prende il microfono. La TV mostra solo la riga in corso e quella appena passata.",
+    "how": [
+      "Prenota appena la musica si ferma.",
+      "Canta le frasi successive guardando la TV.",
+      "La regia dice CORRETTO o SBAGLIATO."
+    ],
+    "score": "Punti per posizione di manche +100/+150/+200/+250/+300 · SBAGLIATO non toglie punti.",
+    "photos": ["manuale/karaoke-tv.png", "manuale/karaoke-telefono.png"]
+  },
+  {
+    "slug": "sette-e-mezzo",
+    "name": "SETTE E MEZZO",
+    "kind": "BONUS · ATTO 2",
+    "summary": "Un turno per tavolo, dal fondo della classifica: 15 secondi, CARTA o STAI. Traguardo 7½, Asso 1, figure ½, il Re di denari è la matta.",
+    "how": [
+      "Guarda la prima carta scoperta e chiedi carta o stai.",
+      "Chi supera 7½ sballa e perde la mano.",
+      "Il banco gioca dopo e vince i pareggi."
+    ],
+    "score": "Chi batte il banco +500, +1.000 col naturale, più il premio del bar · Il banco vince i pareggi.",
+    "photos": ["manuale/sette-e-mezzo-tv.png", "manuale/sette-e-mezzo-telefono.png"]
+  },
+  {
+    "slug": "caccia",
+    "name": "CACCIA AL TESORO",
+    "kind": "BONUS · ATTO 3",
+    "summary": "Mappa in TV, joystick sul telefono. Ogni partecipante ha due premi sulla mappa: passaci sopra col personaggio per raccoglierli.",
+    "how": [
+      "Muovi il personaggio con il joystick del telefono.",
+      "Raccogli i due premi che ti spettano.",
+      "I premi non raccolti si perdono; la classifica si chiude alla fine."
+    ],
+    "score": "Tesoro +100, +200, +500 per premio, cumulabili · Massimo 2 × partecipanti.",
+    "photos": ["manuale/caccia-tv.png", "manuale/caccia-telefono.png"]
+  },
+  {
+    "slug": "cavallo",
+    "name": "CAVALLO DI BATTAGLIA",
+    "kind": "BONUS · ATTO 4",
+    "summary": "La categoria la vota il telefono. Otto domande difficili, vince chi ha più risposte giuste; a pari merito chi finisce prima.",
+    "how": [
+      "Vota la categoria che preferisci.",
+      "Rispondi alle otto domande del tuo turno.",
+      "Il vincitore prende il premio del bar, non punti."
+    ],
+    "score": "Vincitore: premio del bar · Nessun punto in classifica.",
+    "photos": ["manuale/cavallo-tv.png", "manuale/cavallo-telefono.png"]
+  },
+  {
+    "slug": "casino",
+    "name": "CASINO 7 MANCHE",
+    "kind": "BONUS · ATTO 5",
+    "summary": "Sette manche sulla roulette europea: colore, dozzina, parità, alto/basso e tre manche di numero secco. Il numero si sceglie una volta sola.",
+    "how": [
+      "Scegli colore, dozzina, parità o alto/basso nelle prime manche.",
+      "Scegli il numero secco: vale per le tre girate finali.",
+      "I punti entrano in classifica una volta sola, alla chiusura."
+    ],
+    "score": "Colore +100 · Dozzina +200 · Parità +100 · Alto/basso +100 · Numero secco +1.000 · Massimo +1.500.",
+    "photos": ["manuale/casino-tv.png", "manuale/casino-telefono.png"]
+  }
+]

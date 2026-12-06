@@ -159,11 +159,10 @@ export function scanManuals(root = ROOT) {
   }));
 
   for (const { path, html } of documents) {
-    // Otto pagine di regole più le quattro tavole fotografiche: la TV e i
-    // telefoni in tre tavole da sei, altrimenti a sette colonne il testo
-    // dentro le schermate era illeggibile.
-    if (pageCount(html) !== 12) {
-      issue(problems, path, 'pagine', `attese 12 pagine, trovate ${pageCount(html)}`);
+    // Otto pagine di regole, diciannove schede (una per gioco e bonus, con le
+    // due foto accanto) e quattro tavole fotografiche: 31 in tutto.
+    if (pageCount(html) !== 31) {
+      issue(problems, path, 'pagine', `attese 31 pagine, trovate ${pageCount(html)}`);
     }
 
     // La galleria si riscrive a ogni `docs:galleria`: un solo blocco di stile.
