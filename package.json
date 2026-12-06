@@ -29,6 +29,7 @@
     "test:kit": "node --test scripts/kit/crea-manifest.test.mjs scripts/kit/zip.test.mjs scripts/kit/pacchetto.test.mjs",
     "test:sito": "node --test apps/sito/test/*.test.mjs",
     "test:launcher": "node --test apps/launcher/test/*.test.mjs",
+    "test:guscio": "node --test apps/launcher/test-guscio/*.test.mjs",
     "launcher": "electron apps/launcher",
     "kit:manifest": "node scripts/kit/crea-manifest.mjs",
     "kit:pacchetto": "node scripts/kit/pacchetto.mjs",

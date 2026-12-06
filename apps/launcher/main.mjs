@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { promises as fs } from 'node:fs';
 import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { leggiCodaLog, raccogliDiagnostica, salvaDiagnostica } from './src/diagnostica.mjs';
 import { apriTunnel } from './src/api.mjs';
@@ -30,6 +30,15 @@ import { tokenValido } from './src/sessione.mjs';
 
 const QUI = dirname(fileURLToPath(import.meta.url));
 const VERSIONE = '4.0.0';
+const HEADLESS = process.env.QUIZZONE_HEADLESS === '1';
+
+if (HEADLESS) {
+  // Il test gira senza display e senza sandbox di Chromium: la GPU separata
+  // non parte su questa macchina e farebbe terminare Electron.
+  app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch('disable-gpu');
+  app.commandLine.appendSwitch('no-sandbox');
+}
 
 let config = configurazionePredefinita();
 let percorsiApp = percorsi(cartellaDati());
@@ -562,6 +571,7 @@ function creaFinestra() {
     height: 840,
     minWidth: 900,
     minHeight: 680,
+    show: !HEADLESS,
     backgroundColor: '#f1e4c9',
     title: 'quizzOne — Launcher',
     webPreferences: {
@@ -578,7 +588,9 @@ function creaFinestra() {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
-  mainWindow.loadFile(join(QUI, 'renderer', 'index.html')).catch((errore) => {
+  // `loadFile` costruisce un file URL con i backslash: su un percorso UNC
+  // Windows lo rifiuta. `pathToFileURL` produce l'URL corretto anche lì.
+  mainWindow.loadURL(pathToFileURL(join(QUI, 'renderer', 'index.html')).href).catch((errore) => {
     console.error(`[launcher] pannello non caricato: ${pulisciErrore(errore)}`);
   });
 }

@@ -12,17 +12,22 @@
   comunque, ma questa è una differenza dichiarata).
 - `npm run` passa da `cmd.exe` e sul percorso UNC non è affidabile: i comandi
   sotto usano `node` direttamente.
-- Nessun display/Electron, nessun telefono, nessun account Cloudflare, nessuna
-  chiave Resend/Turnstile in questa sessione.
+- Electron 38.8.6 (Windows ARM64) installato in `apps/launcher`; il guscio è
+  stato provato **headless**. Nessun display interattivo, nessun telefono,
+  nessun account Cloudflare, nessuna chiave Resend/Turnstile in questa
+  sessione.
 
 ## 2. Esiti
 
 | Gruppo | Prova | Comando | Esito |
 |---|---|---|---|
 | K-0 | manifest, zip deterministico, pacchetto con jlink iniettato | `node --test scripts/kit/*.test.mjs` | **20 pass, 1 skip, 0 fail** |
+| K-0 | build reale con JDK 25 e verifica del kit | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 205.266.601 byte, 773 file** |
 | K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **20 pass, 0 fail** |
 | K-1 | pagine a 390×844 e 1280×800 | `node node_modules/playwright/cli.js test --config apps/sito/playwright.config.ts` | **6 pass, 0 fail** |
+| K-1 | Functions sotto Wrangler/Miniflare | `wrangler pages dev` in WSL, KV/R2 seminati | **health, CSP, 403, validazioni, download, Range e limite 3: pass** |
 | K-2 | core Launcher e pannello | `node --test apps/launcher/test/*.test.mjs` | **52 pass, 0 fail** |
+| K-2 | guscio Electron headless | `node --test apps/launcher/test-guscio/*.test.mjs` | **1 pass, 0 fail** |
 | K-3 | tunnel nominato e origini ristrette | inclusi nei test Launcher (`relay`, `origini`, `api`) | **pass** |
 | K-4/K-5 | firma/notarizzazione | solo documentazione | **non eseguita** |
 
@@ -39,9 +44,13 @@ Coprono:
 - staging, runtime `jlink` iniettato, `cloudflared`, manifest e zip;
 - `--check` che rileva un file aggiunto/rimosso/cambiato.
 
-**Non eseguita** la build reale con JDK 25: jar e frontend compilati non sono
-stati prodotti in questa sessione; `jlink` non è nel PATH. Il codice del
-comando è testato con dipendenze iniettate, non con i binari veri.
+**Eseguita** il 6 dicembre 2026 con il JDK 25.0.5.1+2 in `.tools`: backend
+Maven ricostruito (`BUILD SUCCESS`), frontend già presente in
+`apps/frontend/dist`, `jlink` estratto dal JDK. Il pacchetto reale
+`dist/kit/quizzone-kit-core-4.0.0.zip` dichiara **205.266.601 byte**, 773 file
+e 775 voci zip; il manifest è 153 KB, `crea-manifest --check` conferma ogni
+hash e `unzip -t` non trova errori. L'avvio del jar dal runtime del kit non è
+stato eseguito: la verifica riguarda manifest, zip e contenuto.
 
 ## 4. K-1 — sito
 
@@ -61,6 +70,17 @@ Playwright 390×844 e 1280×800: home, kit, guida, Privacy, Contatti, Crediti;
 flusso di attivazione; link Launcher spento prima dell'attivazione; nessun
 overflow orizzontale. Gli screenshot sono stati ispezionati a entrambe le
 larghezze.
+
+**Wrangler/Miniflare** (6 dicembre 2026, WSL con Node 22 e Wrangler 4.171.0):
+`wrangler pages dev` ha servito le Functions vere su `127.0.0.1:8788`. Verificati
+health, CSP, rifiuto dell'origine estranea (403), validazioni (400),
+fail-closed senza e-mail (503), 404 di kit/manifest e firma download mancante
+(401). Con KV/R2 seminati il flusso completo ha risposto: attivazione 200,
+dispositivo 200, manifest 200, download 200 (960 B), Range `206 bytes 0-9/960`,
+traversal 400, terzo dispositivo 200, quarto 409 `limite-dispositivi`. Il
+comando nativo Windows non è utilizzabile su questo host (watcher su percorso
+UNC e workerd senza ARM64): la prova è stata fatta in WSL, non su un finto
+server.
 
 **Non eseguiti**: deploy su Cloudflare Pages, invio e-mail reale (Resend),
 Turnstile reale. Mancano account, dominio, segreti e una site key. Le funzioni
@@ -88,16 +108,21 @@ in produzione falliscono chiuse, non fingono.
 | diagnostica | token/e-mail/segreti redatti | JSON e testo condivisibili |
 | pannello | nessun radius/blur/glow, niente stili o gestori inline, CSP, font e id | il renderer non ha Node e non chiama la rete |
 
+**Eseguito** anche il guscio Electron headless: Electron 38.8.6 avvia
+`main.mjs`, carica il preload e il renderer in una finestra nascosta e il test
+CDP verifica titolo, versione, pulsanti iniziali, CSP, assenza di Node nel
+renderer, bridge IPC e stato senza token. **1 test, 0 falliti**.
+
 **Non eseguiti**:
 
-- avvio del guscio Electron: serve un display e `npm install` in
-  `apps/launcher` (Electron non è installato qui);
+- finestra Electron visibile, fullscreen e secondo schermo: il guscio gira
+  headless nel test, senza display interattivo;
 - download reale di `cloudflared` e tunnel reale: serve il binario e un account
   Cloudflare;
 - prova su Windows/macOS/Linux reali del fullscreen e del secondo schermo.
 
-Questi sono limiti dell'ambiente, non test falliti. Il codice del guscio è
-scritto e `node --check` passa su tutti i file; non è stato visto girare.
+Questi sono limiti dell'ambiente, non test falliti. La parte core e il guscio
+headless sono stati visti girare; la finestra visibile no.
 
 ## 6. K-3 — relay e prova sul campo
 
@@ -140,10 +165,24 @@ firmato o notarizzato.
 | deploy Cloudflare Pages | nessun account/dominio/secret | account, dominio, `wrangler` autenticato |
 | e-mail reale | nessuna chiave Resend | dominio verificato, `RESEND_API_KEY` |
 | Turnstile reale | nessuna site key | account Cloudflare, site key |
-| build reale del kit | jar/frontend/JDK non nel PATH | `node scripts/mvn.mjs -DskipTests package`, `npm run build:prod`, JDK 25 |
-| avvio Electron | nessun display/installazione | `npm install` in `apps/launcher`, PC Windows/macOS/Linux |
+| finestra Electron visibile/fullscreen | test headless senza display interattivo | PC con display, `npm start`, secondo schermo |
 | 20 telefoni/40 round | nessun relay/telefoni | serata di prova, registro compilato |
 | firma/notarizzazione | nessun certificato/account | procedura in `FIRMA-RILASCIO.md` |
 
 Nessuna di queste voci è stata sostituita da una simulazione spacciata per
 prova reale: dove non c'era il pezzo, il registro dice “non eseguita”.
+
+## 9. Revisione dei quattro commit K-0→K-5
+
+Riletti i diff completi di `ab78e4e1`, `bbb6da7c`, `f982ed6c` e `58958073`
+con i test eseguiti sopra. Non è emerso un difetto funzionale nel kit, nelle
+Functions o nel core del Launcher; le prove Miniflare e il guscio headless
+hanno confermato i percorsi principali.
+
+L'unica incoerenza trovata era documentale: `LAUNCHER.md` diceva che il codice
+kit non arriva al renderer, mentre `statoPubblico()` lo espone per
+precompilare il campo. Il codice non è stato cambiato (il codice è già
+conosciuto dall'utente e serve al pannello); il documento ora distingue il
+codice kit dai segreti di sessione. Sono stati aggiornati anche il registro e
+`KIT.md`, che descrivevano ancora Electron e la build reale come non eseguiti;
+`SITO.md` ora documenta la prova Wrangler.

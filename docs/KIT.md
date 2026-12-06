@@ -246,8 +246,10 @@ finestre: server HTTP locale che chiude la connessione a metà, file corrotto,
 spazio insufficiente, riavvio a metà download, stato salvato, backup, scelta del
 relay e comandi di blocco sospensione. **52 test, 0 falliti**; dettagli in
 [`LAUNCHER.md`](LAUNCHER.md) §5 e matrice in [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
-Il guscio Electron è scritto ma **non è stato avviato in questa sessione**: non
-c'è un display Windows disponibile dall'ambiente di lavoro.
+Il guscio Electron è stato avviato **headless** dal test CDP
+(`QUIZZONE_HEADLESS=1`): finestra nascosta, preload, CSP e bridge verificati.
+Finestra visibile, fullscreen e secondo schermo restano da collaudare su un PC
+con display.
 
 ## 8. Relay (K-3)
 
@@ -279,14 +281,14 @@ registro dice esattamente cosa manca e i comandi per farla.
 | Gruppo | Stato | Prova |
 |---|---|---|
 | K-0 manifest | **chiuso** | `npm run test:kit` |
-| K-0 `kit:pacchetto` | **chiuso nel codice** | test con jlink iniettato; la build reale richiede jar + frontend + JDK 25 |
+| K-0 `kit:pacchetto` | **chiuso e verificato** | build reale con JDK 25 in `.tools`: 205.266.601 byte, 773 file; `--check` e `unzip -t` ok |
 | K-1 sito | **chiuso nel codice e nei test locali** | `npm run test:sito`, `npm run e2e:sito`; deploy non eseguito (servono le credenziali Cloudflare) |
-| K-2 Launcher | **core chiuso e testato**; guscio Electron scritto, non avviato | `npm run test:launcher` |
+| K-2 Launcher | **core chiuso e testato**; guscio Electron avviato headless | `npm run test:launcher`, `npm run test:guscio` |
 | K-3 relay | **codice e astrazione chiusi**; prova sul campo non eseguita | test con API Cloudflare simulata |
 | K-4/K-5 | **documentazione** | [`FIRMA-RILASCIO.md`](FIRMA-RILASCIO.md) |
 
 Non si chiude, e va detto: la prova con 20 telefoni reali (metà dati mobili) su
-40 round con riavvio forzato; l'avvio del guscio Electron su Windows; la
-costruzione dello zip con il JDK reale e i binari di produzione; il deploy su
-Cloudflare Pages; la firma dei binari. Ognuna ha un motivo tecnico preciso nel
-registro, non è un «lo farò dopo» generico.
+40 round con riavvio forzato; la finestra Electron visibile, il fullscreen e il
+secondo schermo su Windows; il deploy su Cloudflare Pages; la firma dei binari.
+Ognuna ha un motivo tecnico preciso nel registro, non è un «lo farò dopo»
+generico.

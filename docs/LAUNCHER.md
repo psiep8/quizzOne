@@ -22,8 +22,9 @@ modo controllato di avviarlo.
 - Tauri avrebbe WebView2, WKWebView e WebKitGTK, cioè tre comportamenti proprio
   sulle cose fragili della serata, più la toolchain Rust;
 - il costo è la dimensione (~90–120 MB), piccola rispetto ai contenuti e
-  riducibile con `asar` + electron-builder. Non è stato installato né avviato
-  in questa sessione: non c'è un display/Electron disponibile nell'ambiente.
+  riducibile con `asar` + electron-builder. Electron 38.8.6 è installato in
+  locale; il guscio è stato avviato **headless** dal test CDP. Una finestra
+  visibile, il fullscreen e il secondo schermo non sono stati collaudati.
 
 Sicurezza del guscio:
 
@@ -128,8 +129,11 @@ In `stato.json`, con permessi `0600` dove il sistema li applica:
 ```
 
 - **Nessuna e-mail** nel Launcher: l'unico dato personale resta sul sito.
-- `deviceToken`, `controlSecret`, codice kit e token del tunnel non vengono
-  mostrati al renderer, non finiscono nei log e non sono nella diagnostica.
+- `deviceToken`, `controlSecret` e token del tunnel non vengono mostrati al
+  renderer, non finiscono nei log e non sono nella diagnostica.
+- Il **codice kit** è l'unico dato del kit esposto al renderer: serve a
+  precompilare il campo che l'utente ha già digitato. Non è un segreto di
+  sessione e non compare nella diagnostica.
 - I backup contengono il database della serata (nomi squadre, risposte): sono
   dati locali, non vengono caricati da nessuna parte.
 
@@ -137,9 +141,11 @@ In `stato.json`, con permessi `0600` dove il sistema li applica:
 
 ```bash
 node --test apps/launcher/test/*.test.mjs
+node --test apps/launcher/test-guscio/*.test.mjs
 ```
 
-52 test, tutti verdi:
+52 test del core, tutti verdi, più **1 test del guscio Electron headless**,
+verde:
 
 - manifest valido/rotto, percorsi traversal, hash;
 - download completo, **rete tagliata a metà**, **riavvio dal `.part`**,
@@ -154,17 +160,21 @@ node --test apps/launcher/test/*.test.mjs
 - backup e rotazione, sospensione per sistema, diagnostica redatta;
 - percorsi del kit ricavati dal manifest;
 - pannello carta/inchiostro: nessun radius/blur/glow, nessuno stile o gestore
-  inline, CSP, font locali e id usati dal renderer.
+  inline, CSP, font locali e id usati dal renderer;
+- guscio Electron: finestra nascosta, titolo/versione, pulsanti iniziali
+  disabilitati, CSP, assenza di `require`/`process`/`module` nel renderer,
+  bridge `window.quizzone`, stato senza token, IPC con porta invalida.
 
-**Non eseguiti** in questa sessione: avvio del guscio Electron (serve un
-display), download reale di `cloudflared`, prova con 20 telefoni. I motivi e i
-comandi sono nel [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
+**Non eseguiti** in questa sessione: finestra Electron visibile, fullscreen e
+secondo schermo; download reale di `cloudflared`; prova con 20 telefoni. I
+motivi e i comandi sono nel [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
 
 ## 6. Limiti dichiarati
 
-- **Electron non installato**: `apps/launcher/package.json` lo dichiara, ma
-  `npm install` dentro `apps/launcher` non è stato eseguito. Senza installazione
-  il guscio non parte; la CLI e i test sì.
+- **Guscio non confezionato**: Electron 38.8.6 è installato per il test
+  headless, ma non c'è ancora un pacchetto firmato/notarizzato né
+  electron-builder. `npm install` in `apps/launcher` resta il modo per
+  preparare il guscio su un PC di sviluppo.
 - **Firma**: il Launcher non è firmato né notarizzato. I passi sono in
   [`FIRMA-RILASCIO.md`](FIRMA-RILASCIO.md), non eseguiti.
 - **Tunnel reale**: l'astrazione e l'API del sito sono testate con risposte

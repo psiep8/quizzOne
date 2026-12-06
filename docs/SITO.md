@@ -206,6 +206,20 @@ Cloudflare, è un modo per provare il flusso senza rete. In sviluppo
 `/api/dev-mail` restituisce l'ultima e-mail **solo** con `SITO_DEV=1`; in
 produzione la rotta non esiste.
 
+Per provare le Functions **vere** c'è la devDependency Wrangler e
+`apps/sito/wrangler.toml`:
+
+```bash
+cd apps/sito
+npx wrangler pages dev
+```
+
+La prova del 6 dicembre 2026 è stata fatta in WSL (Node 22, Wrangler 4.171.0),
+perché su questo Windows ARM64 il watcher non regge il percorso UNC e workerd
+non ha un pacchetto ARM64 nativo. Con KV/R2 seminati il flusso completo ha
+risposto 200 (attivazione, dispositivo, manifest, download da 960 B), Range
+`206`, traversal 400 e quarto dispositivo 409 `limite-dispositivi`.
+
 I test delle funzioni e dello stile sono **20/20**; le prove Playwright sono
 **6/6** a 390×844 e 1280×800. Le prove Playwright controllano, a entrambe le
 larghezze:

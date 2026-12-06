@@ -28,8 +28,9 @@ playwright-report/
 apps/frontend/public/assets/audio/_src/
 apps/frontend/public/assets/audio/**/*.part.m4a
 
-# --- Sito: fixture e cache del server di sviluppo ---
+# --- Sito: fixture e cache del server di sviluppo / Wrangler ---
 apps/sito/.dev-kit/
+apps/sito/.wrangler/
 
 # --- Build backend (Maven / Java) ---
 target/

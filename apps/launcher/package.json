@@ -8,7 +8,8 @@
   "scripts": {
     "start": "electron .",
     "cli": "node cli.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:guscio": "node --test test-guscio/*.test.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
