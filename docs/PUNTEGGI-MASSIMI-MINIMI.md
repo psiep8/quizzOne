@@ -142,7 +142,7 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
 | Karaoke | +1000 (100 + 150 + 200 + 250 + 300) | 0 | `BONUS_KARAOKE_MANCHE_POINTS` |
 | Casino unico dell'atto 5 (7 manche, D-3) | +1500 (100 + 200 + 100 + 100 + 1000 una volta sola) | 0 | `CASINO_CONFIG_MANCHES_POINTS`, `casinoSevenManchesPoints` |
 | Caccia al tesoro (atto 3, D-2) | +100 / +200 / +500 per tesoro, cumulabili | 0 | `CACCIA_TREASURE_POINTS`; premi in mappa = 2 × partecipanti, i non raccolti si perdono |
-| Sette e Mezzo | 0 (premio del bar) | 0 | `BONUS_SCORING` |
+| Sette e Mezzo | +1000 (col sette e mezzo naturale; +500 la vittoria) più premio del bar | 0 | `SETTE_E_MEZZO_NATURAL_WIN`, `SETTE_E_MEZZO_WIN`, `BONUS_SCORING` |
 | Cavallo di battaglia | 0 (premio del bar) | 0 | `BONUS_SCORING` |
 
 ## 4. Squilibri, in ordine di valore

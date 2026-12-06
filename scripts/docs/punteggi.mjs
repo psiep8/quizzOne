@@ -77,6 +77,9 @@ const { QUIZ_ROUND_POINTS, quizWeight } = await import(
 const { WHEEL_MANCHE_POINTS } = await import(
   '../../apps/frontend/src/app/shared/models/wheel-scoring.ts'
 );
+const { SETTE_E_MEZZO_NATURAL_WIN, SETTE_E_MEZZO_WIN } = await import(
+  '../../apps/frontend/src/app/features/games/sette-e-mezzo/sette-e-mezzo-rules.ts'
+);
 
 /** I numeri piccoli nelle frasi si scrivono in lettere: «Due premi», «Sette manche». */
 const PAROLE = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci'];
@@ -175,13 +178,12 @@ const RIGHE = [
     note: () => 'Due gare per round; punti sommati a ogni arrivo.', // `manuale`: le due gare sono nel motore Biglie.
   },
   {
-    // Qui il codice dice +500/+1000: la tavola scritta a mano dice «Premio del
-    // bar» e «Nessun punto». La riga si genera dalla regola, così la divergenza
-    // si vede nel confronto invece di restare nascosta.
+    // Il bonus paga come il gioco: 500 alla vittoria, 1000 col naturale. Il
+    // premio del bar resta, ma i punti entrano in classifica alla chiusura.
     gioco: 'SETTE E MEZZO (bonus)',
-    corretta: () => settimana.correct,
-    errore: () => settimana.wrong,
-    note: () => settimana.note,
+    corretta: () => `+${SETTE_E_MEZZO_WIN} vittoria; +${SETTE_E_MEZZO_NATURAL_WIN} naturale`,
+    errore: () => '0: la sconfitta non toglie nulla',
+    note: () => 'Un turno per tavolo; 7½, matta; il banco gioca dopo e vince i pareggi.',
   },
   {
     gioco: 'CACCIA AL TESORO (bonus)',
