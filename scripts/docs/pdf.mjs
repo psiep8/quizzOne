@@ -2,10 +2,11 @@
 /**
  * `npm run docs:pdf` — rigenera i PDF dei documenti stampabili.
  *
- * <p>Tre uscite, tutte dallo stesso Chromium headless già installato per
+ * <p>Quattro uscite, tutte dallo stesso Chromium headless già installato per
  * Playwright: `manuale-serata.pdf`, `manuale-serata-bn.pdf` (dai rispettivi
- * HTML, che restano la fonte) e `presentatore.pdf`, costruito da
- * `docs/PRESENTATORE.md` con un convertitore Markdown minimo.</p>
+ * HTML, che restano la fonte) e i due copioni `presentatore.pdf` e
+ * `presentatore-bn.pdf`, costruiti da `docs/PRESENTATORE.md` con un
+ * convertitore Markdown minimo: stessa pagina, due inchiostri.</p>
  *
  * <p>Uso: `npm run docs:pdf` (o `node scripts/docs/pdf.mjs --check` per sapere
  * solo se i PDF sono più vecchi dei sorgenti).</p>
@@ -25,8 +26,12 @@ const HTML = [
 ];
 
 const PRESENTATORE_MD = join(DOCS, 'PRESENTATORE.md');
-const PRESENTATORE_HTML = join(DOCS, 'presentatore.html');
-const PRESENTATORE_PDF = join(DOCS, 'presentatore.pdf');
+
+/** Il copione in due versioni: colori e bianco e nero, dallo stesso Markdown. */
+const COPIONI = [
+  { bn: false, html: join(DOCS, 'presentatore.html'), pdf: join(DOCS, 'presentatore.pdf') },
+  { bn: true, html: join(DOCS, 'presentatore-bn.html'), pdf: join(DOCS, 'presentatore-bn.pdf') },
+];
 
 /* ---------------------------------------------------------------- markdown */
 
@@ -199,8 +204,10 @@ function renderMarkdown(markdown) {
   return out.join('\n');
 }
 
-const STYLE = `
-  :root{--paper:#fbf4e4;--paper-hi:#fffdf7;--coal:#15150f;--muted:#5e594d;--tomato:#d9482b;
+const styleFor = (bn) => `
+  :root{${bn
+    ? '--paper:#fff;--paper-hi:#f2f2f2;--coal:#15150f;--muted:#4a4a4a;--tomato:#15150f;'
+    : '--paper:#fbf4e4;--paper-hi:#fffdf7;--coal:#15150f;--muted:#5e594d;--tomato:#d9482b;'}
     --mono:"Consolas","Courier New",monospace;--display:Impact,"Arial Black","Arial Narrow",sans-serif;
     --sans:"Trebuchet MS","Segoe UI",Arial,sans-serif}
   @page{size:A4 portrait;margin:14mm 15mm}
@@ -230,11 +237,14 @@ const STYLE = `
   a{color:var(--tomato);text-decoration:none;border-bottom:1px solid currentColor}
 `;
 
-function presentatoreHtml() {
+function presentatoreHtml(bn = false) {
   const markdown = readFileSync(PRESENTATORE_MD, 'utf8');
+  const titolo = bn
+    ? 'quizzOne — Copione del presentatore (B/N)'
+    : 'quizzOne — Copione del presentatore';
   return `<!doctype html>
 <html lang="it"><head><meta charset="utf-8">
-<title>quizzOne — Copione del presentatore</title><style>${STYLE}</style></head>
+<title>${titolo}</title><style>${styleFor(bn)}</style></head>
 <body>${renderMarkdown(markdown)}</body></html>`;
 }
 
@@ -258,23 +268,26 @@ function vecchio(sorgente, uscita) {
 async function main() {
   // L'HTML si riscrive solo se cambia davvero: altrimenti il suo mtime nuovo
   // farebbe sembrare vecchio il PDF a ogni `docs:pdf:check`.
-  const html = presentatoreHtml();
-  const attuale = existsSync(PRESENTATORE_HTML) ? readFileSync(PRESENTATORE_HTML, 'utf8') : '';
-  const htmlCambia = html !== attuale;
+  const copioni = COPIONI.map((voce) => {
+    const contenuto = presentatoreHtml(voce.bn);
+    const attuale = existsSync(voce.html) ? readFileSync(voce.html, 'utf8') : '';
+    return { ...voce, contenuto, stantio: contenuto !== attuale };
+  });
+
   const lavori = [
     // 94%: due pagine sono più alte di 278 mm di una manciata di millimetri e
     // senza la scala finivano su due fogli ciascuna.
-    ...HTML.map((voce) => ({ ...voce, pdf: voce.out, scala: 0.94 })),
-    // Il copione è testo che scorre, non fogli A4 fissi: a 94% la riga più
-    // lunga finiva tagliata dal margine destro.
-    { src: PRESENTATORE_HTML, out: PRESENTATORE_PDF, scala: 1 },
+    ...HTML.map((voce) => ({ ...voce, pdf: voce.out, scala: 0.94, stantio: false })),
+    // I copioni sono testo che scorre, non fogli A4 fissi: a 94% la riga più
+    // lunga finiva tagliata dal margine destro. Una voce per inchiostro.
+    ...copioni.map((voce) => ({ src: voce.html, out: voce.pdf, scala: 1, stantio: voce.stantio })),
   ];
 
   // `--check` non scrive niente e non apre Chromium: elenca i PDF vecchi ed
   // esce 1, così dentro `npm test` un PDF stantio fa fallire i controlli.
   if (checkOnly) {
     const vecchi = lavori
-      .filter((voce) => vecchio(voce.src, voce.out) || (voce.out === PRESENTATORE_PDF && htmlCambia))
+      .filter((voce) => voce.stantio || vecchio(voce.src, voce.out))
       .map((voce) => voce.out.replace(ROOT + '/', ''));
     if (!vecchi.length) {
       console.log('PDF già aggiornati rispetto ai sorgenti.');
@@ -285,7 +298,9 @@ async function main() {
     process.exit(1);
   }
 
-  if (htmlCambia) writeFileSync(PRESENTATORE_HTML, html, 'utf8');
+  for (const voce of copioni) {
+    if (voce.stantio) writeFileSync(voce.html, voce.contenuto, 'utf8');
+  }
 
   const browser = await chromium.launch();
   try {

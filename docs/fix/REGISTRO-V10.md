@@ -532,7 +532,8 @@ Tutto già su `origin/main`: nessun tag nuovo, nessun `push --force`.
 | Timbro di copertina `05.12.2026 · quizzone 4.0.0` (diceva 30.11.2026 · 3.2.0) | `4d25eb3b` | testo estratto dal PDF |
 | In stampa niente banda grigia in B/N e niente striscia bianca a colori: il fondo del foglio prende il colore della carta (la pagina è 277 mm su 278 utili, con la scala al 94% ne avanzavano 17) | `4d25eb3b` | pixel in fondo al foglio nei due PDF |
 | B/N tutto inchiostro: il token del rosso vale `#15150f`, quindi kicker, titolo di copertina, numeri del flusso e tag degli atti si stampano neri | `ea9e5b84` | colori estratti dal PDF: solo `#15150f`, `#5e594d`, `#111111` |
-| Pagina `05/08`: l'ARENA stava 28 pt sotto il piede di pagina (813 contro 755) e la colonna accanto era vuota. Ora le card si stringono e quella colonna porta il riquadro «DA SAPERE · 4 ERRORI CHE COSTANO» | questo commit | PDF, pagina guardata a colori e in B/N |
+| Pagina `05/08`: l'ARENA stava 28 pt sotto il piede di pagina (813 contro 755) e la colonna accanto era vuota. Ora le card si stringono e quella colonna porta il riquadro «DA SAPERE · 4 ERRORI CHE COSTANO» | `735351de` | PDF, pagina guardata a colori e in B/N |
+| Copione in B/N: `docs/presentatore-bn.html` e `docs/presentatore-bn.pdf` dallo stesso `PRESENTATORE.md`, con i token in inchiostro (`--tomato` → `#15150f`, carta bianca, grigi neutri). `docs:pdf:check` copre tutte e quattro le uscite | questo commit | PDF B/N 5 pagine, un solo colore di testo (`#15150f`); prova di freschezza: HTML toccato → esce 1 e nomina `presentatore-bn.pdf` |
 
 ### Cosa resta aperto, in ordine
 
@@ -544,8 +545,10 @@ Tutto già su `origin/main`: nessun tag nuovo, nessun `push --force`.
    scritti a mano, con `check:manuali` a fare da guardia.
 3. **`docs/ARCHITETTURA.md`** e potatura delle gallerie vecchie
    (`docs/screens/demo/`, `docs/screens/partita/`, `docs/screenshots/`).
-4. **Copione in B/N**: `presentatore.pdf` esiste solo a colori, anche se ora il
-   controllo di freschezza è dentro `npm test` (`docs:pdf:check`).
+4. **Emoji nei documenti B/N**: testo e tabelle sono in inchiostro, ma i glifi emoji
+   (🔒 📡 ✅ ❌ 🎵) escono ancora a colori, come nei manuali B/N. Se serve il
+   risparmio pieno vanno tolti dai due HTML oppure stampati con un font emoji
+   monocromatico (da valutare: un `filter` sul corpo rasterizzerebbe la pagina).
 5. **Karaoke**: la banca testi si genera (`npm run karaoke:testi`) ma le clip
    `.m4a` mancano in questo workspace, quindi la TV resta su «AVVIA LA CLIP».
 6. **Banco E2E**: il salto al round e la mano dei bonus funzionano; la Caccia si
