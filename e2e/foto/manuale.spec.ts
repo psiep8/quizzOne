@@ -500,23 +500,6 @@ for (const bonus of BONUS_TYPES) {
       const { gameId, tv, phones } = await tavolo(browser, contexts, bonus === 'CACCIA' ? 2 : 1);
       const scenaBonus =
         'app-karaoke-bonus, app-sette-e-mezzo-bonus, .caccia-live, app-cavallo-bonus, app-casino-bonus';
-      // Il catalogo Karaoke non si carica in banco: senza testi la TV salta il
-      // bonus da sola (`karaoke ok: false`). Si semina solo la guardia.
-      if (bonus === 'KARAOKE') await tv
-        .evaluate(() => {
-          const componente: any = (window as any).ng?.getComponent(
-            document.querySelector('app-game-component'),
-          );
-          const stato = componente?.karaokeStatus?.();
-          componente?.karaokeStatus?.set({
-            ...(stato ?? {}),
-            ok: true,
-            pronte: Math.max(Number(stato?.pronte ?? 0), 12),
-            minimo: Number(stato?.minimo ?? 5),
-          });
-        })
-        .catch(() => undefined);
-
       // La mano la crea il server e la spinge via WebSocket: la TV riceve
       // `ADMIN_START_BONUS` con le carte già pronte, così la scena non si chiude
       // subito come succedeva partendo senza mano. Niente round aperto: non

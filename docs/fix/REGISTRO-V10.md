@@ -475,7 +475,9 @@ con un comando: `npm run karaoke:testi` (`--dal-banca`) sceglie cinque brani
 dalla banca del karaoke, scrive `questions/bonus-scelte.json`, chiede le righe
 sincronizzate a LRCLIB e produce `questions/lyrics-bonus-it.json` — entrambi
 git-ignored. `npm run karaoke:testi:check` controlla senza scrivere. La coppia
-di foto mostra «SALLY» con la riga di testo vera, il telefono allineato.
+di foto mostra «SALLY» con la riga di testo vera, il telefono allineato. Il test
+non semina più `karaokeStatus`: se i testi mancano il bonus viene saltato e il
+test lo dice, invece di nascondere il caso.
 Restano da mettere le clip `.m4a` sotto `public/media/music` (in questo
 workspace mancano tutte): senza audio la TV resta sul «AVVIA LA CLIP» e la
 riga non si illumina.
