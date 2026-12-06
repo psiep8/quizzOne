@@ -598,4 +598,36 @@ tag v4.0.1», «Gruppi 2–7: nessuno iniziato» e «mvnw senza bit eseguibile»
 - **`?diag=1`** scrive su `window.__quizzoneSetup` solo passo e millisecondi (nome, colore, prova, pronto): nessun dato personale.
 - Test: 177 unit verdi tra remote, prova, semaforo, soglie, timing e riga prima volta. Playwright `e2e/telefono-avvio.spec.ts` con **4, 8 e 20 telefoni veri**: mediane **4,1 s / 4,7 s** (max 5,5 s), tutte sotto i 30 s, semaforo della lobby a 4/4; le quattro foto vere dei passi sono in `docs/screens/setup-telefono/`.
 
+### Fase 3 — manuale, tabelle, architettura
+
+| Voce | Fatto | Prova |
+| --- | --- | --- |
+| **Schede a pagina** | 19 voci (la serata + 13 giochi + 5 bonus), ognuna con descrizione, come si gioca, punteggio e **due foto vere** TV+telefono accanto. Generatore `scripts/docs/schede.mjs` da `schede.json`; scrive colore e B/N ed è idempotente. | `npm run docs:schede`; test `schede.test.mjs` (19 voci, 38 immagini, secondo giro identico); manuale **32 + 32 pagine**, PDF guardato (schede 01, 02, 19). Commit `e56029bb`. |
+| **Tavola tempi completa** | La tavola ha tutte e 13 le voci: Bomba (30 s + 20 s), Speed (90 s), Tennis, Azzardo (30 s + 7 s), Ultima (12 + 20 + 5 s), Arena (130 s), Biglie; gli atti della Timeline (2, 4, 5) si leggono da `schedule.ts`. Pagina **09/09** dedicata, perché nella 08 la tavola usciva dal foglio. | `npm run docs:punteggi` (16 + 13 righe identiche), `check:manuali` 32 + 32, PDF pagina 8 e 9 guardate. Commit `2e9ac3bd`. |
+| **`docs/ARCHITETTURA.md`** | Processi, confini frontend/backend, stato per ruolo, STOMP, sessioni, persistenza, test e limiti noti; linkata dal README. | `check:docs` verde (38 documenti). |
+| **Demo 6-bis** | **Non fatta.** Le 59 foto in `docs/screens/demo/` sono tre fotogrammi TV per voce presi dalla route `/demo`, non coppie TV+telefono della stessa partita: rifarle richiede un nuovo modello di sequenza (3–5 battute, annotazioni, frecce, sottotitolo ≥ 40 px) e una cattura Playwright per battuta. Non si è inventata una sequenza con le due foto del manuale. | Resta aperta; la potatura di `docs/screens/demo/` e `screens/partita/` è rimandata: sono le fonti da cui ripartire, non immagini da cancellare prima del rifacimento. |
+| **Potatura immagini** | censite **222** immagini in `docs/screens` + `docs/screenshots`, **148 non citate** da nessun file (soprattutto demo, Caccia e screenshot di audit). | Non cancellate: la demo va prima rifatta (sopra) e gli screenshot di audit sono prove delle misure. Il censimento è stato fatto con uno script temporaneo confrontando i nomi dei file con tutti i riferimenti in Markdown, HTML, CSS, TS e JSON; la decisione di cancellarle è rimandata al proprietario. |
+
+### Fase 4 — guida e checklist
+
+- `docs/GUIDA-SERATA-LOCALE.md` riscritta dalla guida allegata, **verificata sul codice**: la TV non chiede il segreto in un prompt, si apre con `?regia=<segreto>` (salvato in localStorage); **APRI LOBBY** crea **PARTITA #N**; il reset generale sta solo nella barra TV con `?debug=1` o a fine partita, **non in regia**; le etichette vere sono **SCANSIONA PER GIOCARE** e **REGIA · INQUADRA E SEI DENTRO**; codice 5 minuti, monouso, 5 errori → 1 minuto.
+- Aggiunte rete, HDMI/cast, IP, firewall, abbinamento `/admin?pair=`, problemi e dopo-serata; quattro foto vere dei passi del telefono.
+- `docs/checklist-serata.html` + **PDF a due pagine A4** (prima, dieci minuti prima/durante, squadre in sala); `docs:pdf` la genera e `docs:pdf:check` la controlla.
+- `AVVIO-SERATA-ADMIN.md` cancellato; README, `SETUP-LOCALE.md` e `check:docs` puntano alla nuova guida. | `check:docs` 38 documenti verdi, `check:manuali` 32 + 32, `docs:pdf:check` verde. Commit `e3401a43`.
+
+### Fase 5 — produzione P-0/P-1
+
+- **P-0**: pagina `/` con tre pulsanti (presentatore, TV, giocatore); QR corto **`/p/<codice>`** (ID in base 36) al posto di `/play?game=`; route `p/:code` che decodifica e porta a `/play`, senza aprire partite a caso; gli script `ws-load` e `restart-check` accettano **`--url https://play…`**; `docs/PRODUZIONE.md` con VPS, DNS, Caddy, firewall, backup cron, aggiornamento/rollback, monitoraggio e collaudo; `scripts/backup-produzione.sh` (volume H2, 14 giorni); `docs/SPEC-DASHBOARD-BAR.md` (specifica, **non implementata**). | unit `game-code` 3 + `home` 1 verdi; build development verde; `check:docs` 38 verdi. Commit `ede8bc6a`.
+- **P-1** resta una specifica per decisione D-P4; **P-2** (20 telefoni veri sul VPS) non è stato eseguito: serve il proprietario e un VPS di prova.
+
+### Passata finale
+
+| Controllo | Esito |
+| --- | --- |
+| `npm test` (frontend 1187 verdi / 2 saltati, doc, manuali, temi, punteggi, PDF, generatori) | **verde** |
+| `npm run test:backend` | **303 test, 0 falliti** |
+| `npm run e2e:frame` | **3 passed (1,7 min)**, D2 601 frame max 33 ms, N-10 0, N-10b 0 oltre 50 ms |
+| `npm run e2e:full` | **86 passati, 2 rossi** in 18 shard. I due rossi non sono regressioni del gioco: (1) `sette-mezzo` si aspettava **un** dorso del banco, ma la TV ne mostra **due** fino alla rivelazione — l'unit test del componente già lo fissava; aspettativa corretta in `2d83bf0d`, poi **1 passed (2,5 min)** da solo; (2) `timeline-b5-n23` 8 squadre ha fallito l'atto 4 dopo 3,2 min sotto il carico degli shard, e da solo passa in **1,9 min**. Nessuna modifica al codice di gioco. |
+| Tag `v4.0.1` e push | **eseguiti** sul commit `2d83bf0d` (tutto il lavoro delle fasi 1–5 più il fix del test), senza `--force` e senza spostare `v4.0.0`. La suite intera non è stata rilanciata dopo la correzione della sola aspettativa E2E: i due test rossi sono stati riprovati da soli e sono verdi; questo è il limite dichiarato della passata. |
+
 
