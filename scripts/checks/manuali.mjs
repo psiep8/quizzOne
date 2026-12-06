@@ -3,8 +3,10 @@
  *
  * <p>Il controllo è volutamente meccanico: estrae le card e la tabella dei
  * punteggi dai due HTML, confronta i valori con le costanti dei motori di gioco
- * e confronta il testo visibile della versione a colori con quella B/N. Non
- * guarda il CSS: quello può cambiare, le regole no.</p>
+ * e confronta il testo visibile della versione a colori con quella B/N. Del CSS
+ * guarda solo la galleria, perché è quello che decide se le foto si leggono: un
+ * solo blocco di stile per manuale e la tavola dei telefoni a tre colonne da
+ * 50 mm. Il resto dell'impaginazione può cambiare, le regole no.</p>
  *
  * <p>Uso: `npm run check:manuali`.</p>
  */
@@ -171,11 +173,24 @@ export function scanManuals(root = ROOT) {
     if (blocchiStile !== 1) {
       issue(problems, path, 'galleria (blocchi)', `atteso 1 blocco GALLERIA:STILE, trovati ${blocchiStile}`);
     }
-    // Sette colonne da 22 mm rendono il testo dentro gli schermi illeggibile:
-    // la tavola dei telefoni sta su tre colonne da 50 mm.
-    const setteColonne = html.match(/\.gallery\.phones\s*\{[^}]*repeat\(\s*7\s*,/g) ?? [];
-    if (setteColonne.length) {
-      issue(problems, path, 'galleria (colonne)', 'la tavola dei telefoni torna a sette colonne');
+    // La tavola dei telefoni sta su tre colonne da 50 mm, una regola sola:
+    // a 390 px lo schermo si legge, a sette colonne (22 mm) il testo dentro le
+    // schermate spariva. Non basta vietare `repeat(7, …)`: si pretende la
+    // misura giusta, e una copia in più vuol dire che il generatore ha appeso
+    // invece di sostituire.
+    const tavole = html.match(/\.gallery\.phones\s*\{[^}]*\}/g) ?? [];
+    const colonne = tavole.map((regola) => {
+      const trovato = /grid-template-columns\s*:\s*([^;}]+)/.exec(regola);
+      return trovato ? trovato[1].trim() : 'nessuna colonna';
+    });
+    const treColonne = /grid-template-columns\s*:\s*repeat\(\s*3\s*,\s*50mm\s*\)/;
+    if (tavole.length !== 1 || !treColonne.test(tavole[0])) {
+      issue(
+        problems,
+        path,
+        'galleria (colonne)',
+        `attesa una sola regola .gallery.phones a repeat(3,50mm), trovate ${tavole.length}: ${colonne.join(' | ') || 'nessuna'}`,
+      );
     }
 
     const all = flatText(html);
