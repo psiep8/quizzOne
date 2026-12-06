@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+/**
+ * `npm run docs:pdf` — rigenera i PDF dei documenti stampabili.
+ *
+ * <p>Tre uscite, tutte dallo stesso Chromium headless già installato per
+ * Playwright: `manuale-serata.pdf`, `manuale-serata-bn.pdf` (dai rispettivi
+ * HTML, che restano la fonte) e `presentatore.pdf`, costruito da
+ * `docs/PRESENTATORE.md` con un convertitore Markdown minimo.</p>
+ *
+ * <p>Uso: `npm run docs:pdf` (o `node scripts/docs/pdf.mjs --check` per sapere
+ * solo se i PDF sono più vecchi dei sorgenti).</p>
+ */
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chromium } from 'playwright';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const DOCS = join(ROOT, 'docs');
+const checkOnly = process.argv.includes('--check');
+
+const HTML = [
+  { src: join(DOCS, 'manuale-serata.html'), out: join(DOCS, 'manuale-serata.pdf') },
+  { src: join(DOCS, 'manuale-serata-bn.html'), out: join(DOCS, 'manuale-serata-bn.pdf') },
+];
+
+const PRESENTATORE_MD = join(DOCS, 'PRESENTATORE.md');
+const PRESENTATORE_HTML = join(DOCS, 'presentatore.html');
+const PRESENTATORE_PDF = join(DOCS, 'presentatore.pdf');
+
+/* ---------------------------------------------------------------- markdown */
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/** Grassetti, corsivi, codice e link: quanto basta a PRESENTATORE.md. */
+function inline(text) {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])\*([^*]+)\*/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+}
+
+function renderMarkdown(markdown) {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let paragraph = [];
+  let list = null;
+  let table = null;
+  let code = null;
+
+  const flushParagraph = () => {
+    if (paragraph.length) out.push(`<p>${inline(paragraph.join(' '))}</p>`);
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list) out.push(`<${list.tag}>${list.items.map((item) => `<li>${inline(item)}</li>`).join('')}</${list.tag}>`);
+    list = null;
+  };
+  const flushTable = () => {
+    if (!table) return;
+    const [head, ...rows] = table;
+    out.push(
+      '<table><thead><tr>' + head.map((cell) => `<th>${inline(cell)}</th>`).join('') + '</tr></thead><tbody>'
+        + rows.map((row) => '<tr>' + row.map((cell) => `<td>${inline(cell)}</td>`).join('') + '</tr>').join('')
+        + '</tbody></table>',
+    );
+    table = null;
+  };
+  const flushAll = () => {
+    flushParagraph();
+    flushList();
+    flushTable();
+  };
+
+  for (const line of lines) {
+    if (code) {
+      if (line.startsWith('```')) {
+        out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+        code = null;
+      } else {
+        code.push(line);
+      }
+      continue;
+    }
+    if (line.startsWith('```')) {
+      flushAll();
+      code = [];
+      continue;
+    }
+
+    const heading = /^(#{1,4})\s+(.*)$/.exec(line);
+    if (heading) {
+      flushAll();
+      const level = heading[1].length;
+      out.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+      continue;
+    }
+
+    if (/^---+$/.test(line.trim())) {
+      flushAll();
+      out.push('<hr>');
+      continue;
+    }
+
+    if (line.startsWith('|')) {
+      flushParagraph();
+      flushList();
+      const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
+      if (cells.every((cell) => /^:?-{2,}:?$/.test(cell))) continue;
+      table = table ?? [];
+      table.push(cells);
+      continue;
+    }
+    flushTable();
+
+    const bullet = /^\s*[-*]\s+(.*)$/.exec(line);
+    const numbered = /^\s*\d+[.)]\s+(.*)$/.exec(line);
+    if (bullet || numbered) {
+      flushParagraph();
+      const tag = bullet ? 'ul' : 'ol';
+      if (!list || list.tag !== tag) {
+        flushList();
+        list = { tag, items: [] };
+      }
+      list.items.push((bullet ?? numbered)[1]);
+      continue;
+    }
+    flushList();
+
+    if (!line.trim()) {
+      flushParagraph();
+      continue;
+    }
+    paragraph.push(line.trim());
+  }
+  flushAll();
+  if (code) out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+  return out.join('\n');
+}
+
+const STYLE = `
+  :root{--paper:#fbf4e4;--paper-hi:#fffdf7;--coal:#15150f;--muted:#5e594d;--tomato:#d9482b;
+    --mono:"Consolas","Courier New",monospace;--display:Impact,"Arial Black","Arial Narrow",sans-serif;
+    --sans:"Trebuchet MS","Segoe UI",Arial,sans-serif}
+  @page{size:A4 portrait;margin:14mm 15mm}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;background:var(--paper);color:var(--coal);font:10.2pt/1.45 var(--sans)}
+  h1,h2,h3,h4{font-family:var(--display);text-transform:uppercase;line-height:.96;margin:7mm 0 2mm}
+  h1{font-size:30pt;border-bottom:3px solid var(--coal);padding-bottom:3mm}
+  h2{font-size:19pt;margin-top:6mm;page-break-after:avoid}
+  h3{font-size:13pt;page-break-after:avoid}
+  h4{font-size:11pt;letter-spacing:.04em;page-break-after:avoid}
+  p{margin:0 0 3mm}
+  b{font-weight:800}
+  code{font-family:var(--mono);font-size:9pt;background:var(--paper-hi);border:1px solid var(--coal);padding:0 2px}
+  pre{border:2px solid var(--coal);background:var(--paper-hi);box-shadow:4px 4px 0 var(--coal);
+    padding:3mm 4mm;overflow:hidden;page-break-inside:avoid}
+  pre code{border:0;background:none}
+  ul,ol{margin:0 0 3mm;padding-left:6mm}
+  li{margin-bottom:1.4mm}
+  hr{border:0;border-top:2px solid var(--coal);margin:6mm 0}
+  table{width:100%;border-collapse:collapse;margin:0 0 4mm;font-size:9pt;page-break-inside:avoid}
+  th,td{border:1.5px solid var(--coal);padding:1.4mm 2mm;text-align:left;vertical-align:top}
+  th{background:var(--paper-hi);font-family:var(--mono);font-size:8pt;letter-spacing:.06em;text-transform:uppercase}
+  a{color:var(--tomato);text-decoration:none;border-bottom:1px solid currentColor}
+`;
+
+function presentatoreHtml() {
+  const markdown = readFileSync(PRESENTATORE_MD, 'utf8');
+  return `<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<title>quizzOne — Copione del presentatore</title><style>${STYLE}</style></head>
+<body>${renderMarkdown(markdown)}</body></html>`;
+}
+
+/* --------------------------------------------------------------------- pdf */
+
+/**
+ * Le sezioni sono già fogli A4 con `overflow:hidden`: il CSS dei manuali vale
+ * così com'è, senza ritocchi che ne cambierebbero la gabbia.
+ */
+async function pdfFrom(page, source, out) {
+  await page.goto(pathToFileURL(source).href, { waitUntil: 'load' });
+  await page.emulateMedia({ media: 'print' });
+  // 94%: due pagine sono più alte di 278 mm di una manciata di millimetri e
+  // senza la scala finivano su due fogli ciascuna.
+  await page.pdf({ path: out, printBackground: true, preferCSSPageSize: true, scale: 0.94 });
+}
+
+function vecchio(sorgente, uscita) {
+  if (!existsSync(uscita)) return true;
+  return statSync(sorgente).mtimeMs > statSync(uscita).mtimeMs + 1000;
+}
+
+async function main() {
+  writeFileSync(PRESENTATORE_HTML, presentatoreHtml(), 'utf8');
+  const lavori = [
+    ...HTML.map((voce) => ({ ...voce, pdf: voce.out })),
+    { src: PRESENTATORE_HTML, out: PRESENTATORE_PDF },
+  ];
+
+  const daFare = checkOnly ? lavori.filter((voce) => vecchio(voce.src, voce.out)) : lavori;
+  if (!daFare.length) {
+    console.log('PDF già aggiornati rispetto ai sorgenti.');
+    return;
+  }
+
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    for (const voce of daFare) {
+      await pdfFrom(page, voce.src, voce.out);
+      const kb = Math.round(statSync(voce.out).size / 1024);
+      console.log(`${checkOnly ? 'vecchio' : 'scritto'} ${voce.out.replace(ROOT + '/', '')} (${kb} KB)`);
+    }
+  } finally {
+    await browser.close();
+  }
+  if (checkOnly) process.exitCode = 1;
+}
+
+await main();

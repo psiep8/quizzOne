@@ -157,8 +157,9 @@ export function scanManuals(root = ROOT) {
   }));
 
   for (const { path, html } of documents) {
-    if (pageCount(html) !== 8) {
-      issue(problems, path, 'pagine', `attese 8 pagine, trovate ${pageCount(html)}`);
+    // Otto pagine di regole più le due schede fotografiche (TV e telefono).
+    if (pageCount(html) !== 10) {
+      issue(problems, path, 'pagine', `attese 10 pagine, trovate ${pageCount(html)}`);
     }
 
     const all = flatText(html);

@@ -512,24 +512,30 @@ guardia, ultima azione, ingresso/attivo/rullo/round nel messaggio d'errore.
 
 | Gruppo | Stato | Cosa manca, in concreto |
 | --- | --- | --- |
-| 2. Generatore tabelle | Non iniziato | Script unico che legga `scoring-rules.ts`, `game-timings.ts`, `schedule.ts` e produca le tabelle di punteggi/tempi per manuale e README |
-| 3. Manuale serata | Solo l'esistente | `docs/manuale-serata.html` e `-bn.html`: 8 + 8 pagine, **zero immagini** (nessun tag `img`), struttura raggruppata per tema. I PDF `docs/manuale-serata.pdf` e `-bn.pdf` sono rigenerabili dall'HTML col Chromium (fatto in `53da57bf`). Manca la riscrittura: una scheda a pagina per ogni gioco/bonus, con le due foto vere e i numeri dal generatore |
-| 4. PDF presentatore | Non iniziato | `docs/PRESENTATORE.md` (198 righe) è una guida di regia; `docs/presentatore.pdf` non esiste. Servono copione minuto per minuto, schede, trasversali, frasi pronte, tabella dei 40 round, versione B/N |
-| 5. README + ARCHITETTURA | Non iniziato | `README.md` è 391 righe e la galleria usa ancora `docs/screens/demo/*` (59 immagini demo) e `docs/screenshots/*`; `docs/ARCHITETTURA.md` non esiste |
-| 6. Allineamento e pulizia | Non iniziato | Documenti con numeri vecchi da allineare, una sola cartella `docs/screens/manuale`, rimozione delle immagini non citate |
-| 6-bis. Demo su fotogrammi veri | Non iniziato | `demo-annotazioni.json`, sequenze TV+telefono con frecce/cerchi, sottotitolo ≥ 40 px, comando `npm run foto:manuale` (non esiste ancora) |
-| 7. Controlli | Base esistente | `check:docs` verde (35 documenti) e `check:manuali` verde (2 manuali, 8+8 pagine, numeri allineati, parità IT/B-N). Da estendere: una scheda e due foto per voce, niente termini vecchi («Blackjack», «Casino 5 manche», «.5»), PDF non più vecchio del sorgente |
+| 2. Generatore tabelle | Non iniziato | Script unico che legga `scoring-rules.ts`, `game-timings.ts`, `schedule.ts` e produca le tabelle di punteggi/tempi per manuale e README. Oggi i numeri restano scritti a mano e li controlla `check:manuali` |
+| 3. Manuale serata | **Fatto** (10 + 10 pagine) | `npm run docs:galleria` riscrive le due pagine di schede (TV e telefono, 18 coppie da `docs/screens/manuale/`, foto in b/n nel manuale B/N); `npm run docs:pdf` rifà i PDF col Chromium. Resta aperto solo il «una scheda a pagina»: adesso le foto stanno in due tavole, non accanto al testo della regola |
+| 4. PDF presentatore | **Fatto** | `npm run docs:pdf` converte `docs/PRESENTATORE.md` in `docs/presentatore.html` (impaginazione carta/inchiostro) e poi in `docs/presentatore.pdf`, 6 pagine. Manca la versione B/N del copione |
+| 5. README + ARCHITETTURA | Parziale | La galleria del README ora usa le 18 coppie vere (`docs/screens/manuale/`), non più le demo, e le due sezioni «Galleria TV» sono diventate TV + telefono. Resta da fare `docs/ARCHITETTURA.md` e la potatura delle vecchie cartelle demo |
+| 6. Allineamento e pulizia | Non iniziato | Documenti con numeri vecchi da allineare; restano `docs/screens/demo/`, `docs/screens/partita/`, `docs/screenshots/` accanto a `docs/screens/manuale/`; immagini non citate ancora da togliere |
+| 6-bis. Demo su fotogrammi veri | Non iniziato | `demo-annotazioni.json`, sequenze TV+telefono con frecce/cerchi, sottotitolo ≥ 40 px, comando `npm run foto:manuale` |
+| 7. Controlli | Base estesa | `check:docs` verde; `check:manuali` verde con **10 + 10 pagine** (era 8, le due tavole foto sono pagine nuove) e parità IT/B-N. `npm run docs:pdf:check` dice se un PDF è più vecchio del sorgente (non è ancora dentro `npm test`). Da aggiungere: una scheda e due foto per voce, niente termini vecchi |
 
-Nessun gruppo è iniziato perché schede, gallerie e README si costruiscono sopra
-le foto di §1: senza le dieci coppie mancanti sarebbero documenti da rifare.
+### Cosa resta aperto, in ordine
 
-### Prossimo passo, in ordine
-
-1. Stabilizzare il banco E2E: pairing regia–TV con retry e avanzamento round
-   che non dipenda dal timeout (per Bomba serve un salto al round 36).
-2. Rigenerare **solo** le voci mancanti e le due da rifare (Speed, Biglie) e
-   guardarle una per una prima di committare.
-3. Da lì i gruppi 2→7 nell'ordine della tabella, un commit per gruppo.
+1. **Tavole foto → schede**: le 18 coppie stanno in due pagine di galleria; il
+   piano prevedeva una scheda accanto a ogni voce di regola. È l'unico pezzo del
+   gruppo 3 non fatto.
+2. **Generatore tabelle** (gruppo 2): punteggi e tempi nel manuale sono ancora
+   scritti a mano, con `check:manuali` a fare da guardia.
+3. **`docs/ARCHITETTURA.md`** e potatura delle gallerie vecchie
+   (`docs/screens/demo/`, `docs/screens/partita/`, `docs/screenshots/`).
+4. **PDF dentro `npm test`**: `docs:pdf:check` esiste ma non è agganciato, e
+   `presentatore.pdf` non ha una versione B/N.
+5. **Karaoke**: la banca testi si genera (`npm run karaoke:testi`) ma le clip
+   `.m4a` mancano in questo workspace, quindi la TV resta su «AVVIA LA CLIP».
+6. **Banco E2E**: il salto al round e la mano dei bonus funzionano; la Caccia si
+   avvia dal server. Restano i due telefoni obbligatori per il Tennis e la RAM
+   minima di 2 GB prima di ogni giro.
 
 ---
 

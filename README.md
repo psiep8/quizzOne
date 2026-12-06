@@ -53,23 +53,36 @@ I punteggi della tabella vengono da `apps/frontend/src/app/shared/models/scoring
 
 ### Galleria TV: i giochi
 
-Le immagini qui sotto sono la prima battuta (**GUARDA**) delle demo, catturate dall’app vera a 1280×720 dalla route `/demo/<gioco>?beat=0`; le altre due battute di ogni voce sono in [`docs/screens/demo/`](docs/screens/demo/) (una foto per battuta, 19 voci). Le schermate di partita vera sono in [`docs/screens/partita/`](docs/screens/partita/) (galleria più sotto); quelle storiche restano in [`docs/AUDIT-GRAFICO/screens/`](docs/AUDIT-GRAFICO/screens/).
+Le immagini qui sotto sono **foto vere di partita**, non demo: le cattura
+`e2e/foto/manuale.spec.ts` a 1280×720 con un telefono iPhone 14 da 390×844
+accanto, giocando davvero ogni voce. Ogni gioco e ogni bonus ha la sua coppia
+(TV + telefono) in [`docs/screens/manuale/`](docs/screens/manuale/) — 18 coppie,
+36 file — ed è la stessa galleria che finisce nelle due pagine di schede del
+manuale stampabile. Le battute delle vecchie demo restano in
+[`docs/screens/demo/`](docs/screens/demo/), le partite più lunghe in
+[`docs/screens/partita/`](docs/screens/partita/).
 
-| TV | TV |
+| TV | Telefono |
 |---|---|
-| **Quiz**<br>![TV Quiz](docs/screens/demo/quiz-1-guarda.png) | **Indovina la canzone**<br>![TV Indovina la canzone](docs/screens/demo/music-1-guarda.png) |
-| **Indovina chi**<br>![TV Indovina chi](docs/screens/demo/image-blur-1-guarda.png) | **Ruota della fortuna**<br>![TV Ruota della fortuna](docs/screens/demo/wheel-of-fortune-1-guarda.png) |
-| **Timeline**<br>![TV Timeline](docs/screens/demo/timeline-1-guarda.png) | **Time Buzzer**<br>![TV Time Buzzer](docs/screens/demo/time-buzzer-1-guarda.png) |
-| **Bomba**<br>![TV Bomba](docs/screens/demo/bomba-1-guarda.png) | **Tennis Battle**<br>![TV Tennis Battle](docs/screens/demo/tennis-battle-1-guarda.png) |
-| **Ultima spiaggia**<br>![TV Ultima spiaggia](docs/screens/demo/ultima-spiaggia-1-guarda.png) | **Azzardo**<br>![TV Azzardo](docs/screens/demo/azzardo-1-guarda.png) |
-| **Arena Battle Royale**<br>![TV Arena](docs/screens/demo/arena-1-guarda.png) | **Speed Rush**<br>![TV Speed Rush](docs/screens/demo/speed-rush-1-guarda.png) |
-| **Biglie**<br>![TV Biglie](docs/screens/demo/biglie-1-guarda.png) | **Sette e Mezzo (bonus)**<br>![TV Sette e Mezzo](docs/screens/demo/bonus-sette-e-mezzo-1-guarda.png) |
+| **Quiz**<br>![TV Quiz](docs/screens/manuale/quiz-tv.png) | ![Telefono Quiz](docs/screens/manuale/quiz-telefono.png) |
+| **Indovina la canzone**<br>![TV Indovina la canzone](docs/screens/manuale/musica-tv.png) | ![Telefono Indovina la canzone](docs/screens/manuale/musica-telefono.png) |
+| **Indovina chi**<br>![TV Indovina chi](docs/screens/manuale/indovina-chi-tv.png) | ![Telefono Indovina chi](docs/screens/manuale/indovina-chi-telefono.png) |
+| **Ruota della fortuna**<br>![TV Ruota della fortuna](docs/screens/manuale/ruota-della-fortuna-tv.png) | ![Telefono Ruota della fortuna](docs/screens/manuale/ruota-della-fortuna-telefono.png) |
+| **Timeline**<br>![TV Timeline](docs/screens/manuale/timeline-tv.png) | ![Telefono Timeline](docs/screens/manuale/timeline-telefono.png) |
+| **Time Buzzer**<br>![TV Time Buzzer](docs/screens/manuale/time-buzzer-tv.png) | ![Telefono Time Buzzer](docs/screens/manuale/time-buzzer-telefono.png) |
+| **Bomba**<br>![TV Bomba](docs/screens/manuale/bomba-tv.png) | ![Telefono Bomba](docs/screens/manuale/bomba-telefono.png) |
+| **Tennis Battle**<br>![TV Tennis Battle](docs/screens/manuale/tennis-battle-tv.png) | ![Telefono Tennis Battle](docs/screens/manuale/tennis-battle-telefono.png) |
+| **Ultima spiaggia**<br>![TV Ultima spiaggia](docs/screens/manuale/ultima-spiaggia-tv.png) | ![Telefono Ultima spiaggia](docs/screens/manuale/ultima-spiaggia-telefono.png) |
+| **Azzardo**<br>![TV Azzardo](docs/screens/manuale/azzardo-tv.png) | ![Telefono Azzardo](docs/screens/manuale/azzardo-telefono.png) |
+| **Arena Battle Royale**<br>![TV Arena](docs/screens/manuale/arena-tv.png) | ![Telefono Arena](docs/screens/manuale/arena-telefono.png) |
+| **Speed Rush**<br>![TV Speed Rush](docs/screens/manuale/speed-rush-tv.png) | ![Telefono Speed Rush](docs/screens/manuale/speed-rush-telefono.png) |
+| **Biglie**<br>![TV Biglie](docs/screens/manuale/biglie-tv.png) | ![Telefono Biglie](docs/screens/manuale/biglie-telefono.png) |
 
 ### I bonus della serata
 
 | Bonus | Quando | Come funziona | Punti |
 |---|---|---|---|
-| **Karaoke** | in un round dell'atto 1 | Clip di 30 s con testo sincronizzato; la musica si ferma a fine riga e il primo tavolo che prenota prende il microfono fisico e canta le frasi successive. La regia dice CORRETTO o SBAGLIATO. | **+100 / +150 / +200 / +250 / +300** secondo la manche (5 manche pescate senza ripetizioni da una banca di 64 canzoni; entrano nella scaletta solo quelle con il testo sincronizzato locale, 29 su questa macchina). Sbagliare non toglie punti: blocca il tavolo per la manche e riapre le prenotazioni. |
+| **Karaoke** | in un round dell'atto 1 | Clip di 30 s con testo sincronizzato; la musica si ferma a fine riga e il primo tavolo che prenota prende il microfono fisico e canta le frasi successive. La regia dice CORRETTO o SBAGLIATO. | **+100 / +150 / +200 / +250 / +300** secondo la manche (5 manche pescate senza ripetizioni da una banca di 64 canzoni; entrano nella scaletta solo quelle con il testo sincronizzato locale, generato con `npm run karaoke:testi`: senza quei testi il bonus si salta). Sbagliare non toglie punti: blocca il tavolo per la manche e riapre le prenotazioni. |
 | **Sette e Mezzo** | in un round dell'atto 2 | Bonus 1v1: **il banco gioca dopo e chiama finché non vi batte, il pareggio è suo**; 15 s per tavolo, carta o stai, la prima carta della squadra è coperta e la vede solo il telefono. | Chi batte il banco riceve il **premio concordato con il bar**, non punti; premio e consegna li gestiscono barista e presentatore. |
 | **Casino · 7 manche** | in un round dell'atto 5 | Sette manche: colore, dozzina, parità e alto/basso, una girata ciascuna con scelta entro dieci secondi; poi un numero scelto una volta e tenuto per tre girate. | **+100** colore, **+200** dozzina, **+100** parità, **+100** alto/basso, **+1000** numero beccato una volta sola: massimo **+1500**. Sullo zero il banco incassa. |
 | **Cavallo di battaglia** | in un round dell'atto 4 | Categoria votata dai telefoni, otto domande flash. | Il vincitore riceve il **premio concordato con il bar**; a pari merito vince chi ha finito prima. Premio e consegna li gestiscono barista e presentatore. |
@@ -79,13 +92,18 @@ Le immagini qui sotto sono la prima battuta (**GUARDA**) delle demo, catturate d
 
 ### Galleria TV: i bonus
 
-Le schermate dei bonus vengono dalle route reali dei componenti (`/bonus-preview/{karaoke|sette|casino5|cavallo|numero}`). Nessun mockup.
+Anche i bonus sono foto vere: la mano la crea il server e la spinge alla TV
+(`POST /e2e/games/{id}/bonus/{tipo}/hand`), quindi la scena fotografata è quella
+che il pubblico vede, telefono compreso. Le vecchie copie dalla route
+`/bonus-preview/...` restano solo come banco di prova.
 
-| Bonus | Bonus |
+| TV | Telefono |
 |---|---|
-| **Karaoke**<br>![Bonus Karaoke](docs/screenshots/readme/bonus-karaoke-tv-720p.png) | **Sette e Mezzo**<br>![Bonus Sette e Mezzo](docs/screenshots/readme/bonus-sette-mezzo-tv-720p.png) |
-| **Casino · 7 manche**<br>![Bonus Casino 7 manche](docs/screens/demo/bonus-casino-1-guarda.png) | **Cavallo di battaglia**<br>![Bonus Cavallo](docs/screens/demo/bonus-cavallo-1-guarda.png) |
-| **Caccia al tesoro**<br>![Bonus Caccia al tesoro](docs/screens/demo/bonus-caccia-1-guarda.png) | |
+| **Karaoke**<br>![Bonus Karaoke](docs/screens/manuale/karaoke-tv.png) | ![Telefono Karaoke](docs/screens/manuale/karaoke-telefono.png) |
+| **Sette e Mezzo**<br>![Bonus Sette e Mezzo](docs/screens/manuale/sette-e-mezzo-tv.png) | ![Telefono Sette e Mezzo](docs/screens/manuale/sette-e-mezzo-telefono.png) |
+| **Casino · 7 manche**<br>![Bonus Casino 7 manche](docs/screens/manuale/casino-tv.png) | ![Telefono Casino](docs/screens/manuale/casino-telefono.png) |
+| **Cavallo di battaglia**<br>![Bonus Cavallo](docs/screens/manuale/cavallo-tv.png) | ![Telefono Cavallo](docs/screens/manuale/cavallo-telefono.png) |
+| **Caccia al tesoro**<br>![Bonus Caccia al tesoro](docs/screens/manuale/caccia-tv.png) | ![Telefono Caccia](docs/screens/manuale/caccia-telefono.png) |
 
 ### Galleria: partita vera
 
