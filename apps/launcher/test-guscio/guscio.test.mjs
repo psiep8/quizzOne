@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -10,7 +11,10 @@ import { chromium } from 'playwright';
 
 const QUI = dirname(fileURLToPath(import.meta.url));
 const LAUNCHER = resolve(QUI, '..');
-const EXE = join(LAUNCHER, 'node_modules', 'electron', 'dist', 'electron.exe');
+const requireDa = createRequire(import.meta.url);
+// `electron` esporta il percorso del binario giusto per la piattaforma:
+// electron.exe su Windows, Electron.app/... su macOS, electron su Linux.
+const EXE = requireDa('electron');
 
 function portaLibera() {
   return new Promise((risolvi, rifiuta) => {
@@ -85,6 +89,10 @@ test('guscio Electron headless: preload, stato e renderer senza Node', { timeout
           QUIZZONE_HEADLESS: '1',
           LOCALAPPDATA: dati,
           APPDATA: join(dati, 'appdata'),
+          // Su macOS/Linux Electron usa HOME/XDG_CONFIG_HOME per userData:
+          // senza questi override il test scriverebbe nella configurazione vera.
+          HOME: dati,
+          XDG_CONFIG_HOME: join(dati, 'config'),
         },
         stdio: ['ignore', 'ignore', 'pipe'],
       },

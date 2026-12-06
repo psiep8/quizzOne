@@ -163,7 +163,10 @@ verde:
   inline, CSP, font locali e id usati dal renderer;
 - guscio Electron: finestra nascosta, titolo/versione, pulsanti iniziali
   disabilitati, CSP, assenza di `require`/`process`/`module` nel renderer,
-  bridge `window.quizzone`, stato senza token, IPC con porta invalida.
+  bridge `window.quizzone`, stato senza token, IPC con porta invalida. Il test
+  ricava il binario dal pacchetto `electron` (non da `electron.exe`) e ha
+  Playwright tra le dipendenze del Launcher, quindi è portabile su Windows,
+  macOS e Linux.
 
 **Non eseguiti** in questa sessione: finestra Electron visibile, fullscreen e
 secondo schermo; download reale di `cloudflared`; prova con 20 telefoni. I
