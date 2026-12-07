@@ -48,6 +48,36 @@ function contaFile(cartella, estensioni) {
   return totale;
 }
 
+/**
+ * La lobby vecchia esponeva URL, QR della regia e contatore del round. Il CSS
+ * può ancora tenere le classi per compatibilità, quindi il controllo guarda il
+ * JavaScript compilato: è lì che restano i testi e il markup della home.
+ */
+function stringheLobbyVecchia(cartella) {
+  if (!existsSync(cartella)) return [];
+  // Solo i testi visibili: le classi CSS legacy (.lobby-url, .pairing-card)
+  // possono restare per compatibilità senza rimettere la vecchia home.
+  const vecchie = ['REGIA · INQUADRA', 'NUOVO CODICE FRA'];
+  const trovati = [];
+  const cammina = (assoluta) => {
+    for (const voce of readdirSync(assoluta, { withFileTypes: true })) {
+      const percorso = join(assoluta, voce.name);
+      if (voce.isDirectory()) {
+        cammina(percorso);
+      } else if (voce.isFile() && voce.name.endsWith('.js')) {
+        const testo = readFileSync(percorso, 'utf8');
+        for (const stringa of vecchie) {
+          if (testo.includes(stringa)) {
+            trovati.push({ stringa, file: percorso.slice(cartella.length + 1) });
+          }
+        }
+      }
+    }
+  };
+  cammina(cartella);
+  return trovati;
+}
+
 function percorsoMedia(radice, url) {
   return join(radice, 'apps/backend/src/main/resources/static', String(url).replace(/^\/+/, ''));
 }
@@ -147,6 +177,14 @@ export function verificaContenuti({ root = RADICE, jar, frontend } = {}) {
     }
     if (!file(join(dist, 'assets/treasure-hunt/palata/manifest.json'))) {
       problemi.push('frontend: manca assets/treasure-hunt/palata/manifest.json');
+    }
+    const vecchie = stringheLobbyVecchia(dist);
+    if (vecchie.length > 0) {
+      const prima = vecchie[0];
+      problemi.push(
+        `frontend: lobby vecchia (${prima.stringa} in ${prima.file}); ` +
+          'rigenera con npm run build:prod e ricompila il kit',
+      );
     }
   }
 

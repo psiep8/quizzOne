@@ -171,7 +171,7 @@
     </div>
   </div>
   }
-  @if (roundManager.getCurrentRound() > 0) {
+  @if (phase() !== 'IDLE' && roundManager.getCurrentRound() > 0) {
   <div class="round-info">
     <div class="round-text">Round: {{ roundInfo() }}</div>
     <div class="round-progress" [style.width.%]="roundManager.getProgress().percentage"></div>

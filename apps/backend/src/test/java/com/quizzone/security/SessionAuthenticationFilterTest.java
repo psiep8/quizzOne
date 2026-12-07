@@ -30,6 +30,20 @@ class SessionAuthenticationFilterTest {
     }
 
     @Test
+    void ilLinkCortoDelTelefonoRestaPubblico() throws Exception {
+        var filter = new SessionAuthenticationFilter(mock(DeviceSessionService.class));
+        var request = new MockHttpServletRequest("GET", "/p/1");
+        request.setServletPath("/p/1");
+        var response = new MockHttpServletResponse();
+        var chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(chain.getRequest()).as("il link /p/1 apre il frontend senza sessione").isNotNull();
+    }
+
+    @Test
     void ilTelefonoLeggeSoloLaPropriaCaccia() throws Exception {
         DeviceSessionService sessions = mock(DeviceSessionService.class);
         DeviceSessionEntity phone = new DeviceSessionEntity();

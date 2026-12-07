@@ -153,6 +153,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
         }
         return PUBLIC_GET.contains(path)
                 || SPA_ROUTES.contains(path)
+                || path.startsWith("/p/")
                 || path.startsWith("/bonus-preview/")
                 || path.startsWith("/icons/")
                 || path.startsWith("/assets/")

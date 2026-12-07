@@ -157,6 +157,19 @@ describe('GameComponent', () => {
     second.destroy();
   });
 
+  it('la lobby non mostra URL, QR regia né contatore del round', () => {
+    component.phase.set('IDLE');
+    component.currentGameId.set(7);
+    // La partita è già alla prima apertura: il contatore non deve comparire in home.
+    component.roundManager.restoreRound(1);
+    fixture.detectChanges();
+
+    const lobby = fixture.nativeElement as HTMLElement;
+    expect(lobby.querySelector('.lobby-url')).toBeNull();
+    expect(lobby.querySelector('.pairing-card')).toBeNull();
+    expect(lobby.querySelector('.round-info')).toBeNull();
+  });
+
   it('N-02: la barra comandi in TV non c’è senza ?debug=1', () => {
     component.phase.set('IDLE');
     fixture.detectChanges();
