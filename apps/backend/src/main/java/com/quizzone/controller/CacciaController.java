@@ -2,6 +2,8 @@ package com.quizzone.controller;
 
 import com.quizzone.reliability.ScoreboardService;
 import com.quizzone.reliability.domain.DeviceSessionEntity;
+import com.quizzone.service.CacciaGeocoderService;
+import com.quizzone.service.CacciaMapSettingsService;
 import com.quizzone.service.CacciaService;
 import org.json.JSONObject;
 import org.springframework.http.HttpStatus;
@@ -31,11 +33,52 @@ import java.util.Map;
 public class CacciaController {
 
     private final CacciaService caccia;
+    private final CacciaMapSettingsService mapSettings;
+    private final CacciaGeocoderService geocoder;
     private final ScoreboardService scoreboard;
 
-    public CacciaController(CacciaService caccia, ScoreboardService scoreboard) {
+    public CacciaController(CacciaService caccia, CacciaMapSettingsService mapSettings,
+            CacciaGeocoderService geocoder, ScoreboardService scoreboard) {
         this.caccia = caccia;
+        this.mapSettings = mapSettings;
+        this.geocoder = geocoder;
         this.scoreboard = scoreboard;
+    }
+
+    /** Superficie, raggio e centri salvati: li usa il pannello CACCIA. */
+    @GetMapping("/caccia/map-settings")
+    public ResponseEntity<String> mapSettings() {
+        return json(mapSettings.read());
+    }
+
+    /** La regia salva il centro scelto per la mappa, senza toccare il JSON a mano. */
+    @PostMapping("/caccia/map-settings")
+    public ResponseEntity<String> saveMapCenter(@RequestBody Map<String, Object> body) {
+        try {
+            return json(mapSettings.saveCenter(
+                    readString(body.get("slug")),
+                    readString(body.get("nome")),
+                    readDouble(body.get("lat")),
+                    readDouble(body.get("lon"))));
+        } catch (IllegalArgumentException | IllegalStateException error) {
+            return error(error.getMessage());
+        }
+    }
+
+    /** Cerca un luogo dal server: Nominatim non manda CORS al browser. */
+    @GetMapping("/caccia/geocode")
+    public ResponseEntity<String> geocode(@RequestParam("q") String query) {
+        try {
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(geocoder.search(query).toString());
+        } catch (IllegalArgumentException error) {
+            return error(error.getMessage());
+        } catch (IllegalStateException error) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new JSONObject().put("error", error.getMessage()).toString());
+        }
     }
 
     /** Mappa scelta dalla regia: la legge la TV, anche su un altro dispositivo. */
@@ -157,6 +200,12 @@ public class CacciaController {
         } catch (NumberFormatException ignored) {
             return fallback;
         }
+    }
+
+    private double readDouble(Object raw) {
+        if (raw instanceof Number number) return number.doubleValue();
+        if (raw == null) return Double.NaN;
+        return Double.parseDouble(String.valueOf(raw));
     }
 
     private String readString(Object raw) {

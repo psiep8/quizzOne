@@ -65,6 +65,19 @@ test('il manifest è deterministico con la stessa data', async () => {
   }
 });
 
+test('il manifest di una mappa annidata entra nel download', async () => {
+  const radice = fixture();
+  try {
+    mkdirSync(join(radice, 'core', 'frontend', 'assets', 'treasure-hunt', 'palata'), { recursive: true });
+    writeFileSync(join(radice, 'core', 'frontend', 'assets', 'treasure-hunt', 'palata', 'manifest.json'), '{"map":1}');
+    const manifest = await buildManifest({ root: radice, version: '4.0.0' });
+    const percorsi = manifest.packages.flatMap((pacchetto) => pacchetto.files.map((file) => file.path));
+    assert.ok(percorsi.includes('core/frontend/assets/treasure-hunt/palata/manifest.json'));
+  } finally {
+    rmSync(radice, { recursive: true, force: true });
+  }
+});
+
 test('un file aggiunto dopo la build viene segnalato', async () => {
   const radice = fixture();
   try {

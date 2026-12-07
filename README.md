@@ -270,7 +270,7 @@ cp .env.example .env
 npm run dev
 ```
 
-La guida passo-passo per computer, TV, telefoni, Docker, LAN e problemi frequenti è in **[`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md)**. Per il sito Cloudflare Pages e il gate del kit la guida è **[`docs/SITO.md`](docs/SITO.md)** e **[`docs/KIT.md`](docs/KIT.md)**; per tunnel, dominio, VPS, PWA e backup **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**; per il container unico **[`deploy/README.md`](deploy/README.md)**. Questo README non li duplica.
+La guida unica per generare testi, musica, foto, mappa e pacchetto locale è **[`docs/SETTA-TUTTO.md`](docs/SETTA-TUTTO.md)**. La guida passo-passo per computer, TV, telefoni, Docker, LAN e problemi frequenti è in **[`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md)**. Per il sito Cloudflare Pages e il gate del kit la guida è **[`docs/SITO.md`](docs/SITO.md)** e **[`docs/KIT.md`](docs/KIT.md)**; per tunnel, dominio, VPS, PWA e backup **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**; per il container unico **[`deploy/README.md`](deploy/README.md)**. Questo README non li duplica.
 
 Per chi conduce la serata la guida operativa è **[`docs/PRESENTATORE.md`](docs/PRESENTATORE.md)** (schermi, pulsanti, decisioni, imprevisti); il copione con le frasi da dire resta **[`PRESENTAZIONE-QUIZZONE.md`](PRESENTAZIONE-QUIZZONE.md)**. I pulsanti del pannello sono in **[`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md)**, il telefono delle squadre in **[`docs/MANUALE-TELEFONO.md`](docs/MANUALE-TELEFONO.md)**.
 

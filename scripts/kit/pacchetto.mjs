@@ -37,6 +37,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildManifest } from './crea-manifest.mjs';
 import { creaZip } from './zip.mjs';
+import { verificaContenuti } from './verifica-contenuti.mjs';
 
 export const RADICE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -220,6 +221,7 @@ export async function costruisciPacchetto({
   outDir = join(root, 'dist', 'kit'),
   staging = join(root, '.cache', 'kit-staging'),
   senzaRuntime = false,
+  richiediContenuti = true,
 } = {}) {
   const jarReale = resolve(jar ?? join(root, 'apps', 'backend', 'target', `quizzone-be-${versione}.jar`));
   const frontendReale = resolve(frontend ?? join(root, 'apps', 'frontend', 'dist', 'quizzone-fe', 'browser'));
@@ -235,6 +237,20 @@ export async function costruisciPacchetto({
       'jlink non trovato: serve un JDK 25 completo (non solo il JRE).\n' +
         'Imposta JAVA_HOME oppure metti il JDK in .tools/jdk-*. Per una prova senza runtime: --senza-runtime.',
     );
+  }
+
+  // L'etichetta «SCARICA TUTTO» deve corrispondere a un pacchetto che contiene
+  // davvero testi, musica, foto e mappa: se il jar è vecchio il download sarebbe
+  // completo solo sulla carta. `--senza-contenuti` resta per le prove isolate.
+  if (richiediContenuti) {
+    const contenuti = verificaContenuti({ root, jar: jarReale, frontend: frontendReale });
+    if (!contenuti.ok) {
+      throw new Error(
+        'Contenuti mancanti nel kit:\n  - ' + contenuti.problemi.join('\n  - ')
+          + '\nRigenera con npm run karaoke:testi e python scripts/generate-questions/generate_media.py, '
+          + 'poi ricompila il backend con node scripts/mvn.mjs -DskipTests package.',
+      );
+    }
   }
 
   rmSync(staging, { recursive: true, force: true });
@@ -328,6 +344,7 @@ if (isMain) {
       contenuti: argomento('--contenuti') || undefined,
       outDir: argomento('--out') ? resolve(argomento('--out')) : undefined,
       senzaRuntime: process.argv.includes('--senza-runtime'),
+      richiediContenuti: !process.argv.includes('--senza-contenuti'),
     });
     console.log(
       `KIT — ${esito.zipPath} (${(esito.bytes / 1024 / 1024).toFixed(1)} MB), ` +

@@ -74,8 +74,16 @@ function leggiPacchetti(configPath) {
 function cammina(radice, cartella, esclusi) {
   const trovati = [];
   for (const voce of readdirSync(cartella, { withFileTypes: true })) {
-    if (ESCLUSI.has(voce.name) || voce.name.startsWith('.')) continue;
     const assoluto = join(cartella, voce.name);
+    // Solo il manifest alla radice è il file di servizio del kit: una mappa
+    // può avere il proprio manifest.json e deve entrare nel download.
+    if (voce.name.startsWith('.')) continue;
+    if (voce.name === MANIFEST || voce.name === 'manifest.example.json') {
+      // Solo quello alla radice è il file di servizio del kit.
+      if (assoluto === join(radice, voce.name)) continue;
+    } else if (ESCLUSI.has(voce.name)) {
+      continue;
+    }
     if (voce.isSymbolicLink()) {
       throw new Error(`Symlink non ammesso nel kit: ${percorsoManifest(radice, assoluto)}`);
     }

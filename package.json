@@ -33,6 +33,8 @@
     "test:guscio": "node --test apps/launcher/test-guscio/*.test.mjs",
     "launcher": "electron apps/launcher",
     "kit:manifest": "node scripts/kit/crea-manifest.mjs",
+    "kit:contenuti": "node scripts/kit/verifica-contenuti.mjs",
+    "kit:verifica-download": "node scripts/kit/verifica-download.mjs",
     "kit:pacchetto": "node scripts/kit/pacchetto.mjs",
     "dev:sito": "node apps/sito/dev.mjs",
     "sito:pubblica-r2": "node scripts/sito/pubblica-r2.mjs",

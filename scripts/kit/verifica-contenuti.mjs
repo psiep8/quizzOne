@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+/**
+ * Controlla che il kit contenga davvero i contenuti, non solo l'etichetta.
+ *
+ * <p>Il core porta con sé il jar del backend e il frontend compilato: qui si
+ * controlla che dentro ci siano i testi karaoke, la banca musica/foto con i
+ * file scaricati e la mappa della Caccia. I contenuti generati restano fuori
+ * dal repository pubblico (`.gitignore`), quindi la verifica guarda il disco
+ * della macchina che prepara il pacchetto.</p>
+ *
+ * <pre>
+ * npm run kit:contenuti
+ * node scripts/kit/verifica-contenuti.mjs --jar apps/backend/target/quizzone-be-4.0.0.jar
+ * </pre>
+ */
+
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+import { elencoZip } from './zip.mjs';
+
+export const RADICE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+function file(percorso) {
+  return existsSync(percorso) && statSync(percorso).isFile();
+}
+
+function leggiJson(percorso, problems, etichetta) {
+  try {
+    return JSON.parse(readFileSync(percorso, 'utf8'));
+  } catch (error) {
+    problems.push(`${etichetta}: JSON non leggibile (${error.message})`);
+    return null;
+  }
+}
+
+function contaFile(cartella, estensioni) {
+  if (!existsSync(cartella)) return 0;
+  let totale = 0;
+  for (const voce of readdirSync(cartella, { withFileTypes: true })) {
+    const percorso = join(cartella, voce.name);
+    if (voce.isDirectory()) totale += contaFile(percorso, estensioni);
+    else if (!estensioni || estensioni.some((estensione) => voce.name.toLowerCase().endsWith(estensione))) {
+      totale += 1;
+    }
+  }
+  return totale;
+}
+
+function percorsoMedia(radice, url) {
+  return join(radice, 'apps/backend/src/main/resources/static', String(url).replace(/^\/+/, ''));
+}
+
+/** Restituisce problemi e un riepilogo leggibile dei contenuti trovati. */
+export function verificaContenuti({ root = RADICE, jar, frontend } = {}) {
+  const radice = resolve(root);
+  const problemi = [];
+  const risorse = join(radice, 'apps/backend/src/main/resources');
+  const domande = join(risorse, 'questions');
+  const mediaDir = join(risorse, 'static/media');
+  const mappe = join(radice, 'apps/frontend/public/assets/treasure-hunt');
+
+  // Testi karaoke: banca, scelte e brani con il file audio corrispondente.
+  const karaokePath = join(domande, 'lyrics-bonus-it.json');
+  if (!file(karaokePath)) {
+    problemi.push('testi karaoke: manca questions/lyrics-bonus-it.json (npm run karaoke:testi)');
+  }
+  if (!file(join(domande, 'bonus-scelte.json'))) {
+    problemi.push('testi karaoke: manca questions/bonus-scelte.json');
+  }
+  const karaoke = file(karaokePath) ? leggiJson(karaokePath, problemi, 'testi karaoke') : null;
+  const manche = Array.isArray(karaoke?.manche) ? karaoke.manche : [];
+  if (karaoke && manche.length === 0) problemi.push('testi karaoke: nessuna manche nel file');
+  for (const [indice, mancheVoce] of manche.entries()) {
+    for (const [numero, brano] of (mancheVoce?.brani ?? [mancheVoce]).entries()) {
+      if (!brano?.file) continue;
+      if (!file(percorsoMedia(radice, brano.file))) {
+        problemi.push(`testi karaoke: manca il file ${brano.file} della manche ${indice + 1}, brano ${numero + 1}`);
+      }
+    }
+  }
+
+  // Musica e foto: indice e file veri, non solo il JSON.
+  const indicePath = join(domande, 'media-it.json');
+  if (!file(indicePath)) {
+    problemi.push('musica/foto: manca questions/media-it.json (python scripts/generate-questions/generate_media.py)');
+  }
+  const indice = file(indicePath) ? leggiJson(indicePath, problemi, 'musica/foto') : null;
+  const music = Array.isArray(indice?.music) ? indice.music : [];
+  const people = Array.isArray(indice?.people) ? indice.people : [];
+  for (const voce of [...music, ...people]) {
+    if (!voce?.file) continue;
+    if (!file(percorsoMedia(radice, voce.file))) {
+      problemi.push(`musica/foto: manca il file ${voce.file}`);
+    }
+  }
+  const fileMusica = contaFile(join(mediaDir, 'music'), ['.m4a', '.mp3', '.ogg', '.wav']);
+  const fileFoto = contaFile(join(mediaDir, 'people'), ['.jpg', '.jpeg', '.png', '.webp']);
+  if (music.length === 0) problemi.push('musica: la banca non contiene brani');
+  if (people.length === 0) problemi.push('foto: la banca non contiene volti');
+  if (fileMusica < music.length) problemi.push(`musica: ${fileMusica} file in static/media/music, ${music.length} in banca`);
+  if (fileFoto < people.length) problemi.push(`foto: ${fileFoto} file in static/media/people, ${people.length} in banca`);
+
+  // Mappa: indice della Caccia e mappa Palata (la stessa che usa il frontend).
+  if (!file(join(mappe, 'index.json'))) {
+    problemi.push('mappa: manca apps/frontend/public/assets/treasure-hunt/index.json');
+  }
+  const mappaPalata = join(mappe, 'palata');
+  if (!file(join(mappaPalata, 'manifest.json'))) {
+    problemi.push('mappa: manca treasure-hunt/palata/manifest.json');
+  }
+  const chunkMappa = contaFile(join(mappaPalata, 'phone'), ['.png']);
+  const personaggiMappa = contaFile(join(mappaPalata, 'personaggi'), ['.png']);
+  if (chunkMappa === 0) problemi.push('mappa: nessun chunk telefono in treasure-hunt/palata/phone');
+
+  // Il jar è la copia che parte davvero nel kit: se il backend è vecchio,
+  // il pacchetto sarebbe completo solo sulla carta.
+  let vociJar = [];
+  const jarReale = jar ? resolve(jar) : join(radice, 'apps/backend/target/quizzone-be-4.0.0.jar');
+  if (file(jarReale)) {
+    try {
+      vociJar = elencoZip(readFileSync(jarReale)).map((voce) => voce.nome);
+    } catch (error) {
+      problemi.push(`jar: non riesco a leggerlo (${error.message})`);
+    }
+    const cerca = (suffisso) => vociJar.some((nome) => nome.endsWith(suffisso));
+    if (vociJar.length && !cerca('questions/lyrics-bonus-it.json')) problemi.push('jar: mancano i testi karaoke');
+    if (vociJar.length && !cerca('questions/bonus-scelte.json')) problemi.push('jar: mancano le scelte karaoke');
+    if (vociJar.length && !cerca('questions/media-it.json')) problemi.push('jar: manca l’indice musica/foto');
+    if (vociJar.length && !vociJar.some((nome) => nome.includes('static/media/music/'))) {
+      problemi.push('jar: manca la musica in static/media/music');
+    }
+    if (vociJar.length && !vociJar.some((nome) => nome.includes('static/media/people/'))) {
+      problemi.push('jar: mancano le foto in static/media/people');
+    }
+  } else if (jar) {
+    problemi.push(`jar: file assente (${jarReale})`);
+  }
+
+  // Il frontend compilato è quello che il Launcher avvia; la mappa deve esserci.
+  if (frontend) {
+    const dist = resolve(frontend);
+    if (!file(join(dist, 'index.html'))) problemi.push('frontend: manca index.html compilato');
+    if (!file(join(dist, 'assets/treasure-hunt/index.json'))) {
+      problemi.push('frontend: manca assets/treasure-hunt/index.json (npm run build:prod)');
+    }
+    if (!file(join(dist, 'assets/treasure-hunt/palata/manifest.json'))) {
+      problemi.push('frontend: manca assets/treasure-hunt/palata/manifest.json');
+    }
+  }
+
+  return {
+    ok: problemi.length === 0,
+    problemi,
+    report: {
+      testiKaraoke: manche.length,
+      brani: music.length,
+      volti: people.length,
+      fileMusica,
+      fileFoto,
+      chunkMappa,
+      personaggiMappa,
+      vociJar: vociJar.length,
+      jar: jarReale,
+    },
+  };
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const argomento = (nome) => {
+    const indice = process.argv.indexOf(nome);
+    return indice >= 0 ? process.argv[indice + 1] : undefined;
+  };
+  const esito = verificaContenuti({
+    root: argomento('--root') || RADICE,
+    jar: argomento('--jar'),
+    frontend: argomento('--frontend') || join(RADICE, 'apps/frontend/dist/quizzone-fe/browser'),
+  });
+  const r = esito.report;
+  console.log(`CONTENUTI — karaoke ${r.testiKaraoke} manche · musica ${r.brani} (${r.fileMusica} file) · foto ${r.volti} (${r.fileFoto} file) · mappa ${r.chunkMappa} chunk, ${r.personaggiMappa} personaggi`);
+  if (!esito.ok) {
+    for (const problema of esito.problemi) console.error(`  ✗ ${problema}`);
+    process.exit(1);
+  }
+  console.log(`  ✓ contenuti presenti nel jar (${r.vociJar} voci) e nel frontend`);
+}

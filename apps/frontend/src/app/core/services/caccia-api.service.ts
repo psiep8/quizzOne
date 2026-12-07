@@ -20,6 +20,25 @@ export interface CacciaMapInfo {
   attribution: string;
 }
 
+export interface CacciaMapCenter {
+  nome: string;
+  lat: number;
+  lon: number;
+}
+
+export interface CacciaMapSettings {
+  format_version: number;
+  superficie_km2: number;
+  raggio_m: number;
+  centri: Record<string, CacciaMapCenter>;
+}
+
+export interface CacciaPlace {
+  display_name: string;
+  lat: string;
+  lon: string;
+}
+
 export interface CacciaPlayerState {
   name: string;
   character: 'uomo' | 'donna';
@@ -91,6 +110,23 @@ export class CacciaApiService {
   saveRegiaMap(mapSlug: string): Observable<{ mapSlug: string }> {
     return this.http.post<{ mapSlug: string }>(
       `${this.baseUrl}/games/caccia/regia`, { mapSlug });
+  }
+
+  /** Superficie, raggio e centri configurati nel progetto. */
+  mapSettings(): Observable<CacciaMapSettings> {
+    return this.http.get<CacciaMapSettings>(`${this.baseUrl}/games/caccia/map-settings`);
+  }
+
+  /** Salva il centro scelto dalla regia per la mappa corrente. */
+  saveMapCenter(body: { slug: string; nome: string; lat: number; lon: number }): Observable<CacciaMapSettings> {
+    return this.http.post<CacciaMapSettings>(`${this.baseUrl}/games/caccia/map-settings`, body);
+  }
+
+  /** Cerca un luogo sul server, che a sua volta interroga OpenStreetMap. */
+  searchPlaces(query: string): Observable<CacciaPlace[]> {
+    return this.http.get<CacciaPlace[]>(`${this.baseUrl}/games/caccia/geocode`, {
+      params: new HttpParams().set('q', query),
+    });
   }
 
   start(gameId: number, body: {

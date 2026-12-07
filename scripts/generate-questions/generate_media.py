@@ -515,6 +515,23 @@ def azzardo_media(bank_path: str) -> tuple[list[tuple[str, str]], list[str]]:
     return list(dict.fromkeys(songs)), list(dict.fromkeys(names))
 
 
+def karaoke_songs(index_path: str) -> list[tuple[str, str]]:
+    """I brani citati dalle manche karaoke: devono avere il file accanto al testo."""
+    try:
+        with open(index_path, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except Exception:
+        return []
+    songs: list[tuple[str, str]] = []
+    for manche in data.get("manche") or []:
+        for item in manche.get("brani") or [manche]:
+            title = (item.get("titolo") or item.get("title") or "").strip()
+            artist = (item.get("artista") or item.get("artist") or "").strip()
+            if title and artist:
+                songs.append((title, artist))
+    return list(dict.fromkeys(songs))
+
+
 def tmdb_photo(name: str, api_key: str) -> str | None:
     query = urllib.parse.urlencode({"query": name, "api_key": api_key, "language": "it-IT"})
     results = get_json(f"{TMDB_PERSON}?{query}").get("results", [])
@@ -656,6 +673,9 @@ def main() -> int:
                         help="aggiunge tutte le canzoni e le celebrità della banca Azzardo")
     parser.add_argument("--azzardo-bank",
                         default="apps/backend/src/main/resources/questions/azzardo-it.json")
+    parser.add_argument("--karaoke-index",
+                        default="apps/backend/src/main/resources/questions/lyrics-bonus-it.json",
+                        help="testi karaoke: ogni brano citato entra nella banca")
     args = parser.parse_args()
 
     azzardo_songs: list[tuple[str, str]] = []
@@ -665,12 +685,17 @@ def main() -> int:
         azzardo_songs, azzardo_people = azzardo_media(args.azzardo_bank)
         print(f"  {len(azzardo_songs)} canzoni, {len(azzardo_people)} volti")
 
+    karaoke = karaoke_songs(args.karaoke_index)
+    if karaoke:
+        print(f"  {len(karaoke)} canzoni karaoke da tenere in banca")
+    extra_songs = azzardo_songs + [song for song in karaoke if song not in azzardo_songs]
+
     music: list[dict] = []
     people: list[dict] = []
 
     if not args.people_only:
         print(f"== canzoni (max {args.count_music})")
-        music = grab_music(args.static_dir, args.count_music, azzardo_songs)
+        music = grab_music(args.static_dir, args.count_music, extra_songs)
 
     if not args.music_only:
         print("== volti")

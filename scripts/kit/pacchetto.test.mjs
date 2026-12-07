@@ -43,6 +43,7 @@ test('lo zip del core contiene server, frontend, runtime e manifest', async () =
       eseguiJlink: jlinkFinto,
       outDir,
       staging: join(radice, 'staging'),
+      richiediContenuti: false,
     });
     assert.ok(existsSync(esito.zipPath));
     const zip = readFileSync(esito.zipPath);
@@ -86,6 +87,7 @@ test('senza jar il comando si ferma e dice cosa compilare', async () => {
         eseguiJlink: jlinkFinto,
         outDir: join(radice, 'out'),
         staging: join(radice, 'staging'),
+        richiediContenuti: false,
       }),
       /mvn\.mjs -DskipTests package/,
     );
@@ -107,6 +109,7 @@ test('senza frontend compilato il comando si ferma', async () => {
         eseguiJlink: jlinkFinto,
         outDir: join(radice, 'out'),
         staging: join(radice, 'staging'),
+        richiediContenuti: false,
       }),
       /npm run build:prod/,
     );
@@ -127,6 +130,7 @@ test('--senza-runtime produce un pacchetto di prova senza runtime', async () => 
       senzaRuntime: true,
       outDir: join(radice, 'out'),
       staging: join(radice, 'staging'),
+      richiediContenuti: false,
     });
     const nomi = elencoZip(readFileSync(esito.zipPath)).map((voce) => voce.nome);
     assert.ok(!nomi.some((nome) => nome.includes('/runtime/')));

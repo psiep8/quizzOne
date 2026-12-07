@@ -172,10 +172,25 @@ L'area scelta e i suoi numeri (km², km di strade, POI) vanno scritti nel
 ```bash
 npm run build:prod
 node scripts/mvn.mjs -DskipTests package
+npm run kit:contenuti
 npm run kit:pacchetto
 # -> dist/kit/quizzone-kit-core-4.0.0.zip
 # -> dist/kit/manifest.json
 ```
+
+`kit:pacchetto` non si limita più a creare lo zip: prima controlla che il jar
+contenga testi karaoke, indice musica/foto e file media, e che il frontend
+compilato contenga la mappa. Se manca qualcosa si ferma con il percorso esatto;
+`npm run kit:contenuti` permette di fare lo stesso controllo da solo. Per
+provare un download da zero senza sito né credenziali:
+
+```bash
+npm run kit:verifica-download
+```
+
+Il comando serve lo staging su `127.0.0.1`, scarica ogni file con il motore del
+Launcher, verifica gli hash e apre il jar e il frontend scaricati per accertarsi
+che i contenuti siano arrivati.
 
 Per la pubblicazione sul sito non basta caricare lo zip: `/api/download` serve
 i singoli file dichiarati nel manifest. `node scripts/sito/pubblica-r2.mjs`

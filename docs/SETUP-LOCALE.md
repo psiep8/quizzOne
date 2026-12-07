@@ -8,6 +8,8 @@ Guida per far girare il gioco su un computer, per una serata tra amici (PC colle
 > checklist [`checklist-serata.pdf`](checklist-serata.pdf): lì ci sono il
 > percorso unico, la rete, la TV, la regia e i telefoni. Questo documento resta
 > per installazione, sviluppo, test e problemi di configurazione.
+>
+> **Percorso unico dalla macchina vuota al kit:** [`SETTA-TUTTO.md`](SETTA-TUTTO.md).
 
 ## 1. Quale modo scegliere
 
@@ -218,6 +220,17 @@ chiavi opzionali o Wikipedia per i volti). Poi `npm run build:prod` e
 `npm run kit:pacchetto` mettono tutto nel pacchetto che il Launcher scarica.
 Senza questi passaggi il gioco parte lo stesso, ma Karaoke, Musica e Indovina chi
 possono restare senza testi, audio o foto.
+
+Prima di creare il pacchetto verifica che i contenuti siano davvero nel jar e
+nel frontend compilato:
+
+```bash
+npm run kit:contenuti
+```
+
+Il comando controlla testi, brani, foto e mappa e si ferma se il jar è vecchio.
+La procedura completa, dalla macchina vuota alla prova di download, è in
+[`SETTA-TUTTO.md`](SETTA-TUTTO.md).
 
 ## 5. Serata tra amici: scenari
 

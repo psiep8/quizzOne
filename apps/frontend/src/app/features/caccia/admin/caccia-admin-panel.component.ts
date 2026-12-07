@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 
 import { CACCIA_BASE, loadCacciaIndex, type CacciaIndexMap } from '../prova/caccia-map';
-import { CacciaApiService } from '../../../core/services/caccia-api.service';
+import { CacciaApiService, type CacciaMapSettings, type CacciaPlace } from '../../../core/services/caccia-api.service';
 import { ReliabilityService } from '../../../core/services/reliability.service';
 import { CacciaRegiaService } from '../../../core/services/caccia-regia.service';
 
@@ -66,7 +66,7 @@ const THEMES = [
         </label>
         <label class="campo">
           <span>SUPERFICIE · STATICA</span>
-          <b>{{ superficieKm2 }} km² · raggio {{ raggioM }} m</b>
+          <b>{{ superficieKm2() }} km² · raggio {{ raggioM() }} m</b>
         </label>
         <label class="campo">
           <span>CENTRO MAPPA · LAT, LON</span>
@@ -79,6 +79,43 @@ const THEMES = [
         <code>--centro lat,lon</code>). Il centro scelto viene salvato in
         <code>data/caccia/impostazioni.json</code>.
       </p>
+
+      <section class="luogo-box" aria-labelledby="titolo-luogo">
+        <h3 id="titolo-luogo">CENTRO DELLA MAPPA</h3>
+        <form class="ricerca" (submit)="cercaLuogo($event)">
+          <label class="campo">
+            <span>CERCA UN LUOGO</span>
+            <input type="search" [value]="luogo()" (input)="luogo.set(valore($event))"
+              placeholder="es. Palata, Campobasso" autocomplete="off" />
+          </label>
+          <button type="submit" class="cerca" [disabled]="cercando()">
+            {{ cercando() ? 'CERCO…' : 'CERCA' }}
+          </button>
+        </form>
+        @if (ricercaErrore(); as messaggioRicerca) {
+          <p class="errore" role="alert">{{ messaggioRicerca }}</p>
+        }
+        @if (risultati().length) {
+          <div class="risultati" role="list">
+            @for (risultato of risultati(); track risultato.display_name + risultato.lat + risultato.lon) {
+              <button type="button" class="risultato" [class.scelto]="centroScelto() === risultato"
+                (click)="selezionaLuogo(risultato)">
+                <b>{{ risultato.display_name }}</b>
+                <span>{{ risultato.lat }}, {{ risultato.lon }}</span>
+              </button>
+            }
+          </div>
+        }
+        @if (centroScelto(); as scelto) {
+          <p class="scelta">SCELTO: {{ scelto.display_name }} · {{ scelto.lat }}, {{ scelto.lon }}</p>
+          <button type="button" class="salva" [disabled]="!mappa() || salvando()" (click)="salvaCentro()">
+            {{ salvando() ? 'SALVO…' : 'SALVA CENTRO' }}
+          </button>
+          <p class="nota-mappa">Dopo il salvataggio, rigenera con
+            <code>npm run caccia:configura -- "{{ nomeMappa() }}" --centro {{ scelto.lat }},{{ scelto.lon }}</code>.</p>
+        }
+        @if (centroSalvato(); as salvato) { <p class="salvato" role="status">{{ salvato }}</p> }
+      </section>
 
       <div class="squadre">
         <h3>SQUADRE COLLEGATE · {{ squadre().length }}</h3>
@@ -112,6 +149,19 @@ const THEMES = [
     .campo { display: flex; flex-direction: column; gap: 3px; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .1em; }
     .nota-mappa { margin: 8px 0 0; font-family: var(--font-mono); font-size: .6rem; line-height: 1.45; }
     .nota-mappa code { padding: 1px 3px; background: var(--paper-hi); border: 1px solid var(--coal); font-size: .58rem; }
+    .luogo-box { margin-top: 10px; padding: 8px; background: var(--paper-hi); border: 2px solid var(--coal); }
+    .luogo-box h3 { margin-bottom: 6px; }
+    .ricerca { display: flex; align-items: flex-end; gap: 6px; flex-wrap: wrap; }
+    .ricerca .campo { flex: 1 1 220px; }
+    .cerca, .salva { padding: 7px 10px; background: var(--acid); color: var(--coal); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); font-size: .64rem; font-weight: 800; }
+    .cerca:disabled, .salva:disabled { opacity: .5; }
+    .risultati { display: grid; gap: 4px; margin-top: 8px; }
+    .risultato { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 6px 8px; text-align: left; background: var(--paper); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); }
+    .risultato b { font-size: .68rem; }
+    .risultato span { font-size: .58rem; }
+    .risultato.scelto { background: var(--mustard); }
+    .scelta { margin: 8px 0 6px; font-family: var(--font-mono); font-size: .6rem; line-height: 1.4; }
+    .salvato { margin: 6px 0 0; padding: 4px 6px; background: var(--acid); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .6rem; font-weight: 700; }
     select, input { min-width: 0; padding: 7px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .76rem; }
     .mini { padding: 7px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-weight: 800; }
     .mini.acceso { background: var(--acid); }
@@ -142,13 +192,24 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   readonly stato = signal('');
   readonly errore = signal<string | null>(null);
   readonly busy = signal(false);
+  readonly impostazioni = signal<CacciaMapSettings | null>(null);
+  readonly luogo = signal('');
+  readonly risultati = signal<CacciaPlace[]>([]);
+  readonly centroScelto = signal<CacciaPlace | null>(null);
+  readonly cercando = signal(false);
+  readonly salvando = signal(false);
+  readonly ricercaErrore = signal<string | null>(null);
+  readonly centroSalvato = signal<string | null>(null);
   readonly gameId = signal(Number(localStorage.getItem('activeGameId')) || 1);
   readonly tesoriAuto = computed(() => Math.max(3, Math.ceil(this.squadre().length * 1.5)));
   /** Superficie collaudata su Palata (KIT.md §5.1): resta uguale per ogni città. */
-  readonly superficieKm2 = 3.46;
-  readonly raggioM = 1050;
+  readonly superficieKm2 = computed(() => this.impostazioni()?.superficie_km2 ?? 3.46);
+  readonly raggioM = computed(() => this.impostazioni()?.raggio_m ?? 1050);
   readonly mappaCorrente = computed(() => this.mappe().find((map) => map.id === this.mappa()) ?? null);
+  readonly nomeMappa = computed(() => this.mappaCorrente()?.name ?? this.mappa());
   readonly centroMappa = computed(() => {
+    const salvato = this.impostazioni()?.centri?.[this.mappa()];
+    if (salvato) return `${salvato.nome} · ${salvato.lat.toFixed(5)}, ${salvato.lon.toFixed(5)}`;
     const bounds = this.mappaCorrente()?.bounds_wgs84;
     if (!bounds) return '—';
     const lat = (bounds.south + bounds.north) / 2;
@@ -168,6 +229,7 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
       if (slug) this.mappa.set(slug);
     });
     void this.caricaMappe();
+    void this.caricaImpostazioni();
     void this.aggiornaSquadre();
     this.timer = setInterval(() => void this.aggiornaSquadre(), 4000);
   }
@@ -184,6 +246,73 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
     } catch (error) {
       this.errore.set(`Mappe non caricate: ${messaggio(error)}. Rigenera gli asset.`);
     }
+  }
+
+  async caricaImpostazioni(): Promise<void> {
+    try {
+      this.impostazioni.set(await new Promise<CacciaMapSettings>((resolve, reject) => {
+        this.api.mapSettings().subscribe({ next: resolve, error: reject });
+      }));
+    } catch {
+      // Senza sessione il pannello mostra i valori collaudati e la ricerca resta disponibile.
+    }
+  }
+
+  /** Cerca il luogo su OpenStreetMap: nessuna chiave e nessun servizio da configurare. */
+  cercaLuogo(event?: Event): void {
+    event?.preventDefault();
+    const query = this.luogo().trim();
+    if (query.length < 3) {
+      this.ricercaErrore.set('Scrivi almeno tre lettere del luogo.');
+      return;
+    }
+    this.cercando.set(true);
+    this.ricercaErrore.set(null);
+    this.centroSalvato.set(null);
+    this.api.searchPlaces(query).subscribe({
+      next: (found) => {
+        this.risultati.set(Array.isArray(found) ? found : []);
+        this.centroScelto.set(null);
+        if (!this.risultati().length) {
+          this.ricercaErrore.set('Nessun luogo trovato: prova con provincia o regione.');
+        }
+        this.cercando.set(false);
+      },
+      error: (error) => {
+        this.risultati.set([]);
+        this.ricercaErrore.set(`Ricerca non riuscita: ${messaggio(error)}`);
+        this.cercando.set(false);
+      },
+    });
+  }
+
+  selezionaLuogo(luogo: CacciaPlace): void {
+    this.centroScelto.set(luogo);
+    this.centroSalvato.set(null);
+  }
+
+  salvaCentro(): void {
+    const scelto = this.centroScelto();
+    if (!scelto || !this.mappa()) return;
+    const lat = Number(scelto.lat);
+    const lon = Number(scelto.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      this.ricercaErrore.set('Il luogo non ha coordinate valide.');
+      return;
+    }
+    this.salvando.set(true);
+    this.ricercaErrore.set(null);
+    this.api.saveMapCenter({ slug: this.mappa(), nome: scelto.display_name, lat, lon }).subscribe({
+      next: (settings) => {
+        this.impostazioni.set(settings);
+        this.centroSalvato.set(`Centro salvato per ${this.nomeMappa()}.`);
+        this.salvando.set(false);
+      },
+      error: (error) => {
+        this.ricercaErrore.set(`Salvataggio non riuscito: ${messaggio(error)}`);
+        this.salvando.set(false);
+      },
+    });
   }
 
   /** La mappa scelta resta quella della TV anche dopo un refresh. */
@@ -269,7 +398,7 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   }
 
   valore(event: Event): string {
-    return (event.target as HTMLSelectElement).value;
+    return (event.target as HTMLSelectElement | HTMLInputElement).value;
   }
 
   numero(event: Event, fallback: number): number {
@@ -279,5 +408,13 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
 }
 
 function messaggio(error: unknown): string {
+  if (error && typeof error === 'object' && 'error' in error) {
+    const corpo = (error as { error?: unknown }).error;
+    if (typeof corpo === 'string' && corpo.trim()) return corpo;
+    if (corpo && typeof corpo === 'object' && 'error' in corpo) {
+      const testo = (corpo as { error?: unknown }).error;
+      if (typeof testo === 'string' && testo.trim()) return testo;
+    }
+  }
   return error instanceof Error ? error.message : String(error);
 }
