@@ -8,6 +8,6 @@
  * produzione il server rifiuta le richieste di codice finché non è configurata.
  */
 window.QUIZZONE_SITO = {
-  turnstileSiteKey: '',
-  contatto: 'ciao@quizzone.it',
+  turnstileSiteKey: '0x4AAAAAAGjXTIBR9eT7cZ5j',
+  contatto: 'ciao@quizzone.party',
 };

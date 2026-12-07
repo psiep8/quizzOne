@@ -20,7 +20,19 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildManifest } from './crea-manifest.mjs';
@@ -136,6 +148,27 @@ function copiaCartella(origine, destinazione) {
   cpSync(origine, destinazione, { recursive: true });
 }
 
+/**
+ * `jlink` lascia i file `legal/*` come symlink. Il manifest rifiuta i symlink
+ * (un link può puntare fuori dal kit e cambiare dopo la firma), quindi qui il
+ * contenuto viene copiato al posto del link, senza toccare i controlli.
+ */
+function materializzaSymlink(radice) {
+  for (const voce of readdirSync(radice, { withFileTypes: true })) {
+    const percorso = join(radice, voce.name);
+    if (voce.isSymbolicLink()) {
+      const destinazione = resolve(dirname(percorso), readlinkSync(percorso));
+      if (!statSync(destinazione).isFile()) {
+        throw new Error(`Symlink non materializzabile nel kit: ${percorso}`);
+      }
+      unlinkSync(percorso);
+      copyFileSync(destinazione, percorso);
+    } else if (voce.isDirectory()) {
+      materializzaSymlink(percorso);
+    }
+  }
+}
+
 function vociCartella(radice, cartella, modoSpeciale) {
   const voci = [];
   const cammina = (assoluta) => {
@@ -211,7 +244,9 @@ export async function costruisciPacchetto({
   copiaCartella(frontendReale, join(staging, 'core', 'frontend'));
 
   if (!senzaRuntime) {
-    creaRuntime({ jlink, outDir: join(staging, 'core', 'runtime'), moduli, esegui: eseguiJlink ?? spawnSync });
+    const runtimeDir = join(staging, 'core', 'runtime');
+    creaRuntime({ jlink, outDir: runtimeDir, moduli, esegui: eseguiJlink ?? spawnSync });
+    materializzaSymlink(runtimeDir);
   }
 
   const binarioCloudflared = cloudflared ? resolve(cloudflared) : trovaCloudflared(root);

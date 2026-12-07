@@ -174,7 +174,7 @@ npm run kit:pacchetto
 
 Per la pubblicazione sul sito non basta caricare lo zip: `/api/download` serve
 i singoli file dichiarati nel manifest. `node scripts/sito/pubblica-r2.mjs`
-verifica byte e sha256, carica tutti i 773 percorsi in una release immutabile
+verifica byte e sha256, carica tutti i 664 percorsi in una release immutabile
 `releases/<versione>-<hash>` e mette `manifest.json` per ultimo. La release
 attiva non viene sovrascritta; il manifest è l'unico oggetto che cambia. Lo zip
 resta un archivio comodo, non la sorgente del gate.
@@ -291,8 +291,8 @@ registro dice esattamente cosa manca e i comandi per farla.
 | Gruppo | Stato | Prova |
 |---|---|---|
 | K-0 manifest | **chiuso** | `npm run test:kit` |
-| K-0 `kit:pacchetto` | **chiuso e verificato** | build reale con JDK 25 in `.tools`: 205.266.601 byte, 773 file; `--check` e `unzip -t` ok |
-| K-1 sito | **chiuso nel codice e nei test locali** | `npm run test:sito`, `npm run e2e:sito`; deploy non eseguito (servono le credenziali Cloudflare) |
+| K-0 `kit:pacchetto` | **chiuso e verificato** | build reale con JDK 25 in `.tools`: 193.884.765 byte, 664 file; `--check` e `unzip -t` ok |
+| K-1 sito | **chiuso e pubblicato** | `npm run test:sito`, `npm run e2e:sito`; deploy Pages e dominio eseguiti il 7 dicembre 2026 (REGISTRO-PROVE §10) |
 | K-2 Launcher | **core chiuso e testato**; guscio Electron avviato headless | `npm run test:launcher`, `npm run test:guscio` |
 | K-3 relay | **codice e astrazione chiusi**; prova sul campo non eseguita | test con API Cloudflare simulata |
 | K-4/K-5 | **documentazione** | [`FIRMA-RILASCIO.md`](FIRMA-RILASCIO.md) |

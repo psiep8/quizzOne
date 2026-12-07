@@ -152,8 +152,8 @@ venga scoperto in produzione.
 - **Variabili pubbliche** in `wrangler.toml`: `SITO_ENV`, `MAIL_FROM`,
   `SITO_ORIGIN`, `KIT_ZONE`, `MAX_DEVICES=3`, `TURNSTILE_SITE_KEY`.
 - **Zona DNS dei tunnel**: `CF_ZONE_ID` (consigliato) è l'ID della zona che
-  contiene `KIT_ZONE`, per esempio `quizzone.it` se il suffisso è
-  `play.quizzone.it`. Senza, la funzione prova a ricavarlo via API.
+  contiene `KIT_ZONE`, per esempio `quizzone.party` quando `KIT_ZONE` è
+  l'apex. Senza, la funzione prova a ricavarlo via API.
 - I segreti si mettono con `npx wrangler pages secret put NOME` e non compaiono
   mai nei log: le funzioni non stampano richieste, e-mail o token.
 
@@ -182,19 +182,21 @@ npx wrangler@latest pages secret put TURNSTILE_SECRET --project-name quizzone-si
 npx wrangler@latest pages secret put ADMIN_TOKEN --project-name quizzone-sito
 npx wrangler@latest pages secret put CF_API_TOKEN --project-name quizzone-sito
 npx wrangler@latest pages secret put CF_ACCOUNT_ID --project-name quizzone-sito
-# CF_ZONE_ID è pubblico ma utile: zona che contiene KIT_ZONE (es. quizzone.it)
+# CF_ZONE_ID è pubblico ma utile: zona che contiene KIT_ZONE (es. quizzone.party)
 npx wrangler@latest pages secret put CF_ZONE_ID --project-name quizzone-sito
 
 # 5. pubblica una release immutabile e cambia il manifest per ultimo
 node ../../scripts/sito/pubblica-r2.mjs --check   # verifica locale, nessun upload
-node ../../scripts/sito/pubblica-r2.mjs           # 773 file in releases/… + manifest.json
+node ../../scripts/sito/pubblica-r2.mjs           # 664 file in releases/… + manifest.json
 
 # 6. deploy
-npx wrangler@latest pages deploy . --project-name quizzone-sito --branch main
+npx wrangler@latest pages deploy --project-name quizzone-sito --branch main
 ```
 
-Il comando `pages deploy .` usa `pages_build_output_dir = "./public"` e trova
-`functions/` nella stessa cartella. Il dominio si collega da **Pages → Custom
+Il comando `pages deploy` (senza directory) usa `pages_build_output_dir =
+"./public"` e trova `functions/` nella stessa cartella. Non passare `.`: con
+quella configurazione pubblicherebbe la radice del progetto, servendo le pagine
+sotto `/public` (404 sulla home). Il dominio si collega da **Pages → Custom
 domains**. Per i tunnel il record DNS non è un wildcard unico: ogni kit ha il
 suo tunnel e il suo hostname `<codice>.<KIT_ZONE>`. La funzione `creaTunnel`
 crea o aggiorna un **CNAME proxied** verso `<tunnel-id>.cfargotunnel.com`;
@@ -203,7 +205,7 @@ per farlo `CF_API_TOKEN` deve avere **Account → Cloudflare Tunnel → Edit** e
 Il certificato lo emette Cloudflare.
 
 **Prima di pubblicare**: `SITO_ORIGIN` deve essere l'origine esatta
-(`https://quizzone.it`), `MAIL_FROM` un mittente del dominio verificato, e il
+(`https://quizzone.party`), `MAIL_FROM` un mittente del dominio verificato, e il
 testo di Contatti l'indirizzo vero. Non esiste un deploy automatico in CI: il
 sito cambia raramente e un deploy a mano evita di pubblicare un manifest vecchio
 con file nuovi.

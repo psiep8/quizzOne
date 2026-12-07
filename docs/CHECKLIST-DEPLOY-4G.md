@@ -42,12 +42,14 @@ esplicita e senza aver letto questa checklist fino in fondo.
 ### 1.1 Account e dominio
 
 - [ ] Account Cloudflare attivo.
-- [ ] Un dominio con DNS gestito da Cloudflare, per esempio `quizzone.it`.
+- [ ] Un dominio con DNS gestito da Cloudflare, per esempio `quizzone.party`.
 - [ ] `SITO_ORIGIN`: l'origine esatta del sito, per esempio
-      `https://quizzone.it` (schema + host, senza slash finale).
+      `https://quizzone.party` (schema + host, senza slash finale).
 - [ ] `KIT_ZONE`: il suffisso degli host dei kit, per esempio
-      `play.quizzone.it`. Ogni kit userà
-      `https://<codice>.play.quizzone.it`.
+      `quizzone.party`. Ogni kit userà `https://<codice>.quizzone.party`, un
+      sottodominio di primo livello coperto da Universal SSL. Non usare un
+      sottodominio come `play.quizzone.party`: il certificato non coprirebbe
+      `<codice>.play.quizzone.party`.
 - [ ] `CF_ZONE_ID`: l'ID della zona che contiene `KIT_ZONE` (consigliato; se
       manca, la Function prova a ricavarlo).
 - [ ] Casella e-mail reale per ricevere il codice di attivazione.
@@ -140,7 +142,7 @@ node scripts/kit/crea-manifest.mjs --root dist/kit/staging --check
 unzip -t dist/kit/quizzone-kit-core-4.0.0.zip
 ```
 
-Il pacchetto attuale dichiara **773 file** e **205.266.601 byte**. Se questi
+Il pacchetto attuale dichiara **664 file** e **193.884.765 byte**. Se questi
 numeri cambiano, è cambiata la build: aggiorna la checklist, non riusare i
 vecchi valori.
 
@@ -178,10 +180,10 @@ pages_build_output_dir = "./public"
 
 [vars]
 SITO_ENV = "production"
-SITO_ORIGIN = "https://quizzone.it"
-MAIL_FROM = "quizzOne <no-reply@quizzone.it>"
+SITO_ORIGIN = "https://quizzone.party"
+MAIL_FROM = "quizzOne <no-reply@quizzone.party>"
 MAX_DEVICES = "3"
-KIT_ZONE = "play.quizzone.it"
+KIT_ZONE = "quizzone.party"
 KIT_PORT = "8080"
 TURNSTILE_SITE_KEY = "<site-key>"
 # CF_ZONE_ID = "<zone-id>"
@@ -251,7 +253,7 @@ node scripts/sito/pubblica-r2.mjs
 La verifica deve dire una release del tipo:
 
 ```text
-R2 — 773 file del manifest + manifest.json, release 4.0.0-<hash> (... byte dichiarati)
+R2 — 664 file del manifest + manifest.json, release 4.0.0-<hash> (... byte dichiarati)
 R2 — verifica locale ok, release releases/4.0.0-<hash>, nessun upload eseguito
 ```
 
@@ -274,13 +276,17 @@ comandi.
 
 ```bash
 cd apps/sito
-npx wrangler@latest pages deploy . --project-name quizzone-sito --branch main
+npx wrangler@latest pages deploy --project-name quizzone-sito --branch main
 ```
+
+Non passare `.` come directory: con `pages_build_output_dir = "./public"` il
+punto fa pubblicare la radice del progetto e la home finisce sotto `/public`
+(404). Senza argomento, Wrangler usa la cartella dichiarata nella configurazione.
 
 Poi, dalla dashboard Cloudflare:
 
 1. **Pages → quizzone-sito → Custom domains → Set up a domain**.
-2. Collega `quizzone.it` (e `www` solo se vuoi un redirect, non due origini
+2. Collega `quizzone.party` (e `www` solo se vuoi un redirect, non due origini
    diverse).
 3. Attendi che il certificato sia **Active**.
 4. Verifica che `SITO_ORIGIN` nel `wrangler.toml` coincida con l'origine
@@ -313,7 +319,7 @@ questo percorso con la prova del tunnel del kit: sono due architetture diverse.
 Sostituisci `SITO` con l'origine reale.
 
 ```bash
-SITO="https://quizzone.it"
+SITO="https://quizzone.party"
 
 curl -fsS "$SITO/api/health"
 curl -fsSI "$SITO/" | grep -iE 'content-security-policy|strict-transport-security'
@@ -332,7 +338,7 @@ rotto” da un errore generico.
 
 Fallo dal browser, non con un curl che salta Turnstile:
 
-1. Apri `https://quizzone.it/kit.html`.
+1. Apri `https://quizzone.party/kit.html`.
 2. Inserisci un indirizzo e-mail reale e completa Turnstile.
 3. Ricevi il codice a 6 cifre; verifica che scada dopo 15 minuti.
 4. Attiva il kit su un dispositivo: ottieni `kitCode` e `deviceToken`.
@@ -363,7 +369,7 @@ Controlli:
 
 - [ ] `CF_API_TOKEN` ha i permessi del §1.3.
 - [ ] `KIT_ZONE` e `CF_ZONE_ID` sono coerenti.
-- [ ] L'host del kit è `https://<codice>.play.quizzone.it`, non un IP e non un
+- [ ] L'host del kit è `https://<codice>.quizzone.party`, non un IP e non un
       `trycloudflare.com`.
 - [ ] Il record DNS è **proxied** e il certificato è valido.
 - [ ] `ALLOWED_ORIGINS` del gioco contiene solo loopback, host del tunnel e IP
@@ -375,7 +381,7 @@ Controlli:
 Dal PC, dopo l'avvio del kit:
 
 ```bash
-KIT_HOST="https://<codice>.play.quizzone.it"
+KIT_HOST="https://<codice>.quizzone.party"
 curl -fsS "$KIT_HOST/health"
 ```
 

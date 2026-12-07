@@ -9,19 +9,20 @@ pages_build_output_dir = "./public"
 
 [vars]
 SITO_ENV = "production"
-SITO_ORIGIN = "https://quizzone.it"
-MAIL_FROM = "quizzOne <no-reply@quizzone.it>"
+SITO_ORIGIN = "https://quizzone.party"
+MAIL_FROM = "quizzOne <no-reply@quizzone.party>"
 MAX_DEVICES = "3"
-KIT_ZONE = "play.quizzone.it"
-# Consigliato: ID della zona che contiene KIT_ZONE (es. quizzone.it).
-# Se manca, la funzione prova a ricavarlo via API (serve Zone:Read).
-# CF_ZONE_ID = "..."
+# Apex, non un sottodominio: Universal SSL copre quizzone.party e
+# *.quizzone.party, quindi <codice>.quizzone.party ha un certificato valido.
+KIT_ZONE = "quizzone.party"
+# ID della zona che contiene KIT_ZONE (quizzone.party).
+CF_ZONE_ID = "5fb4930aa5a428f7c507e7534774cbd9"
 KIT_PORT = "8080"
-TURNSTILE_SITE_KEY = ""
+TURNSTILE_SITE_KEY = "0x4AAAAAAGjXTIBR9eT7cZ5j"
 
 [[kv_namespaces]]
 binding = "KIT_KV"
-id = "SOSTITUISCI_CON_L_ID_DEL_NAMESPACE"
+id = "3207de93c55d431c8ca5599546522513"
 
 [[r2_buckets]]
 binding = "KIT"

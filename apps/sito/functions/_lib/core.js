@@ -319,7 +319,7 @@ export async function inviaEmail(env, { to, code }) {
       'content-type': 'application/json',
     },
     body: JSON.stringify({
-      from: env.MAIL_FROM || 'quizzOne <no-reply@quizzone.it>',
+      from: env.MAIL_FROM || 'quizzOne <no-reply@quizzone.party>',
       to: [to],
       subject: 'Il tuo codice quizzOne',
       text: `Il tuo codice per attivare quizzOne è: ${code}\nVale 15 minuti e si usa una volta.`,

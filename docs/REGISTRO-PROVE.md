@@ -24,9 +24,11 @@
 |---|---|---|---|
 | K-0 | manifest, zip deterministico, pacchetto con jlink iniettato | `node --test scripts/kit/*.test.mjs` | **20 pass, 1 skip, 0 fail** |
 | K-0 | build reale con JDK 25 e verifica del kit | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 205.266.601 byte, 773 file** |
+| K-0 | ricostruzione senza source map | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 193.884.765 byte, 664 file** |
 | K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **29 pass, 0 fail** |
 | K-1 | pagine a 390×844 e 1280×800 | `node node_modules/playwright/cli.js test --config apps/sito/playwright.config.ts` | **6 pass, 0 fail** |
 | K-1 | Functions sotto Wrangler/Miniflare | `wrangler pages dev` in WSL, KV/R2 seminati | **health, CSP, 403, validazioni, download, Range e limite 3: pass** |
+| K-1 | deploy Pages, dominio e release R2 | `wrangler pages deploy` (senza `.`); CNAME apex → `quizzone-sito.pages.dev`; `pubblica-r2.mjs` | **pagine 200, certificato attivo, 666 oggetti R2** |
 | K-2 | core Launcher e pannello | `node --test apps/launcher/test/*.test.mjs` | **52 pass, 0 fail** |
 | K-2 | guscio Electron headless | `node --test apps/launcher/test-guscio/*.test.mjs` | **1 pass, 0 fail** |
 | K-3 | tunnel nominato e origini ristrette | inclusi nei test Launcher (`relay`, `origini`, `api`) | **pass** |
@@ -53,6 +55,11 @@ Maven ricostruito (`BUILD SUCCESS`), frontend già presente in
 e 775 voci zip; il manifest è 153 KB, `crea-manifest --check` conferma ogni
 hash e `unzip -t` non trova errori. L'avvio del jar dal runtime del kit non è
 stato eseguito: la verifica riguarda manifest, zip e contenuto.
+
+**Ricostruito il 7 dicembre 2026** con lo stesso JDK Windows: la build di
+produzione non include più le source map, quindi il pacchetto dichiara
+**193.884.765 byte**, **664 file** e 666 voci zip; manifest verificato e zip
+integro. La release R2 pubblicata è `4.0.0-6d409cf81d0e6dee`.
 
 ## 4. K-1 — sito
 
@@ -89,12 +96,12 @@ comando nativo Windows non è utilizzabile su questo host (watcher su percorso
 UNC e workerd senza ARM64): la prova è stata fatta in WSL, non su un finto
 server.
 
-**Non eseguiti**: deploy su Cloudflare Pages, invio e-mail reale (Resend),
-Turnstile reale. Mancano account, dominio, segreti e una site key. Le funzioni
-in produzione falliscono chiuse, non fingono. La pubblicazione R2 è verificata
-in locale con `node scripts/sito/pubblica-r2.mjs --check` (773 file dentro
-`releases/4.0.0-d9221390c9fa1f11`, nessun upload); non è stata eseguita su un
-bucket reale.
+**Eseguiti il 7 dicembre 2026**: deploy su Cloudflare Pages, dominio
+`quizzone.party` e certificato, release R2 reale (`666` oggetti, release
+`releases/4.0.0-6d409cf81d0e6dee`). Dettagli nel §10. Restano **non eseguiti**:
+invio e-mail reale (Resend) e flusso Turnstile end-to-end; il widget è stato
+creato e i secret sono impostati, ma nessuna e-mail è partita. Le funzioni in
+produzione falliscono chiuse, non fingono.
 
 ## 5. K-2 — Launcher
 
@@ -174,9 +181,9 @@ firmato o notarizzato.
 
 | Cosa | Perché | Cosa serve |
 |---|---|---|
-| deploy Cloudflare Pages | nessun account/dominio/secret | account, dominio, `wrangler` autenticato |
+| prova 4G | nessun tunnel/telefono reale | kit su PC, tunnel, telefono in 4G |
 | e-mail reale | nessuna chiave Resend | dominio verificato, `RESEND_API_KEY` |
-| Turnstile reale | nessuna site key | account Cloudflare, site key |
+| Turnstile end-to-end | widget creato, nessun flusso completo | e-mail reale e prova dal browser |
 | finestra Electron visibile/fullscreen | test headless senza display interattivo | PC con display, `npm start`, secondo schermo |
 | 20 telefoni/40 round | nessun relay/telefoni | serata di prova, registro compilato |
 | firma/notarizzazione | nessun certificato/account | procedura in `FIRMA-RILASCIO.md` |
@@ -202,3 +209,53 @@ conosciuto dall'utente e serve al pannello); il documento ora distingue il
 codice kit dai segreti di sessione. Sono stati aggiornati anche il registro e
 `KIT.md`, che descrivevano ancora Electron e la build reale come non eseguiti;
 `SITO.md` ora documenta la prova Wrangler.
+
+## 10. 7 dicembre 2026 — primo deploy reale su quizzone.party
+
+**Account e risorse.** Account Cloudflare `giusepperomagnoli808@gmail.com`,
+zona `quizzone.party` **active** (nameserver `cody.ns.cloudflare.com` e
+`rita.ns.cloudflare.com`). Creati il namespace KV `KIT_KV`
+(`3207de93c55d431c8ca5599546522513`), il progetto Pages `quizzone-sito`, il
+bucket R2 `quizzone-kit` (classe Standard) e un widget Turnstile per
+`quizzone.party` (site key pubblica `0x4AAAAAAGjXTIBR9eT7cZ5j`). Secret Pages
+impostati: `SIGNING_SECRET`, `ADMIN_TOKEN`, `TURNSTILE_SECRET`,
+`CF_ACCOUNT_ID`, `CF_API_TOKEN`; i valori non sono stati trascritti.
+
+**Deploy Pages.** Primo tentativo con `wrangler pages deploy .`: il punto ha
+fatto pubblicare la radice del progetto invece di `public/`, quindi `/` e
+`/index.html` rispondevano **404**. Corretto con `wrangler pages deploy` senza
+argomento, che usa `pages_build_output_dir = "./public"`: 14 asset e Functions,
+home **200**. Il comando sbagliato è stato corretto in
+`CHECKLIST-DEPLOY-4G.md` e `SITO.md`; il deploy finale è
+`https://caaf5c18.quizzone-sito.pages.dev`.
+
+**Dominio e HTTPS.** Record CNAME apex `quizzone.party →
+quizzone-sito.pages.dev`, proxied; dominio Pages `active`. Certificato
+`CN=quizzone.party`, emittente Google Trust Services WE1, valido dal
+6 dicembre 2026 23:23:53 GMT al 7 marzo 2027 00:23:51 GMT. Verificate con DNS
+pubblico/DoH: `/`, `/kit.html`, `/privacy.html`, `/contatti.html`,
+`/crediti.html`, `/guida.html` e `/api/health` tutte **200**; HSTS, CSP e
+Permissions-Policy presenti. `/api/health` risponde
+`{"status":"ok","version":"1.0.0"}`.
+
+**Filtro DNS Wind3.** Il resolver predefinito della rete locale restituisce
+`quizzone.party.wind3.hub.rpz.GS.local → 127.0.0.2`: è un filtro RPZ del router,
+non un guasto del sito. Con `1.1.1.1`, `8.8.8.8` e DoH il nome risolve e le
+pagine rispondono 200. Da tenere presente per la prova dal PC; il telefono in
+4G userà il DNS dell'operatore.
+
+**R2.** Nel primo deploy R2 era spento (`code 10042`), quindi il binding è stato
+tolto temporaneamente e ripristinato subito dopo. R2 è stato attivato nello
+stesso giorno; creato il bucket `quizzone-kit` e pubblicata la release
+`releases/4.0.0-6d409cf81d0e6dee` con `pubblica-r2.mjs`: **664 file + 2
+manifest, 193.884.765 byte, 666 oggetti caricati, exit 0**. Il manifest
+riscaricato dal bucket dichiara la stessa release, gli stessi 664 file e gli
+stessi byte. Il deploy Pages con binding R2 è stato rifatto dopo la creazione
+del bucket.
+
+**Descrizioni sul sito.** La home ora elenca i **13 giochi di round** e i **5
+bonus** con le regole reali (manches, timer, punti, malus e limiti), prese da
+`DESCRIZIONE-GIOCO.md` e dal codice.
+
+**Non eseguita**: la prova da un telefono in 4G con tunnel reale. Servono il PC
+del kit, `cloudflared` e un telefono con Wi-Fi spento.

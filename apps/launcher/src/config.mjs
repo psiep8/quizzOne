@@ -10,7 +10,7 @@ import { promises as fs } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-export const SITO_PREDEFINITO = 'https://quizzone.it';
+export const SITO_PREDEFINITO = 'https://quizzone.party';
 export const PORTA_PREDEFINITA = 8080;
 
 export function cartellaDati({ env = process.env, piattaforma = process.platform, casa = homedir() } = {}) {
