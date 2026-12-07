@@ -148,8 +148,15 @@
   }
 
   function mostraCodiceKit() {
-    const elemento = $('codice-kit');
-    if (elemento) elemento.textContent = state.kit || '------';
+    for (const id of ['codice-kit', 'codice-kit-riepilogo']) {
+      const elemento = $(id);
+      if (elemento) elemento.textContent = state.kit || '------';
+    }
+    const box = $('kit-code-box');
+    if (box) {
+      box.hidden = !state.kit;
+      box.classList.toggle('hidden', !state.kit);
+    }
   }
 
   function ripristina() {
