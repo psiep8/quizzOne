@@ -296,7 +296,12 @@ export async function costruisciPacchetto({
       'Questo archivio contiene il gioco, il frontend compilato e il runtime Java.',
       senzaRuntime
         ? 'ATTENZIONE: pacchetto di prova senza runtime Java.'
-        : 'Avvio: core/runtime/bin/java -jar core/server/quizzone-be-' + versione + '.jar',
+        : [
+            'Avvio: usa il Launcher, oppure avvia il jar passando il frontend',
+            'con SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:///PERCORSO/core/frontend/',
+            'e SPRING_MVC_STATIC_PATH_PATTERN=/** (senza, /tv risponde 404).',
+            'Esempio nella guida docs/SETTA-TUTTO.md §9.',
+          ].join('\n'),
       '',
       'Il Launcher verifica ogni file con manifest.json prima di abilitare GIOCA.',
       'Non modificare i file: un byte diverso e la verifica fallisce (usa RIPARA).',

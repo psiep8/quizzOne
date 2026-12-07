@@ -199,13 +199,32 @@ verifica il manifest, accende il server, apre la TV e prepara il QR. Dopo
 
 ### Dal pacchetto, per una prova locale
 
+Il jar del kit **non include il frontend**: il Launcher lo passa al server con
+`SPRING_WEB_RESOURCES_STATIC_LOCATIONS`. Se avvii il jar a mano senza quella
+variabile, `/tv` risponde 404 anche se il server è sano. Dalla cartella del kit:
+
 ```bash
 unzip dist/kit/quizzone-kit-core-4.0.0.zip -d /tmp/quizzone-kit
 cd /tmp/quizzone-kit
+KIT="$(pwd)"
+SPRING_WEB_RESOURCES_STATIC_LOCATIONS="file://$KIT/core/frontend/" \
+SPRING_MVC_STATIC_PATH_PATTERN='/**' \
+CONTROL_SECRET='sostituisci-con-un-segreto-di-almeno-32-caratteri' \
 ./core/runtime/bin/java -jar core/server/quizzone-be-4.0.0.jar
 ```
 
-Su Windows il runtime è `core/runtime/bin/java.exe`. Poi apri:
+`CONTROL_SECRET` apre la regia e la TV; scegli un valore tuo di almeno 32
+caratteri. Su Windows il runtime è `core/runtime/bin/java.exe` e le variabili si
+impostano con `set`:
+
+```bat
+set "SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:///C:/percorso/quizzone-kit/core/frontend/"
+set "SPRING_MVC_STATIC_PATH_PATTERN=/**"
+set "CONTROL_SECRET=sostituisci-con-un-segreto-di-almeno-32-caratteri"
+core\runtime\bin\java.exe -jar core\server\quizzone-be-4.0.0.jar
+```
+
+Poi apri:
 
 - TV: `http://localhost:8080/tv`
 - regia: `http://localhost:8080/admin`
