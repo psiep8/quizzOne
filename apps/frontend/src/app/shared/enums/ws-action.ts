@@ -38,6 +38,8 @@ export const WsAction = {
   CACCIA_NAV: 'CACCIA_NAV',
   /** Un bonus sta partendo: i telefoni vibrano con l'ingresso. */
   BONUS_STARTED: 'BONUS_STARTED',
+  /** Il round nuovo è scelto: i telefoni lasciano subito il gioco precedente. */
+  ROUND_INTRO: 'ROUND_INTRO',
   SHOW_QUESTION: 'SHOW_QUESTION',
   START_VOTING: 'START_VOTING',
   PLAYER_PRENOTATO: 'PLAYER_PRENOTATO',

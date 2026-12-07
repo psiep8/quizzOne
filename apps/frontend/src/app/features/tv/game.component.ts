@@ -1814,6 +1814,15 @@ export class GameComponent implements OnInit, OnDestroy {
     const extractedType = this.roundManager.startNewRound(forcedType);
     this.openingRoundType.set(extractedType);
     this.traceRound('round aperto', { type: extractedType });
+    // I telefoni devono lasciare il gioco precedente adesso, non quando la
+    // scena è montata: l'annuncio porta solo il tipo e il numero del round.
+    // SHOW_QUESTION arriverà dopo l'intro e riempirà la schermata nuova.
+    this.ws.broadcastStatus(this.currentGameId()!, {
+      action: WsAction.ROUND_INTRO,
+      type: extractedType,
+      round: this.roundManager.getCurrentRound(),
+      roundTotal: this.roundManager.getTotalRounds(),
+    });
 
     // Il round appena aperto è il proprietario dei loop che stanno per partire:
     // il round precedente ha già lasciato la scena.

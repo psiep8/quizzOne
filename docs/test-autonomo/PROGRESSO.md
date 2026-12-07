@@ -1,13 +1,13 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **7 dicembre 2026, 23:59** · build 4.0.0 · commit `87a079f7`
+Aggiornato: **8 dicembre 2026, 00:45** · build 4.0.0 · commit `87a079f7` + fix dell'8/12
 
 ## Fatto
 
 | Area | Stato |
 |---|---|
 | Banco Playwright (TV, regia, 4 telefoni, screenshot, layout, stile, frame, telemetria) | fatto (`e2e/autotest/lib/bench.ts`) |
-| QUIZ | fatto (due giri, 4 manche, matrice risposte, sonda 409, screenshot, `QUIZ.md`) |
+| QUIZ | fatto (due giri, 4 manche, matrice risposte, sonda 409, screenshot, `QUIZ.md`); dopo il fix: 2 giri rifatti, nessun 409 in lettura |
 | Campagna su 17 giochi/bonus | fatto (`campagna.spec.ts`, 24,7 min, `dati/campagna.json`) |
 | Report per gioco | fatto: QUIZ, MUSICA, INDOVINA-CHI, RUOTA, TIMELINE, TIME-BUZZER, TENNIS, ULTIMA-SPIAGGIA, ARENA, SPEED-RUSH, AZZARDO, BOMBA, BIGLIE, KARAOKE, SETTE-E-MEZZO, CAVALLO, CASINO, CACCIA |
 | Audio statico | fatto (`scripts/autotest/audio-check.mjs`, 80 file, `AUDIO.md`) |
@@ -17,13 +17,15 @@ Aggiornato: **7 dicembre 2026, 23:59** · build 4.0.0 · commit `87a079f7`
 | Stile | fatto (`STILE.md`) |
 | Indice | fatto (`INDICE.md`) |
 | Screenshot | **292 PNG** in `img/<gioco>/<fase>-<tv|tel>-<risoluzione>.png`, guardati a campione per ogni gioco |
-| Commit | da fare in coda (un commit per gioco + trasversali) |
+| Fix dei 3 bug gravi | fatto e verificato l'8/12: CACCIA dal TEST (`caccia-sonda` + `caccia.spec`), transizioni telefoni (`transizioni.spec`, 4–5 ms), lettura QUIZ (`quiz.spec` ×2, nessun 409) |
+| Test unitari dei fix | **366** frontend (remote, Caccia TV, game TV) + `WebSocketActionWhitelistTest` backend: passati |
+| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12 in commit dedicato |
 
 ## Resta / non fatto
 
 | Voce | Motivo |
 |---|---|
-| `quiz.spec.ts -g "errori voluti"` (telefono ricaricato, TV ricaricata, pausa reveal, input fuori fase) | il banco non è riuscito a far rientrare un telefono dopo il reload con 8 browser aperti; riprovare con 1 telefono |
+| TV ricaricata a metà round | il giro «errori voluti» ora passa e il telefono ricaricato rientra; la TV ricaricata torna in lobby (`mode=null`, `phase=IDLE`) senza recuperare il round. Osservato, fuori dai tre fix |
 | Due squadre che prenotano quasi insieme (Musica, Indovina, Ruota, Karaoke) | la prova mirata si è fermata sulla Ruota (`readDisplay` durante navigazione); solo Musica ha la matrice completa |
 | Time Buzzer perfetto ≤ 50 ms (+600) | tap minimo 94 ms |
 | Latenza 300 ms / 3G / offline 5 s | non provati |
@@ -36,7 +38,7 @@ Aggiornato: **7 dicembre 2026, 23:59** · build 4.0.0 · commit `87a079f7`
 
 ## Come ripartire
 
-1. `node node_modules/playwright/cli.js test --config playwright.autotest.config.ts quiz.spec.ts -g "errori voluti" --workers=1` con il banco a un solo telefono.
-2. Rifare `mirati.spec.ts` con `waitDisplay` protetto da `Execution context destroyed` e un gioco alla volta.
-3. Per Termoli: impostare `CACCIA_MAP=termoli` nel servizio, riavviare il backend, rifare `caccia.spec.ts`, poi ripristinare.
+1. Rifare `mirati.spec.ts` con `waitDisplay` protetto da `Execution context destroyed` e un gioco alla volta.
+2. Per Termoli: impostare `CACCIA_MAP=termoli` nel servizio, riavviare il backend, rifare `caccia.spec.ts`, poi ripristinare.
+3. Indagare la TV ricaricata a metà round: non ricostruisce `mode` dal checkpoint (osservato in `dati/quiz-errori.json`).
 4. Non committare `data/caccia/*` né `apps/frontend/public/assets/treasure-hunt/*`.

@@ -4,13 +4,14 @@
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
 | Data | 7 dicembre 2026, 22:30–23:35 |
-| Dati | `dati/serata.log`, `dati/serata-summary.json`, `dati/serata-actions.jsonl`, `dati/campagna.json`, `dati/quiz.json` |
+| Fix | 8 dicembre 2026 — BUG-TRASV-01 corretto e verificato (`transizioni.spec.ts`) |
+| Dati | `dati/serata.log`, `dati/serata-summary.json`, `dati/serata-actions.jsonl`, `dati/campagna.json`, `dati/quiz.json`, `dati/transizioni.json` |
 | Serata | `ROUNDS_MODE=serata`, 40 round, 5 bonus, 5 giocatori, 8 min 50 s |
 
 ## Bug trasversali
 
-### BUG-TRASV-01 — ALTA — FLUSSO
-**Dove:** telefono, tutte le transizioni · **Riproduzione:** 12/12 transizioni osservate.
+### BUG-TRASV-01 — ALTA — FLUSSO — CORRETTO
+**Dove:** telefono, tutte le transizioni · **Riproduzione originale:** 12/12 transizioni osservate.
 
 **Passi**
 1. Avviare un gioco dal TEST LOCALE mentre il precedente è ancora in corso (o aspettare il passaggio di round della serata).
@@ -20,7 +21,23 @@
 
 **Osservato:** per 5–9 s il telefono resta sul gioco precedente, poi mostra «⏸️ IN PAUSA — Il presentatore riprende tra poco» o «ROUND FINITO GUARDA LA TV», mentre la TV è già nel nuovo gioco e il suo timer scorre. Esempi: MUSICA (telefono su QUIZ/IN PAUSA per 8 s), INDOVINA CHI (MUSIC/IN PAUSA per 15 s), SPEED RUSH (ARENA per 9 s), AZZARDO (SPEED RUSH per 6 s), BOMBA (AZZARDO per 8 s), ULTIMA SPIAGGIA (TENNIS/IN PAUSA per tutto il round), BIGLIE («ROUND FINITO» per 7 s). Durante la finestra il server rifiuta gli invii con **409** e il giocatore perde la risposta (Quiz: 3/3 manche).
 
-**Evidenza:** `dati/campagna.json` (fasi 0–4 di ogni gioco), `dati/quiz.json`, `dati/sonda-quiz.json`; screenshot `img/musica/fase03-tel-390x844.png`, `img/speed-rush/fase02-tel-390x844.png`.
+**Evidenza originale:** `dati/campagna.json` (fasi 0–4 di ogni gioco), `dati/quiz.json`, `dati/sonda-quiz.json`; screenshot `img/musica/fase03-tel-390x844.png`, `img/speed-rush/fase02-tel-390x844.png`.
+
+**Correzione (8 dicembre 2026).** La TV manda `ROUND_INTRO` appena
+`roundManager.startNewRound()` sceglie il gioco, prima del reveal di 3 s e del
+montaggio della scena. Il telefono lo tratta come cambio round: chiude la scena
+precedente, azzera risposte e timer del gioco vecchio, mette `questionType` sul
+nuovo tipo e resta in WAITING con `inputBlockReason = 'round-intro'` finché non
+arriva `SHOW_QUESTION`. L'azione è nella whitelist TV del backend
+(`WebSocketConfig.TV_ACTIONS`).
+
+**Verifica:** nuovo `e2e/autotest/transizioni.spec.ts` (MUSIC, IMAGE_BLUR,
+ARENA, due telefoni): passato in 30,1 s; il telefono cambia tipo **3 ms** dopo
+l'avanzamento del round (`msDaRound`) e **111–768 ms** dopo il click della regia
+(`msDaAvvio`); nessun «ROUND FINITO»/«IN PAUSA» e nessun input sul gioco
+vecchio. Unit: `remote.component.spec.ts` → «ROUND_INTRO fa lasciare subito il
+gioco precedente»; 366 test frontend passati (remote, Caccia TV, game TV) e
+`WebSocketActionWhitelistTest` passato.
 
 ### BUG-TRASV-02 — MEDIA — VISIVO
 **Dove:** TV · **Riproduzione:** 4/4 giochi con HUD in alto a destra.

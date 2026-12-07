@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Build | quizzOne 4.0.0, commit `87a079f7` |
-| Data | 7 dicembre 2026 |
+| Build | quizzOne 4.0.0, commit `87a079f7` + fix dell'8 dicembre 2026 |
+| Data | 7 dicembre 2026 (collaudo) · 8 dicembre 2026 (fix) |
 | Report | 18 giochi/bonus + AUDIO + MAPPA-CACCIA + TRASVERSALI + STILE + PROGRESSO |
 | Dati | `docs/test-autonomo/dati/` · immagini `docs/test-autonomo/img/` |
 
@@ -37,15 +37,26 @@
 
 Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello STILE conta solo BUG-STILE-03 (soglie tipografiche), perché gli altri quattro sono già nei report di gioco. **Un bug = un blocco**: niente voci generiche.
 
+### Fix dell'8 dicembre 2026
+
+| ID | Prima | Correzione | Verifica |
+|---|---|---|---|
+| BUG-CACCIA-01 | BLOCCANTE | Il FINE vuoto letto prima di `/caccia/start` non chiude più il bonus | `caccia-sonda.spec.ts`, `caccia.spec.ts`, unit Caccia TV |
+| BUG-QUIZ-01 | ALTA | La finestra di lettura spegne i tasti Quiz (`reading`) e non manda voti | `quiz.spec.ts` ×2, `quiz.json`, unit remote |
+| BUG-TRASV-01 | ALTA | `ROUND_INTRO` ai telefoni appena la scaletta avanza | `transizioni.spec.ts`, unit remote/game, whitelist backend |
+| BUG-QUIZ-05 | BASSA | Duplicato di BUG-TRASV-01: numero e tipo cambiano subito | `transizioni.spec.ts`, `remote.component.spec.ts` |
+
+Restano **65 bug aperti su 69** (4 chiusi: i tre richiesti + BUG-QUIZ-05, duplicato del trasversale): nessun bloccante, 8 alti, 23 medi, 34 bassi. I conteggi della tabella restano quelli del collaudo originale.
+
 ## I 15 più gravi, in ordine
 
 | # | ID | Gravità | Gioco | Cosa succede |
 |---|---|---|---|---|
-| 1 | BUG-CACCIA-01 | BLOCCANTE | CACCIA | Il bonus non parte dal TEST LOCALE della regia: `BONUS_STARTED` + `BONUS_ENDED` immediato, TV vuota. Funziona solo dal percorso E2E. |
+| 1 | BUG-CACCIA-01 | BLOCCANTE → **CORRETTO** | CACCIA | Il bonus non parte dal TEST LOCALE della regia: `BONUS_STARTED` + `BONUS_ENDED` immediato, TV vuota. Ora parte e resta in scena. |
 | 2 | BUG-CACCIA-02 | ALTA | CACCIA | La lobby resta sopra l'intro della Caccia: QR e prove telefono coprono regole e titolo. |
 | 3 | BUG-CACCIA-03 | ALTA | CACCIA | Telefono tagliato a destra di 10 px; scena alta 286 px con HUD a 9–11 px e grandi aree nere. |
-| 4 | BUG-QUIZ-01 | ALTA | QUIZ | Tocco nella finestra di lettura → 409 `manche-stale`, risposta persa senza avviso (3/3 manche). |
-| 5 | BUG-TRASV-01 | ALTA | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. |
+| 4 | BUG-QUIZ-01 | ALTA → **CORRETTO** | QUIZ | Tocco nella finestra di lettura → 409 `manche-stale`, risposta persa senza avviso (3/3 manche). Ora i tasti sono spenti e l'avviso è scritto. |
+| 5 | BUG-TRASV-01 | ALTA → **CORRETTO** | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. Ora il telefono cambia in 4–5 ms dal round nuovo. |
 | 6 | BUG-BIGLIE-01 | ALTA | BIGLIE | 27/27 frame oltre 50 ms, 26 oltre 100 ms, peggiore 184 ms, 26 long task (3,9 s) a CPU 4×. |
 | 7 | BUG-KARAOKE-01 | ALTA | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. |
 | 8 | BUG-INDOVINA-01 | ALTA | INDOVINA CHI | La TV mostra «IMMAGINE NON DISPONIBILE» in 4/4 manche: il gioco perde la sua immagine. |
@@ -59,9 +70,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 
 ## I tre giochi messi peggio
 
-1. **CACCIA** — 1 bloccante, 2 alte: non avviabile dalla regia, lobby sovrapposta, telefono tagliato. La mappa Palata però si disegna e i quattro telefoni entrano (dopo il retry).
+1. **CACCIA** — 1 bloccante (corretto l'8/12), 2 alte: lobby sovrapposta, telefono tagliato. La mappa Palata però si disegna e i quattro telefoni entrano (dopo il retry).
 2. **BIGLIE** — 1 alta di prestazioni: la TV è a scatti (184 ms di frame peggiore) e il telefono dice «ROUND FINITO» mentre si gioca.
-3. **QUIZ** — 1 alta di flusso (risposte perse nella finestra di lettura) e un reveal che non mostra i punti: è il gioco più giocato della serata, quindi il difetto pesa più che altrove.
+3. **QUIZ** — 1 alta di flusso (risposte perse nella finestra di lettura, corretta l'8/12) e un reveal che non mostra i punti: è il gioco più giocato della serata, quindi il difetto pesa più che altrove.
 
 ## Cosa non è stato possibile verificare (riassunto)
 
