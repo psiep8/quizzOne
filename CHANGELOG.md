@@ -21,8 +21,12 @@ di regressione che omette `sonde.rete`. Il test del pacchetto scaricato ha
 completato download del core, avvio di server/TV/relay e non mostra «kit
 incompleto»; il wrapper x64 resta da provare su un PC Windows x64.
 - **Core.** Include `cloudflared` 2026.12.0.
-- **Restano aperti.** `RESEND_API_KEY`, Turnstile end-to-end, firma, prova su
-un PC fisico, prova 4G e serata con telefoni veri.
+- **Sito.** `kit.js` azzera Turnstile dopo ogni tentativo (il token è
+  monouso); rimosso il log diagnostico temporaneo di Resend.
+- **Chiusi il 7 dicembre.** Invio e-mail reale con Resend (`POST
+  /api/request-code` **200**, codice ricevuto) e Turnstile end-to-end.
+  Restano aperti: firma, prova su un PC fisico, prova 4G e serata con
+  telefoni veri.
 
 ## 5 dicembre 2026 — quizzOne 4.0.0
 

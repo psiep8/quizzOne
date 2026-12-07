@@ -595,7 +595,6 @@ Altri limiti già dichiarati nel progetto:
   il Launcher Windows x64 è pubblicato in `launcher/…` e `/api/launcher`
   risponde 200; l'avvio headless su dati puliti è verificato, manca la prova
   su un PC fisico;
-- il flusso e-mail completo non è configurato (manca `RESEND_API_KEY`);
 - il core include `cloudflared` 2026.12.0;
 - la resa visiva e sonora dei bonus va verificata su TV e telefoni reali;
 - la ripresa completa dei bonus non è ancora salvata sul server;

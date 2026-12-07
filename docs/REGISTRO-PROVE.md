@@ -15,8 +15,8 @@
   sotto usano `node` direttamente.
 - Electron 38.8.6 (Windows ARM64) installato in `apps/launcher`; il guscio è
   stato provato **headless**. Nessun display interattivo, nessun telefono
-  fisico, nessuna prova 4G. Account Cloudflare e Turnstile configurati il 7
-  dicembre; Resend non configurato.
+  fisico, nessuna prova 4G. Account Cloudflare, Turnstile e Resend configurati
+  il 7 dicembre 2026; l'invio e-mail reale è riuscito.
 
 ## 2. Esiti
 
@@ -28,6 +28,7 @@
 | K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **29 pass, 0 fail** |
 | K-1 | pagine a 390×844 e 1280×800 | `node node_modules/playwright/cli.js test --config apps/sito/playwright.config.ts` | **6 pass, 0 fail** |
 | K-1 | Functions sotto Wrangler/Miniflare | `wrangler pages dev` in WSL, KV/R2 seminati | **health, CSP, 403, validazioni, download, Range e limite 3: pass** |
+| K-1 | invio e-mail reale e Turnstile end-to-end | `POST /api/request-code` dal browser con Turnstile | **200, codice ricevuto** |
 | K-1 | deploy Pages, dominio e release R2 | `wrangler pages deploy` (senza `.`); CNAME apex → `quizzone-sito.pages.dev`; `pubblica-r2.mjs` | **pagine 200, certificato attivo, 667 oggetti R2** |
 | K-2 | core Launcher e pannello | `node --test apps/launcher/test/*.test.mjs` | **53 pass, 0 fail** |
 | K-2 | guscio Electron headless | `node --test apps/launcher/test-guscio/*.test.mjs` | **1 pass, 0 fail** |
@@ -101,10 +102,11 @@ server.
 
 **Eseguiti il 7 dicembre 2026**: deploy su Cloudflare Pages, dominio
 `quizzone.party` e certificato, release R2 reale (`667` oggetti, release
-`releases/4.0.0-ef652014748e6ad3`). Dettagli nel §10. Restano **non eseguiti**:
-invio e-mail reale (Resend) e flusso Turnstile end-to-end; il widget è stato
-creato e i secret sono impostati, ma nessuna e-mail è partita. Le funzioni in
-produzione falliscono chiuse, non fingono.
+`releases/4.0.0-ef652014748e6ad3`), invio e-mail reale con Resend e verifica
+Turnstile end-to-end. `POST /api/request-code` ha risposto **200** e il codice
+è arrivato; il primo tentativo aveva rivelato che `RESEND_API_KEY` era vuota,
+poi è stata reimpostata. Dettagli nel §10. Le funzioni in produzione
+continuano a fallire chiuse se la chiave manca.
 
 ## 5. K-2 — Launcher
 
@@ -187,8 +189,6 @@ firmato o notarizzato.
 |---|---|---|
 | prova 4G | nessun tunnel/telefono reale | kit su PC, tunnel, telefono in 4G |
 | PC Windows fisico | la prova headless non usa display/TV | avviare il pacchetto su un PC pulito con TV e secondo schermo |
-| e-mail reale | nessuna chiave Resend | dominio verificato, `RESEND_API_KEY` |
-| Turnstile end-to-end | widget creato, nessun flusso completo | e-mail reale e prova dal browser |
 | finestra Electron visibile/fullscreen | test headless senza display interattivo | PC con display, `npm start`, secondo schermo |
 | 20 telefoni/40 round | nessun relay/telefoni | serata di prova, registro compilato |
 | firma/notarizzazione | nessun certificato/account | procedura in `FIRMA-RILASCIO.md` |
@@ -224,7 +224,8 @@ zona `quizzone.party` **active** (nameserver `cody.ns.cloudflare.com` e
 bucket R2 `quizzone-kit` (classe Standard) e un widget Turnstile per
 `quizzone.party` (site key pubblica `0x4AAAAAAGjXTIBR9eT7cZ5j`). Secret Pages
 impostati: `SIGNING_SECRET`, `ADMIN_TOKEN`, `TURNSTILE_SECRET`,
-`CF_ACCOUNT_ID`, `CF_API_TOKEN`; i valori non sono stati trascritti.
+`RESEND_API_KEY`, `CF_ACCOUNT_ID`, `CF_API_TOKEN`; i valori non sono stati
+trascritti.
 
 **Deploy Pages.** Primo tentativo con `wrangler pages deploy .`: il punto ha
 fatto pubblicare la radice del progetto invece di `public/`, quindi `/` e
@@ -232,8 +233,9 @@ fatto pubblicare la radice del progetto invece di `public/`, quindi `/` e
 argomento, che usa `pages_build_output_dir = "./public"`: 14 asset e Functions,
 home **200**. Il comando sbagliato è stato corretto in
 `CHECKLIST-DEPLOY-4G.md` e `SITO.md`; il deploy completo con R2 è
-`https://caaf5c18.quizzone-sito.pages.dev`, l'ultimo allineamento è
-`https://89fb3065.quizzone-sito.pages.dev`.
+`https://caaf5c18.quizzone-sito.pages.dev`; l'ultimo deployment con la
+correzione Turnstile e il log rimosso è
+`https://734da7c6.quizzone-sito.pages.dev`.
 
 **Dominio e HTTPS.** Record CNAME apex `quizzone.party →
 quizzone-sito.pages.dev`, proxied; dominio Pages `active`. Certificato
@@ -279,6 +281,12 @@ core: **665 file**, gate **ok**, `kit/core/tools/cloudflared.exe` presente con
 sha256 `d0e5ea55…`. AVVIA ha trovato server, TV e relay attivi e il test ha
 stampato **«ESITO ok: nessun kit incompleto»**. Il comando esce 1 solo per un
 `EBUSY` di pulizia dopo l’esito positivo, non per un errore del Launcher.
+
+**E-mail reale (7 dicembre 2026).** Il primo `request-code` ha risposto 503
+perché `RESEND_API_KEY` era vuota: il nome del secret c'era, il valore no.
+Reimpostata dalla dashboard, il nuovo deployment ha inviato il codice:
+`POST /api/request-code` **200**, Turnstile verificato e codice ricevuto. Il
+log diagnostico temporaneo è stato rimosso e il sito è stato ridistribuito.
 
 **Resta da eseguire:** il wrapper x64 (su questo host ARM64 termina con
 `0x80000003`, STATUS_BREAKPOINT) su un PC Windows x64 pulito, la prova da un

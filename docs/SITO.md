@@ -306,10 +306,11 @@ per ricreare o ruotare il deploy.
 
 - **Deploy reale**: **eseguito** il 7 dicembre 2026; dettagli in
   [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md) §10.
-- **E-mail reale**: senza `RESEND_API_KEY` il flusso è provato con il finto
-  provider; la funzione in produzione fallisce chiusa, non finge di inviare.
-- **Turnstile reale**: site key e secret sono impostati; manca la prova
-  end-to-end con un'e-mail reale.
+- **E-mail reale**: **provata** il 7 dicembre 2026 con Resend: `RESEND_API_KEY`
+  reimpostata, `POST /api/request-code` **200** e codice ricevuto. Se la chiave
+  manca, la funzione continua a fallire chiusa.
+- **Turnstile reale**: site key e secret sono impostati; verifica `siteverify`
+  e flusso end-to-end con invio reale provati il 7 dicembre 2026.
 - **Launcher**: pubblicato in R2 `launcher/…` con metadata KV; `/api/launcher`
   e il download firmato rispondono **200**. Il core include `cloudflared`
   2026.12.0; l'avvio headless su dati puliti è verificato, manca la prova su

@@ -522,8 +522,8 @@ Il **deploy Pages/R2 è stato eseguito** il 7 dicembre 2026. Restano aperti:
 
 - [x] account Cloudflare e dominio con DNS sulla zona;
 - [x] namespace KV e bucket R2 reali;
-- [ ] `RESEND_API_KEY` e dominio mittente verificato;
-- [x] site key e secret Turnstile (flusso end-to-end ancora da provare);
+- [x] `RESEND_API_KEY` e dominio mittente verificato (invio reale riuscito il 7 dicembre 2026);
+- [x] site key e secret Turnstile (flusso end-to-end provato il 7 dicembre 2026);
 - [x] `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_ZONE_ID`;
 - [x] Launcher confezionato e caricato in `launcher/…` su R2;
 - [x] `cloudflared` 2026.12.0 dentro il pacchetto core;
