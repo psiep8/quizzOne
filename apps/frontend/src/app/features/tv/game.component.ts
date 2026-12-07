@@ -1130,7 +1130,14 @@ export class GameComponent implements OnInit, OnDestroy {
           && (GAME_MODE_TYPES as readonly string[]).includes(status.type)
           ? (status.type as GameModeType)
           : null;
-        if (forced) this.adminNextRound(forced);
+        if (forced) {
+          // Un test deve poter ripartire anche se la scena è rimasta appesa
+          // in pausa: prima si scioglie la pausa (server compreso), poi si
+          // libera un'apertura che non ha più una modalità viva.
+          this.forceResumeGame(false);
+          if (this.isSpinning()) this.abortOpeningRound('test locale');
+          this.adminNextRound(forced);
+        }
         else if (this.currentMode()) this.adminNextRound();
         else void this.startNewRound();
       } else if (status.action === 'ADMIN_REQUEST_STATE') {
@@ -1138,7 +1145,12 @@ export class GameComponent implements OnInit, OnDestroy {
       } else if (status.action === 'ADMIN_SHOW_LEADERBOARD') {
         this.adminShowLeaderboard();
       } else if (status.action === 'ADMIN_TOGGLE_PAUSE') {
-        this.togglePause();
+        // La regia manda lo stato desiderato: il toggle secco non basta se la
+        // pausa è rimasta sul server e la TV non ha un round da riprendere.
+        if (status.paused === false) this.forceResumeGame();
+        else if (status.paused === true) {
+          if (!this.isPaused()) this.togglePause();
+        } else this.togglePause();
       } else if (status.action === WsAction.ADMIN_SHOW_DEMO) {
         this.startDemo(status.type || this.currentMode()?.type || 'QUIZ');
       } else if (status.action === WsAction.ADMIN_SHOW_INTRO) {
@@ -3085,6 +3097,33 @@ export class GameComponent implements OnInit, OnDestroy {
       return;
     }
     this.skipAutoAdvance();
+  }
+
+  /**
+   * Ripresa esplicita da regia o TEST LOCALE: scioglie anche una pausa rimasta
+   * sul server da un round vecchio, quando la TV non ha più una modalità da
+   * riprendere. Il toggle normale resta com'è: fuori da un round non tocca il
+   * server.
+   */
+  private forceResumeGame(republish = true): void {
+    const gameId = this.currentGameId();
+    const wasPaused = this.isPaused();
+    const mode = this.roundRecapOpen() ? null : this.currentMode();
+    this.hiddenPause = false;
+    this.stage.setPaused(false);
+    if (wasPaused && mode) {
+      mode.resume();
+      if (this.roundClockApplies(mode)) this.audioService.startClock(this.timer());
+      this.resumeRoundSuspense();
+    }
+    if (wasPaused) this.audioService.resumeBeds();
+    this.isPaused.set(false);
+    if (!gameId) return;
+    // Anche senza modalità: la pausa vive sul server e i telefoni restano
+    // fermi finché non arriva GAME_RESUMED.
+    this.syncPauseToServer(false);
+    this.ws.broadcastStatus(gameId, { action: WsAction.GAME_RESUMED });
+    if (republish) this.republishLiveState();
   }
 
   togglePause() {

@@ -10,7 +10,9 @@ export class MobileOnlyGuard {
   canActivate(): boolean {
     // La regia quad apre i telefoni in iframe dentro un browser desktop:
     // non c'è touch, ma il pannello è già una vista mobile da provare.
+    // Vale anche dopo una navigazione interna (CACCIA), dove `quad` sparisce.
     if (new URLSearchParams(window.location.search).get('quad') === '1') return true;
+    if (window.self !== window.top) return true;
 
     if (this.device.isDesktop()) {
       if (!this.router.url.startsWith('/tv')) {

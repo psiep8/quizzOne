@@ -350,6 +350,13 @@
       ferma: nessun bonus o classifica automatica. Ogni prova avanza la partita di un round; per un
       bonus chiudi prima il gioco in corso.
     </p>
+    <div class="test-pause">
+      <span>
+        <b>PAUSA / RIPRESA</b> — ogni test riprende la sala da solo. Se TV o telefoni
+        restano fermi, sciogli la pausa da qui.
+      </span>
+      <button class="flow-btn" type="button" (click)="resumeGame()">▶️ RIPRENDI SALA</button>
+    </div>
     <div class="test-grid">
       @for (game of testGames; track game.type; let i = $index) {
         <button class="flow-btn test-btn" type="button" (click)="startTestGame(game.type)">

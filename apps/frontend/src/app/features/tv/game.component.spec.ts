@@ -806,6 +806,31 @@ describe('GameComponent', () => {
     expect(game.resumeCalls).toEqual([1]);
   });
 
+  it('la ripresa esplicita della regia scioglie una pausa senza round attivo', () => {
+    component.currentGameId.set(1);
+    component.currentMode.set(null);
+    component.isPaused.set(false);
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    ws.broadcasted.length = 0;
+
+    ws.status$.next({ action: WsAction.ADMIN_TOGGLE_PAUSE, paused: false });
+
+    expect(game.resumeCalls).toEqual([1]);
+    expect(component.isPaused()).toBe(false);
+    expect(ws.broadcasted.at(-1)?.body).toMatchObject({ action: WsAction.GAME_RESUMED });
+  });
+
+  it('un TEST LOCALE sblocca anche un’apertura rimasta appesa', () => {
+    component.currentGameId.set(1);
+    component.isSpinning.set(true);
+    const start = vi.spyOn(component, 'startNewRound').mockResolvedValue(undefined);
+
+    ws.status$.next({ action: WsAction.ADMIN_START_ROUND, type: 'QUIZ', test: true });
+
+    expect(component.isSpinning()).toBe(false);
+    expect(start).toHaveBeenCalledWith('QUIZ');
+  });
+
   it('ricostruisce un round in pausa con il tempo fermo', () => {
     const pausedAt = Date.now() - 30_000;
     const tv = component as unknown as { applyAuthoritativeState(snapshot: any): void };

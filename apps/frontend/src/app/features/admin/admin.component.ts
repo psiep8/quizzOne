@@ -654,6 +654,9 @@ export class Admin implements OnInit, OnDestroy {
   async refreshDiagnostics(): Promise<void> {
     const data = await this.reliability.diagnostics(this.activeGameId());
     this.diagnostics.set(data);
+    // La pausa vive sul server: se la regia si è ricaricata dopo il
+    // GAME_PAUSED, senza questa riga il pulsante non direbbe RIPRENDI.
+    if (typeof data?.paused === 'boolean') this.paused.set(data.paused);
   }
 
   /**
@@ -977,7 +980,21 @@ export class Admin implements OnInit, OnDestroy {
   }
 
   toggleGamePause(): void {
-    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_TOGGLE_PAUSE });
+    // La TV deve sapere quale stato vogliamo: un toggle secco non scioglie una
+    // pausa rimasta sul server quando non c'è più un round da riprendere.
+    this.ws.broadcastStatus(this.activeGameId(), {
+      action: WsAction.ADMIN_TOGGLE_PAUSE,
+      paused: !this.paused(),
+    });
+    this.vibrate(30);
+  }
+
+  /** Ripresa esplicita: funziona anche se la TV non ha un round attivo. */
+  resumeGame(): void {
+    this.ws.broadcastStatus(this.activeGameId(), {
+      action: WsAction.ADMIN_TOGGLE_PAUSE,
+      paused: false,
+    });
     this.vibrate(30);
   }
 

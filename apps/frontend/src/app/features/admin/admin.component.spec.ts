@@ -261,6 +261,42 @@ describe('Admin', () => {
     expect(component.primaryAction().label).toBe('RIPRENDI');
   });
 
+  it('la regia manda lo stato desiderato, non un toggle cieco', () => {
+    component.paused.set(false);
+    ws.broadcasted.length = 0;
+    component.toggleGamePause();
+    expect(ws.broadcasted.at(-1)?.body).toMatchObject({
+      action: 'ADMIN_TOGGLE_PAUSE',
+      paused: true,
+    });
+
+    component.paused.set(true);
+    ws.broadcasted.length = 0;
+    component.toggleGamePause();
+    expect(ws.broadcasted.at(-1)?.body).toMatchObject({
+      action: 'ADMIN_TOGGLE_PAUSE',
+      paused: false,
+    });
+  });
+
+  it('RIPRENDI SALA scioglie la pausa anche senza un round attivo', () => {
+    component.paused.set(true);
+    ws.broadcasted.length = 0;
+    component.resumeGame();
+    expect(ws.broadcasted.at(-1)?.body).toMatchObject({
+      action: 'ADMIN_TOGGLE_PAUSE',
+      paused: false,
+    });
+  });
+
+  it('la pausa del server riporta RIPRENDI dopo un refresh della regia', async () => {
+    const reliability = TestBed.inject(ReliabilityService) as unknown as FakeReliabilityService;
+    reliability.diagnosticsResult = { paused: true, roundIndex: 0, roundType: 'MUSIC' };
+    await component.refreshDiagnostics();
+    expect(component.paused()).toBe(true);
+    expect(component.primaryAction().label).toBe('RIPRENDI');
+  });
+
   it('L-01: la checklist licenze parte da «da fare» e ruota di stato', () => {
     component.licenseStates.set({});
     expect(component.licenseSummary()).toEqual({ ok: 0, warn: 0, todo: 6 });

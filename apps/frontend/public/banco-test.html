@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>quizzOne — banco di prova</title>
+  <style>
+    @font-face {
+      font-family: 'Anton';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/assets/fonts/anton-latin.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Space Mono';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/assets/fonts/space-mono-400-latin.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Space Mono';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('/assets/fonts/space-mono-700-latin.woff2') format('woff2');
+    }
+
+    :root {
+      --bg-0: #111109;
+      --bg-1: #1a1a10;
+      --paper: #f1e4c9;
+      --paper-hi: #fff8e8;
+      --paper-2: #e3d2ae;
+      --coal: #15150f;
+      --acid: #d9ff43;
+      --tomato: #ff4d2e;
+      --mustard: #ffc53d;
+      --font-display: 'Anton', Impact, 'Arial Black', sans-serif;
+      --font-mono: 'Space Mono', 'Courier New', monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 1180px;
+      padding: 10px;
+      overflow: auto;
+      background: var(--bg-0);
+      color: var(--paper);
+      font-family: var(--font-mono);
+    }
+
+    /* Barra dei comandi: carta e inchiostro, ombra piena, niente radius. */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 46px;
+      padding: 7px 14px;
+      background: var(--paper);
+      color: var(--coal);
+      border: 3px solid var(--coal);
+      box-shadow: 6px 6px 0 var(--tomato);
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 1.6vw, 1.5rem);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--tomato); }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .chip {
+      padding: 3px 8px;
+      background: var(--paper-2);
+      border: 2px solid var(--coal);
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .chip.game { background: var(--acid); }
+    .chip.warn { background: var(--mustard); }
+    .top-link,
+    .top-btn {
+      padding: 5px 9px;
+      background: var(--paper-hi);
+      color: var(--coal);
+      border: 2px solid var(--coal);
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .top-link:hover,
+    .top-btn:hover { background: var(--acid); }
+    .top-btn:active,
+    .top-link:active { transform: translate(1px, 1px); }
+
+    /* Tre postazioni affiancate: TV, regia, telefono. */
+    .banco {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1fr)
+        clamp(400px, 32vw, 620px)
+        clamp(300px, 19vw, 380px);
+      gap: 10px;
+    }
+    .pane {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper-2);
+      border: 2px solid var(--coal);
+      box-shadow: 5px 5px 0 var(--coal);
+      overflow: hidden;
+    }
+    .pane-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 9px 4px;
+      background: var(--paper);
+      color: var(--coal);
+      border-bottom: 2px solid var(--coal);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .pane-head strong {
+      font-family: var(--font-display);
+      font-size: 1.15em;
+      font-weight: 400;
+      letter-spacing: .05em;
+    }
+    .tag {
+      padding: 2px 6px;
+      border: 2px solid var(--coal);
+      font-size: .55rem;
+      letter-spacing: .06em;
+      white-space: nowrap;
+    }
+    .pane.tv .tag { background: var(--acid); }
+    .pane.admin .tag { background: var(--mustard); }
+    .pane.admin .tag.warn { background: var(--tomato); color: var(--paper-hi); }
+    .pane.phone .tag { background: var(--tomato); color: var(--paper-hi); }
+
+    .viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg-1);
+    }
+    .viewport iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: block;
+      border: 0;
+      background: var(--bg-0);
+      transform-origin: center center;
+    }
+    /* La regia resta nativa: usa il suo scroll interno e i suoi breakpoint. */
+    .viewport.native iframe {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform: none;
+    }
+    .pane.phone .viewport { background: var(--paper-2); }
+
+    .foot {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: .6rem;
+      letter-spacing: .03em;
+      color: color-mix(in srgb, var(--paper) 66%, transparent);
+    }
+    .foot .warn { color: var(--mustard); }
+    .foot-right { white-space: nowrap; }
+
+    @media (max-width: 1240px) {
+      body { padding: 6px; gap: 6px; }
+      .banco { gap: 6px; }
+      .topbar { box-shadow: 4px 4px 0 var(--tomato); }
+      .pane { box-shadow: 3px 3px 0 var(--coal); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">quizzOne <span>/ banco di prova</span></div>
+    <div class="top-actions">
+      <span class="chip game" id="game-chip">PARTITA #1</span>
+      <span class="chip" id="host-chip" title="Origine da cui è aperto il banco">—</span>
+      <button class="top-btn" id="copy" type="button" title="Copia il link di questa pagina">⧉ COPIA LINK</button>
+      <button class="top-btn" id="reload" type="button" title="Ricarica TV, regia e telefono">↻ RICARICA TUTTO</button>
+      <a class="top-link" href="/tv" target="_blank" rel="noopener" title="Apri la TV in una scheda">TV ↗</a>
+      <a class="top-link" href="/admin" target="_blank" rel="noopener" title="Apri la regia in una scheda">REGIA ↗</a>
+      <a class="top-link" href="/play?quad=1" target="_blank" rel="noopener" title="Apri il telefono in una scheda">TELEFONO ↗</a>
+    </div>
+  </header>
+
+  <main class="banco">
+    <section class="pane tv" aria-label="TV">
+      <div class="pane-head"><strong>01 / TV</strong><span class="tag">1280×720</span></div>
+      <div class="viewport">
+        <iframe id="tv" data-w="1280" data-h="720" allow="autoplay" title="TV quizzOne"></iframe>
+      </div>
+    </section>
+
+    <section class="pane admin" aria-label="Regia">
+      <div class="pane-head"><strong>02 / REGIA</strong><span class="tag" id="admin-tag">DESKTOP</span></div>
+      <div class="viewport native">
+        <iframe id="admin" title="Regia quizzOne"></iframe>
+      </div>
+    </section>
+
+    <section class="pane phone" aria-label="Telefono del concorrente">
+      <div class="pane-head"><strong>03 / TELEFONO</strong><span class="tag">390×844 · QUAD</span></div>
+      <div class="viewport">
+        <iframe id="phone" data-w="390" data-h="844" allow="autoplay" title="Telefono giocatore"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span id="hint">
+      Il telefono qui dentro è una sessione vera: entra con un nickname. Il secondo dispositivo inquadra il QR della TV.
+    </span>
+    <span class="foot-right">TV + REGIA + TELEFONO · UN SOLO BROWSER</span>
+  </footer>
+
+  <script>
+    (() => {
+      const q = new URLSearchParams(location.search);
+      const pairCode = (q.get('pair') || '').replace(/\D/g, '').slice(0, 6);
+
+      const storedGame = Number(localStorage.getItem('activeGameId'));
+      const game = Number(q.get('game')) || (Number.isFinite(storedGame) && storedGame > 0 ? storedGame : 1);
+
+      const tv = document.getElementById('tv');
+      const admin = document.getElementById('admin');
+      const phone = document.getElementById('phone');
+      const gameChip = document.getElementById('game-chip');
+      const hostChip = document.getElementById('host-chip');
+      const adminTag = document.getElementById('admin-tag');
+      const hint = document.getElementById('hint');
+
+      gameChip.textContent = `PARTITA #${game}`;
+      hostChip.textContent = location.host;
+
+      // La regia parte dalla scheda TEST LOCALE: è il motivo per cui esiste il banco.
+      let testTabOpened = false;
+      const openTestTab = () => {
+        if (testTabOpened) return;
+        try {
+          const doc = admin.contentDocument;
+          if (!doc) return;
+          const tabs = Array.from(doc.querySelectorAll('.admin-tab'));
+          const test = tabs.find((tab) => (tab.textContent || '').includes('TEST LOCALE'));
+          if (!test) return;
+          testTabOpened = true;
+          if (!test.classList.contains('active')) test.click();
+        } catch {
+          // iframe non ancora pronto: si riprova al prossimo giro.
+        }
+      };
+      admin.addEventListener('load', () => setTimeout(openTestTab, 800));
+
+      // Semaforo dell'abbinamento: il pannello resta finché la regia non è dentro.
+      setInterval(() => {
+        try {
+          const doc = admin.contentDocument;
+          if (!doc || !doc.querySelector('.admin-container')) return;
+          const needsPair = Boolean(doc.querySelector('.pairing-panel'));
+          adminTag.textContent = needsPair ? 'DA ABBINARE' : 'ABBINATA';
+          adminTag.classList.toggle('warn', needsPair);
+        } catch {
+          // iframe non ancora pronto.
+        }
+      }, 2000);
+
+      // Se la TV adotta la partita attiva dal server, il chip segue ciò che mostra.
+      setInterval(() => {
+        try {
+          const badge = tv.contentDocument?.querySelector('.game-id-badge')?.textContent?.trim();
+          if (badge) gameChip.textContent = badge;
+        } catch {
+          // iframe non ancora pronto.
+        }
+      }, 2000);
+
+      // Un telefono vero non può aprire localhost: il QR deve puntare all'IP di rete.
+      const localHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
+      if (localHost) {
+        hostChip.classList.add('warn');
+        hint.classList.add('warn');
+        hint.textContent = 'Sei su localhost: il QR della TV punta a localhost e un telefono vero non può entrare. Apri il banco con l’IP di rete del PC.';
+      }
+
+      document.getElementById('reload').addEventListener('click', () => location.reload());
+
+      const copyBtn = document.getElementById('copy');
+      const flash = (text) => {
+        copyBtn.textContent = text;
+        setTimeout(() => { copyBtn.textContent = '⧉ COPIA LINK'; }, 1400);
+      };
+      copyBtn.addEventListener('click', async () => {
+        const link = location.origin + location.pathname;
+        try {
+          await navigator.clipboard.writeText(link);
+          flash('LINK COPIATO');
+        } catch {
+          const area = document.createElement('textarea');
+          area.value = link;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.left = '-9999px';
+          document.body.append(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          area.remove();
+          flash(ok ? 'LINK COPIATO' : 'COPIA FALLITA');
+        }
+      });
+
+      tv.src = '/tv';
+      admin.src = '/admin' + (pairCode ? `?pair=${pairCode}` : '');
+      // `quad=1` è l'ingresso già previsto per il telefono dentro un browser desktop.
+      phone.src = '/play?quad=1';
+
+      // Il codice di abbinamento non resta nella barra degli indirizzi dopo l'avvio.
+      if (pairCode) {
+        const clean = new URLSearchParams();
+        if (q.get('game')) clean.set('game', q.get('game'));
+        history.replaceState(null, '', location.pathname + (clean.toString() ? `?${clean}` : ''));
+      }
+
+      // TV e telefono sono schermi veri: si disegnano a misura e si scalano nel pannello.
+      const frames = Array.from(document.querySelectorAll('.viewport:not(.native) iframe'));
+      const fit = (frame) => {
+        const viewport = frame.parentElement;
+        const width = Number(frame.dataset.w) || 1280;
+        const height = Number(frame.dataset.h) || 720;
+        const scale = Math.min(viewport.clientWidth / width, viewport.clientHeight / height, 1);
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        frame.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      };
+      const fitAll = () => frames.forEach(fit);
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(fitAll);
+        frames.forEach((frame) => observer.observe(frame.parentElement));
+      }
+      window.addEventListener('resize', fitAll);
+      fitAll();
+
+      setTimeout(openTestTab, 2500);
+    })();
+  </script>
+</body>
+</html>
