@@ -974,9 +974,29 @@ export class Admin implements OnInit, OnDestroy {
     this.vibrate(30);
   }
 
+  /** AVANTI della dock TV: chiude la fase in corso e passa avanti. */
+  advanceRound(): void {
+    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_NEXT_ROUND });
+    this.vibrate(30);
+  }
+
   showLeaderboard(): void {
     this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_SHOW_LEADERBOARD });
     this.vibrate(30);
+  }
+
+  /** Chiude la classifica a schermo senza aprire un nuovo round. */
+  closeLeaderboard(): void {
+    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_CLOSE_LEADERBOARD });
+    this.vibrate(30);
+  }
+
+  /** Reset completo: la TV azzera server e stato locale, poi si ricarica. */
+  resetGame(): void {
+    if (this.pairingNeeded()) return;
+    if (!window.confirm('RICARICA PARTITA? Round, punti e classifica vengono azzerati. La TV si ricaricherà.')) return;
+    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_RESET_GAME });
+    this.vibrate([40, 30, 40]);
   }
 
   toggleGamePause(): void {

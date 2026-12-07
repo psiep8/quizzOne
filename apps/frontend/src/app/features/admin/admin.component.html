@@ -23,6 +23,29 @@
         [attr.title]="'Tema di Natale ' + (theme.xmas() ? 'attivo' : 'spento')">
         🎄 <span>{{ theme.xmas() ? 'NATALE ON' : 'NATALE OFF' }}</span>
       </button>
+      <div class="admin-flow-actions" role="group" aria-label="Comandi rapidi della serata">
+        <button class="flow-quick-btn acid" type="button" (click)="advanceRound()"
+          [disabled]="pairingNeeded()" title="Chiude la fase in corso e passa avanti, come AVANTI in TV">
+          ▶ AVANTI
+        </button>
+        <button class="flow-quick-btn" type="button" (click)="nextRound()"
+          [disabled]="pairingNeeded()" title="Apre il prossimo round della scaletta">
+          ⏭ PROSSIMO ROUND
+        </button>
+        <button class="flow-quick-btn pause" type="button" (click)="toggleGamePause()"
+          [disabled]="pairingNeeded()" [attr.aria-pressed]="paused()"
+          [title]="paused() ? 'Riprende timer, telefoni e scena' : 'Ferma timer, telefoni e scena'">
+          {{ paused() ? '▶ RIPRENDI' : '⏸ PAUSA' }}
+        </button>
+        <button class="flow-quick-btn danger" type="button" (click)="resetGame()"
+          [disabled]="pairingNeeded()" title="Reset completo della partita: round, punti e classifica">
+          ↻ RICARICA
+        </button>
+        <button class="flow-quick-btn" type="button" (click)="closeLeaderboard()"
+          [disabled]="pairingNeeded()" title="Chiude la classifica a schermo">
+          ✕ CHIUDI CLASSIFICA
+        </button>
+      </div>
     </div>
   </div>
 
@@ -375,7 +398,7 @@
       }
     </div>
     <p class="flow-note">
-      Prima della serata vera: RESET dalla TV per riportare la scaletta al round 1.
+      Prima della serata vera: usa RESET nella barra in alto per riportare la scaletta al round 1.
     </p>
   </div>
   }

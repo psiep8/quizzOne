@@ -72,6 +72,10 @@ export const WsAction = {
   ADMIN_START_ROUND: 'ADMIN_START_ROUND',
   ADMIN_NEXT_MANCHE: 'ADMIN_NEXT_MANCHE',
   ADMIN_SHOW_LEADERBOARD: 'ADMIN_SHOW_LEADERBOARD',
+  /** Chiude la classifica a schermo senza aprire un nuovo round. */
+  ADMIN_CLOSE_LEADERBOARD: 'ADMIN_CLOSE_LEADERBOARD',
+  /** Reset completo richiesto dalla regia: la TV azzera e si ricarica. */
+  ADMIN_RESET_GAME: 'ADMIN_RESET_GAME',
   ADMIN_TOGGLE_PAUSE: 'ADMIN_TOGGLE_PAUSE',
   ADMIN_SHOW_DEMO: 'ADMIN_SHOW_DEMO',
   ADMIN_HIDE_DEMO: 'ADMIN_HIDE_DEMO',

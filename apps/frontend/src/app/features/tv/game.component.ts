@@ -1144,6 +1144,12 @@ export class GameComponent implements OnInit, OnDestroy {
         this.sendAdminState();
       } else if (status.action === 'ADMIN_SHOW_LEADERBOARD') {
         this.adminShowLeaderboard();
+      } else if (status.action === WsAction.ADMIN_CLOSE_LEADERBOARD) {
+        this.closeLeaderboard();
+      } else if (status.action === WsAction.ADMIN_RESET_GAME) {
+        // La conferma è già stata data in regia: la TV esegue lo stesso reset
+        // del pulsante in dock, con pulizia locale e ricarica.
+        this.confirmReset();
       } else if (status.action === 'ADMIN_TOGGLE_PAUSE') {
         // La regia manda lo stato desiderato: il toggle secco non basta se la
         // pausa è rimasta sul server e la TV non ha un round da riprendere.

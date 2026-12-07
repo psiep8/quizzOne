@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import { Admin } from './admin.component';
 import { WebSocketService } from '../../core/websocket/web-socket.service';
@@ -287,6 +288,35 @@ describe('Admin', () => {
       action: 'ADMIN_TOGGLE_PAUSE',
       paused: false,
     });
+  });
+
+  it('i comandi rapidi mandano le azioni di flusso giuste', () => {
+    component.pairingNeeded.set(false);
+    ws.broadcasted.length = 0;
+
+    component.advanceRound();
+    expect(ws.broadcasted.at(-1)?.body).toEqual({ action: 'ADMIN_NEXT_ROUND' });
+
+    component.nextRound();
+    expect(ws.broadcasted.at(-1)?.body).toEqual({ action: 'ADMIN_START_ROUND' });
+
+    component.closeLeaderboard();
+    expect(ws.broadcasted.at(-1)?.body).toEqual({ action: 'ADMIN_CLOSE_LEADERBOARD' });
+  });
+
+  it('RICARICA chiede conferma e resetta solo se la regia accetta', () => {
+    component.pairingNeeded.set(false);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    ws.broadcasted.length = 0;
+
+    component.resetGame();
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(ws.broadcasted).toHaveLength(0);
+
+    confirm.mockReturnValue(true);
+    component.resetGame();
+    expect(ws.broadcasted.at(-1)?.body).toEqual({ action: 'ADMIN_RESET_GAME' });
+    confirm.mockRestore();
   });
 
   it('la pausa del server riporta RIPRENDI dopo un refresh della regia', async () => {

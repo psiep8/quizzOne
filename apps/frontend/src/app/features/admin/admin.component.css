@@ -193,6 +193,56 @@
   box-shadow: 1px 1px 0 var(--tomato);
 }
 
+/* Comandi di flusso sempre a portata di mano nella testata: carta e inchiostro,
+   bordi pieni e ombre offset come la dock TV. */
+.admin-flow-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  background: var(--bg-2);
+  border: 2px solid var(--paper);
+}
+.flow-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 8px;
+  background: var(--paper);
+  color: var(--coal);
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--tomato);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.flow-quick-btn:hover { background: var(--paper-hi); }
+.flow-quick-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--tomato); }
+.flow-quick-btn:focus-visible { outline: 3px solid var(--acid); outline-offset: 2px; }
+.flow-quick-btn.acid { background: var(--acid); }
+.flow-quick-btn.pause { background: var(--mustard); }
+.flow-quick-btn.danger { background: var(--tomato); color: var(--paper-hi); }
+.flow-quick-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 1180px) {
+  .admin-flow-actions {
+    order: 2;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+}
+
 .correct-answer-banner {
   flex: 0 0 auto;
   padding: 12px clamp(14px, 3vw, 26px);

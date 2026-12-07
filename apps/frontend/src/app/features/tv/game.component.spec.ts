@@ -820,6 +820,27 @@ describe('GameComponent', () => {
     expect(ws.broadcasted.at(-1)?.body).toMatchObject({ action: WsAction.GAME_RESUMED });
   });
 
+  it('la regia chiude la classifica da remoto', () => {
+    component.showLeaderboardQuick.set(true);
+    component.showLeaderboardDetailed.set(true);
+    component.isShowingLeaderboard.set(true);
+
+    ws.status$.next({ action: WsAction.ADMIN_CLOSE_LEADERBOARD });
+
+    expect(component.showLeaderboardQuick()).toBe(false);
+    expect(component.showLeaderboardDetailed()).toBe(false);
+    expect(component.isShowingLeaderboard()).toBe(false);
+  });
+
+  it('la regia può ricaricare la partita da remoto', () => {
+    const reset = vi.spyOn(component, 'confirmReset').mockImplementation(() => undefined);
+
+    ws.status$.next({ action: WsAction.ADMIN_RESET_GAME });
+
+    expect(reset).toHaveBeenCalledOnce();
+    reset.mockRestore();
+  });
+
   it('un TEST LOCALE sblocca anche un’apertura rimasta appesa', () => {
     component.currentGameId.set(1);
     component.isSpinning.set(true);
