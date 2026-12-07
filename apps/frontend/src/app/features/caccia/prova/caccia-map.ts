@@ -93,6 +93,10 @@ export interface CacciaScene {
 export interface CacciaIndexMap {
   id: string;
   name: string;
+  generated_at?: string;
+  width_m?: number;
+  height_m?: number;
+  bounds_wgs84?: { west: number; south: number; east: number; north: number };
   map: string;
   scene: string;
   walk: string;

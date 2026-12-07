@@ -141,7 +141,11 @@ senza dover ritirare un sito pieno di file.
 Palata è il riferimento: centro `41.8879, 14.7885`, raggio **1050 m**, quindi
 circa **3,46 km²** di area urbana. Per una città grande non si gioca l'intero
 comune: si sceglie **un'area urbana della stessa superficie**, così i tempi di
-percorrenza e la densità di indizi restano quelli collaudati.
+percorrenza e la densità di indizi restano quelli collaudati. La superficie e il
+raggio sono **statici** in `data/caccia/impostazioni.json`; il comando
+`npm run caccia:configura -- "Città, Provincia"` cerca il luogo, accetta un
+centro manuale con `--centro lat,lon` e salva il centro effettivo nello stesso
+file.
 
 Regola automatica:
 

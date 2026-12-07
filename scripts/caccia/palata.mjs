@@ -11,7 +11,7 @@
  * <p>Uso: `npm run caccia:palata` (o `npm run caccia:palata -- --no-screens`).
  * Gli argomenti in coda passano a `genera.py`.</p>
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
 const script = join(here, 'genera.py');
 const estratto = join('data', 'caccia', 'palata', 'palata.osm');
+const impostazioniPath = join(root, 'data', 'caccia', 'impostazioni.json');
+const impostazioni = JSON.parse(readFileSync(impostazioniPath, 'utf8'));
+const palata = impostazioni.centri?.palata;
+if (!palata) {
+  console.error(`Manca il centro di Palata in ${impostazioniPath}`);
+  process.exit(1);
+}
 
 function choosePython() {
   if (process.env.CACCIA_PYTHON) return process.env.CACCIA_PYTHON;
@@ -42,9 +49,9 @@ const args = [
   '--slug',
   'palata',
   '--centro',
-  '14.7885,41.8879',
+  `${palata.lon},${palata.lat}`,
   '--raggio',
-  '1050',
+  String(impostazioni.raggio_m),
   '--osm',
   estratto,
   ...process.argv.slice(2),

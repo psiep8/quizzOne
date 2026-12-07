@@ -64,7 +64,21 @@ const THEMES = [
           <span>TETTO PUNTI</span>
           <input type="number" min="0" max="2000" step="50" [value]="tetto()" (input)="tetto.set(numero($event, 600))" />
         </label>
+        <label class="campo">
+          <span>SUPERFICIE · STATICA</span>
+          <b>{{ superficieKm2 }} km² · raggio {{ raggioM }} m</b>
+        </label>
+        <label class="campo">
+          <span>CENTRO MAPPA · LAT, LON</span>
+          <b>{{ centroMappa() }}</b>
+        </label>
       </div>
+      <p class="nota-mappa">
+        La superficie è quella collaudata di Palata e non cambia con la città. Per preparare un'altra mappa:
+        <code>npm run caccia:configura -- "Città, Provincia"</code> (centro manuale con
+        <code>--centro lat,lon</code>). Il centro scelto viene salvato in
+        <code>data/caccia/impostazioni.json</code>.
+      </p>
 
       <div class="squadre">
         <h3>SQUADRE COLLEGATE · {{ squadre().length }}</h3>
@@ -96,6 +110,8 @@ const THEMES = [
     .errore { margin: 8px 0 0; padding: 6px 8px; background: var(--tomato); color: var(--paper-hi); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .7rem; }
     .campi { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
     .campo { display: flex; flex-direction: column; gap: 3px; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .1em; }
+    .nota-mappa { margin: 8px 0 0; font-family: var(--font-mono); font-size: .6rem; line-height: 1.45; }
+    .nota-mappa code { padding: 1px 3px; background: var(--paper-hi); border: 1px solid var(--coal); font-size: .58rem; }
     select, input { min-width: 0; padding: 7px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .76rem; }
     .mini { padding: 7px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-weight: 800; }
     .mini.acceso { background: var(--acid); }
@@ -128,6 +144,17 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   readonly busy = signal(false);
   readonly gameId = signal(Number(localStorage.getItem('activeGameId')) || 1);
   readonly tesoriAuto = computed(() => Math.max(3, Math.ceil(this.squadre().length * 1.5)));
+  /** Superficie collaudata su Palata (KIT.md §5.1): resta uguale per ogni città. */
+  readonly superficieKm2 = 3.46;
+  readonly raggioM = 1050;
+  readonly mappaCorrente = computed(() => this.mappe().find((map) => map.id === this.mappa()) ?? null);
+  readonly centroMappa = computed(() => {
+    const bounds = this.mappaCorrente()?.bounds_wgs84;
+    if (!bounds) return '—';
+    const lat = (bounds.south + bounds.north) / 2;
+    const lon = (bounds.west + bounds.east) / 2;
+    return `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+  });
   private readonly api = inject(CacciaApiService);
   private readonly reliability = inject(ReliabilityService);
   /** La mappa scelta qui è quella che la TV usa nel bonus. */

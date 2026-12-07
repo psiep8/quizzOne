@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "nota": "La superficie di gioco della Caccia è quella collaudata su Palata: 3,46 km², raggio 1050 m. Resta statica per ogni città, così tempi e densità non cambiano. I centri qui sotto sono l'unica configurazione usata da `npm run caccia:configura`.",
+  "superficie_km2": 3.46,
+  "raggio_m": 1050,
+  "centri": {
+    "palata": {
+      "nome": "Palata",
+      "lat": 41.8879,
+      "lon": 14.7885
+    }
+  }
+}

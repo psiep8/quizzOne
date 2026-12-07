@@ -170,6 +170,55 @@ cd apps/backend
 ./mvnw -Dtest=CelebrityClueLeakTest test
 ```
 
+### 4.2 Caccia al tesoro: la mappa di una città
+
+La superficie di gioco è **statica** in `data/caccia/impostazioni.json`: **3,46 km²**,
+raggio **1050 m**, quella collaudata su Palata. Non cambia da città a città: così
+cambiare posto non cambia tempi di percorrenza e densità degli indizi.
+
+Per preparare una mappa serve **un centro**: si sceglie cercando il luogo, oppure
+si passa un punto preso da una mappa (latitudine, longitudine).
+
+```bash
+# il generatore geocodifica il luogo e sceglie il centro dell'abitato
+npm run caccia:configura -- "Palata, Campobasso"
+
+# centro scelto a mano: piazza, stazione, quartiere (lat,lon)
+npm run caccia:configura -- "Roma, Piazza Navona" --centro 41.8992,12.4731
+
+# da un estratto OSM locale, senza rete
+npm run caccia:configura -- "Palata, Campobasso" --osm data/caccia/palata/palata.osm
+```
+
+Il comando genera gli asset in `apps/frontend/public/assets/treasure-hunt/`
+(ignorati da Git), aggiorna `index.json` e scrive il centro effettivo in
+`data/caccia/impostazioni.json`. Poi si ricompila il frontend e il kit:
+
+```bash
+npm run build:prod
+npm run kit:pacchetto
+```
+
+La mappa compare da sola nel selettore **CACCIA** dell'admin. La mappa di Palata
+si rigenera senza rete con `npm run caccia:palata`; il comando usa lo stesso
+centro e lo stesso raggio delle impostazioni.
+
+### 4.3 Scaricare e preparare tutti i contenuti
+
+Prima della build, completa i contenuti che restano fuori dal repository:
+
+```bash
+npm run karaoke:testi -- --dal-banca   # testi sincronizzati del Karaoke
+npm run caccia:configura -- "Palata, Campobasso"   # mappa della Caccia
+cd scripts/generate-questions && python generate_media.py --count-music 40 --count-people 60
+```
+
+Lo script della banca media crea musica, copertine e foto dei volti (con le
+chiavi opzionali o Wikipedia per i volti). Poi `npm run build:prod` e
+`npm run kit:pacchetto` mettono tutto nel pacchetto che il Launcher scarica.
+Senza questi passaggi il gioco parte lo stesso, ma Karaoke, Musica e Indovina chi
+possono restare senza testi, audio o foto.
+
 ## 5. Serata tra amici: scenari
 
 **Scenario 1: PC con cavo HDMI alla TV (il più semplice)**
