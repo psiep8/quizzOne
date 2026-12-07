@@ -105,7 +105,7 @@ restano spenti e nessun voto parte». Screenshot aggiornato:
 **Correzione (8 dicembre 2026).** È lo stesso difetto del BUG-TRASV-01: ora
 `ROUND_INTRO` parte appena la scaletta avanza e il telefono cambia gioco e
 numero nello stesso istante. Verifica in `transizioni.spec.ts` (MUSIC,
-IMAGE_BLUR, ARENA): tipo telefonico aggiornato 4–5 ms dopo il round nuovo.
+IMAGE_BLUR, ARENA): tipo telefonico aggiornato 3–5 ms dopo il round nuovo.
 
 ## Cosa funziona (provato e OK)
 

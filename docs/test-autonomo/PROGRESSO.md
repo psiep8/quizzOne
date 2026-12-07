@@ -19,7 +19,7 @@ Aggiornato: **8 dicembre 2026, 00:45** · build 4.0.0 · commit `87a079f7` + fix
 | Screenshot | **292 PNG** in `img/<gioco>/<fase>-<tv|tel>-<risoluzione>.png`, guardati a campione per ogni gioco |
 | Fix dei 3 bug gravi | fatto e verificato l'8/12: CACCIA dal TEST (`caccia-sonda` + `caccia.spec`), transizioni telefoni (`transizioni.spec`, 4–5 ms), lettura QUIZ (`quiz.spec` ×2, nessun 409) |
 | Test unitari dei fix | **366** frontend (remote, Caccia TV, game TV) + `WebSocketActionWhitelistTest` backend: passati |
-| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12 in commit dedicato |
+| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni) |
 
 ## Resta / non fatto
 

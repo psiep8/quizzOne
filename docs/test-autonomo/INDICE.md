@@ -56,7 +56,7 @@ Restano **65 bug aperti su 69** (4 chiusi: i tre richiesti + BUG-QUIZ-05, duplic
 | 2 | BUG-CACCIA-02 | ALTA | CACCIA | La lobby resta sopra l'intro della Caccia: QR e prove telefono coprono regole e titolo. |
 | 3 | BUG-CACCIA-03 | ALTA | CACCIA | Telefono tagliato a destra di 10 px; scena alta 286 px con HUD a 9–11 px e grandi aree nere. |
 | 4 | BUG-QUIZ-01 | ALTA → **CORRETTO** | QUIZ | Tocco nella finestra di lettura → 409 `manche-stale`, risposta persa senza avviso (3/3 manche). Ora i tasti sono spenti e l'avviso è scritto. |
-| 5 | BUG-TRASV-01 | ALTA → **CORRETTO** | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. Ora il telefono cambia in 4–5 ms dal round nuovo. |
+| 5 | BUG-TRASV-01 | ALTA → **CORRETTO** | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. Ora il telefono cambia in 3–5 ms dal round nuovo. |
 | 6 | BUG-BIGLIE-01 | ALTA | BIGLIE | 27/27 frame oltre 50 ms, 26 oltre 100 ms, peggiore 184 ms, 26 long task (3,9 s) a CPU 4×. |
 | 7 | BUG-KARAOKE-01 | ALTA | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. |
 | 8 | BUG-INDOVINA-01 | ALTA | INDOVINA CHI | La TV mostra «IMMAGINE NON DISPONIBILE» in 4/4 manche: il gioco perde la sua immagine. |
