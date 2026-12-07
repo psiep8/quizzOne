@@ -358,10 +358,14 @@
         box.hidden = false;
       }
       $('codice')?.focus();
-      if (window.turnstile && config.turnstileSiteKey) window.turnstile.reset();
     } catch (errore) {
       nota('esito-email', errore.message || 'Non riesco a inviare il codice.', 'ko');
     } finally {
+      // Il token Turnstile è monouso: dopo ogni tentativo il widget va azzerato.
+      if (window.turnstile && config.turnstileSiteKey) {
+        state.turnstile = null;
+        window.turnstile.reset();
+      }
       if (pulsante) pulsante.disabled = false;
     }
   }
