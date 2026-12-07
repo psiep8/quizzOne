@@ -1,0 +1,139 @@
+import { writeFileSync } from 'node:fs';
+import { expect, test } from 'playwright/test';
+import {
+  DATA_ROOT,
+  cacciaBegin,
+  cacciaHand,
+  closeTable,
+  openTable,
+  snap,
+  type Table,
+} from './lib/bench';
+
+/** Sul percorso CACCIA non c'è app-game-phone: si legge il testo e lo stato del componente dedicato. */
+async function cacciaPhone(page: any): Promise<{ text: string; stato: any }> {
+  const text = (await page.locator('body').innerText()).slice(0, 700);
+  const stato = await page
+    .evaluate(() => {
+      const el = document.querySelector('app-caccia-play');
+      const component: any = el ? (window as any).ng?.getComponent(el) : null;
+      return component
+        ? {
+            fase: component.fase?.(),
+            entrato: component.entrato?.(),
+            personaggio: component.personaggio?.(),
+            tesori: component.tesori?.(),
+            punti: component.punti?.(),
+          }
+        : null;
+    })
+    .catch(() => null);
+  return { text, stato };
+}
+
+/**
+ * CACCIA: la scena non parte dal pulsante TEST (ADMIN_START_BONUS apre e
+ * richiude subito). Il banco E2E del server costruisce la mano e la lobby:
+ * POST /e2e/games/{id}/bonus/CACCIA/hand, poi /e2e/games/{id}/caccia/begin.
+ */
+test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => {
+  test.setTimeout(240_000);
+  let table: Table | null = null;
+  const out: any = { fasi: [], telefoni: [] };
+  try {
+    const nomi = ['CACCIA-1', 'CACCIA-2', 'CACCIA-3', 'CACCIA-4'];
+    table = await openTable(browser, nomi);
+    const gameId = table.gameId;
+
+    const hand = await cacciaHand(gameId, nomi);
+    out.hand = hand;
+    await table.tv.waitForTimeout(1200);
+    out.tvIniziale = (await table.tv.locator('body').innerText()).slice(0, 500);
+    await snap(table.tv, 'caccia', '01-lobby', 'tv', '1280x720');
+
+    for (let i = 0; i < table.phones.length; i += 1) {
+      const phone = table.phones[i];
+      await phone.goto(`/caccia/play?game=${gameId}&player=${encodeURIComponent(nomi[i])}`);
+      const donna = phone.getByRole('button', { name: /DONNA/i });
+      await donna.waitFor({ state: 'visible', timeout: 20_000 }).catch(() => undefined);
+      await donna.click({ force: true }).catch(() => undefined);
+      // Il socket deve essere su prima del join: la pagina è nuova, il client
+      // si connette in ~1 s. Si riprova finché il join passa (max 8 s).
+      const entra = phone.getByRole('button', { name: /ENTRA IN LOBBY/i });
+      for (let tentativo = 0; tentativo < 16; tentativo += 1) {
+        await entra.click({ force: true }).catch(() => undefined);
+        const passato = await phone
+          .evaluate(() => {
+            const el = document.querySelector('app-caccia-play');
+            const component: any = el ? (window as any).ng?.getComponent(el) : null;
+            return component?.entrato?.() === true;
+          })
+          .catch(() => false);
+        if (passato) break;
+        await phone.waitForTimeout(500);
+      }
+      await phone.waitForTimeout(300);
+    }
+    await table.tv.waitForTimeout(1500);
+    out.tvLobby = (await table.tv.locator('body').innerText()).slice(0, 500);
+    out.lobby = [];
+    for (const phone of table.phones) {
+      out.lobby.push((await cacciaPhone(phone)).text.slice(0, 300));
+    }
+    await snap(table.tv, 'caccia', '02-lobby-piena', 'tv', '1280x720');
+    await snap(table.phones[0], 'caccia', '02-lobby-piena', 'tel', '390x844');
+
+    out.begin = await cacciaBegin(gameId);
+    await table.tv.waitForTimeout(2500);
+    await snap(table.tv, 'caccia', '03-intro', 'tv', '1280x720');
+    await snap(table.phones[0], 'caccia', '03-intro', 'tel', '390x844');
+    await table.tv.waitForTimeout(5000);
+    out.tvPlay = (await table.tv.locator('body').innerText()).slice(0, 500);
+    await snap(table.tv, 'caccia', '04-play', 'tv', '1280x720');
+    await snap(table.phones[0], 'caccia', '04-play', 'tel', '390x844');
+
+    // Joystick: trascinamento reale sul pad per 4 s (in alto a destra).
+    const pad = table.phones[0].locator('.pad');
+    const box = await pad.boundingBox();
+    out.padBox = box;
+    if (box) {
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      await table.phones[0].mouse.move(cx, cy);
+      await table.phones[0].mouse.down();
+      await table.phones[0].mouse.move(cx + box.width * 0.32, cy - box.height * 0.2, { steps: 10 });
+      await table.phones[0].waitForTimeout(4000);
+      await table.phones[0].mouse.up();
+    }
+    await table.tv.waitForTimeout(800);
+    out.dopoJoystick = {
+      phone: await cacciaPhone(table.phones[0]),
+      tv: (await table.tv.locator('body').innerText()).slice(0, 500),
+    };
+    await snap(table.tv, 'caccia', '05-dopo-joystick', 'tv', '1280x720');
+    await snap(table.phones[0], 'caccia', '05-dopo-joystick', 'tel', '390x844');
+
+    // Pausa e ripresa dal pannello CACCIA della regia, se presenti.
+    const pausa = table.admin.getByRole('button', { name: /PAUSA/i }).first();
+    out.pausaPremuta = (await pausa.isVisible().catch(() => false)) && ((await pausa.click().catch(() => undefined)), true);
+    await table.tv.waitForTimeout(1200);
+    out.durantePausa = {
+      tv: (await table.tv.locator('body').innerText()).slice(0, 400),
+      phone: await cacciaPhone(table.phones[0]),
+    };
+    await snap(table.tv, 'caccia', '06-pausa', 'tv', '1280x720');
+    await snap(table.phones[0], 'caccia', '06-pausa', 'tel', '390x844');
+
+    for (const phone of table.phones) {
+      out.telefoni.push(await cacciaPhone(phone));
+    }
+    writeFileSync(`${DATA_ROOT}/caccia.json`, JSON.stringify(out, null, 1));
+    expect(out.begin).toBe(200);
+  } catch (error: any) {
+    out.errore = String(error?.message || error).slice(0, 800);
+    writeFileSync(`${DATA_ROOT}/caccia.json`, JSON.stringify(out, null, 1));
+    throw error;
+  } finally {
+    await closeTable(table);
+  }
+});
