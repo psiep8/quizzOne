@@ -107,6 +107,7 @@ test('il comando del server punta il frontend esterno e ascolta solo in locale',
   assert.equal(comando.env.SERVER_PORT, '9090');
   assert.match(comando.env.SPRING_WEB_RESOURCES_STATIC_LOCATIONS, /^file:\/\/\//);
   assert.match(comando.env.SPRING_WEB_RESOURCES_STATIC_LOCATIONS, /\/$/);
+  assert.match(comando.env.SPRING_WEB_RESOURCES_STATIC_LOCATIONS, /,classpath:\/static\/$/);
   assert.equal(comando.env.SPRING_MVC_STATIC_PATH_PATTERN, '/**');
   assert.match(comando.env.DB_URL, /quizzone;DB_CLOSE_DELAY=-1$/);
   assert.equal(comando.env.MEDIA_BASE_URL, 'https://abc.play.quizzone.it');

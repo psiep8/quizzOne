@@ -298,7 +298,7 @@ export async function costruisciPacchetto({
         ? 'ATTENZIONE: pacchetto di prova senza runtime Java.'
         : [
             'Avvio: usa il Launcher, oppure avvia il jar passando il frontend',
-            'con SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:///PERCORSO/core/frontend/',
+            'con SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:///PERCORSO/core/frontend/,classpath:/static/',
             'e SPRING_MVC_STATIC_PATH_PATTERN=/** (senza, /tv risponde 404).',
             'Esempio nella guida docs/SETTA-TUTTO.md §9.',
           ].join('\n'),

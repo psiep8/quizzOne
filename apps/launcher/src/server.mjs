@@ -25,7 +25,10 @@ export function comandoServer({ java, jar, frontend, dati, porta, mediaBaseUrl, 
     ...process.env,
     SERVER_PORT: String(porta),
     SERVER_ADDRESS: '127.0.0.1',
-    SPRING_WEB_RESOURCES_STATIC_LOCATIONS: statico,
+    // Il frontend sta fuori dal jar, ma la musica e le foto della banca
+    // locale stanno in `classpath:/static/media`: se si passa solo la
+    // cartella del frontend, `/media/...` sparisce.
+    SPRING_WEB_RESOURCES_STATIC_LOCATIONS: `${statico},classpath:/static/`,
     SPRING_MVC_STATIC_PATH_PATTERN: '/**',
     DB_URL: `jdbc:h2:file:${join(dati, 'quizzone')};DB_CLOSE_DELAY=-1`,
     ALLOWED_ORIGINS: (allowedOrigins?.length
