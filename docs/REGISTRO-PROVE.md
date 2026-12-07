@@ -226,8 +226,9 @@ fatto pubblicare la radice del progetto invece di `public/`, quindi `/` e
 `/index.html` rispondevano **404**. Corretto con `wrangler pages deploy` senza
 argomento, che usa `pages_build_output_dir = "./public"`: 14 asset e Functions,
 home **200**. Il comando sbagliato è stato corretto in
-`CHECKLIST-DEPLOY-4G.md` e `SITO.md`; il deploy finale è
-`https://caaf5c18.quizzone-sito.pages.dev`.
+`CHECKLIST-DEPLOY-4G.md` e `SITO.md`; il deploy completo con R2 è
+`https://caaf5c18.quizzone-sito.pages.dev`, l'ultimo allineamento è
+`https://89fb3065.quizzone-sito.pages.dev`.
 
 **Dominio e HTTPS.** Record CNAME apex `quizzone.party →
 quizzone-sito.pages.dev`, proxied; dominio Pages `active`. Certificato
