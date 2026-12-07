@@ -1,0 +1,74 @@
+# STILE — scanner computato
+
+| | |
+|---|---|
+| Build | quizzOne 4.0.0, commit `87a079f7` |
+| Metodo | `getComputedStyle` su tutti i nodi della schermata (TV e telefoni), per 17 giochi/bonus, 2 risoluzioni TV e 4 telefoni |
+| Dati | `dati/campagna.json` → `*.style` |
+| Nota | il banco inietta un dock di prova (`.tv-dock`) e un pannello telemetrico: i suoi nodi compaiono nello scanner. Sono esclusi dal giudizio (sono del banco, non del gioco) |
+
+## Esito sintetico
+
+| Controllo | Esito |
+|---|---|
+| Scroll orizzontale o verticale involontario | **0 casi** su tutte le schermate (TV 1280×720, telefoni 390×844, 360×640, 320×568, 412×915) |
+| Elementi fuori dal viewport | 1 caso: CACCIA `.telefono` a `x=10..400` su 390 px (10 px tagliati) |
+| `backdrop-filter` / vetro | 0 |
+| `border-radius` su superfici | 0. Restano solo oggetti fisici: vinile 50%, campo Arena 50%, etichette 8 px |
+| Ombre morbide / blur | **1 caso: Arena** (`rgba(0,0,0,.5) 0 0 50px inset`) |
+| Glow / neon | **1 caso: Arena** (`.circle-glow`, alone radiale) |
+| Gradienti | 1–5 nodi per schermata. Nella maggior parte sono il **dock di prova** e i pattern di carta/strisce (ammessi). Fuori tema: **Arena** (gradiente lineare sul campo), **Azzardo** (radiale sulla fiche), **Tennis** (tinta menta non token, IPOTESI) |
+| Palette | i 30 `paletteOff` per schermata sono tutti sul testo del dock di prova; escluso il dock, nessun colore fuori token rilevato tranne la menta Tennis e il gradiente Arena |
+| Font | `Anton`, `Space Mono`, `Bricolage Grotesque` presenti su tutte le schermate; nessun font di sistema usato per i titoli |
+| Testo TV ≥ 40 px | **non rispettato** in tutti i giochi: 2–40 nodi sotto soglia per schermata (etichette, timer, badge) |
+| Testo telefono ≥ 16 px | **non rispettato** in tutti i giochi: 5–21 nodi sotto soglia (9–14 px) |
+| Badge «● TV» | presente su tutte le TV, 168 px fissi in alto a destra; copre contenuti in Timeline, Tennis, Speed Rush, Caccia |
+
+## Bug di stile
+
+### BUG-STILE-01 — MEDIA — VISIVO
+**Dove:** TV, Arena · **Riproduzione:** 1/1.
+
+Il campo Arena usa un'ombra interna morbida da 50 px, un alone `.circle-glow` e un gradiente lineare non token. Sono i tre elementi vietati da `AGENTS.md` (glow, blur, gradiente libero) su una superficie. Dettaglio in `ARENA.md` (BUG-ARENA-01).
+
+**Evidenza:** `dati/campagna.json` → `arena.style.blurryShadow`, `arena.style.radius`; screenshot `img/arena/fase02-tv-1280x720.png`.
+
+### BUG-STILE-02 — MEDIA — VISIVO
+**Dove:** TV, tutte le schermate · **Riproduzione:** 17/17.
+
+Il badge di connessione è un elemento fisso da 168 px che sta sopra il gioco; nei giochi con HUD in alto a destra (Timeline, Tennis, Speed Rush, Caccia) copre il contenuto. Non è un elemento di debug: è `app-connection-badge` in `game.component.html`.
+
+**Evidenza:** screenshot `img/timeline/fase02-tv-1280x720.png`, `img/tennis/fase02-tv-1280x720.png`, `img/speed-rush/fase02-tv-1280x720.png`.
+
+### BUG-STILE-03 — BASSA — VISIVO
+**Dove:** TV e telefoni, tutte le schermate · **Riproduzione:** 17/17.
+
+Le soglie del mandato (TV ≥ 40 px, telefono ≥ 16 px) non sono rispettate. Non è un difetto di un singolo gioco: è una costante del sistema tipografico (etichette mono 9–14 px). Elenco per gioco nei report.
+
+### BUG-STILE-04 — BASSA — VISIVO
+**Dove:** TV, Tennis · **Riproduzione:** 1/1.
+
+Colore `rgb(217,240,234)` (menta chiara) fuori dai token; **IPOTESI** tinta del tema tennis.
+
+### BUG-STILE-05 — BASSA — VISIVO
+**Dove:** TV, Azzardo · **Riproduzione:** 1/1.
+
+`radial-gradient(circle, rgb(255,197,61) …)` sulla fiche «50»: oggetto fisico, ma gradiente non token. **IPOTESI** lucido della fiche.
+
+## Cosa funziona (provato e OK)
+
+| Prova | Esito |
+|---|---|
+| Nessuno scroll orizzontale/verticale su 17 schermate × 5 risoluzioni | OK |
+| Nessun `backdrop-filter`, vetro, neon (fuori da Arena) | OK |
+| Nessun radius su superfici (fuori da oggetti fisici) | OK |
+| Font display/mono coerenti (Anton/Space Mono/Bricolage) | OK |
+| Pattern di carta e strisce diagonali usati come da linguaggio | OK |
+| Ombre piene offset (`6px 6px 0`, `10px 10px 0`) sulle superfici | OK (tranne Arena) |
+
+## Non verificato
+
+- **Contrasto misurato** (WCAG) su ogni nodo: lo scanner non calcola il rapporto di contrasto; non posso dire «conforme AA».
+- **Layout shift / flash bianchi:** non misurati con PerformanceObserver.
+- **Safe-area iOS reale:** emulata via viewport, non su dispositivo fisico.
+- **Zoom browser e schermo ruotato:** provati solo sul Quiz (orizzontale 844×390), non su tutti i giochi.

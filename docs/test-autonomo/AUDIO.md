@@ -1,0 +1,91 @@
+# AUDIO — collaudo autonomo
+
+| | |
+|---|---|
+| Build | quizzOne 4.0.0, commit `87a079f7` |
+| Data | 7 dicembre 2026, 22:40–23:00 |
+| Strumento | `scripts/autotest/audio-check.mjs` → `dati/audio.json`, `dati/audio.log` |
+| Misure | `ffprobe` (durata, frequenza, canali, codec) e `ffmpeg` `ebur128`/`astats`/`silencedetect`, PCM per le giunzioni |
+| Inventario | `audio-catalog.ts`, `bed-map.ts`, `bed-loops.ts`, `music-themes.json`, media Karaoke/Caccia/Musica |
+
+## Esito in breve
+
+- **80 file .m4a misurati**, **80 riferimenti** del catalogo, **0 mancanti**, **0 orfani**.
+- **15 loop** (5 atti + 10 giochi): tutti a **−23,0 LUFS ±0,1**, picchi veri fra −11,1 e −2,8 dBFS, nessun clipping.
+- **Giunzioni loop:** salto campione-a-campione 0–0,016 (nessun click), ma **6 loop hanno testa o coda in silenzio** e girano con `source.loop = true` senza crossfade: a ogni giro si sente un buco. Dettaglio sotto.
+- **20 effetti** (slot, scoppio Bomba, ruota, vinile, conferme): durata < 400 ms, tutti con contenuto (LUFS −70 è il limite dello strumento, i picchi sono −1,3…−4,7 dBFS: non sono file muti).
+- **Musica e Karaoke: NON VERIFICABILE: file assenti.** In `data/media/music` ci sono 0 file; `questions/lyrics-bonus-it.json` e le clip karaoke non sono in questo ambiente (solo l'example tracciato). Non ho inventato esiti: ho verificato solo catalogo, temi, campagne e durata dichiarata.
+
+## Inventario e riferimenti
+
+| Categoria | File | Riferimenti | Mancanti | Orfani |
+|---|---|---|---|---|
+| Loop atti | 5 | 5 | 0 | 0 |
+| Loop giochi | 10 | 10 | 0 | 0 |
+| Effetti | 20 | 20 | 0 | 0 |
+| Musica (clip) | 0 | 386 brani nel catalogo | 386 clip | — |
+| Karaoke | 0 | lyrics + clip | tutti | — |
+| **Totale presenti** | **80** | **80** | **0** | **0** |
+
+Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. Slug dei loop tutti risolti; nessun `404` audio nelle prove browser.
+
+## Livelli e durate dei loop
+
+| Loop | Durata | LUFS | Picco vero | Testa | Coda | Salto al seam |
+|---|---|---|---|---|---|---|
+| lobby | 107,2 s | −23,0 | −11,1 | **silenzio** | −57,9 dB | 0 |
+| gioco-bomba | 102,9 s | −22,9 | −6,8 | −27,7 dB | **−58,0 dB** | 0,001 |
+| gioco-tennis | 98,8 s | −23,0 | −12,0 | −27,5 dB | **−52,0 dB** | 0,002 |
+| gioco-casino | 117,0 s | −23,0 | −9,8 | **−97,1 dB** | −23,6 dB | 0 |
+| gioco-cavallo | 111,5 s | −23,0 | −8,8 | −22,9 dB | **−85,4 dB** | 0,002 |
+| classifica | 117,0 s | −23,0 | −8,2 | −21,9 dB | −25,8 dB | 0,002 |
+| gioco-arena | 60,0 s | −23,0 | −5,3 | −13,0 dB | −29,0 dB | 0,005 |
+| gioco-speed-rush | 60,0 s | −23,0 | −5,0 | −13,8 dB | **−43,1 dB** | 0 |
+| gioco-biglie | 60,0 s | −23,0 | −4,5 | −16,3 dB | −27,0 dB | 0 |
+| gioco-timeline | 60,0 s | −23,1 | −2,8 | −12,8 dB | −28,7 dB | 0,016 |
+| gioco-ultima-spiaggia | 60,0 s | −23,0 | −6,2 | −14,5 dB | −21,3 dB | 0,009 |
+| gioco-azzardo | 60,0 s | −23,1 | −8,1 | −17,3 dB | −25,1 dB | 0,005 |
+| gioco-sette-e-mezzo | 60,0 s | −23,0 | −9,2 | −18,6 dB | −26,7 dB | 0,003 |
+| gioco-caccia | 60,5 s | −23,1 | −4,5 | −20,6 dB | **−74,1 dB** | 0 |
+| gioco-casino-finale | 60,0 s | −23,0 | −4,7 | −11,9 dB | −21,5 dB | 0 |
+
+**Lettura:** un loop è "liscio" se testa e coda hanno livello simile. Lobby (testa muta), casino (testa −97 dB contro coda −23,6), cavallo, caccia, bomba, tennis e speed-rush hanno una coda o una testa molto più bassa dell'altra: `HTMLAudioElement.loop = true` riavvolge il file senza dissolvenza, quindi il buco è udibile a ogni giro. Il seam non fa click (salto < 0,02) ma il **silenzio** crea una pausa ritmica innaturale.
+
+## Bug
+
+### BUG-AUDIO-01 — MEDIA — AUDIO
+**Dove:** TV (tutti i giochi con loop di sottofondo) · **Riproduzione:** misura statica su 15/15 loop.
+
+**Atteso:** il loop di sottofondo non deve avere buchi udibili al riavvolgimento (o va in crossfade).
+
+**Osservato:** `sound-player.ts` imposta `source.loop = true` senza crossfade. Sei loop hanno testa o coda in silenzio: `lobby` (testa muta, coda −57,9 dB), `gioco-casino` (testa −97,1 dB, coda −23,6 dB), `gioco-cavallo` (coda −85,4 dB), `gioco-caccia` (coda −74,1 dB), `gioco-bomba` (coda −58,0 dB), `gioco-tennis` (coda −52,0 dB), `gioco-speed-rush` (coda −43,1 dB). Ogni 60–117 s il bed sparisce per la durata del silenzio di testa/coda.
+
+**Evidenza:** `dati/audio.json` → `loop[].misura.pcm.headRmsDb/tailRmsDb`, `loopSeam.sospetto=false` (nessun click), misure ffmpeg nel log. `sound-player.ts` (`source.loop = true`).
+
+### BUG-AUDIO-02 — BASSA — AUDIO
+**Dove:** effetti · **Riproduzione:** 20/20.
+
+**Atteso:** un effetto udibile.
+
+**Osservato:** gli effetti durano < 400 ms e `ebur128` li misura a −70 LUFS (limite dello strumento, sotto la sua finestra di integrazione). I picchi veri sono −1,3…−4,7 dBFS, quindi **non sono muti**: è solo un limite della misura. Non è un bugaudio; lo annoto per non confondere "−70" con "silenzio".
+
+## Cosa non è stato possibile verificare
+
+- **Clip Musica** (`/media/music/*.m4a`): assenti. Non ho potuto misurare ascolto 1 = 4 s, ascolto 2 = 12 s, reveal = 8 s, né ascoltare le giunzioni.
+- **Karaoke** (`lyrics-bonus-it.json` e clip): assenti. Non ho potuto confrontare testo e durata, righe vuote, caratteri, sincronizzazione, bonus con e senza clip.
+- **Ducking e proprietario unico del canale:** la mappa (`bed-map.ts`/`bed-loops.ts`) è coerente a livello di dati (uno slug per atto/gioco), ma senza media non posso sentire la sovrapposizione. Lo stato dell'audio engine nel browser è stato letto nelle schermate di gioco: un solo bed attivo per fase nelle prove effettuate.
+- **Temi Musica:** tutti e nove i temi sono presenti nel catalogo; la copertura live di ogni tema non è garantita senza riavviare il backend con `QUIZZONE_MUSIC_THEME`. Verificati a livello dati (386 brani, 53 Colonne sonore con `work`, 30 Pubblicità con `campaign`).
+
+## Cosa funziona (provato e OK)
+
+| Prova | Esito |
+|---|---|
+| Tutti i riferimenti audio del catalogo hanno un file | OK (80/80) |
+| Nessun file orfano | OK (0) |
+| 15 loop a loudness uniforme −23 LUFS ±0,1 | OK |
+| Nessun clipping nei loop (picco max −2,8 dBFS) | OK |
+| Nessun click al punto di giunzione (salto ≤ 0,016) | OK |
+| Effetti tutti < 400 ms e non muti | OK |
+| Slug dei loop mappati per atto e per gioco | OK |
+| Pubblicità con `campaign` e Colonne sonore con `work` (dati) | OK |
+| Un solo bed per fase nelle schermate osservate | OK (stato browser) |
