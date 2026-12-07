@@ -54,6 +54,20 @@ test('tutto verificato: GIOCA può accendersi', async () => {
   assert.deepEqual(esito.checks.map((c) => c.id), ['manifest', 'pacchetti', 'rete', 'server', 'spazio', 'audio', 'schermo', 'media', 'tunnel']);
 });
 
+test('senza sonde.rete il preflight usa la sonda di rete interna', async () => {
+  const url = [];
+  const esito = await pronto({
+    conferme: { audio: true, schermi: 2 },
+    sonde: { server: async () => ({ ok: true, dettaglio: 'server ok' }) },
+    fetchImpl: async (richiesta) => {
+      url.push(String(richiesta));
+      return { ok: true, status: 200, json: async () => ({ status: 'ok', version: '4.0.0' }) };
+    },
+  });
+  assert.equal(esito.checks.find((c) => c.id === 'rete').stato, 'ok');
+  assert.deepEqual(url, ['https://quizzone.test/api/health']);
+});
+
 test('senza conferma audio GIOCA resta spento', async () => {
   const stato = creaStato();
   registraPacchetto(stato, MANIFEST, MANIFEST.packages[0]);

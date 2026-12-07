@@ -111,7 +111,7 @@ export async function preflight({
       : check('pacchetti', 'Pacchetti', 'errore', `Mancano o non sono verificati: ${gate.mancanti.join(', ')}.`),
   );
 
-  const rete = sonde.rete ? await sonde.rete() : await sondeRete({ sito, fetchImpl, timeoutMs });
+  const rete = sonde.rete ? await sonde.rete() : await sondaRete({ sito, fetchImpl, timeoutMs });
   checks.push(
     rete.ok
       ? check('rete', 'Rete', 'ok', rete.dettaglio)
