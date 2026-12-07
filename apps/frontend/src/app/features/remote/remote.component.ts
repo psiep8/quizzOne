@@ -297,6 +297,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
   quizManche = signal(0);
   /** La manche Quiz ha raggiunto la scadenza del server: i tasti si spengono. */
   quizTimeUp = signal(false);
+  /**
+   * La TV ha aperto la manche in lettura: la domanda è a schermo, il server non
+   * accetta ancora voti. I tasti restano spenti finché la manche non apre.
+   */
+  quizReading = signal(false);
   /** Barra Quiz: 100 all'apertura, 0 alla scadenza assoluta del server. */
   quizBarPercent = signal(100);
   private quizDeadlineAt = 0;
@@ -327,6 +332,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   paused = signal(false);
   /** Un round è aperto: il manuale non si può aprire e si chiude se era aperto. */
   roundActive = signal(false);
+  /** Il round nuovo è annunciato ma la sua scena non è ancora in onda. */
+  roundIntro = signal(false);
   /** Scadenza assoluta del server per il round aperto (0 = non nota). */
   roundDeadlineAt = signal(0);
   /** Il round è chiuso: il telefono si blocca subito, senza aspettare il turno. */
@@ -351,7 +358,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (this.paused()) return 'paused';
     if (this.inputBlocked()) return 'duplicate-tab';
     if (!this.roundActive()) return 'round-closed';
+    if (this.roundIntro()) return 'round-intro';
     if (this.roundClosed()) return 'round-ended';
+    if (this.quizReading()) return 'reading';
     if (this.quizTimeUp()) return 'time-up';
     return 'ready';
   });
@@ -850,6 +859,54 @@ export class RemoteComponent implements OnInit, OnDestroy {
           }
           break;
         }
+        case 'ROUND_INTRO':
+          // La TV ha scelto il gioco del round nuovo e sta montando la scena:
+          // il telefono lascia subito il gioco precedente, senza restare sulla
+          // schermata vecchia (o su «ROUND FINITO») mentre in TV si gioca già.
+          if (!this.acceptRoundAnnouncement(status)) return;
+          this.roundActive.set(true);
+          this.roundIntro.set(true);
+          this.roundClosed.set(false);
+          this.roundDeadlineAt.set(0);
+          this.quizReading.set(false);
+          this.quizTimeUp.set(false);
+          this.armQuizDeadline(0);
+          this.cancelTimelineSend();
+          this.speedLoadSeq++;
+          this.applySpeedTask(null);
+          this.invalidateArenaQuestion();
+          this.tennisStateReady.set(false);
+          this.tennisGoal.set(null);
+          if (this.tennisGoalTimer) {
+            clearTimeout(this.tennisGoalTimer);
+            this.tennisGoalTimer = undefined;
+          }
+          this.setteMezzoState.set(null);
+          this.setteMezzoStand.set(false);
+          this.bombaState.set(null);
+          this.bombaFlash.set(null);
+          this.bombaEventSeq = 0;
+          this.casinoState.set(null);
+          this.casinoChoice.set(null);
+          this.cavalloState.set(null);
+          this.cavalloChoice.set(null);
+          this.cavalloCategory.set(null);
+          this.biglieState.set(null);
+          this.biglieChoice.set(null);
+          this.azzardoState.set(null);
+          this.stopMicrophoneListening();
+          this.stopBombaPolling();
+          this.bombaStarted = false;
+          this.hasAnswered.set(false);
+          this.selectedAnswer.set(null);
+          this.isBlocked.set(false);
+          this.gameState.set(PlayerStatus.WAITING);
+          this.questionType.set(status.type);
+          if (status.round) this.roundNumber.set(Number(status.round));
+          if (status.roundTotal) this.roundTotal.set(Number(status.roundTotal));
+          this.closeManual(true, true);
+          break;
+
         case 'SHOW_QUESTION':
           // Il bonus Sette e Mezzo è autorità finché è in scena: un quiz
           // rimasto in volo dal round precedente non deve coprirlo.
@@ -871,9 +928,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
             this.armQuizDeadline(0);
           }
           this.roundActive.set(true);
+          this.roundIntro.set(false);
           this.roundClosed.set(false);
           this.roundDeadlineAt.set(Number((status as any).roundDeadlineAt ?? (status as any).deadlineAt ?? 0));
           this.closeManual(true, true);
+          // Un round nuovo non eredita il respiro di lettura del precedente.
+          this.quizReading.set(false);
           // Il voto del gioco precedente non appartiene al nuovo Quiz, anche
           // se il suo numero di manche coincide con quello appena annunciato.
           if (status.type === 'QUIZ' && this.questionType() !== 'QUIZ') {
@@ -947,10 +1007,15 @@ export class RemoteComponent implements OnInit, OnDestroy {
           if (status.type === 'ARENA' && this.roundActive() && this.questionType() === 'ARENA'
               && this.gameState() === PlayerStatus.VOTING) break;
           this.roundActive.set(true);
+          this.roundIntro.set(false);
           this.roundClosed.set(false);
           this.roundDeadlineAt.set(Number((status as any).roundDeadlineAt ?? (status as any).deadlineAt ?? 0));
           this.closeManual(true, true);
           this.isBlocked.set(false);
+          // START_VOTING di un Quiz arriva quando la prima manche è già aperta:
+          // non deve però spegnere un respiro di lettura già iniziato (un
+          // messaggio in ritardo riaprirebbe i tasti sulla manche chiusa).
+          if (status.type !== 'QUIZ') this.quizReading.set(false);
           // Il round viaggia sul messaggio, non sempre nel payload: senza
           // salvarlo, un SHOW_QUESTION in ritardo sembra di un altro round.
           if (status.round) this.roundNumber.set(Number(status.round));
@@ -970,6 +1035,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
         case 'QUIZ_STATE': {
           if (!this.acceptQuizAnnouncement(status)) return;
+          // La TV dichiara il respiro fra le manche: la domanda si legge, ma il
+          // server non ha ancora aperto la manche e rifiuterebbe ogni voto.
+          const reading = !!status.state?.isReading;
+          this.quizReading.set(reading);
           this.clearQuizLegacyBlock(status.roundStartId);
           this.clearQuizCheck(status.roundStartId);
           if (this.quizRecoveryBlocked) {
@@ -1008,6 +1077,16 @@ export class RemoteComponent implements OnInit, OnDestroy {
           }
           if (status.state?.mancheReveal || status.state?.revealed || status.state?.revealPending) {
             this.gameState.set(PlayerStatus.WAITING);
+          } else if (reading) {
+            // La domanda della manche nuova è già in TV: il telefono la lascia
+            // leggere, con i tasti spenti e il motivo scritto. Un tocco qui non
+            // parte (inputReady = 'reading'), quindi non si perde una risposta.
+            this.questionType.set('QUIZ');
+            this.roundActive.set(true);
+            this.roundClosed.set(false);
+            this.hasAnswered.set(false);
+            this.selectedAnswer.set(null);
+            this.gameState.set(PlayerStatus.VOTING);
           } else if (this.questionType() === 'QUIZ' && manche > 0
               && this.hasAnswered() && this.answeredManche() === manche) {
             // La TV ha solo ripubblicato la stessa manche (sblocco del telefono,
@@ -1161,6 +1240,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           // né il suo STAI. La mano la chiude la TV con FINALE, la scena con
           // BONUS_ENDED (stessa famiglia delle guardie su SHOW_QUESTION).
           if (this.setteEMezzoBonusInPlay()) break;
+          this.roundIntro.set(false);
           this.roundClosed.set(true);
           this.roundDeadlineAt.set(0);
           this.endQuizCheck();
@@ -1796,6 +1876,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
    */
   private sendQuizVote(index: number) {
     if (this.quizCheckPending()) return;
+    // Rete di sicurezza: durante il respiro la manche non è aperta sul server.
+    if (this.quizReading()) {
+      this.reliability.lastError.set('Leggi la domanda: la manche sta per aprirsi.');
+      return;
+    }
     const gameId = this.gameId();
     const name = this.nickname();
     const manche = this.quizManche();
@@ -1996,7 +2081,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.questionType.set(type as any);
     // La scadenza del Quiz appartiene al Quiz: un round di un altro gioco
     // arrivato dopo il tempo scaduto nasceva con i pulsanti già spenti.
-    if (type !== 'QUIZ') this.clearQuizClock();
+    if (type !== 'QUIZ') {
+      this.clearQuizClock();
+      this.quizReading.set(false);
+    }
     if (payload?.round) this.roundNumber.set(Number(payload.round));
     if (payload?.roundTotal) this.roundTotal.set(Number(payload.roundTotal));
     this.startTime = Date.now();

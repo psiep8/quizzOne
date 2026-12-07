@@ -312,7 +312,10 @@
     @if (hasAnswered()) {
     <app-sent-state icon="✅" title="RISPOSTA INVIATA" hint="Attendi gli altri tavoli" />
     } @else {
-    <div class="game-head"><span class="game-tag quiz">QUIZ</span><span class="game-tip">Scegli la risposta</span></div>
+    <div class="game-head"><span class="game-tag quiz">QUIZ</span><span class="game-tip">{{ quizReading() ? 'Leggi la TV' : 'Scegli la risposta' }}</span></div>
+    @if (quizReading()) {
+    <p class="quiz-reading" role="status" aria-live="polite">La manche sta per aprirsi: leggi la domanda.</p>
+    }
     <div class="quiz-clock" role="progressbar" aria-label="Tempo rimasto" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="quizBarPercent()">
       <span class="quiz-clock-fill" [style.width.%]="quizBarPercent()"></span>
     </div>

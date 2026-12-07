@@ -1450,6 +1450,62 @@ describe('RemoteComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Sei PRENOTATO!');
   });
 
+  it('durante la lettura della manche i tasti Quiz restano spenti e nessun voto parte', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    ws.status$.next({ action: 'QUIZ_STATE', roundStartId: 'quiz-r1', state: { manche: 1 } });
+    fixture.detectChanges();
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    const send = vi.spyOn(game, 'submitQuizAnswer');
+
+    // La TV ha già in onda la domanda della manche 2, ma il server la apre
+    // solo a fine lettura: un voto adesso sarebbe un 409 e andrebbe perso.
+    ws.status$.next({ action: 'QUIZ_STATE', roundStartId: 'quiz-r1', state: { manche: 2, isReading: true } });
+    fixture.detectChanges();
+
+    expect(component.quizReading()).toBe(true);
+    expect(component.inputBlockReason()).toBe('reading');
+    expect(component.inputReady()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('La manche sta per aprirsi');
+    const chiusi = Array.from(fixture.nativeElement.querySelectorAll('.quiz-grid button')) as HTMLButtonElement[];
+    expect(chiusi.length).toBe(4);
+    expect(chiusi.every((button) => button.disabled)).toBe(true);
+
+    component.sendVote(0);
+    expect(send).not.toHaveBeenCalled();
+
+    // La manche apre: la stessa schermata riaccende i tasti.
+    ws.status$.next({
+      action: 'QUIZ_STATE', roundStartId: 'quiz-r1',
+      state: { manche: 2, isReading: false, deadlineAt: Date.now() + 15_000 },
+    });
+    fixture.detectChanges();
+
+    expect(component.quizReading()).toBe(false);
+    expect(component.inputReady()).toBe(true);
+    const aperti = Array.from(fixture.nativeElement.querySelectorAll('.quiz-grid button')) as HTMLButtonElement[];
+    expect(aperti.every((button) => !button.disabled)).toBe(true);
+  });
+
+  it('ROUND_INTRO fa lasciare subito il gioco precedente', () => {
+    ws.status$.next({ action: 'SHOW_QUESTION', type: 'SPEED_RUSH', round: 7, payload: '{}' });
+    component.onStartVoting('SPEED_RUSH');
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+
+    ws.status$.next({ action: 'ROUND_INTRO', type: 'QUIZ', round: 8, roundTotal: 40 });
+
+    expect(component.gameState()).toBe(PlayerStatus.WAITING);
+    expect(component.questionType()).toBe('QUIZ');
+    expect(component.roundNumber()).toBe(8);
+    expect(component.roundActive()).toBe(true);
+    expect(component.inputReady()).toBe(false);
+
+    // Un intro vecchio, recapitato in ritardo, non riporta indietro il round.
+    ws.status$.next({ action: 'ROUND_INTRO', type: 'ARENA', round: 7, roundTotal: 40 });
+    expect(component.questionType()).toBe('QUIZ');
+    expect(component.roundNumber()).toBe(8);
+  });
+
   it('manda il voto Quiz al server, non via WebSocket', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
