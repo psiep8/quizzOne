@@ -19,6 +19,7 @@ const gameServiceDouble = {
   setCategoryTimeline: () => of({}),
   deactivateCategory: () => of({}),
   activateCategory: () => of({}),
+  resetGame: () => of({}),
 };
 
 describe('Admin', () => {
@@ -304,19 +305,38 @@ describe('Admin', () => {
     expect(ws.broadcasted.at(-1)?.body).toEqual({ action: 'ADMIN_CLOSE_LEADERBOARD' });
   });
 
-  it('RICARICA chiede conferma e resetta solo se la regia accetta', () => {
+  it('RICARICA chiede conferma e chiama il reset del server dalla regia', () => {
     component.pairingNeeded.set(false);
+    const games = TestBed.inject(GameService);
+    const reset = vi.spyOn(games, 'resetGame');
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     ws.broadcasted.length = 0;
 
     component.resetGame();
     expect(confirm).toHaveBeenCalledOnce();
+    expect(reset).not.toHaveBeenCalled();
     expect(ws.broadcasted).toHaveLength(0);
 
     confirm.mockReturnValue(true);
+    component.gameIdInput.set(7);
     component.resetGame();
-    expect(ws.broadcasted.at(-1)?.body).toEqual({ action: 'ADMIN_RESET_GAME' });
+    expect(reset).toHaveBeenCalledWith(7);
+    expect(component.paused()).toBe(false);
+    expect(ws.broadcasted).toHaveLength(0);
     confirm.mockRestore();
+    reset.mockRestore();
+  });
+
+  it('GAME_RESET azzera la pausa e torna allo stato iniziale', () => {
+    component.paused.set(true);
+    component.gameState.set('ROUND_ENDED');
+    component.correctAnswer.set('42');
+
+    ws.status$.next({ action: 'GAME_RESET' });
+
+    expect(component.paused()).toBe(false);
+    expect(component.gameState()).toBe('WAITING');
+    expect(component.correctAnswer()).toBeNull();
   });
 
   it('la pausa del server riporta RIPRENDI dopo un refresh della regia', async () => {

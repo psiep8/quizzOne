@@ -841,6 +841,20 @@ describe('GameComponent', () => {
     reset.mockRestore();
   });
 
+  it('GAME_RESET dal server pulisce lo stato locale e ricarica la TV', () => {
+    const tv = component as unknown as { reloadPage(): void };
+    const reload = vi.spyOn(tv, 'reloadPage').mockImplementation(() => undefined);
+    const theme = component.theme;
+    component.currentGameId.set(1);
+    theme.setTeamTheme('Anna', 'kpop-aesthetic');
+
+    ws.status$.next({ action: 'GAME_RESET' });
+
+    expect(reload).toHaveBeenCalledOnce();
+    expect(theme.themeForTeam('Anna')).toBe('editorial-acid');
+    reload.mockRestore();
+  });
+
   it('un TEST LOCALE sblocca anche un’apertura rimasta appesa', () => {
     component.currentGameId.set(1);
     component.isSpinning.set(true);

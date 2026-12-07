@@ -332,6 +332,24 @@ export class Admin implements OnInit, OnDestroy {
             this.paused.set(false);
             break;
 
+          case 'GAME_RESET':
+            // Il server ha già azzerato la partita: questa non è una pausa da
+            // sciogliere, è uno stato nuovo. Senza questo case la regia
+            // restava su RIPRENDI dopo un reset riuscito.
+            this.paused.set(false);
+            this.gameState.set('WAITING');
+            this.buzzedPlayer.set(null);
+            this.showAdminControls.set(false);
+            this.correctAnswer.set(null);
+            this.correctPoints.set(null);
+            this.wrongPoints.set(null);
+            this.solution.set(null);
+            this.scoringRules.set(null);
+            this.payload.set(null);
+            void this.refreshDiagnostics();
+            void this.refreshStats();
+            break;
+
           case 'ROUND_ENDED':
           case 'REVEAL':
             
@@ -991,12 +1009,24 @@ export class Admin implements OnInit, OnDestroy {
     this.vibrate(30);
   }
 
-  /** Reset completo: la TV azzera server e stato locale, poi si ricarica. */
+  /**
+   * Reset completo: lo chiede direttamente al server con la sessione ADMIN.
+   * Prima passava solo dalla TV via WebSocket: se la TV era occupata o non
+   * aveva il nuovo handler, il server non veniva toccato e la pausa restava.
+   */
   resetGame(): void {
     if (this.pairingNeeded()) return;
     if (!window.confirm('RICARICA PARTITA? Round, punti e classifica vengono azzerati. La TV si ricaricherà.')) return;
-    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_RESET_GAME });
-    this.vibrate([40, 30, 40]);
+    this.games.resetGame(this.activeGameId()).subscribe({
+      next: () => {
+        this.paused.set(false);
+        this.gameState.set('WAITING');
+        void this.refreshDiagnostics();
+        void this.refreshStats();
+        this.vibrate([40, 30, 40]);
+      },
+      error: () => alert('Reset non riuscito: controlla l’abbinamento della regia e riprova.'),
+    });
   }
 
   toggleGamePause(): void {

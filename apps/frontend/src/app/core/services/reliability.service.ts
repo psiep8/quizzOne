@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, isDevMode, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Subject, firstValueFrom } from 'rxjs';
 import { environment } from '../environment/environment';
@@ -571,18 +571,36 @@ export class ReliabilityService {
     }
   }
 
-  /** Token corrente o quello salvato dopo un refresh: serve alle chiamate REST
-   *  che non passano dal canale di gioco (es. banca Karaoke). */
+  /**
+   * Token corrente o quello salvato dopo un refresh: serve alle chiamate REST
+   * che non passano dal canale di gioco (es. banca Karaoke).
+   *
+   * In sviluppo il banco apre una TV lobby accanto alla regia già abbinata:
+   * la TV non ha il segreto e il server rifiuterebbe con 403 ogni round
+   * (`generate-ai-round`, pausa, chiusura), lasciando il test e il primo round
+   * dopo la demo senza scena. Nella stessa origine c'è però la sessione ADMIN
+   * della regia: solo in dev, solo per una TV non-regia, le REST usano quella.
+   * Il canale WebSocket resta quello TV, quindi i comandi non cambiano ruolo.
+   */
   token(): string | null {
-    return this.sessionToken() ?? this.storedToken();
+    const own = this.sessionToken() ?? this.storedToken();
+    if (isDevMode() && own && this.role === 'TV' && !this.regia() && this.gameId) {
+      const admin = this.storedRoleToken(this.gameId, 'ADMIN');
+      if (admin) return admin;
+    }
+    return own;
   }
 
-  private storedToken(): string | null {
+  private storedRoleToken(gameId: number, role: DeviceRole): string | null {
     try {
-      return localStorage.getItem(sessionKey(this.gameId, this.role));
+      return localStorage.getItem(sessionKey(gameId, role));
     } catch {
       return null;
     }
+  }
+
+  private storedToken(): string | null {
+    return this.storedRoleToken(this.gameId, this.role);
   }
 
   private persistToken(token: string | null | undefined): void {

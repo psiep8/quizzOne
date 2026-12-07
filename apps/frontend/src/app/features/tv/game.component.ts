@@ -1147,9 +1147,13 @@ export class GameComponent implements OnInit, OnDestroy {
       } else if (status.action === WsAction.ADMIN_CLOSE_LEADERBOARD) {
         this.closeLeaderboard();
       } else if (status.action === WsAction.ADMIN_RESET_GAME) {
-        // La conferma è già stata data in regia: la TV esegue lo stesso reset
+        // Compatibilità con una regia vecchia: la TV esegue lo stesso reset
         // del pulsante in dock, con pulizia locale e ricarica.
         this.confirmReset();
+      } else if (status.action === 'GAME_RESET') {
+        // Il server ha già azzerato tutto (reset diretto della regia): qui
+        // non si richiama il reset, si buttano solo stato locale e cache.
+        this.applyServerReset();
       } else if (status.action === 'ADMIN_TOGGLE_PAUSE') {
         // La regia manda lo stato desiderato: il toggle secco non basta se la
         // pausa è rimasta sul server e la TV non ha un round da riprendere.
@@ -3923,21 +3927,23 @@ export class GameComponent implements OnInit, OnDestroy {
 
     // Il reset locale deve seguire quello del server: se la rete cade, la
     // classifica e la scaletta restano disponibili per un nuovo tentativo.
-    const clearLocal = () => {
-      this.theme.resetTeamThemes();
-      this.roundManager.resetGame();
-      this.leaderboardService.reset();
-      this.reloadPage();
-    };
     const gameId = this.currentGameId();
     if (!gameId) {
-      clearLocal();
+      this.applyServerReset();
       return;
     }
     this.gameService.resetGame(gameId).subscribe({
-      next: clearLocal,
+      next: () => this.applyServerReset(),
       error: () => alert('Reset non confermato: la classifica locale è conservata, ma il server potrebbe aver già eseguito il reset. Verifica lo stato prima di continuare.'),
     });
+  }
+
+  /** Il server ha già resettato: pulizia locale e ricarica della TV. */
+  private applyServerReset(): void {
+    this.theme.resetTeamThemes();
+    this.roundManager.resetGame();
+    this.leaderboardService.reset();
+    this.reloadPage();
   }
 
   // ── Demo animate (TV, regia) ────────────────────────────────────────

@@ -30,7 +30,27 @@ describe('ReliabilityService — checkpoint TV', () => {
     service.sessionToken.set('token-tv');
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    localStorage.removeItem('quizzone.session.1.ADMIN');
+    http.verify();
+  });
+
+  it('in sviluppo una TV lobby usa la sessione ADMIN dello stesso origin per le REST', () => {
+    localStorage.setItem('quizzone.session.1.ADMIN', 'token-admin');
+
+    // La TV non ha il segreto: la sua sessione è lobby, ma il banco di prova ha
+    // aperto la regia nella stessa origine. I round devono poter partire.
+    expect(service.token()).toBe('token-admin');
+
+    // Una TV già regia continua a usare il proprio token.
+    service.regia.set(true);
+    expect(service.token()).toBe('token-tv');
+
+    // Senza una regia abbinata non si prende nulla in prestito.
+    service.regia.set(false);
+    localStorage.removeItem('quizzone.session.1.ADMIN');
+    expect(service.token()).toBe('token-tv');
+  });
 
   it('dopo un 409 non ritenta lo stesso round e riprende col successivo', () => {
     service.saveTvCheckpoint({ mode: 'QUIZ', roundIndex: 3, revision: 1, state: {} });
