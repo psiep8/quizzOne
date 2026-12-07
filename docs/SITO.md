@@ -187,7 +187,7 @@ npx wrangler@latest pages secret put CF_ZONE_ID --project-name quizzone-sito
 
 # 5. pubblica una release immutabile e cambia il manifest per ultimo
 node ../../scripts/sito/pubblica-r2.mjs --check   # verifica locale, nessun upload
-node ../../scripts/sito/pubblica-r2.mjs           # 664 file in releases/… + manifest.json
+node ../../scripts/sito/pubblica-r2.mjs           # 665 file in releases/… + manifest.json
 
 # 6. deploy
 npx wrangler@latest pages deploy --project-name quizzone-sito --branch main
@@ -299,7 +299,7 @@ larghezze:
 Limiti dichiarati: niente pagamenti, niente dashboard bar (è K-5), niente
 analytics, nessun dato oltre l'e-mail, KV non atomico sul limite dispositivi.
 Il sito è pubblicato su **https://quizzone.party** dal 7 dicembre 2026, con
-release R2 `4.0.0-6d409cf81d0e6dee`. I comandi qui sopra restano la procedura
+release R2 `4.0.0-ef652014748e6ad3`. I comandi qui sopra restano la procedura
 per ricreare o ruotare il deploy.
 
 ## 10. Cosa non si chiude, e perché
@@ -311,6 +311,7 @@ per ricreare o ruotare il deploy.
 - **Turnstile reale**: site key e secret sono impostati; manca la prova
   end-to-end con un'e-mail reale.
 - **Launcher**: pubblicato in R2 `launcher/…` con metadata KV; `/api/launcher`
-  e il download firmato rispondono **200**. Resta da provare l'avvio su un PC
-  pulito e da aggiungere `cloudflared` al core.
+  e il download firmato rispondono **200**. Il core include `cloudflared`
+  2026.12.0; l'avvio headless su dati puliti è verificato, manca la prova su
+  un PC fisico.
 - **Firma dei binari**: documentata, non eseguita (K-4/K-5).

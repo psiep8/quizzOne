@@ -336,10 +336,10 @@ Prima di una serata si ascolta la sala a volume vero: la checklist è in `docs/S
 
 > **Stato 7 dicembre 2026.** Sito e release R2 sono online su
 > `https://quizzone.party`; il Launcher Windows x64 è pubblicato in R2
-> (`launcher/…`) e `/api/launcher` risponde 200. Il core attuale non include
-> ancora `cloudflared`: il Launcher lo segnala come mancante, quindi per la
-> prima serata resta più sicuro il percorso locale qui sotto. Dettagli in
-> [`docs/REGISTRO-PROVE.md`](docs/REGISTRO-PROVE.md) §10.
+> (`launcher/…`) e `/api/launcher` risponde 200. Il core include
+> `cloudflared` 2026.12.0; per la prima serata resta comunque più sicuro il
+> percorso locale qui sotto finché il Launcher non è provato su un PC fisico.
+> Dettagli in [`docs/REGISTRO-PROVE.md`](docs/REGISTRO-PROVE.md) §10.
 
 Prima di una serata con telefoni veri:
 
@@ -358,7 +358,8 @@ Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con 
 
 **Pronto**
 
-- Sito pubblico su `https://quizzone.party` e release R2 `4.0.0-6d409cf81d0e6dee`, con la home che descrive i 13 giochi e i 5 bonus.
+- Sito pubblico su `https://quizzone.party` e release R2 `4.0.0-ef652014748e6ad3`, con la home che descrive i 13 giochi e i 5 bonus.
+- Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows.
 - Launcher Windows x64 confezionato e pubblicato in R2; `/api/launcher` e il download firmato sono verificati.
 - Scaletta di 40 round in 5 atti, 13 modalità e 5 bonus sparsi nei round degli atti.
 - Ingresso con QR, squadre con token, ripresa dopo refresh o cambio dispositivo; la TV e la regia riprendono la maggior parte dei giochi e dei bonus dopo un refresh (matrice in `docs/fix/REGISTRO-V10.md`).
@@ -372,7 +373,7 @@ Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con 
 
 **Limitato o aperto**
 
-- **Avvio dal sito:** Launcher e R2 sono online; il core non include `cloudflared`, quindi il Launcher si ferma su “kit incompleto” finché non viene aggiunto al pacchetto core.
+- **Prima esecuzione su PC fisico:** download, attivazione e avvio headless su dati puliti sono verificati con lo stesso `app.asar` del pacchetto scaricato: gate ok, `cloudflared` presente, server/TV/relay avviati, nessun «kit incompleto». Manca il wrapper x64 su un PC Windows reale con TV e secondo schermo.
 - **Sottofondi:** 20 loop su 20 consegnati; resta la prova d'ascolto in sala a volume vero.
 - **Font:** i caratteri (Anton, Space Mono, Bricolage Grotesque) sono serviti dal repository in `apps/frontend/public/assets/fonts`, quindi la serata regge anche senza internet.
 - **Tempi dichiarati dal client:** alcune modalità usano tempi o stato del telefono; i punteggi non sono tutti verificabili lato server.

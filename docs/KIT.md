@@ -55,8 +55,8 @@ niente IP da digitare, e la latenza è quella di un relay in UE (~30–50 ms).
 
 | Pacchetto | Contenuto | Come arriva |
 |---|---|---|
-| `core` | server Spring Boot, frontend compilato, runtime Java `jlink`; `cloudflared` opzionale | **scaricato dal sito** (zip del core) |
-| `launcher` | binario Electron per Windows | **confezionato e caricato in `launcher/…`** (win-x64, 132.274.091 byte); gli altri sistemi non sono ancora pubblicati |
+| `core` | server Spring Boot, frontend compilato, runtime Java `jlink`, `cloudflared` 2026.12.0 | **scaricato dal sito** (zip del core) |
+| `launcher` | binario Electron per Windows | **confezionato e caricato in `launcher/…`** (win-x64, 132.274.082 byte); gli altri sistemi non sono ancora pubblicati |
 | `banche` | domande, timeline, azzardo, bomba, ruota, caccia ai personaggi | nel jar (risorse) |
 | `musica` | brani, copertine, pubblicità, colonne sonore | **generato sul PC** da API ufficiali o file dell'utente |
 | `volti` | foto dei personaggi | **generato sul PC** da API TMDB con crediti |
@@ -175,7 +175,7 @@ npm run kit:pacchetto
 
 Per la pubblicazione sul sito non basta caricare lo zip: `/api/download` serve
 i singoli file dichiarati nel manifest. `node scripts/sito/pubblica-r2.mjs`
-verifica byte e sha256, carica tutti i 664 percorsi in una release immutabile
+verifica byte e sha256, carica tutti i 665 percorsi in una release immutabile
 `releases/<versione>-<hash>` e mette `manifest.json` per ultimo. La release
 attiva non viene sovrascritta; il manifest è l'unico oggetto che cambia. Lo zip
 resta un archivio comodo, non la sorgente del gate.
@@ -188,7 +188,7 @@ core/
   frontend/…                 (build di produzione, service worker incluso)
   runtime/bin/java           (jlink, JDK 25)
   runtime/lib/modules
-  tools/cloudflared[.exe]    (se presente in .tools/ o con --cloudflared)
+  tools/cloudflared.exe      (cloudflared 2026.12.0)
   LEGGIMI.txt
 manifest.json
 ```
@@ -228,8 +228,8 @@ finestra Chromium separata sul server locale).
 
 **Stato della pubblicazione.** Il guscio Windows x64 è confezionato con
 `electron-builder` e pubblicato in `launcher/…`; `/api/launcher` risponde
-**200**. Il core non contiene `core/tools/cloudflared.exe`: il Launcher lo
-segnala e non avvia il gioco finché non viene aggiunto.
+**200**. Il core R2 `4.0.0-ef652014748e6ad3` contiene `core/tools/cloudflared.exe`
+(2026.12.0); l'avvio headless su dati puliti è verificato.
 
 Responsabilità, nell'ordine in cui le vede l'utente:
 
@@ -257,7 +257,7 @@ con la stessa versione e lo stesso numero di file.
 Il core è in `apps/launcher/src` ed è testato con `node --test` senza aprire
 finestre: server HTTP locale che chiude la connessione a metà, file corrotto,
 spazio insufficiente, riavvio a metà download, stato salvato, backup, scelta del
-relay e comandi di blocco sospensione. **52 test, 0 falliti**; dettagli in
+relay e comandi di blocco sospensione. **53 test, 0 falliti**; dettagli in
 [`LAUNCHER.md`](LAUNCHER.md) §5 e matrice in [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
 Il guscio Electron è stato avviato **headless** dal test CDP
 (`QUIZZONE_HEADLESS=1`): finestra nascosta, preload, CSP e bridge verificati.
@@ -297,7 +297,7 @@ registro dice esattamente cosa manca e i comandi per farla.
 | Gruppo | Stato | Prova |
 |---|---|---|
 | K-0 manifest | **chiuso** | `npm run test:kit` |
-| K-0 `kit:pacchetto` | **chiuso e verificato** | build reale con JDK 25 in `.tools`: 193.884.765 byte, 664 file; `--check` e `unzip -t` ok |
+| K-0 `kit:pacchetto` | **chiuso e verificato** | build reale con JDK 25 in `.tools` e cloudflared 2026.12.0: 249.468.877 byte, 665 file; `--check` e `unzip -t` ok |
 | K-1 sito | **chiuso e pubblicato** | `npm run test:sito`, `npm run e2e:sito`; deploy Pages e dominio eseguiti il 7 dicembre 2026 (REGISTRO-PROVE §10) |
 | K-2 Launcher | **core chiuso e testato**; guscio Electron avviato headless | `npm run test:launcher`, `npm run test:guscio` |
 | K-3 relay | **codice e astrazione chiusi**; prova sul campo non eseguita | test con API Cloudflare simulata |

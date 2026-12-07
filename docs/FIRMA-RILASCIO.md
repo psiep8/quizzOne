@@ -178,10 +178,10 @@ Prima di pubblicare:
 - Nessun binario è stato firmato o notarizzato.
 - Nessun canale di aggiornamento è stato acceso.
 - La build reale del kit con JDK 25 **è stata eseguita** il 6–7 dicembre 2026:
-  pacchetto core da **193.884.765 byte** e **664 file**, release R2
-  `4.0.0-6d409cf81d0e6dee`. Il Launcher Windows x64 è stato confezionato e
-  pubblicato, ma **non è firmato né notarizzato**: restano firma e
-  notarizzazione.
+  pacchetto core da **249.468.877 byte** e **665 file**, release R2
+  `4.0.0-ef652014748e6ad3`, con `cloudflared` 2026.12.0. Il Launcher Windows
+  x64 è stato confezionato e pubblicato, ma **non è firmato né notarizzato**:
+  restano firma e notarizzazione.
 
 Questi sono blocchi esterni (credenziali, account, display/CI), non scelte di
 progetto. I comandi sopra sono la procedura da seguire quando ci sono.

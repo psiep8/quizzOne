@@ -593,11 +593,10 @@ Altri limiti già dichiarati nel progetto:
   fisico e il tunnel reale del kit;
 - il sito è pubblicato su https://quizzone.party e la release R2 è caricata;
   il Launcher Windows x64 è pubblicato in `launcher/…` e `/api/launcher`
-  risponde 200; resta da provare l'avvio su un PC pulito;
+  risponde 200; l'avvio headless su dati puliti è verificato, manca la prova
+  su un PC fisico;
 - il flusso e-mail completo non è configurato (manca `RESEND_API_KEY`);
-- il core attuale non include `core/tools/cloudflared.exe`: il Launcher lo
-  segnala come mancante e non avvia il gioco finché non viene aggiunto al
-  pacchetto core;
+- il core include `cloudflared` 2026.12.0;
 - la resa visiva e sonora dei bonus va verificata su TV e telefoni reali;
 - la ripresa completa dei bonus non è ancora salvata sul server;
 - alcuni tempi e stati vivono ancora nella TV; i punteggi critici sono validati

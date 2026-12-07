@@ -4,7 +4,7 @@
 
 Il sito del kit è pubblicato su **https://quizzone.party**: Pages, Functions,
 dominio e certificato attivi; tutte le pagine rispondono 200. La release R2
-`4.0.0-6d409cf81d0e6dee` contiene **664 file**, **193.884.765 byte** e **666
+`4.0.0-ef652014748e6ad3` contiene **665 file**, **249.468.877 byte** e **667
 oggetti** (file + due manifest), con manifest riletto dal bucket.
 
 - **Home.** I 13 giochi di round e i 5 bonus sono descritti con manches, timer,
@@ -15,9 +15,14 @@ FIRMA-RILASCIO, DESCRIZIONE-GIOCO e README allineati al deploy reale e ai
 limiti rimasti.
 - **Launcher.** Confezionato con `electron-builder` per Windows x64 e
 pubblicato in R2 `launcher/…`, con metadata KV; `/api/launcher` e il download
-firmato sono verificati (132.274.091 byte).
-- **Restano aperti.** `cloudflared` nel core, `RESEND_API_KEY`, Turnstile
-end-to-end, firma, prova 4G e serata con telefoni veri.
+firmato sono verificati (132.274.082 byte). Corretto il pre-volo che chiamava
+`sondeRete` (inesistente) e fermava il pannello dopo l’attivazione, con un test
+di regressione che omette `sonde.rete`. Il test del pacchetto scaricato ha
+completato download del core, avvio di server/TV/relay e non mostra «kit
+incompleto»; il wrapper x64 resta da provare su un PC Windows x64.
+- **Core.** Include `cloudflared` 2026.12.0.
+- **Restano aperti.** `RESEND_API_KEY`, Turnstile end-to-end, firma, prova su
+un PC fisico, prova 4G e serata con telefoni veri.
 
 ## 5 dicembre 2026 — quizzOne 4.0.0
 

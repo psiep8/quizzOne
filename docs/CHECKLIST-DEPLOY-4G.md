@@ -110,7 +110,7 @@ node scripts/checks/docs.mjs
 Attesi, allo stato attuale:
 
 - sito: **29 pass, 0 fail**;
-- Launcher: **52 pass, 0 fail**;
+- Launcher: **53 pass, 0 fail**;
 - documentazione: **44 documenti vivi, nessun link o immagine rotti**.
 
 Poi costruisci gli artefatti:
@@ -143,7 +143,7 @@ node scripts/kit/crea-manifest.mjs --root dist/kit/staging --check
 unzip -t dist/kit/quizzone-kit-core-4.0.0.zip
 ```
 
-Il pacchetto attuale dichiara **664 file** e **193.884.765 byte**. Se questi
+Il pacchetto attuale dichiara **665 file** e **249.468.877 byte**. Se questi
 numeri cambiano, è cambiata la build: aggiorna la checklist, non riusare i
 vecchi valori.
 
@@ -254,7 +254,7 @@ node scripts/sito/pubblica-r2.mjs
 La verifica deve dire una release del tipo:
 
 ```text
-R2 — 664 file del manifest + manifest.json, release 4.0.0-<hash> (... byte dichiarati)
+R2 — 665 file del manifest + manifest.json, release 4.0.0-<hash> (... byte dichiarati)
 R2 — verifica locale ok, release releases/4.0.0-<hash>, nessun upload eseguito
 ```
 
@@ -526,8 +526,8 @@ Il **deploy Pages/R2 è stato eseguito** il 7 dicembre 2026. Restano aperti:
 - [x] site key e secret Turnstile (flusso end-to-end ancora da provare);
 - [x] `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_ZONE_ID`;
 - [x] Launcher confezionato e caricato in `launcher/…` su R2;
-- [ ] `cloudflared` dentro il pacchetto core (oggi il Launcher lo segnala
-      mancante);
+- [x] `cloudflared` 2026.12.0 dentro il pacchetto core;
+- [ ] prova su un PC Windows fisico con TV e secondo schermo;
 - [ ] telefono fisico con dati mobili;
 - [ ] una serata o una finestra di prova con il PC del kit.
 

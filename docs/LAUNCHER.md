@@ -144,7 +144,7 @@ node --test apps/launcher/test/*.test.mjs
 node --test apps/launcher/test-guscio/*.test.mjs
 ```
 
-52 test del core, tutti verdi, più **1 test del guscio Electron headless**,
+53 test del core, tutti verdi, più **1 test del guscio Electron headless**,
 verde:
 
 - manifest valido/rotto, percorsi traversal, hash;
@@ -169,20 +169,19 @@ verde:
   macOS e Linux.
 
 **Non eseguiti** in questa sessione: finestra Electron visibile, fullscreen e
-secondo schermo; download reale di `cloudflared`; prova con 20 telefoni. I
-motivi e i comandi sono nel [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
+secondo schermo; tunnel reale e prova con 20 telefoni. I motivi e i comandi
+sono nel [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
 
 ## 6. Limiti dichiarati
 
 - **Guscio confezionato, non firmato**: `npm run dist:win` in `apps/launcher`
-  produce `dist/quizzone-launcher-4.0.0-win-x64.zip` (132.274.091 byte,
-  sha256 `3b172e1a…`), pubblicato in R2 `launcher/…` con metadata KV. Non è
+  produce `dist/quizzone-launcher-4.0.0-win-x64.zip` (132.274.082 byte,
+  sha256 `c8070d0b…`), pubblicato in R2 `launcher/…` con metadata KV. Non è
   firmato né notarizzato: Windows mostrerà l'avviso SmartScreen.
 - **Download dal sito**: `/api/launcher` risponde 200 e restituisce il link
-  firmato; download completo e `Range` sono stati verificati. Resta da
-  provare l'avvio del pacchetto su un PC pulito e da aggiungere
-  `core/tools/cloudflared.exe` al core, altrimenti il Launcher segnala il kit
-  incompleto.
+  firmato; download completo e `Range` sono stati verificati. Il core R2
+  include `cloudflared` 2026.12.0 e l'avvio headless su dati puliti è
+  verificato; resta la prova su un PC Windows fisico.
 - **Firma**: il Launcher non è firmato né notarizzato. I passi sono in
   [`FIRMA-RILASCIO.md`](FIRMA-RILASCIO.md), non eseguiti.
 - **Tunnel reale**: l'astrazione e l'API del sito sono testate con risposte

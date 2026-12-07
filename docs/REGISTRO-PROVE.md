@@ -24,14 +24,15 @@
 |---|---|---|---|
 | K-0 | manifest, zip deterministico, pacchetto con jlink iniettato | `node --test scripts/kit/*.test.mjs` | **20 pass, 1 skip, 0 fail** |
 | K-0 | build reale con JDK 25 (storico, con source map) | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 205.266.601 byte, 773 file** |
-| K-0 | ricostruzione senza source map | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 193.884.765 byte, 664 file** |
+| K-0 | ricostruzione senza source map, con cloudflared | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs --cloudflared .tools/cloudflared.exe`; `crea-manifest --check`; `unzip -t` | **ok: 249.468.877 byte, 665 file** |
 | K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **29 pass, 0 fail** |
 | K-1 | pagine a 390×844 e 1280×800 | `node node_modules/playwright/cli.js test --config apps/sito/playwright.config.ts` | **6 pass, 0 fail** |
 | K-1 | Functions sotto Wrangler/Miniflare | `wrangler pages dev` in WSL, KV/R2 seminati | **health, CSP, 403, validazioni, download, Range e limite 3: pass** |
-| K-1 | deploy Pages, dominio e release R2 | `wrangler pages deploy` (senza `.`); CNAME apex → `quizzone-sito.pages.dev`; `pubblica-r2.mjs` | **pagine 200, certificato attivo, 666 oggetti R2** |
-| K-2 | core Launcher e pannello | `node --test apps/launcher/test/*.test.mjs` | **52 pass, 0 fail** |
+| K-1 | deploy Pages, dominio e release R2 | `wrangler pages deploy` (senza `.`); CNAME apex → `quizzone-sito.pages.dev`; `pubblica-r2.mjs` | **pagine 200, certificato attivo, 667 oggetti R2** |
+| K-2 | core Launcher e pannello | `node --test apps/launcher/test/*.test.mjs` | **53 pass, 0 fail** |
 | K-2 | guscio Electron headless | `node --test apps/launcher/test-guscio/*.test.mjs` | **1 pass, 0 fail** |
-| K-2 | Launcher Windows x64 con electron-builder | `npm run dist:win`; upload R2 `launcher/…`; KV `launcher`; `/api/launcher` + download | **ok: 132.274.091 byte, sha256 3b172e1a…, HTTP 200, Range 206** |
+| K-2 | Launcher Windows x64 con electron-builder | `npm run dist:win`; upload R2 `launcher/…`; KV `launcher`; `/api/launcher` + download | **ok: 132.274.082 byte, sha256 c8070d0b…, HTTP 200, Range 206** |
+| K-2 | test end-to-end del pacchetto scaricato | `/api/launcher` → zip → stesso `app.asar` con Electron ARM64; attivazione, download core, AVVIA | **ok: 665 file, `cloudflared.exe` sha256 d0e5ea55…, gate ok, server/TV/relay attivi, nessun «kit incompleto»; wrapper x64 non eseguito su host ARM64** |
 | K-3 | tunnel nominato e origini ristrette | inclusi nei test Launcher (`relay`, `origini`, `api`) | **pass** |
 | K-3 | DNS del tunnel per kit | `creaTunnel` con API simulata (CNAME, riuso, PATCH, fallback zona) | **3 pass; prova reale 4G non eseguita** |
 | K-4/K-5 | firma/notarizzazione | solo documentazione | **non eseguita** |
@@ -57,10 +58,11 @@ e 775 voci zip; il manifest è 153 KB, `crea-manifest --check` conferma ogni
 hash e `unzip -t` non trova errori. L'avvio del jar dal runtime del kit non è
 stato eseguito: la verifica riguarda manifest, zip e contenuto.
 
-**Ricostruito il 7 dicembre 2026** con lo stesso JDK Windows: la build di
-produzione non include più le source map, quindi il pacchetto dichiara
-**193.884.765 byte**, **664 file** e 666 voci zip; manifest verificato e zip
-integro. La release R2 pubblicata è `4.0.0-6d409cf81d0e6dee`.
+**Ricostruito il 7 dicembre 2026** con lo stesso JDK Windows e
+`cloudflared` 2026.12.0: la build di produzione non include più le source map,
+quindi il pacchetto dichiara **249.468.877 byte**, **665 file** e 667 voci zip;
+manifest verificato e zip integro. La release R2 pubblicata è
+`4.0.0-ef652014748e6ad3`.
 
 ## 4. K-1 — sito
 
@@ -75,7 +77,7 @@ Coprono:
 - revoca, tunnel nominato idempotente, 503 senza configurazione Cloudflare;
 - creazione DNS del tunnel: CNAME proxied, riuso idempotente, aggiornamento di
   un target sbagliato e fallback della zona dal suffisso;
-- pubblicazione R2: tutti i 664 file in una release immutabile, manifest
+- pubblicazione R2: tutti i 665 file in una release immutabile, manifest
   caricato per ultimo, vecchia release ancora scaricabile dopo lo switch e
   rifiuto di file mancanti, corrotti o extra;
 - stile carta/inchiostro, nessun radius/blur/glow, nessuno stile o gestore
@@ -98,15 +100,15 @@ UNC e workerd senza ARM64): la prova è stata fatta in WSL, non su un finto
 server.
 
 **Eseguiti il 7 dicembre 2026**: deploy su Cloudflare Pages, dominio
-`quizzone.party` e certificato, release R2 reale (`666` oggetti, release
-`releases/4.0.0-6d409cf81d0e6dee`). Dettagli nel §10. Restano **non eseguiti**:
+`quizzone.party` e certificato, release R2 reale (`667` oggetti, release
+`releases/4.0.0-ef652014748e6ad3`). Dettagli nel §10. Restano **non eseguiti**:
 invio e-mail reale (Resend) e flusso Turnstile end-to-end; il widget è stato
 creato e i secret sono impostati, ma nessuna e-mail è partita. Le funzioni in
 produzione falliscono chiuse, non fingono.
 
 ## 5. K-2 — Launcher
 
-52 test, tutti verdi. Casi espliciti richiesti:
+53 test, tutti verdi. Casi espliciti richiesti:
 
 | Caso | Test | Cosa dimostra |
 |---|---|---|
@@ -121,7 +123,7 @@ produzione falliscono chiuse, non fingono.
 | tunnel | URL rapido, token nominato in ambiente, timeout, uscita | nessun token in argv, nessun processo orfano |
 | server | `/health` solo con `status:ok`, timeout e stop | avvio reale del comando Java |
 | origini | wildcard rifiutata, solo origini esatte | `ALLOWED_ORIGINS` stretto |
-| pre-volo | tutte le combinazioni | GIOCA spento con errori/conferme mancanti |
+| pre-volo | tutte le combinazioni, anche senza `sonde.rete` | GIOCA spento con errori/conferme mancanti; la sonda interna risponde |
 | backup | copia e rotazione | stato, DB, media; vecchi rimossi |
 | diagnostica | token/e-mail/segreti redatti | JSON e testo condivisibili |
 | pannello | nessun radius/blur/glow, niente stili o gestori inline, CSP, font e id | il renderer non ha Node e non chiama la rete |
@@ -135,8 +137,8 @@ renderer, bridge IPC e stato senza token. **1 test, 0 falliti**.
 
 - finestra Electron visibile, fullscreen e secondo schermo: il guscio gira
   headless nel test, senza display interattivo;
-- download reale di `cloudflared` e tunnel reale: serve il binario e un account
-  Cloudflare;
+- tunnel reale e prova su un PC Windows fisico: serve un account Cloudflare e
+  una TV/display;
 - prova su Windows/macOS/Linux reali del fullscreen e del secondo schermo.
 
 Questi sono limiti dell'ambiente, non test falliti. La parte core e il guscio
@@ -184,7 +186,7 @@ firmato o notarizzato.
 | Cosa | Perché | Cosa serve |
 |---|---|---|
 | prova 4G | nessun tunnel/telefono reale | kit su PC, tunnel, telefono in 4G |
-| avvio dal sito | il core non include `cloudflared` | aggiungere `core/tools/cloudflared.exe` al pacchetto core |
+| PC Windows fisico | la prova headless non usa display/TV | avviare il pacchetto su un PC pulito con TV e secondo schermo |
 | e-mail reale | nessuna chiave Resend | dominio verificato, `RESEND_API_KEY` |
 | Turnstile end-to-end | widget creato, nessun flusso completo | e-mail reale e prova dal browser |
 | finestra Electron visibile/fullscreen | test headless senza display interattivo | PC con display, `npm start`, secondo schermo |
@@ -251,9 +253,9 @@ pagine rispondono 200. Da tenere presente per la prova dal PC; il telefono in
 **R2.** Nel primo deploy R2 era spento (`code 10042`), quindi il binding è stato
 tolto temporaneamente e ripristinato subito dopo. R2 è stato attivato nello
 stesso giorno; creato il bucket `quizzone-kit` e pubblicata la release
-`releases/4.0.0-6d409cf81d0e6dee` con `pubblica-r2.mjs`: **664 file + 2
-manifest, 193.884.765 byte, 666 oggetti caricati, exit 0**. Il manifest
-riscaricato dal bucket dichiara la stessa release, gli stessi 664 file e gli
+`releases/4.0.0-ef652014748e6ad3` con `pubblica-r2.mjs`: **665 file + 2
+manifest, 249.468.877 byte, 667 oggetti caricati, exit 0**. Il manifest
+riscaricato dal bucket dichiara la stessa release, gli stessi 665 file e gli
 stessi byte. Il deploy Pages con binding R2 è stato rifatto dopo la creazione
 del bucket.
 
@@ -261,15 +263,24 @@ del bucket.
 bonus** con le regole reali (manches, timer, punti, malus e limiti), prese da
 `DESCRIZIONE-GIOCO.md` e dal codice.
 
-**Launcher pubblicato.** Con `electron-builder` è stato prodotto
-`dist/quizzone-launcher-4.0.0-win-x64.zip` (132.274.091 byte, sha256
-`3b172e1a…`), caricato in R2
+**Core e Launcher.** Con `electron-builder` è stato prodotto
+`dist/quizzone-launcher-4.0.0-win-x64.zip` (132.274.082 byte, sha256
+`c8070d0b…`), caricato in R2
 `launcher/quizzone-launcher-4.0.0-win-x64.zip` e registrato in KV `launcher`.
 `/api/launcher` con un kit di test ha risposto **200**; il download firmato ha
-restituito 132.274.091 byte con hash identico e `Range` **206**. Il kit di test
-è stato cancellato.
+restituito 132.274.082 byte con hash identico e `Range` **206**. Il core R2
+`4.0.0-ef652014748e6ad3` include `cloudflared` 2026.12.0. Il kit di test è
+stato cancellato.
 
-**Non eseguita**: la prova da un telefono in 4G con tunnel reale. Servono il PC
-del kit, `cloudflared` e un telefono con Wi-Fi spento. La serata completa dal
-sito resta bloccata dal `cloudflared` mancante nel core e dalla prova su un PC
-pulito.
+**Test end-to-end del pacchetto scaricato (7 dicembre).** Scaricato di nuovo
+`/api/launcher`, estratto e usato lo stesso `app.asar` con Electron ARM64 su
+dati puliti. Dopo l’attivazione del kit sono arrivati il manifest 4.0.0 e il
+core: **665 file**, gate **ok**, `kit/core/tools/cloudflared.exe` presente con
+sha256 `d0e5ea55…`. AVVIA ha trovato server, TV e relay attivi e il test ha
+stampato **«ESITO ok: nessun kit incompleto»**. Il comando esce 1 solo per un
+`EBUSY` di pulizia dopo l’esito positivo, non per un errore del Launcher.
+
+**Resta da eseguire:** il wrapper x64 (su questo host ARM64 termina con
+`0x80000003`, STATUS_BREAKPOINT) su un PC Windows x64 pulito, la prova da un
+telefono in 4G con tunnel reale e la serata completa con TV, audio e secondo
+schermo. Servono il PC del kit e un telefono con Wi-Fi spento.
