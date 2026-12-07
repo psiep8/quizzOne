@@ -1,0 +1,59 @@
+# AZZARDO — collaudo autonomo
+
+| | |
+|---|---|
+| Build | quizzOne 4.0.0, commit `87a079f7` |
+| Data | 7 dicembre 2026, 22:44–23:35 |
+| Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
+| Dati | `dati/campagna.json` (azzardo), `dati/serata-actions.jsonl` |
+| Banco | quattro telefoni, regia, TEST LOCALE |
+
+## Cosa è stato eseguito
+
+- Round AZZARDO dal TEST LOCALE: domanda numerica, otto manche, dodici fiches da 50, quota ×2, timer 30 s.
+- Campagna completa, screenshot TV/telefono, layout, stile.
+- Serata: 10 puntate bot, 2 puntate con fiches invalide respinte.
+
+## Bug
+
+### BUG-AZZARDO-01 — MEDIA — FLUSSO
+**Dove:** TV/telefono · **Riproduzione:** 1/1.
+
+**Passi:** avviare AZZARDO subito dopo SPEED RUSH.
+
+**Atteso:** i telefoni passano ad AZZARDO quando la TV mostra la domanda.
+
+**Osservato:** per ~6 s la TV mostra la domanda e il timer a 30 s, mentre il telefono è ancora su SPEED RUSH («INTRUSO Tocca l'intruso»). Alle 10 s il telefono mostra «IN PAUSA», alle 16 s finalmente AZZARDO. Chi tocca nella finestra perde la puntata (409/round chiuso). Vedi BUG-TRASV-01.
+
+**Evidenza:** `dati/campagna.json` → `azzardo.fasi[0..3]`.
+
+### BUG-AZZARDO-02 — BASSA — STILE
+**Dove:** TV · **Riproduzione:** 1/1.
+
+**Osservato:** lo scanner trova un `radial-gradient(circle, rgb(255,197,61) …)` su una fiche («50»). È un oggetto fisico, quindi il cerchio è ammesso, ma il gradiente non è un token `--grad-*`. **IPOTESI:** lucido della fiche; da confermare.
+
+**Evidenza:** `dati/campagna.json` → `azzardo.style.gradients[1]`.
+
+### BUG-AZZARDO-03 — BASSA — VISIVO
+**Dove:** TV/telefono · **Riproduzione:** 1/1.
+
+**Osservato:** 22 nodi TV sotto i 40 px (etichette «LIVELLO 1 · FACILE · ×2», «MANCHE 1/8», timer) e 20–21 nodi telefono sotto i 16 px. Nessuno scroll.
+
+## Cosa funziona (provato e OK)
+
+| Prova | Esito |
+|---|---|
+| Domanda numerica e quattro risposte in TV | OK |
+| Timer 30 s per manche e quota ×2 | OK |
+| Tabellone fiches sul telefono, 12 fiches da 50 | OK |
+| Puntata con fiches invalide respinta (2/2 in serata) | OK |
+| 10 puntate bot accettate in serata | OK |
+| Layout senza scroll a tutte le risoluzioni | OK |
+| Console senza errori gravi | OK |
+
+## Non verificato / non verificabile
+
+- **Punteggi +500 / −500:** nessuna manche è stata rivelata nella prova (le puntate non sono state confermate dal banco); delta tutti 0. Regole non verificate sul campo.
+- **Otto manche complete, due giri di categorie, tetti ±4000:** non osservati.
+- **Puntate simultanee di quattro telefoni:** non misurate.
+- **Puntata lasciata sul banco e malus:** non provati.
