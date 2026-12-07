@@ -231,14 +231,22 @@
     $('form-kit').addEventListener('submit', (evento) => {
       evento.preventDefault();
       const codice = $('codice').value.trim().toUpperCase();
+      if (codice.length !== 6) {
+        errore('Il codice kit ha 6 caratteri.');
+        return;
+      }
       if (!/^[A-Z2-9]{6}$/.test(codice)) {
-        errore('Il codice kit ha 6 caratteri (lettere maiuscole e cifre).');
+        errore(
+          'Il codice kit non contiene 0 né 1: non è il codice a 6 cifre dell’e-mail. Quello va inserito sul sito, che poi mostra il codice kit.',
+        );
         return;
       }
       void esegui(api.attiva(codice), 'Scambio del codice con il sito…');
     });
     $('codice').addEventListener('input', () => {
-      $('codice').value = $('codice').value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 6);
+      // Accetta anche 0 e 1 mentre si digita: il codice kit non li usa, ma
+      // l'errore va spiegato, non fatto sparire sotto le dita.
+      $('codice').value = $('codice').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       $('attiva').disabled = occupato || $('codice').value.length !== 6;
     });
     $('scarica').addEventListener('click', () => void esegui(api.scarica(), 'Download e verifica dei pacchetti…'));
