@@ -1152,7 +1152,8 @@ export class GameComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.audioService.startHeartbeat();
+    // Nessun battito in lobby: il cuore della serata parte con il round
+    // (startRoundSuspense) o dopo una classifica, non prima dell'avvio.
   }
 
   /**

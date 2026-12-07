@@ -182,13 +182,43 @@ async function attivaKit(kitCode) {
   }
 }
 
+async function conFrontendLocale(azione) {
+  // Il kit può avere un frontend corretto localmente. RIPARA/AGGIORNA non
+  // deve riportare i file ufficiali vecchi sopra questa copia.
+  const frontend = join(percorsiApp.kit, 'core', 'frontend');
+  const copia = `${frontend}.override`;
+  let spostato = false;
+  try {
+    const info = await fs.stat(frontend).catch(() => null);
+    if (info?.isDirectory()) {
+      await fs.rm(copia, { recursive: true, force: true });
+      await fs.rename(frontend, copia);
+      spostato = true;
+    }
+  } catch (errore) {
+    nota(`Frontend locale non protetto: ${pulisciErrore(errore)}`);
+  }
+  try {
+    return await azione();
+  } finally {
+    if (spostato) {
+      try {
+        await fs.rm(frontend, { recursive: true, force: true });
+        await fs.rename(copia, frontend);
+      } catch (errore) {
+        nota(`Frontend locale da ripristinare a mano: ${pulisciErrore(errore)}`);
+      }
+    }
+  }
+}
+
 async function scarica() {
   if (occupato) throw new Error('C’è già un’operazione in corso.');
   if (!manifest || !stato?.kitCode) throw new Error('Prima attiva il kit con il codice.');
   occupato = true;
   let ultimo = 0;
   try {
-    const esito = await scaricaTutto({
+    const esito = await conFrontendLocale(() => scaricaTutto({
       sito: config.sito,
       percorsi: percorsiApp,
       stato,
@@ -203,7 +233,7 @@ async function scarica() {
           totali: dato.totali,
         });
       },
-    });
+    }));
     await ricaricaManifest();
     await eseguiPreflight();
     if (!esito.ok) {
@@ -221,12 +251,12 @@ async function ripara() {
   if (!manifest || !stato?.kitCode) throw new Error('Prima attiva il kit con il codice.');
   occupato = true;
   try {
-    const esito = await riparaTutto({
+    const esito = await conFrontendLocale(() => riparaTutto({
       sito: config.sito,
       percorsi: percorsiApp,
       stato,
       manifest,
-    });
+    }));
     await ricaricaManifest();
     await eseguiPreflight();
     if (!esito.ok) throw new Error('RIPARA non è riuscito: controlla la connessione e riprova.');
@@ -236,10 +266,30 @@ async function ripara() {
   }
 }
 
+async function caricaTv(finestra, base) {
+  const sessione = finestra.webContents.session;
+  // Il frontend del kit viene aggiornato sostituendo i file: senza pulire la
+  // cache una vecchia finestra TV può continuare a mostrare round e URL.
+  try {
+    await sessione.clearCache();
+    await sessione.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] });
+  } catch {
+    // La pulizia è best-effort: il caricamento deve avvenire comunque.
+  }
+  await finestra.loadURL(urlTv(base, stato.controlSecret));
+}
+
 function apriFinestraTv() {
   if (!server) throw new Error('Prima avvia il server.');
+  // Con il tunnel aperto la TV stessa deve usare l'origine pubblica: così il
+  // QR dei telefoni non punta a 127.0.0.1. Senza tunnel resta il locale.
+  const base = relay?.url || server.url;
   if (tvWindow && !tvWindow.isDestroyed()) {
+    tvWindow.setFullScreen(true);
     tvWindow.focus();
+    void caricaTv(tvWindow, base).catch((errore) => {
+      nota(`La TV non si è ricaricata: ${pulisciErrore(errore)}`);
+    });
     return tvWindow;
   }
   const schermi = screen.getAllDisplays();
@@ -260,7 +310,7 @@ function apriFinestraTv() {
   tvWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   tvWindow.webContents.on('will-navigate', (evento, url) => {
     try {
-      if (new URL(url).origin !== new URL(server.url).origin) evento.preventDefault();
+      if (new URL(url).origin !== new URL(base).origin) evento.preventDefault();
     } catch {
       evento.preventDefault();
     }
@@ -268,7 +318,7 @@ function apriFinestraTv() {
   tvWindow.on('closed', () => {
     tvWindow = null;
   });
-  tvWindow.loadURL(urlTv(server.url, stato.controlSecret)).catch((errore) => {
+  void caricaTv(tvWindow, base).catch((errore) => {
     nota(`La TV non si è aperta: ${pulisciErrore(errore)}`);
   });
   return tvWindow;
@@ -312,6 +362,10 @@ async function aggiornaQr() {
     color: { dark: '#15150f', light: '#f1e4c9' },
   };
   qr.giocatori = { url: giocatori, dataUrl: await QRCode.toDataURL(giocatori, opzioni) };
+  if (!tvWindow || tvWindow.isDestroyed()) {
+    qr.regia = { errore: 'La TV non è ancora aperta: premi GIOCA.' };
+    return;
+  }
 
   try {
     let gameId = await leggiGiocoAttivo({ base: server.url });
@@ -401,7 +455,7 @@ async function avviaInfrastruttura() {
     log: join(percorsiApp.log, 'server.log'),
   });
   bloccoSospensione = powerSaveBlocker.start('prevent-display-sleep');
-  apriFinestraTv();
+  // La TV si apre con GIOCA, non con AVVIA SERVER E TUNNEL.
 
   if (tunnel) {
     try {
@@ -522,6 +576,8 @@ function registraIpc() {
     const finestra = apriFinestraTv();
     finestra.setFullScreen(true);
     finestra.focus();
+    // La TV crea la partita: appena è pronta serve il codice regia corretto.
+    await aggiornaQr();
     return statoPubblico();
   });
   invoca('launcher:apri-regia', async () => {

@@ -31,6 +31,17 @@ const MANCHE_GAMES = new Set(['QUIZ', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIME_BU
  */
 type LicenseState = 'todo' | 'warn' | 'ok';
 
+type AdminTab =
+  | 'remoti'
+  | 'giudizio'
+  | 'serata'
+  | 'caccia'
+  | 'foto'
+  | 'statistiche'
+  | 'categorie'
+  | 'demo'
+  | 'licenze';
+
 interface LicenseItem {
   key: string;
   label: string;
@@ -96,6 +107,38 @@ export class Admin implements OnInit, OnDestroy {
   private buttonTests = inject(ButtonTestService);
   private photoApi = inject(PhotoService);
   diagnostics = signal<any | null>(null);
+  /** La regia parte dai remoti: è la cosa che il presentatore guarda di più. */
+  readonly adminTab = signal<AdminTab>('remoti');
+  readonly adminTabs = [
+    { id: 'remoti', label: 'REMOTI', icon: '📱' },
+    { id: 'giudizio', label: 'PRENOT. & RISPOSTE', icon: '✅' },
+    { id: 'serata', label: 'SERATA', icon: '🎛️' },
+    { id: 'caccia', label: 'CACCIA', icon: '🗺️' },
+    { id: 'foto', label: 'FOTO/POSTER', icon: '📷' },
+    { id: 'statistiche', label: 'STATISTICHE', icon: '📊' },
+    { id: 'categorie', label: 'CATEGORIE', icon: '🗂️' },
+    { id: 'demo', label: 'DEMO', icon: '🎬' },
+    { id: 'licenze', label: 'LICENZE', icon: '📜' },
+  ] as const;
+  /** Telefoni collegati, comprese le sessioni legacy salvate come TV. */
+  readonly remoteDevices = computed(() => {
+    const presenza = this.diagnostics()?.presence ?? [];
+    return presenza.filter((dev: any) =>
+      dev?.connected && (dev.role === 'REMOTE' || (dev.role === 'TV' && dev.playerName))
+    );
+  });
+  readonly remoteCount = computed(() => this.remoteDevices().length);
+  /** Diagnostica appena azzerata: non c'è ancora un round da chiamare «prossimo». */
+  readonly hasPlayedRound = computed(() => {
+    const diag = this.diagnostics();
+    const indice = Number(diag?.roundIndex);
+    return Boolean(diag?.roundType) || (Number.isFinite(indice) && indice > 0);
+  });
+
+  selectAdminTab(tab: AdminTab): void {
+    this.adminTab.set(tab);
+  }
+
   /** Foto dei tavoli della partita in corso (N-52). */
   readonly photos = signal<TeamPhoto[]>([]);
   readonly photosNote = signal<string>('');
@@ -121,7 +164,11 @@ export class Admin implements OnInit, OnDestroy {
     if (this.paused()) return { label: 'RIPRENDI', kind: 'pause' };
     const diag = this.diagnostics();
     const current = Number(diag?.roundIndex);
-    const played = Number.isFinite(current) ? current + 1 : 0;
+    // roundIndex=0 esiste sia prima del primo round sia dopo il round 1.
+    // Senza roundType siamo davanti a una partita appena creata: il primo
+    // pulsante deve dire ROUND 1, non ROUND 2.
+    const hasRound = Boolean(diag?.roundType) || (Number.isFinite(current) && current > 0);
+    const played = hasRound && Number.isFinite(current) ? current + 1 : 0;
     const next = played + 1;
     const type = this.currentQuestionType();
     if (this.gameState() === 'ROUND_ENDED') {

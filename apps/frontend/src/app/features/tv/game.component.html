@@ -94,27 +94,12 @@
         @if (qrCodeUrl()) {
         <img [src]="qrCodeUrl()" alt="QR Code per giocare" class="qr-code">
         } @else {
-        <div class="qr-code qr-url">{{ remoteUrl() }}</div>
+        <div class="qr-code qr-url">QR IN CARICAMENTO…</div>
         }
         <div class="game-id-badge">PARTITA #{{ currentGameId() }}</div>
-        <p class="lobby-url">{{ remoteUrl() }}</p>
-        <section class="pairing-card regia-card" aria-label="Aggancio della regia">
-          <div class="pairing-label">REGIA · INQUADRA E SEI DENTRO</div>
-          @if (pairingCode()) {
-          <div class="pairing-regia">
-            @if (adminQrCodeUrl()) {
-            <img [src]="adminQrCodeUrl()" alt="QR per agganciare la regia" class="pairing-qr">
-            }
-            <div class="pairing-regia-code">
-              <div class="pairing-code" aria-live="polite">{{ pairingCode() }}</div>
-              <div class="pairing-expiry">NUOVO CODICE FRA {{ pairingCountdownLabel() }}</div>
-            </div>
-          </div>
-          <p class="pairing-url">{{ adminPairUrl() }}</p>
-          } @else {
-          <div class="pairing-expiry">{{ reliability.regia() ? 'CODICE IN ARRIVO…' : 'REGIA NON SBLOCCATA: APRI LA TV CON IL SEGRETO' }}</div>
-          }
-        </section>
+        <!-- Il QR della regia non sta sulla TV pubblica: chiunque in sala
+             potrebbe scansionarlo e prendere il pannello. La regia si apre dal
+             Launcher, che riceve il codice dall'API e apre /admin?pair=… . -->
         @if (tvUnpaired()) {
         <div class="lobby-unpaired" role="status">
           <b>TV NON IN LINEA</b>
@@ -186,10 +171,12 @@
     </div>
   </div>
   }
+  @if (roundManager.getCurrentRound() > 0) {
   <div class="round-info">
     <div class="round-text">Round: {{ roundInfo() }}</div>
     <div class="round-progress" [style.width.%]="roundManager.getProgress().percentage"></div>
   </div>
+  }
 
 
   @if (showLeaderboardQuick()) {

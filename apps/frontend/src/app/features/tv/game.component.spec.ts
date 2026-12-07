@@ -80,6 +80,12 @@ describe('GameComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('non accende il battito prima che la partita cominci', async () => {
+    const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
+    expect(audio.played).not.toContain('heartbeat');
+    expect(audio.played.some((evento) => evento.startsWith('suspense-'))).toBe(false);
+  });
+
   it('N-01: la lobby genera il codice da sola e mostra il QR della regia', async () => {
     component.phase.set('IDLE');
     component.currentGameId.set(7);

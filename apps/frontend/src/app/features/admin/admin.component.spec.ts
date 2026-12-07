@@ -199,6 +199,33 @@ describe('Admin', () => {
     expect(reliability.paired).toEqual([{ gameId: 1, code: '123456' }]);
   });
 
+  it('N-02b: prima del primo round il pulsante unico propone ROUND 1', () => {
+    component.diagnostics.set({ roundIndex: 0, roundType: null, status: 'CREATED' });
+    expect(component.hasPlayedRound()).toBe(false);
+    expect(component.primaryAction().label).toBe('AVVIA ROUND 1 · QUIZ');
+  });
+
+  it('tiene i remoti in testa e cambia scheda', () => {
+    component.diagnostics.set({
+      presence: [
+        { role: 'REMOTE', playerName: 'Anna', connected: true, deviceId: 'a', reconnections: 0 },
+        { role: 'ADMIN', playerName: '', connected: true, deviceId: 'b', reconnections: 0 },
+        { role: 'TV', playerName: null, connected: true, deviceId: 'c', reconnections: 0 },
+      ],
+    });
+
+    expect(component.adminTab()).toBe('remoti');
+    expect(component.remoteCount()).toBe(1);
+    expect(component.adminTabs.map((tab) => tab.id)).toEqual([
+      'remoti', 'giudizio', 'serata', 'caccia', 'foto', 'statistiche', 'categorie', 'demo', 'licenze',
+    ]);
+    expect(component.adminTabs.at(-1)?.label).toBe('LICENZE');
+    component.selectAdminTab('giudizio');
+    expect(component.adminTab()).toBe('giudizio');
+    component.selectAdminTab('serata');
+    expect(component.adminTab()).toBe('serata');
+  });
+
   it('N-02: il pulsante unico dice cosa farà, fase per fase', async () => {
     component.diagnostics.set({ roundIndex: 3, roundType: 'QUIZ' });
     ws.status$.next({ action: 'START_VOTING', type: 'QUIZ' });

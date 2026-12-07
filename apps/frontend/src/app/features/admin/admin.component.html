@@ -1,6 +1,6 @@
 <div class="admin-container">
 
-  <div class="admin-scroll">
+  <div class="admin-scroll" [attr.data-admin-tab]="adminTab()">
   
   <div class="header admin-header">
     <div class="admin-badge">
@@ -26,9 +26,29 @@
     </div>
   </div>
 
-  <app-caccia-admin-panel />
+  <nav class="admin-tabs" role="tablist" aria-label="Sezioni della regia">
+    @for (tab of adminTabs; track tab.id) {
+      <button type="button" class="admin-tab" role="tab"
+        [class.active]="adminTab() === tab.id"
+        [attr.aria-selected]="adminTab() === tab.id"
+        (click)="selectAdminTab(tab.id)">
+        <span class="admin-tab-icon" aria-hidden="true">{{ tab.icon }}</span>
+        <span class="admin-tab-label">{{ tab.label }}</span>
+        @if (tab.id === 'remoti') {
+          <span class="admin-tab-count">{{ remoteCount() }}</span>
+        }
+        @if (tab.id === 'giudizio' && buzzedPlayer()) {
+          <span class="admin-tab-count admin-tab-alert">!</span>
+        }
+      </button>
+    }
+  </nav>
 
-  <div class="flow-panel photo-panel">
+  <div class="admin-tab-section tab-caccia">
+    <app-caccia-admin-panel />
+  </div>
+
+  <div class="flow-panel photo-panel tab-foto">
     <div class="flow-title">📷 FOTO, POSTER, DIPLOMI
       <span class="photo-count">{{ photos().length }} FOTO</span>
     </div>
@@ -71,8 +91,8 @@
     <div class="flow-panel pairing-panel" role="status">
       <div class="flow-title">🔒 REGIA NON ABBINATA</div>
       <p class="flow-note">
-        Guarda la TV: il riquadro <b>REGIA</b> mostra il QR e un codice a 6 cifre che
-        si rinnova da solo. Inquadra il QR con la fotocamera, oppure scrivi le sei cifre:
+        Apri la scheda <b>Regia</b> nel Launcher e premi <b>APRI REGIA</b>.
+        Se stai usando un altro PC, scrivi qui le sei cifre mostrate in quella scheda:
         appena l'ultima cifra è dentro, la regia si abbina senza premere altro.
       </p>
       <div class="pairing-row">
@@ -89,14 +109,42 @@
     </div>
   }
 
+  <div class="flow-panel remotes-panel tab-remoti">
+    <div class="flow-title">
+      📱 REMOTI CONNESSI
+      <span class="remotes-count">{{ remoteCount() }} ONLINE</span>
+    </div>
+    @if (remoteDevices().length) {
+      <div class="remotes-list">
+        @for (dev of remoteDevices(); track dev.deviceId + dev.role) {
+          <div class="remote-row">
+            <span class="remote-light" aria-hidden="true"></span>
+            <b class="remote-name">{{ dev.playerName || dev.deviceId }}</b>
+            <span class="remote-meta">{{ dev.reconnections }} riconnessioni</span>
+            @if (dev.role === 'REMOTE' && dev.playerName) {
+              <button type="button" class="remote-expel"
+                [disabled]="expelBusy() === dev.playerName"
+                (click)="expelPlayer(dev.playerName)">RIMUOVI</button>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="flow-note">Nessun telefono collegato. I giocatori entrano dal QR in TV.</p>
+    }
+    @if (expelNotice(); as notice) {
+      <p class="flow-note" role="status">{{ notice }}</p>
+    }
+  </div>
+
   @if (correctAnswer()) {
-    <div class="correct-answer-banner">
+    <div class="correct-answer-banner tab-giudizio">
       <div class="answer-label">✅ SOLUZIONE</div>
       <div class="answer-value">{{ correctAnswer() }}</div>
     </div>
   }
 
-  <div class="diag-panel">
+  <div class="diag-panel tab-remoti">
     <div class="diag-title">
       <span>📡 CONNESSIONI & SALVATAGGIO</span>
       <app-connection-badge role="admin"></app-connection-badge>
@@ -113,7 +161,8 @@
         <span>Eventi salvati: <b>{{ d.events }}</b></span>
         <span>Round aperto: <b>{{ d.roundOpen ? "sì" : "no" }}</b></span>
         <span>Domande usate: <b>{{ d.questionsUsed }}</b></span>
-        <span>Dispositivi online: <b>{{ d.devices?.connected }}</b></span>
+        <span>Telefoni online: <b>{{ remoteCount() }}</b></span>
+        <span>Dispositivi totali: <b>{{ d.devices?.connected }}</b></span>
         <span>Ultimo evento: {{ d.lastEventType || "—" }}</span>
       </div>
       @if (debug() && (d.recentEvents ?? []).length) {
@@ -128,22 +177,6 @@
           }
         </div>
       }
-      <div class="diag-devices">
-        @for (dev of (d.presence ?? []); track dev.deviceId + dev.role) {
-          @if (dev.connected) {
-            <div class="diag-device">
-              <b>{{ displayRole(dev) }}</b>
-              <span class="diag-name">{{ dev.playerName || dev.deviceId }}</span>
-              <span class="diag-state">online</span>
-              <small>{{ dev.reconnections }} riconnessioni</small>
-              @if (dev.role === 'REMOTE' && dev.playerName) {
-              <button type="button" class="diag-expel" [disabled]="expelBusy() === dev.playerName"
-                (click)="expelPlayer(dev.playerName)">RIMUOVI</button>
-              }
-            </div>
-          }
-        }
-      </div>
       @if (expelNotice(); as notice) { <p class="diag-notice" role="status">{{ notice }}</p> }
     } @else {
       <div class="diag-empty">
@@ -156,7 +189,7 @@
     }
   </div>
 
-  <div class="flow-panel stats-panel">
+  <div class="flow-panel stats-panel tab-statistiche">
     <div class="flow-title">📊 STATISTICHE DELLA SERATA</div>
     <p class="flow-note">
       Round, punti e curiosità letti dallo storico server. Si aggiorna a ogni round chiuso;
@@ -182,7 +215,7 @@
     </div>
   </div>
 
-  <div class="flow-panel button-test-panel">
+  <div class="flow-panel button-test-panel tab-remoti">
     <div class="flow-title">🧪 PROVA DEI PULSANTI</div>
     <p class="flow-note">
       Ogni telefono misura il collegamento, chiede se la TV lo vede, prova tocco, schermo acceso e vibrazione;
@@ -223,7 +256,7 @@
     }
   </div>
 
-  <div class="flow-panel categories-panel">
+  <div class="flow-panel categories-panel tab-categorie">
     <div class="flow-title">🗂️ CATEGORIE &amp; TIMELINE — gestione diretta</div>
     <p class="flow-note">
       Il flag Timeline abilita la modalità Timeline per quella categoria. Le categorie spente
@@ -268,7 +301,7 @@
     </div>
   </div>
 
-  <div class="flow-panel demo-panel">
+  <div class="flow-panel demo-panel tab-demo">
     <div class="flow-title">🎬 DEMO — TUTTI I GIOCHI E I BONUS</div>
     <p class="flow-note">
       Aprire una demo non cambia lo stato della serata: la TV mostra il copione, i telefoni restano
@@ -308,7 +341,7 @@
     }
   </div>
 
-  <div class="flow-panel license-panel">
+  <div class="flow-panel license-panel tab-licenze">
     <div class="flow-title">📜 LICENZE — DA CONFERMARE PRIMA DELLA SERATA</div>
     <p class="flow-note">
       Un tocco cambia stato: ⬜ da fare → ✅ confermato → ⚠️ da verificare.
@@ -341,7 +374,7 @@
     </div>
   </div>
 
-  <div class="flow-panel">
+  <div class="flow-panel tab-serata">
     <div class="flow-title">🎬 CONTROLLO FLUSSO — decide il presentatore</div>
     <div class="flow-row">
       <label class="flow-id">PARTITA #
@@ -375,7 +408,7 @@
   </div>
 
   @if (karaokeState()?.phase === 'JUDGE') {
-  <div class="flow-panel">
+  <div class="flow-panel tab-giudizio">
     <div class="flow-title">🎤 KARAOKE · VERDETTO</div>
     <p class="flow-note">
       Manche {{ karaokeState()?.manche }} · {{ karaokeState()?.title }} — {{ karaokeState()?.artist }}.
@@ -398,7 +431,7 @@
   }
 
   @if (debug()) {
-  <div class="flow-panel">
+  <div class="flow-panel tab-serata">
     <div class="flow-title">🔎 BONUS · DEBUG</div>
     <p class="flow-note">Stesso pannello della TV: dice fase, ultima azione e stato salvato del bonus.</p>
     @if (diagnostics(); as d) {
@@ -411,16 +444,20 @@
   }
 
   
+  <div class="admin-tab-section tab-giudizio">
   <div class="admin-content">
 
     @switch (gameState()) {
 
       
-      @case ('WAITING') {
+            @case ('WAITING') {
         <div class="status-card waiting">
+
           <div class="status-icon">⏳</div>
-          <h2>In Attesa del Prossimo Round</h2>
-          @if (correctAnswer()) {
+          <h2>{{ hasPlayedRound() ? 'In Attesa del Prossimo Round' : 'In Attesa dell’Avvio' }}</h2>
+          @if (!hasPlayedRound()) {
+            <p class="sub-text">Nessun round aperto. Premi AVVIA ROUND 1.</p>
+          } @else if (correctAnswer()) {
             <p class="sub-text">✓ Risposta caricata e pronta</p>
           } @else {
             <p class="sub-text">Attendi che la TV avvii un round</p>
@@ -506,7 +543,7 @@
             <div class="status-icon">🎮</div>
             <h2>Round in Corso</h2>
             <p class="sub-text">Tipo: {{ currentQuestionType() }}</p>
-            <p class="info-text">Questa modalità non richiede validazione admin</p>
+            <p class="info-text">Risposte corrette dal server: qui vedi soluzione e punti.</p>
           </div>
         }
 
@@ -530,6 +567,7 @@
         </div>
       }
     }
+  </div>
   </div>
 
   

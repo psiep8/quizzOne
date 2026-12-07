@@ -31,6 +31,88 @@
   overscroll-behavior: contain;
 }
 
+/* La regia si legge a sportellate: una scheda per compito, niente sezioni
+   sepolte in fondo a un tab lungo. */
+.admin-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px clamp(14px, 3vw, 30px);
+  background: var(--bg-1);
+  border-bottom: 3px solid var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.admin-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 10px;
+  background: var(--paper);
+  color: var(--coal);
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--tomato);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.admin-tab:hover { background: var(--paper-hi); }
+.admin-tab.active {
+  background: var(--acid);
+  color: var(--on-acid);
+  box-shadow: 3px 3px 0 var(--coal);
+}
+.admin-tab:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--coal);
+}
+.admin-tab:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+.admin-tab-icon { font-size: 0.95rem; line-height: 1; }
+.admin-tab-count {
+  min-width: 20px;
+  padding: 1px 5px;
+  background: var(--coal);
+  color: var(--paper-hi);
+  font-size: 0.62rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.admin-tab-alert { background: var(--tomato); color: var(--paper-hi); }
+
+.admin-tab-section,
+.tab-remoti,
+.tab-giudizio,
+.tab-serata,
+.tab-caccia,
+.tab-foto,
+.tab-statistiche,
+.tab-categorie,
+.tab-demo,
+.tab-licenze { display: none; }
+.admin-scroll .diag-panel.tab-remoti { display: none; }
+.admin-scroll[data-admin-tab="remoti"] .tab-remoti,
+.admin-scroll[data-admin-tab="giudizio"] .tab-giudizio,
+.admin-scroll[data-admin-tab="serata"] .tab-serata,
+.admin-scroll[data-admin-tab="caccia"] .tab-caccia,
+.admin-scroll[data-admin-tab="foto"] .tab-foto,
+.admin-scroll[data-admin-tab="statistiche"] .tab-statistiche,
+.admin-scroll[data-admin-tab="categorie"] .tab-categorie,
+.admin-scroll[data-admin-tab="demo"] .tab-demo,
+.admin-scroll[data-admin-tab="licenze"] .tab-licenze { display: block; }
+.admin-scroll[data-admin-tab="remoti"] .diag-panel.tab-remoti { display: flex; }
+
 .header.admin-header {
   flex: 0 0 auto;
   display: flex;
@@ -1037,3 +1119,79 @@
 .photo-delete:hover { background: var(--tomato); color: var(--paper-hi); }
 .photo-error { color: var(--tomato); font-weight: 700; }
 .photo-empty { margin: 8px 0 0; }
+
+/* Remoti: la prima scheda della regia, leggibile con un'occhiata sola. */
+.remotes-panel { border-top: 8px solid var(--mint); }
+.remotes-panel .flow-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.remotes-count {
+  padding: 2px 8px;
+  background: var(--paper);
+  border: 2px solid var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.remotes-list { display: flex; flex-direction: column; gap: 6px; }
+.remote-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--paper);
+  color: var(--coal);
+  border: 2px solid var(--coal);
+  box-shadow: 3px 3px 0 var(--coal);
+}
+.remote-light {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--coal);
+  border-radius: 50%;
+  background: var(--acid);
+}
+.remote-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.remote-meta {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: color-mix(in srgb, var(--coal) 68%, transparent);
+  white-space: nowrap;
+}
+.remote-expel {
+  padding: 4px 8px;
+  background: var(--tomato);
+  color: var(--paper-hi);
+  border: 2px solid var(--coal);
+  box-shadow: 3px 3px 0 var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.remote-expel:disabled { opacity: 0.55; cursor: progress; }
+.remote-expel:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--coal); }
+
+@media (max-width: 640px) {
+  .admin-tabs { padding: 7px 10px; }
+  .admin-tab { padding: 6px 8px; }
+  .admin-tab-icon { font-size: 0.85rem; }
+  .admin-tab-label { font-size: 0.62rem; }
+  .remote-row { grid-template-columns: 12px minmax(0, 1fr) auto; }
+  .remote-meta { grid-column: 2 / 3; }
+  .remote-expel { grid-column: 3 / 4; grid-row: 1 / span 2; }
+}

@@ -42,7 +42,7 @@
 
         <section class="scheda" aria-labelledby="titolo-pacchetti">
           <h2 id="titolo-pacchetti">2 · Pacchetti</h2>
-          <p class="spiegazione">Il manifest dichiara ogni file e il suo sha256. Un file corrotto non diventa mai definitivo: resta <code>.part</code> e si ripara.</p>
+          <p class="spiegazione">Scarica tutto in un colpo: gioco, testi karaoke, musica, foto e mappa della Caccia quando sono nel kit. Il manifest dichiara ogni file e il suo sha256; un file corrotto non diventa mai definitivo, resta <code>.part</code> e si ripara.</p>
           <div class="tabella-scroll">
             <table class="tabella">
               <thead><tr><th>Pacchetto</th><th>Contenuto</th><th class="num">Peso</th><th class="num">File</th></tr></thead>
@@ -51,7 +51,7 @@
           </div>
           <p id="manifest-nota" class="mono">—</p>
           <div class="riga">
-            <button id="scarica" class="pulsante" type="button">SCARICA / AGGIORNA</button>
+            <button id="scarica" class="pulsante" type="button">SCARICA TUTTO / AGGIORNA</button>
             <button id="ripara" class="pulsante secondario" type="button">RIPARA</button>
           </div>
           <progress id="barra" class="barra" max="100" value="0" aria-label="Avanzamento del download"></progress>
@@ -84,13 +84,13 @@
           <div class="qr-blocco">
             <h3>Giocatori</h3>
             <img id="qr-giocatori" class="qr" alt="QR per aprire il telefono giocatore" width="180" height="180">
-            <p id="url-giocatori" class="mono"></p>
+            <p id="url-giocatori" class="mono" hidden></p>
           </div>
           <div class="qr-blocco">
             <h3>Regia</h3>
             <img id="qr-regia" class="qr" alt="QR per aprire la regia" width="180" height="180">
             <p id="codice-regia" class="codice-regia">—</p>
-            <p id="url-regia" class="mono"></p>
+            <p id="url-regia" class="mono" hidden></p>
             <button id="apri-regia" class="pulsante secondario" type="button">APRI REGIA</button>
           </div>
           <div class="riserva">
