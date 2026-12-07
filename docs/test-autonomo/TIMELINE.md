@@ -1,0 +1,67 @@
+# TIMELINE — collaudo autonomo
+
+| | |
+|---|---|
+| Build | quizzOne 4.0.0, commit `87a079f7` |
+| Data | 7 dicembre 2026, 22:39–23:35 |
+| Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
+| Dati | `dati/campagna.json` (timeline), `dati/serata-actions.jsonl` |
+| Banco | quattro telefoni, regia, TEST LOCALE |
+
+## Cosa è stato eseguito
+
+- Round TIMELINE dal TEST LOCALE: 8 carte da ordinare, trascinamento sul telefono, timer.
+- Campagna completa, screenshot TV/telefono, misure di layout e stile.
+- Serata simulata: 3 occorrenze di TIMELINE; il bot ha saltato 3/3 perché `roundId/items` non erano nello stato letto (`timeline: roundId/items mancanti, salto`).
+
+## Bug
+
+### BUG-TIMELINE-01 — MEDIA — VISIVO
+**Dove:** TV · **Riproduzione:** 1/1 (visibile in tutte le schermate).
+
+**Passi:** avviare TIMELINE dal TEST LOCALE e guardare l'angolo in alto a destra.
+
+**Atteso:** le 8 carte e le categorie sono tutte leggibili.
+
+**Osservato:** il badge di connessione «● TV» (168 px, sempre presente) copre la card della categoria in alto a destra; la card sotto si vede solo a metà. Il badge non è un elemento di debug: è il `app-connection-badge` della TV.
+
+**Evidenza:** screenshot `img/timeline/fase02-tv-1280x720.png`; `game.component.html` riga 73 (`app-connection-badge`).
+
+### BUG-TIMELINE-02 — ALTA — FLUSSO
+**Dove:** server/telefono · **Riproduzione:** 3/3 nella serata simulata.
+
+**Passi:** far girare una serata con `ROUNDS_MODE=serata` e arrivare a un round TIMELINE; il client bot legge lo stato del round e cerca `roundId` e `items`.
+
+**Atteso:** lo stato espone `roundId` e le carte da ordinare, come per gli altri giochi.
+
+**Osservato:** `timeline: roundId/items mancanti, salto` per 3 volte su 3. Il round parte in TV ma il bot non riceve i dati per giocarlo. Non ho potuto verificare se è un buco dell'API o del client di simulazione: **IPOTESI** (il gioco dal TEST LOCALE funziona e mostra le carte). Da riprodurre con un client vero.
+
+**Evidenza:** `dati/serata.log` (3 righe `timeline: roundId/items mancanti, salto`); `dati/serata-summary.json` → `byLabel.timeline-round = 3`.
+
+### BUG-TIMELINE-03 — BASSA — VISIVO
+**Dove:** TV/telefono · **Riproduzione:** 1/1.
+
+**Osservato:** 24 nodi TV sotto i 40 px (etichette delle carte, «0s», badge) e 5–7 nodi telefono sotto i 16 px («ROUND 1/40», «MANUALE», «Trascina…»). Nessuno scroll.
+
+### BUG-TIMELINE-04 — BASSA — FLUSSO
+**Dove:** telefono · **Riproduzione:** 1/1 al cambio gioco.
+
+**Osservato:** all'avvio il telefono resta su WHEEL_OF_FORTUNE con «ROUND FINITO / IN PAUSA» per ~9 s mentre la TV è già su TIMELINE (BUG-TRASV-01).
+
+## Cosa funziona (provato e OK)
+
+| Prova | Esito |
+|---|---|
+| Avvio TEST LOCALE e round Timeline | OK |
+| Otto carte mostrate in TV con categorie | OK |
+| Telefono con le carte da trascinare, senza scroll | OK |
+| Timer del round visibile in TV | OK |
+| Layout 1280×720 e tre risoluzioni telefono | OK |
+| Stile: nessun gradiente/blur/radius fuori tema | OK (scanner) |
+| Nessuna soluzione nei payload dei telefoni | OK |
+
+## Non verificato / non verificabile
+
+- **Punteggio Timeline:** la campagna non ha assegnato punti (delta 0 su tutti); la regia non ha dato un verdetto di ordine. Non è una prova di punteggio.
+- **Serata:** 3/3 round saltati dal bot per dati mancanti (BUG-TIMELINE-02, IPOTESI).
+- **Due squadre che giocano insieme / trascinamento reale:** solo un telefono ha trascinato; la matrice simultanea non è provata.
