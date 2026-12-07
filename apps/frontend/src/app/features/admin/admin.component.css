@@ -100,6 +100,7 @@
 .tab-statistiche,
 .tab-categorie,
 .tab-demo,
+.tab-test,
 .tab-licenze { display: none; }
 .admin-scroll .diag-panel.tab-remoti { display: none; }
 .admin-scroll[data-admin-tab="remoti"] .tab-remoti,
@@ -110,6 +111,7 @@
 .admin-scroll[data-admin-tab="statistiche"] .tab-statistiche,
 .admin-scroll[data-admin-tab="categorie"] .tab-categorie,
 .admin-scroll[data-admin-tab="demo"] .tab-demo,
+.admin-scroll[data-admin-tab="test"] .tab-test,
 .admin-scroll[data-admin-tab="licenze"] .tab-licenze { display: block; }
 .admin-scroll[data-admin-tab="remoti"] .diag-panel.tab-remoti { display: flex; }
 
@@ -935,6 +937,11 @@
   .demo-admin-lower { grid-template-columns: 1fr; }
   .demo-admin-phone { min-height: 0; }
 }
+
+.test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.test-btn { display: flex; align-items: center; gap: 10px; text-align: left; }
+.test-num { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; opacity: .55; }
+.test-heading { margin: 14px 0 8px; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .14em; }
 
 /* ------------------------------------------ Categorie, diagnostica, comandi
    Carta e inchiostro anche sulle schede della regia: gli stessi token della TV.

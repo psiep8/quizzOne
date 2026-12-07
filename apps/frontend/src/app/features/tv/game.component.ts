@@ -17,6 +17,7 @@ import {
   computed,
   ChangeDetectionStrategy,
   effect,
+  isDevMode,
   NgZone
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -50,6 +51,7 @@ import { Quiz } from '../games/quiz/quiz.component';
 import { WheelFortune } from '../games/wheel-fortune/wheel-fortune.component';
 import { Song } from '../games/song/song.component';
 import { environment } from '../../core/environment/environment';
+import { GAME_MODE_TYPES } from '../../shared/enums/game-mode-type';
 import { GameModeConfig, GameModeType, IGameMode } from '../../shared/models/game-mode-type';
 import { LeaderboardQuick } from './leaderboard/leaderboard-quick-component/leaderboard-quick.component';
 import { LeaderboardDetailed } from './leaderboard/leaderboard-detailed-component/leaderboard-detailed.component';
@@ -291,6 +293,8 @@ export class GameComponent implements OnInit, OnDestroy {
   /** Serata finita: il pannello resta in scena al posto di un alert bloccante. */
   gameOverNotice = signal(false);
   demoType = signal<string | null>(null);
+  /** Test locale della regia: il round scelto non deve far ripartire bonus o classifiche. */
+  private localTestMode = false;
   /**
    * Banco di prova del Karaoke (`?karaoke-demo=1`): cinque manche con testi
    * finti e clip muta, per percorrere stop, silenzio, prenotazione, verdetto,
@@ -1120,8 +1124,14 @@ export class GameComponent implements OnInit, OnDestroy {
         }
       } else if (status.action === WsAction.ADMIN_START_ROUND) {
         // Pulsante unico "Parti": apre il round se la TV è in lobby, altrimenti
-        // chiude quello in corso e passa al successivo.
-        if (this.currentMode()) this.adminNextRound();
+        // chiude quello in corso e passa al successivo. Il test locale manda
+        // anche `test: true` e il tipo scelto: solo in sviluppo viene forzato.
+        const forced = isDevMode() && status.test === true && typeof status.type === 'string'
+          && (GAME_MODE_TYPES as readonly string[]).includes(status.type)
+          ? (status.type as GameModeType)
+          : null;
+        if (forced) this.adminNextRound(forced);
+        else if (this.currentMode()) this.adminNextRound();
         else void this.startNewRound();
       } else if (status.action === 'ADMIN_REQUEST_STATE') {
         this.sendAdminState();
@@ -1138,7 +1148,13 @@ export class GameComponent implements OnInit, OnDestroy {
       } else if (status.action === 'ADMIN_START_BONUS') {
         // `resume` arriva dal server quando la mano è già creata (banco E2E): la
         // scena parte da quelle carte invece di rifare la mano da zero.
-        if (status.type) void this.startBonus(status.type, status.resume ?? null);
+        if (status.type) {
+          void this.startBonus(
+            status.type,
+            status.resume ?? null,
+            isDevMode() && status.test === true,
+          );
+        }
       } else if (status.action === 'ADMIN_STOP_BONUS') {
         this.finishBonus();
       } else if (status.action === WsAction.ADMIN_RESUME_ACT) {
@@ -1713,20 +1729,24 @@ export class GameComponent implements OnInit, OnDestroy {
     }
   }
 
-  async startNewRound() {
+  async startNewRound(forcedType?: GameModeType) {
+    // Solo la schermata TEST LOCALE passa il tipo: in serata resta undefined.
+    this.localTestMode = Boolean(forcedType);
     // La scena sta uscendo e il server non ha ancora il round nuovo: uno
     // snapshot "nessun round" in questa finestra non deve riavvolgere la
     // scaletta. Il finally copre anche uscite anticipate ed errori.
     this.openingRound = true;
     try {
-      await this.startNewRoundNow();
+      await this.startNewRoundNow(forcedType);
     } finally {
       this.openingRound = false;
     }
   }
 
   /** Corpo di `startNewRound`, separato per delimitare la finestra di apertura. */
-  private async startNewRoundNow() {
+  private async startNewRoundNow(forcedType?: GameModeType) {
+    // Test locale: se la serata era finita, il gioco scelto riapre il palco.
+    if (forcedType) this.gameOverNotice.set(false);
     this.openingRoundType.set(null);
     if (this.phase() === GamePhase.INTRO) this.dismissIntro();
     // N-13: il primo round non parte mentre i telefoni stanno ancora
@@ -1747,7 +1767,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (this.isSpinning()) return;
     this.cancelAutoAdvance();
 
-    if (this.roundManager.isGameOver()) {
+    if (!forcedType && this.roundManager.isGameOver()) {
       // Un alert blocca la TV e copre la dock: a serata finita il palco resta
       // raggiungibile, con le due uscite scritte sul pannello.
       this.gameOverNotice.set(true);
@@ -1769,7 +1789,7 @@ export class GameComponent implements OnInit, OnDestroy {
     }
 
 
-    const extractedType = this.roundManager.startNewRound();
+    const extractedType = this.roundManager.startNewRound(forcedType);
     this.openingRoundType.set(extractedType);
     this.traceRound('round aperto', { type: extractedType });
 
@@ -1796,7 +1816,8 @@ export class GameComponent implements OnInit, OnDestroy {
     this.showTypeReveal.set(null);
 
     // Prima apparizione del gioco nella serata: parla la demo, poi il round apre.
-    if (this.firstAppearance(extractedType)) {
+    // Nel test locale la demo si salta: la regia vuole vedere subito il gioco.
+    if (!forcedType && this.firstAppearance(extractedType)) {
       this.pendingRoundOpen = () => void this.openRound(extractedType);
       this.startDemo(extractedType);
       return;
@@ -2690,6 +2711,12 @@ export class GameComponent implements OnInit, OnDestroy {
 
   /** Coda del round chiuso: bonus, classifica o attesa prima del gioco dopo. */
   private continueAfterRound(): void {
+    // Test locale: dopo il gioco scelto la sala resta ferma. Niente bonus
+    // programmati, classifiche d'atto o auto-avanzamento: la regia sceglie il
+    // prossimo gioco dalla schermata TEST LOCALE. Il flag si azzera solo
+    // quando parte un round/bonus normale: un ROUND_ENDED in ritardo del round
+    // precedente non deve spegnere la soppressione di quello in prova.
+    if (this.localTestMode) return;
     // Bonus sparso: se questo round è uno dei cinque slot della serata, il
     // bonus parte subito, senza aspettare la classifica di fine atto.
     if (this.startScheduledBonus()) return;
@@ -2907,16 +2934,25 @@ export class GameComponent implements OnInit, OnDestroy {
   private closingRoundAttempt = 0;
   private activeClosingRoundAttempt = 0;
 
-  adminNextRound(): void {
+  adminNextRound(forcedType?: GameModeType): void {
     // Mentre il round sta aprendo il rullo non è ancora arrivato al via:
     // chiudere qui lascerebbe la TV con `isSpinning` acceso e timer zero.
     if (this.closingRound || this.isSpinning()) return;
     this.cancelAutoAdvance();
 
-    // Riepilogo in scena: AVANTI lo chiude e passa dalla coda del round
-    // (bonus, classifica d'atto, attesa), non direttamente al gioco dopo.
-    // Saltare a startNewRound perderebbe il bonus programmato per questo giro.
-    if (this.roundRecapOpen()) {
+    if (forcedType) {
+      // Test locale: il tipo scelto è già la destinazione, quindi il riepilogo
+      // non deve fermare la sala e il bonus in scena va chiuso subito.
+      this.localTestMode = true;
+      if (this.roundRecapOpen()) {
+        this.roundRecapOpen.set(false);
+        this.roundRecapRows.set([]);
+      }
+      if (this.bonusActive() || this.bonusEntrance()) this.finishBonus();
+    } else if (this.roundRecapOpen()) {
+      // Riepilogo in scena: AVANTI lo chiude e passa dalla coda del round
+      // (bonus, classifica d'atto, attesa), non direttamente al gioco dopo.
+      // Saltare a startNewRound perderebbe il bonus programmato per questo giro.
       this.onRoundRecapComplete();
       return;
     }
@@ -2930,7 +2966,7 @@ export class GameComponent implements OnInit, OnDestroy {
       this.isShowingLeaderboard.set(false);
       this.pendingLeaderboardType.set(null);
       this.stopDemo();
-      void this.startNewRound();
+      void this.startNewRound(forcedType);
     };
     const gameId = this.currentGameId();
     const mode = this.currentMode();
@@ -3115,7 +3151,7 @@ export class GameComponent implements OnInit, OnDestroy {
     return !this.bonusEntrance() && !this.bonusActive() && !this.isSpinning();
   }
 
-  async startBonus(type: BonusType, resume: any = null): Promise<void> {
+  async startBonus(type: BonusType, resume: any = null, test = false): Promise<void> {
     if (!BONUS_TYPES.includes(type) || !this.canStartBonus()) {
       // R-01: se il pulsante di regia sembra non fare nulla, il log dice subito
       // quale guardia ha fermato il bonus.
@@ -3139,6 +3175,7 @@ export class GameComponent implements OnInit, OnDestroy {
       return;
     }
     this.bonusGuardReason.set('libero');
+    this.localTestMode = test;
     this.lastBonusAction.set(`START ${type}`);
     console.info('[BONUS] startBonus', { type, gameId: this.currentGameId() });
     // Il dorso si scarica durante l'ingresso; le facce arrivano con la mano

@@ -1,6 +1,6 @@
 import { WsAction } from '../../shared/enums/ws-action';
 
-import { Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { Component, computed, inject, isDevMode, OnDestroy, OnInit, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { CategoryRow, GameService } from '../../core/services/game.service';
@@ -8,7 +8,8 @@ import { WebSocketService } from '../../core/websocket/web-socket.service';
 import { CommonModule } from '@angular/common';
 import { ThemeService } from '../../core/services/theme.service';
 import { scoringRuleFor, ScoringRule } from '../../shared/models/scoring-rules';
-import { BonusType } from '../../shared/models/bonus-type';
+import { BonusType, BONUS_LABELS, BONUS_TYPES } from '../../shared/models/bonus-type';
+import { GAME_MODE_TYPES, type GameModeType } from '../../shared/enums/game-mode-type';
 import { ReliabilityService } from '../../core/services/reliability.service';
 import { AudioService } from '../../core/services/audio.service';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
@@ -23,6 +24,23 @@ import type { RoundScoreHistory } from '../tv/leaderboard/leaderboard-detailed-c
 
 /** Giochi con più manche: il pulsante unico diventa «PROSSIMA MANCHE». */
 const MANCHE_GAMES = new Set(['QUIZ', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIME_BUZZER', 'AZZARDO', 'MUSIC']);
+
+/** Nomi leggibili della schermata TEST LOCALE (solo sviluppo). */
+const TEST_GAME_LABELS: Record<GameModeType, string> = {
+  QUIZ: 'QUIZ',
+  IMAGE_BLUR: 'INDOVINA CHI',
+  MUSIC: 'MUSICA',
+  WHEEL_OF_FORTUNE: 'RUOTA DELLA FORTUNA',
+  ARENA: 'ARENA',
+  TIMELINE: 'TIMELINE',
+  TIME_BUZZER: 'TIME BUZZER',
+  BOMBA: 'BOMBA',
+  SPEED_RUSH: 'SPEED RUSH',
+  TENNIS_BATTLE: 'TENNIS BATTLE',
+  ULTIMA_SPIAGGIA: 'ULTIMA SPIAGGIA',
+  AZZARDO: 'AZZARDO',
+  BIGLIE: 'BIGLIE',
+};
 
 /**
  * Checklist licenze della regia. Non è una consulenza: è il promemoria di cosa
@@ -40,6 +58,7 @@ type AdminTab =
   | 'statistiche'
   | 'categorie'
   | 'demo'
+  | 'test'
   | 'licenze';
 
 interface LicenseItem {
@@ -118,8 +137,13 @@ export class Admin implements OnInit, OnDestroy {
     { id: 'statistiche', label: 'STATISTICHE', icon: '📊' },
     { id: 'categorie', label: 'CATEGORIE', icon: '🗂️' },
     { id: 'demo', label: 'DEMO', icon: '🎬' },
+    ...(isDevMode() ? [{ id: 'test' as const, label: 'TEST LOCALE', icon: '🧪' }] : []),
     { id: 'licenze', label: 'LICENZE', icon: '📜' },
   ] as const;
+  /** La schermata di test esiste solo col dev server, mai nel pacchetto di produzione. */
+  readonly localTest = isDevMode();
+  readonly testGames = GAME_MODE_TYPES.map((type) => ({ type, label: TEST_GAME_LABELS[type] }));
+  readonly testBonuses = BONUS_TYPES.map((type) => ({ type, label: BONUS_LABELS[type] }));
   /** Telefoni collegati, comprese le sessioni legacy salvate come TV. */
   readonly remoteDevices = computed(() => {
     const presenza = this.diagnostics()?.presence ?? [];
@@ -891,6 +915,20 @@ export class Admin implements OnInit, OnDestroy {
     this.nextRound();
   }
 
+  /**
+   * TEST LOCALE: apre sulla TV un round vero del gioco scelto, con i telefoni
+   * collegati. La TV accetta il tipo forzato solo in sviluppo (`isDevMode`).
+   */
+  startTestGame(type: GameModeType): void {
+    if (!this.localTest) return;
+    this.ws.broadcastStatus(this.activeGameId(), {
+      action: WsAction.ADMIN_START_ROUND,
+      type,
+      test: true,
+    });
+    this.vibrate(30);
+  }
+
   startButtonTest(): void {
     this.buttonTests.start(this.activeGameId()).subscribe({
       next: (snapshot) => {
@@ -995,8 +1033,8 @@ export class Admin implements OnInit, OnDestroy {
     });
   }
 
-  startBonus(type: BonusType): void {
-    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_START_BONUS, type });
+  startBonus(type: BonusType, test = false): void {
+    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_START_BONUS, type, test });
     this.vibrate(30);
   }
 

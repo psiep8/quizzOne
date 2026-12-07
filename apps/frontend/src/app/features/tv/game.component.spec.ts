@@ -2583,6 +2583,14 @@ describe('GameComponent', () => {
     expect(Number(entry!.state['round'])).toBeGreaterThan(0);
   });
 
+  it('TEST LOCALE: ADMIN_START_ROUND con test e tipo forza il gioco scelto', () => {
+    const next = vi.spyOn(component, 'adminNextRound').mockImplementation(() => undefined);
+
+    ws.status$.next({ action: WsAction.ADMIN_START_ROUND, type: 'BIGLIE', test: true });
+
+    expect(next).toHaveBeenCalledWith('BIGLIE');
+  });
+
   it('R-01: il bonus Cavallo si apre da regia e manda le categorie ai telefoni', async () => {
     vi.useFakeTimers();
     try {

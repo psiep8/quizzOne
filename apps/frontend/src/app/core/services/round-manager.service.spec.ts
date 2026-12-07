@@ -37,6 +37,13 @@ describe('RoundManagerService', () => {
     expect(service.isGameOver()).toBe(false);
   });
 
+  it('il test locale apre il gioco scelto anche fuori scaletta', () => {
+    expect(service.startNewRound('BIGLIE')).toBe('BIGLIE');
+    expect(service.getCurrentRound()).toBe(1);
+    expect(service.startNewRound('QUIZ')).toBe('QUIZ');
+    expect(service.getProgress().text).toBe('2/40');
+  });
+
   it('la scaletta ridotta della simulazione gioca ogni gioco una volta, Biglie comprese', () => {
     // F-02: la partita a un round per gioco saltava le Biglie, che restavano
     // fuori da ogni modalità di prova.

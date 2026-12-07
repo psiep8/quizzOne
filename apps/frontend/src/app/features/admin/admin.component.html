@@ -341,6 +341,38 @@
     }
   </div>
 
+  @if (localTest) {
+  <div class="flow-panel test-panel tab-test">
+    <div class="flow-title">🧪 TEST LOCALE — {{ testGames.length }} GIOCHI + {{ testBonuses.length }} BONUS</div>
+    <p class="flow-note">
+      Schermata di sviluppo: non compare nella build di produzione. Ogni pulsante apre un round vero
+      del gioco scelto sulla TV; i telefoni rispondono come in partita. Finito il giro la sala resta
+      ferma: nessun bonus o classifica automatica. Ogni prova avanza la partita di un round; per un
+      bonus chiudi prima il gioco in corso.
+    </p>
+    <div class="test-grid">
+      @for (game of testGames; track game.type; let i = $index) {
+        <button class="flow-btn test-btn" type="button" (click)="startTestGame(game.type)">
+          <span class="test-num">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <span>{{ game.label }}</span>
+        </button>
+      }
+    </div>
+    <h3 class="test-heading">BONUS</h3>
+    <div class="test-grid">
+      @for (bonus of testBonuses; track bonus.type; let i = $index) {
+        <button class="flow-btn test-btn" type="button" (click)="startBonus(bonus.type, true)">
+          <span class="test-num">B{{ i + 1 }}</span>
+          <span>{{ bonus.label }}</span>
+        </button>
+      }
+    </div>
+    <p class="flow-note">
+      Prima della serata vera: RESET dalla TV per riportare la scaletta al round 1.
+    </p>
+  </div>
+  }
+
   <div class="flow-panel license-panel tab-licenze">
     <div class="flow-title">📜 LICENZE — DA CONFERMARE PRIMA DELLA SERATA</div>
     <p class="flow-note">

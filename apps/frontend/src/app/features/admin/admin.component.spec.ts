@@ -199,6 +199,26 @@ describe('Admin', () => {
     expect(reliability.paired).toEqual([{ gameId: 1, code: '123456' }]);
   });
 
+  it('TEST LOCALE: 13 giochi e 5 bonus partono con test=true', () => {
+    expect(component.localTest).toBe(true);
+    expect(component.testGames).toHaveLength(13);
+    expect(component.testBonuses).toHaveLength(5);
+
+    component.startTestGame('BIGLIE');
+    expect(ws.broadcasted.at(-1)?.body).toEqual({
+      action: 'ADMIN_START_ROUND',
+      type: 'BIGLIE',
+      test: true,
+    });
+
+    component.startBonus('KARAOKE', true);
+    expect(ws.broadcasted.at(-1)?.body).toEqual({
+      action: 'ADMIN_START_BONUS',
+      type: 'KARAOKE',
+      test: true,
+    });
+  });
+
   it('N-02b: prima del primo round il pulsante unico propone ROUND 1', () => {
     component.diagnostics.set({ roundIndex: 0, roundType: null, status: 'CREATED' });
     expect(component.hasPlayedRound()).toBe(false);
@@ -217,7 +237,7 @@ describe('Admin', () => {
     expect(component.adminTab()).toBe('remoti');
     expect(component.remoteCount()).toBe(1);
     expect(component.adminTabs.map((tab) => tab.id)).toEqual([
-      'remoti', 'giudizio', 'serata', 'caccia', 'foto', 'statistiche', 'categorie', 'demo', 'licenze',
+      'remoti', 'giudizio', 'serata', 'caccia', 'foto', 'statistiche', 'categorie', 'demo', 'test', 'licenze',
     ]);
     expect(component.adminTabs.at(-1)?.label).toBe('LICENZE');
     component.selectAdminTab('giudizio');

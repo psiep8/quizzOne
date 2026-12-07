@@ -112,10 +112,15 @@ export class RoundManagerService {
     return deck[round % deck.length];
   }
 
-  startNewRound(): GameModeType {
-    if (this.isGameOver()) throw new Error('Tutti i round completati!');
+  /**
+   * Apre il round successivo. `forcedType` è usato solo dal test locale della
+   * regia: apre il gioco scelto anche se la scaletta è esaurita. In serata il
+   * parametro non arriva mai e la scaletta resta l'unica fonte.
+   */
+  startNewRound(forcedType?: GameModeType): GameModeType {
+    if (!forcedType && this.isGameOver()) throw new Error('Tutti i round completati!');
 
-    const gameType = this.extractGameType();
+    const gameType = forcedType ?? this.extractGameType();
 
     this.roundConfig.update((config) => ({
       ...config,
