@@ -300,6 +300,7 @@ export async function costruisciPacchetto({
             'Avvio: usa il Launcher, oppure avvia il jar passando il frontend',
             'con SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:///PERCORSO/core/frontend/,classpath:/static/',
             'e SPRING_MVC_STATIC_PATH_PATTERN=/** (senza, /tv risponde 404).',
+            'Apri la TV con ?regia=<CONTROL_SECRET>: senza, resta in lobby e la partita non parte.',
             'Esempio nella guida docs/SETTA-TUTTO.md §9.',
           ].join('\n'),
       '',

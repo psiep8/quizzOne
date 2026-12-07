@@ -225,9 +225,11 @@ set "CONTROL_SECRET=sostituisci-con-un-segreto-di-almeno-32-caratteri"
 core\runtime\bin\java.exe -jar core\server\quizzone-be-4.0.0.jar
 ```
 
-Poi apri:
+La TV va aperta con il segreto di regia nell'URL (il Launcher lo fa da solo):
+senza `?regia=`, la pagina resta una lobby e le chiamate di regia rispondono
+403, quindi la partita non parte. Poi apri:
 
-- TV: `http://localhost:8080/tv`
+- TV: `http://localhost:8080/tv?regia=<CONTROL_SECRET>`
 - regia: `http://localhost:8080/admin`
 - telefoni: `http://<IP-del-PC>:8080/play`
 
