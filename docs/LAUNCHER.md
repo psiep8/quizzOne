@@ -1,6 +1,6 @@
 # quizzOne — il Launcher (K-2)
 
-> **Versione di gioco 4.0.0 — 6 dicembre 2026.** Architettura del kit in
+> **Versione di gioco 4.0.0 — 7 dicembre 2026.** Architettura del kit in
 > [`KIT.md`](KIT.md), sito e gate in [`SITO.md`](SITO.md), firma in
 > [`FIRMA-RILASCIO.md`](FIRMA-RILASCIO.md), prove in
 > [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
@@ -178,6 +178,10 @@ motivi e i comandi sono nel [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
   headless, ma non c'è ancora un pacchetto firmato/notarizzato né
   electron-builder. `npm install` in `apps/launcher` resta il modo per
   preparare il guscio su un PC di sviluppo.
+- **Download dal sito**: `/api/launcher` cerca gli oggetti `launcher/…` su R2;
+  il pacchetto core non li contiene e non esiste un artefatto confezionato,
+  quindi il download risponde **404**. È il primo blocco da chiudere per la
+  serata dal sito.
 - **Firma**: il Launcher non è firmato né notarizzato. I passi sono in
   [`FIRMA-RILASCIO.md`](FIRMA-RILASCIO.md), non eseguiti.
 - **Tunnel reale**: l'astrazione e l'API del sito sono testate con risposte

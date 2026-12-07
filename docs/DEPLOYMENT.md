@@ -260,6 +260,10 @@ La guida operativa completa, con backup e media locali, è in
 
 ## 6. Hosting: Vercel, dominio, alternative
 
+> **Sito del kit:** la scelta online è Cloudflare Pages + R2, descritta in
+> [`SITO.md`](SITO.md); questa sezione riguarda il gioco su un server
+> pubblico, alternativa al PC del kit.
+
 ### Vercel va bene?
 
 **Per il frontend sì, per quizzOne intero no.** Vercel serve file statici e funzioni
@@ -278,7 +282,8 @@ complessità inutile per una serata in un pub.
 | VPS piccolo (Hetzner, Contabo) + Caddy | ~4-6 €/mese | **Sì**: raggiungibile da fuori, backup facile |
 | Cloudflare Tunnel con nome da mini PC | gratuito | **Sì** per iniziare: HTTPS e dominio senza aprire porte |
 | `trycloudflare` (tunnel rapido) | gratuito | Solo prove: l'URL cambia a ogni avvio |
-| Vercel / Netlify / Cloudflare Pages da soli | gratuito | Solo frontend: manca il backend |
+| Vercel / Netlify / Cloudflare Pages da soli | gratuito | Solo il sito del kit (Pages) o solo frontend: il gioco Spring Boot non gira |
+| Cloudflare Pages + tunnel dal PC | gratuito | **Sì per il kit**: sito e gate su Pages, gioco sul PC; vedi SITO.md |
 | Render / Railway / Fly.io free | gratuito con limiti | Sconsigliato: sleep, volumi effimeri, WebSocket a singhiozzo |
 
 ### Dominio

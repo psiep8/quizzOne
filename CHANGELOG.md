@@ -1,5 +1,22 @@
 # Changelog
 
+## 7 dicembre 2026 — quizzone.party online
+
+Il sito del kit è pubblicato su **https://quizzone.party**: Pages, Functions,
+dominio e certificato attivi; tutte le pagine rispondono 200. La release R2
+`4.0.0-6d409cf81d0e6dee` contiene **664 file**, **193.884.765 byte** e **666
+oggetti** (file + due manifest), con manifest riletto dal bucket.
+
+- **Home.** I 13 giochi di round e i 5 bonus sono descritti con manches, timer,
+punti e malus; corretto il comando `pages deploy .` che pubblicava la radice
+del progetto invece di `public/`.
+- **Documenti.** CHECKLIST, SITO, KIT, LAUNCHER, REGISTRO-PROVE,
+FIRMA-RILASCIO, DESCRIZIONE-GIOCO e README allineati al deploy reale e ai
+limiti rimasti.
+- **Restano aperti.** Launcher non confezionato/caricato (`/api/launcher`
+risponde 404), `RESEND_API_KEY`, Turnstile end-to-end, prova 4G e serata con
+telefoni veri.
+
 ## 5 dicembre 2026 — quizzOne 4.0.0
 
 Versione **4.0.0**, tag annotato `v4.0.0`. Il giro è raccontato voce per voce in

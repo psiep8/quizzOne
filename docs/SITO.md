@@ -1,6 +1,6 @@
 # quizzOne — il sito e il gate del kit (K-1)
 
-> **Versione di gioco 4.0.0 — 6 dicembre 2026.** Architettura del kit in
+> **Versione di gioco 4.0.0 — 7 dicembre 2026.** Architettura del kit in
 > [`KIT.md`](KIT.md). Comandi di produzione in [`DEPLOYMENT.md`](DEPLOYMENT.md)
 > per il gioco; la procedura operativa completa, con la prova da un telefono in
 > 4G, è in [`CHECKLIST-DEPLOY-4G.md`](CHECKLIST-DEPLOY-4G.md). Qui ci sono solo
@@ -298,16 +298,20 @@ larghezze:
 
 Limiti dichiarati: niente pagamenti, niente dashboard bar (è K-5), niente
 analytics, nessun dato oltre l'e-mail, KV non atomico sul limite dispositivi.
-Il sito non è stato pubblicato in questa sessione: mancano le credenziali
-Cloudflare e un dominio. I comandi qui sopra sono quelli da eseguire, non un
-riassunto.
+Il sito è pubblicato su **https://quizzone.party** dal 7 dicembre 2026, con
+release R2 `4.0.0-6d409cf81d0e6dee`. I comandi qui sopra restano la procedura
+per ricreare o ruotare il deploy.
 
 ## 10. Cosa non si chiude, e perché
 
-- **Deploy reale**: servono account Cloudflare, dominio e i segreti; non sono
-  stati inventati né chiesti in chat.
+- **Deploy reale**: **eseguito** il 7 dicembre 2026; dettagli in
+  [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md) §10.
 - **E-mail reale**: senza `RESEND_API_KEY` il flusso è provato con il finto
   provider; la funzione in produzione fallisce chiusa, non finge di inviare.
-- **Turnstile reale**: il sito non ha una site key; il codice verifica il token
-  quando c'è e rifiuta in produzione quando manca il segreto.
+- **Turnstile reale**: site key e secret sono impostati; manca la prova
+  end-to-end con un'e-mail reale.
+- **Launcher**: `/api/launcher` cerca gli oggetti `launcher/…` in R2, ma il
+  pacchetto `core` non contiene il guscio e non esiste ancora un artefatto
+  Electron confezionato. Il download dal sito risponde **404** finché non
+  viene costruito e caricato.
 - **Firma dei binari**: documentata, non eseguita (K-4/K-5).

@@ -257,7 +257,7 @@ cambia e i telefoni sono quelli degli amici.
 ## 9. Dove trovare il resto
 
 - Panoramica, giochi, architettura e stato del progetto: [`README.md`](../README.md).
-- Tunnel, dominio, Vercel, PWA e backup: [`DEPLOYMENT.md`](DEPLOYMENT.md).
+- Sito Cloudflare Pages e gate del kit: [`SITO.md`](SITO.md), [`KIT.md`](KIT.md). Tunnel, dominio, PWA e backup: [`DEPLOYMENT.md`](DEPLOYMENT.md).
 - Container unico e varianti di deploy: [`deploy/README.md`](../deploy/README.md).
 
 ## 10. Come si lanciano i test E2E

@@ -1,8 +1,9 @@
 # quizzOne — checklist deploy reale e prova 4G
 
-> **Versione di gioco 4.0.0 — 6 dicembre 2026.**
-> Questa checklist non è stata eseguita: mancano account Cloudflare, dominio,
-> segreti e telefono. I comandi sono quelli del repository, non un riassunto.
+> **Versione di gioco 4.0.0 — 7 dicembre 2026.**
+> La parte Pages/R2 è stata eseguita il 7 dicembre 2026 (sito su
+> `quizzone.party`, release R2 caricata); la prova 4G con il gioco e il telefono
+> resta da fare. I comandi sono quelli del repository, non un riassunto.
 > La descrizione del gioco è in [`DESCRIZIONE-GIOCO.md`](../DESCRIZIONE-GIOCO.md).
 
 ---
@@ -450,8 +451,8 @@ Con 10 telefoni in Wi-Fi e 10 in dati mobili:
 4. Prova almeno un telefono con VPN attiva e uno con DNS privato, per vedere
    l'errore e poterlo spiegare, senza considerarli guasti del gioco.
 
-La prova completa non è stata eseguita. Non scrivere “ok”: compila la tabella
-del §9.4 con data, versione e numeri.
+La prova completa del gioco (40 round, telefoni veri) non è stata eseguita. Non
+scrivere “ok”: compila la tabella del §9.4 con data, versione e numeri.
 
 ### 9.4 Tabella da compilare
 
@@ -517,18 +518,17 @@ del §9.4 con data, versione e numeri.
 
 ## 12. Cosa manca per chiudere davvero
 
-Questa checklist è pronta, ma il deploy e la prova 4G **non sono stati
-eseguiti**. Per chiuderli servono:
+Il **deploy Pages/R2 è stato eseguito** il 7 dicembre 2026. Restano aperti:
 
-- [ ] account Cloudflare e dominio con DNS sulla zona;
-- [ ] namespace KV e bucket R2 reali;
+- [x] account Cloudflare e dominio con DNS sulla zona;
+- [x] namespace KV e bucket R2 reali;
 - [ ] `RESEND_API_KEY` e dominio mittente verificato;
-- [ ] site key e secret Turnstile;
-- [ ] `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_ZONE_ID`;
+- [x] site key e secret Turnstile (flusso end-to-end ancora da provare);
+- [x] `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_ZONE_ID`;
+- [ ] Launcher confezionato e caricato in `launcher/…` su R2;
 - [ ] telefono fisico con dati mobili;
 - [ ] una serata o una finestra di prova con il PC del kit.
 
-Quando questi pezzi ci sono, esegui i §2–§9 nell'ordine e aggiorna
-[`REGISTRO-PROVE.md`](REGISTRO-PROVE.md) con data, versione, release, host,
-operatore e risultati. Un “ok” generico non è una prova: la tabella del §9.4
-è il verbale.
+La prova 4G e la serata completa restano da fare: la tabella del §9.4 è il
+verbale. Il dettaglio di ciò che è già online è in
+[`REGISTRO-PROVE.md`](REGISTRO-PROVE.md) §10.

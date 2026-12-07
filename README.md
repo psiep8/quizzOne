@@ -270,7 +270,7 @@ cp .env.example .env
 npm run dev
 ```
 
-La guida passo-passo per computer, TV, telefoni, Docker, LAN e problemi frequenti è in **[`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md)**. Per tunnel, dominio, Vercel, PWA e backup la guida è **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**; per il container unico c'è **[`deploy/README.md`](deploy/README.md)**. Questo README non li duplica.
+La guida passo-passo per computer, TV, telefoni, Docker, LAN e problemi frequenti è in **[`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md)**. Per il sito Cloudflare Pages e il gate del kit la guida è **[`docs/SITO.md`](docs/SITO.md)** e **[`docs/KIT.md`](docs/KIT.md)**; per tunnel, dominio, VPS, PWA e backup **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**; per il container unico **[`deploy/README.md`](deploy/README.md)**. Questo README non li duplica.
 
 Per chi conduce la serata la guida operativa è **[`docs/PRESENTATORE.md`](docs/PRESENTATORE.md)** (schermi, pulsanti, decisioni, imprevisti); il copione con le frasi da dire resta **[`PRESENTAZIONE-QUIZZONE.md`](PRESENTAZIONE-QUIZZONE.md)**. I pulsanti del pannello sono in **[`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md)**, il telefono delle squadre in **[`docs/MANUALE-TELEFONO.md`](docs/MANUALE-TELEFONO.md)**.
 
@@ -334,6 +334,12 @@ Prima di una serata si ascolta la sala a volume vero: la checklist è in `docs/S
 
 ## 11. Serata di prova
 
+> **Stato 7 dicembre 2026.** Il sito e la release R2 sono online su
+> `https://quizzone.party`; il download del Launcher dal sito non è ancora
+> attivo perché il binario non è stato confezionato né caricato. Fino ad allora
+> la serata si prepara con il percorso locale qui sotto. Dettagli in
+> [`docs/REGISTRO-PROVE.md`](docs/REGISTRO-PROVE.md) §10.
+
 Prima di una serata con telefoni veri:
 
 1. `cp .env.test-night.example .env` e compila `CONTROL_SECRET` (≥ 32 caratteri) e `ALLOWED_ORIGINS` con IP LAN del PC.
@@ -351,6 +357,7 @@ Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con 
 
 **Pronto**
 
+- Sito pubblico su `https://quizzone.party` e release R2 `4.0.0-6d409cf81d0e6dee`, con la home che descrive i 13 giochi e i 5 bonus.
 - Scaletta di 40 round in 5 atti, 13 modalità e 5 bonus sparsi nei round degli atti.
 - Ingresso con QR, squadre con token, ripresa dopo refresh o cambio dispositivo; la TV e la regia riprendono la maggior parte dei giochi e dei bonus dopo un refresh (matrice in `docs/fix/REGISTRO-V10.md`).
 - Manuale dei giochi sul telefono, apribile solo fuori dai round.
@@ -363,6 +370,7 @@ Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con 
 
 **Limitato o aperto**
 
+- **Download dal sito:** sito e R2 online; manca il Launcher in `launcher/…`, quindi `/api/launcher` risponde 404. Senza quel binario la serata non parte dal sito.
 - **Sottofondi:** 20 loop su 20 consegnati; resta la prova d'ascolto in sala a volume vero.
 - **Font:** i caratteri (Anton, Space Mono, Bricolage Grotesque) sono serviti dal repository in `apps/frontend/public/assets/fonts`, quindi la serata regge anche senza internet.
 - **Tempi dichiarati dal client:** alcune modalità usano tempi o stato del telefono; i punteggi non sono tutti verificabili lato server.
@@ -404,6 +412,7 @@ Per segnalazioni o proposte: apri una issue nel repository.
 | [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md) | Processi, stato per ruolo, WebSocket, database, test, limiti |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`deploy/README.md`](deploy/README.md) | Tunnel, dominio, container unico, backup |
 | [`docs/CHECKLIST-DEPLOY-4G.md`](docs/CHECKLIST-DEPLOY-4G.md) | Deploy Cloudflare del sito e del kit, prova reale da un telefono in 4G |
+| [`docs/SITO.md`](docs/SITO.md), [`docs/KIT.md`](docs/KIT.md), [`docs/LAUNCHER.md`](docs/LAUNCHER.md) | Sito, gate del kit, pacchetto e Launcher |
 | [`docs/GUIDA-SERATA-LOCALE.md`](docs/GUIDA-SERATA-LOCALE.md), [`docs/checklist-serata.pdf`](docs/checklist-serata.pdf) | Aprire TV e regia, rete, telefoni, checklist stampabile |
 | [`docs/PRESENTATORE.md`](docs/PRESENTATORE.md), [`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md) | Condurre la serata dalla regia |
 | [`docs/MANUALE-TELEFONO.md`](docs/MANUALE-TELEFONO.md), [`docs/manuale-serata.pdf`](docs/manuale-serata.pdf) | Guida per le squadre |

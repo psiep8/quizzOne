@@ -589,9 +589,13 @@ repository non allineati, da correggere **prima** di una serata pubblica:
 Altri limiti già dichiarati nel progetto:
 
 - il flusso con molti telefoni reali non è ancora stato provato dal vivo;
-- la prova da un telefono in 4G non è stata eseguita: mancano dominio,
-  credenziali Cloudflare e telefono;
-- il deploy Cloudflare Pages non è stato eseguito;
+- la prova da un telefono in 4G non è stata eseguita: mancano un telefono
+  fisico e il tunnel reale del kit;
+- il sito è pubblicato su https://quizzone.party e la release R2 è caricata;
+  restano da provare il download del Launcher dal sito e il flusso e-mail
+  completo (Resend non è configurato);
+- il Launcher non è ancora confezionato né caricato in `launcher/…`: il
+  download dal sito risponde 404;
 - la resa visiva e sonora dei bonus va verificata su TV e telefoni reali;
 - la ripresa completa dei bonus non è ancora salvata sul server;
 - alcuni tempi e stati vivono ancora nella TV; i punteggi critici sono validati

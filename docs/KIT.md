@@ -1,6 +1,6 @@
 # quizzOne — il kit unico (K-0)
 
-> **Versione di gioco 4.0.0 — 6 dicembre 2026.** Questo documento chiude K-0:
+> **Versione di gioco 4.0.0 — 7 dicembre 2026.** Questo documento chiude K-0:
 > manifest, pacchetto core e regole del kit. Il sito è in
 > [`SITO.md`](SITO.md), il Launcher in [`LAUNCHER.md`](LAUNCHER.md), la firma in
 > [`FIRMA-RILASCIO.md`](FIRMA-RILASCIO.md), le prove in
@@ -20,7 +20,7 @@ kit non si scarica niente.
 | K-3 | **3 dispositivi per codice** (★, la tua risposta era vuota) | il quarto dispositivo riceve un errore che spiega come revocare il primo |
 | K-4 | **Tutto disponibile**, ma **nessun file protetto nel repo o sul sito pubblico** | musica, volti e karaoke si **generano sul PC dell'utente** da API ufficiali (anteprime ≤ 30 s, immagini TMDB con crediti) o da file dell'utente; la mappa si genera da OSM. Vedi §5 |
 | K-5 | Firma solo per vendere (★) | per i primi bar: guida «Esegui comunque»; prima della vendita: certificato Windows + notarizzazione macOS |
-| K-6 | `quizzone.<tld>`, `play.<dominio>` per i kit (★) | il dominio non è scritto nel codice: si configura nel sito |
+| K-6 | `quizzone.<tld>`, `<codice>.<dominio>` per i kit (★) | il dominio non è scritto nel codice: si configura nel sito |
 | K-7 | **Electron** per il guscio del Launcher | motivazione in §9 |
 
 **Il significato di «bloccante» (K-1 della spec).** Il sito non è una vetrina
@@ -42,7 +42,7 @@ Riserva: stessa LAN ──▶ http://<IP-locale>:<porta>/play  (se internet cade
 
 Tre modi, scelti dal Launcher in quest'ordine:
 
-1. **Online (consigliato)**: tunnel nominato, `https://<codice>.play.<dominio>/play`.
+1. **Online (consigliato)**: tunnel nominato, `https://<codice>.<KIT_ZONE>/play`.
 2. **LAN**: se il tunnel non parte o internet manca, QR con l'IP locale.
 3. **Cloud puro**: solo per te nei pub, con il VPS di `docs/PRODUZIONE.md`; non
    è il kit e non richiede un PC sul posto.
@@ -55,7 +55,8 @@ niente IP da digitare, e la latenza è quella di un relay in UE (~30–50 ms).
 
 | Pacchetto | Contenuto | Come arriva |
 |---|---|---|
-| `core` | server Spring Boot, frontend compilato, runtime Java `jlink`, `cloudflared`, Launcher | **scaricato dal sito** (zip del core) |
+| `core` | server Spring Boot, frontend compilato, runtime Java `jlink`, `cloudflared` | **scaricato dal sito** (zip del core) |
+| `launcher` | binario Electron per Windows/macOS/Linux | **da confezionare e caricare in `launcher/…`**; oggi non è in R2 |
 | `banche` | domande, timeline, azzardo, bomba, ruota, caccia ai personaggi | nel jar (risorse) |
 | `musica` | brani, copertine, pubblicità, colonne sonore | **generato sul PC** da API ufficiali o file dell'utente |
 | `volti` | foto dei personaggi | **generato sul PC** da API TMDB con crediti |
@@ -225,6 +226,10 @@ renderer sandboxed, CSP senza `unsafe-eval`, IPC con una lista chiusa di canali,
 niente caricamento di URL remote nel renderer del Launcher (la TV si apre in una
 finestra Chromium separata sul server locale).
 
+**Stato della pubblicazione.** Il guscio non è ancora confezionato: il
+pacchetto `core` non lo contiene e `/api/launcher` risponde **404**. Servono
+`electron-builder`, upload in `launcher/…` e i metadati `launcher` in KV.
+
 Responsabilità, nell'ordine in cui le vede l'utente:
 
 1. **Codice del kit** (6 caratteri) → manifest firmato dal sito.
@@ -264,13 +269,13 @@ Opzione A, con l'astrazione per passare a B senza toccare il Launcher:
 
 ```text
 Launcher ──POST /api/tunnel (codice + device)──▶ sito ──API Cloudflare──▶ tunnel nominato
-   │                                                                  <codice>.play.<dominio>
+   │                                                                  <codice>.<KIT_ZONE>
    └──cloudflared run --token <token usa e getta>──▶ relay ◀── HTTPS/WSS ── telefoni
 ```
 
 - un tunnel **per kit**, creato alla prima attivazione e riusato; il token del
   tunnel non viene mai scritto nei log né restituito al browser;
-- un record DNS **CNAME proxied** per `<codice>.play.<dominio>` verso
+- un record DNS **CNAME proxied** per `<codice>.<KIT_ZONE>` verso
   `<tunnel-id>.cfargotunnel.com`, creato o aggiornato da `creaTunnel`; la zona
   si passa con `CF_ZONE_ID` o si ricava dal suffisso;
 - `ALLOWED_ORIGINS` del server contiene **solo** loopback, il tunnel del kit e

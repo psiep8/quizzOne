@@ -1,9 +1,14 @@
 # Guida alla serata in locale
 
-> **Versione di gioco 4.0.0 · 6 dicembre 2026.** Sostituisce
+> **Versione di gioco 4.0.0 · 7 dicembre 2026.** Sostituisce
 > `docs/AVVIO-SERATA-ADMIN.md` e i §5–§7 di `docs/SETUP-LOCALE.md` (che restano
 > per sviluppo e test). Una serata = **1 PC**, **1 TV**, **1 rete**, **N
 > telefoni**, **1 telefono di regia**.
+>
+> **Stato 7 dicembre 2026.** Il sito è online, ma il Launcher non è ancora
+> pubblicato (manca il binario in `launcher/…`): per la prima serata usa il
+> percorso locale descritto qui. Il download dal sito si prova quando il
+> Launcher sarà caricato; stato in `REGISTRO-PROVE.md` §10.
 
 La checklist stampabile è **[`checklist-serata.pdf`](checklist-serata.pdf)**
 (anche in [`checklist-serata.html`](checklist-serata.html)). I pulsanti sono in

@@ -1,6 +1,6 @@
 # quizzOne — firma e rilascio (K-4 / K-5)
 
-> **Versione di gioco 4.0.0 — 6 dicembre 2026.** Solo documentazione: in questa
+> **Versione di gioco 4.0.0 — 7 dicembre 2026.** Solo documentazione: in questa
 > sessione **non è stato firmato, notarizzato o pubblicato** alcun binario. I
 > comandi sono quelli da eseguire, non un riassunto di ciò che è già stato
 > fatto.
@@ -177,9 +177,10 @@ Prima di pubblicare:
 - Nessun certificato Windows, account Apple o chiave GPG è stato usato.
 - Nessun binario è stato firmato o notarizzato.
 - Nessun canale di aggiornamento è stato acceso.
-- La build reale del kit con JDK 25 non è stata eseguita in questa sessione:
-  il JDK portatile è in `.tools`, ma `java`/`jlink` non sono nel PATH della
-  shell di lavoro. I test usano `jlink` iniettato.
+- La build reale del kit con JDK 25 **è stata eseguita** il 6–7 dicembre 2026:
+  pacchetto core da **193.884.765 byte** e **664 file**, release R2
+  `4.0.0-6d409cf81d0e6dee`. Restano da confezionare e firmare i binari del
+  Launcher.
 
 Questi sono blocchi esterni (credenziali, account, display/CI), non scelte di
 progetto. I comandi sopra sono la procedura da seguire quando ci sono.

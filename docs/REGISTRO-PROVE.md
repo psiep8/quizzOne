@@ -1,6 +1,6 @@
 # quizzOne — registro delle prove
 
-> **Versione di gioco 4.0.0 — 6 dicembre 2026.** Questo registro dice cosa è
+> **Versione di gioco 4.0.0 — 7 dicembre 2026.** Questo registro dice cosa è
 > stato **realmente eseguito**, con quale comando e con quale esito. Non elenca
 > ciò che “dovrebbe funzionare”. La procedura da seguire per il deploy e la
 > prova 4G è in [`CHECKLIST-DEPLOY-4G.md`](CHECKLIST-DEPLOY-4G.md).
@@ -9,21 +9,21 @@
 
 - Windows 11, workspace su `\\wsl.localhost\Ubuntu\home\peppa\code\quizzOne`,
   shell Git Bash.
-- Node.js **24.18.0** (il `package.json` dichiara `>=26.14.0`; i test girano
-  comunque, ma questa è una differenza dichiarata).
+- Node.js **26.14.0** (allineato a `package.json` e `.nvmrc`); i test del 7
+  dicembre sono girati con questa versione in WSL.
 - `npm run` passa da `cmd.exe` e sul percorso UNC non è affidabile: i comandi
   sotto usano `node` direttamente.
 - Electron 38.8.6 (Windows ARM64) installato in `apps/launcher`; il guscio è
-  stato provato **headless**. Nessun display interattivo, nessun telefono,
-  nessun account Cloudflare, nessuna chiave Resend/Turnstile in questa
-  sessione.
+  stato provato **headless**. Nessun display interattivo, nessun telefono
+  fisico, nessuna prova 4G. Account Cloudflare e Turnstile configurati il 7
+  dicembre; Resend non configurato.
 
 ## 2. Esiti
 
 | Gruppo | Prova | Comando | Esito |
 |---|---|---|---|
 | K-0 | manifest, zip deterministico, pacchetto con jlink iniettato | `node --test scripts/kit/*.test.mjs` | **20 pass, 1 skip, 0 fail** |
-| K-0 | build reale con JDK 25 e verifica del kit | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 205.266.601 byte, 773 file** |
+| K-0 | build reale con JDK 25 (storico, con source map) | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 205.266.601 byte, 773 file** |
 | K-0 | ricostruzione senza source map | `JAVA_HOME=.tools/jdk-25.0.5.1+2 node scripts/kit/pacchetto.mjs`; `crea-manifest --check`; `unzip -t` | **ok: 193.884.765 byte, 664 file** |
 | K-1 | funzioni sito, stile, link, Privacy/Contatti | `node --test apps/sito/test/*.test.mjs` | **29 pass, 0 fail** |
 | K-1 | pagine a 390×844 e 1280×800 | `node node_modules/playwright/cli.js test --config apps/sito/playwright.config.ts` | **6 pass, 0 fail** |
@@ -48,7 +48,7 @@ Coprono:
 - staging, runtime `jlink` iniettato, `cloudflared`, manifest e zip;
 - `--check` che rileva un file aggiunto/rimosso/cambiato.
 
-**Eseguita** il 6 dicembre 2026 con il JDK 25.0.5.1+2 in `.tools`: backend
+**Prima build (storico), 6 dicembre 2026** con il JDK 25.0.5.1+2 in `.tools`: backend
 Maven ricostruito (`BUILD SUCCESS`), frontend già presente in
 `apps/frontend/dist`, `jlink` estratto dal JDK. Il pacchetto reale
 `dist/kit/quizzone-kit-core-4.0.0.zip` dichiara **205.266.601 byte**, 773 file
@@ -74,7 +74,7 @@ Coprono:
 - revoca, tunnel nominato idempotente, 503 senza configurazione Cloudflare;
 - creazione DNS del tunnel: CNAME proxied, riuso idempotente, aggiornamento di
   un target sbagliato e fallback della zona dal suffisso;
-- pubblicazione R2: tutti i 773 file in una release immutabile, manifest
+- pubblicazione R2: tutti i 664 file in una release immutabile, manifest
   caricato per ultimo, vecchia release ancora scaricabile dopo lo switch e
   rifiuto di file mancanti, corrotti o extra;
 - stile carta/inchiostro, nessun radius/blur/glow, nessuno stile o gestore
@@ -155,8 +155,9 @@ Testati con risposte simulate:
 **Prova sul campo non eseguita**: 20 telefoni (metà dati mobili), 40 round,
 riavvio forzato del PC. Servono relay reale, telefoni e una serata. La verifica
 DNS del tunnel è coperta con l'API simulata; **la prova reale da un telefono
-in 4G non è stata eseguita** perché mancano dominio, account Cloudflare,
-tunnel e telefono. Procedura per farla:
+in 4G non è stata eseguita** perché mancano un tunnel reale e un telefono
+fisico; dominio e account Cloudflare esistono dal 7 dicembre. Procedura per
+farla:
 
 1. kit su un PC con `cloudflared`, tunnel nominato attivo, `ALLOWED_ORIGINS`
    con il solo host del kit;
@@ -182,6 +183,7 @@ firmato o notarizzato.
 | Cosa | Perché | Cosa serve |
 |---|---|---|
 | prova 4G | nessun tunnel/telefono reale | kit su PC, tunnel, telefono in 4G |
+| Launcher dal sito | pacchetto `core` senza guscio; `/api/launcher` 404 | build electron-builder, upload `launcher/…`, prova su PC pulito |
 | e-mail reale | nessuna chiave Resend | dominio verificato, `RESEND_API_KEY` |
 | Turnstile end-to-end | widget creato, nessun flusso completo | e-mail reale e prova dal browser |
 | finestra Electron visibile/fullscreen | test headless senza display interattivo | PC con display, `npm start`, secondo schermo |
@@ -258,5 +260,12 @@ del bucket.
 bonus** con le regole reali (manches, timer, punti, malus e limiti), prese da
 `DESCRIZIONE-GIOCO.md` e dal codice.
 
+**Launcher non ancora pubblicato.** Il pacchetto `core` caricato su R2 non
+contiene il guscio Electron e non esiste un artefatto confezionato:
+`/api/launcher` cerca `launcher/…` e risponde **404**. Per la serata dal sito
+manca questo passaggio: build `electron-builder`, upload in `launcher/…`,
+metadati in KV (`launcher`) e prova di download su un PC pulito.
+
 **Non eseguita**: la prova da un telefono in 4G con tunnel reale. Servono il PC
-del kit, `cloudflared` e un telefono con Wi-Fi spento.
+del kit, `cloudflared` e un telefono con Wi-Fi spento. La serata completa dal
+sito resta bloccata finché il Launcher non è pubblicato.
