@@ -174,14 +174,15 @@ motivi e i comandi sono nel [`REGISTRO-PROVE.md`](REGISTRO-PROVE.md).
 
 ## 6. Limiti dichiarati
 
-- **Guscio non confezionato**: Electron 38.8.6 è installato per il test
-  headless, ma non c'è ancora un pacchetto firmato/notarizzato né
-  electron-builder. `npm install` in `apps/launcher` resta il modo per
-  preparare il guscio su un PC di sviluppo.
-- **Download dal sito**: `/api/launcher` cerca gli oggetti `launcher/…` su R2;
-  il pacchetto core non li contiene e non esiste un artefatto confezionato,
-  quindi il download risponde **404**. È il primo blocco da chiudere per la
-  serata dal sito.
+- **Guscio confezionato, non firmato**: `npm run dist:win` in `apps/launcher`
+  produce `dist/quizzone-launcher-4.0.0-win-x64.zip` (132.274.091 byte,
+  sha256 `3b172e1a…`), pubblicato in R2 `launcher/…` con metadata KV. Non è
+  firmato né notarizzato: Windows mostrerà l'avviso SmartScreen.
+- **Download dal sito**: `/api/launcher` risponde 200 e restituisce il link
+  firmato; download completo e `Range` sono stati verificati. Resta da
+  provare l'avvio del pacchetto su un PC pulito e da aggiungere
+  `core/tools/cloudflared.exe` al core, altrimenti il Launcher segnala il kit
+  incompleto.
 - **Firma**: il Launcher non è firmato né notarizzato. I passi sono in
   [`FIRMA-RILASCIO.md`](FIRMA-RILASCIO.md), non eseguiti.
 - **Tunnel reale**: l'astrazione e l'API del sito sono testate con risposte

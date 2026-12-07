@@ -310,8 +310,7 @@ per ricreare o ruotare il deploy.
   provider; la funzione in produzione fallisce chiusa, non finge di inviare.
 - **Turnstile reale**: site key e secret sono impostati; manca la prova
   end-to-end con un'e-mail reale.
-- **Launcher**: `/api/launcher` cerca gli oggetti `launcher/…` in R2, ma il
-  pacchetto `core` non contiene il guscio e non esiste ancora un artefatto
-  Electron confezionato. Il download dal sito risponde **404** finché non
-  viene costruito e caricato.
+- **Launcher**: pubblicato in R2 `launcher/…` con metadata KV; `/api/launcher`
+  e il download firmato rispondono **200**. Resta da provare l'avvio su un PC
+  pulito e da aggiungere `cloudflared` al core.
 - **Firma dei binari**: documentata, non eseguita (K-4/K-5).

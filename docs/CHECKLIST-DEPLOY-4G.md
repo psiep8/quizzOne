@@ -525,7 +525,9 @@ Il **deploy Pages/R2 è stato eseguito** il 7 dicembre 2026. Restano aperti:
 - [ ] `RESEND_API_KEY` e dominio mittente verificato;
 - [x] site key e secret Turnstile (flusso end-to-end ancora da provare);
 - [x] `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_ZONE_ID`;
-- [ ] Launcher confezionato e caricato in `launcher/…` su R2;
+- [x] Launcher confezionato e caricato in `launcher/…` su R2;
+- [ ] `cloudflared` dentro il pacchetto core (oggi il Launcher lo segnala
+      mancante);
 - [ ] telefono fisico con dati mobili;
 - [ ] una serata o una finestra di prova con il PC del kit.
 

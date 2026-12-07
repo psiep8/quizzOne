@@ -31,6 +31,7 @@
 | K-1 | deploy Pages, dominio e release R2 | `wrangler pages deploy` (senza `.`); CNAME apex → `quizzone-sito.pages.dev`; `pubblica-r2.mjs` | **pagine 200, certificato attivo, 666 oggetti R2** |
 | K-2 | core Launcher e pannello | `node --test apps/launcher/test/*.test.mjs` | **52 pass, 0 fail** |
 | K-2 | guscio Electron headless | `node --test apps/launcher/test-guscio/*.test.mjs` | **1 pass, 0 fail** |
+| K-2 | Launcher Windows x64 con electron-builder | `npm run dist:win`; upload R2 `launcher/…`; KV `launcher`; `/api/launcher` + download | **ok: 132.274.091 byte, sha256 3b172e1a…, HTTP 200, Range 206** |
 | K-3 | tunnel nominato e origini ristrette | inclusi nei test Launcher (`relay`, `origini`, `api`) | **pass** |
 | K-3 | DNS del tunnel per kit | `creaTunnel` con API simulata (CNAME, riuso, PATCH, fallback zona) | **3 pass; prova reale 4G non eseguita** |
 | K-4/K-5 | firma/notarizzazione | solo documentazione | **non eseguita** |
@@ -183,7 +184,7 @@ firmato o notarizzato.
 | Cosa | Perché | Cosa serve |
 |---|---|---|
 | prova 4G | nessun tunnel/telefono reale | kit su PC, tunnel, telefono in 4G |
-| Launcher dal sito | pacchetto `core` senza guscio; `/api/launcher` 404 | build electron-builder, upload `launcher/…`, prova su PC pulito |
+| avvio dal sito | il core non include `cloudflared` | aggiungere `core/tools/cloudflared.exe` al pacchetto core |
 | e-mail reale | nessuna chiave Resend | dominio verificato, `RESEND_API_KEY` |
 | Turnstile end-to-end | widget creato, nessun flusso completo | e-mail reale e prova dal browser |
 | finestra Electron visibile/fullscreen | test headless senza display interattivo | PC con display, `npm start`, secondo schermo |
@@ -260,12 +261,15 @@ del bucket.
 bonus** con le regole reali (manches, timer, punti, malus e limiti), prese da
 `DESCRIZIONE-GIOCO.md` e dal codice.
 
-**Launcher non ancora pubblicato.** Il pacchetto `core` caricato su R2 non
-contiene il guscio Electron e non esiste un artefatto confezionato:
-`/api/launcher` cerca `launcher/…` e risponde **404**. Per la serata dal sito
-manca questo passaggio: build `electron-builder`, upload in `launcher/…`,
-metadati in KV (`launcher`) e prova di download su un PC pulito.
+**Launcher pubblicato.** Con `electron-builder` è stato prodotto
+`dist/quizzone-launcher-4.0.0-win-x64.zip` (132.274.091 byte, sha256
+`3b172e1a…`), caricato in R2
+`launcher/quizzone-launcher-4.0.0-win-x64.zip` e registrato in KV `launcher`.
+`/api/launcher` con un kit di test ha risposto **200**; il download firmato ha
+restituito 132.274.091 byte con hash identico e `Range` **206**. Il kit di test
+è stato cancellato.
 
 **Non eseguita**: la prova da un telefono in 4G con tunnel reale. Servono il PC
 del kit, `cloudflared` e un telefono con Wi-Fi spento. La serata completa dal
-sito resta bloccata finché il Launcher non è pubblicato.
+sito resta bloccata dal `cloudflared` mancante nel core e dalla prova su un PC
+pulito.

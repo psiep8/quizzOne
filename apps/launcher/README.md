@@ -26,6 +26,18 @@ I test del core non richiedono Electron:
 node --test apps/launcher/test/*.test.mjs
 ```
 
+## Confezionare per Windows
+
+```bash
+npm install
+npm run dist:win
+# -> dist/quizzone-launcher-4.0.0-win-x64.zip
+```
+
+Il pacchetto è Windows x64, non firmato: Windows mostrerà l'avviso
+SmartScreen. Il download dal sito usa `launcher/…` su R2 e il metadata
+`launcher` in KV.
+
 ## Cosa fa
 
 - scambia il codice kit con un token dispositivo via `/api/dispositivo`;

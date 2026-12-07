@@ -9,13 +9,43 @@
     "start": "electron .",
     "cli": "node cli.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:guscio": "node --test test-guscio/*.test.mjs"
+    "test:guscio": "node --test test-guscio/*.test.mjs",
+    "dist:win": "electron-builder --win zip --x64"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "electron": "^38.0.0",
+    "electron-builder": "^26.18.0",
     "playwright": "^1.65.2"
+  },
+  "build": {
+    "appId": "party.quizzone.launcher",
+    "productName": "quizzOne Launcher",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.mjs",
+      "preload.cjs",
+      "renderer/**/*",
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "quizzone-launcher-${version}-win-${arch}.${ext}",
+      "signAndEditExecutable": false
+    }
   }
 }

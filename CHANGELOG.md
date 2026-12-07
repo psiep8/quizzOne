@@ -13,9 +13,11 @@ del progetto invece di `public/`.
 - **Documenti.** CHECKLIST, SITO, KIT, LAUNCHER, REGISTRO-PROVE,
 FIRMA-RILASCIO, DESCRIZIONE-GIOCO e README allineati al deploy reale e ai
 limiti rimasti.
-- **Restano aperti.** Launcher non confezionato/caricato (`/api/launcher`
-risponde 404), `RESEND_API_KEY`, Turnstile end-to-end, prova 4G e serata con
-telefoni veri.
+- **Launcher.** Confezionato con `electron-builder` per Windows x64 e
+pubblicato in R2 `launcher/…`, con metadata KV; `/api/launcher` e il download
+firmato sono verificati (132.274.091 byte).
+- **Restano aperti.** `cloudflared` nel core, `RESEND_API_KEY`, Turnstile
+end-to-end, firma, prova 4G e serata con telefoni veri.
 
 ## 5 dicembre 2026 — quizzOne 4.0.0
 

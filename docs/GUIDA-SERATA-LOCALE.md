@@ -5,10 +5,11 @@
 > per sviluppo e test). Una serata = **1 PC**, **1 TV**, **1 rete**, **N
 > telefoni**, **1 telefono di regia**.
 >
-> **Stato 7 dicembre 2026.** Il sito è online, ma il Launcher non è ancora
-> pubblicato (manca il binario in `launcher/…`): per la prima serata usa il
-> percorso locale descritto qui. Il download dal sito si prova quando il
-> Launcher sarà caricato; stato in `REGISTRO-PROVE.md` §10.
+> **Stato 7 dicembre 2026.** Il Launcher Windows x64 è pubblicato e
+> scaricabile dal sito; il core attuale non include `cloudflared`, quindi il
+> gioco non parte ancora dal kit finché non viene aggiunto. Per la prima
+> serata usa il percorso locale descritto qui; stato in `REGISTRO-PROVE.md`
+> §10.
 
 La checklist stampabile è **[`checklist-serata.pdf`](checklist-serata.pdf)**
 (anche in [`checklist-serata.html`](checklist-serata.html)). I pulsanti sono in

@@ -55,8 +55,8 @@ niente IP da digitare, e la latenza è quella di un relay in UE (~30–50 ms).
 
 | Pacchetto | Contenuto | Come arriva |
 |---|---|---|
-| `core` | server Spring Boot, frontend compilato, runtime Java `jlink`, `cloudflared` | **scaricato dal sito** (zip del core) |
-| `launcher` | binario Electron per Windows/macOS/Linux | **da confezionare e caricare in `launcher/…`**; oggi non è in R2 |
+| `core` | server Spring Boot, frontend compilato, runtime Java `jlink`; `cloudflared` opzionale | **scaricato dal sito** (zip del core) |
+| `launcher` | binario Electron per Windows | **confezionato e caricato in `launcher/…`** (win-x64, 132.274.091 byte); gli altri sistemi non sono ancora pubblicati |
 | `banche` | domande, timeline, azzardo, bomba, ruota, caccia ai personaggi | nel jar (risorse) |
 | `musica` | brani, copertine, pubblicità, colonne sonore | **generato sul PC** da API ufficiali o file dell'utente |
 | `volti` | foto dei personaggi | **generato sul PC** da API TMDB con crediti |
@@ -226,9 +226,10 @@ renderer sandboxed, CSP senza `unsafe-eval`, IPC con una lista chiusa di canali,
 niente caricamento di URL remote nel renderer del Launcher (la TV si apre in una
 finestra Chromium separata sul server locale).
 
-**Stato della pubblicazione.** Il guscio non è ancora confezionato: il
-pacchetto `core` non lo contiene e `/api/launcher` risponde **404**. Servono
-`electron-builder`, upload in `launcher/…` e i metadati `launcher` in KV.
+**Stato della pubblicazione.** Il guscio Windows x64 è confezionato con
+`electron-builder` e pubblicato in `launcher/…`; `/api/launcher` risponde
+**200**. Il core non contiene `core/tools/cloudflared.exe`: il Launcher lo
+segnala e non avvia il gioco finché non viene aggiunto.
 
 Responsabilità, nell'ordine in cui le vede l'utente:
 
