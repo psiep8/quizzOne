@@ -32,8 +32,9 @@ async function cacciaPhone(page: any): Promise<{ text: string; stato: any }> {
 }
 
 /**
- * CACCIA: la scena non parte dal pulsante TEST (ADMIN_START_BONUS apre e
- * richiude subito). Il banco E2E del server costruisce la mano e la lobby:
+ * CACCIA: la lobby e la mano si costruiscono prima della scena, così il banco
+ * può scegliere personaggi e tesori senza dipendere dai tempi del pulsante TEST
+ * (che ora è coperto da `caccia-sonda.spec.ts`).
  * POST /e2e/games/{id}/bonus/CACCIA/hand, poi /e2e/games/{id}/caccia/begin.
  */
 test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => {

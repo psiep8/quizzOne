@@ -375,6 +375,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   private segnalaFine(fase: string): void {
     if (!this.embedded || this.chiusuraEmessa || fase !== 'FINE') return;
+    // Prima che la regia apra la caccia, lo stato del server è un segnaposto
+    // «FINE» senza squadre: non è una partita conclusa. Chiuderlo qui spegneva
+    // la scena appena montata e il bonus CACCIA non partiva mai dal TEST LOCALE.
+    if (this.giocatori().length === 0 && this.trovati().length === 0) return;
     this.chiusuraEmessa = true;
     this.points.emit(this.classifica().map((row) => ({
       playerName: row.name,

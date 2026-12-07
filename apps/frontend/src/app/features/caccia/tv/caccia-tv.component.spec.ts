@@ -378,6 +378,19 @@ describe('CacciaTvComponent — mappa dentro il bonus', () => {
     expect(finished).toHaveBeenCalledTimes(1);
   });
 
+  it('uno stato FINE vuoto (nessuna caccia aperta) non chiude il bonus', () => {
+    const { component, finished } = mount();
+
+    // È il segnaposto che il server restituisce prima dell'avvio: la scena
+    // monta, legge questo stato e non deve spegnere il bonus appena aperto.
+    component.applica({ gameId: 7, phase: 'FINE', players: [], found: [], remaining: 0 });
+    expect(finished).not.toHaveBeenCalled();
+
+    component.applica(snapshot());
+    component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
+    expect(finished).toHaveBeenCalledTimes(1);
+  });
+
   it('nel bonus non riscrive la classifica generale', () => {
     const { component, fixture } = mount();
 

@@ -4,6 +4,7 @@
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
 | Data | 7 dicembre 2026, 23:20–23:55 |
+| Fix | 8 dicembre 2026 — BUG-CACCIA-01 corretto e verificato (`caccia-sonda.spec.ts`) |
 | Risoluzioni | TV 1280×720 · telefoni 390×844 (le altre tre risoluzioni: solo route, vedi sotto) |
 | Dati | `dati/caccia.json`, `dati/caccia-sonda` (console), `dati/caccia-montecilfone.log`, `dati/caccia-termoli.log` |
 | Banco | quattro telefoni Playwright, lobby E2E reale (`/e2e/games/{id}/bonus/CACCIA/hand` + `/caccia/begin`), mappa Palata |
@@ -12,14 +13,14 @@
 
 - Avvio della Caccia con la mano E2E (lobby + 4 giocatori), ingresso dei quattro telefoni in `/caccia/play`, scelta personaggio, «ENTRA IN LOBBY», avvio, joystick trascinato per 4 s, pausa e ripresa.
 - Mappa Palata: edifici, strade, luoghi, avatar, classifica, cronaca, 6 tesori, timer 3:00.
-- Prova del pulsante TEST LOCALE «CACCIA»: **non parte** (vedi BUG-CACCIA-01).
+- Prova del pulsante TEST LOCALE «CACCIA»: dopo il fix **parte e resta in scena** (vedi BUG-CACCIA-01); verificata di nuovo con `caccia-sonda.spec.ts`.
 - Due mappe nuove: Montecilfone (fallita) e Termoli (generata), vedi `MAPPA-CACCIA.md`.
 - Palata ripristinata; nessun dato OSM nel commit.
 
 ## Bug
 
-### BUG-CACCIA-01 — BLOCCANTE — FLUSSO
-**Dove:** regia (scheda TEST LOCALE) · **Riproduzione:** 2/2.
+### BUG-CACCIA-01 — BLOCCANTE — FLUSSO — CORRETTO
+**Dove:** regia (scheda TEST LOCALE) · **Riproduzione originale:** 2/2.
 
 **Passi**
 1. Aprire `/admin`, abbinare la regia.
@@ -28,9 +29,23 @@
 
 **Atteso:** la scena Caccia si apre e resta aperta come per gli altri bonus.
 
-**Osservato:** la console TV registra `[BONUS] startBonus {type: CACCIA}` e subito dopo `BONUS_STARTED` e `BONUS_ENDED`; la TV resta `mode = null`, `phase = QUESTION`, testo vuoto. Il bonus si chiude da solo perché il solo `ADMIN_START_BONUS` non costruisce la mano/lobby: serve il percorso E2E (`/e2e/games/{id}/bonus/CACCIA/hand` + `/caccia/begin`), che infatti funziona. Dal pannello della regia la Caccia non è quindi avviabile in prova.
+**Osservato:** la console TV registra `[BONUS] startBonus {type: CACCIA}` e subito dopo `BONUS_STARTED` e `BONUS_ENDED`; la TV resta `mode = null`, `phase = QUESTION`, testo vuoto. Il bonus si chiude da solo perché il solo `ADMIN_START_BONUS` non costruisce la mano/lobby: serve il percorso E2E (`/e2e/games/{id}/bonus/CACCIA/hand` + `/caccia/begin`), che infatti funziona. Prima del fix, dal pannello della regia la Caccia non era quindi avviabile in prova.
 
-**Evidenza:** output della sonda `e2e/autotest/caccia-sonda.spec.ts` (console `BONUS_STARTED`/`BONUS_ENDED`, `tv.mode=null`); screenshot `img/caccia-sonda/avvio-tv-1280x720.png`.
+**Evidenza originale (dato storico, prima del fix):** output della sonda `e2e/autotest/caccia-sonda.spec.ts` con `BONUS_STARTED`/`BONUS_ENDED` e `tv.mode=null`. Lo screenshot `img/caccia-sonda/avvio-tv-1280x720.png` è stato riscritto dal giro di verifica e mostra la scena Caccia aperta.
+
+**Causa e correzione (8 dicembre 2026).** La scena Caccia monta prima che
+`POST /caccia/start` abbia creato la lobby: la prima lettura di
+`/caccia/state` è un segnaposto `phase: "FINE"` con `players: []` e `found: []`.
+`CacciaTvComponent.segnalaFine()` lo scambiava per una partita conclusa,
+emetteva `finished` e la TV chiudeva il bonus. Ora un FINE **senza squadre e
+senza tesori** non chiude più il bonus: la scena resta in scena e riceve LOBBY,
+INTRO e PLAY appena il server li pubblica.
+
+**Verifica:** `caccia-sonda.spec.ts` passato (33,7 s): `tv.bonus = true`,
+`tv.bonusType = "CACCIA"`, testo TV con «CACCIA AL TESORO», nessun
+`BONUS_ENDED`; `caccia.spec.ts` passato (1,4 min, quattro telefoni, joystick e
+pausa); unit `caccia-tv.component.spec.ts` → «uno stato FINE vuoto non chiude il
+bonus». Screenshot aggiornato: `img/caccia-sonda/avvio-tv-1280x720.png`.
 
 ### BUG-CACCIA-02 — ALTA — VISIVO
 **Dove:** TV · **Riproduzione:** 1/1.

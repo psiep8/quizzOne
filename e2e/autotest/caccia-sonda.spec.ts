@@ -44,10 +44,15 @@ test('sonda CACCIA: avvio dal TEST LOCALE', async ({ browser }) => {
     const display = await readDisplay(table.tv);
     await snap(table.tv, 'caccia-sonda', 'avvio', 'tv', '1280x720');
     await snap(table.phones[0], 'caccia-sonda', 'avvio', 'tel', '390x844');
+    console.log(JSON.stringify({ avviato, tv, display, urlTelefono: table.phones[0].url(), phone: { gameState: phone.gameState, questionType: phone.questionType, text: phone.text.slice(0, 400) }, rete, consoleMessaggi }, null, 1));
     expect(avviato).toBe(true);
-    // La sonda non fallisce se il bonus non parte: registra e basta.
-    expect(tv).toBeTruthy();
-    console.log(JSON.stringify({ avviato, tv, display, phone: { gameState: phone.gameState, questionType: phone.questionType, text: phone.text.slice(0, 400) }, rete, consoleMessaggi }, null, 1));
+    // Il bonus deve restare in scena: prima si chiudeva da solo perché la
+    // scena leggeva il segnaposto FINE (nessuna caccia) e chiamava la fine.
+    expect(tv.bonus).toBe(true);
+    expect(tv.bonusType).toBe('CACCIA');
+    expect(tv.text.toUpperCase()).toContain('CACCIA AL TESORO');
+    // Nessuna chiusura automatica nel registro della TV.
+    expect(consoleMessaggi.some((row) => /BONUS_ENDED/.test(row.text))).toBe(false);
   } finally {
     if (table) await closeTable(table);
   }
