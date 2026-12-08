@@ -61,7 +61,7 @@ Restano **64 bug aperti su 70** (6 chiusi: i tre richiesti, i duplicati BUG-QUIZ
 | `karaoke.spec.ts` | **1/1 passato (3,1 min)**: 5 manche, testi 7–9 righe, gettoni 100→1000, finale |
 | Unit Karaoke | **12/12**, inclusi i due casi sul cronometro del verdetto |
 
-Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità musicale non valutata. `static/media/` e `lyrics-bonus-it.json` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i 404 e i testi mancanti.
+Le clip sintetiche sono toni di prova (**395 file**, 372 riferimenti Musica + 53 Karaoke, 30 condivisi): caricamento e avvio verificati, qualità musicale non valutata. `static/media/` e `lyrics-bonus-it.json` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i 404 e i testi mancanti.
 
 ## I 15 più gravi, in ordine
 

@@ -17,7 +17,7 @@ Aggiornato: **8 dicembre 2026, 01:25** · build 4.0.0 · commit `87a079f7` + fix
 | Stile | fatto (`STILE.md`) |
 | Indice | fatto (`INDICE.md`) |
 | Screenshot | **321 PNG** in `img/<gioco>/<fase>-<tv|tel>-<risoluzione>.png`, guardati a campione per ogni gioco |
-| Media Musica/Karaoke | fatto: 395 clip sintetiche (372+53) create solo per i file mancanti; 386/386 e 64/64 presenti; `musica-audio`/`karaoke --require` passano |
+| Media Musica/Karaoke | fatto: 395 file sintetici (372 riferimenti Musica + 53 Karaoke, 30 condivisi) creati solo per i file mancanti; 386/386 e 64/64 presenti; `musica-audio`/`karaoke --require` passano |
 | E2E Musica | fatto: `musica.spec.ts` 1/1 (1,3 min), 5 manche, clip 30 s, `206`, nessun 404 (`dati/musica-media.json`) |
 | E2E Karaoke | fatto: `karaoke.spec.ts` 1/1 (3,1 min), 5 manche, testi 7–9 righe, gettoni 100→1000, finale (`dati/karaoke-media.json`) |
 | BUG-KARAOKE-04 | corretto: `pause.clearClock()` dopo il CORRETTO e in `revealNoPoints`; unit Karaoke 12/12, E2E rifatto verde |
