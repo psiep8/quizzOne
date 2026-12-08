@@ -27,7 +27,7 @@
 | Karaoke (clip) | 64 | 64 brani in banca | 0 | 0 |
 | **Totale con loop/effetti** | **530** | **530** | **0** | **0** |
 
-Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. Slug dei loop tutti risolti; nessun `404` audio nelle prove browser. I 530 riferimenti stanno su 501 file unici: 29 brani sono condivisi fra Musica e Karaoke; 5 brani karaoke hanno testi sincronizzati.
+Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. Slug dei loop tutti risolti; nessun `404` audio nelle prove browser. I 530 riferimenti (loop/effetti, Musica, Karaoke) stanno su 491 file: 39 brani sono condivisi fra i due banchi. In `static/media/music` ci sono 421 file, 10 dei quali solo in `media-it.json`; 5 brani karaoke hanno testi sincronizzati.
 
 ## Livelli e durate dei loop
 

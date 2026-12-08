@@ -19,7 +19,7 @@
 ## Test media (8 dicembre 2026)
 
 - `node scripts/checks/musica-audio.mjs --require` → **386 brani, 0 file mancanti** (exit 0).
-- `node scripts/autotest/genera-media-prova.mjs` ha creato **372 clip sintetiche** da 30 s (AAC mono 32 kbps, fade in/out) solo per i file assenti; i 14 file reali non sono stati toccati. Nella cartella `static/media/music` ci sono 421 file, perché Musica e Karaoke condividono 29 brani.
+- `node scripts/autotest/genera-media-prova.mjs` ha creato **372 clip sintetiche** da 30 s (AAC mono 32 kbps, fade in/out) solo per i file assenti; i 14 file reali non sono stati toccati. La cartella `static/media/music` contiene 421 file: 411 usati da Musica/Karaoke (39 condivisi) e 10 solo da `media-it.json`.
 - `e2e/autotest/musica.spec.ts` → **1/1 passato (1,3 min)**: tema «Colonne sonore», 5 manche, prenotazione, risposta giusta, reveal, `206` su ogni clip, `duration 30`, `currentTime > 0`, `paused false`, `error null`, nessun 404. Titoli: Occhi di gatto, Time, Hedwig's Theme, Game of Thrones Theme, (I've Had) The Time of My Life.
 - Evidenza: `dati/musica-media.json`, screenshot `img/musica-media/01-ascolto-tv-1280x720.png`, `01-reveal-tv-1280x720.png`, `02..05-reveal-tv-1280x720.png`.
 
