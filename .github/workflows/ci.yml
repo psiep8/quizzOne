@@ -23,6 +23,10 @@ jobs:
       - run: npm ci
       - name: Contratto simulazione (40 round + 5 bonus)
         run: npm run test:sim
+      # Un selettore sparito dai template non deve restare nelle spec E2E:
+      # è successo con `.pairing-code` e si è scoperto solo rilanciandole.
+      - name: Selettori E2E ritirati
+        run: npm run check:e2e-selectors
       # La mappa della caccia è generata e resta fuori da Git: senza questo
       # passo la build di produzione si ferma sul controllo `check:caccia-mappa`.
       # Gli input sono versionati, quindi la rigenerazione non usa la rete.

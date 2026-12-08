@@ -62,6 +62,7 @@ const playwrightCli = resolve(
 /** Minuti per spec misurati con tre shard (tabella di docs/SETUP-LOCALE.md). */
 const WEIGHTS_MINUTES = {
   'ingressi.spec.ts': 14.6,
+  'badge-hud.spec.ts': 4.5,
   'timeline-b5-n23.spec.ts': 5.5,
   'quiz-quattro-manche.spec.ts': 6.5,
   'liste-squadre.spec.ts': 4.4,
