@@ -153,12 +153,15 @@ const KNOB_RADIUS_PX = 44;
     .pagina { min-height: 100vh; display: grid; place-items: center; padding: 10px; gap: 8px; }
     /* C-6: niente footer fisso e nessun blocco HUD fuori dallo schermo: il
        campo di gioco prende tutto lo spazio della cornice. */
-    .telefono { width: min(100vw, 760px, calc(100vh * 2.142857)); }
+    /* 100% e non 100vw: la pagina ha 10 px di padding per lato e con la
+       larghezza del viewport il telefono usciva di 10 px a destra. */
+    .telefono { width: min(100%, 760px, calc(100vh * 2.142857)); }
     /* Al primo tocco del joystick il telefono chiede lo schermo pieno: il
        browser applica lì position fixed e inset 0 (stile UA, non un nostro
        foglio) e la cornice restava in cima con il resto del telefono vuoto.
        In fullscreen la cornice si centra nella sua fascia. */
     .telefono:fullscreen {
+      width: 100vw;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -168,11 +171,13 @@ const KNOB_RADIUS_PX = 44;
     .cornice { padding: 6px; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
     .hud { position: absolute; inset: 0 0 auto 0; display: flex; align-items: stretch; gap: 3px; padding: 3px 4px; background: color-mix(in srgb, var(--paper) 78%, transparent); border-bottom: 2px solid var(--coal); pointer-events: none; }
     .dato { min-width: 0; display: flex; align-items: baseline; gap: 4px; padding: 1px 5px; background: color-mix(in srgb, var(--paper-hi) 86%, transparent); border: 2px solid var(--coal); }
-    .dato em { font-family: var(--font-mono); font-size: .46rem; letter-spacing: .12em; font-style: normal; opacity: .66; }
-    .dato b { font-family: var(--font-mono); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Pixel fissi, non rem: la radice tipografica della TV è più grande di 16
+       px e con i rem le celle non entravano più, troncando «2:55». */
+    .dato em { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; font-style: normal; opacity: .66; }
+    .dato b { font-family: var(--font-mono); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dato.forte { background: var(--acid); }
     .dato.nome { margin-left: auto; }
-    .dato.nome b { font-size: .68rem; letter-spacing: .06em; }
+    .dato.nome b { font-size: 13px; letter-spacing: .04em; }
     .dato.nome em { display: none; }
     .schermo { position: relative; aspect-ratio: 240 / 112; background: var(--paper); border: 4px solid var(--coal); overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -186,11 +191,11 @@ const KNOB_RADIUS_PX = 44;
     .anteprima { width: 18px; height: 24px; flex: none; background-repeat: no-repeat; background-size: 90px 96px; image-rendering: pixelated; }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
     .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; }
-    .bussola { position: absolute; top: 28px; left: 4px; display: flex; flex-direction: column; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
+    .bussola { position: absolute; top: 40px; left: 4px; display: flex; flex-direction: column; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
     .bussola span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
     .bussola b { display: flex; align-items: center; gap: 4px; font-size: .72rem; letter-spacing: .06em; }
     .bussola i { display: inline-block; font-style: normal; font-size: .9rem; line-height: 1; transform-origin: center; }
-    .caldo { position: absolute; top: 28px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
+    .caldo { position: absolute; top: 40px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
     .caldo span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
     .caldo b { font-size: .6rem; letter-spacing: .06em; }
     .caldo, .bussola { opacity: .92; }

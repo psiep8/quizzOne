@@ -4,7 +4,7 @@
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
 | Data | 7 dicembre 2026, 23:20–23:55 |
-| Fix | 8 dicembre 2026 — BUG-CACCIA-01 corretto e verificato (`caccia-sonda.spec.ts`) |
+| Fix | 8 dicembre 2026 — BUG-CACCIA-01, BUG-CACCIA-02 e BUG-CACCIA-03 corretti e verificati (`caccia-sonda.spec.ts`, `caccia.spec.ts`) |
 | Risoluzioni | TV 1280×720 · telefoni 390×844 (le altre tre risoluzioni: solo route, vedi sotto) |
 | Dati | `dati/caccia.json`, `dati/caccia-sonda` (console), `dati/caccia-montecilfone.log`, `dati/caccia-termoli.log` |
 | Banco | quattro telefoni Playwright, lobby E2E reale (`/e2e/games/{id}/bonus/CACCIA/hand` + `/caccia/begin`), mappa Palata |
@@ -47,7 +47,7 @@ INTRO e PLAY appena il server li pubblica.
 pausa); unit `caccia-tv.component.spec.ts` → «uno stato FINE vuoto non chiude il
 bonus». Screenshot aggiornato: `img/caccia-sonda/avvio-tv-1280x720.png`.
 
-### BUG-CACCIA-02 — ALTA — VISIVO
+### BUG-CACCIA-02 — ALTA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Passi:** avviare la Caccia e guardare la TV nella fase di lobby/intro.
@@ -58,12 +58,16 @@ bonus». Screenshot aggiornato: `img/caccia-sonda/avvio-tv-1280x720.png`.
 
 **Evidenza:** screenshot `img/caccia/01-lobby-tv-1280x720.png`.
 
-### BUG-CACCIA-03 — ALTA — VISIVO
+**Causa e correzione (8 dicembre 2026).** L'ingresso scenografico del bonus arriva prima di `bonusActive()` e ha `z-index: 120`, mentre la lobby ne ha `9999`: il filtro della lobby guardava solo `bonusActive`, quindi QR e prova telefono restavano sopra l'intro. Ora la lobby si nasconde anche quando `bonusEntrance()` è in scena. Verificato con l'asserzione in `caccia-sonda.spec.ts` (se `app-bonus-entrance` è presente, `.lobby` ha 0 nodi) e con lo screenshot `img/caccia-sonda/ingresso-tv-1280x720.png`, che mostra il solo ingresso della Caccia.
+
+### BUG-CACCIA-03 — ALTA — VISIVO — CORRETTO
 **Dove:** telefono · **Riproduzione:** 1/1 (390×844; le altre risoluzioni non provate).
 
 **Osservato:** il contenitore `.telefono` misura `x=10..400` su un viewport di 390 px: **10 px tagliati a destra**. La scena di gioco è una striscia larga 390 e alta ~286 px, con grandi aree nere sopra e sotto; l'HUD («TEMPO 2:50», «TESORI 0», «PUNTI 0») è a 9–11 px. Il joystick e il riquadro «AIUTO FREDDO» si sovrappongono alla mappa.
 
 **Evidenza:** `dati/campagna.json` → `cacciaRoute.layoutPhone.offenders` (`x=10..400`); screenshot `img/caccia/05-dopo-joystick-tel-390x844.png`.
+
+**Causa e correzione (8 dicembre 2026).** Il telefono usava `width: min(100vw, …)` dentro una pagina con 10 px di padding per lato: su 390 px partiva a 10 e finiva a 400. Ora usa `100%` (10..380 su 390) e in fullscreen resta `100vw`. L'HUD è passato a pixel fissi (valori 16 px, etichette 11 px, nome 13 px): con i `rem` la radice più grande lo faceva troncare. BUSSOLA e AIUTO scendono a 40 px per non finire sotto la barra più alta. Misura E2E in `caccia.spec.ts`: `telefono` 10..380, `hudValue` 16, `hudLabel` 11. Restano le aree nere sopra e sotto in verticale: la scena è orizzontale e al primo tocco del joystick il telefono chiede lo schermo pieno.
 
 ### BUG-CACCIA-04 — MEDIA — TESTO
 **Dove:** telefono · **Riproduzione:** 4/4 telefoni.
@@ -93,7 +97,7 @@ bonus». Screenshot aggiornato: `img/caccia-sonda/avvio-tv-1280x720.png`.
 | Quattro avatar sulla mappa TV | OK |
 | Joystick: trascinamento ricevuto, bussola e «FREDDO» aggiornati | OK (movimento non misurabile) |
 | Pausa dalla regia: TV e telefoni in PAUSA, timer fermo | OK |
-| Layout telefono senza scroll orizzontale/verticale | OK (ma 10 px tagliati) |
+| Layout telefono senza scroll orizzontale/verticale | OK (nessun taglio: 10..380 su 390) |
 | Console senza errori JS | OK |
 
 ## Non verificato / non verificabile

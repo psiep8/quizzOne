@@ -38,6 +38,13 @@ test('sonda CACCIA: avvio dal TEST LOCALE', async ({ browser }) => {
     table.tv.on('console', (msg) => consoleMessaggi.push({ type: `tv:${msg.type()}`, text: msg.text().slice(0, 300) }));
 
     const avviato = await startBonus(table.admin, 'CACCIA');
+    // BUG-CACCIA-02: l'ingresso scenografico parte prima di bonusActive e la
+    // lobby (z-index 9999) lo copriva. Se l'ingresso è ancora in scena, la
+    // lobby non deve esistere nel DOM.
+    await table.tv.waitForTimeout(400);
+    const ingresso = await table.tv.locator('app-bonus-entrance').count();
+    if (ingresso > 0) await expect(table.tv.locator('.central-action.full-screen.lobby')).toHaveCount(0);
+    await snap(table.tv, 'caccia-sonda', 'ingresso', 'tv', '1280x720');
     await table.tv.waitForTimeout(9000);
     const tv = await readTv(table.tv);
     const phone = await readPhone(table.phones[0]);

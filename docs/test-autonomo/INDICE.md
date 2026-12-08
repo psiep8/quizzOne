@@ -49,8 +49,10 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-KARAOKE-04 | ALTA (nuovo) | Il cronometro del verdetto non si fermava dopo il CORRETTO: «VERDETTO NON ARRIVATO» un secondo dopo e una manche saltata | `karaoke.spec.ts` 5/5, unit Karaoke 12/12 |
 | BUG-KARAOKE-03 | BASSA | Il finale mostrava titolo, liriche e punti della manche 5 accanto alla classifica | `karaoke.spec.ts` aggiornato, audit karaoke 0 finding |
 | BUG-INDOVINA-01 | ALTA | La selezione pescava anche le 209 persone senza volto: l'ambito 1 non aveva foto | `genera-volti.mjs` (249 volti), guardia in `celebrityPayload`, `ImageBlurManchePayloadTest` 5/5, foto manuale |
+| BUG-CACCIA-02 | ALTA | L'ingresso del bonus parte prima di `bonusActive` e la lobby (z-index 9999) copriva l'intro della Caccia | Lobby nascosta anche con `bonusEntrance`, asserzione in `caccia-sonda.spec.ts`, screenshot dell'ingresso |
+| BUG-CACCIA-03 | ALTA | `100vw` su una pagina con 10 px di padding: telefono a x=10..400 su 390 e HUD a 7–12 px | `width: 100%`, HUD in px fissi 16/11, pannelli a 40 px, misura E2E 10..380 |
 
-Restano **62 bug aperti su 70** (8 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03 e BUG-INDOVINA-01): nessun bloccante, 7 alti, 22 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti.
+Restano **60 bug aperti su 70** (10 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02 e BUG-CACCIA-03): nessun bloccante, 5 alti, 22 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i due CACCIA con la lobby sotto l'ingresso e il telefono senza taglio.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -76,8 +78,8 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 | # | ID | Gravità | Gioco | Cosa succede |
 |---|---|---|---|---|
 | 1 | BUG-CACCIA-01 | BLOCCANTE → **CORRETTO** | CACCIA | Il bonus non parte dal TEST LOCALE della regia: `BONUS_STARTED` + `BONUS_ENDED` immediato, TV vuota. Ora parte e resta in scena. |
-| 2 | BUG-CACCIA-02 | ALTA | CACCIA | La lobby resta sopra l'intro della Caccia: QR e prove telefono coprono regole e titolo. |
-| 3 | BUG-CACCIA-03 | ALTA | CACCIA | Telefono tagliato a destra di 10 px; scena alta 286 px con HUD a 9–11 px e grandi aree nere. |
+| 2 | BUG-CACCIA-02 | ALTA → **CORRETTO** | CACCIA | La lobby resta sopra l'intro della Caccia: QR e prove telefono coprono regole e titolo. Ora la lobby è nascosta anche durante l'ingresso scenografico. |
+| 3 | BUG-CACCIA-03 | ALTA → **CORRETTO** | CACCIA | Telefono tagliato a destra di 10 px; scena alta 286 px con HUD a 9–11 px e grandi aree nere. Ora `.telefono` sta in 10..380 su 390 e l'HUD è 16/11 px. |
 | 4 | BUG-QUIZ-01 | ALTA → **CORRETTO** | QUIZ | Tocco nella finestra di lettura → 409 `manche-stale`, risposta persa senza avviso (3/3 manche). Ora i tasti sono spenti e l'avviso è scritto. |
 | 5 | BUG-TRASV-01 | ALTA → **CORRETTO** | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. Ora il telefono cambia in 3–5 ms dal round nuovo. |
 | 6 | BUG-BIGLIE-01 | ALTA | BIGLIE | 27/27 frame oltre 50 ms, 26 oltre 100 ms, peggiore 184 ms, 26 long task (3,9 s) a CPU 4×. |

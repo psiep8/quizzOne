@@ -12,7 +12,7 @@
 | Controllo | Esito |
 |---|---|
 | Scroll orizzontale o verticale involontario | **0 casi** su tutte le schermate (TV 1280×720, telefoni 390×844, 360×640, 320×568, 412×915) |
-| Elementi fuori dal viewport | 1 caso: CACCIA `.telefono` a `x=10..400` su 390 px (10 px tagliati) |
+| Elementi fuori dal viewport | **0 casi** (CACCIA corretto l'8/12: `.telefono` 10..380 su 390, HUD 16/11 px) |
 | `backdrop-filter` / vetro | 0 |
 | `border-radius` su superfici | 0. Restano solo oggetti fisici: vinile 50%, campo Arena 50%, etichette 8 px |
 | Ombre morbide / blur | **1 caso: Arena** (`rgba(0,0,0,.5) 0 0 50px inset`) |
@@ -21,7 +21,7 @@
 | Palette | i 30 `paletteOff` per schermata sono tutti sul testo del dock di prova; escluso il dock, nessun colore fuori token rilevato tranne la menta Tennis e il gradiente Arena |
 | Font | `Anton`, `Space Mono`, `Bricolage Grotesque` presenti su tutte le schermate; nessun font di sistema usato per i titoli |
 | Testo TV ≥ 40 px | **non rispettato** in tutti i giochi: 2–40 nodi sotto soglia per schermata (etichette, timer, badge) |
-| Testo telefono ≥ 16 px | **non rispettato** in tutti i giochi: 5–21 nodi sotto soglia (9–14 px) |
+| Testo telefono ≥ 16 px | **non rispettato** in tutti i giochi: 5–21 nodi sotto soglia (9–14 px); nella Caccia i valori dell'HUD sono ora 16 px, le etichette 11 px |
 | Badge «● TV» | presente su tutte le TV, 168 px fissi nella fascia alta in alto a destra; non copre più l'HUD (corretto l'8/12) |
 
 ## Bug di stile

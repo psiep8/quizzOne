@@ -74,8 +74,10 @@
   </div>
 
 
-  <!-- Un bonus (anche il banco di prova) è in scena: la lobby non deve coprirlo. -->
-  @if (phase() === 'IDLE' && !bonusActive()) {
+  <!-- Un bonus (anche il banco di prova) è in scena: la lobby non deve coprirlo.
+       L'ingresso scenografico viene prima di bonusActive e ha z-index più basso
+       della lobby: senza questo controllo QR e prova telefono coprivano l'intro. -->
+  @if (phase() === 'IDLE' && !bonusActive() && !bonusEntrance()) {
   <div class="central-action full-screen lobby" [class.lobby-hidden]="!pageVisible()">
     <div class="lobby-glow glow-a"></div>
     <div class="lobby-glow glow-b"></div>

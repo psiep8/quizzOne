@@ -93,6 +93,30 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
     await snap(table.tv, 'caccia', '04-play', 'tv', '1280x720');
     await snap(table.phones[0], 'caccia', '04-play', 'tel', '390x844');
 
+    // BUG-CACCIA-03: il telefono non esce dal viewport (era x=10..400 su 390)
+    // e l'HUD non torna a 9–11 px.
+    out.layoutPhone = await table.phones[0].evaluate(() => {
+      const box = (selector: string) => {
+        const el = document.querySelector(selector);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: Math.round(r.x), right: Math.round(r.right), width: Math.round(r.width) };
+      };
+      const font = (selector: string) => {
+        const el = document.querySelector(selector);
+        return el ? parseFloat(getComputedStyle(el).fontSize) : null;
+      };
+      return {
+        viewport: window.innerWidth,
+        telefono: box('.telefono'),
+        hudValue: font('.dato b'),
+        hudLabel: font('.dato em'),
+      };
+    });
+    expect(out.layoutPhone.telefono.right).toBeLessThanOrEqual(out.layoutPhone.viewport);
+    expect(out.layoutPhone.hudValue).toBeGreaterThanOrEqual(16);
+    expect(out.layoutPhone.hudLabel).toBeGreaterThanOrEqual(11);
+
     // Joystick: trascinamento reale sul pad per 4 s (in alto a destra).
     const pad = table.phones[0].locator('.pad');
     const box = await pad.boundingBox();
