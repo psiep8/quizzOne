@@ -68,7 +68,7 @@ Le clip sintetiche sono toni di prova (**395 file**, 372 riferimenti Musica + 53
 
 `npm run audit:design` ha scansionato **317 file** con **0 finding nel karaoke**; esce con codice **2** per due anti-pattern preesistenti in `remote.component.css` (`border-accent-on-rounded`, `design-system-font`), non introdotti da questa modifica, e 60 note advisory. Il controllo del solo `features/bonus/karaoke` esce **0**.
 
-Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui kicker a 2,6:1 e testi a 9,98–10,88 px. Dopo il fix (kicker `--tomato-ink` a 4,63:1, testi del karaoke ≥11,2 px) restano **3**: `tv` a 10,24 px (badge globale), `nested-cards` e `kicker-above-heading` (scelte di stile). Nessun contrasto sotto soglia.
+Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui kicker a 2,6:1 e testi a 9,98–10,88 px. Dopo il fix (kicker `--tomato-ink` a 4,63:1, testi del karaoke e badge globale `tv` ≥11,2 px) restano **2**, entrambi di stile: `nested-cards` e `kicker-above-heading`. Nessun contrasto o testo piccolo sotto soglia.
 
 ## I 15 più gravi, in ordine
 

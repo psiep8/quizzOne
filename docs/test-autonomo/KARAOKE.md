@@ -74,8 +74,8 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 
 - Pagina renderizzata del finale a 1280×720 (snapshot HTML servito in locale), scansionata con `impeccable detect` e Chromium.
 - **Prima:** 16 anti-pattern, fra cui il kicker rosso a **2,6:1** e testi funzionali a **9,98–10,88 px** (kicker, badge manche, etichette M1–M5 e punti).
-- **Corretto:** kicker a `var(--tomato-ink)` (**4,63:1**); kicker, badge e manche portati a **≥ 11,2 px**. Nessun finding di contrasto residuo.
-- **Dopo:** 3 anti-pattern, **nessun contrasto sotto soglia**; l'unico testo piccolo rimasto è `tv` a 10,24 px (badge globale di connessione). Restano `nested-cards` (il riquadro del tabellone dentro la card) e `kicker-above-heading` (il kicker è il linguaggio del progetto): scelte di stile/globali, non difetti del finale.
+- **Corretto:** kicker a `var(--tomato-ink)` (**4,63:1**); kicker, badge e manche portati a **≥ 11,2 px**. Anche il badge globale `tv` di `connection-badge` sale a **11,52 px**. Nessun finding di contrasto o testo piccolo residuo.
+- **Dopo:** 2 anti-pattern, entrambi di stile: `nested-cards` (il riquadro del tabellone dentro la card) e `kicker-above-heading` (il kicker è il linguaggio del progetto).
 
 ## Cosa funziona (provato e OK)
 
