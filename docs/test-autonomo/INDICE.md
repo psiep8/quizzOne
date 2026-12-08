@@ -47,8 +47,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-QUIZ-05 | BASSA | Duplicato di BUG-TRASV-01: numero e tipo cambiano subito | `transizioni.spec.ts`, `remote.component.spec.ts` |
 | BUG-MUSICA-04 | MEDIA | Duplicato di BUG-TRASV-01: il telefono resta sul gioco vecchio al cambio | `transizioni.spec.ts`, `musica.spec.ts` |
 | BUG-KARAOKE-04 | ALTA (nuovo) | Il cronometro del verdetto non si fermava dopo il CORRETTO: «VERDETTO NON ARRIVATO» un secondo dopo e una manche saltata | `karaoke.spec.ts` 5/5, unit Karaoke 12/12 |
+| BUG-KARAOKE-03 | BASSA | Il finale mostrava titolo, liriche e punti della manche 5 accanto alla classifica | `karaoke.spec.ts` aggiornato, audit karaoke 0 finding |
 
-Restano **64 bug aperti su 70** (6 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, e il nuovo BUG-KARAOKE-04): nessun bloccante, 8 alti, 22 medi, 34 bassi. I conteggi della tabella restano quelli del collaudo originale; il nuovo bug è nato e chiuso nella verifica media dell'8/12.
+Restano **63 bug aperti su 70** (7 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04 e BUG-KARAOKE-03): nessun bloccante, 8 alti, 22 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -62,6 +63,10 @@ Restano **64 bug aperti su 70** (6 chiusi: i tre richiesti, i duplicati BUG-QUIZ
 | Unit Karaoke | **12/12**, inclusi i due casi sul cronometro del verdetto |
 
 Le clip sintetiche sono toni di prova (**395 file**, 372 riferimenti Musica + 53 Karaoke, 30 condivisi): caricamento e avvio verificati, qualità musicale non valutata. `static/media/` e `lyrics-bonus-it.json` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i 404 e i testi mancanti.
+
+### Audit design dell'8 dicembre 2026
+
+`npm run audit:design` ha scansionato **317 file** con **0 finding nel karaoke**; esce con codice **2** per due anti-pattern preesistenti in `remote.component.css` (`border-accent-on-rounded`, `design-system-font`), non introdotti da questa modifica, e 60 note advisory. Il controllo del solo `features/bonus/karaoke` esce **0**. È una scansione dei sorgenti: le regole che richiedono una pagina renderizzata (contrasto, testi piccoli) non sono state eseguite.
 
 ## I 15 più gravi, in ordine
 
