@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
-| Data | 7 dicembre 2026, 22:48–23:35 · test media 8 dicembre 2026, 01:06–01:12 |
+| Data | 7 dicembre 2026, 22:48–23:35 · test media 8 dicembre 2026, 01:06–01:42 |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (karaoke), `dati/audio.json`, `dati/karaoke-media.json`, `dati/media-generati.json` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
@@ -19,7 +19,7 @@
 
 - `node scripts/checks/karaoke.mjs --require` → **64 brani in banca, 5 con testi completi**, 0 file mancanti (exit 0).
 - `node scripts/autotest/genera-media-prova.mjs` ha creato **53 clip sintetiche** da 30 s per il karaoke (e 372 per Musica), solo dove il file mancava; gli 11 file reali non sono stati toccati.
-- `e2e/autotest/karaoke.spec.ts` → **1/1 passato (3,1 min)**: 5/5 manche, 7–9 righe di testo per manche, clip reali da 30 s, `206`, stop dentro la clip, prenotazione `.kr-buzz`, verdetto CORRETTO, gettoni **100 → 250 → 450 → 700 → 1000**, finale «KARAOKE CHIUSO» con ATLANTE 1000, nessun 404.
+- `e2e/autotest/karaoke.spec.ts` → **1/1 passato (3,1 min)**: 5/5 manche, 7–9 righe di testo per manche, clip reali da 30 s, `206`, stop dentro la clip, prenotazione `.kr-buzz`, verdetto CORRETTO, gettoni **100 → 250 → 450 → 700 → 1000**, finale «KARAOKE CHIUSO» con ATLANTE 1000, nessun 404. Il finale non mostra più titolo, liriche o punti della manche 5.
 - Evidenza: `dati/karaoke-media.json`, screenshot `img/karaoke-media/01-ascolto-tv-1280x720.png`, `01-ascolto-tel-390x844.png`, `01-steal-tv-1280x720.png`, `01-steal-tel-390x844.png`, `01..05-reveal-tv-1280x720.png`, `06-finale-tv-1280x720.png`.
 
 Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità musicale no. `lyrics-bonus-it.json` e `static/media/` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i testi mancanti e i 404.
@@ -52,12 +52,12 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 
 **Stato 8/12:** il pulsante «PRENOTA IL MICROFONO» è visibile senza scroll a 390×844 ed è stato cliccato in 5/5 manche; il telefono passa a «CHI CANTA?» con il conto alla rovescia. Evidenza `img/karaoke-media/01-steal-tel-390x844.png`.
 
-### BUG-KARAOKE-03 — BASSA — VISIVO
+### BUG-KARAOKE-03 — BASSA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** 11 nodi sotto i 40 px; header «KARAOKE · CLASSIFICA» convive con il testo della manche 5/5 e «LA TV mostra il testo» per qualche secondo, poi arriva «BONUS CONCLUSO». Nessuno scroll.
 
-**Stato 8/12:** confermato nel finale; screenshot `img/karaoke-media/06-finale-tv-1280x720.png`: la TV mostra ancora «CERTE NOTTI» e le liriche mentre il riquadro «KARAOKE CHIUSO» è già a destra.
+**Stato 8/12:** corretto. In `FINALE` la TV non renderizza più `.karaoke-song`, `.karaoke-lyrics` né `.karaoke-points`; la regola diventa «Cinque manche chiuse. Ecco la classifica del karaoke.» e il tabellone resta centrato. L'E2E verifica l'assenza di titolo, liriche e punti, oltre a «KARAOKE CHIUSO» e ATLANTE 1000. Screenshot `img/karaoke-media/06-finale-tv-1280x720.png`.
 
 ### BUG-KARAOKE-04 — ALTA — FLUSSO — CORRETTO
 **Dove:** TV · **Riproduzione:** 5/5 manche del test media.
@@ -84,6 +84,7 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 | Manche 2–5 complete, non solo la prima | OK (test media) |
 | Prenotazione, verdetto e gettoni 100/250/450/700/1000 | OK |
 | Finale «KARAOKE CHIUSO» con ATLANTE 1000 | OK |
+| Finale senza titolo, liriche e punti della manche 5 | OK (E2E) |
 | Layout senza scroll a tutte le risoluzioni | OK |
 | Console senza errori | OK |
 
@@ -93,4 +94,4 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 - **Qualità delle clip sintetiche:** 53/64 sono toni di prova; caricamento e avvio verificati, contenuto musicale no.
 - **Clip che si ferma a fine riga, con e senza clip:** lo stop è verificato dentro la clip, non il taglio esatto a fine riga.
 - **Cosa vede il tavolo che perde la prenotazione:** non osservato.
-- **Finale:** il riquadro «KARAOKE CHIUSO» arriva, ma la TV mostra ancora titolo e liriche della manche 5 (BUG-KARAOKE-03).
+- **Finale con più tavoli:** provato con un solo tavolo; l'elenco del finale non è stato visto con quattro righe.

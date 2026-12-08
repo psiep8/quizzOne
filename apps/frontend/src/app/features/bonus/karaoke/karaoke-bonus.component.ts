@@ -98,7 +98,9 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
           </div>
           <div class="karaoke-head-meta">
             <span class="karaoke-manche-badge">MANCHE {{ manche() }}/{{ songs.length }}</span>
-            <span class="karaoke-points">+{{ song()?.punti ?? 0 }} PT</span>
+            @if (phase() !== Phase.FINALE) {
+              <span class="karaoke-points">+{{ song()?.punti ?? 0 }} PT</span>
+            }
             @if (phase() === Phase.STEAL || phase() === Phase.JUDGE) {
               <span class="karaoke-timer" [class.hot]="secondsLeft() <= 5">{{ secondsLeft() }}s</span>
             }
@@ -114,13 +116,16 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
           }
         </div>
 
-        <section class="karaoke-song" aria-live="polite">
-          <span class="karaoke-song-kicker">{{ song()?.artista }} · {{ song()?.anno }}</span>
-          <h2>{{ song()?.titolo }}</h2>
-        </section>
+        @if (phase() !== Phase.FINALE) {
+          <section class="karaoke-song" aria-live="polite">
+            <span class="karaoke-song-kicker">{{ song()?.artista }} · {{ song()?.anno }}</span>
+            <h2>{{ song()?.titolo }}</h2>
+          </section>
+        }
 
-        <div class="karaoke-stage">
-          <div class="karaoke-lyrics" [class.blackout]="phase() === Phase.STEAL || phase() === Phase.JUDGE">
+        <div class="karaoke-stage" [class.finale]="phase() === Phase.FINALE">
+          @if (phase() !== Phase.FINALE) {
+            <div class="karaoke-lyrics" [class.blackout]="phase() === Phase.STEAL || phase() === Phase.JUDGE">
             @for (row of visibleLines(); track row.line.indice) {
               <p
                 class="karaoke-line"
@@ -132,10 +137,11 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
                 }
               </p>
             }
-            @if (!song()?.righe?.length) {
-              <p class="karaoke-empty">TESTO NON DISPONIBILE: carica il file locale dei testi e riavvia il bonus.</p>
-            }
-          </div>
+              @if (!song()?.righe?.length) {
+                <p class="karaoke-empty">TESTO NON DISPONIBILE: carica il file locale dei testi e riavvia il bonus.</p>
+              }
+            </div>
+          }
 
           <aside class="karaoke-side">
             @switch (phase()) {
@@ -274,6 +280,11 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
     .karaoke-song-kicker { color: var(--tomato); font-family: var(--font-mono); font-size: clamp(.62rem, .9vw, .8rem); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     .karaoke-song h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 3.3rem); font-weight: 400; line-height: .9; text-transform: uppercase; }
     .karaoke-stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: clamp(12px, 2vw, 24px); align-items: start; }
+    .karaoke-stage.finale { grid-template-columns: minmax(0, 720px); justify-content: center; }
+    .karaoke-stage.finale .karaoke-side { width: 100%; }
+    .karaoke-stage.finale .karaoke-box.finale { gap: clamp(10px, 2vh, 18px); padding: clamp(20px, 4vh, 40px); }
+    .karaoke-stage.finale .karaoke-box.finale b { font-size: clamp(.9rem, 1.3vw, 1.1rem); }
+    .karaoke-stage.finale .karaoke-finale-rows p { padding: 9px 0; font-size: clamp(.9rem, 1.2vw, 1.05rem); }
     .karaoke-lyrics { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: clamp(10px, 2.2vh, 26px); min-height: clamp(280px, 52vh, 560px); padding: clamp(14px, 2vw, 30px); border: 4px solid var(--coal); background-color: var(--paper-hi); background-image: radial-gradient(color-mix(in srgb, var(--coal) 9%, transparent) 1px, transparent 1px); background-size: 14px 14px; box-shadow: 8px 8px 0 var(--ink); transition: background-color .15s linear; }
     .karaoke-lyrics.blackout { background-color: var(--coal); background-image: none; }
     /* Due righe alla volta e caratteri da leggere in fondo alla sala. */
@@ -395,6 +406,8 @@ export class KaraokeBonus implements OnInit, OnDestroy {
 
   readonly rule = computed(() => {
     switch (this.phase()) {
+      case Phase.FINALE:
+        return 'Cinque manche chiuse. Ecco la classifica del karaoke.';
       case Phase.STEAL:
         return 'La musica è ferma. Primo tavolo che prenota: microfono fisico al presentatore.';
       case Phase.JUDGE:

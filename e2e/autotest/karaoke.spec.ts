@@ -173,6 +173,16 @@ test('KARAOKE: cinque manche con testo, clip, prenotazione e gettone', async ({ 
     await expect(tv.locator('.karaoke-box.finale')).toContainText('KARAOKE CHIUSO');
     await expect(tv.locator('.karaoke-box.finale')).toContainText('1. ATLANTE');
     expect(finale.scores?.[0]?.score, 'punti del bonus').toBe(1000);
+    // Il finale non deve più mostrare la coda della manche 5: né titolo, né
+    // liriche, né i punti del brano appena chiuso.
+    await expect(tv.locator('.karaoke-song')).toHaveCount(0);
+    await expect(tv.locator('.karaoke-lyrics')).toHaveCount(0);
+    await expect(tv.locator('.karaoke-points')).toHaveCount(0);
+    const lastTitle = rows[rows.length - 1]?.titolo;
+    expect(lastTitle, 'titolo della manche 5').toBeTruthy();
+    await expect(tv.getByText(lastTitle!, { exact: true })).toHaveCount(0);
+    await expect(tv.locator('.karaoke-rule')).toContainText('Cinque manche chiuse');
+    await expect(tv.locator('.karaoke-stage.finale')).toBeVisible();
     await snap(tv, 'karaoke-media', '06-finale', 'tv', '1280x720');
 
     const errors = media.filter((row) => row.status >= 400);
