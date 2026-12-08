@@ -1294,6 +1294,18 @@ describe('GameComponent', () => {
     expect(recap).toMatch(/\.recap-name\s*\{[^}]*text-align:\s*left/);
   });
 
+  it('BUG-TRASV-02: la badge sta nella fascia alta, fuori dall’HUD dei giochi', () => {
+    const css = readFileSync('src/app/features/tv/game.component.css', 'utf8');
+    const restyle = readFileSync('src/app/features/tv/restyle.css', 'utf8');
+
+    // A 88px iniziano gli HUD di Timeline, Tennis, Speed Rush e Caccia: la
+    // badge resta nella fascia alta riservata alla regia, come round-info.
+    expect(css).toMatch(/\.conn-shell\s*\{[^}]*top:\s*16px/);
+    expect(css).not.toMatch(/\.conn-shell\s*\{[^}]*top:\s*88px/);
+    // La dock le lascia il posto invece di finirle sopra o sotto.
+    expect(restyle).toContain('right: calc(16px + 168px + 12px) !important');
+  });
+
   it('un solo pulsante di chiusura, con la scritta, chiude la classifica', () => {
     component.commandsVisible.set(true);
     component.showLeaderboardDetailed.set(true);

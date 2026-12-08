@@ -22,7 +22,7 @@
 | Font | `Anton`, `Space Mono`, `Bricolage Grotesque` presenti su tutte le schermate; nessun font di sistema usato per i titoli |
 | Testo TV ≥ 40 px | **non rispettato** in tutti i giochi: 2–40 nodi sotto soglia per schermata (etichette, timer, badge) |
 | Testo telefono ≥ 16 px | **non rispettato** in tutti i giochi: 5–21 nodi sotto soglia (9–14 px) |
-| Badge «● TV» | presente su tutte le TV, 168 px fissi in alto a destra; copre contenuti in Timeline, Tennis, Speed Rush, Caccia |
+| Badge «● TV» | presente su tutte le TV, 168 px fissi nella fascia alta in alto a destra; non copre più l'HUD (corretto l'8/12) |
 
 ## Bug di stile
 
@@ -33,10 +33,10 @@ Il campo Arena usa un'ombra interna morbida da 50 px, un alone `.circle-glow` e 
 
 **Evidenza:** `dati/campagna.json` → `arena.style.blurryShadow`, `arena.style.radius`; screenshot `img/arena/fase02-tv-1280x720.png`.
 
-### BUG-STILE-02 — MEDIA — VISIVO
+### BUG-STILE-02 — MEDIA → CORRETTO — VISIVO
 **Dove:** TV, tutte le schermate · **Riproduzione:** 17/17.
 
-Il badge di connessione è un elemento fisso da 168 px che sta sopra il gioco; nei giochi con HUD in alto a destra (Timeline, Tennis, Speed Rush, Caccia) copre il contenuto. Non è un elemento di debug: è `app-connection-badge` in `game.component.html`.
+Il badge di connessione è un elemento fisso da 168 px che stava a 88 px e copriva l'HUD in alto a destra di Timeline, Tennis, Speed Rush e Caccia. Ora sta nella fascia alta a 16 px, come `round-info`; la dock della regia gli si affianca a sinistra (`right: calc(16px + 168px + 12px)`) e la testata dell'intro e quella embedded della Caccia gli riservano la colonna (180/192 px). Non è un elemento di debug: è `app-connection-badge` in `game.component.html`.
 
 **Evidenza:** screenshot `img/timeline/fase02-tv-1280x720.png`, `img/tennis/fase02-tv-1280x720.png`, `img/speed-rush/fase02-tv-1280x720.png`.
 

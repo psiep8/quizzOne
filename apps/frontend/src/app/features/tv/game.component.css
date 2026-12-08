@@ -1785,11 +1785,15 @@
 /* I bagliori decorativi restano dentro la scena: niente pixel che escono. */
 .lobby { overflow: hidden; }
 
-/* Stato connessione della TV: sempre visibile, mai invadente. */
+/*
+ * Stato connessione della TV: sempre visibile, mai invadente.
+ * Sta nella fascia alta riservata alla regia (dove vivono round-info e dock),
+ * non a 88px: lì iniziano le scene e la badge copriva l'HUD in alto a destra di
+ * Timeline, Tennis, Speed Rush e Caccia (BUG-TRASV-02).
+ */
 .conn-shell {
   position: fixed;
-  /* Sotto la dock della regia (alta 52px + ombra): niente sovrapposizioni. */
-  top: 88px;
+  top: 16px;
   right: 16px;
   z-index: 60;
 }

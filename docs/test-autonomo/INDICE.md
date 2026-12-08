@@ -86,7 +86,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 | 10 | BUG-ULTIMA-01 | ALTA | ULTIMA SPIAGGIA | Avviata mentre Tennis è in corso: i telefoni restano indietro e tutte le squadre pagano −100 senza giocare. |
 | 11 | BUG-TIMELINE-02 | ALTA | TIMELINE | In serata `roundId/items` mancano 3/3: il round non è giocabile dal client (IPOTESI). |
 | 12 | BUG-QUIZ-02 | MEDIA | QUIZ | Al reveal la TV non mostra i punti e il telefono non mostra né esito né punti: il punteggio si scopre solo in classifica. |
-| 13 | BUG-TRASV-02 | MEDIA | Tutti | Il badge «● TV» da 168 px copre HUD in alto a destra (Tennis, Timeline, Speed Rush, Caccia). |
+| 13 | BUG-TRASV-02 | MEDIA → **CORRETTO** | Tutti | Il badge «● TV» da 168 px copre HUD in alto a destra (Tennis, Timeline, Speed Rush, Caccia). Ora sta nella fascia alta a 16 px, con la dock affiancata a sinistra e la colonna riservata in intro e Caccia: l'HUD resta libero. |
 | 14 | BUG-ARENA-01 | MEDIA | ARENA | Glow, ombra morbida 50 px e gradiente libero sul campo: tre violazioni del linguaggio. |
 | 15 | BUG-SETTE-01 | MEDIA | SETTE E MEZZO | Il bonus si apre con il titolo «BLACK JACK CONTRO IL BANCO». |
 

@@ -132,6 +132,9 @@ interface CronacaRow {
     .caccia-tv { min-height: 100vh; display: flex; flex-direction: column; padding: 18px; gap: 14px; }
     /* Dentro il bonus la mappa occupa la scena della TV, senza margini esterni. */
     .caccia-tv.embedded { min-height: 100vh; height: 100vh; padding: 10px; gap: 8px; overflow: hidden; }
+    /* La badge di connessione occupa la colonna alta a destra: la testata
+       embedded le lascia spazio, così i dati non finiscono sotto. */
+    .caccia-tv.embedded .testata { padding-right: calc(168px + 24px); }
     .testata { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .occhiello { margin: 0 0 4px; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .22em; color: var(--mustard); }
     h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: .92; text-transform: uppercase; }
