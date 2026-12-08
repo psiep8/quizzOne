@@ -40,6 +40,7 @@ export const WEIGHTS_MINUTES = {
 export const EXCLUDED_SPECS = new Map([
   ['venti-telefoni.spec.ts', 'vive nello smoke: venti Chromium costano minuti'],
   ['caccia-frame.spec.ts', 'solo @frame: gira da solo prima degli shard'],
+  ['biglie-frame.spec.ts', 'solo @frame: gira da solo prima degli shard'],
 ]);
 
 /**

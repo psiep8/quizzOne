@@ -473,6 +473,9 @@ export class Biglie implements OnInit, OnDestroy {
   private raceResize?: ResizeObserver;
   private cameraX = 0;
   private cameraY = 0;
+  /** Scossa della camera in pixel di schermo, serve al blit 1:1 della pista. */
+  private shakeX = 0;
+  private shakeY = 0;
   private cameraReady = false;
   /** Linea centrale della gara: uguale per disegno, muri e proiezione. */
   private geometry: TrackGeometry | null = null;
@@ -486,6 +489,26 @@ export class Biglie implements OnInit, OnDestroy {
   /** Spinte e rimbalzi della gara: stesso seme, stessa corsa. */
   private raceRng: () => number = Math.random;
   private hazards: Hazard[] = [];
+  /**
+   * BUG-BIGLIE-01: la pista è un disegno fermo. Ricomporla con cinque-sei
+   * Path2D da migliaia di punti a ogni frame costava 92 frame oltre 50 ms su
+   * 130 a CPU 4×; ora si prepara una volta in un livello fuori schermo e la
+   * gara incolla solo quello. Si rifà al cambio pista, misura o densità.
+   */
+  private trackLayer?: {
+    key: string;
+    canvas: HTMLCanvasElement;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    /** Pixel del livello per unità di mondo (per ritagliare il visibile). */
+    scale: number;
+  };
+  /** Cielo, alone e terreno: fermi, quindi composti una volta sola. */
+  private backdropLayer?: { key: string; canvas: HTMLCanvasElement };
+  /** Le biglie sono sfere ferme: il gradient si disegna una volta per taglia. */
+  private marbleSprites = new Map<string, HTMLCanvasElement>();
 
   ngOnInit(): void {
     this.ws.status$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status: any) => {
@@ -1543,6 +1566,10 @@ export class Biglie implements OnInit, OnDestroy {
   }
 
   private stepParticles(dt: number): void {
+    if (!this.particles.length) {
+      this.cameraShake = Math.max(0, this.cameraShake - dt * 22);
+      return;
+    }
     for (const particle of this.particles) {
       particle.life -= dt;
       particle.x += particle.vx * dt;
@@ -1617,8 +1644,7 @@ export class Biglie implements OnInit, OnDestroy {
     const w = this.raceW;
     const h = this.raceH;
     ctx.setTransform(this.raceDpr, 0, 0, this.raceDpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
+    // Niente clearRect: il fondale è opaco e copre tutto il quadro.
     this.drawBackdrop(ctx, track, w, h, now);
 
     const count = Math.max(1, this.raceMarbles.length);
@@ -1653,6 +1679,8 @@ export class Biglie implements OnInit, OnDestroy {
     const shake = this.cameraShake;
     const shakeX = shake > 0.1 ? (Math.random() - 0.5) * shake : 0;
     const shakeY = shake > 0.1 ? (Math.random() - 0.5) * shake : 0;
+    this.shakeX = shakeX;
+    this.shakeY = shakeY;
 
     ctx.save();
     ctx.translate(shakeX, shakeY);
@@ -1828,40 +1856,56 @@ export class Biglie implements OnInit, OnDestroy {
     now: number,
   ): void {
     const sky = this.skyPalette(track);
-    const skyFill = ctx.createLinearGradient(0, 0, 0, h);
-    skyFill.addColorStop(0, sky.top);
-    skyFill.addColorStop(1, sky.bottom);
-    ctx.fillStyle = skyFill;
-    ctx.fillRect(0, 0, w, h);
+    // BUG-BIGLIE-01: cielo, alone e terreno sono fermi. Ricomporli a ogni
+    // frame costava tre riempimenti a schermo intero; ora è un blit opaco.
+    const key = `${track.id}:${Math.round(w)}x${Math.round(h)}:${this.raceDpr}`;
+    if (this.backdropLayer?.key !== key) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.ceil(w * this.raceDpr));
+      canvas.height = Math.max(1, Math.ceil(h * this.raceDpr));
+      const base = canvas.getContext('2d');
+      if (base) {
+        base.setTransform(this.raceDpr, 0, 0, this.raceDpr, 0, 0);
+        const skyFill = base.createLinearGradient(0, 0, 0, h);
+        skyFill.addColorStop(0, sky.top);
+        skyFill.addColorStop(1, sky.bottom);
+        base.fillStyle = skyFill;
+        base.fillRect(0, 0, w, h);
 
-    const glow = ctx.createRadialGradient(w * 0.78, h * 0.18, 8, w * 0.78, h * 0.18, 190);
-    glow.addColorStop(0, sky.glow);
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
+        const glow = base.createRadialGradient(w * 0.78, h * 0.18, 8, w * 0.78, h * 0.18, 190);
+        glow.addColorStop(0, sky.glow);
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        base.fillStyle = glow;
+        base.fillRect(0, 0, w, h);
+
+        const ground = base.createLinearGradient(0, h * 0.66, 0, h);
+        ground.addColorStop(0, sky.ground);
+        ground.addColorStop(1, '#070a0f');
+        base.fillStyle = ground;
+        base.fillRect(0, h * 0.66, w, h * 0.34);
+      }
+      this.backdropLayer = { key, canvas };
+    }
+    if (this.backdropLayer) ctx.drawImage(this.backdropLayer.canvas, 0, 0, w, h);
 
     const shift = (this.cameraX * 0.14) % 520;
     for (let layer = 0; layer < 2; layer++) {
       const base = h * (0.62 + layer * 0.05);
       const offset = -shift * (layer === 0 ? 0.8 : 1.1) - 520;
       ctx.fillStyle = layer === 0 ? sky.hillFar : sky.hill;
+      // Un solo tracciato e un solo riempimento per strato: sei fill
+      // separati a ogni frame erano raster passati a vuoto.
+      ctx.beginPath();
       for (let index = 0; index < Math.ceil(w / 520) + 3; index++) {
         const x = offset + index * 520;
-        ctx.beginPath();
         ctx.moveTo(x, base);
         ctx.quadraticCurveTo(x + 150, base - 130 + layer * 35, x + 300, base);
         ctx.quadraticCurveTo(x + 390, base - 70 + layer * 20, x + 520, base);
         ctx.lineTo(x + 520, h);
         ctx.closePath();
-        ctx.fill();
       }
+      ctx.fill();
     }
-
-    const ground = ctx.createLinearGradient(0, h * 0.66, 0, h);
-    ground.addColorStop(0, sky.ground);
-    ground.addColorStop(1, '#070a0f');
-    ctx.fillStyle = ground;
-    ctx.fillRect(0, h * 0.66, w, h * 0.34);
 
     ctx.save();
     ctx.globalAlpha = 0.55;
@@ -1968,11 +2012,55 @@ export class Biglie implements OnInit, OnDestroy {
     }
   }
 
-  private drawTrack(
+  /**
+   * Pista ferma in un livello fuori schermo, alla densità vera della TV.
+   * Si rifà solo se pista, misura o densità cambiano.
+   */
+  private ensureTrackLayer(track: BiglieTrack): {
+    canvas: HTMLCanvasElement;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    scale: number;
+  } | null {
+    const geometry = this.geometry;
+    if (!geometry) return null;
+    const key = `${track.id}:${geometry.seed}:${this.raceW}x${this.raceH}`
+      + `:${this.raceDpr}:${this.drawScale.toFixed(3)}`;
+    if (this.trackLayer?.key === key) return this.trackLayer;
+
+    const margin = 80;
+    const x = geometry.bounds.minX - margin;
+    const y = geometry.bounds.minY - geometry.width / 2 - margin;
+    const width = Math.max(1, geometry.bounds.maxX - geometry.bounds.minX + margin * 2);
+    const height = Math.max(
+      1,
+      geometry.bounds.maxY - geometry.bounds.minY + geometry.width + margin * 2,
+    );
+    // Un'immagine sola, non sei Path2D da migliaia di punti a ogni frame.
+    const scale = Math.min(
+      this.drawScale * this.raceDpr,
+      8192 / width,
+      8192 / height,
+      Math.sqrt(16_000_000 / (width * height)),
+    );
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.ceil(width * scale));
+    canvas.height = Math.max(1, Math.ceil(height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
+    this.paintTrackLayer(ctx, track, geometry.width);
+    this.trackLayer = { key, canvas, x, y, width, height, scale };
+    return this.trackLayer;
+  }
+
+  /** Fondo, bordi, sassolini, cordoli, ostacoli e interazioni ferme. */
+  private paintTrackLayer(
     ctx: CanvasRenderingContext2D,
     track: BiglieTrack,
     trackWidth: number,
-    now: number,
   ): void {
     const geometry = this.geometry;
     if (!geometry) return;
@@ -2038,32 +2126,86 @@ export class Biglie implements OnInit, OnDestroy {
     }
     ctx.globalAlpha = 1;
 
-    if (track.id === 'acqua') {
-      for (let row = 0; row < 3; row++) {
-        ctx.strokeStyle = 'rgba(186, 230, 253, .26)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        for (let index = 0; index <= 120; index++) {
-          const node = geometry.nodes[Math.floor((index / 120) * (geometry.nodes.length - 1))];
-          const offset = (row - 1) * 14;
-          const px = node.x - Math.sin(node.angle) * offset;
-          const py = node.y + Math.cos(node.angle) * offset
-            + Math.sin(index / 8 + now / 360 + row) * 4;
-          if (index === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      }
-    }
-
     if (track.id === 'f1') this.drawCurbs(ctx);
     if (track.id === 'neve') this.drawSnowbanks(ctx);
 
-    this.drawHazards(ctx, trackWidth, now);
-    this.drawFeatures(ctx);
+    this.drawHazards(ctx, trackWidth, 0, false, false);
+    this.drawFeatures(ctx, false, false);
+  }
 
+  private drawTrack(
+    ctx: CanvasRenderingContext2D,
+    track: BiglieTrack,
+    trackWidth: number,
+    now: number,
+  ): void {
+    const layer = this.ensureTrackLayer(track);
+    if (!layer) return;
+    // Solo la porzione inquadrata, alla densità vera: il livello intero è
+    // largo migliaia di pixel e ridisegnarlo tutto costava il frame.
+    const viewLeft = this.cameraX - this.raceW / this.drawScale;
+    const viewTop = this.cameraY - this.raceH * 2 / this.drawScale;
+    const viewRight = this.cameraX + this.raceW * 2 / this.drawScale;
+    const viewBottom = this.cameraY + this.raceH * 2 / this.drawScale;
+    const sx = Math.max(0, (viewLeft - layer.x) * layer.scale);
+    const sy = Math.max(0, (viewTop - layer.y) * layer.scale);
+    const sw = Math.min(layer.canvas.width - sx, (viewRight - viewLeft) * layer.scale);
+    const sh = Math.min(layer.canvas.height - sy, (viewBottom - viewTop) * layer.scale);
+    if (sw > 0 && sh > 0) {
+      // Blit in pixel di schermo: la sorgente e la tela sono alla stessa
+      // densità, quindi il compositore copia invece di ricampionare.
+      const dpr = this.raceDpr;
+      // Pixel della sorgente per pixel CSS: 1:1 quando il livello non è
+      // stato ridotto per stare nei limiti della tela.
+      const sourcePerCss = layer.scale / this.drawScale;
+      const originX = (layer.x - this.cameraX) * this.drawScale + this.shakeX;
+      const originY = this.raceH * TRACK_VIEW_CENTER
+        + (layer.y - this.cameraY) * this.drawScale + this.shakeY;
+      const destX = Math.round((originX + sx / sourcePerCss) * dpr) / dpr;
+      const destY = Math.round((originY + sy / sourcePerCss) * dpr) / dpr;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.drawImage(
+        layer.canvas,
+        sx,
+        sy,
+        sw,
+        sh,
+        destX,
+        destY,
+        sw / sourcePerCss,
+        sh / sourcePerCss,
+      );
+      ctx.restore();
+    }
+
+    // Solo ciò che si muove resta nel frame: onde, ostacoli mobili e porte.
+    if (track.id === 'acqua') this.drawWaterWaves(ctx, now);
+    this.drawHazards(ctx, trackWidth, now, true, true);
+    this.drawFeatures(ctx, true, true);
     this.drawGate(ctx, 0, 'START', trackWidth);
     this.drawGate(ctx, 1, 'TRAGUARDO', trackWidth);
+  }
+
+  /** Onde dell'acqua: disegnate vive sopra il livello fermo della pista. */
+  private drawWaterWaves(ctx: CanvasRenderingContext2D, now: number): void {
+    const geometry = this.geometry;
+    if (!geometry) return;
+    for (let row = 0; row < 3; row++) {
+      ctx.strokeStyle = 'rgba(186, 230, 253, .26)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let index = 0; index <= 120; index++) {
+        const node = geometry.nodes[Math.floor((index / 120) * (geometry.nodes.length - 1))];
+        const offset = (row - 1) * 14;
+        const px = node.x - Math.sin(node.angle) * offset;
+        const py = node.y + Math.cos(node.angle) * offset
+          + Math.sin(index / 8 + now / 360 + row) * 4;
+        if (index === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
   }
 
   private trackPolygon(
@@ -2096,13 +2238,18 @@ export class Biglie implements OnInit, OnDestroy {
     ctx: CanvasRenderingContext2D,
     trackWidth: number,
     now: number,
+    cull = true,
+    animatedOnly = false,
   ): void {
     const left = this.cameraX - 40 / this.drawScale;
     const right = this.cameraX + this.raceW / this.drawScale + 40;
 
     for (const hazard of this.hazards) {
+      // Onde e scogli si muovono: restano fuori dal livello fermo.
+      const animated = hazard.kind === 'onda' || hazard.kind === 'scoglio';
+      if (animated !== animatedOnly) continue;
       const lane = this.hazardLane(hazard, trackWidth);
-      if (lane.x < left || lane.x > right) continue;
+      if (cull && (lane.x < left || lane.x > right)) continue;
 
       ctx.save();
       ctx.translate(lane.x, lane.y - 4);
@@ -2361,15 +2508,22 @@ export class Biglie implements OnInit, OnDestroy {
    * galloni, correnti a frecce, perni come birilli, zone d'attrito a
    * tratteggio. Leggono lo stesso elenco che suona e spinge.
    */
-  private drawFeatures(ctx: CanvasRenderingContext2D): void {
+  private drawFeatures(
+    ctx: CanvasRenderingContext2D,
+    movingOnly = false,
+    cull = true,
+  ): void {
     const geometry = this.geometry;
     if (!geometry || !this.features.length) return;
     const left = this.cameraX - 60 / this.drawScale;
     const right = this.cameraX + this.raceW / this.drawScale + 60;
 
     for (const feature of this.features) {
+      // Barre, porte e altalene si muovono: restano fuori dal livello fermo.
+      const moving = feature.kind === 'barra' || feature.kind === 'porta' || feature.kind === 'altalena';
+      if (moving !== movingOnly) continue;
       const frame = featureFrame(geometry, feature);
-      if (frame.x < left || frame.x > right) continue;
+      if (cull && (frame.x < left || frame.x > right)) continue;
 
       ctx.save();
       ctx.translate(frame.x, frame.y);
@@ -2595,24 +2749,32 @@ export class Biglie implements OnInit, OnDestroy {
     ctx.ellipse(x, floorY + 2, radius * 0.9, radius * 0.28, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const shine = ctx.createRadialGradient(
-      x - radius * 0.35,
-      y - radius * 0.4,
-      radius * 0.15,
-      x,
-      y,
-      radius,
-    );
-    shine.addColorStop(0, '#ffffff');
-    shine.addColorStop(0.3, color);
-    shine.addColorStop(1, this.shade(color, 0.55));
-    ctx.fillStyle = shine;
-    ctx.beginPath();
-    ctx.arc(x, y + bob, radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0, 0, 0, .5)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    // BUG-BIGLIE-01: la sfera è sempre la stessa, quindi si disegna una volta
+    // in uno sprite e si incolla; il gradient per frame era rastrellato 4×.
+    const sprite = this.marbleSprite(color, radius);
+    if (sprite) {
+      const half = radius + 2;
+      ctx.drawImage(sprite, x - half, y + bob - half, half * 2, half * 2);
+    } else {
+      const shine = ctx.createRadialGradient(
+        x - radius * 0.35,
+        y - radius * 0.4,
+        radius * 0.15,
+        x,
+        y,
+        radius,
+      );
+      shine.addColorStop(0, '#ffffff');
+      shine.addColorStop(0.3, color);
+      shine.addColorStop(1, this.shade(color, 0.55));
+      ctx.fillStyle = shine;
+      ctx.beginPath();
+      ctx.arc(x, y + bob, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 0, 0, .5)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
 
     ctx.font = `${Math.round(radius * 1.05)}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
@@ -2634,6 +2796,43 @@ export class Biglie implements OnInit, OnDestroy {
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
+  }
+
+  /** Sfera della biglia pronta da incollare: gradient e bordo una volta sola. */
+  private marbleSprite(color: string, radius: number): HTMLCanvasElement | null {
+    const key = `${color}:${radius.toFixed(2)}:${this.raceDpr}`;
+    const cached = this.marbleSprites.get(key);
+    if (cached) return cached;
+
+    const half = radius + 2;
+    const side = Math.ceil(half * 2 * this.raceDpr);
+    const canvas = document.createElement('canvas');
+    canvas.width = side;
+    canvas.height = side;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.setTransform(this.raceDpr, 0, 0, this.raceDpr, 0, 0);
+    ctx.translate(side / (2 * this.raceDpr), side / (2 * this.raceDpr));
+    const shine = ctx.createRadialGradient(
+      -radius * 0.35,
+      -radius * 0.4,
+      radius * 0.15,
+      0,
+      0,
+      radius,
+    );
+    shine.addColorStop(0, '#ffffff');
+    shine.addColorStop(0.3, color);
+    shine.addColorStop(1, this.shade(color, 0.55));
+    ctx.fillStyle = shine;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 0, 0, .5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    this.marbleSprites.set(key, canvas);
+    return canvas;
   }
 
   private drawRaceHud(ctx: CanvasRenderingContext2D, w: number): void {

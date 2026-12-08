@@ -52,8 +52,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-CACCIA-02 | ALTA | L'ingresso del bonus parte prima di `bonusActive` e la lobby (z-index 9999) copriva l'intro della Caccia | Lobby nascosta anche con `bonusEntrance`, asserzione in `caccia-sonda.spec.ts`, screenshot dell'ingresso |
 | BUG-CACCIA-03 | ALTA | `100vw` su una pagina con 10 px di padding: telefono a x=10..400 su 390 e HUD a 7–12 px | `width: 100%`, HUD in px fissi 16/11, pannelli a 40 px, misura E2E 10..380 |
 | BUG-CACCIA-04 | MEDIA | Il join fallito lasciava «Join non inviato» per tutta la partita e non riprovava da solo | Retry del join ogni 700 ms e alla connessione, avviso azzerato; unit 10/10, E2E quattro telefoni senza avviso |
+| BUG-BIGLIE-01 | ALTA | La pista veniva ricomposta a ogni frame (2025 nodi, 1253 corpi): 27/27 frame oltre 50 ms, peggiore 184 ms | Livello pista e fondale precomposti, sprite delle sfere, niente `clearRect`; `biglie-frame.spec.ts` 0 frame oltre 50 ms in 4 s |
 
-Restano **59 bug aperti su 70** (11 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02, BUG-CACCIA-03 e BUG-CACCIA-04): nessun bloccante, 5 alti, 21 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
+Restano **58 bug aperti su 70** (12 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02, BUG-CACCIA-03, BUG-CACCIA-04 e BUG-BIGLIE-01): nessun bloccante, 4 alti, 21 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -83,7 +84,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 | 3 | BUG-CACCIA-03 | ALTA → **CORRETTO** | CACCIA | Telefono tagliato a destra di 10 px; scena alta 286 px con HUD a 9–11 px e grandi aree nere. Ora `.telefono` sta in 10..380 su 390 e l'HUD è 16/11 px. |
 | 4 | BUG-QUIZ-01 | ALTA → **CORRETTO** | QUIZ | Tocco nella finestra di lettura → 409 `manche-stale`, risposta persa senza avviso (3/3 manche). Ora i tasti sono spenti e l'avviso è scritto. |
 | 5 | BUG-TRASV-01 | ALTA → **CORRETTO** | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. Ora il telefono cambia in 3–5 ms dal round nuovo. |
-| 6 | BUG-BIGLIE-01 | ALTA | BIGLIE | 27/27 frame oltre 50 ms, 26 oltre 100 ms, peggiore 184 ms, 26 long task (3,9 s) a CPU 4×. |
+| 6 | BUG-BIGLIE-01 | ALTA → **CORRETTO** | BIGLIE | 27/27 frame oltre 50 ms, peggiore 184 ms, 26 long task a CPU 4×. Ora la pista ferma è un livello precomposto e le sfere sono sprite: 0 frame oltre 50 ms in 4 s. |
 | 7 | BUG-KARAOKE-01 | ALTA → **NON RIPRODOTTO CON I MEDIA** | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. Con `lyrics-bonus-it.json` presente, 5/5 manche hanno testo. |
 | 8 | BUG-INDOVINA-01 | ALTA → **CORRETTO** | INDOVINA CHI | La TV mostra «IMMAGINE NON DISPONIBILE» in 4/4 manche: il gioco perde la sua immagine. Ora i 210 volti mancanti sono in banca (249) e la selezione esclude chi non ha foto. |
 | 9 | BUG-MUSICA-01 | ALTA | MUSICA | Il telefono dice «IN PAUSA» per tutta l'estrazione categoria, mentre la TV gioca. |
@@ -97,7 +98,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 ## I tre giochi messi peggio
 
 1. **CACCIA** — 1 bloccante (corretto l'8/12), 2 alte: lobby sovrapposta, telefono tagliato. La mappa Palata però si disegna e i quattro telefoni entrano (dopo il retry).
-2. **BIGLIE** — 1 alta di prestazioni: la TV è a scatti (184 ms di frame peggiore) e il telefono dice «ROUND FINITO» mentre si gioca.
+2. **BIGLIE** — 1 alta di prestazioni (corretta l'8/12: 0 frame oltre 50 ms a CPU 4×, prima 184 ms) e il telefono dice «ROUND FINITO» mentre si gioca.
 3. **QUIZ** — 1 alta di flusso (risposte perse nella finestra di lettura, corretta l'8/12) e un reveal che non mostra i punti: è il gioco più giocato della serata, quindi il difetto pesa più che altrove.
 
 ## Cosa non è stato possibile verificare (riassunto)
