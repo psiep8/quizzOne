@@ -13,6 +13,7 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { BONUSES_SERATA, simRounds } from './schedule.mjs';
 import { api, parseJson, setupGame, StompClient } from './client.mjs';
+import { waitForTimelineRound } from './timeline-round.mjs';
 
 const REPORT_DIR = fileURLToPath(new URL('./reports/', import.meta.url));
 const PLAYER_NAMES = [
@@ -130,13 +131,14 @@ async function roundBooking(state, clients, roundType) {
 }
 
 async function roundTimeline(state, clients) {
-  const current = await currentRound(state.gameId, state.admin);
-  const payload = current.payload || {};
-  const roundId = String(payload.roundId || '');
-  const count = Number(payload.count || (payload.items?.length ?? 0));
-  action({ at: Date.now(), label: 'timeline-round', transport: 'http', status: current.status, response: { roundId, count, type: current.round?.type } });
+  // La TV apre il round dopo il reveal del tipo: la prima lettura può essere
+  // 404. Si aspetta il payload vero (fino a 20 s) invece di saltare il round.
+  const { current, roundId, count, type } = await waitForTimelineRound(
+    () => currentRound(state.gameId, state.admin),
+  );
+  action({ at: Date.now(), label: 'timeline-round', transport: 'http', status: current?.status, response: { roundId, count, type } });
   if (!roundId || count < 2) {
-    log('timeline: roundId/items mancanti, salto');
+    log('timeline: roundId/items mancanti dopo l attesa, salto');
     return;
   }
   const order = Array.from({ length: count }, (_, index) => index);

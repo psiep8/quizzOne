@@ -27,8 +27,8 @@
 
 **Evidenza:** screenshot `img/timeline/fase02-tv-1280x720.png`; `game.component.html` riga 73 (`app-connection-badge`).
 
-### BUG-TIMELINE-02 — ALTA — FLUSSO
-**Dove:** server/telefono · **Riproduzione:** 3/3 nella serata simulata.
+### BUG-TIMELINE-02 — ALTA — FLUSSO — CORRETTO
+**Dove:** client della serata simulata · **Riproduzione:** 3/3 nella serata simulata.
 
 **Passi:** far girare una serata con `ROUNDS_MODE=serata` e arrivare a un round TIMELINE; il client bot legge lo stato del round e cerca `roundId` e `items`.
 
@@ -37,6 +37,10 @@
 **Osservato:** `timeline: roundId/items mancanti, salto` per 3 volte su 3. Il round parte in TV ma il bot non riceve i dati per giocarlo. Non ho potuto verificare se è un buco dell'API o del client di simulazione: **IPOTESI** (il gioco dal TEST LOCALE funziona e mostra le carte). Da riprodurre con un client vero.
 
 **Evidenza:** `dati/serata.log` (3 righe `timeline: roundId/items mancanti, salto`); `dati/serata-summary.json` → `byLabel.timeline-round = 3`.
+
+**Causa:** il client della simulazione leggeva `/current-round` una volta a 3 s dall'ordine di partenza. La TV apre il round dopo il reveal del tipo, quindi in quel momento l'API risponde **404** (non un payload senza `roundId`). Con una TV vera: 404 a 0,5 s e 3 s, poi **200 con `roundId` e 8 carte** a round aperto. L'API era corretta; il difetto era nel client, che saltava il round senza riprovare.
+
+**Stato 8/12:** corretto. `full-match.mjs` ora usa `waitForTimelineRound`: rilegge fino a 20 s finché il round ha `roundId` e almeno due carte, poi manda gli ordini. Test unitari in `scripts/sim/timeline-round.test.mjs` (3/3). La serata completa non è stata rigiocata; la prova con TV vera conferma la risposta 200 e le 8 carte.
 
 ### BUG-TIMELINE-03 — BASSA — VISIVO
 **Dove:** TV/telefono · **Riproduzione:** 1/1.
@@ -63,5 +67,5 @@
 ## Non verificato / non verificabile
 
 - **Punteggio Timeline:** la campagna non ha assegnato punti (delta 0 su tutti); la regia non ha dato un verdetto di ordine. Non è una prova di punteggio.
-- **Serata:** 3/3 round saltati dal bot per dati mancanti (BUG-TIMELINE-02, IPOTESI).
+- **Serata completa dopo il fix:** non rigiocata. La lettura con TV vera dà 200 con `roundId` e 8 carte; il client ora aspetta il round invece di leggerlo a 3 s.
 - **Due squadre che giocano insieme / trascinamento reale:** solo un telefono ha trascinato; la matrice simultanea non è provata.
