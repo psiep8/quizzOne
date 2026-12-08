@@ -239,6 +239,8 @@ async function musica(browser: Browser, tema: string, nomeTv: string): Promise<v
   try {
     const { tv, admin, phones } = await tavolo(browser, contexts, 1);
     const phone = phones[0];
+    // Il verdetto vive nel tab GIUDIZIO: nascosto, il click non lo raggiunge.
+    await openAdminTab(admin, 'giudizio');
 
     // La scaletta apre con Musica: la dock di debug la fa partire subito.
     await tv.locator('.dock-btn.advance').click();
