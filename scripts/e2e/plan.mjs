@@ -27,9 +27,10 @@ export const WEIGHTS_MINUTES = {
   'sette-mezzo-refresh.spec.ts': 1,
   'riepilogo.spec.ts': 0.8,
   'time-buzzer-riepilogo.spec.ts': 0.2,
-  // Stime prudenti: senza voce il piano userebbe un minuto per default.
-  'telefono-avvio.spec.ts': 3.5,
-  'demo-battute.spec.ts': 2,
+  // Misurate da sole sul build statico l'8 dicembre 2026: 20 battute a
+  // 1280×720 in 0,6 minuti, i tre avvii fino a 20 telefoni in 1,4.
+  'telefono-avvio.spec.ts': 1.4,
+  'demo-battute.spec.ts': 0.6,
 };
 
 /**

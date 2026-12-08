@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from '../ports';
-import { bootstrapTvToken, joinPhone, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
+import { bootstrapTvToken, joinPhone, openAdminTab, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
 
 /**
  * Foto di partita vera — le quattro scene che il README raccontava con le demo.
@@ -150,6 +150,8 @@ test('Caccia: TV e telefono a caccia aperta @foto-caccia', async ({ browser }) =
     contexts.push(adminContext);
     const admin = await adminContext.newPage();
     await pairAdmin(admin, gameId, code);
+    // AVVIA vive nel tab CACCIA: nascosto, getByRole non lo trova.
+    await openAdminTab(admin, 'caccia');
     await lobbyContext.close();
 
     const phones: Page[] = [];
@@ -202,6 +204,8 @@ test('Casino 7 manche: TV e telefono al reveal @foto-casino', async ({ browser }
 
   try {
     const { tv, admin, phones } = await tavolo(browser, contexts, 2);
+    // I bonus si avviano dal tab SERATA.
+    await openAdminTab(admin, 'serata');
     await admin.getByRole('button', { name: '🎰 CASINO 7 MANCHE', exact: true }).click();
     await expect(tv.locator('.casino-manche').first()).toBeVisible({ timeout: 30_000 });
 

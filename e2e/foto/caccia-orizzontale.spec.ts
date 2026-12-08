@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from '../ports';
-import { bootstrapTvToken, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
+import { bootstrapTvToken, openAdminTab, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
 
 /**
  * La foto del manuale per la Caccia: il telefono in orizzontale, come si gioca.
@@ -70,6 +70,8 @@ test('Caccia: telefono in orizzontale @foto-caccia', async ({ browser }) => {
       if (message.type() === 'error') console.log('ADMIN', message.text());
     });
     await pairAdmin(admin, gameId, code);
+    // AVVIA vive nel tab CACCIA: nascosto, getByRole non lo trova.
+    await openAdminTab(admin, 'caccia');
     await lobbyContext.close();
 
     const phone = await apriTelefono(browser, contexts, gameId, 'CACCIA-1');

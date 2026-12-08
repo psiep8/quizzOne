@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from '../ports';
-import { bootstrapTvToken, joinPhone, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
+import { bootstrapTvToken, joinPhone, openAdminTab, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
 import { SCHEDULE, scheduledModes } from '../../apps/frontend/src/app/shared/schedule';
 import { BONUS_LABELS, BONUS_TYPES } from '../../apps/frontend/src/app/shared/enums/bonus-type';
 
@@ -527,6 +527,8 @@ for (const bonus of BONUS_TYPES) {
       // la TV dai tavoli in lobby e lo stato arriva anche ai telefoni.
       // L'endpoint E2E creava la mano sul server ma i telefoni restavano muti.
       const avvioDaAdmin = bonus === 'SETTE_E_MEZZO';
+      // Il bonus si avvia dal tab SERATA: negli altri tab il bottone è nascosto.
+      if (avvioDaAdmin) await openAdminTab(admin, 'serata');
       let avviato = false;
       for (let tentativo = 0; tentativo < 3 && !avviato; tentativo += 1) {
         if (avvioDaAdmin) {
