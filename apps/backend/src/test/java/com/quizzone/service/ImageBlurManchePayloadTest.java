@@ -13,6 +13,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -111,15 +113,25 @@ class ImageBlurManchePayloadTest {
                     .isNotBlank();
             assertThat(manche.getString("correctAnswer")).as("risposta manche %s", index + 1)
                     .isNotBlank();
-            assertThat(manche.getString("imageUrl")).as("foto manche %s", index + 1)
-                    .isEqualTo("https://example.test/volto.jpg");
             assertThat(manche.getBoolean("imageFallback")).as("niente segnaposto manche %s", index + 1)
                     .isFalse();
             // Le misure servono alla TV per riservare la cornice prima del
             // caricamento: devono esserci sempre, zero quando non si sanno.
             assertThat(manche.has("imageWidth")).as("misure manche %s", index + 1).isTrue();
-            assertThat(manche.getInt("imageWidth")).isEqualTo(640);
-            assertThat(manche.getInt("imageHeight")).isEqualTo(480);
+            if (localMedia.hasPeople()) {
+                // La banca volti locale vince sulle fonti remote simulate.
+                assertThat(manche.getString("imageUrl")).as("foto locale manche %s", index + 1)
+                        .startsWith("/media/people/");
+                assertThat(manche.getInt("imageWidth")).as("misure ignote manche %s", index + 1)
+                        .isZero();
+                assertThat(manche.getInt("imageHeight")).as("misure ignote manche %s", index + 1)
+                        .isZero();
+            } else {
+                assertThat(manche.getString("imageUrl")).as("foto manche %s", index + 1)
+                        .isEqualTo("https://example.test/volto.jpg");
+                assertThat(manche.getInt("imageWidth")).isEqualTo(640);
+                assertThat(manche.getInt("imageHeight")).isEqualTo(480);
+            }
 
             categories.add(manche.getString("categoryLabel"));
             answers.add(manche.getString("correctAnswer"));
@@ -139,6 +151,9 @@ class ImageBlurManchePayloadTest {
      */
     @Test
     void senzaFotoIlPayloadDiceSegnapostoEMisureZero() {
+        // Con la banca volti installata ogni manche ha la sua foto; il
+        // segnaposto resta la regola di un clone pulito, senza media.
+        assumeFalse(localMedia.hasPeople(), "banca volti locale presente");
         fotoAssente();
         JSONObject payload = new JSONObject(
                 bank.generateQuestionJson("CELEBRITÀ", "IMAGE_BLUR", "facile"));
@@ -151,6 +166,31 @@ class ImageBlurManchePayloadTest {
             assertThat(manche.getInt("imageWidth")).as("larghezza manche %s", index + 1).isZero();
             assertThat(manche.getInt("imageHeight")).as("altezza manche %s", index + 1).isZero();
             assertThat(manche.getString("correctAnswer")).as("risposta manche %s", index + 1).isNotBlank();
+        }
+    }
+
+    /**
+     * BUG-INDOVINA-01: con i volti installati nessuna manche può restare senza
+     * foto. Prima il pool comprendeva le 209 persone senza immagine (tutto
+     * l'ambito 1) e la TV mostrava «IMMAGINE NON DISPONIBILE».
+     */
+    @Test
+    void conLaBancaVoltiOgniMancheHaLaSuaFoto() {
+        assumeTrue(localMedia.hasPeople(), "banca volti locale assente");
+        for (int giro = 0; giro < 12; giro++) {
+            JSONObject payload = new JSONObject(
+                    bank.generateQuestionJson("CELEBRITÀ", "IMAGE_BLUR", "facile"));
+            JSONArray manches = payload.getJSONArray("manches");
+            for (int index = 0; index < manches.length(); index++) {
+                JSONObject manche = manches.getJSONObject(index);
+                String persona = manche.getString("correctAnswer");
+                assertThat(manche.getBoolean("imageFallback"))
+                        .as("segnaposto in manche %s (%s)", index + 1, persona)
+                        .isFalse();
+                assertThat(manche.getString("imageUrl"))
+                        .as("foto locale di %s", persona)
+                        .startsWith("/media/people/");
+            }
         }
     }
 

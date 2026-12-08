@@ -48,8 +48,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-MUSICA-04 | MEDIA | Duplicato di BUG-TRASV-01: il telefono resta sul gioco vecchio al cambio | `transizioni.spec.ts`, `musica.spec.ts` |
 | BUG-KARAOKE-04 | ALTA (nuovo) | Il cronometro del verdetto non si fermava dopo il CORRETTO: «VERDETTO NON ARRIVATO» un secondo dopo e una manche saltata | `karaoke.spec.ts` 5/5, unit Karaoke 12/12 |
 | BUG-KARAOKE-03 | BASSA | Il finale mostrava titolo, liriche e punti della manche 5 accanto alla classifica | `karaoke.spec.ts` aggiornato, audit karaoke 0 finding |
+| BUG-INDOVINA-01 | ALTA | La selezione pescava anche le 209 persone senza volto: l'ambito 1 non aveva foto | `genera-volti.mjs` (249 volti), guardia in `celebrityPayload`, `ImageBlurManchePayloadTest` 5/5, foto manuale |
 
-Restano **63 bug aperti su 70** (7 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04 e BUG-KARAOKE-03): nessun bloccante, 8 alti, 22 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito.
+Restano **62 bug aperti su 70** (8 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03 e BUG-INDOVINA-01): nessun bloccante, 7 alti, 22 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -81,7 +82,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 | 5 | BUG-TRASV-01 | ALTA → **CORRETTO** | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. Ora il telefono cambia in 3–5 ms dal round nuovo. |
 | 6 | BUG-BIGLIE-01 | ALTA | BIGLIE | 27/27 frame oltre 50 ms, 26 oltre 100 ms, peggiore 184 ms, 26 long task (3,9 s) a CPU 4×. |
 | 7 | BUG-KARAOKE-01 | ALTA → **NON RIPRODOTTO CON I MEDIA** | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. Con `lyrics-bonus-it.json` presente, 5/5 manche hanno testo. |
-| 8 | BUG-INDOVINA-01 | ALTA | INDOVINA CHI | La TV mostra «IMMAGINE NON DISPONIBILE» in 4/4 manche: il gioco perde la sua immagine. |
+| 8 | BUG-INDOVINA-01 | ALTA → **CORRETTO** | INDOVINA CHI | La TV mostra «IMMAGINE NON DISPONIBILE» in 4/4 manche: il gioco perde la sua immagine. Ora i 210 volti mancanti sono in banca (249) e la selezione esclude chi non ha foto. |
 | 9 | BUG-MUSICA-01 | ALTA | MUSICA | Il telefono dice «IN PAUSA» per tutta l'estrazione categoria, mentre la TV gioca. |
 | 10 | BUG-ULTIMA-01 | ALTA | ULTIMA SPIAGGIA | Avviata mentre Tennis è in corso: i telefoni restano indietro e tutte le squadre pagano −100 senza giocare. |
 | 11 | BUG-TIMELINE-02 | ALTA | TIMELINE | In serata `roundId/items` mancano 3/3: il round non è giocabile dal client (IPOTESI). |

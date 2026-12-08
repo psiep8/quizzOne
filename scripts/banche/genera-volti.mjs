@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const VERSION = readFileSync(join(rootDir, 'VERSION'), 'utf8').trim();
 const questionsDir = join(rootDir, 'apps', 'backend', 'src', 'main', 'resources', 'questions');
 const peopleDir = join(rootDir, 'apps', 'backend', 'src', 'main', 'resources', 'static', 'media', 'people');
 const creditsPath = join(rootDir, 'docs', 'CREDITI-IMMAGINI-CELEBRITA.md');
@@ -56,6 +57,9 @@ const TITOLI = new Map([
   ['zucchero', 'Zucchero Fornaciari'],
   ['amadeus', 'Amadeus (conduttore televisivo)'],
   ['tom holland', 'Tom Holland (attore)'],
+  // La voce italiana del calciatore è «Ronaldo»: la ricerca per nome completo
+  // non la trova, perché il titolo non contiene «Nazário».
+  ['ronaldo nazario', 'Ronaldo'],
 ]);
 
 const NAME_PARTICLES = new Set([
@@ -94,7 +98,9 @@ function looksLikePerson(extract) {
   const text = String(extract ?? '');
   if (!text) return false;
   if (/nome proprio|toponimo|disambiguazione|may refer to|può riferirsi|può indicare/i.test(text)) return false;
-  return /\b(1[0-9]{3}|20[0-2][0-9])\b/.test(text);
+      // Le persone dell'antichità non hanno un anno a quattro cifre: «356 a.C.»
+    // è una data di nascita come le altre.
+    return /\b(1[0-9]{3}|20[0-2][0-9])\b|\ba\.\s?C\./.test(text);
 }
 
 function clean(value) {
@@ -269,6 +275,8 @@ function creditTable(rows) {
   const lines = [
     '# Crediti delle immagini della banca Celebrità',
     '',
+    `> **Versione di gioco ${VERSION}.**`,
+    '',
     'Generato da `node scripts/banche/genera-volti.mjs`. Ogni volto della banca',
     'locale arriva da Wikimedia Commons: autore e licenza sono registrati qui.',
     'Un’immagine senza credito non entra nella banca.',
@@ -381,7 +389,12 @@ async function main() {
   media.people = Array.isArray(media.people) ? media.people : [];
 
   const noti = new Map(media.people.map((person) => [fold(person.name), person]));
-  const mancanti = (ambiti.persone ?? []).filter((row) => !noti.has(fold(row.nome)));
+  const mancanti = (ambiti.persone ?? []).filter((row) => {
+    const noto = noti.get(fold(row.nome));
+    // Chi è già in banca ma senza file è un volto che la volta scorsa non è
+    // stato scaricato: si riprova, invece di lasciarlo al segnaposto.
+    return !noto || !String(noto.file ?? '').trim();
+  });
   const soloNuovi = args.has('--solo-nuovi');
 
   console.log(`Persone in banca: ${media.people.length}. Da aggiungere: ${mancanti.length}.`);
@@ -446,7 +459,9 @@ async function main() {
     };
     // Senza foto la persona si aggiunge lo stesso: gli indizi restano validi e
     // la TV mostra il segnaposto con l'iniziale.
-    media.people.push(person);
+    const esistente = noti.get(fold(row.nome));
+    if (esistente) Object.assign(esistente, person);
+    else media.people.push(person);
     aggiunti += 1;
     if (scaricato) {
       righeCrediti.push({ persona: row.nome, file, commons: page.pageimage ?? '', fonte: page.titles?.canonical ?? '' });

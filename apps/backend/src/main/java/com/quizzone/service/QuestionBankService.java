@@ -1020,12 +1020,19 @@ public class QuestionBankService {
     /**
      * Volto da indovinare: il pool è la banca Celebrità — oltre centosettanta
      * persone, ognuna con quattro indizi e la fonte — e non le sei domande
-     * fisse della banca. Chi non ha la foto scaricata resta giocabile: la TV
-     * mostra il segnaposto con l'iniziale e gli indizi restano gli stessi.
-     * Senza banca indizi si torna alle domande fisse, come prima.
+     * fisse della banca. Con la banca volti installata restano solo le persone
+     * che hanno davvero una foto locale: il segnaposto vale per un clone senza
+     * media, dove nessuna immagine è disponibile offline. Senza banca indizi si
+     * torna alle domande fisse, come prima.
      */
     private String celebrityPayload(String category, Predicate<String> isAvailable) {
         List<String> people = new ArrayList<>(localMedia.namesWithClues());
+        // BUG-INDOVINA-01: con la banca volti installata si pesca solo chi ha
+        // una foto locale. Prima il pool comprendeva anche le persone senza
+        // volto (tutto l'ambito 1) e la TV mostrava «IMMAGINE NON DISPONIBILE».
+        if (localMedia.hasPeople()) {
+            people.removeIf(name -> localMedia.person(name).isEmpty());
+        }
         if (people.isEmpty()) {
             return fromBank(category, "IMAGE_BLUR", isAvailable);
         }

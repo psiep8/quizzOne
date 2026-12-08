@@ -16,7 +16,7 @@
 
 ## Bug
 
-### BUG-INDOVINA-01 — ALTA — VISIVO
+### BUG-INDOVINA-01 — ALTA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 4/4 manche, 2/2 risoluzioni TV.
 
 **Passi:** avviare IMAGE_BLUR dal TEST LOCALE e guardare la TV.
@@ -26,6 +26,8 @@
 **Osservato:** al posto della foto c'è un riquadro con «IMMAGINE NON DISPONIBILE» e un punto interrogativo. L'asset non è presente nel build locale; il fallback funziona ma il gioco resta senza la sua immagine principale. Le 4 manche sono giocabili solo con gli indizi testuali.
 
 **Evidenza:** screenshot `img/indovina-chi/fase01-tv-1280x720.png`; `dati/campagna.json` → `indovina-chi.fasi[0].tvText` contiene «IMMAGINE NON DISPONIBILE».
+
+**Correzione (8 dicembre 2026):** la banca volti copriva solo gli ambiti 2–4 (39 foto su 248 persone), quindi l'ambito 1 non aveva immagini e il pool sceglieva anche chi non ne aveva una. `scripts/banche/genera-volti.mjs` ha recuperato i 210 volti mancanti (banca a 249, nessuna persona con indizi senza foto) e `celebrityPayload` ora esclude chi non ha la foto locale quando la banca è installata. Verificato con `ImageBlurManchePayloadTest` (5 test, 0 rossi) e con la foto del manuale, che mostra il volto reale al posto del segnaposto.
 
 ### BUG-INDOVINA-02 — MEDIA — FLUSSO
 **Dove:** telefono · **Riproduzione:** 1/1.

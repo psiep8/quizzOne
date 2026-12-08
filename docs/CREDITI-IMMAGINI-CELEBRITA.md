@@ -1,6 +1,6 @@
 # Crediti delle immagini della banca Celebrità
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.0.**
 
 Generato da `node scripts/banche/genera-volti.mjs`. Ogni volto della banca
 locale arriva da Wikimedia Commons: autore e licenza sono registrati qui.
@@ -41,7 +41,7 @@ Un’immagine senza credito non entra nella banca.
 | Roger Federer | `roger-federer.jpg` | Tatiana from Moscow, Russia | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Roger_Federer_(18405413060).jpg |
 | LeBron James | `lebron-james.jpg` | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:LeBron_James_(51959977144)_(cropped2).jpg |
 | Michael Jordan | `michael-jordan.jpg` | Steve Lipofsky Basketballphoto.com | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Steve_Lipfosky_--_Michael_Jordan_(1997)_(cropped)_3x4.jpg |
-| Diego Armando Maradona | `diego-armando-maradona.jpg` | Unknown author Unknown author | Public domain | https://commons.wikimedia.org/wiki/File:Argentina_celebrando_copa_(cropped).jpg |
+| Diego Armando Maradona | `diego-armando-maradona.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Napoli_-_Coppa_UEFA_1988-1989_-_Maradona.jpg |
 | Gerry Scotti | `gerry-scotti.jpg` | Xina.cappa | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gerry_Scotti_2010.jpg |
 | Maria De Filippi | `maria-de-filippi.jpg` | Raffaele Fiorillo | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Maria_De_Filippi_a_Sanremo_2009.jpg |
 | Paolo Bonolis | `paolo-bonolis.jpg` | Monelle Chiti | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Paolo_Bonolis_1.jpg |
@@ -55,16 +55,16 @@ Un’immagine senza credito non entra nella banca.
 | Julia Roberts | `julia-roberts.jpg` | Colleen Sturtevant | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Julia_Roberts_2025.jpg |
 | Cate Blanchett | `cate-blanchett.jpg` | Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cate_Blanchett-63298_(cropped_2).jpg |
 | Denzel Washington | `denzel-washington.jpg` | Gabriel Hutchinson | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Denzel_Washington_at_the_2025_Cannes_Film_Festival.jpg |
-| Emma Watson | `emma-watson.jpg` | Emma Watson | Public domain | https://commons.wikimedia.org/wiki/File:Emma_Watson_signature.svg |
+| Emma Watson | `emma-watson.png` | Emma Watson | Public domain | https://commons.wikimedia.org/wiki/File:Emma_Watson_signature.svg |
 | Vin Diesel | `vin-diesel.jpg` | Gage Skidmore from Peoria, AZ, United States of America | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Vin_Diesel_2013_SDCC_(cropped).jpg |
 | Margot Robbie | `margot-robbie.jpg` | Ondine Goat | CC0 | https://commons.wikimedia.org/wiki/File:Margot_Robbie_Wuthering_Heights_premiere_(cropped).jpg |
 | Dwayne Johnson | `dwayne-johnson.jpg` | Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dwayne_Johnson-1809_(cropped).jpg |
 | Adele | `adele.jpg` | non indicato | da verificare | — |
 | Shakira | `shakira.jpg` | Junta de Andalucía | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:2023-11-16_Gala_de_los_Latin_Grammy,_03_(cropped)01.jpg |
-| Rihanna | `rihanna.jpg` | Exchange Associate | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rihanna_at_Fort_Belvoir_2_(cropped).jpg |
+| Rihanna | `rihanna.jpg` | Exchange Associate | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rihanna_at_Fort_Belvoir_2_(cropped_2).jpg |
 | Bruce Springsteen | `bruce-springsteen.jpg` | Bill Ebbesen | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Bruce_Springsteen_-_Roskilde_Festival_2012.jpg |
 | David Bowie | `david-bowie.jpg` | David Shankbone | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:David_Bowie_at_the_2009_Tribeca_Film_Festival.jpg |
-| Lady Gaga | `lady-gaga.jpg` | Catie | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lady_Gaga_at_Mayhem_Requiem_premiere_2_(cropped_2).png |
+| Lady Gaga | `lady-gaga.png` | Catie | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lady_Gaga_at_Mayhem_Requiem_premiere_2_(cropped_2).png |
 | Bob Dylan | `bob-dylan.jpg` | Unknown author Unknown author | Public domain | https://commons.wikimedia.org/wiki/File:Bob_Dylan_1963_(cropped).jpg |
 | Marco Mengoni | `marco-mengoni.jpg` | Edoardo Miccichè | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Daniele_Magro_con_Marco_Mengoni_in_studio_nel_2021_(cropped).jpg |
 | Elodie | `elodie.jpg` | Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Elodie-7993.jpg |
@@ -79,7 +79,7 @@ Un’immagine senza credito non entra nella banca.
 | Mina | `mina.jpg` | non indicato | da verificare | — |
 | Adriano Celentano | `adriano-celentano.jpg` | Collezione Biblioteca Comunale G.D. Romagnosi, Salsomaggiore Terme | Public domain | https://commons.wikimedia.org/wiki/File:Celentano_1961_Salsomaggiore_Terme.jpg |
 | Renato Zero | `renato-zero.jpg` | Francesco Maresca | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Renato_Zero.jpg |
-| Claudio Baglioni | `claudio-baglioni.jpg` | caricamento: baglionioltre | Public domain | https://commons.wikimedia.org/wiki/File:Claudio_Baglioni_2000.jpg |
+| Claudio Baglioni | `claudio-baglioni.png` | Fotociao | CC0 | https://commons.wikimedia.org/wiki/File:Claudio_Baglioni_2013.png |
 | Gianna Nannini | `gianna-nannini.jpg` | Stefan Brending | CC BY-SA 3.0 de | https://commons.wikimedia.org/wiki/File:2024_Gianna_Nannini_-_by_2eight_-_9SC8080.jpg |
 | Angelina Mango | `angelina-mango.jpg` | Pedro J Pacheco | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Angelina_Mango_01_(cropped).jpg |
 | Sfera Ebbasta | `sfera-ebbasta.jpg` | Gioele Lizzambri | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sfera_Lloret.jpg |
@@ -90,7 +90,7 @@ Un’immagine senza credito non entra nella banca.
 | Andrea Bocelli | `andrea-bocelli.jpg` | The White House | Public domain | https://commons.wikimedia.org/wiki/File:2025_Andrea_Bocelli_in_the_White_House_Oval_Office_on_October_17_(cropped).jpg |
 | Dua Lipa | `dua-lipa.jpg` | Harald Krichel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dua_Lipa-69798_(cropped).jpg |
 | Billie Eilish | `billie-eilish.jpg` | Raph_PH | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:BillieEilishO2140725-39_-_54665577407_(cropped).jpg |
-| Ariana Grande | `ariana-grande.jpg` | PhilipRomano | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:ArianaGrande-byPhilipRomano.jpg |
+| Ariana Grande | `ariana-grande.jpg` | PhilipRomano | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:ArianaGrande-byPhilipRomano6_(crop_1).jpg |
 | Justin Bieber | `justin-bieber.jpg` | The White House | Public domain | https://commons.wikimedia.org/wiki/File:P20260719DT-1213_President_Donald_J._Trump_and_First_Lady_Melania_Trump_attend_the_FIFA_World_Cup_Final_(cropped).jpg |
 | Harry Styles | `harry-styles.jpg` | Raph_PH | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:HarryStyles_Wembley_2023_(cropped).jpg |
 | The Weeknd | `the-weeknd.png` | Canal22 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:The_Weeknd_Cannes_2023.png |
@@ -126,7 +126,7 @@ Un’immagine senza credito non entra nella banca.
 | Alberto Tomba | `alberto-tomba.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Alberto_Tomba_-_Bormio%2C_1995_-_Coppa_del_Mondo_di_sci_alpino.jpg |
 | Timothée Chalamet | `timothee-chalamet.jpg` | Amy Martin Photography | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Timoth%C3%A9e_Chalamet_2025_2_(cropped).jpg |
 | Zendaya | `zendaya.jpg` | PhilipRomano | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Zendaya-byPhilipRomano.jpg |
-| Pedro Pascal | `pedro-pascal.jpg` | Gabriel Hutchinson | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pedro_Pascal_at_the_2025_Cannes_Film_Festival_02.jpg |
+| Pedro Pascal | `pedro-pascal.jpg` | Bryan Berlin | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pedro_Pascal_at_the_2026_New_York_Film_Festival-042.jpg |
 | Florence Pugh | `florence-pugh.jpg` | Marlene Landu | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Florence_Pugh_2026.jpg |
 | Sydney Sweeney | `sydney-sweeney.png` | JoshPopov | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:SydneySweeney-TIFF2025-01-Cropped.png |
 | Ana de Armas | `ana-de-armas.jpg` | Gage Skidmore | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Ana_de_Armas_by_Gage_Skidmore_2.jpg |
@@ -160,7 +160,7 @@ Un’immagine senza credito non entra nella banca.
 | Virginia Raffaele | `virginia-raffaele.png` | Funweek.it | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Virginia_Raffaele_Funweek.it_2024.png |
 | Eleonora Abbagnato | `eleonora-abbagnato.jpg` | Nove da Firenze redazione | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Abbagnato_pech.jpg |
 | Napoleone Bonaparte | `napoleone-bonaparte.jpg` | Unknown author Unknown author | Public domain | https://commons.wikimedia.org/wiki/File:Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project_2.jpg |
-| Cristoforo Colombo | `cristoforo-colombo.jpg` | Sebastiano del Piombo | Public domain | https://commons.wikimedia.org/wiki/File:Portrait_of_a_Man,_Said_to_be_Christopher_Columbus.jpg |
+| Cristoforo Colombo | `cristoforo-colombo.png` | Sebastiano del Piombo | Public domain | https://commons.wikimedia.org/wiki/File:Portrait_of_a_Man,_Said_to_be_Christopher_Columbus.jpg |
 | Marco Polo | `marco-polo.jpg` | non indicato | Public domain | https://commons.wikimedia.org/wiki/File:Marco_Polo_portrait.jpg |
 | Giovanna d'Arco | `giovanna-d-arco.jpg` | non indicato | Public domain | https://commons.wikimedia.org/wiki/File:Joan_of_Arc_miniature_graded.jpg |
 | Abraham Lincoln | `abraham-lincoln.jpg` | Alexander Gardner | Public domain | https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg |
@@ -207,11 +207,56 @@ Un’immagine senza credito non entra nella banca.
 | Rosalía | `rosalia.jpg` | non indicato | da verificare | — |
 | Alessandro Borghi | `alessandro-borghi.jpg` | non indicato | da verificare | — |
 | Tom Holland | `tom-holland.jpg` | non indicato | da verificare | — |
-| Andy Warhol | `andy-warhol.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Andy_Warhol_at_the_Jewish_Museum_(by_Bernard_Gotfryd)_%E2%80%93_LOC.jpg |
-| Salvador Dalí | `salvador-dali.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Salvador_Dali_NYWTS.jpg |
-| Ernest Hemingway | `ernest-hemingway.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Ernest_Hemingway_Writing_at_Campsite_in_Kenya_-_NARA_-_192655.jpg |
-| Jules Verne | `jules-verne.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Jules_Verne_by_%C3%89tienne_Carjat.jpg |
-| Thomas Edison | `thomas-edison.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Thomas_Edison_on_the_occasion_of_his_radio_address_to_Schenectady%2C_New_York%2C_where_a_tablet_commemorating_the_first_of_his_(8fc6f2529e5643bcb05961016a673b00)_(cropped).jpg |
-| John F. Kennedy | `john-f-kennedy.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:John_F._Kennedy%2C_White_House_color_photo_portrait.jpg |
-| Mahatma Gandhi | `mahatma-gandhi.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Mahatma-Gandhi%2C_studio%2C_1931.jpg |
-| Martin Luther King | `martin-luther-king.jpg` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:The_Rev._Dr._Martin_Luther_King_Jr._Color_Portrait_(high_quality).jpg |
+| Andy Warhol | `andy-warhol.jpg` | Bernard Gotfryd | Public domain | https://commons.wikimedia.org/wiki/File:Andy_Warhol_at_the_Jewish_Museum_(by_Bernard_Gotfryd)_%E2%80%93_LOC.jpg |
+| Salvador Dalí | `salvador-dali.jpg` | Roger Higgins, World Telegram staff photographer | Public domain | https://commons.wikimedia.org/wiki/File:Salvador_Dali_NYWTS.jpg |
+| Ernest Hemingway | `ernest-hemingway.jpg` | Look Magazine, Photographer | Public domain | https://commons.wikimedia.org/wiki/File:Ernest_Hemingway_Writing_at_Campsite_in_Kenya_-_NARA_-_192655.jpg |
+| Jules Verne | `jules-verne.jpg` | Étienne Carjat / Adam Cuerden | Public domain | https://commons.wikimedia.org/wiki/File:Jules_Verne_by_%C3%89tienne_Carjat.jpg |
+| Thomas Edison | `thomas-edison.jpg` | Unknown author Unknown author | Public domain | https://commons.wikimedia.org/wiki/File:Thomas_Edison_on_the_occasion_of_his_radio_address_to_Schenectady,_New_York,_where_a_tablet_commemorating_the_first_of_his_(8fc6f2529e5643bcb05961016a673b00)_(cropped).jpg |
+| John F. Kennedy | `john-f-kennedy.jpg` | non indicato | da verificare | — |
+| Mahatma Gandhi | `mahatma-gandhi.jpg` | Elliott &amp; Fry | Public domain | https://commons.wikimedia.org/wiki/File:Mahatma-Gandhi,_studio,_1931.jpg |
+| Martin Luther King | `martin-luther-king.jpg` | Associated Press | Public domain | https://commons.wikimedia.org/wiki/File:The_Rev._Dr._Martin_Luther_King_Jr._Color_Portrait_(high_quality).jpg |
+| Diego Velázquez | `diego-velazquez.jpg` | Diego Velázquez | Public domain | https://commons.wikimedia.org/wiki/File:Diego_Vel%C3%A1zquez_Autorretrato_45_x_38_cm_-_Colecci%C3%B3n_Real_Academia_de_Bellas_Artes_de_San_Carlos_-_Museo_de_Bellas_Artes_de_Valencia.jpg |
+| Francisco Goya | `francisco-goya.jpg` | Vicente López Portaña | Public domain | https://commons.wikimedia.org/wiki/File:Vicente_L%C3%B3pez_Porta%C3%B1a_-_el_pintor_Francisco_de_Goya.jpg |
+| Henri Matisse | `henri-matisse.jpg` | Carl Van Vechten | Public domain | https://commons.wikimedia.org/wiki/File:Portrait_of_Henri_Matisse_1933_May_20.jpg |
+| Johannes Vermeer | `johannes-vermeer.jpg` | non indicato | da verificare | — |
+| Rembrandt | `rembrandt.jpg` | Rembrandt | Public domain | https://commons.wikimedia.org/wiki/File:Self-portrait_at_34_by_Rembrandt.jpg |
+| Gabriel García Márquez | `gabriel-garcia-marquez.jpg` | F3rn4nd0 , edited by Mangostar | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Gabriel_Garcia_Marquez_1984.jpg |
+| George Orwell | `george-orwell.jpg` | Cassowary Colorizations | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:George_Orwell,_c._1940_(41928180381)_(cropped).jpg |
+| Jane Austen | `jane-austen.jpg` | Cassandra Austen | Public domain | https://commons.wikimedia.org/wiki/File:CassandraAusten-JaneAusten(c.1810)_hires.jpg |
+| Lev Tolstoj | `lev-tolstoj.jpg` | Sergei Prokudin-Gorskii | Public domain | https://commons.wikimedia.org/wiki/File:L.N.Tolstoy_Prokudin-Gorsky.jpg |
+| Ada Lovelace | `ada-lovelace.png` | Antoine Claudet | Public domain | https://commons.wikimedia.org/wiki/File:Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped.png |
+| Alexander Fleming | `alexander-fleming.jpg` | Official photographer | Public domain | https://commons.wikimedia.org/wiki/File:Synthetic_Production_of_Penicillin_TR1468_crop.jpg |
+| Enrico Fermi | `enrico-fermi.jpg` | Department of Energy-Office of Public Affairs, restored by Yann | Public domain | https://commons.wikimedia.org/wiki/File:Enrico_Fermi_1943-49.jpg |
+| Gregor Mendel | `gregor-mendel.jpg` | Hugo Iltis | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Gregor_Mendel_oval.jpg |
+| Guglielmo Marconi | `guglielmo-marconi.jpg` | Pach Brothers | Public domain | https://commons.wikimedia.org/wiki/File:Guglielmo_Marconi.jpg |
+| Lenin | `lenin.jpg` | Unknown, presumably official | Public domain | https://commons.wikimedia.org/wiki/File:Lenin_in_1920_(cropped).jpg |
+| Pericle | `pericle.jpg` | Copy of Kresilas | Public domain | https://commons.wikimedia.org/wiki/File:Pericles_Pio-Clementino_Inv269_n2.jpg |
+| Ramses II | `ramses-ii.jpg` | Pbuergler | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Ramses_II_British_Museum.jpg |
+| Simón Bolívar | `simon-bolivar.jpg` | Aita seudónimo de Rita Matilde de la Peñuela | Public domain | https://commons.wikimedia.org/wiki/File:El_Libertador_(Bol%C3%ADvar_diplom%C3%A1tico)_1860_000.jpg |
+| Alex Zanardi | `alex-zanardi.jpg` | Brunhild Media | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Alex_Zanardi_(cropped).JPG |
+| Ayrton Senna | `ayrton-senna.jpg` | Instituto Ayrton Senna | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Ayrton_Senna_9_(cropped).jpg |
+| Carl Lewis | `carl-lewis.jpg` | {{{1}}} | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Carl_Lewis_Doha_(cropped).jpg |
+| Eddy Merckx | `eddy-merckx.jpg` | Nationaal Archief | No restrictions | https://commons.wikimedia.org/wiki/File:Eddy_Merckx_Molteni_1973.jpg |
+| Eliud Kipchoge | `eliud-kipchoge.jpg` | Denis Barthel | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Eliud_Kipchoge_in_Berlin_-_2015_(cropped).jpg |
+| Fabio Cannavaro | `fabio-cannavaro.jpg` | Original: Mech867 / Derivative work: Danyele | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Fabio_Cannavaro_-_2024_(cropped).jpg |
+| Filippo Tortu | `filippo-tortu.jpg` | Original: Sandro Halank, Wikimedia Commons / Derivative work: Danyele | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:2022-08-19_European_Championships_2022_%E2%80%93_Men%27s_200_Metres_by_Sandro_Halank%E2%80%93030_-_Tortu_(cropped).jpg |
+| Gino Bartali | `gino-bartali.jpg` | Unknown | Public domain | https://commons.wikimedia.org/wiki/File:Gino_Bartali_1945.jpg |
+| Gregorio Paltrinieri | `gregorio-paltrinieri.jpg` | Original: Presidenza della Repubblica / Derivative work: Danyele | Attribution | https://commons.wikimedia.org/wiki/File:Paltrinieri_(Quirinale_2019)_(cropped).jpg |
+| Javier Zanetti | `javier-zanetti.jpg` | Илья Хохлов | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Metalist-Inter_(2).jpg |
+| Jesse Owens | `jesse-owens.jpg` | Acme News Photos | Public domain | https://commons.wikimedia.org/wiki/File:Jesse_Owens_1936.jpg |
+| Jury Chechi | `jury-chechi.jpg` | veDro - l'Italia al futuro / Marco Romano | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Juri_Chechi.jpg |
+| Kobe Bryant | `kobe-bryant.jpg` | Kobe_Bryant_8.jpg : * Kobe_Bryant_7144.jpg : Sgt. Joseph A. Lee derivative work: JoeJohnson2 derivative work: JoeJohnson2 | Public domain | https://commons.wikimedia.org/wiki/File:KBryant8.jpg |
+| Marco Pantani | `marco-pantani.png` | non indicato | da verificare | https://commons.wikimedia.org/wiki/File:Marco_Pantani_-_Giro_d'Italia_1998-06-04_Plan_di_Montecampione.png |
+| Megan Rapinoe | `megan-rapinoe.jpg` | Daniel Nickson | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Megan_Rapinoe_Stat_Sports_2.jpg |
+| Nadia Comăneci | `nadia-comaneci.jpg` | Barcex | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Comaneci_-_240421_142851-2_crop.jpg |
+| Pelé | `pele.jpg` | Unknown author Unknown author | Public domain | https://commons.wikimedia.org/wiki/File:Pele_con_brasil_(cropped).jpg |
+| Zinédine Zidane | `zinedine-zidane.jpg` | Hadi Abyar | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Zinedine_Zidane_by_Tasnim_03.jpg |
+| Alberto Ascari | `alberto-ascari.jpg` | Unknown author Unknown author | Public domain | https://commons.wikimedia.org/wiki/File:Ascari_last_photo_in_car.jpg |
+| Babe Ruth | `babe-ruth.jpg` | Underwood &amp; Underwood | Public domain | https://commons.wikimedia.org/wiki/File:Babe_Ruth_c1922_by_Underwood_%26_Underwood.jpg |
+| Floyd Mayweather | `floyd-mayweather.jpg` | non indicato | da verificare | — |
+| Paavo Nurmi | `paavo-nurmi.jpg` | Unknown author Unknown author | Public domain | https://commons.wikimedia.org/wiki/File:Paavo_Nurmi_(Antwerp_1920).jpg |
+| Kevin De Bruyne | `kevin-de-bruyne.jpg` | Bryan Berlin | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_(cropped).jpg |
+| Muhammad Ali | `muhammad-ali.jpg` | Ira Rosenberg | Public domain | https://commons.wikimedia.org/wiki/File:Muhammad_Ali_NYWTS.jpg |
+| Federica Brignone | `federica-brignone.jpg` | Gruppo Matou | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Federica_Brignone_2018.jpg |
+| Alessandro Magno | `alessandro-magno.jpg` | Gunnar Bach Pedersen | Public domain | https://commons.wikimedia.org/wiki/File:Aleksander-d-store.jpg |
+| Ronaldo Nazário | `ronaldo-nazario.jpeg` | non indicato | da verificare | — |
