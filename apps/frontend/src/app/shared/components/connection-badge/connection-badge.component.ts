@@ -52,7 +52,12 @@ export const RECONNECT_GRACE_MS = 2500;
         padding: 4px 8px;
         border-radius: 0;
         font-family: var(--font-mono, monospace);
-        font-size: clamp(0.7rem, 0.9vw, 0.8rem);
+        /*
+         * 0.7rem è la misura massima che tiene «SINCRONIZZO» e il chip SYNC
+         * nei 168px fissi: a 0.8rem servirebbero ~190px e la badge coprirebbe
+         * ancora di più l'HUD in alto a destra (BUG-TRASV-02).
+         */
+        font-size: 0.7rem;
         font-weight: 700;
         letter-spacing: 0.1em;
         line-height: 1;

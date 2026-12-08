@@ -22,7 +22,7 @@ Aggiornato: **8 dicembre 2026, 02:25** · build 4.0.0 · commit `87a079f7` + fix
 | E2E Karaoke | fatto: `karaoke.spec.ts` 1/1 (3,2 min), 5 manche su 4 tavoli, testi 7–9 righe, finale 400/250/200/150 (`dati/karaoke-media.json`) |
 | BUG-KARAOKE-04 | corretto: `pause.clearClock()` dopo il CORRETTO e in `revealNoPoints`; unit Karaoke 12/12, E2E rifatto verde |
 | BUG-KARAOKE-03 | corretto: in `FINALE` niente titolo, liriche o punti della manche 5; E2E a 4 tavoli (4 righe, 400/250/200/150), screenshot `karaoke-media/06-finale` |
-| Audit design | Sorgenti: 0 finding karaoke, exit 2 per 2 anti-pattern preesistenti in `remote.component.css`. Finale renderizzato: 16 → 2 finding, nessun contrasto o testo piccolo; badge `tv` a 11,52 px; restano `nested-cards` e `kicker-above-heading` |
+| Audit design | Sorgenti: 0 finding karaoke, exit 2 per 2 anti-pattern preesistenti in `remote.component.css`. Finale renderizzato: 16 → 2 finding, nessun contrasto o testo piccolo; badge `tv` a 11,2 px; restano `nested-cards` e `kicker-above-heading` |
 | Fix dei 3 bug gravi | fatto e verificato l'8/12: CACCIA dal TEST (`caccia-sonda` + `caccia.spec`), transizioni telefoni (`transizioni.spec`, 4–5 ms), lettura QUIZ (`quiz.spec` ×2, nessun 409) |
 | Test unitari dei fix | **366** frontend già eseguiti (remote, Caccia TV, game TV) + Karaoke **12/12** con i nuovi casi; `WebSocketActionWhitelistTest` backend: passati. Suite completa non rieseguita dopo l'aggiunta |
 | Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni), `49bc65c0` (report), `ec8b6a2a` (Karaoke + media), `6ed411e9` (finale pulito) |
