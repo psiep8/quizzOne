@@ -59,14 +59,16 @@ Restano **63 bug aperti su 70** (7 chiusi: i tre richiesti, i duplicati BUG-QUIZ
 | `musica-audio.mjs --require` | **386/386** brani, 0 mancanti |
 | `karaoke.mjs --require` | **64/64** brani, 5 con testi completi, 0 mancanti |
 | `musica.spec.ts` | **1/1 passato (1,3 min)**: 5 manche, clip 30 s, `206`, nessun 404 |
-| `karaoke.spec.ts` | **1/1 passato (3,1 min)**: 5 manche, testi 7–9 righe, gettoni 100→1000, finale |
+| `karaoke.spec.ts` | **1/1 passato (3,2 min)**: 5 manche su quattro tavoli, testi 7–9 righe, finale a 4 righe 400/250/200/150 |
 | Unit Karaoke | **12/12**, inclusi i due casi sul cronometro del verdetto |
 
 Le clip sintetiche sono toni di prova (**395 file**, 372 riferimenti Musica + 53 Karaoke, 30 condivisi): caricamento e avvio verificati, qualità musicale non valutata. `static/media/` e `lyrics-bonus-it.json` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i 404 e i testi mancanti.
 
 ### Audit design dell'8 dicembre 2026
 
-`npm run audit:design` ha scansionato **317 file** con **0 finding nel karaoke**; esce con codice **2** per due anti-pattern preesistenti in `remote.component.css` (`border-accent-on-rounded`, `design-system-font`), non introdotti da questa modifica, e 60 note advisory. Il controllo del solo `features/bonus/karaoke` esce **0**. È una scansione dei sorgenti: le regole che richiedono una pagina renderizzata (contrasto, testi piccoli) non sono state eseguite.
+`npm run audit:design` ha scansionato **317 file** con **0 finding nel karaoke**; esce con codice **2** per due anti-pattern preesistenti in `remote.component.css` (`border-accent-on-rounded`, `design-system-font`), non introdotti da questa modifica, e 60 note advisory. Il controllo del solo `features/bonus/karaoke` esce **0**.
+
+Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui kicker a 2,6:1 e testi a 9,98–10,88 px. Dopo il fix (kicker `--tomato-ink` a 4,63:1, testi del karaoke ≥11,2 px) restano **3**: `tv` a 10,24 px (badge globale), `nested-cards` e `kicker-above-heading` (scelte di stile). Nessun contrasto sotto soglia.
 
 ## I 15 più gravi, in ordine
 

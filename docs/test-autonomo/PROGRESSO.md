@@ -1,6 +1,6 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **8 dicembre 2026, 01:50** · build 4.0.0 · commit `87a079f7` + fix e media dell'8/12
+Aggiornato: **8 dicembre 2026, 02:25** · build 4.0.0 · commit `87a079f7` + fix e media dell'8/12
 
 ## Fatto
 
@@ -19,10 +19,10 @@ Aggiornato: **8 dicembre 2026, 01:50** · build 4.0.0 · commit `87a079f7` + fix
 | Screenshot | **321 PNG** in `img/<gioco>/<fase>-<tv|tel>-<risoluzione>.png`, guardati a campione per ogni gioco |
 | Media Musica/Karaoke | fatto: 395 file sintetici (372 riferimenti Musica + 53 Karaoke, 30 condivisi) creati solo per i file mancanti; 386/386 e 64/64 presenti; `musica-audio`/`karaoke --require` passano |
 | E2E Musica | fatto: `musica.spec.ts` 1/1 (1,3 min), 5 manche, clip 30 s, `206`, nessun 404 (`dati/musica-media.json`) |
-| E2E Karaoke | fatto: `karaoke.spec.ts` 1/1 (3,1 min), 5 manche, testi 7–9 righe, gettoni 100→1000, finale (`dati/karaoke-media.json`) |
+| E2E Karaoke | fatto: `karaoke.spec.ts` 1/1 (3,2 min), 5 manche su 4 tavoli, testi 7–9 righe, finale 400/250/200/150 (`dati/karaoke-media.json`) |
 | BUG-KARAOKE-04 | corretto: `pause.clearClock()` dopo il CORRETTO e in `revealNoPoints`; unit Karaoke 12/12, E2E rifatto verde |
-| BUG-KARAOKE-03 | corretto: in `FINALE` niente titolo, liriche o punti della manche 5; E2E Karaoke 1/1, screenshot `karaoke-media/06-finale` |
-| Audit design | `npm run audit:design`: 0 finding karaoke; exit 2 per 2 anti-pattern preesistenti in `remote.component.css`, 60 advisory; controllo del solo karaoke exit 0 |
+| BUG-KARAOKE-03 | corretto: in `FINALE` niente titolo, liriche o punti della manche 5; E2E a 4 tavoli (4 righe, 400/250/200/150), screenshot `karaoke-media/06-finale` |
+| Audit design | Sorgenti: 0 finding karaoke, exit 2 per 2 anti-pattern preesistenti in `remote.component.css`. Finale renderizzato: 16 → 3 finding, nessun contrasto; restano `tv` 10,24 px, `nested-cards`, `kicker-above-heading` |
 | Fix dei 3 bug gravi | fatto e verificato l'8/12: CACCIA dal TEST (`caccia-sonda` + `caccia.spec`), transizioni telefoni (`transizioni.spec`, 4–5 ms), lettura QUIZ (`quiz.spec` ×2, nessun 409) |
 | Test unitari dei fix | **366** frontend già eseguiti (remote, Caccia TV, game TV) + Karaoke **12/12** con i nuovi casi; `WebSocketActionWhitelistTest` backend: passati. Suite completa non rieseguita dopo l'aggiunta |
 | Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni), `49bc65c0` (report), `ec8b6a2a` (Karaoke + media), `6ed411e9` (finale pulito) |

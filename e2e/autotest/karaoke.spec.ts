@@ -69,12 +69,15 @@ async function callAdmin(admin: Page, method: string, ...args: any[]): Promise<b
     .catch(() => false);
 }
 
-test('KARAOKE: cinque manche con testo, clip, prenotazione e gettone', async ({ browser }) => {
-  test.setTimeout(300_000);
+const PLAYERS = ['ATLANTE', 'BOREALE', 'CASSIOPEA', 'DRAGO'];
+
+test('KARAOKE: cinque manche su quattro tavoli, testo, clip e gettone', async ({ browser }) => {
+  test.setTimeout(360_000);
   let table: Table | null = null;
   try {
-    table = await openTable(browser, ['ATLANTE', 'BOREALE']);
+    table = await openTable(browser, PLAYERS);
     const { tv, admin, phones } = table;
+    const totals = new Map<string, number>();
     const media: Array<{ url: string; status: number }> = [];
     tv.on('response', (response) => {
       if (response.url().includes('/media/music/')) {
@@ -92,6 +95,11 @@ test('KARAOKE: cinque manche con testo, clip, prenotazione e gettone', async ({ 
     let firstAudio: any = null;
 
     for (let step = 1; step <= 5; step += 1) {
+      // Quattro tavoli: le prime quattro manche vanno a un tavolo diverso, la
+      // quinta torna al primo. Il finale deve reggere quattro righe.
+      const winnerIndex = step <= 4 ? step - 1 : 0;
+      const winner = PLAYERS[winnerIndex];
+      const winnerPhone = phones[winnerIndex];
       const playing = await waitPhase(tv, 'PLAYING', 40_000);
       expect(playing.manche, `manche ${step}`).toBe(step);
       expect(playing.title, `titolo manche ${step}`).not.toBe('');
@@ -115,7 +123,7 @@ test('KARAOKE: cinque manche con testo, clip, prenotazione e gettone', async ({ 
         await expect(tv.locator('.karaoke-lyrics .karaoke-line').first()).toBeVisible();
         await expect(tv.locator('.karaoke-empty')).toHaveCount(0);
         await snap(tv, 'karaoke-media', '01-ascolto', 'tv', '1280x720');
-        await snap(phones[0], 'karaoke-media', '01-ascolto', 'tel', '390x844');
+        await snap(winnerPhone, 'karaoke-media', '01-ascolto', 'tel', '390x844');
       }
 
       const steal = await waitPhase(tv, 'STEAL', 40_000);
@@ -126,29 +134,33 @@ test('KARAOKE: cinque manche con testo, clip, prenotazione e gettone', async ({ 
       await expect(tv.locator('.karaoke-lyrics .karaoke-line').first()).toBeVisible();
       await expect(tv.locator('.karaoke-empty')).toHaveCount(0);
       await snap(tv, 'karaoke-media', `0${step}-steal`, 'tv', '1280x720');
-      await snap(phones[0], 'karaoke-media', `0${step}-steal`, 'tel', '390x844');
+      await snap(winnerPhone, 'karaoke-media', `0${step}-steal`, 'tel', '390x844');
 
-      const phoneState = await readPhone(phones[0]);
-      expect(phoneState.questionType, 'telefono nel bonus').toBe('BONUS_KARAOKE');
-      const buzz = phones[0].locator('.kr-buzz');
-      await expect(buzz, 'pulsante microfono').toBeVisible({ timeout: 15_000 });
+      const phoneState = await readPhone(winnerPhone);
+      expect(phoneState.questionType, `telefono di ${winner} nel bonus`).toBe('BONUS_KARAOKE');
+      const buzz = winnerPhone.locator('.kr-buzz');
+      await expect(buzz, `pulsante microfono di ${winner}`).toBeVisible({ timeout: 15_000 });
       await expect(buzz).toBeEnabled({ timeout: 15_000 });
       await buzz.click({ force: true });
 
       const judge = await waitPhase(tv, 'JUDGE', 20_000);
-      expect(judge.micPlayer, 'microfono al tavolo che ha prenotato').toBe('ATLANTE');
-      await expect(tv.locator('.karaoke-box.judge')).toContainText('SUL PALCO: ATLANTE');
-      await admin.waitForFunction(() => {
+      expect(judge.micPlayer, 'microfono al tavolo che ha prenotato').toBe(winner);
+      await expect(tv.locator('.karaoke-box.judge')).toContainText(`SUL PALCO: ${winner}`);
+      await admin.waitForFunction((expected) => {
         const component: any = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
-        return component?.karaokeState?.()?.micPlayer === 'ATLANTE';
-      }, null, { timeout: 15_000 });
+        return component?.karaokeState?.()?.micPlayer === expected;
+      }, winner, { timeout: 15_000 });
       expect(await callAdmin(admin, 'judgeKaraoke', 'CORRECT')).toBe(true);
 
+      totals.set(winner, (totals.get(winner) ?? 0) + playing.points);
+      const expectedScores = [...totals.entries()]
+        .map(([playerName, score]) => ({ playerName, score }))
+        .sort((a, b) => b.score - a.score);
       const reveal = await waitPhase(tv, 'REVEAL', 20_000);
       expect(reveal.manche, `reveal della manche ${step}`).toBe(step);
-      expect(reveal.scores, 'gettone assegnato').toEqual([{ playerName: 'ATLANTE', score: [100, 250, 450, 700, 1000][step - 1] }]);
-      await expect(tv.locator('.karaoke-box.reveal')).toContainText(`CORRETTO · +${playing.points} A ATLANTE`, { timeout: 5_000 });
-      await expect(tv.locator('.karaoke-reveal-row')).toContainText('ATLANTE');
+      expect(reveal.scores, 'gettone assegnato').toEqual(expectedScores);
+      await expect(tv.locator('.karaoke-box.reveal')).toContainText(`CORRETTO · +${playing.points} A ${winner}`, { timeout: 5_000 });
+      await expect(tv.locator('.karaoke-reveal-row')).toContainText(winner);
       await snap(tv, 'karaoke-media', `0${step}-reveal`, 'tv', '1280x720');
       rows.push({
         manche: step,
@@ -172,7 +184,13 @@ test('KARAOKE: cinque manche con testo, clip, prenotazione e gettone', async ({ 
     const finale = await waitPhase(tv, 'FINALE', 60_000);
     await expect(tv.locator('.karaoke-box.finale')).toContainText('KARAOKE CHIUSO');
     await expect(tv.locator('.karaoke-box.finale')).toContainText('1. ATLANTE');
-    expect(finale.scores?.[0]?.score, 'punti del bonus').toBe(1000);
+    expect(finale.scores, 'quattro tavoli in classifica').toEqual([
+      { playerName: 'ATLANTE', score: 400 },
+      { playerName: 'DRAGO', score: 250 },
+      { playerName: 'CASSIOPEA', score: 200 },
+      { playerName: 'BOREALE', score: 150 },
+    ]);
+    await expect(tv.locator('.karaoke-finale-rows p'), 'quattro righe').toHaveCount(4);
     // Il finale non deve più mostrare la coda della manche 5: né titolo, né
     // liriche, né i punti del brano appena chiuso.
     await expect(tv.locator('.karaoke-song')).toHaveCount(0);

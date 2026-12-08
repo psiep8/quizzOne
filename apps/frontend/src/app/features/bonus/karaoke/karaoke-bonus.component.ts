@@ -263,17 +263,17 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
       box-shadow: 12px 12px 0 var(--tomato);
     }
     .karaoke-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 4px solid var(--coal); }
-    .karaoke-kicker { color: var(--tomato); font-family: var(--font-mono); font-size: clamp(.58rem, .85vw, .76rem); font-weight: 800; letter-spacing: .2em; }
+    .karaoke-kicker { color: var(--tomato-ink); font-family: var(--font-mono); font-size: clamp(.7rem, .85vw, .8rem); font-weight: 800; letter-spacing: .2em; }
     .karaoke-head h1 { margin: 5px 0 2px; font-family: var(--font-display); font-size: clamp(1.5rem, 2.7vw, 2.5rem); font-weight: 400; line-height: .92; text-transform: uppercase; }
     .karaoke-rule { margin: 0; max-width: 72ch; font-family: var(--font-mono); font-size: clamp(.68rem, .95vw, .84rem); line-height: 1.35; }
     .karaoke-head-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 7px; }
-    .karaoke-manche-badge, .karaoke-points, .karaoke-timer { padding: 4px 9px; border: 3px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.62rem, .85vw, .78rem); font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
+    .karaoke-manche-badge, .karaoke-points, .karaoke-timer { padding: 4px 9px; border: 3px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.7rem, .85vw, .8rem); font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
     .karaoke-manche-badge { background: var(--paper-2); }
     .karaoke-points { background: var(--mustard); }
     .karaoke-timer { background: var(--coat); color: var(--coal); font-size: clamp(.9rem, 1.4vw, 1.2rem); }
     .karaoke-timer.hot { background: var(--tomato); color: var(--paper-hi); }
     .karaoke-manches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 8px 0; }
-    .karaoke-manche { display: flex; justify-content: space-between; gap: 5px; padding: 4px 8px; border: 2px solid color-mix(in srgb, var(--coal) 28%, transparent); background: var(--paper-2); color: color-mix(in srgb, var(--coal) 55%, transparent); font-family: var(--font-mono); font-size: clamp(.54rem, .78vw, .7rem); font-weight: 700; }
+    .karaoke-manche { display: flex; justify-content: space-between; gap: 5px; padding: 4px 8px; border: 2px solid color-mix(in srgb, var(--coal) 28%, transparent); background: var(--paper-2); color: color-mix(in srgb, var(--coal) 55%, transparent); font-family: var(--font-mono); font-size: clamp(.7rem, .8vw, .74rem); font-weight: 700; }
     .karaoke-manche.done { background: var(--mint); color: var(--coal); }
     .karaoke-manche.on { border-color: var(--coal); background: var(--acid); color: var(--coal); box-shadow: 3px 3px 0 var(--coal); }
     .karaoke-song { display: flex; flex-direction: column; gap: 0; margin: 7px 0 9px; }

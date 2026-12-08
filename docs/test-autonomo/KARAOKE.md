@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
-| Data | 7 dicembre 2026, 22:48–23:35 · test media 8 dicembre 2026, 01:06–01:42 |
+| Data | 7 dicembre 2026, 22:48–23:35 · test media e audit 8 dicembre 2026, 01:06–02:25 |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (karaoke), `dati/audio.json`, `dati/karaoke-media.json`, `dati/media-generati.json` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
@@ -19,7 +19,7 @@
 
 - `node scripts/checks/karaoke.mjs --require` → **64 brani in banca, 5 con testi completi**, 0 file mancanti (exit 0).
 - `node scripts/autotest/genera-media-prova.mjs` ha creato **53 clip sintetiche** da 30 s per il karaoke (e 372 per Musica), solo dove il file mancava; gli 11 file reali non sono stati toccati.
-- `e2e/autotest/karaoke.spec.ts` → **1/1 passato (3,1 min)**: 5/5 manche, 7–9 righe di testo per manche, clip reali da 30 s, `206`, stop dentro la clip, prenotazione `.kr-buzz`, verdetto CORRETTO, gettoni **100 → 250 → 450 → 700 → 1000**, finale «KARAOKE CHIUSO» con ATLANTE 1000, nessun 404. Il finale non mostra più titolo, liriche o punti della manche 5.
+- `e2e/autotest/karaoke.spec.ts` → **1/1 passato (3,2 min)**: 5/5 manche, 7–9 righe di testo per manche, clip reali da 30 s, `206`, stop dentro la clip, prenotazione `.kr-buzz`, verdetto CORRETTO, nessun 404. Le manche sono distribuite su **quattro tavoli** (ATLANTE, BOREALE, CASSIOPEA, DRAGO); il finale ha quattro righe: **ATLANTE 400, DRAGO 250, CASSIOPEA 200, BOREALE 150**. Non mostra titolo, liriche o punti della manche 5.
 - Evidenza: `dati/karaoke-media.json`, screenshot `img/karaoke-media/01-ascolto-tv-1280x720.png`, `01-ascolto-tel-390x844.png`, `01-steal-tv-1280x720.png`, `01-steal-tel-390x844.png`, `01..05-reveal-tv-1280x720.png`, `06-finale-tv-1280x720.png`.
 
 Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità musicale no. `lyrics-bonus-it.json` e `static/media/` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i testi mancanti e i 404.
@@ -57,7 +57,7 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 
 **Osservato:** 11 nodi sotto i 40 px; header «KARAOKE · CLASSIFICA» convive con il testo della manche 5/5 e «LA TV mostra il testo» per qualche secondo, poi arriva «BONUS CONCLUSO». Nessuno scroll.
 
-**Stato 8/12:** corretto. In `FINALE` la TV non renderizza più `.karaoke-song`, `.karaoke-lyrics` né `.karaoke-points`; la regola diventa «Cinque manche chiuse. Ecco la classifica del karaoke.» e il tabellone resta centrato. L'E2E verifica l'assenza di titolo, liriche e punti, oltre a «KARAOKE CHIUSO» e ATLANTE 1000. Screenshot `img/karaoke-media/06-finale-tv-1280x720.png`.
+**Stato 8/12:** corretto. In `FINALE` la TV non renderizza più `.karaoke-song`, `.karaoke-lyrics` né `.karaoke-points`; la regola diventa «Cinque manche chiuse. Ecco la classifica del karaoke.» e il tabellone resta centrato. L'E2E verifica l'assenza di titolo, liriche e punti, «KARAOKE CHIUSO» e **quattro righe** di classifica; con 400/250/200/150 il layout regge a 1280×720 senza scroll. Screenshot `img/karaoke-media/06-finale-tv-1280x720.png`.
 
 ### BUG-KARAOKE-04 — ALTA — FLUSSO — CORRETTO
 **Dove:** TV · **Riproduzione:** 5/5 manche del test media.
@@ -68,7 +68,14 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 
 **Causa:** `judge('CORRECT')` impostava `secondsLeft(0)` ma non fermava `TvPause`; il tick successivo leggeva 0 e chiudeva la manche senza punti. Lo stesso cronometro restava aperto quando `revealNoPoints` chiudeva la manche perché nessun tavolo aveva indovinato.
 
-**Correzione:** `this.pause.clearClock()` prima del reveal corretto e all'inizio di `revealNoPoints`. Unit test «dopo un CORRETTO…» e «quando nessun tavolo indovina…»; `karaoke-bonus.component.spec.ts` **12/12**. E2E rifatto: 5/5 manche, 1000 punti.
+**Correzione:** `this.pause.clearClock()` prima del reveal corretto e all'inizio di `revealNoPoints`. Unit test «dopo un CORRETTO…» e «quando nessun tavolo indovina…»; `karaoke-bonus.component.spec.ts` **12/12**. E2E rifatto: 5/5 manche, quattro tavoli, 400 punti finali.
+
+## Audit del finale (8 dicembre 2026)
+
+- Pagina renderizzata del finale a 1280×720 (snapshot HTML servito in locale), scansionata con `impeccable detect` e Chromium.
+- **Prima:** 16 anti-pattern, fra cui il kicker rosso a **2,6:1** e testi funzionali a **9,98–10,88 px** (kicker, badge manche, etichette M1–M5 e punti).
+- **Corretto:** kicker a `var(--tomato-ink)` (**4,63:1**); kicker, badge e manche portati a **≥ 11,2 px**. Nessun finding di contrasto residuo.
+- **Dopo:** 3 anti-pattern, **nessun contrasto sotto soglia**; l'unico testo piccolo rimasto è `tv` a 10,24 px (badge globale di connessione). Restano `nested-cards` (il riquadro del tabellone dentro la card) e `kicker-above-heading` (il kicker è il linguaggio del progetto): scelte di stile/globali, non difetti del finale.
 
 ## Cosa funziona (provato e OK)
 
@@ -77,13 +84,14 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 | Avvio e cinque manche | OK |
 | Prenotazione del microfono e gettone assegnato (BOREALE +100) | OK |
 | Punteggio manche: +100 alla prima (BOREALE) | OK |
-| Classifica del bonus con un solo tavolo | OK |
+| Classifica del bonus con quattro tavoli (400/250/200/150) | OK (E2E) |
 | Passaggio a «BONUS CONCLUSO» | OK |
 | 64/64 clip presenti; 53 sintetiche create solo per i file mancanti | OK |
 | 5/5 manche con testo (7–9 righe) e clip reale da 30 s | OK |
 | Manche 2–5 complete, non solo la prima | OK (test media) |
 | Prenotazione, verdetto e gettoni 100/250/450/700/1000 | OK |
-| Finale «KARAOKE CHIUSO» con ATLANTE 1000 | OK |
+| Finale «KARAOKE CHIUSO» con ATLANTE 400 | OK |
+| Finale a quattro righe, senza overflow a 1280×720 | OK (E2E) |
 | Finale senza titolo, liriche e punti della manche 5 | OK (E2E) |
 | Layout senza scroll a tutte le risoluzioni | OK |
 | Console senza errori | OK |
@@ -94,4 +102,3 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 - **Qualità delle clip sintetiche:** 53/64 sono toni di prova; caricamento e avvio verificati, contenuto musicale no.
 - **Clip che si ferma a fine riga, con e senza clip:** lo stop è verificato dentro la clip, non il taglio esatto a fine riga.
 - **Cosa vede il tavolo che perde la prenotazione:** non osservato.
-- **Finale con più tavoli:** provato con un solo tavolo; l'elenco del finale non è stato visto con quattro righe.
