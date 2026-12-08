@@ -51,8 +51,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-INDOVINA-01 | ALTA | La selezione pescava anche le 209 persone senza volto: l'ambito 1 non aveva foto | `genera-volti.mjs` (249 volti), guardia in `celebrityPayload`, `ImageBlurManchePayloadTest` 5/5, foto manuale |
 | BUG-CACCIA-02 | ALTA | L'ingresso del bonus parte prima di `bonusActive` e la lobby (z-index 9999) copriva l'intro della Caccia | Lobby nascosta anche con `bonusEntrance`, asserzione in `caccia-sonda.spec.ts`, screenshot dell'ingresso |
 | BUG-CACCIA-03 | ALTA | `100vw` su una pagina con 10 px di padding: telefono a x=10..400 su 390 e HUD a 7–12 px | `width: 100%`, HUD in px fissi 16/11, pannelli a 40 px, misura E2E 10..380 |
+| BUG-CACCIA-04 | MEDIA | Il join fallito lasciava «Join non inviato» per tutta la partita e non riprovava da solo | Retry del join ogni 700 ms e alla connessione, avviso azzerato; unit 10/10, E2E quattro telefoni senza avviso |
 
-Restano **60 bug aperti su 70** (10 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02 e BUG-CACCIA-03): nessun bloccante, 5 alti, 22 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i due CACCIA con la lobby sotto l'ingresso e il telefono senza taglio.
+Restano **59 bug aperti su 70** (11 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02, BUG-CACCIA-03 e BUG-CACCIA-04): nessun bloccante, 5 alti, 21 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 

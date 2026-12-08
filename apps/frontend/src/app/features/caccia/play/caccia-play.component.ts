@@ -44,6 +44,9 @@ import { ReliabilityService } from '../../../core/services/reliability.service';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 
 const KNOB_RADIUS_PX = 44;
+/** BUG-CACCIA-04: il socket può non essere pronto al primo tocco del telefono. */
+const JOIN_ERROR = 'Join non inviato: attendi la connessione.';
+const JOIN_RETRY_MS = 700;
 
 /**
  * `/caccia/play` — telefono della caccia, con la stessa sessione di `/play`.
@@ -266,6 +269,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private lastSend = 0;
   private seq = 0;
   private gameId = 1;
+  private joinRichiesto = false;
+  private joinTimer?: ReturnType<typeof setTimeout>;
   private timer?: ReturnType<typeof setInterval>;
   private lastCaldoAt = 0;
   private passoAccum = 1.7;
@@ -296,6 +301,12 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     this.squadra.set(player);
     this.ws.cacciaPrivate$.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((event) => this.applica(event));
+    // La connessione può arrivare dopo il tocco su «ENTRA IN LOBBY»: appena
+    // c'è, il join rimasto in sospeso riparte senza un secondo tocco.
+    this.ws.connectedAt$.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.joinRichiesto && !this.entrato()) this.tentaJoin();
+      });
     void this.avvia(player);
   }
 
@@ -308,6 +319,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
     if (this.timer) clearInterval(this.timer);
+    if (this.joinTimer) clearTimeout(this.joinTimer);
   }
 
   scegli(personaggio: 'uomo' | 'donna'): void {
@@ -318,13 +330,29 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   entra(): void {
     if (this.entrato()) return;
-    if (!this.ws.sendCacciaJoin(this.gameId, this.squadra(), this.personaggio())) {
-      this.errore.set('Join non inviato: attendi la connessione.');
+    this.joinRichiesto = true;
+    this.tentaJoin();
+  }
+
+  /**
+   * BUG-CACCIA-04: il join si ritenta finché il socket non lo accetta, così il
+   * primo tocco basta. Al successo la scritta rossa sparisce e non torna.
+   */
+  private tentaJoin(): void {
+    if (this.entrato() || !this.joinRichiesto) return;
+    if (this.joinTimer) {
+      clearTimeout(this.joinTimer);
+      this.joinTimer = undefined;
+    }
+    if (this.ws.sendCacciaJoin(this.gameId, this.squadra(), this.personaggio())) {
+      this.errore.set(null);
+      this.entrato.set(true);
+      this.avviso.set('IN ATTESA DELLA REGIA');
+      this.audio.handle({ sound: 'cacciaConferma' });
       return;
     }
-    this.entrato.set(true);
-    this.avviso.set('IN ATTESA DELLA REGIA');
-    this.audio.handle({ sound: 'cacciaConferma' });
+    this.errore.set(JOIN_ERROR);
+    this.joinTimer = setTimeout(() => this.tentaJoin(), JOIN_RETRY_MS);
   }
 
   onPadDown(event: PointerEvent): void {
@@ -394,6 +422,9 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Stato privato server: corregge il corpo, non calcola punti o tesori. */
   applica(state: any): void {
     if (!state || Number(state.gameId) !== this.gameId) return;
+    // La vista privata può confermare l'ingresso anche senza un nuovo tocco:
+    // l'avviso del join fallito non deve restare per tutta la partita.
+    if (state.joined === true && this.errore() === JOIN_ERROR) this.errore.set(null);
     // B12: alla FINE il telefono torna dove era prima dell'AVVIA.
     if (state.action === 'CACCIA_NAV') {
       if (String(state.to ?? '').toUpperCase() === 'BACK') {

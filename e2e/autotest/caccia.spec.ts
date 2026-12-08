@@ -62,7 +62,7 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
       // si connette in ~1 s. Si riprova finché il join passa (max 8 s).
       const entra = phone.getByRole('button', { name: /ENTRA IN LOBBY/i });
       for (let tentativo = 0; tentativo < 16; tentativo += 1) {
-        await entra.click({ force: true }).catch(() => undefined);
+        await entra.click({ force: true, timeout: 2000 }).catch(() => undefined);
         const passato = await phone
           .evaluate(() => {
             const el = document.querySelector('app-caccia-play');
@@ -81,6 +81,9 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
     for (const phone of table.phones) {
       out.lobby.push((await cacciaPhone(phone)).text.slice(0, 300));
     }
+    // BUG-CACCIA-04: dopo l'ingresso in lobby l'avviso del join fallito non
+    // deve restare appeso.
+    expect(out.lobby.every((testo: string) => !testo.includes('Join non inviato'))).toBe(true);
     await snap(table.tv, 'caccia', '02-lobby-piena', 'tv', '1280x720');
     await snap(table.phones[0], 'caccia', '02-lobby-piena', 'tel', '390x844');
 
@@ -135,6 +138,7 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
       phone: await cacciaPhone(table.phones[0]),
       tv: (await table.tv.locator('body').innerText()).slice(0, 500),
     };
+    expect(out.dopoJoystick.phone.text).not.toContain('Join non inviato');
     await snap(table.tv, 'caccia', '05-dopo-joystick', 'tv', '1280x720');
     await snap(table.phones[0], 'caccia', '05-dopo-joystick', 'tel', '390x844');
 

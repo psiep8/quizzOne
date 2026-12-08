@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import { CacciaPlayComponent } from './caccia-play.component';
@@ -16,7 +17,14 @@ describe('CacciaPlayComponent — vista privata', () => {
         { provide: CacciaApiService, useValue: {} },
         { provide: CacciaAudioCues, useValue: { handle: vi.fn() } },
         { provide: ReliabilityService, useValue: {} },
-        { provide: WebSocketService, useValue: {} },
+        {
+          provide: WebSocketService,
+          useValue: {
+            cacciaPrivate$: new Subject<any>(),
+            connectedAt$: new Subject<number>(),
+            sendCacciaJoin: vi.fn(() => true),
+          },
+        },
         { provide: Router, useValue: { navigateByUrl: vi.fn() } },
       ],
     });
@@ -151,6 +159,41 @@ describe('CacciaPlayComponent — vista privata', () => {
 
     expect(component.bussola()).toBe('NO');
     expect(component.bussolaGradi()).toBe(315);
+  });
+
+  it('BUG-CACCIA-04: il join fallito si ritenta e l’errore sparisce al successo', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+    const ws = TestBed.inject(WebSocketService) as any;
+    ws.sendCacciaJoin.mockReturnValueOnce(false).mockReturnValue(true);
+
+    component.entra();
+    expect(component.entrato()).toBe(false);
+    expect(component.errore()).toBe('Join non inviato: attendi la connessione.');
+
+    // Il socket si apre dopo il tocco: il retry entra da solo.
+    vi.advanceTimersByTime(700);
+    expect(component.entrato()).toBe(true);
+    expect(component.errore()).toBeNull();
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
+  it('BUG-CACCIA-04: uno stato joined del server toglie l’avviso rimasto', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance;
+
+    component.errore.set('Join non inviato: attendi la connessione.');
+    component.applica({
+      gameId: 1, type: 'CACCIA', action: 'CACCIA_POSITION', phase: 'PLAY',
+      secondsLeft: 90, points: 100, treasures: 0, joined: true,
+      x: 50, y: 50, direction: 'giu', corrected: false,
+    });
+
+    expect(component.entrato()).toBe(true);
+    expect(component.errore()).toBeNull();
   });
 
   it('disegna la vista camera da 30×14 m, non la mappa intera', () => {
