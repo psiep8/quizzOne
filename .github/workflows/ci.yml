@@ -27,6 +27,8 @@ jobs:
       # è successo con `.pairing-code` e si è scoperto solo rilanciandole.
       - name: Selettori E2E ritirati
         run: npm run check:e2e-selectors
+      - name: Piano degli shard E2E
+        run: npm run check:e2e-plan
       # La mappa della caccia è generata e resta fuori da Git: senza questo
       # passo la build di produzione si ferma sul controllo `check:caccia-mappa`.
       # Gli input sono versionati, quindi la rigenerazione non usa la rete.
