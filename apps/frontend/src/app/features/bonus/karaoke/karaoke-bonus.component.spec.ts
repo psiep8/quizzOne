@@ -104,6 +104,67 @@ describe('KaraokeBonus — microfono conteso', () => {
     fixture.destroy();
   });
 
+  it('dopo un CORRETTO il cronometro del verdetto non riapre la manche', () => {
+    vi.useFakeTimers();
+    const { fixture, component } = mount(1, { ...STEAL_RESUME, secondsLeft: 60 });
+    // Serata vera: il cronometro del giudizio è quello che scadeva un secondo
+    // dopo il CORRETTO e faceva saltare la manche successiva.
+    fixture.componentRef.setInput('preview', false);
+    fixture.detectChanges();
+    const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+
+    ws.status$.next({ action: 'KARAOKE_ACTION', playerName: 'Anna', manche: 1 });
+    fixture.detectChanges();
+    expect(component.phase()).toBe('JUDGE');
+
+    ws.status$.next({
+      action: 'ADMIN_KARAOKE_RESULT',
+      manche: 1,
+      playerName: 'Anna',
+      result: 'CORRECT',
+    });
+    fixture.detectChanges();
+    expect(component.phase()).toBe('REVEAL');
+    expect(component.reveal()?.heading).toContain('CORRETTO');
+
+    // Il vecchio tick del giudizio arrivava qui e sovrascriveva il reveal.
+    vi.advanceTimersByTime(1500);
+    fixture.detectChanges();
+    expect(component.phase()).toBe('REVEAL');
+    expect(component.reveal()?.heading).toContain('CORRETTO');
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
+  it('quando nessun tavolo indovina, il cronometro non riapre il reveal', () => {
+    vi.useFakeTimers();
+    const { fixture, component } = mount(1, { ...STEAL_RESUME, secondsLeft: 60 });
+    fixture.componentRef.setInput('preview', false);
+    fixture.detectChanges();
+    const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+
+    ws.status$.next({ action: 'KARAOKE_ACTION', playerName: 'Anna', manche: 1 });
+    fixture.detectChanges();
+    component.judge('WRONG');
+    fixture.detectChanges();
+    expect(component.phase()).toBe('STEAL');
+
+    ws.status$.next({ action: 'KARAOKE_ACTION', playerName: 'Bruno', manche: 1 });
+    fixture.detectChanges();
+    component.judge('WRONG');
+    fixture.detectChanges();
+    expect(component.reveal()?.heading).toContain('NESSUN TAVOLO');
+
+    vi.advanceTimersByTime(1500);
+    fixture.detectChanges();
+    expect(component.phase()).toBe('REVEAL');
+    expect(component.reveal()?.heading).toContain('NESSUN TAVOLO');
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
   it('chi sbaglia non perde punti, resta fuori e il microfono torna libero', () => {
     const { fixture, component, results } = mount();
     const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;

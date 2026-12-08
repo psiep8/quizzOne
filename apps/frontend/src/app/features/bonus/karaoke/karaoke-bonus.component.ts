@@ -530,6 +530,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       });
       this.result.emit({ playerName, score: points });
       this.audio.play('applause');
+      // Il cronometro del verdetto è ancora aperto: senza fermarlo, un secondo
+      // dopo il CORRETTO scatta «VERDETTO NON ARRIVATO» e salta una manche.
+      this.pause.clearClock();
       this.phase.set(Phase.REVEAL);
       this.secondsLeft.set(0);
       this.publish();
@@ -719,6 +722,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   }
 
   private revealNoPoints(heading: string): void {
+    // Anche il verdetto «nessun tavolo» può arrivare mentre il cronometro del
+    // giudizio è aperto: fermarlo evita un secondo reveal e una manche saltata.
+    this.pause.clearClock();
     this.phase.set(Phase.REVEAL);
     this.secondsLeft.set(0);
     this.micPlayer.set(null);

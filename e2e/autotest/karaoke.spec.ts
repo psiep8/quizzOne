@@ -1,0 +1,191 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { expect, test, type Page } from 'playwright/test';
+import {
+  closeTable,
+  openTable,
+  readPhone,
+  snap,
+  startBonus,
+  type Table,
+} from './lib/bench';
+
+/**
+ * KARAOKE con i testi e le clip veri: la TV carica la canzone scelta dal seed,
+ * la clip da 30 s arriva al momento dello stop, il telefono prenota il
+ * microfono, la regia assegna il gettone e la manche dopo riparte. Cinque
+ * manche fino alla classifica del bonus.
+ */
+async function karaokeState(tv: Page): Promise<any> {
+  return tv.evaluate(() => {
+    const host = document.querySelector('app-karaoke-bonus');
+    const component: any = host ? (window as any).ng?.getComponent(host) : null;
+    const element: HTMLAudioElement | undefined = component?.audioEl;
+    return {
+      phase: component?.phase?.(),
+      manche: component?.manche?.() ?? 0,
+      title: component?.song?.()?.titolo ?? '',
+      artist: component?.song?.()?.artista ?? '',
+      points: component?.song?.()?.punti ?? 0,
+      lines: component?.song?.()?.righe?.length ?? 0,
+      stopIndex: component?.stopIndex?.() ?? -1,
+      stopAtMs: component?.stopAtMs ?? 0,
+      src: element?.src ?? '',
+      duration: Number.isFinite(element?.duration) ? Number(element?.duration) : 0,
+      currentTime: Number(element?.currentTime) || 0,
+      paused: element?.paused ?? true,
+      error: element?.error?.code ?? null,
+      audioBlocked: Boolean(component?.audioBlocked?.()),
+      micPlayer: component?.micPlayer?.() ?? null,
+      blocked: component?.blocked?.() ?? [],
+      scores: component?.totals?.() ?? [],
+    };
+  });
+}
+
+async function waitPhase(tv: Page, phase: string, timeoutMs = 45_000): Promise<any> {
+  const deadline = Date.now() + timeoutMs;
+  let last: any = null;
+  while (Date.now() < deadline) {
+    last = await karaokeState(tv).catch(() => null);
+    if (last?.phase === phase) return last;
+    await tv.waitForTimeout(120);
+  }
+  throw new Error(`Karaoke non arriva a ${phase}: ${JSON.stringify(last)}`);
+}
+
+async function callAdmin(admin: Page, method: string, ...args: any[]): Promise<boolean> {
+  return admin
+    .evaluate(
+      ({ name, params }) => {
+        const component: any = (window as any).ng?.getComponent(
+          document.querySelector('app-admin-component'),
+        );
+        if (typeof component?.[name] !== 'function') return false;
+        component[name](...params);
+        return true;
+      },
+      { name: method, params: args },
+    )
+    .catch(() => false);
+}
+
+test('KARAOKE: cinque manche con testo, clip, prenotazione e gettone', async ({ browser }) => {
+  test.setTimeout(300_000);
+  let table: Table | null = null;
+  try {
+    table = await openTable(browser, ['ATLANTE', 'BOREALE']);
+    const { tv, admin, phones } = table;
+    const media: Array<{ url: string; status: number }> = [];
+    tv.on('response', (response) => {
+      if (response.url().includes('/media/music/')) {
+        media.push({ url: response.url().replace(/^https?:\/\/[^/]+/, ''), status: response.status() });
+      }
+    });
+
+    expect(await startBonus(admin, 'KARAOKE')).toBe(true);
+    await tv.waitForFunction(() => {
+      const component: any = (window as any).ng?.getComponent(document.querySelector('app-game-component'));
+      return Boolean(component?.bonusActive?.()) && component?.bonusType?.() === 'KARAOKE';
+    }, null, { timeout: 30_000 });
+
+    const rows: any[] = [];
+    let firstAudio: any = null;
+
+    for (let step = 1; step <= 5; step += 1) {
+      const playing = await waitPhase(tv, 'PLAYING', 40_000);
+      expect(playing.manche, `manche ${step}`).toBe(step);
+      expect(playing.title, `titolo manche ${step}`).not.toBe('');
+      expect(playing.lines, `righe della manche ${step}`).toBeGreaterThan(3);
+      if (step === 1) {
+        // La clip parte da sola; se il browser la blocca, il pulsante della TV
+        // è il gesto che la sblocca.
+        const button = tv.locator('.karaoke-action');
+        for (let attempt = 0; attempt < 30; attempt += 1) {
+          const state = await karaokeState(tv);
+          if (state.currentTime > 0.2 && !state.paused) break;
+          if (await button.isVisible().catch(() => false)) await button.click({ force: true }).catch(() => undefined);
+          await tv.waitForTimeout(200);
+        }
+        firstAudio = await karaokeState(tv);
+        expect(firstAudio.src, 'sorgente della clip').toContain('/media/music/');
+        expect(firstAudio.duration, 'durata della clip').toBeGreaterThan(20);
+        expect(firstAudio.currentTime, 'la clip avanza').toBeGreaterThan(0.2);
+        expect(firstAudio.error, 'errore dell’elemento audio').toBeNull();
+        expect(firstAudio.audioBlocked, 'clip bloccata dal browser').toBe(false);
+        await expect(tv.locator('.karaoke-lyrics .karaoke-line').first()).toBeVisible();
+        await expect(tv.locator('.karaoke-empty')).toHaveCount(0);
+        await snap(tv, 'karaoke-media', '01-ascolto', 'tv', '1280x720');
+        await snap(phones[0], 'karaoke-media', '01-ascolto', 'tel', '390x844');
+      }
+
+      const steal = await waitPhase(tv, 'STEAL', 40_000);
+      expect(steal.stopAtMs, 'stop scelto dentro la clip').toBeGreaterThanOrEqual(5_000);
+      expect(steal.stopIndex, 'riga di stop').toBeGreaterThanOrEqual(0);
+      expect(steal.paused, 'la clip è ferma al silenzio').toBe(true);
+      await expect(tv.locator('.karaoke-box.steal')).toBeVisible();
+      await expect(tv.locator('.karaoke-lyrics .karaoke-line').first()).toBeVisible();
+      await expect(tv.locator('.karaoke-empty')).toHaveCount(0);
+      await snap(tv, 'karaoke-media', `0${step}-steal`, 'tv', '1280x720');
+      await snap(phones[0], 'karaoke-media', `0${step}-steal`, 'tel', '390x844');
+
+      const phoneState = await readPhone(phones[0]);
+      expect(phoneState.questionType, 'telefono nel bonus').toBe('BONUS_KARAOKE');
+      const buzz = phones[0].locator('.kr-buzz');
+      await expect(buzz, 'pulsante microfono').toBeVisible({ timeout: 15_000 });
+      await expect(buzz).toBeEnabled({ timeout: 15_000 });
+      await buzz.click({ force: true });
+
+      const judge = await waitPhase(tv, 'JUDGE', 20_000);
+      expect(judge.micPlayer, 'microfono al tavolo che ha prenotato').toBe('ATLANTE');
+      await expect(tv.locator('.karaoke-box.judge')).toContainText('SUL PALCO: ATLANTE');
+      await admin.waitForFunction(() => {
+        const component: any = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
+        return component?.karaokeState?.()?.micPlayer === 'ATLANTE';
+      }, null, { timeout: 15_000 });
+      expect(await callAdmin(admin, 'judgeKaraoke', 'CORRECT')).toBe(true);
+
+      const reveal = await waitPhase(tv, 'REVEAL', 20_000);
+      expect(reveal.manche, `reveal della manche ${step}`).toBe(step);
+      expect(reveal.scores, 'gettone assegnato').toEqual([{ playerName: 'ATLANTE', score: [100, 250, 450, 700, 1000][step - 1] }]);
+      await expect(tv.locator('.karaoke-box.reveal')).toContainText(`CORRETTO · +${playing.points} A ATLANTE`, { timeout: 5_000 });
+      await expect(tv.locator('.karaoke-reveal-row')).toContainText('ATLANTE');
+      await snap(tv, 'karaoke-media', `0${step}-reveal`, 'tv', '1280x720');
+      rows.push({
+        manche: step,
+        titolo: playing.title,
+        artista: playing.artist,
+        punti: playing.points,
+        righe: playing.lines,
+        stopAtMs: steal.stopAtMs,
+        stopIndex: steal.stopIndex,
+        clip: {
+          src: playing.src.replace(/^https?:\/\/[^/]+/, ''),
+          duration: playing.duration,
+        },
+        audio: firstAudio && step === 1 ? firstAudio : undefined,
+        verdetto: 'CORRECT',
+        micPlayer: judge.micPlayer,
+        scores: reveal.scores,
+      });
+    }
+
+    const finale = await waitPhase(tv, 'FINALE', 60_000);
+    await expect(tv.locator('.karaoke-box.finale')).toContainText('KARAOKE CHIUSO');
+    await expect(tv.locator('.karaoke-box.finale')).toContainText('1. ATLANTE');
+    expect(finale.scores?.[0]?.score, 'punti del bonus').toBe(1000);
+    await snap(tv, 'karaoke-media', '06-finale', 'tv', '1280x720');
+
+    const errors = media.filter((row) => row.status >= 400);
+    expect(errors, `file audio mancanti: ${JSON.stringify(errors)}`).toEqual([]);
+
+    mkdirSync('docs/test-autonomo/dati', { recursive: true });
+    writeFileSync('docs/test-autonomo/dati/karaoke-media.json', JSON.stringify({
+      quando: new Date().toISOString(),
+      manche: rows,
+      finale,
+      media,
+    }, null, 2));
+  } finally {
+    if (table) await closeTable(table);
+  }
+});
