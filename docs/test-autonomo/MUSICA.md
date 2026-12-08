@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
-| Data | 7 dicembre 2026, 22:35–23:35 |
+| Data | 7 dicembre 2026, 22:35–23:35 · test media 8 dicembre 2026, 01:14–01:15 |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
-| Dati | `dati/campagna.json` (musica), `dati/mirati-musica.json` |
+| Dati | `dati/campagna.json` (musica), `dati/mirati-musica.json`, `dati/musica-media.json`, `dati/media-generati.json` |
 | Regia | `/admin` + TEST LOCALE, quattro telefoni Playwright |
-| Media | **NON VERIFICABILE: file assenti** (`data/media/music` = 0 file) |
+| Media | **386/386 clip presenti** · 14 reali + 372 sintetiche da 30 s · `musica-audio.mjs --require` OK |
 
 ## Cosa è stato eseguito
 
@@ -15,6 +15,15 @@
 - Campagna completa a 1280×720 e telefoni a 360×640, 320×568, 412×915.
 - Misure di layout e stile, screenshot TV/telefono per lobby, estrazione, categoria, ascolto, prenotazione, reveal.
 - Verifica dati: 386 brani, 53 Colonne sonore con `work`, 30 Pubblicità con `campaign`, nove temi.
+
+## Test media (8 dicembre 2026)
+
+- `node scripts/checks/musica-audio.mjs --require` → **386 brani, 0 file mancanti** (exit 0).
+- `node scripts/autotest/genera-media-prova.mjs` ha creato **372 clip sintetiche** da 30 s (AAC mono 32 kbps, fade in/out) solo per i file assenti; i 14 file reali non sono stati toccati. Nella cartella `static/media/music` ci sono 421 file, perché Musica e Karaoke condividono 29 brani.
+- `e2e/autotest/musica.spec.ts` → **1/1 passato (1,3 min)**: tema «Colonne sonore», 5 manche, prenotazione, risposta giusta, reveal, `206` su ogni clip, `duration 30`, `currentTime > 0`, `paused false`, `error null`, nessun 404. Titoli: Occhi di gatto, Time, Hedwig's Theme, Game of Thrones Theme, (I've Had) The Time of My Life.
+- Evidenza: `dati/musica-media.json`, screenshot `img/musica-media/01-ascolto-tv-1280x720.png`, `01-reveal-tv-1280x720.png`, `02..05-reveal-tv-1280x720.png`.
+
+Le clip di questo giro sono **toni sintetici**: il test prova caricamento, durata e avvio, non la qualità musicale. I media non sono versionati (`static/media/` è in `.gitignore`): senza distribuirli, un ambiente nuovo torna ai 404.
 
 ## Bug
 
@@ -48,7 +57,7 @@
 
 **Evidenza:** `dati/campagna.json` → `musica.telefoni[].layout.smallText`.
 
-### BUG-MUSICA-04 — MEDIA — FLUSSO
+### BUG-MUSICA-04 — MEDIA — FLUSSO — CORRETTO (duplicato di BUG-TRASV-01)
 **Dove:** telefono · **Riproduzione:** 1/1 al cambio gioco.
 
 **Passi:** finire MUSIC e avviare Indovina chi; guardare il telefono per i primi 8 s.
@@ -58,6 +67,8 @@
 **Osservato:** per ~7 s il telefono resta su MUSIC/«IN PAUSA»; la TV è già su «RICONOSCI LA CELEBRITÀ?». Se il giocatore tocca il vecchio pulsante, il server risponde 409. Vale per tutte le transizioni (BUG-TRASV-01).
 
 **Evidenza:** `dati/campagna.json` → `indovina-chi.fasi[0..3]`.
+
+**Stato 8/12:** corretto con `ROUND_INTRO` ai telefoni appena la scaletta avanza; verificato da `transizioni.spec.ts` (3–5 ms) e dai test unitari di remote/game.
 
 ## Cosa funziona (provato e OK)
 
@@ -72,12 +83,15 @@
 | Nessuna prenotazione: nessun malus | OK |
 | Refresh del telefono dopo la prenotazione: lo stato «Sei PRENOTATO!» resta | OK |
 | Tutti e 9 i temi presenti nel catalogo; Pubblicità con campagna, Colonne sonore con opera | OK (dati) |
+| 386/386 clip presenti; 372 sintetiche create solo per i file mancanti | OK |
+| 5/5 clip caricate e avviate: `206`, 30 s, `currentTime > 0`, nessun 404 | OK (E2E) |
 | Layout: nessuno scroll orizzontale/verticale a 1280×720, 390×844, 360×640, 320×568, 412×915 | OK |
 | Console senza `pageerror`; nessuna soluzione nei frame dei telefoni | OK |
 
 ## Non verificato / non verificabile
 
-- **Clip audio:** NON VERIFICABILE: file assenti. Non ho potuto ascoltare i 4 s / 12 s / 8 s, né verificare il taglio a fine ascolto.
+- **Qualità delle clip sintetiche:** 372/386 sono toni di prova da 30 s, non brani reali; caricamento e avvio sono verificati, il contenuto musicale no.
+- **Taglio esatto a 4/12/8 s:** l'E2E verifica che la clip parta e che `stopAtMs` cada dentro la clip; non misura il campione audio al millisecondo.
 - **Due squadre che prenotano quasi insieme:** la prova mirata non è arrivata a due prenotazioni contemporanee (il banco si è fermato sulla Ruota). La regola «un solo vincitore» è verificata, l'ordine in caso di contemporaneità no.
 - **Prenotazione a gioco chiuso / squadra scollegata durante la prenotazione:** non provate.
 - **Copertura live dei nove temi:** richiede riavvio del backend con `QUIZZONE_MUSIC_THEME`; verificati a livello dati.

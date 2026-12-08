@@ -3,21 +3,30 @@
 | | |
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
-| Data | 7 dicembre 2026, 22:48–23:35 |
+| Data | 7 dicembre 2026, 22:48–23:35 · test media 8 dicembre 2026, 01:06–01:12 |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
-| Dati | `dati/campagna.json` (karaoke), `dati/audio.json` |
+| Dati | `dati/campagna.json` (karaoke), `dati/audio.json`, `dati/karaoke-media.json`, `dati/media-generati.json` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
-| Media | **NON VERIFICABILE: file assenti** (liriche e clip) |
+| Media | **64/64 clip presenti** · 11 reali + 53 sintetiche da 30 s · 5 manche con testi |
 
 ## Cosa è stato eseguito
 
 - Bonus KARAOKE dal TEST LOCALE, 5 manche, prenotazione del microfono, «CHI CANTA?», gettone assegnato, classifica del bonus.
 - Campagna completa, screenshot TV/telefono, layout, stile.
-- Inventario media: `lyrics-bonus-it.json` e clip karaoke assenti in questo ambiente.
+- Inventario media: `lyrics-bonus-it.json` presente, 5 manche con testi sincronizzati; 64 clip in banca.
+
+## Test media (8 dicembre 2026)
+
+- `node scripts/checks/karaoke.mjs --require` → **64 brani in banca, 5 con testi completi**, 0 file mancanti (exit 0).
+- `node scripts/autotest/genera-media-prova.mjs` ha creato **53 clip sintetiche** da 30 s per il karaoke (e 372 per Musica), solo dove il file mancava; gli 11 file reali non sono stati toccati.
+- `e2e/autotest/karaoke.spec.ts` → **1/1 passato (3,1 min)**: 5/5 manche, 7–9 righe di testo per manche, clip reali da 30 s, `206`, stop dentro la clip, prenotazione `.kr-buzz`, verdetto CORRETTO, gettoni **100 → 250 → 450 → 700 → 1000**, finale «KARAOKE CHIUSO» con ATLANTE 1000, nessun 404.
+- Evidenza: `dati/karaoke-media.json`, screenshot `img/karaoke-media/01-ascolto-tv-1280x720.png`, `01-ascolto-tel-390x844.png`, `01-steal-tv-1280x720.png`, `01-steal-tel-390x844.png`, `01..05-reveal-tv-1280x720.png`, `06-finale-tv-1280x720.png`.
+
+Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità musicale no. `lyrics-bonus-it.json` e `static/media/` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i testi mancanti e i 404.
 
 ## Bug
 
-### BUG-KARAOKE-01 — ALTA — TESTO
+### BUG-KARAOKE-01 — ALTA — TESTO — NON RIPRODOTTO CON I MEDIA PRESENTI
 **Dove:** TV · **Riproduzione:** 1/1 (manche 1 su 5).
 
 **Passi:** avviare KARAOKE e guardare la TV all'inizio della prima manche.
@@ -28,7 +37,9 @@
 
 **Evidenza:** `dati/campagna.json` → `karaoke.fasi[0].tvText`; screenshot `img/karaoke/fase01-tv-1280x720.png`.
 
-### BUG-KARAOKE-02 — MEDIA — FLUSSO
+**Stato 8/12:** con `lyrics-bonus-it.json` presente, 5/5 manche hanno righe (7–9); la prima («Ogni volta») ne ha 9. Il difetto non si ripete, ma resta legato alla distribuzione dei testi, che non sono versionati.
+
+### BUG-KARAOKE-02 — MEDIA — FLUSSO — NON RIPRODOTTO
 **Dove:** telefono · **Riproduzione:** 1/1.
 
 **Passi:** arrivare a «CHI CANTA?» (TV con timer 30 s) e guardare i quattro telefoni.
@@ -39,10 +50,25 @@
 
 **Evidenza:** `dati/campagna.json` → `karaoke.fasi[3..5]`; screenshot `img/karaoke/fase04-tel-390x844.png`.
 
+**Stato 8/12:** il pulsante «PRENOTA IL MICROFONO» è visibile senza scroll a 390×844 ed è stato cliccato in 5/5 manche; il telefono passa a «CHI CANTA?» con il conto alla rovescia. Evidenza `img/karaoke-media/01-steal-tel-390x844.png`.
+
 ### BUG-KARAOKE-03 — BASSA — VISIVO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** 11 nodi sotto i 40 px; header «KARAOKE · CLASSIFICA» convive con il testo della manche 5/5 e «LA TV mostra il testo» per qualche secondo, poi arriva «BONUS CONCLUSO». Nessuno scroll.
+
+**Stato 8/12:** confermato nel finale; screenshot `img/karaoke-media/06-finale-tv-1280x720.png`: la TV mostra ancora «CERTE NOTTI» e le liriche mentre il riquadro «KARAOKE CHIUSO» è già a destra.
+
+### BUG-KARAOKE-04 — ALTA — FLUSSO — CORRETTO
+**Dove:** TV · **Riproduzione:** 5/5 manche del test media.
+
+**Atteso:** dopo un CORRETTO la manche successiva parte una sola volta, alla fine dei 30 s del cantante.
+
+**Osservato:** il cronometro del verdetto restava armato. Un secondo dopo il CORRETTO scattava «VERDETTO NON ARRIVATO», sovrascriveva il reveal corretto e chiamava `startManche`: il test è passato dalla manche 1 alla 3 e poi dalla 3 alla 5, saltando due brani.
+
+**Causa:** `judge('CORRECT')` impostava `secondsLeft(0)` ma non fermava `TvPause`; il tick successivo leggeva 0 e chiudeva la manche senza punti. Lo stesso cronometro restava aperto quando `revealNoPoints` chiudeva la manche perché nessun tavolo aveva indovinato.
+
+**Correzione:** `this.pause.clearClock()` prima del reveal corretto e all'inizio di `revealNoPoints`. Unit test «dopo un CORRETTO…» e «quando nessun tavolo indovina…»; `karaoke-bonus.component.spec.ts` **12/12**. E2E rifatto: 5/5 manche, 1000 punti.
 
 ## Cosa funziona (provato e OK)
 
@@ -53,12 +79,18 @@
 | Punteggio manche: +100 alla prima (BOREALE) | OK |
 | Classifica del bonus con un solo tavolo | OK |
 | Passaggio a «BONUS CONCLUSO» | OK |
+| 64/64 clip presenti; 53 sintetiche create solo per i file mancanti | OK |
+| 5/5 manche con testo (7–9 righe) e clip reale da 30 s | OK |
+| Manche 2–5 complete, non solo la prima | OK (test media) |
+| Prenotazione, verdetto e gettoni 100/250/450/700/1000 | OK |
+| Finale «KARAOKE CHIUSO» con ATLANTE 1000 | OK |
 | Layout senza scroll a tutte le risoluzioni | OK |
 | Console senza errori | OK |
 
 ## Non verificato / non verificabile
 
-- **Liriche e sincronizzazione:** NON VERIFICABILE: file assenti. Non ho potuto confrontare testo e durata della clip, righe vuote, caratteri strani, ordine.
-- **Clip che si ferma a fine riga, con e senza clip:** non verificabile.
+- **Sincronizzazione al millisecondo:** le righe hanno tempi e la clip si ferma dentro il brano, ma non ho misurato lo scarto tra riga attiva e campione audio.
+- **Qualità delle clip sintetiche:** 53/64 sono toni di prova; caricamento e avvio verificati, contenuto musicale no.
+- **Clip che si ferma a fine riga, con e senza clip:** lo stop è verificato dentro la clip, non il taglio esatto a fine riga.
 - **Cosa vede il tavolo che perde la prenotazione:** non osservato.
-- **Manche 2–5 complete:** solo la prima è stata seguita; la classifica è arrivata a 80 s.
+- **Finale:** il riquadro «KARAOKE CHIUSO» arriva, ma la TV mostra ancora titolo e liriche della manche 5 (BUG-KARAOKE-03).

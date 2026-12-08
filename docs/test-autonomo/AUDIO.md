@@ -3,18 +3,18 @@
 | | |
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
-| Data | 7 dicembre 2026, 22:40–23:00 |
-| Strumento | `scripts/autotest/audio-check.mjs` → `dati/audio.json`, `dati/audio.log` |
+| Data | 7 dicembre 2026, 22:40–23:00 · media 8 dicembre 2026, 00:00–01:15 |
+| Strumento | `scripts/autotest/audio-check.mjs` → `dati/audio.json`, `dati/audio.log`; check media e due spec E2E |
 | Misure | `ffprobe` (durata, frequenza, canali, codec) e `ffmpeg` `ebur128`/`astats`/`silencedetect`, PCM per le giunzioni |
 | Inventario | `audio-catalog.ts`, `bed-map.ts`, `bed-loops.ts`, `music-themes.json`, media Karaoke/Caccia/Musica |
 
 ## Esito in breve
 
-- **80 file .m4a misurati**, **80 riferimenti** del catalogo, **0 mancanti**, **0 orfani**.
+- **80 file .m4a di loop/effetti misurati**, **80 riferimenti** del catalogo, **0 mancanti**, **0 orfani**.
 - **15 loop** (5 atti + 10 giochi): tutti a **−23,0 LUFS ±0,1**, picchi veri fra −11,1 e −2,8 dBFS, nessun clipping.
-- **Giunzioni loop:** salto campione-a-campione 0–0,016 (nessun click), ma **6 loop hanno testa o coda in silenzio** e girano con `source.loop = true` senza crossfade: a ogni giro si sente un buco. Dettaglio sotto.
+- **Giunzioni loop:** salto campione-a-campione 0–0,016 (nessun click), ma **7 loop hanno testa o coda in silenzio** e girano con `source.loop = true` senza crossfade: a ogni giro si sente un buco. Dettaglio sotto.
 - **20 effetti** (slot, scoppio Bomba, ruota, vinile, conferme): durata < 400 ms, tutti con contenuto (LUFS −70 è il limite dello strumento, i picchi sono −1,3…−4,7 dBFS: non sono file muti).
-- **Musica e Karaoke: NON VERIFICABILE: file assenti.** In `data/media/music` ci sono 0 file; `questions/lyrics-bonus-it.json` e le clip karaoke non sono in questo ambiente (solo l'example tracciato). Non ho inventato esiti: ho verificato solo catalogo, temi, campagne e durata dichiarata.
+- **Musica e Karaoke: 386/386 e 64/64 clip presenti.** 14+11 file reali e 372+53 sintetiche da 30 s (AAC mono 32 kbps, fade). `musica-audio.mjs --require` e `karaoke.mjs --require` passano; gli E2E caricano e avviano 5/5 clip per gioco, con `206`, `duration 30`, `error null` e nessun 404. Resta fuori la qualità musicale delle clip sintetiche.
 
 ## Inventario e riferimenti
 
@@ -23,11 +23,11 @@
 | Loop atti | 5 | 5 | 0 | 0 |
 | Loop giochi | 10 | 10 | 0 | 0 |
 | Effetti | 20 | 20 | 0 | 0 |
-| Musica (clip) | 0 | 386 brani nel catalogo | 386 clip | — |
-| Karaoke | 0 | lyrics + clip | tutti | — |
-| **Totale presenti** | **80** | **80** | **0** | **0** |
+| Musica (clip) | 386 | 386 brani nel catalogo | 0 | 0 |
+| Karaoke (clip) | 64 | 64 brani in banca | 0 | 0 |
+| **Totale con loop/effetti** | **530** | **530** | **0** | **0** |
 
-Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. Slug dei loop tutti risolti; nessun `404` audio nelle prove browser.
+Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. Slug dei loop tutti risolti; nessun `404` audio nelle prove browser. I 530 riferimenti stanno su 501 file unici: 29 brani sono condivisi fra Musica e Karaoke; 5 brani karaoke hanno testi sincronizzati.
 
 ## Livelli e durate dei loop
 
@@ -71,9 +71,9 @@ Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. S
 
 ## Cosa non è stato possibile verificare
 
-- **Clip Musica** (`/media/music/*.m4a`): assenti. Non ho potuto misurare ascolto 1 = 4 s, ascolto 2 = 12 s, reveal = 8 s, né ascoltare le giunzioni.
-- **Karaoke** (`lyrics-bonus-it.json` e clip): assenti. Non ho potuto confrontare testo e durata, righe vuote, caratteri, sincronizzazione, bonus con e senza clip.
-- **Ducking e proprietario unico del canale:** la mappa (`bed-map.ts`/`bed-loops.ts`) è coerente a livello di dati (uno slug per atto/gioco), ma senza media non posso sentire la sovrapposizione. Lo stato dell'audio engine nel browser è stato letto nelle schermate di gioco: un solo bed attivo per fase nelle prove effettuate.
+- **Qualità delle clip sintetiche:** 372 clip Musica e 53 Karaoke sono toni di prova da 30 s; caricamento e avvio sono verificati, il contenuto musicale no.
+- **Taglio esatto a 4/12/8 s (Musica) e a fine riga (Karaoke):** gli E2E verificano che la clip parta e che lo stop cada dentro la clip; non misurano il campione audio al millisecondo.
+- **Ducking e proprietario unico del canale:** la mappa (`bed-map.ts`/`bed-loops.ts`) è coerente a livello di dati (uno slug per atto/gioco); non ho fatto una prova dedicata di sovrapposizione. Lo stato dell'audio engine nel browser è stato letto nelle schermate di gioco: un solo bed attivo per fase nelle prove effettuate.
 - **Temi Musica:** tutti e nove i temi sono presenti nel catalogo; la copertura live di ogni tema non è garantita senza riavviare il backend con `QUIZZONE_MUSIC_THEME`. Verificati a livello dati (386 brani, 53 Colonne sonore con `work`, 30 Pubblicità con `campaign`).
 
 ## Cosa funziona (provato e OK)
@@ -89,3 +89,9 @@ Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. S
 | Slug dei loop mappati per atto e per gioco | OK |
 | Pubblicità con `campaign` e Colonne sonore con `work` (dati) | OK |
 | Un solo bed per fase nelle schermate osservate | OK (stato browser) |
+| 386/386 clip Musica presenti (`musica-audio.mjs --require`) | OK |
+| 64/64 clip Karaoke presenti, 5 con testi (`karaoke.mjs --require`) | OK |
+| E2E Musica: 5/5 clip caricate, 30 s, nessun 404 | OK |
+| E2E Karaoke: 5/5 manche, testi 7–9 righe, gettoni 100→1000 | OK |
+
+I media non sono versionati (`static/media/` e `lyrics-bonus-it.json` sono in `.gitignore`): questi esiti valgono per l'ambiente di prova; un deploy senza media ripresenta i 404.

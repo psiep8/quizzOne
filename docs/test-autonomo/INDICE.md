@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Build | quizzOne 4.0.0, commit `87a079f7` + fix dell'8 dicembre 2026 |
-| Data | 7 dicembre 2026 (collaudo) · 8 dicembre 2026 (fix) |
+| Build | quizzOne 4.0.0, commit `87a079f7` + fix e media dell'8 dicembre 2026 |
+| Data | 7 dicembre 2026 (collaudo) · 8 dicembre 2026 (fix, media, E2E Musica/Karaoke) |
 | Report | 18 giochi/bonus + AUDIO + MAPPA-CACCIA + TRASVERSALI + STILE + PROGRESSO |
 | Dati | `docs/test-autonomo/dati/` · immagini `docs/test-autonomo/img/` |
 
@@ -33,7 +33,7 @@
 | TRASVERSALI | 0 | 1 | 2 | 1 | **4** |
 | AUDIO | 0 | 0 | 1 | 1 | **2** |
 | STILE (duplicati: 01=Arena, 02=Trasv.02, 04=Tennis, 05=Azzardo) | 0 | 0 | 2 | 3 | 5 (1 nuovo) |
-| **Totale unico** | **1** | **10** | **23** | **35** | **69** |
+| **Totale unico** | **1** | **10** | **23** | **35** | **69** (+1 nuovo = **70**) |
 
 Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello STILE conta solo BUG-STILE-03 (soglie tipografiche), perché gli altri quattro sono già nei report di gioco. **Un bug = un blocco**: niente voci generiche.
 
@@ -45,8 +45,23 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-QUIZ-01 | ALTA | La finestra di lettura spegne i tasti Quiz (`reading`) e non manda voti | `quiz.spec.ts` ×2, `quiz.json`, unit remote |
 | BUG-TRASV-01 | ALTA | `ROUND_INTRO` ai telefoni appena la scaletta avanza | `transizioni.spec.ts`, unit remote/game, whitelist backend |
 | BUG-QUIZ-05 | BASSA | Duplicato di BUG-TRASV-01: numero e tipo cambiano subito | `transizioni.spec.ts`, `remote.component.spec.ts` |
+| BUG-MUSICA-04 | MEDIA | Duplicato di BUG-TRASV-01: il telefono resta sul gioco vecchio al cambio | `transizioni.spec.ts`, `musica.spec.ts` |
+| BUG-KARAOKE-04 | ALTA (nuovo) | Il cronometro del verdetto non si fermava dopo il CORRETTO: «VERDETTO NON ARRIVATO» un secondo dopo e una manche saltata | `karaoke.spec.ts` 5/5, unit Karaoke 12/12 |
 
-Restano **65 bug aperti su 69** (4 chiusi: i tre richiesti + BUG-QUIZ-05, duplicato del trasversale): nessun bloccante, 8 alti, 23 medi, 34 bassi. I conteggi della tabella restano quelli del collaudo originale.
+Restano **64 bug aperti su 70** (6 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, e il nuovo BUG-KARAOKE-04): nessun bloccante, 8 alti, 22 medi, 34 bassi. I conteggi della tabella restano quelli del collaudo originale; il nuovo bug è nato e chiuso nella verifica media dell'8/12.
+
+### Verifica media dell'8 dicembre 2026
+
+| Prova | Esito |
+|---|---|
+| `genera-media-prova.mjs` | **395 clip sintetiche** create solo per i file mancanti: 372 Musica + 53 Karaoke, 30 s, AAC mono 32 kbps |
+| `musica-audio.mjs --require` | **386/386** brani, 0 mancanti |
+| `karaoke.mjs --require` | **64/64** brani, 5 con testi completi, 0 mancanti |
+| `musica.spec.ts` | **1/1 passato (1,3 min)**: 5 manche, clip 30 s, `206`, nessun 404 |
+| `karaoke.spec.ts` | **1/1 passato (3,1 min)**: 5 manche, testi 7–9 righe, gettoni 100→1000, finale |
+| Unit Karaoke | **12/12**, inclusi i due casi sul cronometro del verdetto |
+
+Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità musicale non valutata. `static/media/` e `lyrics-bonus-it.json` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i 404 e i testi mancanti.
 
 ## I 15 più gravi, in ordine
 
@@ -58,7 +73,7 @@ Restano **65 bug aperti su 69** (4 chiusi: i tre richiesti + BUG-QUIZ-05, duplic
 | 4 | BUG-QUIZ-01 | ALTA → **CORRETTO** | QUIZ | Tocco nella finestra di lettura → 409 `manche-stale`, risposta persa senza avviso (3/3 manche). Ora i tasti sono spenti e l'avviso è scritto. |
 | 5 | BUG-TRASV-01 | ALTA → **CORRETTO** | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. Ora il telefono cambia in 3–5 ms dal round nuovo. |
 | 6 | BUG-BIGLIE-01 | ALTA | BIGLIE | 27/27 frame oltre 50 ms, 26 oltre 100 ms, peggiore 184 ms, 26 long task (3,9 s) a CPU 4×. |
-| 7 | BUG-KARAOKE-01 | ALTA | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. |
+| 7 | BUG-KARAOKE-01 | ALTA → **NON RIPRODOTTO CON I MEDIA** | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. Con `lyrics-bonus-it.json` presente, 5/5 manche hanno testo. |
 | 8 | BUG-INDOVINA-01 | ALTA | INDOVINA CHI | La TV mostra «IMMAGINE NON DISPONIBILE» in 4/4 manche: il gioco perde la sua immagine. |
 | 9 | BUG-MUSICA-01 | ALTA | MUSICA | Il telefono dice «IN PAUSA» per tutta l'estrazione categoria, mentre la TV gioca. |
 | 10 | BUG-ULTIMA-01 | ALTA | ULTIMA SPIAGGIA | Avviata mentre Tennis è in corso: i telefoni restano indietro e tutte le squadre pagano −100 senza giocare. |
@@ -76,7 +91,7 @@ Restano **65 bug aperti su 69** (4 chiusi: i tre richiesti + BUG-QUIZ-05, duplic
 
 ## Cosa non è stato possibile verificare (riassunto)
 
-- Musica e Karaoke: **file assenti** (clip e liriche).
+- Musica e Karaoke: media presenti e provati in E2E (386/386, 64/64); 425 clip sono sintetiche, la qualità musicale non è valutata. I media non sono versionati e vanno distribuiti.
 - Montecilfone: **BLOCCO** del generatore OSM (relazione incompleta); Termoli generata ma non giocata.
 - Serata: Arena, Speed Rush e Timeline non hanno ricevuto input validi dal bot; non sono una prova di giocabilità in scaletta.
 - Due squadre che prenotano nello stesso istante, latenza 300 ms/3G/offline, memoria su 40 round, due admin, espulsione, nome duplicato, finale/diploma, classifiche dettagliata e film: **non provati**.

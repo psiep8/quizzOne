@@ -1,6 +1,6 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **8 dicembre 2026, 00:45** · build 4.0.0 · commit `87a079f7` + fix dell'8/12
+Aggiornato: **8 dicembre 2026, 01:25** · build 4.0.0 · commit `87a079f7` + fix e media dell'8/12
 
 ## Fatto
 
@@ -16,10 +16,14 @@ Aggiornato: **8 dicembre 2026, 00:45** · build 4.0.0 · commit `87a079f7` + fix
 | Mappe Montecilfone/Termoli | fatto: Montecilfone BLOCCO OSM, Termoli generata (PASS), Palata ripristinata (`MAPPA-CACCIA.md`) |
 | Stile | fatto (`STILE.md`) |
 | Indice | fatto (`INDICE.md`) |
-| Screenshot | **292 PNG** in `img/<gioco>/<fase>-<tv|tel>-<risoluzione>.png`, guardati a campione per ogni gioco |
+| Screenshot | **321 PNG** in `img/<gioco>/<fase>-<tv|tel>-<risoluzione>.png`, guardati a campione per ogni gioco |
+| Media Musica/Karaoke | fatto: 395 clip sintetiche (372+53) create solo per i file mancanti; 386/386 e 64/64 presenti; `musica-audio`/`karaoke --require` passano |
+| E2E Musica | fatto: `musica.spec.ts` 1/1 (1,3 min), 5 manche, clip 30 s, `206`, nessun 404 (`dati/musica-media.json`) |
+| E2E Karaoke | fatto: `karaoke.spec.ts` 1/1 (3,1 min), 5 manche, testi 7–9 righe, gettoni 100→1000, finale (`dati/karaoke-media.json`) |
+| BUG-KARAOKE-04 | corretto: `pause.clearClock()` dopo il CORRETTO e in `revealNoPoints`; unit Karaoke 12/12, E2E rifatto verde |
 | Fix dei 3 bug gravi | fatto e verificato l'8/12: CACCIA dal TEST (`caccia-sonda` + `caccia.spec`), transizioni telefoni (`transizioni.spec`, 4–5 ms), lettura QUIZ (`quiz.spec` ×2, nessun 409) |
-| Test unitari dei fix | **366** frontend (remote, Caccia TV, game TV) + `WebSocketActionWhitelistTest` backend: passati |
-| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni) |
+| Test unitari dei fix | **366** frontend già eseguiti (remote, Caccia TV, game TV) + Karaoke **12/12** con i nuovi casi; `WebSocketActionWhitelistTest` backend: passati. Suite completa non rieseguita dopo l'aggiunta |
+| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni), `49bc65c0` (report), `ec8b6a2a` (Karaoke + media) |
 
 ## Resta / non fatto
 
@@ -33,7 +37,8 @@ Aggiornato: **8 dicembre 2026, 00:45** · build 4.0.0 · commit `87a079f7` + fix
 | Due admin, espulsione, nome duplicato, zoom | non provati |
 | Classifica dettagliata, «film», finale, diploma/poster | non provati |
 | Termoli in gioco | generata, non avviata per non toccare Palata |
-| Musica/Karaoke audio | file assenti: NON VERIFICABILE |
+| Qualità delle clip sintetiche | 372 Musica + 53 Karaoke sono toni di prova: caricamento/avvio sì, ascolto musicale no |
+| Media fuori dall'ambiente | `static/media/` e `lyrics-bonus-it.json` sono gitignored: vanno distribuiti con il deploy |
 | Arena/Speed/Timeline in serata | il bot non ha aperto il round (409/404): non è una prova di gioco |
 
 ## Come ripartire
