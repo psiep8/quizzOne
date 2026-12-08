@@ -2452,6 +2452,37 @@ describe('RemoteComponent', () => {
     expect(text).not.toContain('PRENOTA E RISPONDI!');
   });
 
+  it('BUG-MUSICA-01: la pausa tecnica dell intro non mostra IN PAUSA', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+
+    // La TV apre il round Musica, estrae la categoria e legge la domanda con
+    // la scadenza ferma: lo snapshot dice paused, ma la sala non è in pausa.
+    reliability.syncState$.next({
+      hasState: true,
+      status: 'RUNNING',
+      paused: true,
+      pausedAt: Date.now(),
+      roundType: 'MUSIC',
+      roundIndex: 0,
+      roundKey: 'g1-r1',
+      roundDeadlineAt: Date.now() + 120_000,
+      announced: false,
+      currentRound: { type: 'MUSIC', roundKey: 'g1-r1', paused: true, payload: {} },
+    });
+    fixture.detectChanges();
+
+    expect(component.paused()).toBe(false);
+    const text = String(fixture.nativeElement.textContent).replace(/\s+/g, ' ');
+    expect(text).not.toContain('IN PAUSA');
+
+    // Una pausa vera del presentatore resta visibile: arriva con GAME_PAUSED.
+    ws.status$.next({ action: 'GAME_PAUSED' });
+    fixture.detectChanges();
+    expect(component.paused()).toBe(true);
+    expect(String(fixture.nativeElement.textContent)).toContain('IN PAUSA');
+  });
+
   it('un annuncio arretrato non riporta il telefono al gioco del round precedente', async () => {
     // Il comando della regia viene replicato: se l'annuncio del round vecchio
     // arriva dopo lo snapshot del round nuovo, il telefono non deve tornare

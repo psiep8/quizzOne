@@ -53,8 +53,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-CACCIA-03 | ALTA | `100vw` su una pagina con 10 px di padding: telefono a x=10..400 su 390 e HUD a 7–12 px | `width: 100%`, HUD in px fissi 16/11, pannelli a 40 px, misura E2E 10..380 |
 | BUG-CACCIA-04 | MEDIA | Il join fallito lasciava «Join non inviato» per tutta la partita e non riprovava da solo | Retry del join ogni 700 ms e alla connessione, avviso azzerato; unit 10/10, E2E quattro telefoni senza avviso |
 | BUG-BIGLIE-01 | ALTA | La pista veniva ricomposta a ogni frame (2025 nodi, 1253 corpi): 27/27 frame oltre 50 ms, peggiore 184 ms | Livello pista e fondale precomposti, sprite delle sfere, niente `clearRect`; `biglie-frame.spec.ts` 0 frame oltre 50 ms in 4 s |
+| BUG-MUSICA-01 | ALTA | La pausa tecnica dell'introduzione (rullo categoria) arrivava al telefono come pausa della sala | Il telefono applica lo snapshot `paused` solo con `announced`; la pausa vera resta da `GAME_PAUSED`; unit remote, `musica-5-manche.spec.ts` senza «IN PAUSA» |
 
-Restano **58 bug aperti su 70** (12 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02, BUG-CACCIA-03, BUG-CACCIA-04 e BUG-BIGLIE-01): nessun bloccante, 4 alti, 21 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
+Restano **57 bug aperti su 70** (13 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02, BUG-CACCIA-03, BUG-CACCIA-04, BUG-BIGLIE-01 e BUG-MUSICA-01): nessun bloccante, 3 alti, 21 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -87,7 +88,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 | 6 | BUG-BIGLIE-01 | ALTA → **CORRETTO** | BIGLIE | 27/27 frame oltre 50 ms, peggiore 184 ms, 26 long task a CPU 4×. Ora la pista ferma è un livello precomposto e le sfere sono sprite: 0 frame oltre 50 ms in 4 s. |
 | 7 | BUG-KARAOKE-01 | ALTA → **NON RIPRODOTTO CON I MEDIA** | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. Con `lyrics-bonus-it.json` presente, 5/5 manche hanno testo. |
 | 8 | BUG-INDOVINA-01 | ALTA → **CORRETTO** | INDOVINA CHI | La TV mostra «IMMAGINE NON DISPONIBILE» in 4/4 manche: il gioco perde la sua immagine. Ora i 210 volti mancanti sono in banca (249) e la selezione esclude chi non ha foto. |
-| 9 | BUG-MUSICA-01 | ALTA | MUSICA | Il telefono dice «IN PAUSA» per tutta l'estrazione categoria, mentre la TV gioca. |
+| 9 | BUG-MUSICA-01 | ALTA → **CORRETTO** | MUSICA | Il telefono dice «IN PAUSA» per tutta l'estrazione categoria, mentre la TV gioca. Ora non mostra la pausa tecnica dell'intro: aspetta il round, e la pausa vera arriva con `GAME_PAUSED`. |
 | 10 | BUG-ULTIMA-01 | ALTA | ULTIMA SPIAGGIA | Avviata mentre Tennis è in corso: i telefoni restano indietro e tutte le squadre pagano −100 senza giocare. |
 | 11 | BUG-TIMELINE-02 | ALTA | TIMELINE | In serata `roundId/items` mancano 3/3: il round non è giocabile dal client (IPOTESI). |
 | 12 | BUG-QUIZ-02 | MEDIA | QUIZ | Al reveal la TV non mostra i punti e il telefono non mostra né esito né punti: il punteggio si scopre solo in classifica. |

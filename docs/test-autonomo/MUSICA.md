@@ -27,7 +27,7 @@ Le clip di questo giro sono **toni sintetici**: il test prova caricamento, durat
 
 ## Bug
 
-### BUG-MUSICA-01 — ALTA — TESTO/FLUSSO
+### BUG-MUSICA-01 — ALTA — TESTO/FLUSSO — CORRETTO
 **Dove:** telefono · **Riproduzione:** 1/1 round, 4/4 telefoni, per tutta l'estrazione categoria (~8 s).
 
 **Passi**
@@ -40,6 +40,10 @@ Le clip di questo giro sono **toni sintetici**: il test prova caricamento, durat
 **Osservato:** il telefono mostra il cartellino **IN PAUSA** durante l'estrazione. Chi guarda il telefono crede che la serata sia ferma. Lo stesso cartellino compare nella transizione da un gioco all'altro (vedi `TRASVERSALI.md`, BUG-TRASV-01).
 
 **Evidenza:** `dati/campagna.json` → `musica.fasi[2..5].phone.text`; screenshot `img/musica/fase03-tv-1280x720.png` e `img/musica/fase03-tel-390x844.png`.
+
+**Causa:** la TV apre il round e, mentre estrae la categoria e legge la domanda, tiene ferma la scadenza con una pausa tecnica (`holdRoundDeadline`). Lo snapshot del server dice `paused: true` e il telefono lo legge come una pausa della sala. La TV non manda `GAME_PAUSED`, quindi nessuno la corregge.
+
+**Stato 8/12:** corretto. Il telefono applica la pausa dello snapshot solo se il round è già annunciato (`announced`); prima del via resta in attesa neutra. Una pausa vera del presentatore arriva con `GAME_PAUSED` e resta visibile. Verificato dal test unitario remote «BUG-MUSICA-01: la pausa tecnica dell intro non mostra IN PAUSA» e da `musica-5-manche.spec.ts`, che controlla il telefono dal click sulla scaletta fino alla scena: nessun «IN PAUSA».
 
 ### BUG-MUSICA-02 — BASSA — VISIVO
 **Dove:** TV · **Riproduzione:** 1/1.

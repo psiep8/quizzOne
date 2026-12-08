@@ -141,7 +141,22 @@ test.describe('Musica: cinque manche in un round', () => {
 
       // Giro 1 della scaletta: un click sulla dock di debug apre Musica.
       await tv.locator('.dock-btn.advance').click();
-      await expect(tv.locator('app-song .music-board')).toBeVisible({ timeout: 90_000 });
+      // BUG-MUSICA-01: la pausa tecnica dell'introduzione (rullo della
+      // categoria, lettura della domanda) non è una pausa della sala. Il
+      // telefono non deve mostrare «IN PAUSA» prima della scena di gioco.
+      const board = tv.locator('app-song .music-board');
+      const introDeadline = Date.now() + 90_000;
+      let sawPause = false;
+      while (Date.now() < introDeadline && !(await board.isVisible().catch(() => false))) {
+        const phoneText = await phone.locator('body').innerText().catch(() => '');
+        if (phoneText.includes('IN PAUSA')) {
+          sawPause = true;
+          break;
+        }
+        await phone.waitForTimeout(250);
+      }
+      expect(sawPause, 'la pausa tecnica dell intro non deve arrivare al telefono').toBe(false);
+      await expect(board).toBeVisible({ timeout: 90_000 });
 
       const ledger = (label: string) =>
         tv.locator('.ledger-row').filter({ hasText: label }).locator('.ledger-value');

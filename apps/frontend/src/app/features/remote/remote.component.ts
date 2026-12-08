@@ -3827,7 +3827,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (!snapshot.hasState) return;
 
     // Anche chi si ricollega durante la pausa deve ritrovarla attiva.
-    this.paused.set(!!(snapshot.paused ?? snapshot.currentRound?.paused));
+    // La pausa tecnica dell'introduzione, però, non è una pausa della sala:
+    // la TV tiene ferma la scadenza mentre estrae la categoria e legge la
+    // domanda (`announced` falso). Il telefono deve aspettare il round, non
+    // mostrare «IN PAUSA». Una pausa vera arriva con GAME_PAUSED, che non
+    // dipende da questo campo.
+    const announced = snapshot.announced !== false;
+    this.paused.set(announced && !!(snapshot.paused ?? snapshot.currentRound?.paused));
     if (this.paused() && !this.pauseStartedAt) this.pauseStartedAt = performance.now();
 
     const deadline = Number(snapshot.roundDeadlineAt ?? 0);
