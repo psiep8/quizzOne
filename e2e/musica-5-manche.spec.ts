@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
-import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
+import { bootstrapTvToken, completeButtonTest, openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 /**
  * Musica: un round della serata vera, cinque manche.
@@ -70,19 +70,7 @@ async function openTv(page: Page, gameId: number): Promise<void> {
   // Niente `sim`: la scaletta vera apre proprio con Musica.
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&debug=1`);
   await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
-}
-
-async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
-  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-  await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
-  await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({ timeout: 60_000 });
-  // Il verdetto parte dalla socket della regia: aspettare il pulsante non
-  // basta se la connessione è ancora in apertura.
-  await page.waitForFunction(() => {
-    const admin = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
-    return admin?.ws?.connected?.() === true;
-  }, null, { timeout: 30_000 });
+  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
@@ -145,7 +133,7 @@ test.describe('Musica: cinque manche in un round', () => {
         }),
         new Promise((resolve) => setTimeout(() => resolve({ tv: 'non risponde' }), 5_000)),
       ]);
-      const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
+      const code = await pairingCode(gameId);
       const admin = await open();
       await pairAdmin(admin, gameId, code);
       const phone = await open(true);
@@ -199,6 +187,7 @@ test.describe('Musica: cinque manche in un round', () => {
         await buzz.click({ force: true });
 
         await expect(tv.locator('.buzz-alert .alert-name')).toHaveText('MUS-1', { timeout: 20_000 });
+        await openAdminTab(admin, 'giudizio');
         await expect(admin.locator('.buzzed-player-name')).toContainText('MUS-1', { timeout: 20_000 });
 
         // Le pagine animate non diventano mai "stabili": il verdetto va forzato.

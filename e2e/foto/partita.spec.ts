@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from '../ports';
-import { bootstrapTvToken, joinPhone, openTv, pairAdmin } from '../tv-bootstrap';
+import { bootstrapTvToken, joinPhone, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
 
 /**
  * Foto di partita vera — le quattro scene che il README raccontava con le demo.
@@ -97,7 +97,7 @@ async function tavolo(browser: Browser, contexts: BrowserContext[], telefoni = 1
   const tv = await (await browser.newContext()).newPage();
   contexts.push(tv.context());
   await openTv(tv, gameId);
-  const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
+  const code = await pairingCode(gameId);
   const admin = await (await browser.newContext()).newPage();
   contexts.push(admin.context());
   await pairAdmin(admin, gameId, code);
@@ -145,7 +145,7 @@ test('Caccia: TV e telefono a caccia aperta @foto-caccia', async ({ browser }) =
     contexts.push(lobbyContext);
     const lobby = await lobbyContext.newPage();
     await openTv(lobby, gameId);
-    const code = (await lobby.locator('.pairing-code').innerText()).replace(/\D/g, '');
+    const code = await pairingCode(gameId);
     const adminContext = await browser.newContext();
     contexts.push(adminContext);
     const admin = await adminContext.newPage();

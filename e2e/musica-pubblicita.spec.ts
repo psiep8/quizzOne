@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
-import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
+import { bootstrapTvToken, completeButtonTest, openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 /**
  * F-2 — Musica sul tema «Pubblicità».
@@ -56,17 +56,7 @@ async function openTv(page: Page, gameId: number): Promise<void> {
   }, { id: gameId, demos: DEMO_TYPES });
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&debug=1`);
   await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
-}
-
-async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
-  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-  await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
-  await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({ timeout: 60_000 });
-  await page.waitForFunction(() => {
-    const admin = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
-    return admin?.ws?.connected?.() === true;
-  }, null, { timeout: 30_000 });
+  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
@@ -109,7 +99,7 @@ test.describe('F-2: Musica «Pubblicità»', () => {
     try {
       const tv = await open();
       await openTv(tv, gameId);
-      const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
+      const code = await pairingCode(gameId);
       const admin = await open();
       await pairAdmin(admin, gameId, code);
       const phone = await open(true);
@@ -130,6 +120,7 @@ test.describe('F-2: Musica «Pubblicità»', () => {
 
       const phoneBefore = await phone.locator('body').innerText();
 
+      await openAdminTab(admin, 'giudizio');
       const button = admin.locator('.decision-btn.btn-correct');
       await button.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'auto' }));
       await button.click({ force: true });

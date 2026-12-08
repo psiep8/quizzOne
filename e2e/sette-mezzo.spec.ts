@@ -1,6 +1,6 @@
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
-import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
+import { bootstrapTvToken, completeButtonTest, openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 // Stessa porta del webServer: E2E_BACKEND_PORT sposta entrambi.
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
@@ -52,25 +52,7 @@ async function openTv(page: Page, gameId: number): Promise<void> {
   // tavolo. Vale solo insieme a `sim=1`, così una TV vera non può restarci.
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1&debug=1&mano=telefono`);
   await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
-}
-
-async function pairAdmin(page: Page, gameId: number, codeFromTv: () => Promise<string>): Promise<void> {
-  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-  // Il codice del riquadro REGIA si rinnova da solo: su una macchina lenta
-  // quello letto un minuto fa è già scaduto, quindi si riprova con quello
-  // fresco invece di aspettare che il campo si sblocchi.
-  const parti = page.getByRole('button', { name: /PARTI/ }).first();
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const code = (await codeFromTv()).replace(/\D/g, '');
-    await page.goto(`/admin?pair=${code}`);
-    if (await parti.isVisible({ timeout: 20_000 }).catch(() => false)) break;
-  }
-  await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({ timeout: 60_000 });
-  await page.waitForFunction(() => {
-    const admin = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
-    return admin?.ws?.connected?.() === true;
-  }, null, { timeout: 30_000 });
+  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
@@ -97,7 +79,9 @@ async function setup(
   };
   const tv = await open();
   await openTv(tv, gameId);
-  const tvCode = async () => tv.locator('.pairing-code').innerText();
+  // Il codice della lobby si rinnova da solo: `pairAdmin` lo richiede a ogni
+  // tentativo, così un codice scaduto non blocca il pairing.
+  const tvCode = () => pairingCode(gameId);
   const admin = await open();
   await pairAdmin(admin, gameId, tvCode);
 
@@ -200,6 +184,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
         const component = (window as any).ng?.getComponent(document.querySelector('app-game-component'));
         return !component?.openingRound && !component?.closingRound;
       }).catch(() => false);
+      await openAdminTab(admin, 'serata');
       for (let attempt = 0; attempt < 8 && !(await table.isVisible().catch(() => false)); attempt += 1) {
         await closeRound().catch(() => undefined);
         if (!(await bonusStarted())) {

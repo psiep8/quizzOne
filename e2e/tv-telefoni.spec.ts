@@ -1,7 +1,7 @@
 import { deflateSync } from 'node:zlib';
 import { devices, expect, test as base, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
-import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
+import { bootstrapTvToken, completeButtonTest, openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 /**
  * Un browser per test, non uno condiviso dal worker. Il file apre e chiude
@@ -130,13 +130,7 @@ async function openTv(page: Page, gameId: number, options: { sim?: boolean; debu
   // La sessione iniziale la riprova la TV da sola: nessun reload di soccorso.
   await page.goto(url);
   await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
-}
-
-async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
-  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-  await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
-  await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({ timeout: 60_000 });
+  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
 }
 
 /** La regia può disegnare i pulsanti prima che la sua STOMP sia aperta. */
@@ -178,7 +172,7 @@ async function setup(
   };
   const tv = await open();
   await openTv(tv, gameId, { sim: true, debug: true });
-  const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
+  const code = await pairingCode(gameId);
   const admin = await open();
   await pairAdmin(admin, gameId, code);
   const phones = await Promise.all(
@@ -215,10 +209,9 @@ test.describe.serial('TV + 3 telefoni', () => {
     const phone = phones[0];
 
     // La socket della regia può essere ancora in apertura subito dopo il
-    // pairing: il primo PARTI può cadere nel vuoto, come in sala.
+    // pairing: il primo avvio può cadere nel vuoto, come in sala.
     await waitAdminSocket(admin);
-    const start = admin.getByRole('button', { name: /PARTI/ }).first();
-    await start.click();
+    await admin.locator('.primary-action').click();
     await expect(phone.locator('.vote-btn').first()).toBeEnabled({ timeout: 60_000 });
 
     await phone.clock.fastForward(10 * 60 * 1000);
@@ -296,6 +289,7 @@ test.describe.serial('TV + 3 telefoni', () => {
     };
 
     await waitBuzz(0, 'pulsante della manche 1');
+    await openAdminTab(admin, 'giudizio');
 
     for (let manche = 1; manche <= 3; manche += 1) {
       await waitBuzz(manche - 1, `pulsante della manche ${manche}`);
@@ -321,6 +315,7 @@ test.describe.serial('TV + 3 telefoni', () => {
       // La socket della regia può essere ancora in apertura subito dopo il
       // pairing: il primo comando può cadere nel vuoto, come in sala.
       await waitAdminSocket(admin);
+      await openAdminTab(admin, 'serata');
       await admin.getByRole('button', { name: /BONUS CAVALLO/ }).click();
 
       // Categoria: le tre squadre scelgono la stessa voce e la sfida parte
@@ -557,6 +552,7 @@ test.describe('N-49: la pallina del Casino suona', () => {
       });
 
       await waitAdminSocket(admin);
+      await openAdminTab(admin, 'serata');
       await admin.getByRole('button', { name: '🎰 CASINO 7 MANCHE', exact: true }).click();
 
       // Prima manche: colore. Tutti puntano lo stesso colore e il voto chiude.
@@ -784,6 +780,7 @@ test.describe('N-52: il selfie del tavolo', () => {
       await expect(phone.locator('.notice')).toContainText('Foto salvata', { timeout: 30_000 });
 
       // La regia la vede dal server: la lista si aggiorna col suo pulsante.
+      await openAdminTab(admin, 'foto');
       await admin.getByRole('button', { name: '↻ AGGIORNA', exact: true }).click();
       await expect(admin.locator('.photo-count')).toHaveText('1 FOTO', { timeout: 20_000 });
       await expect(admin.locator('.photo-card .photo-team')).toHaveText('n52-1');

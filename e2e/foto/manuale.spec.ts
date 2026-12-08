@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from '../ports';
-import { bootstrapTvToken, joinPhone, openTv, pairAdmin } from '../tv-bootstrap';
+import { bootstrapTvToken, joinPhone, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
 import { SCHEDULE, scheduledModes } from '../../apps/frontend/src/app/shared/schedule';
 import { BONUS_LABELS, BONUS_TYPES } from '../../apps/frontend/src/app/shared/enums/bonus-type';
 
@@ -125,7 +125,7 @@ async function tavolo(browser: Browser, contexts: BrowserContext[], telefoni = 1
   const tv = await (await browser.newContext()).newPage();
   contexts.push(tv.context());
   await openTv(tv, gameId);
-  const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
+  const code = await pairingCode(gameId);
   const admin = await (await browser.newContext()).newPage();
   contexts.push(admin.context());
   await pairAdmin(admin, gameId, code);

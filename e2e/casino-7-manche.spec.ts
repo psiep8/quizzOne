@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
-import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
+import { bootstrapTvToken, completeButtonTest, openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 /**
  * Casino 7 manche — la prova di sala che mancava.
@@ -53,18 +53,7 @@ async function openTv(page: Page, gameId: number): Promise<void> {
   // `sim=1`: la scaletta simulata e i pulsanti bonus della regia, come N-49.
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&debug=1&sim=1`);
   await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
-}
-
-async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
-  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-  await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
-  const start = page.getByRole('button', { name: /PARTI/ }).first();
-  await expect(start).toBeVisible({ timeout: 60_000 });
-  await page.waitForFunction(() => {
-    const admin = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
-    return admin?.ws?.connected?.() === true;
-  }, null, { timeout: 30_000 });
+  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
@@ -105,13 +94,14 @@ test.describe('Casino 7 manche — refresh e riconnessione', () => {
     try {
       const tv = await open();
       await openTv(tv, gameId);
-      const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
+      const code = await pairingCode(gameId);
       const admin = await open();
       await pairAdmin(admin, gameId, code);
       const phones = [await open(true), await open(true)];
       await joinPhone(phones[0], gameId, 'C7-1');
       await joinPhone(phones[1], gameId, 'C7-2');
 
+      await openAdminTab(admin, 'serata');
       await admin.getByRole('button', { name: '🎰 CASINO 7 MANCHE', exact: true }).click();
       // L'host del componente non ha una scatola propria: la striscia delle
       // manche è ciò che si vede davvero in scena.

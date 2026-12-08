@@ -47,6 +47,41 @@ export async function createGame(tvToken: string): Promise<number> {
 }
 
 /**
+ * La regia monta tutti i pannelli ma li mostra solo nel tab attivo
+ * (`data-admin-tab` su `.admin-scroll`). Prima di usare un controllo spostato
+ * in un tab (decisioni, flusso/bonus, foto) va aperto quello giusto.
+ */
+export type AdminTab = 'giudizio' | 'serata' | 'caccia' | 'foto';
+const ADMIN_TAB_LABELS: Record<AdminTab, string> = {
+  giudizio: 'PRENOT. & RISPOSTE',
+  serata: 'SERATA',
+  caccia: 'CACCIA',
+  foto: 'FOTO/POSTER',
+};
+
+export async function openAdminTab(page: Page, tab: AdminTab): Promise<void> {
+  // Niente `exact`: sul tab delle prenotazioni può comparire il badge «!».
+  await page.getByRole('tab', { name: ADMIN_TAB_LABELS[tab] }).click();
+  await expect(page.locator('.admin-scroll')).toHaveAttribute('data-admin-tab', tab);
+}
+
+/**
+ * Codice di abbinamento della lobby. La TV non lo stampa più: lo emette
+ * l'API, come fa il Launcher in serata. La regia lo riceve nell'URL di /admin.
+ */
+export async function pairingCode(gameId: number): Promise<string> {
+  const response = await fetch(`${BACKEND}/games/${gameId}/pairing-code`, {
+    method: 'POST',
+    headers: { 'X-Control-Secret': REGIA_SECRET },
+  });
+  const body: any = await response.json().catch(() => null);
+  expect(response.ok, `pairing-code: ${response.status} ${JSON.stringify(body)}`).toBe(true);
+  const code = String(body?.code ?? '');
+  expect(code.length, 'codice di abbinamento assente').toBeGreaterThanOrEqual(4);
+  return code;
+}
+
+/**
  * Intro e «APRI LOBBY»: la TV non mostra il codice finché la lobby non è aperta.
  * I click hanno un timeout proprio: quello di default (pari al budget del test)
  * faceva sembrare «lento il gioco» un'intro che non si lasciava cliccare.
@@ -91,37 +126,33 @@ export async function bootstrapTvToken(gameId = 1): Promise<string> {
 }
 
 /**
- * Regia accoppiata al codice della lobby, in attesa che il suo WebSocket sia
- * connesso. Le foto di partita e le prove che partono dalla regia usano questa.
+ * Regia accoppiata al codice della lobby. Attende che il pannello admin sia
+ * montato e che il pairing sia finito: il pulsante principale resta disabilitato
+ * finché `pairingNeeded()` è vero, quindi non c'è più un pulsante «PARTI» da
+ * aspettare. La regia può restare con `ws.connected()` a false senza bloccare i
+ * comandi (chi salta i round usa le rotte REST), quindi il socket non è un gate.
  */
-export async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
+export async function pairAdmin(
+  page: Page,
+  gameId: number,
+  code: string | (() => Promise<string>),
+): Promise<void> {
   await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-  // Il WebSocket della regia cade a intermittenza su questa macchina: si
-  // ricarica la pagina, che riapre il socket, invece di far fallire il test.
+  // Se il pairing non si chiude si riprova con un codice fresco: la TV lo
+  // rinnova da sola, quindi un `reload` con quello vecchio non servirebbe.
   for (let tentativo = 0; tentativo < 3; tentativo += 1) {
-    if (tentativo === 0) {
-      await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
-    } else {
-      await page.reload();
+    const fresco = typeof code === 'function' ? await code() : code;
+    await page.goto(`/admin?pair=${fresco.replace(/\D/g, '')}`);
+    await page.locator('app-admin-component').waitFor({ state: 'attached', timeout: 45_000 });
+    try {
+      await expect(page.locator('.pairing-panel')).toHaveCount(0, { timeout: 45_000 });
+      await expect(page.locator('.primary-action')).toBeEnabled({ timeout: 45_000 });
+      return;
+    } catch (errore) {
+      if (tentativo === 2) throw errore;
+      await page.waitForTimeout(1_500);
     }
-    await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({
-      timeout: 45_000,
-    });
-    const connesso = await page
-      .waitForFunction(
-        () => {
-          const admin = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
-          return admin?.ws?.connected?.() === true;
-        },
-        null,
-        { timeout: 15_000 },
-      )
-      .then(() => true)
-      .catch(() => false);
-    if (connesso) return;
   }
-  // Non è più un errore: chi salta i round lo fa via REST, e i pulsanti della
-  // regia restano cliccabili anche se `ws.connected()` non risponde.
 }
 
 /**
@@ -165,7 +196,8 @@ export interface OpenTvOptions {
 }
 
 /**
- * Apre la TV su una partita e aspetta il codice di accoppiamento.
+ * Apre la TV su una partita e aspetta la lobby pronta. Il codice di
+ * abbinamento non è più stampato in TV: si legge con `pairingCode(gameId)`.
  *
  * Sotto carico (venti contesti, shard paralleli) la prima sessione TV può non
  * arrivare: si riapre la lobby, non si dichiara fallito il giro. Le asserzioni
@@ -188,7 +220,9 @@ export async function openTv(page: Page, gameId: number, options: OpenTvOptions 
     }
     await openLobby(page);
     try {
-      await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 30_000 });
+      // La TV non stampa più il codice: la lobby aperta è il segnale che la
+      // partita è pronta, il codice si legge dall'API con `pairingCode`.
+      await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 30_000 });
       return;
     } catch (error) {
       if (attempt === attempts) throw error;

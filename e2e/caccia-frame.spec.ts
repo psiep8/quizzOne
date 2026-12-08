@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 /**
  * D2 — budget frame della TV della Caccia con venti omini.
@@ -219,18 +220,18 @@ test('D2: la TV della Caccia regge venti omini a 720p, CPU 4× @frame', async ({
     }, DEMO_TYPES);
     await base.goto(`/tv?regia=${REGIA_SECRET}&sim=1&debug=1`, { waitUntil: 'domcontentloaded' });
     await openLobby(base);
-    await expect(base.locator('.pairing-code')).toBeVisible({ timeout: 45_000 });
+    await base.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
     const gameId = await activeGameId();
     expect(gameId, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-    const code = (await base.locator('.pairing-code').innerText()).replace(/\D/g, '');
+    // La TV non stampa più il codice: lo emette l'API, come fa il Launcher.
+    const code = await pairingCode(gameId!);
 
     const adminContext = await browser.newContext();
     contexts.push(adminContext);
     const admin = await adminContext.newPage();
-    await admin.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-    await admin.goto(`/admin?pair=${code}`, { waitUntil: 'domcontentloaded' });
+    await pairAdmin(admin, gameId!, code);
+    await openAdminTab(admin, 'caccia');
     await expect(admin.locator('app-caccia-admin-panel')).toBeVisible({ timeout: 60_000 });
-    await expect(admin.locator('.pairing-panel')).toHaveCount(0, { timeout: 60_000 });
 
     // 2. Venti omini entrano dal canale dei telefoni.
     for (let index = 0; index < PLAYERS; index += 1) {

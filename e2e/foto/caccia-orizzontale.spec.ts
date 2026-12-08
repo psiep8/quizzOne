@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from '../ports';
-import { bootstrapTvToken, openTv, pairAdmin } from '../tv-bootstrap';
+import { bootstrapTvToken, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
 
 /**
  * La foto del manuale per la Caccia: il telefono in orizzontale, come si gioca.
@@ -62,7 +62,7 @@ test('Caccia: telefono in orizzontale @foto-caccia', async ({ browser }) => {
     contexts.push(lobbyContext);
     const lobby = await lobbyContext.newPage();
     await openTv(lobby, gameId);
-    const code = (await lobby.locator('.pairing-code').innerText()).replace(/\D/g, '');
+    const code = await pairingCode(gameId);
     const adminContext = await browser.newContext();
     contexts.push(adminContext);
     const admin = await adminContext.newPage();

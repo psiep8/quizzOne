@@ -1,6 +1,6 @@
 import { devices, expect, test, type Browser, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
-import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
+import { bootstrapTvToken, completeButtonTest, openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 // Stessa porta del webServer: E2E_BACKEND_PORT sposta entrambi.
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
@@ -51,19 +51,7 @@ async function openTv(page: Page, gameId: number): Promise<void> {
   // refresh la trova ancora aperta (vale solo insieme a `sim=1`).
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&sim=1&debug=1&mano=telefono`);
   await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
-}
-
-async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
-  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-  await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
-  await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({ timeout: 60_000 });
-  // Il comando di bonus parte dalla socket della regia: aspettare il pulsante
-  // non basta se la connessione è ancora in apertura.
-  await page.waitForFunction(() => {
-    const admin = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
-    return admin?.ws?.connected?.() === true;
-  }, null, { timeout: 30_000 });
+  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
@@ -90,7 +78,7 @@ async function setup(
   };
   const tv = await open();
   await openTv(tv, gameId);
-  const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
+  const code = await pairingCode(gameId);
   const admin = await open();
   await pairAdmin(admin, gameId, code);
   // Il Sette e Mezzo pesca il tavolo dai giocatori presenti: senza un telefono
@@ -140,6 +128,7 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
 
       // La TV può essere a metà rullo categorie: la guardia rifiuta il comando,
       // come in sala. Si riprova finché la scena è libera.
+      await openAdminTab(admin, 'serata');
       const setteEMezzo = tv.locator('app-sette-e-mezzo-tavolo .bj-wrap');
       const startBonus = admin.getByRole('button', { name: /BONUS SETTE E MEZZO/ });
       for (let attempt = 0; attempt < 3 && !(await setteEMezzo.isVisible().catch(() => false)); attempt += 1) {

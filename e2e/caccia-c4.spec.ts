@@ -1,5 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 /**
  * C-4 — una caccia vera, dalla regia alla classifica.
@@ -28,7 +29,7 @@ async function activeGameId(): Promise<number | null> {
   return Number.isFinite(id) && id > 0 ? id : null;
 }
 
-/** Intro e «APRI LOBBY»: il codice di abbinamento nasce solo nella lobby. */
+/** Intro e «APRI LOBBY»: la lobby aperta è il segnale che la partita è pronta. */
 async function openLobby(page: Page): Promise<void> {
   const intro = page.locator('.intro-screen');
   await intro.waitFor({ state: 'visible', timeout: 8_000 }).catch(() => undefined);
@@ -57,19 +58,18 @@ async function bootstrap(browser: BrowserContext['browser']): Promise<{
   }, DEMO_TYPES);
   await tv.goto('/tv?regia=' + REGIA_SECRET + '&sim=1&debug=1', { waitUntil: 'domcontentloaded' });
   await openLobby(tv);
-  await expect(tv.locator('.pairing-code')).toBeVisible({ timeout: 45_000 });
+  await tv.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
 
   const gameId = await activeGameId();
   expect(gameId, 'nessuna partita attiva dopo APRI LOBBY').not.toBeNull();
-  const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
-  expect(code.length, 'codice TV assente o troppo corto').toBeGreaterThanOrEqual(4);
+  // La TV non stampa più il codice: lo emette l'API, come fa il Launcher.
+  const code = await pairingCode(gameId!);
 
   const adminContext = await browser!.newContext();
   const admin = await adminContext.newPage();
-  await admin.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId!);
-  await admin.goto(`/admin?pair=${code}`, { waitUntil: 'domcontentloaded' });
+  await pairAdmin(admin, gameId!, code);
+  await openAdminTab(admin, 'caccia');
   await expect(admin.locator('app-caccia-admin-panel')).toBeVisible({ timeout: 60_000 });
-  await expect(admin.locator('.pairing-panel')).toHaveCount(0, { timeout: 60_000 });
 
   await tvContext.close().catch(() => undefined);
   return { gameId: gameId!, adminContext, admin };

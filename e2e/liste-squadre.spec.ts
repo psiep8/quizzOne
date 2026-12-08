@@ -1,6 +1,6 @@
 import { devices, expect, test, type BrowserContext, type Page } from 'playwright/test';
 import { openFakePlayers } from './fake-players';
-import { bootstrapTvToken, createGame, openTv, completeButtonTest } from './tv-bootstrap';
+import { bootstrapTvToken, createGame, openTv, completeButtonTest, openAdminTab, pairAdmin, pairingCode } from './tv-bootstrap';
 
 /**
  * M-03 — tutto ciò che in TV mostra un elenco, con 4, 8, 10, 14 e 20 squadre.
@@ -17,12 +17,6 @@ import { bootstrapTvToken, createGame, openTv, completeButtonTest } from './tv-b
 
 const SIZES = [4, 8, 10, 14, 20];
 const PHONES_PER_BATCH = 6;
-
-async function pairAdmin(page: Page, gameId: number, code: string): Promise<void> {
-  await page.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
-  await page.goto(`/admin?pair=${code.replace(/\D/g, '')}`);
-  await expect(page.getByRole('button', { name: /PARTI/ }).first()).toBeVisible({ timeout: 60_000 });
-}
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
   await page.goto(`/play?game=${gameId}`);
@@ -142,7 +136,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
       try {
         const tv = await open();
         await openTv(tv, gameId, { sim: true, freezeAnimations: true });
-        const code = (await tv.locator('.pairing-code').innerText()).replace(/\D/g, '');
+        const code = await pairingCode(gameId);
         const admin = await open();
         await pairAdmin(admin, gameId, code);
 
@@ -206,6 +200,7 @@ test.describe('M-03: elenchi con 4, 8, 10, 14 e 20 squadre', () => {
         // 2. Classifica rapida: una riga per squadra, compatta oltre dieci e
         //    oltre sedici, senza righe che si accavallano.
         await admin.waitForTimeout(2_500);
+        await openAdminTab(admin, 'serata');
         await admin.getByRole('button', { name: /MOSTRA CLASSIFICA/ }).click({ force: true });
         const container = tv.locator('.players-container');
         await expect(container).toHaveClass(/all-visible/, { timeout: 90_000 });

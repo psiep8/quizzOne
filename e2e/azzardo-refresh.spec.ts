@@ -39,7 +39,7 @@ async function openTv(page: Page, gameId: number): Promise<void> {
   }, { id: gameId, demos: DEMO_TYPES });
   await page.goto(`/tv?regia=${encodeURIComponent(REGIA_SECRET)}&debug=1`);
   await openLobby(page);
-  await page.locator('.pairing-code').waitFor({ state: 'visible', timeout: 45_000 });
+  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
