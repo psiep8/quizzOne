@@ -16,7 +16,7 @@
 
 ## Bug
 
-### BUG-ULTIMA-01 — ALTA — FLUSSO
+### BUG-ULTIMA-01 — ALTA — FLUSSO — CORRETTO
 **Dove:** telefono + regia · **Riproduzione:** 1/1 nel TEST LOCALE.
 
 **Passi**
@@ -30,6 +30,10 @@
 
 **Evidenza:** `dati/campagna.json` → `ultima-spiaggia.fasi[0..5]` (`phone.questionType` resta `TENNIS_BATTLE`, poi `blocked=paused`); `puntiDopo` = tutti −100. Screenshot `img/ultima-spiaggia/fase02-tv-1280x720.png`.
 
+**Causa:** due difetti già corretti si sommavano. La TV non annunciava il round nuovo (`ROUND_INTRO`), quindi il telefono restava su Tennis (BUG-TRASV-01); la pausa tecnica dell'introduzione arrivava come «IN PAUSA» (BUG-MUSICA-01).
+
+**Stato 8/12:** corretto. Con Tennis in gioco e ULTIMA avviata dal TEST LOCALE il telefono passa a ULTIMA (round 2) senza pausa, riceve i livelli e registra il 100. Verificato dal test E2E «BUG-ULTIMA-01: avviata mentre Tennis è in corso, i telefoni giocano» in `ultima-penalita.spec.ts`.
+
 ### BUG-ULTIMA-02 — BASSA — VISIVO
 **Dove:** TV · **Riproduzione:** 1/1.
 
@@ -41,6 +45,7 @@
 |---|---|
 | Categoria del round scelta e mostrata in TV | OK |
 | Scelta del livello sul telefono (quando il telefono è aggiornato) | OK (serata: 25 scelte) |
+| Avvio durante Tennis in gioco: i telefoni passano a ULTIMA e scelgono il livello | OK (E2E) |
 | Regola del malus: chi non sceglie prende il livello più basso e paga | OK (−100 a tutti, coerente) |
 | Reveal della risposta e passaggio al round dopo | OK in serata |
 | Layout senza scroll a tutte le risoluzioni | OK |

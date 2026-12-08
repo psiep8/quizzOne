@@ -1,5 +1,6 @@
 import { devices, expect, test, type Page } from 'playwright/test';
 import { BACKEND_PORT } from './ports';
+import { closeTable, openTable, startTestGame, waitForTv } from './autotest/lib/bench';
 import { bootstrapTvToken, completeButtonTest } from './tv-bootstrap';
 
 /**
@@ -229,6 +230,59 @@ test.describe('Ultima spiaggia — N-41', () => {
       console.log('[N41] quattro livelli, quattro penalità piene, nessun overflow');
     } finally {
       await Promise.all(contexts.map((context) => context.close().catch(() => undefined)));
+    }
+  });
+
+  test('BUG-ULTIMA-01: avviata mentre Tennis è in corso, i telefoni giocano', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const table = await openTable(browser, ['ATLANTE', 'BOREALE', 'CENTAURO', 'DELFINO']);
+    const phone = table.phones[0];
+    const state = () => phone.evaluate(() => {
+      const component: any = (window as any).ng?.getComponent(
+        document.querySelector('app-remote-component'),
+      );
+      return {
+        type: component?.questionType?.(),
+        intro: component?.roundIntro?.(),
+        saved: component?.gameState?.(),
+        paused: component?.paused?.(),
+        level: Number(component?.ultimaSpiaggiaLevel?.() ?? 0),
+      };
+    });
+    try {
+      await startTestGame(table.admin, 'TENNIS_BATTLE');
+      await waitForTv(table.tv, 'TENNIS_BATTLE', 90_000);
+      // Tennis davvero in gioco: la transizione deve partire da qui, non
+      // dall'intro del gioco precedente.
+      await expect.poll(async () => {
+        const current = await state();
+        return current.type === 'TENNIS_BATTLE' && current.intro === false && current.saved === 'VOTING';
+      }, { timeout: 60_000, message: 'Tennis non è arrivato in gioco' }).toBe(true);
+
+      await startTestGame(table.admin, 'ULTIMA_SPIAGGIA');
+      await waitForTv(table.tv, 'ULTIMA_SPIAGGIA', 90_000);
+
+      // Estrazione e lettura: il telefono aspetta il round, non mostra la
+      // pausa tecnica della TV.
+      let sawPause = false;
+      const stake = phone.locator('.azzardo-stake').filter({ hasText: '100' });
+      const deadline = Date.now() + 60_000;
+      while (Date.now() < deadline && !(await stake.isEnabled().catch(() => false))) {
+        const body = await phone.locator('body').innerText().catch(() => '');
+        if (body.includes('IN PAUSA')) sawPause = true;
+        await table.tv.waitForTimeout(300);
+      }
+      expect(sawPause, 'la pausa tecnica dell intro non deve arrivare al telefono').toBe(false);
+      await expect(stake).toBeEnabled({ timeout: 15_000 });
+      await stake.click({ force: true });
+      await expect.poll(async () => (await state()).level, { timeout: 8_000 })
+        .toBe(100);
+
+      const current = await state();
+      expect(current.type).toBe('ULTIMA_SPIAGGIA');
+      expect(current.paused).toBe(false);
+    } finally {
+      await closeTable(table);
     }
   });
 });
