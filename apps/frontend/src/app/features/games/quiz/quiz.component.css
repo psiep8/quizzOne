@@ -290,6 +290,34 @@
   text-transform: uppercase;
 }
 
+.quiz-reveal-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px solid var(--coal);
+}
+
+.quiz-reveal-team {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 2px solid var(--coal);
+  background: var(--paper-hi);
+  color: var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.quiz-reveal-team.ok { background: var(--acid); }
+.quiz-reveal-team.no { background: var(--tomato); color: var(--paper-hi); }
+.quiz-reveal-name { letter-spacing: 1px; }
+.quiz-reveal-points { font-variant-numeric: tabular-nums; }
+
 
 
 

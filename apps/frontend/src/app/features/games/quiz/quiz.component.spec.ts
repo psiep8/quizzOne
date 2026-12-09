@@ -94,4 +94,30 @@ describe('Quiz', () => {
     expect(component.getLetter(3)).toBe('D');
     expect(component.getLetter(4)).toBeUndefined();
   });
+
+  it('al reveal mostra i punti di ogni squadra', async () => {
+    fixture.componentRef.setInput('displayData', {
+      question: 'Qual è la capitale d’Italia?',
+      isReading: false,
+      options: ['Roma', 'Milano'],
+      mancheReveal: { correctAnswer: 'Roma' },
+      mancheResults: [
+        { playerName: 'Anna', isCorrect: true, points: 120, answered: true },
+        { playerName: 'Bruno', isCorrect: false, points: -80, answered: true },
+      ],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // A 720p il reveal deve stare in scena: le opzioni lasciano il posto alla card.
+    expect(fixture.nativeElement.querySelector('.quiz-options-grid')).toBeNull();
+    const teams = fixture.nativeElement.querySelectorAll('.quiz-reveal-team') as NodeListOf<HTMLElement>;
+    expect(teams).toHaveLength(2);
+    expect(teams[0].textContent).toContain('Anna');
+    expect(teams[0].textContent).toContain('+120');
+    expect(teams[0].classList).toContain('ok');
+    expect(teams[1].textContent).toContain('Bruno');
+    expect(teams[1].textContent).toContain('-80');
+    expect(teams[1].classList).toContain('no');
+  });
 });

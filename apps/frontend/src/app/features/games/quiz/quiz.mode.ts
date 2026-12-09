@@ -520,6 +520,21 @@ export class QuizMode extends GameModeBase {
         .map((row) => Number(row.optionIndex)))]
       : [];
     const wrongIndexes = pickedIndexes.filter((index) => index !== answerIndex);
+    // Punti della manche: la TV li mostra nel reveal, il telefono legge i suoi.
+    // Chi non ha risposto resta a 0, così il tabellone è completo.
+    const mancheRows = this.answers().filter((row) => row.manche === this.mancheIndex());
+    const activeNames = (this.config.activePlayers ?? []).filter((name) => !!String(name).trim());
+    const resultNames = activeNames.length ? activeNames : mancheRows.map((row) => row.playerName);
+    const mancheResults = resultNames.map((playerName) => {
+      const row = mancheRows.find((entry) =>
+        entry.playerName.trim().toLowerCase() === playerName.trim().toLowerCase());
+      return {
+        playerName,
+        isCorrect: !!row?.isCorrect,
+        points: row?.points ?? 0,
+        answered: !!row,
+      };
+    });
     return {
       type: 'QUIZ',
       category: this.payload?.category ?? '',
@@ -546,6 +561,7 @@ export class QuizMode extends GameModeBase {
         };
       }),
       answers: this.answers(),
+      mancheResults,
       answerIndex,
       wrongIndexes,
       answersLocked: locked,

@@ -57,7 +57,7 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-ULTIMA-01 | ALTA | Tennis in gioco, avvio di ULTIMA dal TEST LOCALE: i telefoni restavano su Tennis e nessuno sceglieva il livello, tutte le squadre a −100 | Già coperto da BUG-TRASV-01 (`ROUND_INTRO`) e BUG-MUSICA-01 (niente pausa tecnica); regressione in `ultima-penalita.spec.ts` |
 | BUG-TIMELINE-02 | ALTA | La serata simulata leggeva `/current-round` a 3 s, prima che la TV aprisse il round: 404 e round saltato 3/3 | `waitForTimelineRound` rilegge fino a 20 s; API corretta (200 con `roundId` e 8 carte a round aperto); test in `scripts/sim/timeline-round.test.mjs` |
 
-Restano **55 bug aperti su 70** (15 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02, BUG-CACCIA-03, BUG-CACCIA-04, BUG-BIGLIE-01, BUG-MUSICA-01, BUG-ULTIMA-01 e BUG-TIMELINE-02): nessun bloccante, 1 alto, 21 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
+Restano **54 bug aperti su 70** (16 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02, BUG-CACCIA-03, BUG-CACCIA-04, BUG-BIGLIE-01, BUG-MUSICA-01, BUG-ULTIMA-01, BUG-TIMELINE-02 e BUG-QUIZ-02): nessun bloccante, 1 alto, 20 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -93,7 +93,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 | 9 | BUG-MUSICA-01 | ALTA → **CORRETTO** | MUSICA | Il telefono dice «IN PAUSA» per tutta l'estrazione categoria, mentre la TV gioca. Ora non mostra la pausa tecnica dell'intro: aspetta il round, e la pausa vera arriva con `GAME_PAUSED`. |
 | 10 | BUG-ULTIMA-01 | ALTA → **CORRETTO** | ULTIMA SPIAGGIA | Avviata mentre Tennis è in corso: i telefoni restano indietro e tutte le squadre pagano −100 senza giocare. Ora il telefono passa a ULTIMA con `ROUND_INTRO` e riceve i livelli; regressione E2E. |
 | 11 | BUG-TIMELINE-02 | ALTA → **CORRETTO** | TIMELINE | Il client della serata leggeva `/current-round` a 3 s, prima che la TV aprisse il round (404), e lo saltava 3/3. Ora aspetta il payload; con TV vera: 200, `roundId` e 8 carte. |
-| 12 | BUG-QUIZ-02 | MEDIA | QUIZ | Al reveal la TV non mostra i punti e il telefono non mostra né esito né punti: il punteggio si scopre solo in classifica. |
+| 12 | BUG-QUIZ-02 | MEDIA → **CORRETTO** | QUIZ | Al reveal la TV non mostrava i punti e il telefono non mostrava né esito né punti. Ora la TV elenca i punti di ogni squadra e il telefono mostra esito, punti e risposta. |
 | 13 | BUG-TRASV-02 | MEDIA → **CORRETTO** | Tutti | Il badge «● TV» da 168 px copre HUD in alto a destra (Tennis, Timeline, Speed Rush, Caccia). Ora sta nella fascia alta a 16 px, con la dock affiancata a sinistra e la colonna riservata in intro e Caccia: l'HUD resta libero. |
 | 14 | BUG-ARENA-01 | MEDIA | ARENA | Glow, ombra morbida 50 px e gradiente libero sul campo: tre violazioni del linguaggio. |
 | 15 | BUG-SETTE-01 | MEDIA | SETTE E MEZZO | Il bonus si apre con il titolo «BLACK JACK CONTRO IL BANCO». |
@@ -102,7 +102,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 
 1. **CACCIA** — 1 bloccante (corretto l'8/12), 2 alte: lobby sovrapposta, telefono tagliato. La mappa Palata però si disegna e i quattro telefoni entrano (dopo il retry).
 2. **BIGLIE** — 1 alta di prestazioni (corretta l'8/12: 0 frame oltre 50 ms a CPU 4×, prima 184 ms) e il telefono dice «ROUND FINITO» mentre si gioca.
-3. **QUIZ** — 1 alta di flusso (risposte perse nella finestra di lettura, corretta l'8/12) e un reveal che non mostra i punti: è il gioco più giocato della serata, quindi il difetto pesa più che altrove.
+3. **QUIZ** — 1 alta di flusso (risposte perse nella finestra di lettura, corretta l'8/12) e un reveal che non mostrava i punti (corretto il 9/12): è il gioco più giocato della serata, quindi il difetto pesava più che altrove.
 
 ## Cosa non è stato possibile verificare (riassunto)
 

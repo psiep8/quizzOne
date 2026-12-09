@@ -297,6 +297,16 @@
     }
     @switch (gameState()) {
     @case ('WAITING') {
+    @if (quizResult(); as result) {
+    <div class="quiz-result" [class.is-ok]="result.answered && result.isCorrect">
+      <span class="quiz-result-kicker">MANCHE {{ quizManche() }}</span>
+      <strong class="quiz-result-title">{{ result.answered ? (result.isCorrect ? 'GIUSTO' : 'SBAGLIATO') : 'NESSUN VOTO' }}</strong>
+      <span class="quiz-result-points">{{ result.points > 0 ? '+' : '' }}{{ result.points }}</span>
+      @if (result.correctAnswer) {
+      <span class="quiz-result-answer">Risposta: {{ result.correctAnswer }}</span>
+      }
+    </div>
+    } @else {
     <div class="status-msg">
       <div class="wait-orb" [class]="'wait-orb wait-v' + waitVariant()">
         <div class="wait-ring"></div>
@@ -305,6 +315,7 @@
       <p>In attesa della prossima sfida...</p>
       <span class="sub-text">Guarda la TV e tieni il telefono pronto</span>
     </div>
+    }
     }
     @case ('VOTING') {
     @switch (questionType()) {

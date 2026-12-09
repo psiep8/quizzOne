@@ -3,7 +3,7 @@
     <span class="quiz-manche-tag">MANCHE {{ displayData.manche || 1 }}/{{ displayData.totalManches || 4 }}</span>
   </div>
 
-  @if (!displayData.isReading && !displayData.answersLocked && !displayData.revealed) {
+  @if (!displayData.isReading && !displayData.answersLocked && !displayData.revealed && !displayData.mancheReveal) {
     <div
       class="quiz-timer"
       role="progressbar"
@@ -20,7 +20,7 @@
     <h2 class="quiz-question">{{ displayData.question }}</h2>
   }
 
-  @if (!displayData.isReading && !displayData.revealed) {
+  @if (!displayData.isReading && !displayData.revealed && !displayData.mancheReveal) {
     <div class="quiz-options-grid">
       @for (option of (displayData.options || safeOptions); track option; let i = $index) {
         <button
@@ -47,6 +47,17 @@
     <div class="reveal-banner quiz-reveal">
       <div class="reveal-label">✅ RISPOSTA ESATTA</div>
       <div class="reveal-value">{{ reveal.correctAnswer }}</div>
+      @if (displayData.mancheResults?.length) {
+        <div class="quiz-reveal-results">
+          @for (row of displayData.mancheResults; track row.playerName) {
+            <span class="quiz-reveal-team" [class.ok]="row.answered && row.isCorrect"
+                  [class.no]="row.answered && !row.isCorrect">
+              <span class="quiz-reveal-name">{{ row.playerName }}</span>
+              <span class="quiz-reveal-points">{{ row.points > 0 ? '+' : '' }}{{ row.points }}</span>
+            </span>
+          }
+        </div>
+      }
     </div>
   }
 

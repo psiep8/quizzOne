@@ -302,6 +302,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * accetta ancora voti. I tasti restano spenti finché la manche non apre.
    */
   quizReading = signal(false);
+  /** Esito dell'ultima manche Quiz: la TV lo pubblica al reveal. */
+  quizResult = signal<{ correctAnswer: string; isCorrect: boolean; points: number; answered: boolean } | null>(null);
   /** Barra Quiz: 100 all'apertura, 0 alla scadenza assoluta del server. */
   quizBarPercent = signal(100);
   private quizDeadlineAt = 0;
@@ -872,6 +874,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.roundDeadlineAt.set(0);
           this.quizReading.set(false);
           this.quizTimeUp.set(false);
+          this.quizResult.set(null);
           this.armQuizDeadline(0);
           this.cancelTimelineSend();
           this.speedLoadSeq++;
@@ -1055,6 +1058,26 @@ export class RemoteComponent implements OnInit, OnDestroy {
           const manche = Number(status.state?.manche) || 0;
           const knownManche = this.quizManche();
           const reveal = !!(status.state?.mancheReveal || status.state?.revealed || status.state?.revealPending);
+          // Soluzione a schermo: il telefono mostra il proprio esito e i punti.
+          // Durante la suspense non c'è ancora nulla da leggere.
+          const solutionShown = !!(status.state?.mancheReveal || status.state?.revealed);
+          if (solutionShown) {
+            const rows = Array.isArray(status.state?.answers) ? status.state.answers : [];
+            const myName = String(this.nickname() ?? '').trim().toLowerCase();
+            const mine = rows
+              .filter((row: any) => String(row?.playerName ?? '').trim().toLowerCase() === myName)
+              .filter((row: any) => manche <= 0 || Number(row?.manche) === manche - 1)
+              .at(-1);
+            this.quizResult.set({
+              correctAnswer: String(status.state?.mancheReveal?.correctAnswer
+                ?? status.state?.correctAnswer ?? ''),
+              isCorrect: !!mine?.isCorrect,
+              points: Number(mine?.points) || 0,
+              answered: !!mine,
+            });
+          } else {
+            this.quizResult.set(null);
+          }
           // La TV dichiara la manche: un riepilogo partito prima va rifatto,
           // ma da solo non prova che il voto sia verificato.
           if (manche !== knownManche || reveal) {
@@ -2068,6 +2091,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * come risposta, alla ripresa sovrascriverebbe quello scelto dal giocatore.
    */
   onStartVoting(type: string, payload?: any, options: { resumed?: boolean } = {}) {
+    this.quizResult.set(null);
     // T-3: l'esito di Arena e Speed Rush appartiene al round concluso. Un
     // gioco diverso non deve portarsi dietro la card finale del precedente.
     if (type !== 'ARENA') {

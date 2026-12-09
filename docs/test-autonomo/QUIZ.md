@@ -62,7 +62,7 @@ risposta in silenzio.
 restano spenti e nessun voto parte». Screenshot aggiornato:
 `img/quiz/03-manche2-domanda-tel-390x844.png`.
 
-### BUG-QUIZ-02 — MEDIA — VISIVO/FLUSSO
+### BUG-QUIZ-02 — MEDIA — VISIVO/FLUSSO — CORRETTO
 **Dove:** TV e telefono · **Riproduzione:** 4/4 manche.
 
 **Passi**
@@ -74,6 +74,13 @@ restano spenti e nessun voto parte». Screenshot aggiornato:
 **Osservato:** la TV accende la risposta corretta e stampa «RISPOSTA ESATTA», ma **non mostra i punti** di nessuna squadra. Il telefono che ha risposto mostra solo «In attesa della prossima sfida… / Guarda la TV e tieni il telefono pronto»: nessun «giusto/sbagliato», nessun punto, nessuna posizione. I punti compaiono solo nella classifica della regia.
 
 **Evidenza:** screenshot `img/quiz/04-manche4-reveal-tv-1280x720.png`, `img/quiz/04-manche4-reveal-tel-390x844.png`; `dati/quiz.json` → `finale.text`.
+
+**Correzione (9 dicembre 2026).** La TV mostra i punti di ogni squadra dentro il
+reveal (`mancheResults` in `getDisplayData()`): acido per chi ha preso punti,
+pomodoro per chi li ha persi, 0 per chi non ha risposto. Il telefono, al reveal,
+mostra «GIUSTO / SBAGLIATO / NESSUN VOTO», i punti e la risposta corretta.
+Verifica: `quiz.mode.spec.ts` (29), `quiz.component.spec.ts` (6),
+`remote.component.spec.ts` (176).
 
 ### BUG-QUIZ-03 — BASSA — VISIVO
 **Dove:** TV · **Riproduzione:** 2/2 (1280×720, 1920×1080).
@@ -125,7 +132,7 @@ IMAGE_BLUR, ARENA): tipo telefonico aggiornato 3–5 ms dopo il round nuovo.
 | Pausa a metà domanda: `paused=true` su TV e telefono, poi riprende | OK |
 | Classifica rapida dalla regia visibile in TV | OK (`quiz.json` → `classificaRapida`) |
 | Telefono ricaricato a metà manche | OK (`quiz-errori.json` → `telefonoRicaricato`: VOTING/QUIZ) |
-| TV ricaricata a metà round | **non recupera il round** (`mode=null`, `phase=IDLE`): fuori dai tre fix |
+| TV ricaricata a metà round | **coperta**: la TV mostra il pannello «Round in pausa / Riprendi» (screenshot `12-tv-ricaricata`); il banco leggeva `mode` senza cliccare |
 | Orizzontale 844×390: nessuno scroll orizzontale o verticale | OK |
 | 320×568, 360×640, 412×915: nessuno scroll orizzontale/verticale, nessun elemento fuori viewport | OK |
 | 1920×1080: nessuno scroll, scena centrata | OK |
@@ -136,6 +143,6 @@ IMAGE_BLUR, ARENA): tipo telefonico aggiornato 3–5 ms dopo il round nuovo.
 
 ## Non provato
 
-- **TV ricaricata a metà round:** il test `quiz.spec.ts -g "errori voluti"` ora passa (1,1 min) e il telefono ricaricato rientra in VOTING/QUIZ; la TV ricaricata invece torna in lobby (`mode = null`, `phase = IDLE`) senza recuperare il round. Non è uno dei tre fix richiesti e non l'ho corretto: resta da verificare se la mancata ripresa dipenda dallo snapshot o dal banco.
+- **TV ricaricata a metà round:** coperta dal pannello «Round in pausa / Riprendi» (screenshot `12-tv-ricaricata`); il banco leggeva `mode` senza cliccare. Non è un buco del codice.
 - **Telefono ricaricato, pausa durante il reveal, input fuori fase:** coperti dal giro «errori voluti»; il telefono ricaricato torna sulla manche in corso, la pausa blocca l'input e il tocco fuori fase non produce 409.
 - **Due admin, espulsione, nome duplicato, zoom:** non provati.

@@ -1487,6 +1487,47 @@ describe('RemoteComponent', () => {
     expect(aperti.every((button) => !button.disabled)).toBe(true);
   });
 
+  it('al reveal del Quiz mostra esito e punti della squadra', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    ws.status$.next({
+      action: 'QUIZ_STATE', roundStartId: 'quiz-r1',
+      state: {
+        manche: 1,
+        mancheReveal: { correctAnswer: 'Roma' },
+        answers: [
+          { playerName: 'Anna', points: 120, isCorrect: true, manche: 0 },
+          { playerName: 'Bruno', points: -80, isCorrect: false, manche: 0 },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    expect(component.quizResult()).toEqual({
+      correctAnswer: 'Roma', isCorrect: true, points: 120, answered: true,
+    });
+    expect(fixture.nativeElement.textContent).toContain('GIUSTO');
+    expect(fixture.nativeElement.textContent).toContain('+120');
+    expect(fixture.nativeElement.textContent).toContain('Risposta: Roma');
+  });
+
+  it('al reveal senza voto mostra NESSUN VOTO', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.showReady.set(false);
+    ws.status$.next({
+      action: 'QUIZ_STATE', roundStartId: 'quiz-r1',
+      state: { manche: 1, mancheReveal: { correctAnswer: 'Roma' }, answers: [] },
+    });
+    fixture.detectChanges();
+
+    expect(component.quizResult()).toEqual({
+      correctAnswer: 'Roma', isCorrect: false, points: 0, answered: false,
+    });
+    expect(fixture.nativeElement.textContent).toContain('NESSUN VOTO');
+  });
+
   it('ROUND_INTRO fa lasciare subito il gioco precedente', () => {
     ws.status$.next({ action: 'SHOW_QUESTION', type: 'SPEED_RUSH', round: 7, payload: '{}' });
     component.onStartVoting('SPEED_RUSH');

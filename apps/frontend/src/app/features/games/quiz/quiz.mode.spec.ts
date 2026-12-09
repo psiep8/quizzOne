@@ -5,13 +5,14 @@ import { GAME_TIMINGS } from '../../../shared/models/game-timings';
 import { TV_TIMING } from '../../tv/tv-timing';
 import { QuizMode } from './quiz.mode';
 
-function setup(payload: any) {
+function setup(payload: any, activePlayers: string[] = []) {
   const received: any[] = [];
   const mode = new QuizMode();
   const config: GameModeConfig = {
     type: 'QUIZ',
     payload,
     gameId: 1,
+    activePlayers,
     onAnswerReceived: (result) => received.push(result),
   };
 
@@ -28,38 +29,38 @@ describe('QuizMode', () => {
     correctAnswer: 'Roma',
   };
 
-  it('N-17: quattro manches da 15 s con la somma delle quote a 1000', () => {
-    const quattro = {
-      category: 'Storia',
-      questions: [
-        { question: 'Q1', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
-        { question: 'Q2', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
-        { question: 'Q3', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
-        { question: 'Q4', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'medio' },
-      ],
-    };
-    const { mode } = setup(quattro);
-
-    const data = mode.getDisplayData();
-    expect(data.totalManches).toBe(4);
-    expect(data.mancheSeconds).toBe(15);
-    const questions = (mode as any).questions as Array<{ maxPoints: number }>;
-    expect(questions.map((row) => row.maxPoints)).toEqual([200, 200, 200, 400]);
-    expect(questions.reduce((sum, row) => sum + row.maxPoints, 0)).toBe(1000);
-  });
-
-  it('la barra non supera i 15 secondi della manche se la scadenza del server è in avanti', () => {
-    const { mode } = setup(payload);
-
-    // La TV può avere l'orologio qualche millisecondo dietro il server: la
-    // scadenza sembra 15,4 s via e senza il tetto la barra mostrerebbe 16.
-    (mode as any).applyServerDeadline({ deadlineAt: Date.now() + 15_400 });
-    (mode as any).startClock();
-
-    expect((mode as any).timer()).toBeLessThanOrEqual(15);
-    mode.stop();
-  });
-
+  it('N-17: quattro manches da 15 s con la somma delle quote a 1000', () => {
+    const quattro = {
+      category: 'Storia',
+      questions: [
+        { question: 'Q1', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
+        { question: 'Q2', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
+        { question: 'Q3', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'facile' },
+        { question: 'Q4', options: ['A', 'B'], correctAnswer: 'A', difficulty: 'medio' },
+      ],
+    };
+    const { mode } = setup(quattro);
+
+    const data = mode.getDisplayData();
+    expect(data.totalManches).toBe(4);
+    expect(data.mancheSeconds).toBe(15);
+    const questions = (mode as any).questions as Array<{ maxPoints: number }>;
+    expect(questions.map((row) => row.maxPoints)).toEqual([200, 200, 200, 400]);
+    expect(questions.reduce((sum, row) => sum + row.maxPoints, 0)).toBe(1000);
+  });
+
+  it('la barra non supera i 15 secondi della manche se la scadenza del server è in avanti', () => {
+    const { mode } = setup(payload);
+
+    // La TV può avere l'orologio qualche millisecondo dietro il server: la
+    // scadenza sembra 15,4 s via e senza il tetto la barra mostrerebbe 16.
+    (mode as any).applyServerDeadline({ deadlineAt: Date.now() + 15_400 });
+    (mode as any).startClock();
+
+    expect((mode as any).timer()).toBeLessThanOrEqual(15);
+    mode.stop();
+  });
+
   it('non calcola punti in TV: il voto lo arbitra il server', () => {
     const { mode, received } = setup(payload);
 
@@ -98,7 +99,22 @@ describe('QuizMode', () => {
     const data = mode.getDisplayData();
     expect(data.answerIndex).toBe(1);
     expect(data.wrongIndexes).toEqual([2]);
-    expect(data.answersLocked).toBe(true);
+        expect(data.answersLocked).toBe(true);
+
+    mode.cleanup();
+  });
+
+  it('espone i punti per squadra della manche, anche per chi non risponde', () => {
+    const { mode } = setup(payload, ['Anna', 'Bruno', 'Carla']);
+
+    mode.applyServerAnswer({ playerName: 'Anna', manche: 0, isCorrect: true, points: 120, optionIndex: 1 });
+    mode.applyServerAnswer({ playerName: 'Bruno', manche: 0, isCorrect: false, points: -80, optionIndex: 2 });
+
+    expect(mode.getDisplayData().mancheResults).toEqual([
+      { playerName: 'Anna', isCorrect: true, points: 120, answered: true },
+      { playerName: 'Bruno', isCorrect: false, points: -80, answered: true },
+      { playerName: 'Carla', isCorrect: false, points: 0, answered: false },
+    ]);
 
     mode.cleanup();
   });
@@ -445,38 +461,38 @@ describe('QuizMode — ripresa dopo un refresh della TV', () => {
     vi.useRealTimers();
   });
 
-  it('la barra chiude alla scadenza del server, non al timer locale [N-14]', async () => {
-    vi.useFakeTimers();
-    try {
-      vi.setSystemTime(1_000_000);
-      const startQuizManche = vi.fn().mockResolvedValue({ deadlineAt: 1_020_000 });
-      const mode = new QuizMode();
-      mode.setConfig({
-        type: 'QUIZ', payload: treManches, gameId: 1, startQuizManche,
-        serverNow: () => Date.now(),
-      });
-      mode.initialize(treManches);
-      await mode.start();
-
-      expect(startQuizManche).toHaveBeenCalledWith(0);
-      expect(mode.getDisplayData().deadlineAt).toBe(1_020_000);
-
-      // 200 ms prima della scadenza del server la barra è ancora aperta.
-      await vi.advanceTimersByTimeAsync(19_800);
-      expect(mode.getTimerValue()).toBe(1);
-      expect(mode.getDisplayData().revealPending).toBe(false);
-
-      // 200 ms dopo la scadenza la barra è chiusa e parte la suspense.
-      await vi.advanceTimersByTimeAsync(400);
-      expect(mode.getTimerValue()).toBe(0);
-      expect(mode.getDisplayData().revealPending).toBe(true);
-
-      mode.cleanup();
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
+  it('la barra chiude alla scadenza del server, non al timer locale [N-14]', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(1_000_000);
+      const startQuizManche = vi.fn().mockResolvedValue({ deadlineAt: 1_020_000 });
+      const mode = new QuizMode();
+      mode.setConfig({
+        type: 'QUIZ', payload: treManches, gameId: 1, startQuizManche,
+        serverNow: () => Date.now(),
+      });
+      mode.initialize(treManches);
+      await mode.start();
+
+      expect(startQuizManche).toHaveBeenCalledWith(0);
+      expect(mode.getDisplayData().deadlineAt).toBe(1_020_000);
+
+      // 200 ms prima della scadenza del server la barra è ancora aperta.
+      await vi.advanceTimersByTimeAsync(19_800);
+      expect(mode.getTimerValue()).toBe(1);
+      expect(mode.getDisplayData().revealPending).toBe(false);
+
+      // 200 ms dopo la scadenza la barra è chiusa e parte la suspense.
+      await vi.advanceTimersByTimeAsync(400);
+      expect(mode.getTimerValue()).toBe(0);
+      expect(mode.getDisplayData().revealPending).toBe(true);
+
+      mode.cleanup();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('un refresh durante il respiro riapre la manche solo a respiro finito', async () => {
     vi.useFakeTimers();
     const startQuizManche = vi.fn().mockResolvedValue({});
