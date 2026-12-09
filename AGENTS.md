@@ -44,6 +44,27 @@ superfici: mai su testo, mai su icone, mai con glow, blur, vetro o
 `backdrop-filter`. Le rampe `--tone-1` … `--tone-7` sono i soli toni intermedi
 ammessi. Qualsiasi altro gradiente resta vietato.
 
+### Eccezione scritta — giocattoli di attesa (09/12/2026)
+
+Le attese del telefono possono mostrare piccoli **giocattoli di carta e
+inchiostro** (`apps/frontend/src/app/features/remote/attesa/`). L'eccezione vale
+solo per quella schermata e solo con questi limiti:
+
+- (a) Solo **oggetti fisici** (palline, dischi, dadi, tessere, timbri, aerei di
+  carta) con fisica credibile. Niente decorazioni astratte.
+- (b) **Colori solo dai token**, riempimenti pieni, bordi 2–4 px
+  `var(--coal)`, ombra offset piena. **Zero blur, glow, gradienti, vetro.**
+- (c) I cerchi sono ammessi solo se l'oggetto è tondo (palla, gettone, disco).
+- (d) **Niente emoji come grafica**: gli oggetti sono disegnati in SVG o canvas
+  con i token.
+- (e) Coriandoli **quadrati e piatti**, mai come decorazione continua: solo come
+  premio (prova superata, punti, primo posto, ingresso bonus).
+- (f) Con `prefers-reduced-motion` nessuna animazione: figura statica e un solo
+  cambiamento al tocco.
+
+Il resto di AGENTS.md vale invariato. Fuori da questa cartella l'eccezione non
+si applica.
+
 ### Prima di consegnare
 
 - Confrontare la schermata con un tabellone già esistente: stesso spessore dei
