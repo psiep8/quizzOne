@@ -20,6 +20,14 @@ import { CommonModule } from '@angular/common';
           <div class="bb-boom-label">{{ explosion.label }}</div>
         </div>
       }
+      @if (loading) {
+        <div class="bb-loading" role="status" aria-live="polite">
+          <div class="bb-kicker">💣 BOMBA</div>
+          <div class="bb-loading-title">TABELLONE IN ARRIVO</div>
+          <div class="bb-loading-bar" aria-hidden="true"><span></span></div>
+          <div class="bb-loading-hint">PREPARAZIONE DELLE CASELLE</div>
+        </div>
+      } @else {
       <header class="bb-head">
         <div class="bb-kicker">💣 BOMBA</div>
         <h2 class="bb-title">
@@ -66,7 +74,7 @@ import { CommonModule } from '@angular/common';
             }
           </div>
         } @empty {
-          <div class="bb-empty">Tabellone in arrivo…</div>
+          <div class="bb-empty">Tabellone non disponibile.</div>
         }
       </div>
 
@@ -89,10 +97,16 @@ import { CommonModule } from '@angular/common';
           }
         </div>
       }
+      }
     </div>
   `,
   styles: [`
     .bb-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.4vh, 16px); padding: clamp(12px, 2vw, 28px); color: var(--ink); }
+    .bb-loading { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.8vh, 18px); text-align: center; }
+    .bb-loading-title { font-family: var(--font-display); font-size: clamp(1.5rem, 3.2vw, 2.6rem); line-height: 1; letter-spacing: .04em; }
+    .bb-loading-bar { width: min(420px, 70vw); height: 10px; border: 3px solid var(--coal); background: var(--paper-hi); box-shadow: 4px 4px 0 var(--coal); overflow: hidden; }
+    .bb-loading-bar span { display: block; width: 45%; height: 100%; background: var(--tomato); animation: bb-loading-sweep 1.1s ease-in-out infinite alternate; }
+    .bb-loading-hint { color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.62rem, .9vw, .8rem); font-weight: 700; letter-spacing: .14em; }
     .bb-head { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; text-align: center; }
     .bb-kicker { padding: 4px 11px; background: var(--tomato); color: var(--on-tomato); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
     .bb-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.3rem, 2.6vw, 2.1rem); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
@@ -132,9 +146,11 @@ import { CommonModule } from '@angular/common';
     .bb-boom-label { font-family: var(--font-mono); font-size: clamp(.7rem, 1.2vw, .95rem); font-weight: 700; letter-spacing: .1em; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); padding: 2px 10px; justify-self: center; }
     @keyframes bb-boom-in { from { transform: scale(1.06); } to { transform: scale(1); } }
     @keyframes bb-shake { 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
+    @keyframes bb-loading-sweep { from { transform: translateX(-20%); } to { transform: translateX(145%); } }
     /* F-22: chi ha ridotto il movimento vede lo scoppio fermo, senza scuotere. */
     @media (prefers-reduced-motion: reduce) {
       .bb-boom, .bb-event.bomb, .bb-cell.bomb { animation: none; }
+      .bb-loading-bar span { animation: none; width: 100%; }
     }
 
     @media (max-width: 900px) {
@@ -152,6 +168,11 @@ export class Bomba {
 
   get usedCount(): number {
     return this.cells.filter((cell) => cell.used).length;
+  }
+
+  /** Tabellone non ancora arrivato: la scena mostra solo la preparazione. */
+  get loading(): boolean {
+    return this.cells.length === 0 && this.displayData?.active !== false;
   }
 
   /**

@@ -1955,6 +1955,9 @@ export class GameComponent implements OnInit, OnDestroy {
       );
 
       this.currentMode.set(mode);
+      // Bomba: il tabellone si prepara durante l'intro, in pausa sul server.
+      // Così la scena non mostra «TOCCA A —» e «0 / 0» per sette secondi.
+      if (mode.type === 'BOMBA') void mode.preload?.();
       this.openingRoundType.set(null);
       this.traceRound('modalità montata', { type: mode.type, players: activePlayers.length });
       // L'atto decide la base e i file da tenere in memoria; il gioco, se ha

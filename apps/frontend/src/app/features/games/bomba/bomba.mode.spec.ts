@@ -112,6 +112,69 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
     vi.useRealTimers();
   });
 
+  it('prepara il tabellone durante l’intro e riprende la lettura al via', async () => {
+    vi.useFakeTimers();
+    const api = fakeApi(() => board());
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+
+    expect(api.start).toHaveBeenCalledTimes(1);
+    expect(api.pause).toHaveBeenCalledTimes(1);
+    expect(mode.getDisplayData().cells).toHaveLength(1);
+
+    await mode.start();
+
+    // Il tabellone preparato non si ricrea: si riprende lo stesso round.
+    expect(api.start).toHaveBeenCalledTimes(1);
+    expect(api.resume).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(api.state).toHaveBeenCalled();
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('spegne il round preparato se l’apertura si annulla', async () => {
+    vi.useFakeTimers();
+    const api = fakeApi(() => board());
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    mode.stop();
+
+    expect(api.reset).toHaveBeenCalledTimes(1);
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('spegne il round se l’apertura si annulla mentre il preload è in volo', async () => {
+    let release!: (value: any) => void;
+    const api = fakeApi(() => board());
+    api.start = vi.fn(() => new Promise<any>((resolve) => { release = resolve; }));
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    const pending = mode.preload();
+    mode.stop();
+    release(board());
+    await pending;
+
+    expect(api.reset).toHaveBeenCalledTimes(1);
+    mode.cleanup();
+  });
+
   it('salva subito un checkpoint quando il round parte da zero', async () => {
     vi.useFakeTimers();
     const api = fakeApi(() => board());

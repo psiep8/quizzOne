@@ -100,6 +100,8 @@ export interface IGameMode {
 
   initialize(payload: any): void;
   setConfig(config: GameModeConfig): void;
+  /** Prepara il round durante l'intro TV (Bomba: tabellone già pronto). */
+  preload?(): Promise<void> | void;
   start(): Promise<void> | void;
   /**
    * Ripresa dopo un refresh: timer dal tempo rimasto, nessun nuovo round.
