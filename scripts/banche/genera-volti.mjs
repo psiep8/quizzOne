@@ -57,6 +57,20 @@ const TITOLI = new Map([
   ['zucchero', 'Zucchero Fornaciari'],
   ['amadeus', 'Amadeus (conduttore televisivo)'],
   ['tom holland', 'Tom Holland (attore)'],
+  // Nomi ambigui: la voce semplice è un'altra persona o una disambigua.
+  ['carlo conti', 'Carlo Conti (conduttore televisivo)'],
+  ['madonna', 'Madonna (cantante)'],
+  ['annalisa', 'Annalisa (cantante)'],
+  ['adele', 'Adele (cantante)'],
+  ['elisa', 'Elisa (cantante 1977)'],
+  ['blanco', 'Blanco (cantante)'],
+  ['ultimo', 'Ultimo (cantautore)'],
+  ['giorgia', 'Giorgia (cantante 1971)'],
+  ['salmo', 'Salmo (rapper)'],
+  ['rosalia', 'Rosalía (cantante)'],
+  ['achille lauro', 'Achille Lauro (cantante)'],
+  ['alessandro borghi', 'Alessandro Borghi (attore)'],
+  ['novak djokovic', 'Novak Đoković'],
   // La voce italiana del calciatore è «Ronaldo»: la ricerca per nome completo
   // non la trova, perché il titolo non contiene «Nazário».
   ['ronaldo nazario', 'Ronaldo'],
@@ -251,6 +265,10 @@ async function creditsFor(files) {
 }
 
 /** Righe già scritte prima: una rigenerazione parziale non deve cancellarle. */
+function creditRow(row) {
+  return `| ${row.persona} | \`${row.file}\` | ${row.autore} | ${row.licenza} | ${row.fileCommons} |`;
+}
+
 function mergeCredits(rows) {
   let text = '';
   try {
@@ -265,13 +283,17 @@ function mergeCredits(rows) {
     if (cells.length >= 3) merged.set(fold(cells[1]), line);
   }
   for (const row of rows) {
-    merged.set(fold(row.persona),
-      `| ${row.persona} | \`${row.file}\` | ${row.autore} | ${row.licenza} | ${row.fileCommons} |`);
+    merged.set(fold(row.persona), creditRow(row));
   }
   return [...merged.values()].join('\n');
 }
 
-function creditTable(rows) {
+/**
+ * Tabella dei crediti. Con `merge` a true conserva le righe già scritte
+ * (aggiunta parziale); con `merge` a false riscrive solo le persone attuali,
+ * così una rigenerazione completa non lascia volti che non sono più in banca.
+ */
+function creditTable(rows, merge = true) {
   const lines = [
     '# Crediti delle immagini della banca Celebrità',
     '',
@@ -284,7 +306,7 @@ function creditTable(rows) {
     '| Persona | File locale | Autore | Licenza | File di Commons |',
     '| --- | --- | --- | --- | --- |',
   ];
-  lines.push(mergeCredits(rows));
+  lines.push(merge ? mergeCredits(rows) : rows.map(creditRow).join('\n'));
   lines.push('');
   return lines.join('\n');
 }
@@ -339,6 +361,9 @@ async function rebuildCredits() {
   const images = new Map();
   for (let start = 0; start < people.length; start += BLOCCO) {
     const blocco = people.slice(start, start + BLOCCO);
+    // Anche qui valgono i titoli fissati: «Achille Lauro» senza qualifica è
+    // il politico, non il cantante, e il credito finirebbe sulla foto sbagliata.
+    const titles = blocco.map((person) => TITOLI.get(fold(person.name)) ?? person.name);
     const params = new URLSearchParams({
       action: 'query',
       format: 'json',
@@ -346,7 +371,7 @@ async function rebuildCredits() {
       prop: 'pageimages',
       piprop: 'name',
       pilimit: 'max',
-      titles: blocco.map((person) => person.name).join('|'),
+      titles: titles.join('|'),
     });
     const json = await get(`${API}?${params}`);
     for (const page of Object.values(json?.query?.pages ?? {})) {
@@ -359,7 +384,8 @@ async function rebuildCredits() {
   const files = [...new Set([...images.values()])];
   const credits = files.length ? await creditsFor(files) : new Map();
   const righe = people.map((person) => {
-    const nome = images.get(fold(person.name)) ?? '';
+    const title = TITOLI.get(fold(person.name)) ?? person.name;
+    const nome = images.get(fold(title)) ?? '';
     const credit = credits.get(nome.replace(/_/g, ' ')) ?? null;
     return {
       persona: person.name,
@@ -375,7 +401,7 @@ async function rebuildCredits() {
     console.log(JSON.stringify(righe, null, 2));
     return;
   }
-  writeFileSync(creditsPath, creditTable(righe), 'utf8');
+  writeFileSync(creditsPath, creditTable(righe, false), 'utf8');
   console.log(`Crediti riscritti per ${righe.length} volti in ${creditsPath}.`);
 }
 
