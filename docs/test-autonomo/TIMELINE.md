@@ -4,7 +4,7 @@
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
 | Data | 7 dicembre 2026, 22:39–23:35 |
-| Fix | 9 dicembre 2026 — BUG-TIMELINE-01 chiuso e verificato a 1280×720 con quattro telefoni |
+| Fix | 9 dicembre 2026 — BUG-TIMELINE-01 chiuso; BUG-TIMELINE-05 corretto a 1280×720 |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (timeline), `dati/serata-actions.jsonl` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
@@ -55,6 +55,13 @@
 
 **Osservato:** all'avvio il telefono resta su WHEEL_OF_FORTUNE con «ROUND FINITO / IN PAUSA» per ~9 s mentre la TV è già su TIMELINE (BUG-TRASV-01).
 
+### BUG-TIMELINE-05 — MEDIA — VISIVO — CORRETTO
+**Dove:** TV · **Riproduzione:** 1/1 con 8 carte lunghe a 1280×720.
+
+**Osservato:** con otto carte lunghe la griglia va su quattro righe e la legenda «8 CARTE = 8 POSIZIONI» finisce sotto il tetto di 80vh: si vede solo la metà alta del testo.
+
+**Causa e correzione (9 dicembre 2026).** `.question-area` limita la scena a 80vh (576 px a 720p). Per TIMELINE la scena ora usa `calc(100vh - 72px)`, senza cambiare carte, bordi o tipografia. La legenda resta dentro anche nel caso peggiore di quattro righe. Verificato a 1280×720 con 8 carte a larghezza massima: screenshot `img/timeline/legend-after-tv-1280x720.png`.
+
 ## Cosa funziona (provato e OK)
 
 | Prova | Esito |
@@ -64,6 +71,7 @@
 | Telefono con le carte da trascinare, senza scroll | OK |
 | Timer del round visibile in TV | OK |
 | Layout 1280×720 e tre risoluzioni telefono | OK |
+| Legenda intera a 720p con 8 carte su quattro righe | OK (`img/timeline/legend-after-tv-1280x720.png`) |
 | Stile: nessun gradiente/blur/radius fuori tema | OK (scanner) |
 | Nessuna soluzione nei payload dei telefoni | OK |
 

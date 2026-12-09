@@ -16,7 +16,7 @@
 | MUSICA | 0 | 1 | 1 | 2 | **4** |
 | INDOVINA CHI | 0 | 1 | 1 | 2 | **4** |
 | RUOTA | 0 | 0 | 1 | 2 | **3** |
-| TIMELINE | 0 | 1 | 1 | 2 | **4** |
+| TIMELINE | 0 | 1 | 2 | 2 | **5** |
 | TIME BUZZER | 0 | 0 | 1 | 3 | **4** |
 | TENNIS BATTLE | 0 | 0 | 2 | 2 | **4** |
 | ULTIMA SPIAGGIA | 0 | 1 | 0 | 1 | **2** |
@@ -29,11 +29,11 @@
 | SETTE E MEZZO | 0 | 0 | 1 | 3 | **4** |
 | CAVALLO | 0 | 0 | 0 | 2 | **2** |
 | CASINO | 0 | 0 | 1 | 1 | **2** |
-| **Giochi** | **1** | **9** | **20** | **32** | **62** |
+| **Giochi** | **1** | **9** | **21** | **32** | **63** |
 | TRASVERSALI | 0 | 1 | 2 | 1 | **4** |
 | AUDIO | 0 | 0 | 1 | 1 | **2** |
 | STILE (duplicati: 01=Arena, 02=Trasv.02, 04=Tennis, 05=Azzardo) | 0 | 0 | 2 | 3 | 5 (1 nuovo) |
-| **Totale unico** | **1** | **10** | **23** | **35** | **69** (+1 nuovo = **70**) |
+| **Totale unico** | **1** | **10** | **24** | **35** | **70** (+1 nuovo = **71**) |
 
 Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello STILE conta solo BUG-STILE-03 (soglie tipografiche), perché gli altri quattro sono già nei report di gioco. **Un bug = un blocco**: niente voci generiche.
 
@@ -73,8 +73,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-RUOTA-01 | MEDIA | La TV non mostrava il timer della manche | Il cerchio dell'orologio è visibile per tutta la manche e si spegne solo al reveal | `wheel-fortune.component.spec.ts` 4/4 |
 | BUG-TENNIS-01 / BUG-TENNIS-02 | MEDIA | Il 3-2-1 copriva regole, timer e punteggio del campo; la badge copriva «SI PARTE» | Durante il conto testata e campi riservano la colonna a destra; la badge resta nella fascia alta | Screenshot reale con 4 squadre in 2 campi: `img/tennis/countdown-quattro-tv-1280x720.png` |
 | BUG-TIMELINE-01 | MEDIA | La badge «● TV» copriva la card della categoria in alto a destra | La badge sta nella fascia alta a 16 px; testata e carte Timeline partono sotto | Screenshot 1280×720 con 4 telefoni: `img/timeline/badge-check-tv-1280x720.png` |
+| BUG-TIMELINE-05 | MEDIA | La legenda Timeline era tagliata sotto le 8 carte lunghe a 720p | La scena Timeline ha il tetto a `calc(100vh - 72px)`; carte, bordi e tipografia invariati | Screenshot `img/timeline/legend-after-tv-1280x720.png` |
 
-Restano **41 bug aperti su 70** (29 chiusi: i sedici dell'8/12, i dodici del 9/12 e BUG-TIMELINE-01): nessun bloccante, 1 alto, 11 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
+Restano **41 bug aperti su 71** (30 chiusi: i sedici dell'8/12, i dodici del 9/12, BUG-TIMELINE-01 e BUG-TIMELINE-05): nessun bloccante, 1 alto, 11 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 

@@ -284,7 +284,7 @@
   </div>
   } @else {
 
-<div class="question-area" [class.no-padding]="!mode.requiresBubbles">
+<div class="question-area" [class.no-padding]="!mode.requiresBubbles" [class.timeline-scene]="mode.type === 'TIMELINE'">
 
   @if (mode.requiresBubbles && mode.type !== 'ULTIMA_SPIAGGIA' && categoryName()) {
   <div class="question-category" alive="breath" [aliveSeed]="3">🎯 {{ categoryName() }}</div>
