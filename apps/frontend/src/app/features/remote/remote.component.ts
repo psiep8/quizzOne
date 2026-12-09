@@ -48,7 +48,7 @@ import { ConnectionBadge } from '../../shared/components/connection-badge/connec
 import { AttesaComponent } from './attesa/attesa.component';
 import type { AttesaTinta } from './attesa/attesa-catalogo';
 import { festeggia } from './attesa/attesa-festeggia';
-import { vibra as vibraAptica } from '../../core/services/haptics';
+import { patternEsito, vibra as vibraAptica } from '../../core/services/haptics';
 import { ButtonTestComponent } from './button-test/button-test.component';
 import { ButtonTestService } from '../../core/services/button-test.service';
 import { firstTimeHint, manualKeyFor } from './first-time-hint';
@@ -322,6 +322,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private quizRoundStartedAt = 0;
   private quizVoteGeneration = 0;
   private quizSummaryGeneration = 0;
+  /** Ultimo esito già vibra: la TV ripete QUIZ_STATE, il colpo parte una volta. */
+  private esitoVibrato = '';
   private quizSummaryPending: { roundKey: string; generation: number } | null = null;
   /** Riepilogo Quiz in volo: i tasti restano bloccati finché la verifica non arriva. */
   readonly quizCheckPending = signal(false);
@@ -1115,15 +1117,28 @@ export class RemoteComponent implements OnInit, OnDestroy {
               .filter((row: any) => String(row?.playerName ?? '').trim().toLowerCase() === myName)
               .filter((row: any) => manche <= 0 || Number(row?.manche) === manche - 1)
               .at(-1);
-            this.quizResult.set({
+            const esito = {
               correctAnswer: String(status.state?.mancheReveal?.correctAnswer
                 ?? status.state?.correctAnswer ?? ''),
               isCorrect: !!mine?.isCorrect,
               points: Number(mine?.points) || 0,
               answered: !!mine,
-            });
+            };
+            this.quizResult.set(esito);
+            // Su Android l'esito vibra da solo, con due pattern distinti.
+            // Su iPhone non si può: lì il tick chiede un dito sullo schermo.
+            if (esito.answered) {
+              // Una vibrazione per manche: un punto aggiornato dalla TV non
+              // deve far partire un secondo colpo.
+              const chiave = `${this.quizRoundStartId}:${manche}`;
+              if (chiave !== this.esitoVibrato) {
+                this.esitoVibrato = chiave;
+                vibraAptica(patternEsito(esito.isCorrect));
+              }
+            }
           } else {
             this.quizResult.set(null);
+            this.esitoVibrato = '';
           }
           // La TV dichiara la manche: un riepilogo partito prima va rifatto,
           // ma da solo non prova che il voto sia verificato.

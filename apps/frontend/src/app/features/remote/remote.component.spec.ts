@@ -14,6 +14,7 @@ import { DiagnosticLog } from '../../core/services/diagnostic-log';
 import { ButtonTestService } from '../../core/services/button-test.service';
 import { FakeButtonTestService } from '../../shared/testing/fake-button-test.service';
 import { PlayerStatus } from '../../shared/enums/player-status';
+import { patternEsito } from '../../core/services/haptics';
 
 describe('RemoteComponent', () => {
   let component: RemoteComponent;
@@ -1561,6 +1562,58 @@ describe('RemoteComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('GIUSTO');
     expect(fixture.nativeElement.textContent).toContain('+120');
     expect(fixture.nativeElement.textContent).toContain('Risposta: Roma');
+  });
+
+  it('al reveal vibra su Android con un pattern per giusto e uno per sbagliato', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+
+    const originale = (navigator as any).vibrate;
+    const chiamate: unknown[] = [];
+    Object.defineProperty(navigator, 'vibrate', {
+      configurable: true,
+      value: (pattern: unknown) => {
+        chiamate.push(pattern);
+        return true;
+      },
+    });
+
+    try {
+      const giusto = {
+        action: 'QUIZ_STATE', roundStartId: 'quiz-r1',
+        state: {
+          manche: 1,
+          mancheReveal: { correctAnswer: 'Roma' },
+          answers: [{ playerName: 'Anna', points: 120, isCorrect: true, manche: 0 }],
+        },
+      };
+      ws.status$.next(giusto);
+      expect(chiamate).toEqual([patternEsito(true)]);
+
+      // La TV ripete lo stesso stato: il colpo non parte una seconda volta.
+      ws.status$.next(giusto);
+      expect(chiamate).toEqual([patternEsito(true)]);
+
+      ws.status$.next({
+        action: 'QUIZ_STATE', roundStartId: 'quiz-r1',
+        state: {
+          manche: 2,
+          mancheReveal: { correctAnswer: 'Milano' },
+          answers: [{ playerName: 'Anna', points: -80, isCorrect: false, manche: 1 }],
+        },
+      });
+      expect(chiamate).toEqual([patternEsito(true), patternEsito(false)]);
+      expect(patternEsito(true)).not.toEqual(patternEsito(false));
+
+      // Chi non ha votato non sente nessun esito.
+      ws.status$.next({
+        action: 'QUIZ_STATE', roundStartId: 'quiz-r1',
+        state: { manche: 3, mancheReveal: { correctAnswer: 'Napoli' }, answers: [] },
+      });
+      expect(chiamate).toEqual([patternEsito(true), patternEsito(false)]);
+    } finally {
+      Object.defineProperty(navigator, 'vibrate', { value: originale, configurable: true });
+    }
   });
 
   it('al reveal senza voto mostra NESSUN VOTO', async () => {

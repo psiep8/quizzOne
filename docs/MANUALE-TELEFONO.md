@@ -38,6 +38,9 @@ presentatore per sapere che ogni telefono è pronto.
 - La vibrazione: su **Android** arriva al tocco. Su **iPhone** il browser non
   espone la vibrazione: senti un tick breve toccando **TOCCA QUI** e i
   giocattoli di attesa; per il resto c'è il lampo bianco.
+- All'esito di una risposta, su **Android**: un colpo breve se è **giusta**,
+  due colpi più lunghi se è **sbagliata**. Su iPhone non arriva: lì resta il
+  tick del tocco.
 - Quando hai finito, la prova si chiude da sola e torni alla sala d'attesa.
 
 ---
