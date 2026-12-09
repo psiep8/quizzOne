@@ -74,8 +74,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-TENNIS-01 / BUG-TENNIS-02 | MEDIA | Il 3-2-1 copriva regole, timer e punteggio del campo; la badge copriva «SI PARTE» | Durante il conto testata e campi riservano la colonna a destra; la badge resta nella fascia alta | Screenshot reale con 4 squadre in 2 campi: `img/tennis/countdown-quattro-tv-1280x720.png` |
 | BUG-TIMELINE-01 | MEDIA | La badge «● TV» copriva la card della categoria in alto a destra | La badge sta nella fascia alta a 16 px; testata e carte Timeline partono sotto | Screenshot 1280×720 con 4 telefoni: `img/timeline/badge-check-tv-1280x720.png` |
 | BUG-TIMELINE-05 | MEDIA | La legenda Timeline era tagliata sotto le 8 carte lunghe a 720p | La scena Timeline ha il tetto a `calc(100vh - 72px)`; carte, bordi e tipografia invariati | Screenshot `img/timeline/legend-after-tv-1280x720.png` |
+| BUG-BIGLIE-02 | MEDIA | Il telefono mostrava «ROUND FINITO» sopra la gara Biglie già in scena | `BIGLIE_STATE` toglie il timbro e la fase INTRO dice «In attesa della scelta della biglia» | Unit remote 178/178; sonda E2E con stato Biglie vero e 2 telefoni |
 
-Restano **41 bug aperti su 71** (30 chiusi: i sedici dell'8/12, i dodici del 9/12, BUG-TIMELINE-01 e BUG-TIMELINE-05): nessun bloccante, 1 alto, 11 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
+Restano **40 bug aperti su 71** (31 chiusi: i sedici dell'8/12, i dodici del 9/12, BUG-TIMELINE-01, BUG-TIMELINE-05 e BUG-BIGLIE-02): nessun bloccante, 1 alto, 10 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -119,7 +120,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 ## I tre giochi messi peggio
 
 1. **CACCIA** — 1 bloccante (corretto l'8/12), 2 alte: lobby sovrapposta, telefono tagliato. La mappa Palata però si disegna e i quattro telefoni entrano (dopo il retry).
-2. **BIGLIE** — 1 alta di prestazioni (corretta l'8/12: 0 frame oltre 50 ms a CPU 4×, prima 184 ms) e il telefono dice «ROUND FINITO» mentre si gioca.
+2. **BIGLIE** — 1 alta di prestazioni (corretta l'8/12: 0 frame oltre 50 ms a CPU 4×, prima 184 ms) e il telefono diceva «ROUND FINITO» mentre si gioca (corretto il 9/12: lo stato della gara toglie il timbro).
 3. **QUIZ** — 1 alta di flusso (risposte perse nella finestra di lettura, corretta l'8/12) e un reveal che non mostrava i punti (corretto il 9/12): è il gioco più giocato della serata, quindi il difetto pesava più che altrove.
 
 ## Cosa non è stato possibile verificare (riassunto)

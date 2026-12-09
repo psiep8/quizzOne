@@ -1,6 +1,6 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **9 dicembre 2026, 14:30** · build 4.0.0 · commit `718792f7` + fix legenda Timeline
+Aggiornato: **9 dicembre 2026, 15:20** · build 4.0.0 · commit `fb31f5cf` + fix Biglie
 
 ## Fatto
 
@@ -26,7 +26,7 @@ Aggiornato: **9 dicembre 2026, 14:30** · build 4.0.0 · commit `718792f7` + fix
 | Audit design | Sorgenti: 0 finding karaoke, exit 2 per 2 anti-pattern preesistenti in `remote.component.css`. Finale renderizzato: 16 → 2 finding, nessun contrasto o testo piccolo; badge `tv` a 11,2 px; restano `nested-cards` e `kicker-above-heading` |
 | Fix dei 3 bug gravi | fatto e verificato l'8/12: CACCIA dal TEST (`caccia-sonda` + `caccia.spec`), transizioni telefoni (`transizioni.spec`, 4–5 ms), lettura QUIZ (`quiz.spec` ×2, nessun 409) |
 | Test unitari dei fix | **366** frontend già eseguiti (remote, Caccia TV, game TV) + Karaoke **12/12** con i nuovi casi; `WebSocketActionWhitelistTest` backend: passati. Suite completa non rieseguita dopo l'aggiunta |
-| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni), `49bc65c0` (report), `ec8b6a2a` (Karaoke + media), `6ed411e9` (finale pulito); fix del 9/12: `b6536685` (Arena, Sette, Time, Azzardo, Ruota), `19b28c74` (Tennis), `718792f7` (chiusura Timeline-01) |
+| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni), `49bc65c0` (report), `ec8b6a2a` (Karaoke + media), `6ed411e9` (finale pulito); fix del 9/12: `b6536685` (Arena, Sette, Time, Azzardo, Ruota), `19b28c74` (Tennis), `718792f7` (chiusura Timeline-01), `fb31f5cf` (Biglie) |
 
 ## Secondo giro del 9 dicembre 2026
 
@@ -42,6 +42,7 @@ Aggiornato: **9 dicembre 2026, 14:30** · build 4.0.0 · commit `718792f7` + fix
 | BUG-TENNIS-01 / 02 | Corretti: durante il 3-2-1 testata e campi lasciano libera la colonna a destra; la badge sta nella fascia alta e non copre «SI PARTE». Foto 1280×720 con 4 squadre in 2 campi |
 | BUG-TIMELINE-01 | Chiuso: la badge «● TV» sta nella fascia alta (y=16..39); testata a y=130, carte da y=274. Nessuna sovrapposizione con 4 telefoni e 8 carte. Foto 1280×720 |
 | BUG-TIMELINE-05 | Corretto: la scena Timeline usa `calc(100vh - 72px)`; con 8 carte su quattro righe la legenda resta intera a 720p. Foto `img/timeline/legend-after-tv-1280x720.png` |
+| BUG-BIGLIE-02 | Corretto: `BIGLIE_STATE` toglie il timbro «ROUND FINITO»; la fase INTRO dice «In attesa della scelta della biglia». Unit remote 178/178; sonda E2E con due telefoni e stato Biglie vero: timbro forzato → azzerato dallo stato, testo corretto a 390×844 |
 | Limite | Arena, Tennis e Timeline sono state riaperte in browser a 1280×720 (`img/arena/dopo-fix-tv-1280x720.png`, `img/tennis/countdown-quattro-tv-1280x720.png`, `img/timeline/badge-check-tv-1280x720.png`, `img/timeline/legend-after-tv-1280x720.png`); le altre scene restano verificate con unit test e audit statico |
 
 ## Resta / non fatto
