@@ -65,6 +65,8 @@
     "check:caccia-mappa": "node scripts/checks/caccia-mappa.mjs",
     "check:manuali": "node --experimental-strip-types scripts/checks/manuali.mjs",
     "check:temi": "node scripts/temi-toni.mjs --check",
+    "check:bundle": "node scripts/checks/attesa-bundle.mjs",
+    "check:attesa": "node scripts/checks/attesa-stile.mjs",
     "check:versione": "node scripts/versione.mjs --check",
     "versione:set": "node scripts/versione.mjs",
     "db:backup": "node scripts/backup-db.mjs",

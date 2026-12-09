@@ -1432,8 +1432,8 @@ describe('RemoteComponent', () => {
     component.sendVote(2);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('RISPOSTA INVIATA');
-    expect(fixture.nativeElement.textContent).not.toContain('Sei PRENOTATO!');
+    expect(fixture.nativeElement.textContent).toContain('Hai risposto');
+    expect(fixture.nativeElement.textContent).not.toContain('HAI PRENOTATO');
   });
 
   it('mantiene il messaggio di prenotazione per i giochi con buzzer', async () => {
@@ -1445,7 +1445,7 @@ describe('RemoteComponent', () => {
     component.sendBuzz();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Sei PRENOTATO!');
+    expect(fixture.nativeElement.textContent).toContain('HAI PRENOTATO');
   });
 
   it("in Musica l'apertura del round non arma il tasto: lo fa l'annuncio di fase", async () => {
@@ -1488,8 +1488,8 @@ describe('RemoteComponent', () => {
     fixture.detectChanges();
 
     expect(component.gameState()).toBe(PlayerStatus.WAITING_FOR_OTHER);
-    expect(fixture.nativeElement.textContent).toContain('Qualcuno si è prenotato!');
-    expect(fixture.nativeElement.textContent).not.toContain('Sei PRENOTATO!');
+    expect(fixture.nativeElement.textContent).toContain('Qualcuno si è prenotato');
+    expect(fixture.nativeElement.textContent).not.toContain('HAI PRENOTATO');
 
     // Chi si è prenotato, invece, vede il proprio stato definitivo.
     ws.status$.next({
@@ -1499,7 +1499,7 @@ describe('RemoteComponent', () => {
     fixture.detectChanges();
 
     expect(component.gameState()).toBe(PlayerStatus.LOCKED);
-    expect(fixture.nativeElement.textContent).toContain('Sei PRENOTATO!');
+    expect(fixture.nativeElement.textContent).toContain('HAI PRENOTATO');
   });
 
   it('durante la lettura della manche i tasti Quiz restano spenti e nessun voto parte', async () => {
@@ -2511,6 +2511,14 @@ describe('RemoteComponent', () => {
 
     expect(component.gameState()).toBe('VOTING' as any);
     expect(component.questionType()).toBe('QUIZ');
+  });
+
+  it('mostra il nome del prossimo gioco quando la TV lo annuncia', () => {
+    component.questionType.set('ARENA');
+    component.roundIntro.set(true);
+    expect(component.prossimoGiocoTesto()).toBe('Prossimo gioco: ARENA');
+    component.roundIntro.set(false);
+    expect(component.prossimoGiocoTesto()).toBe('In attesa della prossima sfida');
   });
 
   it('un round aperto ma non annunciato lascia il telefono in attesa neutra', async () => {
@@ -3583,8 +3591,9 @@ describe('RemoteComponent', () => {
       expect(component.gameState()).toBe(PlayerStatus.LOCKED);
       // Nessuna griglia votabile: resta la conferma della risposta scelta.
       expect(fixture.nativeElement.querySelector('.quiz-grid')).toBeNull();
-      expect(fixture.nativeElement.querySelector('app-sent-state')).not.toBeNull();
-      expect(fixture.nativeElement.textContent).toContain('RISPOSTA INVIATA');
+      // L'attesa compatta ha preso il posto del vecchio tondo con emoji.
+      expect(fixture.nativeElement.querySelector('app-attesa')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('app-attesa')?.getAttribute('data-tocco')).toBe('off');
       expect(submit).not.toHaveBeenCalled();
       expect(game.quizAnswersSent).toEqual([]);
     } finally {

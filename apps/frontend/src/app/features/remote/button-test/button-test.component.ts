@@ -14,6 +14,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { ButtonTestService, ButtonTestTeam } from '../../../core/services/button-test.service';
 import { latencyTone, type LatencyTone } from '../../../shared/models/connection-quality';
+import { iosConInterruttore, vibra, vibrazioneDisponibile } from '../../../core/services/haptics';
 
 export { latencyTone };
 
@@ -79,10 +80,13 @@ export class ButtonTestComponent implements OnInit, OnDestroy {
   readonly error = signal<string | null>(null);
   readonly completing = signal(false);
   readonly cardLabels = CARD_LABELS;
-  /** iPhone/Safari non ha `navigator.vibrate`: la prova passa lo stesso. */
-  readonly vibrationSupported = signal(
-    typeof navigator !== 'undefined' && 'vibrate' in navigator,
-  );
+  /**
+   * Android ha `navigator.vibrate`; iPhone no, ma ha il tick del vero
+   * interruttore qui sotto. Entrambi contano come «vibrazione presente».
+   */
+  readonly vibrationSupported = signal(iosConInterruttore() || vibrazioneDisponibile());
+  /** iPhone: sopra TOCCA QUI c'è il vero interruttore che dà il tick. */
+  readonly apticaIOS = iosConInterruttore();
   readonly tone = computed(() => latencyTone(this.latency()));
   readonly doneCount = computed(() => this.doneSteps().filter(Boolean).length);
   readonly wakeLockNote = computed(() => {
@@ -276,21 +280,16 @@ export class ButtonTestComponent implements OnInit, OnDestroy {
   }
 
   private vibrate(): void {
+    if (iosConInterruttore()) {
+      // Il tick è già partito dal tocco vero sull'interruttore.
+      this.vibration.set('ok');
+      return;
+    }
     if (!this.vibrationSupported()) {
       this.vibration.set('unsupported');
       return;
     }
-    // In un iframe di prova il browser blocca la vibrazione con un errore.
-    if (window.self !== window.top) {
-      this.vibration.set('unsupported');
-      return;
-    }
-    try {
-      navigator.vibrate(160);
-      this.vibration.set('ok');
-    } catch {
-      this.vibration.set('unsupported');
-    }
+    this.vibration.set(vibra(160) ? 'ok' : 'unsupported');
   }
 
   /**

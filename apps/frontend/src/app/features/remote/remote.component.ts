@@ -45,7 +45,10 @@ import {
   coverageMultiplierFor,
 } from '../games/azzardo/azzardo-rules';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
-import { SentStateComponent } from '../../shared/components/sent-state/sent-state.component';
+import { AttesaComponent } from './attesa/attesa.component';
+import type { AttesaTinta } from './attesa/attesa-catalogo';
+import { festeggia } from './attesa/attesa-festeggia';
+import { vibra as vibraAptica } from '../../core/services/haptics';
 import { ButtonTestComponent } from './button-test/button-test.component';
 import { ButtonTestService } from '../../core/services/button-test.service';
 import { firstTimeHint, manualKeyFor } from './first-time-hint';
@@ -70,7 +73,7 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
 @Component({
   selector: 'app-remote-component',
   standalone: true,
-  imports: [CommonModule, FormsModule, ConnectionBadge, SentStateComponent, ButtonTestComponent, KaraokeRemote],
+  imports: [CommonModule, FormsModule, ConnectionBadge, ButtonTestComponent, KaraokeRemote, AttesaComponent],
   templateUrl: './remote.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./remote.component.css', './restyle.css', './manual.css'],
@@ -425,6 +428,17 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (this.roundActive() && this.showReady()) this.showReady.set(false);
   });
 
+  /** Momento premio 2: punti guadagnati dopo il reveal. Una volta per esito. */
+  private ultimoPremioPunti = '';
+  private readonly premioPunti = effect(() => {
+    const esito = this.quizResult();
+    if (!esito || esito.points <= 0) return;
+    const chiave = `${this.quizManche()}:${esito.points}:${esito.correctAnswer}`;
+    if (chiave === this.ultimoPremioPunti) return;
+    this.ultimoPremioPunti = chiave;
+    festeggia();
+  });
+
   /** Un riaggancio dopo un momento offline non deve passare in silenzio. */
   private readonly connectionWatch = effect(() => {
     const connected = this.ws.connected();
@@ -729,7 +743,24 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // sala: il riepilogo serve solo a chi ha appena finito i controlli.
     this.showReady.set(!event?.resumed);
     this.setupTiming.mark('pronto');
+    // Momento premio 1: prova del telefono superata (passo PRONTO).
+    if (!event?.resumed) festeggia();
     this.cdr.detectChanges();
+  }
+
+  /** Primo posto in classifica: la riga in testa è la nostra squadra. */
+  private async premiaPrimoPosto(): Promise<void> {
+    const nome = this.nickname();
+    if (!nome) return;
+    try {
+      const classifica = await firstValueFrom(this.gameService.getLeaderboard(this.gameId()));
+      const righe = Array.isArray(classifica?.entries) ? classifica.entries : [];
+      const prima = righe[0];
+      const testa = String(prima?.['playerName'] ?? prima?.['player'] ?? '').trim().toLowerCase();
+      if (testa && testa === nome.trim().toLowerCase()) festeggia();
+    } catch {
+      // La classifica resta in TV: un errore di rete non deve fermare il gioco.
+    }
   }
 
   /** AIUTO apre il manuale sulla scheda del gioco in corso. */
@@ -863,6 +894,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
           }
           break;
         }
+        case 'ADMIN_SHOW_LEADERBOARD':
+          // Momento premio 3: la classifica va in onda. Il telefono legge chi
+          // è primo e festeggia solo se la prima riga è la sua squadra.
+          void this.premiaPrimoPosto();
+          break;
+
         case 'ROUND_INTRO':
           // La TV ha scelto il gioco del round nuovo e sta montando la scena:
           // il telefono lascia subito il gioco precedente, senza restare sulla
@@ -907,6 +944,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.isBlocked.set(false);
           this.gameState.set(PlayerStatus.WAITING);
           this.questionType.set(status.type);
+          // Momento premio 4: ingresso di un bonus.
+          if (['SETTE_E_MEZZO', 'BONUS_CASINO', 'BONUS_KARAOKE', 'BONUS_CAVALLO', 'BONUS_BIGLIE'].includes(status.type)) {
+            festeggia();
+          }
           if (status.round) this.roundNumber.set(Number(status.round));
           if (status.roundTotal) this.roundTotal.set(Number(status.roundTotal));
           this.closeManual(true, true);
@@ -1865,17 +1906,46 @@ export class RemoteComponent implements OnInit, OnDestroy {
     return names[this.questionType()] ?? '🎮 quizzOne';
   }
 
-  /** Variante di attesa stabile per telefono: due telefoni diversi non coincidono. */
-  waitVariant(): number {
-    const name = this.nickname() ?? '';
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-    return hash % 6;
-  }
+  /**
+   * La riga utile dell'attesa. Il server non annuncia il gioco successivo
+   * prima del round: dire un nome sarebbe inventarlo, quindi la riga dice
+   * quello che succede davvero.
+   */
+  readonly prossimoGiocoTesto = computed(() => {
+    const nomi: Record<string, string> = {
+      QUIZ: 'QUIZ',
+      MUSIC: 'CANZONE',
+      IMAGE_BLUR: 'INDOVINA CHI',
+      WHEEL_OF_FORTUNE: 'RUOTA',
+      TIMELINE: 'TIMELINE',
+      TIME_BUZZER: 'TIME BUZZER',
+      BOMBA: 'BOMBA',
+      SPEED_RUSH: 'SPEED RUSH',
+      TENNIS_BATTLE: 'TENNIS',
+      ARENA: 'ARENA',
+      AZZARDO: 'AZZARDO',
+      BIGLIE: 'BIGLIE',
+      ULTIMA_SPIAGGIA: 'ULTIMA SPIAGGIA',
+      CAVALLO: 'CAVALLO',
+      BONUS_CASINO: 'ROULETTE',
+      BONUS_KARAOKE: 'KARAOKE',
+      SETTE_E_MEZZO: 'SETTE E MEZZO',
+      BONUS_CAVALLO: 'CAVALLO',
+      BONUS_BIGLIE: 'BIGLIE',
+    };
+    const nome = nomi[this.questionType()];
+    // Il nome si può dire solo quando la TV ha annunciato il round e la
+    // schermata di gioco non è ancora arrivata.
+    return this.roundIntro() && nome ? `Prossimo gioco: ${nome}` : 'In attesa della prossima sfida';
+  });
 
-  waitIcon(): string {
-    return ['🎲', '✒️', '🃏', '🪙', '⚽', '🫧'][this.waitVariant()];
-  }
+  /** L'accento del tema scelto dalla squadra: sempre un token, mai un colore nuovo. */
+  readonly tintaSquadra = computed<AttesaTinta>(() => 'acid');
+
+  readonly prenotatoDettaglio = computed(() => {
+    const lettera = this.chosenLetter();
+    return lettera ? `Hai scelto: ${lettera}` : 'Rispondi al presentatore';
+  });
 
   sendVote(index: number) {
     if (!this.inputReady()) return;
@@ -4264,16 +4334,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * intercetta tocchi.
    */
   private vibrate(pattern: number | number[]) {
-    // Dentro un iframe di prova il browser blocca la vibrazione con un errore:
-    // sul telefono vero la pagina è in primo piano e vibra come sempre.
-    if (window.self !== window.top) return;
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try {
-        if (navigator.vibrate(pattern)) return;
-      } catch {
-        // Alcuni browser trattano vibrate come funzione ma la negano.
-      }
-    }
+    // Si prova anche dentro un iframe: se il browser la nega, resta il flash.
+    if (vibraAptica(pattern)) return;
     this.flashHapticFallback();
   }
 

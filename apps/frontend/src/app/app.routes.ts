@@ -31,6 +31,8 @@ const demo = () =>
 const home = () => import('./features/home/home.component').then((module) => module.HomeComponent);
 const joinShort = () =>
   import('./features/remote/join-short.component').then((module) => module.JoinShortComponent);
+const attesaDemo = () =>
+  import('./features/remote/attesa/attesa-demo.component').then((module) => module.AttesaDemoComponent);
 
 export const routes: Routes = [
   {
@@ -114,5 +116,10 @@ export const routes: Routes = [
   {
     path: 'demo/:key',
     loadComponent: demo
+  },
+  {
+    // Banco di prova delle attese: fotografie e demo, fuori dal flusso di gioco.
+    path: 'attesa-demo',
+    loadComponent: attesaDemo
   },
 ];

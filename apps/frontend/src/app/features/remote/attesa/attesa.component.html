@@ -1,0 +1,30 @@
+<div class="attesa" [attr.data-tinta]="tinta()" [class.attesa-grande]="taglioEffettivo() === 'grande'" [class.attesa-compatto]="taglioEffettivo() === 'compatto'">
+  @if (senzaGiocattolo()) {
+  <div class="attesa-prenotato">
+    <span class="attesa-timbro-fermo">{{ testo() }}</span>
+    @if (dettaglio()) { <span class="attesa-dettaglio">{{ dettaglio() }}</span> }
+  </div>
+  } @else {
+  <div class="attesa-palco-wrap" (pointerdown)="tocca($event)">
+    <div class="attesa-palco" #palco aria-hidden="true" role="presentation"></div>
+    @if (apticaIOS() && tocco()) {
+    <!-- iPhone: il tick arriva solo da un vero interruttore toccato dal dito.
+         Lo stop sul pointerdown evita il preventDefault del palco, che
+         annullerebbe l'attivazione nativa dell'interruttore. -->
+    <label class="attesa-aptica" aria-hidden="true" (pointerdown)="$event.stopPropagation()">
+      <input type="checkbox" switch tabindex="-1" aria-hidden="true" (change)="toccoGiocattolo()">
+    </label>
+    }
+  </div>
+  @if (mostraCambio()) { <span class="attesa-cambio" aria-hidden="true">CAMBIO</span> }
+  <div class="attesa-riga">
+    <p class="attesa-testo" role="status">{{ testo() }}</p>
+    @if (dettaglio()) { <p class="attesa-dettaglio">{{ dettaglio() }}</p> }
+    @if (percentuale(); as pct) {
+    <div class="attesa-barra" role="progressbar" [attr.aria-valuenow]="pct" aria-valuemin="0" aria-valuemax="100">
+      <span class="attesa-barra-fill" [style.width.%]="pct"></span>
+    </div>
+    }
+  </div>
+  }
+</div>
