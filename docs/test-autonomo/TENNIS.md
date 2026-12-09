@@ -4,6 +4,7 @@
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
 | Data | 7 dicembre 2026, 22:40–23:35 |
+| Fix | 9 dicembre 2026 — BUG-TENNIS-01 e BUG-TENNIS-02 corretti e verificati a 1280×720 |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (tennis), `dati/serata-actions.jsonl` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
@@ -16,7 +17,7 @@
 
 ## Bug
 
-### BUG-TENNIS-01 — MEDIA — VISIVO
+### BUG-TENNIS-01 — MEDIA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1 (visibile nella schermata di avvio).
 
 **Passi:** avviare TENNIS_BATTLE e guardare il centro della TV durante il conto alla rovescia.
@@ -27,12 +28,16 @@
 
 **Evidenza:** screenshot `img/tennis/fase02-tv-1280x720.png`.
 
-### BUG-TENNIS-02 — MEDIA — VISIVO
+**Causa e correzione (9 dicembre 2026).** La testata e i campi del Tennis occupavano tutta la larghezza mentre il 3-2-1 globale è fissato in alto a destra. Ora, solo durante il conto (`stage-counting`), testata e campi riservano quella colonna: obiettivo, timer e punteggio del campo restano a sinistra del riquadro «SI PARTE» con almeno 20 px di margine a 1280×720. Verificato con quattro telefoni, cioè quattro squadre in due campi: screenshot `img/tennis/countdown-quattro-tv-1280x720.png`.
+
+### BUG-TENNIS-02 — MEDIA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** il badge di connessione «● TV» (168 px, sempre presente) copre il chip «SI PARTE» in alto a destra. Stesso difetto di Timeline e di altri giochi (vedi `STILE.md`).
 
 **Evidenza:** screenshot `img/tennis/fase02-tv-1280x720.png`.
+
+**Correzione (8–9 dicembre 2026).** La badge di connessione è passata nella fascia alta a 16 px, larga 168 px; il countdown parte da 96 px. Non si sovrappongono più: verificato nello screenshot `img/tennis/countdown-quattro-tv-1280x720.png`.
 
 ### BUG-TENNIS-03 — BASSA — VISIVO
 **Dove:** TV · **Riproduzione:** 1/1.

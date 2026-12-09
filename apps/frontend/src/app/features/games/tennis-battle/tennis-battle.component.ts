@@ -135,6 +135,14 @@ import { CommonModule } from '@angular/common';
       color: var(--ink); box-sizing: border-box;
     }
     .tb-head { flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+    /* Solo durante il 3-2-1 la testata e i campi lasciano la colonna in alto a
+       destra: né l'HUD né il punteggio del campo finiscono sotto «SI PARTE»
+       (BUG-TENNIS-01). */
+    :host-context(.stage-counting) .tb-head { padding-right: clamp(148px, 12vw, 172px); }
+    :host-context(.stage-counting) .tb-courts {
+      padding-right: clamp(148px, 12vw, 172px);
+      box-sizing: border-box;
+    }
     .tb-kicker { font-family: var(--font-mono); font-size: clamp(.6rem, .95vw, .85rem); letter-spacing: .3em; color: var(--acid); font-weight: 700; }
     .tb-title {
       margin: 0; color: var(--ink); font-family: var(--font-display); font-weight: 400;

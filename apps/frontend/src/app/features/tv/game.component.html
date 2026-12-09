@@ -2,6 +2,7 @@
   [class.stage-entrance]="stagePhase() === 'entrance'"
   [class.stage-reading-on]="stagePhase() === 'reading'"
   [class.stage-options-on]="stagePhase() === 'options'"
+  [class.stage-counting]="stageCountdown() !== null"
   [class.game-running]="!!currentMode()"
   [class.alive-calm]="isPaused()">
 

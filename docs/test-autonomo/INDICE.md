@@ -71,8 +71,9 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-AZZARDO-02 / BUG-STILE-05 | BASSA | `radial-gradient` non token sulla fiche | Faccia piena in token, bordo `--coal`, cerchio tratteggiato interno | `azzardo.component.spec.ts` 4/4; audit senza gradienti Azzardo |
 | BUG-TRASV-03 | MEDIA | Errore del round vecchio scritto nel nuovo | Join Caccia con retry (8/12); errore Arena cancellato a `ROUND_INTRO`/`ROUND_ENDED` (9/12) | unit Caccia 10/10 e caso dedicato in `remote.component.spec.ts` |
 | BUG-RUOTA-01 | MEDIA | La TV non mostrava il timer della manche | Il cerchio dell'orologio è visibile per tutta la manche e si spegne solo al reveal | `wheel-fortune.component.spec.ts` 4/4 |
+| BUG-TENNIS-01 / BUG-TENNIS-02 | MEDIA | Il 3-2-1 copriva regole, timer e punteggio del campo; la badge copriva «SI PARTE» | Durante il conto testata e campi riservano la colonna a destra; la badge resta nella fascia alta | Screenshot reale con 4 squadre in 2 campi: `img/tennis/countdown-quattro-tv-1280x720.png` |
 
-Restano **44 bug aperti su 70** (26 chiusi: i sedici dell'8/12 elencati sopra e i dieci del 9/12): nessun bloccante, 1 alto, 14 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
+Restano **42 bug aperti su 70** (28 chiusi: i sedici dell'8/12 elencati sopra e i dodici del 9/12): nessun bloccante, 1 alto, 12 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 
