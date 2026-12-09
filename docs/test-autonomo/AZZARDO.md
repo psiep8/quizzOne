@@ -27,7 +27,7 @@
 
 **Evidenza:** `dati/campagna.json` → `azzardo.fasi[0..3]`.
 
-**Chiusura (9 dicembre 2026):** è lo stesso difetto di BUG-TRASV-01. La TV manda `ROUND_INTRO` appena la scaletta avanza, prima di montare la scena; il telefono lascia Speed Rush e mostra AZZARDO senza aspettare il primo stato del gioco. `transizioni.spec.ts` verifica il cambio di `questionType` entro 1,5 s dal round nuovo e l'assenza di «ROUND FINITO» e «IN PAUSA».
+**Chiusura verificata (9 dicembre 2026):** è lo stesso difetto di BUG-TRASV-01. La TV manda `ROUND_INTRO` appena la scaletta avanza, prima di montare la scena; il telefono lascia Speed Rush e mostra AZZARDO senza aspettare il primo stato del gioco. E2E `transizioni.spec.ts`: AZZARDO dopo Speed Rush, `questionType` del telefono aggiornato **9 ms** dopo il round nuovo, nessun testo del gioco vecchio, nessun «ROUND FINITO» o «IN PAUSA».
 
 ### BUG-AZZARDO-02 — BASSA — STILE — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.

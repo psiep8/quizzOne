@@ -36,7 +36,10 @@ test('TRANSIZIONI: i telefoni seguono il round nuovo senza restare sul precedent
     expect(await waitType('QUIZ', 30_000)).toBe(true);
 
     const giri: any[] = [];
-    for (const type of ['MUSIC', 'IMAGE_BLUR', 'ARENA']) {
+    // Speed Rush parte dopo Arena e Azzardo dopo Speed Rush: sono le due
+    // sequenze dei BUG-SPEED-02 e BUG-AZZARDO-01. Il controllo è lo stesso:
+    // il telefono deve lasciare il gioco vecchio senza aspettare la scena.
+    for (const type of ['MUSIC', 'IMAGE_BLUR', 'ARENA', 'SPEED_RUSH', 'AZZARDO']) {
       const roundPrima = await roundNow();
       const inviato = await startTestGame(admin, type);
       expect(inviato).toBe(true);

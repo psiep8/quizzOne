@@ -26,7 +26,7 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 
 ## Bug
 
-### BUG-KARAOKE-01 — ALTA — TESTO — NON RIPRODOTTO CON I MEDIA PRESENTI
+### BUG-KARAOKE-01 — ALTA — TESTO — APERTO (NON RIPRODOTTO CON I MEDIA PRESENTI)
 **Dove:** TV · **Riproduzione:** 1/1 (manche 1 su 5).
 
 **Passi:** avviare KARAOKE e guardare la TV all'inizio della prima manche.

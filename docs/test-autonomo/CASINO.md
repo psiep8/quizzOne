@@ -16,7 +16,7 @@
 
 ## Bug
 
-### BUG-CASINO-01 — MEDIA — FLUSSO
+### BUG-CASINO-01 — MEDIA — FLUSSO — CHIUSO (NON RIPRODOTTO)
 **Dove:** telefono · **Riproduzione:** 1/1.
 
 **Passi:** avviare CASINO, scegliere una casella entro 10 s, guardare il telefono durante le tre girate.
@@ -26,6 +26,8 @@
 **Osservato:** alla girata 2 il telefono scrive «🎰 Esce il 14 / Casella vincente: ROSSO» mentre la TV mostra ancora «GIRATA 2 — GIRATA 3» senza il numero. Se la puntata è già chiusa non c'è vantaggio, ma il reveal è fuori sincrono: il telefono sa prima della TV.
 
 **Evidenza:** `dati/campagna.json` → `casino.fasi[3..4].phone.text` e `tvText`; screenshot `img/casino/fase04-tel-390x844.png`.
+
+**Verifica (9 dicembre 2026):** non riprodotto. Lo screenshot della fase 4 mostra la TV con «ESCE 14 / ROSSO» e il telefono con «Esce il 14 / Casella vincente: ROSSO»: i due schermi sono allineati. Il testo «GIRATA 2 —» e «GIRATA 3 —» è la lista delle girate future, non il reveal corrente. Nuovo E2E `casino-sincronia.spec.ts`: legge `phase`, `manche`, `number` e `winner` dei due componenti a ogni 100 ms, su due reveal. Il telefono non è mai in `REVEAL` con la TV in `SPIN` o `PICK`, e numero e casella coincidono.
 
 ### BUG-CASINO-02 — BASSA — VISIVO
 **Dove:** TV · **Riproduzione:** 1/1.

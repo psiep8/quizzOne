@@ -40,7 +40,7 @@ x=1107..1241, y=110..173; nessuna sovrapposizione.
 
 **Evidenza:** `dati/campagna.json` → `speed-rush.fasi[0..4]`; screenshot `img/speed-rush/fase02-tv-1280x720.png`, `img/speed-rush/fase02-tel-390x844.png`.
 
-**Chiusura (9 dicembre 2026):** è lo stesso difetto di BUG-TRASV-01. `ROUND_INTRO` porta i telefoni al gioco nuovo prima della scena; BUG-ARENA-02 cancella anche la striscia «Risposta Arena non confermata» al cambio round. `transizioni.spec.ts` verifica il passaggio entro 1,5 s e nessun testo del round precedente.
+**Chiusura verificata (9 dicembre 2026):** è lo stesso difetto di BUG-TRASV-01. `ROUND_INTRO` porta i telefoni al gioco nuovo prima della scena; BUG-ARENA-02 cancella anche la striscia «Risposta Arena non confermata» al cambio round. E2E `transizioni.spec.ts`: SPEED_RUSH dopo Arena, `questionType` del telefono aggiornato **13 ms** dopo il round nuovo, nessun testo del gioco vecchio.
 
 ### BUG-SPEED-03 — BASSA — FLUSSO
 **Dove:** server · **Riproduzione:** 3/3 nella serata simulata.
