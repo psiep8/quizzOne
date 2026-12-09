@@ -22,6 +22,102 @@ async function flush(): Promise<void> {
   for (let i = 0; i < 5; i++) await Promise.resolve();
 }
 
+describe('SoundPlayer — loop senza buchi', () => {
+  function loopBuffer(): any {
+    const sampleRate = 1000;
+    const data = new Float32Array(4000);
+    data.fill(0.5, 1000, 3000);
+    return {
+      numberOfChannels: 1,
+      sampleRate,
+      length: data.length,
+      duration: data.length / sampleRate,
+      getChannelData: () => data,
+    };
+  }
+
+  function loopContext() {
+    const sources: any[] = [];
+    const context: any = {
+      currentTime: 10,
+      createBufferSource: () => {
+        const source: any = {
+          buffer: null,
+          loop: false,
+          loopStart: 0,
+          loopEnd: 0,
+          connect: vi.fn((node: any) => node),
+          start: vi.fn(),
+        };
+        sources.push(source);
+        return source;
+      },
+      createGain: () => ({
+        gain: {
+          value: 0,
+          setValueAtTime: vi.fn(),
+          linearRampToValueAtTime: vi.fn(),
+          cancelScheduledValues: vi.fn(),
+        },
+        connect: vi.fn((node: any) => node),
+      }),
+    };
+    return { context, sources };
+  }
+
+  function audioWith(context: any): SoundPlayer {
+    const engine = {
+      context: () => context,
+      room: () => ({}),
+      out: () => ({}),
+    } as unknown as AudioEngine;
+    return new SoundPlayer(engine, () => true);
+  }
+
+  it('il sottofondo parte dopo il silenzio di testa e chiude il giro prima della coda muta', () => {
+    const { context, sources } = loopContext();
+    const audio = audioWith(context);
+    (audio as any).buffers.set('assets/audio/loop/gioco-bomba.m4a', loopBuffer());
+
+    audio.startBed('loop/gioco-bomba.m4a', 1, 0.1);
+
+    const source = sources[0];
+    expect(source.loop).toBe(true);
+    expect(source.loopStart).toBeCloseTo(1, 5);
+    expect(source.loopEnd).toBeCloseTo(3, 5);
+    expect(source.start).toHaveBeenCalledWith(10, 1);
+  });
+
+  it('anche il loop di un evento riparte dalla parte udibile', () => {
+    const { context, sources } = loopContext();
+    const audio = audioWith(context);
+    (audio as any).buffers.set('assets/audio/attesa/clock.m4a', loopBuffer());
+
+    audio.startLoop('clock');
+
+    const source = sources[0];
+    expect(source.loopStart).toBeCloseTo(1, 5);
+    expect(source.loopEnd).toBeCloseTo(3, 5);
+    expect(source.start).toHaveBeenCalledWith(0, 1);
+    expect(audio.loopPosition('clock')).toBeCloseTo(1, 5);
+
+    context.currentTime = 11;
+    expect(audio.loopPosition('clock')).toBeCloseTo(2, 5);
+  });
+
+  it('riparte da un offset dentro la finestra utile', () => {
+    const { context, sources } = loopContext();
+    const audio = audioWith(context);
+    (audio as any).buffers.set('assets/audio/attesa/clock.m4a', loopBuffer());
+
+    audio.startLoop('clock', 1, {}, 2);
+
+    const source = sources[0];
+    expect(source.start).toHaveBeenCalledWith(0, 2);
+    expect(audio.loopPosition('clock')).toBeCloseTo(2, 5);
+  });
+});
+
 describe('SoundPlayer — precaricamento dei sottofondi', () => {
   afterEach(() => {
     vi.unstubAllGlobals();

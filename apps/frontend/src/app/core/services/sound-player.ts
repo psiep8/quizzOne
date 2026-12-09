@@ -1,6 +1,7 @@
 import type { AudioEventId } from './audio-catalog';
 import { AUDIO_FILES } from './audio-files';
 import { AudioEngine } from './audio-engine';
+import { findLoopWindow, type LoopWindow } from './loop-window';
 
 /** Quattro partenze dello stesso applauso: offset in secondi e velocità. */
 const APPLAUSE_VARIATIONS = [
@@ -17,8 +18,10 @@ interface ActiveLoop {
   filter?: BiquadFilterNode;
   /** Istante del contesto in cui il nastro è partito (meno l'offset iniziale). */
   startedAt: number;
-  /** Durata del file: serve a ripartire dal punto dopo una pausa. */
+  /** Durata del giro senza testa e coda mute: serve alla ripresa. */
   duration: number;
+  /** Inizio del giro nel file: `loopPosition` restituisce secondi assoluti. */
+  loopStart: number;
 }
 
 /** Sottofondo in onda: file, sorgente e guadagno su cui si fa la dissolvenza. */
@@ -32,6 +35,15 @@ interface ActiveBed {
 interface LoopStyle {
   rate?: number;
   lowpass?: number;
+}
+
+/** Finestra del buffer senza il silenzio di testa e di coda. */
+function loopWindow(buffer: AudioBuffer): LoopWindow {
+  const channels: Float32Array[] = [];
+  for (let index = 0; index < buffer.numberOfChannels; index += 1) {
+    channels.push(buffer.getChannelData(index));
+  }
+  return findLoopWindow(channels, buffer.sampleRate);
 }
 
 /**
@@ -180,7 +192,7 @@ export class SoundPlayer {
     const ctx = this.engine.context();
     if (!active || !ctx || active.duration <= 0) return 0;
     const elapsed = Math.max(0, ctx.currentTime - active.startedAt);
-    return elapsed % active.duration;
+    return active.loopStart + (elapsed % active.duration);
   }
 
   /**
@@ -365,13 +377,16 @@ export class SoundPlayer {
     const now = ctx.currentTime;
     const seconds = Math.max(0.05, fade);
     const source = ctx.createBufferSource();
+    const window = loopWindow(buffer);
     source.buffer = buffer;
     source.loop = true;
+    source.loopStart = window.start;
+    source.loopEnd = window.end;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(Math.max(0, Math.min(1, level)), now + seconds);
     source.connect(gain).connect(this.engine.room(ctx));
-    source.start();
+    source.start(now, window.start);
     this.bed = { url, source, gain };
   }
 
@@ -384,8 +399,11 @@ export class SoundPlayer {
     offsetSeconds = 0,
   ): void {
     const source = ctx.createBufferSource();
+    const window = loopWindow(buffer);
     source.buffer = buffer;
     source.loop = true;
+    source.loopStart = window.start;
+    source.loopEnd = window.end;
     if (style.rate && Number.isFinite(style.rate)) {
       source.playbackRate.value = Math.max(0.5, Math.min(1.6, style.rate));
     }
@@ -401,14 +419,18 @@ export class SoundPlayer {
       source.connect(gain);
     }
     gain.connect(this.engine.room(ctx));
-    const offset = Math.max(0, Math.min(offsetSeconds, Math.max(0, buffer.duration - 0.05)));
+    // Si riparte dentro la finestra utile, mai nel silenzio di testa o coda.
+    const length = Math.max(0.01, window.duration);
+    const relative = offsetSeconds > window.start ? offsetSeconds - window.start : 0;
+    const offset = window.start + (relative % length);
     source.start(0, offset);
     this.loops.set(event, {
       source,
       gain,
       filter,
-      startedAt: ctx.currentTime - offset,
-      duration: buffer.duration,
+      startedAt: ctx.currentTime - (offset - window.start),
+      duration: length,
+      loopStart: window.start,
     });
   }
 

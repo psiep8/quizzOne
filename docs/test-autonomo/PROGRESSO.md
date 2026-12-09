@@ -1,8 +1,8 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **9 dicembre 2026, 16:23** · build 4.0.0 · commit `2d803d65` + fix Indovina, E2E transizioni e Casino
+Aggiornato: **9 dicembre 2026, 16:46** · build 4.0.0 · commit `2d803d65` + fix Indovina, loop audio, E2E transizioni e Casino
 
-Stato: **32 bug aperti su 71** (39 chiusi): 1 alto, 1 medio, 30 bassi.
+Stato: **31 bug aperti su 71** (40 chiusi): 1 alto, 0 medi, 30 bassi.
 
 ## Fatto
 
@@ -51,6 +51,7 @@ Stato: **32 bug aperti su 71** (39 chiusi): 1 alto, 1 medio, 30 bassi.
 | BUG-AZZARDO-01 / BUG-SPEED-02 | Chiusi dopo verifica: duplicati di BUG-TRASV-01, già coperto da `ROUND_INTRO`; BUG-ARENA-02 toglie anche la striscia Arena. E2E `transizioni.spec.ts` sulla sequenza vera: SPEED_RUSH dopo Arena in **13 ms**, AZZARDO dopo Speed Rush in **9 ms**, nessun testo del round precedente |
 | BUG-KARAOKE-02 | Chiuso: non riprodotto con i media e il flusso attuali; pulsante «PRENOTA IL MICROFONO» visibile e cliccato in 5/5 manche |
 | BUG-CASINO-01 | Chiuso, non riprodotto: lo screenshot fase 4 ha TV e telefono sullo stesso «14 / ROSSO»; «GIRATA 2/3» è la lista delle girate future. Nuovo E2E `casino-sincronia.spec.ts`: due reveal, stesso numero e casella, telefono mai in `REVEAL` con TV in `SPIN`/`PICK` |
+| BUG-AUDIO-01 | Corretto: `findLoopWindow` trova il primo e l’ultimo campione sopra −40 dB; i 20 ms sono una ricerca interna e scelgono la coppia con il salto minore. `SoundPlayer` imposta `loopStart`/`loopEnd`, apre il bed e i loop evento dentro la finestra e riprende da lì. I file non sono ricodificati. Unit `loop-window.spec.ts` 7/7 e `sound-player.spec.ts` 7/7; misura PCM dei sette loop critici; salto massimo 0,0003 su 21 file |
 | Limite | Arena, Tennis e Timeline sono state riaperte in browser a 1280×720 (`img/arena/dopo-fix-tv-1280x720.png`, `img/tennis/countdown-quattro-tv-1280x720.png`, `img/timeline/badge-check-tv-1280x720.png`, `img/timeline/legend-after-tv-1280x720.png`); le altre scene restano verificate con unit test e audit statico |
 
 ## Resta / non fatto

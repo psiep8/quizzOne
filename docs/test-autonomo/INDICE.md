@@ -31,21 +31,21 @@
 | CASINO | 0 | 0 | 0 | 1 | **1** |
 | **Giochi** | **0** | **1** | **0** | **27** | **28** |
 | TRASVERSALI | 0 | 0 | 0 | 1 | **1** |
-| AUDIO | 0 | 0 | 1 | 1 | **2** |
+| AUDIO | 0 | 0 | 0 | 1 | **1** |
 | STILE (solo BUG-STILE-03; gli altri sono duplicati) | 0 | 0 | 0 | 1 | **1** |
-| **Totale unico** | **0** | **1** | **1** | **30** | **32** |
+| **Totale unico** | **0** | **1** | **0** | **30** | **31** |
 
-La tabella conta solo i bug aperti. Il riepilogo completo è qui sotto: in tutto i bug unici sono **71**, con **39 chiusi** e **32 aperti**. Dello STILE conta solo BUG-STILE-03 (soglie tipografiche), perché gli altri quattro sono già nei report di gioco. **Un bug = un blocco**: niente voci generiche.
+La tabella conta solo i bug aperti. Il riepilogo completo è qui sotto: in tutto i bug unici sono **71**, con **40 chiusi** e **31 aperti**. Dello STILE conta solo BUG-STILE-03 (soglie tipografiche), perché gli altri quattro sono già nei report di gioco. **Un bug = un blocco**: niente voci generiche.
 
 | Gravità | Aperti | Chiusi | Totale |
 |---|---|---|---|
 | BLOCCANTE | 0 | 1 | **1** |
 | ALTA | 1 | 10 | **11** |
-| MEDIA | 1 | 22 | **23** |
+| MEDIA | 0 | 23 | **23** |
 | BASSA | 30 | 6 | **36** |
-| **Totale** | **32** | **39** | **71** |
+| **Totale** | **31** | **40** | **71** |
 
-### Fix dell'8 dicembre 2026
+### Fix dell'8–9 dicembre 2026
 
 | ID | Prima | Correzione | Verifica |
 |---|---|---|---|
@@ -89,8 +89,9 @@ La tabella conta solo i bug aperti. Il riepilogo completo è qui sotto: in tutto
 | BUG-AZZARDO-01 / BUG-SPEED-02 | MEDIA | Il telefono restava sul gioco precedente per 6–9 s e mostrava stati vecchi | Duplicati di BUG-TRASV-01: `ROUND_INTRO` porta il tipo nuovo prima della scena; BUG-ARENA-02 toglie la striscia Arena al cambio round | E2E `transizioni.spec.ts`: SPEED_RUSH dopo Arena in **13 ms**, AZZARDO dopo Speed Rush in **9 ms**; niente «ROUND FINITO» o «IN PAUSA» |
 | BUG-KARAOKE-02 | MEDIA | Il pulsante «PRENOTA IL MICROFONO» non era visibile e il telefono non diceva «CHI CANTA?» | Non riprodotto con i media e il flusso attuali: pulsante visibile e cliccato in 5/5 manche | `karaoke.spec.ts`, screenshot `img/karaoke-media/01-steal-tel-390x844.png` |
 | BUG-CASINO-01 | MEDIA | Il telefono sembrava anticipare il numero e la casella vincente | Non riprodotto: TV e telefono mostrano lo stesso reveal. Il testo «GIRATA 2/3» era la lista delle girate future | nuovo E2E `casino-sincronia.spec.ts`: due reveal, stessa manche, stesso numero e stessa casella; telefono mai in `REVEAL` con TV in `SPIN`/`PICK` |
+| BUG-AUDIO-01 | MEDIA | Sette loop riavvolgevano anche la testa o la coda sotto −40 dB | `findLoopWindow` sceglie i punti dentro il segnale (20 ms di ricerca interna) con il salto minimo; `SoundPlayer` usa `loopStart`/`loopEnd` e riparte dentro la finestra. Nessun file ricodificato | `loop-window.spec.ts` 7/7, `sound-player.spec.ts` 7/7; misura PCM: lobby 0,72/0,56 s, bomba 2,85 s, casino 0,69 s, cavallo 1,45 s; salto massimo 0,0003 |
 
-Restano **32 bug aperti su 71** (39 chiusi): nessun bloccante, **1 alto** (BUG-KARAOKE-01, non riprodotto con i media presenti), **1 medio** (BUG-AUDIO-01), **30 bassi**. In tutto i medi sono **23**: 22 chiusi e 1 aperto.
+Restano **31 bug aperti su 71** (40 chiusi): nessun bloccante, **1 alto** (BUG-KARAOKE-01, non riprodotto con i media presenti), **0 medi**, **30 bassi**. In tutto i medi sono **23**: 23 chiusi e 0 aperti.
 
 ### Verifica media dell'8 dicembre 2026
 

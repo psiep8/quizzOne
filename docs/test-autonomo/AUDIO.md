@@ -12,7 +12,7 @@
 
 - **80 file .m4a di loop/effetti misurati**, **80 riferimenti** del catalogo, **0 mancanti**, **0 orfani**.
 - **15 loop** (5 atti + 10 giochi): tutti a **−23,0 LUFS ±0,1**, picchi veri fra −11,1 e −2,8 dBFS, nessun clipping.
-- **Giunzioni loop:** salto campione-a-campione 0–0,016 (nessun click), ma **7 loop hanno testa o coda in silenzio** e girano con `source.loop = true` senza crossfade: a ogni giro si sente un buco. Dettaglio sotto.
+- **Giunzioni loop:** ai bordi originali il salto campione-a-campione è 0–0,016. **7 loop avevano testa o coda sotto −40 dB**: il player ora sceglie i punti di loop dentro il segnale, con salto massimo **0,0003**. Dettaglio sotto.
 - **20 effetti** (slot, scoppio Bomba, ruota, vinile, conferme): durata < 400 ms, tutti con contenuto (LUFS −70 è il limite dello strumento, i picchi sono −1,3…−4,7 dBFS: non sono file muti).
 - **Musica e Karaoke: 386/386 e 64/64 clip presenti.** 14+11 file reali e 372+53 sintetiche da 30 s (AAC mono 32 kbps, fade). `musica-audio.mjs --require` e `karaoke.mjs --require` passano; gli E2E caricano e avviano 5/5 clip per gioco, con `206`, `duration 30`, `error null` e nessun 404. Resta fuori la qualità musicale delle clip sintetiche.
 
@@ -31,7 +31,7 @@ Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. S
 
 ## Livelli e durate dei loop
 
-| Loop | Durata | LUFS | Picco vero | Testa | Coda | Salto al seam |
+| Loop | Durata | LUFS | Picco vero | Testa | Coda | Salto al seam (bordo file) |
 |---|---|---|---|---|---|---|
 | lobby | 107,2 s | −23,0 | −11,1 | **silenzio** | −57,9 dB | 0 |
 | gioco-bomba | 102,9 s | −22,9 | −6,8 | −27,7 dB | **−58,0 dB** | 0,001 |
@@ -49,18 +49,20 @@ Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. S
 | gioco-caccia | 60,5 s | −23,1 | −4,5 | −20,6 dB | **−74,1 dB** | 0 |
 | gioco-casino-finale | 60,0 s | −23,0 | −4,7 | −11,9 dB | −21,5 dB | 0 |
 
-**Lettura:** un loop è "liscio" se testa e coda hanno livello simile. Lobby (testa muta), casino (testa −97 dB contro coda −23,6), cavallo, caccia, bomba, tennis e speed-rush hanno una coda o una testa molto più bassa dell'altra: `HTMLAudioElement.loop = true` riavvolge il file senza dissolvenza, quindi il buco è udibile a ogni giro. Il seam non fa click (salto < 0,02) ma il **silenzio** crea una pausa ritmica innaturale.
+**Lettura:** un loop è "liscio" se testa e coda hanno livello simile. Lobby (testa quasi muta), casino (testa −97 dB contro coda −23,6), cavallo, caccia, bomba, tennis e speed-rush hanno una coda o una testa molto più bassa dell'altra. Ai bordi del file il salto non fa click (0–0,016), ma il **silenzio** creava una pausa ritmica innaturale. Dal 9 dicembre il player usa la finestra utile del buffer, sceglie la coppia di campioni con il salto minore e non riavvolge quella parte.
 
 ## Bug
 
-### BUG-AUDIO-01 — MEDIA — AUDIO
+### BUG-AUDIO-01 — MEDIA — AUDIO — CORRETTO
 **Dove:** TV (tutti i giochi con loop di sottofondo) · **Riproduzione:** misura statica su 15/15 loop.
 
 **Atteso:** il loop di sottofondo non deve avere buchi udibili al riavvolgimento (o va in crossfade).
 
-**Osservato:** `sound-player.ts` imposta `source.loop = true` senza crossfade. Sei loop hanno testa o coda in silenzio: `lobby` (testa muta, coda −57,9 dB), `gioco-casino` (testa −97,1 dB, coda −23,6 dB), `gioco-cavallo` (coda −85,4 dB), `gioco-caccia` (coda −74,1 dB), `gioco-bomba` (coda −58,0 dB), `gioco-tennis` (coda −52,0 dB), `gioco-speed-rush` (coda −43,1 dB). Ogni 60–117 s il bed sparisce per la durata del silenzio di testa/coda.
+**Osservato:** `sound-player.ts` impostava `source.loop = true` senza una finestra utile. Sette loop hanno testa o coda sotto −40 dB: `lobby` (testa 0,72 s, coda 0,56 s), `gioco-bomba` (coda 2,85 s), `gioco-casino` (testa 0,69 s), `gioco-cavallo` (coda 1,45 s), `gioco-caccia` (testa/coda 0,06 s), `gioco-tennis` (coda 0,16 s), `gioco-speed-rush` (testa/coda 0,02 s). Ogni giro riavvolgeva anche quella parte.
 
-**Evidenza:** `dati/audio.json` → `loop[].misura.pcm.headRmsDb/tailRmsDb`, `loopSeam.sospetto=false` (nessun click), misure ffmpeg nel log. `sound-player.ts` (`source.loop = true`).
+**Evidenza:** `dati/audio.json` → `loop[].misura.pcm.headRmsDb/tailRmsDb`, `loopSeam.sospetto=false` (nessun click), misure ffmpeg nel log.
+
+**Correzione (9 dicembre 2026):** `findLoopWindow` misura il primo e l’ultimo campione sopra −40 dB. I 20 ms sono una finestra di ricerca **dentro** il segnale, non un margine esterno: il codice sceglie la coppia di campioni con il salto minore, quindi non riaggiunge silenzio a testa e coda. `SoundPlayer` imposta `loopStart`/`loopEnd`, apre il bed e i loop evento dentro la finestra e riprende da lì dopo una pausa. I file non sono stati ricodificati. **Verifica:** `loop-window.spec.ts` 7/7, `sound-player.spec.ts` 7/7; misura PCM dei file sopra; salto massimo al nuovo punto di giunzione **0,0003** su 21 file e tutti i canali.
 
 ### BUG-AUDIO-02 — BASSA — AUDIO
 **Dove:** effetti · **Riproduzione:** 20/20.
@@ -84,7 +86,7 @@ Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. S
 | Nessun file orfano | OK (0) |
 | 15 loop a loudness uniforme −23 LUFS ±0,1 | OK |
 | Nessun clipping nei loop (picco max −2,8 dBFS) | OK |
-| Nessun click al punto di giunzione (salto ≤ 0,016) | OK |
+| Nessun click al punto di giunzione (salto ≤ 0,0003 dopo il taglio; bordo file ≤ 0,016) | OK |
 | Effetti tutti < 400 ms e non muti | OK |
 | Slug dei loop mappati per atto e per gioco | OK |
 | Pubblicità con `campaign` e Colonne sonore con `work` (dati) | OK |
