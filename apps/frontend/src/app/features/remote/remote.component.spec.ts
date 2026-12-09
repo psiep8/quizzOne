@@ -70,6 +70,26 @@ describe('RemoteComponent', () => {
     expect(component.hasAnswered()).toBe(false);
   });
 
+  it('BUG-INDOVINA-02: la manche nuova toglie il cartellino HAI SBAGLIATO', () => {
+    component.nickname.set('Anna');
+    ws.status$.next({
+      action: 'SHOW_QUESTION', type: 'IMAGE_BLUR', round: 7, manche: 1,
+      payload: JSON.stringify({ manche: 1, mancheTotal: 4 }),
+    });
+    ws.status$.next({ action: 'BLOCKED_ERROR', blockedPlayer: 'Anna' });
+    expect(component.gameState()).toBe(PlayerStatus.BLOCKED_ERROR);
+
+    ws.status$.next({
+      action: 'SHOW_QUESTION', type: 'IMAGE_BLUR', round: 7, manche: 2,
+      payload: JSON.stringify({ manche: 2, mancheTotal: 4 }),
+    });
+
+    // Il lockout vale per la manche sbagliata, non per tutto il round.
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+    expect(component.isBlocked()).toBe(false);
+    expect(component.hasAnswered()).toBe(false);
+  });
+
   it('BIGLIE: il primo stato della gara toglie il timbro ROUND FINITO', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

@@ -970,6 +970,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
               this.imageManche.set(manche);
               this.hasAnswered.set(false);
               this.isBlocked.set(false);
+              // BUG-INDOVINA-02: il cartellino «HAI SBAGLIATO» appartiene alla
+              // manche chiusa. Una manche nuova deve riaprire PRENOTATI, non
+              // lasciare il telefono fuori per il resto del round.
+              if (this.gameState() === PlayerStatus.BLOCKED_ERROR) {
+                this.gameState.set(PlayerStatus.VOTING);
+              }
             }
           }
           this.isBlocked.set(false);
