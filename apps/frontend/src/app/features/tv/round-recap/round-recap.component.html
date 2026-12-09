@@ -2,7 +2,7 @@
   <div class="recap-sheet">
     <header class="recap-head">
       <div class="recap-titles">
-        <div class="recap-kicker">RIEPILOGO DEL ROUND</div>
+        <div class="recap-kicker">RISULTATI ROUND</div>
         <h1 class="recap-title">{{ label }}</h1>
       </div>
       <div class="recap-flags">
@@ -19,15 +19,15 @@
       @if (index === pageIndex()) {
         <div
           class="recap-rows"
-          [class.is-podium]="index === lastPage()"
+          [class.is-podium]="index === 0"
           [class.is-few]="page.length <= 5"
         >
           @for (row of page; track row.playerName) {
             <div
               class="recap-row"
-              [class.gold]="index === lastPage() && row.position === 1"
-              [class.silver]="index === lastPage() && row.position === 2"
-              [class.bronze]="index === lastPage() && row.position === 3"
+              [class.gold]="index === 0 && row.position === 1"
+              [class.silver]="index === 0 && row.position === 2"
+              [class.bronze]="index === 0 && row.position === 3"
             >
               <span class="recap-pos">{{ row.position }}</span>
               <span class="recap-name">{{ row.playerName }}</span>
@@ -37,7 +37,6 @@
                 [class.down]="row.delta < 0"
                 [class.flat]="row.delta === 0"
               >{{ signedDelta(row.delta) }}</span>
-              <span class="recap-total">{{ row.total }}<small>PT</small></span>
             </div>
           }
         </div>
@@ -45,7 +44,7 @@
     }
 
     <footer class="recap-foot">
-      <span class="recap-note">{{ isPodium() ? 'PODIO DEL ROUND' : 'DAL PEGGIORE AL MIGLIORE' }}</span>
+      <span class="recap-note">POSIZIONI E PUNTI DEL ROUND</span>
     </footer>
   </div>
 </section>

@@ -2462,8 +2462,8 @@ describe('GameComponent', () => {
     expect(component.roundRecapOpen()).toBe(true);
     expect(component.roundRecapLabel()).toContain('QUIZ');
     expect(component.roundRecapRows().map((row) => [row.playerName, row.delta])).toEqual([
-      ['Bea', -10],
       ['Anna', 30],
+      ['Bea', -10],
     ]);
     // Sotto il riepilogo l'attesa non parte: i trenta secondi arrivano dopo.
     expect(component.autoAdvanceSeconds()).toBe(0);
@@ -2587,8 +2587,8 @@ describe('GameComponent', () => {
     expect(component.roundRecapOpen()).toBe(true);
     expect(component.roundRecapLabel()).toContain(label);
     expect(component.roundRecapRows()).toHaveLength(20);
-    expect(component.roundRecapRows()[0]).toMatchObject({ playerName: 'Squadra 1', delta: -90 });
-    expect(component.roundRecapRows().at(-1)).toMatchObject({ playerName: 'Squadra 20', delta: 100 });
+    expect(component.roundRecapRows()[0]).toMatchObject({ playerName: 'Squadra 20', delta: 100 });
+    expect(component.roundRecapRows().at(-1)).toMatchObject({ playerName: 'Squadra 1', delta: -90 });
   });
 
   it('closes the round count when a recovered round is closed after a refresh', () => {

@@ -23,6 +23,8 @@
 - **Telefono.** Rimossi il riquadro di aiuto durante le risposte e la
   fotocamera in basso a destra.
 - **3-2-1 con audio.** La TV suona un tick su 3, 2 e 1 e il bong del via.
+- **Risultati round.** Ogni fine round mostra posizioni e punti del round,
+  senza il totale di serata. Tolto il pannello RISPOSTE ESATTE dalla TV.
 
 ## 7 dicembre 2026 — quizzone.party online
 

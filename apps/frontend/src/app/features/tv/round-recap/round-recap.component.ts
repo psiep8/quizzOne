@@ -17,8 +17,8 @@ import { RECAP_PAGE_MS, recapDurationMs, recapPages, type RecapRow } from './rou
 /**
  * Riepilogo di fine round, condiviso da tutti i giochi (N-11).
  *
- * <p>Mostra i punti fatti nel round dal peggiore al migliore, a pagine ferme
- * tre secondi; l'ultima pagina è il podio. Non decide nulla: quando ha finito
+ * <p>Mostra i punti fatti nel round dal primo all'ultimo posto, a pagine ferme
+ * tre secondi; la prima pagina è il podio. Non decide nulla: quando ha finito
  * emette `onComplete`, e la regia riparte da lì (bonus, classifica o attesa).</p>
  *
  * <p>La pausa della sala (ESC in regia) ferma anche il riepilogo: il tempo che
@@ -43,7 +43,6 @@ export class RoundRecap implements OnInit, OnDestroy {
   readonly pages = signal<RecapRow[][]>([]);
   readonly pageIndex = signal(0);
   readonly lastPage = computed(() => Math.max(0, this.pages().length - 1));
-  readonly isPodium = computed(() => this.pages().length > 0 && this.pageIndex() === this.lastPage());
 
   /** Pausa della sala: il riepilogo si ferma e riprende da dove era. */
   @Input()

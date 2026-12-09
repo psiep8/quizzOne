@@ -469,23 +469,6 @@
 }
 
 
-@if (getRecentResponsesWithScores().length && !quizSummaryVisible()) {
-<div class="recent-responses">
-  <div class="recent-header">RISPOSTE ESATTE</div>
-  <div class="recent-list">
-    @for (r of getRecentResponsesWithScores(); track r.playerName) {
-    <div class="recent-item" alive="drift" [aliveSeed]="7">
-      <div class="r-player">{{ r.playerName }}</div>
-      <div class="r-time">{{ (r.responseTimeMs / 1000).toFixed(2) }}s</div>
-      <div class="r-points" [class.positive]="r.lastPoints > 0" [class.negative]="r.lastPoints < 0">
-        {{ r.lastPoints > 0 ? '+' : '' }}{{ r.lastPoints }}
-        <span class="total-points">({{ r.totalPoints }})</span>
-      </div>
-    </div>
-    }
-  </div>
-</div>
-}
 
 
 @if (bonusActive()) {

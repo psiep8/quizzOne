@@ -118,7 +118,7 @@
 
 .recap-row {
   display: grid;
-  grid-template-columns: clamp(30px, 4.2vh, 48px) minmax(0, 1fr) auto auto;
+  grid-template-columns: clamp(30px, 4.2vh, 48px) minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(8px, 1.4vw, 22px);
   flex: 1 1 auto;
@@ -181,22 +181,7 @@
   color: color-mix(in srgb, var(--coal) 55%, transparent);
 }
 
-.recap-total {
-  color: var(--coal);
-  font-family: var(--font-mono);
-  font-size: clamp(0.8rem, 2.2vh, 1.25rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  text-align: right;
-}
-.recap-total small {
-  margin-left: 3px;
-  color: color-mix(in srgb, var(--coal) 55%, transparent);
-  font-size: 0.58em;
-  letter-spacing: 0.08em;
-}
-
-/* Ultima pagina: il podio prende gli accenti del tabellone. */
+/* Prima pagina: il podio prende gli accenti del tabellone. */
 .recap-rows.is-podium .recap-row.gold {
   background: var(--acid);
   color: var(--on-acid);
@@ -214,17 +199,9 @@
   color: var(--on-tomato);
 }
 .recap-rows.is-podium .recap-row.gold .recap-name,
-.recap-rows.is-podium .recap-row.gold .recap-total,
 .recap-rows.is-podium .recap-row.gold .recap-delta { color: var(--on-acid); }
-.recap-rows.is-podium .recap-row.gold .recap-total small {
-  color: color-mix(in srgb, var(--on-acid) 55%, transparent);
-}
 .recap-rows.is-podium .recap-row.bronze .recap-name,
-.recap-rows.is-podium .recap-row.bronze .recap-total,
 .recap-rows.is-podium .recap-row.bronze .recap-delta { color: var(--on-mustard); }
-.recap-rows.is-podium .recap-row.bronze .recap-total small {
-  color: color-mix(in srgb, var(--on-mustard) 55%, transparent);
-}
 
 /* Poche righe (fino a cinque): il foglio non resta mezzo vuoto. Le righe
    prendono lo spazio disponibile e il testo sale di un gradino, come su un
@@ -233,7 +210,7 @@
   /* Tetto alla misura di quattro righe piene: con due o tre squadre le righe
      arriverebbero a 250/164 px e sembrerebbero lenzuola. */
   max-height: 17vh;
-  grid-template-columns: clamp(38px, 5.4vh, 54px) minmax(0, 1fr) auto auto;
+  grid-template-columns: clamp(38px, 5.4vh, 54px) minmax(0, 1fr) auto;
 }
 .recap-rows.is-few .recap-pos {
   width: clamp(34px, 5.4vh, 54px);
@@ -246,10 +223,6 @@
 .recap-rows.is-few .recap-delta {
   font-size: clamp(1.1rem, 4.2vh, 2.2rem);
 }
-.recap-rows.is-few .recap-total {
-  font-size: clamp(0.95rem, 3.2vh, 1.5rem);
-}
-
 .recap-foot {
   display: flex;
   justify-content: flex-end;
@@ -289,7 +262,6 @@
   .recap-pos { width: 28px; height: 28px; font-size: 0.85rem; }
   .recap-name { font-size: clamp(0.88rem, 3.2vh, 1.5rem); }
   .recap-delta { font-size: clamp(0.9rem, 3.2vh, 1.5rem); }
-  .recap-total { font-size: clamp(0.78rem, 2.4vh, 1.1rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {

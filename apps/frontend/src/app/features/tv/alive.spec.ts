@@ -110,7 +110,6 @@ describe('alive — ogni schermata TV ha un elemento vivo', () => {
       'timer-bar',
       'category-slot',
       'auto-advance',
-      'recent-item',
       'bonus-card',
       'pause-card',
     ];

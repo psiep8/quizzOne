@@ -19,7 +19,7 @@ function row(playerName: string, delta: number, total: number, position: number)
 }
 
 describe('round recap model (N-11)', () => {
-  it('ordina dal peggiore al migliore e conta i punti fatti nel round', () => {
+  it('ordina dal primo all’ultimo posto del round e conta i punti fatti', () => {
     const start = new Map([
       ['Anna', 100],
       ['Bea', 50],
@@ -29,13 +29,13 @@ describe('round recap model (N-11)', () => {
     const rows = recapRows([entry('Anna', 130), entry('Bea', 40), entry('Carla', 160)], start);
 
     expect(rows.map((r) => [r.playerName, r.delta, r.total, r.position])).toEqual([
-      ['Bea', -10, 40, 3],
-      ['Anna', 30, 130, 2],
       ['Carla', 90, 160, 1],
+      ['Anna', 30, 130, 2],
+      ['Bea', -10, 40, 3],
     ]);
   });
 
-  it('a pari punti del round chi ha il totale più alto sta più avanti', () => {
+  it('a pari punti del round la posizione è la stessa', () => {
     const rows = recapRows(
       [entry('Anna', 130), entry('Bea', 80)],
       new Map([
@@ -44,13 +44,13 @@ describe('round recap model (N-11)', () => {
       ]),
     );
 
-    expect(rows.map((r) => [r.playerName, r.delta, r.total])).toEqual([
-      ['Bea', 30, 80],
-      ['Anna', 30, 130],
+    expect(rows.map((r) => [r.playerName, r.delta, r.total, r.position])).toEqual([
+      ['Anna', 30, 130, 1],
+      ['Bea', 30, 80, 1],
     ]);
   });
 
-  it('dà la stessa posizione alle squadre con lo stesso totale', () => {
+  it('dà la stessa posizione alle squadre con lo stesso delta', () => {
     const rows = recapRows(
       [entry('Anna', 200), entry('Bea', 200), entry('Carla', 50)],
       new Map([
@@ -61,9 +61,9 @@ describe('round recap model (N-11)', () => {
     );
 
     expect(rows.map((r) => [r.playerName, r.position])).toEqual([
-      ['Carla', 3],
       ['Anna', 1],
       ['Bea', 1],
+      ['Carla', 3],
     ]);
   });
 
@@ -105,13 +105,14 @@ describe('round recap model (N-11)', () => {
     expect(recapDurationMs(twenty)).toBe(9000);
   });
 
-  it('nessun riepilogo senza punti mossi, con una squadra sola o fuori scaletta', () => {
+  it('apre il riepilogo a ogni fine round della scaletta, anche senza punti mossi', () => {
     const moved = [row('Anna', 10, 10, 1), row('Bea', -5, 5, 2)];
     const still = [row('Anna', 0, 10, 1), row('Bea', 0, 5, 2)];
 
     expect(shouldRecap('QUIZ', moved)).toBe(true);
-    expect(shouldRecap('QUIZ', still)).toBe(false);
-    expect(shouldRecap('QUIZ', [row('Anna', 10, 10, 1)])).toBe(false);
+    expect(shouldRecap('QUIZ', still)).toBe(true);
+    expect(shouldRecap('QUIZ', [row('Anna', 0, 10, 1)])).toBe(true);
+    expect(shouldRecap('QUIZ', [])).toBe(false);
     expect(shouldRecap('BONUS', moved)).toBe(false);
   });
 });

@@ -3,8 +3,8 @@
  *
  * <p>Il round si racconta con i punti <em>fatti dentro il round</em>, non con il
  * totale in classifica: chi entra a metà o incassa un bonus fra due round non
- * deve falsare la pagina. L'ordine è dal peggiore al migliore, così l'ultima
- * pagina è il podio e la sala aspetta il nome che sale.</p>
+ * deve falsare la pagina. L'ordine è per posizione del round, dal primo
+ * all'ultimo posto.</p>
  *
  * <p>Tabella dei giochi (N-11 punto 1). Il riepilogo non dipende dal tipo di
  * gioco ma da cosa è successo: serve quando almeno due squadre hanno mosso
@@ -63,9 +63,9 @@ export interface RecapRow {
   playerName: string;
   /** Punti guadagnati (o persi) nel round appena chiuso. */
   delta: number;
-  /** Totale in classifica dopo il round. */
+  /** Totale di serata: serve solo a calcolare il delta, non va in scena. */
   total: number;
-  /** Posizione in classifica (1 = prima), pari merito sulla stessa posizione. */
+  /** Posizione nel round (1 = prima), pari merito sullo stesso delta. */
   position: number;
 }
 
@@ -75,7 +75,7 @@ export interface RecapEntry {
 }
 
 /**
- * Righe del riepilogo dal peggiore al migliore.
+ * Righe del riepilogo, dal primo all'ultimo posto del round.
  *
  * <p>`startTotals` è la fotografia dei totali all'apertura del round: il delta
  * è la differenza con i totali di adesso. Chi non era in tabella parte da zero.</p>
@@ -94,20 +94,20 @@ export function recapRows(
     rows.push({ playerName, total, delta: total - start, position: 0 });
   }
 
-  // Posizione: pari merito sullo stesso totale, il posto dopo salta.
-  const ranked = [...rows].sort((a, b) => b.total - a.total || a.playerName.localeCompare(b.playerName));
+  // Posizione del round: pari merito sullo stesso delta, il posto dopo salta.
+  const ranked = [...rows].sort((a, b) => b.delta - a.delta || a.playerName.localeCompare(b.playerName));
   let position = 0;
-  let previousTotal: number | null = null;
+  let previousDelta: number | null = null;
   ranked.forEach((row, index) => {
-    if (previousTotal === null || row.total !== previousTotal) {
+    if (previousDelta === null || row.delta !== previousDelta) {
       position = index + 1;
-      previousTotal = row.total;
+      previousDelta = row.delta;
     }
     row.position = position;
   });
 
   return rows.sort(
-    (a, b) => a.delta - b.delta || a.total - b.total || a.playerName.localeCompare(b.playerName),
+    (a, b) => a.position - b.position || a.playerName.localeCompare(b.playerName),
   );
 }
 
@@ -135,11 +135,10 @@ export function recapDurationMs(rows: ReadonlyArray<RecapRow>): number {
 }
 
 /**
- * Il riepilogo serve solo se c'è qualcosa da raccontare: un gioco della
- * scaletta, almeno due squadre e almeno una variazione di punti.
+ * Il riepilogo c'è a ogni fine round della scaletta: anche un round fermo
+ * mostra le posizioni. Fuori scaletta o senza squadre non c'è nulla da dire.
  */
 export function shouldRecap(type: string, rows: ReadonlyArray<RecapRow>): boolean {
   if (!(RECAP_GAMES as readonly string[]).includes(type)) return false;
-  if ((rows?.length ?? 0) < 2) return false;
-  return rows.some((row) => Number(row.delta) !== 0);
+  return (rows?.length ?? 0) > 0;
 }

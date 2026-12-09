@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RoundRecap } from './round-recap.component';
 import type { RecapRow } from './round-recap-model';
 
-/** Righe già ordinate dal modello: peggiore per primo, podio in fondo. */
+/** Righe già ordinate dal modello: prima in classifica per prima, podio in cima. */
 function rows(count: number): RecapRow[] {
   return Array.from({ length: count }, (_, index) => ({
     playerName: `Squadra ${index + 1}`,
-    delta: index + 1,
-    total: 100 - index,
-    position: count - index,
+    delta: count - index,
+    total: 100 + index,
+    position: index + 1,
   }));
 }
 
@@ -69,20 +69,20 @@ describe('RoundRecap (N-11)', () => {
     twelve.fixture.destroy();
   });
 
-  it('oltre dieci squadre pagina a sette righe e il podio arriva in fondo', () => {
+  it('oltre dieci squadre pagina a sette righe e il podio sta nella prima pagina', () => {
     const { fixture, done } = create(rows(12));
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.querySelectorAll('.recap-row')).toHaveLength(7);
-    expect(element.querySelectorAll('.recap-row.gold')).toHaveLength(0);
+    expect(element.querySelectorAll('.recap-row.gold')).toHaveLength(1);
+    expect(element.querySelectorAll('.recap-row.silver')).toHaveLength(1);
+    expect(element.querySelectorAll('.recap-row.bronze')).toHaveLength(1);
 
     vi.advanceTimersByTime(3_000);
     fixture.detectChanges();
 
     expect(element.querySelectorAll('.recap-row')).toHaveLength(5);
-    expect(element.querySelectorAll('.recap-row.gold')).toHaveLength(1);
-    expect(element.querySelectorAll('.recap-row.silver')).toHaveLength(1);
-    expect(element.querySelectorAll('.recap-row.bronze')).toHaveLength(1);
+    expect(element.querySelectorAll('.recap-row.gold')).toHaveLength(0);
     expect(done).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(5_000);
