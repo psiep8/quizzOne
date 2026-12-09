@@ -7,35 +7,43 @@
 | Report | 18 giochi/bonus + AUDIO + MAPPA-CACCIA + TRASVERSALI + STILE + PROGRESSO |
 | Dati | `docs/test-autonomo/dati/` · immagini `docs/test-autonomo/img/` |
 
-## Bug per gioco e gravità
+## Bug aperti per gioco e gravità
 
-| Gioco / area | BLOCCANTE | ALTA | MEDIA | BASSA | Totale |
+| Gioco / area | BLOCCANTE | ALTA | MEDIA | BASSA | Totale aperti |
 |---|---|---|---|---|---|
-| CACCIA | 1 | 2 | 1 | 1 | **5** |
-| QUIZ | 0 | 1 | 1 | 3 | **5** |
-| MUSICA | 0 | 1 | 1 | 2 | **4** |
-| INDOVINA CHI | 0 | 1 | 1 | 2 | **4** |
-| RUOTA | 0 | 0 | 1 | 2 | **3** |
-| TIMELINE | 0 | 1 | 2 | 2 | **5** |
-| TIME BUZZER | 0 | 0 | 1 | 3 | **4** |
-| TENNIS BATTLE | 0 | 0 | 2 | 2 | **4** |
-| ULTIMA SPIAGGIA | 0 | 1 | 0 | 1 | **2** |
-| ARENA | 0 | 0 | 2 | 1 | **3** |
-| SPEED RUSH | 0 | 0 | 2 | 2 | **4** |
-| AZZARDO | 0 | 0 | 1 | 2 | **3** |
-| BOMBA | 0 | 0 | 1 | 1 | **2** |
-| BIGLIE | 0 | 1 | 1 | 2 | **4** |
-| KARAOKE | 0 | 1 | 1 | 1 | **3** |
-| SETTE E MEZZO | 0 | 0 | 1 | 3 | **4** |
+| CACCIA | 0 | 0 | 0 | 1 | **1** |
+| QUIZ | 0 | 0 | 0 | 2 | **2** |
+| MUSICA | 0 | 0 | 0 | 2 | **2** |
+| INDOVINA CHI | 0 | 0 | 0 | 2 | **2** |
+| RUOTA | 0 | 0 | 0 | 2 | **2** |
+| TIMELINE | 0 | 0 | 0 | 2 | **2** |
+| TIME BUZZER | 0 | 0 | 0 | 1 | **1** |
+| TENNIS BATTLE | 0 | 0 | 0 | 2 | **2** |
+| ULTIMA SPIAGGIA | 0 | 0 | 0 | 1 | **1** |
+| ARENA | 0 | 0 | 0 | 1 | **1** |
+| SPEED RUSH | 0 | 0 | 0 | 2 | **2** |
+| AZZARDO | 0 | 0 | 0 | 1 | **1** |
+| BOMBA | 0 | 0 | 0 | 1 | **1** |
+| BIGLIE | 0 | 0 | 0 | 2 | **2** |
+| KARAOKE | 0 | 1 | 0 | 0 | **1** |
+| SETTE E MEZZO | 0 | 0 | 0 | 2 | **2** |
 | CAVALLO | 0 | 0 | 0 | 2 | **2** |
-| CASINO | 0 | 0 | 1 | 1 | **2** |
-| **Giochi** | **1** | **9** | **21** | **32** | **63** |
-| TRASVERSALI | 0 | 1 | 2 | 1 | **4** |
+| CASINO | 0 | 0 | 0 | 1 | **1** |
+| **Giochi** | **0** | **1** | **0** | **27** | **28** |
+| TRASVERSALI | 0 | 0 | 0 | 1 | **1** |
 | AUDIO | 0 | 0 | 1 | 1 | **2** |
-| STILE (duplicati: 01=Arena, 02=Trasv.02, 04=Tennis, 05=Azzardo) | 0 | 0 | 2 | 3 | 5 (1 nuovo) |
-| **Totale unico** | **1** | **10** | **24** | **35** | **70** (+1 nuovo = **71**) |
+| STILE (solo BUG-STILE-03; gli altri sono duplicati) | 0 | 0 | 0 | 1 | **1** |
+| **Totale unico** | **0** | **1** | **1** | **30** | **32** |
 
-Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello STILE conta solo BUG-STILE-03 (soglie tipografiche), perché gli altri quattro sono già nei report di gioco. **Un bug = un blocco**: niente voci generiche.
+La tabella conta solo i bug aperti. Il riepilogo completo è qui sotto: in tutto i bug unici sono **71**, con **39 chiusi** e **32 aperti**. Dello STILE conta solo BUG-STILE-03 (soglie tipografiche), perché gli altri quattro sono già nei report di gioco. **Un bug = un blocco**: niente voci generiche.
+
+| Gravità | Aperti | Chiusi | Totale |
+|---|---|---|---|
+| BLOCCANTE | 0 | 1 | **1** |
+| ALTA | 1 | 10 | **11** |
+| MEDIA | 1 | 22 | **23** |
+| BASSA | 30 | 6 | **36** |
+| **Totale** | **32** | **39** | **71** |
 
 ### Fix dell'8 dicembre 2026
 
@@ -82,7 +90,7 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-KARAOKE-02 | MEDIA | Il pulsante «PRENOTA IL MICROFONO» non era visibile e il telefono non diceva «CHI CANTA?» | Non riprodotto con i media e il flusso attuali: pulsante visibile e cliccato in 5/5 manche | `karaoke.spec.ts`, screenshot `img/karaoke-media/01-steal-tel-390x844.png` |
 | BUG-CASINO-01 | MEDIA | Il telefono sembrava anticipare il numero e la casella vincente | Non riprodotto: TV e telefono mostrano lo stesso reveal. Il testo «GIRATA 2/3» era la lista delle girate future | nuovo E2E `casino-sincronia.spec.ts`: due reveal, stessa manche, stesso numero e stessa casella; telefono mai in `REVEAL` con TV in `SPIN`/`PICK` |
 
-Restano **32 bug aperti su 71** (39 chiusi): nessun bloccante, **1 alto** (BUG-KARAOKE-01, non riprodotto con i media presenti), **1 medio** (BUG-AUDIO-01), **30 bassi**. I conteggi della tabella restano quelli del collaudo originale. I medi chiusi sono 22; resta aperto solo BUG-AUDIO-01.
+Restano **32 bug aperti su 71** (39 chiusi): nessun bloccante, **1 alto** (BUG-KARAOKE-01, non riprodotto con i media presenti), **1 medio** (BUG-AUDIO-01), **30 bassi**. In tutto i medi sono **23**: 22 chiusi e 1 aperto.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -113,7 +121,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 | 4 | BUG-QUIZ-01 | ALTA → **CORRETTO** | QUIZ | Tocco nella finestra di lettura → 409 `manche-stale`, risposta persa senza avviso (3/3 manche). Ora i tasti sono spenti e l'avviso è scritto. |
 | 5 | BUG-TRASV-01 | ALTA → **CORRETTO** | Tutti | 5–9 s di ritardo del telefono a ogni cambio gioco, con «IN PAUSA»/«ROUND FINITO» falsi e input rifiutati. Ora il telefono cambia in 3–5 ms dal round nuovo. |
 | 6 | BUG-BIGLIE-01 | ALTA → **CORRETTO** | BIGLIE | 27/27 frame oltre 50 ms, peggiore 184 ms, 26 long task a CPU 4×. Ora la pista ferma è un livello precomposto e le sfere sono sprite: 0 frame oltre 50 ms in 4 s. |
-| 7 | BUG-KARAOKE-01 | ALTA → **NON RIPRODOTTO CON I MEDIA** | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. Con `lyrics-bonus-it.json` presente, 5/5 manche hanno testo. |
+| 7 | BUG-KARAOKE-01 | ALTA → **APERTO (NON RIPRODOTTO CON I MEDIA)** | KARAOKE | Prima manche con «TESTO NON DISPONIBILE»: il karaoke parte senza liriche. Con `lyrics-bonus-it.json` presente, 5/5 manche hanno testo. |
 | 8 | BUG-INDOVINA-01 | ALTA → **CORRETTO** | INDOVINA CHI | La TV mostra «IMMAGINE NON DISPONIBILE» in 4/4 manche: il gioco perde la sua immagine. Ora i 210 volti mancanti sono in banca (249) e la selezione esclude chi non ha foto. |
 | 9 | BUG-MUSICA-01 | ALTA → **CORRETTO** | MUSICA | Il telefono dice «IN PAUSA» per tutta l'estrazione categoria, mentre la TV gioca. Ora non mostra la pausa tecnica dell'intro: aspetta il round, e la pausa vera arriva con `GAME_PAUSED`. |
 | 10 | BUG-ULTIMA-01 | ALTA → **CORRETTO** | ULTIMA SPIAGGIA | Avviata mentre Tennis è in corso: i telefoni restano indietro e tutte le squadre pagano −100 senza giocare. Ora il telefono passa a ULTIMA con `ROUND_INTRO` e riceve i livelli; regressione E2E. |
