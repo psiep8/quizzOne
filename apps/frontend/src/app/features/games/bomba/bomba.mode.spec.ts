@@ -139,7 +139,7 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
     vi.useRealTimers();
   });
 
-  it('spegne il round preparato se l’apertura si annulla', async () => {
+  it('non lancia un reset asincrono se l’apertura si annulla dopo il preload', async () => {
     vi.useFakeTimers();
     const api = fakeApi(() => board());
     const mode = new BombaMode();
@@ -151,7 +151,8 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
     await mode.preload();
     mode.stop();
 
-    expect(api.reset).toHaveBeenCalledTimes(1);
+    // Il reset potrebbe arrivare dopo il round successivo: non parte da qui.
+    expect(api.reset).not.toHaveBeenCalled();
     mode.cleanup();
     vi.useRealTimers();
   });
@@ -173,6 +174,60 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
 
     expect(api.reset).toHaveBeenCalledTimes(1);
     mode.cleanup();
+  });
+
+  it('riprova il resume al via se la rete cade una volta', async () => {
+    vi.useFakeTimers();
+    const api = fakeApi(() => board());
+    let attempts = 0;
+    api.resume = vi.fn(async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error('rete giù');
+    });
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    const running = mode.start();
+    await vi.advanceTimersByTimeAsync(300);
+    await running;
+
+    expect(api.resume).toHaveBeenCalledTimes(2);
+    // Il tabellone preparato resta: non si ricrea un secondo round.
+    expect(api.start).toHaveBeenCalledTimes(1);
+    expect(mode.getDisplayData().cells).toHaveLength(1);
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('riparte da un tabellone nuovo se il resume fallisce tre volte', async () => {
+    vi.useFakeTimers();
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const api = fakeApi(() => board());
+    api.resume = vi.fn(async () => { throw new Error('rete giù'); });
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    const running = mode.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    await running;
+
+    expect(api.resume).toHaveBeenCalledTimes(3);
+    // Il round preparato non resta in pausa: start lo sostituisce.
+    expect(api.start).toHaveBeenCalledTimes(2);
+    expect(mode.getDisplayData().cells).toHaveLength(1);
+
+    errorLog.mockRestore();
+    mode.cleanup();
+    vi.useRealTimers();
   });
 
   it('salva subito un checkpoint quando il round parte da zero', async () => {

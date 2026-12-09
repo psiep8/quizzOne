@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { GameModeBase } from '../../../shared/models/game-mode-base.class';
-import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
+import { BombaApi, GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
 
 const TURN_SECONDS = 20;
 /** Ogni squadra gioca un turno: il round dura quanto le squadre in tavola. */
@@ -105,7 +105,7 @@ export class BombaMode extends GameModeBase {
     }
   }
 
-  private async resetPreloaded(api: { reset?: () => unknown }): Promise<void> {
+  private async resetPreloaded(api: BombaApi): Promise<void> {
     this.startedOnce = false;
     this.preloaded = false;
     try {
@@ -148,20 +148,31 @@ export class BombaMode extends GameModeBase {
       await this.preloadPromise;
       if (this.preloaded) {
         this.preloaded = false;
-        this.startedOnce = true;
         if (!this.isPaused()) {
-          try {
-            await api.resume();
-          } catch (error) {
-            console.warn('Bomba: il via non ha ripreso il round', error);
+          const resumed = await this.resumeWithRetry(api);
+          if (!resumed) {
+            // Rete ancora giù: non lasciare il round in pausa. Un nuovo start
+            // sostituisce il tabellone preparato e riparte dalla lettura.
+            console.warn('Bomba: il via riparte da un tabellone nuovo');
+            await this.startFreshRound(api);
+            this.startPolling();
+            return;
           }
         }
+        this.startedOnce = true;
         this.startPolling();
         return;
       }
     }
 
+    await this.startFreshRound(api);
+    this.startPolling();
+  }
+
+  /** Un solo start del round, con lo stesso messaggio d'errore in ogni percorso. */
+  private async startFreshRound(api: BombaApi): Promise<void> {
     this.timer.set(TURN_SECONDS);
+    this.startedOnce = false;
     try {
       const initial = await api.start(this.players, this.act);
       this.startedOnce = true;
@@ -175,7 +186,24 @@ export class BombaMode extends GameModeBase {
         error: 'Impossibile avviare Bomba: servono almeno 2 squadre collegate.',
       });
     }
-    this.startPolling();
+  }
+
+  /** Un errore di rete al via non deve lasciare il server in pausa. */
+  private async resumeWithRetry(api: BombaApi): Promise<boolean> {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (attempt > 0) {
+        await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
+      }
+      try {
+        await api.resume();
+        return true;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    console.error('Bomba: il via non ha ripreso il round', lastError);
+    return false;
   }
 
   /**
@@ -245,12 +273,11 @@ export class BombaMode extends GameModeBase {
     this.stopPolling();
     this.clearBoom();
     this.preloadCancelled = true;
-    // Apertura annullata prima del via: il round preparato non resta appeso.
-    if (this.preloaded) {
-      this.preloaded = false;
-      const reset = this.config.bomba?.reset();
-      void Promise.resolve(reset).catch(() => undefined);
-    }
+    this.preloaded = false;
+    // Niente reset da qui: una chiamata asincrona potrebbe arrivare dopo lo
+    // start del round successivo e cancellarlo. Se il preload è ancora in
+    // volo, lo spegne runPreload appena la risposta arriva; altrimenti il
+    // prossimo start sostituisce il tabellone preparato.
   }
 
   protected onCleanup(): void {
