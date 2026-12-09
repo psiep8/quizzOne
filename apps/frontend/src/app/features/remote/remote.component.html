@@ -307,21 +307,25 @@
       }
     </div>
     } @else {
-    <div class="status-msg">
-      <div class="wait-orb" [class]="'wait-orb wait-v' + waitVariant()">
-        <div class="wait-ring"></div>
-        <div class="wait-core">{{ waitIcon() }}</div>
-      </div>
-      <p>In attesa della prossima sfida...</p>
-      <span class="sub-text">Guarda la TV e tieni il telefono pronto</span>
-    </div>
+    <app-attesa
+      taglio="grande"
+      [testo]="prossimoGiocoTesto()"
+      dettaglio="Guarda la TV: il presentatore sta scegliendo il gioco"
+      contesto="gioco"
+      [tinta]="tintaSquadra()"
+      [tocco]="!roundActive()" />
     }
     }
     @case ('VOTING') {
     @switch (questionType()) {
     @case ('QUIZ') {
     @if (hasAnswered()) {
-    <app-sent-state icon="✅" title="RISPOSTA INVIATA" hint="Attendi gli altri tavoli" />
+    <app-attesa
+      contesto="risposte"
+      taglio="compatto"
+      testo="Hai risposto"
+      dettaglio="La TV mostra gli altri tavoli"
+      [tocco]="false" />
     } @else {
     <div class="game-head"><span class="game-tag quiz">QUIZ</span><span class="game-tip">{{ quizReading() ? 'Leggi la TV' : 'Scegli la risposta' }}</span></div>
     @if (quizReading()) {
@@ -471,15 +475,22 @@
         }
       </div>
       } @else if (ultimaSpiaggiaState()?.phase === 'REVEAL') {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🎲</div></div>
-        <p>Manche chiusa</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        testo="Manche chiusa"
+        dettaglio="Guarda la TV per i punti"
+        [tocco]="false" />
       @if (ultimaSpiaggiaRow(); as row) {
       <p class="buzz-hint">{{ signedPoints(row.points) }} · totale {{ row.total }}</p>
       }
       } @else {
-      <div class="status-msg"><p>Classifica in TV.</p></div>
+      <app-attesa
+        contesto="classifica"
+        taglio="compatto"
+        testo="Classifica in TV"
+        dettaglio="La tua posizione arriva a schermo"
+        [tocco]="false" />
       }
     </div>
     }
@@ -552,10 +563,12 @@
         {{ azzardoState()?.category }} · si punta fra pochi secondi
       </p>
       } @else if (azzardoState()?.phase === 'REVEAL') {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">📊</div></div>
-        <p>{{ azzardoState()?.value }} {{ azzardoState()?.unit }}</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="(azzardoState()?.value ?? '') + ' ' + (azzardoState()?.unit ?? '')"
+        dettaglio="Fiches e punti in TV"
+        [tocco]="false" />
       @if (azzardoRow(); as row) {
       <p class="azzardo-convert">Manche <b>{{ signedPoints(row.points) }}</b> · totale {{ row.total }}</p>
       @if (row.win || row.loss) {
@@ -565,7 +578,12 @@
       }
       }
       } @else {
-      <div class="status-msg"><p>Classifica in TV.</p></div>
+      <app-attesa
+        contesto="classifica"
+        taglio="compatto"
+        testo="Classifica in TV"
+        dettaglio="La tua posizione arriva a schermo"
+        [tocco]="false" />
       }
     </div>
     }
@@ -592,21 +610,26 @@
         }
       </div>
       } @else if (casinoState()?.phase === 'SPIN') {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🎰</div></div>
-        <p>La pallina gira...</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        testo="La pallina gira..."
+        dettaglio="Guarda la TV: esce un numero"
+        [tocco]="false" />
       } @else if (casinoState()?.phase === 'REVEAL') {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🎰</div></div>
-        <p>Esce il {{ casinoState()?.number }}</p>
-        <p class="sub-text">Casella vincente: {{ casinoState()?.winner }}</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="'Esce il ' + (casinoState()?.number ?? '')"
+        [dettaglio]="'Casella vincente: ' + (casinoState()?.winner ?? '—')"
+        [tocco]="false" />
       } @else {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🎰</div></div>
-        <p>{{ casinoState()?.reveal?.heading || 'Manche in corso...' }}</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="casinoState()?.reveal?.heading || 'Manche in corso...'"
+        dettaglio="Guarda la TV"
+        [tocco]="false" />
       }
     </div>
     }
@@ -635,10 +658,12 @@
       <p class="buzz-hint">Scelta inviata. Attendi gli altri tavoli.</p>
       }
       } @else {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🎱</div></div>
-        <p>Sceglie {{ biglieState()?.currentPlayer }}</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="'Sceglie ' + (biglieState()?.currentPlayer ?? 'un tavolo')"
+        dettaglio="Attendi il tuo turno"
+        [tocco]="false" />
       }
       } @else if (biglieState()?.phase === 'RACE') {
       @if (biglieLive().lane; as lane) {
@@ -681,17 +706,20 @@
         <p class="buzz-hint">Guarda la TV: qui vedi la tua biglia e chi ti sta davanti.</p>
       </div>
       } @else {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🎱</div></div>
-        <p>Gara in corso in TV</p>
-        <span class="sub-text">Guarda i percorsi: la tua biglia corre per te.</span>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        testo="Gara in corso in TV"
+        dettaglio="Guarda i percorsi: la tua biglia corre per te"
+        [tocco]="false" />
       }
       } @else {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🎱</div></div>
-        <p>{{ biglieState()?.phase === 'FINALE' ? 'Classifica finale in TV' : 'Prossima gara in arrivo' }}</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="biglieState()?.phase === 'FINALE' ? 'Classifica finale in TV' : 'Prossima gara in arrivo'"
+        dettaglio="Guarda la TV"
+        [tocco]="false" />
       }
 
       @if (biglieState()?.phase === 'RACE_END' || biglieState()?.phase === 'FINALE') {
@@ -720,23 +748,24 @@
         }
       </div>
       } @else {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🐎</div></div>
-        <p>{{ cavalloMyReveal()?.heading || 'Preparazione...' }}</p>
-        @if (cavalloMyRow(); as row) {
-        <p class="sub-text">La tua risposta: {{ row.label }} · {{ row.points > 0 ? 'GIUSTA' : 'SBAGLIATA' }}</p>
-        }
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="cavalloMyReveal()?.heading || 'Preparazione...'"
+        [dettaglio]="cavalloMyRow() ? 'La tua risposta: ' + cavalloMyRow()?.label + ' · ' + (cavalloMyRow()!.points > 0 ? 'GIUSTA' : 'SBAGLIATA') : 'Guarda la TV'"
+        [tocco]="false" />
       }
     </div>
     }
     @case ('SETTE_E_MEZZO') {
     <div class="bonus-remote bj-remote">
       @if (setteMezzoState()?.phase === 'FINALE') {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🃏</div></div>
-        <p>Banco chiuso: classifica in TV.</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        testo="Banco chiuso: classifica in TV"
+        dettaglio="Guarda la TV"
+        [tocco]="false" />
       } @else if (setteMezzoState()?.phase === 'REVEAL') {
       @if (setteMezzoState()?.currentTable === nickname()) {
       <div class="casino-hand">
@@ -752,9 +781,12 @@
       </div>
       <p class="buzz-hint">{{ setteOutcomeLabel(setteMezzoState()) }}</p>
       } @else {
-      <div class="status-msg">
-        <p>Mano di {{ setteMezzoState()?.currentTable }}: guarda la TV.</p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="'Mano di ' + (setteMezzoState()?.currentTable ?? 'un tavolo')"
+        dettaglio="Guarda la TV"
+        [tocco]="false" />
       }
       } @else if (setteMezzoState()?.currentTable === nickname()) {
       <div class="casino-hand">
@@ -774,10 +806,12 @@
         <button class="casino-stand" [disabled]="setteMezzoStand() || !inputReady()" (click)="setteMezzoAct('STAND')">STAI</button>
       </div>
       } @else {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🃏</div></div>
-        <p>Al banco: <b>{{ setteMezzoState()?.currentTable }}</b></p>
-      </div>
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="'Al banco: ' + (setteMezzoState()?.currentTable ?? '—')"
+        dettaglio="Guarda la TV"
+        [tocco]="false" />
       }
     </div>
     }
@@ -922,10 +956,12 @@
       </div>
       }
       } @else {
-      <div class="status-msg">
-        <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">⚡</div></div>
-        <p>Preparazione prova...</p>
-      </div>
+      <app-attesa
+        contesto="gioco"
+        taglio="compatto"
+        testo="Preparazione prova..."
+        dettaglio="Guarda la TV"
+        [tocco]="false" />
       }
     </div>
     }
@@ -1042,10 +1078,12 @@
       </div>
       }
       } @else {
-      <div class="status-msg">
-        <div class="loader"></div>
-        <p>Preparazione battaglia...</p>
-      </div>
+      <app-attesa
+        contesto="gioco"
+        taglio="compatto"
+        testo="Preparazione battaglia..."
+        dettaglio="Guarda la TV"
+        [tocco]="false" />
       }
     </div>
     }
@@ -1054,39 +1092,38 @@
     }
     @case ('LOCKED') {
     @if (questionType() === 'QUIZ') {
-    <app-sent-state icon="✅" title="RISPOSTA INVIATA" hint="Attendi gli altri tavoli" />
+    <app-attesa
+      contesto="risposte"
+      taglio="compatto"
+      testo="Hai risposto"
+      dettaglio="La TV mostra gli altri tavoli"
+      [tocco]="false" />
     } @else {
-    <div class="status-msg locked">
-      <div class="locked-icon">🎤</div>
-      <p>Sei PRENOTATO!</p>
-      <p class="sub-text">Rispondi al presentatore</p>
-      @if (chosenLetter()) {
-      <p class="sub-text">Hai scelto: {{ chosenLetter() }}</p>
-      }
-    </div>
+    <app-attesa
+      contesto="prenotato"
+      testo="HAI PRENOTATO"
+      [dettaglio]="prenotatoDettaglio()" />
     }
     }
     @case ('WAITING_FOR_OTHER') {
-    <div class="status-msg others">
-      <div class="blocked-icon">⏸️</div>
-      <p>Qualcuno si è prenotato!</p>
-      <p class="sub-text">Attendi...</p>
-    </div>
+    <app-attesa
+      contesto="classifica"
+      taglio="compatto"
+      testo="Qualcuno si è prenotato"
+      dettaglio="Attendi: risponde un'altra squadra"
+      [tocco]="false" />
     }
     @case ('BLOCKED_ERROR') {
-    <div class="status-msg error">
-      <div class="error-icon">❌</div>
-      <p>HAI SBAGLIATO!</p>
-      <p class="sub-text">Sei fuori da questo round</p>
-      <p class="wait-text">Attendi la fine del round...</p>
-    </div>
+    <app-attesa
+      contesto="errore"
+      testo="HAI SBAGLIATO"
+      dettaglio="Sei fuori da questo round: attendi la fine" />
     }
     @case ('BUZZ_OUT') {
-    <div class="status-msg">
-      <div class="blocked-icon">🚫</div>
-      <p>SEI FUORI</p>
-      <p class="sub-text">Il tuo tempo era troppo lontano. Guarda la TV.</p>
-    </div>
+    <app-attesa
+      contesto="errore"
+      testo="SEI FUORI"
+      dettaglio="Il tuo tempo era troppo lontano. Guarda la TV." />
     }
     @case ('ELIMINATED') {
     <div class="eliminated-card arena-eliminated-final">

@@ -45,7 +45,8 @@ import {
   coverageMultiplierFor,
 } from '../games/azzardo/azzardo-rules';
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
-import { SentStateComponent } from '../../shared/components/sent-state/sent-state.component';
+import { AttesaComponent } from './attesa/attesa.component';
+import type { AttesaTinta } from './attesa/attesa-catalogo';
 import { ButtonTestComponent } from './button-test/button-test.component';
 import { ButtonTestService } from '../../core/services/button-test.service';
 import { firstTimeHint, manualKeyFor } from './first-time-hint';
@@ -70,7 +71,7 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
 @Component({
   selector: 'app-remote-component',
   standalone: true,
-  imports: [CommonModule, FormsModule, ConnectionBadge, SentStateComponent, ButtonTestComponent, KaraokeRemote],
+  imports: [CommonModule, FormsModule, ConnectionBadge, ButtonTestComponent, KaraokeRemote, AttesaComponent],
   templateUrl: './remote.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./remote.component.css', './restyle.css', './manual.css'],
@@ -1859,17 +1860,20 @@ export class RemoteComponent implements OnInit, OnDestroy {
     return names[this.questionType()] ?? '🎮 quizzOne';
   }
 
-  /** Variante di attesa stabile per telefono: due telefoni diversi non coincidono. */
-  waitVariant(): number {
-    const name = this.nickname() ?? '';
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-    return hash % 6;
-  }
+  /**
+   * La riga utile dell'attesa. Il server non annuncia il gioco successivo
+   * prima del round: dire un nome sarebbe inventarlo, quindi la riga dice
+   * quello che succede davvero.
+   */
+  readonly prossimoGiocoTesto = computed(() => 'In attesa della prossima sfida');
 
-  waitIcon(): string {
-    return ['🎲', '✒️', '🃏', '🪙', '⚽', '🫧'][this.waitVariant()];
-  }
+  /** L'accento del tema scelto dalla squadra: sempre un token, mai un colore nuovo. */
+  readonly tintaSquadra = computed<AttesaTinta>(() => 'acid');
+
+  readonly prenotatoDettaglio = computed(() => {
+    const lettera = this.chosenLetter();
+    return lettera ? `Hai scelto: ${lettera}` : 'Rispondi al presentatore';
+  });
 
   sendVote(index: number) {
     if (!this.inputReady()) return;
