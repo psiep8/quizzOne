@@ -80,6 +80,29 @@ describe('GameComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('Q-TRASV-07: il 3-2-1 suona tre tick e il bong del via', () => {
+    const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
+    audio.played.length = 0;
+    vi.useFakeTimers();
+    try {
+      const stage = component as unknown as {
+        stagePhase: { set(phase: string): void };
+        onStagePhase(phase: string): void;
+      };
+      stage.stagePhase.set('breath');
+      stage.onStagePhase('countdown');
+      expect(audio.played.filter((evento) => evento === 'countdown-tick')).toHaveLength(1);
+      vi.advanceTimersByTime(1000);
+      expect(audio.played.filter((evento) => evento === 'countdown-tick')).toHaveLength(2);
+      vi.advanceTimersByTime(1000);
+      expect(audio.played.filter((evento) => evento === 'countdown-tick')).toHaveLength(3);
+      stage.onStagePhase('live');
+      expect(audio.played).toContain('countdown-bong');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('non accende il battito prima che la partita cominci', async () => {
     const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
     expect(audio.played).not.toContain('heartbeat');

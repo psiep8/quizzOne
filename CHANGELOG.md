@@ -22,6 +22,7 @@
   sessione da solo; un link `?pair=` non cancella più un token valido.
 - **Telefono.** Rimossi il riquadro di aiuto durante le risposte e la
   fotocamera in basso a destra.
+- **3-2-1 con audio.** La TV suona un tick su 3, 2 e 1 e il bong del via.
 
 ## 7 dicembre 2026 — quizzone.party online
 

@@ -4079,20 +4079,34 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   private onStagePhase(phase: StagePhase): void {
+    const previous = this.stagePhase();
     this.stagePhase.set(phase);
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer);
       this.countdownTimer = undefined;
     }
     this.stageCountdown.set(null);
+    // Il via è l'ultimo gradino del 3-2-1: il bong arriva qui, non
+    // dall'intervallo, così non dipende dall'ordine fra i due timer.
+    if (phase === 'live' && previous === 'countdown') {
+      this.audioService.playCountdownBong();
+    }
     if (phase !== 'countdown') return;
 
     const numbers = countdownNumbers();
     this.stageCountdown.set(numbers[0]);
+    this.audioService.playCountdownTick();
     let index = 0;
     this.countdownTimer = setInterval(() => {
       index += 1;
-      if (index < numbers.length) this.stageCountdown.set(numbers[index]);
+      if (index < numbers.length) {
+        this.stageCountdown.set(numbers[index]);
+        this.audioService.playCountdownTick();
+        return;
+      }
+      // Ultimo secondo: il via lo suona il passaggio a `live`.
+      if (this.countdownTimer) clearInterval(this.countdownTimer);
+      this.countdownTimer = undefined;
     }, TV_TIMING.countdownStepMs);
   }
 
