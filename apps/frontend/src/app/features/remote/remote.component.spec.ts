@@ -2493,6 +2493,14 @@ describe('RemoteComponent', () => {
     expect(component.questionType()).toBe('QUIZ');
   });
 
+  it('mostra il nome del prossimo gioco quando la TV lo annuncia', () => {
+    component.questionType.set('ARENA');
+    component.roundIntro.set(true);
+    expect(component.prossimoGiocoTesto()).toBe('Prossimo gioco: ARENA');
+    component.roundIntro.set(false);
+    expect(component.prossimoGiocoTesto()).toBe('In attesa della prossima sfida');
+  });
+
   it('un round aperto ma non annunciato lascia il telefono in attesa neutra', async () => {
     // Sintomo della serata di prova: header con il round nuovo e telefono
     // ancora sul gioco precedente (Musica) mentre la TV mostrava il Quiz.

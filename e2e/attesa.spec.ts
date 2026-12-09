@@ -116,6 +116,21 @@ test('framesOver50 a CPU 4x e memoria dopo 100 cambi', async ({ page, browserNam
   }
 });
 
+test('i coriandoli del premio sono quadrati e finiscono', async ({ page }) => {
+  await page.goto('/attesa-demo?attesa=timbro');
+  await page.locator('app-attesa').first().waitFor();
+  const prima = await page.locator('canvas').count();
+  await page.click('#premia');
+  await page.waitForTimeout(500);
+  expect(await page.locator('canvas').count()).toBeGreaterThan(prima);
+  // Circa un secondo: il canvas dei coriandoli non resta appeso.
+  await page.waitForTimeout(1600);
+  const fissi = await page.evaluate(
+    () => Array.from(document.querySelectorAll('canvas')).filter((c) => c.style.position === 'fixed').length,
+  );
+  expect(fissi).toBe(0);
+});
+
 test('tocco ripetuto 50 volte senza calo di frame', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'La misura del frame usa il protocollo CDP');
   const cdp = await page.context().newCDPSession(page);

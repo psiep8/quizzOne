@@ -717,7 +717,7 @@
       <app-attesa
         contesto="bonus"
         taglio="compatto"
-        [testo]="biglieState()?.phase === 'FINALE' ? 'Classifica finale in TV' : 'Prossima gara in arrivo'"
+        [testo]="biglieState()?.phase === 'FINALE' ? 'Classifica finale in TV' : biglieState()?.phase === 'INTRO' ? 'In attesa della scelta della biglia' : 'Prossima gara in arrivo'"
         dettaglio="Guarda la TV"
         [tocco]="false" />
       }

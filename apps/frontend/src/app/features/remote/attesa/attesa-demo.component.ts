@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AttesaComponent } from './attesa.component';
 import { CATALOGO, type AttesaTinta, type GiocattoloId } from './attesa-catalogo';
+import { festeggia } from './attesa-festeggia';
 
 /**
  * Banco di prova delle attese: `?attesa=<id>` fissa il giocattolo, `?tinta=`
@@ -21,9 +22,14 @@ import { CATALOGO, type AttesaTinta, type GiocattoloId } from './attesa-catalogo
           Tocco facoltativo: non conta punti. Con <code>?attesa=&lt;id&gt;</code> il
           giocattolo resta fermo per le fotografie.
         </p>
-        <button type="button" id="cambia-giocattolo" class="lab-cambia" (click)="grande.cambia()">
-          Cambia giocattolo
-        </button>
+        <div class="lab-azioni">
+          <button type="button" id="cambia-giocattolo" class="lab-cambia" (click)="grande.cambia()">
+            Cambia giocattolo
+          </button>
+          <button type="button" id="premia" class="lab-cambia" (click)="premia()">
+            Coriandoli premio
+          </button>
+        </div>
       </header>
 
       <section class="lab-blocco">
@@ -130,6 +136,11 @@ import { CATALOGO, type AttesaTinta, type GiocattoloId } from './attesa-catalogo
         text-decoration: none;
       }
       .lab-lista a.on { background: var(--acid); }
+      .lab-azioni {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
       .lab-cambia {
         align-self: flex-start;
         min-height: 44px;
@@ -154,6 +165,10 @@ export class AttesaDemoComponent {
   readonly tinta: AttesaTinta;
   readonly seme: string | null;
   readonly testoGrande: string;
+
+  premia(): void {
+    festeggia();
+  }
 
   constructor() {
     const q = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);

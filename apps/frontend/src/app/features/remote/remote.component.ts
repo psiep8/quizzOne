@@ -47,6 +47,7 @@ import {
 import { ConnectionBadge } from '../../shared/components/connection-badge/connection-badge.component';
 import { AttesaComponent } from './attesa/attesa.component';
 import type { AttesaTinta } from './attesa/attesa-catalogo';
+import { festeggia } from './attesa/attesa-festeggia';
 import { ButtonTestComponent } from './button-test/button-test.component';
 import { ButtonTestService } from '../../core/services/button-test.service';
 import { firstTimeHint, manualKeyFor } from './first-time-hint';
@@ -426,6 +427,17 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (this.roundActive() && this.showReady()) this.showReady.set(false);
   });
 
+  /** Momento premio 2: punti guadagnati dopo il reveal. Una volta per esito. */
+  private ultimoPremioPunti = '';
+  private readonly premioPunti = effect(() => {
+    const esito = this.quizResult();
+    if (!esito || esito.points <= 0) return;
+    const chiave = `${this.quizManche()}:${esito.points}:${esito.correctAnswer}`;
+    if (chiave === this.ultimoPremioPunti) return;
+    this.ultimoPremioPunti = chiave;
+    festeggia();
+  });
+
   /** Un riaggancio dopo un momento offline non deve passare in silenzio. */
   private readonly connectionWatch = effect(() => {
     const connected = this.ws.connected();
@@ -730,7 +742,24 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // sala: il riepilogo serve solo a chi ha appena finito i controlli.
     this.showReady.set(!event?.resumed);
     this.setupTiming.mark('pronto');
+    // Momento premio 1: prova del telefono superata (passo PRONTO).
+    if (!event?.resumed) festeggia();
     this.cdr.detectChanges();
+  }
+
+  /** Primo posto in classifica: la riga in testa è la nostra squadra. */
+  private async premiaPrimoPosto(): Promise<void> {
+    const nome = this.nickname();
+    if (!nome) return;
+    try {
+      const classifica = await firstValueFrom(this.gameService.getLeaderboard(this.gameId()));
+      const righe = Array.isArray(classifica?.entries) ? classifica.entries : [];
+      const prima = righe[0];
+      const testa = String(prima?.['playerName'] ?? prima?.['player'] ?? '').trim().toLowerCase();
+      if (testa && testa === nome.trim().toLowerCase()) festeggia();
+    } catch {
+      // La classifica resta in TV: un errore di rete non deve fermare il gioco.
+    }
   }
 
   /** AIUTO apre il manuale sulla scheda del gioco in corso. */
@@ -864,6 +893,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
           }
           break;
         }
+        case 'ADMIN_SHOW_LEADERBOARD':
+          // Momento premio 3: la classifica va in onda. Il telefono legge chi
+          // è primo e festeggia solo se la prima riga è la sua squadra.
+          void this.premiaPrimoPosto();
+          break;
+
         case 'ROUND_INTRO':
           // La TV ha scelto il gioco del round nuovo e sta montando la scena:
           // il telefono lascia subito il gioco precedente, senza restare sulla
@@ -908,6 +943,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.isBlocked.set(false);
           this.gameState.set(PlayerStatus.WAITING);
           this.questionType.set(status.type);
+          // Momento premio 4: ingresso di un bonus.
+          if (['SETTE_E_MEZZO', 'BONUS_CASINO', 'BONUS_KARAOKE', 'BONUS_CAVALLO', 'BONUS_BIGLIE'].includes(status.type)) {
+            festeggia();
+          }
           if (status.round) this.roundNumber.set(Number(status.round));
           if (status.roundTotal) this.roundTotal.set(Number(status.roundTotal));
           this.closeManual(true, true);
@@ -1865,7 +1904,33 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * prima del round: dire un nome sarebbe inventarlo, quindi la riga dice
    * quello che succede davvero.
    */
-  readonly prossimoGiocoTesto = computed(() => 'In attesa della prossima sfida');
+  readonly prossimoGiocoTesto = computed(() => {
+    const nomi: Record<string, string> = {
+      QUIZ: 'QUIZ',
+      MUSIC: 'CANZONE',
+      IMAGE_BLUR: 'INDOVINA CHI',
+      WHEEL_OF_FORTUNE: 'RUOTA',
+      TIMELINE: 'TIMELINE',
+      TIME_BUZZER: 'TIME BUZZER',
+      BOMBA: 'BOMBA',
+      SPEED_RUSH: 'SPEED RUSH',
+      TENNIS_BATTLE: 'TENNIS',
+      ARENA: 'ARENA',
+      AZZARDO: 'AZZARDO',
+      BIGLIE: 'BIGLIE',
+      ULTIMA_SPIAGGIA: 'ULTIMA SPIAGGIA',
+      CAVALLO: 'CAVALLO',
+      BONUS_CASINO: 'ROULETTE',
+      BONUS_KARAOKE: 'KARAOKE',
+      SETTE_E_MEZZO: 'SETTE E MEZZO',
+      BONUS_CAVALLO: 'CAVALLO',
+      BONUS_BIGLIE: 'BIGLIE',
+    };
+    const nome = nomi[this.questionType()];
+    // Il nome si può dire solo quando la TV ha annunciato il round e la
+    // schermata di gioco non è ancora arrivata.
+    return this.roundIntro() && nome ? `Prossimo gioco: ${nome}` : 'In attesa della prossima sfida';
+  });
 
   /** L'accento del tema scelto dalla squadra: sempre un token, mai un colore nuovo. */
   readonly tintaSquadra = computed<AttesaTinta>(() => 'acid');

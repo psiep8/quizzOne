@@ -101,6 +101,11 @@ export class GameService {
     return this.http.put<any>(`${this.baseUrl}/games/${gameId}/leaderboard`, { entries });
   }
 
+  /** Classifica salvata: il telefono la legge per sapere chi è primo. */
+  getLeaderboard(gameId: number): Observable<{ entries: Array<Record<string, unknown>> }> {
+    return this.http.get<{ entries: Array<Record<string, unknown>> }>(`${this.baseUrl}/games/${gameId}/leaderboard`);
+  }
+
   /** Storico server dei punti round per round: una riga per squadra. */
   saveRoundScores(
     gameId: number,
