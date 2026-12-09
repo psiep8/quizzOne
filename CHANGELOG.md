@@ -27,10 +27,25 @@
   senza il totale di serata. Tolto il pannello RISPOSTE ESATTE dalla TV.
 - **Classifica.** Flash e dettagliata si chiudono da sole a fine film; chiusa
   prima, il film si ferma. Pulsante CHIUDI CLASSIFICA anche in CONTROLLO FLUSSO.
-- **Intro giochi.** La TV mostra lo stesso titolo per tutti i giochi, 4 secondi;
+- **Intro giochi.** La TV mostra lo stesso titolo per tutti i giochi, 6 secondi;
   la demo resta solo su richiesta della regia.
 - **Ritmo dei risultati.** Respiro di 3 secondi, risultati 15 secondi, classifica
   rapida più leggibile.
+- **Quiz, scena pulita.** Tolto il cartello RISPOSTA ESATTA sotto le opzioni, il
+  riepilogo che scorreva a fine round e la seconda barra del tempo sopra la
+  domanda: resta solo quella del Quiz. I risultati non vengono più coperti. A
+  manche chiusa si accende solo la risposta corretta; le scelte sbagliate
+  restano carta.
+- **Quiz, respiro.** Otto secondi fra le manche per leggere la domanda dopo; sei
+  secondi dopo l'ultima risposta prima dei risultati del round.
+- **Riepilogo del round.** Solo i punti del round, senza posizione e senza
+  totale di serata. Fino a ventiquattro squadre stanno in una pagina sola, con
+  righe compatte: 12, 16 e 20 squadre si vedono tutte.
+- **Barra del round.** Con il Quiz in scena la barra del round resta spenta
+  anche in una fase transitoria: sopra la domanda c'è una sola barra.
+- **Telefono in attesa.** Durante il riepilogo del round il telefono mostra i
+  punti fatti in quel round; quando la TV manda la classifica, mostra il proprio
+  totale e la posizione. Vale per tutti i giochi.
 
 ## 7 dicembre 2026 — quizzone.party online
 

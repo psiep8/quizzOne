@@ -67,42 +67,41 @@ describe('round recap model (N-11)', () => {
     ]);
   });
 
-  it('tiene una pagina sola fino a dieci squadre', () => {
-    const rows = Array.from({ length: 10 }, (_, i) => row(`Squadra ${i}`, i, i, 10 - i));
+  it('tiene una pagina sola fino a ventiquattro squadre', () => {
+    const rows = Array.from({ length: 24 }, (_, i) => row(`Squadra ${i}`, i, i, 24 - i));
 
     expect(recapPages(rows)).toHaveLength(1);
-    expect(recapPages(rows)[0]).toHaveLength(10);
+    expect(recapPages(rows)[0]).toHaveLength(24);
   });
 
-  it('regge 4, 8, 10, 14 e 20 squadre', () => {
+  it('regge 4, 8, 10, 14 e 20 squadre in una pagina sola', () => {
     const rowsFor = (count: number) =>
       Array.from({ length: count }, (_, i) => row(`Squadra ${i}`, i, i, count - i));
     const sizes = [4, 8, 10, 14, 20];
 
-    expect(sizes.map((size) => recapPages(rowsFor(size)).length)).toEqual([1, 1, 1, 2, 3]);
+    expect(sizes.map((size) => recapPages(rowsFor(size)).length)).toEqual([1, 1, 1, 1, 1]);
     expect(sizes.map((size) => recapDurationMs(rowsFor(size)))).toEqual([
       15000, 15000, 15000, 15000, 15000,
     ]);
   });
 
-  it('oltre dieci squadre pagina a sette righe', () => {
-    const fourteen = Array.from({ length: 14 }, (_, i) => row(`Squadra ${i}`, i, i, 14 - i));
-    const twenty = Array.from({ length: 20 }, (_, i) => row(`Squadra ${i}`, i, i, 20 - i));
+  it('oltre ventiquattro squadre pagina a ventiquattro righe', () => {
+    const twentySix = Array.from({ length: 26 }, (_, i) => row(`Squadra ${i}`, i, i, 26 - i));
+    const thirty = Array.from({ length: 30 }, (_, i) => row(`Squadra ${i}`, i, i, 30 - i));
 
-    expect(recapPages(fourteen).map((page) => page.length)).toEqual([7, 7]);
-    expect(recapPages(twenty).map((page) => page.length)).toEqual([7, 7, 6]);
+    expect(recapPages(twentySix).map((page) => page.length)).toEqual([24, 2]);
+    expect(recapPages(thirty).map((page) => page.length)).toEqual([24, 6]);
   });
 
   it('dura almeno quindici secondi e cresce di una pagina alla volta', () => {
     expect(recapDurationMs([])).toBe(0);
     expect(recapDurationMs([row('Anna', 10, 10, 1), row('Bea', 0, 0, 2)])).toBe(RECAP_MIN_MS);
 
-    const fourteen = Array.from({ length: 14 }, (_, i) => row(`Squadra ${i}`, i, i, 14 - i));
-    expect(recapDurationMs(fourteen)).toBe(RECAP_MIN_MS);
-
     const twenty = Array.from({ length: 20 }, (_, i) => row(`Squadra ${i}`, i, i, 20 - i));
-    expect(recapDurationMs(twenty)).toBe(3 * RECAP_PAGE_MS);
-    expect(recapDurationMs(twenty)).toBe(15000);
+    expect(recapDurationMs(twenty)).toBe(RECAP_MIN_MS);
+
+    const fifty = Array.from({ length: 50 }, (_, i) => row(`Squadra ${i}`, i, i, 50 - i));
+    expect(recapDurationMs(fifty)).toBe(3 * RECAP_PAGE_MS);
   });
 
   it('apre il riepilogo a ogni fine round della scaletta, anche senza punti mossi', () => {

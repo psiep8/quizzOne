@@ -21,6 +21,7 @@
           class="recap-rows"
           [class.is-podium]="index === 0"
           [class.is-few]="page.length <= 5"
+          [class.is-many]="page.length > 10"
         >
           @for (row of page; track row.playerName) {
             <div
@@ -29,7 +30,6 @@
               [class.silver]="index === 0 && row.position === 2"
               [class.bronze]="index === 0 && row.position === 3"
             >
-              <span class="recap-pos">{{ row.position }}</span>
               <span class="recap-name">{{ row.playerName }}</span>
               <span
                 class="recap-delta"
@@ -44,7 +44,7 @@
     }
 
     <footer class="recap-foot">
-      <span class="recap-note">POSIZIONI E PUNTI DEL ROUND</span>
+      <span class="recap-note">PUNTI DEL ROUND, DAL PRIMO ALL'ULTIMO</span>
     </footer>
   </div>
 </section>

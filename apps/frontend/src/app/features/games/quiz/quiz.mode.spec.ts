@@ -230,9 +230,10 @@ describe('QuizMode — ripresa dopo un refresh della TV', () => {
       revision: 3,
       state: { mancheIndex: 2, secondsLeft: 0, stage: 'reveal' },
     });
-    expect(mode.getDisplayData().mancheReveal?.question).toBe('Q3');
-
-    await vi.advanceTimersByTimeAsync(3000);
+        expect(mode.getDisplayData().mancheReveal?.question).toBe('Q3');
+
+    // Ultima manche: il palco resta fermo sei secondi prima dei risultati.
+    await vi.advanceTimersByTimeAsync(6000);
     expect(mode.isRevealed()).toBe(true);
 
     mode.cleanup();

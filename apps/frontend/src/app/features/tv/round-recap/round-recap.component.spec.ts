@@ -69,23 +69,20 @@ describe('RoundRecap (N-11)', () => {
     twelve.fixture.destroy();
   });
 
-  it('oltre dieci squadre pagina a sette righe e il podio sta nella prima pagina', () => {
+  it('dodici squadre stanno in una pagina sola con il podio in cima', () => {
     const { fixture, done } = create(rows(12));
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelectorAll('.recap-row')).toHaveLength(7);
+    expect(element.querySelectorAll('.recap-row')).toHaveLength(12);
+    expect(element.querySelector('.recap-rows')?.classList.contains('is-many')).toBe(true);
     expect(element.querySelectorAll('.recap-row.gold')).toHaveLength(1);
     expect(element.querySelectorAll('.recap-row.silver')).toHaveLength(1);
     expect(element.querySelectorAll('.recap-row.bronze')).toHaveLength(1);
+    expect(element.querySelector('.recap-counter')).toBeNull();
 
-    vi.advanceTimersByTime(5_000);
-    fixture.detectChanges();
-
-    expect(element.querySelectorAll('.recap-row')).toHaveLength(5);
-    expect(element.querySelectorAll('.recap-row.gold')).toHaveLength(0);
+    vi.advanceTimersByTime(14_999);
     expect(done).not.toHaveBeenCalled();
-
-    vi.advanceTimersByTime(10_000);
+    vi.advanceTimersByTime(1);
     expect(done).toHaveBeenCalledTimes(1);
 
     fixture.destroy();
@@ -103,7 +100,7 @@ describe('RoundRecap (N-11)', () => {
   });
 
   it('la pausa ferma pagina e chiusura, la ripresa riparte da dove era', () => {
-    const { fixture, done } = create(rows(12));
+    const { fixture, done } = create(rows(26));
     const component = fixture.componentInstance;
     const element = fixture.nativeElement as HTMLElement;
 
@@ -114,7 +111,7 @@ describe('RoundRecap (N-11)', () => {
 
     // Fermo sulla prima pagina, senza chiudersi: il tempo non scorre in pausa.
     expect(component.pageIndex()).toBe(0);
-    expect(element.querySelectorAll('.recap-row')).toHaveLength(7);
+    expect(element.querySelectorAll('.recap-row')).toHaveLength(24);
     expect(done).not.toHaveBeenCalled();
 
     component.paused = false;
@@ -132,10 +129,10 @@ describe('RoundRecap (N-11)', () => {
   });
 
   it('ferma anche l’ultima pagina e chiude col tempo che restava', () => {
-    const { fixture, done } = create(rows(12));
+    const { fixture, done } = create(rows(26));
     const component = fixture.componentInstance;
 
-    // A 6 s la seconda pagina (per 12 squadre) è in scena.
+    // A 6 s la seconda pagina (dopo le prime 24 squadre) è in scena.
     vi.advanceTimersByTime(6_000);
     expect(component.pageIndex()).toBe(1);
 

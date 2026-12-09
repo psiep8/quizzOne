@@ -25,9 +25,9 @@ describe('TV — regia scenica', () => {
     expect(readingPauseMs('parola '.repeat(16))).toBe(5000);
   });
 
-  it('il respiro fra le manche dura 5–7 secondi, senza 3-2-1', () => {
-    expect(TV_TIMING.mancheBreathMs).toBeGreaterThanOrEqual(5000);
-    expect(TV_TIMING.mancheBreathMs).toBeLessThanOrEqual(7000);
+  it('il respiro fra le manche dura 7–9 secondi, senza 3-2-1', () => {
+    expect(TV_TIMING.mancheBreathMs).toBeGreaterThanOrEqual(7000);
+    expect(TV_TIMING.mancheBreathMs).toBeLessThanOrEqual(9000);
   });
 
   it('le opzioni compaiono una alla volta, sfalsate di 250–350 ms', () => {

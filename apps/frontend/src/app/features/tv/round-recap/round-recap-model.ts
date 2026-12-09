@@ -33,10 +33,14 @@
 
 import { TV_TIMING } from '../tv-timing';
 
-/** Squadre in scena in un colpo solo: fino a dieci il tabellone sta in una pagina. */
-export const RECAP_SINGLE_PAGE_MAX = 10;
-/** Righe per pagina oltre le dieci squadre: sotto le otto, leggibili a 720p. */
-export const RECAP_PAGE_SIZE = 7;
+/**
+ * Squadre in scena in un colpo solo: fino a ventiquattro il tabellone sta in
+ * una pagina. Con 12, 16 o 20 squadre la sala vede tutto il round senza
+ * aspettare la pagina dopo.
+ */
+export const RECAP_SINGLE_PAGE_MAX = 24;
+/** Righe per pagina oltre le ventiquattro squadre (serata fuori misura). */
+export const RECAP_PAGE_SIZE = 24;
 /** Una pagina resta ferma cinque secondi, poi la dissolvenza (vedi `TV_TIMING`). */
 export const RECAP_PAGE_MS = TV_TIMING.recapPageMs;
 /** Sotto i quindici secondi il riepilogo non si legge. */

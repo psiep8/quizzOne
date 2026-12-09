@@ -1846,7 +1846,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.phase.set('SPINNING');
     this.showTypeReveal.set(extractedType);
     // Stesso titolo per tutti i giochi: la sala legge il nome prima del round.
-    await new Promise(r => setTimeout(r, 4000));
+    await new Promise(r => setTimeout(r, TV_TIMING.typeRevealMs));
     this.showTypeReveal.set(null);
 
     await this.openRound(extractedType);
@@ -2808,6 +2808,14 @@ export class GameComponent implements OnInit, OnDestroy {
     this.roundRecapLabel.set(`ROUND ${this.roundManager.getCurrentRound()} · ${this.getModeName(type)}`);
     this.roundRecapRows.set(rows);
     this.roundRecapOpen.set(true);
+    // Il riepilogo è anche sul telefono: ogni squadra vede i punti del round.
+    const gameId = this.currentGameId();
+    if (gameId != null) {
+      this.ws.broadcastStatus(gameId, {
+        action: WsAction.ROUND_RECAP,
+        rows: rows.map((row) => ({ playerName: row.playerName, delta: row.delta })),
+      });
+    }
     return true;
   }
 
@@ -2816,6 +2824,8 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!this.roundRecapOpen()) return;
     this.roundRecapOpen.set(false);
     this.roundRecapRows.set([]);
+    const gameId = this.currentGameId();
+    if (gameId != null) this.ws.broadcastStatus(gameId, { action: WsAction.ROUND_RECAP_END });
     this.continueAfterRound();
   }
 
@@ -2823,6 +2833,8 @@ export class GameComponent implements OnInit, OnDestroy {
   closeLeaderboard(): void {
     // Chiusa la classifica non deve restare un conto alla rovescia che apre
     // il round dopo sotto la scena appena chiusa.
+    const gameId = this.currentGameId();
+    if (gameId != null) this.ws.broadcastStatus(gameId, { action: WsAction.LEADERBOARD_CLOSED });
     this.cancelAutoAdvance();
     this.showLeaderboardQuick.set(false);
     this.showLeaderboardDetailed.set(false);
@@ -2845,6 +2857,9 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!type) return;
 
     this.isShowingLeaderboard.set(true);
+    // La classifica va anche sui telefoni: ognuno vede il proprio totale.
+    const gameId = this.currentGameId();
+    if (gameId != null) this.ws.broadcastStatus(gameId, { action: WsAction.LEADERBOARD_SHOWN });
     this.theme.applyFromRemote('editorial-acid');
     // Q-05: la flash suona la base dell'atto in corso; solo la finale ha il
     // loop della classifica. La dettagliata di fine atto fa lo stesso.

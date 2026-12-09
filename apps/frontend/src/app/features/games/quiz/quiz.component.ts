@@ -47,14 +47,11 @@ export class Quiz implements OnChanges {
     return Math.round((left / total) * 100);
   }
 
-  /** A manche chiusa la TV accende la risposta giusta in acido. */
+  /**
+   * A manche chiusa la TV accende solo la risposta giusta in acido: le scelte
+   * sbagliate dei concorrenti restano carta, senza un secondo colore.
+   */
   isCorrectOption(index: number): boolean {
     return this.displayData?.answerIndex === index;
-  }
-
-  /** E in pomodoro le risposte sbagliate che i telefoni hanno davvero scelto. */
-  isWrongOption(index: number): boolean {
-    const wrong = this.displayData?.wrongIndexes;
-    return Array.isArray(wrong) && wrong.includes(index);
   }
 }

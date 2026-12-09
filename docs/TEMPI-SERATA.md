@@ -15,7 +15,7 @@ e fallisce se questo documento non combacia più.
 
 | Gioco | Durata | Come nasce |
 | --- | --- | --- |
-| Quiz | 1'26" | 4 manche da 15 s più 3 s di reveal e 4,5 s di respiro fra le manche |
+| Quiz | 1'36" | 4 manche da 15 s più 3 s di reveal e 8 s di respiro fra le manche |
 | Musica | 2'50" | 5 manche: 4 s + prenotazione 5 s + 12 s + prenotazione 5 s + reveal 8 s |
 | Indovina chi | 4'00" | 4 manche da 45 s più 15 s di reveal, un indizio ogni 15 s |
 | Ruota della fortuna | 1'15" | 2 manche da 35 s, 5 s di respiro fra le due |
@@ -24,7 +24,7 @@ e fallisce se questo documento non combacia più.
 | Bomba | 3'10" | 30 s di lettura + 20 s per squadra, con 8 squadre: in sala cresce di 20 s per squadra |
 | Tennis Battle | 5'00" | le sfide si giocano in parallelo: conta il timer, non la somma |
 | Ultima spiaggia | 0'37" | 12 s per scegliere il livello, 20 s per rispondere, 5 s di reveal |
-| Azzardo | 5'36" | 8 manche da 30 s di puntata e 7 s di reveal, 5 s di lettura fra le manche, più 5 s di finale |
+| Azzardo | 5'57" | 8 manche da 30 s di puntata e 7 s di reveal, 8 s di lettura fra le manche, più 5 s di finale |
 | Arena Battle Royale | 2'10" | un timer per round |
 | Speed Rush | 1'30" | un timer per round |
 | Biglie | 2'55" | intro 8 s, scelta 10 s, due gare da 70 s con countdown 3 s, respiro 4 s, finale 7 s |
@@ -35,10 +35,10 @@ Con otto squadre in sala e con venti, per vedere quanto pesa la Bomba:
 
 | Atto | Con 8 squadre | Con 20 squadre |
 | --- | --- | --- |
-| 1 | 18'03" | 18'03" |
-| 2 | 20'24" | 20'24" |
-| 3 | 19'23" | 19'23" |
-| 4 | 18'49" | 22'49" |
+| 1 | 18'24" | 18'24" |
+| 2 | 20'55" | 20'55" |
+| 3 | 19'33" | 19'33" |
+| 4 | 19'20" | 23'20" |
 | 5 | 18'12" | 22'12" |
 
 L'atto 1 apre con la Musica e chiude con l'Ultima spiaggia; l'atto 5 cresce con
@@ -48,11 +48,11 @@ la seconda Bomba: con venti squadre è il più lungo.
 
 | Squadre | Quaranta round |
 | --- | --- |
-| 4 | 92'10" |
-| 8 | 94'50" |
-| 10 | 96'10" |
-| 14 | 98'50" |
-| 20 | 102'50" |
+| 4 | 93'44" |
+| 8 | 96'24" |
+| 10 | 97'44" |
+| 14 | 100'24" |
+| 20 | 104'24" |
 
 Solo la Bomba dipende dalla sala: 30 s di lettura + 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno
@@ -63,7 +63,7 @@ cinque classifiche rapide e le cinque dettagliate.
 
 - Un atto sta fra i **18 e i 22 minuti** di gioco con otto squadre: se la
   scaletta si allunga, il tempo si perde nelle pause, non nei round.
-- Il respiro fra le manche è già contato: 4,5 s nel Quiz e 5 s nell'Azzardo. La
+- Il respiro fra le manche è già contato: 8 s nel Quiz e 8 s nell'Azzardo. La
   domanda dopo è a schermo e leggibile con il cronometro fermo, e il 3-2-1 non
   si ripete.
 - Tennis (5') e Musica (2'50") sono i due round da non aprire a fine serata se

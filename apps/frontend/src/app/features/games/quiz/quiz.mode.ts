@@ -21,6 +21,11 @@ const MANCHE_SECONDS = GAME_TIMINGS.QUIZ.mancheSeconds;
 const REVEAL_SECONDS = 3;
 /** Il respiro fra le manche: la domanda dopo è a schermo, il timer è fermo. */
 const MANCHE_BREATH_MS = TV_TIMING.mancheBreathMs;
+/**
+ * Dopo l'ultima risposta il palco resta fermo più a lungo: la sala legge la
+ * soluzione prima che partano i risultati del round.
+ */
+const FINAL_BREATH_MS = 6000;
 /** Durata di gioco di un round: manche, reveal e i respiri fra le manche. */
 export const QUIZ_ROUND_SECONDS =
   MANCHES * (MANCHE_SECONDS + REVEAL_SECONDS) + (MANCHES - 1) * (MANCHE_BREATH_MS / 1000);
@@ -310,13 +315,14 @@ export class QuizMode extends GameModeBase {
 
   /** Dopo la soluzione si passa alla manche successiva, o si chiude il round. */
   private scheduleAdvance(): void {
+    const last = this.mancheIndex() + 1 >= this.questions.length;
     this.advanceHandle = setTimeout(() => {
-      if (this.mancheIndex() + 1 >= this.questions.length) {
+      if (last) {
         this.finish();
       } else {
         void this.startManche(this.mancheIndex() + 1, MANCHE_BREATH_MS);
       }
-    }, REVEAL_SECONDS * 1000);
+    }, last ? FINAL_BREATH_MS : REVEAL_SECONDS * 1000);
   }
 
   private finish(): void {

@@ -46,6 +46,14 @@ export const WsAction = {
   START_VOTING: 'START_VOTING',
   PLAYER_PRENOTATO: 'PLAYER_PRENOTATO',
   ROUND_ENDED: 'ROUND_ENDED',
+  /** La TV apre il riepilogo del round: i telefoni mostrano i propri punti. */
+  ROUND_RECAP: 'ROUND_RECAP',
+  /** Il riepilogo è finito: i telefoni tornano all'attesa. */
+  ROUND_RECAP_END: 'ROUND_RECAP_END',
+  /** La TV mostra la classifica: i telefoni mostrano il proprio totale. */
+  LEADERBOARD_SHOWN: 'LEADERBOARD_SHOWN',
+  /** La classifica è chiusa: i telefoni tornano all'attesa. */
+  LEADERBOARD_CLOSED: 'LEADERBOARD_CLOSED',
   BLOCKED_ERROR: 'BLOCKED_ERROR',
   BONUS_ENDED: 'BONUS_ENDED',
   ARENA_ELIMINATED: 'ARENA_ELIMINATED',

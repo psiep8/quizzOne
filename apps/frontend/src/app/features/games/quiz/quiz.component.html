@@ -20,13 +20,12 @@
     <h2 class="quiz-question">{{ displayData.question }}</h2>
   }
 
-  @if (!displayData.isReading && !displayData.revealed && !displayData.mancheReveal) {
+  @if (!displayData.isReading && !displayData.revealed) {
     <div class="quiz-options-grid">
       @for (option of (displayData.options || safeOptions); track option; let i = $index) {
         <button
           class="quiz-option-btn"
           [class.correct]="isCorrectOption(i)"
-          [class.wrong]="isWrongOption(i)"
           [disabled]="!!displayData.answersLocked"
           [attr.data-letter]="getLetter(i)">
           <span class="option-letter">{{ getLetter(i) }}</span>
@@ -43,47 +42,4 @@
     </div>
   }
 
-  @if (displayData.mancheReveal; as reveal) {
-    <div class="reveal-banner quiz-reveal">
-      <div class="reveal-label">✅ RISPOSTA ESATTA</div>
-      <div class="reveal-value">{{ reveal.correctAnswer }}</div>
-      @if (displayData.mancheResults?.length) {
-        <div class="quiz-reveal-results">
-          @for (row of displayData.mancheResults; track row.playerName) {
-            <span class="quiz-reveal-team" [class.ok]="row.answered && row.isCorrect"
-                  [class.no]="row.answered && !row.isCorrect">
-              <span class="quiz-reveal-name">{{ row.playerName }}</span>
-              <span class="quiz-reveal-points">{{ row.points > 0 ? '+' : '' }}{{ row.points }}</span>
-            </span>
-          }
-        </div>
-      }
-    </div>
-  }
-
-  @if (displayData.revealed) {
-    <div class="quiz-solution">
-      <div class="quiz-summary-head">RIEPILOGO · {{ displayData.summary?.length || 0 }} MANCHES</div>
-      @for (row of displayData.summary; track row.question; let i = $index) {
-        <div class="quiz-solution-row">
-          <span class="quiz-solution-num">{{ i + 1 }}</span>
-          <div class="quiz-summary-main">
-            <span class="quiz-solution-question">{{ row.question }}</span>
-            <span class="quiz-solution-answer">✔ {{ row.correctAnswer }}</span>
-          </div>
-          <div class="quiz-summary-teams">
-            @for (team of row.correctTeams; track team) {
-              <span class="quiz-team ok">✅ {{ team }}</span>
-            }
-            @for (team of row.wrongTeams; track team) {
-              <span class="quiz-team no">❌ {{ team }}</span>
-            }
-            @if (!row.correctTeams.length && !row.wrongTeams.length) {
-              <span class="quiz-team none">— nessuna risposta</span>
-            }
-          </div>
-        </div>
-      }
-    </div>
-  }
 </div>

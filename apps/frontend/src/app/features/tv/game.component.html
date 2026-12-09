@@ -302,7 +302,9 @@
 
   <!-- La riga del tempo resta sempre nel layout: comparire e sparire a ogni
        fase spostava la domanda di 15 px al via e al reveal. -->
-  @if (mode.requiresBubbles && mode.type !== 'ULTIMA_SPIAGGIA' && mode.type !== 'TIMELINE') {
+  <!-- Il Quiz ha la sua barra dentro la scena: due barre sopra la domanda
+       erano una di troppo. Resta quella del Quiz, che scorre fluida. -->
+  @if (mode.requiresBubbles && mode.type !== 'ULTIMA_SPIAGGIA' && mode.type !== 'TIMELINE' && mode.type !== 'QUIZ') {
   <div class="timer-wrapper" [class.is-idle]="!timerVisible()"
     [attr.aria-hidden]="timerVisible() ? null : 'true'">
     <div class="timer-bar" alive="breath" [aliveSeed]="4" [style.width.%]="(timer() / (getSafeDisplayData().phaseSeconds || mode.timerDuration)) * 100"></div>

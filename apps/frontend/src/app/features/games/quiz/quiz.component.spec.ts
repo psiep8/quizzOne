@@ -35,7 +35,7 @@ describe('Quiz', () => {
     expect(element.querySelectorAll('.quiz-option-btn')).toHaveLength(2);
   });
 
-  it('accende in acido la risposta giusta e in pomodoro la sbagliata', async () => {
+  it('accende in acido solo la risposta giusta', async () => {
     fixture.componentRef.setInput('displayData', {
       question: 'Qual è la capitale d’Italia?',
       isReading: false,
@@ -49,8 +49,8 @@ describe('Quiz', () => {
 
     const buttons = fixture.nativeElement.querySelectorAll('.quiz-option-btn') as NodeListOf<HTMLButtonElement>;
     expect(buttons[0].classList).toContain('correct');
-    expect(buttons[0].classList).not.toContain('wrong');
-    expect(buttons[1].classList).toContain('wrong');
+    expect(buttons[1].classList).not.toContain('correct');
+    expect(buttons[1].classList).not.toContain('wrong');
     expect(buttons[1].disabled).toBe(true);
   });
 
@@ -95,29 +95,37 @@ describe('Quiz', () => {
     expect(component.getLetter(4)).toBeUndefined();
   });
 
-  it('al reveal mostra i punti di ogni squadra', async () => {
+  it('a manche chiusa le opzioni restano e la corretta si accende', async () => {
     fixture.componentRef.setInput('displayData', {
       question: 'Qual è la capitale d’Italia?',
       isReading: false,
       options: ['Roma', 'Milano'],
+      answerIndex: 0,
       mancheReveal: { correctAnswer: 'Roma' },
-      mancheResults: [
-        { playerName: 'Anna', isCorrect: true, points: 120, answered: true },
-        { playerName: 'Bruno', isCorrect: false, points: -80, answered: true },
-      ],
+      answersLocked: true,
     });
     fixture.detectChanges();
     await fixture.whenStable();
 
-    // A 720p il reveal deve stare in scena: le opzioni lasciano il posto alla card.
-    expect(fixture.nativeElement.querySelector('.quiz-options-grid')).toBeNull();
-    const teams = fixture.nativeElement.querySelectorAll('.quiz-reveal-team') as NodeListOf<HTMLElement>;
-    expect(teams).toHaveLength(2);
-    expect(teams[0].textContent).toContain('Anna');
-    expect(teams[0].textContent).toContain('+120');
-    expect(teams[0].classList).toContain('ok');
-    expect(teams[1].textContent).toContain('Bruno');
-    expect(teams[1].textContent).toContain('-80');
-    expect(teams[1].classList).toContain('no');
+    // Niente cartello «RISPOSTA ESATTA»: la corretta si legge sulla griglia.
+    expect(fixture.nativeElement.querySelector('.quiz-reveal')).toBeNull();
+    const buttons = fixture.nativeElement.querySelectorAll('.quiz-option-btn') as NodeListOf<HTMLButtonElement>;
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0].classList).toContain('correct');
+    expect(buttons[1].classList).not.toContain('correct');
+  });
+
+  it('a fine round non mostra il riepilogo delle manche', async () => {
+    fixture.componentRef.setInput('displayData', {
+      question: 'Qual è la capitale d’Italia?',
+      isReading: false,
+      options: ['Roma', 'Milano'],
+      revealed: true,
+      summary: [{ question: 'Q1', correctAnswer: 'Roma', correctTeams: ['Anna'], wrongTeams: [] }],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.quiz-solution')).toBeNull();
   });
 });

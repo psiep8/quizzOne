@@ -505,14 +505,17 @@ describe('GameComponent', () => {
   it('mette il loop della classifica e chiude sul gioco, o sulla lobby a serata finita', () => {
     const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
     const rounds = TestBed.inject(RoundManagerService);
+    component.currentGameId.set(1);
     component.currentMode.set({ type: 'QUIZ' } as any);
 
     // Q-05: la flash di metà serata suona la base dell'atto, poi torna il gioco.
     component.pendingLeaderboardType.set('QUICK');
     component.showPendingLeaderboard();
     expect(audio.played.at(-1)).toBe('bed-lobby');
+    expect(ws.broadcasted.some((entry) => entry.body?.action === 'LEADERBOARD_SHOWN')).toBe(true);
     component.closeLeaderboard();
     expect(audio.played.at(-1)).toBe('bed-QUIZ');
+    expect(ws.broadcasted.some((entry) => entry.body?.action === 'LEADERBOARD_CLOSED')).toBe(true);
 
     // Classifica finale, con l'ultimo gioco ancora in memoria: il finale ha il
     // suo loop, e alla chiusura si va in lobby.
@@ -2465,6 +2468,12 @@ describe('GameComponent', () => {
       ['Anna', 30],
       ['Bea', -10],
     ]);
+    // Il riepilogo arriva anche ai telefoni, con i punti del round.
+    const recap = ws.broadcasted.find((entry) => entry.body?.action === 'ROUND_RECAP');
+    expect(recap?.body.rows).toEqual([
+      { playerName: 'Anna', delta: 30 },
+      { playerName: 'Bea', delta: -10 },
+    ]);
     // Sotto il riepilogo l'attesa non parte: i trenta secondi arrivano dopo.
     expect(component.autoAdvanceSeconds()).toBe(0);
   });
@@ -2489,6 +2498,7 @@ describe('GameComponent', () => {
     component.onRoundRecapComplete();
 
     expect(component.roundRecapOpen()).toBe(false);
+    expect(ws.broadcasted.some((entry) => entry.body?.action === 'ROUND_RECAP_END')).toBe(true);
     expect(component.autoAdvanceSeconds()).toBe(30);
     component.stopAutoAdvance();
   });

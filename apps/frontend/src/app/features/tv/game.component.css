@@ -525,6 +525,13 @@
   }
 }
 
+/* Il Quiz ha la sua barra dentro la scena. Questa regola è una difesa: se una
+   fase transitoria rimonta la scena del Quiz, la barra del round resta spenta
+   e non torna una seconda barra sopra la domanda. */
+.question-area:has(app-quiz) .timer-wrapper {
+  display: none;
+}
+
 .timer-wrapper {
   width: 100%;
   height: 14px;

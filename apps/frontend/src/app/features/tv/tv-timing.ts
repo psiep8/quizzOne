@@ -19,6 +19,11 @@ export const TV_TIMING = {
   entranceMs: 700,
   /** Titolo del gioco a schermo (la demo, se c'è, si mette davanti). */
   titleMs: 2400,
+  /**
+   * Cartello «MODALITÀ ESTRATTA» prima del round: lo stesso per tutti i giochi.
+   * Sei secondi danno al presentatore il tempo di dire che gioco è.
+   */
+  typeRevealMs: 6000,
   /** Pausa di lettura minima, prima che le opzioni compaiano. */
   readingBaseMs: 3000,
   /** Un secondo in più ogni otto parole. */
@@ -41,7 +46,7 @@ export const TV_TIMING = {
    * schermo, leggibile, con il cronometro fermo. Niente 3-2-1: quello resta
    * solo all'inizio del round.
    */
-  mancheBreathMs: 6000,
+  mancheBreathMs: 8000,
   /**
    * Riepilogo di fine round (N-11): ogni pagina resta ferma cinque secondi,
    * con dissolvenza. Il minimo di quindici secondi vale anche con una pagina

@@ -64,59 +64,6 @@
   mix-blend-mode: multiply;
 }
 
-.quiz-solution {
-  margin-top: 12px;
-  display: grid;
-  gap: 5px;
-  max-height: 54vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  text-align: left;
-}
-
-.quiz-solution-head {
-  color: var(--acid);
-  font-family: var(--font-mono);
-  font-size: clamp(0.62rem, 0.85vw, 0.8rem);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
-.quiz-solution-row {
-  display: grid;
-  grid-template-columns: 28px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  background: var(--paper);
-  color: var(--coal);
-  border: 2px solid var(--coal);
-  box-shadow: 3px 3px 0 var(--coal);
-}
-
-.quiz-solution-num {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  line-height: 1;
-  color: var(--tomato-ink);
-}
-
-.quiz-solution-question { font-size: clamp(.78rem, 1.05vw, .98rem); line-height: 1.25; }
-
-.quiz-solution-answer {
-  font-family: var(--font-mono);
-  font-size: .78rem;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  padding: 4px 8px;
-  background: var(--mint);
-  color: var(--on-mint);
-  border: 2px solid var(--coal);
-  white-space: nowrap;
-}
-
-
-
 .quiz-question {
   font-family: var(--font-display);
   /* N-10: due righe riservate. La prima domanda, spesso più corta, non
@@ -231,8 +178,7 @@
 
 
 
-/* Corretta e sbagliata: due accenti della palette, niente gradienti né
-   pulsazioni. Stessi valori della skin globale, senza !important. */
+/* Solo la corretta si accende: le scelte sbagliate restano carta. */
 .quiz-option-btn.correct {
   background: var(--acid);
   color: var(--on-acid);
@@ -244,81 +190,6 @@
   background: var(--coal);
   color: var(--on-coal);
 }
-
-
-
-.quiz-option-btn.wrong {
-  background: var(--tomato);
-  color: var(--on-tomato);
-  border-color: var(--coal);
-  box-shadow: 6px 6px 0 var(--coal);
-}
-
-.quiz-option-btn.wrong .option-letter {
-  background: var(--coal);
-  color: var(--paper-hi);
-}
-
-
-
-
-
-.quiz-reveal {
-  margin-top: 28px;
-  padding: 20px 26px;
-  background: var(--paper);
-  color: var(--coal);
-  border: 3px solid var(--coal);
-  border-radius: 0;
-  box-shadow: 7px 7px 0 var(--tomato);
-  animation: quiz-fade-in 0.5s var(--ease-out) both;
-}
-
-.quiz-reveal .reveal-label {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 3px;
-  color: var(--tomato-ink);
-  margin-bottom: 8px;
-  font-weight: 700;
-}
-
-.quiz-reveal .reveal-value {
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 4vw, 2rem);
-  color: var(--coal);
-  text-transform: uppercase;
-}
-
-.quiz-reveal-results {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 2px solid var(--coal);
-}
-
-.quiz-reveal-team {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 4px 8px;
-  border: 2px solid var(--coal);
-  background: var(--paper-hi);
-  color: var(--coal);
-  font-family: var(--font-mono);
-  font-size: 0.86rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.quiz-reveal-team.ok { background: var(--acid); color: var(--on-acid); }
-.quiz-reveal-team.no { background: var(--tomato); color: var(--on-tomato); }
-.quiz-reveal-name { letter-spacing: 1px; }
-.quiz-reveal-points { font-variant-numeric: tabular-nums; }
-
 
 
 
@@ -344,36 +215,7 @@
     font-size: clamp(0.92rem, 1.15vw, 1.1rem);
     line-height: 1.15;
   }
-  /* F-15: con 10 squadre il riepilogo sforava di poco l'altezza visibile
-     (402 px su 389). Chip e righe più compatti solo a 720p. */
-  .quiz-solution-row { padding: 4px 8px; gap: 8px; }
-  .quiz-summary-teams { gap: 3px; }
-  .quiz-team { padding: 2px 4px; font-size: 0.62rem; }
-  .quiz-solution-question { font-size: 0.72rem; }
 }
-
-/* Riepilogo completo: ogni manche con la risposta giusta e le squadre. */
-.quiz-summary-head {
-  margin-bottom: 10px;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2vw, 1.8rem);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.quiz-summary-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.quiz-summary-main .quiz-solution-answer { align-self: flex-start; white-space: normal; }
-.quiz-summary-teams { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
-.quiz-team {
-  padding: 3px 6px;
-  border: 2px solid var(--coal);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-.quiz-team.ok { background: var(--mint); color: var(--on-mint); }
-.quiz-team.no { background: var(--tomato); color: var(--on-tomato); }
-.quiz-team.none { background: transparent; opacity: 0.65; }
 
 .quiz-suspense {
   display: flex;

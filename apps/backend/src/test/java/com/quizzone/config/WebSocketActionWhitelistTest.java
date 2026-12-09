@@ -31,7 +31,7 @@ class WebSocketActionWhitelistTest {
     private static final Set<String> SOLO_ANSWER = Set.of(
             "ANSWER", "ARENA_ANSWER", "TIME_BUZZER_ANSWER", "SPEED_RUSH_PROGRESS");
     /** Dichiara nell'enum ma nessun client la pubblica: la manda il server. */
-    private static final Set<String> NON_INVIATE = Set.of("PLAYER_REMOVED");
+    private static final Set<String> NON_INVIATE = Set.of("PLAYER_REMOVED", "QUIZ_ANSWER");
     /** Sotto questo numero il parse è rotto, non l'enum è corto. */
     private static final int AZIONI_ATTESE = 50;
 
@@ -58,7 +58,7 @@ class WebSocketActionWhitelistTest {
         ammesse.put("Prova dei pulsanti", unione(WebSocketConfig.TV_ACTIONS, WebSocketConfig.REMOTE_ACTIONS, NON_INVIATE));
         ammesse.put("Bonus giocati dai telefoni", WebSocketConfig.REMOTE_ACTIONS);
         ammesse.put("TV -> telefoni", unione(WebSocketConfig.TV_ACTIONS, NON_INVIATE));
-        ammesse.put("Stato dei singoli giochi", WebSocketConfig.TV_ACTIONS);
+        ammesse.put("Stato dei singoli giochi", unione(WebSocketConfig.TV_ACTIONS, NON_INVIATE));
         ammesse.put("Comandi del pannello admin", unione(WebSocketConfig.ADMIN_ACTIONS, WebSocketConfig.TV_ACTIONS));
 
         List<String> violazioni = new ArrayList<>();
