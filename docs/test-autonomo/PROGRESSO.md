@@ -1,6 +1,6 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **9 dicembre 2026, 15:35** · build 4.0.0 · commit `fb31f5cf` + fix Biglie/Bomba
+Aggiornato: **9 dicembre 2026, 15:40** · build 4.0.0 · commit `fb31f5cf` + fix Biglie/Bomba
 
 ## Fatto
 
@@ -44,7 +44,7 @@ Aggiornato: **9 dicembre 2026, 15:35** · build 4.0.0 · commit `fb31f5cf` + fix
 | BUG-TIMELINE-05 | Corretto: la scena Timeline usa `calc(100vh - 72px)`; con 8 carte su quattro righe la legenda resta intera a 720p. Foto `img/timeline/legend-after-tv-1280x720.png` |
 | BUG-BIGLIE-02 | Corretto: `BIGLIE_STATE` toglie il timbro «ROUND FINITO»; la fase INTRO dice «In attesa della scelta della biglia». Unit remote 178/178; sonda E2E con due telefoni e stato Biglie vero: timbro forzato → azzerato dallo stato, testo corretto a 390×844 |
 | BUG-SPEED-01 | Chiuso: la badge «● TV» era già nella fascia alta con BUG-TRASV-02. Round Speed Rush vero a 1280×720: badge y=16..39, timer y=110..173, nessuna sovrapposizione |
-| BUG-BOMBA-01 | Corretto: `preload()` prepara il tabellone durante l'intro con il server in pausa; al via `resume()`, lettura da 30 s intatta. Niente «TOCCA A —», «0s» o «0 / 0»: durante l'attesa solo «TABELLONE IN ARRIVO / PREPARAZIONE DELLE CASELLE». E2E due telefoni: tabellone a 4,66 s (prima 11,8 s, −7,2 s), nessun valore finto, telefono `VOTING`; unit Bomba 13/13 |
+| BUG-BOMBA-01 | Corretto: `preload()` prepara il tabellone durante l'intro con il server in pausa; al via `resume()` con 3 tentativi e, se la rete resta giù, un tabellone nuovo con `start()`. Nessun reset fire-and-forget da `onStop`: un reset tardivo poteva cancellare il round successivo. Niente «TOCCA A —», «0s» o «0 / 0»: durante l'attesa solo «TABELLONE IN ARRIVO / PREPARAZIONE DELLE CASELLE». E2E due telefoni: tabellone a 4,66 s (prima 11,8 s, −7,2 s), nessun valore finto, telefono `VOTING`; unit Bomba 15/15 con rete simulata |
 | Limite | Arena, Tennis e Timeline sono state riaperte in browser a 1280×720 (`img/arena/dopo-fix-tv-1280x720.png`, `img/tennis/countdown-quattro-tv-1280x720.png`, `img/timeline/badge-check-tv-1280x720.png`, `img/timeline/legend-after-tv-1280x720.png`); le altre scene restano verificate con unit test e audit statico |
 
 ## Resta / non fatto
