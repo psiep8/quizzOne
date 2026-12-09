@@ -576,8 +576,6 @@ export class GameComponent implements OnInit, OnDestroy {
   private demoCloseTimer?: ReturnType<typeof setTimeout>;
   /** Round in attesa che la demo della prima apparizione finisca. */
   private pendingRoundOpen?: () => void;
-  /** Giochi già spiegati in questa partita: la demo non si ripete. */
-  private demoSeen?: Set<string>;
   private lastTimerTick = -1;
   private lastAutoTick = -1;
   private lastMusicTick = -1;
@@ -1847,16 +1845,10 @@ export class GameComponent implements OnInit, OnDestroy {
 
     this.phase.set('SPINNING');
     this.showTypeReveal.set(extractedType);
-    await new Promise(r => setTimeout(r, 3000));
+    // Stesso titolo per tutti i giochi: la sala legge il nome prima del round.
+    await new Promise(r => setTimeout(r, 4000));
     this.showTypeReveal.set(null);
 
-    // Prima apparizione del gioco nella serata: parla la demo, poi il round apre.
-    // Nel test locale la demo si salta: la regia vuole vedere subito il gioco.
-    if (!forcedType && this.firstAppearance(extractedType)) {
-      this.pendingRoundOpen = () => void this.openRound(extractedType);
-      this.startDemo(extractedType);
-      return;
-    }
     await this.openRound(extractedType);
   }
 
@@ -2414,7 +2406,12 @@ export class GameComponent implements OnInit, OnDestroy {
 
     this.roundManager.completeRound('ARENA');
     this.traceRound('round chiuso', { type: 'ARENA' });
-    this.checkLeaderboardDisplay();
+    // Stesso respiro degli altri giochi: il podio suona, poi i risultati.
+    const closedMode = this.currentMode();
+    setTimeout(() => {
+      if (this.destroyRef.destroyed || this.currentMode() !== closedMode) return;
+      this.checkLeaderboardDisplay();
+    }, REVEAL_DELAY_MS);
 
   }
 
@@ -2449,7 +2446,11 @@ export class GameComponent implements OnInit, OnDestroy {
     this.traceRound('round chiuso', { type: 'BIGLIE' });
     // Round chiuso: lo stato salvato non deve riaprire una gara già pagata.
     this.biglieResume.set(null);
-    this.checkLeaderboardDisplay();
+    // Stesso respiro degli altri giochi: il podio suona, poi i risultati.
+    setTimeout(() => {
+      if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
+      this.checkLeaderboardDisplay();
+    }, REVEAL_DELAY_MS);
   }
 
   /** Round di serata (0-based) del Biglie aperto: decide le due piste del round. */
@@ -2657,8 +2658,12 @@ export class GameComponent implements OnInit, OnDestroy {
     this.roundManager.completeRound(mode.type);
     this.traceRound('round chiuso', { type: mode.type });
 
-
-    this.checkLeaderboardDisplay();
+    // Stesso respiro degli altri giochi: il verdetto resta in scena, poi i
+    // risultati. Musica, Quiz, Indovina chi e Ruota passano da qui.
+    setTimeout(() => {
+      if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
+      this.checkLeaderboardDisplay();
+    }, REVEAL_DELAY_MS);
   }
 
 /**
@@ -3999,7 +4004,6 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!script) return;
     this.stopDemoTimer();
     this.demoType.set(type);
-    this.markDemoSeen(type);
     // Demo che apre un round: se il presentatore non salta, si chiude da sola
     // quando tutte le battute hanno finito la loro animazione.
     if (this.pendingRoundOpen) {
@@ -4184,52 +4188,6 @@ export class GameComponent implements OnInit, OnDestroy {
     if (this.demoCloseTimer) {
       clearTimeout(this.demoCloseTimer);
       this.demoCloseTimer = undefined;
-    }
-  }
-
-  /**
-   * Demo della prima apparizione: un gioco si spiega quando compare la prima
-   * volta nella serata, non a ogni round. La memoria vive con la partita, così
-   * un refresh della TV non ripete la spiegazione al pubblico.
-   */
-  private firstAppearance(type: string): boolean {
-    if (!demoScriptFor(type)) return false;
-    // In modalità test (`?sim=1`) la demo non si apre: fermerebbe una prova.
-    // Nella serata la demo si mette *prima* del conto alla rovescia del round
-    // (il round resta in attesa dietro `pendingRoundOpen`), mai durante.
-    if (new URLSearchParams(window.location.search).get('sim') === '1') return false;
-    return !this.demoSeenForGame().has(type);
-  }
-
-  private demoSeenForGame(): Set<string> {
-    if (this.demoSeen) return this.demoSeen;
-    const seen = new Set<string>();
-    const gameId = this.currentGameId();
-    if (gameId) {
-      try {
-        const raw = JSON.parse(localStorage.getItem(`demoSeen:${gameId}`) ?? '[]');
-        if (Array.isArray(raw)) {
-          for (const value of raw) {
-            if (typeof value === 'string') seen.add(value);
-          }
-        }
-      } catch {
-        // Storage illeggibile: si riparte dalla memoria della sessione.
-      }
-    }
-    this.demoSeen = seen;
-    return seen;
-  }
-
-  private markDemoSeen(type: string): void {
-    const seen = this.demoSeenForGame();
-    seen.add(type);
-    const gameId = this.currentGameId();
-    if (!gameId) return;
-    try {
-      localStorage.setItem(`demoSeen:${gameId}`, JSON.stringify([...seen]));
-    } catch {
-      // Quota piena: resta la memoria della sessione.
     }
   }
 

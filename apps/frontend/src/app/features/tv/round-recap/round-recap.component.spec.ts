@@ -34,7 +34,7 @@ describe('RoundRecap (N-11)', () => {
     vi.useRealTimers();
   });
 
-  it('con quattro squadre resta su una pagina e si chiude dopo otto secondi', () => {
+  it('con quattro squadre resta su una pagina e si chiude dopo quindici secondi', () => {
     const { fixture, done } = create(rows(4));
     const element = fixture.nativeElement as HTMLElement;
 
@@ -42,7 +42,7 @@ describe('RoundRecap (N-11)', () => {
     expect(element.querySelector('.recap-title')?.textContent).toContain('ROUND 12 · QUIZ');
     expect(element.querySelectorAll('.recap-row.gold')).toHaveLength(1);
 
-    vi.advanceTimersByTime(7_000);
+    vi.advanceTimersByTime(14_000);
     expect(done).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(1_000);
@@ -78,14 +78,14 @@ describe('RoundRecap (N-11)', () => {
     expect(element.querySelectorAll('.recap-row.silver')).toHaveLength(1);
     expect(element.querySelectorAll('.recap-row.bronze')).toHaveLength(1);
 
-    vi.advanceTimersByTime(3_000);
+    vi.advanceTimersByTime(5_000);
     fixture.detectChanges();
 
     expect(element.querySelectorAll('.recap-row')).toHaveLength(5);
     expect(element.querySelectorAll('.recap-row.gold')).toHaveLength(0);
     expect(done).not.toHaveBeenCalled();
 
-    vi.advanceTimersByTime(5_000);
+    vi.advanceTimersByTime(10_000);
     expect(done).toHaveBeenCalledTimes(1);
 
     fixture.destroy();
@@ -94,7 +94,7 @@ describe('RoundRecap (N-11)', () => {
   it('chiude una sola volta e non lascia timer dietro di sé', () => {
     const { fixture, done } = create(rows(20));
 
-    vi.advanceTimersByTime(9_000);
+    vi.advanceTimersByTime(15_000);
     expect(done).toHaveBeenCalledTimes(1);
 
     fixture.destroy();
@@ -118,12 +118,12 @@ describe('RoundRecap (N-11)', () => {
     expect(done).not.toHaveBeenCalled();
 
     component.paused = false;
-    vi.advanceTimersByTime(2_000);
+    vi.advanceTimersByTime(4_000);
     fixture.detectChanges();
     expect(component.pageIndex()).toBe(1);
 
-    // Restano sette secondi di scena: la chiusura non si anticipa.
-    vi.advanceTimersByTime(4_999);
+    // Restano dieci secondi di scena: la chiusura non si anticipa.
+    vi.advanceTimersByTime(9_999);
     expect(done).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(done).toHaveBeenCalledTimes(1);
@@ -135,7 +135,7 @@ describe('RoundRecap (N-11)', () => {
     const { fixture, done } = create(rows(12));
     const component = fixture.componentInstance;
 
-    // A 6 s la terza pagina (la seconda, per 12 squadre) è in scena.
+    // A 6 s la seconda pagina (per 12 squadre) è in scena.
     vi.advanceTimersByTime(6_000);
     expect(component.pageIndex()).toBe(1);
 
@@ -144,7 +144,7 @@ describe('RoundRecap (N-11)', () => {
     expect(done).not.toHaveBeenCalled();
 
     component.paused = false;
-    vi.advanceTimersByTime(1_999);
+    vi.advanceTimersByTime(8_999);
     expect(done).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(done).toHaveBeenCalledTimes(1);

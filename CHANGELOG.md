@@ -27,6 +27,10 @@
   senza il totale di serata. Tolto il pannello RISPOSTE ESATTE dalla TV.
 - **Classifica.** Flash e dettagliata si chiudono da sole a fine film; chiusa
   prima, il film si ferma. Pulsante CHIUDI CLASSIFICA anche in CONTROLLO FLUSSO.
+- **Intro giochi.** La TV mostra lo stesso titolo per tutti i giochi, 4 secondi;
+  la demo resta solo su richiesta della regia.
+- **Ritmo dei risultati.** Respiro di 3 secondi, risultati 15 secondi, classifica
+  rapida più leggibile.
 
 ## 7 dicembre 2026 — quizzone.party online
 

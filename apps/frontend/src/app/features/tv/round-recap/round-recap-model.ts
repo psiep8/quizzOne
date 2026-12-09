@@ -12,20 +12,20 @@
  *
  * | gioco            | riepilogo | durata            | riparte                          |
  * |------------------|-----------|-------------------|----------------------------------|
- * | Quiz             | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Musica           | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Indovina chi     | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Ruota            | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Azzardo          | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Ultima spiaggia  | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Timeline         | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Arena            | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Biglie           | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Speed Rush       | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Time Buzzer      | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Tennis           | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Bomba            | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
- * | Sette e Mezzo        | sì        | 8 s + 3 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Quiz             | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Musica           | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Indovina chi     | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Ruota            | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Azzardo          | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Ultima spiaggia  | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Timeline         | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Arena            | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Biglie           | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Speed Rush       | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Time Buzzer      | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Tennis           | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Bomba            | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
+ * | Sette e Mezzo        | sì        | 15 s + 5 s/pagina  | dopo il riepilogo, attesa 30 s   |
  *
  * <p>Fine atto: fra riepilogo e gioco dopo c'è la classifica dettagliata e la
  * pausa d'atto, che restano le uniche eccezioni alla ripartenza automatica.</p>
@@ -37,9 +37,9 @@ import { TV_TIMING } from '../tv-timing';
 export const RECAP_SINGLE_PAGE_MAX = 10;
 /** Righe per pagina oltre le dieci squadre: sotto le otto, leggibili a 720p. */
 export const RECAP_PAGE_SIZE = 7;
-/** Una pagina resta ferma tre secondi, poi la dissolvenza (vedi `TV_TIMING`). */
+/** Una pagina resta ferma cinque secondi, poi la dissolvenza (vedi `TV_TIMING`). */
 export const RECAP_PAGE_MS = TV_TIMING.recapPageMs;
-/** Sotto gli otto secondi il riepilogo non si legge. */
+/** Sotto i quindici secondi il riepilogo non si legge. */
 export const RECAP_MIN_MS = TV_TIMING.recapMinMs;
 
 /** I giochi che possono aprire un riepilogo: tutti quelli della scaletta. */
@@ -128,7 +128,7 @@ export function recapPages(
   return pages;
 }
 
-/** Durata del riepilogo: almeno otto secondi, tre per ogni pagina in più. */
+/** Durata del riepilogo: almeno quindici secondi, cinque per ogni pagina in più. */
 export function recapDurationMs(rows: ReadonlyArray<RecapRow>): number {
   const pages = recapPages(rows);
   return pages.length ? Math.max(RECAP_MIN_MS, pages.length * RECAP_PAGE_MS) : 0;

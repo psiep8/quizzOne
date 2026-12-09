@@ -41,14 +41,14 @@ export const TV_TIMING = {
    * schermo, leggibile, con il cronometro fermo. Niente 3-2-1: quello resta
    * solo all'inizio del round.
    */
-  mancheBreathMs: 4500,
+  mancheBreathMs: 6000,
   /**
-   * Riepilogo di fine round (N-11): ogni pagina resta ferma tre secondi, con
-   * dissolvenza. Il minimo di otto secondi vale anche con una pagina sola; le
-   * pagine in più allungano la scena di tre secondi ciascuna.
+   * Riepilogo di fine round (N-11): ogni pagina resta ferma cinque secondi,
+   * con dissolvenza. Il minimo di quindici secondi vale anche con una pagina
+   * sola; le pagine in più allungano la scena di cinque secondi ciascuna.
    */
-  recapPageMs: 3000,
-  recapMinMs: 8000,
+  recapPageMs: 5000,
+  recapMinMs: 15000,
 } as const;
 
 /** Fasi della scena TV, nell'ordine in cui il pubblico le vede. */

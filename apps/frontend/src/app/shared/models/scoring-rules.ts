@@ -6,8 +6,8 @@ import { WHEEL_MANCHE_POINTS } from './wheel-scoring';
  * pannello admin. I numeri stanno qui come costanti e i motori di gioco le
  * importano: un test controlla che la tabella e i motori non divergano.
  */
-/** Pausa fra la scadenza del tempo e il reveal: la TV mostra l'attesa. */
-export const REVEAL_DELAY_MS = 1700;
+/** Pausa fra la scadenza del tempo e il reveal: la sala respira. */
+export const REVEAL_DELAY_MS = 3000;
 
 export interface ScoringRule {
   correct: string;

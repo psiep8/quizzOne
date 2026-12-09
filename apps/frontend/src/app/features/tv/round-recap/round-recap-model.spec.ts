@@ -81,7 +81,7 @@ describe('round recap model (N-11)', () => {
 
     expect(sizes.map((size) => recapPages(rowsFor(size)).length)).toEqual([1, 1, 1, 2, 3]);
     expect(sizes.map((size) => recapDurationMs(rowsFor(size)))).toEqual([
-      8000, 8000, 8000, 8000, 9000,
+      15000, 15000, 15000, 15000, 15000,
     ]);
   });
 
@@ -93,7 +93,7 @@ describe('round recap model (N-11)', () => {
     expect(recapPages(twenty).map((page) => page.length)).toEqual([7, 7, 6]);
   });
 
-  it('dura almeno otto secondi e cresce di una pagina alla volta', () => {
+  it('dura almeno quindici secondi e cresce di una pagina alla volta', () => {
     expect(recapDurationMs([])).toBe(0);
     expect(recapDurationMs([row('Anna', 10, 10, 1), row('Bea', 0, 0, 2)])).toBe(RECAP_MIN_MS);
 
@@ -102,7 +102,7 @@ describe('round recap model (N-11)', () => {
 
     const twenty = Array.from({ length: 20 }, (_, i) => row(`Squadra ${i}`, i, i, 20 - i));
     expect(recapDurationMs(twenty)).toBe(3 * RECAP_PAGE_MS);
-    expect(recapDurationMs(twenty)).toBe(9000);
+    expect(recapDurationMs(twenty)).toBe(15000);
   });
 
   it('apre il riepilogo a ogni fine round della scaletta, anche senza punti mossi', () => {

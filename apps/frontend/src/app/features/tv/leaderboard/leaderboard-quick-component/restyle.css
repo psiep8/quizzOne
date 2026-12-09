@@ -67,11 +67,11 @@
 .kahoot-leaderboard .player-row {
   flex: 0 0 auto;
   /* Corpo minimo leggibile sulla TV: le righe non si schiacciano mai. */
-  min-height: clamp(38px, 4.8vh, 70px);
+  min-height: clamp(42px, 5.2vh, 76px);
   align-items: center !important;
   width: min(1120px, 92vw) !important;
   max-width: min(1120px, 92vw) !important;
-  grid-template-columns: clamp(40px, 5vh, 62px) 1fr auto clamp(28px, 4vh, 46px) !important;
+  grid-template-columns: clamp(44px, 5.4vh, 68px) 1fr auto clamp(30px, 4.2vh, 50px) !important;
   gap: clamp(10px, 1.6vw, 24px) !important;
   padding: clamp(9px, 1.5vh, 17px) clamp(12px, 2vw, 26px) !important;
   background: var(--paper-hi) !important;
@@ -108,8 +108,8 @@
   color: color-mix(in srgb, var(--on-mustard) 60%, transparent) !important;
 }
 .kahoot-leaderboard .position-badge {
-  width: clamp(38px, 5vh, 60px) !important;
-  height: clamp(38px, 5vh, 60px) !important;
+  width: clamp(42px, 5.4vh, 66px) !important;
+  height: clamp(42px, 5.4vh, 66px) !important;
   display: grid;
   place-items: center;
   background: var(--coal) !important;
@@ -117,7 +117,7 @@
   border: 2px solid var(--coal) !important;
   border-radius: 0 !important;
   font-family: var(--font-mono) !important;
-  font-size: clamp(1rem, 2.6vh, 1.7rem) !important;
+  font-size: clamp(1.15rem, 3vh, 2rem) !important;
   font-weight: 700 !important;
 }
 /* Sul podio la riga prende gli accenti del tema del round: il nome resta
@@ -133,7 +133,7 @@
 .kahoot-leaderboard .player-name {
   color: var(--coal) !important;
   font-family: var(--font-display) !important;
-  font-size: clamp(1.05rem, 3.4vh, 2.1rem) !important;
+  font-size: clamp(1.25rem, 4vh, 2.5rem) !important;
   font-weight: 400 !important;
   line-height: 0.95 !important;
   letter-spacing: 0.015em !important;
@@ -143,7 +143,7 @@
 .kahoot-leaderboard .points-value {
   color: var(--coal) !important;
   font-family: var(--font-mono) !important;
-  font-size: clamp(1.15rem, 3.6vh, 2.3rem) !important;
+  font-size: clamp(1.35rem, 4.2vh, 2.7rem) !important;
   font-weight: 700 !important;
   letter-spacing: -0.04em;
 }
@@ -167,15 +167,15 @@
   box-shadow: 4px 4px 0 var(--coal) !important;
 }
 .kahoot-leaderboard .players-container.all-visible .position-badge {
-  width: clamp(26px, 3.4vh, 44px) !important;
-  height: clamp(26px, 3.4vh, 44px) !important;
-  font-size: clamp(.75rem, 1.9vh, 1.15rem) !important;
+  width: clamp(30px, 3.8vh, 48px) !important;
+  height: clamp(30px, 3.8vh, 48px) !important;
+  font-size: clamp(.9rem, 2.2vh, 1.35rem) !important;
 }
 .kahoot-leaderboard .players-container.all-visible .player-name {
-  font-size: clamp(.78rem, 2.3vh, 1.45rem) !important;
+  font-size: clamp(.95rem, 2.8vh, 1.8rem) !important;
 }
 .kahoot-leaderboard .players-container.all-visible .points-value {
-  font-size: clamp(.85rem, 2.4vh, 1.55rem) !important;
+  font-size: clamp(1rem, 2.9vh, 1.9rem) !important;
 }
 .kahoot-leaderboard .players-container.all-visible .podium-icon {
   font-size: clamp(1rem, 2.6vh, 1.7rem) !important;
@@ -188,10 +188,10 @@
   .kahoot-leaderboard .title { font-size: clamp(2rem, 6.8vh, 4.2rem) !important; }
   .kahoot-leaderboard .subtitle { font-size: 0.68rem !important; }
   .kahoot-leaderboard .players-container { gap: 5px !important; padding: 3px 14px !important; justify-content: flex-start !important; overflow-y: auto !important; max-height: calc(100dvh - 96px); }
-  .kahoot-leaderboard .player-row { padding: 6px 14px !important; gap: 8px !important; min-height: 34px !important; grid-template-columns: 40px 1fr auto 32px !important; box-shadow: 4px 4px 0 var(--coal) !important; }
-  .kahoot-leaderboard .position-badge { width: 38px !important; height: 38px !important; font-size: 1rem !important; }
-  .kahoot-leaderboard .player-name { font-size: clamp(1rem, 2.7vh, 1.5rem) !important; }
-  .kahoot-leaderboard .points-value { font-size: clamp(1rem, 2.8vh, 1.6rem) !important; }
+  .kahoot-leaderboard .player-row { padding: 6px 14px !important; gap: 8px !important; min-height: 38px !important; grid-template-columns: 44px 1fr auto 34px !important; box-shadow: 4px 4px 0 var(--coal) !important; }
+  .kahoot-leaderboard .position-badge { width: 42px !important; height: 42px !important; font-size: 1.1rem !important; }
+  .kahoot-leaderboard .player-name { font-size: clamp(1.15rem, 3.2vh, 1.8rem) !important; }
+  .kahoot-leaderboard .points-value { font-size: clamp(1.15rem, 3.4vh, 1.9rem) !important; }
   .kahoot-leaderboard .podium-icon { font-size: 1.3rem !important; }
 }
 
@@ -216,15 +216,15 @@
   max-width: none !important;
 }
 .kahoot-leaderboard .players-container.all-visible.dense .player-name {
-  font-size: clamp(1rem, 3vh, 1.7rem) !important;
+  font-size: clamp(1.1rem, 3.3vh, 1.9rem) !important;
 }
 .kahoot-leaderboard .players-container.all-visible.dense .points-value {
-  font-size: clamp(1rem, 3.2vh, 1.8rem) !important;
+  font-size: clamp(1.1rem, 3.5vh, 2rem) !important;
 }
 .kahoot-leaderboard .players-container.all-visible.dense .position-badge {
-  width: clamp(28px, 3.8vh, 46px) !important;
-  height: clamp(28px, 3.8vh, 46px) !important;
-  font-size: clamp(.8rem, 2.1vh, 1.2rem) !important;
+  width: clamp(30px, 4vh, 48px) !important;
+  height: clamp(30px, 4vh, 48px) !important;
+  font-size: clamp(.9rem, 2.3vh, 1.35rem) !important;
 }
 /* Nessun `min-height: 0` sulle righe dense: azzererebbe il min-content e la
    griglia potrebbe schiacciarle sotto il loro contenuto, facendole
@@ -251,15 +251,15 @@
   height: clamp(26px, 5.4vh, 42px) !important;
 }
 .kahoot-leaderboard .players-container.all-visible.dense.triple .player-name {
-  font-size: clamp(.9rem, 2.7vh, 1.5rem) !important;
+  font-size: clamp(1rem, 3vh, 1.7rem) !important;
 }
 .kahoot-leaderboard .players-container.all-visible.dense.triple .points-value {
-  font-size: clamp(.9rem, 2.9vh, 1.6rem) !important;
+  font-size: clamp(1rem, 3.2vh, 1.8rem) !important;
 }
 .kahoot-leaderboard .players-container.all-visible.dense.triple .position-badge {
-  width: clamp(26px, 3.2vh, 38px) !important;
-  height: clamp(26px, 3.2vh, 38px) !important;
-  font-size: clamp(.72rem, 1.8vh, 1.05rem) !important;
+  width: clamp(28px, 3.4vh, 42px) !important;
+  height: clamp(28px, 3.4vh, 42px) !important;
+  font-size: clamp(.82rem, 2vh, 1.2rem) !important;
 }
 .kahoot-leaderboard .players-container.all-visible.dense.triple .podium-icon {
   font-size: clamp(.9rem, 2.2vh, 1.4rem) !important;
