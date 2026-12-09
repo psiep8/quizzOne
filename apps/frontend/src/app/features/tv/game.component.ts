@@ -1951,7 +1951,13 @@ export class GameComponent implements OnInit, OnDestroy {
       }
 
       const mode = this.gameModeService.createMode(
-        this.buildModeConfig(parsedPayload.type || extractedType, parsedPayload, activePlayers, quizRoundStartId),
+        this.buildModeConfig(
+          parsedPayload.type || extractedType,
+          parsedPayload,
+          activePlayers,
+          quizRoundStartId,
+          Number(nextRound?.roundIndex),
+        ),
       );
 
       this.currentMode.set(mode);
@@ -2106,7 +2112,13 @@ export class GameComponent implements OnInit, OnDestroy {
    * Configurazione comune a un round: la usano sia l'apertura normale sia la
    * ripresa dopo un refresh, così i due percorsi non possono divergere.
    */
-  private buildModeConfig(type: GameModeType, payload: any, activePlayers: string[], quizRoundStartId = ''): GameModeConfig {
+  private buildModeConfig(
+    type: GameModeType,
+    payload: any,
+    activePlayers: string[],
+    quizRoundStartId = '',
+    roundIndex?: number,
+  ): GameModeConfig {
     const modeToken = {};
     this.activeModeToken = modeToken;
     const isCurrentMode = () => modeToken === this.activeModeToken;
@@ -2124,6 +2136,7 @@ export class GameComponent implements OnInit, OnDestroy {
       type,
       payload,
       gameId: this.currentGameId() ?? 1,
+      roundIndex: Number.isFinite(roundIndex) ? roundIndex : undefined,
       serverNow: () => this.reliability.serverNow(),
       onTimerTick: guard((seconds) => this.timer.set(seconds)),
       onTimerEnd: guard(() => this.onModeTimeout(modeToken)),
@@ -2206,8 +2219,8 @@ export class GameComponent implements OnInit, OnDestroy {
       ),
       loadQuizAnswers: async () => firstValueFrom(this.gameService.quizAnswers(this.currentGameId()!)),
       bomba: {
-        start: (players: string[], act: number) => firstValueFrom(
-          this.gameService.startBomba(this.currentGameId()!, players, act),
+        start: (players: string[], act: number, roundIndex?: number) => firstValueFrom(
+          this.gameService.startBomba(this.currentGameId()!, players, act, roundIndex),
         ),
         state: (player?: string) => firstValueFrom(
           this.gameService.getBombaState(this.currentGameId()!, player),

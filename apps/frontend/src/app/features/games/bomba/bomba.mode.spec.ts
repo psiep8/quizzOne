@@ -117,13 +117,15 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
     const api = fakeApi(() => board());
     const mode = new BombaMode();
     mode.setConfig({
-      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, roundIndex: 7,
+      activePlayers: ['Anna', 'Bruno'], bomba: api,
     });
     mode.initialize({ act: 1 });
 
     await mode.preload();
 
     expect(api.start).toHaveBeenCalledTimes(1);
+    expect(api.start).toHaveBeenCalledWith(['Anna', 'Bruno'], 1, 7);
     expect(api.pause).toHaveBeenCalledTimes(1);
     expect(mode.getDisplayData().cells).toHaveLength(1);
 

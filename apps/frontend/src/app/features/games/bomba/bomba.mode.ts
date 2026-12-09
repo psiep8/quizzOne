@@ -85,7 +85,7 @@ export class BombaMode extends GameModeBase {
 
     this.timer.set(TURN_SECONDS);
     try {
-      const initial = await api.start(this.players, this.act);
+      const initial = await api.start(this.players, this.act, this.config.roundIndex);
       if (this.preloadCancelled) return;
       this.applyState(initial);
       await api.pause();
@@ -169,7 +169,7 @@ export class BombaMode extends GameModeBase {
     this.timer.set(TURN_SECONDS);
     this.startedOnce = false;
     try {
-      const initial = await api.start(this.players, this.act);
+      const initial = await api.start(this.players, this.act, this.config.roundIndex);
       if (this.preloadCancelled) return;
       this.startedOnce = true;
       this.applyState(initial);
