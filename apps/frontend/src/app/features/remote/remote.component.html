@@ -690,7 +690,11 @@
       } @else {
       <div class="status-msg">
         <div class="wait-orb small"><div class="wait-ring"></div><div class="wait-core">🎱</div></div>
-        <p>{{ biglieState()?.phase === 'FINALE' ? 'Classifica finale in TV' : 'Prossima gara in arrivo' }}</p>
+        <p>{{ biglieState()?.phase === 'FINALE'
+          ? 'Classifica finale in TV'
+          : biglieState()?.phase === 'INTRO'
+            ? 'In attesa della scelta della biglia'
+            : 'Prossima gara in arrivo' }}</p>
       </div>
       }
 

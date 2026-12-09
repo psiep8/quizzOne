@@ -2241,6 +2241,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
     this.biglieState.set(state);
     this.questionType.set('BONUS_BIGLIE');
+    // Lo stato della gara è la prova che la scena è aperta: il timbro
+    // «ROUND FINITO» del round precedente non deve coprire la scelta.
+    this.roundClosed.set(false);
     // Ogni turno di scelta è un momento nuovo: la vecchia scelta va scartata.
     const key = `${state.phase}:${state.raceIndex ?? 0}:${state.currentPlayer ?? ''}`;
     if (key !== this.biglieKey) {
