@@ -348,9 +348,13 @@ export class ReliabilityService {
     } catch (error) {
       const status = (error as HttpErrorResponse)?.status;
       if (status === 403 && this.role === 'REMOTE') {
-        this.lastError.set('Il nome non corrisponde alla sessione salvata');
-        this.online.set(false);
-        return false;
+        // Il token salvato è di un'altra squadra (nome cambiato o sessione
+        // vecchia): si butta e si riparte senza token, così il telefono entra
+        // con il nome digitato invece di restare bloccato sul setup.
+        this.persistToken(null);
+        this.sessionToken.set(null);
+        this.lastError.set(null);
+        return this.ensureSession();
       }
       if (status === 401 && (this.sessionToken() || this.storedToken())) {
         this.persistToken(null);

@@ -32,6 +32,7 @@
     "test:launcher": "node --test apps/launcher/test/*.test.mjs",
     "test:guscio": "node --test apps/launcher/test-guscio/*.test.mjs",
     "quad:sonda": "playwright test --config playwright.quad.config.ts",
+    "quad:dev": "node scripts/quad-dev.mjs",
     "launcher": "electron apps/launcher",
     "kit:manifest": "node scripts/kit/crea-manifest.mjs",
     "kit:contenuti": "node scripts/kit/verifica-contenuti.mjs",

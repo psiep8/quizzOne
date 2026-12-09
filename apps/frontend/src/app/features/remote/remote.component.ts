@@ -345,6 +345,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
   roundDeadlineAt = signal(0);
   /** Il round è chiuso: il telefono si blocca subito, senza aspettare il turno. */
   roundClosed = signal(false);
+  /** Punti del round appena chiuso, mentre la TV mostra il riepilogo. */
+  readonly roundRecapMine = signal<{ delta: number } | null>(null);
+  /** Totale e posizione del telefono, mentre la TV mostra la classifica. */
+  readonly leaderboardMine = signal<{ totalPoints: number; position: number | null } | null>(null);
   /** iPhone/Safari non espongono la Vibration API: il via si vede e si sente. */
   readonly hapticFlash = signal(false);
   private hapticTimer?: ReturnType<typeof setTimeout>;
@@ -750,16 +754,22 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  /** Primo posto in classifica: la riga in testa è la nostra squadra. */
-  private async premiaPrimoPosto(): Promise<void> {
+  /** Classifica in TV: il telefono mostra il proprio totale e festeggia se è primo. */
+  private async loadLeaderboardMoment(): Promise<void> {
     const nome = this.nickname();
     if (!nome) return;
     try {
       const classifica = await firstValueFrom(this.gameService.getLeaderboard(this.gameId()));
       const righe = Array.isArray(classifica?.entries) ? classifica.entries : [];
+      const target = nome.trim().toLowerCase();
+      const index = righe.findIndex((row: any) =>
+        String(row?.['playerName'] ?? row?.['player'] ?? '').trim().toLowerCase() === target);
+      const mine = index >= 0 ? righe[index] : null;
+      const totalPoints = Number(mine?.['totalPoints'] ?? mine?.['total'] ?? mine?.['points'] ?? 0) || 0;
+      this.leaderboardMine.set({ totalPoints, position: index >= 0 ? index + 1 : null });
       const prima = righe[0];
       const testa = String(prima?.['playerName'] ?? prima?.['player'] ?? '').trim().toLowerCase();
-      if (testa && testa === nome.trim().toLowerCase()) festeggia();
+      if (testa && testa === target) festeggia();
     } catch {
       // La classifica resta in TV: un errore di rete non deve fermare il gioco.
     }
@@ -897,9 +907,29 @@ export class RemoteComponent implements OnInit, OnDestroy {
           break;
         }
         case 'ADMIN_SHOW_LEADERBOARD':
-          // Momento premio 3: la classifica va in onda. Il telefono legge chi
-          // è primo e festeggia solo se la prima riga è la sua squadra.
-          void this.premiaPrimoPosto();
+        case 'LEADERBOARD_SHOWN':
+          // Momento premio 3: la classifica va in onda. Il telefono mostra il
+          // proprio totale e festeggia solo se la prima riga è la sua squadra.
+          void this.loadLeaderboardMoment();
+          break;
+
+        case 'LEADERBOARD_CLOSED':
+        case 'ADMIN_CLOSE_LEADERBOARD':
+          this.leaderboardMine.set(null);
+          break;
+
+        case 'ROUND_RECAP': {
+          // Il riepilogo è in TV: ogni telefono mostra i punti del round.
+          const rows = Array.isArray(status.rows) ? status.rows : [];
+          const target = String(this.nickname() ?? '').trim().toLowerCase();
+          const mine = rows.find((row: any) =>
+            String(row?.playerName ?? '').trim().toLowerCase() === target);
+          this.roundRecapMine.set({ delta: Number(mine?.delta) || 0 });
+          break;
+        }
+
+        case 'ROUND_RECAP_END':
+          this.roundRecapMine.set(null);
           break;
 
         case 'ROUND_INTRO':
@@ -910,6 +940,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.roundActive.set(true);
           this.roundIntro.set(true);
           this.roundClosed.set(false);
+          this.roundRecapMine.set(null);
+          this.leaderboardMine.set(null);
           this.roundDeadlineAt.set(0);
           this.quizReading.set(false);
           this.quizTimeUp.set(false);
@@ -1329,6 +1361,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
           if (this.setteEMezzoBonusInPlay()) break;
           this.roundIntro.set(false);
           this.roundClosed.set(true);
+          this.roundRecapMine.set(null);
+          this.leaderboardMine.set(null);
           this.roundDeadlineAt.set(0);
           this.endQuizCheck();
           this.quizRecoveryBlocked = false;

@@ -124,6 +124,13 @@ export class FakeGameService {
     return of({ saved: entries.length });
   }
 
+  /** Classifica letta dal telefono quando la TV la manda in onda. */
+  leaderboardEntries: Array<{ playerName: string; totalPoints: number }> = [];
+
+  getLeaderboard(_gameId: number): Observable<{ entries: Array<Record<string, unknown>> }> {
+    return of({ entries: this.leaderboardEntries });
+  }
+
   getRoundScores(gameId: number): Observable<any> {
     return of({
       gameId,

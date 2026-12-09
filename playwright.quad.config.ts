@@ -42,7 +42,7 @@ export default defineConfig({
         SERVER_ADDRESS: '127.0.0.1',
         DB_URL: `jdbc:h2:mem:${dbName};DB_CLOSE_DELAY=-1`,
         CONTROL_SECRET: 'e2e-control-secret-0000000000000000',
-        ALLOWED_ORIGINS: `http://127.0.0.1:${FRONTEND_PORT},http://localhost:${FRONTEND_PORT}`,
+        ALLOWED_ORIGINS: `http://127.0.0.1:${FRONTEND_PORT},http://localhost:${FRONTEND_PORT},http://anna.localhost:${FRONTEND_PORT},http://bruno.localhost:${FRONTEND_PORT},http://carlo.localhost:${FRONTEND_PORT}`,
         SPRING_DEVTOOLS_RESTART_ENABLED: 'false',
         E2E_BACKEND_JAR: process.env.E2E_BACKEND_JAR ?? '',
       },

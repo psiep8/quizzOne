@@ -53,6 +53,30 @@ describe('RemoteComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('riepilogo e classifica: il telefono mostra i propri punti in attesa', async () => {
+    component.nickname.set('Anna');
+    ws.status$.next({
+      action: 'ROUND_RECAP',
+      rows: [{ playerName: 'Anna', delta: 30 }, { playerName: 'Bea', delta: -10 }],
+    });
+    expect(component.roundRecapMine()).toEqual({ delta: 30 });
+
+    ws.status$.next({ action: 'ROUND_RECAP_END' });
+    expect(component.roundRecapMine()).toBeNull();
+
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    game.leaderboardEntries = [
+      { playerName: 'Bea', totalPoints: 120 },
+      { playerName: 'Anna', totalPoints: 90 },
+    ];
+    ws.status$.next({ action: 'LEADERBOARD_SHOWN' });
+    await fixture.whenStable();
+    expect(component.leaderboardMine()).toEqual({ totalPoints: 90, position: 2 });
+
+    ws.status$.next({ action: 'LEADERBOARD_CLOSED' });
+    expect(component.leaderboardMine()).toBeNull();
+  });
+
   it('Indovina chi: ogni nuova manche riarma il pulsante PRENOTATI', () => {
     ws.status$.next({
       action: 'SHOW_QUESTION', type: 'IMAGE_BLUR', round: 7, manche: 1,

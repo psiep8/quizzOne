@@ -288,7 +288,19 @@
     }
     @switch (gameState()) {
     @case ('WAITING') {
-    @if (quizResult(); as result) {
+    @if (roundRecapMine(); as recap) {
+    <div class="remote-moment recap" role="status" aria-live="polite">
+      <span class="remote-moment-kicker">RIEPILOGO ROUND</span>
+      <strong class="remote-moment-value">{{ signedPoints(recap.delta) }}</strong>
+      <span class="remote-moment-note">in questo round</span>
+    </div>
+    } @else if (leaderboardMine(); as board) {
+    <div class="remote-moment classifica" role="status" aria-live="polite">
+      <span class="remote-moment-kicker">CLASSIFICA</span>
+      <strong class="remote-moment-value">{{ board.totalPoints }}</strong>
+      <span class="remote-moment-note">{{ board.position ? board.position + '° posto' : 'punti in classifica' }}</span>
+    </div>
+    } @else if (quizResult(); as result) {
     <div class="quiz-result" [class.is-ok]="result.answered && result.isCorrect">
       <span class="quiz-result-kicker">MANCHE {{ quizManche() }}</span>
       <strong class="quiz-result-title">{{ result.answered ? (result.isCorrect ? 'GIUSTO' : 'SBAGLIATO') : 'NESSUN VOTO' }}</strong>
