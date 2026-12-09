@@ -130,6 +130,20 @@ stanno fra −19,7 e −25,5 dB, e `gioco-ultima-spiaggia` era a **−16,6 dB** 
 l'ostinato era un sub a 27 Hz che sui diffusori della TV non si sente. Ora il sub
 sta a 55 Hz con un basso in banda media al suo posto: **−21,7 dB**, in famiglia.
 
+## Prova della giunzione (9 dicembre 2026)
+
+Sette loop avevano testa o coda sotto −40 dB: `lobby`, `gioco-bomba`,
+`gioco-tennis`, `gioco-casino`, `gioco-cavallo`, `gioco-caccia` e
+`gioco-speed-rush`. Il player usa `findLoopWindow`: cerca il primo e l'ultimo
+campione sul segnale e sceglie la coppia con il salto minore dentro i 20 ms di
+segnale. La guardia non allarga la finestra nel silenzio.
+
+La pagina `/audio` ha la sezione **PROVA GIUNZIONE — 7 LOOP CORRETTI**: ogni
+pulsante parte 3 s prima della fine utile e attraversa il seam, così il
+passaggio si sente subito. La verifica misura un salto massimo di **0,0003** su
+tutti i 21 file e tutti i canali; `loop-window.spec.ts` 7/7,
+`sound-player.spec.ts` 7/7 e `audio-lab.component.spec.ts` 3/3.
+
 ## Quando arriva un file
 
 1. Il grezzo in `apps/frontend/public/assets/audio/_src/loop/`, con il nome esatto
@@ -147,4 +161,5 @@ sta a 55 Hz con un basso in banda media al suo posto: **−21,7 dB**, in famigli
 
 Volumi di regia, ducking sotto la voce, regole dei giochi e catalogo degli
 effetti restano quelli di oggi. Questo file è una lettura: non cambia un suono,
-non sposta un volume, non tocca la pagina `/audio`.
+non sposta un volume. La pagina `/audio` ha in più la prova di giunzione
+descritta sopra.

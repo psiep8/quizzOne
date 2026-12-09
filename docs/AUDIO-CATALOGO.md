@@ -54,7 +54,7 @@ La copertura sta in `audio.service.spec.ts`, sezione «pausa della TV».
 ## Un tappeto per gioco (16 novembre 2026)
 
 **Aggiornamento 18 novembre 2026:** i tappeti generati non sono più in uso. I
-sottofondi sono i **sei loop registrati** di `assets/audio/loop`, scelti da
+sottofondi sono i loop di `assets/audio/loop`, scelti da
 `core/services/bed-loops.ts` (pub, tensione, sport, casino, leggero,
 classifica); `AudioService.setGameBed()` fa la dissolvenza incrociata di 1,5 s e
 `SoundPlayer.startBed()` tiene il file in onda. Il 18 novembre 2026 sono stati
@@ -98,7 +98,9 @@ Il cambio avviene alla battuta: la TV chiama `setGameBed(tipo)` all'avvio del
 round (e all'ingresso di un bonus), `setGameBed(null)` quando torna fra i round.
 La battuta in corso finisce com'era, la successiva parte col nuovo tempo: non
 si sente uno stacco. In regia la pagina `/audio` ha una sezione **TAPPETI** con
-un pulsante per profilo, per provarli a volume di sala.
+un pulsante per profilo, per provarli a volume di sala. In testa ha anche
+**PROVA GIUNZIONE — 7 LOOP CORRETTI**: ogni prova parte 3 s prima del punto di
+loop e attraversa la giunzione, con la stessa finestra del player.
 
 ## Livelli misurati dopo la rifattura (picco, dBFS)
 
@@ -204,11 +206,16 @@ ticchettio, rotolamento, sottofondo e anche gli effetti già partiti
 (`SoundPlayer.stopOneShots`). Prima il tappeto restava acceso e un applauso
 lungo finiva da solo.
 
+La prova **PROVA GIUNZIONE — 7 LOOP CORRETTI** è fatta per sentire il passaggio
+tra coda e testa dei sette loop corretti: Lobby, Bomba, Tennis, Casino, Cavallo,
+Caccia e Speed Rush. La verifica automatica è in `audio-lab.component.spec.ts`
+(3/3); la misura del seam e il dettaglio dei file stanno in `docs/SOTTOFONDI.md`.
+
 ## Cosa manca (A2 e oltre)
 
 - Sostituzione e varietà dei suoni e ducking sotto la voce. I sottofondi
-  registrati si provano dalla sezione **TAPPETI** di `/audio`; i tredici loop
-  ancora da consegnare sono in `docs/SOTTOFONDI.md`.
+  registrati si provano dalla sezione **TAPPETI** di `/audio`; lo stato e i pesi
+  dei file sono in `docs/SOTTOFONDI.md`.
 - Ascolto reale in sala: la bilanciatura qui sopra è per ruolo sonoro, non è
   stata giudicata all'orecchio. Il confronto con la voce del presentatore si fa
   in sala, con `/audio` aperto.

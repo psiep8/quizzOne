@@ -38,6 +38,26 @@ describe('Regia audio — sottofondi', () => {
     vi.unstubAllGlobals();
   });
 
+  it('prepara i sette loop corretti per la prova di giunzione', () => {
+    const fixture = TestBed.createComponent(AudioLab);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    expect(component.seamBeds.map((bed) => bed.id)).toEqual([
+      'lobby',
+      'gioco-bomba',
+      'gioco-tennis',
+      'gioco-casino',
+      'gioco-cavallo',
+      'gioco-caccia',
+      'gioco-speed-rush',
+    ]);
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).toContain('PROVA GIUNZIONE');
+    expect(text).toContain('loop/lobby.m4a');
+    expect(text).toContain('loop/gioco-speed-rush.m4a');
+  });
+
   it('elenca atti e giochi con file e peso, e segna i mancanti', async () => {
     const fixture = TestBed.createComponent(AudioLab);
     fixture.detectChanges();

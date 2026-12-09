@@ -1,4 +1,11 @@
-import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  computed,
+  inject,
+  signal,
+  type OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AUDIO_EVENTS,
@@ -9,7 +16,8 @@ import {
 } from '../../core/services/audio-catalog';
 import { AudioService } from '../../core/services/audio.service';
 import { AUDIO_FILES } from '../../core/services/audio-files';
-import { BED_LOOPS, type BedLoop } from '../../core/services/bed-loops';
+import { BED_LOOPS, type BedLoop, type BedLoopId } from '../../core/services/bed-loops';
+import { findLoopWindow, type LoopWindow } from '../../core/services/loop-window';
 import {
   ACT_BASE,
   ACT_BEDS,
@@ -26,6 +34,16 @@ import { GAME_MODE_TYPES, type GameModeType } from '../../shared/enums/game-mode
  * Nome breve delle modalità per la regia: qui si legge in fretta, senza il
  * trattino da scheda del manuale.
  */
+const SEAM_TEST_IDS: readonly BedLoopId[] = [
+  'lobby',
+  'gioco-bomba',
+  'gioco-tennis',
+  'gioco-casino',
+  'gioco-cavallo',
+  'gioco-caccia',
+  'gioco-speed-rush',
+];
+
 const GAME_NAMES: Record<GameModeType, string> = {
   QUIZ: 'Quiz',
   IMAGE_BLUR: 'Indovina chi',
@@ -105,6 +123,26 @@ interface AudioCard {
           Pronto. Il primo tocco sblocca l'audio del browser.
         }
       </p>
+
+      <section class="lab-group">
+        <h2>PROVA GIUNZIONE — 7 LOOP CORRETTI</h2>
+        <p class="lab-status">
+          Ogni prova parte 3 secondi prima della giunzione e la attraversa. Ascolta il passaggio:
+          non deve avere buchi né click.
+        </p>
+        <div class="lab-grid beds">
+          @for (bed of seamBeds; track bed.id) {
+            <button class="lab-bed" [class.active]="bed.id === seamId()" (click)="playSeam(bed)">
+              <span class="lab-bed-label">{{ bed.label }}</span>
+              <span class="lab-bed-meta">{{ bed.file }} · 3 s prima del seam</span>
+              @if (bed.id === seamId()) {
+                <span class="lab-bed-meta">IN PROVA</span>
+              }
+            </button>
+          }
+        </div>
+        <button class="lab-btn ghost lab-stop" (click)="stopSeam()">■ FERMA PROVA</button>
+      </section>
 
       <section class="lab-group">
         <h2>TV E SALA</h2>
@@ -275,6 +313,9 @@ interface AudioCard {
       .lab-btn.ghost {
         background: var(--paper-hi);
         color: var(--tomato);
+      }
+      .lab-stop {
+        margin-top: 12px;
       }
       .lab-slider {
         display: flex;
@@ -459,7 +500,7 @@ interface AudioCard {
     `,
   ],
 })
-export class AudioLab {
+export class AudioLab implements OnDestroy {
   private readonly audio = inject(AudioService);
 
   readonly enabled = computed(() => this.audio.isEnabled());
@@ -467,6 +508,12 @@ export class AudioLab {
   readonly lastPlayed = signal<string | null>(null);
   readonly beds = Object.values(BED_LOOPS);
   readonly bedId = signal('');
+  readonly seamBeds = SEAM_TEST_IDS.map((id) => BED_LOOPS[id]);
+  readonly seamId = signal<BedLoopId | null>(null);
+  private seamSource?: AudioBufferSourceNode;
+  private seamGain?: GainNode;
+  private seamRequest = 0;
+  private readonly seamBuffers = new Map<BedLoopId, AudioBuffer>();
   /** Peso reale di ogni sottofondo, chiesto al server con una HEAD. */
   private readonly weights = signal<Record<string, BedWeight>>({});
 
@@ -559,12 +606,116 @@ export class AudioLab {
     return `${file} · ${formatWeight(weights[file])}`;
   }
 
+  ngOnDestroy(): void {
+    this.stopSeam();
+  }
+
   toggleMute(): void {
     this.audio.toggleAudio();
+    if (!this.audio.isEnabled()) this.stopSeam();
+  }
+
+  /**
+   * Prova la giunzione di un loop corretto. Parte 3 s prima della fine utile:
+   * la sorgente fa il giro vero e il seam arriva subito, senza aspettare 60–117 s.
+   */
+  async playSeam(bed: BedLoop): Promise<void> {
+    const request = ++this.seamRequest;
+    this.fadeSeam();
+    this.seamId.set(null);
+    await this.audio.unlock();
+    const ctx = this.audio.context();
+    const out = this.audio.output();
+    if (!ctx || !out) {
+      this.lastPlayed.set('Prova non disponibile: audio non sbloccato');
+      return;
+    }
+
+    try {
+      let buffer = this.seamBuffers.get(bed.id);
+      if (!buffer) {
+        const response = await fetch(`assets/audio/${bed.file}`);
+        if (!response.ok) throw new Error(String(response.status));
+        buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+        this.seamBuffers.set(bed.id, buffer);
+      }
+      if (request !== this.seamRequest) return;
+
+      const window = this.windowFor(buffer);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = window.start;
+      source.loopEnd = window.end;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.9;
+      source.connect(gain).connect(out);
+      source.start(0, Math.max(window.start, window.end - 3));
+      this.seamSource = source;
+      this.seamGain = gain;
+      this.seamId.set(bed.id);
+      this.lastPlayed.set(`Prova giunzione: ${bed.label} · 3 s prima del seam`);
+    } catch {
+      if (request !== this.seamRequest) return;
+      this.stopSeam();
+      this.lastPlayed.set(`Prova non disponibile: ${bed.label}`);
+    }
+  }
+
+  /** Ferma la prova di giunzione e cancella una richiesta ancora in volo. */
+  stopSeam(): void {
+    this.seamRequest += 1;
+    this.seamId.set(null);
+    this.fadeSeam();
+  }
+
+  private fadeSeam(): void {
+    const source = this.seamSource;
+    const gain = this.seamGain;
+    if (!source) return;
+    this.seamSource = undefined;
+    this.seamGain = undefined;
+    const ctx = this.audio.context();
+    if (!ctx || !gain) {
+      try {
+        source.stop();
+        source.disconnect();
+      } catch {
+        // già fermo
+      }
+      return;
+    }
+
+    const now = ctx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(0, now + 0.08);
+    try {
+      source.stop(now + 0.12);
+    } catch {
+      // già fermo
+    }
+    source.onended = () => {
+      try {
+        source.disconnect();
+        gain.disconnect();
+      } catch {
+        // già scollegato
+      }
+    };
+  }
+
+  private windowFor(buffer: AudioBuffer): LoopWindow {
+    const channels: Float32Array[] = [];
+    for (let index = 0; index < buffer.numberOfChannels; index += 1) {
+      channels.push(buffer.getChannelData(index));
+    }
+    return findLoopWindow(channels, buffer.sampleRate);
   }
 
   /** Prova un tappeto: è quello che sentirà la sala durante quel gioco. */
   playBed(bed: BedLoop): void {
+    this.stopSeam();
     this.audio.setBedLoop(bed.id);
     this.audio.startAmbient();
     this.bedId.set(bed.id);
@@ -581,6 +732,7 @@ export class AudioLab {
 
   stopAll(): void {
     this.stopFileQueue();
+    this.stopSeam();
     this.audio.stopAll();
     this.audio.stopAmbient();
     this.lastPlayed.set(null);

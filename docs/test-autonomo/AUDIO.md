@@ -62,7 +62,7 @@ Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. S
 
 **Evidenza:** `dati/audio.json` → `loop[].misura.pcm.headRmsDb/tailRmsDb`, `loopSeam.sospetto=false` (nessun click), misure ffmpeg nel log.
 
-**Correzione (9 dicembre 2026):** `findLoopWindow` misura il primo e l’ultimo campione sopra −40 dB. I 20 ms sono una finestra di ricerca **dentro** il segnale, non un margine esterno: il codice sceglie la coppia di campioni con il salto minore, quindi non riaggiunge silenzio a testa e coda. `SoundPlayer` imposta `loopStart`/`loopEnd`, apre il bed e i loop evento dentro la finestra e riprende da lì dopo una pausa. I file non sono stati ricodificati. **Verifica:** `loop-window.spec.ts` 7/7, `sound-player.spec.ts` 7/7; misura PCM dei file sopra; salto massimo al nuovo punto di giunzione **0,0003** su 21 file e tutti i canali.
+**Correzione (9 dicembre 2026):** `findLoopWindow` misura il primo e l’ultimo campione sopra −40 dB. I 20 ms sono una finestra di ricerca **dentro** il segnale, non un margine esterno: il codice sceglie la coppia di campioni con il salto minore, quindi non riaggiunge silenzio a testa e coda. `SoundPlayer` imposta `loopStart`/`loopEnd`, apre il bed e i loop evento dentro la finestra e riprende da lì dopo una pausa. I file non sono stati ricodificati. **Verifica:** `loop-window.spec.ts` 7/7, `sound-player.spec.ts` 7/7; misura PCM dei file sopra; salto massimo al nuovo punto di giunzione **0,0003** su 21 file e tutti i canali. **Prova in regia:** `/audio` ha la sezione «PROVA GIUNZIONE — 7 LOOP CORRETTI»; ogni pulsante parte 3 s prima del seam con la stessa finestra del player, e `audio-lab.component.spec.ts` 3/3.
 
 ### BUG-AUDIO-02 — BASSA — AUDIO
 **Dove:** effetti · **Riproduzione:** 20/20.

@@ -92,8 +92,8 @@ node scripts/audio/process-audio.mjs --credits  # rigenera docs/CREDITI-AUDIO.md
   −4,2 dBFS) e `gioco/racket.m4a` (0,1 s, picco −9,1 dBFS).
 - **Loop:** stereo 44,1 kHz, AAC 112 kbps, **−23 LUFS**, 60–120 s
   **obbligatori**; il massimo si taglia da solo, il minimo no: sotto i 60 s il
-  file viene scartato e cancellato, non pubblicato «corto ma va bene». Il
-  silenzio non si tocca, altrimenti si sentirebbe il buco a ogni giro.
+  file viene scartato e cancellato, non pubblicato «corto ma va bene». Il file
+  resta intero: il player misura e salta il silenzio di testa e coda.
 - **Loop senza salto:** gli ultimi 1,5 s vengono incrociati sulla testa
   (dissolvenza coda→inizio) e l'incrocio è **garantito**, non un'abbreviazione
   facoltativa: lo script controlla che il giro sia più corto del grezzo
@@ -104,6 +104,10 @@ node scripts/audio/process-audio.mjs --credits  # rigenera docs/CREDITI-AUDIO.md
   salto sotto l'8% valgono per i file nuovi come per quelli già pubblicati. Il
   rotolamento `loop/biglie.m4a` è l'unica eccezione alla durata: non è musica,
   sono 24 s di biglie che scorrono.
+- **Giunzione in riproduzione:** `findLoopWindow` cerca il primo e l'ultimo
+  campione sopra −40 dB e sceglie la coppia con il salto minore dentro i 20 ms
+  di segnale, senza aggiungere silenzio. La prova si fa in `/audio`, sezione
+  **PROVA GIUNZIONE — 7 LOOP CORRETTI**; il dettaglio è in `docs/SOTTOFONDI.md`.
 - `ffmpeg` è **statico e locale al progetto**, niente sudo: `.tools/ffmpeg/ffmpeg`
   e `ffprobe` (build 7.0.2 arm64 da johnvansickle.com, ~19 MB scaricati, 102 MB
   estratti; su x86 usa `ffmpeg-release-amd64-static.tar.xz`). `.tools/` è già in
