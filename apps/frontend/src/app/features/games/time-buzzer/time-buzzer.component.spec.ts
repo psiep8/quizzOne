@@ -10,6 +10,46 @@ const results = Array.from({ length: 20 }, (_, index) => ({
   eliminated: false,
 }));
 
+describe('TimeBuzzer (TV) — testi e formato', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [TimeBuzzer] }).compileComponents();
+  });
+
+  it('scrive secondi e centesimi con il punto, non con i due punti', () => {
+    const fixture = TestBed.createComponent(TimeBuzzer);
+    expect(fixture.componentInstance.format(28630)).toBe('00:28.63');
+    fixture.destroy();
+  });
+
+  it('non chiede START: sul telefono c’è solo STOP', () => {
+    const fixture = TestBed.createComponent(TimeBuzzer);
+    fixture.componentRef.setInput('displayData', {
+      manche: 1,
+      total: 3,
+      phase: 'countdown',
+      targetMs: 18490,
+      countdown: 3,
+    });
+    fixture.detectChanges();
+
+    const hint = (fixture.nativeElement as HTMLElement).querySelector('.tb-hint')?.textContent ?? '';
+    expect(hint).toContain('STOP');
+    expect(hint).not.toContain('START');
+    fixture.destroy();
+  });
+
+  it('non mostra 0 / 0 prima che i telefoni entrino', () => {
+    const fixture = TestBed.createComponent(TimeBuzzer);
+    fixture.componentRef.setInput('displayData', { manche: 1, total: 3, targetMs: 12000, countdown: 0 });
+    fixture.detectChanges();
+
+    const count = (fixture.nativeElement as HTMLElement).querySelector('.tb-count')?.textContent ?? '';
+    expect(count).toContain('IN ATTESA DEI TAVOLI');
+    expect(count).not.toContain('0 / 0');
+    fixture.destroy();
+  });
+});
+
 describe('TimeBuzzer (TV) — N-28 riepilogo di manche', () => {
   let fixture: ComponentFixture<TimeBuzzer>;
 

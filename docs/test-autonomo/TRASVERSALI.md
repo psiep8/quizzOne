@@ -39,15 +39,21 @@ vecchio. Unit: `remote.component.spec.ts` → «ROUND_INTRO fa lasciare subito i
 gioco precedente»; 366 test frontend passati (remote, Caccia TV, game TV) e
 `WebSocketActionWhitelistTest` passato.
 
-### BUG-TRASV-02 — MEDIA — VISIVO
+### BUG-TRASV-02 — MEDIA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 4/4 giochi con HUD in alto a destra.
 
 **Osservato:** `app-connection-badge` (168 px, sempre visibile) copre il chip «SI PARTE» di Tennis, la card categoria di Timeline, il timer di Speed Rush e la fase di Caccia. Dettaglio in `STILE.md` (BUG-STILE-02).
 
-### BUG-TRASV-03 — MEDIA — TESTO/FLUSSO
+**Correzione (8 dicembre 2026):** il badge sta nella fascia alta a 16 px, la dock gli si affianca a sinistra e le testate riservano la colonna. Verificato negli screenshot di Timeline, Tennis e Speed Rush.
+
+### BUG-TRASV-03 — MEDIA — TESTO/FLUSSO — CORRETTO
 **Dove:** telefono · **Riproduzione:** 2/2.
 
 **Osservato:** un errore di un round resta scritto nel successivo: «Risposta Arena non confermata: premi una risposta per ritentare «VERO»» persiste durante SPEED RUSH; «Join non inviato: attendi la connessione.» persiste per tutta la partita CACCIA anche dopo il join riuscito. Il messaggio propone un'azione che non esiste più.
+
+**Correzione:** il join della Caccia ritenta e azzera l'avviso (8 dicembre 2026); l'errore Arena si cancella quando la domanda non esiste più, cioè a `ROUND_INTRO` e `ROUND_ENDED` (9 dicembre 2026).
+
+**Verifica:** unit Caccia 10/10 e `remote.component.spec.ts` («il round nuovo cancella la striscia di errore Arena del round vecchio»).
 
 **Evidenza:** `img/speed-rush/fase02-tel-390x844.png`, `dati/caccia.json` → `telefoni[]`.
 

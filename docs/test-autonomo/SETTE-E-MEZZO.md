@@ -16,7 +16,7 @@
 
 ## Bug
 
-### BUG-SETTE-01 — MEDIA — TESTO
+### BUG-SETTE-01 — MEDIA — TESTO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1 all'avvio.
 
 **Passi:** avviare SETTE E MEZZO e leggere il titolo della prima schermata.
@@ -25,12 +25,20 @@
 
 **Osservato:** la TV apre con **«🃏 BLACK JACK CONTRO IL BANCO»**, poi alla schermata successiva diventa «🃏 SETTE E MEZZO». Un titolo di un gioco che non esiste più (il Black Jack è stato rimosso) resta come stato iniziale. Chi guarda la TV per due secondi crede che sia Black Jack.
 
+**Correzione (9 dicembre 2026).** `SetteEMezzoTavolo.isSette()` ora considera Sette e Mezzo anche lo stato iniziale vuoto; solo un payload `type: 'BLACKJACK'` esplicito tiene la vecchia veste. La prima schermata dice subito «SETTE E MEZZO» e «IL BANCO DEVE BATTERVI».
+
+**Verifica:** nuovo caso in `sette-e-mezzo-tavolo.component.spec.ts` («prima del primo stato dice SETTE E MEZZO, non il vecchio Black Jack»), 6/6.
+
 **Evidenza:** screenshot `img/sette-e-mezzo/fase01-tv-1280x720.png`; `dati/campagna.json` → `sette-e-mezzo.fasi[0].tvText`.
 
-### BUG-SETTE-02 — BASSA — VISIVO
+### BUG-SETTE-02 — BASSA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** «TAVOLO 0 / 0» e «IL BANCO · TV — IN ATTESA / GETTONI 250 / ? ? —» all'avvio, prima che i tavoli siano registrati. Poi «TAVOLO 1 / 4». Il denominatore 0 è uno stato transitorio fuorviante.
+
+**Correzione (9 dicembre 2026).** Con il totale non ancora noto la TV scrive «TAVOLO IN PREPARAZIONE»; il contatore compare solo dal primo stato pubblicato.
+
+**Verifica:** caso «conta i tavoli solo quando il totale è noto» in `sette-e-mezzo-tavolo.component.spec.ts`, 6/6.
 
 **Evidenza:** `dati/campagna.json` → `sette-e-mezzo.fasi[0].tvText`.
 

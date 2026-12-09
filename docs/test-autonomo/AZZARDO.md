@@ -27,10 +27,14 @@
 
 **Evidenza:** `dati/campagna.json` → `azzardo.fasi[0..3]`.
 
-### BUG-AZZARDO-02 — BASSA — STILE
+### BUG-AZZARDO-02 — BASSA — STILE — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** lo scanner trova un `radial-gradient(circle, rgb(255,197,61) …)` su una fiche («50»). È un oggetto fisico, quindi il cerchio è ammesso, ma il gradiente non è un token `--grad-*`. **IPOTESI:** lucido della fiche; da confermare.
+
+**Correzione (9 dicembre 2026).** La fiche usa una faccia piena `var(--mustard)` (o `var(--acid)` / `var(--tomato)`), bordo `var(--coal)` e il cerchio tratteggiato interno. Il gradiente radiale è stato rimosso; il gettone resta un oggetto fisico riconoscibile.
+
+**Verifica:** `azzardo.component.spec.ts` 4/4; `npm run audit:design` non segnala più gradienti sull'Azzardo.
 
 **Evidenza:** `dati/campagna.json` → `azzardo.style.gradients[1]`.
 

@@ -913,6 +913,17 @@ describe('RemoteComponent', () => {
     }
   });
 
+  it('il round nuovo cancella la striscia di errore Arena del round vecchio', () => {
+    component.reliability.lastError.set(
+      'Risposta Arena non confermata: premi una risposta per ritentare «VERO».',
+    );
+
+    ws.status$.next({ action: 'ROUND_INTRO', type: 'SPEED_RUSH', round: 2 });
+
+    expect(component.reliability.lastError()).toBeNull();
+    expect(component.roundIntro()).toBe(true);
+  });
+
   it('una vecchia risposta Arena non blocca né sblocca il nuovo round', async () => {
     component.nickname.set('Anna');
     component.roundActive.set(true);

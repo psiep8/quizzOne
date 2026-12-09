@@ -30,7 +30,13 @@ import {
         <div class="bj-kicker">{{ isSette() ? '🃏 SETTE E MEZZO' : '🃏 BLACK JACK' }}</div>
         <h2 class="bj-title">{{ isSette() ? 'IL BANCO DEVE BATTERVI' : 'CONTRO IL BANCO' }}</h2>
         <div class="bj-meta">
-          <span class="bj-progress">TAVOLO {{ displayData?.index ?? 0 }} / {{ displayData?.total ?? 0 }}</span>
+          <span class="bj-progress">
+            @if (displayData?.total) {
+              TAVOLO {{ displayData.index }} / {{ displayData.total }}
+            } @else {
+              TAVOLO IN PREPARAZIONE
+            }
+          </span>
         </div>
       </header>
 
@@ -264,8 +270,13 @@ export class SetteEMezzoTavolo implements OnChanges {
   /** La regola del banco, dalla stessa costante che usano manuale e simulazione. */
   readonly bankRule = BANCO_REGOLA;
 
+  /**
+   * Il tavolo è del Sette e Mezzo. Il vecchio Black Jack è fuori dal flusso:
+   * prima del primo stato la TV deve già dire SETTE E MEZZO, non il nome
+   * del gioco rimosso. Solo uno stato BLACKJACK esplicito tiene la vecchia veste.
+   */
   isSette(): boolean {
-    return this.displayData?.type === 'SETTE_E_MEZZO';
+    return this.displayData?.type !== 'BLACKJACK';
   }
 
   setteCardImage(card: string): string {

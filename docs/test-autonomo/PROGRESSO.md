@@ -1,6 +1,6 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **8 dicembre 2026, 02:25** · build 4.0.0 · commit `87a079f7` + fix e media dell'8/12
+Aggiornato: **9 dicembre 2026, 13:45** · build 4.0.0 · commit `9e71a53c` + fix dell'8–9/12
 
 ## Fatto
 
@@ -27,6 +27,19 @@ Aggiornato: **8 dicembre 2026, 02:25** · build 4.0.0 · commit `87a079f7` + fix
 | Fix dei 3 bug gravi | fatto e verificato l'8/12: CACCIA dal TEST (`caccia-sonda` + `caccia.spec`), transizioni telefoni (`transizioni.spec`, 4–5 ms), lettura QUIZ (`quiz.spec` ×2, nessun 409) |
 | Test unitari dei fix | **366** frontend già eseguiti (remote, Caccia TV, game TV) + Karaoke **12/12** con i nuovi casi; `WebSocketActionWhitelistTest` backend: passati. Suite completa non rieseguita dopo l'aggiunta |
 | Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni), `49bc65c0` (report), `ec8b6a2a` (Karaoke + media), `6ed411e9` (finale pulito) |
+
+## Secondo giro del 9 dicembre 2026
+
+| Voce | Esito |
+|---|---|
+| BUG-ARENA-01 / BUG-STILE-01 | Corretto: look originale conservato; tolti solo glow, blur e gradienti CSS. Unit Arena 6/6, foto 1280×720, audit statico senza nuove violazioni |
+| BUG-ARENA-02 | Corretto: la striscia Arena sparisce al round nuovo. Caso dedicato in `remote.component.spec.ts` |
+| BUG-SETTE-01 / 02 | Corretti: la TV dice subito SETTE E MEZZO e «TAVOLO IN PREPARAZIONE» prima dei tavoli. Unit 6/6 |
+| BUG-TIME-01 / 02 / 03 | Corretti: niente START, formato `mm:ss.cc`, niente «0 / 0». Unit 5/5 |
+| BUG-AZZARDO-02 / BUG-STILE-05 | Corretto: fiche a faccia piena, senza gradiente radiale. Unit 4/4 |
+| BUG-RUOTA-01 | Corretto: il timer della manche è in TV per tutto il gioco. Unit 4/4 |
+| BUG-TRASV-03 | Chiuso: join Caccia con retry (8/12) e errore Arena azzerato al cambio round (9/12) |
+| Limite | Arena è stata riaperta in browser a 1280×720 (`img/arena/dopo-fix-tv-1280x720.png`); le altre scene restano verificate con unit test e audit statico |
 
 ## Resta / non fatto
 

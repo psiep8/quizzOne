@@ -57,7 +57,22 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-ULTIMA-01 | ALTA | Tennis in gioco, avvio di ULTIMA dal TEST LOCALE: i telefoni restavano su Tennis e nessuno sceglieva il livello, tutte le squadre a −100 | Già coperto da BUG-TRASV-01 (`ROUND_INTRO`) e BUG-MUSICA-01 (niente pausa tecnica); regressione in `ultima-penalita.spec.ts` |
 | BUG-TIMELINE-02 | ALTA | La serata simulata leggeva `/current-round` a 3 s, prima che la TV aprisse il round: 404 e round saltato 3/3 | `waitForTimelineRound` rilegge fino a 20 s; API corretta (200 con `roundId` e 8 carte a round aperto); test in `scripts/sim/timeline-round.test.mjs` |
 
-Restano **54 bug aperti su 70** (16 chiusi: i tre richiesti, i duplicati BUG-QUIZ-05 e BUG-MUSICA-04, BUG-KARAOKE-04, BUG-KARAOKE-03, BUG-INDOVINA-01, BUG-CACCIA-02, BUG-CACCIA-03, BUG-CACCIA-04, BUG-BIGLIE-01, BUG-MUSICA-01, BUG-ULTIMA-01, BUG-TIMELINE-02 e BUG-QUIZ-02): nessun bloccante, 1 alto, 20 medi, 33 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
+### Fix del 9 dicembre 2026
+
+| ID | Prima | Correzione | Verifica |
+|---|---|---|---|
+| BUG-ARENA-01 / BUG-STILE-01 | MEDIA | Campo Arena con glow, blur e gradienti liberi | Look originale conservato (chip, etichette, colori); rimossi glow, blur, `backdrop-filter` e gradienti CSS, griglia in SVG | `arena.component.spec.ts` 6/6; foto 1280×720; `audit:design` senza nuove violazioni |
+| BUG-ARENA-02 | MEDIA | La striscia «Risposta Arena non confermata» restava nel round dopo | `invalidateArenaQuestion()` la cancella; ci passano `ROUND_INTRO` e `ROUND_ENDED` | nuovo caso in `remote.component.spec.ts` |
+| BUG-SETTE-01 | MEDIA | La TV apriva con «BLACK JACK CONTRO IL BANCO» | Il tavolo è Sette e Mezzo anche prima del primo stato; solo un payload `BLACKJACK` esplicito tiene la vecchia veste | `sette-e-mezzo-tavolo.component.spec.ts` 6/6 |
+| BUG-SETTE-02 | BASSA | «TAVOLO 0 / 0» all'avvio | «TAVOLO IN PREPARAZIONE» finché il totale non è noto | stesso spec, caso sul contatore |
+| BUG-TIME-01 | MEDIA | La TV chiedeva START, il telefono ha solo STOP | «Aspetta il via, poi tocca STOP…» | `time-buzzer.component.spec.ts` 5/5 |
+| BUG-TIME-02 | BASSA | «00:28:63» sembrava 28 minuti e 63 | Formato `mm:ss.cc`: «00:28.63» | stesso spec, caso sul formato |
+| BUG-TIME-03 | BASSA | «0 / 0 TEMPI REGISTRATI» all'avvio | «IN ATTESA DEI TAVOLI», poi tempi registrati e in attesa | stesso spec, caso sul contatore |
+| BUG-AZZARDO-02 / BUG-STILE-05 | BASSA | `radial-gradient` non token sulla fiche | Faccia piena in token, bordo `--coal`, cerchio tratteggiato interno | `azzardo.component.spec.ts` 4/4; audit senza gradienti Azzardo |
+| BUG-TRASV-03 | MEDIA | Errore del round vecchio scritto nel nuovo | Join Caccia con retry (8/12); errore Arena cancellato a `ROUND_INTRO`/`ROUND_ENDED` (9/12) | unit Caccia 10/10 e caso dedicato in `remote.component.spec.ts` |
+| BUG-RUOTA-01 | MEDIA | La TV non mostrava il timer della manche | Il cerchio dell'orologio è visibile per tutta la manche e si spegne solo al reveal | `wheel-fortune.component.spec.ts` 4/4 |
+
+Restano **44 bug aperti su 70** (26 chiusi: i sedici dell'8/12 elencati sopra e i dieci del 9/12): nessun bloccante, 1 alto, 14 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -95,8 +110,8 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 | 11 | BUG-TIMELINE-02 | ALTA → **CORRETTO** | TIMELINE | Il client della serata leggeva `/current-round` a 3 s, prima che la TV aprisse il round (404), e lo saltava 3/3. Ora aspetta il payload; con TV vera: 200, `roundId` e 8 carte. |
 | 12 | BUG-QUIZ-02 | MEDIA → **CORRETTO** | QUIZ | Al reveal la TV non mostrava i punti e il telefono non mostrava né esito né punti. Ora la TV elenca i punti di ogni squadra e il telefono mostra esito, punti e risposta. |
 | 13 | BUG-TRASV-02 | MEDIA → **CORRETTO** | Tutti | Il badge «● TV» da 168 px copre HUD in alto a destra (Tennis, Timeline, Speed Rush, Caccia). Ora sta nella fascia alta a 16 px, con la dock affiancata a sinistra e la colonna riservata in intro e Caccia: l'HUD resta libero. |
-| 14 | BUG-ARENA-01 | MEDIA | ARENA | Glow, ombra morbida 50 px e gradiente libero sul campo: tre violazioni del linguaggio. |
-| 15 | BUG-SETTE-01 | MEDIA | SETTE E MEZZO | Il bonus si apre con il titolo «BLACK JACK CONTRO IL BANCO». |
+| 14 | BUG-ARENA-01 | MEDIA → **CORRETTO** | ARENA | Glow, ombra morbida 50 px e gradiente libero sul campo: tre violazioni del linguaggio. Ora il look originale resta, senza glow, blur e gradienti CSS. |
+| 15 | BUG-SETTE-01 | MEDIA → **CORRETTO** | SETTE E MEZZO | Il bonus si apre con il titolo «BLACK JACK CONTRO IL BANCO». Ora la prima schermata dice subito «SETTE E MEZZO». |
 
 ## I tre giochi messi peggio
 

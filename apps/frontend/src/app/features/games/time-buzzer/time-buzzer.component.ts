@@ -46,7 +46,7 @@ import {
         <div class="tb-go">VIA!</div>
       }
 
-      <p class="tb-hint">Premi START, poi STOP il più vicino possibile a questo tempo.</p>
+      <p class="tb-hint">Aspetta il via, poi tocca STOP il più vicino possibile a questo tempo.</p>
 
       @if (displayData?.reveal) {
         <div class="tb-order">DAL PEGGIORE AL MIGLIORE</div>
@@ -71,7 +71,16 @@ import {
           </div>
         }
       } @else {
-        <div class="tb-count">{{ displayData?.guesses?.length || 0 }} / {{ displayData?.remaining?.length || 0 }} TEMPI REGISTRATI</div>
+        <div class="tb-count">
+          @if ((displayData?.guesses?.length || 0) + (displayData?.remaining?.length || 0) > 0) {
+            {{ displayData?.guesses?.length || 0 }} TEMPI REGISTRATI
+            @if ((displayData?.remaining?.length || 0) > 0) {
+              · {{ displayData?.remaining?.length }} IN ATTESA
+            }
+          } @else {
+            IN ATTESA DEI TAVOLI
+          }
+        </div>
       }
 
       @if (displayData?.eliminated?.length) {
@@ -241,7 +250,7 @@ export class TimeBuzzer implements OnChanges, OnDestroy {
     }
   }
 
-  /** Formato mm:ss:cc, es. 00:19:23 = 19 secondi e 23 centesimi. */
+  /** Formato mm:ss.cc, es. 00:19.23 = 19 secondi e 23 centesimi. */
   format(ms: number): string {
     const centiseconds = Math.max(0, Math.round((Number(ms) || 0) / 10));
     const cs = centiseconds % 100;
@@ -249,6 +258,6 @@ export class TimeBuzzer implements OnChanges, OnDestroy {
     const seconds = totalSeconds % 60;
     const minutes = Math.floor(totalSeconds / 60);
     const pad = (value: number) => String(value).padStart(2, '0');
-    return `${pad(minutes)}:${pad(seconds)}:${pad(cs)}`;
+    return `${pad(minutes)}:${pad(seconds)}.${pad(cs)}`;
   }
 }

@@ -16,7 +16,7 @@
 
 ## Bug
 
-### BUG-TIME-01 — MEDIA — TESTO
+### BUG-TIME-01 — MEDIA — TESTO — CORRETTO
 **Dove:** TV e telefono · **Riproduzione:** 1/1 manche.
 
 **Passi:** avviare TIME_BUZZER e leggere le istruzioni su TV e telefono.
@@ -25,19 +25,31 @@
 
 **Osservato:** la TV dice «Premi **START**, poi STOP il più vicino possibile a questo tempo», ma sul telefono c'è **solo** il pulsante STOP («Tocca STOP al momento giusto»). Il START non esiste: chi lo cerca perde secondi. La regola vera è «aspetta il via, poi tocca STOP».
 
+**Correzione (9 dicembre 2026).** La TV dice «Aspetta il via, poi tocca STOP il più vicino possibile a questo tempo». Non chiede più un pulsante che non esiste.
+
+**Verifica:** caso «non chiede START: sul telefono c'è solo STOP» in `time-buzzer.component.spec.ts`, 5/5.
+
 **Evidenza:** screenshot `img/time-buzzer/fase02-tv-1280x720.png`; `dati/campagna.json` → `time-buzzer.fasi[4].tvText` e `phone.text`.
 
-### BUG-TIME-02 — BASSA — TESTO
+### BUG-TIME-02 — BASSA — TESTO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** il bersaglio è scritto «00:28:63», «00:07:50», «00:04:42»: il terzo gruppo sono centesimi, ma i due punti fanno leggere «28 minuti 63». Un formato «00:28.63» o «28″63» sarebbe coerente con il cronometro del telefono.
 
+**Correzione (9 dicembre 2026).** Il formato è ora `mm:ss.cc`: «00:28.63». Il punto separa i centesimi, come sul cronometro.
+
+**Verifica:** caso «scrive secondi e centesimi con il punto, non con i due punti», 5/5.
+
 **Evidenza:** `dati/campagna.json` → `time-buzzer.fasi[0..4].tvText`.
 
-### BUG-TIME-03 — BASSA — VISIVO
+### BUG-TIME-03 — BASSA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** prima che i telefoni entrino nella modalità la TV mostra «0 / 0 TEMPI REGISTRATI»; appena sono pronti diventa «0 / 4». Il denominatore 0 è un stato transitorio fuorviante.
+
+**Correzione (9 dicembre 2026).** Prima dei dati la TV dice «IN ATTESA DEI TAVOLI»; poi mostra i tempi registrati e, se ci sono, quelli ancora in attesa. Niente più «0 / 0».
+
+**Verifica:** caso «non mostra 0 / 0 prima che i telefoni entrino», 5/5.
 
 **Evidenza:** `dati/campagna.json` → `time-buzzer.fasi[0..4].tvText`.
 

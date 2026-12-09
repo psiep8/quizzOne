@@ -31,4 +31,18 @@ describe('WheelFortune', () => {
   it('should render one letter box per character of the proverb', () => {
     expect(fixture.nativeElement.querySelectorAll('.letter-box')).toHaveLength(5);
   });
+
+  it('mostra il timer della manche mentre si gioca', () => {
+    const clock = fixture.nativeElement.querySelector('.timer-circle');
+
+    expect(clock).not.toBeNull();
+    expect(clock.textContent).toContain('10s');
+  });
+
+  it('spegne il timer quando la soluzione è svelata', () => {
+    fixture.componentRef.setInput('timerVisible', false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.timer-circle')).toBeNull();
+  });
 });

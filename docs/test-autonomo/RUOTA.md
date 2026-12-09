@@ -16,7 +16,7 @@
 
 ## Bug
 
-### BUG-RUOTA-01 — MEDIA — VISIVO
+### BUG-RUOTA-01 — MEDIA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 2/2 manche.
 
 **Passi:** avviare WHEEL_OF_FORTUNE e guardare la TV durante la manche.
@@ -24,6 +24,10 @@
 **Atteso:** un timer visibile (la regola è «+500 × tempo rimasto / 35»; il tempo è parte del punteggio).
 
 **Osservato:** la TV mostra la frase, la categoria e «MANCHE 1 / 2», ma **nessun timer** e nessuna barra del tempo. Il tempo compare solo quando un telefono prenota («35s» accanto al nome). Chi gioca non sa quanto tempo resta.
+
+**Correzione (9 dicembre 2026).** La TV ha il cerchio dell'orologio con `{{ timer }}s` per tutta la manche; `timerVisible` lo spegne solo al reveal, quando il tempo non conta più. Non è una barra nuova: è lo stesso oggetto fisico del cronometro, in carta e inchiostro.
+
+**Verifica:** `wheel-fortune.component.spec.ts` 4/4, inclusi «mostra il timer della manche mentre si gioca» e «spegne il timer quando la soluzione è svelata».
 
 **Evidenza:** screenshot `img/ruota/fase01-tv-1280x720.png`, `img/ruota/fase02-tv-1280x720.png`; `dati/campagna.json` → `ruota.fasi[0..4].tvText` (nessun campo tempo prima della prenotazione).
 

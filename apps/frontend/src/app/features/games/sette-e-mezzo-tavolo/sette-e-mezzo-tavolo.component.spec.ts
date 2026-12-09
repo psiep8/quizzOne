@@ -9,6 +9,17 @@ describe('Sette e Mezzo — esiti del bonus senza punti', () => {
     return fixture;
   }
 
+  it('prima del primo stato dice SETTE E MEZZO, non il vecchio Black Jack', () => {
+    const fixture = mount(null);
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    expect(text).toContain('SETTE E MEZZO');
+    expect(text).not.toContain('BLACK JACK');
+    expect(text).toContain('TAVOLO IN PREPARAZIONE');
+
+    fixture.destroy();
+  });
+
   it('evidenzia il vincitore nella tabella finale e non stampa lo zero', () => {
     const fixture = mount({
       phase: 'FINALE',
@@ -27,6 +38,15 @@ describe('Sette e Mezzo — esiti del bonus senza punti', () => {
     expect(rows[0].textContent).toContain('PREMIO AL BAR');
     expect(rows[1].classList).not.toContain('won');
     expect(rows[0].textContent).not.toContain('0');
+
+    fixture.destroy();
+  });
+
+  it('conta i tavoli solo quando il totale è noto', () => {
+    const fixture = mount({ type: 'SETTE_E_MEZZO', phase: 'DECIDE', index: 2, total: 4 });
+    const progress = fixture.nativeElement.querySelector('.bj-progress')?.textContent;
+
+    expect(progress).toContain('TAVOLO 2 / 4');
 
     fixture.destroy();
   });

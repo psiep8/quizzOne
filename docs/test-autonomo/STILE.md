@@ -15,9 +15,9 @@
 | Elementi fuori dal viewport | **0 casi** (CACCIA corretto l'8/12: `.telefono` 10..380 su 390, HUD 16/11 px) |
 | `backdrop-filter` / vetro | 0 |
 | `border-radius` su superfici | 0. Restano solo oggetti fisici: vinile 50%, campo Arena 50%, etichette 8 px |
-| Ombre morbide / blur | **1 caso: Arena** (`rgba(0,0,0,.5) 0 0 50px inset`) |
-| Glow / neon | **1 caso: Arena** (`.circle-glow`, alone radiale) |
-| Gradienti | 1–5 nodi per schermata. Nella maggior parte sono il **dock di prova** e i pattern di carta/strisce (ammessi). Fuori tema: **Arena** (gradiente lineare sul campo), **Azzardo** (radiale sulla fiche), **Tennis** (tinta menta non token, IPOTESI) |
+| Ombre morbide / blur | **0** dopo il fix del 9/12 (prima 1 caso: Arena) |
+| Glow / neon | **0** dopo il fix del 9/12 (prima 1 caso: Arena, `.circle-glow`) |
+| Gradienti | 1–5 nodi per schermata. Nella maggior parte sono il **dock di prova** e i pattern di carta/strisce (ammessi). Dopo il 9/12 restano fuori tema solo la **Tennis** (tinta menta non token, IPOTESI) e un possibile lucido su una fiche dell'Azzardo, ora a faccia piena |
 | Palette | i 30 `paletteOff` per schermata sono tutti sul testo del dock di prova; escluso il dock, nessun colore fuori token rilevato tranne la menta Tennis e il gradiente Arena |
 | Font | `Anton`, `Space Mono`, `Bricolage Grotesque` presenti su tutte le schermate; nessun font di sistema usato per i titoli |
 | Testo TV ≥ 40 px | **non rispettato** in tutti i giochi: 2–40 nodi sotto soglia per schermata (etichette, timer, badge) |
@@ -26,10 +26,12 @@
 
 ## Bug di stile
 
-### BUG-STILE-01 — MEDIA — VISIVO
+### BUG-STILE-01 — MEDIA — VISIVO — CORRETTO
 **Dove:** TV, Arena · **Riproduzione:** 1/1.
 
 Il campo Arena usa un'ombra interna morbida da 50 px, un alone `.circle-glow` e un gradiente lineare non token. Sono i tre elementi vietati da `AGENTS.md` (glow, blur, gradiente libero) su una superficie. Dettaglio in `ARENA.md` (BUG-ARENA-01).
+
+**Correzione (9 dicembre 2026):** il look originale resta (chip, etichette, colori, campo circolare). Sono stati rimossi solo glow, ombre con blur, `backdrop-filter` e i due gradienti CSS della griglia; la griglia ora è un disegno SVG con lo stesso segno.
 
 **Evidenza:** `dati/campagna.json` → `arena.style.blurryShadow`, `arena.style.radius`; screenshot `img/arena/fase02-tv-1280x720.png`.
 
@@ -50,10 +52,12 @@ Le soglie del mandato (TV ≥ 40 px, telefono ≥ 16 px) non sono rispettate. No
 
 Colore `rgb(217,240,234)` (menta chiara) fuori dai token; **IPOTESI** tinta del tema tennis.
 
-### BUG-STILE-05 — BASSA — VISIVO
+### BUG-STILE-05 — BASSA — VISIVO — CORRETTO
 **Dove:** TV, Azzardo · **Riproduzione:** 1/1.
 
 `radial-gradient(circle, rgb(255,197,61) …)` sulla fiche «50»: oggetto fisico, ma gradiente non token. **IPOTESI** lucido della fiche.
+
+**Correzione (9 dicembre 2026):** la fiche ha faccia piena in token, bordo `var(--coal)` e cerchio tratteggiato interno; il gradiente radiale è stato rimosso.
 
 ## Cosa funziona (provato e OK)
 
@@ -64,7 +68,7 @@ Colore `rgb(217,240,234)` (menta chiara) fuori dai token; **IPOTESI** tinta del 
 | Nessun radius su superfici (fuori da oggetti fisici) | OK |
 | Font display/mono coerenti (Anton/Space Mono/Bricolage) | OK |
 | Pattern di carta e strisce diagonali usati come da linguaggio | OK |
-| Ombre piene offset (`6px 6px 0`, `10px 10px 0`) sulle superfici | OK (tranne Arena) |
+| Ombre piene offset (`6px 6px 0`, `10px 10px 0`) sulle superfici | OK (Arena inclusa dal 9/12) |
 
 ## Non verificato
 
