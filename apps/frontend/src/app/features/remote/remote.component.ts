@@ -48,6 +48,7 @@ import { ConnectionBadge } from '../../shared/components/connection-badge/connec
 import { AttesaComponent } from './attesa/attesa.component';
 import type { AttesaTinta } from './attesa/attesa-catalogo';
 import { festeggia } from './attesa/attesa-festeggia';
+import { vibra as vibraAptica } from '../../core/services/haptics';
 import { ButtonTestComponent } from './button-test/button-test.component';
 import { ButtonTestService } from '../../core/services/button-test.service';
 import { firstTimeHint, manualKeyFor } from './first-time-hint';
@@ -4327,16 +4328,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * intercetta tocchi.
    */
   private vibrate(pattern: number | number[]) {
-    // Dentro un iframe di prova il browser blocca la vibrazione con un errore:
-    // sul telefono vero la pagina è in primo piano e vibra come sempre.
-    if (window.self !== window.top) return;
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try {
-        if (navigator.vibrate(pattern)) return;
-      } catch {
-        // Alcuni browser trattano vibrate come funzione ma la negano.
-      }
-    }
+    // Si prova anche dentro un iframe: se il browser la nega, resta il flash.
+    if (vibraAptica(pattern)) return;
     this.flashHapticFallback();
   }
 

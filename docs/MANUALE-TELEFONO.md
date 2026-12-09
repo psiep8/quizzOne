@@ -35,6 +35,9 @@ presentatore per sapere che ogni telefono è pronto.
 
 - Se la schermata resta su **IN ATTESA**, tocca ancora una volta il pulsante che
   vedi: la prova aspetta un tuo tocco.
+- La vibrazione: su **Android** arriva al tocco. Su **iPhone** il browser non
+  espone la vibrazione: senti un tick breve toccando **TOCCA QUI** e i
+  giocattoli di attesa; per il resto c'è il lampo bianco.
 - Quando hai finito, la prova si chiude da sola e torni alla sala d'attesa.
 
 ---

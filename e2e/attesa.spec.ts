@@ -1,4 +1,4 @@
-import { expect, test } from 'playwright/test';
+import { devices, expect, test } from 'playwright/test';
 import { CATALOGO } from '../apps/frontend/src/app/features/remote/attesa/attesa-catalogo';
 
 /**
@@ -115,6 +115,46 @@ test('framesOver50 a CPU 4x e memoria dopo 100 cambi', async ({ page, browserNam
     expect(memoria.dopo - memoria.prima).toBeLessThan(12 * 1024 * 1024);
   }
 });
+
+test('il tocco del giocattolo chiama navigator.vibrate', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { __vibrazioni: unknown[] }).__vibrazioni = [];
+    Object.defineProperty(navigator, 'vibrate', {
+      configurable: true,
+      value: (p: unknown) => {
+        (window as unknown as { __vibrazioni: unknown[] }).__vibrazioni.push(p);
+        return true;
+      },
+    });
+  });
+  await page.goto('/attesa-demo?attesa=timbro');
+  await page.locator('app-attesa').first().waitFor();
+  // La prima vibrazione è quella del montaggio: si azzera e si tocca.
+  await page.evaluate(() => {
+    (window as unknown as { __vibrazioni: unknown[] }).__vibrazioni.length = 0;
+  });
+  await page.locator('app-attesa').first().locator('.attesa-palco').click();
+  await page.waitForTimeout(120);
+  const vibrazioni = await page.evaluate(
+    () => (window as unknown as { __vibrazioni: unknown[] }).__vibrazioni,
+  );
+  expect(vibrazioni.length).toBeGreaterThan(0);
+});
+
+for (const giocattolo of CATALOGO) {
+  test(`iPhone: ${giocattolo.nome} ha l’interruttore vero che dà il tick`, async ({ browser }) => {
+    const context = await browser.newContext({ ...devices['iPhone 13'] });
+    const page = await context.newPage();
+    await page.goto(`/attesa-demo?attesa=${giocattolo.id}`);
+    const host = page.locator('app-attesa').first();
+    await expect(host).toHaveAttribute('data-giocattolo', giocattolo.id);
+    const interruttore = host.locator('.attesa-aptica input[switch]');
+    await expect(interruttore).toHaveCount(1);
+    await host.locator('.attesa-aptica').tap();
+    await expect(interruttore).toBeChecked();
+    await context.close();
+  });
+}
 
 test('i coriandoli del premio sono quadrati e finiscono', async ({ page }) => {
   await page.goto('/attesa-demo?attesa=timbro');

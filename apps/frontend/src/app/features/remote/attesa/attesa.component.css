@@ -39,6 +39,10 @@ app-attesa {
 .attesa-grande { min-height: 260px; padding: 12px; }
 .attesa-compatto { min-height: 120px; padding: 8px; gap: 6px; box-shadow: 5px 5px 0 var(--coal); }
 
+.attesa-palco-wrap {
+  position: relative;
+  width: 100%;
+}
 .attesa-palco {
   position: relative;
   overflow: hidden;
@@ -52,6 +56,29 @@ app-attesa {
 }
 .attesa-grande .attesa-palco { height: 190px; }
 .attesa-compatto .attesa-palco { height: 68px; }
+
+/* Interruttore di iOS sopra il giocattolo: invisibile, ma è un controllo vero.
+   Il tocco del dito lo attiva e WebKit suona il tick; il cambio dell'input
+   chiama lo stesso tocco del giocattolo. Niente preventDefault su questo
+   percorso, altrimenti Safari annulla l'attivazione e il tick non parte. */
+.attesa-aptica {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.attesa-aptica input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
 
 .attesa-riga {
   display: flex;

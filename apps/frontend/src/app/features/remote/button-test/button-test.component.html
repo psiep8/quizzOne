@@ -77,7 +77,15 @@
       @if (touched()) { <span class="bt-tick" aria-label="ok">✓</span> }
     </div>
     @if (!touched()) {
-    <button class="bt-target" type="button" (click)="touch()">TOCCA QUI</button>
+    <div class="bt-target-wrap">
+      <button class="bt-target" type="button" (click)="touch()">TOCCA QUI</button>
+      @if (apticaIOS) {
+      <!-- iPhone: il tick arriva solo da un vero interruttore toccato dal dito. -->
+      <label class="bt-aptica" aria-hidden="true">
+        <input type="checkbox" switch class="bt-switch" tabindex="-1" aria-hidden="true" (change)="touch()">
+      </label>
+      }
+    </div>
     }
 
     <!-- 4. Schermo e vibrazione: automatici, non bloccanti, in una riga sola. -->

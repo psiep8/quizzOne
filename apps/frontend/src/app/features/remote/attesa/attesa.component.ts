@@ -25,6 +25,7 @@ import {
   ultimeAttese,
 } from './attesa-catalogo';
 import { creaGiocattolo, type GiocattoloVivo } from './attesa-giocattoli';
+import { iosConInterruttore } from '../../../core/services/haptics';
 
 /**
  * L'attesa del telefono: un giocattolo di carta e una riga utile sempre
@@ -63,6 +64,7 @@ export class AttesaComponent implements AfterViewInit, OnDestroy {
   readonly giocattolo = signal<string>('');
   readonly ridotto = signal(false);
   readonly debole = signal(false);
+  readonly apticaIOS = signal(false);
   readonly mostraCambio = signal(false);
 
   readonly senzaGiocattolo = computed(() => contestoSenzaGiocattolo(this.contesto()));
@@ -95,6 +97,7 @@ export class AttesaComponent implements AfterViewInit, OnDestroy {
     this.ridotto.set(!!this.ridottoQuery?.matches);
     this.ridottoQuery?.addEventListener?.('change', this.onRidotto);
     this.debole.set(dispositivoDebole());
+    this.apticaIOS.set(iosConInterruttore());
     this.avvia();
   }
 
@@ -109,6 +112,14 @@ export class AttesaComponent implements AfterViewInit, OnDestroy {
 
   tocca(event: Event): void {
     event.preventDefault();
+    this.toccoGiocattolo();
+  }
+
+  /**
+   * Il tocco vero: dal palco (Android, mouse) o dal cambio dell'interruttore
+   * iOS. Qui niente preventDefault: su iPhone spegnerebbe il tick.
+   */
+  toccoGiocattolo(): void {
     if (!this.tocco() || this.senzaGiocattolo()) return;
     this.vivo?.tocco();
   }

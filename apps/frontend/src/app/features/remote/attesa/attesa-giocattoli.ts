@@ -12,6 +12,7 @@ import {
   type GiocattoloId,
 } from './attesa-catalogo';
 import { rigaDaScrivere } from './attese-testi';
+import { vibra as vibraAptica } from '../../../core/services/haptics';
 
 export interface OpzioniGiocattolo {
   tinta: AttesaTinta;
@@ -64,12 +65,8 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 function vibra(ms: number): void {
-  // iPhone non espone la Vibration API: il tocco resta visivo.
-  try {
-    navigator.vibrate?.(ms);
-  } catch {
-    /* nessun supporto: va bene così */
-  }
+  // Android vibra; su iPhone il tick arriva dall'interruttore nel template.
+  vibraAptica(ms);
 }
 
 /**
