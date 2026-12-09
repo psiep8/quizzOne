@@ -23,6 +23,14 @@ export function iosConInterruttore(): boolean {
   return apple && typeof window !== 'undefined' && 'ontouchstart' in window;
 }
 
+/**
+ * Due pattern distinti per l'esito del Quiz. Il giusto è un colpo breve e
+ * leggero; lo sbagliato è due colpi più lunghi e si sente anche in tasca.
+ */
+export function patternEsito(giusto: boolean): number[] {
+  return giusto ? [45] : [150, 80, 150];
+}
+
 /** Vero se il browser accetta `navigator.vibrate` (Android, non iPhone). */
 export function vibrazioneDisponibile(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
