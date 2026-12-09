@@ -43,6 +43,7 @@ Aggiornato: **9 dicembre 2026, 15:20** · build 4.0.0 · commit `fb31f5cf` + fix
 | BUG-TIMELINE-01 | Chiuso: la badge «● TV» sta nella fascia alta (y=16..39); testata a y=130, carte da y=274. Nessuna sovrapposizione con 4 telefoni e 8 carte. Foto 1280×720 |
 | BUG-TIMELINE-05 | Corretto: la scena Timeline usa `calc(100vh - 72px)`; con 8 carte su quattro righe la legenda resta intera a 720p. Foto `img/timeline/legend-after-tv-1280x720.png` |
 | BUG-BIGLIE-02 | Corretto: `BIGLIE_STATE` toglie il timbro «ROUND FINITO»; la fase INTRO dice «In attesa della scelta della biglia». Unit remote 178/178; sonda E2E con due telefoni e stato Biglie vero: timbro forzato → azzerato dallo stato, testo corretto a 390×844 |
+| BUG-SPEED-01 | Chiuso: la badge «● TV» era già nella fascia alta con BUG-TRASV-02. Round Speed Rush vero a 1280×720: badge y=16..39, timer y=110..173, nessuna sovrapposizione |
 | Limite | Arena, Tennis e Timeline sono state riaperte in browser a 1280×720 (`img/arena/dopo-fix-tv-1280x720.png`, `img/tennis/countdown-quattro-tv-1280x720.png`, `img/timeline/badge-check-tv-1280x720.png`, `img/timeline/legend-after-tv-1280x720.png`); le altre scene restano verificate con unit test e audit statico |
 
 ## Resta / non fatto
