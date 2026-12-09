@@ -18,10 +18,11 @@
 
   <div class="blur-main-container" [class.portrait]="isPortrait"
     [style.aspect-ratio]="frameRatio()">
-    @if (!imgError && displayData.imageUrl) {
+    @if (!imgError && currentUrl()) {
       <img
-        [src]="getSafeUrl(displayData.imageUrl)"
-        [style.filter]="imgLoaded ? 'blur(' + displayData.blurAmount + 'px)' : 'none'"
+        [src]="getSafeUrl(currentUrl())"
+        [class.loaded]="imgLoaded"
+        [style.filter]="'blur(' + (displayData.blurAmount || 0) + 'px)'"
         referrerpolicy="no-referrer"
         class="blur-img" (load)="onImgLoad($event)" (error)="onImgError()">
     } @else {
@@ -49,6 +50,9 @@
 
   @if (displayData.correctAnswer) {
     <div class="reveal-answer" @fadeInOut>
+      @if (displayData.revealedBy) {
+        <span class="reveal-team">{{ displayData.revealedBy }} HA INDOVINATO</span>
+      }
       <h2>{{ displayData.correctAnswer }}</h2>
     </div>
   }

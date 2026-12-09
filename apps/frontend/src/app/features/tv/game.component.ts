@@ -89,6 +89,8 @@ const TV_SESSION_RETRY_MS = 800;
 const TV_SESSION_RECOVERY_MS = 4000;
 /** Ruota: la frase resta in scena perché il presentatore la dica. */
 const WHEEL_REVEAL_MS = 6000;
+/** Indovina chi: la foto chiara e i due nomi restano in scena prima del recap. */
+const IMAGE_BLUR_REVEAL_MS = 6000;
 import { BonusType, BONUS_LABELS, BONUS_TYPES } from '../../shared/models/bonus-type';
 
 /** Stato che il telefono sa applicare, per ogni round con eventi in diretta. */
@@ -2510,7 +2512,7 @@ export class GameComponent implements OnInit, OnDestroy {
         const current = this.round();
         if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
         this.publishNextManche(mode);
-      }, REVEAL_DELAY_MS);
+      }, IMAGE_BLUR_REVEAL_MS);
       return;
     }
 
@@ -2549,7 +2551,9 @@ export class GameComponent implements OnInit, OnDestroy {
       this.roundManager.completeRound(mode.type);
       this.traceRound('round chiuso', { type: mode.type });
       this.checkLeaderboardDisplay();
-    }, REVEAL_DELAY_MS);
+    }, mode.type === 'IMAGE_BLUR' ? IMAGE_BLUR_REVEAL_MS
+      : mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS
+      : REVEAL_DELAY_MS);
   }
 
   /**
@@ -2605,7 +2609,9 @@ export class GameComponent implements OnInit, OnDestroy {
     const realPoints = mode.pointsFor(true, elapsedMs);
     // La Ruota svela il proverbio: resta in scena il tempo di dirlo, prima
     // della manche dopo o del riepilogo del round.
-    const revealMs = mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS : 3000;
+    const revealMs = mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS
+      : mode.type === 'IMAGE_BLUR' ? IMAGE_BLUR_REVEAL_MS
+      : 3000;
 
 
     this.leaderboardService.addPoints(playerName, realPoints, true);
@@ -2671,7 +2677,9 @@ export class GameComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
       this.checkLeaderboardDisplay();
-    }, mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS : REVEAL_DELAY_MS);
+    }, mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS
+      : mode.type === 'IMAGE_BLUR' ? IMAGE_BLUR_REVEAL_MS
+      : REVEAL_DELAY_MS);
   }
 
 /**
@@ -2687,7 +2695,9 @@ export class GameComponent implements OnInit, OnDestroy {
     this.ws.broadcastStatus(this.currentGameId()!, {
       action: WsAction.START_VOTING,
       type: mode.type,
-      payload: JSON.stringify(data),
+      // La soluzione della manche aperta viaggia nel payload per la regia: il
+      // backend la toglie dal messaggio che raggiunge i telefoni.
+      payload: JSON.stringify({ ...data, correctAnswer: this.solutionForMode(mode) }),
       // Soluzione della manche aperta: viaggia verso la regia, il backend la
       // toglie dallo stato che raggiunge i telefoni.
       solution: this.solutionForMode(mode),

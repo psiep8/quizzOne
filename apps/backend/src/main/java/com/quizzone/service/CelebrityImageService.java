@@ -24,6 +24,38 @@ public class CelebrityImageService {
     private static final String WIKI_SUMMARY_URL =
             "https://%s.wikipedia.org/api/rest_v1/page/summary/%s";
 
+    /**
+     * Nomi ambigui: la voce semplice è un'altra persona o una disambigua.
+     * Achille Lauro, per esempio, senza il titolo qualificato restituisce il
+     * politico e non il cantante, quindi nessuna foto utile.
+     */
+    private static final Map<String, String> WIKI_TITLES = Map.ofEntries(
+            Map.entry("carlo conti", "Carlo Conti (conduttore televisivo)"),
+            Map.entry("madonna", "Madonna (cantante)"),
+            Map.entry("annalisa", "Annalisa (cantante)"),
+            Map.entry("adele", "Adele (cantante)"),
+            Map.entry("elisa", "Elisa (cantante 1977)"),
+            Map.entry("amadeus", "Amadeus (conduttore televisivo)"),
+            Map.entry("zucchero", "Zucchero Fornaciari"),
+            Map.entry("blanco", "Blanco (cantante)"),
+            Map.entry("ultimo", "Ultimo (cantautore)"),
+            Map.entry("giorgia", "Giorgia (cantante 1971)"),
+            Map.entry("salmo", "Salmo (rapper)"),
+            Map.entry("rosalia", "Rosalía (cantante)"),
+            Map.entry("tom holland", "Tom Holland (attore)"),
+            Map.entry("achille lauro", "Achille Lauro (cantante)"),
+            Map.entry("alessandro borghi", "Alessandro Borghi (attore)"),
+            Map.entry("novak djokovic", "Novak Đoković"));
+
+    /** Titolo Wikipedia per un nome: quello qualificato quando serve. */
+    private static String wikiTitle(String celebrityName) {
+        String key = Normalizer.normalize(String.valueOf(celebrityName), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .trim();
+        return WIKI_TITLES.getOrDefault(key, celebrityName);
+    }
+
     private final RestTemplate restTemplate;
     private final Map<String, Optional<WikiSummary>> summaries = new ConcurrentHashMap<>();
 
@@ -164,7 +196,7 @@ public class CelebrityImageService {
 
     private Optional<WikiSummary> fetch(String language, String celebrityName) {
         try {
-            String page = URLEncoder.encode(celebrityName.replace(' ', '_'), StandardCharsets.UTF_8)
+            String page = URLEncoder.encode(wikiTitle(celebrityName).replace(' ', '_'), StandardCharsets.UTF_8)
                     .replace("+", "_");
             String url = String.format(WIKI_SUMMARY_URL, language, page);
 

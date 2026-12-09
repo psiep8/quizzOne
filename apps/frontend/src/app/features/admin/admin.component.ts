@@ -544,7 +544,11 @@ export class Admin implements OnInit, OnDestroy {
       switch (type) {
         case 'QUIZ':
         case 'IMAGE_BLUR':
-          answer = payload.correctAnswer !== undefined ? String(payload.correctAnswer) : 'N/A';
+          // `null` non è una risposta: senza questo controllo la regia
+          // leggeva la parola «null» invece della soluzione.
+          answer = payload.correctAnswer !== undefined && payload.correctAnswer !== null
+            ? String(payload.correctAnswer)
+            : 'N/A';
           
           break;
 

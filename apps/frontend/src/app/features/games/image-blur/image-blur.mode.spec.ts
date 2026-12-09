@@ -228,6 +228,51 @@ describe('ImageBlurMode — ripresa dopo un refresh della TV', () => {
   });
 });
 
+describe('ImageBlurMode — pausa e reveal', () => {
+  const payload = {
+    imageUrl: 'https://image.example/sophia.jpg',
+    correctAnswer: 'Sophia Loren',
+    clues: ['attrice italiana'],
+  };
+
+  function setup() {
+    const mode = new ImageBlurMode();
+    mode.setConfig({ type: 'IMAGE_BLUR', payload, gameId: 1, activePlayers: ['Anna'] });
+    mode.initialize(payload);
+    return mode;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('dopo la pausa il telefono può di nuovo prenotarsi', async () => {
+    const mode = setup();
+    await mode.start();
+
+    mode.pause();
+    mode.resume();
+
+    expect(mode.canBuzz()).toBe(true);
+    mode.cleanup();
+  });
+
+  it('il reveal porta il nome di chi ha indovinato e la risposta', async () => {
+    const mode = setup();
+    await mode.start();
+
+    mode.handleBuzz('Anna');
+    mode.confirmCorrect('Anna');
+
+    const data = mode.getDisplayData();
+    expect(data.revealedBy).toBe('Anna');
+    expect(data.correctAnswer).toBe('Sophia Loren');
+    expect(data.blurAmount).toBe(0);
+
+    mode.cleanup();
+  });
+});
+
 describe('ImageBlurMode — la domanda apre e chiude il sottofondo', () => {
   afterEach(() => {
     vi.useRealTimers();

@@ -1166,6 +1166,14 @@ public class QuestionBankService {
             // segnaposto con l'iniziale invece di saltare il round.
             payload.put("imageUrl", imageUrl == null ? "" : imageUrl);
             payload.put("imageFallback", imageUrl == null || imageUrl.isBlank());
+            // Foto di riserva per la TV: se il file locale è sparito, la
+            // schermata passa alla voce Wikipedia senza restare sul segnaposto.
+            String fallbackImageUrl = "";
+            if (imageUrl != null && !imageUrl.isBlank()) {
+                String reliable = celebrityImageService.getReliableImageUrl(question.correctAnswer());
+                fallbackImageUrl = reliable == null ? "" : reliable;
+            }
+            payload.put("fallbackImageUrl", fallbackImageUrl);
 
             // Misure della foto: la TV riserva la cornice della proporzione
             // giusta prima che l'immagine arrivi (0 = misura sconosciuta, e la
@@ -1198,11 +1206,9 @@ public class QuestionBankService {
         if (localPhoto != null) {
             return new CelebrityPhoto(localMedia.url(localPhoto.file()), 0, 0);
         }
-        // Con la banca volti installata non si esce in rete: chi non ha la
-        // foto locale resta con il segnaposto dell'iniziale.
-        if (localMedia.hasPeople()) {
-            return null;
-        }
+        // Chi non ha la foto locale non resta senza volto: si prova TMDB e poi
+        // Wikipedia. Il ripiego remoto è anche la rete di sicurezza quando il
+        // file locale indicato dall'indice non esiste più.
 
         String imageUrl = tmdbImageService.getCelebrityImageUrl(celebrity);
         if (imageUrl != null && !imageUrl.isBlank()) {

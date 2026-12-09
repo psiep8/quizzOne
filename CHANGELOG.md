@@ -54,6 +54,11 @@
   punti della partita non contano come risposte giuste o sbagliate. La TV mostra
   i game vinti accanto al punteggio del game in corso. Sul telefono, quando un
   game si chiude, compare GAME VINTO o GAME PERSO con il conto dei game.
+- **Indovina chi.** La foto compare già sfocata, senza il lampo della versione
+  chiara. Al reveal restano la foto chiara, il nome della squadra e il nome del
+  personaggio per sei secondi. La regia vede la soluzione di ogni manche e la
+  foto mancante passa al ripiego remoto. Dopo una pausa il telefono può di nuovo
+  prenotarsi.
 
 ## 7 dicembre 2026 — quizzone.party online
 

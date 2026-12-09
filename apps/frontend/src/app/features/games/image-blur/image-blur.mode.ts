@@ -39,11 +39,14 @@ export class ImageBlurMode extends GameModeBase {
   private basePayload: any = {};
   private manches: ImageBlurManche[] = [];
   private mancheIndex = signal(0);
+  /** Chi ha indovinato la manche: la TV lo mostra accanto alla soluzione. */
+  private lastWinner = signal<string | null>(null);
 
   protected onInitialize(): void {
     this.basePayload = { ...(this.payload ?? {}) };
     const raw = Array.isArray(this.payload?.manches) ? this.payload.manches : [];
     this.manches = raw.length ? raw : [this.basePayload];
+    this.lastWinner.set(null);
     this.applyManche(0);
   }
 
@@ -80,6 +83,7 @@ export class ImageBlurMode extends GameModeBase {
     this.stopBlurEffect();
     this.stopClueEffect();
     this.applyManche(this.mancheIndex() + 1);
+    this.lastWinner.set(null);
     this.revealed.set(false);
     this.buzzedPlayer.set(null);
     this.isActive.set(true);
@@ -173,8 +177,13 @@ export class ImageBlurMode extends GameModeBase {
   protected onResume(): void {
     this.startBlurEffect();
     this.startClueEffect();
-    // Risposta sbagliata o pausa finita: si torna a guardare la foto.
-    if (!this.buzzedPlayer() && !this.revealed()) this.setQuestionOpen(true);
+    // Risposta sbagliata o pausa finita: si torna a guardare la foto. La
+    // modalità torna attiva, altrimenti dopo una pausa fra due manche il
+    // telefono non può più prenotarsi.
+    if (!this.buzzedPlayer() && !this.revealed()) {
+      this.isActive.set(true);
+      this.setQuestionOpen(true);
+    }
   }
 
   protected onStop(): void {
@@ -206,12 +215,12 @@ export class ImageBlurMode extends GameModeBase {
 
   }
 
-  protected onConfirmCorrect(_result: GameModeResult): void {
-
+  protected onConfirmCorrect(result: GameModeResult): void {
+    this.lastWinner.set(result.playerName);
   }
 
   protected onConfirmWrong(_result: GameModeResult): void {
-
+    this.lastWinner.set(null);
   }
 
   protected validateAnswer(_answer: any, _timeMs: number): any {
@@ -304,7 +313,8 @@ export class ImageBlurMode extends GameModeBase {
       mancheTotal: this.manches.length,
       categoryLabel: this.payload.categoryLabel ?? this.payload.ambitoNome ?? this.payload.category ?? '',
       manchePoints: Number(this.payload.points ?? IMAGE_BLUR_MANCHE_POINTS[this.mancheIndex()] ?? 0),
-      correctAnswer: this.revealed() ? this.payload.correctAnswer : null
+      correctAnswer: this.revealed() ? this.payload.correctAnswer : null,
+      revealedBy: this.revealed() ? this.lastWinner() : null
     };
   }
 }

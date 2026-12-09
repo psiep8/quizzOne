@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject} from '@angular/core';
+import {ChangeDetectorRef, Component, EventEmitter, Input, Output, ChangeDetectionStrategy, OnChanges, SimpleChanges, inject} from '@angular/core';
 import {animate, style, transition, trigger} from '@angular/animations';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 
@@ -17,7 +17,7 @@ import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
     ])
   ]
 })
-export class ImageBlur {
+export class ImageBlur implements OnChanges {
   @Input() displayData: any;
   @Input() timer: number = 0;
   /** Spegne il cerchio del timer al reveal: la soluzione è svelata, il tempo no. */
@@ -28,6 +28,36 @@ export class ImageBlur {
 
   isPortrait = false;
   imgLoaded = false;
+  /** La foto principale non si è caricata: si prova il ripiego remoto. */
+  fallbackActive = false;
+  private lastImageUrl = '';
+
+  /**
+   * La foto da mostrare. Se quella locale manca (404) si passa al ripiego
+   * remoto dello stesso personaggio, senza lasciare la TV sul segnaposto.
+   */
+  currentUrl(): string {
+    const data = this.displayData;
+    if (!data) return '';
+    if (this.fallbackActive && data.fallbackImageUrl) return data.fallbackImageUrl;
+    return data.imageUrl || data.fallbackImageUrl || '';
+  }
+
+  /**
+   * Manche nuova, foto nuova: si riparte dalla principale e si nasconde
+   * l'immagine finché non è caricata. Così la foto chiara non appare mai
+   * prima della sfocatura.
+   */
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['displayData']) return;
+    const next = String(this.displayData?.imageUrl ?? '');
+    if (next === this.lastImageUrl) return;
+    this.lastImageUrl = next;
+    this.isPortrait = false;
+    this.imgLoaded = false;
+    this.imgError = false;
+    this.fallbackActive = false;
+  }
 
   /**
    * Proporzione della foto dai dati del round: la cornice nasce già della
@@ -43,16 +73,26 @@ export class ImageBlur {
   }
   imgError = false;
 
+  private cdr = inject(ChangeDetectorRef);
+
   onImgLoad(event: Event): void {
     const img = event.target as HTMLImageElement;
     this.isPortrait = img.naturalHeight > img.naturalWidth;
     this.imgLoaded = true;
     this.imgError = false;
+    this.cdr.markForCheck();
   }
 
   onImgError(): void {
+    if (!this.fallbackActive && this.displayData?.fallbackImageUrl) {
+      this.fallbackActive = true;
+      this.imgLoaded = false;
+      this.cdr.markForCheck();
+      return;
+    }
     this.imgError = true;
     this.imgLoaded = false;
+    this.cdr.markForCheck();
   }
 
   /** Segnaposto con l'iniziale: la TV non resta mai vuota. */

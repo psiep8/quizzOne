@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { ImageBlur } from './image-blur.component';
 
@@ -9,6 +10,7 @@ describe('ImageBlur', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ImageBlur],
+      providers: [provideNoopAnimations()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ImageBlur);
@@ -26,6 +28,51 @@ describe('ImageBlur', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('applica la sfocatura già prima del caricamento, senza mostrare la foto chiara', async () => {
+    const img = fixture.nativeElement.querySelector('.blur-img') as HTMLImageElement;
+
+    expect(img).not.toBeNull();
+    expect(img.style.filter).toBe('blur(20px)');
+    expect(img.classList.contains('loaded')).toBe(false);
+  });
+
+  it('dopo il caricamento la foto resta sfocata e diventa visibile', async () => {
+    component.onImgLoad({ target: { naturalHeight: 900, naturalWidth: 600 } } as any);
+    fixture.detectChanges();
+
+    const img = fixture.nativeElement.querySelector('.blur-img') as HTMLImageElement;
+    expect(img.style.filter).toBe('blur(20px)');
+    expect(img.classList.contains('loaded')).toBe(true);
+    expect(component.isPortrait).toBe(true);
+  });
+
+  it('sul reveal mostra la squadra e il personaggio', async () => {
+    fixture.componentRef.setInput('displayData', {
+      imageUrl: 'https://image.tmdb.org/t/p/w500/foo.jpg',
+      blurAmount: 0,
+      correctAnswer: 'Sophia Loren',
+      revealedBy: 'Anna',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.reveal-team').textContent).toContain('Anna');
+    expect(fixture.nativeElement.querySelector('.reveal-answer h2').textContent).toContain('Sophia Loren');
+  });
+
+  it('se la foto principale non arriva passa al ripiego remoto', async () => {
+    fixture.componentRef.setInput('displayData', {
+      imageUrl: '/media/people/mancante.jpg',
+      fallbackImageUrl: 'https://example.test/volto.jpg',
+      blurAmount: 10,
+      correctAnswer: null,
+    });
+    fixture.detectChanges();
+
+    component.onImgError();
+    expect(component.imgError).toBe(false);
+    expect(component.currentUrl()).toBe('https://example.test/volto.jpg');
   });
 
   it('should show the countdown while the answer is open and hide it at the reveal', async () => {
