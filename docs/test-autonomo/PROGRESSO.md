@@ -1,6 +1,6 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **9 dicembre 2026, 15:40** · build 4.0.0 · commit `fb31f5cf` + fix Biglie/Bomba
+Aggiornato: **9 dicembre 2026, 16:15** · build 4.0.0 · commit `2d803d65` + fix Indovina
 
 ## Fatto
 
@@ -45,6 +45,9 @@ Aggiornato: **9 dicembre 2026, 15:40** · build 4.0.0 · commit `fb31f5cf` + fix
 | BUG-BIGLIE-02 | Corretto: `BIGLIE_STATE` toglie il timbro «ROUND FINITO»; la fase INTRO dice «In attesa della scelta della biglia». Unit remote 178/178; sonda E2E con due telefoni e stato Biglie vero: timbro forzato → azzerato dallo stato, testo corretto a 390×844 |
 | BUG-SPEED-01 | Chiuso: la badge «● TV» era già nella fascia alta con BUG-TRASV-02. Round Speed Rush vero a 1280×720: badge y=16..39, timer y=110..173, nessuna sovrapposizione |
 | BUG-BOMBA-01 | Corretto: `preload()` prepara il tabellone durante l'intro con il server in pausa; al via `resume()` con 3 tentativi e, se la rete resta giù, un tabellone nuovo con `start()`. Stop o cleanup durante il retry non fanno partire il round; una pausa della sala aspetta `onResume()`. Anche uno stop o una pausa durante il `resume()` in volo non lasciano il server fuori fase. Il `roundIndex` dello start impedisce a una richiesta vecchia di sostituire il round nuovo. Nessun reset da `onStop` né da `runPreload`: un reset lento poteva cancellare il round successivo, che il prossimo `start()` sostituisce. Niente «TOCCA A —», «0s» o «0 / 0»: durante l'attesa solo «TABELLONE IN ARRIVO / PREPARAZIONE DELLE CASELLE». E2E due telefoni: tabellone a 4,66 s (prima 11,8 s, −7,2 s), nessun valore finto, telefono `VOTING`; unit Bomba 20/20 con rete simulata; backend `BombaTwoRoundsTest` 3/3 |
+| BUG-INDOVINA-02 | Corretto: una manche nuova toglie il cartellino «HAI SBAGLIATO» e riapre PRENOTATI; un annuncio ripetuto della stessa manche non sblocca un lockout già ricevuto. Caso dedicato in `remote.component.spec.ts`, 179/179 |
+| BUG-AZZARDO-01 / BUG-SPEED-02 | Chiusi: duplicati di BUG-TRASV-01, già coperto da `ROUND_INTRO`; BUG-ARENA-02 toglie anche la striscia Arena. `transizioni.spec.ts` misura il cambio entro 1,5 s e nessun testo del round precedente |
+| BUG-KARAOKE-02 | Chiuso: non riprodotto con i media e il flusso attuali; pulsante «PRENOTA IL MICROFONO» visibile e cliccato in 5/5 manche |
 | Limite | Arena, Tennis e Timeline sono state riaperte in browser a 1280×720 (`img/arena/dopo-fix-tv-1280x720.png`, `img/tennis/countdown-quattro-tv-1280x720.png`, `img/timeline/badge-check-tv-1280x720.png`, `img/timeline/legend-after-tv-1280x720.png`); le altre scene restano verificate con unit test e audit statico |
 
 ## Resta / non fatto

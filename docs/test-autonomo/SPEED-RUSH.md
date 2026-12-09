@@ -29,7 +29,7 @@ BUG-TRASV-02: ora sta nella fascia alta a 16 px, sopra la scena. **Verifica:**
 round Speed Rush vero a 1280×720; badge x=1096..1264, y=16..39; timer
 x=1107..1241, y=110..173; nessuna sovrapposizione.
 
-### BUG-SPEED-02 — MEDIA — FLUSSO
+### BUG-SPEED-02 — MEDIA — FLUSSO — CHIUSO (duplicato di BUG-TRASV-01)
 **Dove:** TV/telefono · **Riproduzione:** 1/1.
 
 **Passi:** avviare SPEED RUSH subito dopo ARENA, senza aspettare la chiusura del round.
@@ -39,6 +39,8 @@ x=1107..1241, y=110..173; nessuna sovrapposizione.
 **Osservato:** per ~9 s la TV mostra «0s AL TRAGUARDO / IN ATTESA DELLE SQUADRE / GRIGLIA DI PARTENZA» e i telefoni restano su ARENA, con la striscia «Risposta Arena non confermata…». Solo dopo 9 s il telefono passa a SPEED_RUSH e il timer parte a 90 s. Chi tocca durante l'attesa non fa partire nulla.
 
 **Evidenza:** `dati/campagna.json` → `speed-rush.fasi[0..4]`; screenshot `img/speed-rush/fase02-tv-1280x720.png`, `img/speed-rush/fase02-tel-390x844.png`.
+
+**Chiusura (9 dicembre 2026):** è lo stesso difetto di BUG-TRASV-01. `ROUND_INTRO` porta i telefoni al gioco nuovo prima della scena; BUG-ARENA-02 cancella anche la striscia «Risposta Arena non confermata» al cambio round. `transizioni.spec.ts` verifica il passaggio entro 1,5 s e nessun testo del round precedente.
 
 ### BUG-SPEED-03 — BASSA — FLUSSO
 **Dove:** server · **Riproduzione:** 3/3 nella serata simulata.

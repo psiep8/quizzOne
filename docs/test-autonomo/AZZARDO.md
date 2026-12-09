@@ -16,7 +16,7 @@
 
 ## Bug
 
-### BUG-AZZARDO-01 — MEDIA — FLUSSO
+### BUG-AZZARDO-01 — MEDIA — FLUSSO — CHIUSO (duplicato di BUG-TRASV-01)
 **Dove:** TV/telefono · **Riproduzione:** 1/1.
 
 **Passi:** avviare AZZARDO subito dopo SPEED RUSH.
@@ -26,6 +26,8 @@
 **Osservato:** per ~6 s la TV mostra la domanda e il timer a 30 s, mentre il telefono è ancora su SPEED RUSH («INTRUSO Tocca l'intruso»). Alle 10 s il telefono mostra «IN PAUSA», alle 16 s finalmente AZZARDO. Chi tocca nella finestra perde la puntata (409/round chiuso). Vedi BUG-TRASV-01.
 
 **Evidenza:** `dati/campagna.json` → `azzardo.fasi[0..3]`.
+
+**Chiusura (9 dicembre 2026):** è lo stesso difetto di BUG-TRASV-01. La TV manda `ROUND_INTRO` appena la scaletta avanza, prima di montare la scena; il telefono lascia Speed Rush e mostra AZZARDO senza aspettare il primo stato del gioco. `transizioni.spec.ts` verifica il cambio di `questionType` entro 1,5 s dal round nuovo e l'assenza di «ROUND FINITO» e «IN PAUSA».
 
 ### BUG-AZZARDO-02 — BASSA — STILE — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.

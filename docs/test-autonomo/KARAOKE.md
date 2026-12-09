@@ -39,7 +39,7 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 
 **Stato 8/12:** con `lyrics-bonus-it.json` presente, 5/5 manche hanno righe (7–9); la prima («Ogni volta») ne ha 9. Il difetto non si ripete, ma resta legato alla distribuzione dei testi, che non sono versionati.
 
-### BUG-KARAOKE-02 — MEDIA — FLUSSO — NON RIPRODOTTO
+### BUG-KARAOKE-02 — MEDIA — FLUSSO — CHIUSO (NON RIPRODOTTO)
 **Dove:** telefono · **Riproduzione:** 1/1.
 
 **Passi:** arrivare a «CHI CANTA?» (TV con timer 30 s) e guardare i quattro telefoni.
@@ -51,6 +51,8 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 **Evidenza:** `dati/campagna.json` → `karaoke.fasi[3..5]`; screenshot `img/karaoke/fase04-tel-390x844.png`.
 
 **Stato 8/12:** il pulsante «PRENOTA IL MICROFONO» è visibile senza scroll a 390×844 ed è stato cliccato in 5/5 manche; il telefono passa a «CHI CANTA?» con il conto alla rovescia. Evidenza `img/karaoke-media/01-steal-tel-390x844.png`.
+
+**Chiusura (9 dicembre 2026):** non riprodotto con i media e il flusso attuali; il pulsante è raggiungibile e il testo cambia a ogni fase. Resta valida la verifica E2E delle cinque manche.
 
 ### BUG-KARAOKE-03 — BASSA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.

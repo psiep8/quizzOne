@@ -29,7 +29,7 @@
 
 **Correzione (8 dicembre 2026):** la banca volti copriva solo gli ambiti 2–4 (39 foto su 248 persone), quindi l'ambito 1 non aveva immagini e il pool sceglieva anche chi non ne aveva una. `scripts/banche/genera-volti.mjs` ha recuperato i 210 volti mancanti (banca a 249, nessuna persona con indizi senza foto) e `celebrityPayload` ora esclude chi non ha la foto locale quando la banca è installata. Verificato con `ImageBlurManchePayloadTest` (5 test, 0 rossi) e con la foto del manuale, che mostra il volto reale al posto del segnaposto.
 
-### BUG-INDOVINA-02 — MEDIA — FLUSSO
+### BUG-INDOVINA-02 — MEDIA — FLUSSO — CORRETTO
 **Dove:** telefono · **Riproduzione:** 1/1.
 
 **Passi:** nella manche 1, prenotare con un telefono e far dare «sbagliato» dalla regia.
@@ -39,6 +39,8 @@
 **Osservato:** il telefono mostra «❌ HAI SBAGLIATO! Sei fuori da questo round», corretto; ma resta in quello stato anche alla manche 4 (per ~80 s) mentre la TV è già alla manche 4 e gli altri telefoni possono prenotare. Non c'è un cartellino «in attesa della prossima manche» distinto dall'errore. Il telefono è corretto nella sostanza (lockout), confuso nella forma.
 
 **Evidenza:** `dati/campagna.json` → `indovina-chi.fasi[3..7].phone.text`; screenshot `img/indovina-chi/fase04-tel-390x844.png`.
+
+**Correzione (9 dicembre 2026):** il cartellino «HAI SBAGLIATO» resta solo nella manche in cui il verdetto è arrivato. Quando `SHOW_QUESTION` apre una manche nuova, il telefono azzera `isBlocked` e riporta lo stato da `BLOCKED_ERROR` a `VOTING`; il pulsante PRENOTATI torna vivo. Un annuncio ripetuto della stessa manche non azzera un lockout già ricevuto. **Verifica:** caso dedicato in `remote.component.spec.ts`, 179/179.
 
 ### BUG-INDOVINA-03 — BASSA — VISIVO
 **Dove:** TV · **Riproduzione:** 1/1.
