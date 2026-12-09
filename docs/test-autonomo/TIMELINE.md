@@ -4,6 +4,7 @@
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
 | Data | 7 dicembre 2026, 22:39–23:35 |
+| Fix | 9 dicembre 2026 — BUG-TIMELINE-01 chiuso e verificato a 1280×720 con quattro telefoni |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (timeline), `dati/serata-actions.jsonl` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
@@ -16,7 +17,7 @@
 
 ## Bug
 
-### BUG-TIMELINE-01 — MEDIA — VISIVO
+### BUG-TIMELINE-01 — MEDIA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1 (visibile in tutte le schermate).
 
 **Passi:** avviare TIMELINE dal TEST LOCALE e guardare l'angolo in alto a destra.
@@ -26,6 +27,8 @@
 **Osservato:** il badge di connessione «● TV» (168 px, sempre presente) copre la card della categoria in alto a destra; la card sotto si vede solo a metà. Il badge non è un elemento di debug: è il `app-connection-badge` della TV.
 
 **Evidenza:** screenshot `img/timeline/fase02-tv-1280x720.png`; `game.component.html` riga 73 (`app-connection-badge`).
+
+**Chiusura (9 dicembre 2026).** La badge «● TV» sta nella fascia alta a 16 px: misura 168×23 px, da y=16 a y=39. La testata Timeline parte a y=130 e le carte a y=274, quindi nessun testo entra nel rettangolo della badge. Verificato con quattro telefoni e 8 carte a 1280×720: screenshot `img/timeline/badge-check-tv-1280x720.png`.
 
 ### BUG-TIMELINE-02 — ALTA — FLUSSO — CORRETTO
 **Dove:** client della serata simulata · **Riproduzione:** 3/3 nella serata simulata.
