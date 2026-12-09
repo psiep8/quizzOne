@@ -13,12 +13,13 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Value("${game.security.allowed-origins:http://localhost:4200,http://127.0.0.1:4200}")
+    @Value("${game.security.allowed-origins:http://localhost:4200,http://127.0.0.1:4200,http://*.localhost:4200}")
     private String allowedOrigins;
 
     /** Solo la prova in casa incornicia TV, admin e telefoni nella stessa pagina. */
@@ -45,8 +46,22 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+        // `*.localhost` copre le viste quad su anna.localhost, bruno.localhost…:
+        // sono nomi riservati al loopback, non raggiungibili dalla rete. Le
+        // origini esatte restano separate dalle wildcard, che Spring accetta
+        // solo con allowedOriginPatterns.
+        List<String> configured = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim).filter(origin -> !origin.isEmpty()).toList();
+        List<String> exactOrigins = configured.stream().filter(origin -> !origin.contains("*")).toList();
+        List<String> originPatterns = configured.stream().filter(origin -> origin.contains("*")).toList();
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(",")).map(String::trim).toList());
+        if (configured.contains("*")) {
+            // `*` esplicito resta `*`: nessun cookie, nessun riflesso dell'origine.
+            configuration.setAllowedOrigins(List.of("*"));
+        } else {
+            configuration.setAllowedOrigins(exactOrigins);
+            if (!originPatterns.isEmpty()) configuration.setAllowedOriginPatterns(originPatterns);
+        }
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         // Nessun cookie né sessione: credenziali off, così la wildcard non è un buco.
@@ -56,9 +71,9 @@ public class SecurityConfig {
         // SockJS richiede credenziali: conserva le origini configurate e, solo
         // con wildcard esplicita, rispecchia l'origine invece di inviare "*".
         CorsConfiguration socketConfiguration = new CorsConfiguration(configuration);
-        if (configuration.getAllowedOrigins().contains("*")) {
+        if (configured.contains("*")) {
             socketConfiguration.setAllowedOrigins(null);
-            socketConfiguration.setAllowedOriginPatterns(Arrays.asList("*"));
+            socketConfiguration.setAllowedOriginPatterns(List.of("*"));
         }
         socketConfiguration.setAllowCredentials(true);
 

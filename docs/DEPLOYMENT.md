@@ -73,8 +73,11 @@ Telefono: http://192.168.1.10:4200/play
 Aggiungi l'IP LAN a `ALLOWED_ORIGINS` **prima** di avviare:
 
 ```
-ALLOWED_ORIGINS=http://localhost:4200,http://127.0.0.1:4200,http://192.168.1.10:4200
+ALLOWED_ORIGINS=http://localhost:4200,http://127.0.0.1:4200,http://*.localhost:4200,http://192.168.1.10:4200
 ```
+
+`http://*.localhost:4200` serve alla regia `quad.html`, che apre i telefoni su
+`anna.localhost` e `bruno.localhost`. Sono nomi riservati al loopback.
 
 Poi:
 

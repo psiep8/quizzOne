@@ -17,6 +17,11 @@ export class AudioEngine {
   private dryNode?: GainNode;
   private enabled = true;
   private volume = 1;
+  /**
+   * Il contesto nasce solo dopo un gesto dell'utente: prima il browser lo
+   * terrebbe sospeso e scriverebbe un avviso in console a ogni pagina.
+   */
+  private gestureSeen = false;
 
   /** Contesto condiviso: anche il Quiz musicale ci appende i suoi filtri. */
   context(): AudioContext | undefined {
@@ -94,6 +99,7 @@ export class AudioEngine {
 
   /** Riprende il contesto dopo un gesto utente o al ritorno sulla scheda. */
   async unlock(): Promise<void> {
+    this.gestureSeen = true;
     const ctx = this.ensure();
     if (!ctx) return;
     if (ctx.state === 'suspended') {
@@ -123,13 +129,18 @@ export class AudioEngine {
     window.addEventListener('touchstart', unlock, true);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      // Al ritorno sulla scheda si riprende solo ciò che era già sbloccato:
+      // da sola la visibilità non è un gesto e non può creare il contesto.
+      if (document.visibilityState === 'visible' && this.gestureSeen) {
         void this.unlock();
       }
     });
   }
 
   private ensure(): AudioContext | undefined {
+    // Senza un gesto l'AudioContext resterebbe sospeso e il browser lo
+    // segnalerebbe come violazione dell'autoplay: si aspetta il primo tocco.
+    if (!this.gestureSeen) return undefined;
     try {
       if (!this.contextNode) {
         const Ctx = window.AudioContext || (window as any).webkitAudioContext;

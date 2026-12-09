@@ -53,7 +53,7 @@ prove di caduta, senza togliere il telefono a una squadra.
 #    Aggiungi solo le voci che mancano, prendendole da .env.test-night.example.
 grep -E '^(CONTROL_SECRET|ALLOWED_ORIGINS|HOST)=' .env
 #    CONTROL_SECRET: almeno 32 caratteri casuali (es. openssl rand -hex 24)
-#    ALLOWED_ORIGINS: localhost + IP LAN del PC, separati da virgola
+#    ALLOWED_ORIGINS: localhost, http://*.localhost:4200 e IP LAN del PC
 #    HOST=0.0.0.0
 
 # 2. Backup del database attuale (se esiste)

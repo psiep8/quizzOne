@@ -467,6 +467,10 @@ export class FakeReliabilityService {
     this.bonusActs.push(bonus);
   }
 
+  token(): string | null {
+    return this.sessionToken();
+  }
+
   serverNow(): number {
     return Date.now();
   }

@@ -774,7 +774,6 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // questa iscrizione il telefono ascolta la partita di default e non vede
     // l'avvio del round, pur rispondendo sull'ID giusto.
     this.ws.subscribeToGame(this.gameId());
-    this.resumePhoneTest();
     this.startRoundDeadlineWatch();
 
     // Anteprima del manuale per la pagina sim-duo (`?quad=1&manuale=QUIZ`):
@@ -797,6 +796,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
       void this.reliability.start(this.gameId(), 'REMOTE', storedName).then((ok) => {
         if (ok) {
           this.nickname.set(storedName);
+          // La prova pulsanti si legge solo con la sessione aperta: prima il
+          // server risponde 401 e la console si riempiva a ogni rientro.
+          this.resumePhoneTest();
           this.loadArenaAfterSession();
           if (this.roundActive() && this.questionType() === 'QUIZ' && this.lastSnapshotRoundKey) {
             this.confirmQuizVote(this.lastSnapshotRoundKey);
@@ -4229,6 +4231,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * intercetta tocchi.
    */
   private vibrate(pattern: number | number[]) {
+    // Dentro un iframe di prova il browser blocca la vibrazione con un errore:
+    // sul telefono vero la pagina è in primo piano e vibra come sempre.
+    if (window.self !== window.top) return;
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try {
         if (navigator.vibrate(pattern)) return;

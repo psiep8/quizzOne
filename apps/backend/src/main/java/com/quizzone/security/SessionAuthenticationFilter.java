@@ -34,7 +34,10 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
      * sincronizzarsi (il controller toglie le soluzioni) e tenere viva la
      * sessione; ogni altra rotta — codici, round, reset, checkpoint — è chiusa.
      */
-    private static final Set<String> SCREEN_GET = Set.of("sync", "diagnostics", "pairing-code", "caccia/state");
+    private static final Set<String> SCREEN_GET = Set.of("sync", "diagnostics", "pairing-code", "caccia/state",
+            // Dati già in chiaro sulla TV della lobby: prova pulsanti, seme
+            // dell'ingresso bonus e punti dei round chiusi.
+            "button-test", "bonus-entrance", "round-scores");
     private static final Set<String> SCREEN_POST = Set.of("session/heartbeat", "session/disconnect",
             "pairing-code",
             // La TV della caccia chiude il tesoro e salva la classifica, ma non
@@ -52,7 +55,9 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
     /** Pagine e file serviti dal jar: devono essere leggibili prima del login. */
     private static final Set<String> PUBLIC_GET = Set.of("/", "/index.html", "/favicon.ico",
             "/manifest.webmanifest", "/ngsw.json", "/ngsw-worker.js", "/games/active", "/error",
-            "/sim-duo.html", "/sim-boot.html",
+            "/sim-duo.html", "/sim-boot.html", "/quad.html",
+            // Stato della banca Karaoke: solo un booleano, lo mostra la lobby TV.
+            "/karaoke/pronostico",
             // Sonda di salute: la interroga Docker, non ha una sessione.
             "/health");
     private static final Set<String> SPA_ROUTES = Set.of("/tv", "/play", "/admin", "/basket",

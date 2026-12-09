@@ -1851,6 +1851,8 @@ describe('GameComponent', () => {
   });
 
   it('N-15: la classifica da film riceve lo storico server', async () => {
+    // Una TV viva ha sempre la sessione aperta: senza token lo storico non parte.
+    reliability.sessionToken.set('test-token');
     component.currentGameId.set(1);
     const game = TestBed.inject(GameService) as unknown as FakeGameService;
     game.savedRoundScores.push({

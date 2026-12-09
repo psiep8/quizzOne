@@ -167,22 +167,22 @@
   <main class="quad">
     <section class="pane tv" aria-label="TV">
       <div class="pane-head"><strong>01 / TV</strong><span class="tag">1280×720</span></div>
-      <div class="viewport"><iframe data-w="1280" data-h="720" title="TV quizzOne"></iframe></div>
+      <div class="viewport"><iframe data-w="1280" data-h="720" allow="autoplay; screen-wake-lock" title="TV quizzOne"></iframe></div>
     </section>
 
     <section class="pane admin" aria-label="Admin">
       <div class="pane-head"><strong>02 / Admin</strong><span class="tag">1280×800</span></div>
-      <div class="viewport"><iframe data-w="1280" data-h="800" title="Admin quizzOne"></iframe></div>
+      <div class="viewport"><iframe data-w="1280" data-h="800" allow="autoplay; screen-wake-lock" title="Admin quizzOne"></iframe></div>
     </section>
 
     <section class="pane anna" aria-label="Telefono Anna">
       <div class="pane-head"><strong>03 / Anna</strong><span class="tag">390×844</span></div>
-      <div class="viewport"><iframe data-w="390" data-h="844" title="Telefono Anna"></iframe></div>
+      <div class="viewport"><iframe data-w="390" data-h="844" allow="autoplay; screen-wake-lock" title="Telefono Anna"></iframe></div>
     </section>
 
     <section class="pane bruno" aria-label="Telefono Bruno">
       <div class="pane-head"><strong>04 / Bruno</strong><span class="tag">390×844</span></div>
-      <div class="viewport"><iframe data-w="390" data-h="844" title="Telefono Bruno"></iframe></div>
+      <div class="viewport"><iframe data-w="390" data-h="844" allow="autoplay; screen-wake-lock" title="Telefono Bruno"></iframe></div>
     </section>
   </main>
 
@@ -190,22 +190,39 @@
     (() => {
       const port = location.port ? `:${location.port}` : '';
       const protocol = location.protocol === 'https:' ? 'https:' : 'http:';
-      const base = `${protocol}//localhost${port}`;
+      // Stessa origine della pagina: quad funziona anche da 127.0.0.1 o IP LAN.
+      const base = location.origin;
       const remote = (name) =>
         `${protocol}//${name.toLowerCase()}.localhost${port}/play?quad=1&nickname=${encodeURIComponent(name)}`;
 
-      const urls = [
-        `${base}/tv`,
-        `${base}/admin`,
-        remote('Anna'),
-        remote('Bruno'),
-      ];
-
       const frames = Array.from(document.querySelectorAll('.viewport iframe'));
 
-      frames.forEach((frame, index) => {
-        frame.src = urls[index];
-      });
+      // La partita attiva si legge prima di aprire i riquadri: senza, i telefoni
+      // partono dalla partita 1 e poi cambiano, con una raffica di 403 e socket
+      // riscritte. Se il backend non risponde si apre la partita di default.
+      const open = async () => {
+        let gameId = 0;
+        try {
+          const response = await fetch(`${base}/games/active`, { headers: { Accept: 'application/json' } });
+          if (response.ok) gameId = Number((await response.json())?.gameId) || 0;
+        } catch {
+          // Backend spento: la TV e i telefoni mostrano il loro stato di attesa.
+        }
+        const withGame = (url) => (gameId > 0
+          ? `${url}${url.includes('?') ? '&' : '?'}game=${gameId}`
+          : url);
+        const urls = [
+          withGame(`${base}/tv`),
+          withGame(`${base}/admin`),
+          withGame(remote('Anna')),
+          withGame(remote('Bruno')),
+        ];
+        frames.forEach((frame, index) => {
+          frame.src = urls[index];
+        });
+      };
+
+      void open();
 
       const fit = (frame) => {
         const viewport = frame.parentElement;

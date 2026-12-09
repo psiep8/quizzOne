@@ -202,7 +202,9 @@ async function run() {
     await sleep(ROUND_MS);
   }
 
-  for (const type of ['CASINO', 'BASKET', 'CAVALLO', 'BIGLIE']) {
+  // I bonus della serata 4.0: i vecchi BASKET e BIGLIE non sono più tipi
+  // validi e la TV li rifiutava con un warning.
+  for (const type of ['CASINO', 'CAVALLO', 'SETTE_E_MEZZO', 'KARAOKE']) {
     log(`bonus: ${type}`);
     admin.send({ action: 'ADMIN_START_BONUS', type });
     await sleep(BONUS_MS);

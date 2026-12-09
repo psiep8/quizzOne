@@ -67,9 +67,11 @@
     }
   </nav>
 
-  <div class="admin-tab-section tab-caccia">
-    <app-caccia-admin-panel />
-  </div>
+  @if (adminTab() === 'caccia') {
+    <div class="admin-tab-section tab-caccia">
+      <app-caccia-admin-panel />
+    </div>
+  }
 
   <div class="flow-panel photo-panel tab-foto">
     <div class="flow-title">📷 FOTO, POSTER, DIPLOMI

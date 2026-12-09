@@ -109,6 +109,12 @@ const LICENSE_ITEMS: readonly LicenseItem[] = [
 
 const LICENSE_STORAGE_KEY = 'quizzone.licenze.v1';
 
+/**
+ * Azioni del canale di stato già note. L'admin ne riceve anche di TV e
+ * telefoni: quelle non sue si ignorano in silenzio, senza falso allarme.
+ */
+const KNOWN_WS_ACTIONS = new Set<string>(Object.values(WsAction));
+
 @Component({
   selector: 'app-admin-component',
   standalone: true,
@@ -381,7 +387,9 @@ export class Admin implements OnInit, OnDestroy {
             break;
 
           default:
-            console.warn('⚠️ Azione sconosciuta:', status.action);
+            if (!KNOWN_WS_ACTIONS.has(String(status.action))) {
+              console.warn('⚠️ Azione sconosciuta:', status.action);
+            }
         }
       } catch (error) {
         console.error('❌ Errore nel gestire status:', error);
@@ -572,6 +580,13 @@ export class Admin implements OnInit, OnDestroy {
           break;
 
         default:
+          // I bonus hanno la loro scena in TV: non c'è una risposta da estrarre.
+          // Arrivano sia come BONUS_X sia con il nome del tipo (SETTE_E_MEZZO).
+          if (String(type).startsWith('BONUS_')
+              || (BONUS_TYPES as readonly string[]).includes(String(type))) {
+            answer = 'Scena del bonus in TV';
+            break;
+          }
           console.warn('⚠️ Tipo sconosciuto:', type);
           answer = payload.correctAnswer !== undefined ? String(payload.correctAnswer) : 'N/A';
       }
@@ -759,6 +774,8 @@ export class Admin implements OnInit, OnDestroy {
 
   /** Legge lo storico server: la pagina regia non inventa numeri. */
   async refreshStats(): Promise<void> {
+    // Prima dell'abbinamento il server risponde 401: lo storico arriva dopo.
+    if (this.pairingNeeded()) return;
     try {
       this.roundScores.set(await firstValueFrom(this.games.getRoundScores(this.activeGameId())));
     } catch {
@@ -1203,6 +1220,9 @@ export class Admin implements OnInit, OnDestroy {
   }
 
   private vibrate(pattern: number | number[]) {
+    // In un iframe di prova il browser blocca la vibrazione e scrive un
+    // errore in console: la regia da tavolo non ne ha bisogno.
+    if (window.self !== window.top) return;
     if ('vibrate' in navigator) {
       navigator.vibrate(pattern);
     }

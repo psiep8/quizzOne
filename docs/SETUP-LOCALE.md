@@ -136,7 +136,7 @@ cp .env.example .env      # compila CONTROL_SECRET (almeno 32 caratteri casuali)
 npm run dev
 ```
 
-In `.env` imposta anche `ALLOWED_ORIGINS` con l'origine esatta con cui apri il gioco dai telefoni (per esempio `http://192.168.1.20:4200`, con protocollo e porta), oltre a localhost. Senza questa voce i telefoni possono essere rifiutati.
+In `.env` imposta anche `ALLOWED_ORIGINS` con l'origine esatta con cui apri il gioco dai telefoni (per esempio `http://192.168.1.20:4200`, con protocollo e porta), oltre a localhost. Per la regia `quad.html` aggiungi `http://*.localhost:4200`: i telefoni di prova usano `anna.localhost` e `bruno.localhost`. Senza questa voce i telefoni possono essere rifiutati.
 
 All'avvio lo script stampa l'indirizzo del PC e quello del telefono. Porte predefinite: frontend 4200, backend 8080 (`FE_PORT`, `BE_PORT`, `HOST` in `.env`).
 

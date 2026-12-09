@@ -21,10 +21,13 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
+import org.springframework.web.socket.config.annotation.StompWebSocketEndpointRegistration;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -57,10 +60,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private final String[] origins;
 
     public WebSocketConfig(DeviceSessionService sessions,
-            @Value("${game.security.allowed-origins:http://localhost:4200,http://127.0.0.1:4200}") String allowedOrigins) {
+            @Value("${game.security.allowed-origins:http://localhost:4200,http://127.0.0.1:4200,http://*.localhost:4200}") String allowedOrigins) {
         this.sessions = sessions;
-        this.origins = java.util.Arrays.stream(allowedOrigins.split(",")).map(String::trim).toArray(String[]::new);
-        if (java.util.Arrays.asList(this.origins).contains("*"))
+        this.origins = Arrays.stream(allowedOrigins.split(",")).map(String::trim).toArray(String[]::new);
+        if (Arrays.asList(this.origins).contains("*"))
             log.warn("ALLOWED_ORIGINS=*: chiunque raggiunga il server può aprire la socket. "
                     + "Accettabile solo per una serata tra amici, mai come default.");
     }
@@ -158,13 +161,21 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // Gli errori STOMP arrivano al client con un codice e nel log a WARN.
         registry.setErrorHandler(new GameStompErrorHandler());
-        if (java.util.Arrays.asList(origins).contains("*")) {
-            // SockJS usa credenziali: il pattern riflette l'origine, non il valore "*".
-            registry.addEndpoint("/ws-quizzone").setAllowedOriginPatterns("*");
-            registry.addEndpoint("/ws-quizzone/sockjs").setAllowedOriginPatterns("*").withSockJS();
-        } else {
-            registry.addEndpoint("/ws-quizzone").setAllowedOrigins(origins);
-            registry.addEndpoint("/ws-quizzone/sockjs").setAllowedOrigins(origins).withSockJS();
+        // SockJS usa credenziali: le wildcard (`*`, `http://*.localhost:4200`)
+        // passano da allowedOriginPatterns, le origini esatte restano separate.
+        List<String> configured = Arrays.asList(origins);
+        List<String> exact = configured.stream().filter(origin -> !origin.contains("*")).toList();
+        List<String> patterns = configured.stream().filter(origin -> origin.contains("*")).toList();
+        StompWebSocketEndpointRegistration plain = registry.addEndpoint("/ws-quizzone");
+        StompWebSocketEndpointRegistration sockjs = registry.addEndpoint("/ws-quizzone/sockjs");
+        if (!exact.isEmpty()) {
+            plain.setAllowedOrigins(exact.toArray(String[]::new));
+            sockjs.setAllowedOrigins(exact.toArray(String[]::new));
         }
+        if (!patterns.isEmpty()) {
+            plain.setAllowedOriginPatterns(patterns.toArray(String[]::new));
+            sockjs.setAllowedOriginPatterns(patterns.toArray(String[]::new));
+        }
+        sockjs.withSockJS();
     }
 }

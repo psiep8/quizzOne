@@ -249,6 +249,9 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   }
 
   async caricaImpostazioni(): Promise<void> {
+    // Senza sessione il server risponde 401: il pannello usa i valori
+    // collaudati e non riempie la console all'apertura della scheda.
+    if (!this.reliability.token()) return;
     try {
       this.impostazioni.set(await new Promise<CacciaMapSettings>((resolve, reject) => {
         this.api.mapSettings().subscribe({ next: resolve, error: reject });

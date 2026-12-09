@@ -40,6 +40,8 @@ export const WsAction = {
   BONUS_STARTED: 'BONUS_STARTED',
   /** Il round nuovo è scelto: i telefoni lasciano subito il gioco precedente. */
   ROUND_INTRO: 'ROUND_INTRO',
+  /** La TV apre una fase del Quiz musicale: brano, scelta o reveal. */
+  MUSIC_PHASE: 'MUSIC_PHASE',
   SHOW_QUESTION: 'SHOW_QUESTION',
   START_VOTING: 'START_VOTING',
   PLAYER_PRENOTATO: 'PLAYER_PRENOTATO',

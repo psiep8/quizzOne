@@ -60,3 +60,23 @@ class CorsExplicitOriginsTest extends CorsOriginsChecks {
         assertThat(get("/health", "http://other.test").statusCode()).isEqualTo(403);
     }
 }
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:cors-localhost-pattern;DB_CLOSE_DELAY=-1",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "game.security.allowed-origins=http://localhost:4200,http://*.localhost:4200"
+})
+class CorsLocalhostPatternTest extends CorsOriginsChecks {
+    @Test
+    void ilPatternCopreISottodominiLocaliSenzaAprireAltriSiti() throws Exception {
+        HttpResponse<String> allowed = get("/ws-quizzone/sockjs/info", "http://anna.localhost:4200");
+        assertThat(allowed.statusCode()).isEqualTo(200);
+        assertThat(allowed.headers().firstValue("access-control-allow-origin"))
+                .contains("http://anna.localhost:4200");
+        assertThat(allowed.headers().firstValue("access-control-allow-credentials")).contains("true");
+        assertThat(get("/health", "http://anna.localhost:4200").statusCode()).isEqualTo(200);
+        // Il pattern copre i sottodomini di localhost, non un dominio pubblico.
+        assertThat(get("/health", "http://anna.example.test:4200").statusCode()).isEqualTo(403);
+    }
+}

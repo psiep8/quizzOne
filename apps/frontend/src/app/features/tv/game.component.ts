@@ -347,6 +347,8 @@ export class GameComponent implements OnInit, OnDestroy {
   bonusResume = signal<any | null>(null);
   /** Caccia: la mappa gira nello stage e la chiusura arriva dalla sua FINE. */
   private cacciaStopped = false;
+  /** Vero solo tra start e fine: evita uno STOP a una caccia mai avviata. */
+  private cacciaRunning = false;
   /** Mano del Sette e Mezzo senza timer: solo in simulazione (`?sim=1&mano=telefono`). */
   readonly manualHand = signal(false);
   /** Ingresso scenografico in corso: il bonus vero parte alla fine. */
@@ -923,11 +925,6 @@ export class GameComponent implements OnInit, OnDestroy {
    * TV apre la lobby lo stesso e la recupera appena il server risponde.</p>
    */
   private async bootLobby(): Promise<void> {
-    // Il seme degli ingressi si chiede a sessione aperta: prima il server
-    // risponde 401 (l'endpoint non è pubblico) e la TV resta sul ripiego.
-    void this.prefetchBonusSeed(this.currentGameId());
-    this.bindLeaderboardPersistence();
-
     // Il vincitore del round si conta sui punti guadagnati a round aperto:
     // chi entra a metà o i bonus fra due round restano fuori dal conteggio.
     this.leaderboardService.setPointListener((playerName, points) => {
@@ -1210,7 +1207,8 @@ export class GameComponent implements OnInit, OnDestroy {
     while (!this.destroyed) {
       attempt += 1;
       if (await this.reliability.start(gameId, 'TV', '', false)) {
-        // La lobby può essere già a schermo: qui arriva solo il codice.
+        // La lobby può essere già a schermo: qui arrivano codice e persistenza.
+        this.bindLeaderboardPersistence();
         void this.ensurePairingCode();
         return;
       }
@@ -1328,6 +1326,9 @@ export class GameComponent implements OnInit, OnDestroy {
   /** Avanzamento della prova pulsanti, mostrato nella home. */
   private async refreshButtonTests(): Promise<void> {
     if (this.phase() !== 'IDLE' || this.roundManager.getCurrentRound() > 1) return;
+    // Prima della sessione il server risponde 401: il primo giro utile è dopo
+    // l'apertura della TV, non a ogni tick del timer.
+    if (!this.reliability.token()) return;
     const gameId = this.currentGameId();
     if (!gameId) return;
     try {
@@ -1630,6 +1631,9 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   private async loadLeaderboardHistory(): Promise<void> {
+    // Al primo avvio la classifica può essere richiesta prima della sessione:
+    // senza token il server risponde 401 e la console si sporca per nulla.
+    if (!this.reliability.token()) return;
     const gameId = this.currentGameId();
     if (!gameId) return;
     if (gameId !== this.roundHistoryGameId) {
@@ -3451,11 +3455,13 @@ export class GameComponent implements OnInit, OnDestroy {
       const state: any = await firstValueFrom(this.cacciaApi.state(gameId));
       if (state?.phase && state.phase !== 'FINE'
           && Array.isArray(state.players) && state.players.length) {
+        this.cacciaRunning = true;
         return;
       }
     } catch {
       // Nessuna caccia avviata per questa partita: si parte adesso.
     }
+    this.cacciaRunning = true;
     this.cacciaApi.start(gameId, {
       mapSlug,
       theme: CACCIA_TEMA_DEFAULT,
@@ -3469,6 +3475,7 @@ export class GameComponent implements OnInit, OnDestroy {
         this.cacciaApi.begin(gameId).subscribe({ next: () => undefined, error: () => undefined });
       },
       error: (error: unknown) => {
+        this.cacciaRunning = false;
         console.warn('[BONUS] Caccia non avviata', error);
         this.finishBonus();
       },
@@ -3499,6 +3506,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (act >= 0) this.rememberClosedBonus(this.currentGameId(), act);
     this.lastBonusAction.set(reason);
     this.cacciaStopped = true;
+    this.cacciaRunning = false;
     console.warn('[BONUS]', reason);
     this.finishBonus();
   }
@@ -3515,13 +3523,15 @@ export class GameComponent implements OnInit, OnDestroy {
   /** FINE della caccia: il bonus si chiude come un qualsiasi altro bonus. */
   onCacciaFinished(): void {
     this.cacciaStopped = true;
+    this.cacciaRunning = false;
     this.finishBonus();
   }
 
   /** STOP della regia: ferma anche la caccia, se non è già finita. */
   private stopCacciaBonus(): void {
-    if (this.cacciaStopped) return;
+    if (!this.cacciaRunning || this.cacciaStopped) return;
     this.cacciaStopped = true;
+    this.cacciaRunning = false;
     const gameId = this.currentGameId();
     if (!gameId) return;
     this.cacciaApi.stop(gameId).subscribe({ next: () => undefined, error: () => undefined });
@@ -4372,8 +4382,13 @@ export class GameComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** La TV è l'unico motore dei punti: dopo ogni variazione salva il tabellone. */
+  /**
+   * La TV è l'unico motore dei punti: dopo ogni variazione salva il tabellone.
+   * Solo una TV di regia può scrivere sul server: la lobby senza segreto
+   * mostrerebbe i punti in locale e riempirebbe la console di 403.
+   */
   private bindLeaderboardPersistence(): void {
+    if (!this.reliability.regia()) return;
     this.leaderboardService.setPersistence((entries) => this.queueLeaderboardSave(entries));
   }
 
@@ -4391,7 +4406,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
   private async flushLeaderboard(entries: PlayerScore[], seq: number, attempt = 0): Promise<void> {
     const gameId = this.currentGameId();
-    if (!gameId) return;
+    if (!gameId || !this.reliability.regia()) return;
     try {
       await firstValueFrom(this.gameService.saveLeaderboard(gameId, entries.map(e => ({ playerName: e.playerName, totalPoints: e.totalPoints }))));
       this.leaderboardSavedSeq = Math.max(this.leaderboardSavedSeq, seq);

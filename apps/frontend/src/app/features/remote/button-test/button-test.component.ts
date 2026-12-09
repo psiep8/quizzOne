@@ -280,6 +280,11 @@ export class ButtonTestComponent implements OnInit, OnDestroy {
       this.vibration.set('unsupported');
       return;
     }
+    // In un iframe di prova il browser blocca la vibrazione con un errore.
+    if (window.self !== window.top) {
+      this.vibration.set('unsupported');
+      return;
+    }
     try {
       navigator.vibrate(160);
       this.vibration.set('ok');

@@ -337,6 +337,9 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
         this.audioEngine.playMusicaScratchIn();
       }
     } catch (error) {
+      // Prima di un gesto il browser blocca la riproduzione: non è un guasto
+      // della canzone e non deve sembrare un errore in console.
+      if ((error as DOMException)?.name === 'NotAllowedError') return;
       console.error('❌ Play error:', error);
     }
   }
