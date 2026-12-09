@@ -50,7 +50,7 @@
 .recap-kicker {
   margin-bottom: 2px;
   text-align: left;
-  color: var(--tomato);
+  color: var(--tomato-ink);
   font-family: var(--font-mono);
   font-size: clamp(0.58rem, 1.55vh, 0.8rem);
   font-weight: 700;
@@ -199,6 +199,7 @@
 /* Ultima pagina: il podio prende gli accenti del tabellone. */
 .recap-rows.is-podium .recap-row.gold {
   background: var(--acid);
+  color: var(--on-acid);
   box-shadow: 8px 8px 0 var(--tomato);
 }
 .recap-rows.is-podium .recap-row.silver {
@@ -206,9 +207,23 @@
 }
 .recap-rows.is-podium .recap-row.bronze {
   background: var(--mustard);
+  color: var(--on-mustard);
 }
 .recap-rows.is-podium .recap-row.gold .recap-pos {
   background: var(--tomato);
+  color: var(--on-tomato);
+}
+.recap-rows.is-podium .recap-row.gold .recap-name,
+.recap-rows.is-podium .recap-row.gold .recap-total,
+.recap-rows.is-podium .recap-row.gold .recap-delta { color: var(--on-acid); }
+.recap-rows.is-podium .recap-row.gold .recap-total small {
+  color: color-mix(in srgb, var(--on-acid) 55%, transparent);
+}
+.recap-rows.is-podium .recap-row.bronze .recap-name,
+.recap-rows.is-podium .recap-row.bronze .recap-total,
+.recap-rows.is-podium .recap-row.bronze .recap-delta { color: var(--on-mustard); }
+.recap-rows.is-podium .recap-row.bronze .recap-total small {
+  color: color-mix(in srgb, var(--on-mustard) 55%, transparent);
 }
 
 /* Poche righe (fino a cinque): il foglio non resta mezzo vuoto. Le righe

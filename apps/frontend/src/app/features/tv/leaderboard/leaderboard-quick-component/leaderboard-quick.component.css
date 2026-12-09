@@ -19,14 +19,14 @@
 .title {
   font-size: 72px;
   font-weight: 900;
-  color: var(--paper);
+  color: var(--coal);
   margin: 0;
   letter-spacing: 8px;
 }
 
 .subtitle {
   font-size: 28px;
-  color: color-mix(in srgb, var(--paper) 80%, transparent);
+  color: color-mix(in srgb, var(--coal) 80%, transparent);
   margin-top: 10px;
   font-weight: 600;
 }

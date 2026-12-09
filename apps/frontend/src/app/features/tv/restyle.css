@@ -346,7 +346,7 @@
 }
 .lobby-team b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lobby-team img, .lobby-team-initial { width: clamp(24px, 3.6vh, 42px); height: clamp(24px, 3.6vh, 42px); flex: 0 0 auto; object-fit: cover; }
-.lobby-team-initial { display: grid; place-items: center; background: var(--acid); font-weight: 700; }
+.lobby-team-initial { display: grid; place-items: center; background: var(--acid); color: var(--on-acid); font-weight: 700; }
 .lobby-kicker, .lobby-title, .lobby-sub, .lobby-step, .lobby-wait, .qr-label, .game-id-badge, .lobby-url {
   animation: lobbyFloat 10s ease-in-out infinite;
   will-change: transform;
@@ -373,7 +373,7 @@
 }
 .lobby-readiness-title {
   margin-bottom: 4px;
-  color: var(--tomato);
+  color: var(--tomato-ink);
   font-family: var(--font-mono);
   font-size: clamp(.56rem, 1.2vh, .74rem);
   font-weight: 700;
@@ -390,8 +390,8 @@
   font-size: clamp(.56rem, 1.25vh, .78rem);
 }
 .lobby-ready-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lobby-ready-row em { color: var(--tomato); font-size: .85em; font-style: normal; }
-.lobby-ready-row em.ok { padding: 0 4px; background: var(--mint); color: var(--coal); }
+.lobby-ready-row em { color: var(--tomato-ink); font-size: .85em; font-style: normal; }
+.lobby-ready-row em.ok { padding: 0 4px; background: var(--mint); color: var(--on-mint); }
 .lobby-ready-light {
   width: 10px;
   height: 10px;
@@ -408,7 +408,7 @@
   margin-top: 5px;
   padding: 4px 6px;
   background: var(--acid);
-  color: var(--coal);
+  color: var(--on-acid);
   border: 2px solid var(--coal);
   font-family: var(--font-mono);
   font-size: clamp(.6rem, 1.35vh, .82rem);
@@ -441,13 +441,13 @@
   grid-column: 1 / -1;
   padding-top: 3px;
   border-top: 1px dashed color-mix(in srgb, var(--coal) 25%, transparent);
-  color: var(--cobalt);
+  color: var(--cobalt-ink);
   font-size: clamp(.5rem, 1.1vh, .68rem);
   font-style: normal;
   letter-spacing: .1em;
 }
 .lobby-karaoke.is-off { box-shadow: 4px 4px 0 var(--tomato); }
-.lobby-karaoke.is-off em { color: var(--tomato); }
+.lobby-karaoke.is-off em { color: var(--tomato-ink); }
 
 /* ------------------------------------------------------------ Comandi TV */
 .tv-dock {
@@ -652,7 +652,7 @@
   height: 1.08em;
   flex: 0 0 1.08em;
   overflow: hidden;
-  color: var(--paper);
+  color: var(--ink);
   text-overflow: ellipsis;
   text-shadow: 6px 6px 0 var(--tomato);
   white-space: nowrap;
@@ -667,7 +667,7 @@
   margin-bottom: 8px;
   padding: 4px 12px;
   background: var(--acid);
-  color: var(--coal);
+  color: var(--on-acid);
   border: 2px solid var(--coal);
   border-radius: 0;
   box-shadow: 3px 3px 0 var(--tomato);
@@ -701,7 +701,7 @@
   border-radius: 0 !important;
 }
 .timer-wrapper .timer-text {
-  color: var(--paper) !important;
+  color: var(--ink) !important;
   font-family: var(--font-mono);
   font-weight: 700;
 }
@@ -714,7 +714,7 @@
 /* --------------------------------------------------------------- Pulsanti */
 .extract-btn {
   background: var(--acid) !important;
-  color: var(--coal) !important;
+  color: var(--on-acid) !important;
   border: 3px solid var(--coal) !important;
   border-radius: 0 !important;
   box-shadow: 6px 6px 0 var(--paper) !important;
@@ -726,6 +726,7 @@
 }
 .extract-btn:hover {
   background: var(--paper) !important;
+  color: var(--coal) !important;
   transform: translate(2px, 2px) !important;
   box-shadow: 3px 3px 0 var(--acid) !important;
 }
@@ -753,7 +754,7 @@
 }
 .recent-header {
   padding-bottom: 5px;
-  color: var(--tomato) !important;
+  color: var(--tomato-ink) !important;
   border-bottom: 2px solid var(--coal);
   font-family: var(--font-mono);
   font-weight: 700;
@@ -781,12 +782,13 @@
   font-size: 0.9rem !important;
   font-weight: 700;
 }
-.recent-responses .r-points.positive { color: #3f6b00 !important; }
-.recent-responses .r-points.negative { color: var(--tomato) !important; }
+.recent-responses .r-points.positive { color: var(--mint-ink) !important; }
+.recent-responses .r-points.negative { color: var(--tomato-ink) !important; }
 
 /* --------------------------------------------------------------- Popup */
 .result-popup {
   background: var(--coal) !important;
+  color: var(--paper-hi) !important;
   border: 4px solid var(--paper) !important;
   border-radius: 0 !important;
   box-shadow: 14px 14px 0 var(--tomato) !important;
@@ -803,7 +805,7 @@
 .result-popup .result-player {
   font-family: var(--font-display) !important;
   font-size: clamp(1.5rem, 3.2vw, 2.7rem) !important;
-  color: var(--acid) !important;
+  color: var(--on-coal) !important;
 }
 .result-popup .result-points {
   font-family: var(--font-mono) !important;
@@ -915,7 +917,7 @@
   justify-content: center;
   gap: 22px;
   background: var(--bg-0);
-  color: var(--paper);
+  color: var(--ink);
 }
 .reveal-suspense-ring {
   width: clamp(90px, 14vmin, 150px);
@@ -930,7 +932,7 @@
   font-size: clamp(1.8rem, 4vw, 3.4rem);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--paper);
+  color: var(--ink);
   text-shadow: 4px 4px 0 var(--tomato);
 }
 @keyframes revealSpin { to { transform: rotate(360deg); } }
@@ -948,7 +950,7 @@
   pointer-events: none;
 }
 .category-slot-kicker {
-  color: var(--paper);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: clamp(0.7rem, 1vw, 0.9rem);
   font-weight: 700;
@@ -1006,7 +1008,7 @@
     radial-gradient(color-mix(in srgb, var(--ink) 11%, transparent) 1px, transparent 1px),
     linear-gradient(115deg, transparent 0 67%, color-mix(in srgb, var(--tomato) 10%, transparent) 67% 67.5%, transparent 67.5%);
   background-size: 17px 17px, 100% 100%;
-  color: var(--paper);
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -1215,7 +1217,7 @@
   margin-top: 6px;
   padding: 7px 14px;
   background: transparent;
-  color: var(--paper);
+  color: var(--ink);
   border: 2px solid var(--paper);
   font-family: var(--font-mono);
   font-size: clamp(0.68rem, 0.9vw, 0.82rem);

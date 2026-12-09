@@ -43,7 +43,7 @@
 }
 .kahoot-leaderboard .subtitle {
   margin: 0 0 4px !important;
-  color: var(--tomato) !important;
+  color: var(--tomato-ink) !important;
   font-family: var(--font-mono) !important;
   font-size: clamp(0.58rem, 1.5vh, 0.82rem) !important;
   font-weight: 700 !important;
@@ -85,10 +85,28 @@
 }
 .kahoot-leaderboard .player-row.gold {
   background: var(--acid) !important;
+  color: var(--on-acid) !important;
   box-shadow: 8px 8px 0 var(--tomato) !important;
 }
 .kahoot-leaderboard .player-row.silver { background: var(--paper-2) !important; }
-.kahoot-leaderboard .player-row.bronze { background: var(--mustard) !important; }
+.kahoot-leaderboard .player-row.bronze {
+  background: var(--mustard) !important;
+  color: var(--on-mustard) !important;
+}
+.kahoot-leaderboard .player-row.gold .player-name,
+.kahoot-leaderboard .player-row.gold .player-name span,
+.kahoot-leaderboard .player-row.gold .player-points,
+.kahoot-leaderboard .player-row.gold .points-value { color: var(--on-acid) !important; }
+.kahoot-leaderboard .player-row.gold .points-label {
+  color: color-mix(in srgb, var(--on-acid) 60%, transparent) !important;
+}
+.kahoot-leaderboard .player-row.bronze .player-name,
+.kahoot-leaderboard .player-row.bronze .player-name span,
+.kahoot-leaderboard .player-row.bronze .player-points,
+.kahoot-leaderboard .player-row.bronze .points-value { color: var(--on-mustard) !important; }
+.kahoot-leaderboard .player-row.bronze .points-label {
+  color: color-mix(in srgb, var(--on-mustard) 60%, transparent) !important;
+}
 .kahoot-leaderboard .position-badge {
   width: clamp(38px, 5vh, 60px) !important;
   height: clamp(38px, 5vh, 60px) !important;
@@ -110,7 +128,7 @@
 }
 .kahoot-leaderboard .player-row.gold .position-badge {
   background: var(--tomato) !important;
-  color: var(--paper-hi) !important;
+  color: var(--on-tomato) !important;
 }
 .kahoot-leaderboard .player-name {
   color: var(--coal) !important;
@@ -257,8 +275,8 @@
   letter-spacing: .04em;
   color: color-mix(in srgb, var(--coal) 60%, transparent);
 }
-.movement.up { color: #15803d; }
-.movement.down { color: var(--tomato); }
+.movement.up { color: var(--mint-ink); }
+.movement.down { color: var(--tomato-ink); }
 
 /* N-15: sospiro prima del podio, timbro di carta inchiavardato sul tabellone. */
 .podium-breath {
@@ -269,7 +287,7 @@
   transform: translateX(-50%) rotate(-2deg);
   padding: clamp(8px, 1.4vh, 14px) clamp(16px, 2.4vw, 28px);
   background: var(--paper-hi);
-  color: var(--tomato);
+  color: var(--tomato-ink);
   border: 4px solid var(--coal);
   box-shadow: 8px 8px 0 var(--coal);
   font-family: var(--font-mono);

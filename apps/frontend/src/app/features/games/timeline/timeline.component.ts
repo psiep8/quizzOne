@@ -73,12 +73,12 @@ import { signedPoints, timelinePositionPoints } from '../../../shared/models/sco
     </div>
   `,
   styles: [`
-    .timeline-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 1.8vh, 22px); padding: clamp(14px, 2vw, 30px); color: var(--paper); }
+    .timeline-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 1.8vh, 22px); padding: clamp(14px, 2vw, 30px); color: var(--ink); }
     .tl-head { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .tl-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--paper-hi); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
+    .tl-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--on-tomato); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
     .tl-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 3.2vw, 2.9rem); font-weight: 400; line-height: .95; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
     .tl-timer { font-family: var(--font-mono); font-size: clamp(.9rem, 1.4vw, 1.2rem); font-weight: 700; color: var(--acid); }
-    .tl-timer.hot { color: var(--tomato); }
+    .tl-timer.hot { color: var(--mustard); }
     .tl-hint { max-width: 900px; margin: 0; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.72rem, 1.05vw, .94rem); text-align: center; }
     .tl-hint b { color: var(--acid); }
     .tl-cards { display: flex; flex-wrap: wrap; gap: clamp(8px, 1.2vw, 16px); justify-content: center; max-width: 1500px; }
@@ -92,7 +92,7 @@ import { signedPoints, timelinePositionPoints } from '../../../shared/models/sco
     .tl-axis-item { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; align-items: center; gap: 6px; min-width: clamp(88px, 8vw, 130px); }
     .tl-year { color: var(--acid); font-family: var(--font-mono); font-size: clamp(.95rem, 1.6vw, 1.5rem); font-weight: 700; letter-spacing: -.04em; }
     .tl-dot { width: 14px; height: 14px; margin: 4px 0; background: var(--tomato); border: 3px solid var(--paper); border-radius: 50%; box-shadow: none; }
-    .tl-label-small { color: var(--paper); font-size: clamp(.62rem, .88vw, .8rem); line-height: 1.22; text-align: center; }
+    .tl-label-small { color: var(--ink); font-size: clamp(.62rem, .88vw, .8rem); line-height: 1.22; text-align: center; }
     .tl-explain { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.56rem, .8vw, .72rem); text-align: center; }
     .tl-explain span:first-child { color: var(--acid); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
     .tl-results { width: min(1000px, 92vw); flex: 0 0 auto; max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }

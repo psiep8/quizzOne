@@ -58,7 +58,7 @@
 
 .blur-points {
   background: var(--acid);
-  color: var(--coal);
+  color: var(--on-acid);
 }
 
 .reservation-alert {

@@ -1156,7 +1156,7 @@ body {
   font-size: .7rem;
   font-weight: 700;
   letter-spacing: .1em;
-  color: var(--tomato);
+  color: var(--tomato-ink);
 }
 .round-closed-stamp {
   position: fixed;
@@ -1220,7 +1220,7 @@ body {
 .speed-finished-stats span {
   display: block;
   margin-top: 4px;
-  color: color-mix(in srgb, var(--ink) 70%, transparent);
+  color: color-mix(in srgb, var(--coal) 70%, transparent);
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
@@ -1228,13 +1228,13 @@ body {
 }
 .speed-finished p {
   margin-top: 14px;
-  color: color-mix(in srgb, var(--ink) 75%, transparent);
+  color: color-mix(in srgb, var(--coal) 75%, transparent);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   line-height: 1.35;
 }
 .eliminated-icon {
-  color: var(--acid);
+  color: var(--on-coal);
   font-family: var(--font-display);
   font-size: 2.8rem;
   line-height: 1;
@@ -1246,7 +1246,7 @@ body {
   font-size: 1.6rem;
 }
 .eliminated-card .eliminated-points {
-  color: var(--acid);
+  color: var(--on-coal);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
 }

@@ -131,8 +131,8 @@
   font-size: 120px;
   font-weight: 900;
   background: none;
-  color: var(--paper);
-  -webkit-text-fill-color: var(--paper);
+  color: var(--on-tomato);
+  -webkit-text-fill-color: var(--on-tomato);
   text-shadow: none;
   line-height: 1;
 }

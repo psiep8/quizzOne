@@ -31,7 +31,7 @@
   box-shadow: 4px 4px 0 var(--coal);
 }
 
-.quiz-manche-meta { background: var(--paper); }
+.quiz-manche-meta { background: var(--paper); color: var(--coal); border-color: var(--coal); }
 
 /* N-18: la barra scende con il timer della manche e sparisce nel respiro. */
 .quiz-timer {
@@ -98,7 +98,7 @@
   font-family: var(--font-display);
   font-size: 1.4rem;
   line-height: 1;
-  color: var(--tomato);
+  color: var(--tomato-ink);
 }
 
 .quiz-solution-question { font-size: clamp(.78rem, 1.05vw, .98rem); line-height: 1.25; }
@@ -110,6 +110,7 @@
   text-transform: uppercase;
   padding: 4px 8px;
   background: var(--mint);
+  color: var(--on-mint);
   border: 2px solid var(--coal);
   white-space: nowrap;
 }
@@ -203,7 +204,7 @@
   height: clamp(32px, 5vmin, 42px);
   border-radius: 0;
   background: var(--coal);
-  color: var(--acid);
+  color: var(--on-coal);
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: clamp(0.85rem, 1.2vw, 1.1rem);
@@ -216,7 +217,7 @@
 /* Le lettere prendono un accento della palette, in ordine: il colore dice
    quale tasto premere, non decora. */
 .quiz-option-btn:nth-child(2) .option-letter { background: var(--cobalt); color: var(--on-cobalt); }
-.quiz-option-btn:nth-child(3) .option-letter { background: var(--mustard); color: var(--coal); }
+.quiz-option-btn:nth-child(3) .option-letter { background: var(--mustard); color: var(--on-mustard); }
 .quiz-option-btn:nth-child(4) .option-letter { background: var(--tomato); color: var(--on-tomato); }
 
 
@@ -234,14 +235,14 @@
    pulsazioni. Stessi valori della skin globale, senza !important. */
 .quiz-option-btn.correct {
   background: var(--acid);
-  color: var(--coal);
+  color: var(--on-acid);
   border-color: var(--coal);
   box-shadow: 7px 7px 0 var(--tomato);
 }
 
 .quiz-option-btn.correct .option-letter {
   background: var(--coal);
-  color: var(--acid);
+  color: var(--on-coal);
 }
 
 
@@ -313,8 +314,8 @@
   text-transform: uppercase;
 }
 
-.quiz-reveal-team.ok { background: var(--acid); }
-.quiz-reveal-team.no { background: var(--tomato); color: var(--paper-hi); }
+.quiz-reveal-team.ok { background: var(--acid); color: var(--on-acid); }
+.quiz-reveal-team.no { background: var(--tomato); color: var(--on-tomato); }
 .quiz-reveal-name { letter-spacing: 1px; }
 .quiz-reveal-points { font-variant-numeric: tabular-nums; }
 
@@ -370,8 +371,8 @@
   font-size: 0.7rem;
   font-weight: 700;
 }
-.quiz-team.ok { background: var(--mint); color: var(--coal); }
-.quiz-team.no { background: var(--tomato); color: var(--paper-hi); }
+.quiz-team.ok { background: var(--mint); color: var(--on-mint); }
+.quiz-team.no { background: var(--tomato); color: var(--on-tomato); }
 .quiz-team.none { background: transparent; opacity: 0.65; }
 
 .quiz-suspense {

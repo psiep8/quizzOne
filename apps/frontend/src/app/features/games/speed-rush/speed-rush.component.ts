@@ -88,13 +88,13 @@ import { CommonModule } from '@angular/common';
       gap: clamp(12px, 2vh, 22px);
       /* Il badge ROUND della regia sta in alto a sinistra: si parte sotto. */
       padding: clamp(96px, 12vh, 124px) clamp(20px, 3vw, 44px) clamp(16px, 2vh, 26px);
-      color: var(--paper);
+      color: var(--ink);
     }
 
     .sr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
     .sr-head-text { display: flex; flex-direction: column; gap: 6px; }
     .sr-kicker {
-      align-self: flex-start; padding: 3px 10px; background: var(--tomato); color: var(--paper-hi);
+      align-self: flex-start; padding: 3px 10px; background: var(--tomato); color: var(--on-tomato);
       border: 2px solid var(--coal); box-shadow: 4px 4px 0 var(--coal);
       font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .78rem);
       font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg);
@@ -111,7 +111,7 @@ import { CommonModule } from '@angular/common';
     }
     .sr-clock-value { font-size: clamp(1.3rem, 2vw, 1.9rem); font-weight: 700; line-height: 1; }
     .sr-clock-label { font-size: clamp(.5rem, .72vw, .62rem); font-weight: 700; letter-spacing: .18em; opacity: .65; }
-    .sr-clock.hot { background: var(--tomato); color: var(--paper-hi); border-color: var(--coal); box-shadow: 6px 6px 0 var(--coal); }
+    .sr-clock.hot { background: var(--tomato); color: var(--on-tomato); border-color: var(--coal); box-shadow: 6px 6px 0 var(--coal); }
 
     .sr-board {
       position: relative;
@@ -181,7 +181,7 @@ import { CommonModule } from '@angular/common';
     }
 
     .sr-combo {
-      flex: 0 0 auto; padding: 1px 6px; background: var(--mint); color: var(--coal);
+      flex: 0 0 auto; padding: 1px 6px; background: var(--mint); color: var(--on-mint);
       border: 2px solid var(--coal); box-shadow: 2px 2px 0 var(--coal);
       font-family: var(--font-mono); font-size: clamp(.58rem, .74vw, .72rem); font-weight: 700;
     }

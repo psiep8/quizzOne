@@ -94,7 +94,7 @@ import {
     </div>
   `,
   styles: [`
-    .tb-wrap { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 1.8vh, 20px); padding: clamp(14px, 2vw, 30px); color: var(--paper); }
+    .tb-wrap { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 1.8vh, 20px); padding: clamp(14px, 2vw, 30px); color: var(--ink); }
     /* Con otto o dieci tempi la pagina resta nel 720p: il cronometro si
        stringe e il suggerimento di gioco (ormai inutile) sparisce. */
     .tb-wrap.is-many { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
@@ -102,9 +102,9 @@ import {
     .tb-wrap.is-many .tb-clock-box { padding: 8px 24px; }
     .tb-wrap.is-many .tb-clock { font-size: clamp(3rem, 7.5vw, 6rem); }
     .tb-head { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-    .tb-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--paper-hi); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
+    .tb-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--on-tomato); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
     .tb-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-weight: 400; line-height: .95; letter-spacing: .04em; text-transform: uppercase; }
-    .tb-next { padding: 6px 14px; background: var(--acid); color: var(--coal); border: 2px solid var(--coal); box-shadow: 4px 4px 0 var(--tomato); font-family: var(--font-mono); font-size: clamp(.7rem, 1vw, .9rem); font-weight: 700; letter-spacing: .12em; }
+    .tb-next { padding: 6px 14px; background: var(--acid); color: var(--on-acid); border: 2px solid var(--coal); box-shadow: 4px 4px 0 var(--tomato); font-family: var(--font-mono); font-size: clamp(.7rem, 1vw, .9rem); font-weight: 700; letter-spacing: .12em; }
 
     .tb-clock-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: clamp(14px, 2.4vh, 26px) clamp(24px, 4vw, 56px); background: var(--paper); color: var(--coal); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
     .tb-clock { font-family: var(--font-mono); font-size: clamp(4rem, 11vw, 9rem); font-weight: 700; letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }

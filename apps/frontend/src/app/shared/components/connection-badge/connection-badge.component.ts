@@ -78,11 +78,11 @@ export const RECONNECT_GRACE_MS = 2500;
       }
       .online {
         background: var(--mint);
-        color: var(--coal);
+        color: var(--on-mint);
       }
       .reconnecting {
         background: var(--mustard);
-        color: var(--coal);
+        color: var(--on-mustard);
       }
       .offline {
         background: var(--tomato);
@@ -91,7 +91,7 @@ export const RECONNECT_GRACE_MS = 2500;
       .extra {
         padding: 1px 3px;
         background: var(--acid);
-        color: var(--coal);
+        color: var(--on-acid);
       }
     `,
   ],

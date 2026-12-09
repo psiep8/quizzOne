@@ -92,9 +92,9 @@ import { CommonModule } from '@angular/common';
     </div>
   `,
   styles: [`
-    .bb-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.4vh, 16px); padding: clamp(12px, 2vw, 28px); color: var(--paper); }
+    .bb-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.4vh, 16px); padding: clamp(12px, 2vw, 28px); color: var(--ink); }
     .bb-head { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; text-align: center; }
-    .bb-kicker { padding: 4px 11px; background: var(--tomato); color: var(--paper-hi); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
+    .bb-kicker { padding: 4px 11px; background: var(--tomato); color: var(--on-tomato); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
     .bb-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.3rem, 2.6vw, 2.1rem); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
     .bb-turn { color: var(--acid); }
     .bb-clock { font-family: var(--font-mono); font-size: clamp(.9rem, 1.5vw, 1.3rem); font-weight: 700; color: var(--acid); }

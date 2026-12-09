@@ -92,16 +92,16 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     }
     .tennis-remote { position: relative; }
     .tennis-diff {
-      padding: 2px 7px; border: 1px solid var(--tomato); color: var(--tomato);
+      padding: 2px 7px; border: 1px solid var(--tomato); color: var(--tomato-ink);
       font-family: var(--font-mono); font-size: .6rem; font-weight: 700; letter-spacing: .1em;
     }
     .tennis-goal-overlay {
       position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 6px; text-align: center;
-      padding: 24px; background: var(--mint); color: var(--coal);
+      padding: 24px; background: var(--mint); color: var(--on-mint);
       border: 6px solid var(--coal); animation: tennisGoalIn .22s ease-out;
     }
-    .tennis-goal-overlay.conceded { background: var(--tomato); color: var(--paper-hi); }
+    .tennis-goal-overlay.conceded { background: var(--tomato); color: var(--on-tomato); }
     .tennis-goal-kicker { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .18em; opacity: .85; }
     .tennis-goal-word { font-family: var(--font-display); font-size: clamp(2.6rem, 12vw, 4.6rem); line-height: .95; text-transform: uppercase; }
     .tennis-goal-score { font-family: var(--font-display); font-size: clamp(3.4rem, 18vw, 6rem); line-height: 1; }
@@ -122,20 +122,20 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     }
     .tennis-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
     .tennis-side.right { align-items: flex-end; text-align: right; }
-    .tennis-where { margin: 0; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--coal); background: var(--mustard); border: 2px solid var(--coal); padding: 4px 8px; box-shadow: 3px 3px 0 var(--coal); }
+    .tennis-where { margin: 0; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--on-mustard); background: var(--mustard); border: 2px solid var(--coal); padding: 4px 8px; box-shadow: 3px 3px 0 var(--coal); }
     .tennis-side-name { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tennis-side.active .tennis-side-name { color: var(--tomato); font-weight: 700; }
+    .tennis-side.active .tennis-side-name { color: var(--tomato-ink); font-weight: 700; }
     .tennis-side-score { font-family: var(--font-display); font-size: 2rem; line-height: 1; }
-    .tennis-vs { font-family: var(--font-mono); font-size: .7rem; color: var(--tomato); }
+    .tennis-vs { font-family: var(--font-mono); font-size: .7rem; color: var(--tomato-ink); }
     .tennis-card {
       background: var(--paper); color: var(--coal); border: 3px solid var(--coal);
       box-shadow: 8px 8px 0 var(--tomato); padding: 14px;
       display: flex; flex-direction: column; gap: 10px;
     }
     .tennis-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .tennis-tag { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; color: var(--tomato); font-weight: 700; }
+    .tennis-tag { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; color: var(--tomato-ink); font-weight: 700; }
     .tennis-clock { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .tennis-clock.hot { color: var(--tomato); }
+    .tennis-clock.hot { color: var(--tomato-ink); }
     .tennis-question { margin: 0; font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
     .tennis-options { display: flex; flex-direction: column; gap: 8px; }
     .tennis-option {
@@ -146,7 +146,7 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     }
     .tennis-option:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--coal); }
     .tennis-option:disabled { opacity: .5; }
-    .tennis-letter { font-family: var(--font-mono); font-weight: 700; color: var(--tomato); }
+    .tennis-letter { font-family: var(--font-mono); font-weight: 700; color: var(--tomato-ink); }
     .tennis-wait {
       display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
       padding: 16px 14px; background: var(--paper-hi); color: var(--coal);
@@ -155,8 +155,8 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     .tennis-wait-icon { font-size: 3rem; animation: tennisBounce 1.2s infinite; }
     .tennis-wait h2 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; color: var(--coal); }
     .tennis-wait p { margin: 0; font-size: .95rem; color: color-mix(in srgb, var(--coal) 72%, transparent); }
-    .tennis-wait-score { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--tomato); }
-    .tennis-result { text-align: center; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; letter-spacing: .16em; color: var(--tomato); }
+    .tennis-wait-score { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--tomato-ink); }
+    .tennis-result { text-align: center; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; letter-spacing: .16em; color: var(--tomato-ink); }
     @keyframes tennisBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     .bonus-remote { display: flex; flex-direction: column; gap: 14px; padding: 16px; height: 100%; justify-content: center; }
     .casino-hand {
@@ -164,26 +164,26 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
       background: var(--paper-hi); color: var(--coal);
       border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--tomato);
     }
-    .casino-hand-label { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .18em; color: var(--tomato); font-weight: 700; }
+    .casino-hand-label { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .18em; color: var(--tomato-ink); font-weight: 700; }
     .casino-cards { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
     .casino-card {
       display: inline-grid; place-items: center; min-width: 38px; height: 50px; padding: 0 4px;
       background: var(--paper); color: var(--coal); border: 3px solid var(--coal);
       font-family: var(--font-mono); font-weight: 800;
     }
-    .casino-card.red { color: var(--tomato); }
+    .casino-card.red { color: var(--tomato-ink); }
     .casino-card.picture { display: block; padding: 0; overflow: hidden; width: 44px; min-width: 44px; height: 64px; }
     .casino-card.picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .casino-hand-total { font-family: var(--font-display); font-size: clamp(1rem, 5.2vw, 1.45rem); line-height: 1.05; text-align: center; letter-spacing: .02em; }
-    .casino-hand-total.bust { color: var(--tomato); }
+    .casino-hand-total.bust { color: var(--tomato-ink); }
     .casino-bj-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .casino-hit, .casino-stand { padding: 20px 10px; border: 3px solid var(--coal); border-radius: 0; box-shadow: 4px 4px 0 var(--coal); font-size: 1rem; font-weight: 900; letter-spacing: .06em; }
-    .casino-hit { background: var(--tomato); color: var(--paper-hi); }
+    .casino-hit { background: var(--tomato); color: var(--on-tomato); }
     .casino-stand { background: var(--paper-hi); color: var(--coal); }
     .casino-hit:disabled, .casino-stand:disabled { opacity: .55; }
     .cavallo-categories { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 56vh; overflow: auto; }
     .biglie-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; background: var(--paper-hi); border: 2px solid var(--coal); font-family: var(--font-mono); }
-    .biglie-card.picked { background: var(--acid); }
+    .biglie-card.picked { background: var(--acid); color: var(--on-acid); }
     .biglie-card:disabled { opacity: .5; }
     .biglie-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--coal); font-size: 1rem; }
     .biglie-prof { font-size: .58rem; letter-spacing: .06em; opacity: .6; }
@@ -198,15 +198,15 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     .biglie-live-name small { font-size: .58rem; letter-spacing: .14em; color: color-mix(in srgb, var(--coal) 62%, transparent); }
     .biglie-live-name b { font-size: .98rem; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .biglie-live-pos { display: flex; align-items: baseline; gap: 2px; font-family: var(--font-mono); }
-    .biglie-live-pos b { font-family: var(--font-display); font-size: 2rem; line-height: 1; color: var(--tomato); }
+    .biglie-live-pos b { font-family: var(--font-display); font-size: 2rem; line-height: 1; color: var(--tomato-ink); }
     .biglie-live-pos small { font-size: .72rem; opacity: .6; }
     .biglie-live-bar { height: 18px; padding: 2px; background: var(--paper); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); }
     .biglie-live-bar span { display: block; height: 100%; width: 0; background: var(--tomato); transition: width .2s linear; }
     .biglie-live-meta { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--coal) 68%, transparent); }
-    .biglie-live-done { color: var(--tomato); }
+    .biglie-live-done { color: var(--tomato-ink); }
     .biglie-live-board { display: flex; flex-direction: column; gap: 4px; max-height: 38vh; overflow: auto; }
     .biglie-live-row { display: grid; grid-template-columns: 20px 22px 1fr auto; align-items: center; gap: 7px; padding: 5px 8px; background: var(--paper-hi); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .74rem; }
-    .biglie-live-row.mine { background: var(--acid); box-shadow: 3px 3px 0 var(--coal); }
+    .biglie-live-row.mine { background: var(--acid); color: var(--on-acid); box-shadow: 3px 3px 0 var(--coal); }
     .biglie-live-rank { font-weight: 800; opacity: .7; }
     .biglie-live-rdot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--coal); font-size: .62rem; }
     .biglie-live-rname { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

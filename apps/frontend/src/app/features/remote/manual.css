@@ -44,7 +44,7 @@
 .manual-head-text { min-width: 0; }
 .manual-stamp {
   display: block;
-  color: var(--tomato);
+  color: var(--tomato-ink);
   font-family: var(--font-mono);
   font-size: 0.56rem;
   font-weight: 800;
@@ -64,7 +64,7 @@
   width: 44px;
   height: 44px;
   background: var(--tomato);
-  color: var(--paper-hi);
+  color: var(--on-tomato);
   border: 3px solid var(--coal);
   box-shadow: 4px 4px 0 var(--coal);
   font-family: var(--font-mono);
@@ -109,7 +109,7 @@
 .manual-detail h3,
 .manual-list-title {
   margin: 0 0 7px;
-  color: var(--tomato);
+  color: var(--tomato-ink);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 800;
@@ -142,6 +142,7 @@
   width: 48px;
   height: 48px;
   background: var(--acid);
+  color: var(--on-acid);
   border: 3px solid var(--coal);
   box-shadow: 3px 3px 0 var(--coal);
   font-size: 1.5rem;
@@ -149,7 +150,7 @@
 .manual-meta {
   display: block;
   margin-bottom: 3px;
-  color: var(--tomato);
+  color: var(--tomato-ink);
   font-family: var(--font-mono);
   font-size: 0.58rem;
   font-weight: 800;
@@ -261,7 +262,7 @@
   font-size: 0.61rem;
   line-height: 1.35;
 }
-.manual-row-arrow { color: var(--tomato); font-family: var(--font-mono); font-size: 1rem; font-weight: 800; }
+.manual-row-arrow { color: var(--tomato-ink); font-family: var(--font-mono); font-size: 1rem; font-weight: 800; }
 
 @media (max-width: 430px) {
   .header-manual-btn { width: 38px; padding: 0; }

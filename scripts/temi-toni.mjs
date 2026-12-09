@@ -34,6 +34,25 @@ const TEMI = [
 
 const TONI = 7;
 
+/** Coppie di testo e fondo che l'app usa davvero. Ognuna deve restare >= 4.5. */
+const COPPIE = [
+  ['ink', 'bg-0', 'testo TV sul fondo'],
+  ['coal', 'paper', 'testo sul foglio'],
+  ['coal', 'paper-hi', 'testo sul foglio alto'],
+  ['paper-hi', 'coal', 'testo sui bottoni scuri'],
+  ['acid-ink', 'paper', 'accento acido sul foglio'],
+  ['tomato-ink', 'paper', 'accento pomodoro sul foglio'],
+  ['cobalt-ink', 'paper', 'accento cobalto sul foglio'],
+  ['mustard-ink', 'paper', 'accento senape sul foglio'],
+  ['mint-ink', 'paper', 'accento menta sul foglio'],
+  ['on-acid', 'acid', 'testo sul fondo acido'],
+  ['on-tomato', 'tomato', 'testo sul fondo pomodoro'],
+  ['on-cobalt', 'cobalt', 'testo sul fondo cobalto'],
+  ['on-mustard', 'mustard', 'testo sul fondo senape'],
+  ['on-coal', 'coal', 'testo sul carbone'],
+  ['on-mint', 'mint', 'testo sul fondo menta'],
+];
+
 function hex(value) {
   const clean = value.trim().replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
@@ -128,8 +147,26 @@ function aggiorna(testo, selettore, slug) {
   return testo.slice(0, blocco.apre + 1) + corpo + testo.slice(blocco.chiude);
 }
 
+function leggiTok(blocco) {
+  const out = {};
+  for (const m of blocco.matchAll(/--([\w-]+):\s*([^;]+);/g)) out[m[1]] = m[2].trim();
+  return out;
+}
+
+function risolvi(tok, nome, visti = new Set()) {
+  if (visti.has(nome)) return null;
+  visti.add(nome);
+  const valore = tok[nome];
+  if (!valore) return null;
+  const alias = valore.match(/^var\(--([\w-]+)\)$/);
+  if (alias) return risolvi(tok, alias[1], visti);
+  return /^#[0-9a-f]{3,8}$/i.test(valore) ? hex(valore) : null;
+}
+
 function verifica(testo) {
   const problemi = [];
+  const radice = bloccoDi(testo, ':root');
+  const base = radice ? leggiTok(radice.corpo) : {};
   for (const [slug, selettore] of TEMI) {
     const blocco = bloccoDi(testo, selettore);
     if (!blocco) {
@@ -142,11 +179,16 @@ function verifica(testo) {
     for (const nome of ['grad-bg', 'grad-surface', 'grad-accent']) {
       if (!token(blocco.corpo, nome)) problemi.push(`${slug}: manca --${nome}`);
     }
-    const carta = token(blocco.corpo, 'paper');
-    const inchiostro = token(blocco.corpo, 'coal');
-    if (carta && inchiostro) {
-      const rapporto = contrasto(hex(carta), hex(inchiostro));
-      if (rapporto < 4.5) problemi.push(`${slug}: contrasto carta/inchiostro ${rapporto.toFixed(2)} < 4.5`);
+    const tok = { ...base, ...leggiTok(blocco.corpo) };
+    for (const [testoNome, fondoNome, etichetta] of COPPIE) {
+      const a = risolvi(tok, testoNome);
+      const b = risolvi(tok, fondoNome);
+      if (!a || !b) {
+        problemi.push(`${slug}: ${etichetta}: token mancante`);
+        continue;
+      }
+      const rapporto = contrasto(a, b);
+      if (rapporto < 4.5) problemi.push(`${slug}: ${etichetta} ${rapporto.toFixed(2)} < 4.5`);
     }
   }
   return problemi;
@@ -161,7 +203,7 @@ function main() {
       console.error(problemi.join('\n'));
       process.exit(1);
     }
-    console.log(`temi: ${TEMI.length} completi, contrasto carta/inchiostro >= 4.5`);
+    console.log(`temi: ${TEMI.length} completi, ${COPPIE.length} coppie di testo >= 4.5`);
     return;
   }
   let aggiornato = testo;

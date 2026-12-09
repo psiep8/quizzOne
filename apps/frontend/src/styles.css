@@ -89,6 +89,7 @@
   --mint-ink: #436d5e;
   /* Testo SOPRA un fondo accento. */
   --on-acid: var(--coal);
+  --on-mint: var(--on-acid);
   --on-tomato: var(--coal);
   --on-cobalt: var(--paper-hi);
   --on-mustard: var(--coal);
@@ -252,7 +253,7 @@ app-image-blur .timer-circle {
   border-radius: 50% !important;
 }
 app-image-blur .timer-value {
-  color: var(--acid) !important;
+  color: var(--on-coal) !important;
   font-family: var(--font-mono) !important;
 }
 app-image-blur .blur-main-container {
@@ -323,6 +324,7 @@ html[data-theme="desert-heritage"] {
   --on-tomato: var(--paper-hi);
   --on-cobalt: var(--paper-hi);
   --on-acid: var(--coal);
+  --on-mint: var(--on-acid);
 
   /* T-1: rampa di 7 toni e gradienti sottili (eccezione B7 in DESIGN.md). */
 
@@ -374,6 +376,7 @@ html[data-theme="arctic-noir"] {
   --mustard-ink: #ccd8e4;
   --mint-ink: #d6edf9;
   --on-acid: var(--bg-0);
+  --on-mint: var(--on-acid);
   --on-tomato: #f3f8fc;
   --on-cobalt: var(--bg-0);
   --on-mustard: var(--bg-0);
@@ -427,9 +430,10 @@ html[data-theme="deep-ocean"] {
   --cobalt-ink: #576d33;
   --mustard-ink: #3f7066;
   --mint-ink: #4e6c64;
-  --on-tomato: var(--paper-hi);
+  --on-tomato: #ffffff;
   --on-cobalt: var(--coal);
   --on-acid: var(--coal);
+  --on-mint: var(--on-acid);
 
   /* T-1: rampa di 7 toni e gradienti sottili (eccezione B7 in DESIGN.md). */
 
@@ -482,6 +486,7 @@ html[data-theme="kpop-aesthetic"] {
   --on-tomato: var(--coal);
   --on-cobalt: var(--coal);
   --on-acid: var(--coal);
+  --on-mint: var(--on-acid);
 
   /* T-1: rampa di 7 toni e gradienti sottili (eccezione B7 in DESIGN.md). */
 
@@ -534,6 +539,7 @@ html[data-theme="neon-cyberpunk"] {
   --mustard-ink: #b177ff;
   --mint-ink: #7dffe0;
   --on-acid: var(--bg-0);
+  --on-mint: var(--on-acid);
   --on-tomato: var(--bg-0);
   --on-cobalt: var(--bg-0);
   --on-mustard: var(--ink);
@@ -587,9 +593,10 @@ html[data-theme="sunset-pop"] {
   --cobalt-ink: #8f681f;
   --mustard-ink: #885d5a;
   --mint-ink: #82666e;
-  --on-tomato: var(--paper-hi);
+  --on-tomato: #0b050c;
   --on-cobalt: var(--coal);
   --on-acid: var(--coal);
+  --on-mint: var(--on-acid);
 
   /* T-1: rampa di 7 toni e gradienti sottili (eccezione B7 in DESIGN.md). */
 
@@ -644,6 +651,7 @@ html[data-theme="premium-gold"] {
   --mustard-ink: #ebd79a;
   --mint-ink: #f7e7ce;
   --on-acid: var(--bg-0);
+  --on-mint: var(--on-acid);
   --on-tomato: var(--bg-0);
   --on-cobalt: var(--bg-0);
   --on-mustard: var(--bg-0);
@@ -734,6 +742,8 @@ app-arena .arena-ended-overlay h2 { color: var(--acid) !important; text-shadow: 
 app-arena .survivor { background: var(--paper) !important; color: var(--coal) !important; border: 3px solid var(--coal) !important; }
 app-arena .survivor .name { color: var(--coal) !important; }
 app-arena .survivor.place-1 { background: var(--acid) !important; }
+app-arena .survivor.place-1,
+app-arena .survivor.place-1 .name { color: var(--on-acid) !important; }
 
 app-speed-rush .sr-kicker { font-size: clamp(0.62rem, 0.9vw, 0.78rem) !important; }
 app-speed-rush .sr-title { font-size: clamp(2rem, 3.6vw, 3.2rem) !important; }
@@ -791,7 +801,7 @@ app-speed-rush .sr-pos {
   border: 2px solid var(--coal);
   border-radius: 0;
 }
-app-speed-rush .sr-lane.finished .sr-pos { background: var(--mustard) !important; color: var(--coal) !important; }
+app-speed-rush .sr-lane.finished .sr-pos { background: var(--mustard) !important; color: var(--on-mustard) !important; }
 
 /*
  * IMAGE BLUR — cornice a misura fissa, foto dentro.

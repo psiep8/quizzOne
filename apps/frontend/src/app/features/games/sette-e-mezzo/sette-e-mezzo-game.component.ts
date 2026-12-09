@@ -159,12 +159,12 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
     </main>
   `,
   styles: [`
-    :host { display: block; min-height: 100vh; background: var(--bg-0); color: var(--paper); }
+    :host { display: block; min-height: 100vh; background: var(--bg-0); color: var(--ink); }
     .page { width: min(1240px, 96vw); margin: 0 auto; padding: clamp(16px, 3vh, 34px) 0 clamp(30px, 6vh, 64px); display: flex; flex-direction: column; gap: clamp(12px, 2vh, 22px); }
     .head { position: relative; display: flex; flex-direction: column; gap: 6px; }
-    .back { position: absolute; top: 0; right: 0; color: var(--paper); font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-decoration: none; border-bottom: 2px solid var(--tomato); padding-bottom: 2px; }
+    .back { position: absolute; top: 0; right: 0; color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-decoration: none; border-bottom: 2px solid var(--tomato); padding-bottom: 2px; }
     .kicker { color: var(--acid); font-family: var(--font-mono); font-size: clamp(11px, 1.4vh, 14px); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
-    h1 { margin: 0; color: var(--paper); font-family: var(--font-display); font-size: clamp(2.4rem, 8vw, 5.4rem); font-weight: 400; line-height: .9; letter-spacing: .02em; text-transform: uppercase; text-shadow: 5px 5px 0 var(--tomato); }
+    h1 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(2.4rem, 8vw, 5.4rem); font-weight: 400; line-height: .9; letter-spacing: .02em; text-transform: uppercase; text-shadow: 5px 5px 0 var(--tomato); }
     .sub { margin: 2px 0 0; max-width: 62ch; color: var(--paper-2); font-family: var(--font); font-size: clamp(14px, 1.8vh, 18px); line-height: 1.35; }
     .score-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .score-cell { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; background: var(--bg-1); border: 3px solid var(--paper); box-shadow: 4px 4px 0 var(--coal); }

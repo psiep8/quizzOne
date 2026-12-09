@@ -198,9 +198,9 @@ import { CommonModule } from '@angular/common';
     </div>
   `,
   styles: [`
-    .az-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(7px, 1.3vh, 14px); padding: clamp(12px, 1.8vw, 24px); color: var(--paper); }
+    .az-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(7px, 1.3vh, 14px); padding: clamp(12px, 1.8vw, 24px); color: var(--ink); }
     .az-head { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-    .az-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--paper-hi); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
+    .az-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--on-tomato); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
     .az-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 2.3vw, 1.9rem); font-weight: 400; line-height: .95; letter-spacing: .04em; text-transform: uppercase; }
     .az-meta { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 18px); flex-wrap: wrap; justify-content: center; }
     .az-level { padding: 2px 8px; background: var(--mustard); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.58rem, .85vw, .74rem); font-weight: 800; letter-spacing: .12em; }

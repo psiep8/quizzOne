@@ -181,9 +181,9 @@ import {
   `,
   styles: [`
     :host { display: block; width: 100%; height: 100%; }
-    .bj-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.6vh, 18px); padding: clamp(14px, 2vw, 28px); color: var(--paper); }
+    .bj-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.6vh, 18px); padding: clamp(14px, 2vw, 28px); color: var(--ink); }
     .bj-head { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
-    .bj-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--paper-hi); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
+    .bj-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--on-tomato); border: 2px solid var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
     .bj-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.3rem, 2.4vw, 2rem); font-weight: 400; line-height: .95; letter-spacing: .04em; text-transform: uppercase; }
     .bj-meta { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 18px); flex-wrap: wrap; justify-content: center; }
     .bj-round { padding: 2px 8px; background: var(--mustard); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .78rem); font-weight: 800; letter-spacing: .14em; }
@@ -211,11 +211,11 @@ import {
     .bj-rank { font-size: clamp(1rem, 1.8vw, 1.6rem); line-height: 1; }
     .bj-suit { align-self: flex-end; font-size: clamp(1rem, 1.7vw, 1.5rem); line-height: 1; }
     .bj-total { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1; }
-    .bj-total.bust { color: var(--tomato); font-size: clamp(1rem, 1.9vw, 1.7rem); text-align: center; }
+    .bj-total.bust { color: var(--mustard); font-size: clamp(1rem, 1.9vw, 1.7rem); text-align: center; }
     .bj-call { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 22px); min-height: clamp(34px, 5vh, 54px); }
-    .bj-hint { font-family: var(--font-mono); font-size: clamp(.7rem, 1vw, .9rem); letter-spacing: .18em; color: var(--paper); opacity: .8; }
-    .bj-stamp { padding: 4px 14px; background: var(--acid); color: var(--coal); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-display); font-size: clamp(1rem, 1.8vw, 1.5rem); letter-spacing: .06em; transform: rotate(-2deg); }
-    .bj-stamp.quiet { background: var(--paper-hi); }
+    .bj-hint { font-family: var(--font-mono); font-size: clamp(.7rem, 1vw, .9rem); letter-spacing: .18em; color: var(--ink-dim); opacity: .8; }
+    .bj-stamp { padding: 4px 14px; background: var(--acid); color: var(--on-acid); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-display); font-size: clamp(1rem, 1.8vw, 1.5rem); letter-spacing: .06em; transform: rotate(-2deg); }
+    .bj-stamp.quiet { background: var(--paper-hi); color: var(--coal); }
     .bj-outcome { padding: 4px 14px; font-family: var(--font-display); font-size: clamp(1rem, 1.8vw, 1.5rem); letter-spacing: .06em; border: 3px solid var(--coal); }
     .bj-outcome.good { background: var(--acid); color: var(--coal); }
     .bj-outcome.bad { background: var(--tomato); color: var(--paper-hi); }

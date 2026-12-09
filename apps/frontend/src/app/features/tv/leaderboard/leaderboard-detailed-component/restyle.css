@@ -31,7 +31,7 @@
   z-index: 3;
   padding: 5px 14px;
   background: var(--coal);
-  color: var(--acid);
+  color: var(--on-coal);
   border: 2px solid var(--paper-hi);
   font-family: var(--font-mono);
   font-size: clamp(0.55rem, 1.2vh, 0.76rem);
@@ -61,7 +61,14 @@
 }
 .grand-leaderboard .player-showcase.winner {
   background: var(--acid) !important;
+  color: var(--on-acid) !important;
   box-shadow: 14px 14px 0 var(--coal), inset 0 0 0 6px var(--paper) !important;
+}
+.grand-leaderboard .player-showcase.winner .position-number,
+.grand-leaderboard .player-showcase.winner .player-name-massive,
+.grand-leaderboard .player-showcase.winner .points-value { color: var(--on-acid) !important; }
+.grand-leaderboard .player-showcase.winner .points-label {
+  color: color-mix(in srgb, var(--on-acid) 72%, transparent) !important;
 }
 .grand-leaderboard .particles,
 .grand-leaderboard .crown-glow {
@@ -103,7 +110,7 @@
   margin-top: 6px !important;
   padding: 4px 14px;
   background: var(--tomato);
-  color: var(--paper-hi) !important;
+  color: var(--on-tomato) !important;
   border: 2px solid var(--coal);
   font-family: var(--font-mono) !important;
   font-size: clamp(0.6rem, 1.6vh, 0.86rem) !important;
@@ -167,7 +174,7 @@
 }
 .grand-leaderboard .player-showcase.winner .position-label {
   background: var(--coal);
-  color: var(--acid) !important;
+  color: var(--on-coal) !important;
 }
 
 /* N-15 — la storia della squadra, letta dallo storico server. */
@@ -196,11 +203,12 @@
 
 .grand-leaderboard .film-stat-best {
   background: var(--acid);
+  color: var(--on-acid);
 }
 
 .grand-leaderboard .film-stat-worst {
   background: var(--tomato);
-  color: var(--paper-hi);
+  color: var(--on-tomato);
   border-left-color: var(--coal);
 }
 
@@ -258,7 +266,7 @@
 }
 
 .grand-leaderboard .film-preannounce-kicker {
-  color: var(--acid);
+  color: var(--on-coal);
   font-family: var(--font-mono);
   font-size: clamp(0.58rem, 1.4vh, 0.76rem);
   font-weight: 700;

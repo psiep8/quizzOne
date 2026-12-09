@@ -132,12 +132,12 @@ import { CommonModule } from '@angular/common';
       display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 16px);
       /* Il badge ROUND della regia sta in alto a sinistra: si parte sotto. */
       padding: clamp(96px, 12vh, 124px) clamp(16px, 2.4vw, 36px) clamp(12px, 2vh, 20px);
-      color: var(--paper); box-sizing: border-box;
+      color: var(--ink); box-sizing: border-box;
     }
     .tb-head { flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
     .tb-kicker { font-family: var(--font-mono); font-size: clamp(.6rem, .95vw, .85rem); letter-spacing: .3em; color: var(--acid); font-weight: 700; }
     .tb-title {
-      margin: 0; color: var(--paper); font-family: var(--font-display); font-weight: 400;
+      margin: 0; color: var(--ink); font-family: var(--font-display); font-weight: 400;
       font-size: clamp(2rem, 3.4vw, 3rem); line-height: .95; letter-spacing: .04em;
       text-shadow: 4px 4px 0 var(--tomato); text-transform: uppercase;
     }

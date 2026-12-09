@@ -9,7 +9,7 @@
   gap: clamp(10px, 2vh, 24px);
   padding: clamp(14px, 2.4vh, 28px);
   background: transparent;
-  color: var(--paper);
+  color: var(--ink);
   font-family: var(--font);
   z-index: 100;
 }
@@ -17,7 +17,7 @@
 .wheel-title {
   display: inline-block;
   margin: 0;
-  color: var(--paper);
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: clamp(1.6rem, 3.7vw, 3rem);
   font-weight: 400;
@@ -142,7 +142,7 @@
     /* Lettera svelata: inchiostro su acido, l'unico colore che avanza. */
     &.revealed {
       background: var(--acid);
-      color: var(--coal);
+      color: var(--on-acid);
     }
   }
 }
@@ -163,7 +163,7 @@
     box-shadow: 4px 4px 0 var(--tomato);
 
     .timer-value {
-      color: var(--acid);
+      color: var(--on-coal);
       font-family: var(--font-mono);
       font-size: clamp(1rem, 2.8vmin, 1.6rem);
       font-weight: 700;

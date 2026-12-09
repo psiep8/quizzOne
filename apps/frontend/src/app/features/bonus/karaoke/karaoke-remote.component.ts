@@ -98,7 +98,7 @@ export interface KaraokeRemoteState {
     .kr-mic-on b { font-family: var(--font-display); font-size: 1.8rem; }
     .kr-mic-on span:last-child { font-family: var(--font-mono); font-size: .75rem; }
     .kr-wait { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px; border: 3px solid var(--coal); background: var(--paper-2); text-align: center; box-shadow: 5px 5px 0 var(--coal); }
-    .kr-wait.listen { background: var(--mint); }
+    .kr-wait.listen { background: var(--mint); color: var(--on-mint); }
     .kr-wait b { font-family: var(--font-mono); font-size: .86rem; }
     .kr-wait span { font-family: var(--font-mono); font-size: .72rem; opacity: .7; }
     .kr-listen-icon { font-size: 2.2rem; }
