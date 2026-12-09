@@ -1951,10 +1951,19 @@ export class GameComponent implements OnInit, OnDestroy {
       }
 
       const mode = this.gameModeService.createMode(
-        this.buildModeConfig(parsedPayload.type || extractedType, parsedPayload, activePlayers, quizRoundStartId),
+        this.buildModeConfig(
+          parsedPayload.type || extractedType,
+          parsedPayload,
+          activePlayers,
+          quizRoundStartId,
+          Number(nextRound?.roundIndex),
+        ),
       );
 
       this.currentMode.set(mode);
+      // Bomba: il tabellone si prepara durante l'intro, in pausa sul server.
+      // Così la scena non mostra «TOCCA A —» e «0 / 0» per sette secondi.
+      if (mode.type === 'BOMBA') void mode.preload?.();
       this.openingRoundType.set(null);
       this.traceRound('modalità montata', { type: mode.type, players: activePlayers.length });
       // L'atto decide la base e i file da tenere in memoria; il gioco, se ha
@@ -2103,7 +2112,13 @@ export class GameComponent implements OnInit, OnDestroy {
    * Configurazione comune a un round: la usano sia l'apertura normale sia la
    * ripresa dopo un refresh, così i due percorsi non possono divergere.
    */
-  private buildModeConfig(type: GameModeType, payload: any, activePlayers: string[], quizRoundStartId = ''): GameModeConfig {
+  private buildModeConfig(
+    type: GameModeType,
+    payload: any,
+    activePlayers: string[],
+    quizRoundStartId = '',
+    roundIndex?: number,
+  ): GameModeConfig {
     const modeToken = {};
     this.activeModeToken = modeToken;
     const isCurrentMode = () => modeToken === this.activeModeToken;
@@ -2121,6 +2136,7 @@ export class GameComponent implements OnInit, OnDestroy {
       type,
       payload,
       gameId: this.currentGameId() ?? 1,
+      roundIndex: Number.isFinite(roundIndex) ? roundIndex : undefined,
       serverNow: () => this.reliability.serverNow(),
       onTimerTick: guard((seconds) => this.timer.set(seconds)),
       onTimerEnd: guard(() => this.onModeTimeout(modeToken)),
@@ -2203,8 +2219,8 @@ export class GameComponent implements OnInit, OnDestroy {
       ),
       loadQuizAnswers: async () => firstValueFrom(this.gameService.quizAnswers(this.currentGameId()!)),
       bomba: {
-        start: (players: string[], act: number) => firstValueFrom(
-          this.gameService.startBomba(this.currentGameId()!, players, act),
+        start: (players: string[], act: number, roundIndex?: number) => firstValueFrom(
+          this.gameService.startBomba(this.currentGameId()!, players, act, roundIndex),
         ),
         state: (player?: string) => firstValueFrom(
           this.gameService.getBombaState(this.currentGameId()!, player),

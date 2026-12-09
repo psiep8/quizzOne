@@ -1,6 +1,6 @@
 # PROGRESSO — collaudo autonomo
 
-Aggiornato: **9 dicembre 2026, 14:30** · build 4.0.0 · commit `718792f7` + fix legenda Timeline
+Aggiornato: **9 dicembre 2026, 15:40** · build 4.0.0 · commit `fb31f5cf` + fix Biglie/Bomba
 
 ## Fatto
 
@@ -16,7 +16,7 @@ Aggiornato: **9 dicembre 2026, 14:30** · build 4.0.0 · commit `718792f7` + fix
 | Mappe Montecilfone/Termoli | fatto: Montecilfone BLOCCO OSM, Termoli generata (PASS), Palata ripristinata (`MAPPA-CACCIA.md`) |
 | Stile | fatto (`STILE.md`) |
 | Indice | fatto (`INDICE.md`) |
-| Screenshot | **321 PNG** in `img/<gioco>/<fase>-<tv|tel>-<risoluzione>.png`, guardati a campione per ogni gioco |
+| Screenshot | **325 PNG** in `img/<gioco>/<fase>-<tv|tel>-<risoluzione>.png`, guardati a campione per ogni gioco |
 | Media Musica/Karaoke | fatto: 395 file sintetici (372 riferimenti Musica + 53 Karaoke, 30 condivisi) creati solo per i file mancanti; 386/386 e 64/64 presenti; `musica-audio`/`karaoke --require` passano |
 | E2E Musica | fatto: `musica.spec.ts` 1/1 (1,3 min), 5 manche, clip 30 s, `206`, nessun 404 (`dati/musica-media.json`) |
 | E2E Karaoke | fatto: `karaoke.spec.ts` 1/1 (3,2 min), 5 manche su 4 tavoli, testi 7–9 righe, finale 400/250/200/150 (`dati/karaoke-media.json`) |
@@ -26,7 +26,7 @@ Aggiornato: **9 dicembre 2026, 14:30** · build 4.0.0 · commit `718792f7` + fix
 | Audit design | Sorgenti: 0 finding karaoke, exit 2 per 2 anti-pattern preesistenti in `remote.component.css`. Finale renderizzato: 16 → 2 finding, nessun contrasto o testo piccolo; badge `tv` a 11,2 px; restano `nested-cards` e `kicker-above-heading` |
 | Fix dei 3 bug gravi | fatto e verificato l'8/12: CACCIA dal TEST (`caccia-sonda` + `caccia.spec`), transizioni telefoni (`transizioni.spec`, 4–5 ms), lettura QUIZ (`quiz.spec` ×2, nessun 409) |
 | Test unitari dei fix | **366** frontend già eseguiti (remote, Caccia TV, game TV) + Karaoke **12/12** con i nuovi casi; `WebSocketActionWhitelistTest` backend: passati. Suite completa non rieseguita dopo l'aggiunta |
-| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni), `49bc65c0` (report), `ec8b6a2a` (Karaoke + media), `6ed411e9` (finale pulito); fix del 9/12: `b6536685` (Arena, Sette, Time, Azzardo, Ruota), `19b28c74` (Tennis), `718792f7` (chiusura Timeline-01) |
+| Commit | collaudo su `main` (`51f91c57`); fix dell'8/12: `c59ebd4b` (CACCIA), `01db0315` (QUIZ), `460c8e24` (transizioni), `49bc65c0` (report), `ec8b6a2a` (Karaoke + media), `6ed411e9` (finale pulito); fix del 9/12: `b6536685` (Arena, Sette, Time, Azzardo, Ruota), `19b28c74` (Tennis), `718792f7` (chiusura Timeline-01), `fb31f5cf` (Biglie) |
 
 ## Secondo giro del 9 dicembre 2026
 
@@ -42,6 +42,9 @@ Aggiornato: **9 dicembre 2026, 14:30** · build 4.0.0 · commit `718792f7` + fix
 | BUG-TENNIS-01 / 02 | Corretti: durante il 3-2-1 testata e campi lasciano libera la colonna a destra; la badge sta nella fascia alta e non copre «SI PARTE». Foto 1280×720 con 4 squadre in 2 campi |
 | BUG-TIMELINE-01 | Chiuso: la badge «● TV» sta nella fascia alta (y=16..39); testata a y=130, carte da y=274. Nessuna sovrapposizione con 4 telefoni e 8 carte. Foto 1280×720 |
 | BUG-TIMELINE-05 | Corretto: la scena Timeline usa `calc(100vh - 72px)`; con 8 carte su quattro righe la legenda resta intera a 720p. Foto `img/timeline/legend-after-tv-1280x720.png` |
+| BUG-BIGLIE-02 | Corretto: `BIGLIE_STATE` toglie il timbro «ROUND FINITO»; la fase INTRO dice «In attesa della scelta della biglia». Unit remote 178/178; sonda E2E con due telefoni e stato Biglie vero: timbro forzato → azzerato dallo stato, testo corretto a 390×844 |
+| BUG-SPEED-01 | Chiuso: la badge «● TV» era già nella fascia alta con BUG-TRASV-02. Round Speed Rush vero a 1280×720: badge y=16..39, timer y=110..173, nessuna sovrapposizione |
+| BUG-BOMBA-01 | Corretto: `preload()` prepara il tabellone durante l'intro con il server in pausa; al via `resume()` con 3 tentativi e, se la rete resta giù, un tabellone nuovo con `start()`. Stop o cleanup durante il retry non fanno partire il round; una pausa della sala aspetta `onResume()`. Anche uno stop o una pausa durante il `resume()` in volo non lasciano il server fuori fase. Il `roundIndex` dello start impedisce a una richiesta vecchia di sostituire il round nuovo. Nessun reset da `onStop` né da `runPreload`: un reset lento poteva cancellare il round successivo, che il prossimo `start()` sostituisce. Niente «TOCCA A —», «0s» o «0 / 0»: durante l'attesa solo «TABELLONE IN ARRIVO / PREPARAZIONE DELLE CASELLE». E2E due telefoni: tabellone a 4,66 s (prima 11,8 s, −7,2 s), nessun valore finto, telefono `VOTING`; unit Bomba 20/20 con rete simulata; backend `BombaTwoRoundsTest` 3/3 |
 | Limite | Arena, Tennis e Timeline sono state riaperte in browser a 1280×720 (`img/arena/dopo-fix-tv-1280x720.png`, `img/tennis/countdown-quattro-tv-1280x720.png`, `img/timeline/badge-check-tv-1280x720.png`, `img/timeline/legend-after-tv-1280x720.png`); le altre scene restano verificate con unit test e audit statico |
 
 ## Resta / non fatto

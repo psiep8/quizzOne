@@ -37,7 +37,8 @@ public class BombaController {
         try {
             List<String> players = readPlayers(body.get("players"));
             int act = readInt(body.get("act"), 1);
-            return json(bombaService.start(gameId, players, act));
+            int roundIndex = readInt(body.get("roundIndex"), -1);
+            return json(bombaService.start(gameId, players, act, roundIndex));
         } catch (IllegalArgumentException error) {
             return error(error.getMessage());
         }

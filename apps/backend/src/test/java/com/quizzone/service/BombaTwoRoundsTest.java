@@ -1,5 +1,6 @@
 package com.quizzone.service;
 
+import com.quizzone.controller.BombaController;
 import com.quizzone.reliability.StateBlobService;
 import com.quizzone.service.QuestionBankService.BombaTopic;
 import org.json.JSONObject;
@@ -9,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -28,6 +30,9 @@ class BombaTwoRoundsTest {
     @Autowired
     private QuestionBankService bank;
 
+    @Autowired
+    private BombaController controller;
+
     @Test
     void iDueRoundDellaSerataCresconoSenzaRipetersi() {
         bank.resetBombaTopics();
@@ -45,6 +50,39 @@ class BombaTwoRoundsTest {
         assertThat(secondo.getJSONArray("cells").length()).as("tabellone con due squadre").isEqualTo(5);
 
         bomba.reset(gameId);
+    }
+
+    @Test
+    void unoStartVecchioNonSostituisceIlRoundNuovo() {
+        bank.resetBombaTopics();
+        BombaService bomba = new BombaService(bank, mock(StateBlobService.class), 20, 0);
+        long gameId = 950_002L;
+
+        JSONObject nuovo = bomba.start(gameId, List.of("Anna", "Bruno"), 4, 12);
+        JSONObject inRitardo = bomba.start(gameId, List.of("Anna", "Bruno"), 3, 11);
+
+        // Il preload vecchio non ha aperto un altro tabellone.
+        assertThat(inRitardo.getString("prompt")).isEqualTo(nuovo.getString("prompt"));
+        assertThat(inRitardo.getInt("roundIndex")).isEqualTo(12);
+
+        bomba.reset(gameId);
+    }
+
+    @Test
+    void ilControllerPassaIlRoundIndexAlloStart() {
+        long gameId = 950_003L;
+        var nuovo = controller.start(gameId, Map.of(
+                "players", List.of("Anna", "Bruno"), "act", 4, "roundIndex", 12));
+        var inRitardo = controller.start(gameId, Map.of(
+                "players", List.of("Anna", "Bruno"), "act", 3, "roundIndex", 11));
+
+        assertThat(nuovo.getStatusCode().value()).isEqualTo(200);
+        assertThat(inRitardo.getStatusCode().value()).isEqualTo(200);
+        JSONObject stato = new JSONObject(inRitardo.getBody());
+        JSONObject atteso = new JSONObject(nuovo.getBody());
+        assertThat(stato.getInt("roundIndex")).isEqualTo(12);
+        assertThat(stato.getString("prompt")).isEqualTo(atteso.getString("prompt"));
+        controller.reset(gameId);
     }
 
     private String difficultyOf(String prompt) {

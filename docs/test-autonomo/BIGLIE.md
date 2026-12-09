@@ -4,7 +4,7 @@
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
 | Data | 7 dicembre 2026, 22:47–23:35 |
-| Fix | 8 dicembre 2026 — BUG-BIGLIE-01 corretto e misurato (`biglie-frame.spec.ts`) |
+| Fix | 8 dicembre 2026 — BUG-BIGLIE-01 corretto e misurato (`biglie-frame.spec.ts`); 9 dicembre 2026 — BUG-BIGLIE-02 corretto |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (biglie), `dati/serata-actions.jsonl` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
@@ -47,7 +47,7 @@ perché in serata stanno su altri dispositivi): **164–176 frame in 4 s, massim
 184 ms. Unit Biglie **76/76**. La prova A/B senza le due modifiche scartate
 (passo dei muri 8, stato TV 4/s) ha dato gli stessi frame: non servono.
 
-### BUG-BIGLIE-02 — MEDIA — TESTO/FLUSSO
+### BUG-BIGLIE-02 — MEDIA — TESTO/FLUSSO — CORRETTO
 **Dove:** telefono · **Riproduzione:** 1/1.
 
 **Passi:** avviare BIGLIE e guardare il telefono nei primi 10 s.
@@ -57,6 +57,16 @@ perché in serata stanno su altri dispositivi): **164–176 frame in 4 s, massim
 **Osservato:** il telefono mostra «ROUND FINITO GUARDA LA TV» e «Prossima gara in…» mentre la TV è già dentro BIGLIE. Il messaggio «ROUND FINITO» è falso e resta per ~7 s, fino alla schermata di scelta.
 
 **Evidenza:** `dati/campagna.json` → `biglie.fasi[0..3].phone.text`; screenshot `img/biglie/fase03-tel-390x844.png`.
+
+**Causa e correzione (9 dicembre 2026).** Il timbro è globale e lo spegneva
+solo il `START_VOTING` della TV; il primo `BIGLIE_STATE` lasciava il round
+precedente chiuso. Ora ogni stato della gara azzera `roundClosed`. La fase
+`INTRO` dice «In attesa della scelta della biglia» invece di «Prossima gara in
+arrivo».
+
+**Verifica:** unit `remote.component.spec.ts` **178/178**; sonda E2E con due
+telefoni e stato Biglie vero: timbro forzato a schermo, poi azzerato dallo
+stato, testo corretto a 390×844.
 
 ### BUG-BIGLIE-03 — BASSA — FLUSSO
 **Dove:** TV · **Riproduzione:** 1/1.

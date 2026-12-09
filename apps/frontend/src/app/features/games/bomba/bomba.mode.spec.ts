@@ -112,6 +112,248 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
     vi.useRealTimers();
   });
 
+  it('prepara il tabellone durante l’intro e riprende la lettura al via', async () => {
+    vi.useFakeTimers();
+    const api = fakeApi(() => board());
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, roundIndex: 7,
+      activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+
+    expect(api.start).toHaveBeenCalledTimes(1);
+    expect(api.start).toHaveBeenCalledWith(['Anna', 'Bruno'], 1, 7);
+    expect(api.pause).toHaveBeenCalledTimes(1);
+    expect(mode.getDisplayData().cells).toHaveLength(1);
+
+    await mode.start();
+
+    // Il tabellone preparato non si ricrea: si riprende lo stesso round.
+    expect(api.start).toHaveBeenCalledTimes(1);
+    expect(api.resume).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(api.state).toHaveBeenCalled();
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('non lancia un reset asincrono se l’apertura si annulla dopo il preload', async () => {
+    vi.useFakeTimers();
+    const api = fakeApi(() => board());
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    mode.stop();
+
+    // Il reset potrebbe arrivare dopo il round successivo: non parte da qui.
+    expect(api.reset).not.toHaveBeenCalled();
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('non resetta il round se l’apertura si annulla mentre il preload è in volo', async () => {
+    let release!: (value: any) => void;
+    const api = fakeApi(() => board());
+    api.start = vi.fn(() => new Promise<any>((resolve) => { release = resolve; }));
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    const pending = mode.preload();
+    mode.stop();
+    release(board());
+    await pending;
+
+    // Anche un preload lento non deve cancellare il round successivo.
+    expect(api.reset).not.toHaveBeenCalled();
+    expect(api.pause).not.toHaveBeenCalled();
+    mode.cleanup();
+  });
+
+  it('riprova il resume al via se la rete cade una volta', async () => {
+    vi.useFakeTimers();
+    const api = fakeApi(() => board());
+    let attempts = 0;
+    api.resume = vi.fn(async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error('rete giù');
+    });
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    const running = mode.start();
+    await vi.advanceTimersByTimeAsync(300);
+    await running;
+
+    expect(api.resume).toHaveBeenCalledTimes(2);
+    // Il tabellone preparato resta: non si ricrea un secondo round.
+    expect(api.start).toHaveBeenCalledTimes(1);
+    expect(mode.getDisplayData().cells).toHaveLength(1);
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('riparte da un tabellone nuovo se il resume fallisce tre volte', async () => {
+    vi.useFakeTimers();
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const api = fakeApi(() => board());
+    api.resume = vi.fn(async () => { throw new Error('rete giù'); });
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    const running = mode.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    await running;
+
+    expect(api.resume).toHaveBeenCalledTimes(3);
+    // Il round preparato non resta in pausa: start lo sostituisce.
+    expect(api.start).toHaveBeenCalledTimes(2);
+    expect(mode.getDisplayData().cells).toHaveLength(1);
+
+    errorLog.mockRestore();
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('ignora il preload se la modalità viene chiusa', async () => {
+    let release!: (value: any) => void;
+    const api = fakeApi(() => board());
+    api.start = vi.fn(() => new Promise<any>((resolve) => { release = resolve; }));
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    const pending = mode.preload();
+    mode.cleanup();
+    release(board());
+    await pending;
+
+    expect(api.pause).not.toHaveBeenCalled();
+    expect(mode.getDisplayData().cells).toHaveLength(0);
+    await mode.preload();
+    expect(api.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('non riparte se l’apertura si annulla durante il retry del resume', async () => {
+    vi.useFakeTimers();
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const api = fakeApi(() => board());
+    api.resume = vi.fn(async () => { throw new Error('rete giù'); });
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    const running = mode.start();
+    await vi.advanceTimersByTimeAsync(300);
+    mode.stop();
+    await vi.advanceTimersByTimeAsync(1000);
+    await running;
+
+    expect(api.resume).toHaveBeenCalledTimes(2);
+    // Dopo lo stop non parte il fallback con un tabellone nuovo.
+    expect(api.start).toHaveBeenCalledTimes(1);
+
+    errorLog.mockRestore();
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('non avvia il polling se lo stop arriva durante il resume', async () => {
+    let release!: () => void;
+    const api = fakeApi(() => board());
+    api.resume = vi.fn(() => new Promise<void>((resolve) => { release = resolve; }));
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    const running = mode.start();
+    await Promise.resolve();
+    expect(api.resume).toHaveBeenCalledTimes(1);
+    mode.stop();
+    release();
+    await running;
+
+    expect(api.state).not.toHaveBeenCalled();
+    expect(api.start).toHaveBeenCalledTimes(1);
+    mode.cleanup();
+  });
+
+  it('ferma il server se la pausa arriva mentre il resume è in volo', async () => {
+    let release!: () => void;
+    const api = fakeApi(() => board());
+    api.resume = vi.fn(() => new Promise<void>((resolve) => { release = resolve; }));
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    const running = mode.start();
+    await Promise.resolve();
+    mode.pause();
+    release();
+    await running;
+
+    // Preload, pausa della sala e pausa dopo il resume riuscito.
+    expect(api.pause).toHaveBeenCalledTimes(3);
+    expect(api.state).not.toHaveBeenCalled();
+    mode.cleanup();
+  });
+
+  it('aspetta la pausa della sala se arriva durante il retry del resume', async () => {
+    vi.useFakeTimers();
+    const api = fakeApi(() => board());
+    api.resume = vi.fn(async () => { throw new Error('rete giù'); });
+    const mode = new BombaMode();
+    mode.setConfig({
+      type: 'BOMBA', payload: { act: 1 }, gameId: 1, activePlayers: ['Anna', 'Bruno'], bomba: api,
+    });
+    mode.initialize({ act: 1 });
+
+    await mode.preload();
+    const running = mode.start();
+    await vi.advanceTimersByTimeAsync(100);
+    mode.pause();
+    await vi.advanceTimersByTimeAsync(1000);
+    await running;
+
+    // La pausa vince sul retry: niente resume finché la sala non riparte.
+    expect(api.resume).toHaveBeenCalledTimes(1);
+    expect(api.start).toHaveBeenCalledTimes(1);
+    expect(api.pause).toHaveBeenCalledTimes(2);
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
   it('salva subito un checkpoint quando il round parte da zero', async () => {
     vi.useFakeTimers();
     const api = fakeApi(() => board());

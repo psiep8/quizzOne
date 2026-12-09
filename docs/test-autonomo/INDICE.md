@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` + fix e media dell'8 dicembre 2026 |
-| Data | 7 dicembre 2026 (collaudo) · 8 dicembre 2026 (fix, media, E2E Musica/Karaoke) |
+| Data | 7 dicembre 2026 (collaudo) · 8–9 dicembre 2026 (fix, media, E2E) |
 | Report | 18 giochi/bonus + AUDIO + MAPPA-CACCIA + TRASVERSALI + STILE + PROGRESSO |
 | Dati | `docs/test-autonomo/dati/` · immagini `docs/test-autonomo/img/` |
 
@@ -74,8 +74,11 @@ Il totale unico conta i 62 bug dei giochi, i 4 trasversali e i 2 audio; dello ST
 | BUG-TENNIS-01 / BUG-TENNIS-02 | MEDIA | Il 3-2-1 copriva regole, timer e punteggio del campo; la badge copriva «SI PARTE» | Durante il conto testata e campi riservano la colonna a destra; la badge resta nella fascia alta | Screenshot reale con 4 squadre in 2 campi: `img/tennis/countdown-quattro-tv-1280x720.png` |
 | BUG-TIMELINE-01 | MEDIA | La badge «● TV» copriva la card della categoria in alto a destra | La badge sta nella fascia alta a 16 px; testata e carte Timeline partono sotto | Screenshot 1280×720 con 4 telefoni: `img/timeline/badge-check-tv-1280x720.png` |
 | BUG-TIMELINE-05 | MEDIA | La legenda Timeline era tagliata sotto le 8 carte lunghe a 720p | La scena Timeline ha il tetto a `calc(100vh - 72px)`; carte, bordi e tipografia invariati | Screenshot `img/timeline/legend-after-tv-1280x720.png` |
+| BUG-BIGLIE-02 | MEDIA | Il telefono mostrava «ROUND FINITO» sopra la gara Biglie già in scena | `BIGLIE_STATE` toglie il timbro e la fase INTRO dice «In attesa della scelta della biglia» | Unit remote 178/178; sonda E2E con stato Biglie vero e 2 telefoni |
+| BUG-SPEED-01 | MEDIA | La badge «● TV» copriva il timer di Speed Rush | Duplicato di BUG-TRASV-02: la badge sta nella fascia alta, fuori dalla scena | Misura E2E a 1280×720: badge y=16..39, timer y=110..173, nessuna sovrapposizione |
+| BUG-BOMBA-01 | MEDIA | La TV mostrava «TOCCA A —», «0s» e «0 / 0 USATE» per ~8 s prima del tabellone | `preload()` durante l'intro con server in pausa; al via `resume()` con 3 tentativi e fallback a un tabellone nuovo; stop e pausa durante il retry o il resume in volo non lasciano il server fuori fase; il `roundIndex` impedisce a uno start vecchio di sostituire il round nuovo; nessun reset da `onStop` o `runPreload`; schermata «TABELLONE IN ARRIVO / PREPARAZIONE DELLE CASELLE» | E2E due telefoni: tabellone a 4,66 s (prima 11,8 s), nessun valore finto, lettura 30 s, telefono `VOTING`; unit Bomba 20/20; backend `BombaTwoRoundsTest` 3/3 |
 
-Restano **41 bug aperti su 71** (30 chiusi: i sedici dell'8/12, i dodici del 9/12, BUG-TIMELINE-01 e BUG-TIMELINE-05): nessun bloccante, 1 alto, 11 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
+Restano **38 bug aperti su 71** (33 chiusi: i sedici dell'8/12, i dodici del 9/12, BUG-TIMELINE-01, BUG-TIMELINE-05, BUG-BIGLIE-02, BUG-SPEED-01 e BUG-BOMBA-01): nessun bloccante, 1 alto, 8 medi, 29 bassi. I conteggi della tabella restano quelli del collaudo originale; BUG-KARAOKE-04 è nato e chiuso nella verifica media dell'8/12, BUG-KARAOKE-03 è stato chiuso con il finale pulito, BUG-INDOVINA-01 con i 210 volti mancanti, i tre CACCIA con la lobby sotto l'ingresso, il telefono senza taglio e il join che ritenta.
 
 ### Verifica media dell'8 dicembre 2026
 
@@ -119,7 +122,7 @@ Audit renderizzato del finale a 1280×720: **16 anti-pattern iniziali**, fra cui
 ## I tre giochi messi peggio
 
 1. **CACCIA** — 1 bloccante (corretto l'8/12), 2 alte: lobby sovrapposta, telefono tagliato. La mappa Palata però si disegna e i quattro telefoni entrano (dopo il retry).
-2. **BIGLIE** — 1 alta di prestazioni (corretta l'8/12: 0 frame oltre 50 ms a CPU 4×, prima 184 ms) e il telefono dice «ROUND FINITO» mentre si gioca.
+2. **BIGLIE** — 1 alta di prestazioni (corretta l'8/12: 0 frame oltre 50 ms a CPU 4×, prima 184 ms) e il telefono diceva «ROUND FINITO» mentre si gioca (corretto il 9/12: lo stato della gara toglie il timbro).
 3. **QUIZ** — 1 alta di flusso (risposte perse nella finestra di lettura, corretta l'8/12) e un reveal che non mostrava i punti (corretto il 9/12): è il gioco più giocato della serata, quindi il difetto pesava più che altrove.
 
 ## Cosa non è stato possibile verificare (riassunto)

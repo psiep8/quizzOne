@@ -1,6 +1,38 @@
+import { TestBed } from "@angular/core/testing";
 import { Bomba } from "./bomba.component";
 
 describe("Bomba (TV)", () => {
+  it("non mostra i valori finti mentre il tabellone non è pronto", async () => {
+    await TestBed.configureTestingModule({ imports: [Bomba] }).compileComponents();
+    const fixture = TestBed.createComponent(Bomba);
+    fixture.componentRef.setInput("displayData", { active: true, cells: [], turn: "", secondsLeft: 0 });
+    fixture.componentRef.setInput("timer", 0);
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain("TABELLONE IN ARRIVO");
+    expect(text).not.toContain("TOCCA A");
+    expect(text).not.toContain("CASCELLE");
+    expect(text).not.toContain("0 / 0");
+    expect(fixture.nativeElement.querySelector(".bb-clock")).toBeNull();
+
+    fixture.componentRef.setInput("displayData", {
+      active: true,
+      turn: "Anna",
+      reading: true,
+      cells: [
+        { id: 1, label: "Roma", used: true },
+        { id: 2, label: "Milano", used: false },
+      ],
+    });
+    fixture.componentRef.setInput("timer", 30);
+    fixture.detectChanges();
+
+    const ready = fixture.nativeElement.textContent as string;
+    expect(ready).toContain("TOCCA A");
+    expect(ready).toContain("1 / 2 USATE");
+    expect(fixture.nativeElement.querySelector(".bb-clock")?.textContent).toContain("30s");
+  });
   it("annuncia la bomba presa e il turno scaduto", () => {
     const tv = new Bomba();
 

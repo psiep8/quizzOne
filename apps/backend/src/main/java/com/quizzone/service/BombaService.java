@@ -59,6 +59,8 @@ public class BombaService {
 
     private static final class Round {
         private final long gameId;
+        /** Identità del round della scaletta: uno start più vecchio non lo sostituisce. */
+        private final int roundIndex;
         private final int act;
         private final List<String> players;
         private final String prompt;
@@ -80,8 +82,9 @@ public class BombaService {
         private long eventSeq;
         private JSONObject lastEvent;
 
-        private Round(long gameId, int act, List<String> players, String prompt, List<Cell> cells) {
+        private Round(long gameId, int roundIndex, int act, List<String> players, String prompt, List<Cell> cells) {
             this.gameId = gameId;
+            this.roundIndex = roundIndex;
             this.act = act;
             this.players = players;
             this.prompt = prompt;
@@ -101,6 +104,8 @@ public class BombaService {
     private final QuestionBankService questionBank;
     private final StateBlobService stateBlobs;
     private final Map<Long, Round> rounds = new ConcurrentHashMap<>();
+    /** Serializza il controllo dell'identità e la sostituzione del round. */
+    private final Map<Long, Object> startLocks = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(4, runnable -> {
         Thread thread = new Thread(runnable, "quizzone-bomba");
         thread.setDaemon(true);
@@ -117,31 +122,49 @@ public class BombaService {
     }
 
     public JSONObject start(long gameId, List<String> rawPlayers, int requestedAct) {
+        return start(gameId, rawPlayers, requestedAct, -1);
+    }
+
+    /**
+     * Apre il round. Con un `roundIndex` valido, uno start più vecchio che
+     * arriva in ritardo (per esempio un preload annullato) non sostituisce il
+     * round nuovo: risponde con lo stato corrente.
+     */
+    public JSONObject start(long gameId, List<String> rawPlayers, int requestedAct, int roundIndex) {
         List<String> players = normalizePlayers(rawPlayers);
         if (players.size() < 2) {
             throw new IllegalArgumentException("Servono almeno 2 squadre per giocare a Bomba");
         }
 
-        int act = Math.max(1, Math.min(5, requestedAct));
-        QuestionBankService.ScossaBoard board = questionBank.scossaBoard(
-                cellsFor(players.size()), bombsFor(players.size()), act);
+        synchronized (startLocks.computeIfAbsent(gameId, id -> new Object())) {
+            Round current = rounds.get(gameId);
+            if (roundIndex >= 0 && current != null && current.roundIndex > roundIndex) {
+                synchronized (current) {
+                    return publicState(current, null, System.currentTimeMillis());
+                }
+            }
 
-        reset(gameId);
-        Round round = new Round(gameId, act, players, board.prompt(), buildCells(board, players.size()));
-        rounds.put(gameId, round);
+            int act = Math.max(1, Math.min(5, requestedAct));
+            QuestionBankService.ScossaBoard board = questionBank.scossaBoard(
+                    cellsFor(players.size()), bombsFor(players.size()), act);
 
-        synchronized (round) {
-            round.turnIndex = 0;
-            // F-21: prima del turno c'è la lettura dell'argomento. Il conto alla
-            // rovescia usa la stessa scadenza; i telefoni mostrano le opzioni
-            // ma il server rifiuta ogni scelta finché la fase non è TURN.
-            long now = System.currentTimeMillis();
-            round.phase = readingSeconds > 0 ? "READING" : "TURN";
-            round.turnDeadline = now
-                    + (readingSeconds > 0 ? readingSeconds : turnSeconds) * 1000L;
-            persist(round);
-            scheduleDeadline(round);
-            return publicState(round, null, now);
+            reset(gameId);
+            Round round = new Round(gameId, roundIndex, act, players, board.prompt(), buildCells(board, players.size()));
+            rounds.put(gameId, round);
+
+            synchronized (round) {
+                round.turnIndex = 0;
+                // F-21: prima del turno c'è la lettura dell'argomento. Il conto alla
+                // rovescia usa la stessa scadenza; i telefoni mostrano le opzioni
+                // ma il server rifiuta ogni scelta finché la fase non è TURN.
+                long now = System.currentTimeMillis();
+                round.phase = readingSeconds > 0 ? "READING" : "TURN";
+                round.turnDeadline = now
+                        + (readingSeconds > 0 ? readingSeconds : turnSeconds) * 1000L;
+                persist(round);
+                scheduleDeadline(round);
+                return publicState(round, null, now);
+            }
         }
     }
 
@@ -449,6 +472,7 @@ public class BombaService {
             cells.put(new JSONObject().put("id", cell.id()).put("label", cell.label()).put("bomb", cell.bomb()));
         }
         stateBlobs.save(round.gameId, BOMBA_BLOB, new JSONObject()
+                .put("roundIndex", round.roundIndex)
                 .put("act", round.act).put("players", new JSONArray(round.players))
                 .put("prompt", round.prompt).put("cells", cells)
                 .put("pickedBy", new JSONObject(round.pickedBy))
@@ -479,7 +503,8 @@ public class BombaService {
             JSONObject cell = (JSONObject) value;
             cells.add(new Cell(cell.getInt("id"), cell.getString("label"), cell.getBoolean("bomb")));
         }
-        Round round = new Round(gameId, saved.getInt("act"), players, saved.getString("prompt"), cells);
+        Round round = new Round(gameId, saved.optInt("roundIndex", -1), saved.getInt("act"),
+                players, saved.getString("prompt"), cells);
         JSONObject picked = saved.getJSONObject("pickedBy");
         for (String id : picked.keySet()) round.pickedBy.put(Integer.parseInt(id), picked.getString(id));
         for (Object player : saved.getJSONArray("eliminated")) round.eliminated.add((String) player);
@@ -524,6 +549,7 @@ public class BombaService {
         JSONObject state = new JSONObject();
         state.put("type", "BOMBA");
         state.put("gameId", round.gameId);
+        state.put("roundIndex", round.roundIndex);
         state.put("act", round.act);
         state.put("active", round.active);
         state.put("paused", round.paused);

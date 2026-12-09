@@ -70,6 +70,27 @@ describe('RemoteComponent', () => {
     expect(component.hasAnswered()).toBe(false);
   });
 
+  it('BIGLIE: il primo stato della gara toglie il timbro ROUND FINITO', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.showReady.set(false);
+
+    // Il timbro rimasto da un round precedente non deve coprire la gara.
+    component.roundClosed.set(true);
+    component.roundNumber.set(24);
+
+    ws.status$.next({
+      action: 'BIGLIE_STATE',
+      state: { phase: 'INTRO', raceIndex: 2, marbles: [] },
+    });
+
+    expect(component.questionType()).toBe('BONUS_BIGLIE');
+    expect(component.roundClosed()).toBe(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('In attesa della scelta della biglia');
+  });
+
   it('N-04: il telefono mostra solo la domanda della propria squadra', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

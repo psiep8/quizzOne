@@ -290,8 +290,8 @@ export class GameService {
 
   // ---------------------------------------------------------------- Bomba
 
-  startBomba(gameId: number, players: string[], act: number): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/games/${gameId}/bomba/start`, { players, act });
+  startBomba(gameId: number, players: string[], act: number, roundIndex?: number): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/games/${gameId}/bomba/start`, { players, act, roundIndex });
   }
 
   getBombaState(gameId: number, player?: string): Observable<any> {

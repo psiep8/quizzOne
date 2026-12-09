@@ -4,6 +4,7 @@
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
 | Data | 7 dicembre 2026, 22:43–23:35 |
+| Fix | 9 dicembre 2026 — BUG-SPEED-01 chiuso (badge spostata da BUG-TRASV-02) |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (speed-rush), `dati/serata-actions.jsonl` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
@@ -16,12 +17,17 @@
 
 ## Bug
 
-### BUG-SPEED-01 — MEDIA — VISIVO
+### BUG-SPEED-01 — MEDIA — VISIVO — CORRETTO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** il badge «● TV» copre la card del timer in alto a destra («0s AL TRAGUARDO» / «90s»): il numero resta sotto il badge. Stesso difetto di Timeline/Tennis (vedi `STILE.md`).
 
 **Evidenza:** screenshot `img/speed-rush/fase02-tv-1280x720.png`.
+
+**Causa e correzione (9 dicembre 2026).** È lo stesso badge globale di
+BUG-TRASV-02: ora sta nella fascia alta a 16 px, sopra la scena. **Verifica:**
+round Speed Rush vero a 1280×720; badge x=1096..1264, y=16..39; timer
+x=1107..1241, y=110..173; nessuna sovrapposizione.
 
 ### BUG-SPEED-02 — MEDIA — FLUSSO
 **Dove:** TV/telefono · **Riproduzione:** 1/1.

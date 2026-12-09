@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { GameModeBase } from '../../../shared/models/game-mode-base.class';
-import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
+import { BombaApi, GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
 
 const TURN_SECONDS = 20;
 /** Ogni squadra gioca un turno: il round dura quanto le squadre in tavola. */
@@ -11,6 +11,7 @@ export const BOMBA_READING_SECONDS = 30;
 const BOMB_PENALTY_FALLBACK = 500;
 /** Quanto resta acceso lo scoppio: il tempo di vederlo, non un minuto. */
 const BOOM_MS = 1600;
+type ResumeOutcome = 'resumed' | 'paused' | 'cancelled' | 'failed';
 
 /** Stato iniziale: la TV ha qualcosa da mostrare già prima del primo poll. */
 function emptyState(): any {
@@ -60,8 +61,49 @@ export class BombaMode extends GameModeBase {
   private boomHandle?: ReturnType<typeof setTimeout>;
   /** Cresce a ogni salvataggio: una scrittura vecchia non deve tornare indietro. */
   private revision = 0;
+  /** Tabellone chiesto durante l'intro TV: il server resta in pausa. */
+  private preloadPromise?: Promise<void>;
+  private preloaded = false;
+  /** L'apertura è stata annullata mentre il tabellone arrivava. */
+  private preloadCancelled = false;
+
+  /**
+   * Prepara il tabellone mentre la TV fa l'intro. Il server parte in pausa,
+   * così la lettura dei 30 secondi comincia solo al vero via del round.
+   */
+  preload(): Promise<void> {
+    if (this.preloadCancelled) return Promise.resolve();
+    if (!this.preloadPromise) this.preloadPromise = this.runPreload();
+    return this.preloadPromise;
+  }
+
+  private async runPreload(): Promise<void> {
+    this.players = [...(this.config.activePlayers ?? [])];
+    this.act = Number(this.payload?.act) || 1;
+    const api = this.config.bomba;
+    if (!api) return;
+
+    this.timer.set(TURN_SECONDS);
+    try {
+      const initial = await api.start(this.players, this.act, this.config.roundIndex);
+      if (this.preloadCancelled) return;
+      this.applyState(initial);
+      await api.pause();
+      if (this.preloadCancelled) return;
+      this.preloaded = true;
+      this.emitCheckpoint();
+    } catch (error) {
+      // L'apertura normale riprova: il preload non deve fermare il round.
+      console.error('Bomba: tabellone non preriscaldato', error);
+      this.preloaded = false;
+      this.startedOnce = false;
+    }
+  }
 
   protected onInitialize(): void {
+    this.preloadPromise = undefined;
+    this.preloaded = false;
+    this.preloadCancelled = false;
     // La factory chiama initialize() prima di setConfig(): i giocatori veri
     // vanno letti in onStart, quando la configurazione è già disponibile.
     this.players = [];
@@ -78,6 +120,7 @@ export class BombaMode extends GameModeBase {
   }
 
   protected async onStart(): Promise<void> {
+    if (this.preloadCancelled) return;
     this.players = [...(this.config.activePlayers ?? [])];
     this.act = Number(this.payload?.act) || 1;
 
@@ -87,9 +130,47 @@ export class BombaMode extends GameModeBase {
       return;
     }
 
+    if (this.preloadPromise) {
+      await this.preloadPromise;
+      if (this.preloadCancelled) return;
+      if (this.preloaded) {
+        this.preloaded = false;
+        if (!this.isPaused()) {
+          const outcome = await this.resumeWithRetry(api);
+          if (outcome === 'cancelled') return;
+          if (outcome === 'paused') {
+            // Pausa della sala durante il retry: il poll aspetta onResume().
+            this.startedOnce = true;
+            this.startPolling();
+            return;
+          }
+          if (outcome === 'failed') {
+            // Rete ancora giù: non lasciare il round in pausa. Un nuovo start
+            // sostituisce il tabellone preparato e riparte dalla lettura.
+            console.warn('Bomba: il via riparte da un tabellone nuovo');
+            await this.startFreshRound(api);
+            if (this.preloadCancelled) return;
+            this.startPolling();
+            return;
+          }
+        }
+        this.startedOnce = true;
+        this.startPolling();
+        return;
+      }
+    }
+
+    await this.startFreshRound(api);
+    if (!this.preloadCancelled) this.startPolling();
+  }
+
+  /** Un solo start del round, con lo stesso messaggio d'errore in ogni percorso. */
+  private async startFreshRound(api: BombaApi): Promise<void> {
     this.timer.set(TURN_SECONDS);
+    this.startedOnce = false;
     try {
-      const initial = await api.start(this.players, this.act);
+      const initial = await api.start(this.players, this.act, this.config.roundIndex);
+      if (this.preloadCancelled) return;
       this.startedOnce = true;
       this.applyState(initial);
       this.emitCheckpoint();
@@ -101,7 +182,39 @@ export class BombaMode extends GameModeBase {
         error: 'Impossibile avviare Bomba: servono almeno 2 squadre collegate.',
       });
     }
-    this.startPolling();
+  }
+
+  /** Un errore di rete al via non deve lasciare il server in pausa. */
+  private async resumeWithRetry(api: BombaApi): Promise<ResumeOutcome> {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (this.preloadCancelled) return 'cancelled';
+      if (this.isPaused()) return 'paused';
+      if (attempt > 0) {
+        await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
+        if (this.preloadCancelled) return 'cancelled';
+        if (this.isPaused()) return 'paused';
+      }
+      try {
+        await api.resume();
+        if (this.preloadCancelled) return 'cancelled';
+        if (this.isPaused()) {
+          // La pausa è arrivata mentre il resume era in volo: il server deve
+          // restare fermo come la sala.
+          try {
+            await api.pause();
+          } catch (error) {
+            console.warn('Bomba: pausa non confermata dopo il resume', error);
+          }
+          return 'paused';
+        }
+        return 'resumed';
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    console.error('Bomba: il via non ha ripreso il round', lastError);
+    return 'failed';
   }
 
   /**
@@ -170,10 +283,18 @@ export class BombaMode extends GameModeBase {
   protected onStop(): void {
     this.stopPolling();
     this.clearBoom();
+    this.preloadCancelled = true;
+    this.preloaded = false;
+    // Niente reset da qui: una chiamata asincrona potrebbe arrivare dopo lo
+    // start del round successivo e cancellarlo. Anche runPreload non resetta:
+    // se la risposta arriva dopo l'annullamento, la ignora. Il prossimo start
+    // sostituisce il tabellone preparato.
   }
 
   protected onCleanup(): void {
     this.stopPolling();
+    // Una modalità chiusa deve ignorare anche un preload ancora in volo.
+    this.preloadCancelled = true;
     // Non resettare da qui: un reset HTTP potrebbe arrivare dopo lo start del
     // round successivo e cancellarlo. Il prossimo start rimpiazza lo stato.
     this.state.set(emptyState());

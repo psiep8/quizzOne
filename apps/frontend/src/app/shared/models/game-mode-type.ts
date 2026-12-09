@@ -10,7 +10,8 @@ import { GameModeType } from '../enums/game-mode-type';
 export { GameModeType };
 
 export interface BombaApi {
-  start(players: string[], act: number): Promise<any>;
+  /** `roundIndex` identifica l'apertura: uno start vecchio non sostituisce il round nuovo. */
+  start(players: string[], act: number, roundIndex?: number): Promise<any>;
   state(player?: string): Promise<any>;
   pick(playerName: string, cellId: number): Promise<any>;
   pause(): Promise<any>;
@@ -22,6 +23,8 @@ export interface GameModeConfig {
   type: GameModeType;
   payload: any;
   gameId: number;
+  /** Indice del round aperto: serve a rifiutare gli start arrivati in ritardo. */
+  roundIndex?: number;
   /** Orologio del server corretto dallo scarto: i timer non usano quello locale. */
   serverNow?: () => number;
   /** Giocatori in classifica, nell'ordine della leaderboard. */
@@ -100,6 +103,8 @@ export interface IGameMode {
 
   initialize(payload: any): void;
   setConfig(config: GameModeConfig): void;
+  /** Prepara il round durante l'intro TV (Bomba: tabellone già pronto). */
+  preload?(): Promise<void> | void;
   start(): Promise<void> | void;
   /**
    * Ripresa dopo un refresh: timer dal tempo rimasto, nessun nuovo round.
