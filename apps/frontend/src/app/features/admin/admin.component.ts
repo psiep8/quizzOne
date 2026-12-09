@@ -276,6 +276,11 @@ export class Admin implements OnInit, OnDestroy {
   };
 
   async ngOnInit(): Promise<void> {
+    // Il segreto di regia salvato dal quad è la credenziale permanente: se il
+    // token ADMIN manca o è scaduto, il server riapre la sessione senza un
+    // nuovo codice a 6 cifre. La TV usa la stessa chiave.
+    const regia = localStorage.getItem('quizzone.regia');
+    if (regia) this.reliability.setControlSecret(regia);
     // Senza codice TV la regia resta non abbinata, ma diagnostica e categorie
     // sono pubbliche: il pannello le carica lo stesso e mostra il riquadro.
     const paired = await this.reliability.start(this.activeGameId(), 'ADMIN', '', false);

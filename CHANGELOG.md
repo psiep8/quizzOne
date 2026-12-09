@@ -16,6 +16,12 @@
 - **Sonda quad.** `npm run quad:sonda` apre TV, regia e tre telefoni sulle rotte
   vere e scrive il referto in `docs/quad/` (ignorato). Il registro è
   `docs/QUAD-REGISTRO.md`.
+- **Audio di lobby.** La lobby ha il pulsante **ATTIVA AUDIO**: se l'intro si
+  chiude da sola, la TV non resta muta.
+- **Regia permanente.** L'ADMIN legge il segreto `quizzone.regia` e riapre la
+  sessione da solo; un link `?pair=` non cancella più un token valido.
+- **Telefono.** Rimossi il riquadro di aiuto durante le risposte e la
+  fotocamera in basso a destra.
 
 ## 7 dicembre 2026 — quizzone.party online
 

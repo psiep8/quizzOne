@@ -1237,6 +1237,13 @@
   color: var(--on-acid);
 }
 
+/* Lo stesso pulsante nella lobby: l'intro può chiudersi da sola e la TV
+   resterebbe muta. Carta e inchiostro, nessun bagliore. */
+.lobby-audio {
+  display: inline-block;
+  margin-top: 10px;
+}
+
 .intro-progress {
   position: absolute;
   z-index: 4;

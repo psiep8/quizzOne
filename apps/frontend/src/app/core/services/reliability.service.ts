@@ -138,8 +138,9 @@ export class ReliabilityService {
     if (!value) return false;
     this.role = 'ADMIN';
     this.gameId = gameId;
-    this.sessionToken.set(null);
-    this.persistToken(null);
+    // Il token esistente resta: se è ancora valido il server riprende la
+    // sessione e il codice non viene consumato. Così un reload con `?pair=`
+    // non perde una regia già abbinata.
     this.started = false;
     this.pairingCode = value;
     return this.start(gameId, 'ADMIN', '', false);

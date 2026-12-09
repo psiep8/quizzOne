@@ -87,6 +87,15 @@
       <div class="lobby-kicker">IL GIOCO DEL PUB</div>
       <h1 class="lobby-title">quizz<span>One</span></h1>
       <p class="lobby-sub">{{ presencePlayers().length }} {{ presencePlayers().length === 1 ? 'squadra collegata' : 'squadre collegate' }}</p>
+      <!-- Il browser sblocca l'audio solo con un gesto: senza questo pulsante,
+           se l'intro si chiude da sola la lobby resta muta. -->
+      <button type="button" class="intro-audio lobby-audio" [class.is-on]="audioArmed()"
+        (click)="activateAudio($event)"
+        [attr.aria-label]="audioArmed() ? 'Audio attivo' : 'Attiva audio'"
+        [attr.title]="audioArmed() ? 'Audio attivo' : 'Attiva audio'"
+        [attr.aria-pressed]="audioArmed()">
+        {{ audioArmed() ? 'AUDIO ATTIVO' : 'ATTIVA AUDIO' }}
+      </button>
       <p class="lobby-4k-hint" role="note">TV 4K — PORTA LO ZOOM AL 200%</p>
     </header>
 

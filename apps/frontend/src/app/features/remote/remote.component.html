@@ -58,9 +58,6 @@
 }
 
 <div class="remote-container">
-  <!-- N-52: il selfie del tavolo resta a portata di pollice per tutta la serata. -->
-  <a class="selfie-fab" href="/selfie" title="Scatta il selfie del tavolo" aria-label="Selfie del tavolo">📷</a>
-
   @if (manualOpen()) {
   <section class="manual-overlay" role="dialog" aria-modal="true" aria-labelledby="manual-title">
     <header class="manual-head">
@@ -281,12 +278,6 @@
     }
     @if (reconnected()) {
     <div class="reconnect-banner" role="status" aria-live="polite">CONNESSIONE RIPRISTINATA · sei ancora in partita</div>
-    }
-    @if (hint(); as text) {
-    <div class="first-time-hint" role="status">
-      <span>{{ text }}</span>
-      @if (helpKey()) { <button type="button" (click)="openHelp()">AIUTO</button> }
-    </div>
     }
     @if (reliability.lastError(); as error) { <p class="remote-error" role="alert">{{ error }}</p> }
     @if (quizCheckFailed()) {
