@@ -42,6 +42,16 @@ presentatore per sapere che ogni telefono è pronto.
 ## 3. Tra un round e l'altro
 
 - Compare la schermata di attesa con il nome del gioco appena concluso.
+- L'attesa mostra un piccolo **giocattolo di carta**: un timbro, un tabellone,
+  una macchina da scrivere, delle biglie, un domino e altri. Cambia da solo ogni
+  15–25 secondi e non si ripete per tre attese di fila.
+- Sotto il giocattolo c'è sempre la **riga utile**: cosa sta succedendo e cosa
+  devi guardare. Il giocattolo non copre mai l'informazione.
+- Puoi toccare il giocattolo per farlo muovere: è solo per sfizio, **non dà
+  punti** e non è un pulsante di risposta. Il tocco si spegne appena parte un
+  round.
+- Se sei **prenotato**, non c'è nessun giocattolo: vedi solo il timbro
+  **HAI PRENOTATO** e aspetti il presentatore.
 - Il pulsante **📖 MANUALE** in alto a destra apre le regole di tutti i giochi e
   dei bonus. Si apre **solo fuori dal round**: quando parte una sfida si chiude
   da solo e il pulsante sparisce.
