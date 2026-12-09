@@ -1,5 +1,22 @@
 # Changelog
 
+## 9 dicembre 2026 — regia quad: console pulita
+
+- **TV di lobby e checkpoint.** La TV aperta senza segreto può salvare il
+  proprio stato (`/tv-state`, `/bonus-state`): il filtro non risponde più 403.
+  Non può aprire né chiudere un round.
+- **Token esplicito.** L'interceptor HTTP non sovrascrive più `X-Session-Token`
+  quando la richiesta ne manda uno: la TV usa il proprio token, non quello
+  ADMIN di sviluppo.
+- **QUIZ_ANSWER.** Aggiunta a `WsAction`; la regia non stampa più «Azione
+  sconosciuta».
+- **Abbinamento regia.** `quad.html` ha **ABBINA REGIA**: con il segreto in
+  `.env` chiede il codice al server e apre `/admin?pair=…`; senza segreto resta
+  REGIA NON ABBINATA.
+- **Sonda quad.** `npm run quad:sonda` apre TV, regia e tre telefoni sulle rotte
+  vere e scrive il referto in `docs/quad/` (ignorato). Il registro è
+  `docs/QUAD-REGISTRO.md`.
+
 ## 7 dicembre 2026 — quizzone.party online
 
 Il sito del kit è pubblicato su **https://quizzone.party**: Pages, Functions,

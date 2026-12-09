@@ -59,6 +59,21 @@ describe('Admin', () => {
     expect(component.displayRole({ role: 'REMOTE', playerName: 'Bruno' })).toBe('REMOTE');
   });
 
+  it('Q-TRASV-01: QUIZ_ANSWER è un\'azione nota e non sporca la console', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      ws.status$.next({
+        action: 'QUIZ_ANSWER', playerName: 'Anna', manche: 0,
+        isCorrect: true, points: 300, optionIndex: 1,
+      });
+      await fixture.whenStable();
+      const avvisi = warn.mock.calls.map((call) => call.join(' ')).join(' | ');
+      expect(avvisi).not.toContain('Azione sconosciuta');
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('should expose the proverb when voting starts on a buzz game', async () => {
     ws.status$.next({
       action: 'START_VOTING',

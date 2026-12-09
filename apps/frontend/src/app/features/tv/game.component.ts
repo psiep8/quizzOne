@@ -1085,7 +1085,7 @@ export class GameComponent implements OnInit, OnDestroy {
       }
 
       // 🎯 Quiz: l'esito lo calcola il server, la TV lo applica una volta sola.
-      if (mode?.type === 'QUIZ' && status.action === 'QUIZ_ANSWER') {
+      if (mode?.type === 'QUIZ' && status.action === WsAction.QUIZ_ANSWER) {
         if (!mode.applyServerAnswer?.(status)) return;
         const playerName = String(status.playerName ?? '').trim();
         if (!playerName) return;

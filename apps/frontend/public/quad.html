@@ -80,7 +80,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
@@ -125,10 +125,37 @@
       letter-spacing: 0.08em;
     }
 
+    .pane-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pair-btn {
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coal);
+      background: var(--paper-hi);
+      border: 2px solid var(--coal);
+      border-radius: 0;
+      box-shadow: 2px 2px 0 var(--coal);
+      cursor: pointer;
+    }
+
+    .pair-btn:hover { background: var(--acid); }
+    .pair-btn[data-state="busy"] { background: var(--paper-2); cursor: progress; }
+    .pair-btn[data-state="ok"] { background: var(--acid); }
+    .pair-btn[data-state="error"] { background: var(--mustard); }
+
     .pane.tv .tag { background: var(--acid); }
     .pane.admin .tag { background: var(--mustard); }
     .pane.anna .tag { background: var(--mint); }
     .pane.bruno .tag { background: var(--tomato); color: var(--paper-hi); }
+    .pane.carlo .tag { background: #7dd3fc; color: var(--coal); }
 
     .viewport {
       position: relative;
@@ -148,11 +175,18 @@
       transform-origin: center center;
     }
 
+    @media (max-width: 1100px) {
+      .quad {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 900px) {
       body { padding: 6px; gap: 6px; }
       .topbar { min-height: 34px; padding: 5px 10px; }
       .topbar-note { display: none; }
-      .quad { gap: 6px; }
+      .quad { gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
       .pane { box-shadow: 3px 3px 0 var(--coal); }
       .pane-head { padding: 3px 6px; }
     }
@@ -161,7 +195,7 @@
 <body>
   <header class="topbar">
     <div class="brand">quizzOne <span>/ regia</span></div>
-    <div class="topbar-note">TV + ADMIN + 2 telefoni · stessa partita</div>
+    <div class="topbar-note">TV + ADMIN + 3 telefoni · stessa partita</div>
   </header>
 
   <main class="quad">
@@ -171,7 +205,14 @@
     </section>
 
     <section class="pane admin" aria-label="Admin">
-      <div class="pane-head"><strong>02 / Admin</strong><span class="tag">1280×800</span></div>
+      <div class="pane-head">
+        <strong>02 / Admin</strong>
+        <span class="pane-tools">
+          <button class="pair-btn" type="button" data-pair-regia
+            title="Serve il segreto di regia: CONTROL_SECRET nel file .env">ABBINA REGIA</button>
+          <span class="tag">1280×800</span>
+        </span>
+      </div>
       <div class="viewport"><iframe data-w="1280" data-h="800" allow="autoplay; screen-wake-lock" title="Admin quizzOne"></iframe></div>
     </section>
 
@@ -184,6 +225,11 @@
       <div class="pane-head"><strong>04 / Bruno</strong><span class="tag">390×844</span></div>
       <div class="viewport"><iframe data-w="390" data-h="844" allow="autoplay; screen-wake-lock" title="Telefono Bruno"></iframe></div>
     </section>
+
+    <section class="pane carlo" aria-label="Telefono Carlo">
+      <div class="pane-head"><strong>05 / Carlo</strong><span class="tag">390×844</span></div>
+      <div class="viewport"><iframe data-w="390" data-h="844" allow="autoplay; screen-wake-lock" title="Telefono Carlo"></iframe></div>
+    </section>
   </main>
 
   <script>
@@ -194,33 +240,123 @@
       const base = location.origin;
       const remote = (name) =>
         `${protocol}//${name.toLowerCase()}.localhost${port}/play?quad=1&nickname=${encodeURIComponent(name)}`;
+      // Stessa chiave della TV: il segreto di regia vale per tutto il browser.
+      const SECRET_KEY = 'quizzone.regia';
 
       const frames = Array.from(document.querySelectorAll('.viewport iframe'));
+      const tvFrame = frames[0];
+      const adminFrame = frames[1];
+      const pairButton = document.querySelector('[data-pair-regia]');
+
+      const readSecret = () => {
+        try { return (localStorage.getItem(SECRET_KEY) || '').trim(); } catch { return ''; }
+      };
+      const writeSecret = (value) => {
+        try {
+          if (value) localStorage.setItem(SECRET_KEY, value);
+          else localStorage.removeItem(SECRET_KEY);
+        } catch {
+          // Storage negato: resta valido il segreto scritto nell'indirizzo.
+        }
+      };
+
+      // `quad.html?regia=<segreto>` apre la regia senza prompt. Il segreto esce
+      // subito dall'URL, come fa la TV, e resta nel browser.
+      const params = new URLSearchParams(location.search);
+      const fromUrl = (params.get('regia') || '').trim();
+      if (fromUrl) {
+        writeSecret(fromUrl);
+        params.delete('regia');
+        const query = params.toString();
+        history.replaceState(null, '', `${location.pathname}${query ? '?' + query : ''}${location.hash}`);
+      }
+
+      const setPairState = (state, label, title) => {
+        if (!pairButton) return;
+        pairButton.dataset.state = state;
+        pairButton.textContent = label;
+        pairButton.title = title;
+      };
+
+      const append = (url, key, value) =>
+        `${url}${url.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}`;
 
       // La partita attiva si legge prima di aprire i riquadri: senza, i telefoni
       // partono dalla partita 1 e poi cambiano, con una raffica di 403 e socket
       // riscritte. Se il backend non risponde si apre la partita di default.
-      const open = async () => {
-        let gameId = 0;
+      const activeGame = async () => {
         try {
           const response = await fetch(`${base}/games/active`, { headers: { Accept: 'application/json' } });
-          if (response.ok) gameId = Number((await response.json())?.gameId) || 0;
+          if (response.ok) return Number((await response.json())?.gameId) || 0;
         } catch {
           // Backend spento: la TV e i telefoni mostrano il loro stato di attesa.
         }
-        const withGame = (url) => (gameId > 0
-          ? `${url}${url.includes('?') ? '&' : '?'}game=${gameId}`
-          : url);
-        const urls = [
-          withGame(`${base}/tv`),
-          withGame(`${base}/admin`),
-          withGame(remote('Anna')),
-          withGame(remote('Bruno')),
-        ];
-        frames.forEach((frame, index) => {
-          frame.src = urls[index];
-        });
+        return 0;
       };
+
+      /**
+       * Codice di abbinamento: lo emette il server per chi ha il segreto di
+       * regia. La lobby non lo stampa più, quindi si chiede qui e si passa
+       * all'ADMIN con `?pair=` (la stessa via del link pronto della regia).
+       */
+      const pairingCode = async (gameId) => {
+        const secret = readSecret();
+        if (!gameId || !secret) return null;
+        try {
+          const response = await fetch(`${base}/games/${gameId}/pairing-code`, {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'X-Control-Secret': secret },
+          });
+          if (!response.ok) return null;
+          return String((await response.json())?.code || '').replace(/\D/g, '') || null;
+        } catch {
+          return null;
+        }
+      };
+
+      /**
+       * Apre le cinque superfici. Con il segreto di regia la TV lo riceve, mostra
+       * la card con il codice e l'ADMIN entra da solo con `?pair=<codice>`.
+       * Senza segreto resta tutto come prima: l'admin chiede il codice a mano.
+       */
+      const open = async () => {
+        const gameId = await activeGame();
+        if (gameId > 0) {
+          try { localStorage.setItem('activeGameId', String(gameId)); } catch { /* storage negato */ }
+        }
+        const withGame = (url) => (gameId > 0 ? append(url, 'game', gameId) : url);
+        const secret = readSecret();
+
+        const tvUrl = withGame(`${base}/tv`);
+        tvFrame.src = secret ? append(tvUrl, 'regia', secret) : tvUrl;
+        ['Anna', 'Bruno', 'Carlo'].forEach((name, index) => {
+          frames[index + 2].src = withGame(remote(name));
+        });
+
+        const adminUrl = withGame(`${base}/admin`);
+        if (!secret) {
+          adminFrame.src = adminUrl;
+          setPairState('idle', 'ABBINA REGIA', 'Serve il segreto di regia: CONTROL_SECRET nel file .env');
+          return;
+        }
+
+        setPairState('busy', 'ABBINO…', 'Codice di regia in arrivo dal server');
+        const code = await pairingCode(gameId);
+        adminFrame.src = code ? append(adminUrl, 'pair', code) : adminUrl;
+        if (code) {
+          setPairState('ok', 'REGIA OK', 'Regia abbinata con il codice della TV');
+        } else {
+          setPairState('error', 'NON ABBINATA',
+            'Segreto rifiutato: controlla CONTROL_SECRET in .env e riavvia il backend');
+        }
+      };
+
+      // Un solo prompt: il segreto resta in localStorage e vale anche per la TV.
+      pairButton?.addEventListener('click', () => {
+        const typed = (window.prompt('Segreto di regia (CONTROL_SECRET nel file .env)', readSecret()) || '').trim();
+        writeSecret(typed);
+        void open();
+      });
 
       void open();
 

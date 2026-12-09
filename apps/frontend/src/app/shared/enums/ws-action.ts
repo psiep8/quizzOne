@@ -57,6 +57,8 @@ export const WsAction = {
   GAME_RESUMED: 'GAME_RESUMED',
   // Stato dei singoli giochi
   QUIZ_STATE: 'QUIZ_STATE',
+  /** Il server arbitra la risposta del telefono e manda esito e punti. */
+  QUIZ_ANSWER: 'QUIZ_ANSWER',
   TIME_BUZZER_STATE: 'TIME_BUZZER_STATE',
   ULTIMA_SPIAGGIA_STATE: 'ULTIMA_SPIAGGIA_STATE',
   AZZARDO_STATE: 'AZZARDO_STATE',

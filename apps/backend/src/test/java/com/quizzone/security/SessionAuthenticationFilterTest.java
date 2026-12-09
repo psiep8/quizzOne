@@ -104,6 +104,41 @@ class SessionAuthenticationFilterTest {
     }
 
     @Test
+    void laTvDellaLobbySalvaIlCheckpointDelRound() throws Exception {
+        DeviceSessionService sessions = mock(DeviceSessionService.class);
+        DeviceSessionEntity tv = new DeviceSessionEntity();
+        tv.setGameId(7L);
+        tv.setRole("TV");
+        when(sessions.authenticate("tv-token")).thenReturn(Optional.of(tv));
+        var filter = new SessionAuthenticationFilter(sessions);
+
+        // Il checkpoint è lo stato che la TV ha già a schermo: la lobby lo
+        // salva dopo ogni manche, altrimenti un refresh riparte da zero.
+        var checkpoint = new MockHttpServletRequest("POST", "/games/7/tv-state");
+        checkpoint.setServletPath("/games/7/tv-state");
+        checkpoint.addHeader("X-Session-Token", "tv-token");
+        var checkpointResponse = new MockHttpServletResponse();
+        filter.doFilter(checkpoint, checkpointResponse, new MockFilterChain());
+        assertThat(checkpointResponse.getStatus()).isEqualTo(200);
+
+        // Lo stato del bonus è dello stesso tipo: la TV lo salva da sola.
+        var bonus = new MockHttpServletRequest("POST", "/games/7/bonus-state");
+        bonus.setServletPath("/games/7/bonus-state");
+        bonus.addHeader("X-Session-Token", "tv-token");
+        var bonusResponse = new MockHttpServletResponse();
+        filter.doFilter(bonus, bonusResponse, new MockFilterChain());
+        assertThat(bonusResponse.getStatus()).isEqualTo(200);
+
+        // Aprire un round resta cosa della regia.
+        var round = new MockHttpServletRequest("POST", "/games/7/round");
+        round.setServletPath("/games/7/round");
+        round.addHeader("X-Session-Token", "tv-token");
+        var roundResponse = new MockHttpServletResponse();
+        filter.doFilter(round, roundResponse, new MockFilterChain());
+        assertThat(roundResponse.getStatus()).isEqualTo(403);
+    }
+
+    @Test
     void otherRegiaRoutesStillNeedASession() throws Exception {
         var filter = new SessionAuthenticationFilter(mock(DeviceSessionService.class));
         var request = new MockHttpServletRequest("GET", "/health/segreto");

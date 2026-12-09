@@ -16,6 +16,11 @@ const sessionInterceptor: HttpInterceptorFn = (request, next) => {
   if (!request.url.startsWith('/games') && !request.url.startsWith('/categories')
     && !request.url.startsWith('/karaoke')) return next(request);
   if (/\/games\/\d+\/session$/.test(request.url)) return next(request);
+  // Chi manda il token della propria sessione (TV, telefono, regia) vince:
+  // l'interceptor è solo un ripiego per le chiamate che non lo passano.
+  // Senza questo, nella stessa origine la TV di lobby mandava il token ADMIN
+  // al posto del suo e il server rispondeva 403 su `/tv-state`.
+  if (request.headers.has('X-Session-Token')) return next(request);
   const token = inject(ReliabilityService).token();
   return next(token ? request.clone({ setHeaders: { 'X-Session-Token': token } }) : request);
 };

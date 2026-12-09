@@ -93,6 +93,10 @@ tmp-audio-test/
 playwright-report/
 test-results/
 
+# Referti della sonda quad: screenshot e JSON di ogni corsa, restano su disco.
+# Nel repo c'è il registro (docs/QUAD-REGISTRO.md), non le catture.
+docs/quad/
+
 # Caccia al tesoro: dati OSM grezzi e scena restano locali. I fogli
 # personaggio sono piccoli, deterministici e servono alla build anche da un
 # clone pulito: questi entrano nel repo.
