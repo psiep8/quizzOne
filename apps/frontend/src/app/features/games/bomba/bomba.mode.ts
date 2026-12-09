@@ -84,16 +84,10 @@ export class BombaMode extends GameModeBase {
     this.timer.set(TURN_SECONDS);
     try {
       const initial = await api.start(this.players, this.act);
-      if (this.preloadCancelled) {
-        await this.resetPreloaded(api);
-        return;
-      }
+      if (this.preloadCancelled) return;
       this.applyState(initial);
       await api.pause();
-      if (this.preloadCancelled) {
-        await this.resetPreloaded(api);
-        return;
-      }
+      if (this.preloadCancelled) return;
       this.startedOnce = true;
       this.preloaded = true;
       this.emitCheckpoint();
@@ -102,16 +96,6 @@ export class BombaMode extends GameModeBase {
       console.error('Bomba: tabellone non preriscaldato', error);
       this.preloaded = false;
       this.startedOnce = false;
-    }
-  }
-
-  private async resetPreloaded(api: BombaApi): Promise<void> {
-    this.startedOnce = false;
-    this.preloaded = false;
-    try {
-      await api.reset?.();
-    } catch {
-      // Un reset perso non deve far fallire l'avvio successivo.
     }
   }
 
@@ -275,9 +259,9 @@ export class BombaMode extends GameModeBase {
     this.preloadCancelled = true;
     this.preloaded = false;
     // Niente reset da qui: una chiamata asincrona potrebbe arrivare dopo lo
-    // start del round successivo e cancellarlo. Se il preload è ancora in
-    // volo, lo spegne runPreload appena la risposta arriva; altrimenti il
-    // prossimo start sostituisce il tabellone preparato.
+    // start del round successivo e cancellarlo. Anche runPreload non resetta:
+    // se la risposta arriva dopo l'annullamento, la ignora. Il prossimo start
+    // sostituisce il tabellone preparato.
   }
 
   protected onCleanup(): void {

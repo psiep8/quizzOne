@@ -157,7 +157,7 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
     vi.useRealTimers();
   });
 
-  it('spegne il round se l’apertura si annulla mentre il preload è in volo', async () => {
+  it('non resetta il round se l’apertura si annulla mentre il preload è in volo', async () => {
     let release!: (value: any) => void;
     const api = fakeApi(() => board());
     api.start = vi.fn(() => new Promise<any>((resolve) => { release = resolve; }));
@@ -172,7 +172,9 @@ describe('BombaMode — ripresa dopo un refresh della TV', () => {
     release(board());
     await pending;
 
-    expect(api.reset).toHaveBeenCalledTimes(1);
+    // Anche un preload lento non deve cancellare il round successivo.
+    expect(api.reset).not.toHaveBeenCalled();
+    expect(api.pause).not.toHaveBeenCalled();
     mode.cleanup();
   });
 
