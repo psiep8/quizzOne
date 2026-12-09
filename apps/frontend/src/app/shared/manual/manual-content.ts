@@ -17,6 +17,7 @@ import {
   ScoringRule,
   SPEED_RUSH_FIRST,
   SPEED_RUSH_LAST,
+  TENNIS_LOSS,
   TENNIS_WIN,
   TIMELINE_POSITION_POINTS_BY_SIZE,
   signedPoints,
@@ -196,7 +197,7 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
       'Hai 12 secondi per rispondere a ogni servizio.',
       'Le domande passano da facili a difficili con i tiri; la pallina arriva dritta, in diagonale, stretta, corta o a pallonetto.',
     ],
-    tip: `Rispondere in fretta accorcia il tempo dell’avversario. Chi vince la partita prende +${TENNIS_WIN}, chi perde zero.`,
+    tip: `Rispondere in fretta accorcia il tempo dell’avversario. Chi vince la partita prende +${TENNIS_WIN}, chi la perde ${signedPoints(TENNIS_LOSS)}.`,
   },
   ARENA: {
     name: 'ARENA BATTLE ROYALE',

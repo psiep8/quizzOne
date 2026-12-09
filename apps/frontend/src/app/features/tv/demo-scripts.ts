@@ -14,12 +14,14 @@ import {
   QUIZ_ROUND_MIN,
   SPEED_RUSH_FIRST,
   SPEED_RUSH_LAST,
+  TENNIS_LOSS,
   TENNIS_WIN,
   TIME_BUZZER_FIRST,
   TIME_BUZZER_LAST,
   TIMELINE_POSITION_POINTS_BY_SIZE,
   casinoSevenManchesPoints,
   scoringRuleFor,
+  signedPoints,
 } from '../../shared/models/scoring-rules';
 import { WHEEL_MANCHE_POINTS } from '../../shared/models/wheel-scoring';
 import { scheduledModes } from '../../shared/schedule';
@@ -87,7 +89,7 @@ const POINTS: Record<string, [string, string, string]> = {
   TIME_BUZZER: [`+${TIME_BUZZER_FIRST}`, `−${Math.abs(TIME_BUZZER_LAST)}`, '0'],
   BOMBA: ['0', `−${Math.abs(BOMBA_PEAK)}`, '0'],
   SPEED_RUSH: [`+${SPEED_RUSH_FIRST}`, `−${Math.abs(SPEED_RUSH_LAST)}`, '0'],
-  TENNIS_BATTLE: [`+${TENNIS_WIN}`, '0', '0'],
+  TENNIS_BATTLE: [`+${TENNIS_WIN}`, signedPoints(TENNIS_LOSS), '0'],
   ARENA: ['+1000', '−300', '0'],
   ULTIMA_SPIAGGIA: ['+500', '−500', '0'],
   AZZARDO: ['+500', '−500', '0'],

@@ -23,7 +23,12 @@ export class LeaderboardService {
     this.loadScores();
   }
 
-  addPoints(playerName: string, points: number, isCorrect: boolean): void {
+  /**
+   * Somma i punti. Con `countAnswer` a false il malus non entra nelle
+   * statistiche: serve ai premi e alle penalità di fine partita, che non sono
+   * risposte date a una domanda.
+   */
+  addPoints(playerName: string, points: number, isCorrect: boolean, countAnswer = true): void {
     const players = new Map(this.players());
     const existing = players.get(playerName);
 
@@ -33,14 +38,14 @@ export class LeaderboardService {
         ? {
             ...existing,
             totalPoints: existing.totalPoints + points,
-            correctAnswers: existing.correctAnswers + (isCorrect ? 1 : 0),
-            wrongAnswers: existing.wrongAnswers + (isCorrect ? 0 : 1),
+            correctAnswers: existing.correctAnswers + (countAnswer && isCorrect ? 1 : 0),
+            wrongAnswers: existing.wrongAnswers + (countAnswer && !isCorrect ? 1 : 0),
           }
         : {
             playerName,
             totalPoints: points,
-            correctAnswers: isCorrect ? 1 : 0,
-            wrongAnswers: isCorrect ? 0 : 1,
+            correctAnswers: countAnswer && isCorrect ? 1 : 0,
+            wrongAnswers: countAnswer && !isCorrect ? 1 : 0,
             position: 0,
           },
     );

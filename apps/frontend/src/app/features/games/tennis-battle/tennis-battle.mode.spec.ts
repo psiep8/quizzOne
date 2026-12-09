@@ -50,7 +50,7 @@ function setup(extra: Partial<GameModeConfig> = {}) {
 describe('TennisBattleMode — regole di sala', () => {
   it('con squadre dispari riposa la prima in classifica, a zero punti', async () => {
     // F-07: prima il giocatore lasciato fuori era casuale e vinceva la sfida
-    // a tavolino, con i 500 punti. Ora riposa chi è davanti e non gioca.
+    // a tavolino, con i 300 punti. Ora riposa chi è davanti e non gioca.
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const { mode, points } = setup({ activePlayers: ['Anna', 'Bruno', 'Carlo'] });
 
@@ -228,6 +228,27 @@ describe('TennisBattleMode — ripresa dopo un refresh della TV', () => {
     expect(data.courts[1].winner).toBeNull();
     // Nessun accredito: i punti delle sfide erano già pagati.
     expect(points).toEqual([]);
+
+    mode.cleanup();
+  });
+
+  it('chiude la sfida: +300 a chi vince, −200 a chi perde', async () => {
+    const { mode, points } = setup();
+    const closed = court(0, 'Anna', 'Bruno', {
+      winner: 'Anna',
+      awarded: false,
+      a: side('Anna', { games: 2 }),
+    });
+
+    await mode.restore(200, {
+      revision: 6,
+      state: { courts: [closed], savedAt: Date.now() },
+    });
+
+    expect(points).toEqual([
+      { playerName: 'Anna', points: 300, isCorrect: true, countAnswer: false },
+      { playerName: 'Bruno', points: -200, isCorrect: false, countAnswer: false },
+    ]);
 
     mode.cleanup();
   });

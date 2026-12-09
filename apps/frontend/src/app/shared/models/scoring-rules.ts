@@ -99,7 +99,8 @@ export const BOMBA_ROUND_STEP = 10;
 export const SPEED_RUSH_FIRST = 800;
 export const SPEED_RUSH_LAST = -400;
 
-export const TENNIS_WIN = 500;
+export const TENNIS_WIN = 300;
+export const TENNIS_LOSS = -200;
 
 export const BIGLIE_FIRST = 500;
 export const BIGLIE_LAST = -400;
@@ -239,9 +240,9 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
   },
   TENNIS_BATTLE: {
     correct: `${signedPoints(TENNIS_WIN)} a chi vince la partita`,
-    wrong: '0',
-    missed: '0',
-    note: 'Tre round da quattro campi. Chi vince la partita prende 500, chi perde zero: niente punti per il set e nessun premio di rincalzo.',
+    wrong: `${signedPoints(TENNIS_LOSS)} a chi la perde`,
+    missed: '0: chi riposa',
+    note: 'Tre round da quattro campi. Chi vince la partita prende 300, chi la perde −200: niente punti per il set e nessun premio di rincalzo. Chi riposa resta a zero.',
   },
   AZZARDO: {
     correct: '+50 × quota × copertura per fiche giusta (1 risposta ×1,0 · 2 ×0,9 · 3 ×0,7 · 4 ×0,67), al massimo +500 a manche',

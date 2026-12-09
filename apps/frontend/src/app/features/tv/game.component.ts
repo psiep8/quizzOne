@@ -2242,7 +2242,9 @@ export class GameComponent implements OnInit, OnDestroy {
           }
 
 
-          this.leaderboardService.addPoints(result.playerName, points, isCorrect);
+          // I premi di fine partita (Tennis: −200 a chi perde) non sono
+          // risposte: cambiano i punti, non il conto delle sbagliate.
+          this.leaderboardService.addPoints(result.playerName, points, isCorrect, result.countAnswer !== false);
 
 
           this.ws.responses.update(list => {

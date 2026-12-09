@@ -2,7 +2,7 @@ import { WsAction } from '../../../shared/enums/ws-action';
 import { signal } from '@angular/core';
 import { GameModeBase } from '../../../shared/models/game-mode-base.class';
 import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
-import { TENNIS_WIN } from '../../../shared/models/scoring-rules';
+import { TENNIS_LOSS, TENNIS_WIN } from '../../../shared/models/scoring-rules';
 
 type Side = 'a' | 'b';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
@@ -733,7 +733,7 @@ export class TennisBattleMode extends GameModeBase {
     });
   }
 
-  /** Chi vince la partita prende 500, chi perde zero. Se il tempo scade in
+  /** Chi vince la partita prende 300, chi la perde −200. Se il tempo scade in
    *  parità non c'è vincitore e non prende punti nessuno. */
   private awardCourt(court: Court): void {
     if (court.awarded) return;
@@ -746,7 +746,20 @@ export class TennisBattleMode extends GameModeBase {
       playerName: winnerName,
       points: TENNIS_WIN,
       isCorrect: true,
+      // La vittoria non è una risposta giusta: niente statistica.
+      countAnswer: false,
     });
+
+    const loserName = winnerName === court.a.playerName ? court.b.playerName : court.a.playerName;
+    if (loserName) {
+      this.config.onAnswerReceived?.({
+        playerName: loserName,
+        points: TENNIS_LOSS,
+        isCorrect: false,
+        // La sconfitta non è una risposta sbagliata: niente statistica.
+        countAnswer: false,
+      });
+    }
   }
 
   private leaderOf(court: Court): string | null {
@@ -802,7 +815,7 @@ export class TennisBattleMode extends GameModeBase {
   protected onTimeout(): void {
     this.stopTicking();
     // Allo scadere del tempo vince chi è avanti nel punteggio; in parità non
-    // c'è vincitore e nessuno prende i 500.
+    // c'è vincitore e nessuno prende i 300.
     for (const court of this.courts()) {
       this.awardCourt(court);
     }

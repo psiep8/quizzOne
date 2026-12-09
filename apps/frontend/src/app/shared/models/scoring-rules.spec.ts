@@ -19,6 +19,7 @@ import {
   SCORING_RULES,
   SPEED_RUSH_FIRST,
   SPEED_RUSH_LAST,
+  TENNIS_LOSS,
   TENNIS_WIN,
   TIMELINE_POSITION_POINTS,
   TIMELINE_POSITION_POINTS_BY_SIZE,
@@ -106,7 +107,7 @@ describe('regole dei punteggi', () => {
   it('Speed Rush, Biglie e Tennis usano le nuove costanti', () => {
     expect([SPEED_RUSH_FIRST, SPEED_RUSH_LAST]).toEqual([800, -400]);
     expect([BIGLIE_FIRST, BIGLIE_LAST]).toEqual([500, -400]);
-    expect(TENNIS_WIN).toBe(500);
+    expect([TENNIS_WIN, TENNIS_LOSS]).toEqual([300, -200]);
     expect(SCORING_RULES.TENNIS_BATTLE.note).not.toContain('consolazione');
   });
 

@@ -109,6 +109,7 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     .tennis-goal-word { font-family: var(--font-display); font-size: clamp(2.6rem, 12vw, 4.6rem); line-height: .95; text-transform: uppercase; }
     .tennis-goal-score { font-family: var(--font-display); font-size: clamp(3.4rem, 18vw, 6rem); line-height: 1; }
     .tennis-goal-note { font-family: var(--font-mono); font-size: .8rem; letter-spacing: .12em; opacity: .9; }
+    .tennis-games { text-align: center; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .14em; color: color-mix(in srgb, var(--coal) 70%, transparent); }
     @keyframes tennisGoalIn { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     .party-instruction { text-align: center; margin: 0; color: color-mix(in srgb, var(--coal) 70%, transparent); font-family: var(--font-mono); font-size: .8rem; }
     .emoji-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -465,14 +466,18 @@ export class RemoteComponent implements OnInit, OnDestroy {
   tennisMyTurn = signal(false);
   tennisMyScore = signal(0);
   tennisOpponentScore = signal(0);
+  tennisMyGames = signal(0);
+  tennisOpponentGames = signal(0);
   tennisOpponent = signal('');
   tennisCourtIndex = signal(0);
   tennisCourtTotal = signal(0);
   tennisServeLeft = signal(0);
   tennisLastResult = signal<string | null>(null);
   tennisGoal = signal<{ id: number; scored: boolean; mine: number; opponent: number } | null>(null);
+  tennisGame = signal<{ id: number; won: boolean; mine: number; opponent: number } | null>(null);
   private tennisLastGoalId = 0;
   private tennisGoalTimer?: ReturnType<typeof setTimeout>;
+  private tennisGameTimer?: ReturnType<typeof setTimeout>;
 
 
   playerName = signal<string>(localStorage.getItem('playerName') || '');
@@ -953,9 +958,16 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.invalidateArenaQuestion();
           this.tennisStateReady.set(false);
           this.tennisGoal.set(null);
+          this.tennisGame.set(null);
+          this.tennisMyGames.set(0);
+          this.tennisOpponentGames.set(0);
           if (this.tennisGoalTimer) {
             clearTimeout(this.tennisGoalTimer);
             this.tennisGoalTimer = undefined;
+          }
+          if (this.tennisGameTimer) {
+            clearTimeout(this.tennisGameTimer);
+            this.tennisGameTimer = undefined;
           }
           this.setteMezzoState.set(null);
           this.setteMezzoStand.set(false);
@@ -1383,10 +1395,17 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.invalidateArenaQuestion();
           this.tennisStateReady.set(false);
           this.tennisGoal.set(null);
+          this.tennisGame.set(null);
+          this.tennisMyGames.set(0);
+          this.tennisOpponentGames.set(0);
           this.tennisLastGoalId = 0;
           if (this.tennisGoalTimer) {
             clearTimeout(this.tennisGoalTimer);
             this.tennisGoalTimer = undefined;
+          }
+          if (this.tennisGameTimer) {
+            clearTimeout(this.tennisGameTimer);
+            this.tennisGameTimer = undefined;
           }
           // Round chiuso: spegni il microfono, altrimenti il telefono continua
           // a inviare urli (10 messaggi/s) anche nei round successivi.
@@ -3554,6 +3573,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     );
     if (!court) return;
 
+    const hadState = this.tennisStateReady();
     this.tennisStateReady.set(true);
     const mine: 'a' | 'b' = court.a.playerName.trim().toLowerCase() === me ? 'a' : 'b';
     const other: 'a' | 'b' = mine === 'a' ? 'b' : 'a';
@@ -3570,9 +3590,35 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.hasAnswered.set(false);
     this.selectedAnswer.set(null);
 
+    // Game vinti: il conto cambia solo quando un game si chiude. Il primo
+    // stato dopo un refresh non è un game vinto, quindi non si festeggia.
+    const myGames = Number(court[mine].games) || 0;
+    const opponentGames = Number(court[other].games) || 0;
+    const gameWon = hadState && myGames > this.tennisMyGames();
+    const gameLost = hadState && opponentGames > this.tennisOpponentGames();
+    this.tennisMyGames.set(myGames);
+    this.tennisOpponentGames.set(opponentGames);
+
     const event = court.lastEvent;
-    if (event?.kind === 'goal' && event.id !== this.tennisLastGoalId) {
+    if (gameWon || gameLost) {
+      // Il game è chiuso: al posto del punto si vede il game con il conto.
+      // L'evento va segnato come visto, altrimenti il prossimo stato (con la
+      // nuova palla) mostrerebbe di nuovo il punto sul 0-0 del game nuovo.
+      if (event?.id) this.tennisLastGoalId = event.id;
+      this.tennisGoal.set(null);
+      this.tennisGame.set({ id: event?.id ?? 0, won: gameWon, mine: myGames, opponent: opponentGames });
+      this.vibrate(gameWon ? [60, 40, 60] : [140, 60, 140]);
+      if (gameWon) this.audio.playRacketHit();
+      if (this.tennisGameTimer) clearTimeout(this.tennisGameTimer);
+      this.tennisGameTimer = setTimeout(() => this.tennisGame.set(null), 2600);
+    } else if (event?.kind === 'goal' && event.id !== this.tennisLastGoalId) {
       this.tennisLastGoalId = event.id;
+      // Un punto nuovo dentro il game: il riepilogo del game precedente sparisce.
+      this.tennisGame.set(null);
+      if (this.tennisGameTimer) {
+        clearTimeout(this.tennisGameTimer);
+        this.tennisGameTimer = undefined;
+      }
       const scored = event.side === mine;
       this.tennisGoal.set({
         id: event.id,
@@ -3597,7 +3643,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (event?.kind === 'return') {
       this.tennisLastResult.set(event.side === mine ? 'PALLA RIMANDATA!' : 'PALLA IN ARRIVO');
     } else if (event?.kind === 'goal') {
-      this.tennisLastResult.set(event.side === mine ? 'PUNTO PER TE!' : 'PUNTO SUBITO');
+      this.tennisLastResult.set(gameWon ? 'GAME VINTO!' : gameLost ? 'GAME PERSO' : event.side === mine ? 'PUNTO PER TE!' : 'PUNTO SUBITO');
     } else {
       this.tennisLastResult.set(null);
     }

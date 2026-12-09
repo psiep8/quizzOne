@@ -970,6 +970,14 @@
     }
     @case ('TENNIS_BATTLE') {
     <div class="tennis-remote">
+      @if (tennisGame(); as game) {
+      <div class="tennis-goal-overlay" [class.conceded]="!game.won">
+        <span class="tennis-goal-kicker">{{ game.won ? 'GAME VINTO' : 'GAME PERSO' }}</span>
+        <span class="tennis-goal-word">{{ game.won ? 'GAME!' : 'GAME AVVERSARIO' }}</span>
+        <span class="tennis-goal-score">{{ game.mine }} – {{ game.opponent }}</span>
+        <span class="tennis-goal-note">{{ game.won ? 'Game per te' : 'Game per l\'avversario' }}</span>
+      </div>
+      }
       @if (tennisGoal(); as goal) {
       <div class="tennis-goal-overlay" [class.conceded]="!goal.scored">
         <span class="tennis-goal-kicker">{{ goal.scored ? 'L\'AVVERSARIO HA SBAGLIATO' : 'HAI SBAGLIATO' }}</span>
@@ -990,6 +998,7 @@
           <span class="tennis-side-score">{{ tennisOpponentScore() }}</span>
         </div>
       </div>
+      <div class="tennis-games">GAME {{ tennisMyGames() }} – {{ tennisOpponentGames() }}</div>
 
       @if (tennisMyTurn() && tennisQuestion(); as q) {
       <div class="tennis-card">
@@ -1012,7 +1021,7 @@
         <div class="tennis-wait-icon" aria-hidden="true"><svg viewBox="0 0 24 48" width="36" height="72"><ellipse cx="12" cy="14" rx="9" ry="12" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10.5" y="25" width="3" height="22" rx="1" fill="currentColor"/></svg></div>
         <h2>PALLA ALL'AVVERSARIO</h2>
         <p>{{ tennisOpponent() || 'L\'avversario' }} deve rispondere. Tieni il telefono pronto per rimandarla!</p>
-        <div class="tennis-wait-score">SET {{ tennisMyScore() }} - {{ tennisOpponentScore() }}</div>
+        <div class="tennis-wait-score">GAME {{ tennisMyGames() }} – {{ tennisOpponentGames() }}</div>
       </div>
       }
 

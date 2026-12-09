@@ -48,6 +48,23 @@ describe('LeaderboardService', () => {
     });
   });
 
+  it('aggiunge un malus senza contarlo come risposta sbagliata', () => {
+    service.addPoints('Anna', 100, true);
+    service.addPoints('Anna', -200, false, false);
+    service.addPoints('Bruno', -200, false, false);
+
+    expect(service.getPlayerStats('Anna')).toMatchObject({
+      totalPoints: -100,
+      correctAnswers: 1,
+      wrongAnswers: 0,
+    });
+    expect(service.getPlayerStats('Bruno')).toMatchObject({
+      totalPoints: -200,
+      correctAnswers: 0,
+      wrongAnswers: 0,
+    });
+  });
+
   it('should survive a reload from storage', () => {
     service.addPoints('Anna', 120, true);
 

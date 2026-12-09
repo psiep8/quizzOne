@@ -46,6 +46,7 @@ import { CommonModule } from '@angular/common';
               </div>
               <div class="tb-mid">
                 <span class="tb-set">SET {{ court.id + 1 }}</span>
+                <span class="tb-games">GAME {{ court.a.games }}–{{ court.b.games }}</span>
                 @if (court.killerPoint) {
                   <span class="tb-killer">KILLER POINT</span>
                 }
@@ -180,6 +181,7 @@ import { CommonModule } from '@angular/common';
     .tb-score { flex: 0 0 auto; font-family: var(--font-mono); font-size: clamp(1.9rem, 2.8vw, 2.8rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
     .tb-mid { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .tb-set { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .18em; color: color-mix(in srgb, var(--coal) 55%, transparent); }
+    .tb-games { font-family: var(--font-mono); font-size: clamp(.72rem, 1vw, .9rem); font-weight: 700; letter-spacing: .08em; color: var(--coal); font-variant-numeric: tabular-nums; }
     .tb-vs { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .12em; color: var(--tomato); }
 
     /* Campo da tennis: il manto prende l'accento freddo del tema, così su

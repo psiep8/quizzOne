@@ -50,6 +50,10 @@
   frase svelata resta sei secondi in TV, sia fra le due manche sia prima del
   riepilogo. La regia vede il proverbio nel riquadro SOLUZIONE, anche dopo aver
   giudicato sbagliata una risposta.
+- **Tennis Battle.** Chi vince la partita prende +300, chi la perde −200. I
+  punti della partita non contano come risposte giuste o sbagliate. La TV mostra
+  i game vinti accanto al punteggio del game in corso. Sul telefono, quando un
+  game si chiude, compare GAME VINTO o GAME PERSO con il conto dei game.
 
 ## 7 dicembre 2026 — quizzone.party online
 
