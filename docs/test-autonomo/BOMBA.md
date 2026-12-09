@@ -16,7 +16,7 @@
 
 ## Bug
 
-### BUG-BOMBA-01 — MEDIA — FLUSSO
+### BUG-BOMBA-01 — MEDIA — FLUSSO — CORRETTO
 **Dove:** TV/telefono · **Riproduzione:** 1/1.
 
 **Passi:** avviare BOMBA subito dopo AZZARDO.
@@ -27,10 +27,18 @@
 
 **Evidenza:** `dati/campagna.json` → `bomba.fasi[0..4]`; screenshot `img/bomba/fase01-tv-1280x720.png`.
 
+**Correzione (9/12):** la modalità espone `preload()`: la TV chiede il tabellone appena monta la scena, durante l'intro, e mette il server in pausa. Al via del round fa `resume()` invece di un secondo `start()`, così la lettura dei 30 s non perde secondi. Se l'apertura si annulla, il round preparato viene spento con `reset()`. La scena non mostra più «TOCCA A —», il timer o «0 / 0»: finché il tabellone non c'è, dice «TABELLONE IN ARRIVO / PREPARAZIONE DELLE CASELLE» con la barra paper/ink.
+
+**Verifica (9/12):** Bomba avviata subito dopo un round precedente, due telefoni. Il tabellone vero compare a **4,66 s** (prima 11,8 s, **−7,2 s**), con «TOCCA A ANNA», «30s» e «LEGGI L'ARGOMENTO · SI PARTE FRA 30s»; nessun «0 / 0», nessun «TOCCA A —», nessun timer finto. Al via la lettura parte da 30 s e il telefono passa a `VOTING` con «Tocca una casella al tuo turno». Con la risposta del server ritardata di 6 s, la schermata di preparazione resta pulita (`.bb-loading`, nessun `.bb-clock`, nessuna cella). Unit Bomba **13/13**; build frontend verde.
+
+**Evidenza dopo il fix:** `img/bomba/board-during-intro-tv-1280x720.png`, `img/bomba/reading-after-intro-tv-1280x720.png`, `img/bomba/reading-after-intro-tel-390x844.png`, `img/bomba/loading-fix-tv-1280x720.png`.
+
 ### BUG-BOMBA-02 — BASSA — VISIVO
 **Dove:** TV · **Riproduzione:** 1/1.
 
 **Osservato:** 22 nodi sotto i 40 px (nomi, «CASCELLE», timer). La scena non ha scroll né overflow.
+
+**Stato:** aperto. La schermata di preparazione del fix BUG-BOMBA-01 usa 14–20 px solo per kicker e didascalia mono; il difetto tipografico del tabellone vero resta da valutare a parte.
 
 ## Cosa funziona (provato e OK)
 
