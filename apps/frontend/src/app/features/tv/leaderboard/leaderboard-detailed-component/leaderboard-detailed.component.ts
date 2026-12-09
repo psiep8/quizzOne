@@ -1,6 +1,6 @@
 
 
-import {Component, OnInit, signal, computed, inject, Input, Output, EventEmitter, ChangeDetectionStrategy} from '@angular/core';
+import {Component, OnInit, OnDestroy, signal, computed, inject, Input, Output, EventEmitter, ChangeDetectionStrategy} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {trigger, transition, style, animate, keyframes} from '@angular/animations';
 import {LeaderboardService, PlayerScore} from '../../../../core/services/leaderboard.service';
@@ -50,7 +50,8 @@ import {buildPaperConfetti} from './paper-confetti';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./leaderboard-detailed.component.css', 'restyle.css']
 })
-export class LeaderboardDetailed implements OnInit {
+export class LeaderboardDetailed implements OnInit, OnDestroy {
+  private destroyed = false;
   private leaderboard = inject(LeaderboardService);
   private audio = inject(AudioService);
   readonly avatars = inject(PlayerAvatarService);
@@ -85,7 +86,7 @@ export class LeaderboardDetailed implements OnInit {
 
     if (players.length === 0) {
       console.warn('⚠️ Nessun giocatore');
-      setTimeout(() => this.onComplete.emit(), 1000);
+      setTimeout(() => { if (!this.destroyed) this.onComplete.emit(); }, 1000);
       return;
     }
 
@@ -94,11 +95,17 @@ export class LeaderboardDetailed implements OnInit {
     this.animateReveal();
   }
 
+  ngOnDestroy(): void {
+    // Chiusa la scena, il film non deve più suonare né annunciare la fine.
+    this.destroyed = true;
+  }
+
   private async animateReveal() {
     const startedAt = Date.now();
     const players = this.allPlayers();
 
     for (let i = 0; i < players.length; i++) {
+      if (this.destroyed) return;
       const player = players[i];
 
       // Dopo le Arene il podio non si svela di colpo: un cartello annuncia chi
@@ -108,6 +115,7 @@ export class LeaderboardDetailed implements OnInit {
       if (i > 0 && players.length > 5 && player.position <= 5) {
         this.podiumSoon.set(player.position);
         await new Promise(resolve => setTimeout(resolve, 1600));
+        if (this.destroyed) return;
         this.podiumSoon.set(null);
       }
 
@@ -130,12 +138,15 @@ export class LeaderboardDetailed implements OnInit {
 
       const delay = this.getDelay(player.position);
       await new Promise(resolve => setTimeout(resolve, delay));
+      if (this.destroyed) return;
       if (confetti) this.confettiAt.set(null);
     }
 
     // F-12/Q-05: almeno 30 secondi di permanenza, anche con poche squadre.
+    if (this.destroyed) return;
     const remaining = Math.max(1000, 30_000 - (Date.now() - startedAt));
     await new Promise(resolve => setTimeout(resolve, remaining));
+    if (this.destroyed) return;
     this.leaderboard.rememberRanks();
     this.onComplete.emit();
   }

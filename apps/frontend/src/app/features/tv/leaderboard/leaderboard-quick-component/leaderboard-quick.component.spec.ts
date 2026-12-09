@@ -96,6 +96,17 @@ describe('LeaderboardQuick', () => {
     expect(rememberRanks).toHaveBeenCalledTimes(1);
   });
 
+  it('chiusa la flash, non emette più la fine', async () => {
+    vi.useFakeTimers();
+    create(many(12));
+    fixture.destroy();
+
+    await vi.advanceTimersByTimeAsync(20_000);
+
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(rememberRanks).not.toHaveBeenCalled();
+  });
+
   it('N-15: sospiro prima del podio, poi il terzo posto entra', async () => {
     vi.useFakeTimers();
     create(many(14));

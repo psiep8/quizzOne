@@ -2816,6 +2816,9 @@ export class GameComponent implements OnInit, OnDestroy {
 
   /** Chiude subito la classifica a schermo: la X in TV o un avanzamento admin. */
   closeLeaderboard(): void {
+    // Chiusa la classifica non deve restare un conto alla rovescia che apre
+    // il round dopo sotto la scena appena chiusa.
+    this.cancelAutoAdvance();
     this.showLeaderboardQuick.set(false);
     this.showLeaderboardDetailed.set(false);
     this.isShowingLeaderboard.set(false);
@@ -2867,7 +2870,16 @@ export class GameComponent implements OnInit, OnDestroy {
       this.startActPause();
       return;
     }
-    // Manuale: la classifica resta in TV finché l'admin non avanza.
+    // La classifica ha finito la sua uscita: si chiude sempre. Anche aperta a
+    // mano o a serata finita non deve restare sopra il gioco dopo il film.
+    if (this.showLeaderboardQuick() || this.showLeaderboardDetailed()) {
+      const gameOver = this.roundManager.isGameOver();
+      this.closeLeaderboard();
+      if (gameOver) {
+        this.gameOverNotice.set(true);
+        return;
+      }
+    }
     if (this.phase() === 'IDLE') {
       this.audioService.startHeartbeat();
     }

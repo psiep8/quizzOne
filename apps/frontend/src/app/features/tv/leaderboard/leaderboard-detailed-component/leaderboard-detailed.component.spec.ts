@@ -256,4 +256,14 @@ describe('LeaderboardDetailed', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(component.currentPlayer()).toBeNull();
   });
+
+  it('chiusa la scena, il film non emette più la fine', async () => {
+    vi.useFakeTimers();
+    create(players);
+    fixture.destroy();
+
+    await vi.advanceTimersByTimeAsync(40_000);
+
+    expect(onComplete).not.toHaveBeenCalled();
+  });
 });

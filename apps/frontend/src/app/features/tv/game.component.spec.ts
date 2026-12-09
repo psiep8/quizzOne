@@ -2559,6 +2559,26 @@ describe('GameComponent', () => {
     expect(component.isPaused()).toBe(false);
   });
 
+  it('Q-TRASV-09: la dettagliata si chiude a fine film anche fuori fine atto', () => {
+    component.showLeaderboardDetailed.set(true);
+    component.isShowingLeaderboard.set(true);
+
+    component.onLeaderboardComplete();
+
+    expect(component.showLeaderboardDetailed()).toBe(false);
+    expect(component.isShowingLeaderboard()).toBe(false);
+  });
+
+  it('Q-TRASV-09: la flash si chiude a fine film', () => {
+    component.showLeaderboardQuick.set(true);
+    component.isShowingLeaderboard.set(true);
+
+    component.onLeaderboardComplete();
+
+    expect(component.showLeaderboardQuick()).toBe(false);
+    expect(component.isShowingLeaderboard()).toBe(false);
+  });
+
   it.each([
     ['N-25', 'TIMELINE', 'TIMELINE'],
     ['N-32', 'BOMBA', 'BOMBA'],

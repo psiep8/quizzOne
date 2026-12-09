@@ -25,6 +25,8 @@
 - **3-2-1 con audio.** La TV suona un tick su 3, 2 e 1 e il bong del via.
 - **Risultati round.** Ogni fine round mostra posizioni e punti del round,
   senza il totale di serata. Tolto il pannello RISPOSTE ESATTE dalla TV.
+- **Classifica.** Flash e dettagliata si chiudono da sole a fine film; chiusa
+  prima, il film si ferma. Pulsante CHIUDI CLASSIFICA anche in CONTROLLO FLUSSO.
 
 ## 7 dicembre 2026 — quizzone.party online
 

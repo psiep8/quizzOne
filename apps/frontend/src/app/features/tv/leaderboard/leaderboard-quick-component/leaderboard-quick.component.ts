@@ -1,6 +1,6 @@
 
 
-import {Component, OnInit, signal, computed, inject, Output, EventEmitter, ChangeDetectionStrategy, ElementRef, viewChild} from '@angular/core';
+import {Component, OnInit, OnDestroy, signal, computed, inject, Output, EventEmitter, ChangeDetectionStrategy, ElementRef, viewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {trigger, transition, style, animate} from '@angular/animations';
 import {LeaderboardService, PlayerScore} from '../../../../core/services/leaderboard.service';
@@ -37,7 +37,8 @@ import {ThemeService} from '../../../../core/services/theme.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./leaderboard-quick.component.css', 'restyle.css']
 })
-export class LeaderboardQuick implements OnInit {
+export class LeaderboardQuick implements OnInit, OnDestroy {
+  private destroyed = false;
   private leaderboard = inject(LeaderboardService);
   private audio = inject(AudioService);
   readonly avatars = inject(PlayerAvatarService);
@@ -78,7 +79,7 @@ export class LeaderboardQuick implements OnInit {
 
     if (players.length === 0) {
       console.warn('⚠️ Nessun giocatore');
-      setTimeout(() => this.onComplete.emit(), 1000);
+      setTimeout(() => { if (!this.destroyed) this.onComplete.emit(); }, 1000);
       return;
     }
 
@@ -87,6 +88,11 @@ export class LeaderboardQuick implements OnInit {
     this.totalPlayers.set(players.length);
     this.audio.playWhoosh();
     this.animateReveal();
+  }
+
+  ngOnDestroy(): void {
+    // Chiusa la flash, il film non deve più suonare né annunciare la fine.
+    this.destroyed = true;
   }
 
   /**
@@ -104,6 +110,7 @@ export class LeaderboardQuick implements OnInit {
     const total = players.length;
 
     for (let i = 0; i < total; i++) {
+      if (this.destroyed) return;
       // N-15: il flash non è una raffica. Le righe normali respirano 450 ms;
       // prima del podio c'è un sospiro di 1,6 s e il podio si prende i suoi
       // tempi. Con dodici squadre si chiude intorno ai 15 s.
@@ -111,6 +118,7 @@ export class LeaderboardQuick implements OnInit {
       if (total > 3 && position === 3 && i > 0 && players[i - 1].position > 3) {
         this.podiumSuspense.set(true);
         await new Promise(resolve => setTimeout(resolve, 1600));
+        if (this.destroyed) return;
         this.podiumSuspense.set(false);
       }
       const delay = position === 1 ? 2000 : position === 2 ? 1500 : position === 3 ? 1300 : 450;
@@ -126,13 +134,16 @@ export class LeaderboardQuick implements OnInit {
       }
 
       await new Promise(resolve => setTimeout(resolve, delay));
+      if (this.destroyed) return;
     }
 
+    if (this.destroyed) return;
     this.revealDone.set(true);
     // Fermo sul podio: almeno 4 s per leggere il tabellone, con un tetto
     // complessivo di 15 s per la flash.
     const remaining = Math.max(4000, 15_000 - (Date.now() - startedAt));
     await new Promise(resolve => setTimeout(resolve, remaining));
+    if (this.destroyed) return;
     this.leaderboard.rememberRanks();
     this.onComplete.emit();
   }
