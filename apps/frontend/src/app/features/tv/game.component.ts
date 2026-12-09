@@ -87,6 +87,8 @@ const PRESENCE_MISSES_BEFORE_FORGET = 2;
 /** Attese fra i tentativi della sessione TV: rapide all'avvio, poi stabili. */
 const TV_SESSION_RETRY_MS = 800;
 const TV_SESSION_RECOVERY_MS = 4000;
+/** Ruota: la frase resta in scena perché il presentatore la dica. */
+const WHEEL_REVEAL_MS = 6000;
 import { BonusType, BONUS_LABELS, BONUS_TYPES } from '../../shared/models/bonus-type';
 
 /** Stato che il telefono sa applicare, per ogni round con eventi in diretta. */
@@ -2599,6 +2601,9 @@ export class GameComponent implements OnInit, OnDestroy {
 
     const elapsedMs = (mode.timerDuration * 1000) - (this.timer() * 1000);
     const realPoints = mode.pointsFor(true, elapsedMs);
+    // La Ruota svela il proverbio: resta in scena il tempo di dirlo, prima
+    // della manche dopo o del riepilogo del round.
+    const revealMs = mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS : 3000;
 
 
     this.leaderboardService.addPoints(playerName, realPoints, true);
@@ -2637,7 +2642,7 @@ export class GameComponent implements OnInit, OnDestroy {
         if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
         this.audioService.playReveal();
         this.publishNextManche(mode);
-      }, 3000);
+      }, revealMs);
       return;
     }
 
@@ -2652,18 +2657,19 @@ export class GameComponent implements OnInit, OnDestroy {
       // Musica: sotto la canzone pulita non parte il rullo del reveal, che
       // coprirebbe proprio i primi secondi del brano.
       if (mode.type !== 'MUSIC') this.audioService.playReveal();
-    }, 3000);
+    }, revealMs);
 
 
     this.roundManager.completeRound(mode.type);
     this.traceRound('round chiuso', { type: mode.type });
 
     // Stesso respiro degli altri giochi: il verdetto resta in scena, poi i
-    // risultati. Musica, Quiz, Indovina chi e Ruota passano da qui.
+    // risultati. Musica, Quiz, Indovina chi e Ruota passano da qui. La Ruota
+    // tiene la frase più a lungo, così il presentatore la dice.
     setTimeout(() => {
       if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
       this.checkLeaderboardDisplay();
-    }, REVEAL_DELAY_MS);
+    }, mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS : REVEAL_DELAY_MS);
   }
 
 /**

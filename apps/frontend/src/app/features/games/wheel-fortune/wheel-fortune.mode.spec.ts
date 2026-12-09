@@ -39,6 +39,13 @@ function setupRound(payload: any) {
   return mode;
 }
 
+/** Avvia il round e lascia passare i tre secondi di presentazione. */
+async function startWithIntro(mode: WheelOfFortuneMode): Promise<void> {
+  const started = mode.start();
+  await vi.advanceTimersByTimeAsync(3000);
+  await started;
+}
+
 describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -48,7 +55,7 @@ describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
     vi.useFakeTimers();
     const mode = setupRound(TWO_PROVERBS);
 
-    await mode.start();
+    await startWithIntro(mode);
     const first = mode.getDisplayData();
     expect(first.manche).toBe(1);
     expect(first.mancheTotal).toBe(2);
@@ -71,7 +78,7 @@ describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
     vi.useFakeTimers();
     const mode = setupRound(TWO_PROVERBS);
 
-    await mode.start();
+    await startWithIntro(mode);
     expect(mode.currentSolution()).toBe(TWO_PROVERBS.proverb);
 
     mode.nextManche();
@@ -84,7 +91,7 @@ describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
     vi.useFakeTimers();
     const mode = setupRound(TWO_PROVERBS);
 
-    await mode.start();
+    await startWithIntro(mode);
     await vi.advanceTimersByTimeAsync(mode.timerDuration * 1000 + 1000);
 
     expect(mode.getDisplayData().manche).toBe(2);
@@ -97,7 +104,7 @@ describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
     vi.useFakeTimers();
     const mode = setupRound(PAYLOAD);
 
-    await mode.start();
+    await startWithIntro(mode);
     expect(mode.getDisplayData().mancheTotal).toBe(1);
     expect(mode.hasNextManche()).toBe(false);
 
@@ -110,7 +117,7 @@ describe('WheelOfFortuneMode — ripresa dopo un refresh della TV', () => {
     vi.useFakeTimers();
     const { mode, saved } = setup();
 
-    await mode.start();
+    await startWithIntro(mode);
     expect(saved.at(-1)?.state).toMatchObject({ letters: [], letterIndex: 0 });
 
     vi.advanceTimersByTime(1000);

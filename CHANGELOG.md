@@ -46,6 +46,10 @@
 - **Telefono in attesa.** Durante il riepilogo del round il telefono mostra i
   punti fatti in quel round; quando la TV manda la classifica, mostra il proprio
   totale e la posizione. Vale per tutti i giochi.
+- **Ruota della fortuna.** Tre secondi di presentazione prima del timer; la
+  frase svelata resta sei secondi in TV, sia fra le due manche sia prima del
+  riepilogo. La regia vede il proverbio nel riquadro SOLUZIONE, anche dopo aver
+  giudicato sbagliata una risposta.
 
 ## 7 dicembre 2026 — quizzone.party online
 

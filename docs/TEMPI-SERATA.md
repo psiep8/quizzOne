@@ -18,7 +18,7 @@ e fallisce se questo documento non combacia più.
 | Quiz | 1'36" | 4 manche da 15 s più 3 s di reveal e 8 s di respiro fra le manche |
 | Musica | 2'50" | 5 manche: 4 s + prenotazione 5 s + 12 s + prenotazione 5 s + reveal 8 s |
 | Indovina chi | 4'00" | 4 manche da 45 s più 15 s di reveal, un indizio ogni 15 s |
-| Ruota della fortuna | 1'15" | 2 manche da 35 s, 5 s di respiro fra le due |
+| Ruota della fortuna | 1'25" | 3 s di presentazione, 2 manche da 35 s, 6 s di frase dopo ogni manche |
 | Timeline | 0'45" | un timer per round |
 | Time Buzzer | 1'45" | 3 manche: 5 s di slot, 20 s di bersaglio, 5 s di respiro, 5 s di countdown |
 | Bomba | 3'10" | 30 s di lettura + 20 s per squadra, con 8 squadre: in sala cresce di 20 s per squadra |
@@ -35,8 +35,8 @@ Con otto squadre in sala e con venti, per vedere quanto pesa la Bomba:
 
 | Atto | Con 8 squadre | Con 20 squadre |
 | --- | --- | --- |
-| 1 | 18'24" | 18'24" |
-| 2 | 20'55" | 20'55" |
+| 1 | 18'34" | 18'34" |
+| 2 | 21'05" | 21'05" |
 | 3 | 19'33" | 19'33" |
 | 4 | 19'20" | 23'20" |
 | 5 | 18'12" | 22'12" |
@@ -48,11 +48,11 @@ la seconda Bomba: con venti squadre è il più lungo.
 
 | Squadre | Quaranta round |
 | --- | --- |
-| 4 | 93'44" |
-| 8 | 96'24" |
-| 10 | 97'44" |
-| 14 | 100'24" |
-| 20 | 104'24" |
+| 4 | 94'04" |
+| 8 | 96'44" |
+| 10 | 98'04" |
+| 14 | 100'44" |
+| 20 | 104'44" |
 
 Solo la Bomba dipende dalla sala: 30 s di lettura + 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno

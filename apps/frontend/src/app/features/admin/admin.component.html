@@ -162,10 +162,10 @@
     }
   </div>
 
-  @if (correctAnswer()) {
+  @if (solution() || correctAnswer()) {
     <div class="correct-answer-banner tab-giudizio">
       <div class="answer-label">✅ SOLUZIONE</div>
-      <div class="answer-value">{{ correctAnswer() }}</div>
+      <div class="answer-value">{{ solution() || correctAnswer() }}</div>
     </div>
   }
 

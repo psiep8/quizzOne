@@ -80,6 +80,20 @@ export class WheelOfFortuneMode extends GameModeBase {
     super.handleTimeout();
   }
 
+  /**
+   * Tre secondi di presentazione prima del timer: la sala legge il proverbio
+   * e il presentatore lo introduce. Prima il timer partiva subito e l'intro
+   * durava solo il titolo della TV.
+   */
+  protected override async runPreGameSequence(readingTime = 0): Promise<void> {
+    if (readingTime > 0) {
+      this.isReading.set(true);
+      await new Promise((resolve) => setTimeout(resolve, readingTime));
+      this.isReading.set(false);
+    }
+    await super.runPreGameSequence();
+  }
+
   protected async onStart(): Promise<void> {
     await this.runPreGameSequence(3000);
     this.phrases = this.roundPhrases();

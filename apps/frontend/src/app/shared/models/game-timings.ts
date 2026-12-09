@@ -28,11 +28,11 @@ export const GAME_TIMINGS = {
     clueEverySeconds: 15,
   },
   WHEEL_OF_FORTUNE: {
-    // N-26: due manche da 35 s, un proverbio per manche; il round resta 75 s
-    // contando il respiro fra i due proverbi.
+    // N-26: 3 s di presentazione, due manche da 35 s e 6 s di frase svelata
+    // dopo ognuna: il round resta 85 s.
     manches: 2,
     mancheSeconds: 35,
-    seconds: 75,
+    seconds: 85,
   },
   TIMELINE: {
     seconds: 45,
