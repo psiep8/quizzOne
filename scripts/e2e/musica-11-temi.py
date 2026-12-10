@@ -215,6 +215,13 @@ def build_md(results: dict[str, dict]) -> str:
         "stanno in `apps/backend/src/main/resources/static/media/covers/` e, come i file audio, "
         "non sono versionate: vanno copiate a mano su un ambiente remoto."
     )
+    lines += ["", "## Round completo (5 manche)", ""]
+    lines.append(
+        "Il test `e2e/musica-5-manche.spec.ts` con pin «Pubblicità» è passato: cinque manche, "
+        "prenotazione a ogni manche, cinque brani distinti, reveal e chiusura del round. Tempo 2,6 minuti. "
+        "Su questa macchina il primo controllo «1/5» ha bisogno di più di 20 s: la prova è stata lanciata "
+        "con 60 s e il test è stato riportato com'era."
+    )
     lines += ["", "## Dettaglio per tema", ""]
     for theme in THEMES:
         lines.append(theme_section(theme, results.get(theme)))

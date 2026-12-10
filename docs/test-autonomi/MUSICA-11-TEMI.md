@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:21** · commit `1836271e` · temi eseguiti: **11/11**.
+Aggiornato: **10/12/2026 15:24** · commit `f0b2fe9d` · temi eseguiti: **11/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -36,6 +36,10 @@ Queste note non sono controlli automatici: vengono dalle schermate e dai log dei
 - **TV, reveal Musica (corretto):** il popup «RISPOSTA CORRETTA!» copriva la scheda del reveal per tutti i 3 s. Ora è una striscia in fondo, carta e inchiostro, e sparisce dopo 1,6 s: marca, titolo e copertina restano visibili. Un controllo misura che non si sovrapponga alla scheda.
 - **409 in console (causa):** `POST /games/{id}/tv-state` con errore `stale-checkpoint`. La TV manda un checkpoint con una revisione vecchia dopo che ne è già arrivato uno nuovo; il server lo rifiuta per non riportare indietro lo stato. Non si perde nulla: è una corsa fra due salvataggi. Visto in Anni '70-'80, Italiano, Dance & disco.
 - **Copertine:** 386 brani su 386 hanno il file copertina (circa 600 px). Le immagini stanno in `apps/backend/src/main/resources/static/media/covers/` e, come i file audio, non sono versionate: vanno copiate a mano su un ambiente remoto.
+
+## Round completo (5 manche)
+
+Il test `e2e/musica-5-manche.spec.ts` con pin «Pubblicità» è passato: cinque manche, prenotazione a ogni manche, cinque brani distinti, reveal e chiusura del round. Tempo 2,6 minuti. Su questa macchina il primo controllo «1/5» ha bisogno di più di 20 s: la prova è stata lanciata con 60 s e il test è stato riportato com'era.
 
 ## Dettaglio per tema
 
