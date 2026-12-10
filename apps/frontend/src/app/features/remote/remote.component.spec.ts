@@ -1490,7 +1490,7 @@ describe('RemoteComponent', () => {
 
     ws.status$.next({
       action: 'MUSIC_PHASE',
-      state: { phase: 'BUZZ', manche: 1, listen: 1, buzzedPlayer: null, wrongPlayers: [] },
+      state: { phase: 'LISTEN', manche: 1, listen: 1, buzzedPlayer: null, wrongPlayers: [] },
     });
     fixture.detectChanges();
 
@@ -1508,7 +1508,7 @@ describe('RemoteComponent', () => {
     // La manca è di Bruno: Anna deve aspettare, non credere di essersi prenotata.
     ws.status$.next({
       action: 'MUSIC_PHASE',
-      state: { phase: 'BUZZ', manche: 1, listen: 1, buzzedPlayer: 'Bruno', wrongPlayers: [] },
+      state: { phase: 'LISTEN', manche: 1, listen: 1, buzzedPlayer: 'Bruno', wrongPlayers: [] },
     });
     fixture.detectChanges();
 
@@ -1519,7 +1519,7 @@ describe('RemoteComponent', () => {
     // Chi si è prenotato, invece, vede il proprio stato definitivo.
     ws.status$.next({
       action: 'MUSIC_PHASE',
-      state: { phase: 'BUZZ', manche: 1, listen: 1, buzzedPlayer: 'Anna', wrongPlayers: [] },
+      state: { phase: 'LISTEN', manche: 1, listen: 1, buzzedPlayer: 'Anna', wrongPlayers: [] },
     });
     fixture.detectChanges();
 
@@ -2253,7 +2253,7 @@ describe('RemoteComponent', () => {
     component.onStartVoting('MUSIC', { round: 1 });
     ws.status$.next({
       action: 'MUSIC_PHASE',
-      state: { phase: 'BUZZ', manche: 4, listen: 1, buzzedPlayer: null, wrongPlayers: [] },
+      state: { phase: 'LISTEN', manche: 4, listen: 1, buzzedPlayer: null, wrongPlayers: [] },
     });
     fixture.detectChanges();
     expect(component.hasAnswered()).toBe(false);
@@ -4064,7 +4064,7 @@ describe('RemoteComponent', () => {
       roundKey: 'g1-r2',
       roundDeadlineAt: Date.now() + 60_000,
       currentRound: { roundKey: 'g1-r2', type: 'MUSIC', payload: { question: 'Brano?', options: [] } },
-      tvCheckpoint: { mode: 'MUSIC', state: { phase: 'BUZZ', manche: 2, listen: 2, buzzedPlayer: null, wrongPlayers: [] } },
+      tvCheckpoint: { mode: 'MUSIC', state: { phase: 'LISTEN', manche: 2, listen: 1, buzzedPlayer: null, wrongPlayers: [] } },
     });
     await fixture.whenStable();
 
@@ -4075,10 +4075,9 @@ describe('RemoteComponent', () => {
     expect(ws.publishedAnswers.at(-1)).toMatchObject({ playerName: 'Anna', answerIndex: -1 });
   });
 
-  it('dopo un refresh in Musica durante l’ascolto il tasto resta chiuso', async () => {
-    // Lo snapshot dice solo che il round è Musica: la finestra di prenotazione
-    // la dichiara la fase (checkpoint TV). Armarlo qui offriva un tasto senza
-    // audio da indovinare.
+  it('dopo un refresh in Musica durante il reveal il tasto resta chiuso', async () => {
+    // La prenotazione resta aperta per tutti i trenta secondi di ascolto, ma
+    // al reveal il brano è svelato: lì il tasto non deve riaprirsi.
     localStorage.setItem('nickname', 'Anna');
     reliability.resumedSession.set(true);
     await reloadPhone();
@@ -4090,7 +4089,7 @@ describe('RemoteComponent', () => {
       roundKey: 'g1-r2',
       roundDeadlineAt: Date.now() + 60_000,
       currentRound: { roundKey: 'g1-r2', type: 'MUSIC', payload: { question: 'Brano?', options: [] } },
-      tvCheckpoint: { mode: 'MUSIC', state: { phase: 'LISTEN', manche: 2, listen: 2, buzzedPlayer: null, wrongPlayers: [] } },
+      tvCheckpoint: { mode: 'MUSIC', state: { phase: 'REVEAL', manche: 2, listen: 1, buzzedPlayer: null, wrongPlayers: [] } },
     });
     await fixture.whenStable();
 

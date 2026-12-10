@@ -269,15 +269,17 @@ Regola di riproduzione (solo TV; il telefono non suona sottofondi):
    d'atto abbassata di altri 6 dB mentre c'è la domanda.
 4. Il ducking sotto la voce resta com'è.
 
-### Musica: ascolti puliti
+### Musica: ascolto continuo e chiarimento graduale
 
-Il brano di Musica non viene trasformato in tempo reale: ogni ascolto è il file
-originale, senza filtri, pitch shift o effetti. La difficoltà viene dalla
-durata, non dal suono: **4 secondi** al primo ascolto, poi la finestra di
-prenotazione, quindi **12 secondi** da zero al secondo ascolto e **8 secondi**
-di reveal pulito. Il volume resta stabile per tutta la manche.
+Il brano di Musica suona per **30 secondi di fila**, senza tagli e senza pause:
+la prenotazione è aperta per tutta la durata. All'inizio il brano è ovattato e
+diventa chiaro piano piano, con un solo passa-basso che si apre da 520 Hz fino
+a 19 kHz lungo i trenta secondi. Nessun pitch shift, nessuno stutter, nessun
+riavvio: il filtro cambia, la canzone continua. Dopo la soluzione, **8 secondi**
+di brano pulito dall'inizio.
 
-Regola: `playbackRate` resta **1** e il brano non gira mai al contrario.
+Regola: `playbackRate` resta **1**, il brano non gira mai al contrario e non
+si ferma mai fra un ascolto e l'altro.
 
 ### Base d'atto (5 file)
 

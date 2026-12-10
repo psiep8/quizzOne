@@ -210,16 +210,29 @@ centro e lo stesso raggio delle impostazioni.
 Prima della build, completa i contenuti che restano fuori dal repository:
 
 ```bash
-npm run karaoke:testi -- --dal-banca   # testi sincronizzati del Karaoke
+npm run scarica:musica                 # anteprime da 30 s per tutta la banca Musica
+npm run scarica:karaoke                # clip del Karaoke tagliate sul rigo del testo
+npm run karaoke:testi -- --dal-banca --forza   # testi sincronizzati del Karaoke
 npm run caccia:configura -- "Palata, Campobasso"   # mappa della Caccia
 cd scripts/generate-questions && python generate_media.py --count-music 40 --count-people 60
 ```
 
-Lo script della banca media crea musica, copertine e foto dei volti (con le
-chiavi opzionali o Wikipedia per i volti). Poi `npm run build:prod` e
-`npm run kit:pacchetto` mettono tutto nel pacchetto che il Launcher scarica.
-Senza questi passaggi il gioco parte lo stesso, ma Karaoke, Musica e Indovina chi
-possono restare senza testi, audio o foto.
+`scarica:musica` usa le anteprime Deezer e converte in m4a: riempie solo i file
+mancanti e scrive il rapporto in `docs/test-autonomo/dati/musica-scaricata.json`.
+`scarica:karaoke` usa yt-dlp e taglia ogni clip sul punto della banca, così il
+testo resta allineato. `karaoke:testi` riprova quando LRCLIB limita le richieste
+e copre tutte le 64 canzoni della banca. Poi `npm run build:prod` e `npm run kit:pacchetto`
+mettono tutto nel pacchetto che il Launcher scarica. Senza questi passaggi il
+gioco parte lo stesso, ma Karaoke, Musica e Indovina chi possono restare senza
+testi, audio o foto.
+
+Prima della serata tre controlli bloccanti:
+
+```bash
+npm run check:musica-audio -- --require    # nessun brano muto in scaletta
+npm run check:musica-soluzioni             # opere e campagne complete
+npm run check:karaoke -- --require         # clip e testi del Karaoke
+```
 
 Prima di creare il pacchetto verifica che i contenuti siano davvero nel jar e
 nel frontend compilato:

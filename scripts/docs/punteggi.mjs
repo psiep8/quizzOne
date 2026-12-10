@@ -59,8 +59,6 @@ const {
   MUSIC_FIRST_LISTEN_POINTS,
   MUSIC_GAME_MAX,
   MUSIC_ROUND_MAX,
-  MUSIC_SECOND_LISTEN_PENALTY,
-  MUSIC_SECOND_LISTEN_POINTS,
   QUIZ_ROUND_MAX,
   QUIZ_ROUND_MIN,
   SCORING_RULES,
@@ -137,11 +135,11 @@ const RIGHE = [
   },
   {
     gioco: 'MUSICA',
-    corretta: () => `+${MUSIC_FIRST_LISTEN_POINTS} al 1° ascolto, +${MUSIC_SECOND_LISTEN_POINTS} al 2°`,
-    errore: () => `0 al 1° ascolto; ${signedPoints(MUSIC_SECOND_LISTEN_PENALTY)} al 2°`,
+    corretta: () => `+${MUSIC_FIRST_LISTEN_POINTS} per brano`,
+    errore: () => '0: sbagliare chiude la manca, non toglie punti',
     note: () =>
       `${MUSIC_GAME_MAX / MUSIC_ROUND_MAX} round da ${GAME_TIMINGS.MUSIC.manches} brani sullo stesso tema; ` +
-      `ascolti ${GAME_TIMINGS.MUSIC.listenSeconds[0]} s + ${GAME_TIMINGS.MUSIC.listenSeconds[1]} s; ` +
+      `ascolto continuo di ${GAME_TIMINGS.MUSIC.listenSeconds[0]} s con prenotazione sempre aperta; ` +
       `massimo ${segno(MUSIC_GAME_MAX)}.`,
   },
   {
@@ -342,8 +340,8 @@ export const RIGHE_TEMPI = [
   {
     gioco: 'MUSICA',
     manche: () => `${GAME_TIMINGS.MUSIC.manches} brani`,
-    tempo: () => `${GAME_TIMINGS.MUSIC.listenSeconds[0]} s + ${GAME_TIMINGS.MUSIC.listenSeconds[1]} s`,
-    note: () => `${GAME_TIMINGS.MUSIC.buzzSeconds} s per prenotare dopo ogni ascolto.`,
+    tempo: () => `${GAME_TIMINGS.MUSIC.listenSeconds[0]} s di ascolto continuo`,
+    note: () => 'La prenotazione è aperta per tutto l\'ascolto.',
   },
   {
     gioco: 'RUOTA',

@@ -2153,10 +2153,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Fase di una manca Musica: apre la prenotazione solo nella finestra a audio
-   * fermo. La usano l'annuncio MUSIC_PHASE della TV e la ripresa da snapshot:
-   * uno snapshot armava il tasto anche durante l'ascolto, senza audio da
-   * indovinare.
+   * Fase di una manca Musica: la prenotazione resta aperta per tutti i trenta
+   * secondi di ascolto. La usano l'annuncio MUSIC_PHASE della TV e la ripresa
+   * da snapshot; chi ha già sbagliato resta fuori fino alla manca successiva.
    */
   private applyMusicState(state: any): void {
     const data = (state ?? {}) as any;
@@ -2176,7 +2175,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.roundClosed.set(false);
     // Chi ha sbagliato rientra alla manca successiva: nella stessa manca
     // resta fuori, come chi ha già prenotato (una per squadra).
-    const open = phase === 'BUZZ' && !wrong && !buzzed;
+    const open = phase === 'LISTEN' && !wrong && !buzzed;
     this.hasAnswered.set(!open);
     if (open) {
       this.startTime = Date.now();
@@ -2258,7 +2257,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (payload?.round) this.roundNumber.set(Number(payload.round));
     if (payload?.roundTotal) this.roundTotal.set(Number(payload.roundTotal));
     this.startTime = Date.now();
-    // Musica: il tasto lo arma solo MUSIC_PHASE (fase BUZZ). START_VOTING esce
+    // Musica: il tasto lo arma solo MUSIC_PHASE (fase LISTEN). START_VOTING esce
     // prima del primo annuncio: senza questa riga si poteva prenotare durante
     // l'ascolto, dove la modalità rifiuta la prenotazione senza dirlo.
     this.hasAnswered.set(type === 'MUSIC');

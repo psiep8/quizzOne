@@ -9,8 +9,8 @@ import { bootstrapTvToken, completeButtonTest, pairAdmin, pairingCode } from './
  * clone pulito `/media/music/<brano>.m4a` risponde 404, `audio.play()` viene
  * rifiutata e il disco resta fermo. Qui la richiesta viene intercettata e
  * servita con una clip **già versionata** e lunga abbastanza da coprire i
- * dodici secondi del secondo ascolto: nessun media nuovo nel repo, nessun
- * codice di produzione.
+ * trenta secondi dell'ascolto: nessun media nuovo nel repo, nessun codice di
+ * produzione.
  *
  * La prova guarda quello che il vinile fa mentre il brano suona: disco a 33
  * giri (transform che avanza), braccio che scende e avanza, anelli sonori accesi
@@ -18,8 +18,8 @@ import { bootstrapTvToken, completeButtonTest, pairAdmin, pairingCode } from './
  */
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
 const REGIA_SECRET = 'e2e-control-secret-0000000000000000';
-// 117 secondi, la clip versionata più lunga: copre ascolto 1 (4 s), pausa e
-// ascolto 2 (12 s) senza finire a metà.
+// 117 secondi, la clip versionata più lunga: copre i 30 secondi di ascolto
+// continuo senza finire a metà.
 const CLIP = 'apps/frontend/public/assets/audio/loop/gioco-casino.m4a';
 
 const DEMO_TYPES = [
@@ -121,9 +121,9 @@ test.describe('T-2: il giradischi suona', () => {
       // Un click sulla scena sblocca l'AudioContext (autoplay del browser).
       await tv.locator('.song-container').click({ force: true });
 
-      // Il secondo ascolto dura dodici secondi: è la finestra buona per
-      // misurare il giro senza rincorrere la fine del primo.
-      await expect(tv.locator('.phase-cell.is-on')).toContainText('SECONDO ASCOLTO', { timeout: 60_000 });
+      // L'ascolto dura trenta secondi di fila: è la finestra buona per
+      // misurare il giro mentre il brano continua.
+      await expect(tv.locator('.phase-cell.is-on')).toContainText('ASCOLTO CONTINUO', { timeout: 60_000 });
       const audioStatus = tv.locator('.audio-status.playing');
       await expect(audioStatus).toBeVisible({ timeout: 20_000 });
       await expect(tv.locator('.sound-rings')).toHaveClass(/rings-on/);

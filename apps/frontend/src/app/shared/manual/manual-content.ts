@@ -12,8 +12,6 @@ import {
   IMAGE_BLUR_MANCHE_POINTS,
   MUSIC_FIRST_LISTEN_POINTS,
   MUSIC_GAME_MAX,
-  MUSIC_SECOND_LISTEN_PENALTY,
-  MUSIC_SECOND_LISTEN_POINTS,
   ScoringRule,
   SPEED_RUSH_FIRST,
   SPEED_RUSH_LAST,
@@ -109,14 +107,14 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   MUSIC: {
     name: 'INDOVINA LA CANZONE',
     icon: '🎵',
-    summary: 'Quattro round da cinque manche: un tema, cinque brani. Primo ascolto 4 secondi, secondo 12. Attorno al disco una corona di barre segue la musica e si ferma in pausa.',
-    objective: 'Riconoscere cinque brani dello stesso tema, uno per manca. Si prenota solo nella finestra di 5 secondi ad audio fermo, subito dopo ogni ascolto.',
+    summary: 'Quattro round da cinque manche: un tema, cinque brani. Ogni brano si ascolta per 30 secondi di fila, mentre si può prenotare in qualsiasi momento.',
+    objective: 'Riconoscere cinque brani dello stesso tema, uno per manca. Il brano parte ovattato e diventa chiaro piano piano; si prenota quando lo si riconosce.',
     phone: [
-      'Ascolta il brano: prima 4 secondi, poi 12 dall’inizio.',
-      'Tocca PRENOTA E RISPONDI nella finestra di 5 secondi, ad audio fermo.',
+      'Ascolta il brano: dura 30 secondi di fila, senza pause.',
+      'Tocca PRENOTA E RISPONDI quando riconosci la canzone: si può fare in qualsiasi momento.',
       'Dì titolo o artista al presentatore: la TV svela brano, anno e copertina.',
     ],
-    tip: `Primo ascolto +${MUSIC_FIRST_LISTEN_POINTS}, secondo +${MUSIC_SECOND_LISTEN_POINTS}, zero se nessuno prenota. Sbagliare al secondo costa ${Math.abs(MUSIC_SECOND_LISTEN_PENALTY)}, al primo non toglie punti. Il round vale 1000, la partita ${MUSIC_GAME_MAX}: è la più pesante della serata.`,
+    tip: `${MUSIC_FIRST_LISTEN_POINTS} punti per brano giusto, in qualunque punto dei 30 secondi. Sbagliare non toglie punti: chiude la manca per quella squadra. Il round vale 1000, la partita ${MUSIC_GAME_MAX}: è la più pesante della serata.`,
   },
   WHEEL_OF_FORTUNE: {
     name: 'RUOTA DELLA FORTUNA',

@@ -368,6 +368,11 @@ export class GameComponent implements OnInit, OnDestroy {
   readonly slotRollName = signal('');
   /** Bolle già chiuse: dal rullo in poi non devono più tornare a schermo. */
   readonly bubblesDismissed = signal(false);
+  /**
+   * Musica: gli undici temi restano fermi sul tabellone prima di girare, così il
+   * pubblico legge le categorie e capisce che gioco sta per cominciare.
+   */
+  readonly bubblesStill = signal(false);
 
 
   showResetModal = signal(false);
@@ -1900,7 +1905,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
       // La categoria dell'animazione a bolle deve essere quella reale del payload:
       // per Ultima spiaggia il backend sceglie la categoria dell'occorrenza.
-      // Per Musica il payload porta i dieci temi e quello estratto: la TV
+      // Per Musica il payload porta gli undici temi e quello estratto: la TV
       // ferma il rullo su quella bolla, senza toccare il tabellone del Quiz.
       if (parsedPayload?.type === 'MUSIC') {
         const theme = String(parsedPayload?.theme ?? '').trim();
@@ -1973,12 +1978,22 @@ export class GameComponent implements OnInit, OnDestroy {
         this.animatedCategoryId.set(bubblePool[randomIndex].id);
 
         this.bubblesDismissed.set(false);
+        this.bubblesStill.set(false);
         this.phase.set('SPINNING');
+        if (mode.type === 'MUSIC') {
+          // Quattro secondi di temi fermi: prima si leggono le undici bolle,
+          // poi partono. Senza questa pausa il rullo arriva subito e nessuno
+          // fa in tempo a capire di che gioco si tratta.
+          this.bubblesStill.set(true);
+          await new Promise(r => setTimeout(r, 4000));
+          this.bubblesStill.set(false);
+        }
         // Prima le bolle girano sul tabellone, poi parte il rullo da slot.
         await new Promise(r => setTimeout(r, 2600));
         // Da qui le bolle non tornano più: il rullo le sostituisce e resta
         // a schermo fino alla categoria estratta, senza pause intermedie.
         this.bubblesDismissed.set(true);
+        this.bubblesStill.set(false);
         await this.rollSlot(bubblePool);
 
         // Il rullo si ferma sulla categoria scelta, poi resta a schermo
@@ -4253,8 +4268,18 @@ export class GameComponent implements OnInit, OnDestroy {
         return String(payload?.correctAnswer ?? 'Soluzione in TV');
       case 'WHEEL_OF_FORTUNE':
         return String(payload?.proverb ?? 'Soluzione in TV');
-      case 'MUSIC':
-        return [payload?.songTitle, payload?.artist].filter(Boolean).join(' — ') || 'Soluzione in TV';
+      case 'MUSIC': {
+        // La risposta cambia col tema: l'opera nelle colonne sonore, la marca
+        // nella pubblicità, altrimenti titolo e artista del brano.
+        const song = Array.isArray(payload?.songs) ? (payload.songs[0] ?? {}) : {};
+        const campaign = String(song.campaign ?? '').trim();
+        if (campaign) return campaign;
+        const work = String(song.work ?? '').trim();
+        if (work) return work;
+        const title = payload?.songTitle ?? song.title;
+        const artist = payload?.artist ?? song.artist;
+        return [title, artist].filter(Boolean).join(' — ') || 'Soluzione in TV';
+      }
       case 'TIMELINE':
         return 'Ordine corretto mostrato in TV al reveal';
       case 'TIME_BUZZER':

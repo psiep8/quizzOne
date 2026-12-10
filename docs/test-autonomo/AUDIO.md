@@ -27,7 +27,7 @@
 | Karaoke (clip) | 64 | 64 brani in banca | 0 | 0 |
 | **Totale con loop/effetti** | **530** | **530** | **0** | **0** |
 
-Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. Slug dei loop tutti risolti; nessun `404` audio nelle prove browser. I 530 riferimenti (loop/effetti, Musica, Karaoke) stanno su 491 file: 39 brani sono condivisi fra i due banchi. In `static/media/music` ci sono 421 file, 10 dei quali solo in `media-it.json`; 5 brani karaoke hanno testi sincronizzati.
+Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. Slug dei loop tutti risolti; nessun `404` audio nelle prove browser. I 530 riferimenti (loop/effetti, Musica, Karaoke) stanno su 491 file: 39 brani sono condivisi fra i due banchi. In `static/media/music` ci sono 421 file, 10 dei quali solo in `media-it.json`; 64 brani karaoke hanno testi sincronizzati.
 
 ## Livelli e durate dei loop
 
@@ -92,7 +92,7 @@ Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. S
 | Pubblicità con `campaign` e Colonne sonore con `work` (dati) | OK |
 | Un solo bed per fase nelle schermate osservate | OK (stato browser) |
 | 386/386 clip Musica presenti (`musica-audio.mjs --require`) | OK |
-| 64/64 clip Karaoke presenti, 5 con testi (`karaoke.mjs --require`) | OK |
+| 64/64 clip Karaoke presenti, 64 con testi (`karaoke.mjs --require`) | OK |
 | E2E Musica: 5/5 clip caricate, 30 s, nessun 404 | OK |
 | E2E Karaoke: 5/5 manche, testi 7–9 righe, gettoni 100→1000 | OK |
 

@@ -359,4 +359,80 @@ describe('KaraokeBonus — microfono conteso', () => {
 
     fixture.destroy();
   });
+
+  it('in prova la clip usa lo stop vero, non un punto fisso', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(KaraokeBonus);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', []);
+    fixture.componentRef.setInput('preview', true);
+    fixture.componentRef.setInput('resume', null);
+    fixture.detectChanges();
+
+    // Il banco parte dopo 200 ms: qui si controlla subito il punto scelto.
+    vi.advanceTimersByTime(250);
+    fixture.detectChanges();
+    const song = component.songs[0];
+    const stop = (component as any).chooseStop(song);
+    expect((component as any).stopAtMs).toBe(stop);
+    expect(component.stopIndex()).toBe((component as any).lineIndexAt(stop - 50));
+    // Il vecchio banco si fermava al massimo a 12 s: lo stop vero cade dopo.
+    expect(stop).toBeGreaterThan(12000);
+
+    // E la clip si ferma davvero lì: dopo lo stop apre la prenotazione.
+    vi.advanceTimersByTime(stop + 200);
+    fixture.detectChanges();
+    expect(component.phase()).toBe('STEAL');
+    expect(component.clipTime()).toBe(stop);
+    expect(component.activeLine()).toBe(component.stopIndex());
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
+  it('in prova la pausa ferma la clip e la ripresa non la fa saltare', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(KaraokeBonus);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', []);
+    fixture.componentRef.setInput('preview', true);
+    fixture.componentRef.setInput('resume', null);
+    fixture.detectChanges();
+
+    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(2000);
+    const before = component.clipTime();
+    expect(before).toBeGreaterThan(1900);
+
+    component.paused = true;
+    vi.advanceTimersByTime(10000);
+    expect(component.clipTime()).toBe(before);
+
+    component.paused = false;
+    vi.advanceTimersByTime(1000);
+    expect(component.clipTime()).toBeGreaterThan(2900);
+    expect(component.clipTime()).toBeLessThan(3100);
+    expect(component.phase()).toBe('PLAYING');
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
+  it('ferma la clip il più tardi possibile, lasciando due righe da cantare', () => {
+    const { fixture, component } = mount();
+    const lunga: KaraokeManche = {
+      ...MANCHE,
+      righe: [...MANCHE.righe, { indice: 7, inizioMs: 25200, testo: 'E se ti perdi tra la gente' }],
+    };
+
+    const stop = (component as any).chooseStop(lunga);
+
+    // Almeno cinque righe ascoltate, non uno stop alla prima.
+    expect(stop).toBeGreaterThanOrEqual(lunga.righe[4].inizioMs);
+    expect(stop).toBeLessThan(lunga.righe[5].inizioMs);
+
+    fixture.destroy();
+  });
 });

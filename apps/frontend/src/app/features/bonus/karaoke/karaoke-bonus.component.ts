@@ -441,8 +441,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.pausedReady = true;
     this.ws.status$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status: any) => this.onStatus(status));
-    // Il banco di prova mostra sempre le manche finte: non dipende dai testi
-    // protetti né dal token della partita, che senza sessione risponde 401.
+    // Il banco di prova usa le manche del server quando sono complete di testi,
+    // come in serata; senza sessione o senza testi resta sulle manche finte,
+    // così il flusso si prova lo stesso.
     const boot = () => {
       this.loaded.set(true);
       if (this.resume) {
@@ -635,7 +636,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.emitCheckpoint();
 
     if (this.preview) {
-      this.startVisualPlayback(song);
+      this.startVisualPlayback();
       return;
     }
 
@@ -648,19 +649,23 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     void this.audioEl.play().catch(() => this.audioBlocked.set(true));
   }
 
-  private startVisualPlayback(song: KaraokeManche): void {
-    // Il banco di prova deve mostrare il comportamento vero: si arriva alla
-    // seconda riga e la si lascia a metà fill, non si ferma dopo mezzo secondo
-    // sulla prima. Senza righe sufficienti si ripiega su un paio di secondi.
-    const secondStart = song.righe[1]?.inizioMs ?? 4000;
-    const thirdStart = song.righe[2]?.inizioMs ?? secondStart + 4000;
-    const span = Math.max(1500, thirdStart - secondStart);
-    this.stopAtMs = Math.min(12000, Math.max(secondStart + 1200, secondStart + span * 0.55));
-    this.stopIndex.set(Math.max(0, Math.min(song.righe.length - 1, 1)));
-    const started = Date.now();
+  private startVisualPlayback(): void {
+    // Il banco di prova usa lo stop vero: `startManche` ha già scelto il punto
+    // con `chooseStop`, lo stesso della serata, quindi la clip si ferma dove si
+    // fermerebbe davvero e restano due righe da cantare. Qui si simula solo lo
+    // scorrere del tempo, senza audio: la pausa ferma il conto, come farebbe
+    // `currentTime` del brano vero, e la ripresa non fa saltare la clip avanti.
+    let elapsed = 0;
+    let last = Date.now();
     this.playbackTimer = setInterval(() => {
-      if (this.phase() !== Phase.PLAYING || this.pause.isPaused) return;
-      const elapsed = Date.now() - started;
+      if (this.phase() !== Phase.PLAYING) return;
+      const now = Date.now();
+      if (this.pause.isPaused) {
+        last = now;
+        return;
+      }
+      elapsed += now - last;
+      last = now;
       this.clipTime.set(elapsed);
       this.activeLine.set(this.lineIndexAt(elapsed));
       if (elapsed >= this.stopAtMs) this.stopClip();
@@ -759,6 +764,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   }
 
   private chooseStop(song: KaraokeManche): number {
+    // Lo stop cade il più tardi possibile, purché restino due righe da cantare
+    // e almeno cinque secondi di ascolto. Così la sala sente il brano e legge
+    // il testo invece di fermarsi alla prima riga.
     const candidates: Array<{ index: number; at: number }> = [];
     for (let index = 0; index < song.righe.length - 2; index++) {
       const next = song.righe[index + 1];
@@ -769,7 +777,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     if (!candidates.length) {
       return Math.min(12000, Math.max(5000, song.righe[Math.max(0, song.righe.length - 3)]?.inizioMs ?? 8000));
     }
-    return candidates[Math.floor(Math.random() * candidates.length)].at;
+    // L'ultimo punto valido è il più tardi possibile: più testo si sente,
+    // meglio è, e restano comunque due righe da cantare.
+    return candidates[candidates.length - 1].at;
   }
 
   private lineIndexAt(ms: number): number {

@@ -37,9 +37,6 @@ describe('M-04: tempi per atto', () => {
     expect(roundSeconds('MUSIC', 8)).toBe(
       GAME_TIMINGS.MUSIC.manches * (
         GAME_TIMINGS.MUSIC.listenSeconds[0]
-        + GAME_TIMINGS.MUSIC.buzzSeconds
-        + GAME_TIMINGS.MUSIC.listenSeconds[1]
-        + GAME_TIMINGS.MUSIC.buzzSeconds
         + GAME_TIMINGS.MUSIC.revealSeconds
       ),
     );

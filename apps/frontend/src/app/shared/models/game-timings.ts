@@ -12,11 +12,11 @@ export const GAME_TIMINGS = {
   },
   MUSIC: {
     // Un round = cinque manche (cinque brani), tutte sullo stesso tema.
-    // La difficoltà viene da quanta musica si ascolta, non dagli effetti:
-    // 4 s al primo ascolto, 12 s cumulativi al secondo, poi il reveal pulito.
+    // Ogni manca si ascolta per trenta secondi di fila: il brano parte
+    // ovattato e diventa chiaro piano piano, mentre la prenotazione resta
+    // aperta. Il reveal è di otto secondi di brano pulito.
     manches: 5,
-    listenSeconds: [4, 12],
-    buzzSeconds: 5,
+    listenSeconds: [30],
     revealSeconds: 8,
   },
     IMAGE_BLUR: {

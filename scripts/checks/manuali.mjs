@@ -43,8 +43,6 @@ const {
   BONUS_SCORING,
   IMAGE_BLUR_MANCHE_POINTS,
   MUSIC_FIRST_LISTEN_POINTS,
-  MUSIC_SECOND_LISTEN_POINTS,
-  MUSIC_SECOND_LISTEN_PENALTY,
   SCORING_RULES,
 } = await import('../../apps/frontend/src/app/shared/models/scoring-rules.ts');
 const { QUIZ_ROUND_POINTS, quizManchePoints } = await import(
@@ -240,17 +238,15 @@ export function scanManuals(root = ROOT) {
       issue(problems, path, 'Indovina chi (codice)', 'GAME_TIMINGS.IMAGE_BLUR non è più 4×45');
     }
 
-    // Musica: quattro round da cinque brani, due ascolti, 200/100/−50.
+    // Musica: quattro round da cinque brani, ascolto continuo di 30 s, 200.
     expectIncludes(problems, path, 'Musica', musica, '5 MANCHE');
-    expectIncludes(problems, path, 'Musica', musica, '4 secondi');
-    expectIncludes(problems, path, 'Musica', musica, '12 secondi');
+    expectIncludes(problems, path, 'Musica', musica, '30 secondi');
     expectIncludes(problems, path, 'Musica', musica, `+${MUSIC_FIRST_LISTEN_POINTS}`);
-    expectIncludes(problems, path, 'Musica', musica, `+${MUSIC_SECOND_LISTEN_POINTS}`);
-    expectIncludes(problems, path, 'Musica', musica, `−${Math.abs(MUSIC_SECOND_LISTEN_PENALTY)}`);
     expectIncludes(problems, path, 'Musica', musica, '+4.000');
     expectExcludes(problems, path, 'Musica', musica, '750');
-    if (GAME_TIMINGS.MUSIC.manches !== 5 || GAME_TIMINGS.MUSIC.listenSeconds.join('+') !== '4+12') {
-      issue(problems, path, 'Musica (codice)', 'GAME_TIMINGS.MUSIC non è più 5 manche / 4+12 s');
+    expectExcludes(problems, path, 'Musica', musica, 'secondo ascolto');
+    if (GAME_TIMINGS.MUSIC.manches !== 5 || GAME_TIMINGS.MUSIC.listenSeconds.join('+') !== '30') {
+      issue(problems, path, 'Musica (codice)', 'GAME_TIMINGS.MUSIC non è più 5 manche / 30 s');
     }
 
     // Ruota — N-26: due manches da 35 s, ±500 per manche, round ±1000.
@@ -310,7 +306,7 @@ export function scanManuals(root = ROOT) {
     expectIncludes(problems, path, 'tabella Indovina chi', rows.indovina, '4 manche');
     expectIncludes(problems, path, 'tabella Indovina chi', rows.indovina, '±2.000');
     expectIncludes(problems, path, 'tabella Musica', rows.musica, '+200');
-    expectIncludes(problems, path, 'tabella Musica', rows.musica, '−50');
+    expectIncludes(problems, path, 'tabella Musica', rows.musica, '30 s');
     expectIncludes(problems, path, 'tabella Ruota', rows.ruota, '2 manche');
     expectIncludes(problems, path, 'tabella Ruota', rows.ruota, '35 s');
     expectIncludes(problems, path, 'tabella Bomba', rows.bomba, 'solo bombe');

@@ -107,7 +107,7 @@ public class LocalMediaBankService {
         return List.copyOf(taggedTracks);
     }
 
-    /** I dieci temi della serata, nell'ordine dichiarato dal file. */
+    /** Gli undici temi della serata, nell'ordine dichiarato dal file. */
     public List<String> musicThemes() {
         return List.copyOf(musicThemes);
     }
@@ -290,7 +290,7 @@ public class LocalMediaBankService {
     }
 
     /**
-     * Banca Musica: i dieci temi e i brani taggati dal generatore
+     * Banca Musica: gli undici temi e i brani taggati dal generatore
      * `scripts/banche/tagga-musica.mjs`. La copertina arriva dall'indice media,
      * così il tema non duplica i dati del download.
      */

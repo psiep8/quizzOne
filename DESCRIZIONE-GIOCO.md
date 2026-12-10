@@ -161,21 +161,21 @@ solo dopo.
   tema. In serata il gioco appare **quattro volte**, quindi quattro temi
   diversi. Non sono venti brani in un unico round: ogni apparizione ha i suoi
   cinque brani.
-- **Ascolti:** ogni brano ha due ascolti puliti, senza filtri o effetti. Il
-  primo dura **4 secondi**; dopo la finestra di prenotazione il secondo riparte
-  da zero per **12 secondi**. Poi otto secondi di reveal con titolo, artista,
-  anno e copertina.
-- **Telefono:** **PRENOTA E RISPONDI**. Si risponde a voce con titolo o artista;
-  la regia conferma.
-- **Punti:** primo ascolto **+200**, secondo **+100**. Sbagliare al primo
-  ascolto vale **0** e blocca solo quell'ascolto; sbagliare al secondo costa
-  **−50**. Ogni squadra ha una sola prenotazione per manca e rientra alla manca
-  successiva. Chi non prenota prende 0.
-- **Estremi:** un'apparizione va da **−250** a **+1000**; l'intera partita di
-  quattro apparizioni da **−1000** a **+4000**. È il gioco più pesante della
+- **Ascolto:** ogni brano suona per **30 secondi di fila**, senza tagli. All'inizio
+  è ovattato e diventa chiaro piano piano, fino alla qualità piena. Poi otto
+  secondi di reveal con titolo, artista, anno e copertina.
+- **Telefono:** **PRENOTA E RISPONDI**. Si può prenotare in qualsiasi momento dei
+  trenta secondi; la prenotazione ferma il brano per il verdetto e, se la
+  risposta è sbagliata, il brano riprende da dove si era fermato. Si risponde a
+  voce con titolo o artista; la regia conferma.
+- **Punti:** ogni brano giusto vale **+200** in qualunque punto dell'ascolto.
+  Sbagliare vale **0**: non toglie punti ma chiude la manca per quella squadra.
+  Chi non prenota prende 0.
+- **Estremi:** un'apparizione va da **0** a **+1000**; l'intera partita di
+  quattro apparizioni da **0** a **+4000**. È il gioco più pesante della
   serata.
 - **Conduzione:** il tema è già in TV. La regia deve ascoltare la risposta e
-  decidere in fretta: la finestra di prenotazione è breve.
+  decidere in fretta: la prenotazione è aperta per tutti i trenta secondi.
 
 ### 4.3 Indovina chi — foto sfocata
 

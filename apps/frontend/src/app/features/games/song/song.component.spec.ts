@@ -18,6 +18,14 @@ function fakeNode() {
     ratio: { value: 0 },
     attack: { value: 0 },
     release: { value: 0 },
+    type: '',
+    Q: { value: 0 },
+    frequency: {
+      value: 0,
+      cancelScheduledValues: vi.fn(),
+      setValueAtTime: vi.fn(),
+      setTargetAtTime: vi.fn(),
+    },
   };
   return node;
 }
@@ -67,7 +75,7 @@ describe('Song — audio pulito della partita Musica', () => {
       createMediaElementSource: vi.fn(() => fakeNode()),
       createGain: vi.fn(() => fakeNode()),
       createDynamicsCompressor: vi.fn(() => fakeNode()),
-      createBiquadFilter: vi.fn(),
+      createBiquadFilter: vi.fn(() => fakeNode()),
       createWaveShaper: vi.fn(),
       createOscillator: vi.fn(),
       createBufferSource: vi.fn(),
@@ -89,7 +97,7 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(component).toBeTruthy();
   });
 
-  it('non mette il brano in loop e non usa filtri, pitch o distorsione', () => {
+  it('non mette il brano in loop e lo schiarisce con un solo passa-basso', () => {
     const song = component as any;
     const ctx = wire(song);
 
@@ -97,10 +105,37 @@ describe('Song — audio pulito della partita Musica', () => {
 
     expect(song.audio.loop).toBe(false);
     expect(song.audio.preload).toBe('auto');
-    expect(ctx.createBiquadFilter).not.toHaveBeenCalled();
+    expect(ctx.createBiquadFilter).toHaveBeenCalledTimes(1);
+    expect(song.clarityFilter.type).toBe('lowpass');
     expect(ctx.createWaveShaper).not.toHaveBeenCalled();
     expect(ctx.createOscillator).not.toHaveBeenCalled();
     expect(ctx.createDynamicsCompressor).toHaveBeenCalled();
+  });
+
+  it('il filtro si apre lungo i trenta secondi senza fermare il brano', () => {
+    const song = component as any;
+    wire(song);
+    song.initAudio('/media/music/a.m4a');
+    song.displayData = { phase: 'LISTEN', phaseSeconds: 30, revealed: false };
+
+    song.timer = 30;
+    song.applyClarity(true);
+    const start = song.clarityFilter.frequency.setValueAtTime.mock.calls.at(-1)[0];
+
+    song.timer = 15;
+    song.applyClarity(true);
+    const middle = song.clarityFilter.frequency.setValueAtTime.mock.calls.at(-1)[0];
+
+    song.timer = 0;
+    song.applyClarity(true);
+    const end = song.clarityFilter.frequency.setValueAtTime.mock.calls.at(-1)[0];
+
+    expect(start).toBeLessThan(1000);
+    expect(middle).toBeGreaterThan(start);
+    expect(end).toBeGreaterThan(middle);
+    expect(end).toBeGreaterThan(15000);
+    // Nessun taglio: il filtro cambia, il brano continua.
+    expect(song.audio.play).not.toHaveBeenCalled();
   });
 
   it('ogni ascolto riparte da zero con un fade di 60 ms in testa', async () => {
@@ -146,18 +181,14 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(song.audio.loop).toBe(false);
   });
 
-  it('la copertina si schiarisce dal primo al secondo ascolto e al reveal', () => {
+  it('la copertina resta sfocata all’ascolto e si schiarisce al reveal', () => {
     const song = component as any;
 
-    song.displayData = { listen: 1, phase: 'LISTEN', revealed: false };
+    song.displayData = { phase: 'LISTEN', revealed: false };
     song.applyBlur();
     expect(song.blurAmount()).toBe(26);
 
-    song.displayData = { listen: 2, phase: 'LISTEN', revealed: false };
-    song.applyBlur();
-    expect(song.blurAmount()).toBe(14);
-
-    song.displayData = { listen: 2, phase: 'REVEAL', revealed: true };
+    song.displayData = { phase: 'REVEAL', revealed: true };
     song.applyBlur();
     expect(song.blurAmount()).toBe(0);
   });
@@ -206,13 +237,14 @@ describe('Song — audio pulito della partita Musica', () => {
       mancheTotal: 5,
       listen: 1,
       points: 200,
-      label: 'Round 2 · manca 3 di 5 · 1° ascolto · 200 punti',
+      label: 'Round 2 · manca 3 di 5 · ascolto · 200 punti',
       phase: 'LISTEN',
-      phaseSeconds: 4,
+      phaseSeconds: 30,
       revealed: false,
     };
 
-    expect(component.phaseLabel).toBe('PRIMO ASCOLTO');
-    expect(component.phaseSeconds).toBe(4);
+    expect(component.phaseLabel).toBe('ASCOLTO');
+    expect(component.phaseHint).toContain('Prenotati');
+    expect(component.phaseSeconds).toBe(30);
   });
 });

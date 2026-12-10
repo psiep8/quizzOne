@@ -30,13 +30,13 @@
     "slug": "musica",
     "name": "INDOVINA LA CANZONE",
     "kind": "GIOCO",
-    "summary": "Quattro round da cinque brani sullo stesso tema. Ogni brano ha due ascolti: il primo corto e prezioso, il secondo lungo e più povero.",
+    "summary": "Quattro round da cinque brani sullo stesso tema. Ogni brano si ascolta per trenta secondi di fila: parte ovattato e diventa chiaro piano piano.",
     "how": [
-      "Primo ascolto: 4 secondi, poi 5 per prenotare il tavolo.",
-      "Secondo ascolto: 12 secondi, poi altri 5 per rispondere.",
+      "Ascolto continuo: 30 secondi, senza pause.",
+      "PRENOTA E RISPONDI in qualsiasi momento dell'ascolto.",
       "Titolo o artista si dicono a voce; la regia conferma."
     ],
-    "score": "Primo ascolto +200 / 0 · Secondo +100 / −50 · Cinque manche, massimo +1.000 per round.",
+    "score": "Brano giusto +200 · sbagliato 0 · Cinque manche, massimo +1.000 per round.",
     "photos": ["manuale/musica-tv.png", "manuale/musica-telefono.png"]
   },
   {

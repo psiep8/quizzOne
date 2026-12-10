@@ -20,7 +20,7 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 | Gioco | Struttura del round | Max N=6 | Min N=6 | Max N=10 | Min N=10 | Punti decisi da |
 |---|---|---:|---:|---:|---:|---|
 | **Quiz** | 4 manches da 15 s | **+1000** | **−1000** | **+1000** | **−1000** | server (`QuizService`) |
-| **Musica** | 4 round da 5 manche, un tema per round | **+1000** | **−250** | **+1000** | **−250** | TV (`musicPointsFor`) |
+| **Musica** | 4 round da 5 manche, un tema per round | **+1000** | **0** | **+1000** | **0** | TV (`musicPointsFor`) |
 | **Timeline** | 4 eventi all'atto 2, 6 al 4, 8 al 5 | +400 | −200 | +400 | −200 | server/TV (`TIMELINE_POSITION_POINTS_BY_SIZE`) |
 | **Time Buzzer** | 3 manches, 2 occorrenze in serata | +1800 | −600 | +1800 | −600 | TV (`rankPoints` + perfetto) |
 | **Speed Rush** | 1 gara | +800 | −400 | +800 | −400 | server (`SpeedRushService`) |
@@ -75,12 +75,12 @@ Note alle celle:
   **455 distribuzioni** e i punti di ogni esito è nel PDF
   [`TABELLA-AZZARDO.pdf`](TABELLA-AZZARDO.pdf); il suo sorgente JSON è confrontato
   con le regole dal test `azzardo-table.spec.ts`.
-- **Musica, +1000 / −250 per round:** un round sono **cinque manche**, un brano per manca, tutte sullo
-  stesso tema. Il primo ascolto vale **+200**, il secondo **+100**, chi non prenota prende 0.
-  Sbagliare al primo ascolto vale **0** (blocca solo quell'ascolto), sbagliare al secondo costa **−50**:
-  il minimo del round è quindi 5 × −50 = **−250**. Ogni squadra ha una sola prenotazione per manca e
-  rientra alla manca successiva. **La partita sono quattro round: massimo +4000, minimo −1000**, ed è la
-  partita più pesante della serata.
+- **Musica, +1000 / 0 per round:** un round sono **cinque manche**, un brano per manca, tutte sullo
+  stesso tema. Il brano si ascolta **una volta sola per 30 secondi**, sempre più chiaro, e la
+  prenotazione resta aperta fino all'ultimo secondo. Giusto **+200**, sbagliato **0**: il brano
+  riprende dal punto raggiunto e la manca continua. Il minimo del round è quindi **0**. Ogni squadra
+  ha una sola prenotazione per manca e rientra alla manca successiva. **La partita sono quattro
+  round: massimo +4000, minimo 0**, ed è la partita più pesante della serata.
 - **Ultima spiaggia, ±500:** la risposta giusta paga il livello scelto
   (+100/+200/+300/+400/+500), la sbagliata o scaduta lo toglie intero. Chi non
   sceglie il livello prende il più basso rimasto e gioca comunque la domanda;
@@ -154,18 +154,18 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
 2. **Azzardo: +4000 / −4000 per round.** Otto manche in due giri, tetto di 500
    in vincita e 500/450/400 in perdita a manche, round a +4000 e −4000. Con due
    occorrenze il tetto teorico scende a +8000; una manche intera non paga più
-   di 500, meno di Time Buzzer (+1800) e Musica (±1000 in una manche). La
+   di 500, meno di Time Buzzer (+1800) e Musica (+1000 in un round). La
    copertura ×0,9/×0,7/×0,67 rende
    conveniente concentrare le fiches: chi si difende perde più di chi rischia.
 3. **Time Buzzer: +1800 / −600.** Escursione 2400 per round: 4,5× il massimo di
    Timeline e 3× il suo minimo. È già segnalato nel §6 della specifica.
 4. **Biglie: +1000 / −800.** Escursione 1800 e la penalità fissa più grande dopo
    il Quiz: due gare con piazzamenti negativi pesano quasi quanto il primo posto.
-5. **Musica: +4000 / −1000 a partita.** Il round vale 1000 (5 × 200), quindi
+5. **Musica: +4000 / 0 a partita.** Il round vale 1000 (5 × 200), quindi
    la partita di quattro round arriva a **+4000**, il doppio del Quiz. È la
-   partita più pesante della serata: il rischio però è basso (−50 al massimo per
-   manca, 0 al primo ascolto), quindi la forbice reale tra chi riconosce e chi
-   non riconosce è 5000 punti.
+   partita più pesante della serata: il rischio è nullo (sbagliare non toglie
+   punti), quindi la forbice reale tra chi riconosce e chi non riconosce è
+   **4000 punti**.
 6. **Tennis: +500 / 0 per round.** Nessun rischio: 500 punti secchi a partita, fino a +1500 nei tre round, senza alcun malus. Asimmetrico rispetto a Biglie e Time Buzzer.
 7. **Timeline: da +200 a +400, minimo −200.** L'escursione cresce col formato:
    400 con 4 eventi, 500 con 6, 600 con 8. La versione a otto eventi resta la

@@ -11,9 +11,7 @@ const SONGS = [
   { title: 'Quinta', artist: 'Artista E', year: '2020', previewUrl: '/e.m4a', albumCover: '/e.jpg' },
 ];
 
-const LISTEN_1 = GAME_TIMINGS.MUSIC.listenSeconds[0];
-const LISTEN_2 = GAME_TIMINGS.MUSIC.listenSeconds[1];
-const BUZZ = GAME_TIMINGS.MUSIC.buzzSeconds;
+const LISTEN = GAME_TIMINGS.MUSIC.listenSeconds[0];
 const REVEAL = GAME_TIMINGS.MUSIC.revealSeconds;
 
 function createMode(checkpoints: any[] = [], ticks: number[] = []): MusicMode {
@@ -39,12 +37,9 @@ function createMode(checkpoints: any[] = [], ticks: number[] = []): MusicMode {
   return mode;
 }
 
-/** Porta una manca fino al reveal, un pezzo di fase per volta. */
+/** Porta una manca fino al reveal senza prenotazioni. */
 async function runToReveal(mode: MusicMode): Promise<void> {
-  await vi.advanceTimersByTimeAsync(LISTEN_1 * 1000);
-  await vi.advanceTimersByTimeAsync(BUZZ * 1000);
-  await vi.advanceTimersByTimeAsync(LISTEN_2 * 1000);
-  await vi.advanceTimersByTimeAsync(BUZZ * 1000);
+  await vi.advanceTimersByTimeAsync(LISTEN * 1000);
 }
 
 describe('MusicMode — un round da cinque manche', () => {
@@ -52,53 +47,98 @@ describe('MusicMode — un round da cinque manche', () => {
     vi.useRealTimers();
   });
 
-  it('primo ascolto da 4 secondi, poi la finestra di prenotazione a audio fermo', async () => {
+  it('l’ascolto dura trenta secondi di fila e la prenotazione è già aperta', async () => {
     vi.useFakeTimers();
     const mode = createMode();
 
     await mode.start();
-    expect(mode.timerDuration).toBe(BUZZ);
+    expect(mode.timerDuration).toBe(30);
     expect(mode.getDisplayData()).toMatchObject({
       manche: 1,
       mancheTotal: 5,
       listen: 1,
       phase: 'LISTEN',
-      phaseSeconds: 4,
+      phaseSeconds: 30,
       audioPlaying: true,
       points: 200,
       round: 2,
       theme: 'Rock',
     });
-    expect(mode.getTimerValue()).toBe(4);
-
-    await vi.advanceTimersByTimeAsync(4000);
-    expect(mode.getDisplayData()).toMatchObject({ phase: 'BUZZ', audioPlaying: false });
-    expect(mode.getTimerValue()).toBe(5);
+    expect(mode.getTimerValue()).toBe(30);
     expect(mode.canBuzz()).toBe(true);
+
+    // Nessun intervallo senza audio: il brano suona per tutti i trenta secondi.
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(mode.getDisplayData()).toMatchObject({ phase: 'LISTEN', audioPlaying: true });
+    expect(mode.canBuzz()).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(mode.getDisplayData()).toMatchObject({ phase: 'REVEAL', audioPlaying: true, revealed: true });
 
     mode.cleanup();
   });
 
-  it('il secondo ascolto riparte da zero e arriva a 12 secondi', async () => {
+  it('una prenotazione sbagliata riprende il brano da dove si era fermato', async () => {
     vi.useFakeTimers();
     const mode = createMode();
 
     await mode.start();
-    await vi.advanceTimersByTimeAsync(4000);
+    await vi.advanceTimersByTimeAsync(12_000);
+
+    mode.handleBuzz('Anna');
+    expect(mode.getDisplayData()).toMatchObject({ phase: 'LISTEN', audioPlaying: false, buzzedPlayer: 'Anna' });
+
+    mode.confirmWrong('Anna');
+    const resumed = mode.getDisplayData();
+    expect(resumed).toMatchObject({ phase: 'LISTEN', audioPlaying: true, buzzedPlayer: null });
+    // Diciotto secondi rimasti: il brano non ricomincia da capo.
+    expect(mode.getTimerValue()).toBe(18);
+    expect(resumed.audioOffset).toBe(12);
+
+    mode.cleanup();
+  });
+
+  it('sbagliare non toglie punti e chiude la manca solo per quella squadra', async () => {
+    vi.useFakeTimers();
+    const mode = createMode();
+
+    await mode.start();
     await vi.advanceTimersByTimeAsync(5000);
 
-    const second = mode.getDisplayData();
-    expect(second).toMatchObject({ listen: 2, phase: 'LISTEN', phaseSeconds: 12, audioPlaying: true });
-    expect(second.audioOffset).toBe(0);
-    expect(mode.getTimerValue()).toBe(12);
+    expect(mode.pointsFor(false, 0)).toBe(0);
+    expect(mode.pointsFor(true, 0)).toBe(200);
 
-    await vi.advanceTimersByTimeAsync(11_000);
-    expect(mode.getTimerValue()).toBe(1);
-    expect(mode.getDisplayData().phase).toBe('LISTEN');
+    mode.handleBuzz('Anna');
+    mode.confirmWrong('Anna');
 
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(mode.getDisplayData()).toMatchObject({ phase: 'BUZZ', listen: 2 });
-    expect(mode.canBuzz()).toBe(true);
+    // Chi ha sbagliato non può riprenotarsi nella stessa manca.
+    mode.handleBuzz('Anna');
+    expect(mode.getDisplayData().buzzedPlayer).toBeNull();
+
+    // Un'altra squadra sì: la prenotazione resta aperta fino alla fine.
+    mode.handleBuzz('Bruno');
+    expect(mode.getDisplayData().buzzedPlayer).toBe('Bruno');
+
+    mode.cleanup();
+  });
+
+  it('la conferma corretta apre subito il reveal pulito dall’inizio del brano', async () => {
+    vi.useFakeTimers();
+    const mode = createMode();
+
+    await mode.start();
+    await vi.advanceTimersByTimeAsync(10_000);
+    mode.handleBuzz('Bruno');
+    mode.confirmCorrect('Bruno');
+
+    expect(mode.getDisplayData()).toMatchObject({
+      phase: 'REVEAL',
+      revealed: true,
+      audioPlaying: true,
+      songTitle: 'Prima',
+      phaseSeconds: 8,
+      audioOffset: 0,
+    });
 
     mode.cleanup();
   });
@@ -116,9 +156,10 @@ describe('MusicMode — un round da cinque manche', () => {
 
     await vi.advanceTimersByTimeAsync(REVEAL * 1000);
 
-    expect(mode.getDisplayData()).toMatchObject({ manche: 2, phase: 'LISTEN', listen: 1, revealed: false });
+    expect(mode.getDisplayData()).toMatchObject({ manche: 2, phase: 'LISTEN', revealed: false });
     expect(mode.getDisplayData().previewUrl).toBe('/b.m4a');
     expect(mode.getDisplayData().songTitle).toBe('');
+    expect(mode.getTimerValue()).toBe(30);
 
     mode.cleanup();
   });
@@ -152,61 +193,16 @@ describe('MusicMode — un round da cinque manche', () => {
     mode.cleanup();
   });
 
-  it('sbagliare al primo ascolto non toglie punti e porta al secondo', async () => {
-    vi.useFakeTimers();
-    const mode = createMode();
-
-    await mode.start();
-    await vi.advanceTimersByTimeAsync(4000);
-
-    expect(mode.pointsFor(false, 0)).toBe(0);
-    expect(mode.pointsFor(true, 0)).toBe(200);
-
-    mode.handleBuzz('Anna');
-    mode.confirmWrong('Anna');
-
-    expect(mode.getDisplayData()).toMatchObject({ listen: 2, phase: 'LISTEN', buzzedPlayer: null });
-    // Chi ha sbagliato non può riprenotarsi nella stessa manca.
-    await vi.advanceTimersByTimeAsync(12_000);
-    mode.handleBuzz('Anna');
-    expect(mode.getDisplayData().buzzedPlayer).toBeNull();
-    expect(mode.pointsFor(false, 0)).toBe(-50);
-
-    mode.cleanup();
-  });
-
-  it('la conferma corretta apre subito il reveal pulito', async () => {
-    vi.useFakeTimers();
-    const mode = createMode();
-
-    await mode.start();
-    await vi.advanceTimersByTimeAsync(4000);
-    mode.handleBuzz('Bruno');
-    mode.confirmCorrect('Bruno');
-
-    expect(mode.getDisplayData()).toMatchObject({
-      phase: 'REVEAL',
-      revealed: true,
-      audioPlaying: true,
-      songTitle: 'Prima',
-      phaseSeconds: 8,
-    });
-
-    mode.cleanup();
-  });
-
-  it('il checkpoint riprende round, manca e ascolto giusti', async () => {
+  it('il checkpoint riprende round, manca e secondi giusti', async () => {
     vi.useFakeTimers();
     const checkpoints: any[] = [];
     const mode = createMode(checkpoints);
 
     await mode.start();
-    await vi.advanceTimersByTimeAsync(4000);
-    await vi.advanceTimersByTimeAsync(5000);
-    await vi.advanceTimersByTimeAsync(3000);
+    await vi.advanceTimersByTimeAsync(9000);
 
     const saved = checkpoints.at(-1);
-    expect(saved.state).toMatchObject({ round: 2, theme: 'Rock', manche: 1, listen: 2, phase: 'LISTEN' });
+    expect(saved.state).toMatchObject({ round: 2, theme: 'Rock', manche: 1, phase: 'LISTEN' });
 
     vi.useRealTimers();
     const restored = createMode();
@@ -216,9 +212,8 @@ describe('MusicMode — un round da cinque manche', () => {
         round: 2,
         theme: 'Rock',
         manche: 3,
-        listen: 2,
         phase: 'LISTEN',
-        secondsLeft: 12,
+        secondsLeft: 30,
         savedAt: Date.now() - 4000,
         wrongPlayers: ['Anna'],
         revealed: false,
@@ -229,11 +224,10 @@ describe('MusicMode — un round da cinque manche', () => {
       round: 2,
       theme: 'Rock',
       manche: 3,
-      listen: 2,
       phase: 'LISTEN',
       previewUrl: '/c.m4a',
     });
-    expect(restored.getTimerValue()).toBe(8);
+    expect(restored.getTimerValue()).toBe(26);
 
     restored.cleanup();
     mode.cleanup();

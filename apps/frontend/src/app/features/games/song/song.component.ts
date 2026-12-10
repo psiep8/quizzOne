@@ -40,14 +40,19 @@ import {
 /**
  * Audio del round Musica.
  *
- * Niente filtri, pitch, ring, stutter o fruscio: il brano si sente pulito.
- * Restano il gain (fade di 60 ms in testa e in coda a ogni taglio), il
- * compressore di sicurezza e la copertina sfocata come indizio visivo.
+ * Il brano suona per trenta secondi di fila, senza tagli. All'inizio è
+ * ovattato e diventa chiaro piano piano: un filtro passa-basso apre le alte
+ * frequenze lungo tutto l'ascolto, senza mai fermare la canzone. La
+ * prenotazione è aperta per tutta la durata; se la risposta è sbagliata il
+ * brano riprende dal punto in cui era arrivato, non da capo.
  *
- * Ogni ascolto riparte da zero e si ferma alla durata decisa dal mode; la
- * manca successiva è già precaricata, così non c'è un buco fra i due brani.
+ * Restano il gain (fade di 60 ms), il compressore di sicurezza e la copertina
+ * sfocata come indizio visivo. La manca successiva è già precaricata.
  */
 const FADE_SECONDS = 0.06;
+/** Il filtro parte da qui e arriva alla qualità piena a fine ascolto. */
+const CLARITY_START_HZ = 520;
+const CLARITY_END_HZ = 19000;
 
 @Component({
   selector: 'app-song',
@@ -84,6 +89,8 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   private audioContext?: AudioContext;
   private sourceNode?: MediaElementAudioSourceNode;
   private gainNode?: GainNode;
+  /** Passa-basso che si apre piano: è la «storpiatura» che diventa chiarezza. */
+  private clarityFilter?: BiquadFilterNode;
   private compressor?: DynamicsCompressorNode;
 
   private preloaded?: HTMLAudioElement;
@@ -283,6 +290,12 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     this.sourceNode = ctx.createMediaElementSource(this.audio);
     this.gainNode = ctx.createGain();
     this.gainNode.gain.value = 1;
+    // Filtro del chiarimento: nessun taglio e nessuna pausa, solo un'apertura
+    // continua delle alte frequenze da 520 Hz fino a 19 kHz.
+    this.clarityFilter = ctx.createBiquadFilter();
+    this.clarityFilter.type = 'lowpass';
+    this.clarityFilter.Q.value = 0.7;
+    this.clarityFilter.frequency.value = CLARITY_START_HZ;
     this.compressor = ctx.createDynamicsCompressor();
     this.compressor.threshold.value = -18;
     this.compressor.ratio.value = 2.5;
@@ -293,6 +306,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     // canale è il brano: source → gain → compressore → uscita.
     this.sourceNode
       .connect(this.gainNode)
+      .connect(this.clarityFilter)
       .connect(this.compressor)
       .connect(out);
   }
@@ -320,6 +334,9 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       // non sempre da zero. L'offset di ripresa si somma a quel punto.
       const startAt = Math.max(0, Number(this.displayData?.startAt) || 0);
       this.audio.currentTime = startAt + Math.max(0, Number(offsetSeconds) || 0);
+      // La ripresa dopo una prenotazione riapre il filtro al punto giusto:
+      // il brano continua da dove si era fermato, con la stessa chiarezza.
+      this.applyClarity(true);
       if (ctx && this.gainNode) {
         const now = ctx.currentTime;
         const gain = this.gainNode.gain;
@@ -385,6 +402,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       } else {
         this.discAngle = discAngleAfter(this.discAngle, DISC_DEGREES_PER_SECOND * dt);
         this.paintDisc();
+        this.applyClarity();
         this.paintOnde(true, now);
       }
       this.scenaFrame = requestAnimationFrame(step);
@@ -473,6 +491,25 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     }
   }
 
+  /**
+   * Apre il filtro in modo continuo: a inizio manca il brano è ovattato, a
+   * fine manca è pieno. La frequenza cresce in modo esponenziale, così la
+   * differenza si sente in ogni secondo e non solo alla fine.
+   */
+  private applyClarity(immediate = false): void {
+    const filter = this.clarityFilter;
+    const ctx = this.audioContext;
+    if (!filter || !ctx) return;
+    const progress = this.displayData?.revealed ? 1 : Math.max(0, Math.min(1, this.listenProgress));
+    const frequency = CLARITY_START_HZ * Math.pow(CLARITY_END_HZ / CLARITY_START_HZ, progress);
+    if (immediate) {
+      filter.frequency.cancelScheduledValues(ctx.currentTime);
+      filter.frequency.setValueAtTime(frequency, ctx.currentTime);
+      return;
+    }
+    filter.frequency.setTargetAtTime(frequency, ctx.currentTime, 0.06);
+  }
+
   private applyBlur(): void {
     if (this.displayData?.revealed) {
       this.blurAmount.set(0);
@@ -503,9 +540,11 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     }
     this.sourceNode?.disconnect();
     this.gainNode?.disconnect();
+    this.clarityFilter?.disconnect();
     this.compressor?.disconnect();
     this.sourceNode = undefined;
     this.gainNode = undefined;
+    this.clarityFilter = undefined;
     this.compressor = undefined;
     this.audio = undefined;
     this.currentUrl = '';
@@ -521,22 +560,14 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
 
   get phaseLabel(): string {
     const phase = String(this.displayData?.phase ?? 'IDLE');
-    if (phase === 'LISTEN') {
-      return Number(this.displayData?.listen) === 2 ? 'SECONDO ASCOLTO' : 'PRIMO ASCOLTO';
-    }
-    if (phase === 'BUZZ') return 'PRENOTAZIONE';
+    if (phase === 'LISTEN') return 'ASCOLTO';
     if (phase === 'REVEAL') return 'REVEAL';
     return 'IN ATTESA';
   }
 
   get phaseHint(): string {
     const phase = String(this.displayData?.phase ?? 'IDLE');
-    if (phase === 'LISTEN') {
-      return Number(this.displayData?.listen) === 2
-        ? 'Dodici secondi dall’inizio del brano'
-        : 'Quattro secondi: ascolta e riconosci';
-    }
-    if (phase === 'BUZZ') return 'Audio fermo: cinque secondi per prenotarsi';
+    if (phase === 'LISTEN') return 'Prenotati quando vuoi: il brano si schiarisce piano';
     if (phase === 'REVEAL') return 'Brano pulito, soluzione in chiaro';
     return 'La manca sta per partire';
   }

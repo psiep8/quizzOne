@@ -24,9 +24,7 @@ const SONGS = [
   { title: 'Quinta', artist: 'Artista E', year: '2011', previewUrl: '/e.m4a' },
 ];
 
-const LISTEN_1 = GAME_TIMINGS.MUSIC.listenSeconds[0];
-const LISTEN_2 = GAME_TIMINGS.MUSIC.listenSeconds[1];
-const BUZZ = GAME_TIMINGS.MUSIC.buzzSeconds;
+const LISTEN = GAME_TIMINGS.MUSIC.listenSeconds[0];
 
 function createMode(theme: string): MusicMode {
   const mode = new MusicMode();
@@ -50,10 +48,7 @@ function createMode(theme: string): MusicMode {
 }
 
 async function runToReveal(mode: MusicMode): Promise<void> {
-  await vi.advanceTimersByTimeAsync(LISTEN_1 * 1000);
-  await vi.advanceTimersByTimeAsync(BUZZ * 1000);
-  await vi.advanceTimersByTimeAsync(LISTEN_2 * 1000);
-  await vi.advanceTimersByTimeAsync(BUZZ * 1000);
+  await vi.advanceTimersByTimeAsync(LISTEN * 1000);
 }
 
 describe('F-2 — Musica «Pubblicità»', () => {
@@ -86,6 +81,14 @@ describe('F-2 — Musica «Pubblicità»', () => {
     expect(revealed.campaign).toBe('Coca-Cola — «Pool Boy», Taste the Feeling (2017)');
     // Il brano resta la seconda informazione, non sparisce.
     expect(revealed.songTitle).toBe('Come prima');
+  });
+
+  it('la regia vede la campagna come soluzione, non il titolo del brano', async () => {
+    vi.useFakeTimers();
+    const mode = createMode('Pubblicità');
+    await mode.start();
+    expect(mode.currentSolution()).toBe('Coca-Cola — «Pool Boy», Taste the Feeling (2017)');
+    mode.cleanup();
   });
 
   it('la campagna si divide in marca e claim per il reveal', () => {

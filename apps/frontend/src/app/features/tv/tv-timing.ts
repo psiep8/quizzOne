@@ -21,9 +21,10 @@ export const TV_TIMING = {
   titleMs: 2400,
   /**
    * Cartello «MODALITÀ ESTRATTA» prima del round: lo stesso per tutti i giochi.
-   * Sei secondi danno al presentatore il tempo di dire che gioco è.
+   * Otto secondi danno al presentatore e alla sala il tempo di capire che
+   * gioco è, prima che partano bolle e categorie.
    */
-  typeRevealMs: 6000,
+  typeRevealMs: 8000,
   /** Pausa di lettura minima, prima che le opzioni compaiano. */
   readingBaseMs: 3000,
   /** Un secondo in più ogni otto parole. */

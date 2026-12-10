@@ -1,0 +1,391 @@
+{
+  "quando": "2026-12-10T02:11:57.258Z",
+  "nota": "Clip di 30 secondi tagliate sul rigo del testo (offsetMs della banca). File locali, non versionati.",
+  "create": [
+    {
+      "canzone": "Laura Pausini — La solitudine",
+      "file": "/media/music/laura-pausini-la-solitudine.m4a",
+      "offsetMs": 160770,
+      "secondi": 30
+    },
+    {
+      "canzone": "Ligabue — Certe notti",
+      "file": "/media/music/ligabue-certe-notti.m4a",
+      "offsetMs": 50620,
+      "secondi": 30
+    },
+    {
+      "canzone": "Eros Ramazzotti — Più bella cosa",
+      "file": "/media/music/eros-ramazzotti-piu-bella-cosa.m4a",
+      "offsetMs": 49750,
+      "secondi": 30
+    },
+    {
+      "canzone": "Vasco Rossi — Ogni volta",
+      "file": "/media/music/vasco-rossi-ogni-volta.m4a",
+      "offsetMs": 30110,
+      "secondi": 30
+    },
+    {
+      "canzone": "Vasco Rossi — Sally",
+      "file": "/media/music/vasco-rossi-sally.m4a",
+      "offsetMs": 38990,
+      "secondi": 30
+    },
+    {
+      "canzone": "Cesare Cremonini — Poetica",
+      "file": "/media/music/cesare-cremonini-poetica.m4a",
+      "offsetMs": 55020,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lucio Dalla — L'anno che verrà",
+      "file": "/media/music/lucio-dalla-lanno-che-verra.m4a",
+      "offsetMs": 174970,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lucio Battisti — La canzone del sole",
+      "file": "/media/music/lucio-battisti-la-canzone-del-sole.m4a",
+      "offsetMs": 63610,
+      "secondi": 30
+    },
+    {
+      "canzone": "Rino Gaetano — Gianna",
+      "file": "/media/music/rino-gaetano-gianna.m4a",
+      "offsetMs": 178240,
+      "secondi": 30
+    },
+    {
+      "canzone": "Annalisa — Sinceramente",
+      "file": "/media/music/annalisa-sinceramente.m4a",
+      "offsetMs": 91330,
+      "secondi": 30
+    },
+    {
+      "canzone": "Angelina Mango — La noia",
+      "file": "/media/music/angelina-mango-la-noia.m4a",
+      "offsetMs": 250,
+      "secondi": 30
+    },
+    {
+      "canzone": "Mahmood — Soldi",
+      "file": "/media/music/mahmood-soldi.m4a",
+      "offsetMs": 76210,
+      "secondi": 30
+    },
+    {
+      "canzone": "Vasco Rossi — Come nelle favole",
+      "file": "/media/music/vasco-rossi-come-nelle-favole.m4a",
+      "offsetMs": 17350,
+      "secondi": 30
+    },
+    {
+      "canzone": "Ligabue — Balliamo sul mondo",
+      "file": "/media/music/ligabue-balliamo-sul-mondo.m4a",
+      "offsetMs": 197410,
+      "secondi": 30
+    },
+    {
+      "canzone": "Ligabue — Ho messo via",
+      "file": "/media/music/ligabue-ho-messo-via.m4a",
+      "offsetMs": 111890,
+      "secondi": 30
+    },
+    {
+      "canzone": "Ligabue — Eri bellissima",
+      "file": "/media/music/ligabue-eri-bellissima.m4a",
+      "offsetMs": 127680,
+      "secondi": 30
+    },
+    {
+      "canzone": "Cesare Cremonini — Marmellata #25",
+      "file": "/media/music/cesare-cremonini-marmellata-25.m4a",
+      "offsetMs": 38090,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lucio Dalla — 4 marzo 1943",
+      "file": "/media/music/lucio-dalla-4-marzo-1943.m4a",
+      "offsetMs": 158790,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lucio Dalla — Attenti al lupo",
+      "file": "/media/music/lucio-dalla-attenti-al-lupo.m4a",
+      "offsetMs": 65830,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lucio Dalla — Piazza Grande",
+      "file": "/media/music/lucio-dalla-piazza-grande.m4a",
+      "offsetMs": 101280,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lucio Battisti — Il mio canto libero",
+      "file": "/media/music/lucio-battisti-il-mio-canto-libero.m4a",
+      "offsetMs": 242690,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lucio Battisti — Acqua azzurra acqua chiara",
+      "file": "/media/music/lucio-battisti-acqua-azzurra-acqua-chiara.m4a",
+      "offsetMs": 106590,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lucio Battisti — Con il nastro rosa",
+      "file": "/media/music/lucio-battisti-con-il-nastro-rosa.m4a",
+      "offsetMs": 156060,
+      "secondi": 30
+    },
+    {
+      "canzone": "Rino Gaetano — A mano a mano",
+      "file": "/media/music/rino-gaetano-a-mano-a-mano.m4a",
+      "offsetMs": 138410,
+      "secondi": 30
+    },
+    {
+      "canzone": "Rino Gaetano — Ma il cielo è sempre più blu",
+      "file": "/media/music/rino-gaetano-ma-il-cielo-e-sempre-piu-blu.m4a",
+      "offsetMs": 184290,
+      "secondi": 30
+    },
+    {
+      "canzone": "Laura Pausini — E ritorno da te",
+      "file": "/media/music/laura-pausini-e-ritorno-da-te.m4a",
+      "offsetMs": 147420,
+      "secondi": 30
+    },
+    {
+      "canzone": "Laura Pausini — Simili",
+      "file": "/media/music/laura-pausini-simili.m4a",
+      "offsetMs": 115820,
+      "secondi": 30
+    },
+    {
+      "canzone": "Eros Ramazzotti — Terra promessa",
+      "file": "/media/music/eros-ramazzotti-terra-promessa.m4a",
+      "offsetMs": 83950,
+      "secondi": 30
+    },
+    {
+      "canzone": "Eros Ramazzotti — Un'emozione per sempre",
+      "file": "/media/music/eros-ramazzotti-unemozione-per-sempre.m4a",
+      "offsetMs": 52790,
+      "secondi": 30
+    },
+    {
+      "canzone": "Annalisa — Bellissima",
+      "file": "/media/music/annalisa-bellissima.m4a",
+      "offsetMs": 160690,
+      "secondi": 30
+    },
+    {
+      "canzone": "Annalisa — Mon amour",
+      "file": "/media/music/annalisa-mon-amour.m4a",
+      "offsetMs": 19340,
+      "secondi": 30
+    },
+    {
+      "canzone": "Annalisa — Maschio",
+      "file": "/media/music/annalisa-maschio.m4a",
+      "offsetMs": 154380,
+      "secondi": 30
+    },
+    {
+      "canzone": "Marco Mengoni — L'essenziale",
+      "file": "/media/music/marco-mengoni-lessenziale.m4a",
+      "offsetMs": 24590,
+      "secondi": 30
+    },
+    {
+      "canzone": "Marco Mengoni — Due vite",
+      "file": "/media/music/marco-mengoni-due-vite.m4a",
+      "offsetMs": 15850,
+      "secondi": 30
+    },
+    {
+      "canzone": "Marco Mengoni — Cambia un uomo",
+      "file": "/media/music/marco-mengoni-cambia-un-uomo.m4a",
+      "offsetMs": 79510,
+      "secondi": 30
+    },
+    {
+      "canzone": "Marco Mengoni — Giornate perse",
+      "file": "/media/music/marco-mengoni-giornate-perse.m4a",
+      "offsetMs": 68460,
+      "secondi": 30
+    },
+    {
+      "canzone": "Elisa — Luce (tramonti a nord est)",
+      "file": "/media/music/elisa-luce-tramonti-a-nord-est.m4a",
+      "offsetMs": 237160,
+      "secondi": 30
+    },
+    {
+      "canzone": "Elisa — Eppure sentire (un senso di te)",
+      "file": "/media/music/elisa-eppure-sentire-un-senso-di-te.m4a",
+      "offsetMs": 137310,
+      "secondi": 30
+    },
+    {
+      "canzone": "Elisa — Gli ostacoli del cuore",
+      "file": "/media/music/elisa-gli-ostacoli-del-cuore.m4a",
+      "offsetMs": 55250,
+      "secondi": 30
+    },
+    {
+      "canzone": "Tiziano Ferro — Sere nere",
+      "file": "/media/music/tiziano-ferro-sere-nere.m4a",
+      "offsetMs": 164560,
+      "secondi": 30
+    },
+    {
+      "canzone": "Tiziano Ferro — Ti scatterò una foto",
+      "file": "/media/music/tiziano-ferro-ti-scattero-una-foto.m4a",
+      "offsetMs": 230620,
+      "secondi": 30
+    },
+    {
+      "canzone": "Tiziano Ferro — Il regalo più grande",
+      "file": "/media/music/tiziano-ferro-il-regalo-piu-grande.m4a",
+      "offsetMs": 146500,
+      "secondi": 30
+    },
+    {
+      "canzone": "Tiziano Ferro — Alla mia età",
+      "file": "/media/music/tiziano-ferro-alla-mia-eta.m4a",
+      "offsetMs": 167860,
+      "secondi": 30
+    },
+    {
+      "canzone": "Tiziano Ferro — Non me lo so spiegare",
+      "file": "/media/music/tiziano-ferro-non-me-lo-so-spiegare.m4a",
+      "offsetMs": 186840,
+      "secondi": 30
+    },
+    {
+      "canzone": "Negramaro — Estate",
+      "file": "/media/music/negramaro-estate.m4a",
+      "offsetMs": 151950,
+      "secondi": 30
+    },
+    {
+      "canzone": "Negramaro — Parlami d'amore",
+      "file": "/media/music/negramaro-parlami-damore.m4a",
+      "offsetMs": 107020,
+      "secondi": 30
+    },
+    {
+      "canzone": "Negramaro — Mentre tutto scorre",
+      "file": "/media/music/negramaro-mentre-tutto-scorre.m4a",
+      "offsetMs": 133240,
+      "secondi": 30
+    },
+    {
+      "canzone": "Negramaro — Fino all'imbrunire",
+      "file": "/media/music/negramaro-fino-allimbrunire.m4a",
+      "offsetMs": 140800,
+      "secondi": 30
+    },
+    {
+      "canzone": "Zucchero — Occhi",
+      "file": "/media/music/zucchero-occhi.m4a",
+      "offsetMs": 175100,
+      "secondi": 30
+    },
+    {
+      "canzone": "Zucchero — Baila (sexy thing)",
+      "file": "/media/music/zucchero-baila-sexy-thing.m4a",
+      "offsetMs": 35780,
+      "secondi": 30
+    },
+    {
+      "canzone": "Zucchero — Vedo nero",
+      "file": "/media/music/zucchero-vedo-nero.m4a",
+      "offsetMs": 134530,
+      "secondi": 30
+    },
+    {
+      "canzone": "Achille Lauro — Rolling Stones",
+      "file": "/media/music/achille-lauro-rolling-stones.m4a",
+      "offsetMs": 12050,
+      "secondi": 30
+    },
+    {
+      "canzone": "Angelina Mango — Canto d'amore",
+      "file": "/media/music/angelina-mango-canto-damore.m4a",
+      "offsetMs": 6640,
+      "secondi": 30
+    },
+    {
+      "canzone": "Blanco — Blu celeste",
+      "file": "/media/music/blanco-blu-celeste.m4a",
+      "offsetMs": 82770,
+      "secondi": 30
+    },
+    {
+      "canzone": "Blanco — Brividi",
+      "file": "/media/music/blanco-brividi.m4a",
+      "offsetMs": 136610,
+      "secondi": 30
+    },
+    {
+      "canzone": "Blanco — Un briciolo di allegria",
+      "file": "/media/music/blanco-un-briciolo-di-allegria.m4a",
+      "offsetMs": 115750,
+      "secondi": 30
+    },
+    {
+      "canzone": "Lazza — Cenere",
+      "file": "/media/music/lazza-cenere.m4a",
+      "offsetMs": 79870,
+      "secondi": 30
+    },
+    {
+      "canzone": "Tananai — Tango",
+      "file": "/media/music/tananai-tango.m4a",
+      "offsetMs": 122630,
+      "secondi": 30
+    },
+    {
+      "canzone": "Fedez — Mille",
+      "file": "/media/music/fedez-mille.m4a",
+      "offsetMs": 85490,
+      "secondi": 30
+    },
+    {
+      "canzone": "Fedez — La dolce vita",
+      "file": "/media/music/fedez-la-dolce-vita.m4a",
+      "offsetMs": 75480,
+      "secondi": 30
+    },
+    {
+      "canzone": "The Kolors — Italodisco",
+      "file": "/media/music/the-kolors-italodisco.m4a",
+      "offsetMs": 12590,
+      "secondi": 30
+    },
+    {
+      "canzone": "La Rappresentante di Lista — Ciao ciao",
+      "file": "/media/music/la-rappresentante-di-lista-ciao-ciao.m4a",
+      "offsetMs": 37020,
+      "secondi": 30
+    },
+    {
+      "canzone": "Francesca Michielin — Chiamami per nome",
+      "file": "/media/music/francesca-michielin-chiamami-per-nome.m4a",
+      "offsetMs": 94080,
+      "secondi": 30
+    },
+    {
+      "canzone": "Rino Gaetano — Nuntereggae più",
+      "file": "/media/music/rino-gaetano-nuntereggae-piu.m4a",
+      "offsetMs": 241670,
+      "secondi": 30
+    }
+  ],
+  "mancanti": []
+}

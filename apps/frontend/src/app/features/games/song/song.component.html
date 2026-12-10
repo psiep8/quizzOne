@@ -89,7 +89,7 @@
       </div>
       <div class="ledger-row">
         <span class="ledger-key">ASCOLTO</span>
-        <strong class="ledger-value">{{ displayData?.listen || 1 }}°</strong>
+        <strong class="ledger-value">{{ displayData?.phase === 'REVEAL' ? 8 : 30 }} s</strong>
       </div>
       <div class="ledger-row ledger-row--points">
         <span class="ledger-key">VALORE</span>
@@ -106,17 +106,13 @@
   </div>
 
   <div class="phase-strip">
-    <div class="phase-cell" [class.is-on]="displayData?.phase === 'LISTEN' && displayData?.listen === 1">
-      <span class="phase-cell-value">4 s</span>
-      <span class="phase-cell-label">PRIMO ASCOLTO</span>
+    <div class="phase-cell" [class.is-on]="displayData?.phase === 'LISTEN'">
+      <span class="phase-cell-value">30 s</span>
+      <span class="phase-cell-label">ASCOLTO CONTINUO</span>
     </div>
-    <div class="phase-cell" [class.is-on]="displayData?.phase === 'BUZZ'">
-      <span class="phase-cell-value">5 s</span>
-      <span class="phase-cell-label">PRENOTA</span>
-    </div>
-    <div class="phase-cell" [class.is-on]="displayData?.phase === 'LISTEN' && displayData?.listen === 2">
-      <span class="phase-cell-value">12 s</span>
-      <span class="phase-cell-label">SECONDO ASCOLTO</span>
+    <div class="phase-cell" [class.is-on]="displayData?.phase === 'LISTEN' && !displayData?.buzzedPlayer">
+      <span class="phase-cell-value">SEMPRE</span>
+      <span class="phase-cell-label">PRENOTA QUANDO VUOI</span>
     </div>
     <div class="phase-cell" [class.is-on]="displayData?.phase === 'REVEAL'">
       <span class="phase-cell-value">8 s</span>

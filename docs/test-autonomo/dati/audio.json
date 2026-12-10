@@ -1,0 +1,3471 @@
+{
+  "quando": "2026-12-09T15:34:27.878Z",
+  "conteggi": {
+    "fileMisurati": 80,
+    "riferimenti": 80,
+    "mancanti": 0,
+    "orfani": 0,
+    "loop": 15,
+    "atti": 5
+  },
+  "riferimentiMancanti": [],
+  "orfani": [],
+  "loop": [
+    {
+      "id": "lobby",
+      "key": "lobby",
+      "label": "Lobby",
+      "file": "loop/lobby.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/lobby.m4a",
+        "bytes": 1729291,
+        "duration": 107.237007,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 129007,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -11.1
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": 0
+        },
+        "pcm": {
+          "peakLinear": 0.3857913613319397,
+          "peakDb": -8.3,
+          "rmsDb": -22.2,
+          "headRmsDb": null,
+          "tailRmsDb": -56.1,
+          "seamJump": 0.001,
+          "zeroCrossings": 123914,
+          "seconds": 107.24
+        },
+        "loopSeam": {
+          "jump": 0.001,
+          "headRmsDb": null,
+          "tailRmsDb": -56.1,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-bomba",
+      "key": "gioco-bomba",
+      "label": "Bomba",
+      "file": "loop/gioco-bomba.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-bomba.m4a",
+        "bytes": 953695,
+        "duration": 102.933991,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 74120,
+        "loudness": {
+          "lufs": -22.9,
+          "truePeakDb": -6.8
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": 102.186621
+        },
+        "pcm": {
+          "peakLinear": 0.5254518985748291,
+          "peakDb": -5.6,
+          "rmsDb": -23.2,
+          "headRmsDb": -27.7,
+          "tailRmsDb": -58,
+          "seamJump": 0.001,
+          "zeroCrossings": 93531,
+          "seconds": 102.93
+        },
+        "loopSeam": {
+          "jump": 0.001,
+          "headRmsDb": -27.7,
+          "tailRmsDb": -58,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-tennis",
+      "key": "gioco-tennis",
+      "label": "Tennis",
+      "file": "loop/gioco-tennis.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-tennis.m4a",
+        "bytes": 1649047,
+        "duration": 98.769002,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 133567,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -12
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.3233891725540161,
+          "peakDb": -9.8,
+          "rmsDb": -23.2,
+          "headRmsDb": -27.5,
+          "tailRmsDb": -51.1,
+          "seamJump": 0.001,
+          "zeroCrossings": 170790,
+          "seconds": 98.77
+        },
+        "loopSeam": {
+          "jump": 0.001,
+          "headRmsDb": -27.5,
+          "tailRmsDb": -51.1,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-casino",
+      "key": "gioco-casino",
+      "label": "Casino",
+      "file": "loop/gioco-casino.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-casino.m4a",
+        "bytes": 1928872,
+        "duration": 117,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 131888,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -9.8
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": 0
+        },
+        "pcm": {
+          "peakLinear": 0.44365155696868896,
+          "peakDb": -7.1,
+          "rmsDb": -21.9,
+          "headRmsDb": -97.1,
+          "tailRmsDb": -23.3,
+          "seamJump": 0.013,
+          "zeroCrossings": 107406,
+          "seconds": 117
+        },
+        "loopSeam": {
+          "jump": 0.013,
+          "headRmsDb": -97.1,
+          "tailRmsDb": -23.3,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-cavallo",
+      "key": "gioco-cavallo",
+      "label": "Cavallo",
+      "file": "loop/gioco-cavallo.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-cavallo.m4a",
+        "bytes": 1863901,
+        "duration": 111.5,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 133732,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -8.8
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": 110.604331
+        },
+        "pcm": {
+          "peakLinear": 0.3930894136428833,
+          "peakDb": -8.1,
+          "rmsDb": -23.2,
+          "headRmsDb": -22.9,
+          "tailRmsDb": -85.2,
+          "seamJump": 0.002,
+          "zeroCrossings": 232591,
+          "seconds": 111.43
+        },
+        "loopSeam": {
+          "jump": 0.002,
+          "headRmsDb": -22.9,
+          "tailRmsDb": -85.2,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "classifica",
+      "key": "classifica",
+      "label": "Classifica e podio",
+      "file": "loop/classifica.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/classifica.m4a",
+        "bytes": 1934943,
+        "duration": 117,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 132303,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -8.2
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.5287587642669678,
+          "peakDb": -5.5,
+          "rmsDb": -22.6,
+          "headRmsDb": -21.9,
+          "tailRmsDb": -25.1,
+          "seamJump": 0.012,
+          "zeroCrossings": 160636,
+          "seconds": 117
+        },
+        "loopSeam": {
+          "jump": 0.012,
+          "headRmsDb": -21.9,
+          "tailRmsDb": -25.1,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-arena",
+      "key": "gioco-arena",
+      "label": "Arena",
+      "file": "loop/gioco-arena.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-arena.m4a",
+        "bytes": 851585,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 113544,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -5.3
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.7676369547843933,
+          "peakDb": -2.3,
+          "rmsDb": -20.6,
+          "headRmsDb": -13,
+          "tailRmsDb": -28.9,
+          "seamJump": 0.003,
+          "zeroCrossings": 15398,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.003,
+          "headRmsDb": -13,
+          "tailRmsDb": -28.9,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-speed-rush",
+      "key": "gioco-speed-rush",
+      "label": "Speed Rush",
+      "file": "loop/gioco-speed-rush.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-speed-rush.m4a",
+        "bytes": 918204,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 122427,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -5
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.7660406827926636,
+          "peakDb": -2.3,
+          "rmsDb": -21.1,
+          "headRmsDb": -13.8,
+          "tailRmsDb": -40.8,
+          "seamJump": 0,
+          "zeroCrossings": 131747,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0,
+          "headRmsDb": -13.8,
+          "tailRmsDb": -40.8,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-biglie",
+      "key": "gioco-biglie",
+      "label": "Biglie",
+      "file": "loop/gioco-biglie.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-biglie.m4a",
+        "bytes": 876264,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 116835,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -4.5
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.7697935104370117,
+          "peakDb": -2.3,
+          "rmsDb": -21.6,
+          "headRmsDb": -16.3,
+          "tailRmsDb": -27,
+          "seamJump": 0.011,
+          "zeroCrossings": 57031,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.011,
+          "headRmsDb": -16.3,
+          "tailRmsDb": -27,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-timeline",
+      "key": "gioco-timeline",
+      "label": "Timeline",
+      "file": "loop/gioco-timeline.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-timeline.m4a",
+        "bytes": 889108,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 118547,
+        "loudness": {
+          "lufs": -23.1,
+          "truePeakDb": -2.8
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.9133827686309814,
+          "peakDb": -0.8,
+          "rmsDb": -22.7,
+          "headRmsDb": -12.8,
+          "tailRmsDb": -28.5,
+          "seamJump": 0.026,
+          "zeroCrossings": 78527,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.026,
+          "headRmsDb": -12.8,
+          "tailRmsDb": -28.5,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-ultima-spiaggia",
+      "key": "gioco-ultima-spiaggia",
+      "label": "Ultima spiaggia",
+      "file": "loop/gioco-ultima-spiaggia.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-ultima-spiaggia.m4a",
+        "bytes": 886499,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 118199,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -6.2
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.6534891128540039,
+          "peakDb": -3.7,
+          "rmsDb": -18.8,
+          "headRmsDb": -14.5,
+          "tailRmsDb": -21.2,
+          "seamJump": 0.028,
+          "zeroCrossings": 20755,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.028,
+          "headRmsDb": -14.5,
+          "tailRmsDb": -21.2,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-azzardo",
+      "key": "gioco-azzardo",
+      "label": "Azzardo",
+      "file": "loop/gioco-azzardo.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-azzardo.m4a",
+        "bytes": 853873,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 113849,
+        "loudness": {
+          "lufs": -23.1,
+          "truePeakDb": -8.1
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.5160732269287109,
+          "peakDb": -5.7,
+          "rmsDb": -21.2,
+          "headRmsDb": -17.3,
+          "tailRmsDb": -25.1,
+          "seamJump": 0,
+          "zeroCrossings": 123032,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0,
+          "headRmsDb": -17.3,
+          "tailRmsDb": -25.1,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-sette-e-mezzo",
+      "key": "gioco-sette-e-mezzo",
+      "label": "Sette e Mezzo",
+      "file": "loop/gioco-sette-e-mezzo.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-sette-e-mezzo.m4a",
+        "bytes": 867073,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 115609,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -9.2
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.4465140700340271,
+          "peakDb": -7,
+          "rmsDb": -21.5,
+          "headRmsDb": -18.6,
+          "tailRmsDb": -26.7,
+          "seamJump": 0.013,
+          "zeroCrossings": 99523,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.013,
+          "headRmsDb": -18.6,
+          "tailRmsDb": -26.7,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-caccia",
+      "key": "gioco-caccia",
+      "label": "Caccia al tesoro",
+      "file": "loop/gioco-caccia.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-caccia.m4a",
+        "bytes": 1013065,
+        "duration": 60.5,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 133959,
+        "loudness": {
+          "lufs": -23.1,
+          "truePeakDb": -4.5
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.7871310710906982,
+          "peakDb": -2.1,
+          "rmsDb": -22.5,
+          "headRmsDb": -20.6,
+          "tailRmsDb": -54.8,
+          "seamJump": 0,
+          "zeroCrossings": 279852,
+          "seconds": 60.5
+        },
+        "loopSeam": {
+          "jump": 0,
+          "headRmsDb": -20.6,
+          "tailRmsDb": -54.8,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "id": "gioco-casino-finale",
+      "key": "gioco-casino-finale",
+      "label": "Finale di serata",
+      "file": "loop/gioco-casino-finale.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/gioco-casino-finale.m4a",
+        "bytes": 865349,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 115379,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -4.7
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.7628525495529175,
+          "peakDb": -2.4,
+          "rmsDb": -19.4,
+          "headRmsDb": -11.9,
+          "tailRmsDb": -21.5,
+          "seamJump": 0.01,
+          "zeroCrossings": 27099,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.01,
+          "headRmsDb": -11.9,
+          "tailRmsDb": -21.5,
+          "sospetto": false
+        }
+      }
+    }
+  ],
+  "atti": [
+    {
+      "act": 1,
+      "id": "atto-1",
+      "label": "Atto 1 — Aperitivo",
+      "file": "loop/atto-1.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/atto-1.m4a",
+        "bytes": 900718,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 120095,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -5.4
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.6978738307952881,
+          "peakDb": -3.1,
+          "rmsDb": -21.2,
+          "headRmsDb": -16.6,
+          "tailRmsDb": -26.8,
+          "seamJump": 0.008,
+          "zeroCrossings": 35498,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.008,
+          "headRmsDb": -16.6,
+          "tailRmsDb": -26.8,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "act": 2,
+      "id": "atto-2",
+      "label": "Atto 2 — Si scalda",
+      "file": "loop/atto-2.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/atto-2.m4a",
+        "bytes": 1008436,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 134458,
+        "loudness": {
+          "lufs": -23.1,
+          "truePeakDb": -4.1
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.8096784353256226,
+          "peakDb": -1.8,
+          "rmsDb": -22.2,
+          "headRmsDb": -12.8,
+          "tailRmsDb": -33.8,
+          "seamJump": 0.001,
+          "zeroCrossings": 203962,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.001,
+          "headRmsDb": -12.8,
+          "tailRmsDb": -33.8,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "act": 3,
+      "id": "atto-3",
+      "label": "Atto 3 — Notte di sala",
+      "file": "loop/atto-3.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/atto-3.m4a",
+        "bytes": 869990,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 115998,
+        "loudness": {
+          "lufs": -23.1,
+          "truePeakDb": -6.5
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.6248889565467834,
+          "peakDb": -4.1,
+          "rmsDb": -18.9,
+          "headRmsDb": -16.5,
+          "tailRmsDb": -18.8,
+          "seamJump": 0.023,
+          "zeroCrossings": 50261,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.023,
+          "headRmsDb": -16.5,
+          "tailRmsDb": -18.8,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "act": 4,
+      "id": "atto-4",
+      "label": "Atto 4 — Sale l’energia",
+      "file": "loop/atto-4.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/atto-4.m4a",
+        "bytes": 899375,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 119916,
+        "loudness": {
+          "lufs": -23.2,
+          "truePeakDb": -4.2
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.8167943954467773,
+          "peakDb": -1.8,
+          "rmsDb": -22.5,
+          "headRmsDb": -16.2,
+          "tailRmsDb": -26.8,
+          "seamJump": 0.006,
+          "zeroCrossings": 204027,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.006,
+          "headRmsDb": -16.2,
+          "tailRmsDb": -26.8,
+          "sospetto": false
+        }
+      }
+    },
+    {
+      "act": 5,
+      "id": "atto-5",
+      "label": "Atto 5 — Finale",
+      "file": "loop/atto-5.m4a",
+      "esiste": true,
+      "misura": {
+        "file": "loop/atto-5.m4a",
+        "bytes": 888317,
+        "duration": 60,
+        "sampleRate": 44100,
+        "channels": 2,
+        "codec": "aac",
+        "bitrate": 118442,
+        "loudness": {
+          "lufs": -23,
+          "truePeakDb": -3.9
+        },
+        "silence": {
+          "headSilenceSeconds": 0,
+          "tailSilenceAt": null
+        },
+        "pcm": {
+          "peakLinear": 0.8510512709617615,
+          "peakDb": -1.4,
+          "rmsDb": -22.4,
+          "headRmsDb": -12.3,
+          "tailRmsDb": -37.4,
+          "seamJump": 0.003,
+          "zeroCrossings": 180287,
+          "seconds": 60
+        },
+        "loopSeam": {
+          "jump": 0.003,
+          "headRmsDb": -12.3,
+          "tailRmsDb": -37.4,
+          "sospetto": false
+        }
+      }
+    }
+  ],
+  "livelli": {
+    "loopFuoriTarget": [],
+    "effettiFuoriTarget": [
+      {
+        "file": "attesa/clock.m4a",
+        "lufs": -24.5
+      },
+      {
+        "file": "bonus/bonusEntrance-3.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "caccia/caccia-caldo.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "caccia/caccia-conferma.m4a",
+        "lufs": -11.8
+      },
+      {
+        "file": "caccia/caccia-muro.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "caccia/caccia-passo-1.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "caccia/caccia-passo-2.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "caccia/caccia-scelta.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "caccia/caccia-tesoro-100.m4a",
+        "lufs": -12.8
+      },
+      {
+        "file": "caccia/caccia-tesoro-200.m4a",
+        "lufs": -12.4
+      },
+      {
+        "file": "caccia/caccia-tesoro-50.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "caccia/caccia-ultimi10.m4a",
+        "lufs": -22.7
+      },
+      {
+        "file": "caccia/caccia-via.m4a",
+        "lufs": -19.1
+      },
+      {
+        "file": "gioco/gong.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "gioco/marbleHit.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "gioco/marbleSurfaceHard.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "gioco/marbleSurfaceSoft.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "gioco/marbleWall.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "gioco/racket.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "interface/confirm.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "interface/countdownTick.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "interface/error.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "interface/join.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "interface/slotSpin.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "interface/slotStop.m4a",
+        "lufs": -70
+      },
+      {
+        "file": "interface/tick.m4a",
+        "lufs": -70
+      }
+    ],
+    "clipProbabili": []
+  },
+  "eventi": [
+    {
+      "id": "gong",
+      "label": "Gong del via",
+      "volume": 0.9
+    },
+    {
+      "id": "countdownTick",
+      "label": "Tick del conto alla rovescia",
+      "volume": 0.7
+    },
+    {
+      "id": "countdownBong",
+      "label": "Bong di fine countdown",
+      "volume": 0.9
+    },
+    {
+      "id": "join",
+      "label": "Ingresso di una squadra",
+      "volume": 0.55
+    },
+    {
+      "id": "tick",
+      "label": "Tick di classifica",
+      "volume": 0.5
+    },
+    {
+      "id": "rankReveal",
+      "label": "Richiamo quinto e quarto posto",
+      "volume": 0.85
+    },
+    {
+      "id": "whoosh",
+      "label": "Transizione di schermata",
+      "volume": 0.65
+    },
+    {
+      "id": "elimination",
+      "label": "Eliminazione",
+      "volume": 0.6
+    },
+    {
+      "id": "correct",
+      "label": "Risposta giusta in TV",
+      "volume": 0.85
+    },
+    {
+      "id": "wrong",
+      "label": "Risposta sbagliata in TV",
+      "volume": 0.75
+    },
+    {
+      "id": "timeUp",
+      "label": "Tempo scaduto",
+      "volume": 0.36
+    },
+    {
+      "id": "slotSpin",
+      "label": "Rullo da slot: tick",
+      "volume": 0.5
+    },
+    {
+      "id": "slotStop",
+      "label": "Rullo da slot: stop",
+      "volume": 0.8
+    },
+    {
+      "id": "slotWin",
+      "label": "Rullo da slot: scelta",
+      "volume": 0.7
+    },
+    {
+      "id": "musicaScratchIn",
+      "label": "Musica: testina sul solco",
+      "volume": 0.4
+    },
+    {
+      "id": "musicaScratchOut",
+      "label": "Musica: fine ascolto",
+      "volume": 0.35
+    },
+    {
+      "id": "reveal",
+      "label": "Rivelazione della soluzione",
+      "volume": 0.85
+    },
+    {
+      "id": "applause",
+      "label": "Applauso",
+      "volume": 0.7
+    },
+    {
+      "id": "coins",
+      "label": "Gettoni che cadono",
+      "volume": 0.7
+    },
+    {
+      "id": "racket",
+      "label": "Colpo di racchetta",
+      "volume": 0.7
+    },
+    {
+      "id": "marbleHit",
+      "label": "Biglia contro biglia",
+      "volume": 0.6
+    },
+    {
+      "id": "marbleWall",
+      "label": "Biglia contro muro",
+      "volume": 0.5
+    },
+    {
+      "id": "marbleSurfaceHard",
+      "label": "Biglia su fondo duro",
+      "volume": 0.6
+    },
+    {
+      "id": "marbleSurfaceSoft",
+      "label": "Biglia su fondo morbido",
+      "volume": 0.5
+    },
+    {
+      "id": "uuuh",
+      "label": "Uuuh del pubblico",
+      "volume": 0.65
+    },
+    {
+      "id": "bombSiren",
+      "label": "Sirena della Bomba",
+      "volume": 0.45
+    },
+    {
+      "id": "fuse",
+      "label": "Miccia della Bomba",
+      "volume": 0.55
+    },
+    {
+      "id": "explosion",
+      "label": "Scoppio della Bomba",
+      "volume": 0.9
+    },
+    {
+      "id": "rouletteTicks",
+      "label": "Pallina della roulette",
+      "volume": 0.6
+    },
+    {
+      "id": "rouletteLanding",
+      "label": "Atterraggio della roulette",
+      "volume": 0.8
+    },
+    {
+      "id": "drumroll",
+      "label": "Rullo di tamburi",
+      "volume": 0.7
+    },
+    {
+      "id": "bell",
+      "label": "Campana",
+      "volume": 0.75
+    },
+    {
+      "id": "confirm",
+      "label": "Conferma sul telefono",
+      "volume": 0.6
+    },
+    {
+      "id": "error",
+      "label": "Errore sul telefono",
+      "volume": 0.3
+    },
+    {
+      "id": "podium",
+      "label": "Fanfara del podio",
+      "volume": 0.6
+    },
+    {
+      "id": "podiumReveal",
+      "label": "Podio, terzo secondo e primo",
+      "volume": 0.9
+    },
+    {
+      "id": "bonusEntrance",
+      "label": "Ingresso dei cinque bonus",
+      "volume": 0.9
+    },
+    {
+      "id": "heartbeat",
+      "label": "Battito di suspense",
+      "volume": 0.85
+    },
+    {
+      "id": "clock",
+      "label": "Ticchettio del timer",
+      "volume": 0.35
+    },
+    {
+      "id": "marbleRoll",
+      "label": "Rotolamento delle Biglie",
+      "volume": 0.8
+    },
+    {
+      "id": "ambient",
+      "label": "Tappeto del pub",
+      "volume": 1
+    },
+    {
+      "id": "cacciaScelta",
+      "label": "Caccia: scelta del personaggio",
+      "volume": 0.55
+    },
+    {
+      "id": "cacciaConferma",
+      "label": "Caccia: conferma personaggio",
+      "volume": 0.7
+    },
+    {
+      "id": "cacciaPasso",
+      "label": "Caccia: passo",
+      "volume": 0.4
+    },
+    {
+      "id": "cacciaMuro",
+      "label": "Caccia: colpo sul muro",
+      "volume": 0.3
+    },
+    {
+      "id": "cacciaCaldo",
+      "label": "Caccia: caldo/freddo",
+      "volume": 0.34
+    },
+    {
+      "id": "cacciaTesoro",
+      "label": "Caccia: tesoro trovato",
+      "volume": 0.9
+    },
+    {
+      "id": "cacciaX",
+      "label": "Caccia: X sulla TV",
+      "volume": 0.85
+    },
+    {
+      "id": "cacciaVia",
+      "label": "Caccia: 3-2-1 via",
+      "volume": 0.8
+    },
+    {
+      "id": "cacciaFine",
+      "label": "Caccia: fine partita",
+      "volume": 0.9
+    }
+  ],
+  "risultati": [
+    {
+      "file": "attesa/clock.m4a",
+      "bytes": 7762,
+      "duration": 0.523991,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 118505,
+      "loudness": {
+        "lufs": -24.5,
+        "truePeakDb": -3.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6907831430435181,
+        "peakDb": -3.2,
+        "rmsDb": -27.7,
+        "headRmsDb": -27.8,
+        "tailRmsDb": -28,
+        "seamJump": 0.001,
+        "zeroCrossings": 2938,
+        "seconds": 0.52
+      }
+    },
+    {
+      "file": "attesa/heartbeat.m4a",
+      "bytes": 25791,
+      "duration": 2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 103164,
+      "loudness": {
+        "lufs": -16,
+        "truePeakDb": -2.3
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7712693214416504,
+        "peakDb": -2.3,
+        "rmsDb": -8.9,
+        "headRmsDb": -7.5,
+        "tailRmsDb": -20.9,
+        "seamJump": 0.037,
+        "zeroCrossings": 454,
+        "seconds": 2
+      }
+    },
+    {
+      "file": "bonus/bonusEntrance-1.m4a",
+      "bytes": 23455,
+      "duration": 1.776009,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 105652,
+      "loudness": {
+        "lufs": -16.1,
+        "truePeakDb": -4.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6022577285766602,
+        "peakDb": -4.4,
+        "rmsDb": -17.6,
+        "headRmsDb": -20.1,
+        "tailRmsDb": -53.9,
+        "seamJump": 0,
+        "zeroCrossings": 7039,
+        "seconds": 1.78
+      }
+    },
+    {
+      "file": "bonus/bonusEntrance-2.m4a",
+      "bytes": 38549,
+      "duration": 3.062993,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 100683,
+      "loudness": {
+        "lufs": -16.5,
+        "truePeakDb": -0.9
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.9017292261123657,
+        "peakDb": -0.9,
+        "rmsDb": -18.6,
+        "headRmsDb": -32.6,
+        "tailRmsDb": -38.3,
+        "seamJump": 0.004,
+        "zeroCrossings": 28590,
+        "seconds": 3.06
+      }
+    },
+    {
+      "file": "bonus/bonusEntrance-3.m4a",
+      "bytes": 4623,
+      "duration": 0.267007,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 138513,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -2.7
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7321541905403137,
+        "peakDb": -2.7,
+        "rmsDb": -27.6,
+        "headRmsDb": -21.6,
+        "tailRmsDb": -40.3,
+        "seamJump": 0,
+        "zeroCrossings": 767,
+        "seconds": 0.27
+      }
+    },
+    {
+      "file": "bonus/bonusEntrance-4.m4a",
+      "bytes": 46137,
+      "duration": 3.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 105456,
+      "loudness": {
+        "lufs": -16.4,
+        "truePeakDb": -1.9
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.8036620616912842,
+        "peakDb": -1.9,
+        "rmsDb": -13.4,
+        "headRmsDb": -34,
+        "tailRmsDb": -26.4,
+        "seamJump": 0.003,
+        "zeroCrossings": 9821,
+        "seconds": 3.5
+      }
+    },
+    {
+      "file": "bonus/bonusEntrance-5.m4a",
+      "bytes": 43908,
+      "duration": 3.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 100361,
+      "loudness": {
+        "lufs": -16.1,
+        "truePeakDb": -6.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.4864901304244995,
+        "peakDb": -6.3,
+        "rmsDb": -16.9,
+        "headRmsDb": -20.2,
+        "tailRmsDb": -32.2,
+        "seamJump": 0,
+        "zeroCrossings": 12591,
+        "seconds": 3.5
+      }
+    },
+    {
+      "file": "caccia/caccia-caldo.m4a",
+      "bytes": 2705,
+      "duration": 0.12,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 180333,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -2.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7893189191818237,
+        "peakDb": -2.1,
+        "rmsDb": -14.2,
+        "headRmsDb": -12,
+        "tailRmsDb": -16.7,
+        "seamJump": 0,
+        "zeroCrossings": 510,
+        "seconds": 0.12
+      }
+    },
+    {
+      "file": "caccia/caccia-conferma.m4a",
+      "bytes": 8281,
+      "duration": 0.58449,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 113343,
+      "loudness": {
+        "lufs": -11.8,
+        "truePeakDb": -3
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7045326828956604,
+        "peakDb": -3,
+        "rmsDb": -12.9,
+        "headRmsDb": -11,
+        "tailRmsDb": -34.5,
+        "seamJump": 0.014,
+        "zeroCrossings": 796,
+        "seconds": 0.58
+      }
+    },
+    {
+      "file": "caccia/caccia-fine.m4a",
+      "bytes": 23194,
+      "duration": 1.797392,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 103234,
+      "loudness": {
+        "lufs": -17.6,
+        "truePeakDb": -2.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7478795051574707,
+        "peakDb": -2.5,
+        "rmsDb": -19.2,
+        "headRmsDb": -17.6,
+        "tailRmsDb": -41.9,
+        "seamJump": 0.001,
+        "zeroCrossings": 3914,
+        "seconds": 1.8
+      }
+    },
+    {
+      "file": "caccia/caccia-muro.m4a",
+      "bytes": 2880,
+      "duration": 0.2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 115200,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7038824558258057,
+        "peakDb": -3,
+        "rmsDb": -18,
+        "headRmsDb": -12.5,
+        "tailRmsDb": -121.1,
+        "seamJump": 0.001,
+        "zeroCrossings": 247,
+        "seconds": 0.2
+      }
+    },
+    {
+      "file": "caccia/caccia-passo-1.m4a",
+      "bytes": 2064,
+      "duration": 0.09,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 183466,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3.5
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6622133255004883,
+        "peakDb": -3.6,
+        "rmsDb": -18.1,
+        "headRmsDb": -15.6,
+        "tailRmsDb": -31.7,
+        "seamJump": 0.006,
+        "zeroCrossings": 407,
+        "seconds": 0.09
+      }
+    },
+    {
+      "file": "caccia/caccia-passo-2.m4a",
+      "bytes": 2078,
+      "duration": 0.1,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 166240,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -2.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7564899921417236,
+        "peakDb": -2.4,
+        "rmsDb": -16.8,
+        "headRmsDb": -13.8,
+        "tailRmsDb": -37.8,
+        "seamJump": 0.016,
+        "zeroCrossings": 386,
+        "seconds": 0.1
+      }
+    },
+    {
+      "file": "caccia/caccia-scelta.m4a",
+      "bytes": 2882,
+      "duration": 0.16,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 144100,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -2.8
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7211994528770447,
+        "peakDb": -2.8,
+        "rmsDb": -13.5,
+        "headRmsDb": -11.5,
+        "tailRmsDb": -29.5,
+        "seamJump": 0.012,
+        "zeroCrossings": 1179,
+        "seconds": 0.16
+      }
+    },
+    {
+      "file": "caccia/caccia-tesoro-100.m4a",
+      "bytes": 6574,
+      "duration": 0.432993,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 121461,
+      "loudness": {
+        "lufs": -12.8,
+        "truePeakDb": -3.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6885665655136108,
+        "peakDb": -3.2,
+        "rmsDb": -13.3,
+        "headRmsDb": -12.4,
+        "tailRmsDb": -33.6,
+        "seamJump": 0.015,
+        "zeroCrossings": 979,
+        "seconds": 0.43
+      }
+    },
+    {
+      "file": "caccia/caccia-tesoro-200.m4a",
+      "bytes": 11810,
+      "duration": 0.860476,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 109799,
+      "loudness": {
+        "lufs": -12.4,
+        "truePeakDb": -3
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7071064114570618,
+        "peakDb": -3,
+        "rmsDb": -13.7,
+        "headRmsDb": -12.2,
+        "tailRmsDb": -34.5,
+        "seamJump": 0.004,
+        "zeroCrossings": 1814,
+        "seconds": 0.86
+      }
+    },
+    {
+      "file": "caccia/caccia-tesoro-50.m4a",
+      "bytes": 5464,
+      "duration": 0.34195,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 127831,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6615427136421204,
+        "peakDb": -3.6,
+        "rmsDb": -15.1,
+        "headRmsDb": -12.4,
+        "tailRmsDb": -33.8,
+        "seamJump": 0.002,
+        "zeroCrossings": 729,
+        "seconds": 0.34
+      }
+    },
+    {
+      "file": "caccia/caccia-ultimi10.m4a",
+      "bytes": 16040,
+      "duration": 0.949887,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 135089,
+      "loudness": {
+        "lufs": -22.7,
+        "truePeakDb": -3.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6906471848487854,
+        "peakDb": -3.2,
+        "rmsDb": -21.3,
+        "headRmsDb": -15.9,
+        "tailRmsDb": -24,
+        "seamJump": 0.007,
+        "zeroCrossings": 4582,
+        "seconds": 0.95
+      }
+    },
+    {
+      "file": "caccia/caccia-via.m4a",
+      "bytes": 16144,
+      "duration": 0.958367,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 134762,
+      "loudness": {
+        "lufs": -19.1,
+        "truePeakDb": -2.7
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7181997299194336,
+        "peakDb": -2.9,
+        "rmsDb": -18.9,
+        "headRmsDb": -15.5,
+        "tailRmsDb": -39.2,
+        "seamJump": 0.002,
+        "zeroCrossings": 2084,
+        "seconds": 0.96
+      }
+    },
+    {
+      "file": "caccia/caccia-x.m4a",
+      "bytes": 8908,
+      "duration": 0.627211,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 113620,
+      "loudness": {
+        "lufs": -13.7,
+        "truePeakDb": -3.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6833168268203735,
+        "peakDb": -3.3,
+        "rmsDb": -15,
+        "headRmsDb": -13.6,
+        "tailRmsDb": -38.8,
+        "seamJump": 0,
+        "zeroCrossings": 1814,
+        "seconds": 0.63
+      }
+    },
+    {
+      "file": "casino/rouletteLanding.m4a",
+      "bytes": 26823,
+      "duration": 2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 107292,
+      "loudness": {
+        "lufs": -16.5,
+        "truePeakDb": -2.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7685494422912598,
+        "peakDb": -2.3,
+        "rmsDb": -19.3,
+        "headRmsDb": -16,
+        "tailRmsDb": -38,
+        "seamJump": 0.003,
+        "zeroCrossings": 10561,
+        "seconds": 2
+      }
+    },
+    {
+      "file": "casino/rouletteTicks.m4a",
+      "bytes": 100025,
+      "duration": 7.994422,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 100094,
+      "loudness": {
+        "lufs": -15.9,
+        "truePeakDb": -4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6252536177635193,
+        "peakDb": -4.1,
+        "rmsDb": -17.7,
+        "headRmsDb": -18.7,
+        "tailRmsDb": -33.6,
+        "seamJump": 0,
+        "zeroCrossings": 29668,
+        "seconds": 7.99
+      }
+    },
+    {
+      "file": "gioco/bell.m4a",
+      "bytes": 6467,
+      "duration": 0.423991,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 122021,
+      "loudness": {
+        "lufs": -15.5,
+        "truePeakDb": -2.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7771150469779968,
+        "peakDb": -2.2,
+        "rmsDb": -17.9,
+        "headRmsDb": -12,
+        "tailRmsDb": -43.2,
+        "seamJump": 0.005,
+        "zeroCrossings": 4049,
+        "seconds": 0.42
+      }
+    },
+    {
+      "file": "gioco/bombSiren.m4a",
+      "bytes": 51630,
+      "duration": 4,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 103260,
+      "loudness": {
+        "lufs": -16,
+        "truePeakDb": -5.8
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.5115222930908203,
+        "peakDb": -5.8,
+        "rmsDb": -18.4,
+        "headRmsDb": -23.2,
+        "tailRmsDb": -32.3,
+        "seamJump": 0,
+        "zeroCrossings": 17477,
+        "seconds": 4
+      }
+    },
+    {
+      "file": "gioco/coins.m4a",
+      "bytes": 10677,
+      "duration": 0.76619,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 111481,
+      "loudness": {
+        "lufs": -18.8,
+        "truePeakDb": -2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7619879245758057,
+        "peakDb": -2.4,
+        "rmsDb": -22.2,
+        "headRmsDb": -21.8,
+        "tailRmsDb": -35.4,
+        "seamJump": 0.002,
+        "zeroCrossings": 6914,
+        "seconds": 0.77
+      }
+    },
+    {
+      "file": "gioco/correct.m4a",
+      "bytes": 11436,
+      "duration": 0.826009,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 110759,
+      "loudness": {
+        "lufs": -15.8,
+        "truePeakDb": -2.5
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7536072134971619,
+        "peakDb": -2.5,
+        "rmsDb": -15.7,
+        "headRmsDb": -12.6,
+        "tailRmsDb": -44.3,
+        "seamJump": 0.006,
+        "zeroCrossings": 1814,
+        "seconds": 0.83
+      }
+    },
+    {
+      "file": "gioco/elimination.m4a",
+      "bytes": 25741,
+      "duration": 2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 102964,
+      "loudness": {
+        "lufs": -15.9,
+        "truePeakDb": -5.7
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.5199472308158875,
+        "peakDb": -5.7,
+        "rmsDb": -15.8,
+        "headRmsDb": -18.1,
+        "tailRmsDb": -29.6,
+        "seamJump": 0,
+        "zeroCrossings": 3219,
+        "seconds": 2
+      }
+    },
+    {
+      "file": "gioco/explosion.m4a",
+      "bytes": 9644,
+      "duration": 0.498073,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 154900,
+      "loudness": {
+        "lufs": -16.9,
+        "truePeakDb": -4.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6029747724533081,
+        "peakDb": -4.4,
+        "rmsDb": -15.2,
+        "headRmsDb": -12.4,
+        "tailRmsDb": -46.8,
+        "seamJump": 0.003,
+        "zeroCrossings": 764,
+        "seconds": 0.5
+      }
+    },
+    {
+      "file": "gioco/fuse.m4a",
+      "bytes": 33255,
+      "duration": 1.669728,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 159331,
+      "loudness": {
+        "lufs": -17.3,
+        "truePeakDb": -2.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": 1.306644
+      },
+      "pcm": {
+        "peakLinear": 0.7474672794342041,
+        "peakDb": -2.5,
+        "rmsDb": -22.4,
+        "headRmsDb": -15.2,
+        "tailRmsDb": -46.3,
+        "seamJump": 0,
+        "zeroCrossings": 24518,
+        "seconds": 1.67
+      }
+    },
+    {
+      "file": "gioco/gong.m4a",
+      "bytes": 5867,
+      "duration": 0.28542,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 164445,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -4.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.5995964407920837,
+        "peakDb": -4.4,
+        "rmsDb": -20,
+        "headRmsDb": -16.4,
+        "tailRmsDb": -42.9,
+        "seamJump": 0.003,
+        "zeroCrossings": 311,
+        "seconds": 0.29
+      }
+    },
+    {
+      "file": "gioco/marbleHit.m4a",
+      "bytes": 4311,
+      "duration": 0.24,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 143700,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6932517886161804,
+        "peakDb": -3.2,
+        "rmsDb": -24.7,
+        "headRmsDb": -18,
+        "tailRmsDb": -71.6,
+        "seamJump": 0.008,
+        "zeroCrossings": 577,
+        "seconds": 0.24
+      }
+    },
+    {
+      "file": "gioco/marbleSurfaceHard.m4a",
+      "bytes": 3073,
+      "duration": 0.22,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 111745,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -4.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.5847197771072388,
+        "peakDb": -4.7,
+        "rmsDb": -26.1,
+        "headRmsDb": -19.7,
+        "tailRmsDb": -150.2,
+        "seamJump": 0.004,
+        "zeroCrossings": 2326,
+        "seconds": 0.22
+      }
+    },
+    {
+      "file": "gioco/marbleSurfaceSoft.m4a",
+      "bytes": 5782,
+      "duration": 0.36,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 128488,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -2.7
+      },
+      "silence": {
+        "headSilenceSeconds": 0.36,
+        "tailSilenceAt": 0.206576
+      },
+      "pcm": {
+        "peakLinear": 0.691332221031189,
+        "peakDb": -3.2,
+        "rmsDb": -21.8,
+        "headRmsDb": -13.7,
+        "tailRmsDb": -77.6,
+        "seamJump": 0.002,
+        "zeroCrossings": 432,
+        "seconds": 0.36
+      }
+    },
+    {
+      "file": "gioco/marbleWall.m4a",
+      "bytes": 4952,
+      "duration": 0.3,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 132053,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3.3
+      },
+      "silence": {
+        "headSilenceSeconds": 0.3,
+        "tailSilenceAt": 0.148141
+      },
+      "pcm": {
+        "peakLinear": 0.682711660861969,
+        "peakDb": -3.3,
+        "rmsDb": -22.6,
+        "headRmsDb": -15,
+        "tailRmsDb": -88.2,
+        "seamJump": 0.014,
+        "zeroCrossings": 644,
+        "seconds": 0.3
+      }
+    },
+    {
+      "file": "gioco/musicaScratchIn.m4a",
+      "bytes": 5770,
+      "duration": 0.420068,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 109886,
+      "loudness": {
+        "lufs": -17.7,
+        "truePeakDb": -3
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7083396315574646,
+        "peakDb": -3,
+        "rmsDb": -16.3,
+        "headRmsDb": -8.8,
+        "tailRmsDb": -33.5,
+        "seamJump": 0,
+        "zeroCrossings": 3801,
+        "seconds": 0.42
+      }
+    },
+    {
+      "file": "gioco/musicaScratchOut.m4a",
+      "bytes": 13305,
+      "duration": 0.634875,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 167655,
+      "loudness": {
+        "lufs": -16.7,
+        "truePeakDb": -3.6
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6612942218780518,
+        "peakDb": -3.6,
+        "rmsDb": -17.6,
+        "headRmsDb": -14.5,
+        "tailRmsDb": -30.9,
+        "seamJump": 0,
+        "zeroCrossings": 3714,
+        "seconds": 0.63
+      }
+    },
+    {
+      "file": "gioco/racket.m4a",
+      "bytes": 2779,
+      "duration": 0.105986,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 209763,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -9.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.3403308391571045,
+        "peakDb": -9.4,
+        "rmsDb": -27.6,
+        "headRmsDb": -24.4,
+        "tailRmsDb": -46.4,
+        "seamJump": 0,
+        "zeroCrossings": 1084,
+        "seconds": 0.11
+      }
+    },
+    {
+      "file": "gioco/reveal.m4a",
+      "bytes": 38190,
+      "duration": 3,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 101840,
+      "loudness": {
+        "lufs": -16,
+        "truePeakDb": -4.3
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6082072257995605,
+        "peakDb": -4.3,
+        "rmsDb": -14.1,
+        "headRmsDb": -41.7,
+        "tailRmsDb": -28.3,
+        "seamJump": 0,
+        "zeroCrossings": 4052,
+        "seconds": 3
+      }
+    },
+    {
+      "file": "gioco/timeUp.m4a",
+      "bytes": 22426,
+      "duration": 1.749002,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 102577,
+      "loudness": {
+        "lufs": -15.6,
+        "truePeakDb": -5.7
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.5192824602127075,
+        "peakDb": -5.7,
+        "rmsDb": -19,
+        "headRmsDb": -24.5,
+        "tailRmsDb": -58.9,
+        "seamJump": 0,
+        "zeroCrossings": 7330,
+        "seconds": 1.75
+      }
+    },
+    {
+      "file": "gioco/uuuh.m4a",
+      "bytes": 25580,
+      "duration": 1.99746,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 102450,
+      "loudness": {
+        "lufs": -15.9,
+        "truePeakDb": -5.9
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.5074324011802673,
+        "peakDb": -5.9,
+        "rmsDb": -16.4,
+        "headRmsDb": -43.1,
+        "tailRmsDb": -32,
+        "seamJump": 0,
+        "zeroCrossings": 3796,
+        "seconds": 2
+      }
+    },
+    {
+      "file": "gioco/wrong.m4a",
+      "bytes": 19416,
+      "duration": 1.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 103552,
+      "loudness": {
+        "lufs": -16.1,
+        "truePeakDb": -2.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7623083591461182,
+        "peakDb": -2.4,
+        "rmsDb": -14.1,
+        "headRmsDb": -7.9,
+        "tailRmsDb": -42.8,
+        "seamJump": 0.004,
+        "zeroCrossings": 1177,
+        "seconds": 1.5
+      }
+    },
+    {
+      "file": "interface/confirm.m4a",
+      "bytes": 4890,
+      "duration": 0.29,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 134896,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3.8
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6443684101104736,
+        "peakDb": -3.8,
+        "rmsDb": -18.1,
+        "headRmsDb": -12.9,
+        "tailRmsDb": -33.9,
+        "seamJump": 0,
+        "zeroCrossings": 489,
+        "seconds": 0.29
+      }
+    },
+    {
+      "file": "interface/countdownBong.m4a",
+      "bytes": 7178,
+      "duration": 0.497574,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 115407,
+      "loudness": {
+        "lufs": -16,
+        "truePeakDb": -3.9
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6402587294578552,
+        "peakDb": -3.9,
+        "rmsDb": -14.9,
+        "headRmsDb": -12.5,
+        "tailRmsDb": -58.3,
+        "seamJump": 0,
+        "zeroCrossings": 312,
+        "seconds": 0.5
+      }
+    },
+    {
+      "file": "interface/countdownTick.m4a",
+      "bytes": 1796,
+      "duration": 0.047891,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 300014,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.698053240776062,
+        "peakDb": -3.1,
+        "rmsDb": -23.2,
+        "headRmsDb": -23.2,
+        "tailRmsDb": -23.2,
+        "seamJump": 0.007,
+        "zeroCrossings": 696,
+        "seconds": 0.05
+      }
+    },
+    {
+      "file": "interface/error.m4a",
+      "bytes": 2649,
+      "duration": 0.107007,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 198043,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -2.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7518585324287415,
+        "peakDb": -2.5,
+        "rmsDb": -16.8,
+        "headRmsDb": -15.4,
+        "tailRmsDb": -18.2,
+        "seamJump": 0.009,
+        "zeroCrossings": 275,
+        "seconds": 0.11
+      }
+    },
+    {
+      "file": "interface/join.m4a",
+      "bytes": 5506,
+      "duration": 0.382993,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 115009,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0.382766,
+        "tailSilenceAt": 0.225011
+      },
+      "pcm": {
+        "peakLinear": 0.6880462169647217,
+        "peakDb": -3.2,
+        "rmsDb": -21.6,
+        "headRmsDb": -13.9,
+        "tailRmsDb": -73.6,
+        "seamJump": 0,
+        "zeroCrossings": 716,
+        "seconds": 0.38
+      }
+    },
+    {
+      "file": "interface/rankReveal-1.m4a",
+      "bytes": 19367,
+      "duration": 1.486803,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 104207,
+      "loudness": {
+        "lufs": -15.8,
+        "truePeakDb": -6
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.44355297088623047,
+        "peakDb": -7.1,
+        "rmsDb": -19.8,
+        "headRmsDb": -34.9,
+        "tailRmsDb": -39.6,
+        "seamJump": 0.001,
+        "zeroCrossings": 24178,
+        "seconds": 1.49
+      }
+    },
+    {
+      "file": "interface/rankReveal-2.m4a",
+      "bytes": 20192,
+      "duration": 1.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 107690,
+      "loudness": {
+        "lufs": -16.4,
+        "truePeakDb": -2.8
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7239213585853577,
+        "peakDb": -2.8,
+        "rmsDb": -16.1,
+        "headRmsDb": -41.9,
+        "tailRmsDb": -24.7,
+        "seamJump": 0.004,
+        "zeroCrossings": 1377,
+        "seconds": 1.5
+      }
+    },
+    {
+      "file": "interface/slotSpin.m4a",
+      "bytes": 1841,
+      "duration": 0.09,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 163644,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -2.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7420764565467834,
+        "peakDb": -2.6,
+        "rmsDb": -21.9,
+        "headRmsDb": -19.4,
+        "tailRmsDb": -133.9,
+        "seamJump": 0.006,
+        "zeroCrossings": 422,
+        "seconds": 0.09
+      }
+    },
+    {
+      "file": "interface/slotStop.m4a",
+      "bytes": 4529,
+      "duration": 0.32,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 113225,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -1.3
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.8620712757110596,
+        "peakDb": -1.3,
+        "rmsDb": -20,
+        "headRmsDb": -13.8,
+        "tailRmsDb": -119.4,
+        "seamJump": 0.003,
+        "zeroCrossings": 428,
+        "seconds": 0.32
+      }
+    },
+    {
+      "file": "interface/slotWin.m4a",
+      "bytes": 11663,
+      "duration": 0.856304,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 108961,
+      "loudness": {
+        "lufs": -15,
+        "truePeakDb": -3.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7012782096862793,
+        "peakDb": -3.1,
+        "rmsDb": -15.6,
+        "headRmsDb": -12.9,
+        "tailRmsDb": -40.6,
+        "seamJump": 0.009,
+        "zeroCrossings": 1419,
+        "seconds": 0.86
+      }
+    },
+    {
+      "file": "interface/tick.m4a",
+      "bytes": 1453,
+      "duration": 0.022993,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 505545,
+      "loudness": {
+        "lufs": -70,
+        "truePeakDb": -3.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.657058596611023,
+        "peakDb": -3.6,
+        "rmsDb": -19.4,
+        "headRmsDb": -19.4,
+        "tailRmsDb": -19.4,
+        "seamJump": 0.03,
+        "zeroCrossings": 411,
+        "seconds": 0.02
+      }
+    },
+    {
+      "file": "interface/whoosh.m4a",
+      "bytes": 16287,
+      "duration": 0.899773,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 144809,
+      "loudness": {
+        "lufs": -18.5,
+        "truePeakDb": -4.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6123509407043457,
+        "peakDb": -4.3,
+        "rmsDb": -19.9,
+        "headRmsDb": -14.9,
+        "tailRmsDb": -46.9,
+        "seamJump": 0.001,
+        "zeroCrossings": 4292,
+        "seconds": 0.9
+      }
+    },
+    {
+      "file": "loop/atto-1.m4a",
+      "bytes": 900718,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 120095,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -5.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6978738307952881,
+        "peakDb": -3.1,
+        "rmsDb": -21.2,
+        "headRmsDb": -16.6,
+        "tailRmsDb": -26.8,
+        "seamJump": 0.008,
+        "zeroCrossings": 35498,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.008,
+        "headRmsDb": -16.6,
+        "tailRmsDb": -26.8,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/atto-2.m4a",
+      "bytes": 1008436,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 134458,
+      "loudness": {
+        "lufs": -23.1,
+        "truePeakDb": -4.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.8096784353256226,
+        "peakDb": -1.8,
+        "rmsDb": -22.2,
+        "headRmsDb": -12.8,
+        "tailRmsDb": -33.8,
+        "seamJump": 0.001,
+        "zeroCrossings": 203962,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.001,
+        "headRmsDb": -12.8,
+        "tailRmsDb": -33.8,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/atto-3.m4a",
+      "bytes": 869990,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 115998,
+      "loudness": {
+        "lufs": -23.1,
+        "truePeakDb": -6.5
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6248889565467834,
+        "peakDb": -4.1,
+        "rmsDb": -18.9,
+        "headRmsDb": -16.5,
+        "tailRmsDb": -18.8,
+        "seamJump": 0.023,
+        "zeroCrossings": 50261,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.023,
+        "headRmsDb": -16.5,
+        "tailRmsDb": -18.8,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/atto-4.m4a",
+      "bytes": 899375,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 119916,
+      "loudness": {
+        "lufs": -23.2,
+        "truePeakDb": -4.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.8167943954467773,
+        "peakDb": -1.8,
+        "rmsDb": -22.5,
+        "headRmsDb": -16.2,
+        "tailRmsDb": -26.8,
+        "seamJump": 0.006,
+        "zeroCrossings": 204027,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.006,
+        "headRmsDb": -16.2,
+        "tailRmsDb": -26.8,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/atto-5.m4a",
+      "bytes": 888317,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 118442,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -3.9
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.8510512709617615,
+        "peakDb": -1.4,
+        "rmsDb": -22.4,
+        "headRmsDb": -12.3,
+        "tailRmsDb": -37.4,
+        "seamJump": 0.003,
+        "zeroCrossings": 180287,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.003,
+        "headRmsDb": -12.3,
+        "tailRmsDb": -37.4,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/biglie.m4a",
+      "bytes": 390260,
+      "duration": 24,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 130086,
+      "loudness": {
+        "lufs": -23.2,
+        "truePeakDb": -9.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.4114188551902771,
+        "peakDb": -7.7,
+        "rmsDb": -19.7,
+        "headRmsDb": -18.5,
+        "tailRmsDb": -19,
+        "seamJump": 0.017,
+        "zeroCrossings": 23842,
+        "seconds": 24
+      },
+      "loopSeam": {
+        "jump": 0.017,
+        "headRmsDb": -18.5,
+        "tailRmsDb": -19,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/classifica.m4a",
+      "bytes": 1934943,
+      "duration": 117,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 132303,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -8.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.5287587642669678,
+        "peakDb": -5.5,
+        "rmsDb": -22.6,
+        "headRmsDb": -21.9,
+        "tailRmsDb": -25.1,
+        "seamJump": 0.012,
+        "zeroCrossings": 160636,
+        "seconds": 117
+      },
+      "loopSeam": {
+        "jump": 0.012,
+        "headRmsDb": -21.9,
+        "tailRmsDb": -25.1,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-arena.m4a",
+      "bytes": 851585,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 113544,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -5.3
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7676369547843933,
+        "peakDb": -2.3,
+        "rmsDb": -20.6,
+        "headRmsDb": -13,
+        "tailRmsDb": -28.9,
+        "seamJump": 0.003,
+        "zeroCrossings": 15398,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.003,
+        "headRmsDb": -13,
+        "tailRmsDb": -28.9,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-azzardo.m4a",
+      "bytes": 853873,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 113849,
+      "loudness": {
+        "lufs": -23.1,
+        "truePeakDb": -8.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.5160732269287109,
+        "peakDb": -5.7,
+        "rmsDb": -21.2,
+        "headRmsDb": -17.3,
+        "tailRmsDb": -25.1,
+        "seamJump": 0,
+        "zeroCrossings": 123032,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0,
+        "headRmsDb": -17.3,
+        "tailRmsDb": -25.1,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-biglie.m4a",
+      "bytes": 876264,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 116835,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -4.5
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7697935104370117,
+        "peakDb": -2.3,
+        "rmsDb": -21.6,
+        "headRmsDb": -16.3,
+        "tailRmsDb": -27,
+        "seamJump": 0.011,
+        "zeroCrossings": 57031,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.011,
+        "headRmsDb": -16.3,
+        "tailRmsDb": -27,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-bomba.m4a",
+      "bytes": 953695,
+      "duration": 102.933991,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 74120,
+      "loudness": {
+        "lufs": -22.9,
+        "truePeakDb": -6.8
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": 102.186621
+      },
+      "pcm": {
+        "peakLinear": 0.5254518985748291,
+        "peakDb": -5.6,
+        "rmsDb": -23.2,
+        "headRmsDb": -27.7,
+        "tailRmsDb": -58,
+        "seamJump": 0.001,
+        "zeroCrossings": 93531,
+        "seconds": 102.93
+      },
+      "loopSeam": {
+        "jump": 0.001,
+        "headRmsDb": -27.7,
+        "tailRmsDb": -58,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-caccia.m4a",
+      "bytes": 1013065,
+      "duration": 60.5,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 133959,
+      "loudness": {
+        "lufs": -23.1,
+        "truePeakDb": -4.5
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7871310710906982,
+        "peakDb": -2.1,
+        "rmsDb": -22.5,
+        "headRmsDb": -20.6,
+        "tailRmsDb": -54.8,
+        "seamJump": 0,
+        "zeroCrossings": 279852,
+        "seconds": 60.5
+      },
+      "loopSeam": {
+        "jump": 0,
+        "headRmsDb": -20.6,
+        "tailRmsDb": -54.8,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-casino-finale.m4a",
+      "bytes": 865349,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 115379,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -4.7
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7628525495529175,
+        "peakDb": -2.4,
+        "rmsDb": -19.4,
+        "headRmsDb": -11.9,
+        "tailRmsDb": -21.5,
+        "seamJump": 0.01,
+        "zeroCrossings": 27099,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.01,
+        "headRmsDb": -11.9,
+        "tailRmsDb": -21.5,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-casino.m4a",
+      "bytes": 1928872,
+      "duration": 117,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 131888,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -9.8
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": 0
+      },
+      "pcm": {
+        "peakLinear": 0.44365155696868896,
+        "peakDb": -7.1,
+        "rmsDb": -21.9,
+        "headRmsDb": -97.1,
+        "tailRmsDb": -23.3,
+        "seamJump": 0.013,
+        "zeroCrossings": 107406,
+        "seconds": 117
+      },
+      "loopSeam": {
+        "jump": 0.013,
+        "headRmsDb": -97.1,
+        "tailRmsDb": -23.3,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-cavallo.m4a",
+      "bytes": 1863901,
+      "duration": 111.5,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 133732,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -8.8
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": 110.604331
+      },
+      "pcm": {
+        "peakLinear": 0.3930894136428833,
+        "peakDb": -8.1,
+        "rmsDb": -23.2,
+        "headRmsDb": -22.9,
+        "tailRmsDb": -85.2,
+        "seamJump": 0.002,
+        "zeroCrossings": 232591,
+        "seconds": 111.43
+      },
+      "loopSeam": {
+        "jump": 0.002,
+        "headRmsDb": -22.9,
+        "tailRmsDb": -85.2,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-sette-e-mezzo.m4a",
+      "bytes": 867073,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 115609,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -9.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.4465140700340271,
+        "peakDb": -7,
+        "rmsDb": -21.5,
+        "headRmsDb": -18.6,
+        "tailRmsDb": -26.7,
+        "seamJump": 0.013,
+        "zeroCrossings": 99523,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.013,
+        "headRmsDb": -18.6,
+        "tailRmsDb": -26.7,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-speed-rush.m4a",
+      "bytes": 918204,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 122427,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -5
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7660406827926636,
+        "peakDb": -2.3,
+        "rmsDb": -21.1,
+        "headRmsDb": -13.8,
+        "tailRmsDb": -40.8,
+        "seamJump": 0,
+        "zeroCrossings": 131747,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0,
+        "headRmsDb": -13.8,
+        "tailRmsDb": -40.8,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-tennis.m4a",
+      "bytes": 1649047,
+      "duration": 98.769002,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 133567,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -12
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.3233891725540161,
+        "peakDb": -9.8,
+        "rmsDb": -23.2,
+        "headRmsDb": -27.5,
+        "tailRmsDb": -51.1,
+        "seamJump": 0.001,
+        "zeroCrossings": 170790,
+        "seconds": 98.77
+      },
+      "loopSeam": {
+        "jump": 0.001,
+        "headRmsDb": -27.5,
+        "tailRmsDb": -51.1,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-timeline.m4a",
+      "bytes": 889108,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 118547,
+      "loudness": {
+        "lufs": -23.1,
+        "truePeakDb": -2.8
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.9133827686309814,
+        "peakDb": -0.8,
+        "rmsDb": -22.7,
+        "headRmsDb": -12.8,
+        "tailRmsDb": -28.5,
+        "seamJump": 0.026,
+        "zeroCrossings": 78527,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.026,
+        "headRmsDb": -12.8,
+        "tailRmsDb": -28.5,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/gioco-ultima-spiaggia.m4a",
+      "bytes": 886499,
+      "duration": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 118199,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -6.2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6534891128540039,
+        "peakDb": -3.7,
+        "rmsDb": -18.8,
+        "headRmsDb": -14.5,
+        "tailRmsDb": -21.2,
+        "seamJump": 0.028,
+        "zeroCrossings": 20755,
+        "seconds": 60
+      },
+      "loopSeam": {
+        "jump": 0.028,
+        "headRmsDb": -14.5,
+        "tailRmsDb": -21.2,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "loop/lobby.m4a",
+      "bytes": 1729291,
+      "duration": 107.237007,
+      "sampleRate": 44100,
+      "channels": 2,
+      "codec": "aac",
+      "bitrate": 129007,
+      "loudness": {
+        "lufs": -23,
+        "truePeakDb": -11.1
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": 0
+      },
+      "pcm": {
+        "peakLinear": 0.3857913613319397,
+        "peakDb": -8.3,
+        "rmsDb": -22.2,
+        "headRmsDb": null,
+        "tailRmsDb": -56.1,
+        "seamJump": 0.001,
+        "zeroCrossings": 123914,
+        "seconds": 107.24
+      },
+      "loopSeam": {
+        "jump": 0.001,
+        "headRmsDb": null,
+        "tailRmsDb": -56.1,
+        "sospetto": false
+      }
+    },
+    {
+      "file": "sala/applause.m4a",
+      "bytes": 63422,
+      "duration": 5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 101475,
+      "loudness": {
+        "lufs": -15.7,
+        "truePeakDb": -3.7
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6496811509132385,
+        "peakDb": -3.7,
+        "rmsDb": -16,
+        "headRmsDb": -26.2,
+        "tailRmsDb": -30.2,
+        "seamJump": 0,
+        "zeroCrossings": 9986,
+        "seconds": 5
+      }
+    },
+    {
+      "file": "sala/drumroll.m4a",
+      "bytes": 123226,
+      "duration": 10,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 98580,
+      "loudness": {
+        "lufs": -16.1,
+        "truePeakDb": -2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7888332009315491,
+        "peakDb": -2.1,
+        "rmsDb": -14.6,
+        "headRmsDb": -21.1,
+        "tailRmsDb": -43.8,
+        "seamJump": 0,
+        "zeroCrossings": 24306,
+        "seconds": 10
+      }
+    },
+    {
+      "file": "sala/podium.m4a",
+      "bytes": 50245,
+      "duration": 4,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 100490,
+      "loudness": {
+        "lufs": -16.4,
+        "truePeakDb": -2
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7952063083648682,
+        "peakDb": -2,
+        "rmsDb": -17.2,
+        "headRmsDb": -37.4,
+        "tailRmsDb": -53.1,
+        "seamJump": 0.003,
+        "zeroCrossings": 11819,
+        "seconds": 4
+      }
+    },
+    {
+      "file": "sala/podiumReveal-1.m4a",
+      "bytes": 31759,
+      "duration": 2.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 101628,
+      "loudness": {
+        "lufs": -16.1,
+        "truePeakDb": -4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6345047950744629,
+        "peakDb": -4,
+        "rmsDb": -16.6,
+        "headRmsDb": -37.1,
+        "tailRmsDb": -34,
+        "seamJump": 0,
+        "zeroCrossings": 4953,
+        "seconds": 2.5
+      }
+    },
+    {
+      "file": "sala/podiumReveal-2.m4a",
+      "bytes": 25798,
+      "duration": 2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 103192,
+      "loudness": {
+        "lufs": -15.4,
+        "truePeakDb": -4.4
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.6009254455566406,
+        "peakDb": -4.4,
+        "rmsDb": -15.8,
+        "headRmsDb": -19.9,
+        "tailRmsDb": -29.7,
+        "seamJump": 0,
+        "zeroCrossings": 4579,
+        "seconds": 2
+      }
+    },
+    {
+      "file": "sala/podiumReveal-3.m4a",
+      "bytes": 26715,
+      "duration": 2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "codec": "aac",
+      "bitrate": 106860,
+      "loudness": {
+        "lufs": -16,
+        "truePeakDb": -2.5
+      },
+      "silence": {
+        "headSilenceSeconds": 0,
+        "tailSilenceAt": null
+      },
+      "pcm": {
+        "peakLinear": 0.7503913640975952,
+        "peakDb": -2.5,
+        "rmsDb": -16.7,
+        "headRmsDb": -23.8,
+        "tailRmsDb": -53.5,
+        "seamJump": 0,
+        "zeroCrossings": 4045,
+        "seconds": 2
+      }
+    }
+  ],
+  "nonVerificabile": {
+    "musica": "clip /media/music/*.m4a assenti in questo ambiente (0 file in data/media/music)",
+    "karaoke": "questions/lyrics-bonus-it.json e clip karaoke assenti (solo example tracciato)"
+  }
+}

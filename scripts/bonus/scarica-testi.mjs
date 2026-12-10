@@ -49,26 +49,23 @@ const bankPath = join(questionsDir, 'karaoke-bank.json');
 /**
  * «Generabile ogni volta»: le canzoni le sceglie la banca, non una mano.
  *
- * <p>Dieci brani (due per manca) bastano al bonus: cinque manche, i punti
- * 100/150/200/250/300 come in partita. Il file resta locale e ignorato.</p>
+ * <p>Tutte le canzoni della banca (non solo cinque) ricevono il testo: la
+ * partita pesca le cinque manche con il seed, quindi ogni brano deve poter
+ * entrare in scaletta. I punti li decide la posizione della manche, non il
+ * file. Il file resta locale e ignorato.</p>
  */
 function scelteDallaBanca() {
   const banca = JSON.parse(readFileSync(bankPath, 'utf8'));
   const canzoni = Array.isArray(banca.canzoni) ? banca.canzoni : [];
-  const manche = [];
-  for (let numero = 1; numero <= 5; numero += 1) {
-    const brano = canzoni.find((canzone) => Number(canzone.manche) === numero);
-    if (!brano) continue;
-    manche.push({
-      manche: numero,
-      punti: 100 + (numero - 1) * 50,
-      titolo: String(brano.titolo ?? '').trim(),
-      artista: String(brano.artista ?? '').trim(),
-      file: String(brano.file ?? '').trim(),
-      offsetMs: Math.max(0, Number(brano.offsetMs) || 0),
-    });
-  }
-  return { version: 1, nota: 'Generato dalla banca del karaoke (locale, ignorato da git).', manche };
+  const manche = canzoni.map((brano, index) => ({
+    manche: index + 1,
+    punti: 100 + Math.min(4, index) * 50,
+    titolo: String(brano.titolo ?? '').trim(),
+    artista: String(brano.artista ?? '').trim(),
+    file: String(brano.file ?? '').trim(),
+    offsetMs: Math.max(0, Number(brano.offsetMs) || 0),
+  }));
+  return { version: 2, nota: 'Generato da tutta la banca del karaoke (locale, ignorato da git).', manche };
 }
 
 const LRCLIB_GET = 'https://lrclib.net/api/get';
@@ -96,24 +93,46 @@ function parseLrc(lrc) {
   return righe;
 }
 
+/**
+ * LRCLIB limita le richieste: con una raffica risponde 429. Si riprova con
+ * attesa crescente (o `Retry-After`) invece di scartare la canzone.
+ */
+async function fetchJson(url, attempts = 5) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    let response;
+    try {
+      response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    } catch {
+      // Rete caduta o server che non risponde: si riprova come per il 429.
+      if (attempt === attempts) return null;
+      await new Promise((done) => setTimeout(done, 1000 * attempt));
+      continue;
+    }
+    if (response.ok) return response.json();
+    if (response.status !== 429 && response.status < 500) return null;
+    const retryAfter = Number(response.headers.get('retry-after'));
+    const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1000 * attempt;
+    await new Promise((done) => setTimeout(done, waitMs));
+  }
+  return null;
+}
+
 async function findByGet(titolo, artista) {
   const url = `${LRCLIB_GET}?artist_name=${encodeURIComponent(artista)}&track_name=${encodeURIComponent(titolo)}`;
-  const response = await fetch(url);
-  if (!response.ok) return null;
-  return response.json();
+  return fetchJson(url);
 }
 
 async function findBySearch(titolo, artista) {
-  const response = await fetch(`${LRCLIB_SEARCH}?q=${encodeURIComponent(`${titolo} ${artista}`)}`);
-  if (!response.ok) return [];
-  const rows = await response.json();
+  const rows = await fetchJson(`${LRCLIB_SEARCH}?q=${encodeURIComponent(`${titolo} ${artista}`)}`);
   return Array.isArray(rows) ? rows : [];
 }
 
 /** Il testo sincronizzato della canzone, o null se non c'è. */
 async function lyricsFor(titolo, artista) {
   const direct = await findByGet(titolo, artista).catch(() => null);
-  const candidates = direct ? [direct] : await findBySearch(titolo, artista).catch(() => []);
+  // La ricerca parte anche quando `get` trova una versione senza tempi: quella
+  // riga non basta al karaoke, ma un'altra versione dello stesso brano può averli.
+  const candidates = direct?.syncedLyrics ? [direct] : await findBySearch(titolo, artista).catch(() => []);
   const exact = candidates.find((row) => fold(row.artistName) === fold(artista))
     ?? candidates.find((row) => fold(row.artistName).includes(fold(artista)))
     ?? null;

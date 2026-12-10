@@ -78,7 +78,10 @@
     "audit:banche": "node scripts/audit-banche.mjs --write",
     "stress:ws": "node scripts/stress/ws-load.mjs",
     "stress:restart": "node scripts/stress/restart-check.mjs",
-    "docs:schede": "node scripts/docs/schede.mjs"
+    "docs:schede": "node scripts/docs/schede.mjs",
+    "check:musica-soluzioni": "node scripts/checks/musica-soluzioni.mjs",
+    "scarica:musica": "node scripts/banche/scarica-audio-musica.mjs",
+    "scarica:karaoke": "node scripts/banche/scarica-audio-karaoke.mjs"
   },
   "devDependencies": {
     "@angular/service-worker": "^22.3.2",

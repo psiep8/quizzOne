@@ -1,5 +1,19 @@
 # KARAOKE — collaudo autonomo
 
+> **Preparazione del 10 dicembre 2026.** Il bonus non era mai stato provato con
+> i media veri. Per sentire il brano e leggere il testo in TV servono due file
+> locali, non versionati:
+>
+> - `npm run scarica:karaoke` crea le clip da 30 s tagliate sul rigo del testo
+>   (`offsetMs` della banca), una per ogni canzone;
+> - `node scripts/bonus/scarica-testi.mjs --dal-banca --forza` scarica i testi
+>   sincronizzati da LRCLIB per **tutte** le canzoni della banca e scrive
+>   `lyrics-bonus-it.json`.
+>
+> La TV mostra il testo riga per riga, si ferma a fine rigo e apre la
+> prenotazione del microfono per 30 secondi. Il contratto resta quello descritto
+> sotto (clip, stop a fine riga, gettone, verdetto della regia).
+
 | | |
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |
@@ -7,7 +21,7 @@
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (karaoke), `dati/audio.json`, `dati/karaoke-media.json`, `dati/media-generati.json` |
 | Banco | quattro telefoni, regia, TEST LOCALE |
-| Media | **64/64 clip presenti** · 11 reali + 53 sintetiche da 30 s · 5 manche con testi |
+| Media | **64/64 clip reali allineate** (yt-dlp, 30 s) · **64/64 testi sincronizzati** (LRCLIB) · 5 manche scelte tra le 64 cantabili |
 
 ## Cosa è stato eseguito
 
@@ -15,14 +29,16 @@
 - Campagna completa, screenshot TV/telefono, layout, stile.
 - Inventario media: `lyrics-bonus-it.json` presente, 5 manche con testi sincronizzati; 64 clip in banca.
 
-## Test media (8 dicembre 2026)
+## Test media (10 dicembre 2026)
 
-- `node scripts/checks/karaoke.mjs --require` → **64 brani in banca, 5 con testi completi**, 0 file mancanti (exit 0).
-- `node scripts/autotest/genera-media-prova.mjs` ha creato **53 clip sintetiche** da 30 s per il karaoke (e 372 per Musica), solo dove il file mancava; gli 11 file reali non sono stati toccati.
-- `e2e/autotest/karaoke.spec.ts` → **1/1 passato (3,2 min)**: 5/5 manche, 7–9 righe di testo per manche, clip reali da 30 s, `206`, stop dentro la clip, prenotazione `.kr-buzz`, verdetto CORRETTO, nessun 404. Le manche sono distribuite su **quattro tavoli** (ATLANTE, BOREALE, CASSIOPEA, DRAGO); il finale ha quattro righe: **ATLANTE 400, DRAGO 250, CASSIOPEA 200, BOREALE 150**. Non mostra titolo, liriche o punti della manche 5.
-- Evidenza: `dati/karaoke-media.json`, screenshot `img/karaoke-media/01-ascolto-tv-1280x720.png`, `01-ascolto-tel-390x844.png`, `01-steal-tv-1280x720.png`, `01-steal-tel-390x844.png`, `01..05-reveal-tv-1280x720.png`, `06-finale-tv-1280x720.png`.
+- `node scripts/banche/scarica-audio-karaoke.mjs --force` ha rifatto **tutte le 64 clip** tagliandole sull'`offsetMs` della banca con yt-dlp (`--download-sections`, keyframe ai tagli). I file condivisi con la Musica ora partono dal punto della canzone che corrisponde al testo.
+- `node scripts/bonus/scarica-testi.mjs --dal-banca --forza` ha scritto **le 64 manche con righe sincronizzate**; `KaraokeService` pesca le cinque manche solo tra queste, quindi in TV non arriva più «TESTO NON DISPONIBILE» per mancanza di liriche. Il downloader ora riprova quando LRCLIB risponde 429: prima la raffica di richieste scartava le canzoni senza motivo.
+- `npm run check:karaoke -- --require` → **64 brani in banca, 64 con testi completi**, 0 file mancanti (exit 0).
+- Banco di prova TV (`/tv?karaoke-demo=1`) in Chromium 1600×900: la schermata mostra il testo grande, la riga corrente e quella appena passata, «IN ASCOLTO», le cinque manche e i punti. Il testo è leggibile a distanza.
+- Il banco di prova usa lo **stop vero** (`chooseStop`, lo stesso della serata): la clip si ferma dove si fermerebbe davvero e restano due righe da cantare. Il test unitario controlla che `stopAtMs` non venga più sostituito con un punto fisso.
+- `check:karaoke` controlla che ogni riga abbia un tempo crescente e che le manche con testo siano almeno cinque; lo stop è coperto dai test del componente.
 
-Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità musicale no. `lyrics-bonus-it.json` e `static/media/` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i testi mancanti e i 404.
+Le clip sono **reali** (non più toni sintetici), ma la qualità della versione scelta da YouTube non è stata ascoltata una per una. `lyrics-bonus-it.json` e `static/media/` sono in `.gitignore`: senza distribuirli, un ambiente nuovo ripresenta i testi mancanti e i 404.
 
 ## Bug
 
@@ -38,6 +54,8 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 **Evidenza:** `dati/campagna.json` → `karaoke.fasi[0].tvText`; screenshot `img/karaoke/fase01-tv-1280x720.png`.
 
 **Stato 8/12:** con `lyrics-bonus-it.json` presente, 5/5 manche hanno righe (7–9); la prima («Ogni volta») ne ha 9. Il difetto non si ripete, ma resta legato alla distribuzione dei testi, che non sono versionati.
+
+**Chiusura (10 dicembre 2026):** i testi arrivano a tutte le 64 canzoni; `KaraokeService` sceglie le cinque manche solo tra quelle e il banco TV di prova lo conferma. Una manche senza liriche non entra più in scaletta.
 
 ### BUG-KARAOKE-02 — MEDIA — FLUSSO — CHIUSO (NON RIPRODOTTO)
 **Dove:** telefono · **Riproduzione:** 1/1.
@@ -88,8 +106,10 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 | Punteggio manche: +100 alla prima (BOREALE) | OK |
 | Classifica del bonus con quattro tavoli (400/250/200/150) | OK (E2E) |
 | Passaggio a «BONUS CONCLUSO» | OK |
-| 64/64 clip presenti; 53 sintetiche create solo per i file mancanti | OK |
-| 5/5 manche con testo (7–9 righe) e clip reale da 30 s | OK |
+| 64/64 clip reali allineate alla banca; 0 file mancanti (`check:karaoke --require`) | OK |
+| 64/64 canzoni con testo sincronizzato; la selezione usa solo quelle | OK |
+| Testo in TV leggibile, riga corrente e precedente, nessun titolo della manche successiva | OK (banco TV) |
+| Stop scelto il più tardi possibile, con 2 righe da cantare, anche nel banco di prova | OK (test unitari) |
 | Manche 2–5 complete, non solo la prima | OK (test media) |
 | Prenotazione, verdetto e gettoni 100/250/450/700/1000 | OK |
 | Finale «KARAOKE CHIUSO» con ATLANTE 400 | OK |
@@ -100,7 +120,7 @@ Le clip sintetiche sono toni di prova: caricamento e avvio verificati, qualità 
 
 ## Non verificato / non verificabile
 
-- **Sincronizzazione al millisecondo:** le righe hanno tempi e la clip si ferma dentro il brano, ma non ho misurato lo scarto tra riga attiva e campione audio.
-- **Qualità delle clip sintetiche:** 53/64 sono toni di prova; caricamento e avvio verificati, contenuto musicale no.
-- **Clip che si ferma a fine riga, con e senza clip:** lo stop è verificato dentro la clip, non il taglio esatto a fine riga.
+- **Sincronizzazione al millisecondo:** le righe LRCLIB sono allineate all'offset della banca, ma non ho misurato lo scarto tra riga attiva e campione audio.
+- **Versione della clip:** yt-dlp sceglie la prima ricerca «artista + titolo + official audio»; non ho ascoltato le 64 clip per verificare che non siano live o cover.
+- **Clip che si ferma a fine riga:** lo stop è a 120 ms prima del rigo successivo, non ho misurato il taglio al campione.
 - **Cosa vede il tavolo che perde la prenotazione:** non osservato.

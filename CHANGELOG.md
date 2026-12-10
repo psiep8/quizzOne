@@ -1,5 +1,26 @@
 # Changelog
 
+## 10 dicembre 2026 — Musica continua e banca audio
+
+- **Musica, ascolto unico.** Ogni manca suona per 30 secondi di fila, senza
+  tagli: il brano parte ovattato e diventa chiaro piano piano con un solo
+  passa-basso (520 Hz → 19 kHz). La prenotazione resta aperta per tutto
+  l'ascolto; una risposta sbagliata riprende il brano dal punto raggiunto.
+- **Punteggio Musica.** Brano giusto +200 in qualunque punto, sbagliato 0;
+  round da 0 a +1000, partita da 0 a +4000.
+- **Soluzione in regia.** Nei temi «Colonne sonore» e «Pubblicità» la regia vede
+  l'opera o la campagna intera (marca, soggetto, anno), non il titolo del brano.
+  Il reveal della TV usa la stessa risposta, con marca e dettaglio separati.
+- **Intro giochi.** Il cartello «MODALITÀ ESTRATTA» resta otto secondi. Prima
+  del rullo, gli undici temi della Musica restano fermi quattro secondi.
+- **Banca audio.** `npm run scarica:musica` scarica le anteprime Deezer da 30 s
+  (386/386 presenti); `npm run scarica:karaoke` crea le clip del karaoke sul rigo
+  del testo (64/64). `npm run check:musica-soluzioni` controlla opere e campagne.
+- **Karaoke.** I testi sincronizzati arrivano a tutte le 64 canzoni e la
+  selezione usa solo quelle. La clip si ferma il più tardi possibile, con due
+  righe da cantare; il testo in TV mostra la riga corrente e quella appena
+  passata. Il banco di prova usa lo stesso stop e la pausa ferma la clip.
+
 ## 9 dicembre 2026 — regia quad: console pulita
 
 - **TV di lobby e checkpoint.** La TV aperta senza segreto può salvare il
@@ -27,7 +48,7 @@
   senza il totale di serata. Tolto il pannello RISPOSTE ESATTE dalla TV.
 - **Classifica.** Flash e dettagliata si chiudono da sole a fine film; chiusa
   prima, il film si ferma. Pulsante CHIUDI CLASSIFICA anche in CONTROLLO FLUSSO.
-- **Intro giochi.** La TV mostra lo stesso titolo per tutti i giochi, 6 secondi;
+- **Intro giochi.** La TV mostra lo stesso titolo per tutti i giochi, otto secondi;
   la demo resta solo su richiesta della regia.
 - **Ritmo dei risultati.** Respiro di 3 secondi, risultati 15 secondi, classifica
   rapida più leggibile.

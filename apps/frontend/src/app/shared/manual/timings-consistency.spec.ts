@@ -19,7 +19,6 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
   QUIZ: [GAME_TIMINGS.QUIZ.mancheSeconds],
   MUSIC: [
     ...GAME_TIMINGS.MUSIC.listenSeconds,
-    GAME_TIMINGS.MUSIC.buzzSeconds,
     GAME_TIMINGS.MUSIC.revealSeconds,
   ],
   IMAGE_BLUR: [GAME_TIMINGS.IMAGE_BLUR.seconds, GAME_TIMINGS.IMAGE_BLUR.clueEverySeconds],

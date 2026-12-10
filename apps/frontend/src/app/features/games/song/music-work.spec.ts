@@ -19,9 +19,7 @@ const SONGS = [
   { title: 'Quinta', artist: 'Artista E', year: '2020', previewUrl: '/e.m4a' },
 ];
 
-const LISTEN_1 = GAME_TIMINGS.MUSIC.listenSeconds[0];
-const LISTEN_2 = GAME_TIMINGS.MUSIC.listenSeconds[1];
-const BUZZ = GAME_TIMINGS.MUSIC.buzzSeconds;
+const LISTEN = GAME_TIMINGS.MUSIC.listenSeconds[0];
 
 function createMode(theme: string): MusicMode {
   const mode = new MusicMode();
@@ -45,10 +43,7 @@ function createMode(theme: string): MusicMode {
 }
 
 async function runToReveal(mode: MusicMode): Promise<void> {
-  await vi.advanceTimersByTimeAsync(LISTEN_1 * 1000);
-  await vi.advanceTimersByTimeAsync(BUZZ * 1000);
-  await vi.advanceTimersByTimeAsync(LISTEN_2 * 1000);
-  await vi.advanceTimersByTimeAsync(BUZZ * 1000);
+  await vi.advanceTimersByTimeAsync(LISTEN * 1000);
 }
 
 describe('T-5 — Musica «Colonne sonore»', () => {
@@ -83,6 +78,14 @@ describe('T-5 — Musica «Colonne sonore»', () => {
     expect(revealed.workKind).toBe('film');
     // Il brano resta la seconda informazione, non sparisce.
     expect(revealed.songTitle).toBe('My Heart Will Go On');
+  });
+
+  it('la regia vede l’opera come soluzione, non il titolo del brano', async () => {
+    vi.useFakeTimers();
+    const mode = createMode('Colonne sonore');
+    await mode.start();
+    expect(mode.currentSolution()).toBe('Titanic');
+    mode.cleanup();
   });
 
   it('il timbro del reveal dice la forma dell’opera', () => {

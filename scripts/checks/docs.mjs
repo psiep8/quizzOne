@@ -121,7 +121,7 @@ export const DOC_GUARDS = [
     path: 'docs/SERATA-PROVA.md',
     required: [
       'Quattro round da cinque manche',
-      'ascolti puliti da 4 s e 12 s',
+      'ascolto unico da 30 s',
       'se restano solo bombe, la bomba si disinnesca',
       '| Musica |',
     ],
@@ -135,7 +135,7 @@ export const DOC_GUARDS = [
   },
   {
     path: 'docs/MANIFESTO-AUDIO.md',
-    required: ['Musica: ascolti puliti', '4 secondi', '12 secondi'],
+    required: ['Musica: ascolto continuo', '30 secondi', '520 Hz'],
     forbidden: ['HYBRID_MANCHE', 'pitch-shift-worklet', 'ring modulation 32 Hz', 'nastro analogico'],
   },
   {
@@ -176,10 +176,10 @@ export const DOC_GUARDS = [
     required: [
       '| Bomba | 3\'10" |',
       '30 s di lettura',
-      '| Ruota della fortuna | 1\'15" | 2 manche da 35 s',
-      '| 20 | 102\'50" |',
+      '| Ruota della fortuna | 1\'25" |',
+      '| 20 | 106\'04" |',
     ],
-    forbidden: ['| Bomba | 2\'40" |', '| Ruota della fortuna | 1\'15" | un timer per round', '| 20 | 101\'34" |'],
+    forbidden: ['| Bomba | 2\'40" |', '| Ruota della fortuna | 1\'15" |', '| 20 | 101\'34" |', '| 20 | 102\'50" |'],
   },
 ];
 

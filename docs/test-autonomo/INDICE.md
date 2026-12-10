@@ -99,7 +99,7 @@ Restano **31 bug aperti su 71** (40 chiusi): nessun bloccante, **1 alto** (BUG-K
 |---|---|
 | `genera-media-prova.mjs` | **395 clip sintetiche** create solo per i file mancanti: 372 Musica + 53 Karaoke, 30 s, AAC mono 32 kbps |
 | `musica-audio.mjs --require` | **386/386** brani, 0 mancanti |
-| `karaoke.mjs --require` | **64/64** brani, 5 con testi completi, 0 mancanti |
+| `karaoke.mjs --require` | **64/64** brani, 64 con testi completi, 0 mancanti |
 | `musica.spec.ts` | **1/1 passato (1,3 min)**: 5 manche, clip 30 s, `206`, nessun 404 |
 | `karaoke.spec.ts` | **1/1 passato (3,2 min)**: 5 manche su quattro tavoli, testi 7–9 righe, finale a 4 righe 400/250/200/150 |
 | Unit Karaoke | **12/12**, inclusi i due casi sul cronometro del verdetto |

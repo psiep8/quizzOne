@@ -14,8 +14,8 @@ import {
  * MUSICA con la banca audio completa: cinque manche vere, prenotazione,
  * verdetto e reveal. La clip è quella che il server sceglie dal tema; il test
  * controlla che il file esista, che l'elemento audio lo carichi e che il tempo
- * avanzi durante il primo ascolto. Le clip mancanti della banca sono state
- * riempite da `scripts/autotest/genera-media-prova.mjs` (toni di prova).
+ * avanzi durante l'ascolto. Le clip sono le anteprime reali da 30 s scaricate
+ * da `scripts/banche/scarica-audio-musica.mjs`.
  */
 async function callAdmin(admin: Page, method: string, ...params: any[]): Promise<boolean> {
   return admin

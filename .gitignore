@@ -85,6 +85,7 @@ scripts/sim/reports/*
 
 # Scratch del test audio (non deve entrare nel repo)
 tmp-audio-test/
+.karaoke-tmp-*/
 
 # Screenshot di lavoro lasciati in radice: le immagini vive stanno in docs/screenshots/readme/.
 /screenshot-*.png

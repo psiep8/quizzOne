@@ -3,7 +3,7 @@
 > **Versione di gioco 4.0.0 — 5 dicembre 2026.**
 
 > **Sostituito dal Karaoke.** Il bonus in scaletta ora è `KARAOKE`: banca di 64
-> canzoni (29 con testo sincronizzato su questa macchina), cinque manche estratte
+> canzoni (64 con testo sincronizzato su questa macchina), cinque manche estratte
 > dal seed, clip da 30 secondi tagliate su un inizio riga e verdetto della regia.
 > Questo documento resta come storia del contratto dei testi; i comandi
 > operativi sono in `scripts/bonus/` e la banca sta in

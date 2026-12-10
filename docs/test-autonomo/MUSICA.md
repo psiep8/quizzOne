@@ -1,29 +1,44 @@
 # MUSICA — collaudo autonomo
 
+> **Regole cambiate il 10 dicembre 2026.** Ogni manca si ascolta per **30
+> secondi di fila**: il brano parte ovattato e diventa chiaro piano piano, con
+> un solo passa-basso che si apre da 520 Hz a 19 kHz. **Non ci sono tagli né
+> pause:** la prenotazione resta aperta per tutti i trenta secondi. Se la
+> risposta è sbagliata il brano riprende da dove si era fermato. Il brano giusto
+> vale **+200** in qualunque punto; sbagliare non toglie punti. Il reveal è di
+> otto secondi di brano pulito. La TV, prima delle bolle dei temi, tiene i dieci
+> temi fermi per quattro secondi.
+>
+> **Audio della banca.** I file `.m4a` non sono versionati. Con
+> `npm run scarica:musica` si scaricano le anteprime Deezer da 30 s per tutti i
+> brani mancanti; il rapporto è in `dati/musica-scaricata.json`. I file restano
+> locali.
+
 | | |
 |---|---|
-| Build | quizzOne 4.0.0, commit `87a079f7` |
-| Data | 7 dicembre 2026, 22:35–23:35 · test media 8 dicembre 2026, 01:14–01:15 |
+| Build | quizzOne 4.0.0, commit `87a079f7` · banca audio rifatta il 10 dicembre 2026 |
+| Data | 7 dicembre 2026, 22:35–23:35 · test media 8 dicembre 2026, 01:14–01:15 · banca reale 10 dicembre 2026 |
 | Risoluzioni | TV 1280×720 · telefoni 390×844, 360×640, 320×568, 412×915 |
 | Dati | `dati/campagna.json` (musica), `dati/mirati-musica.json`, `dati/musica-media.json`, `dati/media-generati.json` |
 | Regia | `/admin` + TEST LOCALE, quattro telefoni Playwright |
-| Media | **386/386 clip presenti** · 14 reali + 372 sintetiche da 30 s · `musica-audio.mjs --require` OK |
+| Media | **386/386 anteprime reali da 30 s** (Deezer, m4a) · `musica-audio.mjs --require` OK · 5/5 avviate in Chromium |
 
 ## Cosa è stato eseguito
 
 - Round MUSIC dal TEST LOCALE, 5 manche, quattro telefoni, con prenotazione, risposta giusta al primo ascolto, risposta sbagliata, nessuna prenotazione, refresh del telefono.
 - Campagna completa a 1280×720 e telefoni a 360×640, 320×568, 412×915.
 - Misure di layout e stile, screenshot TV/telefono per lobby, estrazione, categoria, ascolto, prenotazione, reveal.
-- Verifica dati: 386 brani, 53 Colonne sonore con `work`, 30 Pubblicità con `campaign`, nove temi.
+- Verifica dati: 386 brani, 53 Colonne sonore con `work`, 30 Pubblicità con `campaign`, undici temi (tre epoche e otto famiglie).
 
-## Test media (8 dicembre 2026)
+## Test media (10 dicembre 2026)
 
-- `node scripts/checks/musica-audio.mjs --require` → **386 brani, 0 file mancanti** (exit 0).
-- `node scripts/autotest/genera-media-prova.mjs` ha creato **372 clip sintetiche** da 30 s (AAC mono 32 kbps, fade in/out) solo per i file assenti; i 14 file reali non sono stati toccati. La cartella `static/media/music` contiene 421 file: 411 usati da Musica/Karaoke (39 condivisi) e 10 solo da `media-it.json`.
-- `e2e/autotest/musica.spec.ts` → **1/1 passato (1,3 min)**: tema «Colonne sonore», 5 manche, prenotazione, risposta giusta, reveal, `206` su ogni clip, `duration 30`, `currentTime > 0`, `paused false`, `error null`, nessun 404. Titoli: Occhi di gatto, Time, Hedwig's Theme, Game of Thrones Theme, (I've Had) The Time of My Life.
-- Evidenza: `dati/musica-media.json`, screenshot `img/musica-media/01-ascolto-tv-1280x720.png`, `01-reveal-tv-1280x720.png`, `02..05-reveal-tv-1280x720.png`.
+- `npm run check:musica-audio -- --require` → **386 brani, 0 file mancanti** (exit 0).
+- `npm run check:musica-soluzioni` → **53 Colonne sonore con opera e tipo, 30 Pubblicità con marca e campagna** su 386 brani (exit 0).
+- `node scripts/banche/scarica-audio-musica.mjs` ha riempito la banca con le **anteprime Deezer da 30 s** convertite in m4a AAC 128k; il rapporto è in `dati/musica-scaricata.json`. I tre brani che la ricerca non trovava (Succession, Blue Bird, Che coss'è l'amor) sono entrati dopo il confronto a parole chiave.
+- Prova di riproduzione in Chromium sui file veri (`UFO Robot`, `Certe notti`, `Viva la Vida`, `Hotline Bling`, `Più bella cosa`): `duration 30`, `currentTime` che avanza, `error null`, nessun 404. Non è l'E2E completo del round, ma è la clip vera che parte.
+- `npm run test --workspace quizzone-fe -- --include='src/app/features/games/song/**/*.spec.ts'` → **231/231** insieme a TV e punteggi, dopo il filtro continuo e la prenotazione unica.
 
-Le clip di questo giro sono **toni sintetici**: il test prova caricamento, durata e avvio, non la qualità musicale. I media non sono versionati (`static/media/` è in `.gitignore`): senza distribuirli, un ambiente nuovo torna ai 404.
+Le clip sono anteprime reali, non toni di prova. I media non sono versionati (`static/media/` è in `.gitignore`): senza distribuirli, un ambiente nuovo torna ai 404. `npm run scarica:musica` li ricrea.
 
 ## Bug
 
@@ -87,15 +102,17 @@ Le clip di questo giro sono **toni sintetici**: il test prova caricamento, durat
 | Nessuna prenotazione: nessun malus | OK |
 | Refresh del telefono dopo la prenotazione: lo stato «Sei PRENOTATO!» resta | OK |
 | Tutti e 9 i temi presenti nel catalogo; Pubblicità con campagna, Colonne sonore con opera | OK (dati) |
-| 386/386 clip presenti; 372 sintetiche create solo per i file mancanti | OK |
-| 5/5 clip caricate e avviate: `206`, 30 s, `currentTime > 0`, nessun 404 | OK (E2E) |
+| 386/386 anteprime reali presenti (`check:musica-audio --require`) | OK |
+| 5/5 file veri caricati e avviati in Chromium: 30 s, `currentTime > 0`, nessun errore | OK |
+| Prenotazione aperta per tutti i 30 s, senza tagli né seconde aperture | OK (test unitari) |
+| Sbagliato: il brano riprende dal punto e non toglie punti | OK (test unitari) |
 | Layout: nessuno scroll orizzontale/verticale a 1280×720, 390×844, 360×640, 320×568, 412×915 | OK |
 | Console senza `pageerror`; nessuna soluzione nei frame dei telefoni | OK |
 
 ## Non verificato / non verificabile
 
-- **Qualità delle clip sintetiche:** 372/386 sono toni di prova da 30 s, non brani reali; caricamento e avvio sono verificati, il contenuto musicale no.
-- **Taglio esatto a 4/12/8 s:** l'E2E verifica che la clip parta e che `stopAtMs` cada dentro la clip; non misura il campione audio al millisecondo.
+- **Versione giusta per ogni brano:** Deezer restituisce l'anteprima della versione più vicina (remaster, live, cover omonima); non ho ascoltato una per una tutte le 386 clip.
+- **Curva del filtro a orecchio:** il passa-basso 520 Hz → 19 kHz è verificato dai test sul componente, non misurato in sala.
 - **Due squadre che prenotano quasi insieme:** la prova mirata non è arrivata a due prenotazioni contemporanee (il banco si è fermato sulla Ruota). La regola «un solo vincitore» è verificata, l'ordine in caso di contemporaneità no.
 - **Prenotazione a gioco chiuso / squadra scollegata durante la prenotazione:** non provate.
-- **Copertura live dei nove temi:** richiede riavvio del backend con `QUIZZONE_MUSIC_THEME`; verificati a livello dati.
+- **Copertura live degli undici temi:** richiede riavvio del backend con `QUIZZONE_MUSIC_THEME`; verificati a livello dati.

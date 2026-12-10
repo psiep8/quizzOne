@@ -7,28 +7,28 @@ import {musicPointsFor} from '../../../shared/models/scoring-rules';
 /**
  * Un round di Musica: cinque manche (cinque brani) tutte sullo stesso tema.
  *
- * La difficoltà viene da QUANTA musica si ascolta, non da come suona:
- *   1° ascolto  4 secondi  → finestra di prenotazione 5 secondi, audio fermo
- *   2° ascolto  12 secondi da zero → finestra di prenotazione 5 secondi
- *   reveal      8 secondi di brano pulito con titolo, artista, anno, copertina
+ * Ogni manca si ascolta per trenta secondi di fila, senza tagli: il brano parte
+ * ovattato e diventa sempre più chiaro fino alla qualità piena. La squadra può
+ * prenotarsi in qualsiasi momento di quei trenta secondi; la prenotazione ferma
+ * il brano per il verdetto e, se la risposta è sbagliata, il brano riprende dal
+ * punto in cui era arrivato. Dopo la soluzione, otto secondi di brano pulito.
  *
- * I quattro round della partita sono quattro round della scaletta: questo
- * mode non li fa girare in serie. Tema e brani arrivano dal server, che tiene
- * nello stato della partita il sacchetto dei temi e i brani già suonati.
+ * Il brano giusto vale 200 punti; sbagliare non toglie punti ma chiude la manca
+ * per quella squadra. I quattro round della partita sono quattro round della
+ * scaletta: tema e brani arrivano dal server, che tiene nello stato della
+ * partita il sacchetto dei temi e i brani già suonati.
  */
 const MANCHES = GAME_TIMINGS.MUSIC.manches;
-const LISTEN_SECONDS = GAME_TIMINGS.MUSIC.listenSeconds;
-const BUZZ_SECONDS = GAME_TIMINGS.MUSIC.buzzSeconds;
+const LISTEN_SECONDS = GAME_TIMINGS.MUSIC.listenSeconds[0];
 const REVEAL_SECONDS = GAME_TIMINGS.MUSIC.revealSeconds;
 /**
- * Round intero: per ogni manche i due ascolti con le finestre di prenotazione
- * e il reveal. È il tempo che la regia deve mettere in conto per un round.
+ * Round intero: per ogni manche i trenta secondi di ascolto con la
+ * prenotazione sempre aperta e il reveal. È il tempo che la regia deve mettere
+ * in conto per un round.
  */
-export const MUSIC_ROUND_SECONDS = MANCHES * (
-  LISTEN_SECONDS[0] + BUZZ_SECONDS + LISTEN_SECONDS[1] + BUZZ_SECONDS + REVEAL_SECONDS
-);
+export const MUSIC_ROUND_SECONDS = MANCHES * (LISTEN_SECONDS + REVEAL_SECONDS);
 
-type MusicPhase = 'IDLE' | 'LISTEN' | 'BUZZ' | 'REVEAL';
+type MusicPhase = 'IDLE' | 'LISTEN' | 'REVEAL';
 
 interface MusicSong {
   title?: string;
@@ -78,12 +78,11 @@ export function workKindLabel(kind: string | undefined | null): string {
 
 export class MusicMode extends GameModeBase {
   readonly type: GameModeType = 'MUSIC';
-  readonly timerDuration = BUZZ_SECONDS;
+  readonly timerDuration = LISTEN_SECONDS;
   readonly requiresBubbles = true;
   readonly requiresBuzz = true;
 
   private mancheIndex = 0;
-  private listenIndex = 1;
   private phase: MusicPhase = 'IDLE';
   private phaseSeconds = 0;
   private phaseEndHandler: (() => void) | null = null;
@@ -100,7 +99,6 @@ export class MusicMode extends GameModeBase {
   protected onInitialize(): void {
     this.stopAllTimers();
     this.mancheIndex = 0;
-    this.listenIndex = 1;
     this.phase = 'IDLE';
     this.phaseSeconds = 0;
     this.wrongPlayers = [];
@@ -126,31 +124,17 @@ export class MusicMode extends GameModeBase {
     }
 
     this.mancheIndex = manche;
-    this.listenIndex = 1;
     this.wrongPlayers = [];
     this.buzzedPlayer.set(null);
     this.revealed.set(false);
     this.isActive.set(true);
-    this.startListen(1);
+    this.startListen();
   }
 
-  private startListen(listen: number): void {
-    this.listenIndex = listen;
-    const seconds = LISTEN_SECONDS[Math.min(LISTEN_SECONDS.length, Math.max(1, listen)) - 1];
-    this.startPhase('LISTEN', seconds, () => this.startBuzzWindow(), true);
-  }
-
-  /** Audio fermo: la finestra in cui i telefoni possono prenotarsi. */
-  private startBuzzWindow(): void {
-    if (this.revealed()) return;
-    this.buzzedPlayer.set(null);
-    this.startPhase('BUZZ', BUZZ_SECONDS, () => {
-      if (this.listenIndex < LISTEN_SECONDS.length) {
-        this.startListen(this.listenIndex + 1);
-      } else {
-        this.startReveal();
-      }
-    }, false);
+  /** Trenta secondi di fila: la prenotazione è aperta per tutta la durata. */
+  private startListen(): void {
+    this.phaseSeconds = LISTEN_SECONDS;
+    this.startPhase('LISTEN', LISTEN_SECONDS, () => this.startReveal(), true);
   }
 
   private startReveal(): void {
@@ -229,7 +213,7 @@ export class MusicMode extends GameModeBase {
 
   override canBuzz(): boolean {
     return this.isActive()
-      && this.phase === 'BUZZ'
+      && this.phase === 'LISTEN'
       && !this.buzzedPlayer()
       && !this.revealed();
   }
@@ -286,7 +270,7 @@ export class MusicMode extends GameModeBase {
   protected onConfirmCorrect(_result: GameModeResult): void {
     this.stopAllTimers();
     this.audioPlaying.set(false);
-    // Il reveal parte subito, pulito, senza intro filtrata.
+    // Il reveal parte subito, pulito, senza filtro e dall'inizio del brano.
     this.startReveal();
   }
 
@@ -295,13 +279,21 @@ export class MusicMode extends GameModeBase {
     this.audioPlaying.set(false);
     this.markWrong(result.playerName);
     this.buzzedPlayer.set(null);
-    if (this.listenIndex < LISTEN_SECONDS.length) {
-      // Sbagliare al primo ascolto non toglie punti e non chiude la manca:
-      // passa al secondo ascolto, gli altri possono ancora prenotarsi.
-      this.startListen(this.listenIndex + 1);
-    } else {
+    const remaining = Math.max(0, this.timer());
+    if (remaining <= 0) {
       this.startReveal();
+      return;
     }
+    // Il brano riprende dal punto in cui la prenotazione l'aveva fermato.
+    // Non si ricomincia da capo: i trenta secondi sono uno solo.
+    this.phase = 'LISTEN';
+    this.phaseSeconds = LISTEN_SECONDS;
+    const end = () => this.startReveal();
+    this.phaseEndHandler = end;
+    this.audioPlaying.set(true);
+    this.schedulePhase(remaining, end);
+    this.saveCheckpoint();
+    this.broadcast();
   }
 
   protected onStop(): void {
@@ -335,18 +327,19 @@ export class MusicMode extends GameModeBase {
   // ---------------------------------------------------------------- Punti
 
   /**
-   * 200 al primo ascolto, 100 al secondo. Sbagliare al primo vale 0 (blocca
-   * solo quell'ascolto), sbagliare al secondo costa 50.
+   * Il brano giusto vale 200 punti in qualunque punto dei trenta secondi:
+   * aspettare non conviene, perché il brano diventa via via più chiaro.
+   * Sbagliare non toglie punti: chiude la manca per quella squadra.
    */
   protected calculatePoints(isCorrect: boolean): number {
-    return musicPointsFor(this.listenIndex, isCorrect);
+    return musicPointsFor(1, isCorrect);
   }
 
   // ------------------------------------------------------------- Ripresa TV
 
   /**
-   * Riprende round, manca, ascolto e secondi salvati: un refresh della TV a
-   * metà round non ricomincia la manca.
+   * Riprende round, manca e secondi salvati: un refresh della TV a metà
+   * manche non ricomincia i trenta secondi.
    */
   restore(secondsLeft: number, snapshot?: unknown): void {
     const checkpoint = snapshot as { revision?: number; state?: any } | null | undefined;
@@ -364,18 +357,22 @@ export class MusicMode extends GameModeBase {
     this.isPaused.set(false);
 
     const savedPhase = String(state.phase ?? 'LISTEN') as MusicPhase;
-    this.phase = ['LISTEN', 'BUZZ', 'REVEAL'].includes(savedPhase) ? savedPhase : 'LISTEN';
-    const listen = Math.floor(Number(state.listen));
-    this.listenIndex = listen === 2 ? 2 : 1;
+    if (savedPhase === 'IDLE') {
+      // Round chiuso: la TV mostra la soluzione, non riapre l'ascolto.
+      this.phase = 'IDLE';
+      this.revealed.set(true);
+      this.isActive.set(false);
+      this.audioPlaying.set(false);
+      this.timer.set(0);
+      this.broadcast();
+      return;
+    }
+    this.phase = savedPhase === 'REVEAL' ? 'REVEAL' : 'LISTEN';
 
     const elapsed = Math.max(0, Math.floor((Date.now() - Number(state.savedAt || 0)) / 1000));
     const savedSeconds = Number(state.secondsLeft);
-    const fallback = this.phase === 'LISTEN'
-      ? LISTEN_SECONDS[this.listenIndex - 1]
-      : this.phase === 'REVEAL' ? REVEAL_SECONDS : BUZZ_SECONDS;
-    const phaseSeconds = this.phase === 'LISTEN'
-      ? LISTEN_SECONDS[this.listenIndex - 1]
-      : this.phase === 'REVEAL' ? REVEAL_SECONDS : BUZZ_SECONDS;
+    const phaseSeconds = this.phase === 'REVEAL' ? REVEAL_SECONDS : LISTEN_SECONDS;
+    const fallback = phaseSeconds;
     const remaining = Math.max(
       0,
       Math.round((Number.isFinite(savedSeconds) ? Math.min(phaseSeconds, savedSeconds) : fallback) - elapsed),
@@ -388,13 +385,6 @@ export class MusicMode extends GameModeBase {
     const buzzed = String(state.buzzedPlayer ?? '').trim();
     if (buzzed) this.buzzedPlayer.set(buzzed);
 
-    if (state.revealed === true && this.phase === 'IDLE') {
-      this.revealed.set(true);
-      this.isActive.set(false);
-      this.broadcast();
-      return;
-    }
-
     if (this.phase === 'REVEAL') this.revealed.set(true);
     if (this.buzzedPlayer()) {
       this.audioPlaying.set(false);
@@ -403,10 +393,8 @@ export class MusicMode extends GameModeBase {
     }
 
     const end = this.phase === 'LISTEN'
-      ? () => this.startBuzzWindow()
-      : this.phase === 'BUZZ'
-        ? () => (this.listenIndex < LISTEN_SECONDS.length ? this.startListen(this.listenIndex + 1) : this.startReveal())
-        : () => this.finishManche();
+      ? () => this.startReveal()
+      : () => this.finishManche();
     this.phaseEndHandler = end;
     this.audioPlaying.set(this.phase === 'LISTEN' || this.phase === 'REVEAL');
     this.schedulePhase(remaining, end);
@@ -421,7 +409,6 @@ export class MusicMode extends GameModeBase {
         round: this.roundNumber,
         theme: this.theme,
         manche: this.mancheIndex,
-        listen: this.listenIndex,
         phase: this.phase,
         secondsLeft: this.timer(),
         savedAt: Date.now(),
@@ -445,6 +432,24 @@ export class MusicMode extends GameModeBase {
     return this.songs[this.mancheIndex - 1] ?? {};
   }
 
+  /**
+   * Soluzione per la regia. Nei temi a risposta diversa dal titolo la regia
+   * deve vedere quello che il pubblico deve indovinare: l'opera nella
+   * «Colonne sonore», la marca nella «Pubblicità».
+   */
+  currentSolution(): string {
+    const song = this.currentSong();
+    // La campagna intera, non solo la marca: due spot della stessa marca
+    // possono convivere nel round e la regia deve poterli distinguere.
+    const campaign = String(song.campaign ?? '').trim();
+    if (campaign) return campaign;
+    const work = String(song.work ?? '').trim();
+    if (work) return work;
+    const title = String(song.title ?? '').trim();
+    if (!title) return '';
+    return [title, String(song.artist ?? '').trim()].filter(Boolean).join(' — ');
+  }
+
   private nextSong(): MusicSong {
     return this.songs[this.mancheIndex] ?? {};
   }
@@ -459,17 +464,12 @@ export class MusicMode extends GameModeBase {
     this.wrongPlayers = [...this.wrongPlayers, playerName];
   }
 
-  private listenValue(): number {
-    return this.listenIndex === 1 ? 200 : 100;
-  }
-
   private label(): string {
     if (this.mancheIndex < 1) return '';
-    const listen = this.listenIndex === 1 ? '1° ascolto' : '2° ascolto';
     if (this.phase === 'REVEAL' || this.revealed()) {
       return `Round ${this.roundNumber} · manca ${this.mancheIndex} di ${MANCHES} · reveal`;
     }
-    return `Round ${this.roundNumber} · manca ${this.mancheIndex} di ${MANCHES} · ${listen} · ${this.listenValue()} punti`;
+    return `Round ${this.roundNumber} · manca ${this.mancheIndex} di ${MANCHES} · ascolto · 200 punti`;
   }
 
   getDisplayData() {
@@ -486,17 +486,18 @@ export class MusicMode extends GameModeBase {
 
       manche: this.mancheIndex,
       mancheTotal: MANCHES,
-      listen: this.listenIndex,
-      listenSeconds: LISTEN_SECONDS,
+      listen: 1,
+      listenSeconds: [LISTEN_SECONDS],
       phase: this.phase,
       phaseSeconds: this.phaseSeconds,
       timer: this.timer(),
-      points: this.listenValue(),
+      points: 200,
       label: this.label(),
 
-      // L'audio parte sempre da zero: l'offset serve solo alla ripresa della TV.
+      // L'audio parte sempre da zero; l'offset serve alla ripresa dopo una
+      // prenotazione sbagliata (il brano continua da dove si era fermato).
       audioPlaying: this.audioPlaying(),
-      audioOffset: this.phase === 'LISTEN' || this.phase === 'REVEAL'
+      audioOffset: this.phase === 'LISTEN'
         ? Math.max(0, this.phaseSeconds - this.timer())
         : 0,
       previewUrl: song.previewUrl ?? '',
@@ -513,7 +514,7 @@ export class MusicMode extends GameModeBase {
       // già pulita dai telefoni: qui la vede solo la TV.
       campaign: revealed ? song.campaign ?? '' : '',
 
-      buzzing: this.phase === 'BUZZ',
+      buzzing: this.phase === 'LISTEN' && !this.buzzedPlayer(),
       buzzedPlayer: this.buzzedPlayer(),
       wrongPlayers: [...this.wrongPlayers],
       revealed,
