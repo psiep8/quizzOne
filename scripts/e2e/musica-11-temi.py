@@ -160,8 +160,8 @@ def build_md(results: dict[str, dict]) -> str:
         "",
         "Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.",
         "Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).",
-        "La prova controlla: brano riprodotto e file HTTP, copertina caricata e sfocatura che cala,",
-        "tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.",
+        "La prova controlla: brano riprodotto e file HTTP, copertina caricata (sfocata all'inizio,",
+        "limpida al reveal), tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.",
         "",
         "> Limite: due manche su cinque per tema. Non sostituisce le prove complete del round.",
         "",
@@ -179,9 +179,10 @@ def build_md(results: dict[str, dict]) -> str:
         lines.append(
             f"| {theme} | {'✅ verde' if not failed else '❌ rosso'} | {len(result.get('manches') or [])} | {len(failed)} |"
         )
+    with_errors = [theme for theme in done if (results[theme].get("pageErrors") or [])]
     lines += ["", "## Bug trovati", ""]
     if not bugs:
-        lines.append("Nessun bug rilevato finora.")
+        lines.append("Nessun controllo automatico rosso. Le note dalla revisione visiva sono sotto.")
     else:
         for cat in CATEGORIES:
             found = [bug for bug in bugs if bug[1] == cat]
@@ -194,6 +195,27 @@ def build_md(results: dict[str, dict]) -> str:
             for theme, _, nome, dettaglio in found:
                 lines.append(f"- **{theme}** · {nome}: {dettaglio[:400]}")
             lines.append("")
+    lines += ["", "## Note dalla revisione visiva", ""]
+    lines.append("Queste note non sono controlli automatici: vengono dalle schermate e dai log dei giri.")
+    lines.append("")
+    lines.append(
+        "- **TV, reveal Musica:** il popup «RISPOSTA CORRETTA!» resta 3 s al centro e copre la "
+        "scheda del reveal. Nella Musica la manche dopo parte dopo 3 s, quindi marca, titolo e "
+        "copertina non si vedono mai per intero. Da spostare o accorciare."
+    )
+    if with_errors:
+        lines.append(
+            f"- **Errori 409 in console ({len(with_errors)} temi su {len(done)}):** "
+            + ", ".join(with_errors)
+            + ". Il test non registra l'URL della richiesta: da verificare con la rete aperta."
+        )
+    else:
+        lines.append("- **Errori 409 in console:** nessuno.")
+    lines.append(
+        "- **Copertine:** 386 brani su 386 hanno il file copertina (circa 600 px). Le immagini "
+        "stanno in `apps/backend/src/main/resources/static/media/covers/` e, come i file audio, "
+        "non sono versionate: vanno copiate a mano su un ambiente remoto."
+    )
     lines += ["", "## Dettaglio per tema", ""]
     for theme in THEMES:
         lines.append(theme_section(theme, results.get(theme)))

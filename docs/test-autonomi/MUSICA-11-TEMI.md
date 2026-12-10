@@ -1,11 +1,11 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:07** · commit `9228bf40` · temi eseguiti: **11/11**.
+Aggiornato: **10/12/2026 15:10** · commit `ab6b44a4` · temi eseguiti: **11/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
-La prova controlla: brano riprodotto e file HTTP, copertina caricata e sfocatura che cala,
-tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
+La prova controlla: brano riprodotto e file HTTP, copertina caricata (sfocata all'inizio,
+limpida al reveal), tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
 
 > Limite: due manche su cinque per tema. Non sostituisce le prove complete del round.
 
@@ -27,7 +27,15 @@ tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
 
 ## Bug trovati
 
-Nessun bug rilevato finora.
+Nessun controllo automatico rosso. Le note dalla revisione visiva sono sotto.
+
+## Note dalla revisione visiva
+
+Queste note non sono controlli automatici: vengono dalle schermate e dai log dei giri.
+
+- **TV, reveal Musica:** il popup «RISPOSTA CORRETTA!» resta 3 s al centro e copre la scheda del reveal. Nella Musica la manche dopo parte dopo 3 s, quindi marca, titolo e copertina non si vedono mai per intero. Da spostare o accorciare.
+- **Errori 409 in console (4 temi su 11):** Anni '70-'80, Italiano, Dance & disco, Pubblicità. Il test non registra l'URL della richiesta: da verificare con la rete aperta.
+- **Copertine:** 386 brani su 386 hanno il file copertina (circa 600 px). Le immagini stanno in `apps/backend/src/main/resources/static/media/covers/` e, come i file audio, non sono versionate: vanno copiate a mano su un ambiente remoto.
 
 ## Dettaglio per tema
 
