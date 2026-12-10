@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:05** · commit `0a067fd1` · temi eseguiti: **9/11**.
+Aggiornato: **10/12/2026 15:06** · commit `1a701c37` · temi eseguiti: **10/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -22,7 +22,7 @@ tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
 | Pop | ✅ verde | 2 | 0 |
 | Latino & tormentoni | ✅ verde | 2 | 0 |
 | Rap & trap | ✅ verde | 2 | 0 |
-| Colonne sonore | ⏳ da fare | — | — |
+| Colonne sonore | ✅ verde | 2 | 0 |
 | Pubblicità | ⏳ da fare | — | — |
 
 ## Bug trovati
@@ -376,7 +376,38 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 <!-- tema:colonne-sonore -->
 ### Colonne sonore
 
-_Non ancora eseguito._
+**Esito:** ✅ verde · manche giocate: 2
+
+| # | Brano | Artista | Soluzione TV | Soluzione regia | Copertina | Audio |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | I'll Be There for You | The Rembrandts | Friends | Friends | sì · blur 26 | 0.5 s |
+| 2 | Yo Home to Bel-Air | DJ Jazzy Jeff & The Fresh Prince | Willy, il principe di Bel-Air | Willy, il principe di Bel-Air | sì · blur 26 | 0.4 s |
+
+Nessun bug rilevato nei controlli automatici di questa prova.
+
+<details><summary>Controlli eseguiti</summary>
+
+- ✅ M1: la manche 1 parte — 1/5
+- ✅ M1: tema «Colonne sonore» — Colonne sonore
+- ✅ M1: il brano arriva e suona — the-rembrandts-i-ll-be-there-for-you.m4a · 0.5 s · HTTP 200
+- ✅ M1: copertina presente e sfocata — the-rembrandts-i-ll-be-there-for-you.jpg · natural 598 · blur 26 px
+- ✅ M1: il tasto prenota — abilitato
+- ✅ M1: la regia ha la soluzione giusta — Friends
+- ✅ M1: la prenotazione arriva in TV — T11-1
+- ✅ M1: reveal con la soluzione in TV — Friends
+- ✅ M1: copertina limpida nel reveal — natural 598 · blur 0
+- ✅ M1: la manche dopo parte — 2/5
+- ✅ M2: la manche 2 parte — 2/5
+- ✅ M2: tema «Colonne sonore» — Colonne sonore
+- ✅ M2: il brano arriva e suona — dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.m4a · 0.4 s · HTTP 200
+- ✅ M2: copertina presente e sfocata — dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.jpg · natural 600 · blur 26 px
+- ✅ M2: il tasto prenota — abilitato
+- ✅ M2: la regia ha la soluzione giusta — Willy, il principe di Bel-Air
+- ✅ M2: la prenotazione arriva in TV — T11-1
+- ✅ M2: reveal con la soluzione in TV — Willy, il principe di Bel-Air
+- ✅ M2: copertina limpida nel reveal — natural 600 · blur 0
+
+</details>
 
 
 <!-- tema:pubblicita -->

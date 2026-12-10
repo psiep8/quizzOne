@@ -1,0 +1,160 @@
+{
+  "tema": "Colonne sonore",
+  "gioco": 2,
+  "ok": true,
+  "checks": [
+    {
+      "nome": "M1: la manche 1 parte",
+      "ok": true,
+      "dettaglio": "1/5"
+    },
+    {
+      "nome": "M1: tema «Colonne sonore»",
+      "ok": true,
+      "dettaglio": "Colonne sonore"
+    },
+    {
+      "nome": "M1: il brano arriva e suona",
+      "ok": true,
+      "dettaglio": "the-rembrandts-i-ll-be-there-for-you.m4a · 0.5 s · HTTP 200"
+    },
+    {
+      "nome": "M1: copertina presente e sfocata",
+      "ok": true,
+      "dettaglio": "the-rembrandts-i-ll-be-there-for-you.jpg · natural 598 · blur 26 px"
+    },
+    {
+      "nome": "M1: il tasto prenota",
+      "ok": true,
+      "dettaglio": "abilitato"
+    },
+    {
+      "nome": "M1: la regia ha la soluzione giusta",
+      "ok": true,
+      "dettaglio": "Friends"
+    },
+    {
+      "nome": "M1: la prenotazione arriva in TV",
+      "ok": true,
+      "dettaglio": "T11-1"
+    },
+    {
+      "nome": "M1: reveal con la soluzione in TV",
+      "ok": true,
+      "dettaglio": "Friends"
+    },
+    {
+      "nome": "M1: copertina limpida nel reveal",
+      "ok": true,
+      "dettaglio": "natural 598 · blur 0"
+    },
+    {
+      "nome": "M1: la manche dopo parte",
+      "ok": true,
+      "dettaglio": "2/5"
+    },
+    {
+      "nome": "M2: la manche 2 parte",
+      "ok": true,
+      "dettaglio": "2/5"
+    },
+    {
+      "nome": "M2: tema «Colonne sonore»",
+      "ok": true,
+      "dettaglio": "Colonne sonore"
+    },
+    {
+      "nome": "M2: il brano arriva e suona",
+      "ok": true,
+      "dettaglio": "dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.m4a · 0.4 s · HTTP 200"
+    },
+    {
+      "nome": "M2: copertina presente e sfocata",
+      "ok": true,
+      "dettaglio": "dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.jpg · natural 600 · blur 26 px"
+    },
+    {
+      "nome": "M2: il tasto prenota",
+      "ok": true,
+      "dettaglio": "abilitato"
+    },
+    {
+      "nome": "M2: la regia ha la soluzione giusta",
+      "ok": true,
+      "dettaglio": "Willy, il principe di Bel-Air"
+    },
+    {
+      "nome": "M2: la prenotazione arriva in TV",
+      "ok": true,
+      "dettaglio": "T11-1"
+    },
+    {
+      "nome": "M2: reveal con la soluzione in TV",
+      "ok": true,
+      "dettaglio": "Willy, il principe di Bel-Air"
+    },
+    {
+      "nome": "M2: copertina limpida nel reveal",
+      "ok": true,
+      "dettaglio": "natural 600 · blur 0"
+    }
+  ],
+  "manches": [
+    {
+      "manche": 1,
+      "mancheLetta": 1,
+      "brano": "I'll Be There for You",
+      "artista": "The Rembrandts",
+      "copertina": "/media/covers/the-rembrandts-i-ll-be-there-for-you.jpg",
+      "soluzione": "Friends",
+      "audio": {
+        "src": "http://127.0.0.1:4296/media/music/the-rembrandts-i-ll-be-there-for-you.m4a",
+        "time": 0.490895,
+        "status": 200,
+        "duration": 30.003991
+      },
+      "copertinaStato": {
+        "src": "/media/covers/the-rembrandts-i-ll-be-there-for-you.jpg",
+        "natural": 598,
+        "filter": "blur(26px)",
+        "blur": 26
+      },
+      "regia": "Friends",
+      "reveal": "Friends",
+      "revealCover": {
+        "natural": 598,
+        "filter": "none",
+        "blur": 0
+      }
+    },
+    {
+      "manche": 2,
+      "mancheLetta": 2,
+      "brano": "Yo Home to Bel-Air",
+      "artista": "DJ Jazzy Jeff & The Fresh Prince",
+      "copertina": "/media/covers/dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.jpg",
+      "soluzione": "Willy, il principe di Bel-Air",
+      "audio": {
+        "src": "http://127.0.0.1:4296/media/music/dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.m4a",
+        "time": 0.420862,
+        "status": 200,
+        "duration": 30.019002
+      },
+      "copertinaStato": {
+        "src": "/media/covers/dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.jpg",
+        "natural": 600,
+        "filter": "blur(11.2658px)",
+        "blur": 26
+      },
+      "regia": "Willy, il principe di Bel-Air",
+      "reveal": "Willy, il principe di Bel-Air",
+      "revealCover": {
+        "natural": 600,
+        "filter": "none",
+        "blur": 0
+      }
+    }
+  ],
+  "pageErrors": [],
+  "uscita": 0
+}
