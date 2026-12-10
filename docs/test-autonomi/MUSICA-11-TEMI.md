@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:01** · commit `f9d79f86` · temi eseguiti: **6/11**.
+Aggiornato: **10/12/2026 15:02** · commit `6825e955` · temi eseguiti: **7/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -19,7 +19,7 @@ tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
 | Italiano | ✅ verde | 2 | 0 |
 | Rock | ✅ verde | 2 | 0 |
 | Dance & disco | ✅ verde | 2 | 0 |
-| Pop | ⏳ da fare | — | — |
+| Pop | ✅ verde | 2 | 0 |
 | Latino & tormentoni | ⏳ da fare | — | — |
 | Rap & trap | ⏳ da fare | — | — |
 | Colonne sonore | ⏳ da fare | — | — |
@@ -265,7 +265,38 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 <!-- tema:pop -->
 ### Pop
 
-_Non ancora eseguito._
+**Esito:** ✅ verde · manche giocate: 2
+
+| # | Brano | Artista | Soluzione TV | Soluzione regia | Copertina | Audio |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Torn | Natalie Imbruglia | Torn | Torn — Natalie Imbruglia | sì · blur 26 | 0.4 s |
+| 2 | Don't Stop 'Til You Get Enough | Michael Jackson | Don't Stop 'Til You Get Enough | Don't Stop 'Til You Get Enough — Michael Jackson | sì · blur 26 | 0.5 s |
+
+Nessun bug rilevato nei controlli automatici di questa prova.
+
+<details><summary>Controlli eseguiti</summary>
+
+- ✅ M1: la manche 1 parte — 1/5
+- ✅ M1: tema «Pop» — Pop
+- ✅ M1: il brano arriva e suona — natalie-imbruglia-torn.m4a · 0.4 s · HTTP 200
+- ✅ M1: copertina presente e sfocata — natalie-imbruglia-torn.jpg · natural 600 · blur 26 px
+- ✅ M1: il tasto prenota — abilitato
+- ✅ M1: la regia ha la soluzione giusta — Torn — Natalie Imbruglia
+- ✅ M1: la prenotazione arriva in TV — T11-1
+- ✅ M1: reveal con la soluzione in TV — Torn
+- ✅ M1: copertina limpida nel reveal — natural 600 · blur 0
+- ✅ M1: la manche dopo parte — 2/5
+- ✅ M2: la manche 2 parte — 2/5
+- ✅ M2: tema «Pop» — Pop
+- ✅ M2: il brano arriva e suona — michael-jackson-don-t-stop-til-you-get-enough.m4a · 0.5 s · HTTP 200
+- ✅ M2: copertina presente e sfocata — michael-jackson-don-t-stop-til-you-get-enough.jpg · natural 600 · blur 26 px
+- ✅ M2: il tasto prenota — abilitato
+- ✅ M2: la regia ha la soluzione giusta — Don't Stop 'Til You Get Enough — Michael Jackson
+- ✅ M2: la prenotazione arriva in TV — T11-1
+- ✅ M2: reveal con la soluzione in TV — Don't Stop 'Til You Get Enough
+- ✅ M2: copertina limpida nel reveal — natural 600 · blur 0
+
+</details>
 
 
 <!-- tema:latino-tormentoni -->
