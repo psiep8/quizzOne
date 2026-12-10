@@ -1,0 +1,73 @@
+{
+ "fountain": {
+  "kind": "fountain",
+  "x": 796.5,
+  "y": 268.5,
+  "radius_m": 1.6
+ },
+ "stall": {
+  "kind": "stall",
+  "x": 800,
+  "y": 292,
+  "w_m": 2.4,
+  "h_m": 1.6
+ },
+ "statoFontana": {
+  "gameId": 3,
+  "phase": "PLAY",
+  "serverAt": 1796921124073,
+  "joined": true,
+  "treasures": 1,
+  "type": "CACCIA",
+  "points": 0,
+  "corrected": false,
+  "character": "donna",
+  "hint": {
+   "hotCold": "cold",
+   "compass": "S"
+  },
+  "name": "ARRESTO-1",
+  "x": 796.5,
+  "lastSeq": 133,
+  "action": "CACCIA_POSITION",
+  "y": 271.35,
+  "theme": "editorial-acid",
+  "secondsLeft": 166,
+  "map": {
+   "name": "Palata",
+   "width_m": 2100,
+   "height_m": 1181,
+   "slug": "palata"
+  },
+  "direction": "su"
+ },
+ "statoStallo": {
+  "gameId": 3,
+  "phase": "PLAY",
+  "serverAt": 1796921139594,
+  "joined": true,
+  "treasures": 1,
+  "type": "CACCIA",
+  "points": 0,
+  "corrected": false,
+  "character": "donna",
+  "hint": {
+   "hotCold": "cold",
+   "compass": "S"
+  },
+  "name": "ARRESTO-1",
+  "x": 800.02,
+  "lastSeq": 275,
+  "action": "CACCIA_POSITION",
+  "y": 289.64,
+  "theme": "editorial-acid",
+  "secondsLeft": 150,
+  "map": {
+   "name": "Palata",
+   "width_m": 2100,
+   "height_m": 1181,
+   "slug": "palata"
+  },
+  "direction": "destra"
+ }
+}

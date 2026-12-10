@@ -1,6 +1,7 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'playwright/test';
 import {
+  BACKEND,
   DATA_ROOT,
   cacciaBegin,
   cacciaHand,
@@ -29,6 +30,107 @@ async function cacciaPhone(page: any): Promise<{ text: string; stato: any }> {
     })
     .catch(() => null);
   return { text, stato };
+}
+
+/** Apre una partita CACCIA vera e aspetta il via della TV. */
+async function apriCaccia(browser: any, nomi: string[]) {
+  const table = await openTable(browser, nomi);
+  const gameId = table.gameId;
+  for (const phone of table.phones) await phone.setViewportSize({ width: 844, height: 390 });
+  await cacciaHand(gameId, nomi);
+  for (let i = 0; i < table.phones.length; i += 1) {
+    const phone = table.phones[i];
+    await phone.goto(`/caccia/play?game=${gameId}&player=${encodeURIComponent(nomi[i])}`);
+    const donna = phone.getByRole('button', { name: /DONNA/i });
+    await donna.waitFor({ state: 'visible', timeout: 20_000 }).catch(() => undefined);
+    await donna.click({ force: true }).catch(() => undefined);
+    const entra = phone.getByRole('button', { name: /ENTRA IN LOBBY/i });
+    for (let tentativo = 0; tentativo < 16; tentativo += 1) {
+      await entra.click({ force: true, timeout: 2000 }).catch(() => undefined);
+      const passato = await phone
+        .evaluate(() => {
+          const el = document.querySelector('app-caccia-play');
+          const component: any = el ? (window as any).ng?.getComponent(el) : null;
+          return component?.entrato?.() === true;
+        })
+        .catch(() => false);
+      if (passato) break;
+      await phone.waitForTimeout(500);
+    }
+  }
+  const begin = await cacciaBegin(gameId);
+  expect(begin).toBe(200);
+  await table.tv.waitForFunction(() => {
+    const host = document.querySelector('app-caccia-tv');
+    const component: any = host ? (window as any).ng?.getComponent(host) : null;
+    return component?.fase?.() === 'PLAY';
+  }, null, { timeout: 30_000 });
+  return { table, gameId };
+}
+
+/** Posizione autorevole del server per un giocatore. */
+async function statoServer(phone: any, gameId: number, player: string): Promise<any> {
+  const token = await phone.evaluate(
+    (id: number) => localStorage.getItem(`quizzone.session.${id}.REMOTE`),
+    gameId,
+  );
+  expect(token, 'token REMOTE assente').toBeTruthy();
+  const response = await fetch(
+    `${BACKEND}/games/${gameId}/caccia/state?player=${encodeURIComponent(player)}`,
+    { headers: { 'X-Session-Token': String(token) } },
+  );
+  expect(response.ok, `stato server: ${response.status}`).toBeTruthy();
+  return response.json();
+}
+
+/** Corpo del componente: deve combaciare con la posizione del server. */
+async function bodyPhone(phone: any): Promise<{ x: number; y: number }> {
+  const body = await phone.evaluate(() => {
+    const el = document.querySelector('app-caccia-play');
+    const component: any = el ? (window as any).ng?.getComponent(el) : null;
+    return component?.body ? { x: component.body.x, y: component.body.y } : null;
+  });
+  expect(body, 'corpo del telefono assente').toBeTruthy();
+  return body;
+}
+
+/** Avvicina il corpo a un punto con piccoli colpi di joystick, leggendo il server. */
+async function avvicinaA(
+  phone: any,
+  target: { x: number; y: number },
+  gameId: number,
+  player: string,
+  maxSteps = 20,
+): Promise<any> {
+  let state = await statoServer(phone, gameId, player);
+  for (let step = 0; step < maxSteps; step += 1) {
+    const dx = target.x - state.x;
+    const dy = target.y - state.y;
+    if (Math.hypot(dx, dy) <= 2.0) break;
+    await spingi(phone, dx, dy, 250);
+    await phone.waitForTimeout(150);
+    state = await statoServer(phone, gameId, player);
+  }
+  return state;
+}
+
+/** Trascina il joystick nella direzione del mondo (x est, y sud). */
+async function spingi(phone: any, dx: number, dy: number, ms: number): Promise<void> {
+  const pad = phone.locator('.pad');
+  const box = await pad.boundingBox();
+  expect(box, 'pad assente').toBeTruthy();
+  const cx = box!.x + box!.width / 2;
+  const cy = box!.y + box!.height / 2;
+  const len = Math.hypot(dx, dy) || 1;
+  await phone.mouse.move(cx, cy);
+  await phone.mouse.down();
+  await phone.mouse.move(
+    cx + (dx / len) * box!.width * 0.35,
+    cy + (dy / len) * box!.height * 0.35,
+    { steps: 10 },
+  );
+  await phone.waitForTimeout(ms);
+  await phone.mouse.up();
 }
 
 /**
@@ -183,6 +285,72 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
   } catch (error: any) {
     out.errore = String(error?.message || error).slice(0, 800);
     writeFileSync(`${DATA_ROOT}/caccia.json`, JSON.stringify(out, null, 1));
+    throw error;
+  } finally {
+    if (table) await closeTable(table);
+  }
+});
+
+/**
+ * CACCIA: gli arredi solidi fermano il giocatore.
+ *
+ * Il test unitario copre la maschera; qui si muove il joystick vero, si legge
+ * la posizione autorevole del server e si controlla che fontana e banco
+ * blocchino il corpo. Il server deve anche mandare la correzione «wall».
+ */
+test('CACCIA: fontana e banco fermano il giocatore', async ({ browser }) => {
+  test.setTimeout(240_000);
+  let table: Table | null = null;
+  const out: any = {};
+  try {
+    const nomi = ['ARRESTO-1', 'ARRESTO-2', 'ARRESTO-3', 'ARRESTO-4'];
+    const { table: aperta, gameId } = await apriCaccia(browser, nomi);
+    table = aperta;
+    const phone = table.phones[0];
+    const scene = JSON.parse(
+      readFileSync('apps/frontend/public/assets/treasure-hunt/palata/scene.json', 'utf8'),
+    );
+    expect(scene.props?.fountains?.length ?? 0).toBeGreaterThan(0);
+    expect(scene.props?.stalls?.length ?? 0).toBeGreaterThan(0);
+    const dist = (a: any, b: any) => Math.hypot(a.x - b.x, a.y - b.y);
+    const fountain = scene.props.fountains.reduce((best: any, item: any) =>
+      dist(item, scene.start) < dist(best, scene.start) ? item : best,
+    );
+    const stall = scene.props.stalls.reduce((best: any, item: any) =>
+      dist(item, scene.start) < dist(best, scene.start) ? item : best,
+    );
+    out.fountain = fountain;
+    out.stall = stall;
+
+    // Verso nord: la fontana è a 12 m dalla partenza.
+    const statoFontana = await avvicinaA(phone, fountain, gameId, nomi[0]);
+    await phone.waitForTimeout(700);
+    out.statoFontana = statoFontana;
+    const distFontana = dist(statoFontana, fountain);
+    expect(distFontana).toBeGreaterThanOrEqual(fountain.radius_m);
+    expect(distFontana).toBeLessThanOrEqual(4.5);
+    const bodyFontana = await bodyPhone(phone);
+    expect(dist(bodyFontana, statoFontana)).toBeLessThan(0.75);
+    expect(statoFontana.lastSeq).toBeGreaterThan(20);
+    await snap(phone, 'caccia', '07-fontana', 'tel', '844x390');
+
+    // Il banco è 3,5 m a est e 20,6 m a sud: piccoli colpi guidati dal server,
+    // così il corpo arriva sul bordo invece di passare accanto.
+    const statoStallo = await avvicinaA(phone, stall, gameId, nomi[0]);
+    await phone.waitForTimeout(700);
+    out.statoStallo = statoStallo;
+    const dx = Math.abs(statoStallo.x - stall.x) - stall.w_m / 2;
+    const dy = Math.abs(statoStallo.y - stall.y) - stall.h_m / 2;
+    expect(dx > 0 || dy > 0).toBe(true);
+    expect(dist(statoStallo, stall)).toBeLessThanOrEqual(4.5);
+    const bodyStallo = await bodyPhone(phone);
+    expect(dist(bodyStallo, statoStallo)).toBeLessThan(0.75);
+    expect(statoStallo.lastSeq).toBeGreaterThan(statoFontana.lastSeq);
+    await snap(phone, 'caccia', '08-banco', 'tel', '844x390');
+    writeFileSync(`${DATA_ROOT}/caccia-arredi.json`, JSON.stringify(out, null, 1));
+  } catch (error: any) {
+    out.errore = String(error?.message || error).slice(0, 800);
+    writeFileSync(`${DATA_ROOT}/caccia-arredi.json`, JSON.stringify(out, null, 1));
     throw error;
   } finally {
     if (table) await closeTable(table);

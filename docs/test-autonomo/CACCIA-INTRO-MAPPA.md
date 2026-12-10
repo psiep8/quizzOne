@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Data | 10 dicembre 2026 |
-| Prova | `e2e/autotest/caccia.spec.ts` — 1 passata (1,6 min) |
+| Prova | `e2e/autotest/caccia.spec.ts` — 2 test (3,0 min) |
 | Schermi | TV 1280×720 · telefono 844×390 (orizzontale) |
 | Dati | `docs/test-autonomo/dati/caccia.json` |
 | Schermate | `docs/test-autonomo/img/caccia/` (inclusa `01-caricamento`) |
@@ -16,6 +16,7 @@
 - **Scala e grafica del telefono.** La camera passa da 30×14 m a 60×28 m (canvas 480×224), l'omino è ridotto a 0,38 (≈2,3 m) come sugli screen di riferimento, la scala diventa «10 m».
 - **Mappa popolata, non confusa.** Il renderer del telefono è ancora generato dai dati di Palata, senza plugin esterni: tetti di cotto con tegole, colmo, camini e abbaini; ombre piene degli edifici; vie continue con cordolo e acciottolato; piazze a lastre con fontana, banchi del mercato, casse, fiori, alberi e panchine; lampioni e cipressi lungo le strade; fioriere e tende da negozio sulle facciate; torre campanaria sulla chiesa e torre con orologio sul municipio. Tutto resta dentro la geometria di Palata.
 - **Arredi solidi, per ogni mappa.** Fontane e banchi non sono più solo disegno: `scripts/caccia/props.py` calcola le posizioni dai dati della scena, la maschera calpestabile le blocca e il telefono disegna la stessa lista. Il giocatore non ci passa attraverso. La regola vale per ogni mappa futura con una piazza, non solo per Palata.
+- **Prova E2E degli arredi.** Un secondo test in `caccia.spec.ts` porta il joystick contro la fontana e il banco, legge la posizione autorevole del server e controlla che il corpo resti fuori dall'ingombro e che il client combaci. Screenshot `07-fontana` e `08-banco`; dati in `dati/caccia-arredi.json`.
 - **Intro vera.** Il server tiene la fase `INTRO` per 15 s e pubblica il tempo che resta ogni secondo. La TV mostra il nome del paese (PALATA), la targhetta «CACCIA AL TESORO», la nota «IL PRESENTATORE SPIEGA LE REGOLE» e il countdown; negli ultimi 3 s il numero diventa grande. Poi parte `PLAY`.
 - **Telefoni al via della TV.** Il joystick si attiva solo con fase `PLAY`, ingresso confermato e mappa pronta. Durante il caricamento il telefono mostra «CARICO LA MAPPA» e non manda posizioni. In `INTRO` mostra «PRONTI · ASPETTA IL VIA DELLA TV».
 - **Reveal finale.** Alla `FINE` la classifica resta a schermo 6 s prima di chiudere il bonus, come il reveal degli altri bonus. Il ritardo è coperto dai test unitari.
@@ -24,7 +25,7 @@
 
 ## Prove
 
-- `caccia.spec.ts`: caricamento forzato visibile, intro con PALATA e countdown, `PLAY`, quattro telefoni, joystick, pausa. Il telefono parte in verticale, vede «GIRA IL TELEFONO», passa a 844×390 e gioca a tutto schermo. **Verde (1,5 min).**
+- `caccia.spec.ts`: due test. Il primo copre caricamento forzato, intro con PALATA e countdown, `PLAY`, quattro telefoni, joystick e pausa; il telefono parte in verticale, vede «GIRA IL TELEFONO», passa a 844×390 e gioca a tutto schermo. Il secondo porta il giocatore contro fontana e banco e verifica la posizione del server. **Verde (3,0 min).**
 - Test unitari Caccia TV + telefono: **23/23**.
 - `CacciaServiceTest`: **verde**. Build frontend: **verde**.
 - Mappa rigenerata con `node scripts/caccia/palata.mjs --no-screens`: 628 edifici, 80 strade, 17 luoghi, 7 arredi solidi, 93 589 celle calpestabili (3,8%), componente connessa 100%, partenza e luoghi raggiungibili, **PASS**.
@@ -44,6 +45,7 @@
 | CACCIA-13 | MEDIA | Telefono | La vista era troppo stretta (30×14 m) e l'omino alto 6 m: il paese sembrava un plastico. | Corretto: camera 60×28 m, omino ≈2,3 m, grafica da paese di pietra. |
 | CACCIA-15 | MEDIA | Telefono | La mappa era piatta e poco popolata: tetti a griglia, piazza vuota, nessun punto riconoscibile. | Corretto: tetti con colmo e camini, vie continue, fontane, banchi, lampioni, cipressi, torri di chiesa e municipio. |
 | CACCIA-16 | ALTA | Telefono | Fontana e banchi erano solo disegno: il giocatore ci passava attraverso. | Corretto: arredi nella maschera calpestabile, con la stessa lista usata dal renderer; vale per ogni mappa. |
+| CACCIA-17 | BASSA | Test | La collisione degli arredi era coperta solo dal test unitario della maschera. | Aggiunto test E2E con joystick e posizione autorevole del server. |
 | CACCIA-14 | BASSA | TV | La lobby mostrava la route `/caccia/play`. | Corretto: route rimossa. |
 
 ## Non verificato
