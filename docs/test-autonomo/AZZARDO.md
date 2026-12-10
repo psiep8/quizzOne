@@ -40,10 +40,12 @@
 
 **Evidenza:** `dati/campagna.json` → `azzardo.style.gradients[1]`.
 
-### BUG-AZZARDO-03 — BASSA — VISIVO
+### BUG-AZZARDO-03 — BASSA — VISIVO — SUPERATO
 **Dove:** TV/telefono · **Riproduzione:** 1/1.
 
 **Osservato:** 22 nodi TV sotto i 40 px (etichette «LIVELLO 1 · FACILE · ×2», «MANCHE 1/8», timer) e 20–21 nodi telefono sotto i 16 px. Nessuno scroll.
+
+**Stato al 10 dicembre 2026 — superato.** La regia TV non mostra più il livello, la quota né il titolo di fase. La domanda è più grande, manche e countdown sono ingranditi e il media sta in colonna: domanda, immagine, titolo sotto. Verifica: `azzardo.component.spec.ts` 6/6, suite Azzardo 41/41, schermo 1280×720 senza scroll con quattro squadre.
 
 ## Cosa funziona (provato e OK)
 

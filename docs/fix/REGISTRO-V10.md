@@ -400,6 +400,8 @@ foto.
 | Speed Rush | `speed-rush-*` | **Da rifare**: mostra la griglia a 0% con «AL VIA CON LA PRIMA RISPOSTA», è un momento morto |
 | Biglie | `biglie-*` | **Da rifare**: mostra la scelta con 1s residuo, non la gara (`racing-overlay`) |
 
+> **Aggiornamento 10 dicembre 2026.** La regia TV di Azzardo non mostra più il livello né la quota: la disposizione è domanda, immagine e titolo sotto. La voce qui sopra descrive la foto del 5 dicembre.
+
 #### Coppie mancanti e perché
 
 | Voce | Cosa è successo | Cosa serve |

@@ -24,87 +24,82 @@ import { CommonModule } from '@angular/common';
     <div class="az-wrap">
       <header class="az-head">
         <div class="az-kicker">AZZARDO</div>
-        <h2 class="az-title">
-          @if (displayData?.phase === AzzardoPhase.BET) { PUNTA SULLA RISPOSTA }
-          @else if (displayData?.phase === AzzardoPhase.READ) { SI PUNTA FRA POCO }
-          @else if (displayData?.phase === AzzardoPhase.REVEAL) { IL VALORE È }
-          @else { CLASSIFICA DEL ROUND }
-        </h2>
         <div class="az-meta">
-          <span class="az-level">LIVELLO {{ displayData?.level ?? 1 }} · {{ levelLabel }} · ×{{ displayData?.odds ?? 2 }}</span>
           <span class="az-progress">MANCHE {{ displayData?.manche ?? 1 }} / {{ displayData?.total ?? totalManches }}</span>
           <span class="az-timer" [class.hot]="(displayData?.secondsLeft ?? 0) <= 4">{{ displayData?.secondsLeft ?? 0 }}s</span>
         </div>
       </header>
 
       @if (displayData?.phase !== AzzardoPhase.FINALE) {
-        @if (!(displayData?.phase === AzzardoPhase.BET && displayData?.media?.kind === 'celebrity')) {
-          <div class="az-question">{{ displayData?.question }}</div>
-          <div class="az-category">{{ displayData?.category || 'AZZARDO' }} · in {{ displayData?.unit }}</div>
-        }
+        <div class="az-question">{{ displayData?.question }}</div>
+        <div class="az-category">{{ displayData?.category || 'AZZARDO' }}</div>
 
         @if (displayData?.phase === AzzardoPhase.BET && displayData?.media; as media) {
           <div class="az-media">
-            @switch (media.kind) {
-              @case ('celebrity') {
-                <div class="az-photo">
-                  @if (media.imageUrl && mediaErrorUrl !== media.imageUrl) {
-                    <img [src]="media.imageUrl" alt="" referrerpolicy="no-referrer"
-                      (error)="onMediaError(media.imageUrl)">
-                  } @else {
-                    <span class="az-media-fallback">{{ media.name?.charAt(0) || '?' }}</span>
-                  }
-                </div>
-                <div class="az-media-copy">
-                  <span class="az-media-label">{{ displayData?.category || 'AZZARDO' }} · in {{ displayData?.unit }}</span>
-                  <b class="az-media-title az-media-question">{{ displayData?.question }}</b>
-                  <span class="az-media-text">LIVELLO {{ displayData?.level ?? 1 }} · {{ levelLabel }} · ×{{ displayData?.odds ?? 2 }} · MANCHE {{ displayData?.manche ?? 1 }} / {{ displayData?.total ?? totalManches }}</span>
-                </div>
+            <div class="az-media-figure">
+              @switch (media.kind) {
+                @case ('celebrity') {
+                  <div class="az-photo">
+                    @if (media.imageUrl && mediaErrorUrl !== media.imageUrl) {
+                      <img [src]="media.imageUrl" alt="" referrerpolicy="no-referrer"
+                        (error)="onMediaError(media.imageUrl)">
+                    } @else {
+                      <span class="az-media-fallback">{{ media.name?.charAt(0) || '?' }}</span>
+                    }
+                  </div>
+                }
+                @case ('song') {
+                  <div class="az-cover">
+                    @if (media.albumCover && mediaErrorUrl !== media.albumCover) {
+                      <img [src]="media.albumCover" alt="" (error)="onMediaError(media.albumCover)">
+                    } @else {
+                      <span class="az-media-fallback">♪</span>
+                    }
+                  </div>
+                }
+                @case ('country') {
+                  <div class="az-map">
+                    @if (media.mapUrl && mediaErrorUrl !== media.mapUrl) {
+                      <img [src]="media.mapUrl" alt="" (error)="onMediaError(media.mapUrl)">
+                    } @else if (media.flagUrl && mediaErrorUrl !== media.flagUrl) {
+                      <img [src]="media.flagUrl" alt="" (error)="onMediaError(media.flagUrl)">
+                    } @else {
+                      <span class="az-media-fallback">MAP</span>
+                    }
+                  </div>
+                }
               }
-              @case ('song') {
-                <div class="az-cover">
-                  @if (media.albumCover && mediaErrorUrl !== media.albumCover) {
-                    <img [src]="media.albumCover" alt="" (error)="onMediaError(media.albumCover)">
-                  } @else {
-                    <span class="az-media-fallback">♪</span>
-                  }
-                </div>
-                <div class="az-media-copy">
-                  <span class="az-media-label">ASCOLTA IL BRANO</span>
+            </div>
+            <div class="az-media-caption">
+              @switch (media.kind) {
+                @case ('celebrity') {
+                  <b class="az-media-title">{{ media.name }}</b>
+                }
+                @case ('song') {
                   <b class="az-media-title">{{ media.title }}</b>
-                  <span class="az-media-text">{{ media.artist }}</span>
-                </div>
-                <button class="az-play" type="button" (click)="toggleAudio()"
-                  [attr.aria-label]="audioPlaying ? 'Metti in pausa' : 'Ascolta il brano'">
-                  @if (audioPlaying) {
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <rect x="6" y="5" width="4" height="14"></rect>
-                      <rect x="14" y="5" width="4" height="14"></rect>
-                    </svg>
-                  } @else {
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M8 5v14l11-7z"></path>
-                    </svg>
-                  }
-                  <span>{{ audioPlaying ? 'PAUSA' : 'ASCOLTA' }}</span>
-                </button>
-              }
-              @case ('country') {
-                <div class="az-map">
-                  @if (media.mapUrl && mediaErrorUrl !== media.mapUrl) {
-                    <img [src]="media.mapUrl" alt="" (error)="onMediaError(media.mapUrl)">
-                  } @else if (media.flagUrl && mediaErrorUrl !== media.flagUrl) {
-                    <img [src]="media.flagUrl" alt="" (error)="onMediaError(media.flagUrl)">
-                  } @else {
-                    <span class="az-media-fallback">MAP</span>
-                  }
-                </div>
-                <div class="az-media-copy">
-                  <span class="az-media-label">CARTINA</span>
+                  <span class="az-media-sub">{{ media.artist }}</span>
+                }
+                @case ('country') {
                   <b class="az-media-title">{{ media.country }}</b>
-                  <span class="az-media-text">Guarda i confini prima di puntare.</span>
-                </div>
+                  <span class="az-media-sub">Rifletti: quanti confini ha?</span>
+                }
               }
+            </div>
+            @if (media.kind === 'song') {
+              <button class="az-play" type="button" (click)="toggleAudio()"
+                [attr.aria-label]="audioPlaying ? 'Metti in pausa' : 'Ascolta il brano'">
+                @if (audioPlaying) {
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6" y="5" width="4" height="14"></rect>
+                    <rect x="14" y="5" width="4" height="14"></rect>
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5v14l11-7z"></path>
+                  </svg>
+                }
+                <span>{{ audioPlaying ? 'PAUSA' : 'ASCOLTA' }}</span>
+              </button>
             }
           </div>
         }
@@ -119,10 +114,6 @@ import { CommonModule } from '@angular/common';
         </div>
 
         @if (displayData?.phase === AzzardoPhase.BET) {
-          <p class="az-hint">
-            Ogni fiche vale {{ displayData?.chipValue ?? chipValue }} punti: quelle sull'opzione giusta
-            pagano ×{{ displayData?.odds }}, quelle sbagliate costano il {{ lossPercent() }}%.
-          </p>
           <div class="az-ready">
             @for (row of displayData?.ready ?? []; track row.playerName) {
               <span class="az-ready-team" [class.ok]="row.ready" [class.poor]="row.maxBet < 100">
@@ -190,49 +181,41 @@ import { CommonModule } from '@angular/common';
               <b class="az-points">{{ signed(row.total) }}</b>
             </div>
           }
-          <div class="az-board-note">
-            QUOTA ×{{ displayData?.odds ?? 2 }} · PERDITA {{ lossPercent() }}% · FICHE DA {{ displayData?.chipValue ?? chipValue }}
-          </div>
         </div>
       }
     </div>
   `,
   styles: [`
-    .az-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(7px, 1.3vh, 14px); padding: clamp(12px, 1.8vw, 24px); color: var(--ink); }
-    .az-head { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-    .az-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--on-tomato); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .8rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
-    .az-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 2.3vw, 1.9rem); font-weight: 400; line-height: .95; letter-spacing: .04em; text-transform: uppercase; }
-    .az-meta { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 18px); flex-wrap: wrap; justify-content: center; }
-    .az-level { padding: 2px 8px; background: var(--mustard); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.58rem, .85vw, .74rem); font-weight: 800; letter-spacing: .12em; }
-    .az-progress { color: var(--acid); font-family: var(--font-mono); font-size: clamp(.6rem, .9vw, .78rem); font-weight: 700; letter-spacing: .16em; }
-    .az-timer { font-family: var(--font-mono); font-size: clamp(.9rem, 1.4vw, 1.2rem); font-weight: 700; color: var(--acid); }
+    .az-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1vh, 11px); padding: clamp(10px, 1.4vw, 18px); color: var(--ink); }
+    .az-head { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+    .az-kicker { display: inline-block; padding: 3px 10px; background: var(--tomato); color: var(--on-tomato); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.72rem, 1vw, .9rem); font-weight: 700; letter-spacing: .16em; transform: rotate(-1.2deg); }
+    .az-meta { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 3vw, 44px); }
+    .az-progress { color: var(--acid); font-family: var(--font-mono); font-size: clamp(1rem, 1.8vw, 1.5rem); font-weight: 700; letter-spacing: .16em; }
+    .az-timer { font-family: var(--font-mono); font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: .9; font-weight: 700; color: var(--acid); }
     .az-timer.hot { color: var(--tomato); animation: az-pulse .8s infinite; }
-    .az-question { max-width: 1100px; font-family: var(--font-display); font-size: clamp(1.15rem, 2.5vw, 2rem); line-height: 1.15; text-align: center; }
-    .az-category { padding: 2px 12px; border: 2px solid var(--coal); background: var(--acid); color: var(--coal); font-family: var(--font-mono); font-size: clamp(.58rem, .85vw, .74rem); font-weight: 700; letter-spacing: .1em; }
+    .az-question { max-width: 1180px; font-family: var(--font-display); font-size: clamp(1.5rem, 3.4vw, 2.8rem); line-height: 1.06; text-align: center; }
+    .az-category { padding: 2px 12px; border: 2px solid var(--coal); background: var(--acid); color: var(--coal); font-family: var(--font-mono); font-size: clamp(.66rem, .95vw, .85rem); font-weight: 700; letter-spacing: .1em; }
 
-    .az-media { display: flex; align-items: center; gap: clamp(14px, 1.8vw, 26px); width: min(1220px, 96vw); padding: clamp(10px, 1.6vh, 18px) clamp(14px, 2vw, 24px); background: var(--paper-hi); color: var(--coal); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
+    /* Domanda, immagine e titolo in colonna: la foto al centro, il nome sotto. */
+    .az-media { display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1vh, 10px); width: fit-content; max-width: min(820px, 94vw); padding: clamp(8px, 1.2vh, 14px) clamp(14px, 1.8vw, 22px); background: var(--paper-hi); color: var(--coal); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
+    .az-media-figure { display: flex; align-items: center; justify-content: center; }
     /* La foto/copertina/cartina deve leggersi da fondo sala: grande e squadrata. */
-    .az-photo, .az-cover, .az-map { flex: 0 0 auto; width: clamp(170px, 26vh, 300px); height: clamp(170px, 26vh, 300px); display: flex; align-items: center; justify-content: center; background: var(--paper); border: 3px solid var(--coal); overflow: hidden; }
+    .az-photo, .az-cover, .az-map { flex: 0 0 auto; width: clamp(160px, 27vh, 280px); height: clamp(160px, 27vh, 280px); display: flex; align-items: center; justify-content: center; background: var(--paper); border: 3px solid var(--coal); overflow: hidden; }
     .az-photo img, .az-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
     .az-map img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
     .az-media-fallback { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6rem); line-height: 1; text-transform: uppercase; }
-    .az-media-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
-    .az-media-label { align-self: flex-start; padding: 2px 8px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.62rem, 1vw, .82rem); font-weight: 800; letter-spacing: .16em; }
-    .az-media-title { font-family: var(--font-display); font-size: clamp(1.6rem, 3.6vw, 2.9rem); font-weight: 400; line-height: 1; text-transform: uppercase; }
-    .az-media-text { margin: 0; font-family: var(--font-mono); font-size: clamp(.82rem, 1.5vw, 1.15rem); line-height: 1.25; }
-    /* La domanda sta nella banda accanto alla foto: niente striscia vuota. */
-    .az-media-question { font-size: clamp(1.15rem, 2.1vw, 1.9rem); line-height: 1.08; }
-    .az-clue { font-family: var(--font); font-size: clamp(1rem, 1.9vw, 1.5rem); font-weight: 700; line-height: 1.25; }
-    .az-play { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--acid); color: var(--coal); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-size: clamp(.7rem, 1.1vw, .95rem); font-weight: 800; letter-spacing: .08em; }
+    .az-media-caption { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
+    .az-media-title { font-family: var(--font-display); font-size: clamp(1.4rem, 2.8vw, 2.4rem); font-weight: 400; line-height: .95; text-transform: uppercase; text-align: center; }
+    .az-media-sub { font-family: var(--font-mono); font-size: clamp(.72rem, 1.1vw, .95rem); letter-spacing: .04em; }
+    .az-play { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--acid); color: var(--coal); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-mono); font-size: clamp(.7rem, 1vw, .9rem); font-weight: 800; letter-spacing: .08em; }
     .az-play:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--coal); }
-    .az-play svg { width: clamp(20px, 2vw, 26px); height: clamp(20px, 2vw, 26px); fill: var(--coal); }
+    .az-play svg { width: clamp(18px, 1.8vw, 24px); height: clamp(18px, 1.8vw, 24px); fill: var(--coal); }
 
     .az-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 1.2vw, 16px); width: min(1180px, 96vw); }
     .az-option { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; padding: clamp(10px, 1.7vw, 20px); background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); }
     .az-option.correct { background: var(--acid); box-shadow: 5px 5px 0 var(--tomato); }
     .az-letter { display: inline-flex; align-items: center; justify-content: center; width: clamp(24px, 2.4vw, 34px); height: clamp(24px, 2.4vw, 34px); background: var(--coal); color: var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.65rem, .9vw, .8rem); font-weight: 800; }
     .az-number { font-family: var(--font-display); font-size: clamp(1.2rem, 2.4vw, 2rem); line-height: 1; font-weight: 400; }
-    .az-hint { max-width: 980px; margin: 0; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.65rem, .95vw, .84rem); text-align: center; }
     .az-ready { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
     .az-ready-team { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .72rem; font-weight: 700; opacity: .55; }
     .az-ready-team.ok { background: var(--acid); opacity: 1; }
@@ -283,18 +266,17 @@ import { CommonModule } from '@angular/common';
     .az-pos { font-family: var(--font-mono); font-weight: 800; font-size: .85em; letter-spacing: .1em; }
     .az-board-row .az-name { font-family: var(--font); font-weight: 800; }
     .az-points { font-family: var(--font-mono); font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-    .az-board-note { padding-top: 6px; font-family: var(--font-mono); font-size: clamp(.55rem, .8vw, .7rem); letter-spacing: .14em; opacity: .65; text-align: center; }
     @keyframes az-pulse { 50% { transform: scale(1.08); opacity: .7; } }
 
     @media (max-height: 760px) {
-      .az-wrap { gap: 5px; padding: 10px 14px; }
-      .az-question { font-size: clamp(1rem, 2vw, 1.5rem); }
-      .az-media { padding: 8px 12px; gap: 12px; }
-      .az-photo, .az-cover, .az-map { width: clamp(110px, 17vh, 150px); height: clamp(110px, 17vh, 150px); }
-      .az-media-title { font-size: clamp(1.1rem, 2.4vw, 1.7rem); }
-      .az-clue { font-size: clamp(.85rem, 1.4vw, 1.1rem); }
+      .az-wrap { gap: 5px; padding: 8px 14px; }
+      .az-question { font-size: clamp(1.3rem, 3vw, 2.2rem); }
+      .az-progress { font-size: clamp(1.15rem, 2vw, 1.7rem); }
+      .az-timer { font-size: clamp(2rem, 3.8vw, 2.8rem); }
+      .az-photo, .az-cover, .az-map { width: clamp(140px, 25vh, 210px); height: clamp(140px, 25vh, 210px); }
+      .az-media-title { font-size: clamp(1.5rem, 2.8vw, 2.2rem); }
       .az-option { padding: 8px 6px; }
-      .az-number { font-size: 1.15rem; }
+      .az-number { font-size: 1.3rem; }
     }
   `],
 })
@@ -324,16 +306,6 @@ export class Azzardo implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopAudio();
-  }
-
-  get levelLabel(): string {
-    const level = Number(this.displayData?.level) || 1;
-    if (level === 1) return 'FACILE';
-    return level === 3 ? 'DIFFICILE' : 'MEDIA';
-  }
-
-  lossPercent(): number {
-    return Math.round((Number(this.displayData?.lossMultiplier) || 1) * 100);
   }
 
   letter(index: number): string {

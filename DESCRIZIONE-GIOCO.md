@@ -92,7 +92,7 @@ misurato.
 
 La regia deve mettere in conto soprattutto:
 
-- **Tennis Battle** e **Azzardo** sono i round più lunghi (5 minuti e 5'36").
+- **Tennis Battle** e **Azzardo** sono i round più lunghi (5 minuti e 5'57").
 - **Bomba** cresce con il numero di tavoli: con 20 squadre è il gioco che pesa
   di più, due volte nella serata.
 - **Musica**, **Indovina chi** e **Biglie** hanno tempi interni di manche e
@@ -330,8 +330,10 @@ fa il gioco.
 
 - **TV:** **otto manche numeriche** in due giri da quattro categorie:
   celebrità, canzoni, paesi, storia. Quattro risposte vicine per manche. La
-  puntata dura **30 secondi**, il reveal 7, con 5 secondi di lettura fra le
-  manche. La prima apparizione è facile, la seconda media.
+  puntata dura **30 secondi**, il reveal 7, con 8 secondi di lettura fra le
+  manche. La prima apparizione è facile, la seconda media. La TV mostra la
+  domanda, poi l'immagine e il titolo dell'argomento (o la cartina) e le quattro
+  risposte; manche e countdown restano in alto.
 - **Telefono:** **dodici fiches da 50 punti** per manche, tutte da puntare con
   **−** e **+** sulle quattro risposte. La puntata parte da sola e vale l'ultima
   scelta. Le fiches lasciate sul banco si perdono.

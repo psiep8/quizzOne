@@ -92,6 +92,36 @@ describe('Azzardo media locale', () => {
       .toBe('http://192.168.1.10:8080/media/people/albert-einstein.jpg');
   });
 
+  it('tiene la domanda grande e mette foto e nome sotto, al centro', () => {
+    setBet({ kind: 'celebrity', name: 'Albert Einstein', imageUrl: '/media/a.jpg' });
+    const host = fixture.nativeElement as HTMLElement;
+    const question = host.querySelector('.az-question') as HTMLElement;
+    const media = host.querySelector('.az-media') as HTMLElement;
+    const photo = host.querySelector('.az-photo') as HTMLElement;
+    const title = host.querySelector('.az-media-title') as HTMLElement;
+
+    expect(question.textContent).toContain('In che anno');
+    expect(title.textContent?.trim()).toBe('Albert Einstein');
+    // L'ordine è domanda, immagine, titolo.
+    expect(question.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(photo.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Le scritte di regia non ci sono più: restano manche e countdown.
+    expect(host.querySelector('.az-hint')).toBeNull();
+    expect(host.querySelector('.az-title')).toBeNull();
+    expect(host.querySelector('.az-level')).toBeNull();
+    expect(host.querySelector('.az-progress')?.textContent).toContain('MANCHE 2 / 8');
+    expect(host.querySelector('.az-timer')?.textContent).toContain('15s');
+  });
+
+  it('per la cartina non chiede di contare i confini', () => {
+    setBet({ kind: 'country', country: 'Italia', mapUrl: '/maps/it.svg' });
+    const media = fixture.nativeElement.querySelector('.az-media') as HTMLElement;
+
+    expect(media.querySelector('.az-media-title')?.textContent).toContain('Italia');
+    expect(media.textContent).toContain('Rifletti: quanti confini ha?');
+    expect(media.textContent).not.toContain('Guarda i confini');
+  });
+
   it('N-37: non mostra le fiches scelte dalle squadre durante la puntata', () => {
     setBet({ kind: 'celebrity', name: 'Albert Einstein', imageUrl: '/media/a.jpg' });
     fixture.componentRef.setInput('displayData', {

@@ -287,8 +287,9 @@ describe('AzzardoMode — N-38, dodici fiches e copertura', () => {
     });
 
     // Respiro e nuova manche: nessuna fiche avanzata, si riparte da dodici.
+    // Il respiro è di otto secondi (`TV_TIMING.mancheBreathMs`).
     await vi.advanceTimersByTimeAsync(7_000);
-    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(9_000);
     const next = mode.getDisplayData();
     expect(next.phase).toBe(AzzardoPhase.BET);
     expect(next.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
@@ -427,9 +428,9 @@ describe('AzzardoMode — N-12, respiro fra le manche', () => {
     expect(reading.phase).toBe(AzzardoPhase.READ);
     expect(reading.question).toBe('Quanto è alto?');
     expect(reading.manche).toBe(2);
-    // Il conto alla rovescia del respiro è partito: cinque secondi o meno.
+    // Il conto alla rovescia del respiro è partito: otto secondi o meno.
     expect(reading.secondsLeft).toBeGreaterThan(0);
-    expect(reading.secondsLeft).toBeLessThanOrEqual(5);
+    expect(reading.secondsLeft).toBeLessThanOrEqual(8);
 
     // La puntata è chiusa: una fiche arrivata adesso non entra sul tavolo.
     const before = mode.getDisplayData().rows.map((row: any) => row.stake);
@@ -437,10 +438,12 @@ describe('AzzardoMode — N-12, respiro fra le manche', () => {
     expect(mode.getDisplayData().rows.map((row: any) => row.stake)).toEqual(before);
 
     // Passato il respiro si riapre la puntata da trenta secondi.
-    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(9_000);
     const betting = mode.getDisplayData();
     expect(betting.phase).toBe(AzzardoPhase.BET);
-    expect(betting.secondsLeft).toBeGreaterThanOrEqual(29);
+    // Puntata riaperta da trenta secondi, meno il secondo già trascorso.
+    expect(betting.secondsLeft).toBeGreaterThanOrEqual(28);
+    expect(betting.secondsLeft).toBeLessThanOrEqual(30);
 
     mode.cleanup();
     vi.useRealTimers();
