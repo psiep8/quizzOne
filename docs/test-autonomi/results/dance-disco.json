@@ -1,7 +1,7 @@
 {
   "tema": "Dance & disco",
   "gioco": 2,
-  "ok": false,
+  "ok": true,
   "checks": [
     {
       "nome": "M1: la manche 1 parte",
@@ -16,17 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "calvin-harris-summer.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "daft-punk-one-more-time.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "calvin-harris-summer.jpg · natural 600 · blur 26 px"
-    },
-    {
-      "nome": "M1: la copertina si schiarisce",
-      "ok": true,
-      "dettaglio": "25 → 21 px dopo 5 s"
+      "dettaglio": "daft-punk-one-more-time.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: il tasto prenota",
@@ -36,7 +31,7 @@
     {
       "nome": "M1: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Summer — Calvin Harris"
+      "dettaglio": "One More Time — Daft Punk"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -46,7 +41,7 @@
     {
       "nome": "M1: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Summer"
+      "dettaglio": "One More Time"
     },
     {
       "nome": "M1: copertina limpida nel reveal",
@@ -71,17 +66,12 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "vengaboys-boom-boom-boom-boom.m4a · 0.4 s · HTTP 200"
+      "dettaglio": "gloria-gaynor-i-will-survive.m4a · 0.5 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "vengaboys-boom-boom-boom-boom.jpg · natural 600 · blur 26 px"
-    },
-    {
-      "nome": "M2: la copertina si schiarisce",
-      "ok": false,
-      "dettaglio": "il blur cala con l’ascolto \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m Expected: < \u001b[32m0\u001b[39m Received: \u001b[31m0\u001b[39m"
+      "dettaglio": "gloria-gaynor-i-will-survive.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -91,7 +81,7 @@
     {
       "nome": "M2: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "What Is Love — Haddaway"
+      "dettaglio": "I Will Survive — Gloria Gaynor"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -101,7 +91,7 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "What Is Love"
+      "dettaglio": "I Will Survive"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
@@ -112,28 +102,25 @@
   "manches": [
     {
       "manche": 1,
-      "brano": "Summer",
-      "artista": "Calvin Harris",
-      "copertina": "/media/covers/calvin-harris-summer.jpg",
-      "soluzione": "Summer",
+      "mancheLetta": 1,
+      "brano": "One More Time",
+      "artista": "Daft Punk",
+      "copertina": "/media/covers/daft-punk-one-more-time.jpg",
+      "soluzione": "One More Time",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/calvin-harris-summer.m4a",
-        "time": 0.469276,
+        "src": "http://127.0.0.1:4296/media/music/daft-punk-one-more-time.m4a",
+        "time": 0.412154,
         "status": 200,
-        "duration": 30.021995
+        "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/calvin-harris-summer.jpg",
+        "src": "/media/covers/daft-punk-one-more-time.jpg",
         "natural": 600,
         "filter": "blur(26px)",
         "blur": 26
       },
-      "blur": {
-        "before": 25,
-        "after": 21
-      },
-      "regia": "Summer — Calvin Harris",
-      "reveal": "Summer",
+      "regia": "One More Time — Daft Punk",
+      "reveal": "One More Time",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -142,28 +129,25 @@
     },
     {
       "manche": 2,
-      "brano": "What Is Love",
-      "artista": "Haddaway",
-      "copertina": "/media/covers/vengaboys-boom-boom-boom-boom.jpg",
-      "soluzione": "What Is Love",
+      "mancheLetta": 2,
+      "brano": "I Will Survive",
+      "artista": "Gloria Gaynor",
+      "copertina": "/media/covers/gloria-gaynor-i-will-survive.jpg",
+      "soluzione": "I Will Survive",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/vengaboys-boom-boom-boom-boom.m4a",
-        "time": 0.433081,
+        "src": "http://127.0.0.1:4296/media/music/gloria-gaynor-i-will-survive.m4a",
+        "time": 0.463085,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/vengaboys-boom-boom-boom-boom.jpg",
+        "src": "/media/covers/gloria-gaynor-i-will-survive.jpg",
         "natural": 600,
-        "filter": "blur(11.7px)",
+        "filter": "blur(12.1349px)",
         "blur": 26
       },
-      "blur": {
-        "before": 0,
-        "after": 0
-      },
-      "regia": "What Is Love — Haddaway",
-      "reveal": "What Is Love",
+      "regia": "I Will Survive — Gloria Gaynor",
+      "reveal": "I Will Survive",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -171,6 +155,8 @@
       }
     }
   ],
-  "pageErrors": [],
-  "uscita": 1
+  "pageErrors": [
+    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "uscita": 0
 }

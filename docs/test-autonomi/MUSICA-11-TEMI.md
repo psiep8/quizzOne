@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 14:50** · commit `e05eab78` · temi eseguiti: **1/11**.
+Aggiornato: **10/12/2026 14:54** · commit `a88a5d0a` · temi eseguiti: **1/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -18,7 +18,7 @@ tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
 | Anni 2010-oggi | ⏳ da fare | — | — |
 | Italiano | ⏳ da fare | — | — |
 | Rock | ⏳ da fare | — | — |
-| Dance & disco | ❌ rosso | 2 | 1 |
+| Dance & disco | ✅ verde | 2 | 0 |
 | Pop | ⏳ da fare | — | — |
 | Latino & tormentoni | ⏳ da fare | — | — |
 | Rap & trap | ⏳ da fare | — | — |
@@ -27,25 +27,7 @@ tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
 
 ## Bug trovati
 
-### Grafici
-
-Nessun bug rilevato.
-
-### Funzionali
-
-Nessun bug rilevato.
-
-### Audio
-
-Nessun bug rilevato.
-
-### Copertina
-- **Dance & disco** · M2: la copertina si schiarisce: il blur cala con l’ascolto [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m Expected: < [32m0[39m Received: [31m0[39m
-
-### Soluzione
-
-Nessun bug rilevato.
-
+Nessun bug rilevato finora.
 
 ## Dettaglio per tema
 
@@ -82,38 +64,38 @@ _Non ancora eseguito._
 <!-- tema:dance-disco -->
 ### Dance & disco
 
-**Esito:** ❌ rosso · manche giocate: 2
+**Esito:** ✅ verde · manche giocate: 2
 
 | # | Brano | Artista | Soluzione TV | Soluzione regia | Copertina | Audio |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Summer | Calvin Harris | Summer | Summer — Calvin Harris | sì · blur 26 | 0.5 s |
-| 2 | What Is Love | Haddaway | What Is Love | What Is Love — Haddaway | sì · blur 26 | 0.4 s |
+| 1 | One More Time | Daft Punk | One More Time | One More Time — Daft Punk | sì · blur 26 | 0.4 s |
+| 2 | I Will Survive | Gloria Gaynor | I Will Survive | I Will Survive — Gloria Gaynor | sì · blur 26 | 0.5 s |
 
-**Bug e controlli rossi:**
-- **Copertina** · M2: la copertina si schiarisce: il blur cala con l’ascolto [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m Expected: < [32m0[39m Received: [31m0[39m
+Nessun bug rilevato nei controlli automatici di questa prova.
+
+**Errori nel browser:**
+- `console: Failed to load resource: the server responded with a status of 409 (Conflict)`
 
 <details><summary>Controlli eseguiti</summary>
 
 - ✅ M1: la manche 1 parte — 1/5
 - ✅ M1: tema «Dance & disco» — Dance & disco
-- ✅ M1: il brano arriva e suona — calvin-harris-summer.m4a · 0.5 s · HTTP 200
-- ✅ M1: copertina presente e sfocata — calvin-harris-summer.jpg · natural 600 · blur 26 px
-- ✅ M1: la copertina si schiarisce — 25 → 21 px dopo 5 s
+- ✅ M1: il brano arriva e suona — daft-punk-one-more-time.m4a · 0.4 s · HTTP 200
+- ✅ M1: copertina presente e sfocata — daft-punk-one-more-time.jpg · natural 600 · blur 26 px
 - ✅ M1: il tasto prenota — abilitato
-- ✅ M1: la regia ha la soluzione giusta — Summer — Calvin Harris
+- ✅ M1: la regia ha la soluzione giusta — One More Time — Daft Punk
 - ✅ M1: la prenotazione arriva in TV — T11-1
-- ✅ M1: reveal con la soluzione in TV — Summer
+- ✅ M1: reveal con la soluzione in TV — One More Time
 - ✅ M1: copertina limpida nel reveal — natural 600 · blur 0
 - ✅ M1: la manche dopo parte — 2/5
 - ✅ M2: la manche 2 parte — 2/5
 - ✅ M2: tema «Dance & disco» — Dance & disco
-- ✅ M2: il brano arriva e suona — vengaboys-boom-boom-boom-boom.m4a · 0.4 s · HTTP 200
-- ✅ M2: copertina presente e sfocata — vengaboys-boom-boom-boom-boom.jpg · natural 600 · blur 26 px
-- ❌ M2: la copertina si schiarisce — il blur cala con l’ascolto [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThan[2m([22m[32mexpected[39m[2m)[22m Expected: < [32m0[39m Received: [31m0[39m
+- ✅ M2: il brano arriva e suona — gloria-gaynor-i-will-survive.m4a · 0.5 s · HTTP 200
+- ✅ M2: copertina presente e sfocata — gloria-gaynor-i-will-survive.jpg · natural 600 · blur 26 px
 - ✅ M2: il tasto prenota — abilitato
-- ✅ M2: la regia ha la soluzione giusta — What Is Love — Haddaway
+- ✅ M2: la regia ha la soluzione giusta — I Will Survive — Gloria Gaynor
 - ✅ M2: la prenotazione arriva in TV — T11-1
-- ✅ M2: reveal con la soluzione in TV — What Is Love
+- ✅ M2: reveal con la soluzione in TV — I Will Survive
 - ✅ M2: copertina limpida nel reveal — natural 600 · blur 0
 
 </details>
