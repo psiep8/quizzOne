@@ -1,0 +1,162 @@
+{
+  "tema": "Anni '70-'80",
+  "gioco": 2,
+  "ok": true,
+  "checks": [
+    {
+      "nome": "M1: la manche 1 parte",
+      "ok": true,
+      "dettaglio": "1/5"
+    },
+    {
+      "nome": "M1: tema «Anni '70-'80»",
+      "ok": true,
+      "dettaglio": "Anni '70-'80"
+    },
+    {
+      "nome": "M1: il brano arriva e suona",
+      "ok": true,
+      "dettaglio": "i-cavalieri-del-re-lady-oscar.m4a · 0.5 s · HTTP 200"
+    },
+    {
+      "nome": "M1: copertina presente e sfocata",
+      "ok": true,
+      "dettaglio": "i-cavalieri-del-re-lady-oscar.jpg · natural 600 · blur 26 px"
+    },
+    {
+      "nome": "M1: il tasto prenota",
+      "ok": true,
+      "dettaglio": "abilitato"
+    },
+    {
+      "nome": "M1: la regia ha la soluzione giusta",
+      "ok": true,
+      "dettaglio": "Lady Oscar"
+    },
+    {
+      "nome": "M1: la prenotazione arriva in TV",
+      "ok": true,
+      "dettaglio": "T11-1"
+    },
+    {
+      "nome": "M1: reveal con la soluzione in TV",
+      "ok": true,
+      "dettaglio": "Lady Oscar"
+    },
+    {
+      "nome": "M1: copertina limpida nel reveal",
+      "ok": true,
+      "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M1: la manche dopo parte",
+      "ok": true,
+      "dettaglio": "2/5"
+    },
+    {
+      "nome": "M2: la manche 2 parte",
+      "ok": true,
+      "dettaglio": "2/5"
+    },
+    {
+      "nome": "M2: tema «Anni '70-'80»",
+      "ok": true,
+      "dettaglio": "Anni '70-'80"
+    },
+    {
+      "nome": "M2: il brano arriva e suona",
+      "ok": true,
+      "dettaglio": "bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.m4a · 0.5 s · HTTP 200"
+    },
+    {
+      "nome": "M2: copertina presente e sfocata",
+      "ok": true,
+      "dettaglio": "bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.jpg · natural 600 · blur 26 px"
+    },
+    {
+      "nome": "M2: il tasto prenota",
+      "ok": true,
+      "dettaglio": "abilitato"
+    },
+    {
+      "nome": "M2: la regia ha la soluzione giusta",
+      "ok": true,
+      "dettaglio": "Dirty Dancing"
+    },
+    {
+      "nome": "M2: la prenotazione arriva in TV",
+      "ok": true,
+      "dettaglio": "T11-1"
+    },
+    {
+      "nome": "M2: reveal con la soluzione in TV",
+      "ok": true,
+      "dettaglio": "Dirty Dancing"
+    },
+    {
+      "nome": "M2: copertina limpida nel reveal",
+      "ok": true,
+      "dettaglio": "natural 600 · blur 0"
+    }
+  ],
+  "manches": [
+    {
+      "manche": 1,
+      "mancheLetta": 1,
+      "brano": "Lady Oscar",
+      "artista": "I Cavalieri del Re",
+      "copertina": "/media/covers/i-cavalieri-del-re-lady-oscar.jpg",
+      "soluzione": "Lady Oscar",
+      "audio": {
+        "src": "http://127.0.0.1:4296/media/music/i-cavalieri-del-re-lady-oscar.m4a",
+        "time": 0.510839,
+        "status": 200,
+        "duration": 30.000998
+      },
+      "copertinaStato": {
+        "src": "/media/covers/i-cavalieri-del-re-lady-oscar.jpg",
+        "natural": 600,
+        "filter": "blur(26px)",
+        "blur": 26
+      },
+      "regia": "Lady Oscar",
+      "reveal": "Lady Oscar",
+      "revealCover": {
+        "natural": 600,
+        "filter": "none",
+        "blur": 0
+      }
+    },
+    {
+      "manche": 2,
+      "mancheLetta": 2,
+      "brano": "(I've Had) The Time of My Life",
+      "artista": "Bill Medley & Jennifer Warnes",
+      "copertina": "/media/covers/bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.jpg",
+      "soluzione": "Dirty Dancing",
+      "audio": {
+        "src": "http://127.0.0.1:4296/media/music/bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.m4a",
+        "time": 0.452789,
+        "status": 200,
+        "duration": 30.019002
+      },
+      "copertinaStato": {
+        "src": "/media/covers/bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.jpg",
+        "natural": 600,
+        "filter": "blur(12.1342px)",
+        "blur": 26
+      },
+      "regia": "Dirty Dancing",
+      "reveal": "Dirty Dancing",
+      "revealCover": {
+        "natural": 600,
+        "filter": "none",
+        "blur": 0
+      }
+    }
+  ],
+  "pageErrors": [
+    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "uscita": 0
+}
