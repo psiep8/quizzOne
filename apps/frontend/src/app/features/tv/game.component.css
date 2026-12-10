@@ -1181,6 +1181,73 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 
+/* Musica: il verdetto è una striscia in fondo, non un modale al centro. La
+   scheda del reveal e la copertina restano visibili. Carta e inchiostro,
+   bordo pieno, ombra offset: nessun gradiente del popup vecchio. */
+.result-popup.music {
+  top: auto;
+  right: auto;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 0;
+  width: auto;
+  max-width: min(90vw, 560px);
+  padding: 8px 16px 9px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  text-align: left;
+  background: var(--paper);
+  color: var(--coal);
+  border: 3px solid var(--coal);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--coal);
+  animation: m-fade var(--motion-fast) var(--ease-out) backwards;
+}
+
+.result-popup.music.correct,
+.result-popup.music.wrong {
+  background: var(--paper);
+  color: var(--coal);
+}
+
+.result-popup.music.correct { border-left: 10px solid var(--mint); }
+.result-popup.music.wrong { border-left: 10px solid var(--tomato); }
+
+.result-popup.music .result-icon { display: none; }
+
+.result-popup.music .result-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.result-popup.music .result-player {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 0;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+.result-popup.music .result-points {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  background: transparent;
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
 .go-popup {
   position: fixed;
   top: 50%;

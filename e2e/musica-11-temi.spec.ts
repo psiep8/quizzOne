@@ -115,6 +115,14 @@ test.describe('Musica: undici temi autonomi', () => {
     const checks: Check[] = [];
     const manches: any[] = [];
     const pageErrors: string[] = [];
+    const badResponses: string[] = [];
+    const watch = (page: Page) => {
+      page.on('response', (response) => {
+        if (response.status() >= 400) {
+          badResponses.push(`${response.status()} ${response.request().method()} ${response.url()}`);
+        }
+      });
+    };
     const probe = async (nome: string, fn: () => Promise<string | void>) => {
       try {
         const dettaglio = await fn();
@@ -137,6 +145,7 @@ test.describe('Musica: undici temi autonomi', () => {
 
     try {
       const tv = await open();
+      watch(tv);
       tv.on('pageerror', (error) => pageErrors.push(String(error)));
       tv.on('console', (message) => {
         if (message.type() === 'error') pageErrors.push(`console: ${message.text()}`);
@@ -144,8 +153,10 @@ test.describe('Musica: undici temi autonomi', () => {
       await openTv(tv, gameId);
       const code = await pairingCode(gameId);
       const admin = await open();
+      watch(admin);
       await pairAdmin(admin, gameId, code);
       const phone = await open(true);
+      watch(phone);
       await joinPhone(phone, gameId, 'T11-1');
 
       await tv.locator('.dock-btn.advance').click();
@@ -296,6 +307,20 @@ test.describe('Musica: undici temi autonomi', () => {
           return `natural ${state.natural} · blur ${blur}`;
         });
 
+        await probe(`M${step}: il verdetto non copre il reveal`, async () => {
+          const popup = tv.locator('.result-popup.music');
+          if (!(await popup.isVisible().catch(() => false))) {
+            return 'verdetto già chiuso';
+          }
+          const box = await popup.boundingBox();
+          const card = await tv.locator('.song-reveal .reveal-card').boundingBox();
+          if (!box || !card) return 'misure non disponibili';
+          const overlap = box.x < card.x + card.width && box.x + box.width > card.x
+            && box.y < card.y + card.height && box.y + box.height > card.y;
+          expect(overlap, `verdetto ${JSON.stringify(box)} sopra reveal ${JSON.stringify(card)}`).toBe(false);
+          return `verdetto in ${Math.round(box.x)},${Math.round(box.y)} · ${Math.round(box.width)}×${Math.round(box.height)}`;
+        });
+
         await tv.screenshot({ path: `${screenshotDir}/m${step}-tv-reveal.png` });
         await admin.screenshot({ path: `${screenshotDir}/m${step}-regia.png` });
         await phone.screenshot({ path: `${screenshotDir}/m${step}-telefono.png` });
@@ -311,7 +336,7 @@ test.describe('Musica: undici temi autonomi', () => {
       checks.push({ nome: 'flusso del tema', ok: false, dettaglio: text((error as Error).message).slice(0, 500) });
     } finally {
       const failed = checks.filter((check) => !check.ok);
-      const result = { tema: PIN, gioco: gameId, ok: failed.length === 0, checks, manches, pageErrors };
+      const result = { tema: PIN, gioco: gameId, ok: failed.length === 0, checks, manches, pageErrors, badResponses };
       console.log('RISULTATO_11 ' + JSON.stringify(result));
       for (const context of contexts) await context.close().catch(() => undefined);
       expect.soft(failed, `controlli rossi: ${failed.map((item) => item.nome).join(', ')}`).toEqual([]);

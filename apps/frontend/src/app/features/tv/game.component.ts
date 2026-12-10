@@ -2673,6 +2673,11 @@ export class GameComponent implements OnInit, OnDestroy {
     this.resultPoints.set(realPoints);
     this.resultPlayerName.set(playerName);
     this.showResultPopup.set(true);
+    // Musica: il verdetto è piccolo e in un angolo, ma sparisce presto. Il
+    // reveal e la copertina devono restare leggibili fino alla manche dopo.
+    if (mode.type === 'MUSIC') {
+      setTimeout(() => this.showResultPopup.set(false), 1600);
+    }
 
     // Indovina chi: la prima e la seconda manche non chiudono il round. La
     // TV mostra il verdetto, poi apre la foto successiva e riarma i telefoni;

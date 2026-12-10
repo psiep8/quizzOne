@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:20** · commit `bd1309b2` · temi eseguiti: **11/11**.
+Aggiornato: **10/12/2026 15:21** · commit `1836271e` · temi eseguiti: **11/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -33,8 +33,8 @@ Nessun controllo automatico rosso. Le note dalla revisione visiva sono sotto.
 
 Queste note non sono controlli automatici: vengono dalle schermate e dai log dei giri.
 
-- **TV, reveal Musica:** il popup «RISPOSTA CORRETTA!» resta 3 s al centro e copre la scheda del reveal. Nella Musica la manche dopo parte dopo 3 s, quindi marca, titolo e copertina non si vedono mai per intero. Da spostare o accorciare.
-- **Errori 409 in console (3 temi su 11):** Anni '70-'80, Italiano, Dance & disco. Il test non registra l'URL della richiesta: da verificare con la rete aperta.
+- **TV, reveal Musica (corretto):** il popup «RISPOSTA CORRETTA!» copriva la scheda del reveal per tutti i 3 s. Ora è una striscia in fondo, carta e inchiostro, e sparisce dopo 1,6 s: marca, titolo e copertina restano visibili. Un controllo misura che non si sovrapponga alla scheda.
+- **409 in console (causa):** `POST /games/{id}/tv-state` con errore `stale-checkpoint`. La TV manda un checkpoint con una revisione vecchia dopo che ne è già arrivato uno nuovo; il server lo rifiuta per non riportare indietro lo stato. Non si perde nulla: è una corsa fra due salvataggi. Visto in Anni '70-'80, Italiano, Dance & disco.
 - **Copertine:** 386 brani su 386 hanno il file copertina (circa 600 px). Le immagini stanno in `apps/backend/src/main/resources/static/media/covers/` e, come i file audio, non sono versionate: vanno copiate a mano su un ambiente remoto.
 
 ## Dettaglio per tema

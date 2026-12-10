@@ -377,7 +377,8 @@
 }
 
 @if (showResultPopup()) {
-<div class="result-popup" [class.correct]="resultType() === 'correct'" [class.wrong]="resultType() === 'wrong'">
+<div class="result-popup" [class.correct]="resultType() === 'correct'" [class.wrong]="resultType() === 'wrong'"
+  [class.music]="currentMode()?.type === 'MUSIC'">
   <div class="result-icon">
     {{ resultType() === 'correct' ? '✅' : '❌' }}
   </div>
