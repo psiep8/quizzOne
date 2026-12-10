@@ -12,9 +12,9 @@ export const GAME_TIMINGS = {
   },
   MUSIC: {
     // Un round = cinque manche (cinque brani), tutte sullo stesso tema.
-    // Ogni manca si ascolta per trenta secondi di fila: il brano parte
-    // ovattato e diventa chiaro piano piano, mentre la prenotazione resta
-    // aperta. Il reveal è di otto secondi di brano pulito.
+    // Ogni manca si ascolta per trenta secondi di fila: il brano parte molto
+    // storpiato, si apre fino a venti e torna pulito entro trenta, mentre la
+    // prenotazione resta aperta. Il reveal è di otto secondi di brano pulito.
     manches: 5,
     listenSeconds: [30],
     revealSeconds: 8,

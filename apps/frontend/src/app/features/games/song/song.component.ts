@@ -20,6 +20,7 @@ import {
 import {CommonModule} from '@angular/common';
 import { AudioService } from '../../../core/services/audio.service';
 import { campaignParts, workKindLabel } from './music.mode';
+import { StorpiaturaGrafo, storpiaturaDaUrl } from './musica-storpiatura';
 import {
   DISC_DEGREES_PER_SECOND,
   DISC_STOP_SECONDS,
@@ -40,19 +41,17 @@ import {
 /**
  * Audio del round Musica.
  *
- * Il brano suona per trenta secondi di fila, senza tagli. All'inizio è
- * ovattato e diventa chiaro piano piano: un filtro passa-basso apre le alte
- * frequenze lungo tutto l'ascolto, senza mai fermare la canzone. La
- * prenotazione è aperta per tutta la durata; se la risposta è sbagliata il
+ * Il brano suona per trenta secondi di fila, senza tagli. Nei primi otto
+ * secondi è molto storpiato (filtro chiuso, bassi, riverbero, ondeggiamento e
+ * saturazione), poi si apre fino a venti e torna pulito entro trenta, senza
+ * mai fermare la canzone. La prenotazione è aperta per tutta la durata; se la
+ * risposta è sbagliata il
  * brano riprende dal punto in cui era arrivato, non da capo.
  *
  * Restano il gain (fade di 60 ms), il compressore di sicurezza e la copertina
  * sfocata come indizio visivo. La manca successiva è già precaricata.
  */
 const FADE_SECONDS = 0.06;
-/** Il filtro parte da qui e arriva alla qualità piena a fine ascolto. */
-const CLARITY_START_HZ = 520;
-const CLARITY_END_HZ = 19000;
 
 @Component({
   selector: 'app-song',
@@ -89,9 +88,17 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   private audioContext?: AudioContext;
   private sourceNode?: MediaElementAudioSourceNode;
   private gainNode?: GainNode;
-  /** Passa-basso che si apre piano: è la «storpiatura» che diventa chiarezza. */
-  private clarityFilter?: BiquadFilterNode;
+  /** Effetti del brano: delay, saturazione, bassi, filtro e riverbero. */
+  private storpiatura?: StorpiaturaGrafo;
   private compressor?: DynamicsCompressorNode;
+  /** La storpiatura si spegne con `?storpiatura=0`. */
+  private readonly storpiaturaAttiva = typeof window !== 'undefined'
+    ? storpiaturaDaUrl(window.location.search)
+    : true;
+  /** Tempo già ascoltato prima della ripresa o del secondo ascolto. */
+  private tempoBase = 0;
+  private ultimaChiaveBrano = '';
+  private ultimoListen = 1;
 
   private preloaded?: HTMLAudioElement;
   private preloadedUrl = '';
@@ -192,6 +199,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     if (changes['displayData'] && this.displayData) {
       const previous = changes['displayData'].previousValue;
       const previewUrl = String(this.displayData.previewUrl ?? '');
+      this.aggiornaTempoAscolto(previous);
       if (previewUrl && previous?.previewUrl !== previewUrl) {
         this.initAudio(previewUrl);
       }
@@ -290,25 +298,25 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     this.sourceNode = ctx.createMediaElementSource(this.audio);
     this.gainNode = ctx.createGain();
     this.gainNode.gain.value = 1;
-    // Filtro del chiarimento: nessun taglio e nessuna pausa, solo un'apertura
-    // continua delle alte frequenze da 520 Hz fino a 19 kHz.
-    this.clarityFilter = ctx.createBiquadFilter();
-    this.clarityFilter.type = 'lowpass';
-    this.clarityFilter.Q.value = 0.7;
-    this.clarityFilter.frequency.value = CLARITY_START_HZ;
     this.compressor = ctx.createDynamicsCompressor();
-    this.compressor.threshold.value = -18;
-    this.compressor.ratio.value = 2.5;
-    this.compressor.attack.value = 0.003;
+    // Il compressore di sicurezza è più deciso del vecchio: il riverbero e il
+    // lowshelf della fase forte possono portare un file caldo a fondo scala.
+    this.compressor.threshold.value = -24;
+    this.compressor.ratio.value = 6;
+    this.compressor.knee.value = 8;
+    this.compressor.attack.value = 0.005;
     this.compressor.release.value = 0.25;
     // T-7: nessun AnalyserNode sul canale della musica. L'onda è sintetica,
-    // quindi la catena resta quella di sempre e l'unico proprietario del
-    // canale è il brano: source → gain → compressore → uscita.
-    this.sourceNode
-      .connect(this.gainNode)
-      .connect(this.clarityFilter)
-      .connect(this.compressor)
-      .connect(out);
+    // quindi l'unico proprietario del canale è il brano. La storpiatura vive
+    // nel suo grafo e si spegne con ?storpiatura=0 senza toccare il file.
+    this.sourceNode.connect(this.gainNode);
+    this.storpiatura = new StorpiaturaGrafo(
+      ctx,
+      this.gainNode,
+      this.compressor,
+      this.storpiaturaAttiva,
+    );
+    this.compressor.connect(out);
   }
 
   private preload(url: string): void {
@@ -334,9 +342,14 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       // non sempre da zero. L'offset di ripresa si somma a quel punto.
       const startAt = Math.max(0, Number(this.displayData?.startAt) || 0);
       this.audio.currentTime = startAt + Math.max(0, Number(offsetSeconds) || 0);
-      // La ripresa dopo una prenotazione riapre il filtro al punto giusto:
-      // il brano continua da dove si era fermato, con la stessa chiarezza.
-      this.applyClarity(true);
+      // La ripresa continua dalla stessa curva: il tempo ascoltato è
+      // cumulativo, non riparte da zero a ogni prenotazione.
+      const tempo = this.tempoBase + Math.max(0, Number(offsetSeconds) || 0);
+      if (this.displayData?.revealed) {
+        this.storpiatura?.rivela(ctx?.currentTime);
+      } else {
+        this.storpiatura?.programma(tempo, ctx?.currentTime);
+      }
       if (ctx && this.gainNode) {
         const now = ctx.currentTime;
         const gain = this.gainNode.gain;
@@ -347,8 +360,8 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       await this.audio.play();
       this.isPlaying.set(true);
       this.startScene();
-      // T-2: la testina scende sul solco. Al secondo ascolto (metà punti) non
-      // si aggiunge un altro attacco: il suono vive una volta per manca.
+      // T-2: la testina scende sul solco. L'ascolto è unico: il suono vive una
+      // volta per manca e non ci sono altri attacchi da aggiungere.
       const listen = Number(this.displayData?.listen) || 1;
       if (listen === 1 || this.displayData?.phase === 'REVEAL') {
         this.audioEngine.playMusicaScratchIn();
@@ -402,7 +415,6 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       } else {
         this.discAngle = discAngleAfter(this.discAngle, DISC_DEGREES_PER_SECOND * dt);
         this.paintDisc();
-        this.applyClarity();
         this.paintOnde(true, now);
       }
       this.scenaFrame = requestAnimationFrame(step);
@@ -492,22 +504,31 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   /**
-   * Apre il filtro in modo continuo: a inizio manca il brano è ovattato, a
-   * fine manca è pieno. La frequenza cresce in modo esponenziale, così la
-   * differenza si sente in ogni secondo e non solo alla fine.
+   * Somma il tempo del brano già ascoltato quando il mode passa al secondo
+   * ascolto. Oggi il gioco ha un solo ascolto da 30 s: questa base resta 0,
+   * ma il calcolo è pronto per una futura divisione in due fasi.
    */
-  private applyClarity(immediate = false): void {
-    const filter = this.clarityFilter;
-    const ctx = this.audioContext;
-    if (!filter || !ctx) return;
-    const progress = this.displayData?.revealed ? 1 : Math.max(0, Math.min(1, this.listenProgress));
-    const frequency = CLARITY_START_HZ * Math.pow(CLARITY_END_HZ / CLARITY_START_HZ, progress);
-    if (immediate) {
-      filter.frequency.cancelScheduledValues(ctx.currentTime);
-      filter.frequency.setValueAtTime(frequency, ctx.currentTime);
-      return;
+  private aggiornaTempoAscolto(previous: any): void {
+    const chiave = [
+      this.displayData?.round,
+      this.displayData?.manche,
+      this.displayData?.previewUrl,
+    ].join('|');
+    if (chiave !== this.ultimaChiaveBrano) {
+      this.ultimaChiaveBrano = chiave;
+      this.tempoBase = 0;
+      this.ultimoListen = 1;
     }
-    filter.frequency.setTargetAtTime(frequency, ctx.currentTime, 0.06);
+    const listen = Number(this.displayData?.listen) || 1;
+    if (listen > this.ultimoListen) {
+      this.tempoBase += Math.max(0, Number(previous?.audioOffset) || 0);
+      this.ultimoListen = listen;
+    }
+  }
+
+  /** Stato dei nodi, per il collaudo Playwright. Nessun AnalyserNode. */
+  statoStorpiatura() {
+    return this.storpiatura?.stato() ?? null;
   }
 
   private applyBlur(): void {
@@ -540,11 +561,11 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     }
     this.sourceNode?.disconnect();
     this.gainNode?.disconnect();
-    this.clarityFilter?.disconnect();
+    this.storpiatura?.disconnetti();
     this.compressor?.disconnect();
     this.sourceNode = undefined;
     this.gainNode = undefined;
-    this.clarityFilter = undefined;
+    this.storpiatura = undefined;
     this.compressor = undefined;
     this.audio = undefined;
     this.currentUrl = '';
@@ -567,7 +588,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
 
   get phaseHint(): string {
     const phase = String(this.displayData?.phase ?? 'IDLE');
-    if (phase === 'LISTEN') return 'Prenotati quando vuoi: il brano si schiarisce piano';
+    if (phase === 'LISTEN') return `Prenotati quando vuoi: il brano parte dondolante e si schiarisce · malus −${this.displayData?.malus ?? 0}`;
     if (phase === 'REVEAL') return 'Brano pulito, soluzione in chiaro';
     return 'La manca sta per partire';
   }

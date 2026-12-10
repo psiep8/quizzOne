@@ -116,3 +116,6 @@ data/caccia/palata/palata.osm
 data/caccia/palata/rilievo.json
 # La fixture inventata di El Rancho non è un estratto OSM reale: è codice di test
 # e vive in .xml, fuori dal modello *.osm qui sopra.
+
+# --- Export audio locali (file di ascolto e spettrogrammi) ---
+exports/

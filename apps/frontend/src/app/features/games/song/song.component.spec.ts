@@ -4,30 +4,39 @@ import { vi } from 'vitest';
 
 import { Song } from './song.component';
 
+function fakeParam(initial = 0) {
+  const param: any = {
+    value: initial,
+    cancelScheduledValues: vi.fn(),
+    setValueAtTime: vi.fn((value: number) => { param.value = value; }),
+    linearRampToValueAtTime: vi.fn(),
+    exponentialRampToValueAtTime: vi.fn(),
+    setTargetAtTime: vi.fn(),
+  };
+  return param;
+}
+
 function fakeNode() {
-  const node: any = {
+  return {
     connect: vi.fn((next: any) => next),
     disconnect: vi.fn(),
-    gain: {
-      value: 1,
-      cancelScheduledValues: vi.fn(),
-      setValueAtTime: vi.fn(),
-      linearRampToValueAtTime: vi.fn(),
-    },
-    threshold: { value: 0 },
-    ratio: { value: 0 },
-    attack: { value: 0 },
-    release: { value: 0 },
+    gain: fakeParam(1),
+    threshold: fakeParam(0),
+    ratio: fakeParam(0),
+    knee: fakeParam(0),
+    attack: fakeParam(0),
+    release: fakeParam(0),
     type: '',
-    Q: { value: 0 },
-    frequency: {
-      value: 0,
-      cancelScheduledValues: vi.fn(),
-      setValueAtTime: vi.fn(),
-      setTargetAtTime: vi.fn(),
-    },
+    Q: fakeParam(0),
+    frequency: fakeParam(0),
+    delayTime: fakeParam(0),
+    start: vi.fn(),
+    stop: vi.fn(),
+    buffer: null as AudioBuffer | null,
+    normalize: false,
+    curve: null as Float32Array | null,
+    oversample: 'none',
   };
-  return node;
 }
 
 class FakeAudio {
@@ -76,8 +85,14 @@ describe('Song — audio pulito della partita Musica', () => {
       createGain: vi.fn(() => fakeNode()),
       createDynamicsCompressor: vi.fn(() => fakeNode()),
       createBiquadFilter: vi.fn(() => fakeNode()),
-      createWaveShaper: vi.fn(),
-      createOscillator: vi.fn(),
+      createWaveShaper: vi.fn(() => fakeNode()),
+      createOscillator: vi.fn(() => fakeNode()),
+      createDelay: vi.fn(() => fakeNode()),
+      createConvolver: vi.fn(() => fakeNode()),
+      createBuffer: vi.fn((channels: number, frames: number) => ({
+        getChannelData: vi.fn(() => new Float32Array(frames)),
+      })),
+      sampleRate: 48000,
       createBufferSource: vi.fn(),
     };
     song.audioContext = ctx;
@@ -97,7 +112,7 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(component).toBeTruthy();
   });
 
-  it('non mette il brano in loop e lo schiarisce con un solo passa-basso', () => {
+  it('costruisce la catena di storpiatura senza AnalyserNode', () => {
     const song = component as any;
     const ctx = wire(song);
 
@@ -105,37 +120,61 @@ describe('Song — audio pulito della partita Musica', () => {
 
     expect(song.audio.loop).toBe(false);
     expect(song.audio.preload).toBe('auto');
-    expect(ctx.createBiquadFilter).toHaveBeenCalledTimes(1);
-    expect(song.clarityFilter.type).toBe('lowpass');
-    expect(ctx.createWaveShaper).not.toHaveBeenCalled();
-    expect(ctx.createOscillator).not.toHaveBeenCalled();
+    expect(ctx.createBiquadFilter).toHaveBeenCalledTimes(2);
+    expect(ctx.createWaveShaper).toHaveBeenCalledTimes(1);
+    expect(ctx.createOscillator).toHaveBeenCalledTimes(1);
+    expect(ctx.createDelay).toHaveBeenCalledTimes(1);
+    expect(ctx.createConvolver).toHaveBeenCalledTimes(1);
     expect(ctx.createDynamicsCompressor).toHaveBeenCalled();
+    expect((ctx as any).createAnalyser).toBeUndefined();
+    expect(song.statoStorpiatura()).toMatchObject({
+      attiva: true,
+      fc: 450,
+      q: 1.6,
+      shelfDb: 9,
+      wet: 0.55,
+      wobble: 1,
+      drive: 4,
+    });
   });
 
-  it('il filtro si apre lungo i trenta secondi senza fermare il brano', () => {
+  it('con ?storpiatura=0 bypassa gli effetti ma tiene il compressore', () => {
+    const song = component as any;
+    song.storpiaturaAttiva = false;
+    const ctx = wire(song);
+
+    song.initAudio('/media/music/a.m4a');
+
+    expect(ctx.createBiquadFilter).not.toHaveBeenCalled();
+    expect(ctx.createWaveShaper).not.toHaveBeenCalled();
+    expect(ctx.createOscillator).not.toHaveBeenCalled();
+    expect(ctx.createConvolver).not.toHaveBeenCalled();
+    expect(ctx.createDynamicsCompressor).toHaveBeenCalledTimes(1);
+    expect(song.statoStorpiatura()).toMatchObject({ attiva: false, wet: 0 });
+  });
+
+  it('somma il tempo del primo ascolto quando arriva il secondo', () => {
+    const song = component as any;
+    song.displayData = { round: 1, manche: 1, previewUrl: 'a', listen: 1 };
+    song.aggiornaTempoAscolto(undefined);
+    expect(song.tempoBase).toBe(0);
+
+    song.displayData = { round: 1, manche: 1, previewUrl: 'a', listen: 2 };
+    song.aggiornaTempoAscolto({ audioOffset: 30 });
+    expect(song.tempoBase).toBe(30);
+    expect(song.ultimoListen).toBe(2);
+  });
+
+  it('al reveal prepara subito la curva pulita', async () => {
     const song = component as any;
     wire(song);
     song.initAudio('/media/music/a.m4a');
-    song.displayData = { phase: 'LISTEN', phaseSeconds: 30, revealed: false };
+    song.displayData = { phase: 'REVEAL', revealed: true };
+    const rivela = vi.spyOn(song.storpiatura, 'rivela');
 
-    song.timer = 30;
-    song.applyClarity(true);
-    const start = song.clarityFilter.frequency.setValueAtTime.mock.calls.at(-1)[0];
+    await song.playFrom(0);
 
-    song.timer = 15;
-    song.applyClarity(true);
-    const middle = song.clarityFilter.frequency.setValueAtTime.mock.calls.at(-1)[0];
-
-    song.timer = 0;
-    song.applyClarity(true);
-    const end = song.clarityFilter.frequency.setValueAtTime.mock.calls.at(-1)[0];
-
-    expect(start).toBeLessThan(1000);
-    expect(middle).toBeGreaterThan(start);
-    expect(end).toBeGreaterThan(middle);
-    expect(end).toBeGreaterThan(15000);
-    // Nessun taglio: il filtro cambia, il brano continua.
-    expect(song.audio.play).not.toHaveBeenCalled();
+    expect(rivela).toHaveBeenCalled();
   });
 
   it('ogni ascolto riparte da zero con un fade di 60 ms in testa', async () => {
@@ -237,7 +276,8 @@ describe('Song — audio pulito della partita Musica', () => {
       mancheTotal: 5,
       listen: 1,
       points: 200,
-      label: 'Round 2 · manca 3 di 5 · ascolto · 200 punti',
+      malus: 50,
+      label: 'Round 2 · manca 3 di 5 · ascolto · +200 / −50',
       phase: 'LISTEN',
       phaseSeconds: 30,
       revealed: false,
