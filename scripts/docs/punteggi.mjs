@@ -394,7 +394,7 @@ export const RIGHE_TEMPI = [
   {
     gioco: 'ULTIMA SPIAGGIA',
     manche: () => `${volte('ULTIMA_SPIAGGIA')} apparizioni`,
-    tempo: () => '12 s + 20 s + 5 s', // ultima-spiaggia.mode.ts: LEVEL, QUESTION, REVEAL
+    tempo: () => '12 s + 20 s + 10 s', // ultima-spiaggia.mode.ts: LEVEL, QUESTION, REVEAL
     note: () => 'Livelli 100/200/300/400/500, ognuno una volta.',
   },
   {

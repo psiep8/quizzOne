@@ -358,7 +358,7 @@ fa il gioco.
 scegliere.
 
 - **TV:** una categoria per apparizione e cinque livelli: **100, 200, 300, 400,
-  500**. Dodici secondi per scegliere il livello, venti per rispondere, cinque
+  500**. Dodici secondi per scegliere il livello, venti per rispondere, dieci
   di reveal.
 - **Telefono:** si sceglie un livello non ancora consumato, poi si risponde. Ogni
   livello si consuma **una volta per squadra in tutta la serata**.

@@ -23,7 +23,7 @@ e fallisce se questo documento non combacia più.
 | Time Buzzer | 1'45" | 3 manche: 5 s di slot, 20 s di bersaglio, 5 s di respiro, 5 s di countdown |
 | Bomba | 3'10" | 30 s di lettura + 20 s per squadra, con 8 squadre: in sala cresce di 20 s per squadra |
 | Tennis Battle | 5'00" | le sfide si giocano in parallelo: conta il timer, non la somma |
-| Ultima spiaggia | 0'37" | 12 s per scegliere il livello, 20 s per rispondere, 5 s di reveal |
+| Ultima spiaggia | 0'42" | 12 s per scegliere il livello, 20 s per rispondere, 10 s di reveal |
 | Azzardo | 5'57" | 8 manche da 30 s di puntata e 7 s di reveal, 8 s di lettura fra le manche, più 5 s di finale |
 | Arena Battle Royale | 2'10" | un timer per round |
 | Speed Rush | 1'30" | un timer per round |
@@ -35,11 +35,11 @@ Con otto squadre in sala e con venti, per vedere quanto pesa la Bomba:
 
 | Atto | Con 8 squadre | Con 20 squadre |
 | --- | --- | --- |
-| 1 | 18'54" | 18'54" |
-| 2 | 21'25" | 21'25" |
-| 3 | 19'33" | 19'33" |
-| 4 | 19'40" | 23'40" |
-| 5 | 18'32" | 22'32" |
+| 1 | 18'59" | 18'59" |
+| 2 | 21'30" | 21'30" |
+| 3 | 19'38" | 19'38" |
+| 4 | 19'45" | 23'45" |
+| 5 | 18'37" | 22'37" |
 
 L'atto 1 apre con la Musica e chiude con l'Ultima spiaggia; l'atto 5 cresce con
 la seconda Bomba: con venti squadre è il più lungo.
@@ -48,11 +48,11 @@ la seconda Bomba: con venti squadre è il più lungo.
 
 | Squadre | Quaranta round |
 | --- | --- |
-| 4 | 95'24" |
-| 8 | 98'04" |
-| 10 | 99'24" |
-| 14 | 102'04" |
-| 20 | 106'04" |
+| 4 | 95'49" |
+| 8 | 98'29" |
+| 10 | 99'49" |
+| 14 | 102'29" |
+| 20 | 106'29" |
 
 Solo la Bomba dipende dalla sala: 30 s di lettura + 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno

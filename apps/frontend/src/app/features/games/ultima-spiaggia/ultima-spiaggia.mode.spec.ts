@@ -14,6 +14,7 @@ function setup(players = ['Anna', 'Bruno']) {
   const saved: Array<{ type: string; revision: number; state: any }> = [];
   const points: any[] = [];
   const broadcasts: any[] = [];
+  const ended: string[] = [];
   const mode = new UltimaSpiaggiaMode();
   const config: GameModeConfig = {
     type: 'ULTIMA_SPIAGGIA',
@@ -23,12 +24,13 @@ function setup(players = ['Anna', 'Bruno']) {
     onTvCheckpoint: (checkpoint) => saved.push(checkpoint as any),
     onAnswerReceived: (result) => points.push(result),
     onBroadcast: (event) => broadcasts.push(event),
+    onTimerEnd: () => ended.push('end'),
   };
 
   mode.setConfig(config);
   mode.initialize(PAYLOAD);
 
-  return { mode, saved, points, broadcasts };
+  return { mode, saved, points, broadcasts, ended };
 }
 
 describe('UltimaSpiaggiaMode — N-41, penalità piena', () => {
@@ -69,6 +71,32 @@ describe('UltimaSpiaggiaMode — F-24, tempo della risposta', () => {
     expect(data.phase).toBe(UltimaSpiaggiaPhase.QUESTION);
     // Parte da 20; l'avanzamento del timer finto può aver già consumato il primo secondo.
     expect(data.secondsLeft).toBeGreaterThanOrEqual(19);
+
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+});
+
+describe('UltimaSpiaggiaMode — riepilogo del round', () => {
+  it('tiene il reveal dieci secondi prima di chiudere il round', async () => {
+    vi.useFakeTimers();
+    const { mode, ended } = setup();
+
+    const started = mode.start();
+    await vi.advanceTimersByTimeAsync(1300);
+    await started;
+    mode.handlePartyEvent({ action: 'ULTIMA_SPIAGGIA_ACTION', playerName: 'Anna', kind: 'LEVEL', value: 200 });
+    mode.handlePartyEvent({ action: 'ULTIMA_SPIAGGIA_ACTION', playerName: 'Bruno', kind: 'LEVEL', value: 100 });
+    expect(mode.getDisplayData().phase).toBe(UltimaSpiaggiaPhase.QUESTION);
+
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(mode.getDisplayData().phase).toBe(UltimaSpiaggiaPhase.REVEAL);
+
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(ended).toEqual([]);
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(ended).toHaveLength(1);
 
     mode.cleanup();
     vi.useRealTimers();

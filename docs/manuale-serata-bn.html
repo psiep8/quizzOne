@@ -524,7 +524,7 @@
 
   <div class="note" style="margin-top:2.6mm">
     <span class="note-title">Tempi da tenere a mente</span>
-    Quiz 4×15 s (4,5 s di respiro) · Indovina chi 4×45 s · Musica 4 round ×5 manche (30 s unici, 200/0) · Timeline 45 s · Ruota 2×35 s (75 s) · Time Buzzer 3×20 s · Bomba 30 s lettura + 20 s per turno · Speed Rush 90 s · Tennis Battle a punti · Azzardo 8 manche (30 s puntata + 7 s reveal + 8 s lettura) · Ultima spiaggia 5 apparizioni (12 s livello + 20 s domanda + 5 s reveal) · Arena 130 s.
+    Quiz 4×15 s (4,5 s di respiro) · Indovina chi 4×45 s · Musica 4 round ×5 manche (30 s unici, 200/0) · Timeline 45 s · Ruota 2×35 s (75 s) · Time Buzzer 3×20 s · Bomba 30 s lettura + 20 s per turno · Speed Rush 90 s · Tennis Battle a punti · Azzardo 8 manche (30 s puntata + 7 s reveal + 8 s lettura) · Ultima spiaggia 5 apparizioni (12 s livello + 20 s domanda + 10 s reveal) · Arena 130 s.
   </div>
 
   <div class="note warn" style="margin-top:2.2mm">
@@ -800,7 +800,7 @@
     <tbody>
       <tr><td>QUIZ</td><td>4 manche; fino a 1000 per round</td><td>−quota × tempo rimasto (fino a −1000)</td><td>4 manche da 15 s; pesi 1/2/3, l'ultima prende il resto; respiro 4,5 s.</td></tr>
       <tr><td>INDOVINA CHI</td><td>4 manche; ±500 per manche × tempo rimasto</td><td>Lo stesso valore in negativo</td><td>45 s per manche, una per ambito; totale round ±2.000.</td></tr>
-      <tr><td>MUSICA</td><td>+200 se giusto</td><td>0 se sbagliato</td><td>4 round da 5 brani sullo stesso tema; ascolto unico da 30 s; massimo +4.000.</td></tr>
+      <tr><td>MUSICA</td><td>+200 per brano</td><td>0: sbagliare chiude la manca, non toglie punti</td><td>4 round da 5 brani sullo stesso tema; ascolto continuo di 30 s con prenotazione sempre aperta; massimo +4.000.</td></tr>
       <tr><td>TIMELINE</td><td>4 eventi: 4 posti +200 · 6 eventi: 6 posti +300 · 8 eventi: 8 posti +400</td><td>4 eventi: 0 posti −200 · 6 eventi: 0 posti −200 · 8 eventi: 0 posti −200</td><td>4 all'atto 2, 6 al 4, 8 al 5.</td></tr>
       <tr><td>RUOTA</td><td>±500 per manche × secondi rimasti / 35</td><td>Lo stesso valore in negativo</td><td>2 manche da 35 s, un proverbio ciascuna; totale round ±1.000.</td></tr>
       <tr><td>TIME BUZZER</td><td>+300 al primo; zero a metà se N dispari</td><td>−200 all'ultimo</td><td>Nessuna eliminazione; +600 se il bersaglio è centrato entro 50 ms.</td></tr>
@@ -812,7 +812,7 @@
       <tr><td>CASINO 7 MANCHE (bonus)</td><td>+100 / +200 / +100 / +100 / +1000 una volta sola</td><td>0 se la casella non esce</td><td>Sette manche, una girata ciascuna, scelta in 10 s; numero secco scelto una volta; massimo +1500; sullo zero il banco incassa.</td></tr>
       <tr><td>AZZARDO</td><td>50 × quota × copertura (×2/×3/×4; 1/0,9/0,7/0,67), −100 per fiche di scarto sulla primaria</td><td>50 × fiche × 100/80/60/40%; max −500 se la giusta è vuota, −450 con una fiche, −400 con due o più</td><td>8 manche: due giri CELEBRITÀ, CANZONI, PAESI, STORIA; tetti +500/−500 a manche (−450 con una fiche, −400 con due o più), +4000/−4000 nel round.</td></tr>
       <tr><td>ULTIMA SPIAGGIA</td><td>+livello scelto (100–500)</td><td>−livello intero (−100…−500)</td><td>5 apparizioni, una manche ciascuna; ogni livello una volta per squadra.</td></tr>
-      <tr><td>TENNIS BATTLE</td><td>+500 vincitore; 0 perdente</td><td>Punto all'avversario</td><td>Punteggio 15/30/40; killer point diretto sul 40-40.</td></tr>
+      <tr><td>TENNIS BATTLE</td><td>+300 vincitore; 0 perdente</td><td>Punto all'avversario</td><td>Punteggio 15/30/40; killer point diretto sul 40-40.</td></tr>
       <tr><td>ARENA</td><td>+10 a risposta; +1000 / +500 piazzamento</td><td>−10; −300 metà bassa</td><td>130 s; cerchio più stretto dopo 20 s.</td></tr>
     </tbody>
   </table>
@@ -832,21 +832,20 @@
   <p class="lede" style="font-size:9.2pt;margin-bottom:2.4mm">La tabella completa dei tempi, generata dalle costanti dei giochi: manche, secondi e note di regia per tutti i tredici giochi. I numeri che non stanno in una colonna sono qui sotto, in chiaro.</p>
   <h3 style="font-size:11pt;margin:2.6mm 0 1.6mm">TEMPI UFFICIALI</h3>
   <!-- TEMPI:INIZIO -->
-  <!-- TEMPI:INIZIO -->
   <table class="mini-table tempi">
       <thead><tr><th>Gioco</th><th>Manche</th><th>Tempo</th><th>Note</th></tr></thead>
       <tbody>
         <tr><td>QUIZ</td><td>4</td><td>15 s ciascuna</td><td>Pesi 1/2/3: l'ultima manche prende il resto.</td></tr>
       <tr><td>INDOVINA CHI</td><td>4</td><td>45 s ciascuna</td><td>Un indizio ogni 15 s; 15 s di reveal.</td></tr>
-      <tr><td>MUSICA</td><td>5 brani</td><td>30 s</td><td>Prenotazione aperta per tutti i 30 s.</td></tr>
-      <tr><td>RUOTA</td><td>2</td><td>35 s ciascuna</td><td>Un proverbio per manche; il round dura 75 s.</td></tr>
+      <tr><td>MUSICA</td><td>5 brani</td><td>30 s di ascolto continuo</td><td>La prenotazione è aperta per tutto l'ascolto.</td></tr>
+      <tr><td>RUOTA</td><td>2</td><td>35 s ciascuna</td><td>Un proverbio per manche; il round dura 85 s.</td></tr>
       <tr><td>TIMELINE</td><td>—</td><td>45 s</td><td>Round 2, 4, 5; 4/6/8 eventi da schierare.</td></tr>
       <tr><td>TIME BUZZER</td><td>3</td><td>20 s ciascuna</td><td>Bersaglio nascosto fra 5 e 20 s.</td></tr>
       <tr><td>BOMBA</td><td>2 round a turni</td><td>30 s + 20 s per turno</td><td>Lettura del tabellone, poi un turno a squadra.</td></tr>
       <tr><td>SPEED RUSH</td><td>3 round</td><td>90 s</td><td>Chi non arriva è ultimo a pari merito.</td></tr>
       <tr><td>TENNIS BATTLE</td><td>3 round a sfide</td><td>a punti</td><td>15/30/40; killer point sul 40-40.</td></tr>
       <tr><td>AZZARDO</td><td>8</td><td>30 s + 7 s</td><td>Puntata e reveal; 12 fiches da 50.</td></tr>
-      <tr><td>ULTIMA SPIAGGIA</td><td>5 apparizioni</td><td>12 s + 20 s + 5 s</td><td>Livelli 100/200/300/400/500, ognuno una volta.</td></tr>
+      <tr><td>ULTIMA SPIAGGIA</td><td>5 apparizioni</td><td>12 s + 20 s + 10 s</td><td>Livelli 100/200/300/400/500, ognuno una volta.</td></tr>
       <tr><td>ARENA</td><td>2 round</td><td>130 s</td><td>Cerchio più stretto dopo 20 s.</td></tr>
       <tr><td>BIGLIE</td><td>4 round</td><td>due gare per round</td><td>Punti cumulativi a ogni arrivo.</td></tr>
       </tbody>

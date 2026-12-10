@@ -227,9 +227,11 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     .cavallo-option { display: flex; align-items: center; gap: 10px; padding: 14px 12px; border-radius: 0; border: 2px solid var(--coal); background: var(--paper-hi); color: var(--coal); box-shadow: 3px 3px 0 var(--coal); text-align: left; font-size: .92rem; font-weight: 700; }
     .cavallo-option:disabled { opacity: .55; }
     .cavallo-letter { display: grid; place-items: center; width: 24px; height: 24px; flex: 0 0 auto; border-radius: 0; background: var(--acid); color: var(--coal); font-size: .72rem; font-weight: 900; }
-    .azzardo-stakes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .azzardo-stake { padding: 12px 4px; border-radius: 0; border: 2px solid var(--coal); background: var(--paper-hi); color: var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); font-size: 1rem; font-weight: 800; }
-    .azzardo-stake.selected { border-color: var(--coal); background: var(--acid); box-shadow: 4px 4px 0 var(--tomato); }
+    .azzardo-stakes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .azzardo-stake { min-height: 76px; padding: 16px 8px; border-radius: 0; border: 3px solid var(--coal); background: var(--paper-hi); color: var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-mono); font-size: clamp(1.7rem, 8vw, 2.1rem); font-weight: 800; line-height: 1; touch-action: manipulation; }
+    .azzardo-stake:last-child { grid-column: 1 / -1; }
+    .azzardo-stake.selected { border-color: var(--coal); background: var(--acid); box-shadow: 5px 5px 0 var(--tomato); }
+    .azzardo-stake:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--coal); }
     .azzardo-stake:disabled { opacity: .45; }
     .azzardo-stake.used { background: var(--paper-2); color: color-mix(in srgb, var(--coal) 55%, transparent); box-shadow: 2px 2px 0 var(--coal); text-decoration: line-through; opacity: 1; }
     .azzardo-options { display: flex; flex-direction: column; gap: 6px; }

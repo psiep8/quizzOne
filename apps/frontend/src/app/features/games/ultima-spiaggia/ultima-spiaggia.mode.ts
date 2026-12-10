@@ -40,7 +40,9 @@ const LEVEL_SECONDS = 12;
 // F-24: venti secondi per rispondere, mentre la scelta del livello non ha
 // un conto alla rovescia a schermo (resta il tempo del round).
 const QUESTION_SECONDS = 20;
-const REVEAL_SECONDS = 5;
+// Il riepilogo resta a schermo il doppio del vecchio reveal: con otto squadre
+// servono dieci secondi per leggere livello ed esito senza perdere righe.
+const REVEAL_SECONDS = 10;
 /** Scelta del livello, domanda e reveal. */
 export const ULTIMA_SPIAGGIA_ROUND_SECONDS = LEVEL_SECONDS + QUESTION_SECONDS + REVEAL_SECONDS;
 
