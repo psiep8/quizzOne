@@ -1,0 +1,263 @@
+{
+  "quando": "2026-12-10T14:43:53.081Z",
+  "manche": [
+    {
+      "manche": 1,
+      "titolo": "Luce (tramonti a nord est)",
+      "artista": "Elisa",
+      "punti": 100,
+      "righe": 9,
+      "stopAtMs": 21360,
+      "stopIndex": 6,
+      "clip": {
+        "src": "/media/music/elisa-luce-tramonti-a-nord-est.m4a",
+        "duration": 30,
+        "currentTime": 0.244136,
+        "paused": false,
+        "error": null
+      },
+      "regia": {
+        "title": "Luce (tramonti a nord est)",
+        "artist": "Elisa",
+        "manche": 1
+      },
+      "audio": {
+        "phase": "PLAYING",
+        "manche": 1,
+        "title": "Luce (tramonti a nord est)",
+        "artist": "Elisa",
+        "points": 100,
+        "lines": 9,
+        "stopIndex": 6,
+        "stopAtMs": 21360,
+        "src": "http://127.0.0.1:4296/media/music/elisa-luce-tramonti-a-nord-est.m4a",
+        "duration": 30,
+        "currentTime": 0.244136,
+        "paused": false,
+        "error": null,
+        "audioBlocked": false,
+        "micPlayer": null,
+        "blocked": [],
+        "scores": []
+      },
+      "verdetto": "CORRECT",
+      "micPlayer": "ATLANTE",
+      "scores": [
+        {
+          "playerName": "ATLANTE",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "manche": 2,
+      "titolo": "Gli ostacoli del cuore",
+      "artista": "Elisa",
+      "punti": 150,
+      "righe": 8,
+      "stopAtMs": 22760,
+      "stopIndex": 5,
+      "clip": {
+        "src": "/media/music/elisa-gli-ostacoli-del-cuore.m4a",
+        "duration": 30,
+        "currentTime": 0.27018,
+        "paused": false,
+        "error": null
+      },
+      "regia": {
+        "title": "Gli ostacoli del cuore",
+        "artist": "Elisa",
+        "manche": 2
+      },
+      "verdetto": "CORRECT",
+      "micPlayer": "BOREALE",
+      "scores": [
+        {
+          "playerName": "BOREALE",
+          "score": 150
+        },
+        {
+          "playerName": "ATLANTE",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "manche": 3,
+      "titolo": "Gianna",
+      "artista": "Rino Gaetano",
+      "punti": 200,
+      "righe": 7,
+      "stopAtMs": 22000,
+      "stopIndex": 4,
+      "clip": {
+        "src": "/media/music/rino-gaetano-gianna.m4a",
+        "duration": 30,
+        "currentTime": 0.211915,
+        "paused": false,
+        "error": null
+      },
+      "regia": {
+        "title": "Gianna",
+        "artist": "Rino Gaetano",
+        "manche": 3
+      },
+      "verdetto": "CORRECT",
+      "micPlayer": "CASSIOPEA",
+      "scores": [
+        {
+          "playerName": "CASSIOPEA",
+          "score": 200
+        },
+        {
+          "playerName": "BOREALE",
+          "score": 150
+        },
+        {
+          "playerName": "ATLANTE",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "manche": 4,
+      "titolo": "Rolling Stones",
+      "artista": "Achille Lauro",
+      "punti": 250,
+      "righe": 15,
+      "stopAtMs": 24480,
+      "stopIndex": 11,
+      "clip": {
+        "src": "/media/music/achille-lauro-rolling-stones.m4a",
+        "duration": 30,
+        "currentTime": 0.24116,
+        "paused": false,
+        "error": null
+      },
+      "regia": {
+        "title": "Rolling Stones",
+        "artist": "Achille Lauro",
+        "manche": 4
+      },
+      "verdetto": "CORRECT",
+      "micPlayer": "DRAGO",
+      "scores": [
+        {
+          "playerName": "DRAGO",
+          "score": 250
+        },
+        {
+          "playerName": "CASSIOPEA",
+          "score": 200
+        },
+        {
+          "playerName": "BOREALE",
+          "score": 150
+        },
+        {
+          "playerName": "ATLANTE",
+          "score": 100
+        }
+      ]
+    },
+    {
+      "manche": 5,
+      "titolo": "L'anno che verrà",
+      "artista": "Lucio Dalla",
+      "punti": 300,
+      "righe": 8,
+      "stopAtMs": 23370,
+      "stopIndex": 5,
+      "clip": {
+        "src": "/media/music/lucio-dalla-lanno-che-verra.m4a",
+        "duration": 30,
+        "currentTime": 0.265805,
+        "paused": false,
+        "error": null
+      },
+      "regia": {
+        "title": "L'anno che verrà",
+        "artist": "Lucio Dalla",
+        "manche": 5
+      },
+      "verdetto": "CORRECT",
+      "micPlayer": "ATLANTE",
+      "scores": [
+        {
+          "playerName": "ATLANTE",
+          "score": 400
+        },
+        {
+          "playerName": "DRAGO",
+          "score": 250
+        },
+        {
+          "playerName": "CASSIOPEA",
+          "score": 200
+        },
+        {
+          "playerName": "BOREALE",
+          "score": 150
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "phase": "FINALE",
+    "manche": 5,
+    "title": "L'anno che verrà",
+    "artist": "Lucio Dalla",
+    "points": 300,
+    "lines": 8,
+    "stopIndex": 5,
+    "stopAtMs": 23370,
+    "src": "http://127.0.0.1:4296/media/music/lucio-dalla-lanno-che-verra.m4a",
+    "duration": 30,
+    "currentTime": 30,
+    "paused": true,
+    "error": null,
+    "audioBlocked": false,
+    "micPlayer": null,
+    "blocked": [],
+    "scores": [
+      {
+        "playerName": "ATLANTE",
+        "score": 400
+      },
+      {
+        "playerName": "DRAGO",
+        "score": 250
+      },
+      {
+        "playerName": "CASSIOPEA",
+        "score": 200
+      },
+      {
+        "playerName": "BOREALE",
+        "score": 150
+      }
+    ]
+  },
+  "media": [
+    {
+      "url": "/media/music/elisa-luce-tramonti-a-nord-est.m4a",
+      "status": 206
+    },
+    {
+      "url": "/media/music/elisa-gli-ostacoli-del-cuore.m4a",
+      "status": 206
+    },
+    {
+      "url": "/media/music/rino-gaetano-gianna.m4a",
+      "status": 206
+    },
+    {
+      "url": "/media/music/achille-lauro-rolling-stones.m4a",
+      "status": 206
+    },
+    {
+      "url": "/media/music/lucio-dalla-lanno-che-verra.m4a",
+      "status": 206
+    }
+  ]
+}

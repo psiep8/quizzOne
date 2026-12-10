@@ -104,24 +104,31 @@ test('KARAOKE: cinque manche su quattro tavoli, testo, clip e gettone', async ({
       expect(playing.manche, `manche ${step}`).toBe(step);
       expect(playing.title, `titolo manche ${step}`).not.toBe('');
       expect(playing.lines, `righe della manche ${step}`).toBeGreaterThan(3);
+      // Il titolo è la soluzione della manche: deve essere a schermo in tutte
+      // le manche, non solo nella prima.
+      await expect(tv.locator('.karaoke-song h2'), `titolo a schermo nella manche ${step}`).toHaveText(playing.title);
+
+      // La clip parte da sola; se il browser la blocca, il pulsante della TV
+      // è il gesto che la sblocca. Vale per ogni manche: una clip muta dopo la
+      // prima è un bug, non una politica del browser.
+      const button = tv.locator('.karaoke-action');
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        const state = await karaokeState(tv);
+        if (state.currentTime > 0.2 && !state.paused) break;
+        if (await button.isVisible().catch(() => false)) await button.click({ force: true }).catch(() => undefined);
+        await tv.waitForTimeout(200);
+      }
+      const clipState = await karaokeState(tv);
+      if (step === 1) firstAudio = clipState;
+      expect(clipState.src, `sorgente della clip nella manche ${step}`).toContain('/media/music/');
+      expect(clipState.duration, `durata della clip nella manche ${step}`).toBeGreaterThan(20);
+      expect(clipState.currentTime, `la clip avanza nella manche ${step}`).toBeGreaterThan(0.2);
+      expect(clipState.paused, `la clip è in riproduzione nella manche ${step}`).toBe(false);
+      expect(clipState.error, `errore audio nella manche ${step}`).toBeNull();
+      expect(clipState.audioBlocked, `clip bloccata nella manche ${step}`).toBe(false);
+      await expect(tv.locator('.karaoke-lyrics .karaoke-line').first()).toBeVisible();
+      await expect(tv.locator('.karaoke-empty')).toHaveCount(0);
       if (step === 1) {
-        // La clip parte da sola; se il browser la blocca, il pulsante della TV
-        // è il gesto che la sblocca.
-        const button = tv.locator('.karaoke-action');
-        for (let attempt = 0; attempt < 30; attempt += 1) {
-          const state = await karaokeState(tv);
-          if (state.currentTime > 0.2 && !state.paused) break;
-          if (await button.isVisible().catch(() => false)) await button.click({ force: true }).catch(() => undefined);
-          await tv.waitForTimeout(200);
-        }
-        firstAudio = await karaokeState(tv);
-        expect(firstAudio.src, 'sorgente della clip').toContain('/media/music/');
-        expect(firstAudio.duration, 'durata della clip').toBeGreaterThan(20);
-        expect(firstAudio.currentTime, 'la clip avanza').toBeGreaterThan(0.2);
-        expect(firstAudio.error, 'errore dell’elemento audio').toBeNull();
-        expect(firstAudio.audioBlocked, 'clip bloccata dal browser').toBe(false);
-        await expect(tv.locator('.karaoke-lyrics .karaoke-line').first()).toBeVisible();
-        await expect(tv.locator('.karaoke-empty')).toHaveCount(0);
         await snap(tv, 'karaoke-media', '01-ascolto', 'tv', '1280x720');
         await snap(winnerPhone, 'karaoke-media', '01-ascolto', 'tel', '390x844');
       }
@@ -150,6 +157,14 @@ test('KARAOKE: cinque manche su quattro tavoli, testo, clip e gettone', async ({
         const component: any = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
         return component?.karaokeState?.()?.micPlayer === expected;
       }, winner, { timeout: 15_000 });
+      const adminKaraoke = await admin.evaluate(() => {
+        const component: any = (window as any).ng?.getComponent(document.querySelector('app-admin-component'));
+        const state = component?.karaokeState?.() ?? {};
+        return { title: state.title ?? '', artist: state.artist ?? '', manche: state.manche ?? 0 };
+      });
+      expect(adminKaraoke.title, `titolo in regia nella manche ${step}`).toBe(playing.title);
+      expect(adminKaraoke.artist, `artista in regia nella manche ${step}`).toBe(playing.artist);
+      expect(adminKaraoke.manche, `manche in regia nella manche ${step}`).toBe(step);
       expect(await callAdmin(admin, 'judgeKaraoke', 'CORRECT')).toBe(true);
 
       totals.set(winner, (totals.get(winner) ?? 0) + playing.points);
@@ -161,6 +176,9 @@ test('KARAOKE: cinque manche su quattro tavoli, testo, clip e gettone', async ({
       expect(reveal.scores, 'gettone assegnato').toEqual(expectedScores);
       await expect(tv.locator('.karaoke-box.reveal')).toContainText(`CORRETTO · +${playing.points} A ${winner}`, { timeout: 5_000 });
       await expect(tv.locator('.karaoke-reveal-row')).toContainText(winner);
+      // La soluzione resta a schermo nel reveal: titolo e artista del brano.
+      await expect(tv.locator('.karaoke-song h2'), `titolo nel reveal della manche ${step}`).toHaveText(playing.title);
+      await expect(tv.locator('.karaoke-song-kicker'), `artista nel reveal della manche ${step}`).toContainText(playing.artist);
       await snap(tv, 'karaoke-media', `0${step}-reveal`, 'tv', '1280x720');
       rows.push({
         manche: step,
@@ -171,9 +189,13 @@ test('KARAOKE: cinque manche su quattro tavoli, testo, clip e gettone', async ({
         stopAtMs: steal.stopAtMs,
         stopIndex: steal.stopIndex,
         clip: {
-          src: playing.src.replace(/^https?:\/\/[^/]+/, ''),
-          duration: playing.duration,
+          src: clipState.src.replace(/^https?:\/\/[^/]+/, ''),
+          duration: clipState.duration,
+          currentTime: clipState.currentTime,
+          paused: clipState.paused,
+          error: clipState.error,
         },
+        regia: adminKaraoke,
         audio: firstAudio && step === 1 ? firstAudio : undefined,
         verdetto: 'CORRECT',
         micPlayer: judge.micPlayer,
