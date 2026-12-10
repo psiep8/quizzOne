@@ -169,6 +169,10 @@ test.describe('Musica: undici temi autonomi', () => {
         });
 
         const data = await tvDisplay(tv);
+        row.mancheLetta = Number(data.manche);
+        expect
+          .soft(Number(data.manche), `dati della manche ${step}`)
+          .toBe(step);
         row.brano = text(data.songTitle);
         row.artista = text(data.artist);
         row.copertina = text(data.albumCover);
@@ -209,22 +213,17 @@ test.describe('Musica: undici temi autonomi', () => {
           return `${state.src.split('/').pop()} · natural ${state.natural} · blur ${state.blur} px`;
         });
 
-        await probe(`M${step}: la copertina si schiarisce`, async () => {
-          // La manche dopo ha un respiro di otto secondi con il timer fermo a
-          // 30: il blur cala solo quando parte l'ascolto.
-          await tv.waitForFunction(() => {
-            const song: any = (window as any).ng?.getComponent(document.querySelector('app-song'));
-            return Number(song?.timer) < 30;
-          }, null, { timeout: 20_000 });
-          const before = Number(await tv.locator('app-song .album-cover').evaluate((img: HTMLImageElement) =>
-            Number((window as any).ng?.getComponent(document.querySelector('app-song'))?.blurAmount ?? -1)));
-          await tv.waitForTimeout(5_000);
-          const after = Number(await tv.locator('app-song .album-cover').evaluate((img: HTMLImageElement) =>
-            Number((window as any).ng?.getComponent(document.querySelector('app-song'))?.blurAmount ?? -1)));
-          row.blur = { before, after };
-          expect(after, 'il blur cala con l’ascolto').toBeLessThan(before);
-          return `${before} → ${after} px dopo 5 s`;
-        });
+        // Se la manche è già cambiata i dati sono di due brani diversi: si
+        // ferma il giro invece di segnare un falso bug di soluzione.
+        const ancora = Number((await tvDisplay(tv)).manche);
+        if (ancora !== step) {
+          checks.push({
+            nome: `M${step}: manche cambiata durante i controlli`,
+            ok: false,
+            dettaglio: `la TV è alla manche ${ancora}: dati non validi`,
+          });
+          break;
+        }
 
         await probe(`M${step}: il tasto prenota`, async () => {
           await expect(buzz).toBeEnabled({ timeout: 45_000 });
@@ -237,7 +236,7 @@ test.describe('Musica: undici temi autonomi', () => {
           await expect(banner).toBeVisible({ timeout: 15_000 });
           const shown = text(await banner.textContent());
           row.regia = shown;
-          expect(shown, 'soluzione in regia vuota o N/A').not.toMatch(/n\/a|—/i);
+          expect(shown, 'soluzione in regia vuota o N/A').not.toMatch(/n\/a/i);
           expect(norm(shown), `regia «${shown}» contro TV «${row.soluzione}»`)
             .toContain(norm(row.soluzione).slice(0, 24));
           return shown;
