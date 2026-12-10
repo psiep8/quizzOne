@@ -320,6 +320,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private imageRound = 0;
   /** La manca a cui appartiene la scena a schermo: la porta la prenotazione. */
   private sceneManche = 0;
+  /** Ultima manche per cui è arrivato un MUSIC_PHASE: coordina la race con START_VOTING. */
+  private musicPhaseManche = 0;
   answeredManche = signal(0);
   private quizRoundStartId = '';
   /** Istante server dell'apertura Quiz: ordina un annuncio recapitato in ritardo. */
@@ -2165,6 +2167,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     const phase = String(data.phase ?? '').toUpperCase();
     // La manca della scena: la cercano le prenotazioni in arrivo.
     this.sceneManche = Number(data.manche) || this.sceneManche;
+    this.musicPhaseManche = Number(data.manche) || this.musicPhaseManche;
     const me = (this.nickname() ?? '').trim().toLowerCase();
     const wrong = Array.isArray(data.wrongPlayers)
       && data.wrongPlayers.some((name: unknown) => String(name).trim().toLowerCase() === me);
@@ -2263,7 +2266,23 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // Musica: il tasto lo arma solo MUSIC_PHASE (fase LISTEN). START_VOTING esce
     // prima del primo annuncio: senza questa riga si poteva prenotare durante
     // l'ascolto, dove la modalità rifiuta la prenotazione senza dirlo.
-    this.hasAnswered.set(type === 'MUSIC');
+    // Se per questa manche è già arrivato un MUSIC_PHASE (race fra i due
+    // annunci), non si disarma il tasto: lo stato della fase resta valido.
+        if (type === 'MUSIC') {
+      // Il payload del via viaggia come stringa JSON: senza analizzarlo il
+      // numero di manche non si legge e il tasto si disarma anche quando il
+      // MUSIC_PHASE della stessa manche era già arrivato.
+      const data = this.parsePayload(payload);
+      const manche = Number(data?.manche ?? 0);
+      if (manche > 0 && manche === this.musicPhaseManche) {
+        // MUSIC_PHASE già applicato per questa manche: non toccare hasAnswered.
+      } else {
+        this.musicPhaseManche = 0;
+        this.hasAnswered.set(true);
+      }
+    } else {
+      this.hasAnswered.set(false);
+    }
     this.selectedAnswer.set(null);
 
 

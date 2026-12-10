@@ -86,7 +86,7 @@ test('MUSICA: cinque manche con clip audio e reveal', async ({ browser }) => {
     await waitForTv(tv, 'MUSIC', 60_000);
     await expect(tv.locator('app-song .music-board')).toBeVisible({ timeout: 60_000 });
 
-    const manche = tv.locator('.ledger-row').filter({ hasText: 'MANCA' }).locator('.ledger-value');
+    const manche = tv.locator('.ledger-row').filter({ hasText: 'MANCHE' }).locator('.ledger-value');
     const theme = ((await tv.locator('.music-ledger .ledger-theme').textContent()) ?? '').trim();
     const rows: any[] = [];
     const titles: string[] = [];

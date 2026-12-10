@@ -111,7 +111,9 @@ public class GameWebSocketController {
             // round può comparire anche ai telefoni che si riallineano.
             gameStateService.markRoundAnnounced(gameId);
         }
-        if (Set.of("PLAYER_PRENOTATO", "SHOW_QUESTION", "START_VOTING").contains(status.get("action"))) {
+        // MUSIC_PHASE porta la regia sulla manca aperta: le fasi della Musica
+        // cambiano anche da sole, senza un nuovo START_VOTING.
+        if (Set.of("PLAYER_PRENOTATO", "SHOW_QUESTION", "START_VOTING", "MUSIC_PHASE").contains(status.get("action"))) {
             messaging.convertAndSend("/topic/game/" + gameId + "/admin", (Object) status);
         }
         if ("CHRISTMAS_TOGGLE".equals(status.get("action"))) {

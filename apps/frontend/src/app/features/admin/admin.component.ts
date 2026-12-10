@@ -335,6 +335,27 @@ export class Admin implements OnInit, OnDestroy {
             this.handleStartVoting(status);
             break;
 
+          case 'MUSIC_PHASE': {
+            // La manca della Musica avanza anche da sola (scadenza del timer):
+            // la regia deve vedere la soluzione di quella aperta, non quella
+            // della prima manca.
+            const state = status.state ?? {};
+            this.gameState.set('ACTIVE');
+            this.currentQuestionType.set('MUSIC');
+            this.scoringRules.set(scoringRuleFor('MUSIC'));
+            const musicSolution = String(status.solution ?? '').trim();
+            if (musicSolution) {
+              this.solution.set(musicSolution);
+              this.correctAnswer.set(musicSolution);
+            }
+            // Una prenotazione in corso resta a schermo: solo una fase senza
+            // prenotato (nuova manca o ripresa dopo un errore) la chiude.
+            if (!String(state.buzzedPlayer ?? '').trim()) {
+              this.buzzedPlayer.set(null);
+            }
+            break;
+          }
+
           case 'GAME_PAUSED':
             this.paused.set(true);
             break;
@@ -557,12 +578,16 @@ export class Admin implements OnInit, OnDestroy {
           
           break;
 
-        case 'MUSIC':
-          const title = payload.songTitle || payload.correctAnswer || 'N/A';
+        case 'MUSIC': {
+          // La soluzione cambia con il tema: la campagna nella Pubblicità,
+          // l'opera nelle Colonne sonore, altrimenti titolo e artista.
+          const campaign = String(payload.campaign ?? '').trim();
+          const work = String(payload.work ?? '').trim();
+          const title = payload.songTitle || payload.correctAnswer || campaign || work || 'N/A';
           const artist = payload.artist ? ` - ${payload.artist}` : '';
           answer = title + artist;
-          
           break;
+        }
 
         case 'TIMELINE':
           answer = 'Ordine corretto in TV al reveal';

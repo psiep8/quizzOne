@@ -430,6 +430,9 @@ export class MusicMode extends GameModeBase {
     this.config.onBroadcast?.({
       action: 'MUSIC_PHASE',
       state: this.getDisplayData(),
+      // La regia riceve la soluzione della manca aperta a ogni fase: senza,
+      // quando la manca avanza da sola resta la campagna della prima.
+      solution: this.currentSolution(),
     });
   }
 

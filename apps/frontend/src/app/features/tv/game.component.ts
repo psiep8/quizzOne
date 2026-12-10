@@ -1119,12 +1119,19 @@ export class GameComponent implements OnInit, OnDestroy {
         this.adminNextRound();
       } else if (status.action === WsAction.ADMIN_NEXT_MANCHE) {
         // Canzone e Indovina chi: il via alla manche successiva lo decide il
-        // presentatore. Per Indovina chi va anche riannunciata ai telefoni.
+        // presentatore. La nuova manche va riannunciata a telefoni e regia,
+        // altrimenti la regia resta sulla soluzione della manche precedente.
         const mode = this.currentMode();
-        mode?.nextManche?.();
-        if (mode?.type === 'IMAGE_BLUR') {
+        if (mode?.type === 'MUSIC' && mode.hasNextManche?.()) {
+          mode.nextManche?.();
           this.timer.set(mode.getTimerValue());
           this.publishNextManche(mode);
+        } else {
+          mode?.nextManche?.();
+          if (mode?.type === 'IMAGE_BLUR') {
+            this.timer.set(mode.getTimerValue());
+            this.publishNextManche(mode);
+          }
         }
       } else if (status.action === WsAction.ADMIN_START_ROUND) {
         // Pulsante unico "Parti": apre il round se la TV è in lobby, altrimenti
@@ -2072,15 +2079,29 @@ export class GameComponent implements OnInit, OnDestroy {
       await mode.start();
       if (!this.isSpinning()) return;
 
+      // Musica: il payload di SHOW_QUESTION è di prima dell'avvio del mode e
+      // porta ancora manche 0 e fase IDLE. Il via deve dire la manche vera e
+      // la soluzione, altrimenti la regia resta su N/A e i telefoni si
+      // disarmano subito dopo il primo MUSIC_PHASE.
+      const musicVoting = mode.type === 'MUSIC' ? this.getSafeDisplayData() : null;
+      const musicPhone = musicVoting ? this.phoneSafeState(musicVoting) : null;
+      const votingPayload = musicPhone ? JSON.stringify(musicPhone) : payloadString;
+      const votingRaw = musicPhone ? votingPayload : rawPayloadString;
+      const votingManche = Number(musicVoting?.manche) || 0;
+
       this.ws.broadcastStatus(this.currentGameId()!, {
         action: WsAction.START_VOTING,
         type: parsedPayload.type || extractedType,
         ...(quizRoundStartId ? { roundStartId: quizRoundStartId } : {}),
-        payload: payloadString,
-        rawPayload: rawPayloadString,
+        payload: votingPayload,
+        rawPayload: votingRaw,
         round: this.roundManager.getCurrentRound(),
         roundTotal: this.roundManager.getTotalRounds(),
         ...(this.roundDeadlineAtMs > 0 ? { roundDeadlineAt: this.roundDeadlineAtMs } : {}),
+        ...(votingManche > 0
+          ? { manche: votingManche, mancheTotal: Number(musicVoting?.mancheTotal) || 5 }
+          : {}),
+        ...(mode.type === 'MUSIC' ? { solution: this.solutionForMode(mode) } : {}),
       });
 
       this.isSpinning.set(false);

@@ -160,7 +160,7 @@ test.describe('Musica: cinque manche in un round', () => {
 
       const ledger = (label: string) =>
         tv.locator('.ledger-row').filter({ hasText: label }).locator('.ledger-value');
-      const manche = ledger('MANCA');
+      const manche = ledger('MANCHE');
       const theme = tv.locator('.music-ledger .ledger-theme');
 
       await expect(ledger('ROUND')).toHaveText('1/4');
