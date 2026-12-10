@@ -1,7 +1,7 @@
 {
   "tema": "Pubblicità",
   "gioco": 2,
-  "ok": true,
+  "ok": false,
   "checks": [
     {
       "nome": "M1: la manche 1 parte",
@@ -16,12 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "fedez-j-ax-italiana.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "the-kolors-karma.m4a · 0.5 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "fedez-j-ax-italiana.jpg · natural 1000 · blur 26 px"
+      "dettaglio": "the-kolors-karma.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: il tasto prenota",
@@ -31,7 +31,7 @@
     {
       "nome": "M1: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Cornetto Algida — spot Cornetto (2018)"
+      "dettaglio": "Cornetto Algida — campagna estiva (2024)"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -46,7 +46,12 @@
     {
       "nome": "M1: copertina limpida nel reveal",
       "ok": true,
-      "dettaglio": "natural 1000 · blur 0"
+      "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M1: il verdetto non copre il reveal",
+      "ok": false,
+      "dettaglio": "verdetto {\"x\":24,\"y\":468.046875,\"width\":300,\"height\":227.953125} sopra reveal {\"x\":0,\"y\":0,\"width\":1280,\"height\":720} \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m Expected: \u001b[32mfalse\u001b[39m Received: \u001b[31mtrue\u001b[39m"
     },
     {
       "nome": "M1: la manche dopo parte",
@@ -66,12 +71,12 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "la-rappresentante-di-lista-ciao-ciao.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "maneskin-fear-for-nobody.m4a · 0.5 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "la-rappresentante-di-lista-ciao-ciao.jpg · natural 600 · blur 26 px"
+      "dettaglio": "maneskin-fear-for-nobody.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -81,7 +86,7 @@
     {
       "nome": "M2: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)"
+      "dettaglio": "TIM — spot TIM (2019)"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -91,38 +96,43 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Spotify"
+      "dettaglio": "TIM"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
       "ok": true,
       "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M2: il verdetto non copre il reveal",
+      "ok": false,
+      "dettaglio": "verdetto {\"x\":24,\"y\":468.046875,\"width\":300,\"height\":227.953125} sopra reveal {\"x\":0,\"y\":0,\"width\":1280,\"height\":720} \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m Expected: \u001b[32mfalse\u001b[39m Received: \u001b[31mtrue\u001b[39m"
     }
   ],
   "manches": [
     {
       "manche": 1,
       "mancheLetta": 1,
-      "brano": "Italiana",
-      "artista": "Fedez & J-Ax",
-      "copertina": "/media/covers/fedez-j-ax-italiana.jpg",
-      "soluzione": "Cornetto Algida — spot Cornetto (2018)",
+      "brano": "Karma",
+      "artista": "The Kolors",
+      "copertina": "/media/covers/the-kolors-karma.jpg",
+      "soluzione": "Cornetto Algida — campagna estiva (2024)",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/fedez-j-ax-italiana.m4a",
-        "time": 0.502132,
+        "src": "http://127.0.0.1:4296/media/music/the-kolors-karma.m4a",
+        "time": 0.490522,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/fedez-j-ax-italiana.jpg",
-        "natural": 1000,
+        "src": "/media/covers/the-kolors-karma.jpg",
+        "natural": 600,
         "filter": "blur(26px)",
         "blur": 26
       },
-      "regia": "Cornetto Algida — spot Cornetto (2018)",
+      "regia": "Cornetto Algida — campagna estiva (2024)",
       "reveal": "Cornetto Algida",
       "revealCover": {
-        "natural": 1000,
+        "natural": 600,
         "filter": "none",
         "blur": 0
       }
@@ -130,24 +140,24 @@
     {
       "manche": 2,
       "mancheLetta": 2,
-      "brano": "Ciao ciao",
-      "artista": "La Rappresentante di Lista",
-      "copertina": "/media/covers/la-rappresentante-di-lista-ciao-ciao.jpg",
-      "soluzione": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)",
+      "brano": "Fear for Nobody",
+      "artista": "Måneskin",
+      "copertina": "/media/covers/maneskin-fear-for-nobody.jpg",
+      "soluzione": "TIM — spot TIM (2019)",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/la-rappresentante-di-lista-ciao-ciao.m4a",
-        "time": 0.526492,
+        "src": "http://127.0.0.1:4296/media/music/maneskin-fear-for-nobody.m4a",
+        "time": 0.484717,
         "status": 200,
-        "duration": 30
+        "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/la-rappresentante-di-lista-ciao-ciao.jpg",
+        "src": "/media/covers/maneskin-fear-for-nobody.jpg",
         "natural": 600,
-        "filter": "blur(14.2981px)",
+        "filter": "blur(13.4322px)",
         "blur": 26
       },
-      "regia": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)",
-      "reveal": "Spotify",
+      "regia": "TIM — spot TIM (2019)",
+      "reveal": "TIM",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -158,5 +168,8 @@
   "pageErrors": [
     "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
   ],
-  "uscita": 0
+  "badResponses": [
+    "409 POST http://127.0.0.1:4296/games/2/tv-state"
+  ],
+  "uscita": 1
 }

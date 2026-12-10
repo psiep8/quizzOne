@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:10** · commit `ab6b44a4` · temi eseguiti: **11/11**.
+Aggiornato: **10/12/2026 15:17** · commit `a736d371` · temi eseguiti: **11/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -23,11 +23,30 @@ limpida al reveal), tasto di prenotazione, soluzione in regia e soluzione nel re
 | Latino & tormentoni | ✅ verde | 2 | 0 |
 | Rap & trap | ✅ verde | 2 | 0 |
 | Colonne sonore | ✅ verde | 2 | 0 |
-| Pubblicità | ✅ verde | 2 | 0 |
+| Pubblicità | ❌ rosso | 2 | 2 |
 
 ## Bug trovati
 
-Nessun controllo automatico rosso. Le note dalla revisione visiva sono sotto.
+### Grafici
+
+Nessun bug rilevato.
+
+### Funzionali
+
+Nessun bug rilevato.
+
+### Audio
+
+Nessun bug rilevato.
+
+### Copertina
+
+Nessun bug rilevato.
+
+### Soluzione
+- **Pubblicità** · M1: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- **Pubblicità** · M2: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+
 
 ## Note dalla revisione visiva
 
@@ -421,14 +440,16 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 <!-- tema:pubblicita -->
 ### Pubblicità
 
-**Esito:** ✅ verde · manche giocate: 2
+**Esito:** ❌ rosso · manche giocate: 2
 
 | # | Brano | Artista | Soluzione TV | Soluzione regia | Copertina | Audio |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Italiana | Fedez & J-Ax | Cornetto Algida | Cornetto Algida — spot Cornetto (2018) | sì · blur 26 | 0.5 s |
-| 2 | Ciao ciao | La Rappresentante di Lista | Spotify | Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024) | sì · blur 26 | 0.5 s |
+| 1 | Karma | The Kolors | Cornetto Algida | Cornetto Algida — campagna estiva (2024) | sì · blur 26 | 0.5 s |
+| 2 | Fear for Nobody | Måneskin | TIM | TIM — spot TIM (2019) | sì · blur 26 | 0.5 s |
 
-Nessun bug rilevato nei controlli automatici di questa prova.
+**Bug e controlli rossi:**
+- **Soluzione** · M1: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- **Soluzione** · M2: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
 
 **Errori nel browser:**
 - `console: Failed to load resource: the server responded with a status of 409 (Conflict)`
@@ -437,23 +458,25 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 
 - ✅ M1: la manche 1 parte — 1/5
 - ✅ M1: tema «Pubblicità» — Pubblicità
-- ✅ M1: il brano arriva e suona — fedez-j-ax-italiana.m4a · 0.5 s · HTTP 200
-- ✅ M1: copertina presente e sfocata — fedez-j-ax-italiana.jpg · natural 1000 · blur 26 px
+- ✅ M1: il brano arriva e suona — the-kolors-karma.m4a · 0.5 s · HTTP 200
+- ✅ M1: copertina presente e sfocata — the-kolors-karma.jpg · natural 600 · blur 26 px
 - ✅ M1: il tasto prenota — abilitato
-- ✅ M1: la regia ha la soluzione giusta — Cornetto Algida — spot Cornetto (2018)
+- ✅ M1: la regia ha la soluzione giusta — Cornetto Algida — campagna estiva (2024)
 - ✅ M1: la prenotazione arriva in TV — T11-1
 - ✅ M1: reveal con la soluzione in TV — Cornetto Algida
-- ✅ M1: copertina limpida nel reveal — natural 1000 · blur 0
+- ✅ M1: copertina limpida nel reveal — natural 600 · blur 0
+- ❌ M1: il verdetto non copre il reveal — verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
 - ✅ M1: la manche dopo parte — 2/5
 - ✅ M2: la manche 2 parte — 2/5
 - ✅ M2: tema «Pubblicità» — Pubblicità
-- ✅ M2: il brano arriva e suona — la-rappresentante-di-lista-ciao-ciao.m4a · 0.5 s · HTTP 200
-- ✅ M2: copertina presente e sfocata — la-rappresentante-di-lista-ciao-ciao.jpg · natural 600 · blur 26 px
+- ✅ M2: il brano arriva e suona — maneskin-fear-for-nobody.m4a · 0.5 s · HTTP 200
+- ✅ M2: copertina presente e sfocata — maneskin-fear-for-nobody.jpg · natural 600 · blur 26 px
 - ✅ M2: il tasto prenota — abilitato
-- ✅ M2: la regia ha la soluzione giusta — Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)
+- ✅ M2: la regia ha la soluzione giusta — TIM — spot TIM (2019)
 - ✅ M2: la prenotazione arriva in TV — T11-1
-- ✅ M2: reveal con la soluzione in TV — Spotify
+- ✅ M2: reveal con la soluzione in TV — TIM
 - ✅ M2: copertina limpida nel reveal — natural 600 · blur 0
+- ❌ M2: il verdetto non copre il reveal — verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
 
 </details>
 
