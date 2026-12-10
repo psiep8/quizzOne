@@ -45,11 +45,27 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
     const nomi = ['CACCIA-1', 'CACCIA-2', 'CACCIA-3', 'CACCIA-4'];
     table = await openTable(browser, nomi);
     const gameId = table.gameId;
+    // In verticale la Caccia chiede di girare il telefono; poi si gioca in
+    // orizzontale a tutto schermo.
+    await table.phones[0].goto(`/caccia/play?game=${gameId}&player=${encodeURIComponent(nomi[0])}`);
+    await expect(table.phones[0].locator('.gira')).toBeVisible({ timeout: 15_000 });
+    for (const phone of table.phones) await phone.setViewportSize({ width: 844, height: 390 });
+    await expect(table.phones[0].locator('.gira')).toHaveCount(0);
 
+    // La mappa TV può arrivare dopo alcuni secondi: la scena deve mostrare
+    // «CARICO LA MAPPA», non uno schermo nero. Il ritardo è artificiale e
+    // serve solo alla prova; subito dopo si toglie.
+    await table.tv.route('**/assets/treasure-hunt/palata/manifest.json', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      await route.continue().catch(() => undefined);
+    });
     const hand = await cacciaHand(gameId, nomi);
     out.hand = hand;
     await table.tv.waitForTimeout(1200);
     out.tvIniziale = (await table.tv.locator('body').innerText()).slice(0, 500);
+    await expect(table.tv.locator('.caricamento')).toBeVisible({ timeout: 5_000 });
+    await snap(table.tv, 'caccia', '01-caricamento', 'tv', '1280x720');
+    await table.tv.unroute('**/assets/treasure-hunt/palata/manifest.json');
     await snap(table.tv, 'caccia', '01-lobby', 'tv', '1280x720');
 
     for (let i = 0; i < table.phones.length; i += 1) {
@@ -85,16 +101,22 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
     // deve restare appeso.
     expect(out.lobby.every((testo: string) => !testo.includes('Join non inviato'))).toBe(true);
     await snap(table.tv, 'caccia', '02-lobby-piena', 'tv', '1280x720');
-    await snap(table.phones[0], 'caccia', '02-lobby-piena', 'tel', '390x844');
+    await snap(table.phones[0], 'caccia', '02-lobby-piena', 'tel', '844x390');
 
     out.begin = await cacciaBegin(gameId);
     await table.tv.waitForTimeout(2500);
     await snap(table.tv, 'caccia', '03-intro', 'tv', '1280x720');
-    await snap(table.phones[0], 'caccia', '03-intro', 'tel', '390x844');
-    await table.tv.waitForTimeout(5000);
+    await snap(table.phones[0], 'caccia', '03-intro', 'tel', '844x390');
+    // L'intro dura 15 s: il via arriva dopo il countdown, non a tempo fisso.
+    await table.tv.waitForFunction(() => {
+      const host = document.querySelector('app-caccia-tv');
+      const component: any = host ? (window as any).ng?.getComponent(host) : null;
+      return component?.fase?.() === 'PLAY';
+    }, null, { timeout: 30_000 });
+    await table.tv.waitForTimeout(1200);
     out.tvPlay = (await table.tv.locator('body').innerText()).slice(0, 500);
     await snap(table.tv, 'caccia', '04-play', 'tv', '1280x720');
-    await snap(table.phones[0], 'caccia', '04-play', 'tel', '390x844');
+    await snap(table.phones[0], 'caccia', '04-play', 'tel', '844x390');
 
     // BUG-CACCIA-03: il telefono non esce dal viewport (era x=10..400 su 390)
     // e l'HUD non torna a 9–11 px.
@@ -140,7 +162,7 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
     };
     expect(out.dopoJoystick.phone.text).not.toContain('Join non inviato');
     await snap(table.tv, 'caccia', '05-dopo-joystick', 'tv', '1280x720');
-    await snap(table.phones[0], 'caccia', '05-dopo-joystick', 'tel', '390x844');
+    await snap(table.phones[0], 'caccia', '05-dopo-joystick', 'tel', '844x390');
 
     // Pausa e ripresa dal pannello CACCIA della regia, se presenti.
     const pausa = table.admin.getByRole('button', { name: /PAUSA/i }).first();
@@ -151,7 +173,7 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
       phone: await cacciaPhone(table.phones[0]),
     };
     await snap(table.tv, 'caccia', '06-pausa', 'tv', '1280x720');
-    await snap(table.phones[0], 'caccia', '06-pausa', 'tel', '390x844');
+    await snap(table.phones[0], 'caccia', '06-pausa', 'tel', '844x390');
 
     for (const phone of table.phones) {
       out.telefoni.push(await cacciaPhone(phone));
@@ -163,6 +185,6 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
     writeFileSync(`${DATA_ROOT}/caccia.json`, JSON.stringify(out, null, 1));
     throw error;
   } finally {
-    await closeTable(table);
+    if (table) await closeTable(table);
   }
 });

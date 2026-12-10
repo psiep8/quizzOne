@@ -77,11 +77,27 @@ interface CronacaRow {
       <section class="palco">
         <canvas #sfondo class="sfondo" width="1600" height="900" aria-hidden="true"></canvas>
         <canvas #canvas width="1600" height="900" aria-label="Mappa della caccia"></canvas>
+        @if (!mappaPronta()) {
+          <div class="caricamento" role="status" aria-live="polite">
+            <span class="caricamento-timbro" aria-hidden="true"></span>
+            <b>PREPARO LA CACCIA AL TESORO</b>
+            <span>IN ATTESA DELLE SQUADRE</span>
+          </div>
+        }
         @if (fase() === 'LOBBY') {
-          <div class="velo"><b>IN ATTESA DELLE SQUADRE</b><span>APRI /caccia/play SUL TELEFONO</span></div>
+          <div class="velo"><b>IN ATTESA DELLE SQUADRE</b></div>
         }
         @if (fase() === 'INTRO') {
-          <div class="velo"><b>VIA!</b><span>LA CACCIA COMINCIA</span></div>
+          <div class="velo intro">
+            <h2 class="intro-paese">{{ mappa()?.manifest?.name ?? 'IL PAESE' }}</h2>
+            <p class="intro-titolo">CACCIA AL TESORO</p>
+            <p class="intro-nota">IL PRESENTATORE SPIEGA LE REGOLE</p>
+            @if (secondi() > 3) {
+              <span class="intro-attesa">SI PARTE TRA {{ secondi() }} SECONDI</span>
+            } @else if (secondi() > 0) {
+              <b class="intro-countdown" aria-label="Partenza tra {{ secondi() }} secondi">{{ secondi() }}</b>
+            }
+          </div>
         }
         @if (fase() === 'FINE') {
           <div class="velo"><b>FINE</b><span>CLASSIFICA FINALE</span></div>
@@ -147,9 +163,20 @@ interface CronacaRow {
     .palco { position: relative; flex: 1; min-height: 62vh; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 14px 14px 0 var(--coal); overflow: hidden; }
     .palco > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
     .palco > canvas.sfondo { pointer-events: none; }
-    .velo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: color-mix(in srgb, var(--coal) 82%, transparent); color: var(--paper); text-align: center; padding: 24px; }
+    .velo { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: color-mix(in srgb, var(--coal) 82%, transparent); color: var(--paper); text-align: center; padding: 24px; }
     .velo b { font-family: var(--font-display); font-size: clamp(3rem, 12vw, 9rem); line-height: .9; text-transform: uppercase; }
     .velo span { font-family: var(--font-mono); font-size: .9rem; letter-spacing: .18em; }
+    .caricamento { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; background-color: var(--paper); background-image: radial-gradient(color-mix(in srgb, var(--coal) 10%, transparent) 1px, transparent 1px); background-size: 14px 14px; color: var(--coal); text-align: center; }
+    .caricamento b { font-family: var(--font-display); font-size: clamp(2rem, 6vw, 4rem); line-height: .92; text-transform: uppercase; }
+    .caricamento span:last-child { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .18em; }
+    .caricamento-timbro { width: 46px; height: 46px; border: 5px solid var(--coal); border-top-color: var(--tomato); animation: caricamento-giro .9s steps(8) infinite; }
+    @keyframes caricamento-giro { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .caricamento-timbro { animation: none; } }
+    .intro .intro-paese { margin: 0; font-family: var(--font-display); font-size: clamp(3.4rem, 13vw, 10rem); line-height: .86; text-transform: uppercase; }
+    .intro .intro-titolo { margin: 0; padding: 4px 12px; background: var(--acid); color: var(--coal); border: 3px solid var(--coal); box-shadow: 6px 6px 0 var(--tomato); font-family: var(--font-mono); font-size: clamp(.8rem, 1.5vw, 1.2rem); font-weight: 800; letter-spacing: .22em; }
+    .intro .intro-nota { margin: 6px 0 0; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .14em; color: color-mix(in srgb, var(--paper) 72%, transparent); }
+    .intro .intro-attesa { margin-top: 8px; font-family: var(--font-mono); font-size: .8rem; letter-spacing: .16em; color: var(--mustard); }
+    .intro .intro-countdown { font-family: var(--font-display); font-size: clamp(5rem, 20vw, 14rem); line-height: .8; color: var(--acid); }
     .classifica { position: absolute; top: 14px; right: 14px; width: min(340px, 34vw); padding: 12px; background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); box-shadow: 7px 7px 0 var(--tomato); }
     .classifica.doppia { width: min(660px, 55vw); }
     .classifica h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.5rem; text-transform: uppercase; }
@@ -212,7 +239,9 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private pausaVista = false;
   private chiusuraEmessa = false;
 
-  readonly mappa = signal<CacciaMap | null>(null);
+      readonly mappa = signal<CacciaMap | null>(null);
+    /** La mappa è disegnata solo quando il PNG è decodificato: prima niente schermo nero. */
+    readonly mappaPronta = signal(false);
   readonly fase = signal<'LOBBY' | 'INTRO' | 'PLAY' | 'PAUSA' | 'FINE'>('LOBBY');
   readonly secondi = signal(0);
   readonly giocatori = signal<CacciaPlayerState[]>([]);
@@ -247,6 +276,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private static readonly CLASSIFICA_TENTATIVI = 5;
   private cronacaSeq = 0;
   private cronacaInizializzata = false;
+  private chiusuraTimer?: ReturnType<typeof setTimeout>;
   private readonly colori = ['#ff4d2e', '#2f5bff', '#8be3c4', '#f2b632', '#d9ff43'];
   private readonly paper = '#f1e4c9';
   private readonly coal = '#15150f';
@@ -305,6 +335,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
+    if (this.chiusuraTimer) clearTimeout(this.chiusuraTimer);
     this.bed.setBedLoop('lobby');
   }
 
@@ -347,6 +378,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     switch (state.kind) {
       case 'PHASE':
         this.fase.set(state.phase);
+        if (Number.isFinite(Number(state.secondsLeft))) this.secondi.set(Number(state.secondsLeft));
         this.segnalaFine(state.phase);
         if (state.phase === 'LOBBY' || state.phase === 'FINE') this.secondi.set(0);
         this.racconta({
@@ -383,11 +415,16 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     // la scena appena montata e il bonus CACCIA non partiva mai dal TEST LOCALE.
     if (this.giocatori().length === 0 && this.trovati().length === 0) return;
     this.chiusuraEmessa = true;
-    this.points.emit(this.classifica().map((row) => ({
+    const punti = this.classifica().map((row) => ({
       playerName: row.name,
       score: Number(row.points) || 0,
-    })));
-    this.finished.emit();
+    }));
+    // La classifica finale resta a schermo come il reveal degli altri bonus:
+    // la chiusura arriva dopo qualche secondo, non nello stesso frame della FINE.
+    this.chiusuraTimer = setTimeout(() => {
+      this.points.emit(punti);
+      this.finished.emit();
+    }, 6000);
   }
 
   /** Pausa e ripresa sono fasi del server: la TV non le simula. */
@@ -436,13 +473,20 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private caricaMappa(slug?: string): void {
-    if (!slug || this.mappa()?.slug === slug) return;
+    if (!slug) return;
+    if (this.mappa()?.slug === slug) return;
+    this.mappaPronta.set(false);
     void CacciaMap.load(slug, CACCIA_BASE).then((map) => {
       this.mappa.set(map);
       const image = new Image();
       image.decoding = 'async';
+      image.addEventListener('load', () => {
+        this.image = image;
+        this.mappaPronta.set(true);
+        this.sfondoChiave = '';
+      });
+      image.addEventListener('error', () => this.errore.set('Immagine della mappa non disponibile.'));
       image.src = mapImageUrl(map, CACCIA_BASE);
-      image.addEventListener('load', () => { this.image = image; });
     }).catch((error) => this.errore.set(`Mappa non disponibile: ${messaggio(error)}`));
   }
 

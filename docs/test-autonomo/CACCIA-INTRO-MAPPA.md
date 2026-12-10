@@ -1,0 +1,56 @@
+# CACCIA AL TESORO — intro, mappa e attese
+
+| | |
+|---|---|
+| Data | 10 dicembre 2026 |
+| Prova | `e2e/autotest/caccia.spec.ts` — 1 passata (1,6 min) |
+| Schermi | TV 1280×720 · telefono 844×390 (orizzontale) |
+| Dati | `docs/test-autonomo/dati/caccia.json` |
+| Schermate | `docs/test-autonomo/img/caccia/` (inclusa `01-caricamento`) |
+
+## Cosa è cambiato
+
+- **Niente schermo nero.** La TV mostra subito un riquadro di carta con «PREPARO LA CACCIA AL TESORO» e «IN ATTESA DELLE SQUADRE»; il riquadro resta finché il PNG della mappa non è decodificato. La prova forza 2,5 s di ritardo sul manifest e fotografa il caricamento.
+- **Lobby senza route.** La TV non mostra più «APRI /caccia/play SUL TELEFONO»: resta solo «IN ATTESA DELLE SQUADRE».
+- **Telefono orizzontale.** In verticale compare «GIRA IL TELEFONO» con la spiegazione dei 90°; in orizzontale la Caccia prende tutto il viewport, senza cornice né fasce nere. Al primo tocco sul pad si chiede lo schermo pieno e, dove il browser lo permette, il blocco dell'orientamento in landscape.
+- **Scala e grafica del telefono.** La camera passa da 30×14 m a 60×28 m (canvas 480×224), l'omino è ridotto a 0,38 (≈2,3 m) come sugli screen di riferimento, la scala diventa «10 m».
+- **Mappa popolata, non confusa.** Il renderer del telefono è ancora generato dai dati di Palata, senza plugin esterni: tetti di cotto con tegole, colmo, camini e abbaini; ombre piene degli edifici; vie continue con cordolo e acciottolato; piazze a lastre con fontana, banchi del mercato, casse, fiori, alberi e panchine; lampioni e cipressi lungo le strade; fioriere e tende da negozio sulle facciate; torre campanaria sulla chiesa e torre con orologio sul municipio. Tutto resta dentro la geometria di Palata.
+- **Arredi solidi, per ogni mappa.** Fontane e banchi non sono più solo disegno: `scripts/caccia/props.py` calcola le posizioni dai dati della scena, la maschera calpestabile le blocca e il telefono disegna la stessa lista. Il giocatore non ci passa attraverso. La regola vale per ogni mappa futura con una piazza, non solo per Palata.
+- **Intro vera.** Il server tiene la fase `INTRO` per 15 s e pubblica il tempo che resta ogni secondo. La TV mostra il nome del paese (PALATA), la targhetta «CACCIA AL TESORO», la nota «IL PRESENTATORE SPIEGA LE REGOLE» e il countdown; negli ultimi 3 s il numero diventa grande. Poi parte `PLAY`.
+- **Telefoni al via della TV.** Il joystick si attiva solo con fase `PLAY`, ingresso confermato e mappa pronta. Durante il caricamento il telefono mostra «CARICO LA MAPPA» e non manda posizioni. In `INTRO` mostra «PRONTI · ASPETTA IL VIA DELLA TV».
+- **Reveal finale.** Alla `FINE` la classifica resta a schermo 6 s prima di chiudere il bonus, come il reveal degli altri bonus. Il ritardo è coperto dai test unitari.
+- **Rilievo TV.** Ombreggiatura più contrastata, curve di livello più scure, ombre degli edifici più lunghe, cordolo stradale con ombra. Mappa Palata rigenerata.
+
+
+## Prove
+
+- `caccia.spec.ts`: caricamento forzato visibile, intro con PALATA e countdown, `PLAY`, quattro telefoni, joystick, pausa. Il telefono parte in verticale, vede «GIRA IL TELEFONO», passa a 844×390 e gioca a tutto schermo. **Verde (1,5 min).**
+- Test unitari Caccia TV + telefono: **23/23**.
+- `CacciaServiceTest`: **verde**. Build frontend: **verde**.
+- Mappa rigenerata con `node scripts/caccia/palata.mjs --no-screens`: 628 edifici, 80 strade, 17 luoghi, 7 arredi solidi, 93 589 celle calpestabili (3,8%), componente connessa 100%, partenza e luoghi raggiungibili, **PASS**.
+- Test Python Caccia: **9/9**, incluso il nuovo test che verifica fontana e banchi non calpestabili.
+
+## Bug trovati
+
+| # | Gravità | Dove | Osservato | Stato |
+|---|---|---|---|---|
+| CACCIA-06 | ALTA | TV | Dopo l'avvio la TV resta nera per secondi mentre scarica il PNG della mappa. | Corretto: overlay di caricamento. |
+| CACCIA-07 | ALTA | TV | L'intro mostra solo «VIA!» e non il paese; nessun tempo per la spiegazione del presentatore. | Corretto: intro 15 s con nome, titolo e countdown. |
+| CACCIA-08 | MEDIA | TV | Il countdown non scende: il server pianificava un solo tick alla fine dell'intro. | Corretto: tick ogni secondo e snapshot pubblico. |
+| CACCIA-09 | MEDIA | Telefono | Il pad diventava attivo appena la fase era `PLAY`, anche con la mappa non ancora caricata. | Corretto: serve `mappaPronta`. |
+| CACCIA-10 | MEDIA | TV | Rilievo del terreno troppo piatto a 3 m. | Migliorato: ombreggiatura e curve più marcate. |
+| CACCIA-11 | BASSA | Telefono | Mappa poco leggibile: tetti piatti, poche finestre, nessuna scala. | Migliorata: tegole, finestre, acciottolato, alberi, scala 10 m. |
+| CACCIA-12 | ALTA | Telefono | La Caccia restava in verticale, con il gioco in una striscia e barre nere. | Corretto: gate «GIRA IL TELEFONO» e layout landscape a tutto viewport. |
+| CACCIA-13 | MEDIA | Telefono | La vista era troppo stretta (30×14 m) e l'omino alto 6 m: il paese sembrava un plastico. | Corretto: camera 60×28 m, omino ≈2,3 m, grafica da paese di pietra. |
+| CACCIA-15 | MEDIA | Telefono | La mappa era piatta e poco popolata: tetti a griglia, piazza vuota, nessun punto riconoscibile. | Corretto: tetti con colmo e camini, vie continue, fontane, banchi, lampioni, cipressi, torri di chiesa e municipio. |
+| CACCIA-16 | ALTA | Telefono | Fontana e banchi erano solo disegno: il giocatore ci passava attraverso. | Corretto: arredi nella maschera calpestabile, con la stessa lista usata dal renderer; vale per ogni mappa. |
+| CACCIA-14 | BASSA | TV | La lobby mostrava la route `/caccia/play`. | Corretto: route rimossa. |
+
+## Non verificato
+
+- La `FINE` con il ritardo di 6 s è provata solo nei test unitari: il test E2E si ferma dopo il joystick, non gioca i 3 minuti.
+- Il pannello «CARICO LA MAPPA» del telefono non è forzato nel test E2E: il codice lo mostra, ma non ho una schermata con il ritardo.
+- Il gate «GIRA IL TELEFONO» è verificato con un'asserzione E2E, non con uno screenshot dedicato.
+- Il blocco dell'orientamento in landscape dipende dal browser: su iOS il fullscreen/orientation lock non è disponibile, quindi resta il gate manuale.
+- Mappe diverse da Palata e telefoni a 360×640, 320×568, 412×915.
+- Gli asset della mappa sono ignorati da git: dopo il pull la mappa va rigenerata con `npm run caccia:palata`.

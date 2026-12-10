@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
 import {
   BODY_RADIUS_M,
   PHONE_PPM,
-  VIEW_METERS,
+  PHONE_VIEW_METERS,
   bodySpeed,
   clampCamera,
   newBody,
@@ -64,7 +64,7 @@ const JOIN_RETRY_MS = 700;
       <section class="telefono" #phone>
         <div class="cornice">
           <div class="schermo">
-            <canvas #canvas width="240" height="112" aria-label="Mappa della caccia"></canvas>
+            <canvas #canvas width="480" height="224" aria-label="Mappa della caccia"></canvas>
 
             <!-- C-6: HUD in una barra sottile sopra la mappa, non un blocco che
                  si mangia il campo di gioco. -->
@@ -120,8 +120,14 @@ const JOIN_RETRY_MS = 700;
               </div>
             }
 
-            @if (fase() === 'INTRO' && entrato()) {
-              <div class="pannello"><p class="etichetta">VIA TRA UN ATTIMO</p><h2>PRONTI</h2></div>
+            @if (!mappaPronta() && entrato() && (fase() === 'INTRO' || fase() === 'PLAY' || fase() === 'PAUSA')) {
+              <div class="pannello mappa" role="status">
+                <p class="etichetta">CACCIA AL TESORO</p>
+                <h2>CARICO LA MAPPA</h2>
+                <p class="nota">Aspetta: la mappa sta arrivando. Il via lo dà la TV.</p>
+              </div>
+            } @else if (fase() === 'INTRO' && entrato()) {
+              <div class="pannello"><p class="etichetta">VIA TRA UN ATTIMO</p><h2>PRONTI</h2><p class="nota">Aspetta il via della TV.</p></div>
             }
 
             @if (fase() === 'PAUSA') {
@@ -136,14 +142,25 @@ const JOIN_RETRY_MS = 700;
               <div class="avviso" role="status">{{ messaggio }}</div>
             }
 
-            <div class="pad" #pad [class.attivo]="fase() === 'PLAY' && entrato()"
+            <div class="pad" #pad [class.attivo]="fase() === 'PLAY' && entrato() && mappaPronta()"
               (pointerdown)="onPadDown($event)" (pointermove)="onPadMove($event)"
               (pointerup)="onPadUp($event)" (pointercancel)="onPadUp($event)">
               <span class="base" #base><span class="manopola" #knob></span></span>
             </div>
-          </div>
-
+                    </div>
         </div>
+
+        @if (portrait()) {
+          <div class="gira" role="dialog" aria-label="Gira il telefono">
+            <div class="gira-carta">
+              <span class="gira-icona" aria-hidden="true"></span>
+              <p class="etichetta">CACCIA AL TESORO</p>
+              <h2>GIRA IL TELEFONO</h2>
+              <p class="nota">La mappa si gioca in orizzontale, con il telefono ruotato di 90°.</p>
+              <b class="gira-gradi">90°</b>
+            </div>
+          </div>
+        }
       </section>
 
       @if (errore(); as messaggio) {
@@ -159,6 +176,19 @@ const JOIN_RETRY_MS = 700;
     /* 100% e non 100vw: la pagina ha 10 px di padding per lato e con la
        larghezza del viewport il telefono usciva di 10 px a destra. */
     .telefono { width: min(100%, 760px, calc(100vh * 2.142857)); }
+    /* Sul telefono la caccia è orizzontale e prende tutto lo schermo: niente
+       cornice da tavolo, niente fasce nere. */
+    @media (orientation: landscape) {
+      .pagina { padding: 0; min-height: 100dvh; }
+      .telefono { width: 100vw; height: 100dvh; max-width: none; }
+      .cornice { width: 100%; height: 100%; padding: 0; border: 0; box-shadow: none; }
+      .schermo { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
+    }
+    .gira { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: var(--paper); color: var(--coal); }
+    .gira-carta { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 340px; padding: 22px; text-align: center; background: var(--paper-hi); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
+    .gira-icona { width: 34px; height: 58px; margin-bottom: 4px; border: 4px solid var(--coal); background: var(--acid); box-shadow: 5px 5px 0 var(--coal); transform: rotate(90deg); }
+    .gira h2 { font-size: clamp(2rem, 9vw, 3rem); }
+    .gira-gradi { font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: .16em; color: var(--tomato); }
     /* Al primo tocco del joystick il telefono chiede lo schermo pieno: il
        browser applica lì position fixed e inset 0 (stile UA, non un nostro
        foglio) e la cornice restava in cima con il resto del telefono vuoto.
@@ -185,6 +215,7 @@ const JOIN_RETRY_MS = 700;
     .schermo { position: relative; aspect-ratio: 240 / 112; background: var(--paper); border: 4px solid var(--coal); overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
     .pannello { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: color-mix(in srgb, var(--paper) 92%, transparent); text-align: center; }
+    .pannello.mappa { z-index: 3; background: var(--paper); }
     .etichetta { margin: 0; font-family: var(--font-mono); font-size: .56rem; letter-spacing: .2em; color: var(--tomato); }
     h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 8vw, 3.4rem); line-height: .95; text-transform: uppercase; }
     .nota { margin: 0; font-size: .74rem; color: color-mix(in srgb, var(--coal) 72%, transparent); }
@@ -225,6 +256,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly mappaSlug = signal('palata');
   readonly entrato = signal(false);
   readonly inAttesa = signal(false);
+  readonly mappaPronta = signal(false);
+  readonly portrait = signal(false);
   readonly errore = signal<string | null>(null);
   readonly avviso = signal<string | null>(null);
   readonly caldoFreddo = signal<'cold' | 'warm' | 'hot' | null>(null);
@@ -290,7 +323,14 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     return `url("${personaggioUrl(this.mappaSlug(), this.tema(), genere)}")`;
   }
 
+  private readonly aggiornaOrientamento = (): void => {
+    this.portrait.set(window.innerHeight > window.innerWidth);
+  };
+
   ngOnInit(): void {
+    this.aggiornaOrientamento();
+    window.addEventListener('resize', this.aggiornaOrientamento);
+    window.addEventListener('orientationchange', this.aggiornaOrientamento);
     const params = new URLSearchParams(window.location.search);
     this.gameId = Number(params.get('game')) || Number(localStorage.getItem('activeGameId')) || 1;
     const player = params.get('player') || localStorage.getItem('playerName') || '';
@@ -318,6 +358,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
+    window.removeEventListener('resize', this.aggiornaOrientamento);
+    window.removeEventListener('orientationchange', this.aggiornaOrientamento);
     if (this.timer) clearInterval(this.timer);
     if (this.joinTimer) clearTimeout(this.joinTimer);
   }
@@ -356,7 +398,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPadDown(event: PointerEvent): void {
-    if (this.fase() !== 'PLAY' || !this.entrato() || this.pointerId !== null) return;
+    if (this.fase() !== 'PLAY' || !this.entrato() || !this.mappaPronta() || this.pointerId !== null) return;
     this.pointerId = event.pointerId;
     const pad = this.padRef().nativeElement;
     pad.setPointerCapture(event.pointerId);
@@ -372,7 +414,12 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     this.setKnob(0, 0);
     this.stick = { x: 0, y: 0 };
     const fullscreen = this.phoneRef().nativeElement.requestFullscreen?.();
-    void fullscreen?.catch(() => undefined);
+    void fullscreen?.then(() => {
+      // Dopo lo schermo pieno si chiede l'orizzontale: su iOS non è possibile,
+      // ma il pannello «GIRA IL TELEFONO» copre il caso.
+      const orientation = (screen as any)?.orientation;
+      void orientation?.lock?.('landscape')?.catch?.(() => undefined);
+    }).catch(() => undefined);
   }
 
   onPadMove(event: PointerEvent): void {
@@ -560,19 +607,22 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     // caricarsi: se il server l'ha già dettata (refresh a metà caccia), il
     // via della mappa non deve riportare il telefono alla partenza.
     this.mappaInCorso = slug;
+    this.mappaPronta.set(false);
     this.posizioneDalServer = false;
     void CacciaMap.load(slug, CACCIA_BASE).then(async (map) => {
       this.mappaInCorso = null;
       this.map = map;
       this.chunks = new CacciaChunks(map, CACCIA_BASE);
+      this.mappaPronta.set(true);
       const start = map.start;
       if (!this.posizioneDalServer) this.body = newBody(start.x, start.y);
       this.camera = newCamera(this.body.x, this.body.y);
       this.world.width = map.widthM;
       this.world.height = map.heightM;
-      clampCamera(this.camera, VIEW_METERS, this.world);
+      clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
     }).catch((error) => {
       this.mappaInCorso = null;
+      this.mappaPronta.set(false);
       this.errore.set(`Mappa non disponibile: ${messaggio(error)}`);
     });
   }
@@ -595,7 +645,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.camera.y = this.body.y - 3;
       this.world.width = map.widthM;
       this.world.height = map.heightM;
-      clampCamera(this.camera, VIEW_METERS, this.world);
+      clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
       const speed = Math.hypot(this.body.vx, this.body.vy);
       if (speed > 0.5) {
         this.passoAccum += speed * dt;
@@ -620,33 +670,58 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!ctx || !map) return;
     this.world.width = map.widthM;
     this.world.height = map.heightM;
-    clampCamera(this.camera, VIEW_METERS, this.world);
+    clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
     snapCamera(this.camera);
-    const leftM = this.camera.x - VIEW_METERS.width / 2;
-    const topM = this.camera.y - VIEW_METERS.height / 2;
+    const leftM = this.camera.x - PHONE_VIEW_METERS.width / 2;
+    const topM = this.camera.y - PHONE_VIEW_METERS.height / 2;
 
     ctx.fillStyle = '#f1e4c9';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
 
-    // Omino 48×48 con ombra e nome a pixel; la camera mostra 30×14 m.
+    // Omino ridotto alla scala del paese: 48 px a 8 px/m sarebbero 6 m, una
+    // statua. A 0,38 è alto ~2,3 m, come una persona sugli screen di
+    // riferimento, e lascia leggere strade e tetti.
     const x = Math.round((this.body.x - leftM) * PHONE_PPM);
     const y = Math.round((this.body.y - topM) * PHONE_PPM);
-    disegnaOmbra(ctx, x, y);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(0.38, 0.38);
+    disegnaOmbra(ctx, 0, 0);
     disegnaOmino(ctx, {
-      x, y, direction: this.body.direction,
+      x: 0, y: 0, direction: this.body.direction,
       frame: walkColumn(this.passoFase, bodySpeed(this.body)),
       genere: this.personaggio(),
       maglia: '#d9ff43', pantaloni: '#2f5bff',
     });
+    ctx.restore();
     const nome = this.squadra();
     ctx.font = '6px "Space Mono", monospace';
     ctx.textAlign = 'center';
     const larghezza = Math.ceil(ctx.measureText(nome).width);
     ctx.fillStyle = '#fff8e8';
-    ctx.fillRect(x - Math.ceil(larghezza / 2) - 1, y - 58, larghezza + 2, 8);
+    ctx.fillRect(x - Math.ceil(larghezza / 2) - 1, y - 34, larghezza + 2, 8);
     ctx.fillStyle = '#15150f';
-    ctx.fillText(nome, x, y - 52);
+    ctx.fillText(nome, x, y - 28);
+
+    // Scala della vista: 10 m a 8 px/m. In basso a destra, non copre il
+    // joystick e dà la misura del paesaggio.
+    const bar = 10 * PHONE_PPM;
+    const bx = ctx.canvas.width - bar - 14;
+    const by = ctx.canvas.height - 15;
+    ctx.fillStyle = '#fff8e8';
+    ctx.fillRect(bx - 3, by - 8, bar + 6, 13);
+    ctx.fillStyle = '#15150f';
+    ctx.fillRect(bx - 3, by - 8, bar + 6, 1);
+    ctx.fillRect(bx - 3, by + 5, bar + 6, 1);
+    ctx.fillRect(bx - 3, by - 8, 1, 13);
+    ctx.fillRect(bx + bar + 2, by - 8, 1, 13);
+    ctx.fillRect(bx, by, bar, 2);
+    ctx.fillRect(bx, by - 2, 1, 4);
+    ctx.fillRect(bx + bar - 1, by - 2, 1, 4);
+    ctx.font = '7px "Space Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('10 m', bx + bar / 2, by - 2);
   }
 }
 

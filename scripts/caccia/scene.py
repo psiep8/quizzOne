@@ -25,6 +25,7 @@ from geometry import (
     polygon_to_scene,
 )
 from osm_source import Feature, OsmData, automatic_places, features_from_osm
+from props import build_props, prop_footprints
 
 # C-7: anche la vegetazione coltivata e la macchia si attraversano: solo
 # l'acqua e il bosco fitto bloccano il passo.
@@ -365,7 +366,10 @@ def _connected_components(mask: bytearray, width: int, height: int) -> tuple[int
 
 
 def _rasterize(
-    scene: dict[str, Any], *, start_requested: tuple[float, float] | None
+    scene: dict[str, Any],
+    *,
+    start_requested: tuple[float, float] | None,
+    props: bool = True,
 ) -> Mask:
     width = int(scene["width_m"])
     height = int(scene["height_m"])
@@ -410,6 +414,34 @@ def _rasterize(
         points = [(round(x), round(y)) for x, y in shape.exterior.coords]
         if len(points) >= 3:
             blocked_draw.polygon(points, fill=255)
+
+    # Fontane e banchi sono solidi: la stessa lista guida il disegno del
+    # telefono, quindi ciò che si vede è anche ciò che blocca il passo.
+    if props:
+        for prop in prop_footprints(scene):
+            if prop.get("kind") == "fountain":
+                radius = float(prop["radius_m"]) + 0.35
+                blocked_draw.ellipse(
+                    [
+                        float(prop["x"]) - radius,
+                        float(prop["y"]) - radius,
+                        float(prop["x"]) + radius,
+                        float(prop["y"]) + radius,
+                    ],
+                    fill=255,
+                )
+            else:
+                half_w = float(prop["w_m"]) / 2 + 0.35
+                half_h = float(prop["h_m"]) / 2 + 0.35
+                blocked_draw.rectangle(
+                    [
+                        float(prop["x"]) - half_w,
+                        float(prop["y"]) - half_h,
+                        float(prop["x"]) + half_w,
+                        float(prop["y"]) + half_h,
+                    ],
+                    fill=255,
+                )
 
     walk_image = ImageChops.subtract(base, blocked)
     raw_walk = bytearray(walk_image.tobytes())
@@ -494,7 +526,9 @@ def build_mask_and_places(
     start_requested: tuple[float, float] | None,
     max_snap_m: float = 18.0,
 ) -> tuple[Mask, dict[str, Any]]:
-    mask_data = _rasterize(scene, start_requested=start_requested)
+    # Prima passata: solo terreno ed edifici. Serve a trovare la partenza vera,
+    # perché fontane e banchi si posizionano rispetto a quella.
+    mask_data = _rasterize(scene, start_requested=start_requested, props=False)
     resolved, place_warnings = _resolve_places(
         scene, mask_data, places, max_snap_m=max_snap_m
     )
@@ -505,6 +539,29 @@ def build_mask_and_places(
         "cell": [sx, sy],
         "snap_m": round(mask_data.start_distance_m, 2),
     }
+    scene["start"] = start
+    scene["places"] = resolved
+    scene["props"] = build_props(scene)
+    # Seconda passata: gli arredi entrano nella maschera. La partenza è già
+    # lontana dagli arredi, quindi non si sposta; i luoghi si riagganciano alla
+    # nuova maschera.
+    mask_data = _rasterize(
+        scene,
+        start_requested=(start["x"], start["y"]),
+        props=True,
+    )
+    resolved, place_warnings = _resolve_places(
+        scene, mask_data, places, max_snap_m=max_snap_m
+    )
+    sx, sy = mask_data.start
+    start = {
+        "x": round(sx + 0.5, 2),
+        "y": round(sy + 0.5, 2),
+        "cell": [sx, sy],
+        "snap_m": round(mask_data.start_distance_m, 2),
+    }
+    scene["start"] = start
+    scene["places"] = resolved
     checks = {
         "walkable_cells": mask_data.walkable,
         "walkable_ratio": round(mask_data.walkable / (mask_data.width * mask_data.height), 4),
@@ -523,6 +580,7 @@ def build_mask_and_places(
         "potential_treasure_cells": mask_data.start_component,
         "treasures_reachable": True,
         "building_overlap_cells": mask_data.building_overlap,
+        "props": len(scene["props"]["fountains"]) + len(scene["props"]["stalls"]),
         "warnings": list(place_warnings),
     }
     if checks["raw_connected_ratio"] < 0.9:
@@ -679,6 +737,7 @@ def build_scene(
         "roads": len(scene["roads"]),
         "areas": len(scene["areas"]),
         "places": len(scene["places"]),
+        "props": len(scene["props"]["fountains"]) + len(scene["props"]["stalls"]),
         "walkable_cells": mask_data.walkable,
         "connected_cells": mask_data.largest_component,
         "start_component_cells": mask_data.start_component,

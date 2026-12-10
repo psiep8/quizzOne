@@ -19,7 +19,8 @@ from publish import write_outputs  # noqa: E402
 from relief import _payload, contour_segments, elevation_at, load_or_sample  # noqa: E402
 from render_phone import render_phone  # noqa: E402
 from render_tv import render_map  # noqa: E402
-from scene import build_scene, pack_mask, unpack_mask  # noqa: E402
+from props import build_props  # noqa: E402
+from scene import build_mask_and_places, build_scene, pack_mask, unpack_mask  # noqa: E402
 from shapely.geometry import Polygon  # noqa: E402
 
 FIXTURE = HERE / "fixtures" / "el-rancho.xml"
@@ -117,6 +118,38 @@ class CacciaTests(unittest.TestCase):
                         self.fail(f"cella calpestabile {x},{y} dentro {building['id']}")
 
         self.assertEqual(unpack_mask(pack_mask(mask), width, height), mask.data)
+
+    def test_fountains_and_stalls_block_the_walk_mask(self) -> None:
+        scene = {
+            "width_m": 60,
+            "height_m": 40,
+            "areas": [
+                {
+                    "kind": "square",
+                    "polygon": [(5, 5), (55, 5), (55, 35), (5, 35)],
+                }
+            ],
+            "roads": [],
+            "buildings": [],
+            "start": {"x": 30, "y": 20},
+        }
+        mask, data = build_mask_and_places(
+            scene, places=[], start_requested=(30, 20)
+        )
+        props = scene["props"]
+        self.assertTrue(props["fountains"])
+        self.assertTrue(props["stalls"])
+        self.assertEqual(data["checks"]["props"], len(props["fountains"]) + len(props["stalls"]))
+        for prop in props["fountains"] + props["stalls"]:
+            x, y = int(prop["x"]), int(prop["y"])
+            self.assertEqual(
+                mask.data[y * mask.width + x],
+                0,
+                f"{prop['kind']} in {x},{y} è ancora calpestabile",
+            )
+        sx, sy = scene["start"]["cell"]
+        self.assertEqual(mask.data[sy * mask.width + sx], 1)
+        self.assertEqual(build_props(scene), props)
 
     def test_publish_writes_scene_walk_phone_and_index(self) -> None:
         data = load_osm(FIXTURE)

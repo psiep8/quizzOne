@@ -162,7 +162,7 @@ public class CacciaService {
             StateBlobService stateBlobs,
             CacciaMapLoader maps,
             SimpMessagingTemplate messaging,
-            @Value("${quizzone.caccia.intro-seconds:3}") int introSeconds,
+            @Value("${quizzone.caccia.intro-seconds:15}") int introSeconds,
             @Value("${quizzone.caccia.max-speed-mps:6.0}") double maxSpeedMps,
             @Value("${quizzone.caccia.treasure-radius-m:1.5}") double treasureRadiusM,
             @Value("${quizzone.caccia.e2e-near-start:false}") boolean e2eNearStart,
@@ -248,7 +248,9 @@ public class CacciaService {
                 round.phase = "INTRO";
                 round.introEndsAt = now + introSeconds * 1000L;
                 publishPhase(round, "INTRO", null);
-                schedule(round, round.introEndsAt - now);
+                // Un tick al secondo pubblica il tempo che resta: la TV e i
+                // telefoni mostrano il countdown, non un numero fermo.
+                schedule(round, 1000);
             }
             persist(round);
             return publicState(round, now);
@@ -393,9 +395,16 @@ public class CacciaService {
             if (!round.active) {
                 return;
             }
-            if ("INTRO".equals(round.phase) && now >= round.introEndsAt) {
-                enterPlay(round, now);
-                persist(round);
+            if ("INTRO".equals(round.phase)) {
+                if (now >= round.introEndsAt) {
+                    enterPlay(round, now);
+                    persist(round);
+                    return;
+                }
+                // Countdown della TV e dei telefoni: lo stato pubblico porta il
+                // tempo che resta, così il numero scende anche senza eventi.
+                publishPublic(round, now);
+                schedule(round, 1000);
                 return;
             }
             if ("PLAY".equals(round.phase) && now >= round.playDeadline) {
@@ -862,7 +871,7 @@ public class CacciaService {
                         if (stored.active && ("INTRO".equals(stored.phase) || "PLAY".equals(stored.phase))) {
                             long now = System.currentTimeMillis();
                             long delay = "INTRO".equals(stored.phase)
-                                    ? Math.max(0, stored.introEndsAt - now)
+                                    ? Math.min(1000, Math.max(0, stored.introEndsAt - now))
                                     : Math.min(1000, Math.max(0, stored.playDeadline - now));
                             schedule(stored, delay);
                         }

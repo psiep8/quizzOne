@@ -361,34 +361,50 @@ describe('CacciaTvComponent — mappa dentro il bonus', () => {
   });
 
   it('alla FINE chiude il bonus con i punti della mappa, una volta sola', () => {
-    const { component, finished, points } = mount();
+    vi.useFakeTimers();
+    try {
+      const { component, finished, points } = mount();
 
-    component.applica(snapshot());
-    component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
+      component.applica(snapshot());
+      component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
 
-    expect(points).toHaveBeenCalledTimes(1);
-    expect(points).toHaveBeenCalledWith([
-      { playerName: 'Anna', score: 300 },
-      { playerName: 'Bruno', score: 100 },
-    ]);
-    expect(finished).toHaveBeenCalledTimes(1);
+      // Il reveal della classifica resta in scena prima della chiusura.
+      expect(finished).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(6000);
+      expect(points).toHaveBeenCalledTimes(1);
+      expect(points).toHaveBeenCalledWith([
+        { playerName: 'Anna', score: 300 },
+        { playerName: 'Bruno', score: 100 },
+      ]);
+      expect(finished).toHaveBeenCalledTimes(1);
 
-    // Un secondo evento di FINE non chiude due volte.
-    component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
-    expect(finished).toHaveBeenCalledTimes(1);
+      // Un secondo evento di FINE non chiude due volte.
+      component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
+      vi.advanceTimersByTime(6000);
+      expect(finished).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('uno stato FINE vuoto (nessuna caccia aperta) non chiude il bonus', () => {
-    const { component, finished } = mount();
+    vi.useFakeTimers();
+    try {
+      const { component, finished } = mount();
 
-    // È il segnaposto che il server restituisce prima dell'avvio: la scena
-    // monta, legge questo stato e non deve spegnere il bonus appena aperto.
-    component.applica({ gameId: 7, phase: 'FINE', players: [], found: [], remaining: 0 });
-    expect(finished).not.toHaveBeenCalled();
+      // È il segnaposto che il server restituisce prima dell'avvio: la scena
+      // monta, legge questo stato e non deve spegnere il bonus appena aperto.
+      component.applica({ gameId: 7, phase: 'FINE', players: [], found: [], remaining: 0 });
+      expect(finished).not.toHaveBeenCalled();
 
-    component.applica(snapshot());
-    component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
-    expect(finished).toHaveBeenCalledTimes(1);
+      component.applica(snapshot());
+      component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
+      expect(finished).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(6000);
+      expect(finished).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('nel bonus non riscrive la classifica generale', () => {

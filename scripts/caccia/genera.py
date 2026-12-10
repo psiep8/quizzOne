@@ -237,6 +237,7 @@ def _print_checks(manifest: dict[str, Any]) -> None:
         ("edifici", checks.get("buildings", "—")),
         ("strade", checks.get("roads", "—")),
         ("luoghi", checks.get("places", "—")),
+        ("arredi solidi", checks.get("props", "—")),
         ("celle calpestabili", checks.get("walkable_cells", "—")),
         ("calpestabile sul totale", f"{checks.get('walkable_ratio', 0):.1%}"),
         ("componente connessa", f"{checks.get('connected_ratio', 0):.1%}"),

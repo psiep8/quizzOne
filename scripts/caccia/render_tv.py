@@ -49,15 +49,17 @@ PITCH = "#c4d49d"
 ROOF_COLORS = ("#d9866b", "#c9785f", "#e09275", "#bf6f57")
 WALL = "#8f4a37"
 WALL_DARK = "#6d382b"
-SHADOW = "#cbbd9f"
+SHADOW = "#c2b292"
 # C-7: ombra degli edifici più morbida e più lunga: due strati, il lontano più
 # chiaro, così l'ombra si allunga senza diventare una macchia nera.
-SHADOW_SOFT = "#dfd1b2"
-CONTOUR = "#b39a72"
-CONTOUR_INDEX = "#8d744f"
+SHADOW_SOFT = "#dccdab"
+CONTOUR = "#9c7f58"
+CONTOUR_INDEX = "#6b5637"
 # C-7: ombreggiatura più leggibile a 3 m, senza glow: contrasto moderato.
-HILLSHADE_LOW = 64
-HILLSHADE_HIGH = 182
+# Dopo la prova in sala il rilievo era troppo timido: si alza il contrasto, non
+# la saturazione, così le coste si leggono anche sul proiettore.
+HILLSHADE_LOW = 42
+HILLSHADE_HIGH = 202
 PIN = TOMATO_INK
 FLAT_AREA_KINDS = {"water", "pitch", "square"}
 KIND_COLORS = {
@@ -290,7 +292,7 @@ def _hillshade(relief: dict[str, Any], width_m: float, height_m: float) -> Image
             dot = (nx * lx + ny * ly + nz * lz) / length
             # C-7: pendenza più incisiva (era 100) e gamma più ampia: a 3 m le
             # coste si vedono, senza diventare un'ombra nera.
-            value = round(128 + (dot - 0.72) * 150)
+            value = round(128 + (dot - 0.72) * 200)
             pixels[column, row] = max(HILLSHADE_LOW, min(HILLSHADE_HIGH, value))
     return shade
 
@@ -429,6 +431,10 @@ def _draw_roads(image: Image.Image, scene: dict[str, Any], bounds: tuple[float, 
         if len(points) < 2:
             continue
         width = max(2, round(float(road["width_m"]) * ppm))
+        # Cordolo con ombra offset: la strada si stacca dal terreno, non è una
+        # striscia chiara incollata sulla carta.
+        shadow = [(x + ppm * 0.7, y + ppm * 0.9) for x, y in points]
+        draw.line(shadow, fill=SHADOW, width=width + max(3, round(ppm * 1.6)), joint="curve")
         draw.line(points, fill=CURB, width=width + max(2, round(ppm * 1.2)), joint="curve")
     for road in roads:
         points = [_px(point, bounds, ppm) for point in road["points"]]
@@ -475,9 +481,9 @@ def _draw_start_plaza(
 
 def _draw_buildings(image: Image.Image, scene: dict[str, Any], bounds: tuple[float, float, float, float], ppm: float) -> None:
     draw = ImageDraw.Draw(image)
-    offset_soft = (ppm * 2.2, ppm * 2.7)
-    offset_shadow = (ppm * 1.1, ppm * 1.35)
-    offset_roof = (-ppm * 0.55, -ppm * 0.75)
+    offset_soft = (ppm * 2.8, ppm * 3.3)
+    offset_shadow = (ppm * 1.4, ppm * 1.7)
+    offset_roof = (-ppm * 0.7, -ppm * 0.9)
     for building in scene["buildings"]:
         points = [_px(point, bounds, ppm) for point in building["polygon"]]
         if len(points) < 3:

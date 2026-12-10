@@ -220,13 +220,15 @@ tempo residuo.
 
 ```properties
 quizzone.caccia.assets-root=
-quizzone.caccia.intro-seconds=3
+quizzone.caccia.intro-seconds=15
 quizzone.caccia.max-speed-mps=6
 quizzone.caccia.treasure-radius-m=1.5
 ```
 
-La velocità di 6 m/s lascia margine alla camminata della C-1; la distanza di
-contatto è 1,5 m. La tolleranza di rete è nella formula del servizio, non è un
+L'intro di 15 secondi lascia al presentatore il tempo di spiegare le regole: la
+TV mostra il nome del paese, «CACCIA AL TESORO» e il countdown; i telefoni
+restano fermi finché il server non pubblica `PLAY`. La velocità di 6 m/s lascia
+margine alla camminata della C-1; la distanza di contatto è 1,5 m. La tolleranza di rete è nella formula del servizio, non è un
 secondo limite configurabile.
 
 ## Test
