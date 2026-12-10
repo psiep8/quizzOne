@@ -41,7 +41,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "UFO Robot Goldrake",
-      "workKind": "cartone"
+      "workKind": "cartone",
+      "albumCover": "/media/covers/actarus-ufo-robot.jpg"
     },
     {
       "file": "/media/music/aerosmith-i-don-t-want-to-miss-a-thing.m4a",
@@ -53,7 +54,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "Armageddon - Giudizio finale",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/aerosmith-i-don-t-want-to-miss-a-thing.jpg"
     },
     {
       "file": "/media/music/alan-silvestri-the-avengers.m4a",
@@ -65,7 +67,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "The Avengers",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/alan-silvestri-the-avengers.jpg"
     },
     {
       "file": "/media/music/bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.m4a",
@@ -77,7 +80,8 @@
       "theme": "Colonne sonore",
       "work": "Dirty Dancing",
       "difficulty": "hit",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.jpg"
     },
     {
       "file": "/media/music/bryan-adams-everything-i-do-i-do-it-for-you.m4a",
@@ -89,7 +93,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "Robin Hood - Principe dei ladri",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/bryan-adams-everything-i-do-i-do-it-for-you.jpg"
     },
     {
       "file": "/media/music/celine-dion-my-heart-will-go-on.m4a",
@@ -101,7 +106,8 @@
       "theme": "Colonne sonore",
       "work": "Titanic",
       "difficulty": "hit",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/celine-dion-my-heart-will-go-on.jpg"
     },
     {
       "file": "/media/music/celine-dion-peabo-bryson-beauty-and-the-beast.m4a",
@@ -113,7 +119,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "La bella e la bestia",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/celine-dion-peabo-bryson-beauty-and-the-beast.jpg"
     },
     {
       "file": "/media/music/cristina-d-avena-kiss-me-licia.m4a",
@@ -125,7 +132,8 @@
       "theme": "Colonne sonore",
       "work": "Kiss Me Licia",
       "difficulty": "medium",
-      "workKind": "cartone"
+      "workKind": "cartone",
+      "albumCover": "/media/covers/cristina-d-avena-kiss-me-licia.jpg"
     },
     {
       "file": "/media/music/cristina-d-avena-occhi-di-gatto.m4a",
@@ -137,7 +145,8 @@
       "theme": "Colonne sonore",
       "work": "Occhi di gatto",
       "difficulty": "medium",
-      "workKind": "cartone"
+      "workKind": "cartone",
+      "albumCover": "/media/covers/cristina-d-avena-occhi-di-gatto.jpg"
     },
     {
       "file": "/media/music/danny-elfman-the-simpsons-theme.m4a",
@@ -149,7 +158,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "I Simpson",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/danny-elfman-the-simpsons-theme.jpg"
     },
     {
       "file": "/media/music/dave-porter-breaking-bad-main-title-theme-extended-version.m4a",
@@ -161,7 +171,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Breaking Bad",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/dave-porter-breaking-bad-main-title-theme-extended-version.jpg"
     },
     {
       "file": "/media/music/dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.m4a",
@@ -173,7 +184,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Willy, il principe di Bel-Air",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/dj-jazzy-jeff-the-fresh-prince-yo-home-to-bel-air.jpg"
     },
     {
       "file": "/media/music/elton-john-circle-of-life.m4a",
@@ -185,7 +197,8 @@
       "theme": "Colonne sonore",
       "work": "Il re leone",
       "difficulty": "medium",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/elton-john-circle-of-life.jpg"
     },
     {
       "file": "/media/music/carolina-gaitan-la-gaita-mauro-castillo-adassa-rhenzy-feliz--we-don-t-talk-about-bruno.m4a",
@@ -197,7 +210,8 @@
       "theme": "Colonne sonore",
       "work": "Encanto",
       "difficulty": "medium",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/carolina-gaitan-la-gaita-mauro-castillo-adassa-rhenzy-feliz--we-don-t-talk-about-bruno.jpg"
     },
     {
       "file": "/media/music/ennio-morricone-the-good-the-bad-and-the-ugly-titles.m4a",
@@ -209,7 +223,8 @@
       "theme": "Colonne sonore",
       "work": "Il buono, il brutto, il cattivo",
       "difficulty": "hard",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/ennio-morricone-the-good-the-bad-and-the-ugly-titles.jpg"
     },
     {
       "file": "/media/music/giorgio-vanni-all-arrembaggio.m4a",
@@ -221,7 +236,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "One Piece",
-      "workKind": "cartone"
+      "workKind": "cartone",
+      "albumCover": "/media/covers/giorgio-vanni-all-arrembaggio.jpg"
     },
     {
       "file": "/media/music/giorgio-vanni-naruto-shippuden.m4a",
@@ -233,7 +249,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Naruto Shippuden",
-      "workKind": "cartone"
+      "workKind": "cartone",
+      "albumCover": "/media/covers/giorgio-vanni-naruto-shippuden.jpg"
     },
     {
       "file": "/media/music/giorgio-vanni-what-s-my-destiny-dragon-ball.m4a",
@@ -245,7 +262,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Dragon Ball",
-      "workKind": "cartone"
+      "workKind": "cartone",
+      "albumCover": "/media/covers/giorgio-vanni-what-s-my-destiny-dragon-ball.jpg"
     },
     {
       "file": "/media/music/hans-zimmer-cornfield-chase.m4a",
@@ -257,7 +275,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "Interstellar",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/hans-zimmer-cornfield-chase.jpg"
     },
     {
       "file": "/media/music/hans-zimmer-time.m4a",
@@ -269,7 +288,8 @@
       "theme": "Colonne sonore",
       "work": "Inception",
       "difficulty": "hard",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/hans-zimmer-time.jpg"
     },
     {
       "file": "/media/music/harold-faltermeyer-axel-f.m4a",
@@ -281,7 +301,8 @@
       "theme": "Colonne sonore",
       "work": "Beverly Hills Cop",
       "difficulty": "medium",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/harold-faltermeyer-axel-f.jpg"
     },
     {
       "file": "/media/music/henry-mancini-the-pink-panther-theme.m4a",
@@ -293,7 +314,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "La pantera rosa",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/henry-mancini-the-pink-panther-theme.jpg"
     },
     {
       "file": "/media/music/huey-lewis-and-the-news-the-power-of-love.m4a",
@@ -305,7 +327,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "Ritorno al futuro",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/huey-lewis-and-the-news-the-power-of-love.jpg"
     },
     {
       "file": "/media/music/i-cavalieri-del-re-lady-oscar.m4a",
@@ -317,7 +340,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "Lady Oscar",
-      "workKind": "cartone"
+      "workKind": "cartone",
+      "albumCover": "/media/covers/i-cavalieri-del-re-lady-oscar.jpg"
     },
     {
       "file": "/media/music/idina-menzel-let-it-go.m4a",
@@ -329,7 +353,8 @@
       "theme": "Colonne sonore",
       "work": "Frozen - Il regno di ghiaccio",
       "difficulty": "hit",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/idina-menzel-let-it-go.jpg"
     },
     {
       "file": "/media/music/ikimono-gakari-blue-bird.m4a",
@@ -341,7 +366,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "Naruto Shippuden",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/ikimono-gakari-blue-bird.jpg"
     },
     {
       "file": "/media/music/irene-cara-flashdance-what-a-feeling.m4a",
@@ -353,7 +379,8 @@
       "theme": "Colonne sonore",
       "work": "Flashdance",
       "difficulty": "hit",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/irene-cara-flashdance-what-a-feeling.jpg"
     },
     {
       "file": "/media/music/john-williams-hedwig-s-theme.m4a",
@@ -365,7 +392,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "Harry Potter e la pietra filosofale",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/john-williams-hedwig-s-theme.jpg"
     },
     {
       "file": "/media/music/john-williams-jurassic-park-theme.m4a",
@@ -377,7 +405,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "Jurassic Park",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/john-williams-jurassic-park-theme.jpg"
     },
     {
       "file": "/media/music/john-williams-raiders-march.m4a",
@@ -389,7 +418,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "I predatori dell'arca perduta",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/john-williams-raiders-march.jpg"
     },
     {
       "file": "/media/music/john-williams-the-imperial-march.m4a",
@@ -401,7 +431,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "L'Impero colpisce ancora",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/john-williams-the-imperial-march.jpg"
     },
     {
       "file": "/media/music/judy-garland-over-the-rainbow.m4a",
@@ -413,7 +444,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "Il mago di Oz",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/judy-garland-over-the-rainbow.jpg"
     },
     {
       "file": "/media/music/kate-bush-running-up-that-hill-a-deal-with-god-2018-remaster.m4a",
@@ -425,7 +457,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Stranger Things",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/kate-bush-running-up-that-hill-a-deal-with-god-2018-remaster.jpg"
     },
     {
       "file": "/media/music/kenny-loggins-danger-zone.m4a",
@@ -437,7 +470,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "Top Gun",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/kenny-loggins-danger-zone.jpg"
     },
     {
       "file": "/media/music/kenny-loggins-footloose.m4a",
@@ -449,7 +483,8 @@
       "theme": "Colonne sonore",
       "work": "Footloose",
       "difficulty": "medium",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/kenny-loggins-footloose.jpg"
     },
     {
       "file": "/media/music/klaus-badelt-he-s-a-pirate.m4a",
@@ -461,7 +496,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "Pirati dei Caraibi - La maledizione della prima luna",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/klaus-badelt-he-s-a-pirate.jpg"
     },
     {
       "file": "/media/music/lalo-schifrin-mission-impossible-theme.m4a",
@@ -473,7 +509,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Mission: Impossible",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/lalo-schifrin-mission-impossible-theme.jpg"
     },
     {
       "file": "/media/music/lea-salonga-brad-kane-a-whole-new-world.m4a",
@@ -485,7 +522,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hit",
       "work": "Aladdin",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/lea-salonga-brad-kane-a-whole-new-world.jpg"
     },
     {
       "file": "/media/music/lisa-gerrard-hans-zimmer-now-we-are-free.m4a",
@@ -497,7 +535,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "Il gladiatore",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/lisa-gerrard-hans-zimmer-now-we-are-free.jpg"
     },
     {
       "file": "/media/music/mark-snow-the-x-files-theme.m4a",
@@ -509,7 +548,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "X-Files",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/mark-snow-the-x-files-theme.jpg"
     },
     {
       "file": "/media/music/michael-giacchino-married-life.m4a",
@@ -521,7 +561,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "Up",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/michael-giacchino-married-life.jpg"
     },
     {
       "file": "/media/music/nicholas-britell-succession-theme.m4a",
@@ -533,7 +574,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Succession",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/nicholas-britell-succession-theme.jpg"
     },
     {
       "file": "/media/music/nicola-piovani-buongiorno-principessa.m4a",
@@ -545,7 +587,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "La vita è bella",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/nicola-piovani-buongiorno-principessa.jpg"
     },
     {
       "file": "/media/music/nino-rota-the-godfather-waltz.m4a",
@@ -557,7 +600,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Il padrino",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/nino-rota-the-godfather-waltz.jpg"
     },
     {
       "file": "/media/music/phantom-planet-california.m4a",
@@ -569,7 +613,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "The O.C.",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/phantom-planet-california.jpg"
     },
     {
       "file": "/media/music/ramin-djawadi-game-of-thrones-theme-armin-van-buuren-radio-edit.m4a",
@@ -581,7 +626,8 @@
       "theme": "Colonne sonore",
       "work": "Il Trono di Spade",
       "difficulty": "medium",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/ramin-djawadi-game-of-thrones-theme-armin-van-buuren-radio-edit.jpg"
     },
     {
       "file": "/media/music/randy-newman-you-ve-got-a-friend-in-me.m4a",
@@ -593,7 +639,8 @@
       "theme": "Colonne sonore",
       "work": "Toy Story",
       "difficulty": "medium",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/randy-newman-you-ve-got-a-friend-in-me.jpg"
     },
     {
       "file": "/media/music/ray-parker-jr-ghostbusters.m4a",
@@ -605,7 +652,8 @@
       "theme": "Colonne sonore",
       "work": "Ghostbusters",
       "difficulty": "hit",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/ray-parker-jr-ghostbusters.jpg"
     },
     {
       "file": "/media/music/seal-kiss-from-a-rose.m4a",
@@ -617,7 +665,8 @@
       "theme": "Colonne sonore",
       "difficulty": "medium",
       "work": "Batman Forever",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/seal-kiss-from-a-rose.jpg"
     },
     {
       "file": "/media/music/simple-minds-don-t-you-forget-about-me.m4a",
@@ -629,7 +678,8 @@
       "theme": "Colonne sonore",
       "difficulty": "hard",
       "work": "Breakfast Club",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/simple-minds-don-t-you-forget-about-me.jpg"
     },
     {
       "file": "/media/music/survivor-eye-of-the-tiger.m4a",
@@ -641,7 +691,8 @@
       "theme": "Colonne sonore",
       "work": "Rocky III",
       "difficulty": "hit",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/survivor-eye-of-the-tiger.jpg"
     },
     {
       "file": "/media/music/the-rembrandts-i-ll-be-there-for-you.m4a",
@@ -653,7 +704,8 @@
       "theme": "Colonne sonore",
       "work": "Friends",
       "difficulty": "hit",
-      "workKind": "serie"
+      "workKind": "serie",
+      "albumCover": "/media/covers/the-rembrandts-i-ll-be-there-for-you.jpg"
     },
     {
       "file": "/media/music/whitney-houston-i-will-always-love-you.m4a",
@@ -665,7 +717,8 @@
       "theme": "Colonne sonore",
       "work": "The Bodyguard",
       "difficulty": "hit",
-      "workKind": "film"
+      "workKind": "film",
+      "albumCover": "/media/covers/whitney-houston-i-will-always-love-you.jpg"
     },
     {
       "file": "/media/music/2-unlimited-no-limit.m4a",
@@ -675,7 +728,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/2-unlimited-no-limit.jpg"
     },
     {
       "file": "/media/music/alan-walker-faded.m4a",
@@ -685,7 +739,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/alan-walker-faded.jpg"
     },
     {
       "file": "/media/music/alice-deejay-better-off-alone.m4a",
@@ -695,7 +750,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/alice-deejay-better-off-alone.jpg"
     },
     {
       "file": "/media/music/aqua-barbie-girl.m4a",
@@ -705,7 +761,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/aqua-barbie-girl.jpg"
     },
     {
       "file": "/media/music/avicii-wake-me-up.m4a",
@@ -715,7 +772,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/avicii-wake-me-up.jpg"
     },
     {
       "file": "/media/music/bee-gees-stayin-alive.m4a",
@@ -725,7 +783,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/bee-gees-stayin-alive.jpg"
     },
     {
       "file": "/media/music/benny-benassi-the-biz-satisfaction.m4a",
@@ -735,7 +794,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/benny-benassi-the-biz-satisfaction.jpg"
     },
     {
       "file": "/media/music/calvin-harris-summer.m4a",
@@ -745,7 +805,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/calvin-harris-summer.jpg"
     },
     {
       "file": "/media/music/cece-peniston-finally.m4a",
@@ -755,7 +816,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/cece-peniston-finally.jpg"
     },
     {
       "file": "/media/music/chic-le-freak.m4a",
@@ -765,7 +827,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/chic-le-freak.jpg"
     },
     {
       "file": "/media/music/corona-the-rhythm-of-the-night.m4a",
@@ -775,7 +838,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/corona-the-rhythm-of-the-night.jpg"
     },
     {
       "file": "/media/music/culture-beat-mr-vain.m4a",
@@ -785,7 +849,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/culture-beat-mr-vain.jpg"
     },
     {
       "file": "/media/music/daft-punk-around-the-world.m4a",
@@ -795,7 +860,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/daft-punk-around-the-world.jpg"
     },
     {
       "file": "/media/music/daft-punk-pharrell-williams-nile-rodgers-get-lucky.m4a",
@@ -805,7 +871,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/daft-punk-pharrell-williams-nile-rodgers-get-lucky.jpg"
     },
     {
       "file": "/media/music/daft-punk-one-more-time.m4a",
@@ -815,7 +882,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/daft-punk-one-more-time.jpg"
     },
     {
       "file": "/media/music/daft-punk-veridis-quo.m4a",
@@ -825,7 +893,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/daft-punk-veridis-quo.jpg"
     },
     {
       "file": "/media/music/daft-punk-julian-casablancas-instant-crush.m4a",
@@ -835,7 +904,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/daft-punk-julian-casablancas-instant-crush.jpg"
     },
     {
       "file": "/media/music/darude-sandstorm.m4a",
@@ -845,7 +915,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/darude-sandstorm.jpg"
     },
     {
       "file": "/media/music/david-guetta-titanium-feat-sia.m4a",
@@ -855,7 +926,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/david-guetta-titanium-feat-sia.jpg"
     },
     {
       "file": "/media/music/donna-summer-hot-stuff.m4a",
@@ -865,7 +937,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/donna-summer-hot-stuff.jpg"
     },
     {
       "file": "/media/music/earth-wind-fire-september.m4a",
@@ -875,7 +948,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/earth-wind-fire-september.jpg"
     },
     {
       "file": "/media/music/eiffel-65-blue-da-ba-dee-gabry-ponte-video-edit.m4a",
@@ -885,7 +959,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/eiffel-65-blue-da-ba-dee-gabry-ponte-video-edit.jpg"
     },
     {
       "file": "/media/music/eric-prydz-call-on-me.m4a",
@@ -895,7 +970,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/eric-prydz-call-on-me.jpg"
     },
     {
       "file": "/media/music/faithless-insomnia.m4a",
@@ -905,7 +981,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/faithless-insomnia.jpg"
     },
     {
       "file": "/media/music/gabry-ponte-geordie-radio-mix.m4a",
@@ -915,7 +992,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/gabry-ponte-geordie-radio-mix.jpg"
     },
     {
       "file": "/media/music/gala-freed-from-desire.m4a",
@@ -925,7 +1003,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/gala-freed-from-desire.jpg"
     },
     {
       "file": "/media/music/gigi-d-agostino-l-amour-toujours.m4a",
@@ -935,7 +1014,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/gigi-d-agostino-l-amour-toujours.jpg"
     },
     {
       "file": "/media/music/gigi-d-agostino-the-riddle.m4a",
@@ -945,7 +1025,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/gigi-d-agostino-the-riddle.jpg"
     },
     {
       "file": "/media/music/gloria-gaynor-i-will-survive.m4a",
@@ -955,7 +1036,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/gloria-gaynor-i-will-survive.jpg"
     },
     {
       "file": "/media/music/haddaway-what-is-love-7-mix.m4a",
@@ -965,7 +1047,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/haddaway-what-is-love-7-mix.jpg"
     },
     {
       "file": "/media/music/k-klass-rhythm-is-a-mystery.m4a",
@@ -975,7 +1058,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/k-klass-rhythm-is-a-mystery.jpg"
     },
     {
       "file": "/media/music/kylie-minogue-can-t-get-you-out-of-my-head.m4a",
@@ -985,7 +1069,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/kylie-minogue-can-t-get-you-out-of-my-head.jpg"
     },
     {
       "file": "/media/music/martin-garrix-animals.m4a",
@@ -995,7 +1080,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/martin-garrix-animals.jpg"
     },
     {
       "file": "/media/music/modjo-lady-hear-me-tonight.m4a",
@@ -1005,7 +1091,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/modjo-lady-hear-me-tonight.jpg"
     },
     {
       "file": "/media/music/prezioso-tell-me-why-radio-edit-mix-feat-marvin.m4a",
@@ -1015,7 +1102,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/prezioso-tell-me-why-radio-edit-mix-feat-marvin.jpg"
     },
     {
       "file": "/media/music/robert-miles-children.m4a",
@@ -1025,7 +1113,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/robert-miles-children.jpg"
     },
     {
       "file": "/media/music/robin-s-show-me-love.m4a",
@@ -1035,7 +1124,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/robin-s-show-me-love.jpg"
     },
     {
       "file": "/media/music/sash-encore-une-fois.m4a",
@@ -1045,7 +1135,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/sash-encore-une-fois.jpg"
     },
     {
       "file": "/media/music/snap-rhythm-is-a-dancer.m4a",
@@ -1055,7 +1146,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/snap-rhythm-is-a-dancer.jpg"
     },
     {
       "file": "/media/music/swedish-house-mafia-don-t-you-worry-child-feat-john-martin-radio-edit.m4a",
@@ -1065,7 +1157,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/swedish-house-mafia-don-t-you-worry-child-feat-john-martin-radio-edit.jpg"
     },
     {
       "file": "/media/music/technotronic-pump-up-the-jam.m4a",
@@ -1075,7 +1168,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/technotronic-pump-up-the-jam.jpg"
     },
     {
       "file": "/media/music/black-eyed-peas-i-gotta-feeling.m4a",
@@ -1085,7 +1179,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/black-eyed-peas-i-gotta-feeling.jpg"
     },
     {
       "file": "/media/music/the-bucketheads-the-bomb-these-sounds-fall-into-my-mind.m4a",
@@ -1095,7 +1190,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/the-bucketheads-the-bomb-these-sounds-fall-into-my-mind.jpg"
     },
     {
       "file": "/media/music/vengaboys-boom-boom-boom-boom.m4a",
@@ -1105,7 +1201,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/vengaboys-boom-boom-boom-boom.jpg"
     },
     {
       "file": "/media/music/zombie-nation-kernkraft-400.m4a",
@@ -1115,7 +1212,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Dance & disco",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/zombie-nation-kernkraft-400.jpg"
     },
     {
       "file": "/media/music/achille-lauro-rolling-stones.m4a",
@@ -1125,7 +1223,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/achille-lauro-rolling-stones.jpg"
     },
     {
       "file": "/media/music/angelina-mango-canto-d-amore-con-marco-mengoni.m4a",
@@ -1135,7 +1234,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/angelina-mango-canto-d-amore-con-marco-mengoni.jpg"
     },
     {
       "file": "/media/music/angelina-mango-la-noia.m4a",
@@ -1145,7 +1245,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/angelina-mango-la-noia.jpg"
     },
     {
       "file": "/media/music/annalisa-bellissima.m4a",
@@ -1155,7 +1256,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/annalisa-bellissima.jpg"
     },
     {
       "file": "/media/music/annalisa-esibizionista.m4a",
@@ -1165,7 +1267,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/annalisa-esibizionista.jpg"
     },
     {
       "file": "/media/music/annalisa-maschio.m4a",
@@ -1175,7 +1278,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/annalisa-maschio.jpg"
     },
     {
       "file": "/media/music/annalisa-mon-amour.m4a",
@@ -1185,7 +1289,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/annalisa-mon-amour.jpg"
     },
     {
       "file": "/media/music/annalisa-sinceramente.m4a",
@@ -1195,7 +1300,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/annalisa-sinceramente.jpg"
     },
     {
       "file": "/media/music/blanco-blu-celeste.m4a",
@@ -1205,7 +1311,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/blanco-blu-celeste.jpg"
     },
     {
       "file": "/media/music/colapesce-dimartino-musica-leggerissima.m4a",
@@ -1215,7 +1322,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/colapesce-dimartino-musica-leggerissima.jpg"
     },
     {
       "file": "/media/music/coma-cose-fiamme-negli-occhi.m4a",
@@ -1225,7 +1333,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/coma-cose-fiamme-negli-occhi.jpg"
     },
     {
       "file": "/media/music/elisa-eppure-sentire-un-senso-di-te.m4a",
@@ -1235,7 +1344,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/elisa-eppure-sentire-un-senso-di-te.jpg"
     },
     {
       "file": "/media/music/elisa-gli-ostacoli-del-cuore.m4a",
@@ -1245,7 +1355,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/elisa-gli-ostacoli-del-cuore.jpg"
     },
     {
       "file": "/media/music/elisa-luce-tramonti-a-nord-est.m4a",
@@ -1255,7 +1366,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/elisa-luce-tramonti-a-nord-est.jpg"
     },
     {
       "file": "/media/music/elodie-bagno-a-mezzanotte.m4a",
@@ -1265,7 +1377,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/elodie-bagno-a-mezzanotte.jpg"
     },
     {
       "file": "/media/music/elodie-michele-bravi-gue-nero-bali.m4a",
@@ -1275,7 +1388,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/elodie-michele-bravi-gue-nero-bali.jpg"
     },
     {
       "file": "/media/music/emma-latina.m4a",
@@ -1285,7 +1399,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/emma-latina.jpg"
     },
     {
       "file": "/media/music/ernia-superclassico.m4a",
@@ -1295,7 +1410,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/ernia-superclassico.jpg"
     },
     {
       "file": "/media/music/eros-ramazzotti-piu-bella-cosa.m4a",
@@ -1305,7 +1421,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/eros-ramazzotti-piu-bella-cosa.jpg"
     },
     {
       "file": "/media/music/eros-ramazzotti-terra-promessa.m4a",
@@ -1315,7 +1432,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/eros-ramazzotti-terra-promessa.jpg"
     },
     {
       "file": "/media/music/eros-ramazzotti-ti-sposero-perche.m4a",
@@ -1325,7 +1443,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/eros-ramazzotti-ti-sposero-perche.jpg"
     },
     {
       "file": "/media/music/eros-ramazzotti-un-angelo-disteso-al-sole.m4a",
@@ -1335,7 +1454,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/eros-ramazzotti-un-angelo-disteso-al-sole.jpg"
     },
     {
       "file": "/media/music/eros-ramazzotti-un-emozione-per-sempre.m4a",
@@ -1345,7 +1465,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/eros-ramazzotti-un-emozione-per-sempre.jpg"
     },
     {
       "file": "/media/music/irama-la-genesi-del-tuo-colore.m4a",
@@ -1355,7 +1476,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/irama-la-genesi-del-tuo-colore.jpg"
     },
     {
       "file": "/media/music/laura-pausini-e-ritorno-da-te.m4a",
@@ -1365,7 +1487,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/laura-pausini-e-ritorno-da-te.jpg"
     },
     {
       "file": "/media/music/laura-pausini-e-sta-a-te.m4a",
@@ -1375,7 +1498,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/laura-pausini-e-sta-a-te.jpg"
     },
     {
       "file": "/media/music/laura-pausini-la-solitudine.m4a",
@@ -1385,7 +1509,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/laura-pausini-la-solitudine.jpg"
     },
     {
       "file": "/media/music/laura-pausini-siamo-soli-nell-immenso-vuoto-che-c-e.m4a",
@@ -1395,7 +1520,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/laura-pausini-siamo-soli-nell-immenso-vuoto-che-c-e.jpg"
     },
     {
       "file": "/media/music/laura-pausini-simili.m4a",
@@ -1405,7 +1531,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/laura-pausini-simili.jpg"
     },
     {
       "file": "/media/music/ligabue-balliamo-sul-mondo.m4a",
@@ -1415,7 +1542,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/ligabue-balliamo-sul-mondo.jpg"
     },
     {
       "file": "/media/music/ligabue-certe-notti.m4a",
@@ -1425,7 +1553,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/ligabue-certe-notti.jpg"
     },
     {
       "file": "/media/music/ligabue-eri-bellissima.m4a",
@@ -1435,7 +1564,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/ligabue-eri-bellissima.jpg"
     },
     {
       "file": "/media/music/ligabue-ho-messo-via.m4a",
@@ -1445,7 +1575,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/ligabue-ho-messo-via.jpg"
     },
     {
       "file": "/media/music/ligabue-non-e-tempo-per-noi.m4a",
@@ -1455,7 +1586,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/ligabue-non-e-tempo-per-noi.jpg"
     },
     {
       "file": "/media/music/mahmood-soldi.m4a",
@@ -1465,7 +1597,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/mahmood-soldi.jpg"
     },
     {
       "file": "/media/music/marco-mengoni-cambia-un-uomo.m4a",
@@ -1475,7 +1608,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/marco-mengoni-cambia-un-uomo.jpg"
     },
     {
       "file": "/media/music/marco-mengoni-due-vite.m4a",
@@ -1485,7 +1619,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/marco-mengoni-due-vite.jpg"
     },
     {
       "file": "/media/music/marco-mengoni-giornate-perse.m4a",
@@ -1495,7 +1630,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/marco-mengoni-giornate-perse.jpg"
     },
     {
       "file": "/media/music/marco-mengoni-l-essenziale.m4a",
@@ -1505,7 +1641,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/marco-mengoni-l-essenziale.jpg"
     },
     {
       "file": "/media/music/negramaro-estate.m4a",
@@ -1515,7 +1652,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/negramaro-estate.jpg"
     },
     {
       "file": "/media/music/negramaro-fino-all-imbrunire.m4a",
@@ -1525,7 +1663,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/negramaro-fino-all-imbrunire.jpg"
     },
     {
       "file": "/media/music/negramaro-la-prima-volta.m4a",
@@ -1535,7 +1674,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/negramaro-la-prima-volta.jpg"
     },
     {
       "file": "/media/music/negramaro-mentre-tutto-scorre.m4a",
@@ -1545,7 +1685,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/negramaro-mentre-tutto-scorre.jpg"
     },
     {
       "file": "/media/music/negramaro-parlami-d-amore.m4a",
@@ -1555,7 +1696,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/negramaro-parlami-d-amore.jpg"
     },
     {
       "file": "/media/music/pinguini-tattici-nucleari-giovani-wannabe.m4a",
@@ -1565,7 +1707,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/pinguini-tattici-nucleari-giovani-wannabe.jpg"
     },
     {
       "file": "/media/music/pinguini-tattici-nucleari-ringo-starr.m4a",
@@ -1575,7 +1718,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/pinguini-tattici-nucleari-ringo-starr.jpg"
     },
     {
       "file": "/media/music/rkomi-insuperabile.m4a",
@@ -1585,7 +1729,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/rkomi-insuperabile.jpg"
     },
     {
       "file": "/media/music/rose-villain-come-un-tuono-feat-gue.m4a",
@@ -1595,7 +1740,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/rose-villain-come-un-tuono-feat-gue.jpg"
     },
     {
       "file": "/media/music/sangiovanni-malibu.m4a",
@@ -1605,7 +1751,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/sangiovanni-malibu.jpg"
     },
     {
       "file": "/media/music/tananai-sesso-occasionale.m4a",
@@ -1615,7 +1762,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/tananai-sesso-occasionale.jpg"
     },
     {
       "file": "/media/music/tananai-tango.m4a",
@@ -1625,7 +1773,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/tananai-tango.jpg"
     },
     {
       "file": "/media/music/tiziano-ferro-alla-mia-eta.m4a",
@@ -1635,7 +1784,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/tiziano-ferro-alla-mia-eta.jpg"
     },
     {
       "file": "/media/music/tiziano-ferro-il-regalo-piu-grande.m4a",
@@ -1645,7 +1795,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/tiziano-ferro-il-regalo-piu-grande.jpg"
     },
     {
       "file": "/media/music/tiziano-ferro-non-me-lo-so-spiegare.m4a",
@@ -1655,7 +1806,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/tiziano-ferro-non-me-lo-so-spiegare.jpg"
     },
     {
       "file": "/media/music/tiziano-ferro-sere-nere.m4a",
@@ -1665,7 +1817,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/tiziano-ferro-sere-nere.jpg"
     },
     {
       "file": "/media/music/tiziano-ferro-ti-scattero-una-foto.m4a",
@@ -1675,7 +1828,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/tiziano-ferro-ti-scattero-una-foto.jpg"
     },
     {
       "file": "/media/music/vasco-rossi-come-nelle-favole.m4a",
@@ -1685,7 +1839,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/vasco-rossi-come-nelle-favole.jpg"
     },
     {
       "file": "/media/music/vasco-rossi-ridere-di-te.m4a",
@@ -1695,7 +1850,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/vasco-rossi-ridere-di-te.jpg"
     },
     {
       "file": "/media/music/vasco-rossi-sally.m4a",
@@ -1705,7 +1861,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/vasco-rossi-sally.jpg"
     },
     {
       "file": "/media/music/vasco-rossi-senza-parole.m4a",
@@ -1715,7 +1872,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/vasco-rossi-senza-parole.jpg"
     },
     {
       "file": "/media/music/vasco-rossi-vita-spericolata.m4a",
@@ -1725,7 +1883,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Italiano",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/vasco-rossi-vita-spericolata.jpg"
     },
     {
       "file": "/media/music/zucchero-baila-sexy-thing.m4a",
@@ -1735,7 +1894,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/zucchero-baila-sexy-thing.jpg"
     },
     {
       "file": "/media/music/zucchero-come-il-sole-all-improvviso.m4a",
@@ -1745,7 +1905,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/zucchero-come-il-sole-all-improvviso.jpg"
     },
     {
       "file": "/media/music/zucchero-diamante.m4a",
@@ -1755,7 +1916,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Italiano",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/zucchero-diamante.jpg"
     },
     {
       "file": "/media/music/zucchero-occhi.m4a",
@@ -1765,7 +1927,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/zucchero-occhi.jpg"
     },
     {
       "file": "/media/music/zucchero-vedo-nero.m4a",
@@ -1775,7 +1938,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Italiano",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/zucchero-vedo-nero.jpg"
     },
     {
       "file": "/media/music/aventura-obsesion.m4a",
@@ -1785,7 +1949,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/aventura-obsesion.jpg"
     },
     {
       "file": "/media/music/baby-k-roma-bangkok-feat-giusy-ferreri.m4a",
@@ -1795,7 +1960,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/baby-k-roma-bangkok-feat-giusy-ferreri.jpg"
     },
     {
       "file": "/media/music/bad-bunny-jhayco-dakiti.m4a",
@@ -1805,7 +1971,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/bad-bunny-jhayco-dakiti.jpg"
     },
     {
       "file": "/media/music/bad-bunny-titi-me-pregunto.m4a",
@@ -1815,7 +1982,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/bad-bunny-titi-me-pregunto.jpg"
     },
     {
       "file": "/media/music/benji-fede-moscow-mule.m4a",
@@ -1825,7 +1993,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/benji-fede-moscow-mule.jpg"
     },
     {
       "file": "/media/music/boomdabash-per-un-milione.m4a",
@@ -1835,7 +2004,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/boomdabash-per-un-milione.jpg"
     },
     {
       "file": "/media/music/boomdabash-alessandra-amoroso-karaoke.m4a",
@@ -1845,7 +2015,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/boomdabash-alessandra-amoroso-karaoke.jpg"
     },
     {
       "file": "/media/music/boomdabash-alessandra-amoroso-mambo-salentino.m4a",
@@ -1855,7 +2026,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/boomdabash-alessandra-amoroso-mambo-salentino.jpg"
     },
     {
       "file": "/media/music/camila-cabello-daddy-yankee-havana-remix.m4a",
@@ -1865,7 +2037,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/camila-cabello-daddy-yankee-havana-remix.jpg"
     },
     {
       "file": "/media/music/celia-cruz-la-vida-es-un-carnaval.m4a",
@@ -1875,7 +2048,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/celia-cruz-la-vida-es-un-carnaval.jpg"
     },
     {
       "file": "/media/music/daddy-yankee-gasolina.m4a",
@@ -1885,7 +2059,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/daddy-yankee-gasolina.jpg"
     },
     {
       "file": "/media/music/daddy-yankee-limbo.m4a",
@@ -1895,7 +2070,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/daddy-yankee-limbo.jpg"
     },
     {
       "file": "/media/music/daddy-yankee-con-calma-feat-snow.m4a",
@@ -1905,7 +2081,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/daddy-yankee-con-calma-feat-snow.jpg"
     },
     {
       "file": "/media/music/dj-snake-taki-taki-feat-selena-gomez-ozuna-cardi-b.m4a",
@@ -1915,7 +2092,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/dj-snake-taki-taki-feat-selena-gomez-ozuna-cardi-b.jpg"
     },
     {
       "file": "/media/music/don-omar-lucenzo-danza-kuduro.m4a",
@@ -1925,7 +2103,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/don-omar-lucenzo-danza-kuduro.jpg"
     },
     {
       "file": "/media/music/elvis-crespo-suavemente.m4a",
@@ -1935,7 +2114,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/elvis-crespo-suavemente.jpg"
     },
     {
       "file": "/media/music/enrique-iglesias-bailando-feat-descemer-bueno-gente-de-zona-spanish-version.m4a",
@@ -1945,7 +2125,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/enrique-iglesias-bailando-feat-descemer-bueno-gente-de-zona-spanish-version.jpg"
     },
     {
       "file": "/media/music/fabio-rovazzi-andiamo-a-comandare-special-version.m4a",
@@ -1955,7 +2136,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/fabio-rovazzi-andiamo-a-comandare-special-version.jpg"
     },
     {
       "file": "/media/music/fedez-tananai-mara-sattei-la-dolce-vita.m4a",
@@ -1965,7 +2147,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/fedez-tananai-mara-sattei-la-dolce-vita.jpg"
     },
     {
       "file": "/media/music/fred-de-palma-d-estate-non-vale-feat-ana-mena.m4a",
@@ -1975,7 +2158,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/fred-de-palma-d-estate-non-vale-feat-ana-mena.jpg"
     },
     {
       "file": "/media/music/fred-de-palma-una-volta-ancora-feat-ana-mena.m4a",
@@ -1985,7 +2169,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/fred-de-palma-una-volta-ancora-feat-ana-mena.jpg"
     },
     {
       "file": "/media/music/gipsy-kings-bamboleo.m4a",
@@ -1995,7 +2180,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/gipsy-kings-bamboleo.jpg"
     },
     {
       "file": "/media/music/j-balvin-willy-william-mi-gente.m4a",
@@ -2005,7 +2191,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/j-balvin-willy-william-mi-gente.jpg"
     },
     {
       "file": "/media/music/jovanotti-l-ombelico-del-mondo.m4a",
@@ -2015,7 +2202,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/jovanotti-l-ombelico-del-mondo.jpg"
     },
     {
       "file": "/media/music/juanes-la-camisa-negra.m4a",
@@ -2025,7 +2213,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/juanes-la-camisa-negra.jpg"
     },
     {
       "file": "/media/music/karol-g-provenza.m4a",
@@ -2035,7 +2224,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/karol-g-provenza.jpg"
     },
     {
       "file": "/media/music/karol-g-nicki-minaj-tusa.m4a",
@@ -2045,7 +2235,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/karol-g-nicki-minaj-tusa.jpg"
     },
     {
       "file": "/media/music/los-del-rio-macarena.m4a",
@@ -2055,7 +2246,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/los-del-rio-macarena.jpg"
     },
     {
       "file": "/media/music/luis-fonsi-daddy-yankee-despacito.m4a",
@@ -2065,7 +2257,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/luis-fonsi-daddy-yankee-despacito.jpg"
     },
     {
       "file": "/media/music/marc-anthony-vivir-mi-vida.m4a",
@@ -2075,7 +2268,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/marc-anthony-vivir-mi-vida.jpg"
     },
     {
       "file": "/media/music/michel-telo-ai-se-eu-te-pego.m4a",
@@ -2085,7 +2279,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/michel-telo-ai-se-eu-te-pego.jpg"
     },
     {
       "file": "/media/music/o-zone-dragostea-din-tei.m4a",
@@ -2095,7 +2290,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/o-zone-dragostea-din-tei.jpg"
     },
     {
       "file": "/media/music/pedro-capo-farruko-calma-remix.m4a",
@@ -2105,7 +2301,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/pedro-capo-farruko-calma-remix.jpg"
     },
     {
       "file": "/media/music/pitbull-afrojack-ne-yo-give-me-everything-feat-nayer.m4a",
@@ -2115,7 +2312,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/pitbull-afrojack-ne-yo-give-me-everything-feat-nayer.jpg"
     },
     {
       "file": "/media/music/ricky-martin-la-copa-de-la-vida.m4a",
@@ -2125,7 +2323,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/ricky-martin-la-copa-de-la-vida.jpg"
     },
     {
       "file": "/media/music/ricky-martin-livin-la-vida-loca.m4a",
@@ -2135,7 +2334,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/ricky-martin-livin-la-vida-loca.jpg"
     },
     {
       "file": "/media/music/righeira-vamos-a-la-playa.m4a",
@@ -2145,7 +2345,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/righeira-vamos-a-la-playa.jpg"
     },
     {
       "file": "/media/music/ritchie-valens-la-bamba.m4a",
@@ -2155,7 +2356,8 @@
       "decade": 1950,
       "era": null,
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/ritchie-valens-la-bamba.jpg"
     },
     {
       "file": "/media/music/rocco-hunt-ti-volevo-dedicare-feat-j-ax-boomdabash.m4a",
@@ -2165,7 +2367,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/rocco-hunt-ti-volevo-dedicare-feat-j-ax-boomdabash.jpg"
     },
     {
       "file": "/media/music/romeo-santos-propuesta-indecente.m4a",
@@ -2175,7 +2378,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/romeo-santos-propuesta-indecente.jpg"
     },
     {
       "file": "/media/music/rosalia-despecha.m4a",
@@ -2185,7 +2389,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/rosalia-despecha.jpg"
     },
     {
       "file": "/media/music/santana-oye-como-va.m4a",
@@ -2195,7 +2400,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/santana-oye-como-va.jpg"
     },
     {
       "file": "/media/music/shakira-ed-sheeran-beele-hips-don-t-lie-anniversary-version.m4a",
@@ -2205,7 +2411,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/shakira-ed-sheeran-beele-hips-don-t-lie-anniversary-version.jpg"
     },
     {
       "file": "/media/music/shakira-waka-waka-this-time-for-africa-k-mix.m4a",
@@ -2215,7 +2422,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/shakira-waka-waka-this-time-for-africa-k-mix.jpg"
     },
     {
       "file": "/media/music/shakira-whenever-wherever.m4a",
@@ -2225,7 +2433,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/shakira-whenever-wherever.jpg"
     },
     {
       "file": "/media/music/shakira-la-tortura-feat-alejandro-sanz.m4a",
@@ -2235,7 +2444,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/shakira-la-tortura-feat-alejandro-sanz.jpg"
     },
     {
       "file": "/media/music/tacabro-tacata.m4a",
@@ -2245,7 +2455,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/tacabro-tacata.jpg"
     },
     {
       "file": "/media/music/takagi-ketra-l-esercito-del-selfie-feat-lorenzo-fragola-arisa.m4a",
@@ -2255,7 +2466,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/takagi-ketra-l-esercito-del-selfie-feat-lorenzo-fragola-arisa.jpg"
     },
     {
       "file": "/media/music/takagi-ketra-amore-e-capoeira-feat-giusy-ferreri-sean-kingston.m4a",
@@ -2265,7 +2477,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/takagi-ketra-amore-e-capoeira-feat-giusy-ferreri-sean-kingston.jpg"
     },
     {
       "file": "/media/music/the-kolors-italodisco.m4a",
@@ -2275,7 +2488,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Latino & tormentoni",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/the-kolors-italodisco.jpg"
     },
     {
       "file": "/media/music/a-ha-take-on-me.m4a",
@@ -2285,7 +2499,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/a-ha-take-on-me.jpg"
     },
     {
       "file": "/media/music/abba-dancing-queen.m4a",
@@ -2295,7 +2510,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/abba-dancing-queen.jpg"
     },
     {
       "file": "/media/music/abba-gimme-gimme-gimme-a-man-after-midnight.m4a",
@@ -2305,7 +2521,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/abba-gimme-gimme-gimme-a-man-after-midnight.jpg"
     },
     {
       "file": "/media/music/abba-lay-all-your-love-on-me.m4a",
@@ -2315,7 +2532,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/abba-lay-all-your-love-on-me.jpg"
     },
     {
       "file": "/media/music/abba-mamma-mia.m4a",
@@ -2325,7 +2543,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/abba-mamma-mia.jpg"
     },
     {
       "file": "/media/music/abba-the-winner-takes-it-all.m4a",
@@ -2335,7 +2554,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/abba-the-winner-takes-it-all.jpg"
     },
     {
       "file": "/media/music/adele-rolling-in-the-deep.m4a",
@@ -2345,7 +2565,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/adele-rolling-in-the-deep.jpg"
     },
     {
       "file": "/media/music/adele-someone-like-you.m4a",
@@ -2355,7 +2576,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/adele-someone-like-you.jpg"
     },
     {
       "file": "/media/music/ariana-grande-7-rings.m4a",
@@ -2365,7 +2587,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/ariana-grande-7-rings.jpg"
     },
     {
       "file": "/media/music/benson-boone-beautiful-things.m4a",
@@ -2375,7 +2598,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/benson-boone-beautiful-things.jpg"
     },
     {
       "file": "/media/music/beyonce-halo.m4a",
@@ -2385,7 +2609,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/beyonce-halo.jpg"
     },
     {
       "file": "/media/music/billie-eilish-bad-guy.m4a",
@@ -2395,7 +2620,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/billie-eilish-bad-guy.jpg"
     },
     {
       "file": "/media/music/billie-eilish-birds-of-a-feather.m4a",
@@ -2405,7 +2631,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/billie-eilish-birds-of-a-feather.jpg"
     },
     {
       "file": "/media/music/britney-spears-toxic.m4a",
@@ -2415,7 +2642,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/britney-spears-toxic.jpg"
     },
     {
       "file": "/media/music/dua-lipa-don-t-start-now.m4a",
@@ -2425,7 +2653,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/dua-lipa-don-t-start-now.jpg"
     },
     {
       "file": "/media/music/dua-lipa-houdini.m4a",
@@ -2435,7 +2664,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/dua-lipa-houdini.jpg"
     },
     {
       "file": "/media/music/dua-lipa-levitating.m4a",
@@ -2445,7 +2675,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/dua-lipa-levitating.jpg"
     },
     {
       "file": "/media/music/ed-sheeran-shape-of-you.m4a",
@@ -2455,7 +2686,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/ed-sheeran-shape-of-you.jpg"
     },
     {
       "file": "/media/music/elton-john-rocket-man-apple-music-live.m4a",
@@ -2465,7 +2697,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/elton-john-rocket-man-apple-music-live.jpg"
     },
     {
       "file": "/media/music/elton-john-your-song.m4a",
@@ -2475,7 +2708,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/elton-john-your-song.jpg"
     },
     {
       "file": "/media/music/fleetwood-mac-everywhere.m4a",
@@ -2485,7 +2719,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/fleetwood-mac-everywhere.jpg"
     },
     {
       "file": "/media/music/gotye-feat-kimbra-somebody-that-i-used-to-know.m4a",
@@ -2495,7 +2730,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/gotye-feat-kimbra-somebody-that-i-used-to-know.jpg"
     },
     {
       "file": "/media/music/harry-styles-as-it-was.m4a",
@@ -2505,7 +2741,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/harry-styles-as-it-was.jpg"
     },
     {
       "file": "/media/music/harry-styles-watermelon-sugar.m4a",
@@ -2515,7 +2752,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/harry-styles-watermelon-sugar.jpg"
     },
     {
       "file": "/media/music/justin-bieber-sorry.m4a",
@@ -2525,7 +2763,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/justin-bieber-sorry.jpg"
     },
     {
       "file": "/media/music/katy-perry-roar.m4a",
@@ -2535,7 +2774,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/katy-perry-roar.jpg"
     },
     {
       "file": "/media/music/lady-gaga-bad-romance.m4a",
@@ -2545,7 +2785,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/lady-gaga-bad-romance.jpg"
     },
     {
       "file": "/media/music/lady-gaga-poker-face.m4a",
@@ -2555,7 +2796,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/lady-gaga-poker-face.jpg"
     },
     {
       "file": "/media/music/lady-gaga-bradley-cooper-shallow.m4a",
@@ -2565,7 +2807,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/lady-gaga-bradley-cooper-shallow.jpg"
     },
     {
       "file": "/media/music/madonna-4-minutes-feat-justin-timberlake-timbaland.m4a",
@@ -2575,7 +2818,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/madonna-4-minutes-feat-justin-timberlake-timbaland.jpg"
     },
     {
       "file": "/media/music/madonna-hung-up.m4a",
@@ -2585,7 +2829,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/madonna-hung-up.jpg"
     },
     {
       "file": "/media/music/madonna-la-isla-bonita.m4a",
@@ -2595,7 +2840,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/madonna-la-isla-bonita.jpg"
     },
     {
       "file": "/media/music/madonna-like-a-prayer.m4a",
@@ -2605,7 +2851,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/madonna-like-a-prayer.jpg"
     },
     {
       "file": "/media/music/mark-ronson-uptown-funk-feat-bruno-mars.m4a",
@@ -2615,7 +2862,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/mark-ronson-uptown-funk-feat-bruno-mars.jpg"
     },
     {
       "file": "/media/music/maroon-5-sugar-feat-nicki-minaj-remix.m4a",
@@ -2625,7 +2873,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/maroon-5-sugar-feat-nicki-minaj-remix.jpg"
     },
     {
       "file": "/media/music/michael-jackson-beat-it.m4a",
@@ -2635,7 +2884,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/michael-jackson-beat-it.jpg"
     },
     {
       "file": "/media/music/michael-jackson-billie-jean.m4a",
@@ -2645,7 +2895,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/michael-jackson-billie-jean.jpg"
     },
     {
       "file": "/media/music/michael-jackson-don-t-stop-til-you-get-enough.m4a",
@@ -2655,7 +2906,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/michael-jackson-don-t-stop-til-you-get-enough.jpg"
     },
     {
       "file": "/media/music/michael-jackson-smooth-criminal.m4a",
@@ -2665,7 +2917,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/michael-jackson-smooth-criminal.jpg"
     },
     {
       "file": "/media/music/michael-jackson-thriller.m4a",
@@ -2675,7 +2928,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/michael-jackson-thriller.jpg"
     },
     {
       "file": "/media/music/miley-cyrus-flowers.m4a",
@@ -2685,7 +2939,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/miley-cyrus-flowers.jpg"
     },
     {
       "file": "/media/music/natalie-imbruglia-torn.m4a",
@@ -2695,7 +2950,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/natalie-imbruglia-torn.jpg"
     },
     {
       "file": "/media/music/one-direction-what-makes-you-beautiful.m4a",
@@ -2705,7 +2961,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/one-direction-what-makes-you-beautiful.jpg"
     },
     {
       "file": "/media/music/rihanna-diamonds.m4a",
@@ -2715,7 +2972,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/rihanna-diamonds.jpg"
     },
     {
       "file": "/media/music/rihanna-umbrella-feat-jay-z.m4a",
@@ -2725,7 +2983,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/rihanna-umbrella-feat-jay-z.jpg"
     },
     {
       "file": "/media/music/sabrina-carpenter-espresso.m4a",
@@ -2735,7 +2994,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/sabrina-carpenter-espresso.jpg"
     },
     {
       "file": "/media/music/shawn-mendes-camila-cabello-senorita.m4a",
@@ -2745,7 +3005,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/shawn-mendes-camila-cabello-senorita.jpg"
     },
     {
       "file": "/media/music/taylor-swift-anti-hero.m4a",
@@ -2755,7 +3016,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/taylor-swift-anti-hero.jpg"
     },
     {
       "file": "/media/music/taylor-swift-cruel-summer.m4a",
@@ -2765,7 +3027,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/taylor-swift-cruel-summer.jpg"
     },
     {
       "file": "/media/music/taylor-swift-shake-it-off.m4a",
@@ -2775,7 +3038,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/taylor-swift-shake-it-off.jpg"
     },
     {
       "file": "/media/music/the-weeknd-blinding-lights.m4a",
@@ -2785,7 +3049,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Pop",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/the-weeknd-blinding-lights.jpg"
     },
     {
       "file": "/media/music/whitney-houston-i-wanna-dance-with-somebody-who-loves-me.m4a",
@@ -2795,7 +3060,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Pop",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/whitney-houston-i-wanna-dance-with-somebody-who-loves-me.jpg"
     },
     {
       "file": "/media/music/alfa-bellissimissima.m4a",
@@ -2806,7 +3072,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Birra Moretti — «Filtrata a freddo» (2024)"
+      "campaign": "Birra Moretti — «Filtrata a freddo» (2024)",
+      "albumCover": "/media/covers/alfa-bellissimissima.jpg"
     },
     {
       "file": "/media/music/chairlift-bruises.m4a",
@@ -2817,7 +3084,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Apple — iPod nano «Paint», nano-chromatic (2008)"
+      "campaign": "Apple — iPod nano «Paint», nano-chromatic (2008)",
+      "albumCover": "/media/covers/chairlift-bruises.jpg"
     },
     {
       "file": "/media/music/css-music-is-my-hot-hot-sex.m4a",
@@ -2828,7 +3096,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Apple — iPod touch «Touch» (2007)"
+      "campaign": "Apple — iPod touch «Touch» (2007)",
+      "albumCover": "/media/covers/css-music-is-my-hot-hot-sex.jpg"
     },
     {
       "file": "/media/music/domenico-modugno-nel-blu-dipinto-di-blu.m4a",
@@ -2839,7 +3108,8 @@
       "era": "",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Amazon Prime Video — «Vola con noi», Sanremo (2021)"
+      "campaign": "Amazon Prime Video — «Vola con noi», Sanremo (2021)",
+      "albumCover": "/media/covers/domenico-modugno-nel-blu-dipinto-di-blu.jpg"
     },
     {
       "file": "/media/music/fedez-j-ax-italiana.m4a",
@@ -2850,7 +3120,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Cornetto Algida — spot Cornetto (2018)"
+      "campaign": "Cornetto Algida — spot Cornetto (2018)",
+      "albumCover": "/media/covers/fedez-j-ax-italiana.jpg"
     },
     {
       "file": "/media/music/fedez-annalisa-articolo-31-disco-paradise.m4a",
@@ -2861,7 +3132,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Cornetto Algida — campagna estiva (2023)"
+      "campaign": "Cornetto Algida — campagna estiva (2023)",
+      "albumCover": "/media/covers/fedez-annalisa-articolo-31-disco-paradise.jpg"
     },
     {
       "file": "/media/music/feist-1234.m4a",
@@ -2872,7 +3144,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Apple — iPod nano «1234» (2007)"
+      "campaign": "Apple — iPod nano «1234» (2007)",
+      "albumCover": "/media/covers/feist-1234.jpg"
     },
     {
       "file": "/media/music/feist-pleasure.m4a",
@@ -2883,7 +3156,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Campari — «Creation» di Paolo Sorrentino (2017)"
+      "campaign": "Campari — «Creation» di Paolo Sorrentino (2017)",
+      "albumCover": "/media/covers/feist-pleasure.jpg"
     },
     {
       "file": "/media/music/giovanni-allevi-back-to-life.m4a",
@@ -2894,7 +3168,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Fiat — Nuova 500 «La nuova Fiat appartiene a tutti noi» (2007)"
+      "campaign": "Fiat — Nuova 500 «La nuova Fiat appartiene a tutti noi» (2007)",
+      "albumCover": "/media/covers/giovanni-allevi-back-to-life.jpg"
     },
     {
       "file": "/media/music/imagine-dragons-walking-the-wire.m4a",
@@ -2905,7 +3180,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Kinder Bueno — spot Kinder Bueno (2017)"
+      "campaign": "Kinder Bueno — spot Kinder Bueno (2017)",
+      "albumCover": "/media/covers/imagine-dragons-walking-the-wire.jpg"
     },
     {
       "file": "/media/music/la-rappresentante-di-lista-ciao-ciao.m4a",
@@ -2916,7 +3192,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)"
+      "campaign": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)",
+      "albumCover": "/media/covers/la-rappresentante-di-lista-ciao-ciao.jpg"
     },
     {
       "file": "/media/music/lou-johnson-there-s-always-something-there-to-remind-me.m4a",
@@ -2927,7 +3204,8 @@
       "era": "",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Amazon Prime — «Separation», It’s on Prime (2023)"
+      "campaign": "Amazon Prime — «Separation», It’s on Prime (2023)",
+      "albumCover": "/media/covers/lou-johnson-there-s-always-something-there-to-remind-me.jpg"
     },
     {
       "file": "/media/music/luis-miguel-noi-ragazzi-di-oggi.m4a",
@@ -2938,7 +3216,8 @@
       "era": "Anni '70-'80",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Birra Moretti — «Come piace a noi» (2025)"
+      "campaign": "Birra Moretti — «Come piace a noi» (2025)",
+      "albumCover": "/media/covers/luis-miguel-noi-ragazzi-di-oggi.jpg"
     },
     {
       "file": "/media/music/mahmood-blanco-brividi.m4a",
@@ -2949,7 +3228,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)"
+      "campaign": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)",
+      "albumCover": "/media/covers/mahmood-blanco-brividi.jpg"
     },
     {
       "file": "/media/music/maneskin-baby-said.m4a",
@@ -2960,7 +3240,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "TIM — spot TIM (2023)"
+      "campaign": "TIM — spot TIM (2023)",
+      "albumCover": "/media/covers/maneskin-baby-said.jpg"
     },
     {
       "file": "/media/music/maneskin-fear-for-nobody.m4a",
@@ -2971,7 +3252,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "TIM — spot TIM (2019)"
+      "campaign": "TIM — spot TIM (2019)",
+      "albumCover": "/media/covers/maneskin-fear-for-nobody.jpg"
     },
     {
       "file": "/media/music/paul-mccartney-dance-tonight.m4a",
@@ -2982,7 +3264,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Apple — iPod + iTunes «Mandolin» (2007)"
+      "campaign": "Apple — iPod + iTunes «Mandolin» (2007)",
+      "albumCover": "/media/covers/paul-mccartney-dance-tonight.jpg"
     },
     {
       "file": "/media/music/plastic-bertrand-ca-plane-pour-moi.m4a",
@@ -2993,7 +3276,8 @@
       "era": "Anni '70-'80",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Heineken — 150 anni «Whatever You Call Us» (2023)"
+      "campaign": "Heineken — 150 anni «Whatever You Call Us» (2023)",
+      "albumCover": "/media/covers/plastic-bertrand-ca-plane-pour-moi.jpg"
     },
     {
       "file": "/media/music/rescue-your-eyes.m4a",
@@ -3004,7 +3288,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Birra Moretti — «Le Regionali» (2015)"
+      "campaign": "Birra Moretti — «Le Regionali» (2015)",
+      "albumCover": "/media/covers/rescue-your-eyes.jpg"
     },
     {
       "file": "/media/music/roger-hodgson-give-a-little-bit.m4a",
@@ -3015,7 +3300,8 @@
       "era": "Anni '70-'80",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Nutella — spot Natale (2020)"
+      "campaign": "Nutella — spot Natale (2020)",
+      "albumCover": "/media/covers/roger-hodgson-give-a-little-bit.jpg"
     },
     {
       "file": "/media/music/sister-sledge-we-are-family.m4a",
@@ -3026,7 +3312,8 @@
       "era": "Anni '70-'80",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Wind — spot con Fabio Rovazzi (2019)"
+      "campaign": "Wind — spot con Fabio Rovazzi (2019)",
+      "albumCover": "/media/covers/sister-sledge-we-are-family.jpg"
     },
     {
       "file": "/media/music/the-killers-all-these-things-that-i-ve-done.m4a",
@@ -3037,7 +3324,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Nike — «Courage», 20 anni di Just Do It (2008)"
+      "campaign": "Nike — «Courage», 20 anni di Just Do It (2008)",
+      "albumCover": "/media/covers/the-killers-all-these-things-that-i-ve-done.jpg"
     },
     {
       "file": "/media/music/the-kolors-karma.m4a",
@@ -3048,7 +3336,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Cornetto Algida — campagna estiva (2024)"
+      "campaign": "Cornetto Algida — campagna estiva (2024)",
+      "albumCover": "/media/covers/the-kolors-karma.jpg"
     },
     {
       "file": "/media/music/the-ting-tings-shut-up-and-let-me-go.m4a",
@@ -3059,7 +3348,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Apple — iPod + iTunes «Gamma» (2008)"
+      "campaign": "Apple — iPod + iTunes «Gamma» (2008)",
+      "albumCover": "/media/covers/the-ting-tings-shut-up-and-let-me-go.jpg"
     },
     {
       "file": "/media/music/tiziano-ferro-la-differenza-tra-me-e-te.m4a",
@@ -3070,7 +3360,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Vodafone — spot Vodafone (2018)"
+      "campaign": "Vodafone — spot Vodafone (2018)",
+      "albumCover": "/media/covers/tiziano-ferro-la-differenza-tra-me-e-te.jpg"
     },
     {
       "file": "/media/music/tiziano-ferro-lento-veloce.m4a",
@@ -3081,7 +3372,8 @@
       "era": "Anni 2010-oggi",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Cornetto Algida — spot Cornetto (2017)"
+      "campaign": "Cornetto Algida — spot Cornetto (2017)",
+      "albumCover": "/media/covers/tiziano-ferro-lento-veloce.jpg"
     },
     {
       "file": "/media/music/tony-dallara-come-prima.m4a",
@@ -3092,7 +3384,8 @@
       "era": "",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Coca-Cola — «Pool Boy», Taste the Feeling (2017)"
+      "campaign": "Coca-Cola — «Pool Boy», Taste the Feeling (2017)",
+      "albumCover": "/media/covers/tony-dallara-come-prima.jpg"
     },
     {
       "file": "/media/music/vinicio-capossela-che-coss-e-l-amor.m4a",
@@ -3103,7 +3396,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "hard",
-      "campaign": "Barilla — Pesto «Il gusto amato da tutti» (2022)"
+      "campaign": "Barilla — Pesto «Il gusto amato da tutti» (2022)",
+      "albumCover": "/media/covers/vinicio-capossela-che-coss-e-l-amor.jpg"
     },
     {
       "file": "/media/music/war-why-can-t-we-be-friends.m4a",
@@ -3114,7 +3408,8 @@
       "era": "Anni '70-'80",
       "theme": "Pubblicità",
       "difficulty": "medium",
-      "campaign": "Peroni — 175° anniversario (2021)"
+      "campaign": "Peroni — 175° anniversario (2021)",
+      "albumCover": "/media/covers/war-why-can-t-we-be-friends.jpg"
     },
     {
       "file": "/media/music/yael-naim-new-soul.m4a",
@@ -3125,7 +3420,8 @@
       "era": "Anni '90-2000",
       "theme": "Pubblicità",
       "difficulty": "hit",
-      "campaign": "Apple — MacBook Air «New Soul» (2008)"
+      "campaign": "Apple — MacBook Air «New Soul» (2008)",
+      "albumCover": "/media/covers/yael-naim-new-soul.jpg"
     },
     {
       "file": "/media/music/2pac-california-love-feat-dr-dre-roger-troutman-remix.m4a",
@@ -3135,7 +3431,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/2pac-california-love-feat-dr-dre-roger-troutman-remix.jpg"
     },
     {
       "file": "/media/music/50-cent-in-da-club.m4a",
@@ -3145,7 +3442,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/50-cent-in-da-club.jpg"
     },
     {
       "file": "/media/music/achille-lauro-rolls-royce-feat-boss-doms-frenetik-orang3.m4a",
@@ -3155,7 +3453,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/achille-lauro-rolls-royce-feat-boss-doms-frenetik-orang3.jpg"
     },
     {
       "file": "/media/music/anna-bando.m4a",
@@ -3165,7 +3464,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/anna-bando.jpg"
     },
     {
       "file": "/media/music/articolo-31-domani-smetto.m4a",
@@ -3175,7 +3475,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/articolo-31-domani-smetto.jpg"
     },
     {
       "file": "/media/music/blackstreet-no-diggity-feat-dr-dre-queen-pen.m4a",
@@ -3185,7 +3486,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/blackstreet-no-diggity-feat-dr-dre-queen-pen.jpg"
     },
     {
       "file": "/media/music/caparezza-vengo-dalla-luna.m4a",
@@ -3195,7 +3497,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/caparezza-vengo-dalla-luna.jpg"
     },
     {
       "file": "/media/music/capo-plaza-20.m4a",
@@ -3205,7 +3508,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/capo-plaza-20.jpg"
     },
     {
       "file": "/media/music/cardi-b-bodak-yellow.m4a",
@@ -3215,7 +3519,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/cardi-b-bodak-yellow.jpg"
     },
     {
       "file": "/media/music/coolio-gangsta-s-paradise-feat-l-v.m4a",
@@ -3225,7 +3530,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/coolio-gangsta-s-paradise-feat-l-v.jpg"
     },
     {
       "file": "/media/music/dr-dre-still-d-r-e-instrumental.m4a",
@@ -3235,7 +3541,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/dr-dre-still-d-r-e-instrumental.jpg"
     },
     {
       "file": "/media/music/drake-god-s-plan.m4a",
@@ -3245,7 +3552,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/drake-god-s-plan.jpg"
     },
     {
       "file": "/media/music/drake-hotline-bling.m4a",
@@ -3255,7 +3563,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/drake-hotline-bling.jpg"
     },
     {
       "file": "/media/music/eminem-lose-yourself.m4a",
@@ -3265,7 +3574,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/eminem-lose-yourself.jpg"
     },
     {
       "file": "/media/music/eminem-stan-feat-dido.m4a",
@@ -3275,7 +3585,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/eminem-stan-feat-dido.jpg"
     },
     {
       "file": "/media/music/eminem-the-real-slim-shady.m4a",
@@ -3285,7 +3596,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/eminem-the-real-slim-shady.jpg"
     },
     {
       "file": "/media/music/eminem-without-me.m4a",
@@ -3295,7 +3607,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/eminem-without-me.jpg"
     },
     {
       "file": "/media/music/fabri-fibra-applausi-per-fibra.m4a",
@@ -3305,7 +3618,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/fabri-fibra-applausi-per-fibra.jpg"
     },
     {
       "file": "/media/music/fabri-fibra-fenomeno.m4a",
@@ -3315,7 +3629,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/fabri-fibra-fenomeno.jpg"
     },
     {
       "file": "/media/music/fabri-fibra-tranne-te.m4a",
@@ -3325,7 +3640,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/fabri-fibra-tranne-te.jpg"
     },
     {
       "file": "/media/music/geolier-i-p-me-tu-p-te.m4a",
@@ -3335,7 +3651,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/geolier-i-p-me-tu-p-te.jpg"
     },
     {
       "file": "/media/music/ghali-cara-italia.m4a",
@@ -3345,7 +3662,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/ghali-cara-italia.jpg"
     },
     {
       "file": "/media/music/ghali-ninna-nanna-instrumental.m4a",
@@ -3355,7 +3673,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/ghali-ninna-nanna-instrumental.jpg"
     },
     {
       "file": "/media/music/gue-brivido-feat-marracash.m4a",
@@ -3365,7 +3684,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/gue-brivido-feat-marracash.jpg"
     },
     {
       "file": "/media/music/house-of-pain-jump-around.m4a",
@@ -3375,7 +3695,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/house-of-pain-jump-around.jpg"
     },
     {
       "file": "/media/music/jay-z-99-problems.m4a",
@@ -3385,7 +3706,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/jay-z-99-problems.jpg"
     },
     {
       "file": "/media/music/jay-z-empire-state-of-mind-feat-alicia-keys.m4a",
@@ -3395,7 +3717,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/jay-z-empire-state-of-mind-feat-alicia-keys.jpg"
     },
     {
       "file": "/media/music/kanye-west-stronger.m4a",
@@ -3405,7 +3728,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/kanye-west-stronger.jpg"
     },
     {
       "file": "/media/music/kendrick-lamar-humble.m4a",
@@ -3415,7 +3739,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/kendrick-lamar-humble.jpg"
     },
     {
       "file": "/media/music/lazza-cenere.m4a",
@@ -3425,7 +3750,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/lazza-cenere.jpg"
     },
     {
       "file": "/media/music/lazza-takagi-ketra-panico.m4a",
@@ -3435,7 +3761,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/lazza-takagi-ketra-panico.jpg"
     },
     {
       "file": "/media/music/lil-nas-x-old-town-road.m4a",
@@ -3445,7 +3772,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/lil-nas-x-old-town-road.jpg"
     },
     {
       "file": "/media/music/marracash-badabum-cha-cha.m4a",
@@ -3455,7 +3783,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/marracash-badabum-cha-cha.jpg"
     },
     {
       "file": "/media/music/marracash-king-del-rap.m4a",
@@ -3465,7 +3794,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/marracash-king-del-rap.jpg"
     },
     {
       "file": "/media/music/massimo-pericolo-7-miliardi.m4a",
@@ -3475,7 +3805,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/massimo-pericolo-7-miliardi.jpg"
     },
     {
       "file": "/media/music/missy-elliott-lose-control-featuring-ciara-fat-man-scoop-extended-version.m4a",
@@ -3485,7 +3816,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/missy-elliott-lose-control-featuring-ciara-fat-man-scoop-extended-version.jpg"
     },
     {
       "file": "/media/music/outkast-hey-ya.m4a",
@@ -3495,7 +3827,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/outkast-hey-ya.jpg"
     },
     {
       "file": "/media/music/outkast-ms-jackson-radio-mix.m4a",
@@ -3505,7 +3838,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/outkast-ms-jackson-radio-mix.jpg"
     },
     {
       "file": "/media/music/salmo-90min.m4a",
@@ -3515,7 +3849,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/salmo-90min.jpg"
     },
     {
       "file": "/media/music/salmo-il-cielo-nella-stanza-feat-nstasia.m4a",
@@ -3525,7 +3860,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/salmo-il-cielo-nella-stanza-feat-nstasia.jpg"
     },
     {
       "file": "/media/music/sfera-ebbasta-ciny.m4a",
@@ -3535,7 +3871,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/sfera-ebbasta-ciny.jpg"
     },
     {
       "file": "/media/music/sfera-ebbasta-tran-tran.m4a",
@@ -3545,7 +3882,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/sfera-ebbasta-tran-tran.jpg"
     },
     {
       "file": "/media/music/shablo-geolier-sfera-ebbasta-m-manc.m4a",
@@ -3555,7 +3893,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/shablo-geolier-sfera-ebbasta-m-manc.jpg"
     },
     {
       "file": "/media/music/snoop-dogg-drop-it-like-it-s-hot-feat-pharrell-williams.m4a",
@@ -3565,7 +3904,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rap & trap",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/snoop-dogg-drop-it-like-it-s-hot-feat-pharrell-williams.jpg"
     },
     {
       "file": "/media/music/travis-scott-sicko-mode.m4a",
@@ -3575,7 +3915,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rap & trap",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/travis-scott-sicko-mode.jpg"
     },
     {
       "file": "/media/music/ac-dc-highway-to-hell.m4a",
@@ -3585,7 +3926,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/ac-dc-highway-to-hell.jpg"
     },
     {
       "file": "/media/music/ac-dc-thunderstruck.m4a",
@@ -3595,7 +3937,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/ac-dc-thunderstruck.jpg"
     },
     {
       "file": "/media/music/blondie-call-me.m4a",
@@ -3605,7 +3948,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/blondie-call-me.jpg"
     },
     {
       "file": "/media/music/bob-marley-the-wailers-no-woman-no-cry.m4a",
@@ -3615,7 +3959,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/bob-marley-the-wailers-no-woman-no-cry.jpg"
     },
     {
       "file": "/media/music/bon-jovi-livin-on-a-prayer.m4a",
@@ -3625,7 +3970,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/bon-jovi-livin-on-a-prayer.jpg"
     },
     {
       "file": "/media/music/coldplay-a-sky-full-of-stars.m4a",
@@ -3635,7 +3981,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/coldplay-a-sky-full-of-stars.jpg"
     },
     {
       "file": "/media/music/coldplay-fix-you.m4a",
@@ -3645,7 +3992,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/coldplay-fix-you.jpg"
     },
     {
       "file": "/media/music/coldplay-the-scientist.m4a",
@@ -3655,7 +4003,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/coldplay-the-scientist.jpg"
     },
     {
       "file": "/media/music/coldplay-viva-la-vida.m4a",
@@ -3665,7 +4014,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/coldplay-viva-la-vida.jpg"
     },
     {
       "file": "/media/music/coldplay-yellow.m4a",
@@ -3675,7 +4025,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/coldplay-yellow.jpg"
     },
     {
       "file": "/media/music/deep-purple-smoke-on-the-water.m4a",
@@ -3685,7 +4036,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/deep-purple-smoke-on-the-water.jpg"
     },
     {
       "file": "/media/music/dire-straits-money-for-nothing-single-edit-remastered-2022.m4a",
@@ -3695,7 +4047,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/dire-straits-money-for-nothing-single-edit-remastered-2022.jpg"
     },
     {
       "file": "/media/music/dire-straits-sultans-of-swing.m4a",
@@ -3705,7 +4058,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/dire-straits-sultans-of-swing.jpg"
     },
     {
       "file": "/media/music/eurythmics-sweet-dreams-are-made-of-this.m4a",
@@ -3715,7 +4069,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/eurythmics-sweet-dreams-are-made-of-this.jpg"
     },
     {
       "file": "/media/music/foo-fighters-everlong.m4a",
@@ -3725,7 +4080,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/foo-fighters-everlong.jpg"
     },
     {
       "file": "/media/music/green-day-basket-case.m4a",
@@ -3735,7 +4091,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/green-day-basket-case.jpg"
     },
     {
       "file": "/media/music/guns-n-roses-sweet-child-o-mine.m4a",
@@ -3745,7 +4102,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/guns-n-roses-sweet-child-o-mine.jpg"
     },
     {
       "file": "/media/music/led-zeppelin-stairway-to-heaven.m4a",
@@ -3755,7 +4113,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/led-zeppelin-stairway-to-heaven.jpg"
     },
     {
       "file": "/media/music/linkin-park-in-the-end.m4a",
@@ -3765,7 +4124,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/linkin-park-in-the-end.jpg"
     },
     {
       "file": "/media/music/nirvana-smells-like-teen-spirit.m4a",
@@ -3775,7 +4135,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/nirvana-smells-like-teen-spirit.jpg"
     },
     {
       "file": "/media/music/oasis-wonderwall.m4a",
@@ -3785,7 +4146,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/oasis-wonderwall.jpg"
     },
     {
       "file": "/media/music/pink-floyd-comfortably-numb.m4a",
@@ -3795,7 +4157,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/pink-floyd-comfortably-numb.jpg"
     },
     {
       "file": "/media/music/pink-floyd-wish-you-were-here.m4a",
@@ -3805,7 +4168,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/pink-floyd-wish-you-were-here.jpg"
     },
     {
       "file": "/media/music/prince-the-revolution-purple-rain.m4a",
@@ -3815,7 +4179,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/prince-the-revolution-purple-rain.jpg"
     },
     {
       "file": "/media/music/queen-another-one-bites-the-dust.m4a",
@@ -3825,7 +4190,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/queen-another-one-bites-the-dust.jpg"
     },
     {
       "file": "/media/music/queen-bohemian-rhapsody.m4a",
@@ -3835,7 +4201,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/queen-bohemian-rhapsody.jpg"
     },
     {
       "file": "/media/music/queen-don-t-stop-me-now.m4a",
@@ -3845,7 +4212,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/queen-don-t-stop-me-now.jpg"
     },
     {
       "file": "/media/music/queen-david-bowie-under-pressure.m4a",
@@ -3855,7 +4223,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/queen-david-bowie-under-pressure.jpg"
     },
     {
       "file": "/media/music/queen-we-will-rock-you.m4a",
@@ -3865,7 +4234,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/queen-we-will-rock-you.jpg"
     },
     {
       "file": "/media/music/red-hot-chili-peppers-californication.m4a",
@@ -3875,7 +4245,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/red-hot-chili-peppers-californication.jpg"
     },
     {
       "file": "/media/music/the-beatles-here-comes-the-sun.m4a",
@@ -3885,7 +4256,8 @@
       "decade": 1960,
       "era": null,
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/the-beatles-here-comes-the-sun.jpg"
     },
     {
       "file": "/media/music/the-beatles-hey-jude.m4a",
@@ -3895,7 +4267,8 @@
       "decade": 1960,
       "era": null,
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/the-beatles-hey-jude.jpg"
     },
     {
       "file": "/media/music/the-beatles-let-it-be.m4a",
@@ -3905,7 +4278,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/the-beatles-let-it-be.jpg"
     },
     {
       "file": "/media/music/the-beatles-twist-and-shout.m4a",
@@ -3915,7 +4289,8 @@
       "decade": 1960,
       "era": null,
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/the-beatles-twist-and-shout.jpg"
     },
     {
       "file": "/media/music/the-beatles-yesterday.m4a",
@@ -3925,7 +4300,8 @@
       "decade": 1960,
       "era": null,
       "theme": "Rock",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/the-beatles-yesterday.jpg"
     },
     {
       "file": "/media/music/the-clash-should-i-stay-or-should-i-go.m4a",
@@ -3935,7 +4311,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/the-clash-should-i-stay-or-should-i-go.jpg"
     },
     {
       "file": "/media/music/the-doors-riders-on-the-storm.m4a",
@@ -3945,7 +4322,8 @@
       "decade": 1970,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/the-doors-riders-on-the-storm.jpg"
     },
     {
       "file": "/media/music/the-police-every-breath-you-take.m4a",
@@ -3955,7 +4333,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/the-police-every-breath-you-take.jpg"
     },
     {
       "file": "/media/music/the-rolling-stones-sympathy-for-the-devil.m4a",
@@ -3965,7 +4344,8 @@
       "decade": 1960,
       "era": null,
       "theme": "Rock",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/the-rolling-stones-sympathy-for-the-devil.jpg"
     },
     {
       "file": "/media/music/tina-turner-the-best.m4a",
@@ -3975,7 +4355,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/tina-turner-the-best.jpg"
     },
     {
       "file": "/media/music/u2-beautiful-day.m4a",
@@ -3985,7 +4366,8 @@
       "decade": 2000,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/u2-beautiful-day.jpg"
     },
     {
       "file": "/media/music/u2-every-breaking-wave.m4a",
@@ -3995,7 +4377,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rock",
-      "difficulty": "medium"
+      "difficulty": "medium",
+      "albumCover": "/media/covers/u2-every-breaking-wave.jpg"
     },
     {
       "file": "/media/music/u2-one.m4a",
@@ -4005,7 +4388,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/u2-one.jpg"
     },
     {
       "file": "/media/music/u2-the-greatest-show-on-earth.m4a",
@@ -4015,7 +4399,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Rock",
-      "difficulty": "hard"
+      "difficulty": "hard",
+      "albumCover": "/media/covers/u2-the-greatest-show-on-earth.jpg"
     },
     {
       "file": "/media/music/u2-with-or-without-you.m4a",
@@ -4025,7 +4410,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Rock",
-      "difficulty": "hit"
+      "difficulty": "hit",
+      "albumCover": "/media/covers/u2-with-or-without-you.jpg"
     }
   ]
 }
