@@ -1,6 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'playwright/test';
-import { closeTable, openTable, perf, startTestGame, waitForTv } from './autotest/lib/bench';
+const frontendPort = Number(process.env.E2E_FRONTEND_PORT) || 4295;
+const backendPort = Number(process.env.E2E_BACKEND_PORT) || 8095;
+process.env.AT_FRONTEND = `http://127.0.0.1:${frontendPort}`;
+process.env.AT_BACKEND = `http://127.0.0.1:${backendPort}`;
+// Il backend avviato dalla suite Playwright usa il segreto E2E.
+process.env.AT_SECRET = 'e2e-control-secret-0000000000000000';
+const { closeTable, openTable, perf, startTestGame, waitForTv } = require('./autotest/lib/bench');
 
 /**
  * Musica — la storpiatura si misura sul grafo vero, non sul file.

@@ -97,3 +97,14 @@ Tutti i riferimenti presenti hanno un file, tutti i file hanno un riferimento. S
 | E2E Karaoke: 5/5 manche, testi 7–9 righe, gettoni 100→1000 | OK |
 
 I media non sono versionati (`static/media/` e `lyrics-bonus-it.json` sono in `.gitignore`): questi esiti valgono per l'ambiente di prova; un deploy senza media ripresenta i 404.
+
+## Rettifica 10 dicembre 2026
+
+Il collaudo del 7 dicembre parlava di 372 clip Musica sintetiche. La banca locale usata ora è reale:
+
+- `node scripts/checks/musica-audio.mjs --require` passa con 386/386 brani presenti;
+- `node scripts/checks/musica-temi.mjs` passa su 3 serate, con Pubblicità e Colonne sonore;
+- sul disco locale ci sono 411 file `.m4a`: 347 a 44,1 kHz stereo, 64 a 48 kHz stereo, tutti sopra 300 kB;
+- non c'è alcun tono mono a 22,05 kHz e non ho ripristinato nessun file;
+- `scarica-audio-musica.mjs` converte solo in AAC 128k, senza filtri;
+- il suono "ovattato" veniva dal vecchio lowpass del player (`clarityFilter` 520 Hz → 19 kHz), non dalla banca.

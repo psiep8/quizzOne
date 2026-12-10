@@ -344,12 +344,12 @@ e lascia solo il compressore di sicurezza.
 |---|---|---|
 | unità curva | `npm run test:frontend -- --watch=false` | **1312 pass, 2 skip, 0 fail** |
 | nodi Web Audio | `e2e/musica-storpiatura.spec.ts` | **pass** a 0/4/8/14/20/28 s: 450 Hz · 450 Hz · 450 Hz · 1253 Hz · 3500 Hz · 17960 Hz; wet 0,55→0,0000005; drive 4→0 |
-| frame budget | stesso E2E, CPU 4×, 4 s | **0 frame oltre 50 ms** (240 frame, peggiore 17 ms, 0 long task) |
-| registrazione | `exports/storpiatura-uscita.webm` (WebM/Opus, 30,1 s) | uscita reale del compressore, non un file processato |
-| livello | `ffmpeg astats` nei tratti 1-7 / 10-18 / 23-29 s | RMS **−14,89 / −13,60 / −15,04 dBFS**: differenza massima **1,44 dB**, dentro ±2 |
-| picco | stesso file | **−5,03 dBFS** nel tratto forte, nessun fondo scala |
-| spettro | banda 3-9 kHz, `highpass+lowpass+astats` | **−52,2 / −38,4 / −25,8 dBFS**: il filtro apre le alte di **26,4 dB** |
-| bassi | banda 60-250 Hz | **−18,7 / −18,0 / −20,5 dBFS** nel forte/apertura/pulita |
+| frame budget | stesso E2E, CPU 4×, 4 s | **0 frame oltre 50 ms** (240 frame, peggiore 33 ms, 0 long task) |
+| registrazione | `exports/storpiatura-uscita.webm` (WebM/Opus, 29,94 s) | uscita reale del compressore, non un file processato; tema casuale |
+| livello | `ffmpeg astats` nei tratti 1-7 / 10-18 / 23-29 s | RMS **−15,02 / −14,82 / −14,45 dBFS**: differenza massima **0,57 dB**, dentro ±2 |
+| picco | stesso file | **−5,49 dBFS** nel tratto forte, nessun fondo scala |
+| spettro | banda 3-9 kHz, `highpass+lowpass+astats` | **−50,6 / −38,0 / −31,0 dBFS**: il filtro apre le alte di **19,6 dB** |
+| bassi | banda 60-250 Hz | **−17,6 / −19,2 / −18,0 dBFS** nel forte/apertura/pulita |
 | click | derivata campione-campione sui bordi 8/20/28 s | massimi **0,0097 / 0,157 / 0,288** contro massimo globale 0,637: nessun picco isolato sulla rampa |
 | manuali | `npm run check:manuali` | **ok: 2 manuali, 32+32 pagine** |
 | documenti | `npm run check:docs` | **ok: 46 documenti** |
@@ -357,9 +357,11 @@ e lascia solo il compressore di sicurezza.
 | temi | `node scripts/checks/musica-temi.mjs` | **3 serate ok**, Pubblicità e Colonne sonore comprese |
 
 **File ascoltabile.** La registrazione del grafo è convertita in
-`exports/musica-storpiata-30s.m4a`: AAC 128k, 48 kHz stereo, **29,993 s**,
-486 KB. Misura del file finale: RMS **−14,92 / −13,63 / −15,13 dBFS** nei
-tre tratti, picco **−4,49 dBFS**, banda 3-9 kHz **−52,0 / −38,5 / −25,8 dBFS**.
+`exports/musica-storpiata-30s.m4a`: AAC 128k, 48 kHz stereo, **29,942 s**,
+486 KB. Misura del file finale: RMS **−15,02 / −14,82 / −14,45 dBFS** nei
+tre tratti (differenza massima 0,57 dB), picco **−5,49 dBFS**, banda 3-9 kHz
+**−50,6 / −38,0 / −31,0 dBFS**. Il brano di prova è casuale, quindi l'apertura
+delle alte dipende dal tema; la curva resta la stessa.
 `exports/` è ignorata da git: il file serve all'ascolto, non entra nel push.
 
 **Cosa non si chiude.**
