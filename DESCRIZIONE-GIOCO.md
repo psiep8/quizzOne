@@ -463,9 +463,11 @@ della serata.
 
 ### 5.4 Cavallo di battaglia
 
-I telefoni votano la categoria, poi la TV pone **otto domande flash**. Vince chi
-ha più risposte corrette; a pari merito vince chi ha finito prima. L'app **non
-assegna punti**: il premio concordato con il bar lo consegnano barista e
+Ogni squadra sceglie la propria categoria dal telefono, poi la TV pone **otto
+domande flash**. Vince chi ha più risposte corrette; a pari punti vince chi
+chiude prima le otto domande, se nessuna le chiude la prima in elenco; con zero
+risposte giuste il premio non viene assegnato. L'app
+**non assegna punti**: il premio concordato con il bar lo consegnano barista e
 presentatore.
 
 ### 5.5 Casino · 7 manche

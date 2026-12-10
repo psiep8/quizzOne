@@ -225,11 +225,11 @@
     "slug": "cavallo",
     "name": "CAVALLO DI BATTAGLIA",
     "kind": "BONUS · ATTO 4",
-    "summary": "La categoria la vota il telefono. Otto domande difficili, vince chi ha più risposte giuste; a pari merito chi finisce prima.",
+    "summary": "Ogni squadra sceglie la propria categoria dal telefono. Otto domande difficili: vince chi ha più risposte giuste; a pari punti chi chiude prima le otto domande, se nessuna le chiude la prima in elenco; con zero risposte giuste il premio non viene assegnato.",
     "how": [
-      "Vota la categoria che preferisci.",
+      "Scegli la categoria della tua squadra dal telefono.",
       "Rispondi alle otto domande del tuo turno.",
-      "Il vincitore prende il premio del bar, non punti."
+      "La TV mostra il tabellone e il vincitore: premio del bar, non punti."
     ],
     "score": "Vincitore: premio del bar · Nessun punto in classifica.",
     "photos": ["manuale/cavallo-tv.png", "manuale/cavallo-telefono.png"]

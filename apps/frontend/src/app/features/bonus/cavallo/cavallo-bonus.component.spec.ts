@@ -90,6 +90,11 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
       // Ordine crescente: l'ultima riga è la capolista.
       expect(component.totals()[size - 1].playerName).toBe(`Squadra ${size}`);
       expect(rows[size - 1].classList.contains('lead')).toBe(true);
+      expect(component.winnerName()).toBe(`Squadra ${size}`);
+      // Oltre dieci squadre il tabellone usa due colonne.
+      const columns = component.boardColumns();
+      expect(columns.length).toBe(size > 10 ? 2 : 1);
+      expect(fixture.nativeElement.querySelectorAll('.cav-board').length).toBe(columns.length);
 
       fixture.destroy();
     });
@@ -140,11 +145,17 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     expect(component.phase()).toBe(component.Phase.QUESTION);
     expect(component.questionFor('Anna')?.text).toContain('MUSICA');
 
-    // Le risposte arrivano al server TV: ogni telefono ha la sua.
+    // La prima risposta si rivela subito: non aspetta quella dell'altra squadra.
     ws.status$.next({ action: 'CAVALLO_ACTION', kind: 'ANSWER', playerName: 'Anna', value: 0 });
+    fixture.detectChanges();
+    expect(component.phase()).toBe(component.Phase.QUESTION);
+    expect(component.reveals()['Anna']).toBeTruthy();
+    expect(component.reveals()['Bruno']).toBeUndefined();
+
     ws.status$.next({ action: 'CAVALLO_ACTION', kind: 'ANSWER', playerName: 'Bruno', value: 1 });
     fixture.detectChanges();
-    expect(component.phase()).toBe(component.Phase.REVEAL);
+    expect(component.phase()).toBe(component.Phase.QUESTION);
+    expect(component.reveals()['Bruno']).toBeTruthy();
     expect(finished.length).toBe(0);
 
     fixture.destroy();
@@ -170,7 +181,9 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
       ws.status$.next({ action: 'CAVALLO_ACTION', kind: 'ANSWER', playerName: 'Anna', value: 0 });
       ws.status$.next({ action: 'CAVALLO_ACTION', kind: 'ANSWER', playerName: 'Bruno', value: 1 });
       fixture.detectChanges();
-      expect(component.phase()).toBe(component.Phase.REVEAL);
+      expect(component.phase()).toBe(component.Phase.QUESTION);
+      expect(component.reveals()['Anna']).toBeTruthy();
+      expect(component.reveals()['Bruno']).toBeTruthy();
 
       vi.advanceTimersByTime(1_700);
       expect(component.phase()).toBe(component.Phase.FINALE);
@@ -202,11 +215,13 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     expect(component.phase()).toBe(component.Phase.QUESTION);
     expect(question?.text).toBe('Capitale del Giappone?');
     expect(component.secondsLeft()).toBe(42);
-    // Il tabellone salvato non viene azzerato dal refresh.
+    // Il tabellone salvato non viene azzerato dal refresh. La risposta
+    // rimasta in sospeso si rivela subito e vale un punto.
     expect(component.totals()).toEqual([
       { playerName: 'Bruno', score: 0 },
-      { playerName: 'Anna', score: 1 },
+      { playerName: 'Anna', score: 2 },
     ]);
+    expect(component.reveals()['Anna']).toBeTruthy();
 
     fixture.destroy();
   });
@@ -224,7 +239,9 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
       answers: [{ playerName: 'Anna', index: 1 }, { playerName: 'Bruno', index: 0 }],
     });
 
-    expect(component.phase()).toBe(component.Phase.REVEAL);
+    expect(component.phase()).toBe(component.Phase.QUESTION);
+    expect(component.reveals()['Anna']).toBeTruthy();
+    expect(component.reveals()['Bruno']).toBeTruthy();
     expect(component.totals()).toEqual([
       { playerName: 'Bruno', score: 0 },
       { playerName: 'Anna', score: 2 },
@@ -252,7 +269,7 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
       deltas: { Anna: 1 },
     });
 
-    expect(component.phase()).toBe(component.Phase.REVEAL);
+    expect(component.phase()).toBe(component.Phase.QUESTION);
     expect(component.reveals()['Anna']?.heading).toBe('RISPOSTA ESATTA: Tokyo');
 
     vi.advanceTimersByTime(1700);
@@ -339,13 +356,15 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
       ws.status$.next({ action: 'CAVALLO_ACTION', kind: 'ANSWER', playerName: 'Bruno', value: 0 });
       fixture.detectChanges();
 
-      expect(component.phase()).toBe(component.Phase.REVEAL);
+      expect(component.phase()).toBe(component.Phase.QUESTION);
       expect(component.totals()).toEqual([
         { playerName: 'Anna', score: 1 },
         { playerName: 'Bruno', score: 1 },
       ]);
       expect(component.reveals()['Anna']?.heading).toContain('Tokyo');
       expect(component.reveals()['Bruno']?.heading).toContain('Leonardo');
+      // L'ordine di chiusura si registra già all'ultima risposta, prima del reveal.
+      expect(component.finishOrder()).toEqual(['Anna', 'Bruno']);
 
       const published = ws.broadcasted.at(-1)?.body?.state;
       expect(published.questions.Anna.text).toBe('Capitale del Giappone?');
@@ -353,6 +372,80 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
 
       vi.advanceTimersByTime(1_700);
       expect(component.phase()).toBe(component.Phase.FINALE);
+      expect(component.winnerName()).toBe('Anna');
+
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('N-56: ogni squadra gioca la categoria scelta da lei', () => {
+    const { component, fixture } = mount({
+      phase: 'CATEGORY',
+      secondsLeft: 15,
+      savedAt: Date.now(),
+      chosenCategory: '',
+      questions: [],
+      index: 0,
+      total: 8,
+      scores: [{ playerName: 'Anna', score: 0 }, { playerName: 'Bruno', score: 0 }],
+      votes: [
+        { playerName: 'Anna', category: 'MUSICA' },
+        { playerName: 'Bruno', category: 'CULTURA GENERALE' },
+      ],
+      answers: [],
+    });
+
+    expect(component.phase()).toBe(component.Phase.QUESTION);
+    expect(component.chosenCategory()).toBe('SCELTA LIBERA');
+    expect(component.categoriesByTeam()).toEqual({
+      Anna: 'MUSICA',
+      Bruno: 'CULTURA GENERALE',
+    });
+    expect(component.questionFor('Anna')?.text).toContain('MUSICA');
+    expect(component.questionFor('Bruno')?.text).toContain('CULTURA GENERALE');
+
+    const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+    const published = ws.broadcasted.at(-1)?.body?.state;
+    expect(published.questions.Anna.category).toBe('MUSICA');
+    expect(published.questions.Bruno.category).toBe('CULTURA GENERALE');
+
+    fixture.destroy();
+  });
+
+  it('N-56: chi risponde prima avanza senza aspettare le altre squadre', () => {
+    vi.useFakeTimers();
+    try {
+      const { component, fixture } = mount({
+        phase: 'QUESTION',
+        secondsLeft: 40,
+        savedAt: Date.now(),
+        chosenCategory: 'MUSICA',
+        questionsByTeam: { Anna: QUESTIONS, Bruno: QUESTIONS },
+        index: 0,
+        total: 2,
+        scores: [{ playerName: 'Anna', score: 0 }, { playerName: 'Bruno', score: 0 }],
+        votes: [],
+        answers: [],
+      });
+      const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+
+      ws.status$.next({ action: 'CAVALLO_ACTION', kind: 'ANSWER', playerName: 'Anna', value: 0, questionIndex: 0 });
+      fixture.detectChanges();
+
+      // Anna vede subito il suo esito; Bruno è ancora sulla prima domanda.
+      expect(component.phase()).toBe(component.Phase.QUESTION);
+      expect(component.reveals()['Anna']).toBeTruthy();
+      expect(component.reveals()['Bruno']).toBeUndefined();
+      expect(component.questionFor('Bruno')?.text).toBe('Capitale del Giappone?');
+
+      // Dopo il suo tempo di lettura Anna passa alla seconda domanda, sola.
+      vi.advanceTimersByTime(1_700);
+      expect(component.questionFor('Anna')?.text).toBe('Chi ha dipinto la Gioconda?');
+      expect(component.reveals()['Anna']).toBeUndefined();
+      expect(component.questionFor('Bruno')?.text).toBe('Capitale del Giappone?');
+      expect(component.reveals()['Bruno']).toBeUndefined();
 
       fixture.destroy();
     } finally {
@@ -418,6 +511,71 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     expect(rows[1].querySelector('.cav-pos')?.textContent?.trim()).toBe('1');
     expect(rows[2].classList.contains('lead')).toBe(true);
     expect(rows[2].querySelector('.cav-pos')?.textContent?.trim()).toBe('1');
+    // Senza un ordine di chiusura resta un solo premio: il primo in elenco.
+    expect(component.winnerName()).toBe('Anna');
+    expect(component.winnerTie()).toBe(true);
+    expect(fixture.nativeElement.querySelector('.cav-winner')?.textContent).toContain('VINCITORE: Anna');
+
+    fixture.destroy();
+  });
+
+  it('N-56: senza risposte giuste il premio non viene assegnato', () => {
+    const { component, fixture } = mount(
+      {
+        phase: 'FINALE',
+        secondsLeft: 0,
+        savedAt: Date.now(),
+        chosenCategory: 'MUSICA',
+        questionsByTeam: {},
+        index: 0,
+        total: 8,
+        scores: [
+          { playerName: 'Anna', score: 0 },
+          { playerName: 'Bruno', score: 0 },
+        ],
+        votes: [],
+        answers: [],
+      },
+      ['Anna', 'Bruno'],
+    );
+
+    expect(component.winnerName()).toBe('');
+    expect(fixture.nativeElement.querySelector('.cav-row.winner')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.cav-winner')?.textContent)
+      .toContain('Nessuna risposta giusta');
+
+    fixture.destroy();
+  });
+
+  it('N-56: a pari punti il premio va a chi ha chiuso prima le otto domande', () => {
+    const { component, fixture } = mount(
+      {
+        phase: 'FINALE',
+        secondsLeft: 0,
+        savedAt: Date.now(),
+        chosenCategory: 'MUSICA',
+        questionsByTeam: {},
+        index: 0,
+        total: 8,
+        scores: [
+          { playerName: 'Anna', score: 3 },
+          { playerName: 'Bruno', score: 3 },
+          { playerName: 'Carla', score: 1 },
+        ],
+        votes: [],
+        answers: [],
+        finishOrder: ['Bruno', 'Anna'],
+      },
+      ['Anna', 'Bruno', 'Carla'],
+    );
+
+    expect(component.winnerName()).toBe('Bruno');
+    expect(component.winnerTie()).toBe(true);
+    expect(component.winnerNote()).toContain('chiuso prima');
+    const winners = fixture.nativeElement.querySelectorAll('.cav-row.winner');
+    expect(winners).toHaveLength(1);
+    expect(winners[0].querySelector('.cav-name')?.textContent?.trim()).toBe('Bruno');
+    expect(fixture.nativeElement.querySelector('.cav-winner')?.textContent).toContain('VINCITORE: Bruno');
 
     fixture.destroy();
   });
@@ -489,7 +647,7 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
       total: 2,
       scores: [{ playerName: 'Anna', score: 1 }, { playerName: 'Bruno', score: 0 }],
       votes: [],
-      answers: [{ playerName: 'Anna', index: 1 }],
+      answers: [],
     });
 
     fixture.componentRef.setInput('paused', true);
@@ -499,11 +657,13 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     // La domanda resta aperta: l'attesa del reveal è ferma con la pausa.
     expect(component.phase()).toBe(component.Phase.QUESTION);
     expect(component.secondsLeft()).toBe(42);
+    expect(component.reveals()['Anna']).toBeUndefined();
 
     fixture.componentRef.setInput('paused', false);
     fixture.detectChanges();
     vi.advanceTimersByTime(7000);
-    expect(component.phase()).toBe(component.Phase.REVEAL);
+    expect(component.phase()).toBe(component.Phase.QUESTION);
+    expect(component.reveals()['Anna']).toBeTruthy();
 
     vi.useRealTimers();
     fixture.destroy();

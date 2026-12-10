@@ -161,12 +161,15 @@ async function setup(
   browser: Browser,
   tvToken: string,
   name: string,
-  options: { phoneClock?: boolean } = {},
+  options: { phoneClock?: boolean; phoneViewport?: { width: number; height: number } } = {},
 ): Promise<{ gameId: number; tv: Page; admin: Page; phones: Page[]; close: () => Promise<void> }> {
   const gameId = await createGame(tvToken);
   const contexts = [];
   const open = async (mobile = false) => {
-    const context = await browser.newContext(mobile ? { ...devices['iPhone 14'] } : {});
+    const device = mobile
+      ? { ...devices['iPhone 14'], ...(options.phoneViewport ? { viewport: options.phoneViewport } : {}) }
+      : {};
+    const context = await browser.newContext(device);
     contexts.push(context);
     return context.newPage();
   };
@@ -308,8 +311,10 @@ test.describe.serial('TV + 3 telefoni', () => {
     await close();
   });
 
-  test('N-04: Cavallo con una domanda per squadra e un tabellone unico', async ({ freshBrowser }) => {
-    const { tv, admin, phones, close } = await setup(freshBrowser, bootstrapToken, 'N04');
+  test('N-04: Cavallo, ogni squadra con la sua categoria e i suoi tempi', async ({ freshBrowser }) => {
+    const { tv, admin, phones, close } = await setup(freshBrowser, bootstrapToken, 'N04', {
+      phoneViewport: { width: 360, height: 640 },
+    });
 
     try {
       // La socket della regia può essere ancora in apertura subito dopo il
@@ -318,55 +323,71 @@ test.describe.serial('TV + 3 telefoni', () => {
       await openAdminTab(admin, 'serata');
       await admin.getByRole('button', { name: /BONUS CAVALLO/ }).click();
 
-      // Categoria: le tre squadre scelgono la stessa voce e la sfida parte
-      // senza aspettare i quindici secondi.
-      const firstCategory = phones[0].locator('.cavallo-category').first();
-      await expect(firstCategory).toBeVisible({ timeout: 45_000 });
-      const category = (await firstCategory.innerText()).trim();
-      for (const phone of phones) {
-        const choice = phone.locator('.cavallo-category', { hasText: category }).first();
+      // Ogni squadra sceglie una voce diversa: nessuna categoria vince per
+      // tutti e nessuna scelta del primo telefono viene copiata sugli altri.
+      await expect(phones[0].locator('.cavallo-category').first()).toBeVisible({ timeout: 45_000 });
+      const categoryCount = await phones[0].locator('.cavallo-category').count();
+      expect(categoryCount).toBeGreaterThan(1);
+      const categories: string[] = [];
+      for (let index = 0; index < phones.length; index += 1) {
+        const choice = phones[index].locator('.cavallo-category').nth(index % categoryCount);
         await expect(choice).toBeEnabled({ timeout: 20_000 });
+        categories.push((await choice.innerText()).trim());
         // Anche qui la pagina ha animazioni continue: senza force il click
         // aspetta la stabilità e non parte mai.
         await choice.click({ force: true });
       }
+      const distinct = [...new Set(categories)];
 
-      // La TV mostra la categoria scelta e un solo tabellone con tutte le
-      // squadre: il totale delle giuste è sempre su otto domande.
-      await expect(tv.locator('.cav-cat')).toHaveText(category, { timeout: 30_000 });
+      // Ogni telefono mostra la propria categoria, non quella del primo.
+      for (let index = 0; index < phones.length; index += 1) {
+        await expect(phones[index].locator('.game-tip')).toContainText(categories[index], { timeout: 30_000 });
+      }
+
+      // La TV mostra le categorie e un solo tabellone con tutte le squadre.
+      await expect(tv.locator('.cav-cat')).toHaveText(
+        distinct.length === 1 ? distinct[0] : 'SCELTA LIBERA',
+        { timeout: 30_000 },
+      );
       const board = tv.locator('app-cavallo-bonus .cav-board');
       await expect(board).toHaveCount(1);
       await expect(board.locator('.cav-row')).toHaveCount(3);
       const names = (await board.locator('.cav-name').allInnerTexts())
         .map((name) => name.trim()).sort();
       expect(names).toEqual(['N04-1', 'N04-2', 'N04-3']);
+      const boardCategories = (await board.locator('.cav-cat-row').allInnerTexts())
+        .map((category) => category.trim());
+      expect([...new Set(boardCategories)].sort()).toEqual([...distinct].sort());
 
-      // Otto passi condivisi: ogni telefono legge la domanda della propria
-      // squadra, mai quella degli altri.
-      for (let step = 1; step <= 8; step += 1) {
-        const questions = await Promise.all(phones.map(async (phone) => {
+      // Chi risponde per primo passa alla sua domanda 2 senza aspettare il
+      // telefono 2, che resta fermo sulla domanda 1.
+      const firstQuestion = phones[0].locator('.cavallo-question');
+      await expect(firstQuestion).toBeVisible({ timeout: 30_000 });
+      await phones[0].locator('.cavallo-option').first().click({ force: true });
+      await expect(phones[0].locator('.cavallo-question')).toBeHidden({ timeout: 3_000 });
+      await expect(phones[0].locator('.cavallo-question')).toBeVisible({ timeout: 10_000 });
+      await expect(phones[1].locator('.cavallo-question')).toBeVisible();
+
+      // Ogni telefono completa la sua sequenza: dopo la risposta vede il proprio
+      // esito e passa da solo alla domanda successiva.
+      await Promise.all(phones.map(async (phone, phoneIndex) => {
+        const start = phoneIndex === 0 ? 2 : 1;
+        for (let step = start; step <= 8; step += 1) {
           const question = phone.locator('.cavallo-question');
-          await expect(question, `domanda ${step} sul telefono`).toBeVisible({ timeout: 30_000 });
-          return (await question.innerText()).trim();
-        }));
-        expect(new Set(questions).size, `domande uguali al passo ${step}`).toBe(3);
-
-        for (const phone of phones) {
+          await expect(question, `domanda ${step} sul telefono ${phoneIndex + 1}`).toBeVisible({ timeout: 30_000 });
           const option = phone.locator('.cavallo-option').first();
           await expect(option).toBeEnabled({ timeout: 10_000 });
           await option.click({ force: true });
+          await expect(phone.locator('.cavallo-question')).toBeHidden({ timeout: 15_000 });
+          if (step < 8) {
+            await expect(phone.locator('.cavallo-question')).toBeVisible({ timeout: 15_000 });
+          }
         }
-
-        // Tutte le squadre hanno risposto: la TV mostra l'esito e il tabellone
-        // resta lo stesso. Il passo successivo riapre la domanda.
-        await Promise.all(phones.map((phone) =>
-          expect(phone.locator('.cavallo-question')).toBeHidden({ timeout: 15_000 })));
-        await expect(board.locator('.cav-row')).toHaveCount(3);
-      }
+      }));
 
       // Dopo l'ottava domanda il bonus chiude: il tabellone unico resta con il
       // totale delle giuste di ogni squadra.
-      await expect(tv.locator('.cav-finale')).toBeVisible({ timeout: 20_000 });
+      await expect(tv.locator('.cav-finale')).toBeVisible({ timeout: 30_000 });
       await expect(board.locator('.cav-row')).toHaveCount(3);
       for (const score of await board.locator('.cav-score').allInnerTexts()) {
         expect(score.trim(), 'punteggio del tabellone').toMatch(/^[0-8]\/8$/);

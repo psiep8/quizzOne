@@ -293,14 +293,14 @@ const BONUS_COPY: Record<BonusType, EntryCopy> = {
   CAVALLO: {
     name: 'CAVALLO DI BATTAGLIA',
     icon: '🐎',
-    summary: 'Otto domande flash sulla categoria scelta dai tavoli: il vincitore riceve il premio del bar.',
-    objective: 'Votare la categoria e rispondere a otto domande rapide; vince chi ha più risposte giuste, a pari merito chi ha finito prima.',
+    summary: 'Otto domande flash, ognuna sulla categoria scelta dalla sua squadra: il vincitore riceve il premio del bar.',
+    objective: 'Scegliere la propria categoria e rispondere a otto domande rapide; vince chi ha più risposte giuste. A pari punti vince chi chiude prima le otto domande; se nessuna le chiude, la prima in elenco. Se nessuna risposta è giusta, il premio non viene assegnato.',
     phone: [
-      'Vota la categoria della sfida.',
+      'Scegli la categoria della tua squadra.',
       'Tocca la risposta giusta: ogni esatta sale nel tabellone.',
       'La TV mostra tabellone e vincitore del bonus.',
     ],
-    tip: 'Il vincitore riceve il premio concordato con il bar, non punti: lo consegnano barista e presentatore. A pari merito vince chi ha finito prima.',
+    tip: 'Il vincitore riceve il premio concordato con il bar, non punti: lo consegnano barista e presentatore. A pari punti vince chi chiude prima le otto domande; se nessuna le chiude, la prima in elenco. Con zero risposte giuste il premio non viene assegnato.',
   },
   CASINO: {
     name: 'CASINO · 7 MANCHE',

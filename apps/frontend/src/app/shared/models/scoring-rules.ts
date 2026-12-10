@@ -303,7 +303,7 @@ export const BONUS_SCORING: Record<string, ScoringRule> = {
     correct: 'premio del bar al vincitore, nessun punto',
     wrong: '0',
     missed: '0',
-    note: 'Otto domande flash sulla categoria votata: vince chi ha più risposte giuste, a pari merito chi ha finito prima. Il premio lo gestiscono barista e presentatore; l’app non assegna punti.',
+    note: 'Otto domande flash, ognuna sulla categoria scelta dalla sua squadra: vince chi ha più risposte giuste; a pari punti chi chiude prima le otto domande, se nessuna le chiude la prima in elenco; con zero risposte giuste il premio non viene assegnato. Il premio lo gestiscono barista e presentatore; l’app non assegna punti.',
   },
   BONUS_CASINO_NUMBER: {
     correct: `${signedPoints(BONUS_CASINO_NUMBER_POINTS)} al numero beccato, una volta sola (massimo ${signedPoints(BONUS_CASINO_NUMBER_POINTS)})`,

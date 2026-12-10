@@ -46,7 +46,7 @@ const PREVIEW_CARDS: PreviewCard[] = [
     icon: '🐎',
     title: 'CAVALLO',
     subtitle: 'OTTO DOMANDE FLASH',
-    note: 'Categoria scelta dai tavoli e tabellone che si riordina.',
+    note: 'Ogni squadra sceglie la sua categoria: otto domande flash e tabellone che si riordina.',
   },
   {
     id: 'casino',

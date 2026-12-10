@@ -14,6 +14,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { GameService } from '../../../core/services/game.service';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { TvPause } from '../../../shared/tv-pause';
@@ -111,10 +112,10 @@ const PREVIEW_QUESTIONS = [
             <h1>CAVALLO DI BATTAGLIA</h1>
             <p class="cav-sub">{{ subtitle() }}</p>
           </div>
-          @if (phase() === Phase.QUESTION || phase() === Phase.REVEAL) {
+          @if (phase() === Phase.QUESTION) {
             <div class="cav-round">
-              <span>DOMANDA</span>
-              <b>{{ index() + 1 }} / {{ total() }}</b>
+              <span>RUSH</span>
+              <b>{{ total() }} DOMANDE</b>
             </div>
           }
         </header>
@@ -139,23 +140,29 @@ const PREVIEW_QUESTIONS = [
               <span class="cav-board-state">{{ boardState() }}</span>
             </div>
 
-            <div
-              class="cav-board"
-              [style.height]="'calc(var(--row) * ' + boardRows().length + ' - (var(--row) - var(--row-body)))'"
-            >
-              @for (row of boardRows(); track row.playerName; let i = $index) {
+            <div class="cav-board-columns" [class.two]="boardColumns().length > 1">
+              @for (column of boardColumns(); track $index) {
                 <div
-                  class="cav-row"
-                  [class.lead]="row.lead"
-                  [class.gain]="deltaFor(row.playerName) > 0"
-                  [style.top]="'calc(var(--row) * ' + i + ')'"
+                  class="cav-board"
+                  [style.height]="'calc(var(--row) * ' + column.length + ' - (var(--row) - var(--row-body)))'"
                 >
-                  <span class="cav-pos">{{ row.position }}</span>
-                  <span class="cav-name">{{ row.playerName }}</span>
-                  @if (deltaFor(row.playerName) > 0) {
-                    <span class="cav-gain">+{{ deltaFor(row.playerName) }}</span>
+                  @for (row of column; track row.playerName; let i = $index) {
+                    <div
+                      class="cav-row"
+                      [class.lead]="row.lead"
+                      [class.winner]="phase() === Phase.FINALE && row.playerName === winnerName()"
+                      [class.gain]="deltaFor(row.playerName) > 0"
+                      [style.top]="'calc(var(--row) * ' + i + ')'"
+                    >
+                      <span class="cav-pos">{{ row.position }}</span>
+                      <span class="cav-name">{{ row.playerName }}</span>
+                      <span class="cav-cat-row">{{ categoryFor(row.playerName) }}</span>
+                      @if (deltaFor(row.playerName) > 0) {
+                        <span class="cav-gain">+{{ deltaFor(row.playerName) }}</span>
+                      }
+                      <b class="cav-score">{{ row.score }}/{{ total() }}</b>
+                    </div>
                   }
-                  <b class="cav-score">{{ row.score }}/{{ total() }}</b>
                 </div>
               }
             </div>
@@ -165,6 +172,11 @@ const PREVIEW_QUESTIONS = [
         @if (phase() === Phase.FINALE) {
           <footer class="cav-finale">
             <span>BONUS CHIUSO</span>
+            @if (winnerName()) {
+              <p class="cav-winner"><b>VINCITORE: {{ winnerName() }}</b> · {{ winnerNote() }}</p>
+            } @else {
+              <p class="cav-winner">Nessuna risposta giusta: premio non assegnato.</p>
+            }
             @if (message()) {
               <p>{{ message() }}</p>
             }
@@ -316,19 +328,50 @@ const PREVIEW_QUESTIONS = [
       text-transform: uppercase;
     }
     .cav-board-state { color: var(--tomato); }
+    .cav-board-columns { display: grid; grid-template-columns: 1fr; gap: 10px 18px; align-content: start; }
+    .cav-board-columns.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cav-board-columns.two .cav-board {
+      --row: clamp(40px, 5.7vh, 66px);
+      --row-body: calc(var(--row) - 8px);
+    }
     .cav-board {
       --row: clamp(52px, 7.4vh, 84px);
       --row-body: calc(var(--row) - 14px);
       position: relative;
       width: 100%;
     }
+    .cav-board-columns.two .cav-row {
+      grid-template-columns: 34px minmax(0, 1fr) auto auto;
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "pos name gain score"
+        "pos cat gain score";
+      align-content: center;
+      gap: 0 8px;
+      padding: 0 10px;
+    }
+    .cav-board-columns.two .cav-pos { grid-area: pos; width: 26px; height: 26px; font-size: .76rem; }
+    .cav-board-columns.two .cav-name {
+      grid-area: name;
+      align-self: end;
+      font-size: clamp(.9rem, 1.25vw, 1.2rem);
+    }
+    .cav-board-columns.two .cav-cat-row {
+      grid-area: cat;
+      align-self: start;
+      font-size: clamp(.44rem, .58vw, .56rem);
+      letter-spacing: .04em;
+      text-align: left;
+    }
+    .cav-board-columns.two .cav-gain { grid-area: gain; font-size: .8rem; }
+    .cav-board-columns.two .cav-score { grid-area: score; font-size: clamp(1rem, 1.6vw, 1.5rem); }
     .cav-row {
       position: absolute;
       left: 0;
       right: 0;
       top: 0;
       display: grid;
-      grid-template-columns: 44px minmax(0, 1fr) auto auto;
+      grid-template-columns: 44px minmax(0, 1fr) minmax(0, .72fr) auto auto;
       align-items: center;
       gap: 12px;
       height: var(--row-body);
@@ -340,6 +383,7 @@ const PREVIEW_QUESTIONS = [
       transition: background .2s steps(2, end);
     }
     .cav-row.lead { background: var(--acid); box-shadow: 5px 5px 0 var(--coal); }
+    .cav-row.winner { border-width: 4px; box-shadow: 6px 6px 0 var(--tomato); }
     .cav-row.gain { animation: cavGain .8s steps(3, end); }
     @keyframes cavGain {
       0% { background: var(--tomato); color: var(--paper-hi); }
@@ -364,6 +408,17 @@ const PREVIEW_QUESTIONS = [
       font-weight: 400;
       text-overflow: ellipsis;
       text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .cav-cat-row {
+      overflow: hidden;
+      color: color-mix(in srgb, var(--coal) 62%, transparent);
+      font-family: var(--font-mono);
+      font-size: clamp(.56rem, .78vw, .7rem);
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-align: right;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
     .cav-gain { color: var(--tomato); font-family: var(--font-mono); font-size: clamp(.8rem, 1.1vw, 1rem); font-weight: 800; }
@@ -458,6 +513,8 @@ const PREVIEW_QUESTIONS = [
       letter-spacing: .16em;
     }
     .cav-finale p { margin: 0; font-family: var(--font-mono); font-size: .86rem; }
+    .cav-finale .cav-winner { flex: 1; min-width: 0; }
+    .cav-finale .cav-winner b { padding: 2px 6px; background: var(--acid); border: 2px solid var(--coal); }
     @media (max-width: 900px) {
       .cav-body { grid-template-columns: 1fr; }
       .cav-clock { width: min(30vh, 240px); }
@@ -505,10 +562,15 @@ export class CavalloBonus implements OnInit, OnDestroy {
   readonly Phase = Phase;
   readonly secondsLeft = signal(0);
   readonly chosenCategory = signal('');
+  /** Categoria scelta da ogni squadra: ognuna gioca la propria. */
+  readonly categoriesByTeam = signal<Record<string, string>>({});
+  /** Massimo passo raggiunto, solo per compatibilità con i checkpoint vecchi. */
   readonly index = signal(0);
   readonly total = signal(FLASH_QUESTIONS);
-  /** Una domanda per squadra: passo condiviso, sequenze separate. */
+  /** Una domanda per squadra: ogni squadra ha la sua sequenza e il suo passo. */
   private readonly sequences = new Map<string, RushQuestion[]>();
+  private readonly indices = new Map<string, number>();
+  private readonly done = new Set<string>();
   readonly reveals = signal<Record<string, Reveal>>({});
   readonly totals = signal<Array<{ playerName: string; score: number }>>([]);
   /**
@@ -525,20 +587,48 @@ export class CavalloBonus implements OnInit, OnDestroy {
       lead: row.score > 0 && row.score === best,
     }));
   });
+  /** Oltre dieci squadre il tabellone si divide in due colonne. */
+  readonly boardColumns = computed(() => {
+    const rows = this.boardRows();
+    if (rows.length <= 10) return [rows];
+    const size = Math.ceil(rows.length / 2);
+    return [rows.slice(0, size), rows.slice(size)];
+  });
+  /** Ordine di chiusura delle otto domande: decide il premio a pari punti. */
+  readonly finishOrder = signal<string[]>([]);
+  /** Un solo vincitore: miglior punteggio; a pari punti chi chiude prima. */
+  readonly winnerName = computed(() => {
+    const rows = this.boardRows();
+    const best = rows.reduce((max, row) => Math.max(max, row.score), 0);
+    if (best <= 0) return '';
+    const leaders = rows.filter((row) => row.score === best).map((row) => row.playerName);
+    if (leaders.length === 1) return leaders[0];
+    const order = this.finishOrder();
+    const finished = leaders.filter((name) => order.includes(name));
+    if (finished.length) {
+      finished.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      return finished[0];
+    }
+    return this.players.find((name) => leaders.includes(name)) ?? leaders[0];
+  });
+  readonly winnerTie = computed(() => {
+    const rows = this.boardRows();
+    const best = rows.reduce((max, row) => Math.max(max, row.score), 0);
+    return best > 0 && rows.filter((row) => row.score === best).length > 1;
+  });
   readonly deltas = signal<Record<string, number>>({});
   readonly message = signal('');
 
   private readonly categoryPicks = new Map<string, string>();
   private readonly categoryVotesView = signal<Array<{ playerName: string; category: string }>>([]);
-  private readonly answers = new Map<string, { index: number; at: number }>();
+  private readonly answers = new Map<string, { index: number; at: number; questionIndex: number }>();
   private readonly scoreMap = new Map<string, number>();
-  private questionStartedAt = 0;
+  private readonly questionTimers = new Map<string, () => void>();
+  private readonly advanceTimers = new Map<string, () => void>();
   /** Pausa, cronometro e attese: un solo posto per fermarli e riarmarli. */
   /** Input iniziale applicato: da lì in poi ogni cambio di pausa va nel checkpoint. */
   private pausedReady = false;
   private readonly pause = new TvPause();
-  /** Annulla il reveal automatico della domanda in corso. */
-  private cancelQuestionReveal?: () => void;
   private rushExpired = false;
 
   readonly categoryVoteCounts = signal<Record<string, number>>({});
@@ -567,7 +657,6 @@ export class CavalloBonus implements OnInit, OnDestroy {
    */
   private applyResume(state: any): void {
     const phase = String(state?.phase ?? '');
-    this.chosenCategory.set(String(state?.chosenCategory ?? ''));
 
     this.sequences.clear();
     const savedByTeam = state?.questionsByTeam;
@@ -587,7 +676,30 @@ export class CavalloBonus implements OnInit, OnDestroy {
     const savedTotal = Number(state?.total);
     this.total.set(savedTotal > 0 ? Math.round(savedTotal) : FLASH_QUESTIONS);
     const savedIndex = Number(state?.index);
-    this.index.set(Number.isFinite(savedIndex) && savedIndex >= 0 ? Math.floor(savedIndex) : 0);
+    this.indices.clear();
+    this.players.forEach((playerName) => {
+      const own = Number(state?.indices?.[playerName]);
+      const value = Number.isFinite(own) ? own : savedIndex;
+      this.indices.set(playerName, Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
+    });
+    this.index.set(Math.max(0, ...[...this.indices.values()]));
+    this.done.clear();
+    if (Array.isArray(state?.done)) {
+      for (const name of state.done) {
+        const playerName = String(name ?? '').trim();
+        if (playerName && this.players.includes(playerName)) this.done.add(playerName);
+      }
+    }
+    const savedOrder = Array.isArray(state?.finishOrder) ? state.finishOrder : [...this.done];
+    const finishOrder: string[] = [...new Set<string>(
+      (savedOrder as unknown[])
+        .map((name) => String(name ?? '').trim())
+        .filter((name) => Boolean(name) && this.players.includes(name)),
+    )];
+    this.done.forEach((name) => {
+      if (!finishOrder.includes(name)) finishOrder.push(name);
+    });
+    this.finishOrder.set(finishOrder);
 
     this.scoreMap.clear();
     this.players.forEach((playerName) => this.scoreMap.set(playerName, 0));
@@ -611,13 +723,41 @@ export class CavalloBonus implements OnInit, OnDestroy {
     }
     this.refreshCategoryVotes();
 
+    const byTeam: Record<string, string> = {};
+    const savedCategories = state?.categoriesByTeam;
+    if (savedCategories && typeof savedCategories === 'object') {
+      this.players.forEach((playerName) => {
+        const category = String(savedCategories[playerName] ?? '').trim();
+        if (category && this.categoryNames().includes(category)) byTeam[playerName] = category;
+      });
+    }
+    const savedCategory = String(state?.chosenCategory ?? '').trim();
+    this.players.forEach((playerName) => {
+      if (byTeam[playerName]) return;
+      const voted = this.categoryPicks.get(playerName) ?? '';
+      const fallback = voted || (savedCategory !== 'SCELTA LIBERA' ? savedCategory : '');
+      const category = fallback || this.sequences.get(playerName)?.[0]?.category || '';
+      if (category && this.categoryNames().includes(category)) byTeam[playerName] = category;
+    });
+    this.categoriesByTeam.set(byTeam);
+    const distinct = [...new Set(Object.values(byTeam))];
+    if (distinct.length) {
+      this.chosenCategory.set(distinct.length === 1 ? distinct[0] : 'SCELTA LIBERA');
+    } else {
+      this.chosenCategory.set(savedCategory);
+    }
+
     this.answers.clear();
     if (Array.isArray(state?.answers)) {
       for (const answer of state.answers) {
         const name = String(answer?.playerName ?? '').trim();
         const index = Number(answer?.index);
         if (!name || !Number.isInteger(index)) continue;
-        this.answers.set(name, { index, at: 0 });
+        const current = this.indices.get(name) ?? 0;
+        const savedQuestion = Number(answer?.questionIndex);
+        const questionIndex = Number.isFinite(savedQuestion) ? Math.floor(savedQuestion) : current;
+        if (questionIndex !== current) continue;
+        this.answers.set(name, { index, at: 0, questionIndex });
       }
     }
 
@@ -642,6 +782,12 @@ export class CavalloBonus implements OnInit, OnDestroy {
     }
     this.deltas.set(state?.deltas && typeof state.deltas === 'object' ? state.deltas : {});
 
+    this.players.forEach((playerName) => {
+      if (this.done.has(playerName)) return;
+      const index = this.indices.get(playerName) ?? 0;
+      if (index >= this.total() || !this.sequences.get(playerName)?.[index]) this.done.add(playerName);
+    });
+
     const savedSeconds = Number(state?.secondsLeft);
     const savedAt = Number(state?.savedAt);
     const elapsed = Number.isFinite(savedAt) && savedAt > 0
@@ -665,36 +811,45 @@ export class CavalloBonus implements OnInit, OnDestroy {
     }
 
     if (phase === Phase.LOADING) {
-      // Le domande non erano ancora arrivate: si richiedono per la categoria scelta.
-      const category = this.chosenCategory();
-      if (category) {
-        this.loadRushQuestions(category);
+      const categories = this.categoriesByTeam();
+      if (Object.keys(categories).length) {
+        this.loadRushQuestionsByTeam(categories);
+      } else if (this.chosenCategory()) {
+        const all: Record<string, string> = {};
+        this.players.forEach((playerName) => (all[playerName] = this.chosenCategory()));
+        this.loadRushQuestionsByTeam(all);
       } else {
         this.startCategoryVote();
       }
       return;
     }
 
-    if (phase === Phase.REVEAL && Object.keys(this.reveals()).length) {
-      this.phase.set(Phase.REVEAL);
+    if (phase === Phase.REVEAL) {
+      // Checkpoint vecchio: il reveal era unico. Ora ogni squadra ha il suo.
+      this.phase.set(Phase.QUESTION);
       this.startClock(seconds, () => this.expireRush());
-      this.later(this.preview ? 700 : REVEAL_MS, () => this.afterReveal(false));
+      this.players.forEach((playerName) => {
+        if (this.done.has(playerName)) return;
+        if (this.reveals()[playerName]) this.scheduleAdvance(playerName);
+        else if (this.answers.has(playerName)) this.revealPlayer(playerName);
+        else this.startPlayerQuestion(playerName);
+      });
+      this.publish();
+      this.saveCheckpoint();
       return;
     }
 
-    const active = this.activeTeams(this.index());
-    if (phase === Phase.QUESTION && active.length) {
+    if (phase === Phase.QUESTION) {
       this.phase.set(Phase.QUESTION);
-      this.questionStartedAt = Date.now();
       this.startClock(seconds, () => this.expireRush());
-      this.clearQuestionTimer();
-      this.scheduleQuestionReveal(
-        Math.min(this.preview ? 1500 : 7000, Math.max(0, seconds) * 1000),
-      );
-      // Tutte le squadre avevano già risposto: manca solo l'esito.
-      if (active.every((playerName) => this.answers.has(playerName))) {
-        this.revealQuestion();
-      }
+      this.players.forEach((playerName) => {
+        if (this.done.has(playerName)) return;
+        if (this.reveals()[playerName]) this.scheduleAdvance(playerName);
+        else if (this.answers.has(playerName)) this.revealPlayer(playerName);
+        else this.startPlayerQuestion(playerName);
+      });
+      this.publish();
+      this.saveCheckpoint();
       return;
     }
 
@@ -711,6 +866,7 @@ export class CavalloBonus implements OnInit, OnDestroy {
       paused: this.paused,
       savedAt: Date.now(),
       chosenCategory: this.chosenCategory(),
+      categoriesByTeam: { ...this.categoriesByTeam() },
       // Le sequenze sono per squadra: il checkpoint le conserva tutte.
       questionsByTeam: Object.fromEntries(
         [...this.sequences].map(([playerName, questions]) => [
@@ -719,10 +875,17 @@ export class CavalloBonus implements OnInit, OnDestroy {
         ]),
       ),
       index: this.index(),
+      indices: Object.fromEntries([...this.indices]),
+      done: [...this.done],
+      finishOrder: this.finishOrder(),
       total: this.total(),
       scores: this.totals(),
       votes: this.categoryVotesView(),
-      answers: [...this.answers].map(([playerName, answer]) => ({ playerName, index: answer.index })),
+      answers: [...this.answers].map(([playerName, answer]) => ({
+        playerName,
+        index: answer.index,
+        questionIndex: answer.questionIndex,
+      })),
       deltas: { ...this.deltas() },
       reveals: this.reveals(),
       message: this.message(),
@@ -731,7 +894,7 @@ export class CavalloBonus implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.clearQuestionTimer();
+    this.clearAllPlayerTimers();
     this.pause.dispose();
   }
 
@@ -759,13 +922,15 @@ export class CavalloBonus implements OnInit, OnDestroy {
     const category = this.chosenCategory();
     switch (this.phase()) {
       case Phase.INTRO:
-        return 'Otto domande flash, una categoria votata.';
+        return 'Otto domande flash, una categoria per squadra.';
       case Phase.CATEGORY:
-        return 'La categoria la sceglie la squadra dal telefono.';
+        return 'Ogni squadra sceglie la sua categoria dal telefono.';
       case Phase.LOADING:
-        return 'Preparo otto domande difficili.';
+        return 'Preparo le domande per ogni categoria.';
       case Phase.QUESTION:
-        return category ? 'Categoria ' + category + ' · rush da un minuto.' : 'Rush da un minuto.';
+        return category === 'SCELTA LIBERA'
+          ? 'Categorie scelte dalle squadre · rush da un minuto.'
+          : category ? 'Categoria ' + category + ' · rush da un minuto.' : 'Rush da un minuto.';
       case Phase.REVEAL:
         return 'Risposta esatta, si riparte subito.';
       case Phase.FINALE:
@@ -818,6 +983,19 @@ export class CavalloBonus implements OnInit, OnDestroy {
     }
   }
 
+  /** Spiega il premio unico quando il tabellone ha più primi. */
+  winnerNote(): string {
+    if (!this.winnerName()) return 'Nessuna risposta giusta: premio non assegnato.';
+    if (!this.winnerTie()) return 'Miglior punteggio della rush.';
+    const rows = this.boardRows();
+    const best = rows.reduce((max, row) => Math.max(max, row.score), 0);
+    const leaders = rows.filter((row) => row.score === best).map((row) => row.playerName);
+    const order = this.finishOrder();
+    return leaders.some((name) => order.includes(name))
+      ? 'Pari punti: vince chi ha chiuso prima le otto domande.'
+      : 'Pari punti e nessuna ha chiuso: vince la prima in elenco.';
+  }
+
   private onStatus(status: any): void {
     if (status?.action !== 'CAVALLO_ACTION') return;
     // Pausa della TV: scelta e risposta arrivate dal telefono non contano.
@@ -841,17 +1019,20 @@ export class CavalloBonus implements OnInit, OnDestroy {
     }
 
     if (status.kind === 'ANSWER') {
-      if (this.phase() !== Phase.QUESTION) return;
+      if (this.phase() !== Phase.QUESTION || this.rushExpired) return;
       const index = Number(status.value);
       const current = this.stepQuestion(playerName);
+      const questionIndex = this.indices.get(playerName) ?? 0;
+      const requested = Number(status.questionIndex);
       if (!current || !Number.isInteger(index) || index < 0 || index >= current.options.length) return;
-      if (this.answers.has(playerName)) return;
+      if (Number.isInteger(requested) && requested !== questionIndex) return;
+      if (this.answers.has(playerName) || this.reveals()[playerName]) return;
 
-      this.answers.set(playerName, { index, at: Date.now() - this.questionStartedAt });
-      if (this.activeTeams().every((name) => this.answers.has(name))) {
-        // Il cronometro globale continua: qui si chiude solo la domanda.
-        this.revealQuestion();
-      }
+      this.answers.set(playerName, { index, at: Date.now(), questionIndex });
+      this.clearQuestionTimer(playerName);
+      // La risposta di una squadra non aspetta le altre: si rivela subito e
+      // la sua prossima domanda parte dopo il proprio tempo di lettura.
+      this.revealPlayer(playerName);
     }
   }
 
@@ -870,8 +1051,16 @@ export class CavalloBonus implements OnInit, OnDestroy {
       categorie: this.categoryNames().length,
     });
     this.phase.set(Phase.CATEGORY);
+    this.clearAllPlayerTimers();
     this.categoryPicks.clear();
     this.answers.clear();
+    this.indices.clear();
+    this.done.clear();
+    this.finishOrder.set([]);
+    this.categoriesByTeam.set({});
+    this.reveals.set({});
+    this.deltas.set({});
+    this.index.set(0);
     this.rushExpired = false;
     this.scoreMap.forEach((_, name) => this.scoreMap.set(name, 0));
     this.refreshTotals();
@@ -921,49 +1110,60 @@ export class CavalloBonus implements OnInit, OnDestroy {
       voti: this.categoryVoteCounts(),
     });
 
-    const counts = this.categoryVoteCounts();
-    let winner = '';
-    let best = 0;
-    Object.entries(counts).forEach(([category, votes]) => {
-      if (votes > best) {
-        best = votes;
-        winner = category;
-      }
+    // Non vince una categoria sola: ogni squadra porta la propria scelta.
+    const fallback = this.categoryNames()[0] ?? 'CULTURA GENERALE';
+    const byTeam: Record<string, string> = {};
+    this.players.forEach((playerName) => {
+      byTeam[playerName] = this.categoryPicks.get(playerName) ?? fallback;
     });
-    if (!winner) {
-      const names = this.categoryNames();
-      winner = names[Math.floor(Math.random() * names.length)];
-    }
-
-    this.loadRushQuestions(winner);
+    this.loadRushQuestionsByTeam(byTeam);
   }
 
-  /** Categoria decisa: carica le otto domande (o le prende dal banco di prova). */
-  private loadRushQuestions(winner: string): void {
-    this.chosenCategory.set(winner);
+  /** Categorie decise: ogni squadra riceve le otto domande della sua. */
+  private loadRushQuestionsByTeam(byTeam: Record<string, string>): void {
+    this.categoriesByTeam.set({ ...byTeam });
+    const categories = [...new Set(this.players.map((playerName) => byTeam[playerName]).filter(Boolean))];
+    this.chosenCategory.set(categories.length === 1 ? categories[0] : 'SCELTA LIBERA');
     this.phase.set(Phase.LOADING);
     this.secondsLeft.set(0);
     this.publish();
     this.saveCheckpoint();
 
     if (this.preview) {
-      this.assignSequences(this.readQuestions(PREVIEW_QUESTIONS));
+      this.sequences.clear();
+      this.assignGroupSequences(this.players, this.readQuestions(PREVIEW_QUESTIONS));
       this.later(350, () => this.startRush());
       return;
     }
 
-    // Otto domande a testa: la banca risponde con il blocco dell'intera
-    // squadra, così ogni tavolo ha la sua sequenza nella stessa categoria.
-    const wanted = FLASH_QUESTIONS * Math.max(1, this.players.length);
-    this.gameService.getCavalloQuestions(this.gameId, winner, wanted).subscribe({
-      next: (rows) => {
-        const pool = this.readQuestions(rows);
-        if (!pool.length) {
-          this.message.set('Nessuna domanda disponibile per questa categoria.');
+    // Un blocco per categoria: chi ha scelto la stessa categoria non ripete
+    // le domande, chi ha scelto un'altra gioca il proprio blocco.
+    const groups = new Map<string, string[]>();
+    this.players.forEach((playerName) => {
+      const category = byTeam[playerName] ?? this.categoryNames()[0] ?? 'CULTURA GENERALE';
+      const names = groups.get(category) ?? [];
+      names.push(playerName);
+      groups.set(category, names);
+    });
+
+    const requests = [...groups.entries()].map(([category, names]) =>
+      this.gameService
+        .getCavalloQuestions(this.gameId, category, FLASH_QUESTIONS * names.length)
+        .pipe(
+          map((rows) => ({ names, pool: this.readQuestions(rows) })),
+          catchError(() => of({ names, pool: [] as RushQuestion[] })),
+        ),
+    );
+
+    forkJoin(requests).subscribe({
+      next: (results) => {
+        if (results.some((result) => !result.pool.length)) {
+          this.message.set('Nessuna domanda disponibile per una delle categorie scelte.');
           this.finale(true);
           return;
         }
-        this.assignSequences(pool);
+        this.sequences.clear();
+        results.forEach((result) => this.assignGroupSequences(result.names, result.pool));
         this.startRush();
       },
       error: () => {
@@ -973,115 +1173,197 @@ export class CavalloBonus implements OnInit, OnDestroy {
     });
   }
 
-  /** Un solo cronometro per tutta la rush, non uno per domanda. */
+  /** Un solo cronometro per la rush; ogni squadra ha il suo passo. */
   private startRush(): void {
     this.pause.clearClock();
-    this.startClock(this.preview ? 8 : RUSH_SECONDS, () => this.expireRush());
-    this.startQuestion(0);
-  }
-
-  private startQuestion(index: number): void {
-    if (!this.activeTeams(index).length || this.rushExpired || this.secondsLeft() <= 0) {
-      this.finale(false);
-      return;
-    }
-
-    this.index.set(index);
-    this.phase.set(Phase.QUESTION);
+    this.clearAllPlayerTimers();
+    this.rushExpired = false;
+    this.indices.clear();
+    this.done.clear();
     this.answers.clear();
     this.reveals.set({});
     this.deltas.set({});
-    this.questionStartedAt = Date.now();
+    this.players.forEach((playerName) => this.indices.set(playerName, 0));
+    this.index.set(0);
+    this.phase.set(Phase.QUESTION);
+    this.startClock(this.preview ? 8 : RUSH_SECONDS, () => this.expireRush());
+    this.players.forEach((playerName) => this.startPlayerQuestion(playerName));
     if (this.preview) this.seedPreviewAnswers();
     this.publish();
     this.saveCheckpoint();
+    if (this.players.length && this.players.every((playerName) => this.done.has(playerName))) {
+      this.finale(false);
+    }
+  }
 
-    // La domanda scorre da sola: nessun countdown in TV, ma la rush non si
-    // blocca se un tavolo smette di rispondere.
-    this.clearQuestionTimer();
-    this.scheduleQuestionReveal(this.preview ? 1500 : 7000);
+  /** Ogni squadra parte dalla sua domanda e ha il suo tempo di risposta. */
+  private startPlayerQuestion(playerName: string): void {
+    if (this.phase() !== Phase.QUESTION || this.rushExpired) return;
+    this.clearQuestionTimer(playerName);
+    this.clearAdvanceTimer(playerName);
+    const current = this.stepQuestion(playerName);
+    if (!current) {
+      this.markDone(playerName);
+      return;
+    }
+    this.answers.delete(playerName);
+    this.reveals.update((reveals) => {
+      const next = { ...reveals };
+      delete next[playerName];
+      return next;
+    });
+    this.deltas.update((deltas) => {
+      const next = { ...deltas };
+      delete next[playerName];
+      return next;
+    });
+    this.scheduleQuestionReveal(playerName);
+  }
+
+  private scheduleQuestionReveal(playerName: string): void {
+    this.clearQuestionTimer(playerName);
+    const cancel = this.pause.later(this.preview ? 1500 : 7000, () => {
+      this.questionTimers.delete(playerName);
+      this.revealPlayer(playerName);
+    });
+    this.questionTimers.set(playerName, cancel);
+  }
+
+  private scheduleAdvance(playerName: string): void {
+    this.clearAdvanceTimer(playerName);
+    const cancel = this.pause.later(this.preview ? 700 : REVEAL_MS, () => {
+      this.advanceTimers.delete(playerName);
+      this.advancePlayer(playerName);
+    });
+    this.advanceTimers.set(playerName, cancel);
   }
 
   private expireRush(): void {
     this.rushExpired = true;
+    this.pause.clearClock();
+    this.clearAllPlayerTimers();
     if (this.phase() === Phase.QUESTION) {
-      this.revealQuestion(true);
-    } else if (this.phase() === Phase.REVEAL) {
-      this.finale(false);
+      this.players.forEach((playerName) => {
+        if (!this.done.has(playerName) && !this.reveals()[playerName]) {
+          this.revealPlayer(playerName, false);
+        }
+      });
     }
+    this.publish();
+    this.saveCheckpoint();
+    this.later(this.preview ? 700 : REVEAL_MS, () => this.finale(false));
   }
 
   private seedPreviewAnswers(): void {
-    if (!this.activeTeams().length) return;
+    if (!this.players.length) return;
     this.later(650, () => {
       if (this.phase() !== Phase.QUESTION) return;
       for (const playerName of this.players) {
-        if (this.answers.has(playerName)) continue;
+        if (this.done.has(playerName) || this.reveals()[playerName] || this.answers.has(playerName)) continue;
         const current = this.stepQuestion(playerName);
         if (!current) continue;
         const index =
           Math.random() < 0.45
             ? current.correctIndex
             : Math.floor(Math.random() * current.options.length);
-        this.answers.set(playerName, { index, at: Date.now() - this.questionStartedAt });
+        this.answers.set(playerName, {
+          index,
+          at: Date.now(),
+          questionIndex: this.indices.get(playerName) ?? 0,
+        });
+        this.clearQuestionTimer(playerName);
+        this.revealPlayer(playerName);
       }
     });
   }
 
-  private revealQuestion(final = false): void {
+  /** Risposta esatta e risposta data: solo per la squadra che ha giocato. */
+  private revealPlayer(playerName: string, advance = true): void {
     if (this.phase() !== Phase.QUESTION) return;
-    this.clearQuestionTimer();
+    const current = this.stepQuestion(playerName);
+    if (!current || this.reveals()[playerName]) return;
+    this.clearQuestionTimer(playerName);
 
-    const active = this.activeTeams();
-    if (!active.length) {
-      this.finale(false);
-      return;
+    const answer = this.answers.get(playerName);
+    const correct = !!answer && answer.index === current.correctIndex;
+    if (correct) this.addCorrect(playerName);
+    const reveal: Reveal = {
+      heading: `RISPOSTA ESATTA: ${current.options[current.correctIndex] ?? '—'}`,
+      rows: [{
+        playerName,
+        label: answer ? current.options[answer.index] ?? '—' : '—',
+        points: correct ? 1 : 0,
+      }],
+    };
+    this.reveals.update((reveals) => ({ ...reveals, [playerName]: reveal }));
+    this.deltas.update((deltas) => ({ ...deltas, [playerName]: correct ? 1 : 0 }));
+    this.answers.delete(playerName);
+    // L'ottava risposta chiude la squadra: l'ordine vale già da qui, non
+    // dopo l'attesa del reveal. Così la scadenza della rush non cancella il
+    // criterio del premio a pari punti.
+    if ((this.indices.get(playerName) ?? 0) + 1 >= this.total()) {
+      this.finishOrder.update((order) => (order.includes(playerName) ? order : [...order, playerName]));
     }
-
-    const gained: Record<string, number> = {};
-    const reveals: Record<string, Reveal> = {};
-    for (const playerName of active) {
-      const current = this.stepQuestion(playerName);
-      if (!current) continue;
-      const answer = this.answers.get(playerName);
-      const correct = !!answer && answer.index === current.correctIndex;
-      if (correct) {
-        gained[playerName] = 1;
-        this.addCorrect(playerName);
-      }
-      reveals[playerName] = {
-        heading: `RISPOSTA ESATTA: ${current.options[current.correctIndex] ?? '—'}`,
-        rows: [{
-          playerName,
-          label: answer ? current.options[answer.index] ?? '—' : '—',
-          points: correct ? 1 : 0,
-        }],
-      };
-    }
-
-    this.phase.set(Phase.REVEAL);
-    this.deltas.set(gained);
-    this.reveals.set(reveals);
     this.publish();
     this.saveCheckpoint();
 
-    this.later(this.preview ? 700 : REVEAL_MS, () => this.afterReveal(final));
+    if (advance && !this.rushExpired) this.scheduleAdvance(playerName);
   }
 
-  /** Dopo il reveal: domanda successiva o chiusura del bonus. */
-  private afterReveal(final: boolean): void {
-    if (this.phase() !== Phase.REVEAL) return;
-    if (final || this.rushExpired || this.index() + 1 >= this.total()) {
-      this.finale(false);
-    } else {
-      this.startQuestion(this.index() + 1);
+  /** Avanza solo questa squadra: le altre restano sul loro passo. */
+  private advancePlayer(playerName: string): void {
+    if (this.phase() !== Phase.QUESTION) return;
+    const next = (this.indices.get(playerName) ?? 0) + 1;
+    this.indices.set(playerName, next);
+    this.index.set(Math.max(this.index(), next));
+    this.reveals.update((reveals) => {
+      const copy = { ...reveals };
+      delete copy[playerName];
+      return copy;
+    });
+    this.deltas.update((deltas) => {
+      const copy = { ...deltas };
+      delete copy[playerName];
+      return copy;
+    });
+
+    const question = this.stepQuestion(playerName);
+    if (!question || next >= this.total()) {
+      this.markDone(playerName);
+      this.publish();
+      this.saveCheckpoint();
+      if (this.players.length && this.players.every((name) => this.done.has(name))) {
+        this.finale(false);
+      }
+      return;
     }
+
+    this.startPlayerQuestion(playerName);
+    this.publish();
+    this.saveCheckpoint();
+  }
+
+  private markDone(playerName: string): void {
+    this.done.add(playerName);
+    this.finishOrder.update((order) => (order.includes(playerName) ? order : [...order, playerName]));
+    this.clearQuestionTimer(playerName);
+    this.clearAdvanceTimer(playerName);
+    this.reveals.update((reveals) => {
+      const copy = { ...reveals };
+      delete copy[playerName];
+      return copy;
+    });
+    this.deltas.update((deltas) => {
+      const copy = { ...deltas };
+      delete copy[playerName];
+      return copy;
+    });
   }
 
   private finale(empty: boolean): void {
     if (this.phase() === Phase.FINALE) return;
     this.pause.clearClock();
-    this.clearQuestionTimer();
+    this.clearAllPlayerTimers();
     this.phase.set(Phase.FINALE);
     this.secondsLeft.set(0);
     this.deltas.set({});
@@ -1112,6 +1394,11 @@ export class CavalloBonus implements OnInit, OnDestroy {
     this.refreshTotals();
   }
 
+  /** Categoria della squadra, mostrata sul tabellone della TV. */
+  categoryFor(playerName: string): string {
+    return this.categoriesByTeam()[playerName] ?? this.stepQuestion(playerName)?.category ?? '';
+  }
+
   private refreshTotals(): void {
     // La TV parte dalla squadra peggiore: l'ordine è crescente per giuste e
     // il primo posto resta in fondo, dove il tabellone lo evidenzia.
@@ -1129,12 +1416,7 @@ export class CavalloBonus implements OnInit, OnDestroy {
   }
 
   private stepQuestion(playerName: string): RushQuestion | undefined {
-    return this.sequences.get(playerName)?.[this.index()];
-  }
-
-  /** Squadre che hanno una domanda al passo richiesto. */
-  private activeTeams(index = this.index()): string[] {
-    return this.players.filter((playerName) => !!this.sequences.get(playerName)?.[index]);
+    return this.sequences.get(playerName)?.[this.indices.get(playerName) ?? 0];
   }
 
   private readQuestions(rows: any): RushQuestion[] {
@@ -1151,12 +1433,11 @@ export class CavalloBonus implements OnInit, OnDestroy {
       : [];
   }
 
-  /** Otto domande a testa: blocchi diversi della stessa banca. */
-  private assignSequences(pool: RushQuestion[]): void {
-    this.sequences.clear();
+  /** Otto domande a testa dentro il blocco della propria categoria. */
+  private assignGroupSequences(playerNames: string[], pool: RushQuestion[]): void {
     this.total.set(FLASH_QUESTIONS);
     if (!pool.length) return;
-    this.players.forEach((playerName, teamIndex) => {
+    playerNames.forEach((playerName, teamIndex) => {
       const sequence: RushQuestion[] = [];
       for (let step = 0; step < FLASH_QUESTIONS; step += 1) {
         const source = pool[(teamIndex * FLASH_QUESTIONS + step) % pool.length];
@@ -1168,18 +1449,23 @@ export class CavalloBonus implements OnInit, OnDestroy {
   }
 
   private publish(): void {
-    // Ogni telefono legge la propria domanda dalla mappa; la risposta esatta
-    // resta in TV e non esce mai nello stato.
-    const questions: Record<string, { index: number; total: number; text: string; options: string[] }> = {};
+    // Ogni telefono legge la propria domanda e la propria categoria dalla
+    // mappa; la risposta esatta resta in TV e non esce mai nello stato.
+    const categoriesByTeam = this.categoriesByTeam();
+    const questions: Record<string, { index: number; total: number; text: string; options: string[]; category: string }> = {};
+    const done: Record<string, boolean> = {};
     for (const playerName of this.players) {
       const current = this.stepQuestion(playerName);
-      if (!current) continue;
-      questions[playerName] = {
-        index: this.index() + 1,
-        total: this.total(),
-        text: current.question,
-        options: current.options,
-      };
+      if (current) {
+        questions[playerName] = {
+          index: (this.indices.get(playerName) ?? 0) + 1,
+          total: this.total(),
+          text: current.question,
+          options: current.options,
+          category: current.category || categoriesByTeam[playerName] || this.chosenCategory(),
+        };
+      }
+      if (this.done.has(playerName)) done[playerName] = true;
     }
     this.ws.broadcastStatus(this.gameId, {
       action: 'CAVALLO_STATE',
@@ -1187,10 +1473,12 @@ export class CavalloBonus implements OnInit, OnDestroy {
         phase: this.phase(),
         secondsLeft: this.secondsLeft(),
         categories: this.categoryNames(),
+        categoriesByTeam,
         votes: this.categoryVotesView(),
         chosenCategory: this.chosenCategory(),
         questions,
         reveals: this.reveals(),
+        done,
         scores: this.totals(),
         message: this.message(),
       },
@@ -1201,16 +1489,22 @@ export class CavalloBonus implements OnInit, OnDestroy {
     this.pause.later(ms, action);
   }
 
-  private scheduleQuestionReveal(ms: number): void {
-    this.clearQuestionTimer();
-    this.cancelQuestionReveal = this.pause.later(ms, () => {
-      this.cancelQuestionReveal = undefined;
-      this.revealQuestion();
-    });
+  private clearQuestionTimer(playerName: string): void {
+    const cancel = this.questionTimers.get(playerName);
+    cancel?.();
+    this.questionTimers.delete(playerName);
   }
 
-  private clearQuestionTimer(): void {
-    this.cancelQuestionReveal?.();
-    this.cancelQuestionReveal = undefined;
+  private clearAdvanceTimer(playerName: string): void {
+    const cancel = this.advanceTimers.get(playerName);
+    cancel?.();
+    this.advanceTimers.delete(playerName);
+  }
+
+  private clearAllPlayerTimers(): void {
+    [...this.questionTimers.values()].forEach((cancel) => cancel());
+    [...this.advanceTimers.values()].forEach((cancel) => cancel());
+    this.questionTimers.clear();
+    this.advanceTimers.clear();
   }
 }

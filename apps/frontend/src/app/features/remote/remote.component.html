@@ -732,7 +732,7 @@
     }
     @case ('BONUS_CAVALLO') {
     <div class="bonus-remote">
-      <div class="game-head"><span class="game-tag buzz">🐎 CAVALLO</span><span class="game-tip">{{ cavalloState()?.chosenCategory || 'Scegli la categoria' }}</span></div>
+      <div class="game-head"><span class="game-tag buzz">🐎 CAVALLO</span><span class="game-tip">{{ cavalloMyCategory() || 'Scegli la categoria' }}</span></div>
 
       @if (cavalloState()?.phase === 'CATEGORY') {
       <p class="party-instruction">Scegli la categoria della sfida</p>
@@ -742,6 +742,21 @@
         }
       </div>
       } @else if (cavalloState()?.phase === 'QUESTION') {
+      @if (cavalloDone()) {
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        testo="Hai finito le tue domande"
+        [dettaglio]="'Punteggio: ' + cavalloMyScore() + ' / ' + (cavalloState()?.total ?? 8) + ' · Guarda la TV'"
+        [tocco]="false" />
+      } @else if (cavalloMyReveal()) {
+      <app-attesa
+        contesto="bonus"
+        taglio="compatto"
+        [testo]="cavalloMyReveal()?.heading || 'Risposta'"
+        [dettaglio]="cavalloMyRow() ? 'La tua risposta: ' + cavalloMyRow()?.label + ' · ' + (cavalloMyRow()!.points > 0 ? 'GIUSTA' : 'SBAGLIATA') : 'Prossima domanda...'"
+        [tocco]="false" />
+      } @else {
       <p class="cavallo-question">{{ cavalloMyQuestion()?.text }}</p>
       <div class="cavallo-options">
         @for (option of cavalloMyQuestion()?.options ?? []; track $index; let i = $index) {
@@ -750,6 +765,7 @@
         </button>
         }
       </div>
+      }
       } @else {
       <app-attesa
         contesto="bonus"

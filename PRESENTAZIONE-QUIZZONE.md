@@ -201,8 +201,8 @@ Non consumano un round: la TV li apre da sola in **un round interno dell'atto**,
 - *Da dire:* «Cinque minuti, occhio alla mappa: quello che non prendi resta lì.»
 
 ### 🐎 Cavallo di Battaglia — nell'atto 4
-- La categoria la votano i telefoni; poi **otto domande difficili**, una dietro l'altra.
-- Vince chi ha più risposte giuste, a pari merito chi ha finito prima: premio concordato con il bar, consegnato da barista e presentatore.
+- Ogni squadra sceglie la propria categoria dal telefono; poi **otto domande difficili**, una dietro l'altra.
+- Vince chi ha più risposte giuste; a pari punti chi chiude prima le otto domande, se nessuna le chiude la prima in elenco; con zero risposte giuste il premio non viene assegnato. Premio concordato con il bar, consegnato da barista e presentatore.
 - *Da dire:* «La domanda è sul telefono: guardate il tabellone e correte.»
 
 ### 🎰 Casino · 7 manche — nell'atto 5

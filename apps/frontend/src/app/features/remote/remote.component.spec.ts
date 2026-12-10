@@ -166,6 +166,59 @@ describe('RemoteComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Domanda di Bruno');
   });
 
+  it('N-56: il telefono mostra la categoria e l’esito della propria squadra', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.showReady.set(false);
+
+    const base = {
+      phase: 'QUESTION',
+      secondsLeft: 40,
+      categories: ['MUSICA', 'SPORT'],
+      chosenCategory: 'SCELTA LIBERA',
+      categoriesByTeam: { Anna: 'MUSICA', Bruno: 'SPORT' },
+      questions: {
+        Anna: { index: 1, total: 8, text: 'Domanda di Anna', options: ['A', 'B'], category: 'MUSICA' },
+        Bruno: { index: 1, total: 8, text: 'Domanda di Bruno', options: ['C', 'D'], category: 'SPORT' },
+      },
+      reveals: {},
+      done: {},
+      scores: [{ playerName: 'Anna', score: 0 }, { playerName: 'Bruno', score: 0 }],
+      votes: [],
+      message: '',
+    };
+
+    ws.status$.next({ action: 'CAVALLO_STATE', state: base });
+    fixture.detectChanges();
+    expect(component.cavalloMyCategory()).toBe('MUSICA');
+    expect(fixture.nativeElement.textContent).toContain('MUSICA');
+    expect(component.cavalloDone()).toBe(false);
+
+    // La TV risponde alla sola squadra che ha giocato: nessuna attesa.
+    ws.status$.next({
+      action: 'CAVALLO_STATE',
+      state: {
+        ...base,
+        reveals: {
+          Anna: { heading: 'RISPOSTA ESATTA: A', rows: [{ playerName: 'Anna', label: 'A', points: 1 }] },
+        },
+      },
+    });
+    fixture.detectChanges();
+    expect(component.cavalloMyReveal()?.heading).toBe('RISPOSTA ESATTA: A');
+    expect(fixture.nativeElement.textContent).toContain('RISPOSTA ESATTA: A');
+    expect(fixture.nativeElement.querySelector('.cavallo-question')).toBeNull();
+
+    ws.status$.next({
+      action: 'CAVALLO_STATE',
+      state: { ...base, questions: {}, done: { Anna: true } },
+    });
+    fixture.detectChanges();
+    expect(component.cavalloDone()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Hai finito le tue domande');
+  });
+
   it('M-02: con la squadra sballata il telefono non riceve né mostra il banco', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

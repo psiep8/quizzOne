@@ -28,6 +28,8 @@
 
 **Osservato:** la classifica finale mostra le posizioni «4 CENTAURO 2/8», «1 BOREALE 3/8», «1 DELFINO 3/8», «1 ATLANTE 3/8»: tre primi a pari merito e un quarto. La regola dice «a pari merito chi ha finito prima», quindi il 4° posto del giocatore con 2/8 è coerente, ma i tre «1» con lo stesso punteggio non spiegano chi ha vinto il premio del bar.
 
+**Stato:** risolto. Il tabellone mantiene le posizioni condivise (1, 1, 1) ma evidenzia un solo vincitore e il footer TV dice `VINCITORE: …` con il motivo. A pari punti vince chi ha chiuso prima le otto domande; se nessuna le ha chiuse, la prima in elenco. Con zero risposte giuste il premio non viene assegnato. Test `N-56`.
+
 **Evidenza:** `dati/campagna.json` → `cavallo.fasi[5].tvText`.
 
 ## Cosa funziona (provato e OK)

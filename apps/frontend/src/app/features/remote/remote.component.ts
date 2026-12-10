@@ -2956,6 +2956,25 @@ export class RemoteComponent implements OnInit, OnDestroy {
       ?? null;
   }
 
+  /** La categoria scelta da questa squadra, non quella delle altre. */
+  cavalloMyCategory(): string {
+    const player = this.nickname();
+    const state = this.cavalloState();
+    if (!player || !state) return '';
+    return String(state.categoriesByTeam?.[player] ?? this.cavalloMyQuestion()?.category ?? '');
+  }
+
+  cavalloDone(): boolean {
+    const player = this.nickname();
+    return !!player && this.cavalloState()?.done?.[player] === true;
+  }
+
+  cavalloMyScore(): number {
+    const player = this.nickname();
+    const row = (this.cavalloState()?.scores ?? []).find((entry: any) => entry?.playerName === player);
+    return Number(row?.score) || 0;
+  }
+
   cavalloMyReveal(): any | null {
     const player = this.nickname();
     if (!player) return null;
@@ -2973,7 +2992,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
     const player = this.nickname();
     if (!state || state.phase !== 'QUESTION' || !player || this.cavalloChoice() !== null) return;
 
-    const options: string[] = this.cavalloMyQuestion()?.options ?? [];
+    const question = this.cavalloMyQuestion();
+    const options: string[] = question?.options ?? [];
     if (!Number.isInteger(index) || index < 0 || index >= options.length) return;
 
     this.cavalloChoice.set(String(index));
@@ -2982,6 +3002,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
       playerName: player,
       kind: 'ANSWER',
       value: index,
+      questionIndex: Math.max(0, (Number(question?.index) || 1) - 1),
     });
     this.vibrate(30);
   }
