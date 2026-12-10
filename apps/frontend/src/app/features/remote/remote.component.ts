@@ -234,6 +234,7 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     .azzardo-stake:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--coal); }
     .azzardo-stake:disabled { opacity: .45; }
     .azzardo-stake.used { background: var(--paper-2); color: color-mix(in srgb, var(--coal) 55%, transparent); box-shadow: 2px 2px 0 var(--coal); text-decoration: line-through; opacity: 1; }
+    .azzardo-stake.selected.used, .azzardo-stake.selected:disabled { background: var(--acid); color: var(--coal); box-shadow: 5px 5px 0 var(--tomato); text-decoration: none; opacity: 1; }
     .azzardo-options { display: flex; flex-direction: column; gap: 6px; }
     .azzardo-option { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 0; border: 2px solid var(--coal); background: var(--paper-hi); color: var(--coal); box-shadow: 3px 3px 0 var(--coal); text-align: left; font-size: .92rem; font-weight: 700; }
     .azzardo-option.selected { border-color: var(--coal); background: var(--acid); box-shadow: 4px 4px 0 var(--tomato); }
