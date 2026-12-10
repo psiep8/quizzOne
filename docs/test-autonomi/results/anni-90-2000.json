@@ -1,0 +1,160 @@
+{
+  "tema": "Anni '90-2000",
+  "gioco": 2,
+  "ok": true,
+  "checks": [
+    {
+      "nome": "M1: la manche 1 parte",
+      "ok": true,
+      "dettaglio": "1/5"
+    },
+    {
+      "nome": "M1: tema «Anni '90-2000»",
+      "ok": true,
+      "dettaglio": "Anni '90-2000"
+    },
+    {
+      "nome": "M1: il brano arriva e suona",
+      "ok": true,
+      "dettaglio": "madonna-4-minutes-feat-justin-timberlake-timbaland.m4a · 0.4 s · HTTP 200"
+    },
+    {
+      "nome": "M1: copertina presente e sfocata",
+      "ok": true,
+      "dettaglio": "madonna-4-minutes-feat-justin-timberlake-timbaland.jpg · natural 600 · blur 26 px"
+    },
+    {
+      "nome": "M1: il tasto prenota",
+      "ok": true,
+      "dettaglio": "abilitato"
+    },
+    {
+      "nome": "M1: la regia ha la soluzione giusta",
+      "ok": true,
+      "dettaglio": "4 Minutes — Madonna"
+    },
+    {
+      "nome": "M1: la prenotazione arriva in TV",
+      "ok": true,
+      "dettaglio": "T11-1"
+    },
+    {
+      "nome": "M1: reveal con la soluzione in TV",
+      "ok": true,
+      "dettaglio": "4 Minutes"
+    },
+    {
+      "nome": "M1: copertina limpida nel reveal",
+      "ok": true,
+      "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M1: la manche dopo parte",
+      "ok": true,
+      "dettaglio": "2/5"
+    },
+    {
+      "nome": "M2: la manche 2 parte",
+      "ok": true,
+      "dettaglio": "2/5"
+    },
+    {
+      "nome": "M2: tema «Anni '90-2000»",
+      "ok": true,
+      "dettaglio": "Anni '90-2000"
+    },
+    {
+      "nome": "M2: il brano arriva e suona",
+      "ok": true,
+      "dettaglio": "celine-dion-my-heart-will-go-on.m4a · 0.5 s · HTTP 200"
+    },
+    {
+      "nome": "M2: copertina presente e sfocata",
+      "ok": true,
+      "dettaglio": "celine-dion-my-heart-will-go-on.jpg · natural 600 · blur 26 px"
+    },
+    {
+      "nome": "M2: il tasto prenota",
+      "ok": true,
+      "dettaglio": "abilitato"
+    },
+    {
+      "nome": "M2: la regia ha la soluzione giusta",
+      "ok": true,
+      "dettaglio": "Titanic"
+    },
+    {
+      "nome": "M2: la prenotazione arriva in TV",
+      "ok": true,
+      "dettaglio": "T11-1"
+    },
+    {
+      "nome": "M2: reveal con la soluzione in TV",
+      "ok": true,
+      "dettaglio": "Titanic"
+    },
+    {
+      "nome": "M2: copertina limpida nel reveal",
+      "ok": true,
+      "dettaglio": "natural 600 · blur 0"
+    }
+  ],
+  "manches": [
+    {
+      "manche": 1,
+      "mancheLetta": 1,
+      "brano": "4 Minutes",
+      "artista": "Madonna",
+      "copertina": "/media/covers/madonna-4-minutes-feat-justin-timberlake-timbaland.jpg",
+      "soluzione": "4 Minutes",
+      "audio": {
+        "src": "http://127.0.0.1:4296/media/music/madonna-4-minutes-feat-justin-timberlake-timbaland.m4a",
+        "time": 0.429569,
+        "status": 200,
+        "duration": 29.988571
+      },
+      "copertinaStato": {
+        "src": "/media/covers/madonna-4-minutes-feat-justin-timberlake-timbaland.jpg",
+        "natural": 600,
+        "filter": "blur(26px)",
+        "blur": 26
+      },
+      "regia": "4 Minutes — Madonna",
+      "reveal": "4 Minutes",
+      "revealCover": {
+        "natural": 600,
+        "filter": "none",
+        "blur": 0
+      }
+    },
+    {
+      "manche": 2,
+      "mancheLetta": 2,
+      "brano": "My Heart Will Go On",
+      "artista": "Céline Dion",
+      "copertina": "/media/covers/celine-dion-my-heart-will-go-on.jpg",
+      "soluzione": "Titanic",
+      "audio": {
+        "src": "http://127.0.0.1:4296/media/music/celine-dion-my-heart-will-go-on.m4a",
+        "time": 0.470558,
+        "status": 200,
+        "duration": 30.019002
+      },
+      "copertinaStato": {
+        "src": "/media/covers/celine-dion-my-heart-will-go-on.jpg",
+        "natural": 600,
+        "filter": "blur(12.5684px)",
+        "blur": 26
+      },
+      "regia": "Titanic",
+      "reveal": "Titanic",
+      "revealCover": {
+        "natural": 600,
+        "filter": "none",
+        "blur": 0
+      }
+    }
+  ],
+  "pageErrors": [],
+  "uscita": 0
+}
