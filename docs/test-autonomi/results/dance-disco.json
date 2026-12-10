@@ -16,12 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "black-eyed-peas-i-gotta-feeling.m4a · 0.4 s · HTTP 200"
+      "dettaglio": "calvin-harris-summer.m4a · 0.5 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "black-eyed-peas-i-gotta-feeling.jpg · natural 600 · blur 26 px"
+      "dettaglio": "calvin-harris-summer.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: la copertina si schiarisce",
@@ -35,8 +35,8 @@
     },
     {
       "nome": "M1: la regia ha la soluzione giusta",
-      "ok": false,
-      "dettaglio": "soluzione in regia vuota o N/A \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m Expected pattern: not \u001b[32m/n\\/a|—/i\u001b[39m Received string: \u001b[31m\"I Gotta Feeling \u001b[7m—\u001b[27m The Black Eyed Peas\"\u001b[39m"
+      "ok": true,
+      "dettaglio": "Summer — Calvin Harris"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -46,7 +46,7 @@
     {
       "nome": "M1: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "I Gotta Feeling"
+      "dettaglio": "Summer"
     },
     {
       "nome": "M1: copertina limpida nel reveal",
@@ -71,17 +71,17 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "gigi-d-agostino-the-riddle.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "vengaboys-boom-boom-boom-boom.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "gigi-d-agostino-the-riddle.jpg · natural 594 · blur 26 px"
+      "dettaglio": "vengaboys-boom-boom-boom-boom.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M2: la copertina si schiarisce",
       "ok": false,
-      "dettaglio": "page.waitForFunction: Timeout 20000ms exceeded."
+      "dettaglio": "il blur cala con l’ascolto \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m Expected: < \u001b[32m0\u001b[39m Received: \u001b[31m0\u001b[39m"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -90,8 +90,8 @@
     },
     {
       "nome": "M2: la regia ha la soluzione giusta",
-      "ok": false,
-      "dettaglio": "soluzione in regia vuota o N/A \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m Expected pattern: not \u001b[32m/n\\/a|—/i\u001b[39m Received string: \u001b[31m\"The Riddle \u001b[7m—\u001b[27m Gigi D'Agostino\"\u001b[39m"
+      "ok": true,
+      "dettaglio": "What Is Love — Haddaway"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -101,29 +101,29 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "The Riddle"
+      "dettaglio": "What Is Love"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
       "ok": true,
-      "dettaglio": "natural 594 · blur 0"
+      "dettaglio": "natural 600 · blur 0"
     }
   ],
   "manches": [
     {
       "manche": 1,
-      "brano": "I Gotta Feeling",
-      "artista": "The Black Eyed Peas",
-      "copertina": "/media/covers/black-eyed-peas-i-gotta-feeling.jpg",
-      "soluzione": "I Gotta Feeling",
+      "brano": "Summer",
+      "artista": "Calvin Harris",
+      "copertina": "/media/covers/calvin-harris-summer.jpg",
+      "soluzione": "Summer",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/black-eyed-peas-i-gotta-feeling.m4a",
-        "time": 0.427231,
+        "src": "http://127.0.0.1:4296/media/music/calvin-harris-summer.m4a",
+        "time": 0.469276,
         "status": 200,
-        "duration": 29.988571
+        "duration": 30.021995
       },
       "copertinaStato": {
-        "src": "/media/covers/black-eyed-peas-i-gotta-feeling.jpg",
+        "src": "/media/covers/calvin-harris-summer.jpg",
         "natural": 600,
         "filter": "blur(26px)",
         "blur": 26
@@ -132,8 +132,8 @@
         "before": 25,
         "after": 21
       },
-      "regia": "I Gotta Feeling — The Black Eyed Peas",
-      "reveal": "I Gotta Feeling",
+      "regia": "Summer — Calvin Harris",
+      "reveal": "Summer",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -142,26 +142,30 @@
     },
     {
       "manche": 2,
-      "brano": "The Riddle",
-      "artista": "Gigi D'Agostino",
-      "copertina": "/media/covers/gigi-d-agostino-the-riddle.jpg",
-      "soluzione": "The Riddle",
+      "brano": "What Is Love",
+      "artista": "Haddaway",
+      "copertina": "/media/covers/vengaboys-boom-boom-boom-boom.jpg",
+      "soluzione": "What Is Love",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/gigi-d-agostino-the-riddle.m4a",
-        "time": 0.477105,
+        "src": "http://127.0.0.1:4296/media/music/vengaboys-boom-boom-boom-boom.m4a",
+        "time": 0.433081,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/gigi-d-agostino-the-riddle.jpg",
-        "natural": 594,
-        "filter": "blur(12.9998px)",
+        "src": "/media/covers/vengaboys-boom-boom-boom-boom.jpg",
+        "natural": 600,
+        "filter": "blur(11.7px)",
         "blur": 26
       },
-      "regia": "The Riddle — Gigi D'Agostino",
-      "reveal": "The Riddle",
+      "blur": {
+        "before": 0,
+        "after": 0
+      },
+      "regia": "What Is Love — Haddaway",
+      "reveal": "What Is Love",
       "revealCover": {
-        "natural": 594,
+        "natural": 600,
         "filter": "none",
         "blur": 0
       }
