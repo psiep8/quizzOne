@@ -133,6 +133,8 @@ export class SetteEMezzoGame {
     this.phase = 'PLAY';
     this.result = null;
     this.bankHidden = true;
+    // Nuova partita: mazzo nuovo. Tra una mano e l'altra resta lo stesso.
+    this.deck = [];
     this.startHand();
   }
 
@@ -155,22 +157,22 @@ export class SetteEMezzoGame {
   }
 
   private startHand(): void {
-    this.deck = shuffleSetteEMezzoDeck(buildSetteEMezzoDeck(), this.random);
-    this.player = [this.draw(), this.draw()];
-    this.bank = [this.draw(), this.draw()];
+    // Una carta a testa: il banco coperto, lo sfidante scoperto. Il mazzo è
+    // uno solo per tutta la partita e si rimescola solo quando è finito.
+    if (this.deck.length < 2) this.deck = shuffleSetteEMezzoDeck(buildSetteEMezzoDeck(), this.random);
+    this.player = [this.draw()];
+    this.bank = [this.draw()];
     this.result = null;
     this.bankHidden = true;
     this.phase = 'PLAY';
-    // Naturale: la mano si chiude subito, il banco prova a pareggiarlo.
-    if (isNatural(this.player)) this.reveal();
   }
 
   private reveal(): void {
-    // Il banco gioca dopo, ma solo se la sfida è ancora aperta: se la squadra
-    // ha sballato incassa senza scoprirsi, e contro un 7 e mezzo reale non può
-    // vincere (solo con un proprio naturale, che avrebbe già in mano).
+    // Il banco gioca dopo e chiama finché non batte lo sfidante, anche contro
+    // un 7 e mezzo: deve pareggiarlo o sballare. Se la squadra ha sballato
+    // incassa senza scoprirsi.
     const playerBusted = isBust(this.playerTotal);
-    if (!playerBusted && !isNatural(this.player)) {
+    if (!playerBusted) {
       while (bankShouldDraw(handTotal(this.bank), this.playerTotal)) this.bank.push(this.draw());
     }
 
@@ -188,9 +190,14 @@ export class SetteEMezzoGame {
     this.phase = 'REVEAL';
   }
 
+  /** Mazzo finito: si rimescolano le scartate, non le carte ancora in mano. */
   private draw(): string {
     if (!this.deck.length) {
-      this.deck = shuffleSetteEMezzoDeck(buildSetteEMezzoDeck(), this.random);
+      const inPlay = new Set([...this.player, ...this.bank]);
+      this.deck = shuffleSetteEMezzoDeck(
+        buildSetteEMezzoDeck().filter((card) => !inPlay.has(card)),
+        this.random,
+      );
     }
     return this.deck.pop()!;
   }

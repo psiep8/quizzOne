@@ -288,7 +288,7 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       ).toBe(ownName.toUpperCase());
 
       // Le carte sul tavolo sono immagini: si confrontano le sorgenti. In
-      // DECIDE la prima carta della squadra è coperta e il banco è solo un dorso.
+      // DECIDE la carta della squadra è scoperta e il banco è solo un dorso.
       const cardImages = async (selector: string) =>
         tv.locator(`${selector} .bj-card:not(.back) img`).evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute('src') ?? ''));
@@ -298,13 +298,13 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       await expect.poll(async () => (await readState())?.phase, { timeout: 30_000 }).toBe('DECIDE');
       const before = await readState();
       if (before) {
-        expect(before.hand).toHaveLength(2);
-        expect(before.bank).toHaveLength(2);
+        expect(before.hand).toHaveLength(1);
+        expect(before.bank).toHaveLength(1);
       }
-      await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
-      expect(await countCards('.bj-side.table', '.back'), 'prima carta coperta').toBe(1);
-      // Il banco resta tutto coperto fino alla rivelazione: due dorsi, non uno.
-      expect(await countCards('.bj-side.bank', '.back'), 'banco coperto').toBe(2);
+      await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(1, { timeout: 20_000 });
+      expect(await countCards('.bj-side.table', '.back'), 'prima carta scoperta').toBe(0);
+      // Il banco resta coperto fino alla rivelazione: un dorso, non due.
+      expect(await countCards('.bj-side.bank', '.back'), 'banco coperto').toBe(1);
       expect(await cardImages('.bj-side.bank'), 'nessuna carta del banco scoperta').toHaveLength(0);
 
       // Il telefono del tavolo si ricarica a mano aperta: rientrando rilegge

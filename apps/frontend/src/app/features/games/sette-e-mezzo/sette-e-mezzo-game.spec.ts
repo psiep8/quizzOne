@@ -27,13 +27,78 @@ describe('Sette e Mezzo — motore', () => {
     expect(isNatural(['7-DENARI', 'FANTE-COPPE'])).toBe(true);
   });
 
-  it('parte con due carte per lato e il banco coperto', () => {
+  it('parte con una carta per lato e il banco coperto', () => {
     const game = new SetteEMezzoGame(fixedRandom);
     const state = game.snapshot();
-    expect(state.player).toHaveLength(2);
-    expect(state.bank).toHaveLength(2);
+    expect(state.player).toHaveLength(1);
+    expect(state.bank).toHaveLength(1);
+    expect(state.bankHidden).toBe(true);
     expect(state.handNumber).toBe(1);
     expect(state.hands).toBe(SETTE_E_MEZZO_HANDS);
+  });
+
+  it('tiene lo stesso mazzo tra le mani: le carte uscite non tornano', () => {
+    const game = new SetteEMezzoGame(fixedRandom);
+    const firstHand = [...game.player, ...game.bank];
+
+    game.stand();
+    const deckBeforeNext = [...game.deck];
+    game.next();
+
+    // La mano nuova pesca dal mazzo rimasto, non da un mazzo rimescolato.
+    expect(game.player[0]).toBe(deckBeforeNext[deckBeforeNext.length - 1]);
+    expect(game.bank[0]).toBe(deckBeforeNext[deckBeforeNext.length - 2]);
+    expect(game.deck).toEqual(deckBeforeNext.slice(0, -2));
+
+    for (const card of [...game.player, ...game.bank]) {
+      expect(firstHand).not.toContain(card);
+    }
+  });
+
+  it('a mazzo finito rimescola le scartate, non le carte in mano', () => {
+    const game = new SetteEMezzoGame(fixedRandom);
+    game.player = ['7-DENARI'];
+    game.bank = ['2-COPPE'];
+    game.deck = [];
+    game.phase = 'PLAY';
+    game.result = null;
+    game.bankHidden = true;
+    game.hit();
+
+    expect(game.player).toHaveLength(2);
+    expect(game.player[1]).not.toBe('7-DENARI');
+    expect(game.player[1]).not.toBe('2-COPPE');
+  });
+
+  it('non si ferma a 4 e mezzo contro un 7 e mezzo [M-02]', () => {
+    const game = new SetteEMezzoGame(fixedRandom);
+    game.player = ['7-DENARI', 'FANTE-COPPE']; // naturale 7,5
+    game.bank = ['4-COPPE', 'FANTE-DENARI']; // 4,5
+    game.deck = ['2-SPADE', 'ASSO-BASTONI']; // 6,5 poi 7,5
+    game.phase = 'PLAY';
+    game.result = null;
+    game.bankHidden = true;
+    game.stand();
+
+    const state = game.snapshot();
+    expect(state.bank).toHaveLength(4);
+    expect(state.bankTotal).toBe(7.5);
+    expect(state.result?.outcome).toBe('NATURAL');
+  });
+
+  it('chiama anche la mezza che pareggia il 7 e mezzo [M-02]', () => {
+    const game = new SetteEMezzoGame(fixedRandom);
+    game.player = ['7-DENARI', 'FANTE-COPPE']; // naturale 7,5
+    game.bank = ['6-COPPE', 'ASSO-DENARI']; // 7
+    game.deck = ['FANTE-SPADE']; // mezza: 7,5
+    game.phase = 'PLAY';
+    game.result = null;
+    game.bankHidden = true;
+    game.stand();
+
+    const state = game.snapshot();
+    expect(state.bank).toHaveLength(3);
+    expect(state.bankTotal).toBe(7.5);
   });
 
   it('stand rivela il banco, regola la mano e apre la successiva', () => {
@@ -79,7 +144,7 @@ describe('Sette e Mezzo — motore', () => {
     expect(game.snapshot().result?.outcome).toBe('BUST');
     // Regola del tavolo: chi sballa paga e il banco non scopre le carte.
     expect(game.snapshot().bankHidden).toBe(true);
-    expect(game.snapshot().bank).toHaveLength(2);
+    expect(game.snapshot().bank).toHaveLength(1);
   });
 
   it('il naturale paga 1000 salvo naturale del banco (B1)', () => {

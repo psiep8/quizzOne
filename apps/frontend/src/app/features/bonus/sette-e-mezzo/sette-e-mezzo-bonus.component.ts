@@ -157,7 +157,7 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
         }))
       : [];
 
-    if (this.hand.length < 2 || this.bank.length < 2) {
+    if (this.hand.length < 1 || this.bank.length < 1) {
       this.index = 0;
       this.startHand();
       return;
@@ -232,9 +232,11 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
       return;
     }
 
-    this.deck = shuffleSetteEMezzoDeck(buildSetteEMezzoDeck());
-    this.hand = [this.draw(), this.draw()];
-    this.bank = [this.draw(), this.draw()];
+    // Mazzo vero: le carte escono una volta sola e restano scartate. Il mazzo
+    // si rimescola solo quando è finito, non a ogni mano.
+    if (this.deck.length < 2) this.deck = shuffleSetteEMezzoDeck(buildSetteEMezzoDeck());
+    this.hand = [this.draw()];
+    this.bank = [this.draw()];
     this.bankConcealed = false;
     this.rows = this.order.map((playerName, position) => {
       const previous = this.rows[position];
@@ -250,12 +252,6 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
 
     // Mano pilotata: la sfida resta aperta finché il tavolo non decide.
     if (this.manual) return;
-
-    // Naturale: la mano si chiude subito, il banco prova a pareggiarlo.
-    if (isNatural(this.hand)) {
-      this.later(500, () => this.reveal(false));
-      return;
-    }
 
     if (this.preview) {
       this.later(400, () => this.previewChoice());
@@ -306,12 +302,12 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     if (!this.display() || this.display().phase !== 'DECIDE') return;
     this.pause.clearClock();
 
-    // Il banco gioca dopo lo sfidante, ma solo se c'è ancora una sfida: se il
-    // tavolo ha sballato incassa senza scoprirsi, e contro un 7 e mezzo reale
-    // non può vincere (solo con un proprio naturale, che ha già in mano).
+    // Il banco gioca dopo lo sfidante e chiama finché non lo batte, anche
+    // contro un 7 e mezzo: deve pareggiarlo o sballare. Se il tavolo ha
+    // sballato incassa senza scoprirsi.
     const playerTotal = handTotal(this.hand);
     this.bankConcealed = isBust(playerTotal);
-    if (!this.bankConcealed && !isNatural(this.hand)) {
+    if (!this.bankConcealed) {
       while (bankShouldDraw(handTotal(this.bank), playerTotal)) {
         this.bank = [...this.bank, this.draw()];
       }
@@ -443,8 +439,14 @@ export class SetteEMezzoBonus implements OnInit, OnDestroy {
     });
   }
 
+  /** Mazzo finito: si rimescolano le scartate, non le carte ancora in mano. */
   private draw(): string {
-    if (!this.deck.length) this.deck = shuffleSetteEMezzoDeck(buildSetteEMezzoDeck());
+    if (!this.deck.length) {
+      const inPlay = new Set([...this.hand, ...this.bank]);
+      this.deck = shuffleSetteEMezzoDeck(
+        buildSetteEMezzoDeck().filter((card) => !inPlay.has(card)),
+      );
+    }
     return this.deck.pop()!;
   }
 }

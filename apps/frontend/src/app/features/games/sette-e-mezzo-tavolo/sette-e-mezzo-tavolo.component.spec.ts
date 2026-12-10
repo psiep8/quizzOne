@@ -70,9 +70,33 @@ describe('Sette e Mezzo — esiti del bonus senza punti', () => {
 
     const bank = fixture.nativeElement.querySelector('.bj-side.bank');
     expect(bank.querySelector('.bj-total').textContent.trim()).toBe('?');
-    // Solo dorsi: nessuna carta scoperta del banco.
+    // Solo un dorso: nessuna carta scoperta del banco.
     expect(bank.querySelectorAll('.bj-card.picture:not(.back)')).toHaveLength(0);
-    expect(bank.querySelectorAll('.bj-card.picture.back')).toHaveLength(2);
+    expect(bank.querySelectorAll('.bj-card.picture.back')).toHaveLength(1);
+
+    fixture.destroy();
+  });
+
+  it('a mano aperta il banco mostra un solo dorso e il tavolo una carta scoperta', () => {
+    const fixture = mount({
+      type: 'SETTE_E_MEZZO',
+      phase: 'DECIDE',
+      index: 1,
+      total: 2,
+      currentTable: 'Anna',
+      stake: 0,
+      cards: ['5♥'],
+      handTotal: 5,
+      bank: { cards: [], total: null, hidden: true },
+      choice: null,
+      rows: [{ playerName: 'Anna', status: 'ACTIVE', points: 0 }],
+    });
+
+    const bank = fixture.nativeElement.querySelector('.bj-side.bank');
+    expect(bank.querySelectorAll('.bj-card.picture.back')).toHaveLength(1);
+    const table = fixture.nativeElement.querySelector('.bj-side.table');
+    expect(table.querySelectorAll('.bj-card.picture')).toHaveLength(1);
+    expect(table.querySelectorAll('.bj-card.picture.back')).toHaveLength(0);
 
     fixture.destroy();
   });

@@ -56,16 +56,17 @@ import { formatSetteEMezzo } from './sette-e-mezzo-format';
             <span class="side-tag">{{ state().bankRule }} · A PARITÀ VINCE IL BANCO</span>
           </div>
           <div class="cards">
-            @for (card of state().bank; track $index) {
-              <div class="card" [class.denari]="suitOf(card) === 'DENARI'" [class.coppe]="suitOf(card) === 'COPPE'"
-                   [class.bastoni]="suitOf(card) === 'BASTONI'" [class.matta]="isMattaCard(card)">
-                <span class="rank">{{ shortRank(card) }}</span>
-                <span class="suit">{{ suitShort(card) }}</span>
-                <span class="value">{{ valueLabel(card) }}</span>
-              </div>
-            }
             @if (state().bankHidden) {
               <div class="card back" aria-label="Carta coperta">?</div>
+            } @else {
+              @for (card of state().bank; track $index) {
+                <div class="card" [class.denari]="suitOf(card) === 'DENARI'" [class.coppe]="suitOf(card) === 'COPPE'"
+                     [class.bastoni]="suitOf(card) === 'BASTONI'" [class.matta]="isMattaCard(card)">
+                  <span class="rank">{{ shortRank(card) }}</span>
+                  <span class="suit">{{ suitShort(card) }}</span>
+                  <span class="value">{{ valueLabel(card) }}</span>
+                </div>
+              }
             }
           </div>
           <div class="total">

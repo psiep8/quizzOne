@@ -1,5 +1,11 @@
 # SETTE E MEZZO — collaudo autonomo
 
+> **Regole corrette il 10 dicembre 2026 (Q-TRASV-19).** Una carta a testa:
+> banco coperto, sfidante scoperto. Il mazzo è quello vero da 40 carte, uno per
+> tutta la scena bonus: le carte uscite restano fuori e il mazzo si rimescola
+> solo quando è finito. Il banco non si ferma più a 4 e mezzo: pesca finché non
+> batte lo sfidante, anche contro un 7 e mezzo (pareggia o sballa).
+
 | | |
 |---|---|
 | Build | quizzOne 4.0.0, commit `87a079f7` |

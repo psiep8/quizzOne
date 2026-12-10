@@ -69,6 +69,53 @@ describe('SetteEMezzoBonus — mano, telefono e ripresa TV', () => {
     fixture.destroy();
   });
 
+  it('la mano parte con una carta a testa: banco coperto, tavolo scoperto', () => {
+    vi.useFakeTimers();
+    const { component, fixture } = mount(null, true);
+    vi.advanceTimersByTime(600);
+
+    const display = component.display();
+    expect(display.cards).toHaveLength(1);
+    expect(display.bank.cards).toEqual([]);
+    expect(display.bank.hidden).toBe(true);
+    expect(display.handTotal).toBeGreaterThan(0);
+
+    fixture.destroy();
+  });
+
+  it('il mazzo resta lo stesso tra le mani: niente carte ripetute', () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const { component, checkpoints, fixture } = mount(null, false);
+    const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+
+    vi.advanceTimersByTime(500);
+    const first = checkpoints[checkpoints.length - 1];
+    expect(first.hand).toHaveLength(1);
+    expect(first.bank).toHaveLength(1);
+    const firstCards = [...first.hand, ...first.bank];
+
+    ws.status$.next({
+      action: 'SETTE_MEZZO_ACTION',
+      playerName: component.display().currentTable,
+      kind: 'STAND',
+    });
+    const revealed = checkpoints[checkpoints.length - 1];
+    expect(revealed.phase).toBe('REVEAL');
+
+    vi.advanceTimersByTime(4_000);
+    const second = checkpoints[checkpoints.length - 1];
+    expect(second.phase).toBe('DECIDE');
+    expect(second.hand).toHaveLength(1);
+    expect(second.bank).toHaveLength(1);
+    expect(second.deck.length).toBe(revealed.deck.length - 2);
+    for (const card of [...second.hand, ...second.bank]) {
+      expect(firstCards).not.toContain(card);
+    }
+
+    fixture.destroy();
+  });
+
   it('la mano porta un identificativo di scena e la ripresa lo conserva', () => {
     const saved = {
       order: ['Bruno', 'Anna'],

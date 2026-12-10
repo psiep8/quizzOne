@@ -64,12 +64,10 @@ import {
             <div class="bj-cards">
               @if (isSette()) {
                 @if (displayData?.bank?.hidden) {
-                  <!-- Banco coperto fino alla rivelazione: solo dorsi, nessuna carta. -->
-                  @for (slot of [0, 1]; track slot) {
-                    <span class="bj-card picture back">
-                      <img [src]="dorso()" alt="Carta coperta" draggable="false">
-                    </span>
-                  }
+                  <!-- Banco coperto fino alla rivelazione: una sola carta, come al tavolo. -->
+                  <span class="bj-card picture back">
+                    <img [src]="dorso()" alt="Carta coperta" draggable="false">
+                  </span>
                 } @else {
                   @for (card of displayData?.bank?.cards ?? []; track $index) {
                     <span class="bj-card picture" [class.matta]="matta(card)">
@@ -120,11 +118,9 @@ import {
                   }
                 }
                 @if (!(displayData?.cards ?? []).length) {
-                  @for (slot of [0, 1]; track slot) {
-                    <span class="bj-card picture back">
-                      <img [src]="dorso()" alt="Carta coperta" draggable="false">
-                    </span>
-                  }
+                  <span class="bj-card picture back">
+                    <img [src]="dorso()" alt="Carta coperta" draggable="false">
+                  </span>
                 }
               } @else {
                 @for (card of displayData?.cards ?? []; track $index) {
