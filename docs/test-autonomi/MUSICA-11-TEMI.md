@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:18** · commit `b1427117` · temi eseguiti: **11/11**.
+Aggiornato: **10/12/2026 15:20** · commit `bd1309b2` · temi eseguiti: **11/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -23,37 +23,18 @@ limpida al reveal), tasto di prenotazione, soluzione in regia e soluzione nel re
 | Latino & tormentoni | ✅ verde | 2 | 0 |
 | Rap & trap | ✅ verde | 2 | 0 |
 | Colonne sonore | ✅ verde | 2 | 0 |
-| Pubblicità | ❌ rosso | 2 | 2 |
+| Pubblicità | ✅ verde | 2 | 0 |
 
 ## Bug trovati
 
-### Grafici
-
-Nessun bug rilevato.
-
-### Funzionali
-
-Nessun bug rilevato.
-
-### Audio
-
-Nessun bug rilevato.
-
-### Copertina
-
-Nessun bug rilevato.
-
-### Soluzione
-- **Pubblicità** · M1: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
-- **Pubblicità** · M2: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
-
+Nessun controllo automatico rosso. Le note dalla revisione visiva sono sotto.
 
 ## Note dalla revisione visiva
 
 Queste note non sono controlli automatici: vengono dalle schermate e dai log dei giri.
 
 - **TV, reveal Musica:** il popup «RISPOSTA CORRETTA!» resta 3 s al centro e copre la scheda del reveal. Nella Musica la manche dopo parte dopo 3 s, quindi marca, titolo e copertina non si vedono mai per intero. Da spostare o accorciare.
-- **Errori 409 in console (4 temi su 11):** Anni '70-'80, Italiano, Dance & disco, Pubblicità. Il test non registra l'URL della richiesta: da verificare con la rete aperta.
+- **Errori 409 in console (3 temi su 11):** Anni '70-'80, Italiano, Dance & disco. Il test non registra l'URL della richiesta: da verificare con la rete aperta.
 - **Copertine:** 386 brani su 386 hanno il file copertina (circa 600 px). Le immagini stanno in `apps/backend/src/main/resources/static/media/covers/` e, come i file audio, non sono versionate: vanno copiate a mano su un ambiente remoto.
 
 ## Dettaglio per tema
@@ -440,43 +421,38 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 <!-- tema:pubblicita -->
 ### Pubblicità
 
-**Esito:** ❌ rosso · manche giocate: 2
+**Esito:** ✅ verde · manche giocate: 2
 
 | # | Brano | Artista | Soluzione TV | Soluzione regia | Copertina | Audio |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Bellissimissima | Alfa | Birra Moretti | Birra Moretti — «Filtrata a freddo» (2024) | sì · blur 26 | 0.4 s |
-| 2 | Pleasure | Feist | Campari | Campari — «Creation» di Paolo Sorrentino (2017) | sì · blur 26 | 0.4 s |
+| 1 | Ciao ciao | La Rappresentante di Lista | Spotify | Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024) | sì · blur 26 | 0.4 s |
+| 2 | Brividi | Mahmood & Blanco | Spotify | Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023) | sì · blur 26 | 0.5 s |
 
-**Bug e controlli rossi:**
-- **Soluzione** · M1: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
-- **Soluzione** · M2: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
-
-**Errori nel browser:**
-- `console: Failed to load resource: the server responded with a status of 409 (Conflict)`
+Nessun bug rilevato nei controlli automatici di questa prova.
 
 <details><summary>Controlli eseguiti</summary>
 
 - ✅ M1: la manche 1 parte — 1/5
 - ✅ M1: tema «Pubblicità» — Pubblicità
-- ✅ M1: il brano arriva e suona — alfa-bellissimissima.m4a · 0.4 s · HTTP 200
-- ✅ M1: copertina presente e sfocata — alfa-bellissimissima.jpg · natural 600 · blur 26 px
+- ✅ M1: il brano arriva e suona — la-rappresentante-di-lista-ciao-ciao.m4a · 0.4 s · HTTP 200
+- ✅ M1: copertina presente e sfocata — la-rappresentante-di-lista-ciao-ciao.jpg · natural 600 · blur 26 px
 - ✅ M1: il tasto prenota — abilitato
-- ✅ M1: la regia ha la soluzione giusta — Birra Moretti — «Filtrata a freddo» (2024)
+- ✅ M1: la regia ha la soluzione giusta — Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)
 - ✅ M1: la prenotazione arriva in TV — T11-1
-- ✅ M1: reveal con la soluzione in TV — Birra Moretti
+- ✅ M1: reveal con la soluzione in TV — Spotify
 - ✅ M1: copertina limpida nel reveal — natural 600 · blur 0
-- ❌ M1: il verdetto non copre il reveal — verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- ✅ M1: il verdetto non copre il reveal — verdetto in 360,633 · 560×79
 - ✅ M1: la manche dopo parte — 2/5
 - ✅ M2: la manche 2 parte — 2/5
 - ✅ M2: tema «Pubblicità» — Pubblicità
-- ✅ M2: il brano arriva e suona — feist-pleasure.m4a · 0.4 s · HTTP 200
-- ✅ M2: copertina presente e sfocata — feist-pleasure.jpg · natural 600 · blur 26 px
+- ✅ M2: il brano arriva e suona — mahmood-blanco-brividi.m4a · 0.5 s · HTTP 200
+- ✅ M2: copertina presente e sfocata — mahmood-blanco-brividi.jpg · natural 600 · blur 26 px
 - ✅ M2: il tasto prenota — abilitato
-- ✅ M2: la regia ha la soluzione giusta — Campari — «Creation» di Paolo Sorrentino (2017)
+- ✅ M2: la regia ha la soluzione giusta — Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)
 - ✅ M2: la prenotazione arriva in TV — T11-1
-- ✅ M2: reveal con la soluzione in TV — Campari
+- ✅ M2: reveal con la soluzione in TV — Spotify
 - ✅ M2: copertina limpida nel reveal — natural 600 · blur 0
-- ❌ M2: il verdetto non copre il reveal — verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- ✅ M2: il verdetto non copre il reveal — verdetto in 360,633 · 560×79
 
 </details>
 

@@ -1,7 +1,7 @@
 {
   "tema": "Pubblicità",
   "gioco": 2,
-  "ok": false,
+  "ok": true,
   "checks": [
     {
       "nome": "M1: la manche 1 parte",
@@ -16,12 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "alfa-bellissimissima.m4a · 0.4 s · HTTP 200"
+      "dettaglio": "la-rappresentante-di-lista-ciao-ciao.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "alfa-bellissimissima.jpg · natural 600 · blur 26 px"
+      "dettaglio": "la-rappresentante-di-lista-ciao-ciao.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: il tasto prenota",
@@ -31,7 +31,7 @@
     {
       "nome": "M1: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Birra Moretti — «Filtrata a freddo» (2024)"
+      "dettaglio": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -41,7 +41,7 @@
     {
       "nome": "M1: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Birra Moretti"
+      "dettaglio": "Spotify"
     },
     {
       "nome": "M1: copertina limpida nel reveal",
@@ -50,8 +50,8 @@
     },
     {
       "nome": "M1: il verdetto non copre il reveal",
-      "ok": false,
-      "dettaglio": "verdetto {\"x\":24,\"y\":468.046875,\"width\":300,\"height\":227.953125} sopra reveal {\"x\":260,\"y\":163.78125,\"width\":760,\"height\":392.421875} \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m Expected: \u001b[32mfalse\u001b[39m Received: \u001b[31mtrue\u001b[39m"
+      "ok": true,
+      "dettaglio": "verdetto in 360,633 · 560×79"
     },
     {
       "nome": "M1: la manche dopo parte",
@@ -71,12 +71,12 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "feist-pleasure.m4a · 0.4 s · HTTP 200"
+      "dettaglio": "mahmood-blanco-brividi.m4a · 0.5 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "feist-pleasure.jpg · natural 600 · blur 26 px"
+      "dettaglio": "mahmood-blanco-brividi.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -86,7 +86,7 @@
     {
       "nome": "M2: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Campari — «Creation» di Paolo Sorrentino (2017)"
+      "dettaglio": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -96,7 +96,7 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Campari"
+      "dettaglio": "Spotify"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
@@ -105,32 +105,32 @@
     },
     {
       "nome": "M2: il verdetto non copre il reveal",
-      "ok": false,
-      "dettaglio": "verdetto {\"x\":24,\"y\":468.046875,\"width\":300,\"height\":227.953125} sopra reveal {\"x\":260,\"y\":163.78125,\"width\":760,\"height\":392.421875} \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m Expected: \u001b[32mfalse\u001b[39m Received: \u001b[31mtrue\u001b[39m"
+      "ok": true,
+      "dettaglio": "verdetto in 360,633 · 560×79"
     }
   ],
   "manches": [
     {
       "manche": 1,
       "mancheLetta": 1,
-      "brano": "Bellissimissima",
-      "artista": "Alfa",
-      "copertina": "/media/covers/alfa-bellissimissima.jpg",
-      "soluzione": "Birra Moretti — «Filtrata a freddo» (2024)",
+      "brano": "Ciao ciao",
+      "artista": "La Rappresentante di Lista",
+      "copertina": "/media/covers/la-rappresentante-di-lista-ciao-ciao.jpg",
+      "soluzione": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/alfa-bellissimissima.m4a",
-        "time": 0.412154,
+        "src": "http://127.0.0.1:4296/media/music/la-rappresentante-di-lista-ciao-ciao.m4a",
+        "time": 0.439129,
         "status": 200,
-        "duration": 29.988571
+        "duration": 30
       },
       "copertinaStato": {
-        "src": "/media/covers/alfa-bellissimissima.jpg",
+        "src": "/media/covers/la-rappresentante-di-lista-ciao-ciao.jpg",
         "natural": 600,
         "filter": "blur(26px)",
         "blur": 26
       },
-      "regia": "Birra Moretti — «Filtrata a freddo» (2024)",
-      "reveal": "Birra Moretti",
+      "regia": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)",
+      "reveal": "Spotify",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -140,24 +140,24 @@
     {
       "manche": 2,
       "mancheLetta": 2,
-      "brano": "Pleasure",
-      "artista": "Feist",
-      "copertina": "/media/covers/feist-pleasure.jpg",
-      "soluzione": "Campari — «Creation» di Paolo Sorrentino (2017)",
+      "brano": "Brividi",
+      "artista": "Mahmood & Blanco",
+      "copertina": "/media/covers/mahmood-blanco-brividi.jpg",
+      "soluzione": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/feist-pleasure.m4a",
-        "time": 0.432472,
+        "src": "http://127.0.0.1:4296/media/music/mahmood-blanco-brividi.m4a",
+        "time": 0.507937,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/feist-pleasure.jpg",
+        "src": "/media/covers/mahmood-blanco-brividi.jpg",
         "natural": 600,
-        "filter": "blur(11.2645px)",
+        "filter": "blur(13.4328px)",
         "blur": 26
       },
-      "regia": "Campari — «Creation» di Paolo Sorrentino (2017)",
-      "reveal": "Campari",
+      "regia": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)",
+      "reveal": "Spotify",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -165,11 +165,7 @@
       }
     }
   ],
-  "pageErrors": [
-    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
-  ],
-  "badResponses": [
-    "409 POST http://127.0.0.1:4296/games/2/tv-state"
-  ],
-  "uscita": 1
+  "pageErrors": [],
+  "badResponses": [],
+  "uscita": 0
 }
