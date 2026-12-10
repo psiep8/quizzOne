@@ -9,6 +9,7 @@ import {
   CACCIA_TREASURE_POINTS,
   IMAGE_BLUR_MANCHE_POINTS,
   MUSIC_FIRST_LISTEN_POINTS,
+  MUSIC_WRONG_PENALTY,
   QUIZ_ROUND_MAX,
   QUIZ_ROUND_MIN,
   SPEED_RUSH_FIRST,
@@ -78,7 +79,7 @@ const POINTS: Record<string, [string, string, string]> = {
     `−${IMAGE_BLUR_MANCHE_POINTS.reduce((a, b) => a + b, 0)}`,
     '0',
   ],
-  MUSIC: [`+${MUSIC_FIRST_LISTEN_POINTS}`, '0', '0'],
+  MUSIC: [`+${MUSIC_FIRST_LISTEN_POINTS}`, signedPoints(MUSIC_WRONG_PENALTY), '0'],
   WHEEL_OF_FORTUNE: [`+${WHEEL_MANCHE_POINTS * 2}`, `−${WHEEL_MANCHE_POINTS * 2}`, '0'],
   TIMELINE: [
     `+${TIMELINE_POSITION_POINTS_BY_SIZE[8][8]}`,

@@ -12,7 +12,10 @@ import {
   IMAGE_BLUR_MANCHE_POINTS,
   MUSIC_FIRST_LISTEN_POINTS,
   MUSIC_GAME_MAX,
+  MUSIC_GAME_MIN,
   MUSIC_ROUND_MAX,
+  MUSIC_ROUND_MIN,
+  MUSIC_WRONG_PENALTY,
   musicPointsFor,
   SCORING_RULES,
   SPEED_RUSH_FIRST,
@@ -30,15 +33,20 @@ import {
 } from './scoring-rules';
 
 describe('regole dei punteggi', () => {
-  it('Musica: 4 round da 5 manche, 200 per brano, nessun malus', () => {
+  it('Musica: 4 round da 5 manche, 200 per brano e malus −50', () => {
     expect(MUSIC_FIRST_LISTEN_POINTS).toBe(200);
+    expect(MUSIC_WRONG_PENALTY).toBe(-50);
     expect(MUSIC_ROUND_MAX).toBe(1000);
+    expect(MUSIC_ROUND_MIN).toBe(-250);
     expect(MUSIC_GAME_MAX).toBe(4000);
+    expect(MUSIC_GAME_MIN).toBe(-1000);
     expect(musicPointsFor(1, true)).toBe(200);
     expect(musicPointsFor(2, true)).toBe(200);
-    expect(musicPointsFor(1, false)).toBe(0);
-    expect(musicPointsFor(2, false)).toBe(0);
+    expect(musicPointsFor(1, false)).toBe(-50);
+    expect(musicPointsFor(2, false)).toBe(-50);
     expect(SCORING_RULES.MUSIC.note).toContain('30 secondi');
+    expect(SCORING_RULES.MUSIC.note).toContain('−50');
+    expect(SCORING_RULES.MUSIC.note).toContain('−250');
     expect(SCORING_RULES.MUSIC.note).toContain('4000');
     expect(SCORING_RULES.MUSIC.note).not.toContain('750');
   });

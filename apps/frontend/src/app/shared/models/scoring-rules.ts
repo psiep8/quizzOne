@@ -29,17 +29,19 @@ export const QUIZ_ROUND_MIN = -1000;
 /**
  * Musica: un round sono cinque manche (cinque brani sullo stesso tema).
  * Ogni brano vale 200 punti in qualunque punto dei trenta secondi di ascolto.
- * Sbagliare non toglie punti: chiude la manca per quella squadra.
+ * Una risposta sbagliata a voce costa 50 punti: la regia giudica il brano,
+ * il titolo o l'autore; chi sbaglia chiude la manca per quella squadra.
  */
 export const MUSIC_FIRST_LISTEN_POINTS = 200;
-/** Cinque manche da 200: il round vale 1000, la partita (4 round) 4000. */
+export const MUSIC_WRONG_PENALTY = -50;
+/** Cinque manche: il round va da −250 a +1000, la partita da −1000 a +4000. */
 export const MUSIC_ROUND_MAX = 1000;
-export const MUSIC_ROUND_MIN = 0;
+export const MUSIC_ROUND_MIN = MUSIC_WRONG_PENALTY * 5;
 export const MUSIC_GAME_MAX = 4000;
-export const MUSIC_GAME_MIN = 0;
-/** Punti del brano: 200 se è giusto, 0 se è sbagliato. */
+export const MUSIC_GAME_MIN = MUSIC_ROUND_MIN * 4;
+/** Punti del brano: 200 se è giusto, −50 se è sbagliato. */
 export function musicPointsFor(_listen: number, isCorrect: boolean): number {
-  return isCorrect ? MUSIC_FIRST_LISTEN_POINTS : 0;
+  return isCorrect ? MUSIC_FIRST_LISTEN_POINTS : MUSIC_WRONG_PENALTY;
 }
 
 /**
@@ -201,9 +203,9 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
   },
   MUSIC: {
     correct: `${signedPoints(MUSIC_FIRST_LISTEN_POINTS)} per brano`,
-    wrong: '0 (chiude la manca per quella squadra)',
+    wrong: `${signedPoints(MUSIC_WRONG_PENALTY)} (brano, titolo o autore sbagliato a voce; chiude la manca per quella squadra)`,
     missed: '0 (nessun malus)',
-    note: `Quattro round da cinque manche: ogni round ha un tema e cinque brani, uno per manca. Ogni brano si ascolta per 30 secondi di fila e si può prenotare in qualsiasi momento: il brano parte ovattato e diventa chiaro piano piano, fino alla qualità piena. La risposta giusta vale ${signedPoints(MUSIC_FIRST_LISTEN_POINTS)} in qualunque punto dell'ascolto; sbagliare non toglie punti ma chiude la manca per quella squadra. Il round vale ${signedPoints(MUSIC_ROUND_MAX)} (5 × ${MUSIC_FIRST_LISTEN_POINTS}), la partita al massimo ${signedPoints(MUSIC_GAME_MAX)} (4 round): è la più pesante della serata.`,
+    note: `Quattro round da cinque manche: ogni round ha un tema e cinque brani, uno per manca. Ogni brano si ascolta per 30 secondi di fila e si può prenotare in qualsiasi momento: nei primi 8 secondi è molto storpiato, si apre fino a 20 e torna pulito entro 28-30. La risposta giusta vale ${signedPoints(MUSIC_FIRST_LISTEN_POINTS)} in qualunque punto dell'ascolto; una risposta sbagliata a voce (brano, titolo o autore) costa ${signedPoints(MUSIC_WRONG_PENALTY)} e chiude la manca per quella squadra. Il round va da ${signedPoints(MUSIC_ROUND_MIN)} a ${signedPoints(MUSIC_ROUND_MAX)}, la partita da ${signedPoints(MUSIC_GAME_MIN)} a ${signedPoints(MUSIC_GAME_MAX)}: è la più pesante della serata.`,
   },
   WHEEL_OF_FORTUNE: {
     correct: `+${WHEEL_MANCHE_POINTS} × tempo rimasto / 35 per manche`,

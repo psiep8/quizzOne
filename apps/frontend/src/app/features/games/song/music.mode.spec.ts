@@ -98,14 +98,14 @@ describe('MusicMode — un round da cinque manche', () => {
     mode.cleanup();
   });
 
-  it('sbagliare non toglie punti e chiude la manca solo per quella squadra', async () => {
+  it('sbagliare costa 50 punti e chiude la manca solo per quella squadra', async () => {
     vi.useFakeTimers();
     const mode = createMode();
 
     await mode.start();
     await vi.advanceTimersByTimeAsync(5000);
 
-    expect(mode.pointsFor(false, 0)).toBe(0);
+    expect(mode.pointsFor(false, 0)).toBe(-50);
     expect(mode.pointsFor(true, 0)).toBe(200);
 
     mode.handleBuzz('Anna');

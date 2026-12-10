@@ -2,21 +2,28 @@ import {GameModeBase} from '../../../shared/models/game-mode-base.class';
 import {GameModeResult, GameModeType} from '../../../shared/models/game-mode-type';
 import {GAME_TIMINGS} from '../../../shared/models/game-timings';
 import {signal} from '@angular/core';
-import {musicPointsFor} from '../../../shared/models/scoring-rules';
+import {
+  MUSIC_FIRST_LISTEN_POINTS,
+  MUSIC_WRONG_PENALTY,
+  musicPointsFor,
+  signedPoints,
+} from '../../../shared/models/scoring-rules';
 
 /**
  * Un round di Musica: cinque manche (cinque brani) tutte sullo stesso tema.
  *
  * Ogni manca si ascolta per trenta secondi di fila, senza tagli: il brano parte
- * ovattato e diventa sempre più chiaro fino alla qualità piena. La squadra può
- * prenotarsi in qualsiasi momento di quei trenta secondi; la prenotazione ferma
+ * molto storpiato (filtro chiuso, bassi, riverbero, ondeggiamento e
+ * saturazione), si apre fino a venti secondi e torna pulito entro trenta. La
+ * squadra può prenotarsi in qualsiasi momento; la prenotazione ferma
  * il brano per il verdetto e, se la risposta è sbagliata, il brano riprende dal
  * punto in cui era arrivato. Dopo la soluzione, otto secondi di brano pulito.
  *
- * Il brano giusto vale 200 punti; sbagliare non toglie punti ma chiude la manca
- * per quella squadra. I quattro round della partita sono quattro round della
- * scaletta: tema e brani arrivano dal server, che tiene nello stato della
- * partita il sacchetto dei temi e i brani già suonati.
+ * Il brano giusto vale 200 punti; una risposta sbagliata a voce (brano, titolo
+ * o autore) costa 50 e chiude la manca per quella squadra. I quattro round
+ * della partita sono quattro round della scaletta: tema e brani arrivano dal
+ * server, che tiene nello stato della partita il sacchetto dei temi e i brani
+ * già suonati.
  */
 const MANCHES = GAME_TIMINGS.MUSIC.manches;
 const LISTEN_SECONDS = GAME_TIMINGS.MUSIC.listenSeconds[0];
@@ -329,7 +336,7 @@ export class MusicMode extends GameModeBase {
   /**
    * Il brano giusto vale 200 punti in qualunque punto dei trenta secondi:
    * aspettare non conviene, perché il brano diventa via via più chiaro.
-   * Sbagliare non toglie punti: chiude la manca per quella squadra.
+   * Una risposta sbagliata a voce costa 50 e chiude la manca per la squadra.
    */
   protected calculatePoints(isCorrect: boolean): number {
     return musicPointsFor(1, isCorrect);
@@ -469,7 +476,7 @@ export class MusicMode extends GameModeBase {
     if (this.phase === 'REVEAL' || this.revealed()) {
       return `Round ${this.roundNumber} · manca ${this.mancheIndex} di ${MANCHES} · reveal`;
     }
-    return `Round ${this.roundNumber} · manca ${this.mancheIndex} di ${MANCHES} · ascolto · 200 punti`;
+    return `Round ${this.roundNumber} · manca ${this.mancheIndex} di ${MANCHES} · ascolto · ${signedPoints(MUSIC_FIRST_LISTEN_POINTS)} / ${signedPoints(MUSIC_WRONG_PENALTY)}`;
   }
 
   getDisplayData() {
@@ -491,7 +498,8 @@ export class MusicMode extends GameModeBase {
       phase: this.phase,
       phaseSeconds: this.phaseSeconds,
       timer: this.timer(),
-      points: 200,
+      points: MUSIC_FIRST_LISTEN_POINTS,
+      malus: Math.abs(MUSIC_WRONG_PENALTY),
       label: this.label(),
 
       // L'audio parte sempre da zero; l'offset serve alla ripresa dopo una
