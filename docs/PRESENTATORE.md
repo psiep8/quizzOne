@@ -101,6 +101,8 @@ successivo), **🔄 reset**. Il reset va usato solo se siete davvero fuori strad
    **🎤 Giocatore Prenotato!**, ascolta la risposta a voce.
    - **✅ CORRETTO** assegna i punti mostrati in **Se corretto**.
    - **❌ SBAGLIATO** applica la penalità mostrata in **Se sbagliato**.
+   - **Musica:** i primi 8 s sono volutamente molto distorti (bassi, riverbero,
+     filtro chiuso); il brano si apre fino a 20 s e torna pulito entro 28-30.
 5. **Giochi senza validazione** (Quiz, Timeline, Bomba, Azzardo, Time Buzzer,
    Speed Rush, Tennis Battle, Arena, Biglie, Ultima spiaggia): il riquadro dice
    **Round in Corso** e i punti li calcola il server. Non premere nulla.

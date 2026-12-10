@@ -135,7 +135,7 @@ export const DOC_GUARDS = [
   },
   {
     path: 'docs/MANIFESTO-AUDIO.md',
-    required: ['Musica: ascolto continuo', '30 secondi', '520 Hz'],
+    required: ['Musica: ascolto continuo e storpiatura', '30 secondi', '450 Hz'],
     forbidden: ['HYBRID_MANCHE', 'pitch-shift-worklet', 'ring modulation 32 Hz', 'nastro analogico'],
   },
   {

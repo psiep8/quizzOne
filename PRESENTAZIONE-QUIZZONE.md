@@ -119,11 +119,10 @@ Per ogni gioco: cosa vede il pubblico in TV, cosa fanno i telefoni, come si segn
 
 ### MUSICA — l'intro da riconoscere
 
-- **TV**: quattro round da cinque brani sullo stesso tema; ogni brano ha due ascolti, 4 s e 12 s, senza filtri o effetti.
-- **Telefoni**: prenotazione e risposta a voce, titolo o artista.
-- **Punti**: primo ascolto **+200** se giusto, 0 se sbagliato; secondo ascolto **+100** se giusto, **−50** se sbagliato. Il round vale fino a **+1.000**, la partita fino a **+4.000**.
-- *Da dire:* «Il primo ascolto vale il doppio del secondo. Se conoscete la canzone, è il
-  momento di rischiare.»
+- **TV**: quattro round da cinque brani sullo stesso tema; ogni brano ha un solo ascolto di **30 secondi**: molto storpiato nei primi 8 s, si apre fino a 20 e torna pulito entro 28-30.
+- **Telefoni**: prenotazione e risposta a voce, brano, titolo o artista.
+- **Punti**: **+200** se la risposta è giusta, **−50** se è sbagliata (brano, titolo o autore). Il round va da **−250** a **+1.000**, la partita da **−1.000** a **+4.000**. Chi non prenota resta a 0.
+- *Da dire:* «Un ascolto solo: se riconoscete la canzone, rischiate adesso. Sbagliare costa 50 punti.»
 
 ### TIMELINE — metti in ordine la storia
 

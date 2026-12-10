@@ -36,7 +36,7 @@
       "PRENOTA E RISPONDI in qualsiasi momento dell'ascolto.",
       "Titolo o artista si dicono a voce; la regia conferma."
     ],
-    "score": "Brano giusto +200 · sbagliato 0 · Cinque manche, massimo +1.000 per round.",
+    "score": "Brano giusto +200 · sbagliato −50 · Cinque manche, da −250 a +1.000 per round.",
     "photos": ["manuale/musica-tv.png", "manuale/musica-telefono.png"]
   },
   {

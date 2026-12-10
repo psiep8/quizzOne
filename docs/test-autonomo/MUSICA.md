@@ -1,12 +1,13 @@
 # MUSICA — collaudo autonomo
 
 > **Regole cambiate il 10 dicembre 2026.** Ogni manca si ascolta per **30
-> secondi di fila**: il brano parte ovattato e diventa chiaro piano piano, con
-> un solo passa-basso che si apre da 520 Hz a 19 kHz. **Non ci sono tagli né
-> pause:** la prenotazione resta aperta per tutti i trenta secondi. Se la
-> risposta è sbagliata il brano riprende da dove si era fermato. Il brano giusto
-> vale **+200** in qualunque punto; sbagliare non toglie punti. Il reveal è di
-> otto secondi di brano pulito. La TV, prima delle bolle dei temi, tiene i dieci
+> secondi di fila**: nei primi 8 s il brano è molto storpiato (filtro chiuso a
+> 450 Hz, bassi in più, riverbero e ondeggiamento), si apre fino a 20 s e torna
+> pulito entro 28-30. **Non ci sono tagli né pause:** la prenotazione resta
+> aperta per tutti i trenta secondi. Se la risposta è sbagliata il brano
+> riprende da dove si era fermato. Il brano giusto
+> vale **+200** in qualunque punto; una risposta sbagliata a voce (brano, titolo
+> o autore) costa **−50**. Il reveal è di otto secondi di brano pulito. La TV, prima delle bolle dei temi, tiene i dieci
 > temi fermi per quattro secondi.
 >
 > **Audio della banca.** I file `.m4a` non sono versionati. Con
@@ -25,7 +26,7 @@
 
 ## Cosa è stato eseguito
 
-- Round MUSIC dal TEST LOCALE, 5 manche, quattro telefoni, con prenotazione, risposta giusta al primo ascolto, risposta sbagliata, nessuna prenotazione, refresh del telefono.
+- Round MUSIC dal TEST LOCALE, 5 manche, quattro telefoni, con prenotazione, risposta giusta, risposta sbagliata, nessuna prenotazione, refresh del telefono.
 - Campagna completa a 1280×720 e telefoni a 360×640, 320×568, 412×915.
 - Misure di layout e stile, screenshot TV/telefono per lobby, estrazione, categoria, ascolto, prenotazione, reveal.
 - Verifica dati: 386 brani, 53 Colonne sonore con `work`, 30 Pubblicità con `campaign`, undici temi (tre epoche e otto famiglie).
@@ -97,22 +98,22 @@ Le clip sono anteprime reali, non toni di prova. I media non sono versionati (`s
 | Estrazione categoria e passaggio al tabellone | OK |
 | Prenotazione: un solo vincitore per manche (PREN-A, PREN-C, PREN-D) | OK |
 | Prenotazione ripetuta dallo stesso telefono: non crea una seconda prenotazione | OK |
-| Risposta giusta al primo ascolto: +200 (PREN-C, manche 2) | OK |
-| Risposta sbagliata al primo ascolto: 0 punti (regola `musicPointsFor`) | OK |
+| Risposta giusta: +200 (PREN-C, manche 2) | OK |
+| Risposta sbagliata a voce: −50 punti (regola `musicPointsFor`) | OK |
 | Nessuna prenotazione: nessun malus | OK |
 | Refresh del telefono dopo la prenotazione: lo stato «Sei PRENOTATO!» resta | OK |
 | Tutti e 9 i temi presenti nel catalogo; Pubblicità con campagna, Colonne sonore con opera | OK (dati) |
 | 386/386 anteprime reali presenti (`check:musica-audio --require`) | OK |
 | 5/5 file veri caricati e avviati in Chromium: 30 s, `currentTime > 0`, nessun errore | OK |
 | Prenotazione aperta per tutti i 30 s, senza tagli né seconde aperture | OK (test unitari) |
-| Sbagliato: il brano riprende dal punto e non toglie punti | OK (test unitari) |
+| Sbagliato: il brano riprende dal punto e toglie 50 punti | OK (test unitari) |
 | Layout: nessuno scroll orizzontale/verticale a 1280×720, 390×844, 360×640, 320×568, 412×915 | OK |
 | Console senza `pageerror`; nessuna soluzione nei frame dei telefoni | OK |
 
 ## Non verificato / non verificabile
 
 - **Versione giusta per ogni brano:** Deezer restituisce l'anteprima della versione più vicina (remaster, live, cover omonima); non ho ascoltato una per una tutte le 386 clip.
-- **Curva del filtro a orecchio:** il passa-basso 520 Hz → 19 kHz è verificato dai test sul componente, non misurato in sala.
+- **Curva ascoltata in sala:** la curva 450 Hz → 3,5 kHz → 18 kHz è verificata sui nodi Web Audio e sulla registrazione; l'ascolto in una sala vera con il pubblico non è stato fatto.
 - **Due squadre che prenotano quasi insieme:** la prova mirata non è arrivata a due prenotazioni contemporanee (il banco si è fermato sulla Ruota). La regola «un solo vincitore» è verificata, l'ordine in caso di contemporaneità no.
 - **Prenotazione a gioco chiuso / squadra scollegata durante la prenotazione:** non provate.
 - **Copertura live degli undici temi:** richiede riavvio del backend con `QUIZZONE_MUSIC_THEME`; verificati a livello dati.

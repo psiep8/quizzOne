@@ -173,7 +173,7 @@ dire niente.
 | **Speed Rush** | Novanta secondi pieni | Nessuna prova ripetuta, difficoltà che sale con l'avanzamento, badge ×2 dopo sei risposte di fila | Quante risposte fa il tavolo più veloce: sotto ~20 il traguardo da 25 è troppo alto |
 | **Tennis Battle** | Quattro campi in parallelo, poi il quinto quando i primi hanno finito | Dal fondo si distinguono i colpi (dritto, diagonale, stretto, corto, pallonetto) e si legge la fascia FACILE/MEDIA/DIFFICILE | Se il tiro a giro sembra un glitch |
 | **Time Buzzer** | Una manche | Il bersaglio non supera mai i 20 secondi | Se qualcuno prova ad aspettare e perde |
-| **Musica** | Un round intero | Quattro round da cinque manche, ascolto unico da 30 s che parte ovattato e si apre fino alla chiarezza; prenotazione aperta per tutti i 30 s; +200 se giusto, 0 se sbagliato | Se il brano si sente, se non si ferma mai, se la prenotazione resta aperta per tutti i 30 s e se il reveal non lascia tracce audio |
+| **Musica** | Un round intero | Quattro round da cinque manche, ascolto unico da 30 s: molto storpiato nei primi 8 s, si apre fino a 20 e torna pulito entro 28-30; prenotazione aperta per tutti i 30 s; +200 se giusto, −50 se sbagliato | Se il brano si sente, se non si ferma mai, se la prenotazione resta aperta per tutti i 30 s e se il reveal non lascia tracce audio |
 
 **Prima di giocare il Karaoke sulla macchina della serata.** Clip e testi non
 sono nel repository (`.gitignore`): senza file la TV mostra «TESTO NON

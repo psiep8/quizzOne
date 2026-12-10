@@ -161,18 +161,20 @@ solo dopo.
   tema. In serata il gioco appare **quattro volte**, quindi quattro temi
   diversi. Non sono venti brani in un unico round: ogni apparizione ha i suoi
   cinque brani.
-- **Ascolto:** ogni brano suona per **30 secondi di fila**, senza tagli. All'inizio
-  è ovattato e diventa chiaro piano piano, fino alla qualità piena. Poi otto
+- **Ascolto:** ogni brano suona per **30 secondi di fila**, senza tagli. Nei primi
+  **8 secondi** è molto storpiato (filtro chiuso, bassi in più, riverbero e
+  ondeggiamento), si apre fino a **20** e torna pulito entro **28-30**. Poi otto
   secondi di reveal con titolo, artista, anno e copertina.
 - **Telefono:** **PRENOTA E RISPONDI**. Si può prenotare in qualsiasi momento dei
   trenta secondi; la prenotazione ferma il brano per il verdetto e, se la
   risposta è sbagliata, il brano riprende da dove si era fermato. Si risponde a
-  voce con titolo o artista; la regia conferma.
+  voce con brano, titolo o artista; la regia conferma. Se il brano, il titolo o
+  l'autore è sbagliato, la squadra perde 50 punti.
 - **Punti:** ogni brano giusto vale **+200** in qualunque punto dell'ascolto.
-  Sbagliare vale **0**: non toglie punti ma chiude la manca per quella squadra.
-  Chi non prenota prende 0.
-- **Estremi:** un'apparizione va da **0** a **+1000**; l'intera partita di
-  quattro apparizioni da **0** a **+4000**. È il gioco più pesante della
+  Una risposta sbagliata a voce — brano, titolo o autore — vale **−50** e chiude
+  la manca per quella squadra. Chi non prenota prende 0.
+- **Estremi:** un'apparizione va da **−250** a **+1000**; l'intera partita di
+  quattro apparizioni da **−1000** a **+4000**. È il gioco più pesante della
   serata.
 - **Conduzione:** il tema è già in TV. La regia deve ascoltare la risposta e
   decidere in fretta: la prenotazione è aperta per tutti i trenta secondi.

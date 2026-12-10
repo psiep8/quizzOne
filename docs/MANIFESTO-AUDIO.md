@@ -17,6 +17,12 @@ riser, un galoppo, un battito) entra una compressione leggera, e dove nemmeno
 quella basta resta il valore misurato invece di schiacciare i transienti
 (vedi `docs/CREDITI-AUDIO.md`).
 
+**Musica — storpiatura intenzionale (10 dicembre 2026).** Nei primi 8 secondi
+il player abbassa il filtro, alza i bassi, aggiunge riverbero e fa ondeggiare
+la clip; il brano si apre fino a 20 secondi e torna pulito entro 28-30. Non è
+una degradazione dei file: è un effetto Web Audio, parametrico in
+`musica-storpiatura.ts`, e si spegne con `?storpiatura=0`.
+
 ## Regole dei file
 
 - **Formato:** AAC in contenitore `.m4a` (Safari iOS lo suona senza problemi).
@@ -269,13 +275,14 @@ Regola di riproduzione (solo TV; il telefono non suona sottofondi):
    d'atto abbassata di altri 6 dB mentre c'è la domanda.
 4. Il ducking sotto la voce resta com'è.
 
-### Musica: ascolto continuo e chiarimento graduale
+### Musica: ascolto continuo e storpiatura
 
 Il brano di Musica suona per **30 secondi di fila**, senza tagli e senza pause:
-la prenotazione è aperta per tutta la durata. All'inizio il brano è ovattato e
-diventa chiaro piano piano, con un solo passa-basso che si apre da 520 Hz fino
-a 19 kHz lungo i trenta secondi. Nessun pitch shift, nessuno stutter, nessun
-riavvio: il filtro cambia, la canzone continua. Dopo la soluzione, **8 secondi**
+la prenotazione è aperta per tutta la durata. Nei primi **8 secondi** è molto
+storpiato: filtro chiuso a 450 Hz, bassi in più, riverbero sintetico di 1,8 s,
+delay modulato e saturazione. Poi si apre fino a **20 secondi** e torna pulito
+entro **28-30**. Nessun pitch shift, nessuno stutter, nessun riavvio: il filtro
+e gli effetti cambiano, la canzone continua. Dopo la soluzione, **8 secondi**
 di brano pulito dall'inizio.
 
 Regola: `playbackRate` resta **1**, il brano non gira mai al contrario e non

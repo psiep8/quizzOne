@@ -3,11 +3,16 @@
 ## 10 dicembre 2026 — Musica continua e banca audio
 
 - **Musica, ascolto unico.** Ogni manca suona per 30 secondi di fila, senza
-  tagli: il brano parte ovattato e diventa chiaro piano piano con un solo
-  passa-basso (520 Hz → 19 kHz). La prenotazione resta aperta per tutto
-  l'ascolto; una risposta sbagliata riprende il brano dal punto raggiunto.
-- **Punteggio Musica.** Brano giusto +200 in qualunque punto, sbagliato 0;
-  round da 0 a +1000, partita da 0 a +4000.
+  tagli: il brano parte molto storpiato e diventa chiaro piano piano (450 Hz
+  → 3,5 kHz → 18 kHz). La prenotazione resta aperta per tutto l'ascolto; una
+  risposta sbagliata riprende il brano dal punto raggiunto.
+- **Storpiatura Musica.** Nei primi 8 s filtro chiuso, bassi in più, riverbero
+  sintetico di 1,8 s, delay modulato e saturazione; apertura graduale fino a
+  20 s e curva pulita entro 28-30. Il tempo è cumulativo, il reveal è pulito in
+  150 ms e `?storpiatura=0` bypassa gli effetti.
+- **Punteggio Musica.** Brano giusto +200 in qualunque punto; una risposta
+  sbagliata a voce (brano, titolo o autore) costa −50 e chiude la manca per la
+  squadra. Round da −250 a +1000, partita da −1000 a +4000.
 - **Soluzione in regia.** Nei temi «Colonne sonore» e «Pubblicità» la regia vede
   l'opera o la campagna intera (marca, soggetto, anno), non il titolo del brano.
   Il reveal della TV usa la stessa risposta, con marca e dettaglio separati.

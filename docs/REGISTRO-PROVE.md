@@ -292,3 +292,81 @@ log diagnostico temporaneo è stato rimosso e il sito è stato ridistribuito.
 `0x80000003`, STATUS_BREAKPOINT) su un PC Windows x64 pulito, la prova da un
 telefono in 4G con tunnel reale e la serata completa con TV, audio e secondo
 schermo. Servono il PC del kit e un telefono con Wi-Fi spento.
+
+## 11. 10 dicembre 2026 — Musica: origine del suono ovattato e storpiatura
+
+**Origine della degradazione.** Il file non c'entra. La banca di questa
+cartella ha **411 clip** Musica, tutte con audio stereo: 347 a 44,1 kHz e 64 a
+48 kHz, tutte da circa 30 s e sopra i 300 kB. Non ci sono i toni mono 22,05 kHz
+a 32 kbps descritti nel collaudo del 7 dicembre: in questa cartella la banca
+è quella reale. Il file `pinguini-tattici-nucleari-ringo-starr.m4a` è anzi
+molto caldo (−6,3 LUFS, picco +2,3 dBFS) e conserva le alte frequenze. Anche
+`scarica-audio-musica.mjs` fa solo la conversione AAC 128k, senza filtro o
+guadagno, e il backend serve il file statico senza elaborarlo. **Nessun file è
+stato ripristinato: non c'era un originale degradato da riportare indietro.**
+
+La catena che produceva l'ovattamento era nel player. In questa cartella
+`song.component.ts` non aveva solo gain e compressore: `buildGraph` faceva
+`source → gain → lowpass (clarityFilter 520 Hz → 19 kHz) → compressore`.
+Il passa-basso da 520 Hz è la causa del «volume più basso» e del suono cupo
+sentito; il file esportato vecchio (`musica-storpiata-30s.m4a`) era solo una
+copia filtrata dello stesso brano. La storpiatura nuova sostituisce quella
+catena, non il file.
+
+**Clip di prova.** `scripts/autotest/genera-media-prova.mjs` crea solo i file
+mancanti, con un tono a `volume=0.08`, mono 32 kbps e commento «quizzOne test
+tone». Non sono originali degradati: sono segnaposto per i test. Se un clone
+pulito li usa, vanno riscaricati con `npm run scarica:musica`; non si possono
+«ripristinare» perché non esiste un originale nella banca.
+
+**Scelte ★ della specifica.** `FC_START=450 Hz` · fase forte fino a **8 s** ·
+pulita a **28 s** (30 s di clip) · cinque effetti accesi (lowpass, lowshelf,
+riverbero, ondeggiamento, saturazione) · tempo cumulativo sì · reveal pulito
+con rampa di **150 ms**.
+
+**Tempi reali.** `GAME_TIMINGS.MUSIC.listenSeconds` vale **`[30]`**: c'è **un
+solo ascolto** da 30 s, non due. Il reveal dura **8 s**. Il componente calcola
+comunque il tempo cumulativo (base + offset) e lo somma quando un futuro mode
+passa da `listen 1` a `listen 2`; oggi quella transizione non esiste.
+
+**Curva e grafo.** Tutti i numeri sono in
+`apps/frontend/src/app/features/games/song/musica-storpiatura.ts`:
+`curvaStorpiatura(tempoAscoltato)` è pura e restituisce
+`{ fc, q, shelfDb, wet, wobble, drive }`; il grafo è
+`delay modulato → waveshaper → lowshelf → lowpass → dry + convolver →
+compressore`. Il riverbero usa una risposta sintetica deterministica di 1,8 s
+filtrata a 2,5 kHz. Nessun `AnalyserNode`. `?storpiatura=0` bypassa il grafo
+e lascia solo il compressore di sicurezza.
+
+**Prove eseguite il 10 dicembre 2026.**
+
+| Prova | Comando / file | Esito |
+|---|---|---|
+| unità curva | `npm run test:frontend -- --watch=false` | **1312 pass, 2 skip, 0 fail** |
+| nodi Web Audio | `e2e/musica-storpiatura.spec.ts` | **pass** a 0/4/8/14/20/28 s: 450 Hz · 450 Hz · 450 Hz · 1253 Hz · 3500 Hz · 17960 Hz; wet 0,55→0,0000005; drive 4→0 |
+| frame budget | stesso E2E, CPU 4×, 4 s | **0 frame oltre 50 ms** (240 frame, peggiore 17 ms, 0 long task) |
+| registrazione | `exports/storpiatura-uscita.webm` (WebM/Opus, 30,1 s) | uscita reale del compressore, non un file processato |
+| livello | `ffmpeg astats` nei tratti 1-7 / 10-18 / 23-29 s | RMS **−14,89 / −13,60 / −15,04 dBFS**: differenza massima **1,44 dB**, dentro ±2 |
+| picco | stesso file | **−5,03 dBFS** nel tratto forte, nessun fondo scala |
+| spettro | banda 3-9 kHz, `highpass+lowpass+astats` | **−52,2 / −38,4 / −25,8 dBFS**: il filtro apre le alte di **26,4 dB** |
+| bassi | banda 60-250 Hz | **−18,7 / −18,0 / −20,5 dBFS** nel forte/apertura/pulita |
+| click | derivata campione-campione sui bordi 8/20/28 s | massimi **0,0097 / 0,157 / 0,288** contro massimo globale 0,637: nessun picco isolato sulla rampa |
+| manuali | `npm run check:manuali` | **ok: 2 manuali, 32+32 pagine** |
+| documenti | `npm run check:docs` | **ok: 46 documenti** |
+| banca | `npm run check:musica-audio` | **386 brani, 0 file mancanti** |
+| temi | `node scripts/checks/musica-temi.mjs` | **3 serate ok**, Pubblicità e Colonne sonore comprese |
+
+**Cosa non si chiude.**
+
+- **Ascolto umano della nuova curva:** non ho ascoltato la registrazione con
+  le orecchie; la misura dice che le alte si aprono e il livello resta dentro
+  ±2 dB, non che la melodia sia riconoscibile. Serve un ascolto in sala.
+- **Tutti gli undici temi dal vivo:** l'effetto non ha rami per tema e i test
+  dati coprono il catalogo, ma l'E2E ha suonato un solo tema. I test T-5 e F-2
+  di Colonne sonore e Pubblicità restano legati al pin del server.
+- **Secondo ascolto:** il mode attuale ha un solo ascolto da 30 s; il calcolo
+  cumulativo è pronto ma la transizione 1→2 non è esercitata dal gioco.
+- **`?storpiatura=0`:** coperto dal test unitario del componente (bypass con
+  solo compressore), non da una prova E2E separata.
+- **Altoparlanti della TV:** la registrazione è digitale; non ho misurato la
+  sala, il volume del proiettore o il rumore del pubblico.

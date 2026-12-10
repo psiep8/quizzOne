@@ -12,6 +12,8 @@ import {
   IMAGE_BLUR_MANCHE_POINTS,
   MUSIC_FIRST_LISTEN_POINTS,
   MUSIC_GAME_MAX,
+  MUSIC_ROUND_MAX,
+  MUSIC_WRONG_PENALTY,
   ScoringRule,
   SPEED_RUSH_FIRST,
   SPEED_RUSH_LAST,
@@ -107,14 +109,14 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   MUSIC: {
     name: 'INDOVINA LA CANZONE',
     icon: '🎵',
-    summary: 'Quattro round da cinque manche: un tema, cinque brani. Ogni brano si ascolta per 30 secondi di fila, mentre si può prenotare in qualsiasi momento.',
-    objective: 'Riconoscere cinque brani dello stesso tema, uno per manca. Il brano parte ovattato e diventa chiaro piano piano; si prenota quando lo si riconosce.',
+    summary: 'Quattro round da cinque manche: un tema, cinque brani. Ogni brano si ascolta per 30 secondi di fila; sbagliare la risposta a voce costa 50 punti.',
+    objective: 'Riconoscere cinque brani dello stesso tema, uno per manca. Nei primi 8 secondi il brano è molto storpiato, si apre fino a 20 e torna pulito entro 28-30; si prenota quando lo si riconosce. Se il brano, il titolo o l’autore è sbagliato, la squadra perde 50 punti e chiude la manca.',
     phone: [
       'Ascolta il brano: dura 30 secondi di fila, senza pause.',
       'Tocca PRENOTA E RISPONDI quando riconosci la canzone: si può fare in qualsiasi momento.',
-      'Dì titolo o artista al presentatore: la TV svela brano, anno e copertina.',
+      'Dì brano, titolo o artista al presentatore: la TV svela brano, anno e copertina. Sbagliare costa 50 punti.',
     ],
-    tip: `${MUSIC_FIRST_LISTEN_POINTS} punti per brano giusto, in qualunque punto dei 30 secondi. Sbagliare non toglie punti: chiude la manca per quella squadra. Il round vale 1000, la partita ${MUSIC_GAME_MAX}: è la più pesante della serata.`,
+    tip: `${MUSIC_FIRST_LISTEN_POINTS} punti per brano giusto, in qualunque punto dei 30 secondi. Una risposta sbagliata a voce costa ${Math.abs(MUSIC_WRONG_PENALTY)} punti e chiude la manca per quella squadra. Il round va da −250 a ${MUSIC_ROUND_MAX}, la partita da −1000 a ${MUSIC_GAME_MAX}: è la più pesante della serata.`,
   },
   WHEEL_OF_FORTUNE: {
     name: 'RUOTA DELLA FORTUNA',

@@ -59,6 +59,8 @@ const {
   MUSIC_FIRST_LISTEN_POINTS,
   MUSIC_GAME_MAX,
   MUSIC_ROUND_MAX,
+  MUSIC_ROUND_MIN,
+  MUSIC_WRONG_PENALTY,
   QUIZ_ROUND_MAX,
   QUIZ_ROUND_MIN,
   SCORING_RULES,
@@ -136,11 +138,11 @@ const RIGHE = [
   {
     gioco: 'MUSICA',
     corretta: () => `+${MUSIC_FIRST_LISTEN_POINTS} per brano`,
-    errore: () => '0: sbagliare chiude la manca, non toglie punti',
+    errore: () => `${segno(MUSIC_WRONG_PENALTY)}: risposta sbagliata a voce (brano, titolo o autore); chiude la manca per quella squadra`,
     note: () =>
       `${MUSIC_GAME_MAX / MUSIC_ROUND_MAX} round da ${GAME_TIMINGS.MUSIC.manches} brani sullo stesso tema; ` +
       `ascolto continuo di ${GAME_TIMINGS.MUSIC.listenSeconds[0]} s con prenotazione sempre aperta; ` +
-      `massimo ${segno(MUSIC_GAME_MAX)}.`,
+      `round da ${segno(MUSIC_ROUND_MIN)} a ${segno(MUSIC_ROUND_MAX)}, massimo partita ${segno(MUSIC_GAME_MAX)}.`,
   },
   {
     gioco: 'TIMELINE',
