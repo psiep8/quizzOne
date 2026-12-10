@@ -19,8 +19,20 @@ Nessun bug: clip audio in tutte le manche, titolo e artista uguali fra TV e regi
 
 ## Osservazioni
 
-- I tre giri pescano gli stessi cinque brani: ogni prova riparte da un backend nuovo (H2 in memoria) con la partita #2, e il seed della scaletta è l'id della partita. Non è un bug: in una serata reale l'id cambia e la scaletta cambia; tre bonus nella stessa partita ripetono le stesse manche per progetto.
+- I tre giri completi qui sopra usano sempre la partita #2, perché ogni giro riparte da un backend nuovo (H2 in memoria): per questo ripetono la stessa scaletta. La prova con tre id diversi è nella sezione «Scaletta e seed».
 - La clip è verificata all'avvio (0,2–0,4 s), non per tutti i 30 s: il controllo dimostra che la musica parte in ogni manche.
+
+## Scaletta e seed
+
+`e2e/autotest/karaoke-scaletta.spec.ts` apre tre partite nello stesso backend e avvia il bonus in ognuna. Il test legge le cinque manche scelte dal server: non le gioca tutte, perché qui interessa il seed.
+
+| Partita | Scaletta |
+| --- | --- |
+| 2 | Luce (tramonti a nord est) · Gli ostacoli del cuore · Gianna · Rolling Stones · L'anno che verrà |
+| 3 | Un briciolo di allegria · Sally · Attenti al lupo · Simili · Ma il cielo è sempre più blu |
+| 4 | Rolling Stones · Mon amour · La solitudine · Giornate perse · Un'emozione per sempre |
+
+Le tre scalette sono diverse: il seed è l'id partita. Dati in `docs/test-autonomo/dati/karaoke-scaletta.json`.
 
 ## Dettaglio
 

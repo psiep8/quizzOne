@@ -1,0 +1,95 @@
+{
+  "quando": "2026-12-10T14:57:00.091Z",
+  "giri": [
+    {
+      "gameId": 2,
+      "scaletta": [
+        {
+          "manche": 1,
+          "titolo": "Luce (tramonti a nord est)",
+          "artista": "Elisa"
+        },
+        {
+          "manche": 2,
+          "titolo": "Gli ostacoli del cuore",
+          "artista": "Elisa"
+        },
+        {
+          "manche": 3,
+          "titolo": "Gianna",
+          "artista": "Rino Gaetano"
+        },
+        {
+          "manche": 4,
+          "titolo": "Rolling Stones",
+          "artista": "Achille Lauro"
+        },
+        {
+          "manche": 5,
+          "titolo": "L'anno che verrà",
+          "artista": "Lucio Dalla"
+        }
+      ]
+    },
+    {
+      "gameId": 3,
+      "scaletta": [
+        {
+          "manche": 1,
+          "titolo": "Un briciolo di allegria",
+          "artista": "Blanco"
+        },
+        {
+          "manche": 2,
+          "titolo": "Sally",
+          "artista": "Vasco Rossi"
+        },
+        {
+          "manche": 3,
+          "titolo": "Attenti al lupo",
+          "artista": "Lucio Dalla"
+        },
+        {
+          "manche": 4,
+          "titolo": "Simili",
+          "artista": "Laura Pausini"
+        },
+        {
+          "manche": 5,
+          "titolo": "Ma il cielo è sempre più blu",
+          "artista": "Rino Gaetano"
+        }
+      ]
+    },
+    {
+      "gameId": 4,
+      "scaletta": [
+        {
+          "manche": 1,
+          "titolo": "Rolling Stones",
+          "artista": "Achille Lauro"
+        },
+        {
+          "manche": 2,
+          "titolo": "Mon amour",
+          "artista": "Annalisa"
+        },
+        {
+          "manche": 3,
+          "titolo": "La solitudine",
+          "artista": "Laura Pausini"
+        },
+        {
+          "manche": 4,
+          "titolo": "Giornate perse",
+          "artista": "Marco Mengoni"
+        },
+        {
+          "manche": 5,
+          "titolo": "Un'emozione per sempre",
+          "artista": "Eros Ramazzotti"
+        }
+      ]
+    }
+  ]
+}
