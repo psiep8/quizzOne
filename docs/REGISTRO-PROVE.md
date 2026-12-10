@@ -356,6 +356,12 @@ e lascia solo il compressore di sicurezza.
 | banca | `npm run check:musica-audio` | **386 brani, 0 file mancanti** |
 | temi | `node scripts/checks/musica-temi.mjs` | **3 serate ok**, Pubblicità e Colonne sonore comprese |
 
+**File ascoltabile.** La registrazione del grafo è convertita in
+`exports/musica-storpiata-30s.m4a`: AAC 128k, 48 kHz stereo, **29,993 s**,
+486 KB. Misura del file finale: RMS **−14,92 / −13,63 / −15,13 dBFS** nei
+tre tratti, picco **−4,49 dBFS**, banda 3-9 kHz **−52,0 / −38,5 / −25,8 dBFS**.
+`exports/` è ignorata da git: il file serve all'ascolto, non entra nel push.
+
 **Cosa non si chiude.**
 
 - **Ascolto umano della nuova curva:** non ho ascoltato la registrazione con
