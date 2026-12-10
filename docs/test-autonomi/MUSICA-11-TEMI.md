@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:17** · commit `a736d371` · temi eseguiti: **11/11**.
+Aggiornato: **10/12/2026 15:18** · commit `b1427117` · temi eseguiti: **11/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -44,8 +44,8 @@ Nessun bug rilevato.
 Nessun bug rilevato.
 
 ### Soluzione
-- **Pubblicità** · M1: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
-- **Pubblicità** · M2: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- **Pubblicità** · M1: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- **Pubblicità** · M2: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
 
 
 ## Note dalla revisione visiva
@@ -444,12 +444,12 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 
 | # | Brano | Artista | Soluzione TV | Soluzione regia | Copertina | Audio |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Karma | The Kolors | Cornetto Algida | Cornetto Algida — campagna estiva (2024) | sì · blur 26 | 0.5 s |
-| 2 | Fear for Nobody | Måneskin | TIM | TIM — spot TIM (2019) | sì · blur 26 | 0.5 s |
+| 1 | Bellissimissima | Alfa | Birra Moretti | Birra Moretti — «Filtrata a freddo» (2024) | sì · blur 26 | 0.4 s |
+| 2 | Pleasure | Feist | Campari | Campari — «Creation» di Paolo Sorrentino (2017) | sì · blur 26 | 0.4 s |
 
 **Bug e controlli rossi:**
-- **Soluzione** · M1: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
-- **Soluzione** · M2: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- **Soluzione** · M1: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- **Soluzione** · M2: il verdetto non copre il reveal: verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
 
 **Errori nel browser:**
 - `console: Failed to load resource: the server responded with a status of 409 (Conflict)`
@@ -458,25 +458,25 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 
 - ✅ M1: la manche 1 parte — 1/5
 - ✅ M1: tema «Pubblicità» — Pubblicità
-- ✅ M1: il brano arriva e suona — the-kolors-karma.m4a · 0.5 s · HTTP 200
-- ✅ M1: copertina presente e sfocata — the-kolors-karma.jpg · natural 600 · blur 26 px
+- ✅ M1: il brano arriva e suona — alfa-bellissimissima.m4a · 0.4 s · HTTP 200
+- ✅ M1: copertina presente e sfocata — alfa-bellissimissima.jpg · natural 600 · blur 26 px
 - ✅ M1: il tasto prenota — abilitato
-- ✅ M1: la regia ha la soluzione giusta — Cornetto Algida — campagna estiva (2024)
+- ✅ M1: la regia ha la soluzione giusta — Birra Moretti — «Filtrata a freddo» (2024)
 - ✅ M1: la prenotazione arriva in TV — T11-1
-- ✅ M1: reveal con la soluzione in TV — Cornetto Algida
+- ✅ M1: reveal con la soluzione in TV — Birra Moretti
 - ✅ M1: copertina limpida nel reveal — natural 600 · blur 0
-- ❌ M1: il verdetto non copre il reveal — verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- ❌ M1: il verdetto non copre il reveal — verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
 - ✅ M1: la manche dopo parte — 2/5
 - ✅ M2: la manche 2 parte — 2/5
 - ✅ M2: tema «Pubblicità» — Pubblicità
-- ✅ M2: il brano arriva e suona — maneskin-fear-for-nobody.m4a · 0.5 s · HTTP 200
-- ✅ M2: copertina presente e sfocata — maneskin-fear-for-nobody.jpg · natural 600 · blur 26 px
+- ✅ M2: il brano arriva e suona — feist-pleasure.m4a · 0.4 s · HTTP 200
+- ✅ M2: copertina presente e sfocata — feist-pleasure.jpg · natural 600 · blur 26 px
 - ✅ M2: il tasto prenota — abilitato
-- ✅ M2: la regia ha la soluzione giusta — TIM — spot TIM (2019)
+- ✅ M2: la regia ha la soluzione giusta — Campari — «Creation» di Paolo Sorrentino (2017)
 - ✅ M2: la prenotazione arriva in TV — T11-1
-- ✅ M2: reveal con la soluzione in TV — TIM
+- ✅ M2: reveal con la soluzione in TV — Campari
 - ✅ M2: copertina limpida nel reveal — natural 600 · blur 0
-- ❌ M2: il verdetto non copre il reveal — verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":0,"y":0,"width":1280,"height":720} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
+- ❌ M2: il verdetto non copre il reveal — verdetto {"x":24,"y":468.046875,"width":300,"height":227.953125} sopra reveal {"x":260,"y":163.78125,"width":760,"height":392.421875} [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m Expected: [32mfalse[39m Received: [31mtrue[39m
 
 </details>
 

@@ -16,12 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "the-kolors-karma.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "alfa-bellissimissima.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "the-kolors-karma.jpg · natural 600 · blur 26 px"
+      "dettaglio": "alfa-bellissimissima.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: il tasto prenota",
@@ -31,7 +31,7 @@
     {
       "nome": "M1: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Cornetto Algida — campagna estiva (2024)"
+      "dettaglio": "Birra Moretti — «Filtrata a freddo» (2024)"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -41,7 +41,7 @@
     {
       "nome": "M1: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Cornetto Algida"
+      "dettaglio": "Birra Moretti"
     },
     {
       "nome": "M1: copertina limpida nel reveal",
@@ -51,7 +51,7 @@
     {
       "nome": "M1: il verdetto non copre il reveal",
       "ok": false,
-      "dettaglio": "verdetto {\"x\":24,\"y\":468.046875,\"width\":300,\"height\":227.953125} sopra reveal {\"x\":0,\"y\":0,\"width\":1280,\"height\":720} \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m Expected: \u001b[32mfalse\u001b[39m Received: \u001b[31mtrue\u001b[39m"
+      "dettaglio": "verdetto {\"x\":24,\"y\":468.046875,\"width\":300,\"height\":227.953125} sopra reveal {\"x\":260,\"y\":163.78125,\"width\":760,\"height\":392.421875} \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m Expected: \u001b[32mfalse\u001b[39m Received: \u001b[31mtrue\u001b[39m"
     },
     {
       "nome": "M1: la manche dopo parte",
@@ -71,12 +71,12 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "maneskin-fear-for-nobody.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "feist-pleasure.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "maneskin-fear-for-nobody.jpg · natural 600 · blur 26 px"
+      "dettaglio": "feist-pleasure.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -86,7 +86,7 @@
     {
       "nome": "M2: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "TIM — spot TIM (2019)"
+      "dettaglio": "Campari — «Creation» di Paolo Sorrentino (2017)"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -96,7 +96,7 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "TIM"
+      "dettaglio": "Campari"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
@@ -106,31 +106,31 @@
     {
       "nome": "M2: il verdetto non copre il reveal",
       "ok": false,
-      "dettaglio": "verdetto {\"x\":24,\"y\":468.046875,\"width\":300,\"height\":227.953125} sopra reveal {\"x\":0,\"y\":0,\"width\":1280,\"height\":720} \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m Expected: \u001b[32mfalse\u001b[39m Received: \u001b[31mtrue\u001b[39m"
+      "dettaglio": "verdetto {\"x\":24,\"y\":468.046875,\"width\":300,\"height\":227.953125} sopra reveal {\"x\":260,\"y\":163.78125,\"width\":760,\"height\":392.421875} \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m Expected: \u001b[32mfalse\u001b[39m Received: \u001b[31mtrue\u001b[39m"
     }
   ],
   "manches": [
     {
       "manche": 1,
       "mancheLetta": 1,
-      "brano": "Karma",
-      "artista": "The Kolors",
-      "copertina": "/media/covers/the-kolors-karma.jpg",
-      "soluzione": "Cornetto Algida — campagna estiva (2024)",
+      "brano": "Bellissimissima",
+      "artista": "Alfa",
+      "copertina": "/media/covers/alfa-bellissimissima.jpg",
+      "soluzione": "Birra Moretti — «Filtrata a freddo» (2024)",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/the-kolors-karma.m4a",
-        "time": 0.490522,
+        "src": "http://127.0.0.1:4296/media/music/alfa-bellissimissima.m4a",
+        "time": 0.412154,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/the-kolors-karma.jpg",
+        "src": "/media/covers/alfa-bellissimissima.jpg",
         "natural": 600,
         "filter": "blur(26px)",
         "blur": 26
       },
-      "regia": "Cornetto Algida — campagna estiva (2024)",
-      "reveal": "Cornetto Algida",
+      "regia": "Birra Moretti — «Filtrata a freddo» (2024)",
+      "reveal": "Birra Moretti",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -140,24 +140,24 @@
     {
       "manche": 2,
       "mancheLetta": 2,
-      "brano": "Fear for Nobody",
-      "artista": "Måneskin",
-      "copertina": "/media/covers/maneskin-fear-for-nobody.jpg",
-      "soluzione": "TIM — spot TIM (2019)",
+      "brano": "Pleasure",
+      "artista": "Feist",
+      "copertina": "/media/covers/feist-pleasure.jpg",
+      "soluzione": "Campari — «Creation» di Paolo Sorrentino (2017)",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/maneskin-fear-for-nobody.m4a",
-        "time": 0.484717,
+        "src": "http://127.0.0.1:4296/media/music/feist-pleasure.m4a",
+        "time": 0.432472,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/maneskin-fear-for-nobody.jpg",
+        "src": "/media/covers/feist-pleasure.jpg",
         "natural": 600,
-        "filter": "blur(13.4322px)",
+        "filter": "blur(11.2645px)",
         "blur": 26
       },
-      "regia": "TIM — spot TIM (2019)",
-      "reveal": "TIM",
+      "regia": "Campari — «Creation» di Paolo Sorrentino (2017)",
+      "reveal": "Campari",
       "revealCover": {
         "natural": 600,
         "filter": "none",
