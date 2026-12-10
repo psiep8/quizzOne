@@ -120,7 +120,16 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   campaignDetail(campaign: string | undefined | null): string {
     return campaignParts(campaign).detail;
   }
-  blurAmount = signal(26);
+  /**
+   * La copertina parte sfocata e si schiarisce con l'ascolto: 26 px a inizio
+   * manche, 0 px a fine dei 30 s e nel reveal. Il timer della scena è la sola
+   * fonte del tempo, quindi non serve un secondo orologio.
+   */
+  get blurAmount(): number {
+    if (this.displayData?.revealed) return 0;
+    const left = Math.max(0, Math.min(30, Number(this.timer) || 0));
+    return Math.round(26 * (left / 30));
+  }
 
   /** T-2: solchi del disco (raggi in un viewBox da 400) e anelli sonori. */
   readonly grooveRadii = [68, 76, 84, 92, 100, 108, 116, 132, 140, 148, 164, 172, 180];
@@ -219,7 +228,6 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       ].join('-');
       if (token !== this.listenToken) {
         this.listenToken = token;
-        this.applyBlur();
         if (this.displayData.audioPlaying) {
           void this.playFrom(Number(this.displayData.audioOffset) || 0);
         } else {
@@ -229,10 +237,6 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
         void this.playFrom(Number(this.displayData.audioOffset) || 0);
       } else if (!this.displayData.audioPlaying && this.isPlaying()) {
         this.stopAudio();
-      }
-
-      if (this.displayData.revealed) {
-        this.blurAmount.set(0);
       }
     }
   }
@@ -529,15 +533,6 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   /** Stato dei nodi, per il collaudo Playwright. Nessun AnalyserNode. */
   statoStorpiatura() {
     return this.storpiatura?.stato() ?? null;
-  }
-
-  private applyBlur(): void {
-    if (this.displayData?.revealed) {
-      this.blurAmount.set(0);
-      return;
-    }
-    const listen = Number(this.displayData?.listen) || 1;
-    this.blurAmount.set(listen === 1 ? 26 : 14);
   }
 
   ngOnDestroy() {

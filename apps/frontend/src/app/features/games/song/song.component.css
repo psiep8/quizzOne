@@ -323,9 +323,9 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 50%;
-  /* Il filtro resta, la transizione no: due secondi di blur su un disco che
-     gira sono repaint continui. Il cambio è breve e non spezza l'entrata. */
-  transition: filter var(--motion-fast) linear;
+  /* La copertina si schiarisce con il timer, un passo al secondo: la
+     transizione lunga rende il cambio continuo senza un rAF in più. */
+  transition: filter 1s linear;
   backface-visibility: hidden;
   /* N-10b: la copertina sfocata vive dentro il disco che ruota. Senza un layer
      suo il blur viene rasterizzato di nuovo a ogni frame (533 ricalcoli in

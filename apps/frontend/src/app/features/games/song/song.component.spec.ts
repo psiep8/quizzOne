@@ -220,16 +220,22 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(song.audio.loop).toBe(false);
   });
 
-  it('la copertina resta sfocata all’ascolto e si schiarisce al reveal', () => {
+  it('la copertina si schiarisce con l’ascolto e è limpida al reveal', () => {
     const song = component as any;
 
     song.displayData = { phase: 'LISTEN', revealed: false };
-    song.applyBlur();
-    expect(song.blurAmount()).toBe(26);
+    song.timer = 30;
+    expect(song.blurAmount).toBe(26);
 
+    song.timer = 15;
+    expect(song.blurAmount).toBe(13);
+
+    song.timer = 0;
+    expect(song.blurAmount).toBe(0);
+
+    song.timer = 30;
     song.displayData = { phase: 'REVEAL', revealed: true };
-    song.applyBlur();
-    expect(song.blurAmount()).toBe(0);
+    expect(song.blurAmount).toBe(0);
   });
 
   it('il riquadro audio riserva la sua misura anche a brano fermo', () => {

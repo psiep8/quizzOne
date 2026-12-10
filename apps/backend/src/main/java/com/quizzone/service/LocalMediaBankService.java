@@ -320,11 +320,18 @@ public class LocalMediaBankService {
                     continue;
                 }
                 Track media = tracksByFile.get(file);
+                // La copertina arriva dall'indice media quando c'è; sui cloni
+                // puliti l'indice non è versionato, quindi vale il percorso
+                // scritto nella banca temi.
+                String albumCover = media != null && media.albumCover() != null
+                        && !media.albumCover().isBlank()
+                        ? media.albumCover()
+                        : item.optString("albumCover", "").trim();
                 TaggedTrack track = new TaggedTrack(
                         item.optString("title", media == null ? "" : media.title()),
                         item.optString("artist", media == null ? "" : media.artist()),
                         item.optString("year", media == null ? "" : media.year()),
-                        media == null ? null : media.albumCover(),
+                        albumCover.isBlank() ? null : albumCover,
                         file,
                         item.optString("theme", ""),
                         item.optString("era", ""),
