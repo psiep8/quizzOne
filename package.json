@@ -24,6 +24,7 @@
     "caccia:configura": "node scripts/caccia/configura.mjs",
     "caccia:personaggi": "node scripts/caccia/personaggi.mjs",
     "caccia:misura": "node scripts/caccia/misura-telefono.mjs",
+    "caccia:schermate": "node scripts/caccia/schermate-luoghi.mjs",
     "audio:caccia": "node scripts/audio/render-caccia.mjs",
     "caccia:test": "node scripts/caccia/test.mjs",
     "test": "npm run test:frontend && npm run test:kit && npm run test:sito && npm run test:launcher && npm run check:docs && npm run check:e2e-selectors && npm run check:e2e-plan && npm run check:versione && npm run check:manuali && npm run check:temi && npm run docs:punteggi && npm run docs:pdf:check && node --test scripts/docs/galleria.test.mjs scripts/docs/schede.test.mjs",
