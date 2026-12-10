@@ -63,6 +63,7 @@
     "docs:punteggi": "node --experimental-strip-types scripts/docs/punteggi.mjs",
     "docs:pdf": "node scripts/docs/pdf.mjs",
     "docs:pdf:check": "node scripts/docs/pdf.mjs --check",
+    "check:foto-celebrita": "node scripts/checks/foto-celebrita.mjs",
     "check:caccia-personaggi": "node scripts/checks/caccia-personaggi.mjs",
     "check:caccia-mappa": "node scripts/checks/caccia-mappa.mjs",
     "check:manuali": "node --experimental-strip-types scripts/checks/manuali.mjs",

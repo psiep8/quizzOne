@@ -74,6 +74,125 @@ const TITOLI = new Map([
   // La voce italiana del calciatore è «Ronaldo»: la ricerca per nome completo
   // non la trova, perché il titolo non contiene «Nazário».
   ['ronaldo nazario', 'Ronaldo'],
+  // «Mina» è una pagina di disambiguazione.
+  ['mina', 'Mina (cantante)'],
+]);
+
+/**
+ * Crediti scritti a mano quando Commons non li dà: la foto è su it.wikipedia
+ * (o è un'opera d'arte) e la scheda del file nomina autore e licenza. La
+ * chiave è il nome della persona; il file deve combaciare con quello locale.
+ */
+const CREDITI_FISSI = new Map([
+  ['giulio cesare', {
+    file: 'giulio-cesare.jpg',
+    autore: 'autore sconosciuto (busto, Musei Vaticani)',
+    licenza: 'Pubblico dominio',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:Gaius_Iulius_Caesar_(Vatican_Museum).jpg',
+  }],
+  ['john f. kennedy', {
+    file: 'john-f-kennedy.jpg',
+    autore: 'Cecil W. Stoughton',
+    licenza: 'Pubblico dominio',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:John_F._Kennedy,_White_House_color_photo_portrait.jpg',
+  }],
+  ['fabrizio de andre', {
+    file: 'fabrizio-de-andre.jpg',
+    autore: 'Agenzia LaPresse',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://it.wikipedia.org/wiki/File:De_Andr%C3%A9_backstage.jpg',
+  }],
+  ['freddie mercury', {
+    file: 'freddie-mercury.png',
+    autore: 'ANSA',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://it.wikipedia.org/wiki/File:Freddie_Mercury_a_Sanremo_1984_(colori).png',
+  }],
+  ['mina', {
+    file: 'mina.jpg',
+    autore: 'Mondadori',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:Mina_Epoca_1972.jpg',
+  }],
+  ['alberto tomba', {
+    file: 'alberto-tomba.jpg',
+    autore: 'REUTERS',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://it.wikipedia.org/wiki/File:Alberto_Tomba_-_Bormio,_1995_-_Coppa_del_Mondo_di_sci_alpino.jpg',
+  }],
+  ['diego armando maradona', {
+    file: 'diego-armando-maradona.jpg',
+    autore: 'autore sconosciuto',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://it.wikipedia.org/wiki/File:Napoli_-_Coppa_UEFA_1988-1989_-_Maradona.jpg',
+  }],
+  ['francesco totti', {
+    file: 'francesco-totti.jpg',
+    autore: 'Matthew Ashton / EMPICS Sports',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://it.wikipedia.org/wiki/File:Francesco_Totti_-_AS_Roma_1998-99.jpg',
+  }],
+  ['paolo maldini', {
+    file: 'paolo-maldini.jpg',
+    autore: 'autore sconosciuto',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://it.wikipedia.org/wiki/File:Paolo_Maldini_-_Milan_AC_1996-97.jpg',
+  }],
+  ['johannes vermeer', {
+    file: 'johannes-vermeer.jpg',
+    autore: 'Jan Vermeer (autoritratto, dettaglio da «La mezzana»)',
+    licenza: 'Pubblico dominio',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:Cropped_version_of_Jan_Vermeer_van_Delft_002.jpg',
+  }],
+  ['marco pantani', {
+    file: 'marco-pantani.png',
+    autore: 'autore sconosciuto',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://it.wikipedia.org/wiki/File:Marco_Pantani_-_Giro_d%27Italia_1998-06-04_Plan_di_Montecampione.png',
+  }],
+  ['ronaldo nazario', {
+    file: 'ronaldo-nazario.jpeg',
+    autore: 'Alessandro Sabattini',
+    licenza: 'Pubblico dominio (PD Italia)',
+    fileCommons: 'https://it.wikipedia.org/wiki/File:FC_Inter_-_1997_-_Ronaldo.jpeg',
+  }],
+  ['floyd mayweather', {
+    file: 'floyd-mayweather.jpg',
+    autore: 'DEWALT POWER TOOLS FIGHT NIGHT CLUB 2010',
+    licenza: 'CC BY-SA 2.0',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:Floyd_Mayweather_Jr_2011.jpg',
+  }],
+  // Commons non dà l'autore: la scheda del file lo nomina nel titolo o nelle categorie.
+  ['william shakespeare', {
+    file: 'william-shakespeare.jpg',
+    autore: 'John Swaine (incisione dal First Folio)',
+    licenza: 'CC0',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:John_Swaine_-_Shakspeare_from_the_First_Folio_Edition_-_B1976.1.232_-_Yale_Center_for_British_Art_(cropped).jpg',
+  }],
+  ['cleopatra', {
+    file: 'cleopatra.jpg',
+    autore: 'autore sconosciuto (busto, Altes Museum di Berlino)',
+    licenza: 'CC BY 2.5',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:Kleopatrab%C3%BCste_Altes_Museum_Berlin.jpg',
+  }],
+  ['winston churchill', {
+    file: 'winston-churchill.jpg',
+    autore: 'Yousuf Karsh (foto «The Roaring Lion», 1941)',
+    licenza: 'Pubblico dominio',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:Sir_Winston_Churchill_-_19086236948_(restored).jpg',
+  }],
+  ['giovanna d\'arco', {
+    file: 'giovanna-d-arco.jpg',
+    autore: 'autore sconosciuto (miniatura, Archives nationales)',
+    licenza: 'Pubblico dominio',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:Joan_of_Arc_miniature_graded.jpg',
+  }],
+  ['marco polo', {
+    file: 'marco-polo.jpg',
+    autore: 'autore sconosciuto (ritratto del XVI secolo)',
+    licenza: 'Pubblico dominio',
+    fileCommons: 'https://commons.wikimedia.org/wiki/File:Marco_Polo_portrait.jpg',
+  }],
 ]);
 
 const NAME_PARTICLES = new Set([
@@ -264,6 +383,25 @@ async function creditsFor(files) {
   return credits;
 }
 
+/**
+ * Riga di credito di una persona. I crediti fissati vincono su quelli di
+ * Commons, ma solo se il file locale è quello che hanno verificato.
+ */
+function creditFor(persona, file, credit, nomeCommons) {
+  const fisso = CREDITI_FISSI.get(fold(persona));
+  if (fisso && fisso.file === file) {
+    return { persona, file, autore: fisso.autore, licenza: fisso.licenza, fileCommons: fisso.fileCommons };
+  }
+  return {
+    persona,
+    file,
+    autore: credit?.autore ?? 'non indicato',
+    licenza: credit?.licenza ?? 'da verificare',
+    fileCommons: credit?.file
+      ?? (nomeCommons ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(nomeCommons)}` : '—'),
+  };
+}
+
 /** Righe già scritte prima: una rigenerazione parziale non deve cancellarle. */
 function creditRow(row) {
   return `| ${row.persona} | \`${row.file}\` | ${row.autore} | ${row.licenza} | ${row.fileCommons} |`;
@@ -387,14 +525,7 @@ async function rebuildCredits() {
     const title = TITOLI.get(fold(person.name)) ?? person.name;
     const nome = images.get(fold(title)) ?? '';
     const credit = credits.get(nome.replace(/_/g, ' ')) ?? null;
-    return {
-      persona: person.name,
-      file: String(person.file).split('/').pop(),
-      autore: credit?.autore ?? 'non indicato',
-      licenza: credit?.licenza ?? 'da verificare',
-      fileCommons: credit?.file
-        ?? (nome ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(nome)}` : '—'),
-    };
+    return creditFor(person.name, String(person.file).split('/').pop(), credit, nome);
   });
 
   if (dry) {
@@ -507,13 +638,7 @@ async function main() {
   const credits = files.length ? await creditsFor(files) : new Map();
   const tabella = righeCrediti.map((row) => {
     const credit = credits.get(row.commons) ?? null;
-    return {
-      persona: row.persona,
-      file: row.file,
-      autore: credit?.autore ?? 'non indicato',
-      licenza: credit?.licenza ?? 'da verificare',
-      fileCommons: credit?.file ?? (row.commons ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(row.commons)}` : '—'),
-    };
+    return creditFor(row.persona, row.file, credit, row.commons);
   });
 
   if (dry) {
