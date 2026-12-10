@@ -164,6 +164,17 @@ test.describe('Musica: cinque manche in un round', () => {
       const theme = tv.locator('.music-ledger .ledger-theme');
 
       await expect(ledger('ROUND')).toHaveText('1/4');
+      // La scena è montata prima di mode.start(): il tabellone può essere
+      // visibile con la manche ancora a 0. Si aspetta la fase di ascolto, non
+      // un timeout più lungo sull'etichetta.
+      await tv.waitForFunction(() => {
+        const game: any = (window as any).ng?.getComponent(document.querySelector('app-game-component'));
+        const data = game?.currentMode?.()?.getDisplayData?.() ?? {};
+        const label = Array.from(document.querySelectorAll('.ledger-row'))
+          .find((row) => (row.textContent ?? '').includes('MANCHE'))
+          ?.querySelector('.ledger-value')?.textContent ?? '';
+        return (Number(data.manche) === 1 && String(data.phase) === 'LISTEN') || label.includes('1/5');
+      }, null, { timeout: 90_000 });
       await expect(manche).toHaveText('1/5');
       // `textContent`: il tema è scritto in maiuscolo solo dal CSS.
       const themeName = ((await theme.textContent()) ?? '').trim();

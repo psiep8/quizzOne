@@ -219,8 +219,8 @@ def build_md(results: dict[str, dict]) -> str:
     lines.append(
         "Il test `e2e/musica-5-manche.spec.ts` con pin «Pubblicità» è passato: cinque manche, "
         "prenotazione a ogni manche, cinque brani distinti, reveal e chiusura del round. Tempo 2,6 minuti. "
-        "Su questa macchina il primo controllo «1/5» ha bisogno di più di 20 s: la prova è stata lanciata "
-        "con 60 s e il test è stato riportato com'era."
+        "L'attesa iniziale non alza il timeout: aspetta la fase LISTEN (o la manche 1/5), perché la scena "
+        "è montata prima di `mode.start()`."
     )
     lines += ["", "## Dettaglio per tema", ""]
     for theme in THEMES:

@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:24** · commit `f0b2fe9d` · temi eseguiti: **11/11**.
+Aggiornato: **10/12/2026 15:30** · commit `1569eadd` · temi eseguiti: **11/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -39,7 +39,7 @@ Queste note non sono controlli automatici: vengono dalle schermate e dai log dei
 
 ## Round completo (5 manche)
 
-Il test `e2e/musica-5-manche.spec.ts` con pin «Pubblicità» è passato: cinque manche, prenotazione a ogni manche, cinque brani distinti, reveal e chiusura del round. Tempo 2,6 minuti. Su questa macchina il primo controllo «1/5» ha bisogno di più di 20 s: la prova è stata lanciata con 60 s e il test è stato riportato com'era.
+Il test `e2e/musica-5-manche.spec.ts` con pin «Pubblicità» è passato: cinque manche, prenotazione a ogni manche, cinque brani distinti, reveal e chiusura del round. Tempo 2,6 minuti. L'attesa iniziale non alza il timeout: aspetta la fase LISTEN (o la manche 1/5), perché la scena è montata prima di `mode.start()`.
 
 ## Dettaglio per tema
 
