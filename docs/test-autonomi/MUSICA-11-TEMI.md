@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:06** · commit `1a701c37` · temi eseguiti: **10/11**.
+Aggiornato: **10/12/2026 15:07** · commit `9228bf40` · temi eseguiti: **11/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -23,7 +23,7 @@ tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
 | Latino & tormentoni | ✅ verde | 2 | 0 |
 | Rap & trap | ✅ verde | 2 | 0 |
 | Colonne sonore | ✅ verde | 2 | 0 |
-| Pubblicità | ⏳ da fare | — | — |
+| Pubblicità | ✅ verde | 2 | 0 |
 
 ## Bug trovati
 
@@ -413,5 +413,39 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 <!-- tema:pubblicita -->
 ### Pubblicità
 
-_Non ancora eseguito._
+**Esito:** ✅ verde · manche giocate: 2
+
+| # | Brano | Artista | Soluzione TV | Soluzione regia | Copertina | Audio |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Italiana | Fedez & J-Ax | Cornetto Algida | Cornetto Algida — spot Cornetto (2018) | sì · blur 26 | 0.5 s |
+| 2 | Ciao ciao | La Rappresentante di Lista | Spotify | Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024) | sì · blur 26 | 0.5 s |
+
+Nessun bug rilevato nei controlli automatici di questa prova.
+
+**Errori nel browser:**
+- `console: Failed to load resource: the server responded with a status of 409 (Conflict)`
+
+<details><summary>Controlli eseguiti</summary>
+
+- ✅ M1: la manche 1 parte — 1/5
+- ✅ M1: tema «Pubblicità» — Pubblicità
+- ✅ M1: il brano arriva e suona — fedez-j-ax-italiana.m4a · 0.5 s · HTTP 200
+- ✅ M1: copertina presente e sfocata — fedez-j-ax-italiana.jpg · natural 1000 · blur 26 px
+- ✅ M1: il tasto prenota — abilitato
+- ✅ M1: la regia ha la soluzione giusta — Cornetto Algida — spot Cornetto (2018)
+- ✅ M1: la prenotazione arriva in TV — T11-1
+- ✅ M1: reveal con la soluzione in TV — Cornetto Algida
+- ✅ M1: copertina limpida nel reveal — natural 1000 · blur 0
+- ✅ M1: la manche dopo parte — 2/5
+- ✅ M2: la manche 2 parte — 2/5
+- ✅ M2: tema «Pubblicità» — Pubblicità
+- ✅ M2: il brano arriva e suona — la-rappresentante-di-lista-ciao-ciao.m4a · 0.5 s · HTTP 200
+- ✅ M2: copertina presente e sfocata — la-rappresentante-di-lista-ciao-ciao.jpg · natural 600 · blur 26 px
+- ✅ M2: il tasto prenota — abilitato
+- ✅ M2: la regia ha la soluzione giusta — Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)
+- ✅ M2: la prenotazione arriva in TV — T11-1
+- ✅ M2: reveal con la soluzione in TV — Spotify
+- ✅ M2: copertina limpida nel reveal — natural 600 · blur 0
+
+</details>
 
