@@ -6,7 +6,7 @@
 | Prova | `e2e/autotest/caccia.spec.ts` — 2 test (3,0 min) |
 | Schermi | TV 1280×720 · telefono 844×390 (orizzontale) |
 | Dati | `docs/test-autonomo/dati/caccia.json` |
-| Schermate | `docs/test-autonomo/img/caccia/` (inclusa `01-caricamento`) |
+| Schermate | `docs/test-autonomo/img/caccia/` (`01`–`16`) |
 
 ## Cosa è cambiato
 
@@ -17,6 +17,7 @@
 - **Mappa popolata, non confusa.** Il renderer del telefono è ancora generato dai dati di Palata, senza plugin esterni: tetti di cotto con tegole, colmo, camini e abbaini; ombre piene degli edifici; vie continue con cordolo e acciottolato; piazze a lastre con fontana, banchi del mercato, casse, fiori, alberi e panchine; lampioni e cipressi lungo le strade; fioriere e tende da negozio sulle facciate; torre campanaria sulla chiesa e torre con orologio sul municipio. Tutto resta dentro la geometria di Palata.
 - **Arredi solidi, per ogni mappa.** Fontane e banchi non sono più solo disegno: `scripts/caccia/props.py` calcola le posizioni dai dati della scena, la maschera calpestabile le blocca e il telefono disegna la stessa lista. Il giocatore non ci passa attraverso. La regola vale per ogni mappa futura con una piazza, non solo per Palata.
 - **Prova E2E degli arredi.** Un secondo test in `caccia.spec.ts` porta il joystick contro la fontana e il banco, legge la posizione autorevole del server e controlla che il corpo resti fuori dall'ingombro e che il client combaci. Screenshot `07-fontana` e `08-banco`; dati in `dati/caccia-arredi.json`.
+- **Otto luoghi del telefono.** Otto schermate 844×390 con il personaggio in punti diversi di Palata: Piazza San Rocco, Bar El Rancho, Panchina Gigante, Villetta, Frantoio, Nuovo Comune, Santa Maria La Nova e Bar Pinti. Le immagini `09`–`16` sono in `img/caccia/`; le posizioni in `dati/caccia-luoghi.json`.
 - **Intro vera.** Il server tiene la fase `INTRO` per 15 s e pubblica il tempo che resta ogni secondo. La TV mostra il nome del paese (PALATA), la targhetta «CACCIA AL TESORO», la nota «IL PRESENTATORE SPIEGA LE REGOLE» e il countdown; negli ultimi 3 s il numero diventa grande. Poi parte `PLAY`.
 - **Telefoni al via della TV.** Il joystick si attiva solo con fase `PLAY`, ingresso confermato e mappa pronta. Durante il caricamento il telefono mostra «CARICO LA MAPPA» e non manda posizioni. In `INTRO` mostra «PRONTI · ASPETTA IL VIA DELLA TV».
 - **Reveal finale.** Alla `FINE` la classifica resta a schermo 6 s prima di chiudere il bonus, come il reveal degli altri bonus. Il ritardo è coperto dai test unitari.
