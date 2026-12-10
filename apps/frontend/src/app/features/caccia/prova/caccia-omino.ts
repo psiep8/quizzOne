@@ -206,6 +206,274 @@ export function disegnaOmino(ctx: CanvasRenderingContext2D, o: OminoOpzioni): vo
   }
 }
 
+/**
+ * Omino HD per il telefono vero: stesso schema del pixel, ma con forme
+ * vettoriali arrotondate e contorno pieno. A 42 px il viso resta leggibile.
+ */
+export function disegnaOminoHd(ctx: CanvasRenderingContext2D, o: OminoOpzioni): void {
+  const frame = ((Math.round(o.frame) % 4) + 4) % 4;
+  const bob = [0, -0.9, 0, 0.9][frame];
+  const passo = [0, 2.4, 0, -2.4][frame];
+  const sinistra = o.direction === 'sinistra';
+  const dietro = o.direction === 'su';
+  const profilo = o.direction === 'destra' || sinistra;
+  const magliaScura = tono(o.maglia, 0.76);
+  const magliaLuce = tono(o.maglia, 1.14);
+  const pantaloniScuri = tono(o.pantaloni, 0.76);
+  const OUTLINE = 2.2;
+
+  ctx.save();
+  ctx.translate(o.x, o.y);
+  if (sinistra) ctx.scale(-1, 1);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  const forma = (fill: string, build: () => void, outline = OUTLINE): void => {
+    ctx.beginPath();
+    build();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (outline > 0) {
+      ctx.strokeStyle = CONTORNO;
+      ctx.lineWidth = outline;
+      ctx.stroke();
+    }
+  };
+  const capsula = (x1: number, y1: number, x2: number, y2: number, w: number, fill: string): void => {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = CONTORNO;
+    ctx.lineWidth = w + OUTLINE * 2;
+    ctx.stroke();
+    ctx.strokeStyle = fill;
+    ctx.lineWidth = w;
+    ctx.stroke();
+  };
+  const cerchio = (x: number, y: number, r: number, fill: string, outline = OUTLINE): void => {
+    forma(fill, () => ctx.arc(x, y, r, 0, Math.PI * 2), outline);
+  };
+  const tondo = (
+    x: number, y: number, w: number, h: number, r: number, fill: string, outline = OUTLINE,
+  ): void => {
+    forma(fill, () => ctx.roundRect(x, y, w, h, r), outline);
+  };
+
+  // Capelli lunghi dietro la schiena: restano sotto testa e giacca.
+  if (o.genere === 'donna' && !dietro) {
+    forma(CAPELLI, () => ctx.ellipse(0, -33, 13, 17, 0, 0, Math.PI * 2), OUTLINE);
+    forma(CAPELLI, () => ctx.ellipse(-10.5, -31, 4.2, 12, -0.08, 0, Math.PI * 2), OUTLINE);
+    forma(CAPELLI, () => ctx.ellipse(10.5, -31, 4.2, 12, 0.08, 0, Math.PI * 2), OUTLINE);
+  }
+
+  // Gambe: la donna con la gonna lascia la pelle, l'uomo ha i pantaloni.
+  const hipL = -4.6;
+  const hipR = 4.6;
+  const footL = -4.6 + passo;
+  const footR = 4.6 - passo;
+  const gambeScoperte = o.genere === 'donna' && !profilo;
+  if (profilo) {
+    capsula(-2.5 + passo * 0.4, -15, 2.5 + passo, -2, 5.2, o.pantaloni);
+    capsula(-3.5 - passo * 0.4, -15, -6.5 - passo, -2, 4.4, pantaloniScuri);
+    tondo(-9.5 - passo, -3.4, 6.8, 3.4, 1.2, SCARPE, OUTLINE);
+    tondo(0.8 + passo, -3.4, 6.8, 3.4, 1.2, SCARPE, OUTLINE);
+  } else {
+    capsula(hipL, -16, footL, -2, gambeScoperte ? 4.4 : 5.3, gambeScoperte ? PELLE : o.pantaloni);
+    capsula(hipR, -16, footR, -2, gambeScoperte ? 4.4 : 5.3, gambeScoperte ? PELLE : o.pantaloni);
+    capsula(hipL + 0.8, -15, footL + 0.8, -3, 1.3, gambeScoperte ? PELLE_SCURO : pantaloniScuri);
+    capsula(hipR - 0.8, -15, footR - 0.8, -3, 1.3, gambeScoperte ? PELLE_SCURO : pantaloniScuri);
+    tondo(footL - 3.4, -3.4, 6.8, 3.4, 1.2, SCARPE, OUTLINE);
+    tondo(footR - 3.4, -3.4, 6.8, 3.4, 1.2, SCARPE, OUTLINE);
+    forma(SUOLA, () => {
+      ctx.moveTo(footL - 2.8, -0.9);
+      ctx.lineTo(footL + 2.8, -0.9);
+      ctx.moveTo(footR - 2.8, -0.9);
+      ctx.lineTo(footR + 2.8, -0.9);
+    }, 0);
+  }
+
+  ctx.save();
+  ctx.translate(0, bob);
+
+  // Busto: giacca a trapezio, colletto, bottoni, cintura o gonna.
+  tondo(-3.2, -31, 6.4, 5.2, 2, PELLE_SCURO, OUTLINE);
+  forma(o.maglia, () => {
+    ctx.moveTo(-9.5, -30);
+    ctx.lineTo(9.5, -30);
+    ctx.lineTo(12, -17);
+    ctx.lineTo(-12, -17);
+    ctx.closePath();
+  }, OUTLINE);
+  forma(magliaScura, () => {
+    ctx.moveTo(7, -29.5);
+    ctx.lineTo(9.5, -29.5);
+    ctx.lineTo(12, -17);
+    ctx.lineTo(7, -17);
+    ctx.closePath();
+  }, 0);
+  forma(magliaLuce, () => {
+    ctx.moveTo(-9, -29);
+    ctx.lineTo(-7, -29);
+    ctx.lineTo(-7, -21);
+    ctx.lineTo(-10.5, -21);
+    ctx.closePath();
+  }, 0);
+  forma(BIANCO, () => {
+    ctx.moveTo(-6, -30);
+    ctx.lineTo(0, -24.5);
+    ctx.lineTo(-2.5, -30);
+    ctx.closePath();
+  }, 0);
+  forma(BIANCO, () => {
+    ctx.moveTo(6, -30);
+    ctx.lineTo(0, -24.5);
+    ctx.lineTo(2.5, -30);
+    ctx.closePath();
+  }, 0);
+  cerchio(0, -23, 1.15, magliaScura, 0);
+  cerchio(0, -19.7, 1.15, magliaScura, 0);
+
+  if (o.genere === 'uomo' && !profilo) {
+    forma('#241d15', () => {
+      ctx.rect(-11.2, -18.2, 22.4, 2.8);
+    }, 0);
+    forma('#d8b45a', () => {
+      ctx.rect(-1.6, -18.6, 3.2, 3.6);
+    }, 0);
+  }
+  if (o.genere === 'donna') {
+    forma(o.pantaloni, () => {
+      ctx.moveTo(-10, -18);
+      ctx.lineTo(10, -18);
+      ctx.lineTo(14, -10.8);
+      ctx.quadraticCurveTo(0, -9.5, -14, -10.8);
+      ctx.closePath();
+    }, OUTLINE);
+    forma(pantaloniScuri, () => {
+      ctx.moveTo(6, -17);
+      ctx.lineTo(9.5, -17);
+      ctx.lineTo(13.5, -11);
+      ctx.lineTo(8, -11);
+      ctx.closePath();
+    }, 0);
+  }
+
+  // Braccia: una avanti, una indietro, mani in tinta pelle.
+  const braccio = passo * 0.65;
+  if (profilo) {
+    capsula(5, -28, 7 + braccio, -16, 4.2, o.maglia);
+    cerchio(7.4 + braccio, -15, 2.2, PELLE);
+  } else if (!dietro) {
+    capsula(-9.5, -28, -12 - braccio, -16, 4.2, o.maglia);
+    capsula(9.5, -28, 12 + braccio, -16, 4.2, o.maglia);
+    cerchio(-12.2 - braccio, -15, 2.2, PELLE);
+    cerchio(12.2 + braccio, -15, 2.2, PELLE);
+  } else {
+    capsula(-9.5, -28, -11, -16, 4.2, o.maglia);
+    capsula(9.5, -28, 11, -16, 4.2, o.maglia);
+    cerchio(-11.2, -15, 2.2, PELLE);
+    cerchio(11.2, -15, 2.2, PELLE);
+  }
+
+  // Testa e capelli.
+  const testaY = -39;
+  const occhiX = profilo ? 4.8 : 3.8;
+  cerchio(-9.8, testaY, 2.3, PELLE_SCURO);
+  if (!profilo) cerchio(9.8, testaY, 2.3, PELLE_SCURO);
+  forma(PELLE, () => ctx.ellipse(profilo ? 1.5 : 0, testaY, 9.4, 8.6, 0, 0, Math.PI * 2), OUTLINE);
+
+  if (dietro) {
+    forma(CAPELLI, () => ctx.ellipse(0, testaY, 9.8, 9, 0, 0, Math.PI * 2), OUTLINE);
+    forma(CAPELLI_LUCE, () => {
+      ctx.moveTo(-6, testaY - 6);
+      ctx.quadraticCurveTo(0, testaY - 8.5, 6, testaY - 6);
+      ctx.quadraticCurveTo(0, testaY - 5, -6, testaY - 6);
+      ctx.closePath();
+    }, 0);
+  } else {
+    forma(CAPELLI, () => {
+      ctx.moveTo(-10, testaY - 1.5);
+      ctx.quadraticCurveTo(-11, testaY - 11, 0, testaY - 11);
+      ctx.quadraticCurveTo(11, testaY - 11, 10, testaY - 1.5);
+      ctx.lineTo(6.5, testaY - 4);
+      ctx.quadraticCurveTo(0, testaY - 6.5, -6.5, testaY - 4);
+      ctx.closePath();
+    }, OUTLINE);
+    forma(CAPELLI_LUCE, () => {
+      ctx.moveTo(-5, testaY - 8);
+      ctx.quadraticCurveTo(0, testaY - 10, 4.5, testaY - 8);
+      ctx.quadraticCurveTo(0, testaY - 7, -5, testaY - 8);
+      ctx.closePath();
+    }, 0);
+    if (o.genere === 'donna' && profilo) {
+      forma(CAPELLI, () => {
+        ctx.moveTo(-8, testaY - 2);
+        ctx.quadraticCurveTo(-12, testaY + 7, -10, testaY + 12);
+        ctx.lineTo(-7, testaY + 10);
+        ctx.quadraticCurveTo(-7, testaY + 3, -5, testaY - 2);
+        ctx.closePath();
+      }, OUTLINE);
+    }
+
+    // Faccia.
+    if (profilo) {
+      forma(BIANCO, () => ctx.ellipse(occhiX, testaY - 0.5, 2.1, 2.5, 0, 0, Math.PI * 2), 0);
+      cerchio(occhiX + 0.8, testaY - 0.4, 1.05, CONTORNO, 0);
+      forma(CAPELLI, () => {
+        ctx.moveTo(occhiX - 2.5, testaY - 4);
+        ctx.quadraticCurveTo(occhiX, testaY - 5, occhiX + 2.8, testaY - 4);
+        ctx.quadraticCurveTo(occhiX, testaY - 3.4, occhiX - 2.5, testaY - 4);
+        ctx.closePath();
+      }, 0);
+      forma(PELLE, () => {
+        ctx.moveTo(9.5, testaY - 3);
+        ctx.quadraticCurveTo(12.5, testaY - 0.5, 10.5, testaY + 1.5);
+        ctx.lineTo(8.5, testaY + 1.5);
+        ctx.closePath();
+      }, OUTLINE);
+      forma(PELLE_SCURO, () => {
+        ctx.moveTo(8.8, testaY + 4.5);
+        ctx.lineTo(11, testaY + 3.5);
+        ctx.lineTo(9, testaY + 3);
+        ctx.closePath();
+      }, 0);
+      forma(BOCCA, () => {
+        ctx.moveTo(6.5, testaY + 5);
+        ctx.lineTo(9, testaY + 5.2);
+      }, 0);
+      cerchio(-1.5, testaY, 1.8, PELLE_SCURO, 0);
+    } else {
+      forma(BIANCO, () => ctx.ellipse(-3.8, testaY - 0.3, 2.2, 2.6, 0, 0, Math.PI * 2), 0);
+      forma(BIANCO, () => ctx.ellipse(3.8, testaY - 0.3, 2.2, 2.6, 0, 0, Math.PI * 2), 0);
+      cerchio(-3.5, testaY - 0.2, 1.05, CONTORNO, 0);
+      cerchio(4.1, testaY - 0.2, 1.05, CONTORNO, 0);
+      forma(CAPELLI, () => {
+        ctx.moveTo(-5.8, testaY - 4.4);
+        ctx.quadraticCurveTo(-3.5, testaY - 5.2, -1.8, testaY - 4.4);
+        ctx.moveTo(1.8, testaY - 4.4);
+        ctx.quadraticCurveTo(3.5, testaY - 5.2, 5.8, testaY - 4.4);
+      }, 0);
+      forma(PELLE_SCURO, () => {
+        ctx.moveTo(-1.1, testaY + 2.2);
+        ctx.quadraticCurveTo(0, testaY + 3.2, 1.1, testaY + 2.2);
+        ctx.quadraticCurveTo(0, testaY + 1.8, -1.1, testaY + 2.2);
+        ctx.closePath();
+      }, 0);
+      forma(BOCCA, () => {
+        ctx.moveTo(-2.2, testaY + 5.1);
+        ctx.quadraticCurveTo(0, testaY + 6.1, 2.2, testaY + 5.1);
+      }, 0);
+      if (o.genere === 'donna') {
+        forma('#d98c78', () => ctx.arc(-6.2, testaY + 2.5, 1.4, 0, Math.PI * 2), 0);
+        forma('#d98c78', () => ctx.arc(6.2, testaY + 2.5, 1.4, 0, Math.PI * 2), 0);
+      }
+    }
+  }
+
+  ctx.restore();
+  ctx.restore();
+}
+
 /** Ombra ellittica ai piedi: l'omino sta sulla mappa, non ci galleggia. */
 export function disegnaOmbra(
   ctx: CanvasRenderingContext2D,

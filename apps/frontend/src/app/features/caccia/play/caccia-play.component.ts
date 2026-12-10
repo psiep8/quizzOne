@@ -31,7 +31,7 @@ import {
   type Direction,
 } from '../prova/caccia-engine';
 import { CACCIA_BASE, CacciaChunks, CacciaMap } from '../prova/caccia-map';
-import { disegnaOmino, disegnaOmbra } from '../prova/caccia-omino';
+import { disegnaOminoHd, disegnaOmbra } from '../prova/caccia-omino';
 import {
   CACCIA_TEMA_DEFAULT,
   personaggioUrl,
@@ -65,6 +65,10 @@ const JOIN_RETRY_MS = 700;
         <div class="cornice">
           <div class="schermo">
             <canvas #canvas width="480" height="224" aria-label="Mappa della caccia"></canvas>
+            <!-- Personaggio su un livello a doppia risoluzione: la mappa resta
+                 pixel art, l'omino no. -->
+            <canvas #ominoHd class="personaggio-hd" width="960" height="448"
+              aria-hidden="true"></canvas>
 
             <!-- C-6: HUD in una barra sottile sopra la mappa, non un blocco che
                  si mangia il campo di gioco. -->
@@ -76,9 +80,33 @@ const JOIN_RETRY_MS = 700;
             </header>
 
             @if (fase() === 'PLAY' && bussola(); as direzione) {
-              <div class="bussola" role="status">
-                <span>BUSSOLA</span>
-                <b><i [style.transform]="'rotate(' + bussolaGradi() + 'deg)'" aria-hidden="true">↑</i>{{ direzione }}</b>
+              <div class="bussola" role="status" [attr.aria-label]="'Bussola verso il tesoro: ' + direzione">
+                <span class="bussola-titolo">BUSSOLA</span>
+                <svg class="bussola-rosa" viewBox="0 0 56 56" aria-hidden="true">
+                  <circle cx="28" cy="28" r="25" fill="var(--paper-hi)" stroke="var(--coal)" stroke-width="2" />
+                  <g stroke="var(--coal)" stroke-width="1.5" stroke-linecap="round">
+                    <line x1="28" y1="5" x2="28" y2="10" />
+                    <line x1="28" y1="46" x2="28" y2="51" />
+                    <line x1="5" y1="28" x2="10" y2="28" />
+                    <line x1="46" y1="28" x2="51" y2="28" />
+                    <line x1="11.7" y1="11.7" x2="15.2" y2="15.2" />
+                    <line x1="40.8" y1="40.8" x2="44.3" y2="44.3" />
+                    <line x1="11.7" y1="44.3" x2="15.2" y2="40.8" />
+                    <line x1="40.8" y1="15.2" x2="44.3" y2="11.7" />
+                  </g>
+                  <g class="ago" [style.transform]="'rotate(' + bussolaGradi() + 'deg)'">
+                    <polygon points="28,4 36,27 28,31 20,27" fill="#ff4d2e" />
+                    <polygon points="28,52 36,29 28,25 20,29" fill="#15150f" />
+                  </g>
+                  <g class="lettere">
+                    <text x="28" y="15">N</text>
+                    <text x="47" y="28">E</text>
+                    <text x="28" y="44">S</text>
+                    <text x="9" y="28">O</text>
+                  </g>
+                  <circle cx="28" cy="28" r="2.5" fill="var(--paper-hi)" stroke="var(--coal)" stroke-width="2" />
+                </svg>
+                <b>{{ direzione }}</b>
               </div>
             }
 
@@ -86,6 +114,11 @@ const JOIN_RETRY_MS = 700;
               <div class="caldo" [class.hot]="caldo === 'hot'" [class.warm]="caldo === 'warm'" role="status">
                 <span>AIUTO</span><b>{{ caldoLabel() }}</b>
               </div>
+            }
+
+            @if (fase() === 'PLAY' && mappaPronta()) {
+              <span class="nome-mappa" #tag>{{ squadra() }}</span>
+              <div class="scala-mappa" aria-hidden="true"><i></i><span>10 m</span></div>
             }
 
             @if (inAttesa()) {
@@ -214,6 +247,9 @@ const JOIN_RETRY_MS = 700;
     .dato.nome em { display: none; }
     .schermo { position: relative; aspect-ratio: 240 / 112; background: var(--paper); border: 4px solid var(--coal); overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+    /* L'omino sta su un canvas separato: la mappa resta pixel art, il
+       personaggio viene disegnato a 2× e ridotto con interpolazione. */
+    .personaggio-hd { position: absolute; inset: 0; pointer-events: none; image-rendering: auto; }
     .pannello { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: color-mix(in srgb, var(--paper) 92%, transparent); text-align: center; }
     .pannello.mappa { z-index: 3; background: var(--paper); }
     .etichetta { margin: 0; font-family: var(--font-mono); font-size: .56rem; letter-spacing: .2em; color: var(--tomato); }
@@ -225,15 +261,20 @@ const JOIN_RETRY_MS = 700;
     .anteprima { width: 18px; height: 24px; flex: none; background-repeat: no-repeat; background-size: 90px 96px; image-rendering: pixelated; }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
     .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; }
-    .bussola { position: absolute; top: 40px; left: 4px; display: flex; flex-direction: column; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
-    .bussola span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
-    .bussola b { display: flex; align-items: center; gap: 4px; font-size: .72rem; letter-spacing: .06em; }
-    .bussola i { display: inline-block; font-style: normal; font-size: .9rem; line-height: 1; transform-origin: center; }
-    .caldo { position: absolute; top: 40px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); }
+    .bussola { position: absolute; top: 40px; left: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 5px 3px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 2; }
+    .bussola-titolo { font-size: 9px; letter-spacing: .12em; opacity: .66; }
+    .bussola-rosa { display: block; width: 58px; height: 58px; }
+    .bussola-rosa .ago { transform-box: fill-box; transform-origin: center; }
+    .bussola-rosa .lettere text { font-family: var(--font-mono); font-size: 8px; font-weight: 700; fill: var(--coal); text-anchor: middle; }
+    .bussola b { font-size: 11px; line-height: 1; letter-spacing: .06em; }
+    .caldo { position: absolute; top: 40px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 2; }
+    .nome-mappa { position: absolute; z-index: 2; padding: 2px 5px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 2px 2px 0 var(--coal); font-family: var(--font-mono); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 48px)); }
+    .scala-mappa { position: absolute; right: 14px; bottom: 12px; width: calc(100% / 6); z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 3px 5px 4px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); pointer-events: none; }
+    .scala-mappa i { display: block; height: 8px; border-left: 3px solid var(--coal); border-right: 3px solid var(--coal); border-bottom: 3px solid var(--coal); }
+    .scala-mappa span { text-align: center; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .04em; }
     .caldo span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
     .caldo b { font-size: .6rem; letter-spacing: .06em; }
-    .caldo, .bussola { opacity: .92; }
-    .caldo span, .bussola span { font-size: .42rem; }
+    .caldo span { font-size: .42rem; }
     .caldo.warm { background: var(--mustard); }
     .caldo.hot { background: var(--tomato); color: var(--paper-hi); }
     .pad { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
@@ -280,12 +321,15 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly personaggioRef = viewChild.required<ElementRef<HTMLCanvasElement>>('ominoHd');
+  private readonly tagRef = viewChild<ElementRef<HTMLElement>>('tag');
   private readonly padRef = viewChild.required<ElementRef<HTMLElement>>('pad');
   private readonly baseRef = viewChild.required<ElementRef<HTMLElement>>('base');
   private readonly knobRef = viewChild.required<ElementRef<HTMLElement>>('knob');
   private readonly phoneRef = viewChild.required<ElementRef<HTMLElement>>('phone');
   private map: CacciaMap | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
+  private personaggioCtx: CanvasRenderingContext2D | null = null;
   private chunks: CacciaChunks | null = null;
   private body: Body = newBody(0, 0);
   private camera: Camera = newCamera();
@@ -353,6 +397,11 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     const canvas = this.canvasRef().nativeElement;
     this.ctx = canvas.getContext('2d', { alpha: false });
+    const hd = this.personaggioRef().nativeElement.getContext('2d');
+    if (hd) {
+      hd.imageSmoothingEnabled = true;
+      this.personaggioCtx = hd;
+    }
     this.frame = requestAnimationFrame(this.loop);
   }
 
@@ -679,49 +728,35 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
 
-    // Omino ridotto alla scala del paese: 48 px a 8 px/m sarebbero 6 m, una
-    // statua. A 0,38 è alto ~2,3 m, come una persona sugli screen di
-    // riferimento, e lascia leggere strade e tetti.
-    const x = Math.round((this.body.x - leftM) * PHONE_PPM);
-    const y = Math.round((this.body.y - topM) * PHONE_PPM);
+    const x = (this.body.x - leftM) * PHONE_PPM;
+    const y = (this.body.y - topM) * PHONE_PPM;
+    this.disegnaPersonaggio(x, y);
+
+    // Nome e scala sono DOM: testo vero, non pixel della mappa ingranditi.
+    const tag = this.tagRef()?.nativeElement;
+    if (tag) {
+      tag.style.left = `${((this.body.x - leftM) / PHONE_VIEW_METERS.width) * 100}%`;
+      tag.style.top = `${((this.body.y - topM) / PHONE_VIEW_METERS.height) * 100}%`;
+    }
+  }
+
+  /** Omino a 2× su un canvas separato, poi ridotto: bordi meno scalettati. */
+  private disegnaPersonaggio(x: number, y: number): void {
+    const ctx = this.personaggioCtx;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.save();
+    ctx.scale(2, 2);
     ctx.translate(x, y);
-    ctx.scale(0.38, 0.38);
+    ctx.scale(0.5, 0.5);
     disegnaOmbra(ctx, 0, 0);
-    disegnaOmino(ctx, {
+    disegnaOminoHd(ctx, {
       x: 0, y: 0, direction: this.body.direction,
       frame: walkColumn(this.passoFase, bodySpeed(this.body)),
       genere: this.personaggio(),
       maglia: '#d9ff43', pantaloni: '#2f5bff',
     });
     ctx.restore();
-    const nome = this.squadra();
-    ctx.font = '6px "Space Mono", monospace';
-    ctx.textAlign = 'center';
-    const larghezza = Math.ceil(ctx.measureText(nome).width);
-    ctx.fillStyle = '#fff8e8';
-    ctx.fillRect(x - Math.ceil(larghezza / 2) - 1, y - 34, larghezza + 2, 8);
-    ctx.fillStyle = '#15150f';
-    ctx.fillText(nome, x, y - 28);
-
-    // Scala della vista: 10 m a 8 px/m. In basso a destra, non copre il
-    // joystick e dà la misura del paesaggio.
-    const bar = 10 * PHONE_PPM;
-    const bx = ctx.canvas.width - bar - 14;
-    const by = ctx.canvas.height - 15;
-    ctx.fillStyle = '#fff8e8';
-    ctx.fillRect(bx - 3, by - 8, bar + 6, 13);
-    ctx.fillStyle = '#15150f';
-    ctx.fillRect(bx - 3, by - 8, bar + 6, 1);
-    ctx.fillRect(bx - 3, by + 5, bar + 6, 1);
-    ctx.fillRect(bx - 3, by - 8, 1, 13);
-    ctx.fillRect(bx + bar + 2, by - 8, 1, 13);
-    ctx.fillRect(bx, by, bar, 2);
-    ctx.fillRect(bx, by - 2, 1, 4);
-    ctx.fillRect(bx + bar - 1, by - 2, 1, 4);
-    ctx.font = '7px "Space Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('10 m', bx + bar / 2, by - 2);
   }
 }
 
