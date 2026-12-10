@@ -343,13 +343,13 @@ e lascia solo il compressore di sicurezza.
 | Prova | Comando / file | Esito |
 |---|---|---|
 | unità curva | `npm run test:frontend -- --watch=false` | **1312 pass, 2 skip, 0 fail** |
-| nodi Web Audio | `e2e/musica-storpiatura.spec.ts` | **pass** a 0/4/8/14/20/28 s: 450 Hz · 450 Hz · 450 Hz · 1253 Hz · 3500 Hz · 17960 Hz; wet 0,55→0,0000005; drive 4→0 |
+| nodi Web Audio | `e2e/musica-storpiatura.spec.ts` | **pass** a 0/4/8/14/20/28 s: 450 Hz · 450 Hz · 450 Hz · 1253 Hz · 3500 Hz · 17960 Hz; wet 0,65→0,0000005; drive 4→0 |
 | frame budget | stesso E2E, CPU 4×, 4 s | **0 frame oltre 50 ms** (240 frame, peggiore 33 ms, 0 long task) |
 | registrazione | `exports/storpiatura-uscita.webm` (WebM/Opus, 29,94 s) | uscita reale del compressore, non un file processato; tema casuale |
-| livello | `ffmpeg astats` nei tratti 1-7 / 10-18 / 23-29 s | RMS **−15,02 / −14,82 / −14,45 dBFS**: differenza massima **0,57 dB**, dentro ±2 |
-| picco | stesso file | **−5,49 dBFS** nel tratto forte, nessun fondo scala |
-| spettro | banda 3-9 kHz, `highpass+lowpass+astats` | **−50,6 / −38,0 / −31,0 dBFS**: il filtro apre le alte di **19,6 dB** |
-| bassi | banda 60-250 Hz | **−17,6 / −19,2 / −18,0 dBFS** nel forte/apertura/pulita |
+| livello | `ffmpeg astats` nei tratti 1-7 / 10-18 / 23-29 s | RMS **−12,99 / −14,25 / −14,85 dBFS**: differenza massima **1,86 dB**, dentro ±2 |
+| picco | stesso file | **−3,60 dBFS** nel tratto forte, nessun fondo scala |
+| spettro | banda 3-9 kHz, `highpass+lowpass+astats` | **−54,7 / −42,2 / −35,1 dBFS**: il filtro apre le alte di **19,6 dB** |
+| bassi | banda 60-250 Hz | **−17,1 / −19,5 / −20,3 dBFS** nel forte/apertura/pulita |
 | click | derivata campione-campione sui bordi 8/20/28 s | massimi **0,0097 / 0,157 / 0,288** contro massimo globale 0,637: nessun picco isolato sulla rampa |
 | manuali | `npm run check:manuali` | **ok: 2 manuali, 32+32 pagine** |
 | documenti | `npm run check:docs` | **ok: 46 documenti** |
@@ -358,9 +358,9 @@ e lascia solo il compressore di sicurezza.
 
 **File ascoltabile.** La registrazione del grafo è convertita in
 `exports/musica-storpiata-30s.m4a`: AAC 128k, 48 kHz stereo, **29,942 s**,
-486 KB. Misura del file finale: RMS **−15,02 / −14,82 / −14,45 dBFS** nei
-tre tratti (differenza massima 0,57 dB), picco **−5,49 dBFS**, banda 3-9 kHz
-**−50,6 / −38,0 / −31,0 dBFS**. Il brano di prova è casuale, quindi l'apertura
+480 KB. Misura del file finale: RMS **−12,99 / −14,25 / −14,85 dBFS** nei
+tre tratti (differenza massima 1,86 dB), picco **−3,60 dBFS**, banda 3-9 kHz
+**−54,7 / −42,2 / −35,1 dBFS**. Il brano di prova è casuale, quindi l'apertura
 delle alte dipende dal tema; la curva resta la stessa.
 `exports/` è ignorata da git: il file serve all'ascolto, non entra nel push.
 

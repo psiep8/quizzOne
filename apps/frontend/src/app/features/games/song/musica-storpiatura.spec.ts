@@ -13,7 +13,7 @@ describe('Musica — curva di storpiatura', () => {
       fc: 450,
       q: 1.6,
       shelfDb: 9,
-      wet: 0.55,
+      wet: 0.65,
       wobble: 1,
       drive: 4,
     });
@@ -21,7 +21,7 @@ describe('Musica — curva di storpiatura', () => {
       fc: 450,
       q: 1.6,
       shelfDb: 8.5,
-      wet: 0.525,
+      wet: 0.625,
       wobble: 1,
       drive: 3.5,
     });
@@ -29,7 +29,7 @@ describe('Musica — curva di storpiatura', () => {
       fc: 450,
       q: 1.6,
       shelfDb: 8,
-      wet: 0.5,
+      wet: 0.6,
       wobble: 1,
       drive: 3,
     });
@@ -37,7 +37,7 @@ describe('Musica — curva di storpiatura', () => {
     expect(a14.fc).toBeCloseTo(1254.99, 1);
     expect(a14.q).toBeCloseTo(1.25);
     expect(a14.shelfDb).toBeCloseTo(5.5);
-    expect(a14.wet).toBeCloseTo(0.34);
+    expect(a14.wet).toBeCloseTo(0.39);
     expect(a14.wobble).toBeCloseTo(0.5);
     expect(a14.drive).toBeCloseTo(2);
     expect(curvaStorpiatura(20)).toEqual({

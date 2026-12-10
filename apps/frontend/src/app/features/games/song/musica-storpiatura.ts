@@ -34,8 +34,8 @@ export const STORPIATURA = {
   SHELF_MID_DB: 8,
   SHELF_OPEN_DB: 3,
   SHELF_END_DB: 0,
-  WET_START: 0.55,
-  WET_MID: 0.5,
+  WET_START: 0.65,
+  WET_MID: 0.6,
   WET_OPEN: 0.18,
   WET_END: 0,
   DRIVE_START: 4,
@@ -66,8 +66,8 @@ export const STORPIATURA = {
    * va abbassata rispetto alla coda pulita. Senza questo il file caldo della
    * banca arriva a fondo scala e taglia.
    */
-  LIVELLO_FORTE_DB: -12,
-  LIVELLO_PULITA_DB: -4,
+  LIVELLO_FORTE_DB: -9,
+  LIVELLO_PULITA_DB: -2,
   /** Effetti accendibili singolarmente dalla regia. */
   EFFETTI: {
     lowpass: true,

@@ -18,10 +18,10 @@ const { closeTable, openTable, perf, startTestGame, waitForTv } = require('./aut
  * a CPU 4x. La curva è la stessa per tutti i temi: non c'è un ramo per tema.
  */
 const ATTESI = [
-  { t: 0, fc: 450, q: 1.6, shelfDb: 9, wet: 0.55, wobble: 1, drive: 4 },
-  { t: 4, fc: 450, q: 1.6, shelfDb: 8.5, wet: 0.525, wobble: 1, drive: 3.5 },
-  { t: 8, fc: 450, q: 1.6, shelfDb: 8, wet: 0.5, wobble: 1, drive: 3 },
-  { t: 14, fc: 1254.99, q: 1.25, shelfDb: 5.5, wet: 0.34, wobble: 0.5, drive: 2 },
+  { t: 0, fc: 450, q: 1.6, shelfDb: 9, wet: 0.65, wobble: 1, drive: 4 },
+  { t: 4, fc: 450, q: 1.6, shelfDb: 8.5, wet: 0.625, wobble: 1, drive: 3.5 },
+  { t: 8, fc: 450, q: 1.6, shelfDb: 8, wet: 0.6, wobble: 1, drive: 3 },
+  { t: 14, fc: 1254.99, q: 1.25, shelfDb: 5.5, wet: 0.39, wobble: 0.5, drive: 2 },
   { t: 20, fc: 3500, q: 0.9, shelfDb: 3, wet: 0.18, wobble: 0, drive: 1 },
   { t: 28, fc: 18000, q: 0.7, shelfDb: 0, wet: 0, wobble: 0, drive: 0 },
 ];

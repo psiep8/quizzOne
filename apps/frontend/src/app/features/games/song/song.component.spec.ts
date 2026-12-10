@@ -132,7 +132,7 @@ describe('Song — audio pulito della partita Musica', () => {
       fc: 450,
       q: 1.6,
       shelfDb: 9,
-      wet: 0.55,
+      wet: 0.65,
       wobble: 1,
       drive: 4,
     });
