@@ -1,6 +1,6 @@
 # Musica — test autonomi sugli 11 temi
 
-Aggiornato: **10/12/2026 15:02** · commit `6825e955` · temi eseguiti: **7/11**.
+Aggiornato: **10/12/2026 15:03** · commit `91c817a7` · temi eseguiti: **8/11**.
 
 Ogni tema è un round vero: TV, regia e un telefono su porte dedicate, due manche complete.
 Il tema è fissato dal pin dei test (`QUIZZONE_MUSIC_THEME`, vietato in produzione).
@@ -20,7 +20,7 @@ tasto di prenotazione, soluzione in regia e soluzione nel reveal della TV.
 | Rock | ✅ verde | 2 | 0 |
 | Dance & disco | ✅ verde | 2 | 0 |
 | Pop | ✅ verde | 2 | 0 |
-| Latino & tormentoni | ⏳ da fare | — | — |
+| Latino & tormentoni | ✅ verde | 2 | 0 |
 | Rap & trap | ⏳ da fare | — | — |
 | Colonne sonore | ⏳ da fare | — | — |
 | Pubblicità | ⏳ da fare | — | — |
@@ -302,7 +302,38 @@ Nessun bug rilevato nei controlli automatici di questa prova.
 <!-- tema:latino-tormentoni -->
 ### Latino & tormentoni
 
-_Non ancora eseguito._
+**Esito:** ✅ verde · manche giocate: 2
+
+| # | Brano | Artista | Soluzione TV | Soluzione regia | Copertina | Audio |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Tusa | Karol G | Tusa | Tusa — Karol G | sì · blur 26 | 0.5 s |
+| 2 | Roma-Bangkok | Baby K feat. Giusy Ferreri | Roma-Bangkok | Roma-Bangkok — Baby K feat. Giusy Ferreri | sì · blur 26 | 0.5 s |
+
+Nessun bug rilevato nei controlli automatici di questa prova.
+
+<details><summary>Controlli eseguiti</summary>
+
+- ✅ M1: la manche 1 parte — 1/5
+- ✅ M1: tema «Latino & tormentoni» — Latino & tormentoni
+- ✅ M1: il brano arriva e suona — karol-g-nicki-minaj-tusa.m4a · 0.5 s · HTTP 200
+- ✅ M1: copertina presente e sfocata — karol-g-nicki-minaj-tusa.jpg · natural 1000 · blur 26 px
+- ✅ M1: il tasto prenota — abilitato
+- ✅ M1: la regia ha la soluzione giusta — Tusa — Karol G
+- ✅ M1: la prenotazione arriva in TV — T11-1
+- ✅ M1: reveal con la soluzione in TV — Tusa
+- ✅ M1: copertina limpida nel reveal — natural 1000 · blur 0
+- ✅ M1: la manche dopo parte — 2/5
+- ✅ M2: la manche 2 parte — 2/5
+- ✅ M2: tema «Latino & tormentoni» — Latino & tormentoni
+- ✅ M2: il brano arriva e suona — baby-k-roma-bangkok-feat-giusy-ferreri.m4a · 0.5 s · HTTP 200
+- ✅ M2: copertina presente e sfocata — baby-k-roma-bangkok-feat-giusy-ferreri.jpg · natural 600 · blur 26 px
+- ✅ M2: il tasto prenota — abilitato
+- ✅ M2: la regia ha la soluzione giusta — Roma-Bangkok — Baby K feat. Giusy Ferreri
+- ✅ M2: la prenotazione arriva in TV — T11-1
+- ✅ M2: reveal con la soluzione in TV — Roma-Bangkok
+- ✅ M2: copertina limpida nel reveal — natural 600 · blur 0
+
+</details>
 
 
 <!-- tema:rap-trap -->
