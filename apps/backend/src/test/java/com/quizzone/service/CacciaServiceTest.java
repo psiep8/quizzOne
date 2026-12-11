@@ -110,6 +110,34 @@ class CacciaServiceTest {
     }
 
     @Test
+    void iTesoriSonoIlDoppioDeiPartecipantiESparsiSuTuttaLaMappa() {
+        service.start(3_011L, "fixture", "sunset-pop", 180, false, 600,
+                List.of("Anna", "Bruno", "Carla", "Dino"));
+
+        CacciaService.Round round = service.roundForTest(3_011L);
+        assertThat(round.treasures).hasSize(8);
+        assertThat(round.treasures).allMatch(treasure -> map.walkable(treasure.x, treasure.y));
+
+        // Sparsi su tutta la mappa: ogni quadrante ha almeno un forziere.
+        for (int colonna = 0; colonna < 2; colonna++) {
+            for (int riga = 0; riga < 2; riga++) {
+                int latoX = colonna;
+                int latoY = riga;
+                assertThat(round.treasures).anyMatch(treasure ->
+                        (treasure.x >= 100) == (latoX == 1) && (treasure.y >= 100) == (latoY == 1));
+            }
+        }
+
+        // Il premio cresce con la lontananza dai luoghi famosi (qui la partenza).
+        java.util.Comparator<CacciaService.Treasure> lontananza = java.util.Comparator.comparingDouble(
+                treasure -> Math.hypot(treasure.x - 100, treasure.y - 100));
+        CacciaService.Treasure vicino = round.treasures.stream().min(lontananza).orElseThrow();
+        CacciaService.Treasure sperduto = round.treasures.stream().max(lontananza).orElseThrow();
+        assertThat(vicino.value).isEqualTo(50);
+        assertThat(sperduto.value).isEqualTo(300);
+    }
+
+    @Test
     void ilCaldoFreddoArrivaAlTelefonoSenzaCoordinateDeiTesori() {
         service.start(3_016L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
         service.begin(3_016L);

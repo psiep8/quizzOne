@@ -200,7 +200,14 @@ snapshot.
 
 ## Punti
 
-- I tesori valgono 50/100/200; il numero di tesori è `max(3, ceil(1,5 × squadre))`.
+- Il numero di tesori è `min(40, max(3, 2 × squadre))`: il doppio dei partecipanti,
+  uno per cella di una griglia larga, così i forzieri coprono il paese e le zone
+  fuori. Se la mappa è stretta la distanza minima si stringe: il round non fallisce.
+- Il valore cresce con la lontananza dal luogo nominato più vicino (piazza, chiesa,
+  bar): quattro fasce **50 / 100 / 200 / 300**, assegnate per quartili di distanza.
+  Vicino ai posti famosi il premio è basso, nei posti sperduti è alto.
+- Solo in E2E: il tesoro sulla partenza vale 200 e i tesori di prova hanno le taglie
+  fisse 50/100/200.
 - Con `assignPoints` spento i punti restano 0 (PROVA).
 - Con l'interruttore acceso il server assegna `min(taglia, cap - punti)`:
   il tetto è rispettato anche con più tesori.

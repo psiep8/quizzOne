@@ -33,7 +33,7 @@ Metodo di porting: **non fare merge del branch** (base `df268e98`, storia del re
 |---|---|---|
 | **D1** | Come si avvia: la regia lancia e **TV e telefoni si spostano da soli** sulle route della caccia (e tornano a fine prova), oppure si aprono a mano | **Regia lancia → TV e telefoni navigano da soli**; deep link `/caccia` e `/caccia/play` come ripiego |
 | **D2** | «Giocatore» = squadra (un telefono per squadra, come in tutto quizzOne) | **Sì: un telefono = una squadra** |
-| **D3** | Tesori: quanti e quanto valgono | **N = max(3, ⌈1,5 × squadre⌉)**; tre taglie: **50 / 100 / 200** (60% / 30% / 10%), solo su terreno calpestabile, **distanza minima** tra loro e dalla partenza |
+| **D3** | Tesori: quanti e quanto valgono | **N = min(40, max(3, 2 × squadre))** (doppio dei partecipanti, dall'11/12/2026); quattro taglie: **50 / 100 / 200 / 300** per quartili di lontananza dai luoghi nominati (famoso = meno, sperduto = più), sparsi su tutta la mappa, solo su terreno calpestabile, **distanza minima** tra loro e dalla partenza |
 | **D4** | Tetto ai punti per non stravolgere la classifica | **Max +600 a squadra per caccia** (modificabile in admin) |
 | **D5** | In PROVA i punti vanno in classifica? | **No**: interruttore «ASSEGNA PUNTI» **spento** di default |
 | **D6** | Durata | **3 minuti** (regolabile 1–10 in admin), con paese grande 4–5 |

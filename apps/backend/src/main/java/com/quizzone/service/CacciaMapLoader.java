@@ -1,5 +1,6 @@
 package com.quizzone.service;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -8,6 +9,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -83,7 +85,27 @@ public class CacciaMapLoader {
                 rows,
                 walk,
                 startX,
-                startY);
+                startY,
+                places(scene));
+    }
+
+    /**
+     * Luoghi nominati della scena, in metri. Servono a dare meno punti ai
+     * forzieri vicino ai posti famosi e più punti a quelli sperduti.
+     */
+    private List<CacciaMap.Place> places(JSONObject scene) {
+        List<CacciaMap.Place> places = new ArrayList<>();
+        JSONArray rows = scene.optJSONArray("places");
+        if (rows == null) return places;
+        for (Object value : rows) {
+            if (!(value instanceof JSONObject row)) continue;
+            double x = row.optDouble("x", Double.NaN);
+            double y = row.optDouble("y", Double.NaN);
+            if (!Double.isFinite(x) || !Double.isFinite(y)) continue;
+            String name = row.optString("short", row.optString("name", ""));
+            places.add(new CacciaMap.Place(name, x, y));
+        }
+        return places;
     }
 
     private Path root() {

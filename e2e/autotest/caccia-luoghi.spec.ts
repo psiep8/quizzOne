@@ -164,27 +164,98 @@ test('CACCIA: schermate dei luoghi', async ({ browser }) => {
         nextDouble(): number {
           return ((this.next(26) * 2 ** 27) + this.next(27)) / 2 ** 53;
         }
+        nextInt(bound: number): number {
+          if ((bound & -bound) === bound) return Math.floor((bound * this.next(31)) / 2 ** 31);
+          let bits: number;
+          let val: number;
+          do {
+            bits = this.next(31);
+            val = bits % bound;
+          } while (bits - val + (bound - 1) < 0);
+          return val;
+        }
       }
 
       const dist = (ax: number, ay: number, bx: number, by: number) =>
         Math.hypot(ax - bx, ay - by);
-      const target = Math.min(40, Math.max(3, Math.ceil(players * 1.5)));
-      const treasures: any[] = [
-        { id: 1, x: start.x, y: start.y, value: 200, found: true },
-      ];
+      // Stesso sorteggio del server (`generateTreasures`), con i soli
+      // interruttori E2E spenti come nel banco: doppio dei partecipanti, un
+      // forziere per cella di una griglia larga, premio per quartili di
+      // lontananza dal luogo nominato più vicino (la partenza vale come piazza).
+      const target = Math.min(40, Math.max(3, players * 2));
+      const places: any[] = map.scene?.places ?? [];
+      const remoteness = (px: number, py: number) => {
+        let nearest = dist(px, py, start.x, start.y);
+        for (const place of places) nearest = Math.min(nearest, dist(px, py, place.x, place.y));
+        return nearest;
+      };
       const rng = new Rng(0x5cacc1a + id * 31);
-      let attempts = 0;
-      while (treasures.length < target && attempts < 20_000) {
-        attempts += 1;
-        const tx = 2 + rng.nextDouble() * Math.max(1, map.widthM - 4);
-        const ty = 2 + rng.nextDouble() * Math.max(1, map.heightM - 4);
-        if (!map.isWalkable(tx, ty)) continue;
-        if (dist(tx, ty, start.x, start.y) < 40) continue;
-        if (treasures.some((t) => dist(tx, ty, t.x, t.y) < 30)) continue;
-        const roll = rng.nextDouble();
-        const value = roll < 0.6 ? 50 : roll < 0.9 ? 100 : 200;
-        treasures.push({ id: treasures.length + 1, x: tx, y: ty, value, found: false });
+      const spacingIniziale = Math.max(
+        12,
+        Math.min(30, Math.sqrt((map.widthM * map.heightM) / Math.max(1, target)) * 0.6),
+      );
+      const spots: Array<[number, number]> = [];
+      const accept = (px: number, py: number, spacing: number) => {
+        if (!map.isWalkable(px, py)) return false;
+        if (dist(px, py, start.x, start.y) < 40) return false;
+        return !spots.some(([sx, sy]) => dist(px, py, sx, sy) < spacing);
+      };
+      // Griglia: una cella per forziere, in ordine mescolato come `Collections.shuffle`.
+      let spacing = spacingIniziale;
+      const cols = Math.max(1, Math.round(Math.sqrt(target * (map.widthM / map.heightM))));
+      const rows = Math.max(1, Math.ceil(target / cols));
+      const cellW = map.widthM / cols;
+      const cellH = map.heightM / rows;
+      const cells: Array<[number, number]> = [];
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) cells.push([col, row]);
       }
+      for (let i = cells.length; i > 1; i -= 1) {
+        const j = rng.nextInt(i);
+        const scambio = cells[i - 1];
+        cells[i - 1] = cells[j];
+        cells[j] = scambio;
+      }
+      for (const [col, row] of cells) {
+        if (spots.length >= target) break;
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+          const tx = col * cellW + 2 + rng.nextDouble() * Math.max(1, cellW - 4);
+          const ty = row * cellH + 2 + rng.nextDouble() * Math.max(1, cellH - 4);
+          if (accept(tx, ty, spacing)) {
+            spots.push([tx, ty]);
+            break;
+          }
+        }
+      }
+      // Mappa stretta o molto costruita: la distanza minima si stringe.
+      for (let giro = 0; spots.length < target && giro < 5; giro += 1) {
+        if (giro > 0) spacing = Math.max(10, spacing * 0.85);
+        let attempts = 0;
+        while (spots.length < target && attempts < 20_000) {
+          attempts += 1;
+          const tx = 2 + rng.nextDouble() * Math.max(1, map.widthM - 4);
+          const ty = 2 + rng.nextDouble() * Math.max(1, map.heightM - 4);
+          if (accept(tx, ty, spacing)) spots.push([tx, ty]);
+        }
+      }
+      // Premio per quartili: vicino ai posti famosi 50, sperduto 300.
+      const ordine = spots.map((_, index) => index);
+      ordine.sort((a, b) => {
+        const cmp = remoteness(...spots[a]) - remoteness(...spots[b]);
+        return cmp !== 0 ? cmp : a - b;
+      });
+      const valori = [50, 100, 200, 300];
+      const tags = new Array<number>(spots.length);
+      ordine.forEach((index, rank) => {
+        tags[index] = valori[Math.min(valori.length - 1, Math.floor((rank * valori.length) / spots.length))];
+      });
+      const treasures: any[] = spots.map(([tx, ty], index) => ({
+        id: index + 1,
+        x: tx,
+        y: ty,
+        value: tags[index],
+        found: false,
+      }));
 
       let pos = { x, y };
       outer: for (let r = 0; r <= 40; r += 0.5) {

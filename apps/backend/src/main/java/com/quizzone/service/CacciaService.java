@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -53,10 +54,14 @@ public class CacciaService {
 
     private static final int MAX_PLAYERS = 20;
     private static final int MAX_NAME = 40;
-    private static final int MAX_TREASURES = 40;
+    /** Tetto dei forzieri: il doppio dei giocatori massimi. */
+    private static final int MAX_TREASURES = MAX_PLAYERS * 2;
     private static final int MAX_CAP = 2_000;
     private static final double MIN_TREASURE_START_M = 40.0;
-    private static final double MIN_TREASURE_DISTANCE_M = 30.0;
+    /** Distanza preferita tra forzieri; si stringe se i tesori sono tanti. */
+    private static final double TREASURE_SPACING_M = 30.0;
+    /** Premio per fascia di lontananza: vicino ai luoghi famosi vale meno. */
+    private static final int[] TREASURE_VALUES = {50, 100, 200, 300};
     /** Fasce dell'aiuto caldo/freddo: mai la distanza o la posizione esatta. */
     private static final double HERE_HINT_M = 3.0;
     private static final double HOT_HINT_M = 10.0;
@@ -605,7 +610,8 @@ public class CacciaService {
                 .put("treasures", player.treasures)
                 .put("remaining", remaining(round))
                 .put("sound", "cacciaTesoro")
-                .put("variant", treasure.value == 200 ? 2 : treasure.value == 100 ? 1 : 0);
+                // Tre varianti audio: il premio più alto (200, 300) usa la più ricca.
+                .put("variant", treasure.value >= 200 ? 2 : treasure.value >= 100 ? 1 : 0);
         publishPublicEvent(round, found);
         publishPlayerEvent(round, player, found);
         JSONObject x = event(round, "CACCIA_X")
@@ -781,8 +787,13 @@ public class CacciaService {
         return positions;
     }
 
+    /**
+     * Forzieri su tutta la mappa: il doppio dei partecipanti, uno per cella di
+     * una griglia larga, così escono sia nel paese sia fuori. Il valore cresce
+     * con la lontananza dal luogo nominato più vicino (piazza, chiesa, bar).
+     */
     private List<Treasure> generateTreasures(Round round, int players) {
-        int target = Math.min(MAX_TREASURES, Math.max(3, (int) Math.ceil(players * 1.5)));
+        int target = Math.min(MAX_TREASURES, Math.max(3, players * 2));
         List<Treasure> treasures = new ArrayList<>();
         // Solo la configurazione E2E mette un tesoro sulla partenza: il test
         // Playwright deve poter raccogliere senza conoscere i tesori nascosti.
@@ -792,23 +803,118 @@ public class CacciaService {
         if (e2eVisibleTreasures && players > 0) {
             addTestTreasuresNearStart(round, treasures);
         }
-        Random random = new Random(0x5CACC1A + round.gameId * 31);
-        int attempts = 0;
-        while (treasures.size() < target && attempts < 20_000) {
-            attempts++;
-            double x = 2 + random.nextDouble() * Math.max(1, round.map.widthM() - 4);
-            double y = 2 + random.nextDouble() * Math.max(1, round.map.heightM() - 4);
-            if (!round.map.walkable(x, y)) continue;
-            if (distance(x, y, round.map.startX(), round.map.startY()) < MIN_TREASURE_START_M) continue;
-            if (treasures.stream().anyMatch(t -> distance(x, y, t.x, t.y) < MIN_TREASURE_DISTANCE_M)) continue;
-            double roll = random.nextDouble();
-            int value = roll < 0.6 ? 50 : roll < 0.9 ? 100 : 200;
-            treasures.add(new Treasure(treasures.size() + 1, x, y, value));
+        List<double[]> taken = new ArrayList<>();
+        for (Treasure treasure : treasures) {
+            taken.add(new double[]{treasure.x, treasure.y});
+        }
+        List<double[]> spots = spreadSpots(round, target - treasures.size(), taken);
+        int[] values = valuesByRemoteness(round.map, spots);
+        for (int index = 0; index < spots.size(); index++) {
+            double[] spot = spots.get(index);
+            treasures.add(new Treasure(treasures.size() + 1, spot[0], spot[1], values[index]));
         }
         if (treasures.size() < target) {
             throw new IllegalStateException("Mappa troppo piccola per " + target + " tesori");
         }
         return treasures;
+    }
+
+    /**
+     * Un forziere per cella di una griglia larga, in ordine mescolato ma fisso:
+     * la mappa intera riceve tesori, non solo il centro. Se le celle non
+     * bastano, si cerca su tutta la mappa stringendo la distanza minima.
+     */
+    private List<double[]> spreadSpots(Round round, int count, List<double[]> taken) {
+        List<double[]> spots = new ArrayList<>();
+        if (count <= 0) return spots;
+        CacciaMap map = round.map;
+        double spacing = spacingFor(map, count);
+        Random random = new Random(0x5CACC1A + round.gameId * 31);
+        int cols = Math.max(1, (int) Math.round(Math.sqrt(count * (map.widthM() / map.heightM()))));
+        int rows = Math.max(1, (int) Math.ceil(count / (double) cols));
+        double cellW = map.widthM() / cols;
+        double cellH = map.heightM() / rows;
+        List<int[]> cells = new ArrayList<>();
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                cells.add(new int[]{col, row});
+            }
+        }
+        Collections.shuffle(cells, random);
+        for (int[] cell : cells) {
+            if (spots.size() >= count) break;
+            for (int attempt = 0; attempt < 12; attempt++) {
+                double x = cell[0] * cellW + 2 + random.nextDouble() * Math.max(1, cellW - 4);
+                double y = cell[1] * cellH + 2 + random.nextDouble() * Math.max(1, cellH - 4);
+                if (acceptSpot(map, x, y, spots, taken, spacing)) {
+                    spots.add(new double[]{x, y});
+                    break;
+                }
+            }
+        }
+        // Mappa stretta o molto costruita: non si deve fermare la serata.
+        for (int giro = 0; spots.size() < count && giro < 5; giro++) {
+            if (giro > 0) spacing = Math.max(10.0, spacing * 0.85);
+            int attempts = 0;
+            while (spots.size() < count && attempts < 20_000) {
+                attempts++;
+                double x = 2 + random.nextDouble() * Math.max(1, map.widthM() - 4);
+                double y = 2 + random.nextDouble() * Math.max(1, map.heightM() - 4);
+                if (acceptSpot(map, x, y, spots, taken, spacing)) {
+                    spots.add(new double[]{x, y});
+                }
+            }
+        }
+        return spots;
+    }
+
+    /** La distanza minima scende quando i forzieri sono tanti per la mappa. */
+    private double spacingFor(CacciaMap map, int count) {
+        double area = map.widthM() * map.heightM();
+        double needed = Math.sqrt(area / Math.max(1, count)) * 0.6;
+        return Math.max(12.0, Math.min(TREASURE_SPACING_M, needed));
+    }
+
+    private boolean acceptSpot(CacciaMap map, double x, double y,
+                               List<double[]> spots, List<double[]> taken, double spacing) {
+        if (!map.walkable(x, y)) return false;
+        if (distance(x, y, map.startX(), map.startY()) < MIN_TREASURE_START_M) return false;
+        for (double[] other : spots) {
+            if (distance(x, y, other[0], other[1]) < spacing) return false;
+        }
+        for (double[] other : taken) {
+            if (distance(x, y, other[0], other[1]) < spacing) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Premio per fascia: quartili della distanza dal luogo nominato più vicino.
+     * I forzieri vicino a piazza, chiesa o bar valgono 50, quelli sperduti 300.
+     */
+    private int[] valuesByRemoteness(CacciaMap map, List<double[]> spots) {
+        int count = spots.size();
+        int[] values = new int[count];
+        List<Integer> order = new ArrayList<>();
+        for (int index = 0; index < count; index++) order.add(index);
+        order.sort((a, b) -> {
+            int cmp = Double.compare(remoteness(map, spots.get(a)), remoteness(map, spots.get(b)));
+            return cmp != 0 ? cmp : Integer.compare(a, b);
+        });
+        for (int rank = 0; rank < count; rank++) {
+            int band = Math.min(TREASURE_VALUES.length - 1, (rank * TREASURE_VALUES.length) / count);
+            values[order.get(rank)] = TREASURE_VALUES[band];
+        }
+        return values;
+    }
+
+    /** Metri dal luogo nominato più vicino; la partenza vale come piazza. */
+    private double remoteness(CacciaMap map, double[] spot) {
+        double nearest = distance(spot[0], spot[1], map.startX(), map.startY());
+        for (CacciaMap.Place place : map.places()) {
+            nearest = Math.min(nearest, distance(spot[0], spot[1], place.x(), place.y()));
+        }
+        return nearest;
     }
 
     private boolean duplicate(List<double[]> positions, double x, double y) {

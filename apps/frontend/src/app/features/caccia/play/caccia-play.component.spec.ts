@@ -242,6 +242,65 @@ describe('CacciaPlayComponent — vista privata', () => {
     expect(component.tesori()).toBe(2);
   });
 
+  it('la vista CACCIA_POSITION porta i forzieri visibili e le X già trovate', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance as any;
+
+    // Fino al 10 dicembre questi due campi si leggevano solo nello snapshot
+    // con `found`: nella vista privata il forziere non compariva e la X della
+    // squadra restava invisibile.
+    component.applica({
+      gameId: 1,
+      type: 'CACCIA',
+      action: 'CACCIA_POSITION',
+      phase: 'PLAY',
+      secondsLeft: 90,
+      points: 50,
+      treasures: 1,
+      joined: true,
+      x: 60,
+      y: 60,
+      direction: 'giu',
+      corrected: false,
+      visibleTreasures: [{ id: 7, x: 72, y: 64, value: 100 }],
+      found: [{ x: 55, y: 58 }, { y: 58 }],
+    });
+
+    expect(component.tesoriVisibili()).toEqual([{ id: 7, x: 72, y: 64, value: 100 }]);
+    // La riga senza coordinate si scarta: non deve finire sul canvas.
+    expect(component.tesoriTrovati()).toEqual([{ x: 55, y: 58 }]);
+  });
+
+  it('il forziere e la X della vista CACCIA_POSITION finiscono sul canvas', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance as any;
+    component.applica({
+      gameId: 1,
+      type: 'CACCIA',
+      action: 'CACCIA_POSITION',
+      phase: 'PLAY',
+      secondsLeft: 90,
+      points: 50,
+      treasures: 1,
+      joined: true,
+      x: 20,
+      y: 20,
+      direction: 'giu',
+      corrected: false,
+      visibleTreasures: [{ id: 7, x: 20, y: 20, value: 100 }],
+      found: [{ x: 21, y: 19 }],
+    });
+
+    const canvas = { width: 480, height: 224 };
+    const forziere = { canvas, fillRect: vi.fn(), strokeRect: vi.fn(), fillText: vi.fn(), measureText: vi.fn(() => ({ width: 10 })) };
+    component.disegnaTesori(forziere, 0, 0);
+    expect(forziere.fillRect).toHaveBeenCalled();
+
+    const croce = { canvas, fillRect: vi.fn(), strokeRect: vi.fn() };
+    component.disegnaTrovati(croce, 0, 0);
+    expect(croce.strokeRect).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 12, 12);
+  });
+
   it('la push del socket non riazzera il punto del server mentre la mappa carica', () => {
     const fixture = TestBed.createComponent(CacciaPlayComponent);
     const component = fixture.componentInstance as any;

@@ -1,5 +1,7 @@
 package com.quizzone.service;
 
+import java.util.List;
+
 /**
  * Mappa della caccia come la conosce il server: dimensioni, punto di partenza e
  * maschera calpestabile cotta dal generatore.
@@ -21,6 +23,12 @@ public final class CacciaMap {
     private final byte[] walk;
     private final double startX;
     private final double startY;
+    /** Luoghi con un nome (piazza, chiesa, bar): i posti «famosi» della mappa. */
+    private final List<Place> places;
+
+    /** Luogo nominato della scena, in metri. */
+    public record Place(String name, double x, double y) {
+    }
 
     public CacciaMap(
             String slug,
@@ -34,6 +42,23 @@ public final class CacciaMap {
             byte[] walk,
             double startX,
             double startY) {
+        this(slug, name, attribution, widthM, heightM, meterPerCell, cols, rows, walk,
+                startX, startY, List.of());
+    }
+
+    public CacciaMap(
+            String slug,
+            String name,
+            String attribution,
+            double widthM,
+            double heightM,
+            double meterPerCell,
+            int cols,
+            int rows,
+            byte[] walk,
+            double startX,
+            double startY,
+            List<Place> places) {
         if (widthM <= 0 || heightM <= 0 || meterPerCell <= 0 || cols < 1 || rows < 1) {
             throw new IllegalArgumentException("Mappa della caccia non valida");
         }
@@ -54,6 +79,10 @@ public final class CacciaMap {
         this.walk = walk.clone();
         this.startX = clamp(startX, 0, widthM);
         this.startY = clamp(startY, 0, heightM);
+        this.places = places == null ? List.of() : places.stream()
+                .filter(place -> place != null
+                        && Double.isFinite(place.x()) && Double.isFinite(place.y()))
+                .toList();
     }
 
     public String slug() {
@@ -82,6 +111,11 @@ public final class CacciaMap {
 
     public double startX() {
         return startX;
+    }
+
+    /** Luoghi nominati della mappa; vuoto se la scena non li ha. */
+    public List<Place> places() {
+        return places;
     }
 
     public double startY() {

@@ -201,7 +201,8 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
   readonly ricercaErrore = signal<string | null>(null);
   readonly centroSalvato = signal<string | null>(null);
   readonly gameId = signal(Number(localStorage.getItem('activeGameId')) || 1);
-  readonly tesoriAuto = computed(() => Math.max(3, Math.ceil(this.squadre().length * 1.5)));
+  /** Il doppio delle squadre, con lo stesso tetto del server (40). */
+  readonly tesoriAuto = computed(() => Math.min(40, Math.max(3, this.squadre().length * 2)));
   /** Superficie collaudata su Palata (KIT.md §5.1): resta uguale per ogni città. */
   readonly superficieKm2 = computed(() => this.impostazioni()?.superficie_km2 ?? 3.46);
   readonly raggioM = computed(() => this.impostazioni()?.raggio_m ?? 1050);
