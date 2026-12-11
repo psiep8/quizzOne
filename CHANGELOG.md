@@ -15,8 +15,11 @@
   `package.json` e il `Dockerfile` (`node:26.15.0-bookworm-slim`); le guide
   dicono 26.15+ (README §4, `docs/SETUP-LOCALE.md`, `docs/SETTA-TUTTO.md`).
 - **Lock rigenerato.** `package-lock.json` rifatto da zero (il vecchio lock
-  bloccava la risoluzione dei peer). Alcune dipendenze transitive salgono
-  dentro il loro range: per esempio playwright 1.65.2 → 1.66.0.
+  bloccava la risoluzione dei peer). Salgono solo le dipendenze transitive di
+  Angular, vitest e jsdom; gli artefatti nativi per `linux-x64` restano tutti
+  nel lock, con integrity. `playwright` e `impeccable` sono fissati alle
+  versioni di prima (1.65.2 e 4.13.2): i browser di Playwright già scaricati
+  (chromium-1255) restano validi.
 - **Prove.** `npm run build` e `npm run test:frontend` verdi (1321 test
   passati, 2 saltati), `check:versione` e `check:docs` verdi, con Node 26.15.0
   in WSL.

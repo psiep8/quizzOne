@@ -86,8 +86,8 @@
   },
   "devDependencies": {
     "@angular/service-worker": "^22.3.3",
-    "impeccable": "^4.13.2",
-    "playwright": "^1.65.2",
+    "impeccable": "4.13.2",
+    "playwright": "1.65.2",
     "vitest": "^5.1.2"
   },
   "packageManager": "npm@12.2.3"
