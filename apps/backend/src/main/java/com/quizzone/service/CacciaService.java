@@ -58,8 +58,10 @@ public class CacciaService {
     private static final double MIN_TREASURE_START_M = 40.0;
     private static final double MIN_TREASURE_DISTANCE_M = 30.0;
     /** Fasce dell'aiuto caldo/freddo: mai la distanza o la posizione esatta. */
+    private static final double HERE_HINT_M = 3.0;
     private static final double HOT_HINT_M = 10.0;
     private static final double WARM_HINT_M = 25.0;
+    private static final double COLD_HINT_M = 50.0;
     /** Otto settori, in senso orario da est; y cresce verso sud. */
     private static final String[] COMPASS = {"E", "SE", "S", "SO", "O", "NO", "N", "NE"};
     private static final long SNAPSHOT_MS = 200;
@@ -556,7 +558,10 @@ public class CacciaService {
             }
         }
         if (nearest == null) return null;
-        String band = best <= HOT_HINT_M ? "hot" : best <= WARM_HINT_M ? "warm" : "cold";
+        String band = best <= HERE_HINT_M ? "here"
+                : best <= HOT_HINT_M ? "hot"
+                : best <= WARM_HINT_M ? "warm"
+                : best <= COLD_HINT_M ? "cold" : "ice";
         double angle = Math.toDegrees(Math.atan2(nearest.y - player.y, nearest.x - player.x));
         int sector = (int) Math.round(angle / 45.0);
         if (sector < 0) sector += 8;

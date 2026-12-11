@@ -112,7 +112,7 @@ const LUOGO_RAGGIO_M = 16;
             }
 
             @if (fase() === 'PLAY' && caldoFreddo(); as caldo) {
-              <div class="caldo" [class.hot]="caldo === 'hot'" [class.warm]="caldo === 'warm'" role="status">
+              <div class="caldo" [class.ice]="caldo === 'ice'" [class.cold]="caldo === 'cold'" [class.warm]="caldo === 'warm'" [class.hot]="caldo === 'hot'" [class.here]="caldo === 'here'" role="status">
                 <span>AIUTO</span><b>{{ caldoLabel() }}</b>
               </div>
             }
@@ -280,8 +280,12 @@ const LUOGO_RAGGIO_M = 16;
     .caldo span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
     .caldo b { font-size: .6rem; letter-spacing: .06em; }
     .caldo span { font-size: .42rem; }
+    .caldo.ice { background: var(--cobalt); color: var(--paper-hi); }
+    .caldo.cold { background: var(--paper-hi); }
     .caldo.warm { background: var(--mustard); }
     .caldo.hot { background: var(--tomato); color: var(--paper-hi); }
+    .caldo.here { background: var(--mint); color: var(--coal); animation: pulso-here 0.6s ease-in-out infinite alternate; }
+    @keyframes pulso-here { from { transform: scale(1); } to { transform: scale(1.08); } }
     .pad { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
     /* Solo in gioco il pad cattura il dito: in lobby lascia cliccare DONNA. */
     .pad.attivo { pointer-events: auto; }
@@ -304,11 +308,12 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly inAttesa = signal(false);
   readonly luogo = signal<string | null>(null);
   readonly tesoriVisibili = signal<CacciaVisibleTreasure[]>([]);
+  readonly tesoriTrovati = signal<{ x: number; y: number }[]>([]);
   readonly mappaPronta = signal(false);
   readonly portrait = signal(false);
   readonly errore = signal<string | null>(null);
   readonly avviso = signal<string | null>(null);
-  readonly caldoFreddo = signal<'cold' | 'warm' | 'hot' | null>(null);
+  readonly caldoFreddo = signal<'ice' | 'cold' | 'warm' | 'hot' | 'here' | null>(null);
   readonly bussola = signal<'N' | 'NE' | 'E' | 'SE' | 'S' | 'SO' | 'O' | 'NO' | null>(null);
   readonly bussolaGradi = computed(() => {
     const direzione = this.bussola();
@@ -318,7 +323,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   });
   readonly caldoLabel = computed(() => {
     const band = this.caldoFreddo();
-    return band === 'hot' ? 'CALDO' : band === 'warm' ? 'TIEPIDO' : band === 'cold' ? 'FREDDO' : '';
+    return band === 'here' ? 'QUI!' : band === 'hot' ? 'CALDO' : band === 'warm' ? 'TIEPIDO' : band === 'cold' ? 'FREDDO' : band === 'ice' ? 'GHIACCIO' : '';
   });
 
   private readonly api = inject(CacciaApiService);
@@ -570,6 +575,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.punti.set(Number(state.points) || 0);
       this.tesori.set(Number(state.treasures) || 0);
       this.tesoriVisibili.set((state.visibleTreasures as CacciaVisibleTreasure[]) ?? []);
+      this.tesoriTrovati.set(((state.found as any[]) ?? []).filter((f) => Number.isFinite(Number(f?.x)) && Number.isFinite(Number(f?.y))).map((f) => ({ x: Number(f.x), y: Number(f.y) })));
       if (Number(state.treasures) > tesoriPrima) {
         const diff = (Number(state.points) || 0) - puntiPrima;
         this.avviso.set(`TESORO! +${Math.max(0, diff)}`);
@@ -614,6 +620,9 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (state.kind === 'TREASURE_FOUND') {
       this.tesoriVisibili.update((rows) => rows.filter((t) => t.id !== Number(state.treasureId)));
+      if (Number.isFinite(Number(state.x)) && Number.isFinite(Number(state.y))) {
+        this.tesoriTrovati.update((rows) => [...rows, { x: Number(state.x), y: Number(state.y) }]);
+      }
       if (state.name === this.squadra()) {
         this.punti.update((value) => value + (Number(state.points) || 0));
         this.tesori.set(Number(state.treasures) || this.tesori() + 1);
@@ -670,7 +679,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.bussola.set(direzione);
     }
     const band = hint?.hotCold;
-    if (band !== 'cold' && band !== 'warm' && band !== 'hot') return;
+    if (band !== 'ice' && band !== 'cold' && band !== 'warm' && band !== 'hot' && band !== 'here') return;
     this.caldoFreddo.set(band);
     const now = Date.now();
     const periodo = band === 'hot' ? 240 : band === 'warm' ? 520 : 900;
@@ -777,10 +786,12 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
     this.disegnaTesori(ctx, leftM, topM);
+    this.disegnaTrovati(ctx, leftM, topM);
 
     const x = (this.body.x - leftM) * PHONE_PPM;
     const y = (this.body.y - topM) * PHONE_PPM;
     this.disegnaPersonaggio(x, y);
+    if (this.caldoFreddo() === 'here') this.disegnaSegnaleVicino(ctx, x, y);
     this.disegnaLuoghi(ctx, leftM, topM, map);
 
     // Nome e scala sono DOM: testo vero, non pixel della mappa ingranditi.
@@ -865,6 +876,45 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.fillStyle = '#d9ff43';
       ctx.fillRect(bx + 7, by + 6, 2, 3);
     }
+  }
+
+  /** Gruzzolo: segno sul luogo dove un tesoro è stato scovato. */
+  private disegnaTrovati(ctx: CanvasRenderingContext2D, leftM: number, topM: number): void {
+    for (const trovato of this.tesoriTrovati()) {
+      const x = (trovato.x - leftM) * PHONE_PPM;
+      const y = (trovato.y - topM) * PHONE_PPM;
+      if (x < -12 || x > ctx.canvas.width + 12 || y < -12 || y > ctx.canvas.height + 12) continue;
+      const cx = Math.round(x);
+      const cy = Math.round(y);
+      // Timbro a X: carta, inchiostro, ombra piena.
+      ctx.fillStyle = '#15150f';
+      ctx.fillRect(cx - 7, cy - 1, 14, 2);
+      ctx.fillRect(cx - 1, cy - 7, 2, 14);
+      ctx.fillStyle = '#d9ff43';
+      ctx.fillRect(cx - 5, cy - 5, 4, 4);
+      ctx.fillRect(cx + 1, cy - 5, 4, 4);
+      ctx.fillRect(cx - 5, cy + 1, 4, 4);
+      ctx.fillRect(cx + 1, cy + 1, 4, 4);
+      ctx.strokeStyle = '#15150f';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - 6, cy - 6, 12, 12);
+    }
+  }
+
+  /** Segnale a terra quando il tesoro è praticamente sotto i piedi. */
+  private disegnaSegnaleVicino(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    const t = (Date.now() % 900) / 900;
+    const r = 14 + t * 10;
+    ctx.strokeStyle = '#15150f';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#d9ff43';
+    ctx.fillRect(Math.round(x) - 3, Math.round(y) - 3, 6, 6);
+    ctx.strokeStyle = '#15150f';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(x) - 3.5, Math.round(y) - 3.5, 7, 7);
   }
 
   /** Omino a 2× su un canvas separato, poi ridotto: bordi meno scalettati. */
