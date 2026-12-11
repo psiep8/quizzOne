@@ -197,8 +197,8 @@ export class CacciaMap {
  *
  * <p>La mappa del telefono è pixel art a tessere da 16 px (2 m), resa pezzo per
  * pezzo dal generatore e ritagliata in pezzi da 1024 px: qui si disegna solo ciò
- * che tocca la vista, in scala 1:1 coi pixel logici. Niente targhette: la TV
- * resta l'unica mappa con i nomi dei luoghi.</p>
+ * che tocca la vista, alla scala della camera (0,8× per la vista larga).
+ * I nomi dei luoghi non sono nelle tessere: li scrive il componente del telefono.</p>
  */
 export class CacciaChunks {
   private readonly images = new Map<string, HTMLImageElement>();

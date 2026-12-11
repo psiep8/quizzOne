@@ -129,8 +129,8 @@ describe('Caccia — camera', () => {
 
   it('misura lo scarto fra camera morbida e punto ideale', () => {
     expect(cameraDeviationPx({ x: 30, y: 14 }, { x: 30, y: 14 })).toBe(0);
-    // Un metro a 8 px/m è uno scarto di 8 px.
-    expect(cameraDeviationPx({ x: 31, y: 14 }, { x: 30, y: 14 })).toBeCloseTo(8, 6);
+    // Un metro a 6,4 px/m è uno scarto di 6,4 px.
+    expect(cameraDeviationPx({ x: 31, y: 14 }, { x: 30, y: 14 })).toBeCloseTo(6.4, 6);
   });
 });
 

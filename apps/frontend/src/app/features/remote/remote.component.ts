@@ -1802,6 +1802,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.showButtonTest.set(true);
     this.setupTiming.mark('prova');
     localStorage.setItem('nickname', name);
+    // La Caccia riapre la squadra dal telefono: il nome deve esserci anche lì.
+    localStorage.setItem('playerName', name);
     this.joinGame(name);
     // Il colore si sceglie una volta sola: da qui in poi è la palette della
     // partita, la TV la adotta e il telefono non la cambia più.

@@ -151,6 +151,8 @@ public class CacciaService {
     private final double treasureRadiusM;
     /** Solo E2E: mette un tesoro sulla partenza per verificare la raccolta. */
     private final boolean e2eNearStart;
+    /** Solo prova visiva: mostra i tesori di prova vicino alla partenza. */
+    private final boolean e2eVisibleTreasures;
     private final ConcurrentMap<Long, Round> rounds = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2, runnable -> {
         Thread thread = new Thread(runnable, "quizzone-caccia");
@@ -166,6 +168,7 @@ public class CacciaService {
             @Value("${quizzone.caccia.max-speed-mps:6.0}") double maxSpeedMps,
             @Value("${quizzone.caccia.treasure-radius-m:1.5}") double treasureRadiusM,
             @Value("${quizzone.caccia.e2e-near-start:false}") boolean e2eNearStart,
+            @Value("${quizzone.caccia.e2e-visible-treasures:false}") boolean e2eVisibleTreasures,
             E2ETimeScale timeScale) {
         this.stateBlobs = stateBlobs;
         this.maps = maps;
@@ -175,6 +178,7 @@ public class CacciaService {
         this.maxSpeedMps = Math.max(1.0, maxSpeedMps);
         this.treasureRadiusM = Math.max(0.2, Math.min(10.0, treasureRadiusM));
         this.e2eNearStart = e2eNearStart;
+        this.e2eVisibleTreasures = e2eVisibleTreasures;
     }
 
     // ------------------------------------------------------------------ avvio
@@ -497,6 +501,7 @@ public class CacciaService {
         }
         state.put("found", found);
         state.put("remaining", remaining);
+        if (e2eVisibleTreasures) state.put("visibleTreasures", visibleTreasures(round));
         state.put("assignPoints", round.assignPoints);
         state.put("capPoints", round.capPoints);
         state.put("introSeconds", introSeconds);
@@ -526,6 +531,7 @@ public class CacciaService {
         // il joystick restava spento, nessuna posizione partiva e il telefono
         // sembrava fuori dalla partita pur essendo in PLAY.
         state.put("joined", player.joined);
+        if (e2eVisibleTreasures) state.put("visibleTreasures", visibleTreasures(round));
         if (reason != null) {
             state.put("reason", reason);
         }
@@ -731,6 +737,20 @@ public class CacciaService {
         return remaining;
     }
 
+    /** Solo prova visiva: elenco dei tesori ancora da prendere. */
+    private JSONArray visibleTreasures(Round round) {
+        JSONArray list = new JSONArray();
+        for (Treasure treasure : round.treasures) {
+            if (treasure.found()) continue;
+            list.put(new JSONObject()
+                    .put("id", treasure.id)
+                    .put("x", round(treasure.x))
+                    .put("y", round(treasure.y))
+                    .put("value", treasure.value));
+        }
+        return list;
+    }
+
     // ------------------------------------------------------------- generazione
 
     private List<double[]> startPositions(CacciaMap map, int count) {
@@ -764,6 +784,9 @@ public class CacciaService {
         if (e2eNearStart && players > 0) {
             treasures.add(new Treasure(1, round.map.startX(), round.map.startY(), 200));
         }
+        if (e2eVisibleTreasures && players > 0) {
+            addTestTreasuresNearStart(round, treasures);
+        }
         Random random = new Random(0x5CACC1A + round.gameId * 31);
         int attempts = 0;
         while (treasures.size() < target && attempts < 20_000) {
@@ -785,6 +808,40 @@ public class CacciaService {
 
     private boolean duplicate(List<double[]> positions, double x, double y) {
         return positions.stream().anyMatch(point -> distance(point[0], point[1], x, y) < 0.5);
+    }
+
+    /**
+     * Tesori di prova visibili, a 10–24 m dalla partenza. Non toccano il gioco
+     * normale: si attivano solo con `quizzone.caccia.e2e-visible-treasures`.
+     */
+    private void addTestTreasuresNearStart(Round round, List<Treasure> treasures) {
+        int[] valori = {50, 100, 200};
+        double[][] punti = {
+                {12, 0}, {14, 60}, {18, 120}, {16, 180}, {20, 240},
+                {12, 300}, {10, 30}, {22, 150}, {15, 210}, {24, 330}
+        };
+        for (double[] punto : punti) {
+            if (treasures.size() >= 3) return;
+            double raggio = punto[0];
+            double angolo = Math.toRadians(punto[1]);
+            double x = round.map.startX() + Math.cos(angolo) * raggio;
+            double y = round.map.startY() + Math.sin(angolo) * raggio;
+            if (!round.map.walkable(x, y)) continue;
+            if (treasures.stream().anyMatch(t -> distance(x, y, t.x, t.y) < 5)) continue;
+            treasures.add(new Treasure(treasures.size() + 1, x, y, valori[treasures.size()]));
+        }
+        // Se la piazza è stretta, cerca ad anelli intorno alla partenza.
+        for (int giro = 0; treasures.size() < 3 && giro < 24; giro++) {
+            double raggio = 8 + giro * 2;
+            for (int passo = 0; passo < 24 && treasures.size() < 3; passo++) {
+                double angolo = Math.toRadians(passo * 15);
+                double x = round.map.startX() + Math.cos(angolo) * raggio;
+                double y = round.map.startY() + Math.sin(angolo) * raggio;
+                if (!round.map.walkable(x, y)) continue;
+                if (treasures.stream().anyMatch(t -> distance(x, y, t.x, t.y) < 5)) continue;
+                treasures.add(new Treasure(treasures.size() + 1, x, y, valori[treasures.size()]));
+            }
+        }
     }
 
     /** Blob della scelta della regia: vale per la serata, non per una partita. */
@@ -954,8 +1011,10 @@ public class CacciaService {
     }
 
     private String playerTopic(long gameId, String playerName) {
+        // Il telefono codifica il nome con encodeURIComponent (spazi -> %20).
+        // URLEncoder usa '+' per gli spazi: la sostituzione allinea i due lati.
         return "/topic/game/" + gameId + "/caccia/player/"
-                + URLEncoder.encode(playerName, StandardCharsets.UTF_8);
+                + URLEncoder.encode(playerName, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
     // ------------------------------------------------------------------ timer

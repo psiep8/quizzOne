@@ -15,7 +15,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
 import {
-  BODY_RADIUS_M,
   PHONE_PPM,
   PHONE_VIEW_METERS,
   bodySpeed,
@@ -38,7 +37,7 @@ import {
   temaPersonaggio,
   type CacciaGenere,
 } from '../personaggi/caccia-personaggi';
-import { CacciaApiService, type CacciaPhase, type CacciaPrivateState } from '../../../core/services/caccia-api.service';
+import { CacciaApiService, type CacciaPhase, type CacciaPrivateState, type CacciaVisibleTreasure } from '../../../core/services/caccia-api.service';
 import { CacciaAudioCues } from '../../../core/services/caccia-audio-cues';
 import { ReliabilityService } from '../../../core/services/reliability.service';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
@@ -47,6 +46,8 @@ const KNOB_RADIUS_PX = 44;
 /** BUG-CACCIA-04: il socket può non essere pronto al primo tocco del telefono. */
 const JOIN_ERROR = 'Join non inviato: attendi la connessione.';
 const JOIN_RETRY_MS = 700;
+/** Raggio in cui il telefono mostra il nome del luogo che si sta passando. */
+const LUOGO_RAGGIO_M = 16;
 
 /**
  * `/caccia/play` — telefono della caccia, con la stessa sessione di `/play`.
@@ -119,6 +120,9 @@ const JOIN_RETRY_MS = 700;
             @if (fase() === 'PLAY' && mappaPronta()) {
               <span class="nome-mappa" #tag>{{ squadra() }}</span>
               <div class="scala-mappa" aria-hidden="true"><i></i><span>10 m</span></div>
+              @if (luogo(); as nome) {
+                <span class="luogo-mappa">SEI A {{ nome }}</span>
+              }
             }
 
             @if (inAttesa()) {
@@ -269,9 +273,10 @@ const JOIN_RETRY_MS = 700;
     .bussola b { font-size: 11px; line-height: 1; letter-spacing: .06em; }
     .caldo { position: absolute; top: 40px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 2; }
     .nome-mappa { position: absolute; z-index: 2; padding: 2px 5px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 2px 2px 0 var(--coal); font-family: var(--font-mono); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 48px)); }
-    .scala-mappa { position: absolute; right: 14px; bottom: 12px; width: calc(100% / 6); z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 3px 5px 4px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); pointer-events: none; }
+    .scala-mappa { position: absolute; right: 14px; bottom: 12px; width: calc(100% / 7.5); z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 3px 5px 4px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); pointer-events: none; }
     .scala-mappa i { display: block; height: 8px; border-left: 3px solid var(--coal); border-right: 3px solid var(--coal); border-bottom: 3px solid var(--coal); }
     .scala-mappa span { text-align: center; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .04em; }
+    .luogo-mappa { position: absolute; left: 14px; bottom: 12px; z-index: 2; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .04em; pointer-events: none; }
     .caldo span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
     .caldo b { font-size: .6rem; letter-spacing: .06em; }
     .caldo span { font-size: .42rem; }
@@ -297,6 +302,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly mappaSlug = signal('palata');
   readonly entrato = signal(false);
   readonly inAttesa = signal(false);
+  readonly luogo = signal<string | null>(null);
+  readonly tesoriVisibili = signal<CacciaVisibleTreasure[]>([]);
   readonly mappaPronta = signal(false);
   readonly portrait = signal(false);
   readonly errore = signal<string | null>(null);
@@ -349,6 +356,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private joinRichiesto = false;
   private joinTimer?: ReturnType<typeof setTimeout>;
   private timer?: ReturnType<typeof setInterval>;
+  /** Se la pagina era aperta prima del round, rilegge lo stato finché la regia parte. */
+  private attesaTimer?: ReturnType<typeof setInterval>;
   private lastCaldoAt = 0;
   private passoAccum = 1.7;
   private passoVariante = 0;
@@ -377,7 +386,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     window.addEventListener('orientationchange', this.aggiornaOrientamento);
     const params = new URLSearchParams(window.location.search);
     this.gameId = Number(params.get('game')) || Number(localStorage.getItem('activeGameId')) || 1;
-    const player = params.get('player') || localStorage.getItem('playerName') || '';
+    const player = params.get('player') || localStorage.getItem('playerName')
+      || localStorage.getItem('nickname') || '';
     if (!player) {
       void this.router.navigateByUrl('/play');
       return;
@@ -397,6 +407,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     const canvas = this.canvasRef().nativeElement;
     this.ctx = canvas.getContext('2d', { alpha: false });
+    // La mappa è pixel art ingrandita 2×: niente sfocatura.
+    if (this.ctx) this.ctx.imageSmoothingEnabled = false;
     const hd = this.personaggioRef().nativeElement.getContext('2d');
     if (hd) {
       hd.imageSmoothingEnabled = true;
@@ -410,6 +422,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     window.removeEventListener('resize', this.aggiornaOrientamento);
     window.removeEventListener('orientationchange', this.aggiornaOrientamento);
     if (this.timer) clearInterval(this.timer);
+    if (this.attesaTimer) clearInterval(this.attesaTimer);
     if (this.joinTimer) clearTimeout(this.joinTimer);
   }
 
@@ -501,6 +514,13 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.timer = setInterval(() => {
         if (this.fase() === 'PLAY') this.secondi.update((value) => Math.max(0, value - 1));
       }, 1000);
+      // La pagina può essere già aperta quando la TV apre il round: senza
+      // questa rilettura resterebbe su «attesa della regia» per sempre.
+      this.attesaTimer = setInterval(() => {
+        const inLobby = this.entrato() && (this.fase() === 'LOBBY' || this.fase() === 'INTRO');
+        const inPlay = this.entrato() && this.fase() === 'PLAY';
+        if (this.inAttesa() || inLobby || inPlay) void this.ricarica(player).catch(() => undefined);
+      }, 2500);
     } catch (error) {
       this.errore.set(`Caccia non raggiungibile: ${messaggio(error)}`);
     }
@@ -523,10 +543,14 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     if (state.joined === true && this.errore() === JOIN_ERROR) this.errore.set(null);
     // B12: alla FINE il telefono torna dove era prima dell'AVVIA.
     if (state.action === 'CACCIA_NAV') {
-      if (String(state.to ?? '').toUpperCase() === 'BACK') {
+      const to = String(state.to ?? '').toUpperCase();
+      if (to === 'BACK') {
         const back = sessionStorage.getItem('cacciaReturn') || '/play';
         sessionStorage.removeItem('cacciaReturn');
         void this.router.navigateByUrl(back);
+      } else if (to === 'PLAY') {
+        // L'avviso può arrivare mentre la pagina mostra ancora l'attesa.
+        void this.ricarica(this.squadra());
       }
       return;
     }
@@ -541,11 +565,29 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.inAttesa.set(false);
       this.fase.set(state.phase);
       this.secondi.set(Number(state.secondsLeft) || 0);
+      const tesoriPrima = this.tesori();
+      const puntiPrima = this.punti();
       this.punti.set(Number(state.points) || 0);
       this.tesori.set(Number(state.treasures) || 0);
+      this.tesoriVisibili.set((state.visibleTreasures as CacciaVisibleTreasure[]) ?? []);
+      if (Number(state.treasures) > tesoriPrima) {
+        const diff = (Number(state.points) || 0) - puntiPrima;
+        this.avviso.set(`TESORO! +${Math.max(0, diff)}`);
+        setTimeout(() => this.avviso.set(null), 3000);
+      }
       if (state.character === 'uomo' || state.character === 'donna') this.personaggio.set(state.character);
       this.tema.set(temaPersonaggio(state.theme));
-      this.entrato.set(Boolean(state.joined) || this.entrato());
+      // Un round nuovo riparte da LOBBY con joined=false: il telefono deve
+      // tornare a «CHI SEI?» e non restare dentro il round precedente.
+      if (state.phase === 'LOBBY' && state.joined === false) {
+        this.entrato.set(false);
+        this.joinRichiesto = false;
+        this.avviso.set(null);
+      } else {
+        this.entrato.set(Boolean(state.joined) || this.entrato());
+      }
+      if (state.phase === 'PLAY' && this.avviso() === 'IN ATTESA DELLA REGIA') this.avviso.set(null);
+      if (state.hint) this.leggiHint(state.hint);
       this.caricaMappa(state.map?.slug);
       this.correggi(state);
       return;
@@ -571,11 +613,12 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     if (state.kind === 'TREASURE_FOUND') {
+      this.tesoriVisibili.update((rows) => rows.filter((t) => t.id !== Number(state.treasureId)));
       if (state.name === this.squadra()) {
         this.punti.update((value) => value + (Number(state.points) || 0));
         this.tesori.set(Number(state.treasures) || this.tesori() + 1);
         this.avviso.set(`TESORO! +${Number(state.points) || 0}`);
-        setTimeout(() => this.avviso.set(null), 1800);
+        setTimeout(() => this.avviso.set(null), 3000);
       }
       return;
     }
@@ -687,7 +730,9 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     this.lastFrame = now;
     if (map && this.fase() === 'PLAY' && this.entrato()) {
       const input = stickInput(this.stick.x, this.stick.y);
-      stepBody(this.body, input, dt, (x, y) => map.isWalkable(x, y), BODY_RADIUS_M);
+      // Il server controlla il centro sulla griglia da 0,5 m: qui un raggio
+      // piccolo lascia percorrere le strade oblique senza bloccarsi sull'angolo.
+      stepBody(this.body, input, dt, (x, y) => map.isWalkable(x, y), 0.12);
       this.passoFase = walkPhase(this.passoFase, bodySpeed(this.body), dt);
       // La figura intera resta al centro: la camera guarda 3 m sopra i piedi.
       this.camera.x = this.body.x;
@@ -698,11 +743,13 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       const speed = Math.hypot(this.body.vx, this.body.vy);
       if (speed > 0.5) {
         this.passoAccum += speed * dt;
-        if (this.passoAccum >= 1.7) {
+        // A corsa il passo suona più rado: non diventa un tamburo.
+        if (this.passoAccum >= (speed > 7 ? 2.6 : 1.7)) {
           this.passoAccum = 0;
           this.audio.handle({ sound: 'cacciaPasso', variant: this.passoVariante++ % 4 });
         }
       }
+      this.leggiLuogo(map);
       if (now - this.lastSend >= 100) {
         this.lastSend = now;
         this.seq += 1;
@@ -710,6 +757,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
           this.gameId, this.squadra(), this.body.x, this.body.y, this.body.direction, this.seq,
         );
       }
+    } else if (this.luogo() !== null) {
+      this.luogo.set(null);
     }
     this.render(map);
   };
@@ -727,16 +776,94 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.fillStyle = '#f1e4c9';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     this.chunks?.draw(ctx, leftM, topM, PHONE_PPM);
+    this.disegnaTesori(ctx, leftM, topM);
 
     const x = (this.body.x - leftM) * PHONE_PPM;
     const y = (this.body.y - topM) * PHONE_PPM;
     this.disegnaPersonaggio(x, y);
+    this.disegnaLuoghi(ctx, leftM, topM, map);
 
     // Nome e scala sono DOM: testo vero, non pixel della mappa ingranditi.
     const tag = this.tagRef()?.nativeElement;
     if (tag) {
       tag.style.left = `${((this.body.x - leftM) / PHONE_VIEW_METERS.width) * 100}%`;
       tag.style.top = `${((this.body.y - topM) / PHONE_VIEW_METERS.height) * 100}%`;
+    }
+  }
+
+  /** Nomi dei luoghi sul telefono, come le targhette della TV. */
+  private disegnaLuoghi(ctx: CanvasRenderingContext2D, leftM: number, topM: number, map: CacciaMap): void {
+    if (!map.scene?.places) return;
+    ctx.font = '700 11px "Space Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const boxes: Array<[number, number, number, number]> = [];
+    for (const place of map.scene.places) {
+      if (!place.short) continue;
+      const x = (place.x - leftM) * PHONE_PPM;
+      const y = (place.y - topM) * PHONE_PPM;
+      if (x < -50 || x > ctx.canvas.width + 50 || y < -24 || y > ctx.canvas.height + 24) continue;
+      const larghezza = Math.ceil(ctx.measureText(place.short).width) + 10;
+      const altezza = 16;
+      let bx = Math.round(x - larghezza / 2);
+      let by = Math.round(y - altezza - 5);
+      if (by < 2) by = Math.round(y + 6);
+      bx = Math.max(2, Math.min(ctx.canvas.width - larghezza - 2, bx));
+      by = Math.max(2, Math.min(ctx.canvas.height - altezza - 2, by));
+      if (boxes.some(([ax, ay, aw, ah]) =>
+        bx < ax + aw && bx + larghezza > ax && by < ay + ah && by + altezza > ay)) continue;
+      boxes.push([bx, by, larghezza, altezza]);
+      ctx.fillStyle = '#f1e4c9';
+      ctx.fillRect(bx, by, larghezza, altezza);
+      ctx.strokeStyle = '#15150f';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx + 1, by + 1, larghezza - 2, altezza - 2);
+      ctx.fillStyle = '#15150f';
+      ctx.fillText(place.short, bx + larghezza / 2, by + altezza / 2 + 0.5);
+      // Segnaposto quadro: i cerchi restano agli oggetti fisici.
+      ctx.fillStyle = '#d9ff43';
+      ctx.fillRect(Math.round(x) - 3, Math.round(y) - 3, 6, 6);
+      ctx.strokeStyle = '#15150f';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(Math.round(x) - 3.5, Math.round(y) - 3.5, 7, 7);
+    }
+  }
+
+  /** Legge il luogo più vicino, dentro il raggio del telefono. */
+  private leggiLuogo(map: CacciaMap): void {
+    let migliore: string | null = null;
+    let distanza = LUOGO_RAGGIO_M;
+    for (const place of map.scene.places) {
+      if (!place.short) continue;
+      const d = Math.hypot(place.x - this.body.x, place.y - this.body.y);
+      if (d <= distanza) {
+        distanza = d;
+        migliore = place.short;
+      }
+    }
+    if (this.luogo() !== migliore) this.luogo.set(migliore);
+  }
+
+  /** Forzieri visibili solo nella prova: sulla mappa normale non ci sono. */
+  private disegnaTesori(ctx: CanvasRenderingContext2D, leftM: number, topM: number): void {
+    for (const tesoro of this.tesoriVisibili()) {
+      const x = (tesoro.x - leftM) * PHONE_PPM;
+      const y = (tesoro.y - topM) * PHONE_PPM;
+      if (x < -24 || x > ctx.canvas.width + 24 || y < -24 || y > ctx.canvas.height + 24) continue;
+      const bx = Math.round(x) - 8;
+      const by = Math.round(y) - 7;
+      // Forziere: bordo e ombra pieni, coperchio mustard, corpo cobalto.
+      ctx.fillStyle = '#15150f';
+      ctx.fillRect(bx + 2, by + 3, 16, 12);
+      ctx.fillRect(bx, by, 16, 12);
+      ctx.fillStyle = '#2f5bff';
+      ctx.fillRect(bx + 2, by + 2, 12, 8);
+      ctx.fillStyle = '#ffc53d';
+      ctx.fillRect(bx + 2, by + 2, 12, 4);
+      ctx.fillStyle = '#15150f';
+      ctx.fillRect(bx + 2, by + 5, 12, 1);
+      ctx.fillStyle = '#d9ff43';
+      ctx.fillRect(bx + 7, by + 6, 2, 3);
     }
   }
 

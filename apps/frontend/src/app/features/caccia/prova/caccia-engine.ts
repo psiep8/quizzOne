@@ -12,22 +12,22 @@ export type Direction = 'giu' | 'su' | 'sinistra' | 'destra';
 /** Vista TV: 30×14 m, che a 8 px/m fa 240×112 px logici. */
 export const VIEW_METERS = { width: 30, height: 14 };
 /**
- * Pixel logici per metro: le tessere del telefono sono da 16 px e valgono 2 m,
- * quindi 8 px/m. È la scala della pixel art (C-6), non quella della TV.
+ * Pixel logici per metro: la vista allargata mostra 75 m su 480 px, cioè
+ * 6,4 px/m. La mappa resta pixel art; i nomi dei luoghi sono testo a parte.
  */
-export const PHONE_PPM = 8;
+export const PHONE_PPM = 6.4;
 export const VIEW_PIXELS = {
   width: VIEW_METERS.width * PHONE_PPM,
   height: VIEW_METERS.height * PHONE_PPM,
 };
-/** Telefono: vista più larga (60×28 m = 480×224 px) per vedere più mappa. */
-export const PHONE_VIEW_METERS = { width: 60, height: 28 };
+/** Telefono: 75×35 m, 15 m in più della vista precedente (60×28), 480×224 px. */
+export const PHONE_VIEW_METERS = { width: 75, height: 35 };
 export const PHONE_VIEW_PIXELS = {
   width: PHONE_VIEW_METERS.width * PHONE_PPM,
   height: PHONE_VIEW_METERS.height * PHONE_PPM,
 };
 export const PHYSICS_HZ = 120;
-export const MAX_SPEED_MPS = 5;
+export const MAX_SPEED_MPS = 10;
 export const ACCEL_MS = 90;
 export const DEAD_ZONE = 0.12;
 /** Isteresi di direzione: cambio asse solo se l'altro supera questo rapporto. */

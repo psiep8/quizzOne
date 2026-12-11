@@ -106,7 +106,7 @@ public class E2eBonusController {
 
     private String apriLobbyCaccia(long gameId, List<String> players) {
         try {
-            caccia.start(gameId, CACCIA_MAP, CACCIA_THEME, CACCIA_SECONDS, true, 0, players);
+            caccia.start(gameId, CACCIA_MAP, CACCIA_THEME, CACCIA_SECONDS, true, 1000, players);
             return null;
         } catch (IllegalArgumentException | IllegalStateException error) {
             return messaggioErrore(error);

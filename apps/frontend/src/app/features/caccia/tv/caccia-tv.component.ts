@@ -26,7 +26,7 @@ import {
   personaggioPronto,
   temaPersonaggio,
 } from '../personaggi/caccia-personaggi';
-import { CacciaApiService, type CacciaFound, type CacciaPlayerState, type CacciaPublicState } from '../../../core/services/caccia-api.service';
+import { CacciaApiService, type CacciaFound, type CacciaPlayerState, type CacciaPublicState, type CacciaVisibleTreasure } from '../../../core/services/caccia-api.service';
 import { CacciaAudioCues } from '../../../core/services/caccia-audio-cues';
 import { AudioService } from '../../../core/services/audio.service';
 import { ReliabilityService } from '../../../core/services/reliability.service';
@@ -238,6 +238,9 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private pausaVista = false;
   private chiusuraEmessa = false;
+  private clock?: ReturnType<typeof setInterval>;
+  /** Istante server in cui il tempo della caccia arriva a zero. */
+  private fineAt = 0;
 
       readonly mappa = signal<CacciaMap | null>(null);
     /** La mappa è disegnata solo quando il PNG è decodificato: prima niente schermo nero. */
@@ -246,6 +249,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly secondi = signal(0);
   readonly giocatori = signal<CacciaPlayerState[]>([]);
   readonly trovati = signal<CacciaFound[]>([]);
+  readonly tesoriVisibili = signal<CacciaVisibleTreasure[]>([]);
   readonly cronaca = signal<CronacaRow[]>([]);
   readonly rimasti = signal(0);
   readonly totale = signal(0);
@@ -306,6 +310,9 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Il server manda lo stato durante l'intro e i tick solo negli ultimi
+    // dieci secondi: la TV deve far scorrere il tempo da sola.
+    this.clock = setInterval(() => this.tickTempo(), 500);
     if (this.demo) {
       this.gameId = Number(this.demo.gameId) || 1;
       this.applica(this.demo);
@@ -335,6 +342,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
+    if (this.clock) clearInterval(this.clock);
     if (this.chiusuraTimer) clearTimeout(this.chiusuraTimer);
     this.bed.setBedLoop('lobby');
   }
@@ -347,10 +355,10 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   applica(state: any): void {
     if (!state || Number(state.gameId) !== this.gameId) return;
     if (state.players && state.found) {
-      this.fase.set(state.phase);
-      this.secondi.set(Number(state.secondsLeft) || 0);
+      this.sincronizzaTempo(state);
       this.giocatori.set(state.players as CacciaPlayerState[]);
       this.trovati.set(state.found as CacciaFound[]);
+      this.tesoriVisibili.set((state.visibleTreasures as CacciaVisibleTreasure[]) ?? []);
       // Un tesoro che arriva già dentro lo snapshot non passa dall'evento: con
       // un WebSocket lento la classifica del server resterebbe indietro per
       // sempre. Il salvataggio è un'istantanea, quindi si fa anche da qui.
@@ -377,10 +385,8 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     switch (state.kind) {
       case 'PHASE':
-        this.fase.set(state.phase);
-        if (Number.isFinite(Number(state.secondsLeft))) this.secondi.set(Number(state.secondsLeft));
+        this.sincronizzaTempo(state);
         this.segnalaFine(state.phase);
-        if (state.phase === 'LOBBY' || state.phase === 'FINE') this.secondi.set(0);
         this.racconta({
           LOBBY: 'Lobby riaperta',
           INTRO: 'La caccia sta per cominciare',
@@ -390,7 +396,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
         }[state.phase as 'LOBBY' | 'INTRO' | 'PLAY' | 'PAUSA' | 'FINE']);
         break;
       case 'TICK':
-        this.secondi.set(Number(state.secondsLeft) || 0);
+        this.sincronizzaTempo({ phase: this.fase(), secondsLeft: state.secondsLeft, at: state.at });
         break;
       case 'TREASURE_FOUND':
         this.tesoro(state);
@@ -440,6 +446,26 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     if (fase === 'PAUSA') {
       this.api.resume(gameId).subscribe({ next: () => undefined, error: () => undefined });
     }
+  }
+
+  /** Allinea il contatore e ricava la scadenza dall'orologio del server. */
+  private sincronizzaTempo(state: any): void {
+    if (state?.phase) this.fase.set(state.phase);
+    const secondi = Number(state?.secondsLeft);
+    if (Number.isFinite(secondi)) this.secondi.set(Math.max(0, Math.round(secondi)));
+    if (state?.phase === 'PLAY') {
+      const serverAt = Number(state?.serverAt ?? state?.at);
+      const base = Number.isFinite(serverAt) && serverAt > 0 ? serverAt : Date.now();
+      this.fineAt = base + Math.max(0, Number.isFinite(secondi) ? secondi : 0) * 1000;
+    } else {
+      this.fineAt = 0;
+    }
+  }
+
+  private tickTempo(): void {
+    if (this.fase() !== 'PLAY' || this.fineAt <= 0) return;
+    const secondi = Math.max(0, Math.ceil((this.fineAt - Date.now()) / 1000));
+    if (secondi !== this.secondi()) this.secondi.set(secondi);
   }
 
   private async avvia(): Promise<void> {
@@ -511,6 +537,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       value: Number(event.value) || 0, foundAt: Date.now(),
     };
     this.trovati.update((rows) => [...rows, found]);
+    this.tesoriVisibili.update((rows) => rows.filter((treasure) => treasure.id !== id));
     this.ultimoTesoro.set(found.name, performance.now());
     this.giocatori.update((rows) => rows.map((player) => player.name === found.name
       ? { ...player, points: player.points + (Number(event.points) || 0), treasures: Number(event.treasures) || player.treasures + 1 }
@@ -580,6 +607,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   private ultimoTema = '';
   private ultimoPronto = false;
   private ultimiTesori = -1;
+  private ultimiVisibili = -1;
 
   /**
    * C-7 — targhette in cache: un canvas per squadra, ridisegnato solo quando
@@ -679,6 +707,44 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
    * Ombra, anello, personaggio e targhetta con i piedi in (x, y): lo stesso
    * disegno sia nel canvas in cache sia a schermo finché il foglio non è pronto.
    */
+  /** Forzieri di prova: carta e inchiostro, ombra piena, valore leggibile. */
+  private disegnaTesori(ctx: CanvasRenderingContext2D, left: number, top: number, scala: number): void {
+    for (const tesoro of this.tesoriVisibili()) {
+      const x = Math.round(left + tesoro.x * scala);
+      const y = Math.round(top + tesoro.y * scala);
+      const w = 24;
+      const h = 17;
+      const bx = x - w / 2;
+      const by = y - h / 2;
+      ctx.fillStyle = this.coal;
+      ctx.fillRect(bx + 4, by + 4, w, h);
+      ctx.fillRect(bx, by, w, h);
+      ctx.fillStyle = '#2f5bff';
+      ctx.fillRect(bx + 2, by + 2, w - 4, h - 4);
+      ctx.fillStyle = '#ffc53d';
+      ctx.fillRect(bx + 2, by + 2, w - 4, 7);
+      ctx.fillStyle = this.coal;
+      ctx.fillRect(bx + 2, by + 9, w - 4, 2);
+      ctx.fillStyle = '#d9ff43';
+      ctx.fillRect(x - 2, y - 1, 4, 5);
+      const testo = `${tesoro.value}`;
+      ctx.font = '700 12px "Space Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const lw = Math.ceil(ctx.measureText(testo).width) + 8;
+      const lx = x - lw / 2;
+      const ly = by - 18;
+      ctx.fillStyle = this.paper;
+      ctx.fillRect(lx, ly, lw, 13);
+      ctx.strokeStyle = this.coal;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(lx + 1, ly + 1, lw - 2, 11);
+      ctx.fillStyle = this.coal;
+      ctx.fillText(testo, x, ly + 7);
+    }
+    ctx.textBaseline = 'alphabetic';
+  }
+
   private disegnaSegnaposto(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -756,6 +822,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     const tema = this.tema();
     const pronto = this.image !== null && this.image.complete && this.image.naturalWidth > 0;
     const tesori = this.trovati().length;
+    const visibili = this.tesoriVisibili().length;
     // Firma numerica, senza stringhe: il controllo gira a ogni frame e una
     // chiave composta con venti nomi faceva abbastanza spazzatura da svegliare
     // il GC (il frame da 150 ms nella corsa piena).
@@ -773,18 +840,20 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     if (!impulso && firma === this.ultimoDisegno && map.slug === this.ultimoMap
         && tema === this.ultimoTema && pronto === this.ultimoPronto
-        && tesori === this.ultimiTesori) return;
+        && tesori === this.ultimiTesori && visibili === this.ultimiVisibili) return;
     this.ultimoDisegno = firma;
     this.ultimoMap = map.slug;
     this.ultimoTema = tema;
     this.ultimoPronto = pronto;
     this.ultimiTesori = tesori;
+    this.ultimiVisibili = visibili;
 
     // D2: carta, mappa e bordo stanno su un canvas statico sotto questo strato,
     // composti una volta sola. Qui basta pulire lo strato degli omini: il fill
     // del fondo 1600×900 a ogni frame era il costo maggiore a CPU 4×.
     this.preparaSfondo(canvas, map, scala, left, top);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    this.disegnaTesori(ctx, left, top, scala);
 
     // C-7: concorrenti leggibili a 3 m. Anello del colore della squadra,
     // ombra, targhetta piena in cache e ventaglio quando si sovrappongono.

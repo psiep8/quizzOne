@@ -59,6 +59,14 @@ export interface CacciaFound {
   foundAt: number;
 }
 
+/** Tesoro ancora da prendere, mostrato solo nella prova visiva. */
+export interface CacciaVisibleTreasure {
+  id: number;
+  x: number;
+  y: number;
+  value: number;
+}
+
 export interface CacciaPublicState {
   type: 'CACCIA';
   action: string;
@@ -70,6 +78,7 @@ export interface CacciaPublicState {
   map: CacciaMapInfo;
   players: CacciaPlayerState[];
   found: CacciaFound[];
+  visibleTreasures?: CacciaVisibleTreasure[];
   remaining: number;
   assignPoints: boolean;
   capPoints: number;

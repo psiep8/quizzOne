@@ -70,7 +70,7 @@ class CacciaRegiaMapTest {
             return null;
         }).when(stateBlobs).save(anyLong(), anyString(), anyString());
         return new CacciaService(stateBlobs, loader, mock(SimpMessagingTemplate.class),
-                0, 5.0, 1.5, false, new E2ETimeScale(1, ""));
+                0, 5.0, 1.5, false, false, new E2ETimeScale(1, ""));
     }
 
     private static byte[] walk() {
