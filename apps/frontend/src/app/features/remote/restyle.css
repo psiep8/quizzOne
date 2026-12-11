@@ -695,11 +695,28 @@
 app-attesa { display: block; width: 100%; }
 
 /* ------------------------------------------------------------ Timeline */
+/* La colonna ha tre parti: legenda e riga di aiuto restano ferme, la lista
+   prende l'altezza che avanza. La riga di aiuto non scivola più fuori schermo. */
 .timeline-remote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   height: 100%;
   min-height: 0;
   justify-content: flex-start !important;
   overflow: hidden;
+}
+/* La schermata prende l'altezza che resta sotto la testata: `game-content`
+   lascia i figli a misura del contenuto, e con height:100% la riga di aiuto
+   finiva sotto il bordo del telefono. */
+.game-content > .timeline-remote {
+  flex: 1 1 auto;
+  height: auto;
+}
+.timeline-remote .tl-order-legend,
+.timeline-remote .tl-pair-hint {
+  flex: 0 0 auto;
+  margin: 0;
 }
 .timeline-remote .tl-drag-list {
   flex: 1 1 auto;
@@ -751,9 +768,12 @@ app-attesa { display: block; width: 100%; }
   font-weight: 700;
 }
 .tl-pair-hint {
+  margin: 0;
   color: color-mix(in srgb, var(--coal) 60%, transparent);
   font-family: var(--font-mono);
   font-size: 0.65rem;
+  line-height: 1.3;
+  text-align: center;
 }
 
 .keypad { gap: 7px; }
@@ -1219,6 +1239,9 @@ app-attesa { display: block; width: 100%; }
   font-size: clamp(0.9rem, 3.6vw, 1.05rem);
   line-height: 1.2;
   box-shadow: 3px 3px 0 var(--coal);
+  /* Le carte restano ferme sotto il dito: il respiro della pagina non deve
+     muoverle mentre si trascina. */
+  animation: none !important;
 }
 .timeline-remote .tl-text {
   display: -webkit-box;
@@ -1830,6 +1853,14 @@ app-attesa { display: block; width: 100%; }
   border: 3px solid var(--coal);
   box-shadow: 6px 6px 0 var(--coal);
   text-align: center;
+}
+/* Il riepilogo parte dallo stesso bordo delle altre attese: niente salto in
+   alto quando la schermata passa dal gioco alla card. */
+.remote-container .game-content > .remote-moment { margin-top: 0; }
+/* Il timbro «ROUND FINITO» è fisso sopra la testata: la card parte sotto il
+   timbro, così il bordo superiore resta intero. */
+:host:has(.round-closed-stamp) .game-content > .remote-moment {
+  margin-top: 12px;
 }
 .remote-moment.recap { box-shadow: 6px 6px 0 var(--acid); }
 .remote-moment.classifica { box-shadow: 6px 6px 0 var(--mustard); }

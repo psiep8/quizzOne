@@ -458,6 +458,10 @@ function processLoop(entry, source, candidate, output, target) {
   mkdirSync(dirname(output), { recursive: true });
   const cleaned = join(TMP, `${entry.folder}-${entry.name}-clean.wav`);
   const trimmedFile = join(TMP, `${entry.folder}-${entry.name}-trim.wav`);
+  const headFile = join(TMP, `${entry.folder}-${entry.name}-head.wav`);
+  const bodyFile = join(TMP, `${entry.folder}-${entry.name}-body.wav`);
+  const tailFile = join(TMP, `${entry.folder}-${entry.name}-tail.wav`);
+  const blendFile = join(TMP, `${entry.folder}-${entry.name}-blend.wav`);
   const loopFile = join(TMP, `${entry.folder}-${entry.name}-loop.wav`);
   const encoded = `${output}.part.m4a`;
 
@@ -499,15 +503,40 @@ function processLoop(entry, source, candidate, output, target) {
       );
     }
     const bodyEnd = (baseSeconds - fadeSeconds).toFixed(3);
+    const fade = fadeSeconds.toFixed(3);
+    // Tre estrazioni separate, poi incrocio e concat: con ffmpeg 6 il grafo
+    // unico perdeva il pezzo incrociato e pubblicava solo il corpo (59 s).
     run(FFMPEG, [
       '-hide_banner', '-nostats', '-y',
       '-i', base,
-      '-filter_complex',
-      `[0:a]atrim=start=0:end=${fadeSeconds.toFixed(3)},asetpts=PTS-STARTPTS[head];` +
-        `[0:a]atrim=start=${fadeSeconds.toFixed(3)}:end=${bodyEnd},asetpts=PTS-STARTPTS[body];` +
-        `[0:a]atrim=start=${bodyEnd},asetpts=PTS-STARTPTS[tail];` +
-        `[tail][head]acrossfade=d=${fadeSeconds.toFixed(3)}:c1=tri:c2=tri[blend];` +
-        `[blend][body]concat=n=2:v=0:a=1[out]`,
+      '-af', `atrim=start=0:end=${fade},asetpts=PTS-STARTPTS`,
+      '-c:a', 'pcm_s16le', headFile,
+    ]);
+    run(FFMPEG, [
+      '-hide_banner', '-nostats', '-y',
+      '-i', base,
+      '-af', `atrim=start=${fade}:end=${bodyEnd},asetpts=PTS-STARTPTS`,
+      '-c:a', 'pcm_s16le', bodyFile,
+    ]);
+    run(FFMPEG, [
+      '-hide_banner', '-nostats', '-y',
+      '-i', base,
+      '-af', `atrim=start=${bodyEnd},asetpts=PTS-STARTPTS`,
+      '-c:a', 'pcm_s16le', tailFile,
+    ]);
+    run(FFMPEG, [
+      '-hide_banner', '-nostats', '-y',
+      '-i', tailFile,
+      '-i', headFile,
+      '-filter_complex', `[0:a][1:a]acrossfade=d=${fade}:c1=tri:c2=tri[blend]`,
+      '-map', '[blend]',
+      '-c:a', 'pcm_s16le', blendFile,
+    ]);
+    run(FFMPEG, [
+      '-hide_banner', '-nostats', '-y',
+      '-i', blendFile,
+      '-i', bodyFile,
+      '-filter_complex', '[0:a][1:a]concat=n=2:v=0:a=1[out]',
       '-map', '[out]',
       '-c:a', 'pcm_s16le', loopFile,
     ]);
@@ -563,6 +592,10 @@ function processLoop(entry, source, candidate, output, target) {
   } finally {
     rmSync(cleaned, { force: true });
     rmSync(trimmedFile, { force: true });
+    rmSync(headFile, { force: true });
+    rmSync(bodyFile, { force: true });
+    rmSync(tailFile, { force: true });
+    rmSync(blendFile, { force: true });
     rmSync(loopFile, { force: true });
     rmSync(encoded, { force: true });
   }

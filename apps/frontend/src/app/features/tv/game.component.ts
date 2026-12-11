@@ -4235,11 +4235,17 @@ export class GameComponent implements OnInit, OnDestroy {
    * chiuso (timer a zero, soluzione a schermo), dove nessun `onTimerEnd` sarebbe
    * più arrivato a fermarlo. Il loop restava acceso fino al cambio di scena
    * successivo, cioè per tutta la classifica, il bonus o la pausa d'atto.</p>
+   *
+   * <p>La Timeline resta fuori dal tick: è un gioco di ragionamento lungo e il
+   * suo sottofondo «Orologeria» ha già il suo battito. Due ticchettii sovrapposti
+   * per tutto il round erano fastidiosi e non aiutavano a leggere le carte.</p>
    */
   private roundClockApplies(mode: IGameMode | null): boolean {
     if (!mode || this.isPaused()) return false;
     // La Musica ha il suo tempo nelle fasi di ascolto: il tick la coprirebbe.
     if (mode.type === 'MUSIC') return false;
+    // La Timeline ha il battito del suo sottofondo: niente secondo ticchettio.
+    if (mode.type === 'TIMELINE') return false;
     if (mode.timerDuration <= 0) return false;
     if (typeof mode.isRevealed === 'function' && mode.isRevealed()) return false;
     return this.timer() > 0;

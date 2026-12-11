@@ -450,10 +450,11 @@
   max-height: 80vh;
 }
 
-/* Timeline: con otto carte lunghe la griglia arriva a quattro righe e la
-   legenda finisce sotto il tetto degli 80vh. La scena prende l'altezza intera
-   (meno i margini della testata), senza cambiare carta, bordi o tipografia. */
+/* Timeline: le carte sono le opzioni e si leggono da lontano. La scena prende
+   altezza e larghezza utili (meno i margini della testata), così le etichette
+   restano grandi anche su un televisore 16:9. */
 .question-area.timeline-scene {
+  width: min(1500px, 96vw);
   max-height: calc(100vh - 72px);
 }
 

@@ -103,6 +103,19 @@ describe('GameComponent', () => {
     }
   });
 
+  it('Timeline senza ticchettio: la TV non accende il clock del timer', () => {
+    const tv = component as unknown as {
+      roundClockApplies(mode: any): boolean;
+    };
+    component.timer.set(30);
+    const timeline = { type: 'TIMELINE', timerDuration: 30, isRevealed: () => false };
+    const quiz = { type: 'QUIZ', timerDuration: 30, isRevealed: () => false };
+
+    // Il sottofondo «Orologeria» ha già il suo battito: niente doppio tic.
+    expect(tv.roundClockApplies(timeline)).toBe(false);
+    expect(tv.roundClockApplies(quiz)).toBe(true);
+  });
+
   it('non accende il battito prima che la partita cominci', async () => {
     const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
     expect(audio.played).not.toContain('heartbeat');

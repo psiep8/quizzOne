@@ -79,20 +79,20 @@ import { signedPoints, timelinePositionPoints } from '../../../shared/models/sco
     .tl-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 3.2vw, 2.9rem); font-weight: 400; line-height: .95; letter-spacing: .02em; text-transform: uppercase; text-align: center; }
     .tl-timer { font-family: var(--font-mono); font-size: clamp(.9rem, 1.4vw, 1.2rem); font-weight: 700; color: var(--acid); }
     .tl-timer.hot { color: var(--mustard); }
-    .tl-hint { max-width: 900px; margin: 0; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.72rem, 1.05vw, .94rem); text-align: center; }
+    .tl-hint { max-width: 1100px; margin: 0; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.95rem, 1.3vw, 1.25rem); line-height: 1.3; text-align: center; }
     .tl-hint b { color: var(--acid); }
-    .tl-cards { display: flex; flex-wrap: wrap; gap: clamp(8px, 1.2vw, 16px); justify-content: center; max-width: 1500px; }
-    .tl-card { min-width: clamp(150px, 14vw, 230px); max-width: 280px; display: flex; align-items: flex-start; gap: 10px; padding: clamp(10px, 1.4vh, 16px); background: var(--paper); color: var(--coal); border: 3px solid var(--coal); border-radius: 0; box-shadow: 5px 5px 0 var(--tomato); font-size: clamp(.78rem, 1vw, 1rem); }
+    .tl-cards { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.4vw, 20px); justify-content: center; max-width: 1700px; }
+    .tl-card { min-width: clamp(210px, 20vw, 330px); max-width: 380px; display: flex; align-items: flex-start; gap: 12px; padding: clamp(14px, 2vh, 22px); background: var(--paper); color: var(--coal); border: 3px solid var(--coal); border-radius: 0; box-shadow: 5px 5px 0 var(--tomato); font-size: clamp(1.2rem, 1.7vw, 1.9rem); }
     .tl-card:nth-child(even) { background: var(--paper-hi); }
-    .tl-pin { font-size: .9em; filter: grayscale(1); }
-    .tl-label { font-weight: 600; line-height: 1.22; }
+    .tl-pin { font-size: .8em; filter: grayscale(1); }
+    .tl-label { font-weight: 700; line-height: 1.16; }
     .tl-legend { color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.58rem, .82vw, .72rem); letter-spacing: .08em; text-align: center; text-transform: uppercase; }
     .tl-axis { position: relative; display: flex; align-items: flex-start; gap: clamp(4px, .8vw, 14px); width: 100%; max-width: 1600px; flex: 0 1 auto; min-height: 0; max-height: 36vh; overflow: auto; padding: 4px 0 10px; }
     .tl-axis::before { content: ''; position: absolute; left: 2%; right: 2%; top: 42px; height: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
     .tl-axis-item { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; align-items: center; gap: 6px; min-width: clamp(88px, 8vw, 130px); }
-    .tl-year { color: var(--acid); font-family: var(--font-mono); font-size: clamp(.95rem, 1.6vw, 1.5rem); font-weight: 700; letter-spacing: -.04em; }
+    .tl-year { color: var(--acid); font-family: var(--font-mono); font-size: clamp(1.1rem, 1.8vw, 1.7rem); font-weight: 700; letter-spacing: -.04em; }
     .tl-dot { width: 14px; height: 14px; margin: 4px 0; background: var(--tomato); border: 3px solid var(--paper); border-radius: 50%; box-shadow: none; }
-    .tl-label-small { color: var(--ink); font-size: clamp(.62rem, .88vw, .8rem); line-height: 1.22; text-align: center; }
+    .tl-label-small { color: var(--ink); font-size: clamp(.82rem, 1.05vw, 1rem); line-height: 1.22; text-align: center; }
     .tl-explain { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink-dim); font-family: var(--font-mono); font-size: clamp(.56rem, .8vw, .72rem); text-align: center; }
     .tl-explain span:first-child { color: var(--acid); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
     .tl-results { width: min(1000px, 92vw); flex: 0 0 auto; max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }

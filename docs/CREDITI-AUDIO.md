@@ -104,7 +104,7 @@ file con la stessa pipeline, quindi compaiono con licenza «Nostra».
 | `loop/gioco-arena.m4a` | Arena — Scontro — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 832 KB | -23 | 0.2% |
 | `loop/gioco-speed-rush.m4a` | Speed Rush — Corsa — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 897 KB | -23 | 0% |
 | `loop/gioco-biglie.m4a` | Biglie — Corsa allegra — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 856 KB | -23 | 0.8% |
-| `loop/gioco-timeline.m4a` | Timeline — Orologeria — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 868 KB | -23.1 | 2.8% |
+| `loop/gioco-timeline.m4a` | Timeline — Orologeria — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.5 s | 847 KB | -23 | 0.1% |
 | `loop/gioco-ultima-spiaggia.m4a` | Ultima spiaggia — Tensione — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 866 KB | -23 | 2.1% |
 | `loop/gioco-azzardo.m4a` | Azzardo — Lounge da tavolo — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.0 s | 834 KB | -23.1 | 0.3% |
 | `loop/gioco-caccia.m4a` | Caccia al tesoro — Sala giochi — quizzOne | quizzOne | Nostra (sintesi renderizzata) | 60.5 s | 989 KB | -23.1 | 0% |
@@ -200,7 +200,7 @@ sotto il 8% non si sente; sopra, il giro va rifilato a orecchio.
 
 ## Totale
 
-80 file, 23.06 MB. Effetti: bersaglio -16 LUFS con picco ≤ -1 dBTP; sottofondi a -23 LUFS con picco ≤ -1.5 dBTP.
+80 file, 23.04 MB. Effetti: bersaglio -16 LUFS con picco ≤ -1 dBTP; sottofondi a -23 LUFS con picco ≤ -1.5 dBTP.
 
 I suoni sotto 1,2 s sono normalizzati sul picco a −3 dBFS, non sul LUFS:
 sono troppo corti perché la misura integrata abbia senso, quindi in tabella

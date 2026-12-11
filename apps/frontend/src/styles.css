@@ -757,9 +757,10 @@ app-tennis-battle .tb-score { font-size: clamp(2rem, 2.8vw, 2.8rem) !important; 
 app-tennis-battle .tb-name,
 app-tennis-battle .tb-winner-name { font-size: clamp(0.95rem, 1.2vw, 1.15rem) !important; }
 
-app-timeline .tl-legend { font-size: clamp(0.88rem, 1vw, 1rem) !important; }
-app-timeline .tl-card { font-size: clamp(1.02rem, 1.2vw, 1.22rem) !important; }
-app-timeline .tl-label { line-height: 1.25 !important; }
+app-timeline .tl-legend { font-size: clamp(0.95rem, 1.1vw, 1.1rem) !important; }
+/* Le carte sono le «opzioni» della Timeline: da lontano si devono leggere. */
+app-timeline .tl-card { font-size: clamp(1.3rem, 1.7vw, 1.9rem) !important; }
+app-timeline .tl-label { line-height: 1.16 !important; }
 app-price .pr-category { font-size: clamp(0.7rem, 0.82vw, 0.8rem) !important; }
 app-price .pr-source { font-size: clamp(0.68rem, 0.78vw, 0.76rem) !important; }
 app-price .pr-name { font-size: clamp(1.1rem, 1.9vw, 1.75rem) !important; }

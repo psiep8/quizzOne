@@ -49,7 +49,7 @@ l'elenco con i file su disco — scordarsi la riga fa fallire la suite.
 | `loop/gioco-arena.m4a` | scontro, percussioni cattive | 130–145 | Arena | 60,0 s | 0,81 MB |
 | `loop/gioco-speed-rush.m4a` | corsa, sintetizzatori incalzanti | 135–150 | Speed Rush | 60,0 s | 0,88 MB |
 | `loop/gioco-biglie.m4a` | corsa allegra, cartoon | 120–135 | Biglie | 60,0 s | 0,84 MB |
-| `loop/gioco-timeline.m4a` | concentrazione leggera, orologeria | 90–105 | Timeline | 60,0 s | 0,85 MB |
+| `loop/gioco-timeline.m4a` | concentrazione leggera, orologeria | 90–105 | Timeline | 60,5 s | 0,85 MB |
 | `loop/gioco-ultima-spiaggia.m4a` | ultima occasione, tensione che sale | 100–120 | Ultima Spiaggia | 60,0 s | 0,85 MB |
 | `loop/gioco-azzardo.m4a` | casinò, ritmo medio | 100–115 | Azzardo | 60,0 s | 0,81 MB |
 | `loop/gioco-sette-e-mezzo.m4a` | jazz lento da tavolo | 80–95 | Sette e Mezzo | 60,0 s | 0,83 MB |

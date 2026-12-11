@@ -626,17 +626,17 @@ const TRACKS = [
         const t = b * s.bar;
         const chord = chords[b % 4];
         pad(s.tr, t, chord, s.bar, 0.035, 900);
-        // Pizzicato in ottavi e ticchettio di orologio.
+        // Tastiera morbida in semiminime: tiene il passo dell'orologeria senza
+        // il ticchettio secco, che per tutto il round stanca e copre le carte.
         chord.forEach((note, index) => {
-          for (let i = 0; i < 8; i += 1) {
+          for (let i = 0; i < 8; i += 2) {
             if ((i + index) % 3 === 0) continue;
-            pluck(s.tr, t + s.beat * i * 0.5, note + 12, 0.14, 0.045, index % 2 ? 0.35 : -0.35, 'saw');
+            keys(s.tr, t + s.beat * i * 0.5, [note + 12], 0.24, 0.03, index % 2 ? 0.35 : -0.35);
           }
         });
-        for (let i = 0; i < 8; i += 1) hat(s.tr, t + s.beat * i * 0.5, i % 2 ? 0.04 : 0.07);
-        kick(s.tr, t, 0.28);
-        kick(s.tr, t + s.beat * 2, 0.22);
-        if (b % 4 === 2) pluck(s.tr, t + s.beat * 2, chord[3] + 12, 0.5, 0.06, 0, 'sine');
+        kick(s.tr, t, 0.22);
+        kick(s.tr, t + s.beat * 2, 0.16);
+        if (b % 4 === 2) keys(s.tr, t + s.beat * 2, [chord[3] + 12], 0.8, 0.045, 0);
       }
     },
   },
