@@ -647,6 +647,16 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       if (state.character === 'uomo' || state.character === 'donna') this.personaggio.set(state.character);
       this.tema.set(temaPersonaggio(state.theme ?? this.tema()));
+      // La vista privata è l'unico stato che il telefono riceve: i tesori della
+      // prova e le X già trovate vanno letti anche qui, o il forziere non compare.
+      if (Array.isArray(state.visibleTreasures)) {
+        this.tesoriVisibili.set(state.visibleTreasures as CacciaVisibleTreasure[]);
+      }
+      if (Array.isArray(state.found)) {
+        this.tesoriTrovati.set((state.found as any[])
+          .filter((f) => Number.isFinite(Number(f?.x)) && Number.isFinite(Number(f?.y)))
+          .map((f) => ({ x: Number(f.x), y: Number(f.y) })));
+      }
       if (state.hint) this.leggiHint(state.hint);
       // C-4b: dopo un refresh la vista privata è l'unica fonte che dice che la
       // squadra è ancora dentro. Senza `joined` il joystick restava spento e
