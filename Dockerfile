@@ -10,7 +10,7 @@
 #
 # NG_CONFIG: production (pub/dominio) oppure test-night (serata di prova).
 
-FROM node:26.14.0-bookworm-slim AS frontend
+FROM node:26.15.0-bookworm-slim AS frontend
 
 WORKDIR /workspace
 ARG NG_CONFIG=production

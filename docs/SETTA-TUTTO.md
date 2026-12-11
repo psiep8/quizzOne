@@ -24,7 +24,7 @@ esiste un secondo download pubblico di contenuti protetti.
 
 Sul PC che prepara il kit:
 
-- **Node.js 26.14+** e **npm 12.2+**;
+- **Node.js 26.15+** e **npm 12.2+**;
 - **JDK 25 completo** (serve `jlink`, non basta un JRE): in `.tools/jdk-*`
   oppure in `JAVA_HOME`;
 - **Python 3.9+** per generare la banca media e, se vuoi una mappa nuova,

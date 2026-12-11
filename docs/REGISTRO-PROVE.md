@@ -9,8 +9,9 @@
 
 - Windows 11, workspace su `\\wsl.localhost\Ubuntu\home\peppa\code\quizzOne`,
   shell Git Bash.
-- Node.js **26.14.0** (allineato a `package.json` e `.nvmrc`); i test del 7
-  dicembre sono girati con questa versione in WSL.
+- Node.js **26.15.0** con npm **12.2.3** (allineato a `package.json` e `.nvmrc`);
+  i test del 7 dicembre sono girati con Node 26.14.0, quelli dell'11 dicembre
+  con la 26.15.0, in WSL.
 - `npm run` passa da `cmd.exe` e sul percorso UNC non è affidabile: i comandi
   sotto usano `node` direttamente.
 - Electron 38.8.6 (Windows ARM64) installato in `apps/launcher`; il guscio è

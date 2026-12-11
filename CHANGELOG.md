@@ -1,5 +1,26 @@
 # Changelog
 
+## 11 dicembre 2026 — Aggiornamento versioni
+
+- **Angular 22.3.3.** core, common, compiler, compiler-cli, animations, forms,
+  platform-browser, router e service worker passano alla 22.3.3;
+  `@angular/cli`, `@angular/build` e `@angular/pwa` alla 22.3.1. Il pacchetto
+  `@angular/service-worker` non ha la 22.3.1 (E404 sul registro): resta
+  allineato al framework.
+- **jsdom 31.2.0.** La 31.2 espone `matchMedia`, quindi la guardia di
+  `festeggia()` non fermava più `canvas-confetti` nei test e la suite usciva
+  con un errore non gestito. Il controllo ora è su `CanvasRenderingContext2D`,
+  che jsdom non ha.
+- **Node 26.15.0 e npm 12.2.3.** Aggiornati `.nvmrc`, gli `engines` dei due
+  `package.json` e il `Dockerfile` (`node:26.15.0-bookworm-slim`); le guide
+  dicono 26.15+ (README §4, `docs/SETUP-LOCALE.md`, `docs/SETTA-TUTTO.md`).
+- **Lock rigenerato.** `package-lock.json` rifatto da zero (il vecchio lock
+  bloccava la risoluzione dei peer). Alcune dipendenze transitive salgono
+  dentro il loro range: per esempio playwright 1.65.2 → 1.66.0.
+- **Prove.** `npm run build` e `npm run test:frontend` verdi (1321 test
+  passati, 2 saltati), `check:versione` e `check:docs` verdi, con Node 26.15.0
+  in WSL.
+
 ## 10 dicembre 2026 — Musica continua e banca audio
 
 - **Musica, ascolto unico.** Ogni manca suona per 30 secondi di fila, senza

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Monorepo quizzOne: frontend Angular + backend Spring Boot",
   "engines": {
-    "node": ">=26.14.0",
+    "node": ">=26.15.0",
     "npm": ">=12.2.3"
   },
   "workspaces": [
@@ -85,7 +85,7 @@
     "scarica:karaoke": "node scripts/banche/scarica-audio-karaoke.mjs"
   },
   "devDependencies": {
-    "@angular/service-worker": "^22.3.2",
+    "@angular/service-worker": "^22.3.3",
     "impeccable": "^4.13.2",
     "playwright": "^1.65.2",
     "vitest": "^5.1.2"

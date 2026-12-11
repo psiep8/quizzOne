@@ -261,7 +261,7 @@ Poi apri `http://localhost:8080/tv` sul PC e inquadra il QR con i telefoni. La r
 
 ### Sviluppo con npm
 
-Servono **Node.js 26.14+ (LTS)**, **npm 12.2+** e **JDK 25 LTS**. La versione Node è fissata in `.nvmrc` e usata anche dalla CI: sono quelle su cui gira la suite, non un minimo teorico.
+Servono **Node.js 26.15+ (LTS)**, **npm 12.2+** e **JDK 25 LTS**. La versione Node è fissata in `.nvmrc` e usata anche dalla CI: sono quelle su cui gira la suite, non un minimo teorico.
 
 ```bash
 npm install

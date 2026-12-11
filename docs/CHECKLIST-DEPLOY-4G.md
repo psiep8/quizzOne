@@ -57,8 +57,8 @@ esplicita e senza aver letto questa checklist fino in fondo.
 
 ### 1.2 Strumenti sul computer
 
-- [ ] Node.js installato. Il repository dichiara `>=26.14.0`; il registro prove
-      ha usato Node 24.18.0. Allinea la versione prima del deploy.
+- [ ] Node.js installato. Il repository dichiara `>=26.15.0`; il registro prove
+      ha usato Node 26.14.0. Allinea la versione prima del deploy.
 - [ ] `npx wrangler@latest --version` risponde.
 - [ ] `git status` pulito, a parte eventuali modifiche locali note.
 - [ ] Su Windows ARM64 il watcher di Wrangler e `workerd` possono non funzionare

@@ -14,7 +14,9 @@ function token(nome: string): string {
 
 export function festeggia(): void {
   if (typeof document === 'undefined') return;
-  // Nei test jsdom `matchMedia` non esiste: niente coriandoli, nessun canvas.
+  // jsdom (dalla 31.2) ha `matchMedia` ma non disegna su canvas: senza
+  // `CanvasRenderingContext2D` canvas-confetti resta senza contesto 2D.
+  if (typeof window.CanvasRenderingContext2D !== 'function') return;
   if (typeof window.matchMedia !== 'function') return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // Un tocco o due eventi vicini non devono sommare due piogge.

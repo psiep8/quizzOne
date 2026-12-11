@@ -100,7 +100,7 @@ Usa l'indirizzo con **il browser della TV aperto sull'IP e non su `localhost`**,
 
 ## 4. Modo B: sviluppo con npm
 
-Requisiti: **Node.js 26.14+ (LTS)** con **npm 12.2+**, e **JDK 25 LTS**.
+Requisiti: **Node.js 26.15+ (LTS)** con **npm 12.2+**, e **JDK 25 LTS**.
 
 Se non vuoi installare il JDK nel sistema, scompatta un pacchetto Temurin 25 in
 `.tools/` (la cartella è già ignorata da git): `scripts/java-home.mjs` prende il
