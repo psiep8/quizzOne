@@ -289,16 +289,37 @@
     @switch (gameState()) {
     @case ('WAITING') {
     @if (roundRecapMine(); as recap) {
-    <div class="remote-moment recap" role="status" aria-live="polite">
-      <span class="remote-moment-kicker">RIEPILOGO ROUND</span>
-      <strong class="remote-moment-value">{{ signedPoints(recap.delta) }}</strong>
-      <span class="remote-moment-note">in questo round</span>
+    <div class="remote-moment recap" role="status" aria-live="polite"
+      [class.podio]="recap.position !== null"
+      [class.podio-1]="recap.position === 1"
+      [class.podio-2]="recap.position === 2"
+      [class.podio-3]="recap.position === 3">
+      <span class="remote-moment-kicker">{{ podiumLabel(recap.position) }}</span>
+      <strong class="remote-moment-value">{{ recap.position !== null ? recap.position + '°' : signedPoints(recap.delta) }}</strong>
+      <span class="remote-moment-note">{{ recap.position !== null ? signedPoints(recap.delta) + ' nel round' : 'in questo round' }}</span>
+    </div>
+    } @else if (roundVictoryMine(); as win) {
+    <div class="remote-moment vincitore" role="status" aria-live="polite"
+      [class.podio-2]="win.position === 2"
+      [class.podio-3]="win.position === 3">
+      <span class="remote-moment-kicker">{{ podiumLabel(win.position) }}</span>
+      <strong class="remote-moment-value">{{ win.position }}°</strong>
+      <span class="remote-moment-note">{{ victoryNote(win) }}</span>
     </div>
     } @else if (leaderboardMine(); as board) {
-    <div class="remote-moment classifica" role="status" aria-live="polite">
-      <span class="remote-moment-kicker">CLASSIFICA</span>
+    <div class="remote-moment classifica" role="status" aria-live="polite"
+      [class.podio]="board.position !== null && board.position <= 3"
+      [class.podio-1]="board.position === 1"
+      [class.podio-2]="board.position === 2"
+      [class.podio-3]="board.position === 3">
+      <span class="remote-moment-kicker">{{ podiumLabel(board.position, 'CLASSIFICA') }}</span>
+      @if (board.position !== null) {
+      <strong class="remote-moment-value">{{ board.position }}°</strong>
+      <span class="remote-moment-note">{{ board.totalPoints }} PUNTI IN CLASSIFICA</span>
+      } @else {
       <strong class="remote-moment-value">{{ board.totalPoints }}</strong>
-      <span class="remote-moment-note">{{ board.position ? board.position + '° posto' : 'punti in classifica' }}</span>
+      <span class="remote-moment-note">punti in classifica</span>
+      }
     </div>
     } @else if (quizResult(); as result) {
     <div class="quiz-result" [class.is-ok]="result.answered && result.isCorrect">
@@ -1092,8 +1113,8 @@
       </div>
       @if (arenaQuestion()?.isTrueFalse) {
       <div class="voting-grid tf-layout arena-grid">
-        <button (click)="sendArenaAnswer(0)" class="vote-btn btn-true pulse-anim" [disabled]="arenaAwaitingNext()">VERO</button>
-        <button (click)="sendArenaAnswer(1)" class="vote-btn btn-false pulse-anim" [disabled]="arenaAwaitingNext()">FALSO</button>
+        <button (click)="sendArenaAnswer(0)" class="vote-btn btn-true" [disabled]="arenaAwaitingNext()">VERO</button>
+        <button (click)="sendArenaAnswer(1)" class="vote-btn btn-false" [disabled]="arenaAwaitingNext()">FALSO</button>
       </div>
       } @else {
       <div class="voting-grid arena-grid">

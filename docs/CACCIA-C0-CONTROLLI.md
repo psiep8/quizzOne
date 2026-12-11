@@ -23,31 +23,34 @@ python -m pip install -r requirements.txt
 npm run caccia:genera -- "Palata, Campobasso"
 ```
 
-Per rigenerare **esattamente** Palata da un clone pulito, senza rete:
+Per rigenerare **esattamente** Palata dagli input locali, senza rete:
 
 ```bash
 npm run caccia:palata
 ```
 
-Gli input sono versionati: l'estratto `data/caccia/palata/palata.osm`, i luoghi in
-`luoghi.json` e le quote in `rilievo.json`. Il comando fissa centro
-(14.7885,41.8879) e raggio (1050 m), quindi lo stesso estratto produce gli stessi
-byte di `map-tv.png` e `walk.bin`; Overpass e OpenTopoData non vengono
+Gli input stanno in `data/caccia/palata/`: l'estratto `palata.osm`, i luoghi in
+`luoghi.json` e le quote in `rilievo.json`. L'estratto OSM e le quote non sono
+versionati: restano sulla macchina della serata. Se ci sono, il comando fissa
+centro (14.7885,41.8879) e raggio (1050 m), quindi lo stesso estratto produce
+gli stessi byte di `map-tv.png` e `walk.bin`; Overpass e OpenTopoData non vengono
 interrogati.
 
-Se la mappa manca o non torna con il manifest, la build di produzione si ferma su
-`npm run check:caccia-mappa`, che dice come rigenerarla. La CI genera la mappa
-prima della build con Python 3.13 e `requirements.txt`, senza usare la rete.
+Se la mappa non è mai stata generata, la build avvisa e prosegue senza la
+Caccia. Se invece è presente ma non torna con il manifest, la build si ferma su
+`npm run check:caccia-mappa`, che dice come rigenerarla. La CI salta la
+generazione se l'estratto OSM non è nel checkout: in quel caso la build prosegue
+senza la Caccia.
 
 Il ritaglio è stato allargato il 2 dicembre 2026 per comprendere il campo
 sportivo al monte, a est: 2 100×1 181 m invece di 1 440×810 m. Il rilievo del
 terreno è nuovo: quote da OpenTopoData (SRTM 30 m), griglia 41×23 in
-`data/caccia/palata/rilievo.json` (versionata), ombreggiatura e curve ogni 5 m
+`data/caccia/palata/rilievo.json` (locale), ombreggiatura e curve ogni 5 m
 nella mappa TV. La mappa del telefono resta piatta, a quattro toni.
 
-Gli asset in `apps/frontend/public/assets/treasure-hunt/` sono ignorati da Git;
-l'estratto OSM di Palata è l'unica eccezione, perché è l'input della mappa. Gli
-screenshot in `docs/screens/caccia/` sono i riferimenti versionati.
+Gli asset in `apps/frontend/public/assets/treasure-hunt/` sono ignorati da Git,
+come l'estratto OSM e le quote. Gli screenshot in `docs/screens/caccia/` sono i
+riferimenti versionati.
 
 ## Tabella dei controlli
 

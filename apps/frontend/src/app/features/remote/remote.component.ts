@@ -351,8 +351,14 @@ export class RemoteComponent implements OnInit, OnDestroy {
   roundDeadlineAt = signal(0);
   /** Il round è chiuso: il telefono si blocca subito, senza aspettare il turno. */
   roundClosed = signal(false);
-  /** Punti del round appena chiuso, mentre la TV mostra il riepilogo. */
-  readonly roundRecapMine = signal<{ delta: number } | null>(null);
+  /** Punti e posto del round appena chiuso, mentre la TV mostra il riepilogo. */
+  readonly roundRecapMine = signal<{ delta: number; position: number | null; leader: boolean } | null>(null);
+  /** Podio del round: la card resta sul telefono fino al gioco successivo. */
+  readonly roundVictoryMine = signal<{ points: number | null; arena: boolean; position: number } | null>(null);
+  /** Posto in Arena secondo la classifica di sopravvivenza della TV (1-3). */
+  private arenaPosition: number | null = null;
+  /** Il round chiuso è l'Arena: il podio viene solo dalla TV, mai dai punti. */
+  private arenaRecap = false;
   /** Totale e posizione del telefono, mentre la TV mostra la classifica. */
   readonly leaderboardMine = signal<{ totalPoints: number; position: number | null } | null>(null);
   /** iPhone/Safari non espongono la Vibration API: il via si vede e si sente. */
@@ -920,6 +926,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
         case 'LEADERBOARD_SHOWN':
           // Momento premio 3: la classifica va in onda. Il telefono mostra il
           // proprio totale e festeggia solo se la prima riga è la sua squadra.
+          this.roundVictoryMine.set(null);
           void this.loadLeaderboardMoment();
           break;
 
@@ -934,13 +941,39 @@ export class RemoteComponent implements OnInit, OnDestroy {
           const target = String(this.nickname() ?? '').trim().toLowerCase();
           const mine = rows.find((row: any) =>
             String(row?.playerName ?? '').trim().toLowerCase() === target);
-          this.roundRecapMine.set({ delta: Number(mine?.delta) || 0 });
+          const delta = Number(mine?.delta) || 0;
+          // Il podio del riepilogo è uguale per tutti i giochi: chi ha il
+          // punteggio più alto del round è il primo. Il pari merito vale.
+          const best = rows.reduce((top: number, row: any) =>
+            Math.max(top, Number(row?.delta) || 0), 0);
+          const roundPosition = mine && delta > 0
+            ? 1 + rows.filter((row: any) => (Number(row?.delta) || 0) > delta).length
+            : null;
+          // In Arena il podio è l'ordine di sopravvivenza, non i punti.
+          this.roundRecapMine.set({
+            delta,
+            position: this.arenaRecap ? this.arenaPosition : roundPosition,
+            leader: !!mine && delta > 0 && delta >= best,
+          });
           break;
         }
 
-        case 'ROUND_RECAP_END':
+        case 'ROUND_RECAP_END': {
+          // Finito il riepilogo, il podio del round vede la sua card.
+          // In Arena decide la classifica di sopravvivenza della TV, non i
+          // punti: `arenaRecap` e `arenaPosition` arrivano con ARENA_ENDED.
+          const recap = this.roundRecapMine();
           this.roundRecapMine.set(null);
+          const position = this.arenaRecap ? this.arenaPosition : recap?.position ?? null;
+          if (position !== null && position <= 3) {
+            this.roundVictoryMine.set({
+              points: recap?.delta ?? null,
+              arena: this.arenaRecap,
+              position,
+            });
+          }
           break;
+        }
 
         case 'ROUND_INTRO':
           // La TV ha scelto il gioco del round nuovo e sta montando la scena:
@@ -951,6 +984,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.roundIntro.set(true);
           this.roundClosed.set(false);
           this.roundRecapMine.set(null);
+          this.roundVictoryMine.set(null);
+          this.arenaPosition = null;
+          this.arenaRecap = false;
           this.leaderboardMine.set(null);
           this.roundDeadlineAt.set(0);
           this.quizReading.set(false);
@@ -1529,14 +1565,32 @@ export class RemoteComponent implements OnInit, OnDestroy {
           }
           break;
 
-        case 'ARENA_ENDED':
+        case 'ARENA_ENDED': {
           this.invalidateArenaQuestion();
+          this.arenaRecap = true;
+          const winners = Array.isArray(status.winners) ? status.winners : [];
+          const target = String(this.nickname() ?? '').trim().toLowerCase();
+          const index = winners.findIndex((name: any) =>
+            String(name ?? '').trim().toLowerCase() === target);
+          this.arenaPosition = index >= 0 ? index + 1 : null;
+          if (this.arenaPosition !== null) {
+            // Il podio sa già il suo posto: la card si vede durante il
+            // riepilogo e resta dopo, quando il telefono torna in attesa.
+            this.roundVictoryMine.set({
+              points: null,
+              arena: true,
+              position: this.arenaPosition,
+            });
+          } else if (this.roundVictoryMine()?.arena) {
+            this.roundVictoryMine.set(null);
+          }
           if (this.arenaEliminated()) {
             this.gameState.set(PlayerStatus.ELIMINATED);
           } else {
             this.gameState.set(PlayerStatus.WAITING);
           }
           break;
+        }
       }
     });
   }
@@ -2243,6 +2297,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
    */
   onStartVoting(type: string, payload?: any, options: { resumed?: boolean } = {}) {
     this.quizResult.set(null);
+    // La card vincitore appartiene al round chiuso: il gioco dopo la spegne.
+    this.roundVictoryMine.set(null);
+    this.arenaPosition = null;
+    this.arenaRecap = false;
     // T-3: l'esito di Arena e Speed Rush appartiene al round concluso. Un
     // gioco diverso non deve portarsi dietro la card finale del precedente.
     if (type !== 'ARENA') {
@@ -2808,6 +2866,22 @@ export class RemoteComponent implements OnInit, OnDestroy {
       kind,
     });
     this.vibrate(kind === 'STAND' ? 30 : 20);
+  }
+
+  /** Titolo della card podio; fuori dai primi tre vale il testo di ripiego. */
+  podiumLabel(position: number | null, fallback = 'RIEPILOGO ROUND'): string {
+    if (position === 1) return 'VINCITORE';
+    if (position === 2) return 'SECONDO POSTO';
+    if (position === 3) return 'TERZO POSTO';
+    return fallback;
+  }
+
+  /** Riga della card podio: gioco o Arena, più i punti del round. */
+  victoryNote(win: { points: number | null; arena: boolean; position: number }): string {
+    const base = win.position === 1
+      ? (win.arena ? 'ULTIMO IN GARA · HAI VINTO L\'ARENA' : 'HAI VINTO IL ROUND')
+      : (win.arena ? 'SUL PODIO DELL\'ARENA' : 'SUL PODIO DEL ROUND');
+    return win.points && win.points > 0 ? `${base} · +${win.points} PUNTI` : base;
   }
 
   /** Punti leggibili sul telefono, uguali per vincite e perdite. */

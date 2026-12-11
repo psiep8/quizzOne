@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * Palata da un clone pulito, senza rete.
+ * Palata dagli input locali, senza rete.
  *
- * <p>Gli asset della mappa sono generati e restano fuori da Git, ma gli input
- * sono versionati: l'estratto OSM in `data/caccia/palata/palata.osm`, i luoghi
- * in `luoghi.json` e le quote in `rilievo.json`. Questo comando fissa centro,
- * raggio e slug, quindi lo stesso estratto produce gli stessi byte di
- * `map-tv.png` e `walk.bin`. Overpass e OpenTopoData non vengono interrogati.</p>
+ * <p>Gli asset della mappa sono generati e restano fuori da Git. Gli input
+ * stanno in `data/caccia/palata/`: l'estratto OSM, i luoghi in `luoghi.json` e
+ * le quote in `rilievo.json`. L'estratto e le quote non sono versionati. Se ci
+ * sono, questo comando fissa centro, raggio e slug, quindi lo stesso estratto
+ * produce gli stessi byte di `map-tv.png` e `walk.bin`. Overpass e OpenTopoData
+ * non vengono interrogati.</p>
  *
  * <p>Uso: `npm run caccia:palata` (o `npm run caccia:palata -- --no-screens`).
  * Gli argomenti in coda passano a `genera.py`.</p>
@@ -38,7 +39,7 @@ function choosePython() {
 if (!existsSync(join(root, estratto))) {
   console.error(
     `Estratto OSM mancante: ${estratto}\n` +
-      'È versionato insieme al repo: se non c\u2019è, il clone è incompleto.',
+      'Mettilo lì e riprova; senza estratto la build prosegue senza la Caccia.',
   );
   process.exit(1);
 }

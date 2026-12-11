@@ -2,10 +2,10 @@
 /**
  * `check:caccia-mappa` — la mappa Palata c'è, ed è quella del manifest.
  *
- * <p>Gli asset della mappa sono generati e ignorati da Git. Su un clone pulito
- * senza Python la build di produzione pubblicherebbe `/caccia` senza `index.json`
- * né PNG, e la TV resterebbe muta solo in serata. Questo controllo gira prima
- * della build e verifica, senza Python:</p>
+ * <p>Gli asset della mappa sono generati e ignorati da Git. Se non sono mai
+ * stati generati, questo controllo avvisa e la build prosegue: `/caccia`
+ * mostra il suo messaggio di mappa assente. Se invece ci sono, la build
+ * verifica, senza Python:</p>
  *
  * <ol>
  *   <li>`index.json` elenca Palata con i percorsi giusti;</li>
@@ -14,8 +14,8 @@
  *   <li>la scena è passata ai controlli del generatore (`checks.passed`).</li>
  * </ol>
  *
- * <p>Se manca qualcosa esce con 1 e dice come rigenerarla. Uso:
- * `node scripts/checks/caccia-mappa.mjs`.</p>
+ * <p>Una mappa presente ma incoerente esce con 1 e dice come rigenerarla.
+ * Uso: `node scripts/checks/caccia-mappa.mjs`.</p>
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -46,7 +46,18 @@ function sha256(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex');
 }
 
-/** Tutti i problemi trovati: vuoto quando la build può partire. */
+/**
+ * La mappa non è mai stata generata in questo clone.
+ *
+ * <p>Senza `index.json` non c'è niente da pubblicare: la build continua e
+ * `/caccia` mostra il suo messaggio di mappa assente. Una mappa presente ma
+ * incoerente resta invece un errore che ferma la build.</p>
+ */
+export function mapAbsent(root = ROOT) {
+  return !existsSync(join(root, ASSETS, 'index.json'));
+}
+
+/** Tutti i problemi trovati: vuoto quando la mappa è completa. */
 export function checkMappa(root = ROOT) {
   const problems = [];
   const base = join(root, ASSETS);
@@ -162,9 +173,14 @@ export function checkMappa(root = ROOT) {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
+  if (mapAbsent()) {
+    console.warn('MAPPA — nessuna mappa generata: la build continua senza la Caccia.');
+    console.warn(`Per pubblicarla, rigenerala con: ${HINT}`);
+    process.exit(0);
+  }
   const problems = checkMappa();
   if (problems.length) {
-    console.error('MAPPA — la build si ferma: la mappa Palata non c\u2019è o non è coerente.');
+    console.error('MAPPA — la build si ferma: la mappa Palata non è coerente.');
     for (const problem of problems) console.error(`- ${problem}`);
     console.error(`\nRigenerala dagli input versionati con: ${HINT}`);
     process.exit(1);

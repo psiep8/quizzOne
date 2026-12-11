@@ -59,7 +59,7 @@ describe('RemoteComponent', () => {
       action: 'ROUND_RECAP',
       rows: [{ playerName: 'Anna', delta: 30 }, { playerName: 'Bea', delta: -10 }],
     });
-    expect(component.roundRecapMine()).toEqual({ delta: 30 });
+    expect(component.roundRecapMine()).toEqual({ delta: 30, position: 1, leader: true });
 
     ws.status$.next({ action: 'ROUND_RECAP_END' });
     expect(component.roundRecapMine()).toBeNull();
@@ -71,10 +71,146 @@ describe('RemoteComponent', () => {
     ];
     ws.status$.next({ action: 'LEADERBOARD_SHOWN' });
     await fixture.whenStable();
+    fixture.detectChanges();
     expect(component.leaderboardMine()).toEqual({ totalPoints: 90, position: 2 });
+    const card = String(fixture.nativeElement.textContent);
+    expect(card).toContain('SECONDO POSTO');
+    expect(card).toContain('2°');
+    expect(card).toContain('90 PUNTI IN CLASSIFICA');
 
     ws.status$.next({ action: 'LEADERBOARD_CLOSED' });
     expect(component.leaderboardMine()).toBeNull();
+  });
+
+  it('classifica: fuori dai primi tre la card dice CLASSIFICA', async () => {
+    component.nickname.set('Anna');
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    game.leaderboardEntries = [
+      { playerName: 'Bea', totalPoints: 120 },
+      { playerName: 'Carlo', totalPoints: 110 },
+      { playerName: 'Dino', totalPoints: 100 },
+      { playerName: 'Anna', totalPoints: 90 },
+    ];
+    ws.status$.next({ action: 'LEADERBOARD_SHOWN' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.leaderboardMine()).toEqual({ totalPoints: 90, position: 4 });
+    const content = String(fixture.nativeElement.textContent);
+    expect(content).toContain('CLASSIFICA');
+    expect(content).not.toContain('RIEPILOGO ROUND');
+    expect(content).not.toContain('SECONDO POSTO');
+  });
+
+  it('riepilogo: chi è primo nel round vede la card vincitore alla fine', async () => {
+    component.nickname.set('Anna');
+    ws.status$.next({
+      action: 'ROUND_RECAP',
+      rows: [{ playerName: 'Bea', delta: 40 }, { playerName: 'Anna', delta: 10 }],
+    });
+    expect(component.roundRecapMine()).toEqual({ delta: 10, position: 2, leader: false });
+    ws.status$.next({ action: 'ROUND_RECAP_END' });
+    fixture.detectChanges();
+    expect(component.roundVictoryMine()).toEqual({ points: 10, arena: false, position: 2 });
+    expect(String(fixture.nativeElement.textContent)).toContain('SECONDO POSTO');
+
+    ws.status$.next({
+      action: 'ROUND_RECAP',
+      rows: [{ playerName: 'Anna', delta: 30 }, { playerName: 'Bea', delta: 10 }],
+    });
+    ws.status$.next({ action: 'ROUND_RECAP_END' });
+    fixture.detectChanges();
+    expect(component.roundVictoryMine()).toEqual({ points: 30, arena: false, position: 1 });
+    const content = String(fixture.nativeElement.textContent);
+    expect(content).toContain('VINCITORE');
+    expect(content).toContain('HAI VINTO IL ROUND');
+    expect(content).toContain('+30 PUNTI');
+
+    component.onStartVoting('QUIZ');
+    expect(component.roundVictoryMine()).toBeNull();
+  });
+
+  it('Arena: il vincitore vede la card anche senza il punteggio più alto', () => {
+    component.nickname.set('Anna');
+    ws.status$.next({ action: 'ARENA_ENDED', winners: ['Anna', 'Bea'] });
+    fixture.detectChanges();
+    expect(component.roundVictoryMine()).toEqual({ points: null, arena: true, position: 1 });
+
+    ws.status$.next({
+      action: 'ROUND_RECAP',
+      rows: [{ playerName: 'Bea', delta: 40 }, { playerName: 'Anna', delta: 10 }],
+    });
+    ws.status$.next({ action: 'ROUND_RECAP_END' });
+    fixture.detectChanges();
+    expect(component.roundVictoryMine()).toEqual({ points: 10, arena: true, position: 1 });
+    expect(String(fixture.nativeElement.textContent)).toContain("HAI VINTO L'ARENA");
+
+    ws.status$.next({ action: 'ARENA_ENDED', winners: ['Bea'] });
+    expect(component.roundVictoryMine()).toBeNull();
+  });
+
+  it('Arena: il secondo e il terzo posto vedono la card del podio', () => {
+    component.nickname.set('Anna');
+    ws.status$.next({ action: 'ARENA_ENDED', winners: ['Bea', 'Anna', 'Carlo'] });
+    fixture.detectChanges();
+    expect(component.roundVictoryMine()).toEqual({ points: null, arena: true, position: 2 });
+    let content = String(fixture.nativeElement.textContent);
+    expect(content).toContain('SECONDO POSTO');
+    expect(content).toContain("SUL PODIO DELL'ARENA");
+
+    ws.status$.next({ action: 'ARENA_ENDED', winners: ['Bea', 'Carlo', 'Anna'] });
+    fixture.detectChanges();
+    expect(component.roundVictoryMine()).toEqual({ points: null, arena: true, position: 3 });
+    content = String(fixture.nativeElement.textContent);
+    expect(content).toContain('TERZO POSTO');
+  });
+
+  it('Arena: fuori dai primi tre nessun podio dai punti del round', () => {
+    component.nickname.set('Anna');
+    ws.status$.next({ action: 'ARENA_ENDED', winners: ['Bea', 'Carlo', 'Dino'] });
+    fixture.detectChanges();
+    expect(component.roundVictoryMine()).toBeNull();
+
+    ws.status$.next({
+      action: 'ROUND_RECAP',
+      rows: [
+        { playerName: 'Anna', delta: 50 },
+        { playerName: 'Bea', delta: 10 },
+        { playerName: 'Carlo', delta: 5 },
+        { playerName: 'Dino', delta: 0 },
+      ],
+    });
+    expect(component.roundRecapMine()).toEqual({ delta: 50, position: null, leader: true });
+    fixture.detectChanges();
+    let content = String(fixture.nativeElement.textContent);
+    expect(content).not.toContain('SECONDO POSTO');
+    expect(content).not.toContain('TERZO POSTO');
+
+    ws.status$.next({ action: 'ROUND_RECAP_END' });
+    fixture.detectChanges();
+    content = String(fixture.nativeElement.textContent);
+    expect(component.roundVictoryMine()).toBeNull();
+    expect(content).not.toContain('VINCITORE');
+    expect(content).not.toContain('SECONDO POSTO');
+  });
+
+  it('riepilogo: anche il terzo posto vede la card del podio', () => {
+    component.nickname.set('Anna');
+    ws.status$.next({
+      action: 'ROUND_RECAP',
+      rows: [
+        { playerName: 'Bea', delta: 40 },
+        { playerName: 'Carlo', delta: 20 },
+        { playerName: 'Anna', delta: 5 },
+      ],
+    });
+    expect(component.roundRecapMine()).toEqual({ delta: 5, position: 3, leader: false });
+    fixture.detectChanges();
+    expect(String(fixture.nativeElement.textContent)).toContain('TERZO POSTO');
+
+    ws.status$.next({ action: 'ROUND_RECAP_END' });
+    fixture.detectChanges();
+    expect(component.roundVictoryMine()).toEqual({ points: 5, arena: false, position: 3 });
+    expect(String(fixture.nativeElement.textContent)).toContain('SUL PODIO DEL ROUND');
   });
 
   it('Indovina chi: ogni nuova manche riarma il pulsante PRENOTATI', () => {

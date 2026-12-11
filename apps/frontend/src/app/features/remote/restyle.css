@@ -907,7 +907,14 @@ app-attesa { display: block; width: 100%; }
 .tennis-ball { font-size: 1.5em; }
 
 /* --------------------------------------------------------------- Arena */
-.arena-remote-container { gap: 11px; }
+/* Vero/falso: la domanda sta in alto e i due tasti si prendono tutta
+   l'altezza che resta, senza il vuoto che li teneva lontani e piccoli. */
+.arena-remote-container {
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  justify-content: flex-start;
+}
 .arena-question-card {
   padding: 15px;
   background: var(--paper-hi);
@@ -923,6 +930,26 @@ app-attesa { display: block; width: 100%; }
   font-weight: 700;
   line-height: 1.15;
   text-transform: uppercase;
+}
+.arena-remote-container .arena-question-card h3 { font-size: clamp(1.1rem, 4.4vw, 1.5rem); }
+.arena-remote-container .arena-grid.tf-layout {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  width: 100%;
+  align-items: stretch;
+  grid-template-rows: 1fr;
+  margin-top: 2px;
+  padding: 0 2px;
+}
+.arena-remote-container .arena-grid.tf-layout .vote-btn {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: 6px;
+  font-size: clamp(2rem, min(16vw, 22vh), 4.8rem);
+  line-height: 1;
 }
 .eliminated-card {
   padding: 28px 18px;
@@ -1806,6 +1833,40 @@ app-attesa { display: block; width: 100%; }
 }
 .remote-moment.recap { box-shadow: 6px 6px 0 var(--acid); }
 .remote-moment.classifica { box-shadow: 6px 6px 0 var(--mustard); }
+.remote-moment.vincitore {
+  border-width: 4px;
+  box-shadow: 6px 6px 0 var(--tomato);
+}
+.remote-moment.vincitore .remote-moment-kicker {
+  padding: 3px 8px;
+  background: var(--tomato);
+  color: var(--paper-hi);
+  border: 2px solid var(--coal);
+}
+.remote-moment.vincitore .remote-moment-value {
+  color: var(--tomato);
+  font-size: clamp(2.8rem, 15vw, 4.2rem);
+}
+/* Podio 2° e 3° posto: la card resta anche dopo il riepilogo. */
+.remote-moment.podio {
+  border-width: 4px;
+}
+.remote-moment.podio .remote-moment-value {
+  font-size: clamp(2.8rem, 15vw, 4.2rem);
+}
+.remote-moment.podio .remote-moment-kicker {
+  padding: 3px 8px;
+  border: 2px solid var(--coal);
+}
+.remote-moment.podio-1 { box-shadow: 6px 6px 0 var(--tomato); }
+.remote-moment.podio-1 .remote-moment-kicker { background: var(--tomato); color: var(--paper-hi); }
+.remote-moment.podio-1 .remote-moment-value { color: var(--tomato); }
+.remote-moment.podio-2 { box-shadow: 6px 6px 0 var(--mustard); }
+.remote-moment.podio-2 .remote-moment-kicker { background: var(--mustard); color: var(--on-mustard); }
+.remote-moment.podio-2 .remote-moment-value { color: var(--coal); }
+.remote-moment.podio-3 { box-shadow: 6px 6px 0 var(--acid); }
+.remote-moment.podio-3 .remote-moment-kicker { background: var(--acid); color: var(--on-acid); }
+.remote-moment.podio-3 .remote-moment-value { color: var(--coal); }
 .remote-moment-kicker {
   font-family: var(--font-mono);
   font-size: 0.7rem;

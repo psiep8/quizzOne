@@ -138,10 +138,11 @@ npm run build:prod
 node scripts/mvn.mjs -DskipTests package
 ```
 
-La mappa della caccia è generata e resta fuori da Git: se manca, `build:prod`
-si ferma sul controllo `check:caccia-mappa` con il comando da lanciare. La CI
-genera la mappa prima della build con Python 3.13, quindi il deploy non dipende
-dai file della macchina di sviluppo.
+La mappa della caccia è generata e resta fuori da Git. Se non è mai stata
+generata, `build:prod` avvisa e prosegue senza la Caccia; se invece c'è ma non
+torna con il manifest, `check:caccia-mappa` ferma la build. La CI genera la
+mappa solo se l'estratto OSM è nel checkout; altrimenti la build prosegue senza
+la Caccia.
 
 Risultati:
 

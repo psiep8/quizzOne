@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { ASSETS, checkMappa } from './caccia-mappa.mjs';
+import { ASSETS, checkMappa, mapAbsent } from './caccia-mappa.mjs';
 
 /** PNG finto ma con IHDR leggibile: basta al controllo di build. */
 function png(width, height) {
@@ -103,9 +103,10 @@ test(
   },
 );
 
-test('C-4: senza index.json la build si ferma con il comando', () => {
+test('C-4: senza index.json la mappa risulta mai generata', () => {
   const root = mkdtempSync(join(tmpdir(), 'caccia-mappa-'));
   try {
+    assert.equal(mapAbsent(root), true);
     const problems = checkMappa(root);
     assert.equal(problems.length, 1);
     assert.match(problems[0], /index\.json: manca/);
@@ -114,9 +115,19 @@ test('C-4: senza index.json la build si ferma con il comando', () => {
   }
 });
 
+test('C-4: con index.json la mappa non risulta assente', () => {
+  const { root } = workspace();
+  try {
+    assert.equal(mapAbsent(root), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('C-4: una maschera diversa dal manifest blocca la build', () => {
   const { root, folder } = workspace();
   try {
+    assert.equal(mapAbsent(root), false);
     const tampered = Buffer.alloc(8);
     tampered[0] = 1;
     writeFileSync(join(folder, 'walk.bin'), tampered);
