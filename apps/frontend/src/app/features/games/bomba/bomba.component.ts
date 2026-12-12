@@ -85,7 +85,7 @@ import { CommonModule } from '@angular/common';
         </div>
       } @else {
         <div class="bb-foot">
-          <span class="bb-foot-label">CASCELLE</span>
+          <span class="bb-foot-label">CASELLE</span>
           <span class="bb-foot-value">{{ usedCount }} / {{ cells.length }} USATE</span>
         </div>
       }
@@ -116,29 +116,30 @@ import { CommonModule } from '@angular/common';
     .bb-prompt { max-width: 1000px; margin: 0; padding: 8px 16px; background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); box-shadow: 6px 6px 0 var(--tomato); font-family: var(--font-display); font-size: clamp(.95rem, 1.7vw, 1.5rem); text-align: center; text-transform: uppercase; letter-spacing: .02em; }
     /* F-21: durante la lettura l'argomento prende la scena. */
     .bb-prompt.reading { font-size: clamp(1.4rem, 3.2vw, 2.6rem); padding: 14px 24px; box-shadow: 10px 10px 0 var(--tomato); }
-    .bb-reading { padding: 4px 12px; background: var(--acid); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.62rem, .9vw, .8rem); font-weight: 700; letter-spacing: .14em; }
-    .bb-event { padding: 5px 14px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.66rem, 1vw, .84rem); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .bb-reading { padding: 4px 12px; background: var(--acid); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.82rem, 1.05vw, .95rem); font-weight: 700; letter-spacing: .14em; }
+    .bb-event { padding: 5px 14px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.85rem, 1.1vw, 1rem); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .bb-event.bomb { background: var(--tomato); color: var(--paper-hi); animation: bb-shake .35s ease-in-out; }
-    .bb-disarmed { padding: 6px 14px; background: var(--mint); color: var(--coal); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-mono); font-size: clamp(.66rem, 1vw, .84rem); font-weight: 700; letter-spacing: .06em; }
+    .bb-disarmed { padding: 6px 14px; background: var(--mint); color: var(--coal); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); font-family: var(--font-mono); font-size: clamp(.85rem, 1.1vw, 1rem); font-weight: 700; letter-spacing: .06em; }
 
     .bb-board { width: min(1320px, 96vw); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1vw, 12px); }
-    .bb-cell { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; min-height: clamp(72px, 11vh, 108px); background: var(--paper); color: var(--coal); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); overflow: hidden; }
+    .bb-cell { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; min-height: clamp(84px, 12vh, 112px); background: var(--paper); color: var(--coal); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); overflow: hidden; }
     .bb-cell.picked { box-shadow: 5px 5px 0 var(--mustard); }
     .bb-cell.safe { background: var(--mint); }
     .bb-cell.bomb { background: var(--tomato); color: var(--paper-hi); animation: bb-shake .35s ease-in-out; }
     .bb-cell-top { display: flex; align-items: center; justify-content: space-between; }
     .bb-cell-id { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border: 2px solid currentColor; font-family: var(--font-mono); font-size: .6rem; font-weight: 700; }
-    .bb-cell-mark { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; }
-    .bb-cell-label { font-family: var(--font-mono); font-size: clamp(.6rem, .85vw, .78rem); font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-    .bb-cell-names { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .06em; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bb-cell-mark { font-family: var(--font-mono); font-size: .95rem; font-weight: 700; }
+    /* TV lontane: il nome dentro la casella è il contenuto del gioco, si legge dal tavolo in fondo. */
+    .bb-cell-label { font-family: var(--font-mono); font-size: clamp(1rem, 1.2vw, 1.18rem); font-weight: 700; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    .bb-cell-names { font-family: var(--font-mono); font-size: .82rem; letter-spacing: .06em; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bb-empty { grid-column: 1 / -1; padding: 20px; text-align: center; font-family: var(--font-mono); font-size: .8rem; color: var(--ink-dim); }
 
     .bb-foot { display: flex; align-items: center; gap: 10px; }
-    .bb-foot-label { color: var(--acid); font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .18em; }
-    .bb-foot-value { font-family: var(--font-mono); font-size: .8rem; font-weight: 700; }
+    .bb-foot-label { color: var(--acid); font-family: var(--font-mono); font-size: .82rem; font-weight: 700; letter-spacing: .18em; }
+    .bb-foot-value { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; }
     .bb-foot-value.danger { color: var(--tomato); }
     .bb-penalties { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-    .bb-penalty { padding: 3px 9px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; font-weight: 700; }
+    .bb-penalty { padding: 3px 9px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .85rem; font-weight: 700; }
     .bb-penalty b { color: var(--tomato); }
     .bb-boom { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; gap: clamp(4px, 1vh, 12px); background: var(--tomato); color: var(--paper-hi); text-align: center; animation: bb-boom-in .2s ease-out; }
     .bb-boom-word { font-family: var(--font-display); font-size: clamp(4rem, 18vw, 14rem); line-height: .85; letter-spacing: .04em; text-shadow: 10px 10px 0 var(--coal); }

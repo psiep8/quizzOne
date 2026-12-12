@@ -1932,6 +1932,7 @@ export class GameComponent implements OnInit, OnDestroy {
         if (selected) this.selectedCategoryId.set(selected.id);
       }
 
+      const roundType = parsedPayload.type || extractedType;
       let activePlayers = this.leaderboardService.getLeaderboard().map(p => p.playerName);
       // Anche chi ha 0 punti (o è appena entrato) deve giocare: unisco la
       // classifica con i telefoni presenti sul backend. Altrimenti Bomba e
@@ -1953,14 +1954,22 @@ export class GameComponent implements OnInit, OnDestroy {
           .filter((playerName: string) => playerName.length > 0);
         this.presencePlayers.set(presentPlayers);
         this.assignTeamThemes(presentPlayers);
-        activePlayers = Array.from(new Set([...activePlayers, ...presentPlayers]));
+        // Bomba: una squadra in classifica ma non collegata prende il primo
+        // turno e nessun telefono può scegliere, quindi la sala aspetta venti
+        // secondi e paga il malus. Qui l'ordine dei turni usa i telefoni
+        // presenti; la classifica resta il ripiego se la diagnostica manca.
+        if (roundType === 'BOMBA' && presentPlayers.length >= 2) {
+          activePlayers = Array.from(new Set(presentPlayers));
+        } else {
+          activePlayers = Array.from(new Set([...activePlayers, ...presentPlayers]));
+        }
       } catch {
         // Senza diagnostica si gioca con la classifica: meglio che niente.
       }
 
       const mode = this.gameModeService.createMode(
         this.buildModeConfig(
-          parsedPayload.type || extractedType,
+          roundType,
           parsedPayload,
           activePlayers,
           quizRoundStartId,
