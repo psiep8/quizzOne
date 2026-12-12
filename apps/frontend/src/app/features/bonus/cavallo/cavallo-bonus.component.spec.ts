@@ -635,7 +635,7 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     fixture.destroy();
   });
 
-  it('in pausa la domanda non si rivela da sola', () => {
+  it('FF-08: la domanda non si rivela da sola, nessuna scadenza', () => {
     vi.useFakeTimers();
     const { component, fixture } = mount({
       phase: 'QUESTION',
@@ -661,9 +661,11 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
 
     fixture.componentRef.setInput('paused', false);
     fixture.detectChanges();
-    vi.advanceTimersByTime(7000);
+    // FF-08: senza scadenza la risposta resta aperta anche dopo i vecchi 7 s.
+    // La chiude solo la regia (o «tutti hanno risposto»).
+    vi.advanceTimersByTime(30000);
     expect(component.phase()).toBe(component.Phase.QUESTION);
-    expect(component.reveals()['Anna']).toBeTruthy();
+    expect(component.reveals()['Anna']).toBeUndefined();
 
     vi.useRealTimers();
     fixture.destroy();

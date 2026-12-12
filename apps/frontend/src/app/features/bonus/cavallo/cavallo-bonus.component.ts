@@ -1220,13 +1220,12 @@ export class CavalloBonus implements OnInit, OnDestroy {
     this.scheduleQuestionReveal(playerName);
   }
 
-  private scheduleQuestionReveal(playerName: string): void {
-    this.clearQuestionTimer(playerName);
-    const cancel = this.pause.later(this.preview ? 1500 : 7000, () => {
-      this.questionTimers.delete(playerName);
-      this.revealPlayer(playerName);
-    });
-    this.questionTimers.set(playerName, cancel);
+  /**
+   * FF-08: la domanda non ha scadenza. Resta aperta finché la squadra risponde
+   * o finisce la rush: nessun timer, nessuna auto-chiusura a 7 s.
+   */
+  private scheduleQuestionReveal(_playerName: string): void {
+    this.clearQuestionTimer(_playerName);
   }
 
   private scheduleAdvance(playerName: string): void {
