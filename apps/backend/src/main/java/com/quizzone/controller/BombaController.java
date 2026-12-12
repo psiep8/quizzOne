@@ -113,8 +113,11 @@ public class BombaController {
     }
 
     private ResponseEntity<String> json(JSONObject payload) {
+        // Stato live: il telefono deve leggere il turno adesso, non una copia
+        // vecchia dal service worker o dalla cache del browser.
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("Cache-Control", "no-store")
                 .body(payload.toString());
     }
 

@@ -31,8 +31,7 @@
     {
       "name": "api-freshness",
       "urls": [
-        "/categories",
-        "/games/**"
+        "/categories"
       ],
       "cacheConfig": {
         "strategy": "freshness",

@@ -3136,7 +3136,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
     this.bombaState.set(state);
     if (state.active === false) {
-      this.stopBombaPolling();
+      // Tabellone vuoto: il round non è ancora aperto sul server (o è stato
+      // azzerato). Il polling resta acceso, se no il telefono restava senza
+      // caselle per tutto il round; si spegne solo alla fine di un round vero.
+      if ((state.cells?.length ?? 0) > 0) this.stopBombaPolling();
       this.gameState.set(PlayerStatus.WAITING);
       return;
     }

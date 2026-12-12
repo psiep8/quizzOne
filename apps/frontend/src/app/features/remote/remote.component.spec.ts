@@ -943,6 +943,24 @@ describe('RemoteComponent', () => {
     expect(cell.disabled).toBe(true);
   });
 
+  it('Bomba: un tabellone vuoto non spegne il polling del round', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.showReady.set(false);
+
+    component.questionType.set('BOMBA');
+    (component as any).bombaStarted = true;
+    (component as any).startBombaPolling();
+    (component as any).applyBombaState({ active: false, phase: 'END', cells: [], you: { yourTurn: false } });
+
+    // Round non ancora aperto: il telefono continua a chiedere lo stato.
+    expect((component as any).bombaPoll).toBeTruthy();
+    expect(component.gameState()).toBe('WAITING');
+
+    (component as any).stopBombaPolling();
+  });
+
   it('torna al setup quando la regia espelle la squadra', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
