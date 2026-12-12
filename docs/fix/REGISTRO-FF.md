@@ -77,17 +77,17 @@ hanno sempre una fine.
   serata ricalcolate, Time Buzzer senza riepilogo, Timeline con pausa).
 - **Tabelle:** `docs/TABELLA-AZZARDO.json` e `.pdf` rigenerati (versione 4.0.2,
   455 combinazioni).
-- **Commit:** uno per area/voce; FF-01, FF-02a, FF-04 e FF-05 condividono lo
-  stesso `remote.component.*`, quindi stanno in un solo commit. La serie è
-  locale, non pubblicata.
+- **Commit:** uno per gioco: Bomba (FF-01), Musica (FF-02a), Azzardo (FF-04),
+  Arena (FF-05), poi le altre aree. La serie è locale, non pubblicata.
 
 ## 8. Cosa non si chiude (e perché)
 
-- **WebKit E2E:** i progetti `webkit-iphone-14` e `webkit-iphone-se` esistono e
-  WebKit è installato, ma la spec `e2e/webkit/ff-01-02-04.spec.ts` non è stata
-  scritta: il `webServer` della suite usa `npx` e da Git Bash su Windows il
-  percorso UNC lo rompe. La riproduzione è stata fatta leggendo il codice e con
-  i test unitari; la passata WebKit resta da fare in WSL con i browser Linux.
+- **WebKit E2E:** la spec `e2e/webkit/ff-01-02-04.spec.ts` esiste e gira su
+  WebKit Windows con i server avviati a mano. Su iPhone 14: FF-01 Bomba PASS,
+  FF-02a Musica PASS, FF-04 Azzardo rosso (il round scivola alla Ruota prima
+  delle fiches). iPhone SE e la suite completa non sono state eseguite.
+- **Backend E2E:** il jar `4.0.0-full` era precedente a ROUND_INTRO e respingeva
+  i broadcast TV («Azione non consentita»). Ricostruito il `4.0.2`.
 - **FF-11/12 prove su rete:** nessun test con 150 ms di latenza e 2% di perdita
   né prova a 4 telefoni. Il calcolo 10 → 6 m/s e la soglia 0,35 m sono
   documentati, ma il comportamento in sala non è stato visto.
