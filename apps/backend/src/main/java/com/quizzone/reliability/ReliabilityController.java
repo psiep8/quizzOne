@@ -46,6 +46,7 @@ public class ReliabilityController {
     private final RoundScoreService roundScores;
     private final PairingCodeService pairing;
     private final SimpMessagingTemplate messagingTemplate;
+    private final ButtonTestService buttonTests;
 
     @Value("${game.security.control-secret:}")
     private String controlSecret;
@@ -53,7 +54,8 @@ public class ReliabilityController {
     public ReliabilityController(DeviceSessionService sessions, GameStateService gameState,
             QuestionHistoryService questionHistory, QuestionUsageService questionUsage,
             ReliabilityProperties props, ScoreboardService scoreboard, RoundScoreService roundScores,
-            PairingCodeService pairing, SimpMessagingTemplate messagingTemplate) {
+            PairingCodeService pairing, SimpMessagingTemplate messagingTemplate,
+            ButtonTestService buttonTests) {
         this.pairing = pairing;
         this.sessions = sessions;
         this.gameState = gameState;
@@ -63,6 +65,7 @@ public class ReliabilityController {
         this.scoreboard = scoreboard;
         this.roundScores = roundScores;
         this.messagingTemplate = messagingTemplate;
+        this.buttonTests = buttonTests;
     }
 
     /** Registra (o riprende) la sessione del dispositivo. */
@@ -410,6 +413,7 @@ public class ReliabilityController {
         }
         String playerName = body == null ? "" : String.valueOf(body.getOrDefault("playerName", "")).trim();
         int removed = sessions.expelPlayer(gameId, playerName);
+        buttonTests.removeTeam(gameId, playerName);
         messagingTemplate.convertAndSend("/topic/game/" + gameId + "/status",
                 new JSONObject().put("action", "PLAYER_REMOVED").put("playerName", playerName));
         return Map.of("removed", removed, "playerName", playerName);

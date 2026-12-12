@@ -136,6 +136,13 @@ public class ButtonTestService {
         return snapshot(gameId, List.of());
     }
 
+    /** Toglie una squadra espulsa: la TV non deve più vederla nella prova. */
+    public synchronized void removeTeam(long gameId, String playerName) {
+        if (playerName == null || playerName.isBlank()) return;
+        Session session = sessions.get(gameId);
+        if (session != null) session.teams.remove(playerName.trim());
+    }
+
     /** Reset della partita: la prova pulsanti riparte vuota, senza squadre vecchie. */
     public synchronized void forget(long gameId) {
         sessions.remove(gameId);

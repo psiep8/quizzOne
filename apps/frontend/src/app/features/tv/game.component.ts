@@ -537,6 +537,9 @@ export class GameComponent implements OnInit, OnDestroy {
     new URLSearchParams(window.location.search).get('debug') === '1',
   );
   readonly buttonTestSnapshot = signal<ButtonTestSnapshot | null>(null);
+  /** Squadre espulse: la prova non deve più mostrarle, nemmeno dopo il poll. */
+  private readonly expelledPlayers = new Set<string>();
+  private expelledLoadedFor = 0;
   /** Semaforo condiviso con la regia: pronto, in prova, da controllare. */
   readonly teamReadiness = teamReadiness;
   readonly pageVisible = signal(!document.hidden);
@@ -585,6 +588,8 @@ export class GameComponent implements OnInit, OnDestroy {
   private demoCloseTimer?: ReturnType<typeof setTimeout>;
   /** Round in attesa che la demo della prima apparizione finisca. */
   private pendingRoundOpen?: () => void;
+  /** Giochi già spiegati in questa partita: la demo non si ripete. */
+  private demoSeen?: Set<string>;
   private lastTimerTick = -1;
   private lastAutoTick = -1;
   private lastMusicTick = -1;
@@ -1035,6 +1040,8 @@ export class GameComponent implements OnInit, OnDestroy {
           this.renameTeam(previousName, normalizedName);
         }
         if (deviceId) this.deviceNames.set(deviceId, normalizedName);
+        this.expelledPlayers.delete(normalizedName);
+        this.persistExpelled();
         this.presencePlayers.update((names) => names.includes(normalizedName) ? names : [...names, normalizedName]);
         this.audioService.playJoin();
         // Palette assegnata all'ingresso: chi non sceglie il colore non resta
@@ -1061,6 +1068,9 @@ export class GameComponent implements OnInit, OnDestroy {
       if (status.action === WsAction.PLAYER_REMOVED && status.playerName) {
         const expelled = String(status.playerName).trim();
         this.presencePlayers.update((names) => names.filter((name) => name !== expelled));
+        this.expelledPlayers.add(expelled);
+        this.persistExpelled();
+        this.buttonTestSnapshot.update((snapshot) => this.visibleButtonTest(snapshot));
         // La palette torna libera solo se la squadra sparisce anche dalla
         // classifica: chi ha già punti resta in tabella e non può cedere il
         // colore a una squadra nuova.
@@ -1276,6 +1286,8 @@ export class GameComponent implements OnInit, OnDestroy {
       .map((device: any) => String(device.playerName).trim())
       .filter((name: string) => name.length > 0);
     this.presencePlayers.set(Array.from(new Set<string>(names)));
+    for (const name of this.presencePlayers()) this.expelledPlayers.delete(name);
+    this.persistExpelled();
     this.assignTeamThemes(this.presencePlayers());
     this.forgetAbsentTeams();
   }
@@ -1283,6 +1295,46 @@ export class GameComponent implements OnInit, OnDestroy {
   /** Ogni squadra presente ha una palette sua, anche dopo un refresh della TV. */
   private assignTeamThemes(names: string[]): void {
     for (const name of names) this.theme.ensureTeamTheme(name);
+  }
+
+  /** Espulse salvate per partita: un reload della TV non le fa tornare. */
+  private ensureExpelledLoaded(): void {
+    const gameId = this.currentGameId();
+    if (!gameId || this.expelledLoadedFor === gameId) return;
+    this.expelledLoadedFor = gameId;
+    try {
+      const raw = localStorage.getItem(`quizzone.expelled.${gameId}`);
+      if (!raw) return;
+      for (const name of JSON.parse(raw) as string[]) {
+        if (name) this.expelledPlayers.add(name);
+      }
+    } catch {
+      // Storage non disponibile: resta il filtro in memoria.
+    }
+  }
+
+  private persistExpelled(): void {
+    const gameId = this.currentGameId();
+    if (!gameId) return;
+    try {
+      localStorage.setItem(`quizzone.expelled.${gameId}`, JSON.stringify([...this.expelledPlayers]));
+    } catch {
+      // Storage pieno o bloccato: il filtro in memoria basta per questa TV.
+    }
+  }
+
+  /** Prova pulsanti senza le squadre espulse dalla regia. */
+  private visibleButtonTest(snapshot: ButtonTestSnapshot | null): ButtonTestSnapshot | null {
+    if (!snapshot) return null;
+    const present = new Set(this.presencePlayers());
+    const teams = snapshot.teams.filter((team) =>
+      !this.expelledPlayers.has(team.playerName)
+      && (present.size === 0 || present.has(team.playerName)));
+    return {
+      ...snapshot,
+      teams,
+      allReady: teams.length > 0 && teams.every((team) => team.completed),
+    };
   }
 
   /**
@@ -1350,10 +1402,12 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!this.reliability.token()) return;
     const gameId = this.currentGameId();
     if (!gameId) return;
+    this.ensureExpelledLoaded();
     try {
       const snapshot = await firstValueFrom(this.buttonTests.snapshot(gameId));
-      this.buttonTestSnapshot.set(snapshot);
-      const waiting = snapshot.active && snapshot.teams.some((team) => !team.completed);
+      const visible = this.visibleButtonTest(snapshot);
+      this.buttonTestSnapshot.set(visible);
+      const waiting = visible?.active && visible.teams.some((team) => !team.completed);
       if (waiting && Date.now() - this.lastButtonTestPing > 3000) {
         this.lastButtonTestPing = Date.now();
         this.ws.broadcastStatus(gameId, { action: WsAction.BUTTON_TEST_PING, at: this.lastButtonTestPing });
@@ -1870,6 +1924,13 @@ export class GameComponent implements OnInit, OnDestroy {
     await new Promise(r => setTimeout(r, TV_TIMING.typeRevealMs));
     this.showTypeReveal.set(null);
 
+    // Prima apparizione del gioco nella serata: parla la demo, poi il round apre.
+    // Solo nella serata vera: in prova e simulazione la demo fermerebbe la sala.
+    if (!forcedType && this.firstAppearance(extractedType)) {
+      this.pendingRoundOpen = () => void this.openRound(extractedType);
+      this.startDemo(extractedType);
+      return;
+    }
     await this.openRound(extractedType);
   }
 
@@ -4083,6 +4144,7 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!script) return;
     this.stopDemoTimer();
     this.demoType.set(type);
+    this.markDemoSeen(type);
     // Demo che apre un round: se il presentatore non salta, si chiude da sola
     // quando tutte le battute hanno finito la loro animazione.
     if (this.pendingRoundOpen) {
@@ -4267,6 +4329,52 @@ export class GameComponent implements OnInit, OnDestroy {
     const mode = this.currentMode();
     if (!mode || this.bonusActive() || this.isShowingLeaderboard()) return;
     this.startRoundSuspense(mode.type);
+  }
+
+  /**
+   * Demo della prima apparizione: un gioco si spiega quando compare la prima
+   * volta nella serata, non a ogni round. La memoria vive con la partita, così
+   * un refresh della TV non ripete la spiegazione al pubblico.
+   */
+  private firstAppearance(type: string): boolean {
+    if (!demoScriptFor(type)) return false;
+    // Prova e simulazione non devono fermarsi sulla demo: la regia vuole
+    // vedere subito il gioco.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('prova') === '1' || params.get('sim') === '1') return false;
+    return !this.demoSeenForGame().has(type);
+  }
+
+  private demoSeenForGame(): Set<string> {
+    if (this.demoSeen) return this.demoSeen;
+    const seen = new Set<string>();
+    const gameId = this.currentGameId();
+    if (gameId) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(`demoSeen:${gameId}`) ?? '[]');
+        if (Array.isArray(raw)) {
+          for (const value of raw) {
+            if (typeof value === 'string') seen.add(value);
+          }
+        }
+      } catch {
+        // Storage illeggibile: si riparte dalla memoria della sessione.
+      }
+    }
+    this.demoSeen = seen;
+    return seen;
+  }
+
+  private markDemoSeen(type: string): void {
+    const seen = this.demoSeenForGame();
+    seen.add(type);
+    const gameId = this.currentGameId();
+    if (!gameId) return;
+    try {
+      localStorage.setItem(`demoSeen:${gameId}`, JSON.stringify([...seen]));
+    } catch {
+      // Quota piena: resta la memoria della sessione.
+    }
   }
 
   private stopDemoTimer(): void {

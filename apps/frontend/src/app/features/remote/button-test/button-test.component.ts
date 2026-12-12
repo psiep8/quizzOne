@@ -302,6 +302,12 @@ export class ButtonTestComponent implements OnInit, OnDestroy {
     if (!this.touched() || this.tvSeen() !== true) return;
     this.tailStarted = true;
 
+    // Il SÌ può arrivare prima del tocco: il server rifiuta il passo 2 fuori
+    // ordine. Appena c'è il tocco si rimanda, o il telefono resta a 1/5.
+    if (this.tvSeen() === true && this.nextStep() === 2) {
+      await this.send(2);
+    }
+
     // Tocco e SÌ possono essere ancora in volo: si aspetta che il server abbia
     // registrato i primi due passi prima di mandare il terzo.
     for (let wait = 0; this.nextStep() < 3 && wait < 150 && this.alive.value; wait += 1) {
