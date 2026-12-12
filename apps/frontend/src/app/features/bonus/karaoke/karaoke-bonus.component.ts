@@ -107,6 +107,10 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
           </div>
         </header>
 
+        @if (errore(); as motivo) {
+          <p class="karaoke-error" role="alert">{{ motivo }}</p>
+        }
+
         <div class="karaoke-manches">
           @for (item of songs; track item.manche; let i = $index) {
             <div class="karaoke-manche" [class.on]="manche() === item.manche" [class.done]="manche() > item.manche">
@@ -272,6 +276,7 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
     .karaoke-points { background: var(--mustard); }
     .karaoke-timer { background: var(--coat); color: var(--coal); font-size: clamp(.9rem, 1.4vw, 1.2rem); }
     .karaoke-timer.hot { background: var(--tomato); color: var(--on-tomato); }
+    .karaoke-error { margin: 0 0 10px; padding: 10px 12px; background: var(--tomato); color: var(--on-tomato); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.7rem, .9vw, .86rem); font-weight: 700; letter-spacing: .04em; }
     .karaoke-manches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 8px 0; }
     .karaoke-manche { display: flex; justify-content: space-between; gap: 5px; padding: 4px 8px; border: 2px solid color-mix(in srgb, var(--coal) 28%, transparent); background: var(--paper-2); color: color-mix(in srgb, var(--coal) 55%, transparent); font-family: var(--font-mono); font-size: clamp(.7rem, .8vw, .74rem); font-weight: 700; }
     .karaoke-manche.done { background: var(--mint); color: var(--on-mint); }
@@ -393,6 +398,8 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   readonly stopIndex = signal(-1);
   readonly audioBlocked = signal(false);
   readonly loaded = signal(false);
+  /** FF-03: avvio impossibile, con il motivo scritto in regia. */
+  readonly errore = signal<string | null>(null);
 
   readonly heading = computed(() => {
     switch (this.phase()) {
@@ -448,6 +455,15 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       this.loaded.set(true);
       if (this.resume) {
         this.applyResume(this.resume);
+        return;
+      }
+      // FF-03: senza manche il Karaoke non può partire. Invece di una TV
+      // muta, la regia legge il motivo e il flusso passa al bonus successivo.
+      if (!this.songs.length) {
+        const messaggio = 'KARAOKE NON PARTE: nessuna manche con testi e audio pronti';
+        this.errore.set(messaggio);
+        console.warn('[BONUS]', messaggio, { gameId: this.gameId });
+        this.later(2500, () => this.finished.emit());
         return;
       }
       this.later(this.preview ? 200 : 1800, () => this.startManche(0));
