@@ -48,7 +48,10 @@ export default defineConfig({
     // riporta come "browser closed". Il trace resta per i fallimenti.
     video: 'off',
   },
-  webServer: [
+  // Su Windows il webServer passa da cmd.exe: se il progetto sta su un
+  // percorso UNC cmd parte in C:\Windows e non trova gli script. In quel caso
+  // backend e static server si avviano a mano e questa lista si spegne.
+  webServer: process.env.E2E_NO_WEBSERVER === '1' ? undefined : [
     {
       command: 'node scripts/e2e/backend.mjs',
       url: `http://127.0.0.1:${BACKEND_PORT}/health`,
