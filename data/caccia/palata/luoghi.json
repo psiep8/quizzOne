@@ -2,7 +2,7 @@
   "format_version": 1,
   "name": "Palata",
   "attribution": "© OpenStreetMap contributors",
-  "source": "Nomi e coordinate verificati sulle fonti pubbliche citate nel vecchio prototipo; il file è l'override manuale della mappa.",
+  "source": "Nomi e coordinate verificati sulle fonti pubbliche citate nel vecchio prototipo; il file è l'override manuale della mappa. FF-13: Campetto dal way OSM leisure=pitch sport=soccer; IL Boschetto da Contrada Monte (Google Maps, place id ChIJXxbDEHS5MBMRKrvIzq2IEag).",
   "auto_places": false,
   "max_snap_m": 32,
   "start": {
@@ -12,22 +12,6 @@
     "lon": 14.7854288
   },
   "places": [
-    {
-      "id": "santa-maria-la-nova",
-      "name": "Chiesa di Santa Maria La Nova",
-      "short": "S. MARIA LA NOVA",
-      "kind": "church",
-      "lat": 41.8904513,
-      "lon": 14.7857791
-    },
-    {
-      "id": "san-rocco",
-      "name": "Chiesa di San Rocco",
-      "short": "S. ROCCO",
-      "kind": "church",
-      "lat": 41.8891465,
-      "lon": 14.7843955
-    },
     {
       "id": "piazza-san-rocco",
       "name": "Piazza San Rocco",
@@ -43,14 +27,6 @@
       "kind": "townhall",
       "lat": 41.888083,
       "lon": 14.7867158
-    },
-    {
-      "id": "bar-pinti",
-      "name": "Bar Pinti",
-      "short": "BAR PINTI",
-      "kind": "bar",
-      "lat": 41.8908127,
-      "lon": 14.785365
     },
     {
       "id": "bar-el-rancho",
@@ -78,12 +54,21 @@
     },
     {
       "id": "boschetto",
-      "name": "Boschetto",
+      "name": "IL Boschetto",
       "short": "BOSCHETTO",
       "kind": "monument",
-      "lat": 41.8850527,
-      "lon": 14.7948951,
-      "max_snap_m": 90
+      "lat": 41.8834616,
+      "lon": 14.7926837,
+      "max_snap_m": 110
+    },
+    {
+      "id": "campetto",
+      "name": "Campetto",
+      "short": "CAMPETTO",
+      "kind": "sport",
+      "lat": 41.887594,
+      "lon": 14.784237,
+      "max_snap_m": 30
     },
     {
       "id": "nuovo-comune",
@@ -92,15 +77,6 @@
       "kind": "townhall",
       "lat": 41.88638549291325,
       "lon": 14.788975163924515,
-      "max_snap_m": 60
-    },
-    {
-      "id": "triworks",
-      "name": "Triworks",
-      "short": "TRIWORKS",
-      "kind": "service",
-      "lat": 41.88684728055478,
-      "lon": 14.784057085676267,
       "max_snap_m": 60
     },
     {
