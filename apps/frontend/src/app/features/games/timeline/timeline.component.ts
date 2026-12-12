@@ -57,6 +57,9 @@ import { signedPoints, timelinePositionPoints } from '../../../shared/models/sco
           <span>{{ pointsLine() }}</span>
         </div>
 
+        @if (!displayData?.recapReady) {
+        <p class="tl-hint">Rileggi l'ordine: i punti arrivano fra poco.</p>
+        } @else {
         <div class="tl-results">
           @for (r of displayData?.results; track r.playerName) {
             <div class="tl-result">
@@ -69,6 +72,7 @@ import { signedPoints, timelinePositionPoints } from '../../../shared/models/sco
             <div class="tl-empty">Nessuna squadra ha risposto in tempo</div>
           }
         </div>
+        }
       }
     </div>
   `,

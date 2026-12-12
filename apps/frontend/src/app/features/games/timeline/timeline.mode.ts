@@ -27,6 +27,8 @@ export class TimelineMode extends GameModeBase {
   private results = signal<any[]>([]);
   private solutionReady = signal(false);
   private pointsApplied = false;
+  /** FF-07: prima la linea del tempo, poi il riepilogo dei punti. */
+  private recapReady = signal(false);
 
   protected onInitialize(): void {
     this.cards.set(this.payload?.items ?? []);
@@ -34,6 +36,7 @@ export class TimelineMode extends GameModeBase {
     this.results.set([]);
     this.solutionReady.set(false);
     this.pointsApplied = false;
+    this.recapReady.set(false);
     this.timer.set(this.timerDuration);
   }
 
@@ -73,7 +76,14 @@ export class TimelineMode extends GameModeBase {
    */
   protected override handleTimeout(): void {
     this.stop();
-    void this.reveal().finally(() => this.config.onTimerEnd?.());
+    // FF-07: il reveal mostra prima l'ordine corretto con le date. Solo dopo
+    // la pausa di lettura entrano i punti per squadra e si chiude il round.
+    void this.reveal()
+      .then(() => new Promise((resolve) => setTimeout(resolve, GAME_TIMINGS.TIMELINE.orderSeconds * 1000)))
+      .finally(() => {
+        this.recapReady.set(true);
+        this.config.onTimerEnd?.();
+      });
   }
 
   protected onTimeout(): void {
@@ -174,7 +184,9 @@ export class TimelineMode extends GameModeBase {
       isReading: this.isReading(),
       revealed: this.revealed(),
       ordered: this.ordered(),
-      results: this.results(),
+      results: this.recapReady() ? this.results() : [],
+      recapReady: this.recapReady(),
+      orderSeconds: GAME_TIMINGS.TIMELINE.orderSeconds,
       correctAnswer: null,
     };
   }
