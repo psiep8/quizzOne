@@ -1783,6 +1783,29 @@ describe('RemoteComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('HAI PRENOTATO');
   });
 
+  it('FF-02a: il primo annuncio di fase apre il tasto anche se il round è entrato con l’intro', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.showReady.set(false);
+    component.onStartVoting('MUSIC');
+    // Il telefono ha visto l'intro del round e non arriva nessuno START_VOTING
+    // dopo (avvio da TEST LOCALE o ripresa su iPhone): l'input resta chiuso.
+    component.roundIntro.set(true);
+    fixture.detectChanges();
+    expect(component.inputBlockReason()).toBe('round-intro');
+
+    ws.status$.next({
+      action: 'MUSIC_PHASE',
+      state: { phase: 'LISTEN', manche: 1, listen: 1, buzzedPlayer: null, wrongPlayers: [] },
+    });
+    fixture.detectChanges();
+
+    expect(component.inputBlockReason()).toBe('ready');
+    const button = fixture.nativeElement.querySelector('.buzz-button.music-theme') as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+  });
+
   it('durante la lettura della manche i tasti Quiz restano spenti e nessun voto parte', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

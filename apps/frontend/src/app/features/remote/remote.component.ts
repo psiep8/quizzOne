@@ -2251,6 +2251,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.questionType.set('MUSIC');
     this.roundActive.set(true);
     this.roundClosed.set(false);
+    // FF-02a: la scena della Musica è in onda e la fase arriva qui. Il round
+    // può essere stato annunciato con ROUND_INTRO e senza uno START_VOTING
+    // dopo (ripresa, service worker, avvio da TEST LOCALE): senza questa riga
+    // il tasto restava `round-intro` e nessuno poteva premere.
+    this.roundIntro.set(false);
     // Chi ha sbagliato rientra alla manca successiva: nella stessa manca
     // resta fuori, come chi ha già prenotato (una per squadra).
     const open = phase === 'LISTEN' && !wrong && !buzzed;
