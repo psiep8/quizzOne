@@ -78,10 +78,10 @@ export const GAME_BEDS: Record<GameModeType, GameBed> = {
   TIMELINE: BED_LOOPS['gioco-timeline'],
   ULTIMA_SPIAGGIA: BED_LOOPS['gioco-ultima-spiaggia'],
   ARENA: BED_LOOPS['gioco-arena'],
-  // F-19: il Time Buzzer non ha un file suo e non può prendere in prestito
-  // quello della Timeline (nello stesso atto sarebbero un alias): resta sulla
-  // base d'atto, che è già in memoria.
-  TIME_BUZZER: ACT_BASE,
+  // FF-09: il Time Buzzer sta nel silenzio. La base d'atto copriva il tic e
+  // faceva sembrare che il tempo stesse finendo: un solo proprietario del
+  // canale audio (il gioco), nessun sottofondo.
+  TIME_BUZZER: null,
   BOMBA: BED_LOOPS['gioco-bomba'],
   SPEED_RUSH: BED_LOOPS['gioco-speed-rush'],
   TENNIS_BATTLE: BED_LOOPS['gioco-tennis'],
@@ -90,7 +90,7 @@ export const GAME_BEDS: Record<GameModeType, GameBed> = {
 };
 
 /** Giochi che suonano senza sottofondo: le canzoni hanno il loro brano. */
-export const SILENT_GAME_TYPES: readonly GameModeType[] = ['MUSIC'];
+export const SILENT_GAME_TYPES: readonly GameModeType[] = ['MUSIC', 'TIME_BUZZER'];
 
 /**
  * Sottofondo del gioco in corso, `null` quando il gioco vuole silenzio.
@@ -98,6 +98,9 @@ export const SILENT_GAME_TYPES: readonly GameModeType[] = ['MUSIC'];
  */
 export function bedForGame(type?: string | null, act?: number | null): BedTrack | null {
   const key = String(type ?? '').trim();
+  // FF-10: il Casino non ha sottofondo. Il bonus non è un GameModeType, quindi
+  // la regola sta qui: nessun loop, né in puntata né mentre la ruota gira.
+  if (key === 'BONUS_CASINO') return null;
   const bed = key && key in GAME_BEDS ? GAME_BEDS[key as GameModeType] : ACT_BASE;
   if (bed === null) return null;
   if (bed === ACT_BASE) return actBed(act);

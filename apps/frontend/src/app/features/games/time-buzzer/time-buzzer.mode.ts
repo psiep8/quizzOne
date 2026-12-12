@@ -32,6 +32,8 @@ const SPIN_MS = 5000;
 const REVEAL_PAUSE_MS = 5000;
 const COUNTDOWN_FROM = 5;
 const COUNTDOWN_STEP_MS = 1000;
+/** Pausa fra la manche chiusa e la successiva: si legge il risultato, poi si riparte. */
+const MANCHE_PAUSE_MS = 4000;
 /**
  * Round intero: per ogni manche lo slot dei numeri, il bersaglio, il respiro
  * dopo il bersaglio e il conto alla rovescia.
@@ -254,6 +256,12 @@ export class TimeBuzzerMode extends GameModeBase {
       this.isActive.set(true);
       this.isPaused.set(false);
       this.broadcast();
+      // FF-09.3: anche dopo un refresh la manche dopo parte da sola.
+      this.clearTimers();
+      this.advanceHandle = setTimeout(() => {
+        this.advanceHandle = undefined;
+        if (!this.stopped && this.revealData() && !this.finished()) this.nextManche();
+      }, MANCHE_PAUSE_MS);
       return;
     }
 
@@ -423,6 +431,13 @@ export class TimeBuzzerMode extends GameModeBase {
     this.broadcast();
     // Manche pagata: il checkpoint dice che non va ricalcolata al refresh.
     this.saveCheckpoint();
+    // FF-09.3: la manche successiva parte da sola, senza pulsante di regia.
+    // Dopo l'ultima si chiude il round e la serata passa al gioco dopo (FF-09.4).
+    this.clearTimers();
+    this.advanceHandle = setTimeout(() => {
+      this.advanceHandle = undefined;
+      if (!this.stopped && this.revealData() && !this.finished()) this.nextManche();
+    }, MANCHE_PAUSE_MS);
   }
 
   /** Via alla manche successiva, su comando dell'admin. */

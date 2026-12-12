@@ -20,8 +20,8 @@ import {
       <header class="tb-head">
         <div class="tb-kicker">⏱️ TIME BUZZER</div>
         <h2 class="tb-title">MANCHE {{ displayData?.manche || 1 }} / {{ displayData?.total || 3 }}</h2>
-        @if (displayData?.waitingNext) {
-          <div class="tb-next">PROSSIMA MANCHE · PARTI DALL'ADMIN</div>
+        @if (displayData?.waitingNext && !displayData?.finished) {
+          <div class="tb-next">PROSSIMA MANCHE · TRA POCO</div>
         }
       </header>
 

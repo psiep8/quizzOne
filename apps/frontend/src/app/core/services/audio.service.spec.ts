@@ -212,14 +212,15 @@ describe('AudioService — giochi muti', () => {
     expect(started()).toEqual([]);
   });
 
-  it('il Time Buzzer resta sulla base d’atto anche dopo un altro gioco', () => {
+  it('FF-09: il Time Buzzer resta muto anche dopo un altro gioco', () => {
     audio.setGameBed('BOMBA');
     calls.length = 0;
 
     audio.setGameBed('TIME_BUZZER');
 
-    // Senza atto aperto la base di ripiego è la lobby, non il jazz abbassato.
-    expect(started()).toEqual(['start-bed:loop/lobby.m4a']);
+    // Nessun tappeto sotto il gioco: si sentono solo prenotazione ed esito.
+    expect(started()).toEqual([]);
+    expect(calls).toContain('stop-bed');
   });
 
   it('dopo la pausa un gioco muto resta muto', () => {

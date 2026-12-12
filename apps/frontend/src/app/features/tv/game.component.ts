@@ -4313,6 +4313,9 @@ export class GameComponent implements OnInit, OnDestroy {
     if (mode.type === 'MUSIC') return false;
     // La Timeline ha il battito del suo sottofondo: niente secondo ticchettio.
     if (mode.type === 'TIMELINE') return false;
+    // FF-09: il Time Buzzer non deve far capire che il tempo sta finendo.
+    // Nessun tic, nessun battito: solo prenotazione ed esito.
+    if (mode.type === 'TIME_BUZZER') return false;
     if (mode.timerDuration <= 0) return false;
     if (typeof mode.isRevealed === 'function' && mode.isRevealed()) return false;
     return this.timer() > 0;

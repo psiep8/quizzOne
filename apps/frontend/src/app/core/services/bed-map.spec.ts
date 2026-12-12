@@ -121,13 +121,14 @@ describe('Mappa dei sottofondi — giochi', () => {
     expect(bedForGame('ULTIMA_SPIAGGIA')?.id).toBe('gioco-ultima-spiaggia');
   });
 
-  it('lascia Musica in silenzio e il Time Buzzer sulla base d’atto', () => {
+  it('lascia Musica, Time Buzzer e Casino in silenzio', () => {
     expect(bedForGame('MUSIC')).toBeNull();
     expect(GAME_BEDS.MUSIC).toBeNull();
-    // F-19: tappeto leggero, senza rubare il loop della Timeline (alias) e
-    // senza sfondare il tetto dei 6 MB per atto.
-    expect(bedForGame('TIME_BUZZER', 1)?.id).toBe('atto-1');
-    expect(GAME_BEDS.TIME_BUZZER).toBe(ACT_BASE);
+    // FF-09: niente base d'atto: solo il suono della prenotazione e dell'esito.
+    expect(bedForGame('TIME_BUZZER', 1)).toBeNull();
+    expect(GAME_BEDS.TIME_BUZZER).toBeNull();
+    // FF-10: il bonus Casino non ha sottofondo, nemmeno mentre gira.
+    expect(bedForGame('BONUS_CASINO', 1)).toBeNull();
   });
 
   it('lascia la lobby e i tipi sconosciuti sulla base d’atto', () => {
