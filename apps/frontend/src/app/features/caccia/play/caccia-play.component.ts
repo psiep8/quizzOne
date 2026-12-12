@@ -189,17 +189,6 @@ const LUOGO_RAGGIO_M = 16;
                     </div>
         </div>
 
-        @if (portrait()) {
-          <div class="gira" role="dialog" aria-label="Gira il telefono">
-            <div class="gira-carta">
-              <span class="gira-icona" aria-hidden="true"></span>
-              <p class="etichetta">CACCIA AL TESORO</p>
-              <h2>GIRA IL TELEFONO</h2>
-              <p class="nota">La mappa si gioca in orizzontale, con il telefono ruotato di 90°.</p>
-              <b class="gira-gradi">90°</b>
-            </div>
-          </div>
-        }
       </section>
 
       @if (errore(); as messaggio) {
@@ -223,11 +212,13 @@ const LUOGO_RAGGIO_M = 16;
       .cornice { width: 100%; height: 100%; padding: 0; border: 0; box-shadow: none; }
       .schermo { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
     }
-    .gira { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: var(--paper); color: var(--coal); }
-    .gira-carta { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 340px; padding: 22px; text-align: center; background: var(--paper-hi); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
-    .gira-icona { width: 34px; height: 58px; margin-bottom: 4px; border: 4px solid var(--coal); background: var(--acid); box-shadow: 5px 5px 0 var(--coal); transform: rotate(90deg); }
-    .gira h2 { font-size: clamp(2rem, 9vw, 3rem); }
-    .gira-gradi { font-family: var(--font-mono); font-size: 1.1rem; letter-spacing: .16em; color: var(--tomato); }
+    /* FF-11: in verticale il gioco resta giocabile davvero: la mappa prende
+       tutta la larghezza e il joystick sta sotto, senza chiedere di ruotare. */
+    @media (orientation: portrait) {
+      .pagina { align-content: start; padding-top: 8dvh; }
+      .telefono { width: 100%; }
+      .schermo { width: 100%; }
+    }
     /* Al primo tocco del joystick il telefono chiede lo schermo pieno: il
        browser applica lì position fixed e inset 0 (stile UA, non un nostro
        foglio) e la cornice restava in cima con il resto del telefono vuoto.
@@ -312,7 +303,6 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly tesoriVisibili = signal<CacciaVisibleTreasure[]>([]);
   readonly tesoriTrovati = signal<{ x: number; y: number }[]>([]);
   readonly mappaPronta = signal(false);
-  readonly portrait = signal(false);
   readonly errore = signal<string | null>(null);
   readonly avviso = signal<string | null>(null);
   readonly caldoFreddo = signal<'ice' | 'cold' | 'warm' | 'hot' | 'here' | null>(null);
@@ -340,7 +330,6 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly padRef = viewChild.required<ElementRef<HTMLElement>>('pad');
   private readonly baseRef = viewChild.required<ElementRef<HTMLElement>>('base');
   private readonly knobRef = viewChild.required<ElementRef<HTMLElement>>('knob');
-  private readonly phoneRef = viewChild.required<ElementRef<HTMLElement>>('phone');
   private map: CacciaMap | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private personaggioCtx: CanvasRenderingContext2D | null = null;
@@ -383,14 +372,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     return `url("${personaggioUrl(this.mappaSlug(), this.tema(), genere)}")`;
   }
 
-  private readonly aggiornaOrientamento = (): void => {
-    this.portrait.set(window.innerHeight > window.innerWidth);
-  };
-
   ngOnInit(): void {
-    this.aggiornaOrientamento();
-    window.addEventListener('resize', this.aggiornaOrientamento);
-    window.addEventListener('orientationchange', this.aggiornaOrientamento);
     const params = new URLSearchParams(window.location.search);
     this.gameId = Number(params.get('game')) || Number(localStorage.getItem('activeGameId')) || 1;
     const player = params.get('player') || localStorage.getItem('playerName')
@@ -426,8 +408,6 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
-    window.removeEventListener('resize', this.aggiornaOrientamento);
-    window.removeEventListener('orientationchange', this.aggiornaOrientamento);
     if (this.timer) clearInterval(this.timer);
     if (this.attesaTimer) clearInterval(this.attesaTimer);
     if (this.joinTimer) clearTimeout(this.joinTimer);
@@ -482,13 +462,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     this.baseClient = { x: rect.left + left, y: rect.top + top };
     this.setKnob(0, 0);
     this.stick = { x: 0, y: 0 };
-    const fullscreen = this.phoneRef().nativeElement.requestFullscreen?.();
-    void fullscreen?.then(() => {
-      // Dopo lo schermo pieno si chiede l'orizzontale: su iOS non è possibile,
-      // ma il pannello «GIRA IL TELEFONO» copre il caso.
-      const orientation = (screen as any)?.orientation;
-      void orientation?.lock?.('landscape')?.catch?.(() => undefined);
-    }).catch(() => undefined);
+    // FF-11: nessuno schermo pieno obbligatorio e nessun blocco di
+    // orientamento. Il gioco resta verticale, come il telefono dell'utente.
   }
 
   onPadMove(event: PointerEvent): void {
@@ -702,8 +677,15 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private correggi(state: any): void {
     if (!Number.isFinite(Number(state.x)) || !Number.isFinite(Number(state.y))) return;
-    this.body.x = Number(state.x);
-    this.body.y = Number(state.y);
+    const x = Number(state.x);
+    const y = Number(state.y);
+    // FF-12: il server valida a 6 m/s, come il client. Gli echi delle proprie
+    // posizioni e gli scarti sotto la tolleranza non spostano il corpo: senza
+    // questa soglia un pacchetto in ritardo riportava l'omino indietro.
+    const scarto = Math.hypot(x - this.body.x, y - this.body.y);
+    if (this.posizioneDalServer && !state.corrected && scarto < 0.35) return;
+    this.body.x = x;
+    this.body.y = y;
     this.body.direction = direction(state.direction);
     this.posizioneDalServer = true;
   }

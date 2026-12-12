@@ -196,7 +196,7 @@ describe('CacciaPlayComponent — vista privata', () => {
     expect(component.errore()).toBeNull();
   });
 
-  it('disegna la vista camera da 75×35 m (15 m in più), non la mappa intera', () => {
+  it('FF-11: disegna la vista camera da 90×42 m, non la mappa intera', () => {
     const fixture = TestBed.createComponent(CacciaPlayComponent);
     const component = fixture.componentInstance as any;
     const draw = vi.fn();
@@ -215,7 +215,8 @@ describe('CacciaPlayComponent — vista privata', () => {
     component.camera = { x: 70, y: 30 };
     component.render({ widthM: 120, heightM: 60, slug: 'palata' });
 
-    expect(draw).toHaveBeenCalledWith(ctx, 32.5, 12.5, 6.4);
+    // La camera si aggancia al pixel logico: 70 m × 5,33 px/m → 69,9375 m.
+    expect(draw).toHaveBeenCalledWith(ctx, 24.9375, 9, 480 / 90);
     expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 480, 224);
   });
 

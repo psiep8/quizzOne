@@ -691,13 +691,13 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     const cached = this.segnaposti.get(chiave);
     if (cached) return cached;
 
-    const larghezza = Math.max(placca.width, 44);
+    // FF-14: un puntino di 10 px sul canvas (8 px a 1280×720), niente altro.
     const canvas = document.createElement('canvas');
-    canvas.width = larghezza;
-    canvas.height = 86;
+    canvas.width = 16;
+    canvas.height = 16;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      this.disegnaSegnaposto(ctx, larghezza / 2, 78, player, colore, capo, mapSlug, tema, placca);
+      this.disegnaSegnaposto(ctx, 8, 8, player, colore, capo, mapSlug, tema, placca);
     }
     this.segnaposti.set(chiave, canvas);
     return canvas;
@@ -756,29 +756,21 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     tema: string,
     placca: HTMLCanvasElement,
   ): void {
-    // Ombra ellittica: l'omino sta sulla mappa, non ci galleggia sopra.
-    ctx.fillStyle = 'rgba(21, 21, 15, 0.2)';
+    // FF-14: il segnale del giocatore è un puntino col colore della squadra,
+    // bordo sottile, senza alone, scia, ombra o personaggio: a 20 squadre la
+    // mappa e il rilievo restano leggibili. Il nome sta solo in classifica.
+    void player;
+    void capo;
+    void mapSlug;
+    void tema;
+    void placca;
     ctx.beginPath();
-    ctx.ellipse(x, y + 3, 15, 5, 0, 0, Math.PI * 2);
+    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = colore;
     ctx.fill();
-    // Anello della squadra, con contorno in inchiostro per il contrasto su
-    // prato, strada e tetto.
-    ctx.strokeStyle = colore;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(x, y - 2, 17, 0, Math.PI * 2);
-    ctx.stroke();
     ctx.strokeStyle = this.coal;
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(x, y - 2, 19.5, 0, Math.PI * 2);
     ctx.stroke();
-    disegnaPersonaggio(ctx, {
-      x, y, mapSlug, tema, character: player.character,
-      direction: player.direction, scala: 1.6,
-    });
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(placca, Math.round(x - placca.width / 2), Math.round(y - 78));
   }
 
   private preparaSfondo(
@@ -901,7 +893,7 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       const placca = this.targhetta(player.name, colore, capoQui);
       if (personaggioPronto(map.slug, tema, player.character)) {
         const segnaposto = this.segnaposto(player, colore, capoQui, map.slug, tema, placca);
-        ctx.drawImage(segnaposto, Math.round(x - segnaposto.width / 2), Math.round(y - 78));
+        ctx.drawImage(segnaposto, Math.round(x - 8), Math.round(y - 8));
       } else {
         this.disegnaSegnaposto(ctx, x, y, player, colore, capoQui, map.slug, tema, placca);
       }
