@@ -1149,13 +1149,8 @@ export class CasinoBonus implements OnInit, OnDestroy {
         if (tickResumeOffsetMs !== null) {
           const offsetMs = tickResumeOffsetMs;
           tickResumeOffsetMs = null;
-          if (offsetMs >= 0 && offsetMs < ROULETTE_TICKS_MS - 50) {
-            this.audio.playRouletteTicks(
-              ROULETTE_TICKS_MS - offsetMs,
-              offsetMs / 1000,
-              true,
-            );
-          }
+          // FF-10: il tick di rotazione è spento, anche dopo la pausa.
+          void offsetMs;
         }
 
         acc += Math.min(80, now - last);
@@ -1183,7 +1178,8 @@ export class CasinoBonus implements OnInit, OnDestroy {
           if (!ticksStarted && !this.pause.isPaused && sim >= spinDurationMs - ROULETTE_TICKS_MS) {
             ticksStarted = true;
             ticksStartedAt = sim;
-            this.audio.playRouletteTicks(ROULETTE_TICKS_MS);
+            // FF-10: niente tick di rotazione. Restano i suoni brevi di esito.
+            void ticksStartedAt;
           }
           const radiusNow = guide(sim);
           const nextAngle = plan(sim + stepMs);
