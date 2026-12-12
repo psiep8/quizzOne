@@ -658,9 +658,10 @@ public class CacciaService {
      * B12 — dove devono stare i telefoni.
      *
      * <p>Viaggia su tre canali perché lo stesso telefono può essere sulla
-     * pagina di gioco (canale della partita), già dentro la caccia (canale
-     * pubblico) o in ascolto del proprio canale privato. Il link manuale
-     * resta come ripiego: se il messaggio si perde, il pannello è ancora lì.</p>
+     * pagina di gioco (canale di stato della partita), già dentro la caccia
+     * (canale pubblico) o in ascolto del proprio canale privato. Il link
+     * manuale resta come ripiego: se il messaggio si perde, il pannello è
+     * ancora lì.</p>
      */
     private void publishNav(Round round, String to) {
         JSONObject event = new JSONObject()
@@ -670,7 +671,9 @@ public class CacciaService {
                 .put("to", to);
         publishPublicRaw(round, event);
         publishToPlayers(round, event);
-        messaging.convertAndSend("/topic/game/" + round.gameId, event.toString());
+        // I telefoni fermi sul fine round ascoltano solo il canale di stato:
+        // senza questo invio la mappa resta in TV e loro non si muovono.
+        messaging.convertAndSend("/topic/game/" + round.gameId + "/status", (Object) event.toString());
     }
 
     private void publishPhase(Round round, String phase, String sound) {

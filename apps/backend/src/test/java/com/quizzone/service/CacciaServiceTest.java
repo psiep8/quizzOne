@@ -68,6 +68,30 @@ class CacciaServiceTest {
     }
 
     @Test
+    void allAvvioIlNavArrivaAncheSulCanaleDiStatoDellaPartita() {
+        service.start(3_021L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_021L);
+
+        ArgumentCaptor<String> destinations = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<Object> payloads = ArgumentCaptor.forClass(Object.class);
+        verify(messaging, atLeastOnce()).convertAndSend(destinations.capture(), payloads.capture());
+
+        boolean navSulloStato = false;
+        for (int index = 0; index < destinations.getAllValues().size(); index++) {
+            String destinazione = destinations.getAllValues().get(index);
+            String payload = String.valueOf(payloads.getAllValues().get(index));
+            if (destinazione.equals("/topic/game/3021/status")
+                    && payload.contains("\"action\":\"CACCIA_NAV\"")
+                    && payload.contains("\"to\":\"PLAY\"")) {
+                navSulloStato = true;
+            }
+        }
+        assertThat(navSulloStato)
+                .as("un telefono fermo sul fine round ascolta solo /status: senza il nav resta lì")
+                .isTrue();
+    }
+
+    @Test
     void iTesoriNascostiNonEsconoNeiPayloadPubbliciNeInQuelliDelTelefono() {
         service.start(3_001L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
         service.begin(3_001L);

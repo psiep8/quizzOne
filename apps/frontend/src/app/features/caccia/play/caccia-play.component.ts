@@ -131,7 +131,9 @@ const LUOGO_RAGGIO_M = 16;
                 <h2>IN ATTESA</h2>
                 <p class="nota">La regia avvia la caccia: resta su questa schermata.</p>
               </div>
-            } @else if (!entrato() && (fase() === 'LOBBY' || fase() === 'INTRO')) {
+            } @else if (!entrato() && fase() !== 'FINE') {
+              <!-- Anche a gioco avviato: chi arriva in ritardo sceglie l'omino e
+                   entra dalla cella di partenza, invece di restare fuori. -->
               <div class="pannello">
                 <p class="etichetta">CACCIA AL TESORO</p>
                 <h2>CHI SEI?</h2>
