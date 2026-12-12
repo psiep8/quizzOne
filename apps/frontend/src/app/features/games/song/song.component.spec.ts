@@ -129,7 +129,7 @@ describe('Song — audio pulito della partita Musica', () => {
     expect((ctx as any).createAnalyser).toBeUndefined();
     expect(song.statoStorpiatura()).toMatchObject({
       attiva: true,
-      fc: 450,
+      fc: 650,
       q: 1.6,
       shelfDb: 9,
       wet: 0.65,

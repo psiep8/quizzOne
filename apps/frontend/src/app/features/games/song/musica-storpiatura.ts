@@ -21,8 +21,12 @@ export interface CurvaStorpiatura {
 }
 
 export const STORPIATURA = {
-  /** M-1: taglio iniziale scelto: 450 Hz. */
-  FC_START: 450,
+  /**
+   * M-1: taglio iniziale. FF-02b: 650 Hz, non 450: a 450 il brano restava
+   * cupo per tutti gli otto secondi forti e non si riconosceva. La banda utile
+   * è 650–700 Hz; la curva e i tempi non cambiano.
+   */
+  FC_START: 650,
   /** Taglio a metà curva, dopo i primi otto secondi. */
   FC_MID: 3500,
   /** Taglio a fine curva: il brano è aperto. */

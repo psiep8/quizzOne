@@ -1,6 +1,6 @@
 {
   "name": "quizzone",
-  "version": "4.0.0",
+  "version": "4.0.2",
   "private": true,
   "description": "Monorepo quizzOne: frontend Angular + backend Spring Boot",
   "engines": {
@@ -82,7 +82,9 @@
     "docs:schede": "node scripts/docs/schede.mjs",
     "check:musica-soluzioni": "node scripts/checks/musica-soluzioni.mjs",
     "scarica:musica": "node scripts/banche/scarica-audio-musica.mjs",
-    "scarica:karaoke": "node scripts/banche/scarica-audio-karaoke.mjs"
+    "scarica:karaoke": "node scripts/banche/scarica-audio-karaoke.mjs",
+    "check:kit": "node scripts/checks/musica-audio.mjs --require",
+    "predev": "node scripts/checks/musica-audio.mjs --require"
   },
   "devDependencies": {
     "@angular/service-worker": "^22.3.3",

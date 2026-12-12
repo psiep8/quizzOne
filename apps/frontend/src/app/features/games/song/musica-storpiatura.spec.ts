@@ -10,7 +10,7 @@ import {
 describe('Musica — curva di storpiatura', () => {
   it('rispetta la tabella del §2 a 0, 4, 8, 14, 20 e 28 secondi', () => {
     expect(curvaStorpiatura(0)).toEqual({
-      fc: 450,
+      fc: 650,
       q: 1.6,
       shelfDb: 9,
       wet: 0.65,
@@ -18,7 +18,7 @@ describe('Musica — curva di storpiatura', () => {
       drive: 4,
     });
     expect(curvaStorpiatura(4)).toEqual({
-      fc: 450,
+      fc: 650,
       q: 1.6,
       shelfDb: 8.5,
       wet: 0.625,
@@ -26,7 +26,7 @@ describe('Musica — curva di storpiatura', () => {
       drive: 3.5,
     });
     expect(curvaStorpiatura(8)).toMatchObject({
-      fc: 450,
+      fc: 650,
       q: 1.6,
       shelfDb: 8,
       wet: 0.6,
@@ -34,7 +34,7 @@ describe('Musica — curva di storpiatura', () => {
       drive: 3,
     });
     const a14 = curvaStorpiatura(14);
-    expect(a14.fc).toBeCloseTo(1254.99, 1);
+    expect(a14.fc).toBeCloseTo(1508.31, 1);
     expect(a14.q).toBeCloseTo(1.25);
     expect(a14.shelfDb).toBeCloseTo(5.5);
     expect(a14.wet).toBeCloseTo(0.39);
@@ -84,7 +84,7 @@ describe('Musica — curva di storpiatura', () => {
     expect(storpiaturaDaUrl('?foo=1&storpiatura=0')).toBe(false);
     expect(storpiaturaDaUrl('?storpiatura=1')).toBe(true);
     expect(storpiaturaDaUrl('')).toBe(true);
-    expect(STORPIATURA.FC_START).toBeGreaterThanOrEqual(450);
+    expect(STORPIATURA.FC_START).toBeGreaterThanOrEqual(650);
     expect(STORPIATURA.FC_START).toBeLessThanOrEqual(700);
   });
 });
