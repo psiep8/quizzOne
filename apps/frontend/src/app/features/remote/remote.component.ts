@@ -2910,7 +2910,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
   /** Titolo della card podio; fuori dai primi tre vale il testo di ripiego. */
   podiumLabel(position: number | null, fallback = 'RIEPILOGO ROUND'): string {
-    if (position === 1) return 'VINCITORE';
+    // FF-05: il primo posto ha il suo nome, in TV e sul telefono.
+    if (position === 1) return 'PRIMO POSTO';
     if (position === 2) return 'SECONDO POSTO';
     if (position === 3) return 'TERZO POSTO';
     return fallback;

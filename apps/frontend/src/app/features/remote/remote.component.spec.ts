@@ -121,7 +121,7 @@ describe('RemoteComponent', () => {
     fixture.detectChanges();
     expect(component.roundVictoryMine()).toEqual({ points: 30, arena: false, position: 1 });
     const content = String(fixture.nativeElement.textContent);
-    expect(content).toContain('VINCITORE');
+    expect(content).toContain('PRIMO POSTO');
     expect(content).toContain('HAI VINTO IL ROUND');
     expect(content).toContain('+30 PUNTI');
 
@@ -189,7 +189,7 @@ describe('RemoteComponent', () => {
     fixture.detectChanges();
     content = String(fixture.nativeElement.textContent);
     expect(component.roundVictoryMine()).toBeNull();
-    expect(content).not.toContain('VINCITORE');
+    expect(content).not.toContain('PRIMO POSTO');
     expect(content).not.toContain('SECONDO POSTO');
   });
 
