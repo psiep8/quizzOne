@@ -1,4 +1,4 @@
-import { defineConfig } from 'playwright/test';
+import { defineConfig, devices } from 'playwright/test';
 import { checkFreeDiskSpace, checkFreeRam } from './e2e/disk-space';
 import { BACKEND_PORT, FRONTEND_PORT } from './e2e/ports';
 
@@ -21,6 +21,25 @@ export default defineConfig({
   workers: Number(process.env.E2E_WORKERS) || 1,
   outputDir: process.env.E2E_OUTPUT_DIR || 'test-results',
   reporter: [['list']],
+  // I tre progetti dei bug iPhone vivono in `e2e/webkit/`: girano solo su
+  // WebKit (iPhone 14 e iPhone SE), non sulla suite desktop.
+  projects: [
+    {
+      name: 'chromium',
+      testIgnore: /webkit\//,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'webkit-iphone-14',
+      testMatch: /webkit\/.*\.spec\.ts/,
+      use: { ...devices['iPhone 14'], browserName: 'webkit' },
+    },
+    {
+      name: 'webkit-iphone-se',
+      testMatch: /webkit\/.*\.spec\.ts/,
+      use: { ...devices['iPhone SE'], browserName: 'webkit' },
+    },
+  ],
   use: {
     baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
     trace: 'retain-on-failure',
