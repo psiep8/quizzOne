@@ -550,7 +550,6 @@ export class RemoteComponent implements OnInit, OnDestroy {
   readonly azzardoManches = AZZARDO_MANCHES;
   azzardoChips = signal<number[]>([]);
   azzardoSent = signal(false);
-  private azzardoSendTimer?: ReturnType<typeof setTimeout>;
   private azzardoKey = '';
   private azzardoPressDelay?: any;
   private azzardoPressRepeat?: any;
@@ -2604,6 +2603,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
     const key = `${state.phase}:${state.manche ?? 0}`;
     if (key !== this.azzardoKey) {
       this.azzardoKey = key;
+      // Una pressione rimasta aperta non deve continuare nella manche nuova.
+      this.azzardoPressEnd();
       if (state.phase === 'BET') {
         const counts = Array.isArray(this.azzardoMe()?.chips) ? this.azzardoMe().chips : [];
         const options = state.options?.length ?? 0;
@@ -2748,6 +2749,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
     const player = this.nickname();
     const state = this.azzardoState();
     if (!player || state?.phase !== 'BET' || !this.azzardoCanBet()) return;
+    // Dopo la conferma la puntata è chiusa: nessun tocco la cambia.
+    if (this.azzardoSent()) return;
     if (index < 0 || index >= (state.options?.length ?? 0)) return;
 
     const chips = Array.from({ length: state.options?.length ?? 0 }, (_, i) => this.azzardoChips()[i] ?? 0);
@@ -2758,28 +2761,40 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.azzardoChips.set(chips);
     this.vibrate(10);
     if (delta > 0) this.audio.playChip();
-    // F-26: come la Timeline, la puntata parte da sola e vince l'ultima.
-    this.scheduleAzzardoSend();
-  }
-
-  private scheduleAzzardoSend(): void {
-    if (this.azzardoSendTimer) clearTimeout(this.azzardoSendTimer);
-    this.azzardoSendTimer = setTimeout(() => {
-      this.azzardoSendTimer = undefined;
-      this.azzardoSendBet();
-    }, 300);
+    // FF-04: niente invio automatico. Le fiches si spostano solo in locale;
+    // la puntata parte dal tocco esplicito di CONFERMA.
   }
 
   /**
    * Tocco lungo: una fiche subito, poi altre ogni 160 ms finché il dito resta
-   * giù. Il rilascio ferma tutto; il tetto della manche resta quello del server.
+   * giù. FF-04: il puntatore è catturato dal pulsante, così il rilascio arriva
+   * anche se il contenuto cambia sotto il dito (su iOS il pointerup andava
+   * perso e la ripetizione riempiva tutte e 12 le fiches sulla prima casella).
    */
   azzardoPressStart(index: number, event: Event): void {
     event.preventDefault();
+    if (this.azzardoSent()) return;
     if (this.azzardoPressDelay || this.azzardoPressRepeat) return;
+    const target = event.currentTarget as HTMLElement | null;
+    const pointerId = (event as PointerEvent).pointerId;
+    if (target && typeof pointerId === 'number') {
+      try {
+        target.setPointerCapture?.(pointerId);
+      } catch {
+        // Safari vecchio: senza cattura restano pointerup/pointercancel.
+      }
+    }
     this.azzardoAddChip(index, 1);
     this.azzardoPressDelay = setTimeout(() => {
-      this.azzardoPressRepeat = setInterval(() => this.azzardoAddChip(index, 1), 160);
+      this.azzardoPressRepeat = setInterval(() => {
+        // Una fiche per volta e solo finché ci sono fiches: il tetto ferma
+        // la ripetizione anche se il rilascio non arriva.
+        if (this.azzardoChipsLeft() <= 0) {
+          this.azzardoPressEnd();
+          return;
+        }
+        this.azzardoAddChip(index, 1);
+      }, 160);
     }, 400);
   }
 
@@ -2790,20 +2805,21 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.azzardoPressRepeat = undefined;
   }
 
-  /**
-   * F-26: niente pulsante di conferma. Ogni tocco manda la puntata al server
-   * (con un piccolo respiro per i tocchi lunghi); al tempo scaduto vale
-   * l'ultima arrivata, anche zero fiches.
-   */
+  /** FF-04: la puntata parte solo da qui, con le fiches scelte. */
+  azzardoConfirmBet(): void {
+    this.azzardoPressEnd();
+    this.azzardoSendBet();
+  }
+
   azzardoSendBet(): void {
-    if (this.azzardoSendTimer) {
-      clearTimeout(this.azzardoSendTimer);
-      this.azzardoSendTimer = undefined;
-    }
+    this.azzardoPressEnd();
     if (!this.inputReady()) return;
     const player = this.nickname();
     const state = this.azzardoState();
     if (!player || state?.phase !== 'BET' || !this.azzardoCanBet()) return;
+    // Senza fiches non c'è puntata: allo scadere il server chiude la manche e
+    // le fiches non giocate sono perse (N-38), non finiscono sulla prima casella.
+    if (this.azzardoChipTotal() <= 0 || this.azzardoSent()) return;
 
     const chips = Array.from(
       { length: state.options?.length ?? 0 },

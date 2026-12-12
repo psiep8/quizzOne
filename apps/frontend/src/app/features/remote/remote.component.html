@@ -548,11 +548,12 @@
           <span class="azzardo-letter">{{ letter(i) }}</span>
           <span class="azzardo-option-text">{{ option }} {{ azzardoState()?.unit }}</span>
           <button type="button" class="azzardo-chip-stack"
-            [disabled]="!azzardoCanBet() || azzardoChipsLeft() === 0"
+            [disabled]="!azzardoCanBet() || azzardoChipsLeft() === 0 || azzardoSent()"
             [attr.aria-label]="'Metti una fiche su ' + letter(i) + ': tocco o tocco lungo'"
             (pointerdown)="azzardoPressStart(i, $event)"
             (pointerup)="azzardoPressEnd()"
             (pointercancel)="azzardoPressEnd()"
+            (lostpointercapture)="azzardoPressEnd()"
             (pointerleave)="azzardoPressEnd()"
             (contextmenu)="$event.preventDefault()"
             (keydown.enter)="azzardoAddChip(i, 1)"
@@ -570,15 +571,22 @@
             <span class="fiche fiche-empty">+</span>
             }
           </button>
-          <button type="button" class="azzardo-chip-remove" [disabled]="(azzardoChips()[i] ?? 0) === 0"
+          <button type="button" class="azzardo-chip-remove"
+            [disabled]="(azzardoChips()[i] ?? 0) === 0 || azzardoSent()"
             (click)="azzardoAddChip(i, -1)" aria-label="Togli una fiche">−</button>
         </div>
         }
       </div>
       <p class="azzardo-convert">{{ azzardoConvertHint() }}</p>
+      <button type="button" class="azzardo-confirm"
+        [disabled]="azzardoChipTotal() === 0 || azzardoSent() || !inputReady()"
+        (click)="azzardoConfirmBet()">
+        {{ azzardoSent() ? 'PUNTATA CONFERMATA' : 'CONFERMA LA PUNTATA' }}
+      </button>
       <p class="azzardo-meta">
-        @if (azzardoSent()) { Puntata aggiornata: al tempo scaduto vale l’ultima. }
-        @else { La puntata parte da sola: ogni tocco vale, senza conferma. }
+        @if (azzardoSent()) { Puntata confermata: al tempo scaduto vale questa. }
+        @else if (azzardoChipTotal() === 0) { Distribuisci le fiches, poi conferma. Senza conferma non si punta. }
+        @else { Controlla le fiches e tocca CONFERMA: senza conferma non si punta. }
       </p>
       } @else if (azzardoState()?.phase === 'READ') {
       <p class="cavallo-question">{{ azzardoState()?.question }}</p>

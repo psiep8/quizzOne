@@ -1439,6 +1439,25 @@ app-attesa { display: block; width: 100%; }
 }
 .azzardo-chip-stack:disabled { opacity: 0.5; }
 
+/* FF-04: la puntata parte solo da qui. Carta e inchiostro, nessun radius. */
+.azzardo-confirm {
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 14px;
+  background: var(--acid);
+  color: var(--on-acid);
+  border: 3px solid var(--coal);
+  box-shadow: 6px 6px 0 var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+.azzardo-confirm:disabled { background: var(--paper-2); color: var(--ink-dim); box-shadow: 2px 2px 0 var(--coal); }
+.azzardo-confirm:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--coal); }
+
 .azzardo-chip-remove {
   flex: 0 0 auto;
   width: 44px;

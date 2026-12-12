@@ -2994,20 +2994,66 @@ describe('RemoteComponent', () => {
     component.azzardoPick(0);
     expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
 
-    // F-26: chi ha punti manda la puntata da sola, senza conferma.
+    // FF-04: chi ha punti non manda la puntata da solo; serve la conferma.
     component.azzardoState.set(state(100, 100));
     component.azzardoPick(0);
-    component.azzardoSendBet();
+    expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
+    component.azzardoConfirmBet();
     const bets = ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION');
     expect(bets).toHaveLength(1);
     expect(bets[0].body.value.chips).toEqual([1, 0, 0, 0]);
 
-    // Togliere tutte le fiches e inviare annulla la puntata: vale l'ultima.
+    // Dopo la conferma la puntata è chiusa: togliere le fiches non la annulla
+    // e una seconda conferma non parte.
     component.azzardoAddChip(0, -1);
-    component.azzardoSendBet();
+    component.azzardoConfirmBet();
     const after = ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION');
-    expect(after).toHaveLength(2);
-    expect(after[1].body.value.chips).toEqual([0, 0, 0, 0]);
+    expect(after).toHaveLength(1);
+    expect(component.azzardoChips()[0]).toBe(1);
+  });
+
+  it('FF-04: le fiches si spostano una per tocco e la puntata parte solo dalla conferma', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.roundActive.set(true);
+    component.azzardoState.set({
+      phase: 'BET',
+      manche: 3,
+      total: 8,
+      options: [10, 20, 30, 40],
+      ready: [{ playerName: 'Anna', points: 600, maxBet: 600 }],
+    });
+
+    // Dodici fiches su tre caselle: tre su A, due su B, una su C.
+    component.azzardoPick(0);
+    component.azzardoPick(0);
+    component.azzardoPick(0);
+    component.azzardoPick(1);
+    component.azzardoPick(1);
+    component.azzardoPick(2);
+
+    expect(component.azzardoChips()).toEqual([3, 2, 1, 0]);
+    expect(component.azzardoChipTotal()).toBe(6);
+    // Nessun invio automatico: il server non ha ancora visto una puntata.
+    expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
+
+    component.azzardoConfirmBet();
+    const bets = ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION');
+    expect(bets).toHaveLength(1);
+    expect(bets[0].body.value.chips).toEqual([3, 2, 1, 0]);
+
+    // Senza fiches nessuna puntata, nemmeno con la conferma.
+    const fresh = TestBed.createComponent(RemoteComponent).componentInstance;
+    fresh.tempNickname = 'Bea';
+    await fresh.setNickname();
+    fresh.roundActive.set(true);
+    fresh.azzardoState.set({
+      phase: 'BET', manche: 4, total: 8, options: [10, 20],
+      ready: [{ playerName: 'Bea', points: 600, maxBet: 600 }],
+    });
+    fresh.azzardoConfirmBet();
+    expect(fresh.azzardoSent()).toBe(false);
+    expect(ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION')).toHaveLength(1);
   });
 
   it('tiene il conto delle dodici fiches e della copertura, con i tetti di 500', async () => {
