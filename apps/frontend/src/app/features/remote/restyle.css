@@ -1115,6 +1115,8 @@ app-attesa { display: block; width: 100%; }
 .bomba-cells { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .bomba-cell {
   display: flex; align-items: center; gap: 7px; padding: 9px 8px;
+  /* iOS: niente doppio tap in attesa, il tocco arriva subito. */
+  touch-action: manipulation;
   background: var(--paper-hi); color: var(--coal);
   border: 2px solid var(--coal); box-shadow: 4px 4px 0 var(--coal);
   font-family: var(--font-mono); font-size: .68rem; text-align: left;

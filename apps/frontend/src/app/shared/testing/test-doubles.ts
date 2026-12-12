@@ -210,6 +210,13 @@ export class FakeGameService {
     return of(null);
   }
 
+  readonly bombaPickCalls: Array<{ gameId: number; playerName: string; cellId: number }> = [];
+
+  pickBomba(gameId: number, playerName: string, cellId: number): Observable<any> {
+    this.bombaPickCalls.push({ gameId, playerName, cellId });
+    return of(null);
+  }
+
   getCavalloQuestions(_gameId: number, category: string, count: number): Observable<any[]> {
     const total = Math.max(1, Math.min(20, count));
     return of(Array.from({ length: total }, (_, index) => ({

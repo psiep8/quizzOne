@@ -527,6 +527,16 @@ export class RemoteComponent implements OnInit, OnDestroy {
   // backend. Il telefono non calcola mai micce né punteggi.
   bombaState = signal<any>(null);
   bombaFlash = signal<string | null>(null);
+  /**
+   * FF-01: una richiesta di stato partita prima di una scelta non deve
+   * arrivare dopo la scelta e riportare indietro il tabellone. La revisione
+   * cresce a ogni scelta; il polling scarta le risposte con revisione vecchia.
+   */
+  private bombaPollRevision = 0;
+  /** Ultima sequenza di evento applicata: uno stato più vecchio non torna. */
+  private bombaAppliedEventSeq = 0;
+  /** Il turno era già mio all'ultimo stato: la vibrazione parte una volta sola. */
+  private bombaWasMyTurn = false;
   /** F-22: la scossa dello scoppio, mezzo secondo sul telefono. */
   bombaShake = signal(false);
   casinoState = signal<any>(null);
@@ -1015,6 +1025,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.bombaState.set(null);
           this.bombaFlash.set(null);
           this.bombaEventSeq = 0;
+          this.bombaAppliedEventSeq = 0;
+          this.bombaWasMyTurn = false;
+          this.bombaPollRevision++;
           this.casinoState.set(null);
           this.casinoChoice.set(null);
           this.cavalloState.set(null);
@@ -1456,6 +1469,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.bombaState.set(null);
           this.bombaFlash.set(null);
           this.bombaEventSeq = 0;
+          this.bombaAppliedEventSeq = 0;
+          this.bombaWasMyTurn = false;
+          this.bombaPollRevision++;
           this.casinoState.set(null);
           this.cavalloState.set(null);
           this.biglieState.set(null);
@@ -2369,6 +2385,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.bombaState.set(null);
       this.bombaFlash.set(null);
       this.bombaEventSeq = 0;
+      this.bombaAppliedEventSeq = 0;
+      this.bombaWasMyTurn = false;
+      this.bombaPollRevision++;
       this.bombaStarted = true;
       this.startBombaPolling();
     } else if (type === 'BONUS_CASINO') {
@@ -3119,10 +3138,14 @@ export class RemoteComponent implements OnInit, OnDestroy {
     const player = this.nickname();
     if (!this.bombaStarted || this.bombaPollBusy || !player) return;
 
+    const revision = this.bombaPollRevision;
     this.bombaPollBusy = true;
     this.gameService.getBombaState(this.gameId(), player).subscribe({
       next: (state) => {
-        this.applyBombaState(state);
+        // La scelta è arrivata mentre questa richiesta era in volo: la risposta
+        // descrive il tabellone di prima. Scartarla evita il lampeggio e il
+        // tocco perso che si vedeva su iPhone.
+        if (revision === this.bombaPollRevision) this.applyBombaState(state);
         this.bombaPollBusy = false;
       },
       error: () => {
@@ -3133,6 +3156,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
   private applyBombaState(state: any): void {
     if (!state) return;
+
+    // Anche una risposta che non passa dal polling (per esempio un poll già
+    // in cache) non può tornare a una sequenza di eventi più vecchia.
+    const eventSeq = Number(state?.lastEvent?.seq) || 0;
+    if (eventSeq > 0 && eventSeq < this.bombaAppliedEventSeq) return;
+    if (eventSeq > 0) this.bombaAppliedEventSeq = eventSeq;
 
     this.bombaState.set(state);
     if (state.active === false) {
@@ -3173,9 +3202,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (you?.yourTurn) {
-      this.vibrate(20);
-    }
+    // Un solo avviso all'apertura del turno: il polling ogni 600 ms non deve
+    // far vibrare il telefono per tutta la manche.
+    const yourTurn = !!you?.yourTurn;
+    if (yourTurn && !this.bombaWasMyTurn) this.vibrate(20);
+    this.bombaWasMyTurn = yourTurn;
   }
 
   /** Bomba: si sceglie solo quando il server dà il turno alla propria squadra. */
@@ -3185,6 +3216,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (!player || !state || state.active === false) return;
     if (!state.you?.yourTurn || state.you?.out) return;
 
+    // Da qui in poi ogni risposta di polling partita prima è vecchia.
+    this.bombaPollRevision++;
     this.gameService.pickBomba(this.gameId(), player, cellId).subscribe({
       next: (next: any) => {
         this.applyBombaState(next);
@@ -4126,6 +4159,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.stopMicrophoneListening();
       this.bombaStarted = false;
       this.bombaState.set(null);
+      this.bombaAppliedEventSeq = 0;
+      this.bombaWasMyTurn = false;
+      this.bombaPollRevision++;
       this.casinoState.set(null);
       this.cavalloState.set(null);
       this.biglieState.set(null);

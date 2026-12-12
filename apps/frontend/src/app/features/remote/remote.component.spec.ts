@@ -961,6 +961,55 @@ describe('RemoteComponent', () => {
     (component as any).stopBombaPolling();
   });
 
+  it('FF-01: una risposta del polling partita prima della scelta non riporta indietro il tabellone', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.showReady.set(false);
+
+    component.questionType.set('BOMBA');
+    (component as any).bombaStarted = true;
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    const polls = new Subject<any>();
+    const picks = new Subject<any>();
+    vi.spyOn(game, 'getBombaState').mockReturnValue(polls.asObservable());
+    vi.spyOn(game, 'pickBomba').mockReturnValue(picks.asObservable());
+
+    (component as any).applyBombaState({
+      active: true,
+      phase: 'TURN',
+      secondsLeft: 20,
+      cells: [{ id: 1, label: 'Bruxelles', used: false }],
+      you: { yourTurn: true, out: false },
+      lastEvent: { seq: 1, kind: 'pick', player: 'Bea' },
+    });
+
+    // Il polling parte, poi la squadra sceglie: la risposta in volo descrive
+    // il tabellone di prima e non deve tornare a schermo.
+    (component as any).pollBombaState();
+    component.pickBombaCell(1);
+    picks.next({
+      active: true,
+      phase: 'TURN',
+      secondsLeft: 19,
+      cells: [{ id: 1, label: 'Bruxelles', used: true }],
+      you: { yourTurn: false, out: false },
+      lastEvent: { seq: 2, kind: 'pick', player: 'Anna' },
+    });
+    polls.next({
+      active: true,
+      phase: 'TURN',
+      secondsLeft: 20,
+      cells: [{ id: 1, label: 'Bruxelles', used: false }],
+      you: { yourTurn: true, out: false },
+      lastEvent: { seq: 1, kind: 'pick', player: 'Bea' },
+    });
+
+    expect(component.bombaState().cells[0].used).toBe(true);
+    expect(component.bombaState().you.yourTurn).toBe(false);
+    (component as any).stopBombaPolling();
+  });
+
   it('torna al setup quando la regia espelle la squadra', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

@@ -858,6 +858,8 @@ body {
   position: sticky;
   top: 8px;
   z-index: 5;
+  /* L'avviso non deve mai coprire le caselle: si guarda, non si tocca. */
+  pointer-events: none;
   width: min(92vw, 360px);
   padding: 10px 14px;
   background: var(--tomato);
