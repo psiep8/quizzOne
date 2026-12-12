@@ -28,14 +28,17 @@ export const GAME_TIMINGS = {
     clueEverySeconds: 15,
   },
   WHEEL_OF_FORTUNE: {
-    // N-26: 3 s di presentazione, due manche da 35 s e 6 s di frase svelata
-    // dopo ognuna: il round resta 85 s.
+    // FF-06: 3 s di presentazione, due manche da 60 s e 6 s di frase svelata
+    // dopo ognuna: il round passa a 125 s (prima 85 s, +40 s a serata).
     manches: 2,
-    mancheSeconds: 35,
-    seconds: 85,
+    mancheSeconds: 60,
+    seconds: 125,
   },
   TIMELINE: {
     seconds: 45,
+    // FF-07: dopo il reveal la linea del tempo resta da sola per sei secondi,
+    // il tempo di leggerla, poi entrano i punti per squadra.
+    orderSeconds: 6,
   },
   TIME_BUZZER: {
     manches: 3,

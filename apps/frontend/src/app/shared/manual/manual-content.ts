@@ -121,7 +121,7 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   WHEEL_OF_FORTUNE: {
     name: 'RUOTA DELLA FORTUNA',
     icon: '🎡',
-    summary: 'Due manche da 35 secondi, un proverbio ciascuna: prenota e risolvi.',
+    summary: 'Due manche da 60 secondi, un proverbio ciascuna: prenota e risolvi.',
     objective: 'Indovinare il proverbio di ogni manche mentre le lettere si aprono in TV.',
     phone: [
       'Tocca PRENOTA E RISPONDI quando pensi di averla.',

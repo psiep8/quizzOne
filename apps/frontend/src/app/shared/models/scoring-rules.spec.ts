@@ -65,7 +65,7 @@ describe('regole dei punteggi', () => {
     expect(SCORING_RULES.QUIZ.note).not.toContain('−3000');
   });
 
-  it('Ruota: due manche da 35 s, ±500 per manche, round ±1000', () => {
+  it('Ruota: due manche da 60 s, ±500 per manche, round ±1000', () => {
     expect(WHEEL_MANCHE_POINTS).toBe(500);
     expect(SCORING_RULES.WHEEL_OF_FORTUNE.correct).toContain('500');
     expect(SCORING_RULES.WHEEL_OF_FORTUNE.note).toContain('Due manche');

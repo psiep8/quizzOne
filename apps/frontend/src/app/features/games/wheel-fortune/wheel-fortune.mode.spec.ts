@@ -27,13 +27,14 @@ const TWO_PROVERBS = {
   hint: 'Due modi di dire',
 };
 
-function setupRound(payload: any) {
+function setupRound(payload: any, broadcasts: any[] = []) {
   const mode = new WheelOfFortuneMode();
   mode.setConfig({
     type: 'WHEEL_OF_FORTUNE',
     payload,
     gameId: 1,
     onTvCheckpoint: () => undefined,
+    onBroadcast: (event) => broadcasts.push(event),
   });
   mode.initialize(payload);
   return mode;
@@ -53,7 +54,8 @@ describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
 
   it('gioca due manche con due proverbi distinti e ±500 a manche', async () => {
     vi.useFakeTimers();
-    const mode = setupRound(TWO_PROVERBS);
+    const broadcasts: any[] = [];
+    const mode = setupRound(TWO_PROVERBS, broadcasts);
 
     await startWithIntro(mode);
     const first = mode.getDisplayData();
@@ -64,6 +66,11 @@ describe('WheelOfFortuneMode — due manche per round (N-26)', () => {
     expect(mode.pointsFor(false, 0)).toBe(-500);
 
     mode.nextManche();
+    // FF-06: la manche nuova riapre i telefoni, quindi chi aveva sbagliato
+    // nella prima non resta bloccato anche qui.
+    expect(broadcasts.at(-1)).toMatchObject({
+      action: 'START_VOTING', type: 'WHEEL_OF_FORTUNE', manche: 2,
+    });
     const second = mode.getDisplayData();
     expect(second.manche).toBe(2);
     expect(second.mancheTotal).toBe(2);

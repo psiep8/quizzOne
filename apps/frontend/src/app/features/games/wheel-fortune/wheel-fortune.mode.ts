@@ -4,6 +4,7 @@ import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-t
 import { buildLetterOrder, isPlayableLetter } from './wheel-letter-deck';
 import { GAME_TIMINGS } from '../../../shared/models/game-timings';
 import { wheelManchePoints } from '../../../shared/models/wheel-scoring';
+import { WsAction } from '../../../shared/enums/ws-action';
 
 const FIRST_REVEAL_MS = 1000;
 const REVEAL_EVERY_MS = 8000;
@@ -11,7 +12,7 @@ const REVEAL_EVERY_MS = 8000;
 export class WheelOfFortuneMode extends GameModeBase {
   readonly type: GameModeType = 'WHEEL_OF_FORTUNE';
   readonly timerDuration = GAME_TIMINGS.WHEEL_OF_FORTUNE.mancheSeconds;
-  /** Due manche da 35 s: il round intero resta 75 s con il respiro in mezzo. */
+  /** Due manche da 60 s: il round intero resta 125 s con il respiro in mezzo. */
   readonly roundSeconds = GAME_TIMINGS.WHEEL_OF_FORTUNE.seconds;
   readonly requiresBubbles = false;
   readonly requiresBuzz = true;
@@ -69,6 +70,14 @@ export class WheelOfFortuneMode extends GameModeBase {
     this.startTimer();
     this.startLetterReveal();
     this.saveCheckpoint();
+    // FF-06: la manche nuova riapre i telefoni. Senza questo annuncio chi
+    // aveva sbagliato nella manche prima restava bloccato anche qui.
+    this.config.onBroadcast?.({
+      action: WsAction.START_VOTING,
+      type: 'WHEEL_OF_FORTUNE',
+      manche: this.mancheIndex() + 1,
+      mancheTotal: this.phrases.length,
+    });
   }
 
   /** Tempo scaduto: se resta un proverbio si passa a quello, non si chiude il round. */

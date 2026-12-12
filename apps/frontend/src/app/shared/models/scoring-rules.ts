@@ -208,10 +208,10 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     note: `Quattro round da cinque manche: ogni round ha un tema e cinque brani, uno per manca. Ogni brano si ascolta per 30 secondi di fila e si può prenotare in qualsiasi momento: nei primi 8 secondi è molto storpiato, si apre fino a 20 e torna pulito entro 28-30. La risposta giusta vale ${signedPoints(MUSIC_FIRST_LISTEN_POINTS)} in qualunque punto dell'ascolto; una risposta sbagliata a voce (brano, titolo o autore) costa ${signedPoints(MUSIC_WRONG_PENALTY)} e chiude la manca per quella squadra. Il round va da ${signedPoints(MUSIC_ROUND_MIN)} a ${signedPoints(MUSIC_ROUND_MAX)}, la partita da ${signedPoints(MUSIC_GAME_MIN)} a ${signedPoints(MUSIC_GAME_MAX)}: è la più pesante della serata.`,
   },
   WHEEL_OF_FORTUNE: {
-    correct: `+${WHEEL_MANCHE_POINTS} × tempo rimasto / 35 per manche`,
-    wrong: `−${WHEEL_MANCHE_POINTS} × tempo rimasto / 35 per manche`,
+    correct: `+${WHEEL_MANCHE_POINTS} × tempo rimasto / 60 per manche`,
+    wrong: `−${WHEEL_MANCHE_POINTS} × tempo rimasto / 60 per manche`,
     missed: '0 (nessun malus)',
-    note: 'Due manche da 35 secondi, un proverbio ciascuna: le lettere si aprono nel tempo con estrazione guidata, vocale e lettera ripetuta entro le prime tre. Chi prenota prima rischia meno. Il round va da −1000 a +1000.',
+    note: 'Due manche da 60 secondi, un proverbio ciascuna: le lettere si aprono nel tempo con estrazione guidata, vocale e lettera ripetuta entro le prime tre. Chi prenota prima rischia meno. Il round va da −1000 a +1000.',
   },
   TIMELINE: {
     correct: `${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[4][4])} con 4 posti su 4, ${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[6][6])} con 6 su 6, ${signedPoints(TIMELINE_POSITION_POINTS_BY_SIZE[8][8])} con 8 su 8`,
