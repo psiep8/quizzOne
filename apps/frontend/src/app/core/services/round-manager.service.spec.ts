@@ -57,6 +57,84 @@ describe('RoundManagerService', () => {
     for (const type of PLAYABLE_TYPES) expect(types).toContain(type);
   });
 
+  it('la serata di prova fa un giro di 13 giochi con cinque bonus dentro', () => {
+    service.enableProva();
+    expect(service.getTotalRounds()).toBe(13);
+
+    const types: GameModeType[] = [];
+    const bonuses: Array<[number, string]> = [];
+    for (let i = 0; i < service.getTotalRounds(); i++) {
+      const type = service.startNewRound();
+      types.push(type);
+      service.completeRound(type);
+      const bonus = service.bonusAfterRound();
+      if (bonus) bonuses.push([service.getCurrentRound(), bonus]);
+    }
+
+    expect(types).toHaveLength(PLAYABLE_TYPES.length);
+    expect(new Set(types).size).toBe(PLAYABLE_TYPES.length);
+    for (const type of PLAYABLE_TYPES) expect(types).toContain(type);
+    expect(bonuses).toEqual([
+      [3, 'KARAOKE'],
+      [5, 'SETTE_E_MEZZO'],
+      [8, 'CACCIA'],
+      [10, 'CAVALLO'],
+      [12, 'CASINO'],
+    ]);
+    expect(service.isGameOver()).toBe(true);
+  });
+
+  it('la serata di prova mette i cinque bonus in ordine e ognuno in un atto suo', () => {
+    service.enableProva();
+
+    const attesi = [
+      { round: 3, type: 'KARAOKE' },
+      { round: 5, type: 'SETTE_E_MEZZO' },
+      { round: 8, type: 'CACCIA' },
+      { round: 10, type: 'CAVALLO' },
+      { round: 12, type: 'CASINO' },
+    ] as const;
+    const trovati: Array<{ round: number; type: string; atto: number }> = [];
+    const giochi: GameModeType[] = [];
+
+    for (let i = 0; i < service.getTotalRounds(); i++) {
+      const type = service.startNewRound();
+      giochi.push(type);
+      service.completeRound(type);
+      const bonus = service.bonusAfterRound();
+      if (bonus) {
+        trovati.push({
+          round: service.getCurrentRound(),
+          type: bonus,
+          atto: service.bonusActIndex(),
+        });
+      }
+    }
+
+    expect(trovati.map(({ round, type }) => ({ round, type }))).toEqual(attesi);
+    // Ogni bonus ha un atto diverso: il segno di «già chiuso» non si confonde.
+    expect(new Set(trovati.map(({ atto }) => atto)).size).toBe(5);
+    expect(trovati.map(({ atto }) => atto)).toEqual([0, 1, 2, 3, 4]);
+    // Dopo la Caccia (round 8) arriva un gioco tranquillo, non uno in tempo reale.
+    expect(giochi[8]).toBe('TIMELINE');
+  });
+
+  it('la serata di prova mostra la rapida al 4 e al 9, la dettagliata al 13', () => {
+    service.enableProva();
+    const seen: Array<[number, string | null]> = [];
+    for (let i = 0; i < 13; i++) {
+      service.startNewRound();
+      seen.push([service.getCurrentRound(), service.shouldShowLeaderboard()]);
+    }
+
+    expect(seen.filter(([, type]) => type)).toEqual([
+      [4, 'QUICK'],
+      [9, 'QUICK'],
+      [13, 'DETAILED'],
+    ]);
+    expect(service.isActEnd()).toBe(false);
+  });
+
   it('should always draw a playable game type', () => {
     for (let i = 0; i < 40; i++) {
       expect(PLAYABLE_TYPES).toContain(service.extractGameType());

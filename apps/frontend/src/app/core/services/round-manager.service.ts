@@ -6,6 +6,10 @@ import {
   bonusForRound,
   DETAILED_LEADERBOARD_ROUNDS,
   planBonusSlots,
+  PROVA_BONUS_SLOTS,
+  PROVA_DECK,
+  PROVA_DETAILED_LEADERBOARD_ROUNDS,
+  PROVA_QUICK_LEADERBOARD_ROUNDS,
   QUICK_LEADERBOARD_ROUNDS,
   ROUNDS_PER_ACT,
   TOTAL_ROUNDS,
@@ -54,6 +58,7 @@ const SIMULATION_DECK: GameModeType[] = [
 @Injectable({ providedIn: 'root' })
 export class RoundManagerService {
   private simulation = false;
+  private prova = false;
   private roundConfig = signal<RoundConfig>({
     totalRounds: TOTAL_ROUNDS,
     currentRound: 0,
@@ -90,6 +95,7 @@ export class RoundManagerService {
   /** Attiva la scaletta ridotta della simulazione (`?sim=1`). */
   enableSimulation(): void {
     this.simulation = true;
+    this.prova = false;
     this.roundConfig.set({
       totalRounds: SIMULATION_DECK.length,
       currentRound: 0,
@@ -101,11 +107,32 @@ export class RoundManagerService {
     this.saveProgress();
   }
 
+  /**
+   * Attiva la serata di prova: giri completi di tutti i giochi, con i cinque
+   * bonus dopo i round 3, 5, 8, 10 e 12. Le classifiche restano attive.
+   */
+  enableProva(): void {
+    this.prova = true;
+    this.simulation = false;
+    this.roundConfig.set({
+      totalRounds: PROVA_DECK.length,
+      currentRound: 0,
+      completedRounds: [],
+      nextRoundType: null,
+      bonusSlots: [...PROVA_BONUS_SLOTS],
+      bonusSeed: 0,
+    });
+    this.saveProgress();
+  }
+
   /** Tipo previsto dalla scaletta per il round corrente (indice 0-based). */
   extractGameType(): GameModeType {
     const round = this.roundConfig().currentRound;
     if (this.simulation) {
       return SIMULATION_DECK[Math.min(round, SIMULATION_DECK.length - 1)];
+    }
+    if (this.prova) {
+      return PROVA_DECK[Math.min(round, PROVA_DECK.length - 1)];
     }
     const act = Math.min(ACT_DECKS.length - 1, Math.floor(round / ROUNDS_PER_ACT));
     const deck = ACT_DECKS[act];
@@ -153,6 +180,9 @@ export class RoundManagerService {
   bonusActIndex(): number {
     const round = this.roundConfig().currentRound;
     if (round <= 0) return -1;
+    // Nella serata di prova ogni bonus è un atto a sé: l'indice identifica il
+    // bonus già chiuso e non si scontra con quello del bonus dopo.
+    if (this.prova) return PROVA_BONUS_SLOTS.findIndex((slot) => slot.round === round);
     return Math.min(ACT_DECKS.length - 1, Math.floor((round - 1) / ROUNDS_PER_ACT));
   }
 
@@ -171,6 +201,11 @@ export class RoundManagerService {
     if (this.simulation) return null;
     const round = this.roundConfig().currentRound;
     if (round === 0) return null;
+    if (this.prova) {
+      if (PROVA_DETAILED_LEADERBOARD_ROUNDS.includes(round as never)) return 'DETAILED';
+      if (PROVA_QUICK_LEADERBOARD_ROUNDS.includes(round as never)) return 'QUICK';
+      return null;
+    }
 
     if (DETAILED_LEADERBOARD_ROUNDS.includes(round as never)) return 'DETAILED';
     if (QUICK_LEADERBOARD_ROUNDS.includes(round as never)) return 'QUICK';
@@ -184,6 +219,8 @@ export class RoundManagerService {
   }
 
   isActEnd(): boolean {
+    // La prova non ha atti né pausa d'atto: ogni gioco è a sé.
+    if (this.prova) return false;
     const round = this.roundConfig().currentRound;
     return round > 0 && round % ROUNDS_PER_ACT === 0;
   }
@@ -196,6 +233,20 @@ export class RoundManagerService {
    * TV nuova o un browser ripulito ripartono dallo stesso punto della serata.</p>
    */
   restoreRound(roundNumber: number): void {
+    if (this.prova) {
+      const target = Math.max(0, Math.min(PROVA_DECK.length, Math.trunc(roundNumber) || 0));
+      this.roundConfig.set({
+        totalRounds: PROVA_DECK.length,
+        currentRound: target,
+        completedRounds: PROVA_DECK.slice(0, target),
+        nextRoundType: null,
+        bonusSlots: [...PROVA_BONUS_SLOTS],
+        bonusSeed: 0,
+      });
+      this.saveProgress();
+      return;
+    }
+
     if (this.simulation) {
       const target = Math.max(0, Math.min(SIMULATION_DECK.length, Math.trunc(roundNumber) || 0));
       this.roundConfig.set({
@@ -231,17 +282,22 @@ export class RoundManagerService {
   }
 
   resetGame(): void {
+    const testMode = this.simulation || this.prova;
     this.roundConfig.set({
-      totalRounds: this.simulation ? SIMULATION_DECK.length : TOTAL_ROUNDS,
+      totalRounds: this.simulation
+        ? SIMULATION_DECK.length
+        : this.prova
+          ? PROVA_DECK.length
+          : TOTAL_ROUNDS,
       currentRound: 0,
       completedRounds: [],
       nextRoundType: null,
-      bonusSlots: [],
+      bonusSlots: this.prova ? [...PROVA_BONUS_SLOTS] : [],
       bonusSeed: 0,
     });
-    if (!this.simulation) localStorage.removeItem(STORAGE_KEY);
+    if (!testMode) localStorage.removeItem(STORAGE_KEY);
     else this.saveProgress();
-    if (!this.simulation) this.rollBonusSlots(false);
+    if (!testMode) this.rollBonusSlots(false);
   }
 
   getRoundStats() {

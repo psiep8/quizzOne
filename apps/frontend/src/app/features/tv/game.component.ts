@@ -853,6 +853,11 @@ export class GameComponent implements OnInit, OnDestroy {
     if (params.get('sim') === '1') {
       this.roundManager.enableSimulation();
     }
+    // Serata di prova (`?prova=1`): un giro di tutti i giochi, con i cinque
+    // bonus dentro il giro e le classifiche di serata.
+    if (params.get('prova') === '1') {
+      this.roundManager.enableProva();
+    }
     // Anteprima rapida (`?sim=1&demo=QUIZ`): la scheda del gioco parte da sola,
     // senza aprire un round e senza chiedere il codice TV, per la pagina sim-duo.
     const demoPreview = params.get('demo');

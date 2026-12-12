@@ -125,6 +125,43 @@ export function planBonusSlots(seed: number): BonusSlot[] {
   });
 }
 
+/**
+ * Serata di prova (`?prova=1`): tutti i giochi una volta sola.
+ *
+ * Tredici round di gioco e cinque bonus: diciotto tappe. I bonus non
+ * consumano un round, come in serata vera: partono dopo il round indicato e
+ * poi la scaletta riprende dal gioco successivo. L'ordine non mette mai due
+ * giochi in tempo reale di fila.
+ */
+export const PROVA_DECK: readonly GameModeType[] = [
+  'QUIZ',
+  'BOMBA',
+  'MUSIC',
+  'ARENA',
+  'IMAGE_BLUR',
+  'TENNIS_BATTLE',
+  'WHEEL_OF_FORTUNE',
+  'SPEED_RUSH',
+  'TIMELINE',
+  'BIGLIE',
+  'TIME_BUZZER',
+  'ULTIMA_SPIAGGIA',
+  'AZZARDO',
+];
+
+/** I cinque bonus della serata di prova, dopo i round 3, 5, 8, 10 e 12. */
+export const PROVA_BONUS_SLOTS: readonly BonusSlot[] = [
+  { act: 0, type: 'KARAOKE', round: 3 },
+  { act: 1, type: 'SETTE_E_MEZZO', round: 5 },
+  { act: 2, type: 'CACCIA', round: 8 },
+  { act: 3, type: 'CAVALLO', round: 10 },
+  { act: 4, type: 'CASINO', round: 12 },
+];
+
+/** Classifiche della serata di prova: rapida a metà, dettagliata alla fine. */
+export const PROVA_QUICK_LEADERBOARD_ROUNDS = [4, 9] as const;
+export const PROVA_DETAILED_LEADERBOARD_ROUNDS = [13] as const;
+
 /** Il bonus che cade dopo il round indicato (1-based), se c'è. */
 export function bonusForRound(
   slots: readonly BonusSlot[],

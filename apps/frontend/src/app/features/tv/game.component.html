@@ -34,7 +34,7 @@
 
     <header class="intro-top">
       <span class="intro-stamp">EDIZIONE 26</span>
-      <span class="intro-meta">UNA TV · SQUADRE · 40 ROUND</span>
+      <span class="intro-meta">UNA TV · SQUADRE · {{ roundManager.getTotalRounds() }} ROUND</span>
     </header>
 
     <div class="intro-center">
@@ -635,7 +635,7 @@
 @if (gameOverNotice()) {
 <div class="game-over-panel" role="dialog" aria-modal="true" aria-label="Partita completata">
   <div class="game-over-card">
-    <div class="game-over-kicker">SERATA COMPLETATA · 40 ROUND</div>
+    <div class="game-over-kicker">SERATA COMPLETATA · {{ roundManager.getTotalRounds() }} ROUND</div>
     <h2 class="game-over-title">PARTITA COMPLETATA</h2>
     <p class="game-over-text">Il palco resta a schermo: puoi rileggere l'ultima schermata o ripartire da zero.</p>
     <div class="game-over-actions">
