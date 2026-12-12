@@ -1,5 +1,40 @@
 # Changelog
 
+## 12 dicembre 2026 — Fix finali 4.0.2 (FF-01 … FF-14)
+
+- **FF-01 Bomba.** Il polling non riporta più indietro il tabellone dopo una
+  scelta e il flash non copre più le caselle: su iPhone il tocco arriva sempre.
+- **FF-02 Musica.** `MUSIC_PHASE` abbassa l'ingresso del round, quindi i
+  pulsanti sono subito premibili; la storpiatura parte da 650 Hz (era 450 Hz) e
+  il brano si riconosce nei primi secondi. `npm run dev` esegue `check:kit`
+  (`musica-audio.mjs --require`) e non parte se un brano della banca è senza
+  file audio.
+- **FF-03 Karaoke.** Se non ci sono manche con testi e audio pronti, la regia
+  legge il motivo e il bonus passa oltre invece di restare muto.
+- **FF-04 Azzardo.** Nessun invio automatico: si distribuiscono le fiches e si
+  conferma; allo scadere senza conferma non parte nessuna puntata.
+- **FF-05 Arena.** Dopo l'arrivo i controlli spariscono; il primo classificato
+  vede la card **PRIMO POSTO** (prima «VINCITORE»).
+- **FF-06 Ruota.** Ogni manche dura 60 s e la manche nuova riapre i telefoni:
+  il blocco vale solo nella manche dell'errore. Round 85 s → 125 s.
+- **FF-07 Timeline.** Al reveal prima la linea del tempo con le date, sei
+  secondi di lettura, poi il riepilogo dei punti.
+- **FF-08 Cavallo.** Nessuna scadenza sulle risposte: chiude la regia o
+  l'ultimo tavolo che risponde.
+- **FF-09 Time Buzzer.** Nessun sottofondo, nessun tick o indizio di fine,
+  manche automatiche senza AVANTI, nessun riepilogo finale.
+- **FF-10 Casino.** Nessun sottofondo e nessun rumore di rotazione.
+- **FF-11 Caccia.** Telefono in verticale, vista 90×42 m (era 75×35), nessuno
+  schermo pieno obbligatorio e nessun blocco di orientamento.
+- **FF-12 Caccia.** Il client va a 6 m/s come la validazione del server
+  (prima 10 m/s) e ignora gli echi sotto 0,35 m: niente rubber-banding.
+- **FF-13 Palata.** Tolti Triworks, Bar Pinti e la chiesa di San Rocco;
+  aggiunto il Campetto (OSM `leisure=pitch`, 41.887594, 14.784237); Boschetto
+  spostato in Contrada Monte (41.8834616, 14.7926837). Mappa rigenerata.
+- **FF-14 TV.** Il giocatore sulla mappa è un puntino di 10 px sul canvas
+  (8 px a 1280×720), colore squadra, bordo sottile, senza nome né alone.
+- **Versione.** `4.0.2`, allineata al tag `v4.0.1` e alla patch corrente.
+
 ## 11 dicembre 2026 — Aggiornamento versioni
 
 - **Angular 22.3.3.** core, common, compiler, compiler-cli, animations, forms,

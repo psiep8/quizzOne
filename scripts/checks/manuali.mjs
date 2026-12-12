@@ -249,14 +249,14 @@ export function scanManuals(root = ROOT) {
       issue(problems, path, 'Musica (codice)', 'GAME_TIMINGS.MUSIC non è più 5 manche / 30 s');
     }
 
-    // Ruota — N-26: due manches da 35 s, ±500 per manche, round ±1000.
+    // Ruota — N-26: due manches da 60 s, ±500 per manche, round ±1000.
     expectIncludes(problems, path, 'Ruota', ruota, '2 MANCHE');
-    expectIncludes(problems, path, 'Ruota', ruota, '35 SEC');
+    expectIncludes(problems, path, 'Ruota', ruota, '60 s');
     expectIncludes(problems, path, 'Ruota', ruota, `±${WHEEL_MANCHE_POINTS}`);
     expectIncludes(problems, path, 'Ruota', ruota, '±1.000');
     expectExcludes(problems, path, 'Ruota', ruota, '75 SEC');
-    if (GAME_TIMINGS.WHEEL_OF_FORTUNE.manches !== 2 || GAME_TIMINGS.WHEEL_OF_FORTUNE.mancheSeconds !== 35) {
-      issue(problems, path, 'Ruota (codice)', 'GAME_TIMINGS.WHEEL_OF_FORTUNE non è più 2×35');
+    if (GAME_TIMINGS.WHEEL_OF_FORTUNE.manches !== 2 || GAME_TIMINGS.WHEEL_OF_FORTUNE.mancheSeconds !== 60) {
+      issue(problems, path, 'Ruota (codice)', 'GAME_TIMINGS.WHEEL_OF_FORTUNE non è più 2×60');
     }
     if (WHEEL_MANCHE_POINTS * 2 !== 1000) {
       issue(problems, path, 'Ruota (codice)', 'le due manche della Ruota non sommano 1000');
@@ -308,7 +308,7 @@ export function scanManuals(root = ROOT) {
     expectIncludes(problems, path, 'tabella Musica', rows.musica, '+200');
     expectIncludes(problems, path, 'tabella Musica', rows.musica, '30 s');
     expectIncludes(problems, path, 'tabella Ruota', rows.ruota, '2 manche');
-    expectIncludes(problems, path, 'tabella Ruota', rows.ruota, '35 s');
+    expectIncludes(problems, path, 'tabella Ruota', rows.ruota, '60 s');
     expectIncludes(problems, path, 'tabella Bomba', rows.bomba, 'solo bombe');
     expectIncludes(problems, path, 'tabella Sette e Mezzo', rows.sette, '7½');
     expectIncludes(problems, path, 'tabella Ultima spiaggia', rows.ultima, '−livello intero');

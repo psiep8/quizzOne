@@ -30,7 +30,7 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 | **Azzardo** | 8 manches, 2 giri; 2 occorrenze in serata | +4000 | −3160 | +4000 | −3160 | TV (`chipsBreakdown`) |
 | **Ultima spiaggia** | 1 manche per apparizione; 5 in serata | +500 | −500 | +500 | −500 | TV (`level` scelto) |
 | **Immagine sfocata** | 4 manches da 45 s (500 ciascuna) | **+2000** | **−2000** | **+2000** | **−2000** | TV (`calculatePoints`) |
-| **Ruota della fortuna** | 2 manches da 35 s, 2 proverbi | +1000 | −1000 | +1000 | −1000 | TV (`wheelManchePoints`) |
+| **Ruota della fortuna** | 2 manches da 60 s, 2 proverbi | +1000 | −1000 | +1000 | −1000 | TV (`wheelManchePoints`) |
 | **Arena** | 1 round da 130 s | +10×risposte giuste | −10×risposte sbagliate | +10×risposte giuste | −10×risposte sbagliate | TV (`calculatePoints`) |
 
 Note alle celle:

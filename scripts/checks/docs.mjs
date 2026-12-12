@@ -176,10 +176,10 @@ export const DOC_GUARDS = [
     required: [
       '| Bomba | 3\'10" |',
       '30 s di lettura',
-      '| Ruota della fortuna | 1\'25" |',
-      '| 20 | 106\'29" |',
+      '| Ruota della fortuna | 2\'05" |',
+      '| 20 | 107\'49" |',
     ],
-    forbidden: ['| Bomba | 2\'40" |', '| Ruota della fortuna | 1\'15" |', '| 20 | 101\'34" |', '| 20 | 102\'50" |', '| 20 | 106\'04" |'],
+    forbidden: ['| Bomba | 2\'40" |', '| Ruota della fortuna | 1\'15" |', '| Ruota della fortuna | 1\'25" |', '| 20 | 101\'34" |', '| 20 | 102\'50" |', '| 20 | 106\'04" |', '| 20 | 106\'29" |'],
   },
 ];
 
