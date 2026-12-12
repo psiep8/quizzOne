@@ -119,7 +119,7 @@ describe('RoundManagerService', () => {
     expect(giochi[8]).toBe('TIMELINE');
   });
 
-  it('la serata di prova mostra la rapida al 4 e al 9, la dettagliata al 13', () => {
+  it('la serata di prova mostra la rapida al 4 e al 10, la dettagliata al 7 e al 13', () => {
     service.enableProva();
     const seen: Array<[number, string | null]> = [];
     for (let i = 0; i < 13; i++) {
@@ -129,7 +129,8 @@ describe('RoundManagerService', () => {
 
     expect(seen.filter(([, type]) => type)).toEqual([
       [4, 'QUICK'],
-      [9, 'QUICK'],
+      [7, 'DETAILED'],
+      [10, 'QUICK'],
       [13, 'DETAILED'],
     ]);
     expect(service.isActEnd()).toBe(false);

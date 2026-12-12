@@ -158,9 +158,9 @@ export const PROVA_BONUS_SLOTS: readonly BonusSlot[] = [
   { act: 4, type: 'CASINO', round: 12 },
 ];
 
-/** Classifiche della serata di prova: rapida a metà, dettagliata alla fine. */
-export const PROVA_QUICK_LEADERBOARD_ROUNDS = [4, 9] as const;
-export const PROVA_DETAILED_LEADERBOARD_ROUNDS = [13] as const;
+/** Classifiche della prova: rapida dopo 4 e 10, dettagliata dopo 7 e in finale. */
+export const PROVA_QUICK_LEADERBOARD_ROUNDS = [4, 10] as const;
+export const PROVA_DETAILED_LEADERBOARD_ROUNDS = [7, 13] as const;
 
 /** Il bonus che cade dopo il round indicato (1-based), se c'è. */
 export function bonusForRound(
