@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 /**
- * Partita completa a 8 giocatori, tutta pilotata da qui.
+ * Partita completa a N giocatori (PLAYERS, default 16), tutta pilotata da qui.
  *
- * setup: crea partita, TV, admin e 8 sessioni remote.
+ * setup: crea partita, TV, admin e N sessioni remote.
  * run:   join di tutti, i round con risposte, i bonus, fault injection.
  *         ROUNDS_MODE=serata replica i 40 round veri (scaletta di ACT_DECKS).
+ *         ROUNDS_MODE=prova replica i 13 giochi di ?prova=1, con i cinque
+ *         bonus dentro il giro.
  *
  * Non è un test unitario: è una regia che parla con gli stessi canali del
  * telefono (STOMP /app/game/{id}/answer e /status, endpoint HTTP dei giochi).
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BONUSES_SERATA, simRounds } from './schedule.mjs';
+import { BONUSES_SERATA, PROVA_BONUS_AFTER_ROUND, simRounds } from './schedule.mjs';
 import { api, parseJson, setupGame, StompClient } from './client.mjs';
 import { waitForTimelineRound } from './timeline-round.mjs';
 
@@ -32,6 +34,8 @@ const SUMMARY_PATH = process.env.SUMMARY_PATH || `${REPORT_DIR}game-actions-summ
 const ROUND_LIMIT = Math.max(0, Number(process.env.ROUNDS_LIMIT || 0));
 const ROUNDS = ROUND_LIMIT ? simRounds().slice(0, ROUND_LIMIT) : simRounds();
 const BONUSES = BONUSES_SERATA;
+/** `ROUNDS_MODE=prova`: bonus dentro il giro, come nella serata di prova. */
+const PROVA = process.env.ROUNDS_MODE === 'prova';
 const ROUND_MS = Number(process.env.ROUND_MS || 38000);
 const BONUS_MS = Number(process.env.BONUS_MS || 22000);
 const RUN_DELAY_MS = Number(process.env.RUN_DELAY_MS || 18000);
@@ -351,6 +355,12 @@ async function bonusKaraoke(state, clients) {
   });
 }
 
+async function bonusCaccia(state, clients) {
+  // La Caccia si gioca sulla mappa del telefono: il bot non cammina. Si avvia
+  // e si chiude come in serata, per verificare che il server non resti appeso.
+  action({ at: Date.now(), label: 'caccia-non-automatizzata', transport: 'local', status: 'info', response: 'mappa non percorribile dai bot' });
+}
+
 async function bonusCasino(state, clients) {
   const status = clients.admin.statuses.CASINO_STATE;
   const view = status?.state ?? status ?? {};
@@ -427,6 +437,28 @@ async function bonusBiglie(state, clients) {
   }));
 }
 
+/** Apre un bonus, lo gioca quando si può e lo chiude. */
+async function eseguiBonus(state, clients, type) {
+  log(`bonus ${type}`);
+  clients.admin.status({ action: 'ADMIN_START_BONUS', type });
+  await sleep(3000);
+  try {
+    if (type === 'KARAOKE') await bonusKaraoke(state, clients);
+    if (type === 'CASINO' || type === 'CASINO_FIVE' || type === 'CASINO_NUMBER') await bonusCasino(state, clients);
+    if (type === 'SETTE_E_MEZZO') await bonusSetteMezzo(state, clients);
+    if (type === 'BASKET') await bonusBasket(state, clients);
+    if (type === 'CAVALLO') await bonusCavallo(state, clients);
+    if (type === 'BIGLIE') await bonusBiglie(state, clients);
+    if (type === 'CACCIA') await bonusCaccia(state, clients);
+  } catch (error) {
+    log(`errore bonus ${type}: ${error.message}`);
+    action({ at: Date.now(), label: `handler-bonus-${type}`, transport: 'local', status: 'error', response: error.message });
+  }
+  await sleep(Math.max(2000, BONUS_MS - 3000));
+  clients.admin.status({ action: 'ADMIN_STOP_BONUS' });
+  await sleep(1500);
+}
+
 async function run() {
   const state = JSON.parse(readFileSync(STATE_PATH, 'utf8'));
   const { gameId } = state;
@@ -463,6 +495,7 @@ async function run() {
   };
 
   let timeline = null;
+  const bonusesRun = [];
   for (let index = 0; index < ROUNDS.length; index += 1) {
     const type = ROUNDS[index];
     log(`round ${index + 1}/${ROUNDS.length}: ${type}`);
@@ -484,8 +517,9 @@ async function run() {
         expect: 409,
       });
     }
-    // Riconnessione reale di Elena a metà serata.
-    if (index === 2) {
+    // Riconnessione reale di Elena a metà serata. Con pochi giocatori Elena
+    // non esiste: la prova a 2 telefoni non deve rompersi qui.
+    if (index === 2 && clients.Elena) {
       log('fault injection: disconnessione e riconnessione di Elena');
       clients.Elena.close();
       await sleep(1200);
@@ -496,26 +530,23 @@ async function run() {
     const elapsed = Date.now() - startedAt;
     const wait = Math.max(0, ROUND_MS - elapsed);
     if (wait) await sleep(wait);
+
+    // Nella prova il bonus segue il round indicato, come in `?prova=1`.
+    if (PROVA) {
+      const slot = PROVA_BONUS_AFTER_ROUND.find((entry) => entry.round === index + 1);
+      if (slot) {
+        bonusesRun.push(slot.type);
+        await eseguiBonus(state, clients, slot.type);
+      }
+    }
   }
 
-  for (const type of BONUSES) {
-    log(`bonus ${type}`);
-    admin.status({ action: 'ADMIN_START_BONUS', type });
-    await sleep(3000);
-    try {
-      if (type === 'KARAOKE') await bonusKaraoke(state, clients);
-      if (type === 'CASINO_FIVE' || type === 'CASINO_NUMBER') await bonusCasino(state, clients);
-      if (type === 'SETTE_E_MEZZO') await bonusSetteMezzo(state, clients);
-      if (type === 'BASKET') await bonusBasket(state, clients);
-      if (type === 'CAVALLO') await bonusCavallo(state, clients);
-      if (type === 'BIGLIE') await bonusBiglie(state, clients);
-    } catch (error) {
-      log(`errore bonus ${type}: ${error.message}`);
-      action({ at: Date.now(), label: `handler-bonus-${type}`, transport: 'local', status: 'error', response: error.message });
+  // Le altre scalette hanno i cinque bonus in coda, fuori dai round.
+  if (!PROVA) {
+    for (const type of BONUSES) {
+      bonusesRun.push(type);
+      await eseguiBonus(state, clients, type);
     }
-    await sleep(Math.max(2000, BONUS_MS - 3000));
-    admin.status({ action: 'ADMIN_STOP_BONUS' });
-    await sleep(1500);
   }
 
   log('FULL_SIMULATION_DONE');
@@ -524,7 +555,7 @@ async function run() {
     players: TEAMS,
     playerCount: TEAMS.length,
     rounds: ROUNDS,
-    bonuses: BONUSES,
+    bonuses: bonusesRun,
     actions: actions.length,
     byStatus: actions.reduce((acc, entry) => {
       acc[entry.status] = (acc[entry.status] || 0) + 1;

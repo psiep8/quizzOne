@@ -82,12 +82,12 @@ async function openRound(type) {
  * whitelist TV_ACTIONS, l'interceptor lo rifiuta e chiude la sessione (1002).
  */
 const BONUS_CON_STATO_SUL_TELEFONO = new Set([
-  'KARAOKE', 'CASINO_FIVE', 'CASINO_NUMBER', 'SETTE_E_MEZZO', 'CAVALLO', 'BIGLIE',
+  'KARAOKE', 'CASINO', 'CASINO_FIVE', 'CASINO_NUMBER', 'SETTE_E_MEZZO', 'CAVALLO', 'BIGLIE',
 ]);
 
 function bonusState(type) {
   if (type === 'KARAOKE') return { manche: 1, phase: 'STEAL', secondsLeft: 30, micPlayer: null, blocked: [] };
-  if (type === 'CASINO_FIVE') return { manche: 1, phase: 'PICK', options: ['NERO', 'ROSSO'] };
+  if (type === 'CASINO' || type === 'CASINO_FIVE') return { manche: 1, phase: 'PICK', options: ['NERO', 'ROSSO'] };
   if (type === 'CASINO_NUMBER') return { manche: 1, phase: 'PICK', options: Array.from({ length: 37 }, (_, index) => String(index)) };
   if (type === 'SETTE_E_MEZZO') return { type: 'SETTE_E_MEZZO', phase: 'DECIDE' };
   if (type === 'CAVALLO') return { phase: 'CATEGORY', categories: ['Cinema'], question: null };

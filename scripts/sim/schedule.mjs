@@ -13,6 +13,25 @@ export const ROUNDS_ESERCITAZIONE = [
   'AZZARDO', 'ARENA', 'SPEED_RUSH',
 ];
 
+/**
+ * Scaletta della serata di prova (`?prova=1`), la stessa di `shared/schedule.ts`:
+ * un giro di tutti i giochi, con i bonus dentro il giro.
+ */
+export const ROUNDS_PROVA = [
+  'QUIZ', 'BOMBA', 'MUSIC', 'ARENA', 'IMAGE_BLUR', 'TENNIS_BATTLE',
+  'WHEEL_OF_FORTUNE', 'SPEED_RUSH', 'TIMELINE', 'BIGLIE', 'TIME_BUZZER',
+  'ULTIMA_SPIAGGIA', 'AZZARDO',
+];
+
+/** Bonus della prova: dopo il round indicato (1-based), come in `?prova=1`. */
+export const PROVA_BONUS_AFTER_ROUND = [
+  { round: 3, type: 'KARAOKE' },
+  { round: 5, type: 'SETTE_E_MEZZO' },
+  { round: 8, type: 'CACCIA' },
+  { round: 10, type: 'CAVALLO' },
+  { round: 12, type: 'CASINO' },
+];
+
 export const ROUNDS_SERATA = [
   ['MUSIC', 'QUIZ', 'WHEEL_OF_FORTUNE', 'TENNIS_BATTLE', 'IMAGE_BLUR', 'QUIZ', 'SPEED_RUSH', 'ULTIMA_SPIAGGIA'],
   ['AZZARDO', 'WHEEL_OF_FORTUNE', 'BIGLIE', 'QUIZ', 'TENNIS_BATTLE', 'TIMELINE', 'MUSIC', 'ULTIMA_SPIAGGIA'],
@@ -56,5 +75,6 @@ assertSerataContract();
 
 /** La scaletta scelta da `ROUNDS_MODE` (default: esercitazione). */
 export function simRounds() {
+  if (process.env.ROUNDS_MODE === 'prova') return ROUNDS_PROVA;
   return process.env.ROUNDS_MODE === 'serata' ? ROUNDS_SERATA : ROUNDS_ESERCITAZIONE;
 }
