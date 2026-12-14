@@ -797,7 +797,13 @@ test.describe('N-52: il selfie del tavolo', () => {
       await expect(wall.locator('.card b')).toHaveText('N52 1');
       const foto = wall.locator('.card img');
       await expect(foto).toBeVisible();
-      // La foto è un'immagine vera, non un riquadro rotto.
+      // Sotto carico la card compare prima che il browser abbia decodificato
+      // l'immagine: la larghezza vera arriva dopo. Si aspetta il caricamento,
+      // poi si controlla che la foto non sia un riquadro rotto.
+      await expect.poll(
+        () => foto.evaluate((img: HTMLImageElement) => img.complete),
+        { timeout: 30_000, intervals: [100, 250, 500] },
+      ).toBe(true);
       expect(await foto.evaluate((img: HTMLImageElement) => img.naturalWidth))
         .toBeGreaterThan(0);
 
