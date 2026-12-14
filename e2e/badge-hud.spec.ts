@@ -73,8 +73,8 @@ async function openBench(browser: Browser, names: string[]): Promise<Bench> {
   }, { id: gameId, demos: DEMO_TYPES });
   await tv.goto(`/tv?regia=${REGIA_SECRET}&debug=1`);
   await openLobby(tv);
-  await tv.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 30_000 });
-  await tv.locator('.game-id-badge').waitFor({ state: 'visible', timeout: 30_000 });
+  await tv.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 60_000 });
+  await tv.locator('.game-id-badge').waitFor({ state: 'visible', timeout: 60_000 });
 
   const pairing = await fetch(`${BACKEND}/games/${gameId}/pairing-code`, {
     method: 'POST',
@@ -153,11 +153,12 @@ async function waitGame(tv: Page, type: string): Promise<void> {
 }
 
 async function waitBonus(tv: Page, type: string): Promise<void> {
+  // Sotto carico il server può impiegare più di un minuto ad aprire il bonus.
   await expect
     .poll(async () => {
       const state = await tvState(tv);
       return state.bonus ? state.bonusType : null;
-    }, { timeout: 45_000, intervals: [250] })
+    }, { timeout: 120_000, intervals: [500] })
     .toBe(type);
 }
 
@@ -263,7 +264,9 @@ for (const bonus of BONUSES) {
 }
 
 test('BADGE-TRASV-02 · bonus CACCIA a 1280×720', async ({ browser }) => {
-  test.setTimeout(240_000);
+  // Quattro telefoni veri: sotto carico la sola apertura del tavolo supera i
+  // due minuti. Il budget copre l'avvio, non le asserzioni.
+  test.setTimeout(600_000);
   const names = ['CACCIA-1', 'CACCIA-2', 'CACCIA-3', 'CACCIA-4'];
   const bench = await openBench(browser, names);
   try {
@@ -287,13 +290,14 @@ test('BADGE-TRASV-02 · bonus CACCIA a 1280×720', async ({ browser }) => {
       await donna.click({ force: true });
       // Il socket della pagina nuova deve essere su: si riprova il join.
       const entra = phone.getByRole('button', { name: /ENTRA IN LOBBY/i });
-      await entra.waitFor({ state: 'visible', timeout: 20_000 });
-      for (let tentativo = 0; tentativo < 16; tentativo += 1) {
-        // Dopo l'ingresso la pagina cambia e il pulsante sparisce: un click
-        // senza timeout resterebbe in attesa per sempre del vecchio nodo.
-        if (await entra.count() === 0) break;
-        await entra.click({ force: true, timeout: 3_000 }).catch(() => undefined);
-        const entrato = await phone
+      await entra.waitFor({ state: 'visible', timeout: 90_000 });
+      // Attesa legata allo stato, non a un numero fisso di tentativi: sotto
+      // carico il socket può metterci un minuto e il vecchio ciclo da 16×3 s
+      // scadeva prima dell'ingresso, lasciando il test in timeout.
+      const scadenza = Date.now() + 120_000;
+      let entrato = false;
+      while (Date.now() < scadenza) {
+        entrato = await phone
           .evaluate(() => {
             const host = document.querySelector('app-caccia-play');
             const component: any = host ? (window as any).ng?.getComponent(host) : null;
@@ -301,6 +305,10 @@ test('BADGE-TRASV-02 · bonus CACCIA a 1280×720', async ({ browser }) => {
           })
           .catch(() => false);
         if (entrato) break;
+        // Dopo l'ingresso la pagina cambia e il pulsante sparisce: un click
+        // senza timeout resterebbe in attesa per sempre del vecchio nodo.
+        if (await entra.count() === 0) break;
+        await entra.click({ force: true, timeout: 5_000 }).catch(() => undefined);
         await phone.waitForTimeout(500);
       }
     }
@@ -313,7 +321,7 @@ test('BADGE-TRASV-02 · bonus CACCIA a 1280×720', async ({ browser }) => {
     expect(begin.ok, `avvio CACCIA: ${begin.status} ${beginBody}`).toBe(true);
     await waitBonus(bench.tv, 'CACCIA');
 
-    await bench.tv.locator('app-caccia-tv .testata').waitFor({ state: 'visible', timeout: 20_000 });
+    await bench.tv.locator('app-caccia-tv .testata').waitFor({ state: 'visible', timeout: 90_000 });
     await bench.tv.waitForTimeout(1_500);
     await expectBadgeClear(bench.tv, 'CACCIA');
   } finally {

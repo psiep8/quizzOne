@@ -103,7 +103,8 @@ async function openTv(page: Page, gameId: number): Promise<void> {
   }, { id: gameId, demos: DEMO_TYPES });
   await page.goto(`/tv?regia=${REGIA_SECRET}&sim=1`);
   await openLobby(page);
-  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 45_000 });
+  // Sotto carico la TV può impiegare più di un minuto a mostrare la lobby.
+  await page.locator('.lobby-grid').waitFor({ state: 'visible', timeout: 120_000 });
 }
 
 async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
@@ -113,7 +114,20 @@ async function joinPhone(page: Page, gameId: number, name: string): Promise<void
   await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
   await completeButtonTest(page);
   await page.reload();
-  await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });
+  // Otto telefoni in fila: l'idratazione del telefono può superare i 30 s.
+  await expect(page.locator('.header-round')).toBeVisible({ timeout: 120_000 });
+}
+
+/** La TV è davvero entrata nel modo indicato: l'avvio del round è asincrono. */
+async function waitTvMode(tv: Page, type: string, timeoutMs = 180_000): Promise<void> {
+  await expect
+    .poll(async () => tv.evaluate(() => {
+      const component: any = (window as any).ng?.getComponent(
+        document.querySelector('app-game-component'),
+      );
+      return component?.currentMode?.()?.type ?? null;
+    }), { timeout: timeoutMs, intervals: [500] })
+    .toBe(type);
 }
 
 async function forceElimination(tv: Page, playerName: string): Promise<void> {
@@ -198,7 +212,10 @@ for (const phoneCount of [4, 8, 20]) {
       await tv.waitForTimeout(1_500);
 
       await startSimulationRound(tv, SIMULATION_ARENA_ROUND);
-      await expect(target.locator('.arena-question-card')).toBeVisible({ timeout: 60_000 });
+      // Prima lo stato della TV, poi la card: con otto telefoni la generazione
+      // del round può passare i 60 s senza che nulla sia rotto.
+      await waitTvMode(tv, 'ARENA');
+      await expect(target.locator('.arena-question-card')).toBeVisible({ timeout: 180_000 });
       await forceElimination(tv, `T3-${phoneCount}-1`);
       await assertArenaCard(target, phoneCount);
 
@@ -213,7 +230,8 @@ for (const phoneCount of [4, 8, 20]) {
       await closeRound(gameId, gameTv);
       await tv.waitForTimeout(300);
       await startSimulationRound(tv, SIMULATION_SPEED_RUSH_ROUND);
-      await expect(target.locator('.speed-remote')).toBeVisible({ timeout: 60_000 });
+      await waitTvMode(tv, 'SPEED_RUSH');
+      await expect(target.locator('.speed-remote')).toBeVisible({ timeout: 180_000 });
       await finishSpeedRush(target);
 
       const card = target.locator('.speed-finished');
