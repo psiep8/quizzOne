@@ -510,6 +510,8 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
         this.image = image;
         this.mappaPronta.set(true);
         this.sfondoChiave = '';
+        // D2: la mappa riscalata si prepara qui, fuori dal primo frame della TV.
+        this.scaldaBase();
       });
       image.addEventListener('error', () => this.errore.set('Immagine della mappa non disponibile.'));
       image.src = mapImageUrl(map, CACCIA_BASE);
@@ -623,6 +625,16 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
    * è statico e si può cuocere.
    */
   private readonly segnaposti = new Map<string, HTMLCanvasElement>();
+  /**
+   * D2 — rettangoli disegnati l'ultimo frame: si puliscono uno per uno, non
+   * tutto lo schermo. Il fondo trasparente sotto mostra la mappa vera.
+   */
+  private readonly puntini: Array<{ x: number; y: number; lato: number }> = [];
+  /** Anelli dell'impulso, separati: durante l'impulso i puntini restano fermi. */
+  private readonly anelli: Array<{ nome: string; x: number; y: number; lato: number }> = [];
+  /** Mappa riscalata (carta, immagine, bordo): una per slug, non una per tesoro. */
+  private base: HTMLCanvasElement | null = null;
+  private baseChiave = '';
   /** Ultimo tesoro per squadra: decide l'impulso attorno all'omino. */
   private readonly ultimoTesoro = new Map<string, number>();
 
@@ -745,162 +757,18 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.textBaseline = 'alphabetic';
   }
 
-  private disegnaSegnaposto(
+  /**
+   * C-7: la X è bianca col bordo e l'ombra del colore della squadra, e mostra i
+   * punti accanto. Sta sul fondo statico: una X non si muove più, una volta
+   * trovata, e ridisegnarla a ogni frame era parte del costo di D2.
+   */
+  private disegnaTrovati(
     ctx: CanvasRenderingContext2D,
-    x: number,
-    y: number,
-    player: CacciaPlayerState,
-    colore: string,
-    capo: boolean,
-    mapSlug: string,
-    tema: string,
-    placca: HTMLCanvasElement,
-  ): void {
-    // FF-14: il segnale del giocatore è un puntino col colore della squadra,
-    // bordo sottile, senza alone, scia, ombra o personaggio: a 20 squadre la
-    // mappa e il rilievo restano leggibili. Il nome sta solo in classifica.
-    void player;
-    void capo;
-    void mapSlug;
-    void tema;
-    void placca;
-    ctx.beginPath();
-    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = colore;
-    ctx.fill();
-    ctx.strokeStyle = this.coal;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-
-  private preparaSfondo(
-    canvas: HTMLCanvasElement,
-    map: { slug: string; widthM: number; heightM: number },
-    scala: number,
     left: number,
     top: number,
+    scala: number,
   ): void {
-    const immagine = this.image?.complete && this.image.naturalWidth > 0 ? this.image.src : '';
-    const chiave = `${map.slug}|${canvas.width}x${canvas.height}|${immagine}|${scala.toFixed(4)}`;
-    if (this.sfondoChiave === chiave) return;
-    const c = this.fondo;
-    if (c === null) return;
-    const off = c.canvas;
-    c.fillStyle = this.paper;
-    c.fillRect(0, 0, off.width, off.height);
-    if (immagine) c.drawImage(this.image!, left, top, map.widthM * scala, map.heightM * scala);
-    c.strokeStyle = this.coal;
-    c.lineWidth = 3;
-    c.strokeRect(left, top, map.widthM * scala, map.heightM * scala);
-    this.sfondoChiave = chiave;
-  }
-
-  private readonly disegna = (): void => {
-    this.frame = requestAnimationFrame(this.disegna);
-    const ctx = this.canvas;
-    const map = this.mappa();
-    if (ctx === null || map === null) return;
-    const adesso = performance.now();
-    const canvas = ctx.canvas;
-    const scala = Math.min(canvas.width / map.widthM, canvas.height / map.heightM);
-    const left = (canvas.width - map.widthM * scala) / 2;
-    const top = (canvas.height - map.heightM * scala) / 2;
-
-    // D2: fra un aggiornamento di posizione e l'altro la scena è identica (il
-    // passo degli omini è fermo). Ridisegnarla sessanta volte al secondo tiene
-    // occupato il raster e basta: si ridisegna solo quando cambia qualcosa, o
-    // finché gira l'impulso del tesoro.
     const giocatori = this.giocatori();
-    const tema = this.tema();
-    const pronto = this.image !== null && this.image.complete && this.image.naturalWidth > 0;
-    const tesori = this.trovati().length;
-    const visibili = this.tesoriVisibili().length;
-    // Firma numerica, senza stringhe: il controllo gira a ogni frame e una
-    // chiave composta con venti nomi faceva abbastanza spazzatura da svegliare
-    // il GC (il frame da 150 ms nella corsa piena).
-    let firma = 2166136261;
-    for (const p of giocatori) {
-      firma = Math.imul(firma ^ Math.round(p.x * 10), 16777619);
-      firma = Math.imul(firma ^ Math.round(p.y * 10), 16777619);
-      firma = Math.imul(firma ^ p.points, 16777619);
-      firma = Math.imul(firma ^ (p.direction?.length ?? 0), 16777619);
-      firma = Math.imul(firma ^ (p.character === 'donna' ? 1 : 0), 16777619);
-    }
-    const impulso = giocatori.some((p) => {
-      const preso = this.ultimoTesoro.get(p.name) ?? 0;
-      return preso > 0 && adesso - preso < 900;
-    });
-    if (!impulso && firma === this.ultimoDisegno && map.slug === this.ultimoMap
-        && tema === this.ultimoTema && pronto === this.ultimoPronto
-        && tesori === this.ultimiTesori && visibili === this.ultimiVisibili) return;
-    this.ultimoDisegno = firma;
-    this.ultimoMap = map.slug;
-    this.ultimoTema = tema;
-    this.ultimoPronto = pronto;
-    this.ultimiTesori = tesori;
-    this.ultimiVisibili = visibili;
-
-    // D2: carta, mappa e bordo stanno su un canvas statico sotto questo strato,
-    // composti una volta sola. Qui basta pulire lo strato degli omini: il fill
-    // del fondo 1600×900 a ogni frame era il costo maggiore a CPU 4×.
-    this.preparaSfondo(canvas, map, scala, left, top);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    this.disegnaTesori(ctx, left, top, scala);
-
-    // C-7: concorrenti leggibili a 3 m. Anello del colore della squadra,
-    // ombra, targhetta piena in cache e ventaglio quando si sovrappongono.
-    const capo = giocatori.reduce<CacciaPlayerState | null>(
-      (best, player) => (best === null || player.points > best.points ? player : best),
-      null,
-    );
-    const posti: Array<{ player: CacciaPlayerState; x: number; y: number; index: number }> = [];
-    giocatori.forEach((player, index) => {
-      let x = left + player.x * scala;
-      let y = top + player.y * scala;
-      let tentativo = 0;
-      while (
-        tentativo < 8
-        && posti.some((posto) => Math.hypot(posto.x - x, posto.y - y) < 26)
-      ) {
-        const angolo = (Math.PI * 2 * tentativo) / 8;
-        x += Math.cos(angolo) * 17;
-        y += Math.sin(angolo) * 13;
-        tentativo += 1;
-      }
-      posti.push({ player, x, y, index });
-    });
-    posti.sort((a, b) => a.y - b.y);
-
-    for (const { player, x, y, index } of posti) {
-      const colore = this.colore(index);
-      // Impulso quando la squadra prende un tesoro: resta dinamico (0,9 s).
-      const preso = this.ultimoTesoro.get(player.name) ?? 0;
-      const eta = adesso - preso;
-      if (preso > 0 && eta < 900) {
-        const crescita = 20 + (eta / 900) * 26;
-        ctx.globalAlpha = Math.max(0, 1 - eta / 900) * 0.8;
-        ctx.strokeStyle = colore;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(x, y - 2, crescita, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-      // D2: ombra, anello, personaggio e targhetta in un solo canvas per
-      // squadra. Finché il foglio degli sprite non è decodificato si disegna
-      // a schermo, senza congelare la sagoma di ripiego in cache.
-      const capoQui = capo !== null && capo.name === player.name && giocatori.length > 1;
-      const placca = this.targhetta(player.name, colore, capoQui);
-      if (personaggioPronto(map.slug, tema, player.character)) {
-        const segnaposto = this.segnaposto(player, colore, capoQui, map.slug, tema, placca);
-        ctx.drawImage(segnaposto, Math.round(x - 8), Math.round(y - 8));
-      } else {
-        this.disegnaSegnaposto(ctx, x, y, player, colore, capoQui, map.slug, tema, placca);
-      }
-    }
-
-    // C-7: la X è bianca col bordo e l'ombra del colore della squadra, e mostra
-    // i punti accanto. Resta fino a fine caccia, leggibile su ogni fondo.
     ctx.textAlign = 'center';
     ctx.font = '700 15px "Space Mono", monospace';
     const ocupati: Array<[number, number, number, number]> = [];
@@ -947,6 +815,281 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.fillRect(etichetta[0] + 1, etichetta[1] + 1, 4, altezza - 2);
       ctx.fillStyle = this.coal;
       ctx.fillText(testo, etichetta[0] + larghezza / 2 + 3, etichetta[1] + altezza / 2 + 1);
+    }
+  }
+
+  /** Rettangolo di un puntino da pulire al frame dopo, con un pixel di margine. */
+  private segnaPuntino(x: number, y: number, lato: number): void {
+    this.puntini.push(this.rettangolo(x, y, lato));
+  }
+
+  /** Rettangolo di un anello: porta il nome della squadra, per rimettere il puntino. */
+  private segnaAnello(nome: string, x: number, y: number, lato: number): void {
+    this.anelli.push({ nome, ...this.rettangolo(x, y, lato) });
+  }
+
+  private rettangolo(x: number, y: number, lato: number): { x: number; y: number; lato: number } {
+    const meta = lato / 2;
+    return {
+      x: Math.floor(x - meta) - 1,
+      y: Math.floor(y - meta) - 1,
+      lato: lato + 2,
+    };
+  }
+
+  /** Un puntino alla volta: sprite in cache o disegno diretto. Non segna il rect. */
+  private disegnaPuntino(
+    ctx: CanvasRenderingContext2D,
+    player: CacciaPlayerState,
+    colore: string,
+    capoQui: boolean,
+    x: number,
+    y: number,
+    mapSlug: string,
+    tema: string,
+  ): void {
+    const placca = this.targhetta(player.name, colore, capoQui);
+    if (personaggioPronto(mapSlug, tema, player.character)) {
+      const segnaposto = this.segnaposto(player, colore, capoQui, mapSlug, tema, placca);
+      ctx.drawImage(segnaposto, Math.round(x - 8), Math.round(y - 8));
+    } else {
+      this.disegnaSegnaposto(ctx, x, y, player, colore, capoQui, mapSlug, tema, placca);
+    }
+  }
+
+  private disegnaSegnaposto(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    player: CacciaPlayerState,
+    colore: string,
+    capo: boolean,
+    mapSlug: string,
+    tema: string,
+    placca: HTMLCanvasElement,
+  ): void {
+    // FF-14: il segnale del giocatore è un puntino col colore della squadra,
+    // bordo sottile, senza alone, scia, ombra o personaggio: a 20 squadre la
+    // mappa e il rilievo restano leggibili. Il nome sta solo in classifica.
+    void player;
+    void capo;
+    void mapSlug;
+    void tema;
+    void placca;
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = colore;
+    ctx.fill();
+    ctx.strokeStyle = this.coal;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  /** Prepara la mappa riscalata appena il canvas e il PNG sono pronti. */
+  private scaldaBase(): void {
+    const ctx = this.canvas;
+    const map = this.mappa();
+    if (ctx === null || map === null) return;
+    const canvas = ctx.canvas;
+    const scala = Math.min(canvas.width / map.widthM, canvas.height / map.heightM);
+    const left = (canvas.width - map.widthM * scala) / 2;
+    const top = (canvas.height - map.heightM * scala) / 2;
+    this.preparaBase(canvas, map, scala, left, top);
+  }
+
+  /**
+   * D2 — la mappa riscalata si prepara una volta sola per slug: carta, immagine
+   * e bordo in un canvas suo. Le X si ricompongono sopra con un blit 1:1, senza
+   * ricalare di nuovo il PNG a ogni tesoro.
+   */
+  private preparaBase(
+    canvas: HTMLCanvasElement,
+    map: { slug: string; widthM: number; heightM: number },
+    scala: number,
+    left: number,
+    top: number,
+  ): boolean {
+    const immagine = this.image?.complete && this.image.naturalWidth > 0 ? this.image.src : '';
+    const chiave = `${map.slug}|${canvas.width}x${canvas.height}|${immagine}|${scala.toFixed(4)}`;
+    if (this.baseChiave === chiave && this.base !== null) return false;
+    if (this.base === null) this.base = document.createElement('canvas');
+    const base = this.base;
+    if (base.width !== canvas.width) base.width = canvas.width;
+    if (base.height !== canvas.height) base.height = canvas.height;
+    const c = base.getContext('2d');
+    if (c === null) return false;
+    c.fillStyle = this.paper;
+    c.fillRect(0, 0, base.width, base.height);
+    if (immagine) c.drawImage(this.image!, left, top, map.widthM * scala, map.heightM * scala);
+    c.strokeStyle = this.coal;
+    c.lineWidth = 3;
+    c.strokeRect(left, top, map.widthM * scala, map.heightM * scala);
+    this.baseChiave = chiave;
+    return true;
+  }
+
+  private preparaSfondo(
+    canvas: HTMLCanvasElement,
+    map: { slug: string; widthM: number; heightM: number },
+    scala: number,
+    left: number,
+    top: number,
+  ): void {
+    const c = this.fondo;
+    if (c === null) return;
+    const baseNuova = this.preparaBase(canvas, map, scala, left, top);
+    const chiave = `${this.baseChiave}|${this.firmaTrovati()}`;
+    if (!baseNuova && this.sfondoChiave === chiave) return;
+    c.drawImage(this.base!, 0, 0);
+    this.disegnaTesori(c, left, top, scala);
+    this.disegnaTrovati(c, left, top, scala);
+    this.sfondoChiave = chiave;
+  }
+
+  /** Firma numerica di tesori e X: cambia solo quando cambiano i dati veri. */
+  private firmaTrovati(): number {
+    let firma = 2166136261;
+    for (const tesoro of this.trovati()) {
+      firma = Math.imul(firma ^ Math.round(tesoro.x * 10), 16777619);
+      firma = Math.imul(firma ^ Math.round(tesoro.y * 10), 16777619);
+      firma = Math.imul(firma ^ tesoro.value, 16777619);
+      const indice = this.giocatori().findIndex((player) => player.name === tesoro.name);
+      firma = Math.imul(firma ^ (indice + 1), 16777619);
+    }
+    for (const tesoro of this.tesoriVisibili()) {
+      firma = Math.imul(firma ^ Math.round(tesoro.x * 10), 16777619);
+      firma = Math.imul(firma ^ Math.round(tesoro.y * 10), 16777619);
+      firma = Math.imul(firma ^ tesoro.value, 16777619);
+    }
+    return firma;
+  }
+
+  private readonly disegna = (): void => {
+    this.frame = requestAnimationFrame(this.disegna);
+    const ctx = this.canvas;
+    const map = this.mappa();
+    if (ctx === null || map === null) return;
+    const adesso = performance.now();
+    const canvas = ctx.canvas;
+    const scala = Math.min(canvas.width / map.widthM, canvas.height / map.heightM);
+    const left = (canvas.width - map.widthM * scala) / 2;
+    const top = (canvas.height - map.heightM * scala) / 2;
+
+    // D2: fra un aggiornamento di posizione e l'altro la scena è identica (il
+    // passo degli omini è fermo). Ridisegnarla sessanta volte al secondo tiene
+    // occupato il raster e basta: si ridisegna solo quando cambia qualcosa, o
+    // finché gira l'impulso del tesoro.
+    const giocatori = this.giocatori();
+    const tema = this.tema();
+    const pronto = this.image !== null && this.image.complete && this.image.naturalWidth > 0;
+    const tesori = this.trovati().length;
+    const visibili = this.tesoriVisibili().length;
+    // Firma numerica, senza stringhe: il controllo gira a ogni frame e una
+    // chiave composta con venti nomi faceva abbastanza spazzatura da svegliare
+    // il GC (il frame da 150 ms nella corsa piena).
+    let firma = 2166136261;
+    for (const p of giocatori) {
+      firma = Math.imul(firma ^ Math.round(p.x * 10), 16777619);
+      firma = Math.imul(firma ^ Math.round(p.y * 10), 16777619);
+      firma = Math.imul(firma ^ p.points, 16777619);
+      firma = Math.imul(firma ^ (p.direction?.length ?? 0), 16777619);
+      firma = Math.imul(firma ^ (p.character === 'donna' ? 1 : 0), 16777619);
+    }
+    const impulso = giocatori.some((p) => {
+      const preso = this.ultimoTesoro.get(p.name) ?? 0;
+      return preso > 0 && adesso - preso < 900;
+    });
+    const scenaCambiata = map.slug !== this.ultimoMap || tema !== this.ultimoTema
+      || pronto !== this.ultimoPronto || tesori !== this.ultimiTesori
+      || visibili !== this.ultimiVisibili;
+    const stratoCambiato = map.slug !== this.ultimoMap || tema !== this.ultimoTema
+      || pronto !== this.ultimoPronto;
+    // Puntini fermi e gira solo l'impulso: si ridisegna l'anello, non 20 sprite.
+    const soloImpulso = !scenaCambiata && firma === this.ultimoDisegno;
+    if (!impulso && soloImpulso) return;
+    this.ultimoDisegno = firma;
+    this.ultimoMap = map.slug;
+    this.ultimoTema = tema;
+    this.ultimoPronto = pronto;
+    this.ultimiTesori = tesori;
+    this.ultimiVisibili = visibili;
+
+    // D2: carta, mappa, tesori e X stanno sul canvas statico sotto questo
+    // strato. Qui si puliscono solo i rettangoli di puntini e anelli: il
+    // clearRect 1600×900 a ogni frame era il costo maggiore a CPU 4×.
+    if (!soloImpulso) this.preparaSfondo(canvas, map, scala, left, top);
+    const daRipristinare = new Set<string>();
+    if (soloImpulso) {
+      for (const anello of this.anelli) daRipristinare.add(anello.nome);
+    } else if (stratoCambiato) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      this.puntini.length = 0;
+    } else {
+      for (const puntino of this.puntini) {
+        ctx.clearRect(puntino.x, puntino.y, puntino.lato, puntino.lato);
+      }
+      this.puntini.length = 0;
+    }
+    for (const anello of this.anelli) {
+      ctx.clearRect(anello.x, anello.y, anello.lato, anello.lato);
+    }
+    this.anelli.length = 0;
+
+    // C-7: concorrenti leggibili a 3 m. Anello del colore della squadra,
+    // ombra, targhetta piena in cache e ventaglio quando si sovrappongono.
+    const capo = giocatori.reduce<CacciaPlayerState | null>(
+      (best, player) => (best === null || player.points > best.points ? player : best),
+      null,
+    );
+    const posti: Array<{ player: CacciaPlayerState; x: number; y: number; index: number }> = [];
+    giocatori.forEach((player, index) => {
+      let x = left + player.x * scala;
+      let y = top + player.y * scala;
+      let tentativo = 0;
+      while (
+        tentativo < 8
+        && posti.some((posto) => Math.hypot(posto.x - x, posto.y - y) < 26)
+      ) {
+        const angolo = (Math.PI * 2 * tentativo) / 8;
+        x += Math.cos(angolo) * 17;
+        y += Math.sin(angolo) * 13;
+        tentativo += 1;
+      }
+      posti.push({ player, x, y, index });
+    });
+    posti.sort((a, b) => a.y - b.y);
+
+    for (const { player, x, y, index } of posti) {
+      const colore = this.colore(index);
+      // Impulso quando la squadra prende un tesoro: resta dinamico (0,9 s).
+      const preso = this.ultimoTesoro.get(player.name) ?? 0;
+      const eta = adesso - preso;
+      const gira = preso > 0 && eta < 900;
+      if (gira) {
+        const crescita = 20 + (eta / 900) * 26;
+        ctx.globalAlpha = Math.max(0, 1 - eta / 900) * 0.8;
+        ctx.strokeStyle = colore;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y - 2, crescita, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        this.segnaAnello(player.name, x, y - 2, 52);
+      }
+      // D2: ombra, anello, personaggio e targhetta in un solo canvas per
+      // squadra. Finché il foglio degli sprite non è decodificato si disegna
+      // a schermo, senza congelare la sagoma di ripiego in cache.
+      const capoQui = capo !== null && capo.name === player.name && giocatori.length > 1;
+      if (soloImpulso) {
+        // Puntini fermi: si rimettono solo quelli coperti da un anello appena
+        // pulito, più quello dove l'anello gira adesso.
+        if (gira || daRipristinare.has(player.name)) {
+          this.disegnaPuntino(ctx, player, colore, capoQui, x, y, map.slug, tema);
+        }
+        continue;
+      }
+      this.disegnaPuntino(ctx, player, colore, capoQui, x, y, map.slug, tema);
+      this.segnaPuntino(x, y, 20);
     }
   };
 }
