@@ -365,6 +365,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
   readonly hapticFlash = signal(false);
   private hapticTimer?: ReturnType<typeof setTimeout>;
   private roundDeadlineWatch?: ReturnType<typeof setInterval>;
+  /** Dopo ROUND_INTRO: se il via non arriva, si richiede lo stato al server. */
+  private roundIntroWatch?: ReturnType<typeof setInterval>;
+  private roundIntroWatchTicks = 0;
   /**
    * Riallineamento dopo il ritorno in primo piano: finché il server non ha
    * detto in che round siamo, il telefono non riabilita nessun input. Un round
@@ -991,6 +994,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           if (!this.acceptRoundAnnouncement(status)) return;
           this.roundActive.set(true);
           this.roundIntro.set(true);
+          if (!status.type.startsWith('BONUS_')) this.startRoundIntroWatch();
           this.roundClosed.set(false);
           this.roundRecapMine.set(null);
           this.roundVictoryMine.set(null);
@@ -2295,6 +2299,36 @@ export class RemoteComponent implements OnInit, OnDestroy {
       if (!deadline || !this.roundActive() || this.paused() || this.resyncing()) return;
       if (this.reliability.serverNow() >= deadline) this.closeRoundLocally();
     }, 500);
+  }
+
+  /**
+   * Un annuncio di via perso lascerebbe il telefono in attesa per tutto il
+   * round, mentre la TV sta già giocando. Finché il telefono è sull'intro, si
+   * chiede lo stato al server: lo snapshot riapre il round quando è annunciato,
+   * come dopo un refresh.
+   */
+  private startRoundIntroWatch(): void {
+    if (this.roundIntroWatch) return;
+    this.roundIntroWatchTicks = 0;
+    this.roundIntroWatch = setInterval(() => {
+      if (!this.roundActive() || !this.roundIntro()
+        || this.gameState() !== PlayerStatus.WAITING) {
+        this.stopRoundIntroWatch();
+        return;
+      }
+      this.roundIntroWatchTicks++;
+      if (this.roundIntroWatchTicks > 24) {
+        this.stopRoundIntroWatch();
+        return;
+      }
+      void this.reliability.sync();
+    }, 5_000);
+  }
+
+  private stopRoundIntroWatch(): void {
+    if (this.roundIntroWatch) clearInterval(this.roundIntroWatch);
+    this.roundIntroWatch = undefined;
+    this.roundIntroWatchTicks = 0;
   }
 
   /** Round chiuso dal server: niente più tap, niente errori a schermo. */
@@ -3977,9 +4011,19 @@ export class RemoteComponent implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         if (seq !== this.arenaLoadSeq) return;
-        // Round chiuso mentre la domanda era in volo: la schermata si chiude in
-        // silenzio, senza ritentare. Ogni retry sarebbe un altro 409.
+        // `round-closed` arriva anche un istante prima dell'apertura del
+        // round. Se la TV è già in Arena e la scadenza annunciata non è
+        // passata, la domanda arriverà: si riprova, invece di lasciare il
+        // telefono senza card per tutto il round.
         if (err?.status === 409 && err?.error?.error === 'round-closed') {
+          const deadline = Number(err?.error?.deadlineAt) || this.roundDeadlineAt();
+          if (deadline > 0 && this.reliability.serverNow() < deadline
+              && this.roundActive() && this.questionType() === 'ARENA'
+              && this.gameState() === PlayerStatus.VOTING) {
+            this.isFetchingQuestion.set(false);
+            this.scheduleArenaRetry(seq, err);
+            return;
+          }
           this.invalidateArenaQuestion();
           this.roundActive.set(false);
           this.gameState.set(PlayerStatus.WAITING);
@@ -3997,19 +4041,24 @@ export class RemoteComponent implements OnInit, OnDestroy {
         // ancora aperto (409 + retryAfterMs).
         if (this.roundActive() && this.questionType() === 'ARENA'
             && this.gameState() === PlayerStatus.VOTING) {
-          const retryAfterMs = Math.min(1000, Math.max(100, Number(err?.error?.retryAfterMs) || 150));
-          setTimeout(() => {
-            if (seq === this.arenaLoadSeq && this.roundActive() && this.questionType() === 'ARENA'
-              && this.gameState() === PlayerStatus.VOTING
-              && !this.paused()
-              && (this.arenaAwaitingNext() || !this.arenaQuestion())
-              && !this.arenaEliminated()) {
-              this.generateNextArenaQuestion();
-            }
-          }, retryAfterMs);
+          this.scheduleArenaRetry(seq, err);
         }
       }
     });
+  }
+
+  /** Ripete la domanda Arena al ritmo indicato dal server (o 150 ms). */
+  private scheduleArenaRetry(seq: number, err: any): void {
+    const retryAfterMs = Math.min(1000, Math.max(100, Number(err?.error?.retryAfterMs) || 150));
+    setTimeout(() => {
+      if (seq === this.arenaLoadSeq && this.roundActive() && this.questionType() === 'ARENA'
+        && this.gameState() === PlayerStatus.VOTING
+        && !this.paused()
+        && (this.arenaAwaitingNext() || !this.arenaQuestion())
+        && !this.arenaEliminated()) {
+        this.generateNextArenaQuestion();
+      }
+    }, retryAfterMs);
   }
 
   sendArenaAnswer(index: number) {
@@ -4699,6 +4748,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.hintTimer) clearTimeout(this.hintTimer);
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    this.stopRoundIntroWatch();
     this.azzardoPressEnd();
     this.invalidateQuizSummary();
     this.cancelTimelineSend();

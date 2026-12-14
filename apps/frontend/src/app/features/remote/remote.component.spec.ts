@@ -1235,6 +1235,55 @@ describe('RemoteComponent', () => {
     }
   });
 
+  it('riprova la domanda Arena se il server non ha ancora aperto il round', () => {
+    vi.useFakeTimers();
+    try {
+      component.nickname.set('Anna');
+      component.roundActive.set(true);
+      component.questionType.set('ARENA');
+      component.gameState.set(PlayerStatus.VOTING);
+      component.roundDeadlineAt.set(Date.now() + 60_000);
+      const game = TestBed.inject(GameService) as unknown as FakeGameService;
+      const request = vi.spyOn(game, 'getArenaQuestion')
+        .mockReturnValueOnce(throwError(() => ({
+          status: 409,
+          error: { error: 'round-closed', retryAfterMs: 150, deadlineAt: Date.now() + 60_000 },
+        })))
+        .mockReturnValueOnce(of({ question: 'Domanda', options: ['VERO', 'FALSO'], questionId: 'q1' }));
+
+      component.generateNextArenaQuestion();
+      vi.advanceTimersByTime(200);
+
+      expect(request).toHaveBeenCalledTimes(2);
+      expect(component.arenaQuestion()?.questionId).toBe('q1');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('se il via del round non arriva, dopo ROUND_INTRO chiede lo stato al server', async () => {
+    vi.useFakeTimers();
+    try {
+      const game = TestBed.inject(GameService) as unknown as FakeGameService;
+      vi.spyOn(game, 'getArenaQuestion').mockReturnValue(
+        of({ question: 'Domanda', options: ['VERO', 'FALSO'], questionId: 'q1' }),
+      );
+      const sync = vi.spyOn(reliability, 'sync').mockResolvedValue(undefined);
+
+      ws.status$.next({ action: 'ROUND_INTRO', type: 'ARENA', round: 3 });
+      expect(component.roundIntro()).toBe(true);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(sync).toHaveBeenCalled();
+
+      ws.status$.next({ action: 'START_VOTING', type: 'ARENA', round: 3 });
+      const calls = sync.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(sync.mock.calls.length).toBe(calls);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('il round nuovo cancella la striscia di errore Arena del round vecchio', () => {
     component.reliability.lastError.set(
       'Risposta Arena non confermata: premi una risposta per ritentare «VERO».',
