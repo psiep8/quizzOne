@@ -178,6 +178,22 @@ hanno sempre una fine.
   BUG-ULTIMA-01, Sette e Mezzo M-01/M-02. RossI rifatti da soli e verdi:
   BADGE-TRASV-02 bonus CACCIA (1,0 min contro il timeout di 240 s) e T-3
   8 telefoni (2,9 min contro i 60 s della card): sono flake sotto carico.
+- **Corse piene del 14/12, `full-final5` e `full-final6`.** Dopo le attese di
+  avvio robuste (`2c7820f4`, bonus CACCIA e T-3) e le correzioni di
+  `b0f5109e` (tempo vero dell'orologio audio per la storpiatura, tocco su
+  CONTINUA COMUNQUE nel telefono, budget N-10), `full-final6` chiude **144
+  passati e 4 rossi** in 2,3 h, `test-results/full-final6`. (Il giro
+  precedente, `full-final5`, dava 144 passati e 5 rossi in 2,4 h.) Verdi
+  sotto carico: N-10 con il budget di 45 min, N-33 20 squadre, MUSICA
+  storpiatura e bonus CACCIA. I quattro rossi: N-10b (8 frame oltre 50 ms,
+  max 117), T-2 (un frame da 67 ms a CPU 4×), T-3 8 telefoni (carta Arena non
+  visibile entro 180 s sul telefono) e N-52 (selfie con `naturalWidth` 0).
+  Rifatti **da soli** il 14/12 sul build nuovo (1 worker, server 8095/4295):
+  **T-2, T-3 8 telefoni e N-52 PASS** in 6,1 min in tutto; T-2 ripetuto altre
+  tre volte dà 180, 177 e 178 frame, zero oltre 50 ms. Sono flakes sotto
+  carico, non difetti del gioco; T-2 in un giro solo mostra un picco isolato
+  da 67 ms, non riproducibile. **N-10b resta il limite della macchina.**
+  Nessuna soglia e nessuna asserzione cambiate.
 - **N-10b, limite accettato per v4.0.2.** I dati LoAF mostrano attese di
   stile/layout e del compositor senza script (un solo chunk da 89 ms): non
   è un costo fisso della scena. Lo stesso build passa da solo (max 33 ms) e
