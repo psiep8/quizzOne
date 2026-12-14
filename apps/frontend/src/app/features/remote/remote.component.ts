@@ -368,6 +368,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   /** Dopo ROUND_INTRO: se il via non arriva, si richiede lo stato al server. */
   private roundIntroWatch?: ReturnType<typeof setInterval>;
   private roundIntroWatchTicks = 0;
+  /** Round annunciato dall'intro: solo lui (o uno dopo) può aprire lo snapshot. */
+  private roundIntroRound = 0;
   /**
    * Riallineamento dopo il ritorno in primo piano: finché il server non ha
    * detto in che round siamo, il telefono non riabilita nessun input. Un round
@@ -994,6 +996,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
           if (!this.acceptRoundAnnouncement(status)) return;
           this.roundActive.set(true);
           this.roundIntro.set(true);
+          // Il numero annunciato è il confine: lo snapshot chiesto durante
+          // l'attesa non può aprire un round più vecchio di questo.
+          const introRound = Number(status.round);
+          this.roundIntroRound = Number.isInteger(introRound) && introRound > 0 ? introRound : 0;
           if (!status.type.startsWith('BONUS_')) this.startRoundIntroWatch();
           this.roundClosed.set(false);
           this.roundRecapMine.set(null);
@@ -4228,6 +4234,16 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // round da riprendere e il vecchio schermo non deve restare giocabile.
     if (!snapshot) return;
     this.resyncing.set(false);
+    // T-3: il sync parte dall'attesa dopo ROUND_INTRO, ma il server può
+    // rispondere con lo stato di prima — nessun round aperto, o il round
+    // precedente ancora salvato. Quella fotografia non deve aprire il gioco
+    // vecchio né spegnere l'attesa: il telefono aspetta il round annunciato (o
+    // uno successivo) e il sync continua finché non arriva.
+    if (this.roundIntro() && this.roundIntroRound > 0) {
+      const index = Number(snapshot.roundIndex);
+      const snapshotRound = Number.isInteger(index) && index >= 0 ? index + 1 : 0;
+      if (snapshot.hasState === false || (snapshotRound > 0 && snapshotRound < this.roundIntroRound)) return;
+    }
     if (snapshot.hasState === false) {
       this.invalidateQuizSummary();
       this.quizVoteGeneration++;

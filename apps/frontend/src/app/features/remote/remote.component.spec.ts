@@ -1284,6 +1284,49 @@ describe('RemoteComponent', () => {
     }
   });
 
+  it('T-3: lo snapshot dell’attesa non riapre il round vecchio', async () => {
+    vi.useFakeTimers();
+    try {
+      const game = TestBed.inject(GameService) as unknown as FakeGameService;
+      vi.spyOn(game, 'getArenaQuestion').mockReturnValue(
+        of({ question: 'Domanda', options: ['VERO', 'FALSO'], questionId: 'q1' }),
+      );
+      const sync = vi.spyOn(reliability, 'sync').mockResolvedValue(undefined);
+
+      ws.status$.next({ action: 'ROUND_INTRO', type: 'ARENA', round: 10 });
+
+      // Il server non ha ancora aperto il round 10: risponde con il 9 aperto,
+      // oppure con nessun round. Nessuna delle due fotografie apre il gioco
+      // precedente né spegne l'attesa.
+      reliability.syncState$.next({
+        hasState: true, gameId: 1, version: 4, status: 'RUNNING',
+        roundIndex: 8, roundType: 'QUIZ', roundKey: 'QUIZ:8',
+        roundDeadlineAt: Date.now() + 60_000,
+      });
+      reliability.syncState$.next({ hasState: false, gameId: 1, version: 5, status: 'CREATED' });
+
+      expect(component.questionType()).toBe('ARENA');
+      expect(component.roundIntro()).toBe(true);
+      expect(component.roundActive()).toBe(true);
+      expect(component.gameState()).toBe(PlayerStatus.WAITING);
+
+      // Il sync dell'attesa continua: il via perso si recupera.
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(sync).toHaveBeenCalled();
+
+      // Quando il round annunciato è davvero aperto, lo snapshot lo apre.
+      reliability.syncState$.next({
+        hasState: true, gameId: 1, version: 6, status: 'RUNNING',
+        roundIndex: 9, roundType: 'ARENA', roundKey: 'ARENA:9',
+        roundDeadlineAt: Date.now() + 60_000,
+      });
+      expect(component.questionType()).toBe('ARENA');
+      expect(component.gameState()).toBe(PlayerStatus.VOTING);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('il round nuovo cancella la striscia di errore Arena del round vecchio', () => {
     component.reliability.lastError.set(
       'Risposta Arena non confermata: premi una risposta per ritentare «VERO».',
