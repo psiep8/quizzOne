@@ -635,6 +635,8 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Mappa riscalata (carta, immagine, bordo): una per slug, non una per tesoro. */
   private base: HTMLCanvasElement | null = null;
   private baseChiave = '';
+  /** X già sul fondo: un tesoro nuovo aggiunge la sua, non ribatte il quadro. */
+  private readonly trovatiDisegnati = new Set<number>();
   /** Ultimo tesoro per squadra: decide l'impulso attorno all'omino. */
   private readonly ultimoTesoro = new Map<string, number>();
 
@@ -806,6 +808,9 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
       ));
       if (sovrapposta) continue;
       ocupati.push(etichetta);
+      // Già sul fondo: la X non si muove più, ridisegnarla è lavoro inutile.
+      if (this.trovatiDisegnati.has(found.id)) continue;
+      this.trovatiDisegnati.add(found.id);
       ctx.fillStyle = '#fff8e8';
       ctx.fillRect(etichetta[0], etichetta[1], larghezza, altezza);
       ctx.strokeStyle = this.coal;
@@ -938,24 +943,21 @@ export class CacciaTvComponent implements OnInit, AfterViewInit, OnDestroy {
     const c = this.fondo;
     if (c === null) return;
     const baseNuova = this.preparaBase(canvas, map, scala, left, top);
-    const chiave = `${this.baseChiave}|${this.firmaTrovati()}`;
-    if (!baseNuova && this.sfondoChiave === chiave) return;
-    c.drawImage(this.base!, 0, 0);
-    this.disegnaTesori(c, left, top, scala);
+    // D2: i tesori visibili possono sparire, quindi il fondo si ricompone. Le X
+    // no: si aggiungono una per volta, senza ribattere 1600×900 a ogni tesoro.
+    const chiave = `${this.baseChiave}|${this.firmaVisibili()}`;
+    if (baseNuova || this.sfondoChiave !== chiave) {
+      c.drawImage(this.base!, 0, 0);
+      this.disegnaTesori(c, left, top, scala);
+      this.trovatiDisegnati.clear();
+      this.sfondoChiave = chiave;
+    }
     this.disegnaTrovati(c, left, top, scala);
-    this.sfondoChiave = chiave;
   }
 
-  /** Firma numerica di tesori e X: cambia solo quando cambiano i dati veri. */
-  private firmaTrovati(): number {
+  /** Firma numerica dei soli tesori visibili: cambia solo con i dati veri. */
+  private firmaVisibili(): number {
     let firma = 2166136261;
-    for (const tesoro of this.trovati()) {
-      firma = Math.imul(firma ^ Math.round(tesoro.x * 10), 16777619);
-      firma = Math.imul(firma ^ Math.round(tesoro.y * 10), 16777619);
-      firma = Math.imul(firma ^ tesoro.value, 16777619);
-      const indice = this.giocatori().findIndex((player) => player.name === tesoro.name);
-      firma = Math.imul(firma ^ (indice + 1), 16777619);
-    }
     for (const tesoro of this.tesoriVisibili()) {
       firma = Math.imul(firma ^ Math.round(tesoro.x * 10), 16777619);
       firma = Math.imul(firma ^ Math.round(tesoro.y * 10), 16777619);
