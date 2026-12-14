@@ -9,6 +9,7 @@ import { SoundPlayer } from './sound-player';
 import { marbleRollStyle } from './marble-roll';
 import { BED_LOOPS, type BedLoopId } from './bed-loops';
 import { bedDuckGain, bedForGame, bedsForAct, type BedTrack } from './bed-map';
+import { preparaImpulsoStorpiatura } from '../../features/games/song/musica-storpiatura';
 import { AudioChannels, type AudioChannelEntry } from './audio-channels';
 
 /** Volume del sottofondo: i loop sono a −23 LUFS, già sotto la voce. */
@@ -19,6 +20,14 @@ const BED_FADE_SECONDS = 1.5;
 const BED_STOP_SECONDS = 0.6;
 /** Durata dell'abbassamento per la domanda: breve, si sente appena. */
 const BED_DUCK_SECONDS = 0.5;
+/**
+ * Effetti che suonano a ogni cambio scena: si decodificano al primo gesto,
+ * così non pagano il loro costo nel frame in cui devono partire (N-10b).
+ */
+const WARM_EVENTS: readonly AudioEventId[] = [
+  'slotSpin', 'slotStop', 'slotWin', 'countdownTick',
+  'musicaScratchIn', 'musicaScratchOut',
+];
 
 /**
  * Suoni della serata.
@@ -49,6 +58,8 @@ export class AudioService {
   private channels!: AudioChannels;
   /** Pausa della TV: tace tutto, effetti compresi, finché non si riprende. */
   private paused = false;
+  /** Effetti già decodificati al primo gesto: si fa una volta per TV. */
+  private readonly warmedEvents = new Set<AudioEventId>();
   /**
    * Rete di sicurezza del ticchettio: se la scena che lo ha acceso non lo
    * spegne (timeout mancato, round cambiato, TV ripresa a metà), il loop si
@@ -76,7 +87,9 @@ export class AudioService {
       loopPosition: (event) => this.player.loopPosition(event),
     });
     this.engine.setVolume(1);
-    this.engine.armUnlock();
+    // Il primo gesto sblocca il contesto e decodifica gli effetti del rullo:
+    // al loro primo uso non pagano più la decodifica nel frame (N-10b).
+    this.engine.armUnlock(() => this.warmRoundEffects());
   }
 
   /**
@@ -608,8 +621,24 @@ export class AudioService {
     return this.engine.output();
   }
 
-  /** Riprende il contesto dopo un gesto utente o al ritorno sulla scheda. */
+  /**
+   * Riprende il contesto dopo un gesto utente o al ritorno sulla scheda.
+   * Il gesto vale anche per gli effetti: si decodificano qui, una volta sola.
+   */
   async unlock(): Promise<void> {
     await this.engine.unlock();
+    this.warmRoundEffects();
+  }
+
+  private warmRoundEffects(): void {
+    for (const event of WARM_EVENTS) {
+      if (this.warmedEvents.has(event)) continue;
+      this.warmedEvents.add(event);
+      this.player.warm(event);
+    }
+    // Stessa idea per il riverbero della Musica: la risposta all'impulso è
+    // fissa e a CPU 4× pesava un task lungo da ~100 ms al primo brano.
+    const ctx = this.engine.context();
+    if (ctx) preparaImpulsoStorpiatura(ctx);
   }
 }

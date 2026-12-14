@@ -138,7 +138,9 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
         await setteEMezzo.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
       }
       await expect(setteEMezzo).toBeVisible({ timeout: 45_000 });
-      await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
+      // In DECIDE la TV scopre solo la prima carta del tavolo: la seconda
+      // resta coperta finché non arriva il reveal (regola del tavolo).
+      await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(1, { timeout: 20_000 });
 
       const readState = () => tv.evaluate(async (id) => {
         const token = localStorage.getItem(`quizzone.session.${id}.TV`) ?? '';
@@ -152,9 +154,12 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
       // Il checkpoint è scritto dalla TV a ogni cambio di fase: aspettiamo la
       // mano vera, non il primo render vuoto del componente.
       await expect.poll(async () => (await readState())?.phase, { timeout: 20_000 }).toBe('DECIDE');
+      // La mano si apre con una carta; le altre arrivano solo se la squadra
+      // chiede. Il banco ne pesca due.
+      await expect.poll(async () => (await readState())?.hand?.length ?? 0, { timeout: 20_000 }).toBe(1);
       const before = await readState();
-      expect(before.hand).toHaveLength(2);
-      expect(before.bank).toHaveLength(2);
+      expect(before.hand).toHaveLength(1);
+      expect(before.bank).toHaveLength(1);
       expect(before.choice ?? null).toBeNull();
       expect(before.result ?? null).toBeNull();
 
@@ -180,7 +185,7 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
       // La TV rilegge `setteMezzoState` da /sync e riapre il bonus con la mano
       // salvata: stesse carte, stesso tavolo, stessa fase.
       await expect(setteEMezzo).toBeVisible({ timeout: 45_000 });
-      await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(2, { timeout: 20_000 });
+      await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(1, { timeout: 20_000 });
       expect(await cardSrcs('.bj-side.table')).toEqual(tableBefore);
       expect(await cardSrcs('.bj-side.bank')).toEqual(bankBefore);
       expect((await tv.locator('.bj-progress').innerText()).trim()).toBe(progressBefore);

@@ -128,7 +128,12 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   get blurAmount(): number {
     if (this.displayData?.revealed) return 0;
     const left = Math.max(0, Math.min(30, Number(this.timer) || 0));
-    return Math.round(26 * (left / 30));
+    // Cinque passi (0, 7, 13, 20, 26) invece di ventisei: ogni cambio di
+    // filtro è un raster della copertina e a CPU 4× un passo al secondo
+    // costava un frame oltre 50 ms (N-10b e T-2). La copertina resta sfocata
+    // all'inizio e si schiarisce a metà ascolto (13 px) e alla fine (0).
+    const passi = [0, 7, 13, 20, 26];
+    return passi[Math.min(4, Math.max(0, Math.ceil(left / 7.5)))];
   }
 
   /** T-2: solchi del disco (raggi in un viewBox da 400) e anelli sonori. */
@@ -144,6 +149,8 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       ? ONDE_BARRE_TELEFONO
       : ONDE_BARRE,
   );
+  /** La corona entra al frame dopo il disco (N-10b): vedi `ngAfterViewInit`. */
+  readonly coronaPronta = signal(false);
   /** Le barre da disegnare: angolo fisso e ogni quarta in rosso. */
   readonly onde = computed(() => {
     const totale = this.barreOnde();
@@ -182,7 +189,13 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   ngAfterViewInit(): void {
     // La corona esiste anche a brano fermo: barre corte, leggibili.
     this.seme = semeOnde(`${this.displayData?.songTitle ?? ''}|${this.displayData?.artist ?? ''}`);
-    this.paintOnde(this.demoAcceso, performance.now());
+    // N-10b: le 64 barre sono 64 gruppi più 64 linee, metà dei nodi della
+    // scena. Si montano un frame dopo: il primo render resta corto e la
+    // corona è comunque al suo posto prima del primo frame utile.
+    requestAnimationFrame(() => {
+      this.coronaPronta.set(true);
+      setTimeout(() => this.paintOnde(this.demoAcceso, performance.now()), 0);
+    });
     if (this.demoAcceso) this.startScene();
   }
 

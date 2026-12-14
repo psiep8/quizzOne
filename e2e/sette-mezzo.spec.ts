@@ -404,9 +404,17 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
       await expect(table).toBeVisible({ timeout: 45_000 });
 
       const after = await readState();
-      const expected = after.phase === 'DECIDE' ? after.hand.length - 1 : after.hand.length;
+      // In DECIDE la TV scopre la prima carta e copre le altre: con una mano
+      // da una carta sola la vista è una, non zero (la formula `- 1` falliva
+      // proprio sul caso a una carta).
+      const expected = after.phase === 'DECIDE' ? Math.min(1, after.hand.length) : after.hand.length;
       await expect(tv.locator('.bj-side.table .bj-card')).toHaveCount(after.hand.length, { timeout: 20_000 });
-      expect(await cardImages('.bj-side.table'), 'carte visibili dopo il refresh').toHaveLength(expected);
+      // La carta coperta del banco sparisce un attimo dopo il conteggio: si
+      // aspetta il numero esatto, non si campiona una volta sola.
+      await expect.poll(
+        async () => (await cardImages('.bj-side.table')).length,
+        { timeout: 20_000, message: 'carte visibili dopo il refresh' },
+      ).toBe(expected);
       // Il refresh non riavvolge la scaletta: e se la stessa mano è ancora
       // aperta, la TV rimostra esattamente le carte che ha il server.
       expect(after.index).toBeGreaterThanOrEqual(beforeReload.index);

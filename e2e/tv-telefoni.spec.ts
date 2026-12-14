@@ -544,7 +544,9 @@ test.describe('N-49: la pallina del Casino suona', () => {
     token = await bootstrapTvToken();
   });
 
-  test('il giro usa rouletteTicks e la posa rouletteLanding', async ({ freshBrowser }) => {
+  // FF-10: il giro non ha più tick. Resta la posa breve di atterraggio, e il
+  // Casino non usa il tick della classifica.
+  test('il giro suona la posa rouletteLanding e nessun tick', async ({ freshBrowser }) => {
     test.setTimeout(300_000);
     const { tv, admin, phones, close } = await setup(freshBrowser, token, 'N49');
 
@@ -556,19 +558,12 @@ test.describe('N-49: la pallina del Casino suona', () => {
         );
         const audio: any = component?.audioService;
         const events: string[] = [];
-        const ticks: Array<{ offsetSeconds: number; restart: boolean }> = [];
         (window as any).__casinoAudio = events;
-        (window as any).__casinoTicks = ticks;
         const original = audio.play.bind(audio);
         audio.play = (event: string, variant = 0, offsetSeconds = 0, restart = false) => {
           const played = original(event, variant, offsetSeconds, restart);
           if (played) events.push(event);
           return played;
-        };
-        const originalTicks = audio.playRouletteTicks.bind(audio);
-        audio.playRouletteTicks = (ms = 0, offsetSeconds = 0, restart = false) => {
-          ticks.push({ offsetSeconds, restart });
-          return originalTicks(ms, offsetSeconds, restart);
         };
       });
 
@@ -579,6 +574,14 @@ test.describe('N-49: la pallina del Casino suona', () => {
       // Prima manche: colore. Tutti puntano lo stesso colore e il voto chiude.
       const firstChoice = phones[0].locator('.casino-cell').first();
       await expect(firstChoice).toBeEnabled({ timeout: 45_000 });
+      // L'ingresso bonus può essere «casino-pallina», che usa lo stesso
+      // campione del giro: si segna il confine quando i telefoni possono
+      // votare (ingresso finito), così il conto qui sotto parte da lì e
+      // comprende anche l'avvio del giro.
+      await tv.evaluate(() => {
+        const events: string[] = (window as any).__casinoAudio ?? [];
+        events.push('__after-entrance__');
+      });
       for (const phone of phones) {
         const choice = phone.locator('.casino-cell').first();
         await expect(choice).toBeEnabled({ timeout: 20_000 });
@@ -586,37 +589,15 @@ test.describe('N-49: la pallina del Casino suona', () => {
       }
 
       await expect(tv.locator('.casino-spin')).toBeVisible({ timeout: 30_000 });
-
-      // Il tick parte negli ultimi otto secondi. Si aspetta l'avvio vero, poi
-      // si mette in pausa: il campione viene fermato e deve ripartire dallo
-      // stesso punto, non restare muto né ricominciare da capo.
-      await expect.poll(
-        async () => tv.evaluate(() => ((window as any).__casinoTicks ?? []).length),
-        { timeout: 30_000 },
-      ).toBeGreaterThan(0);
-      // Finestra reale in cui il campione deve produrre tick prima della pausa.
-      await tv.waitForTimeout(700);
-      const pause = tv.locator('.dock-btn[aria-label="Pausa"]');
-      await pause.click();
-      // Pausa reale: il campione non deve avanzare per 1,2 s.
-      await tv.waitForTimeout(1_200);
-      await pause.click();
-
-      await expect.poll(
-        async () => tv.evaluate(() => ((window as any).__casinoTicks ?? []).length),
-        { timeout: 10_000 },
-      ).toBeGreaterThanOrEqual(2);
-      const ticks: Array<{ offsetSeconds: number; restart: boolean }> = await tv.evaluate(
-        () => (window as any).__casinoTicks ?? [],
-      );
-      expect(ticks[1].restart, 'la ripresa deve bypassare la distanza minima fra tick').toBe(true);
-      expect(ticks[1].offsetSeconds, 'la ripresa deve partire dal punto fermato').toBeGreaterThan(0);
-
       await expect(tv.locator('.casino-win')).toBeVisible({ timeout: 45_000 });
       const events: string[] = await tv.evaluate(() => (window as any).__casinoAudio ?? []);
-      expect(events, 'eventi audio del giro').toContain('rouletteTicks');
-      expect(events, 'eventi audio della posa').toContain('rouletteLanding');
-      expect(events, 'il Casino non deve usare il tick della classifica').not.toContain('tick');
+      const mark = events.lastIndexOf('__after-entrance__');
+      const entrance = events.slice(0, mark);
+      const spin = events.slice(mark + 1);
+      console.log(`[N49] ingresso: ${entrance.join(', ') || 'nessun evento'}`);
+      expect(spin, 'eventi audio della posa').toContain('rouletteLanding');
+      expect(spin, 'eventi audio del giro').not.toContain('rouletteTicks');
+      expect(spin, 'il Casino non deve usare il tick della classifica').not.toContain('tick');
     } finally {
       await close();
     }

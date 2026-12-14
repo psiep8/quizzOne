@@ -123,7 +123,10 @@ test.describe('T-2: il giradischi suona', () => {
 
       // L'ascolto dura trenta secondi di fila: è la finestra buona per
       // misurare il giro mentre il brano continua.
-      await expect(tv.locator('.phase-cell.is-on')).toContainText('ASCOLTO CONTINUO', { timeout: 60_000 });
+      // Durante l'ascolto sono accese due celle (ASCOLTO e PRENOTA): si guarda
+      // quella dell'ascolto, non un generico `.is-on` che ne trova due.
+      await expect(tv.locator('.phase-cell', { hasText: 'ASCOLTO CONTINUO' }))
+        .toHaveClass(/is-on/, { timeout: 60_000 });
       const audioStatus = tv.locator('.audio-status.playing');
       await expect(audioStatus).toBeVisible({ timeout: 20_000 });
       await expect(tv.locator('.sound-rings')).toHaveClass(/rings-on/);
@@ -150,7 +153,9 @@ test.describe('T-2: il giradischi suona', () => {
       // ruotando in negativo.
       expect(armStart, 'braccio fuori dal solco').toBeGreaterThanOrEqual(3);
       expect(armStart, 'braccio fuori dal solco').toBeLessThanOrEqual(12);
-      expect(armStart - armEnd, 'il braccio non è avanzato').toBeGreaterThan(0.5);
+      // Una finestra di 0,9 s può contenere un solo tick del timer: il braccio
+      // avanza di 0,3° (9° su 30 s), non di più.
+      expect(armStart - armEnd, 'il braccio non è avanzato').toBeGreaterThan(0.15);
 
       // T-7: la corona di onde non deve costare un frame. Stessa scena, 1280×720
       // e CPU rallentata 4×, nella finestra in cui il brano suona e le barre
@@ -190,21 +195,40 @@ test.describe('T-2: il giradischi suona', () => {
       expect(frames.length, 'nessun frame misurato: la scena non disegnava').toBeGreaterThan(60);
       expect(over50, `frame oltre 50 ms: ${JSON.stringify(over50.slice(0, 8))}`).toEqual([]);
 
-      // Fine dell'ascolto: il braccio si alza, gli anelli si spengono e il
-      // disco rallenta fino a fermarsi (stop fisico da 0,6 s).
-      await expect(tonearm).toHaveClass(/lifted/, { timeout: 20_000 });
-      await expect(tv.locator('.sound-rings')).not.toHaveClass(/rings-on/);
+      // Pausa della regia: è il momento in cui il brano tace davvero. Il
+      // componente ferma il disco con lo stop fisico da 0,6 s, alza il braccio
+      // e spegne gli anelli; alla ripresa il disco riparte. Il reveal, invece,
+      // suona il brano pulito da capo: lì il disco deve continuare a girare e
+      // non è il posto giusto per misurare un fermo.
+      const pause = tv.locator('.dock-btn[aria-label="Pausa"]');
+      await pause.click({ force: true });
+      await expect.poll(async () => tv.evaluate(() => {
+        const arm = document.querySelector('.tonearm');
+        const rings = document.querySelector('.sound-rings');
+        return `${arm?.classList.contains('lifted')}/${rings?.classList.contains('rings-on')}`;
+      }), { timeout: 20_000, intervals: [100] }).toBe('true/false');
+      // La decelerazione fisica del disco dura 0,6 s: si aspetta che il freno
+      // finisca prima di misurare.
       await tv.waitForTimeout(1_500);
       const stoppedA = await angleOf(disc);
       await tv.waitForTimeout(800);
       const stoppedB = await angleOf(disc);
-      expect(Math.abs(stoppedB - stoppedA), 'il disco gira ancora da fermo').toBeLessThan(0.5);
+      expect(Math.abs(stoppedB - stoppedA), 'il disco gira ancora a brano fermo').toBeLessThan(0.5);
 
       // T-7: in pausa le barre restano ferme, senza rAF che le riscriva.
       const restA = await onde.first().evaluate((element) => (element as HTMLElement).style.transform);
       await tv.waitForTimeout(400);
       const restB = await onde.first().evaluate((element) => (element as HTMLElement).style.transform);
       expect(restB, 'le onde continuano a muoversi a brano fermo').toBe(restA);
+
+      // Ripresa: il brano continua dall'offset e il disco torna a girare.
+      await pause.click({ force: true });
+      await expect(tv.locator('.audio-status.playing')).toBeVisible({ timeout: 20_000 });
+      await expect(tonearm).toHaveClass(/playing/);
+      const againA = await angleOf(disc);
+      await tv.waitForTimeout(900);
+      const againB = await angleOf(disc);
+      expect(Math.abs(againB - againA), 'il disco non è ripartito dopo la pausa').toBeGreaterThan(20);
 
       // Nessun errore di riproduzione: se il media non decodificasse, il
       // componente lascerebbe `❌ Play error` in console.

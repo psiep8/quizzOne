@@ -112,13 +112,18 @@ export class AudioEngine {
     this.applyGain();
   }
 
-  /** Primo gesto utile: sblocca il contesto una volta e poi si toglie. */
-  armUnlock(): void {
+  /**
+   * Primo gesto utile: sblocca il contesto una volta e poi si toglie. Il
+   * chiamante può approfittare dello stesso gesto per scaldare i suoi suoni
+   * (`onFirstGesture`): la TV ci decodifica gli effetti del rullo (N-10b).
+   */
+  armUnlock(onFirstGesture?: () => void): void {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
     if (!(window.AudioContext || (window as any).webkitAudioContext)) return;
 
     const unlock = () => {
       void this.unlock().then(() => {
+        onFirstGesture?.();
         window.removeEventListener('pointerdown', unlock, true);
         window.removeEventListener('keydown', unlock, true);
         window.removeEventListener('touchstart', unlock, true);

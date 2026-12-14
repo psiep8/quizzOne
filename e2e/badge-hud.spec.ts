@@ -289,7 +289,10 @@ test('BADGE-TRASV-02 · bonus CACCIA a 1280×720', async ({ browser }) => {
       const entra = phone.getByRole('button', { name: /ENTRA IN LOBBY/i });
       await entra.waitFor({ state: 'visible', timeout: 20_000 });
       for (let tentativo = 0; tentativo < 16; tentativo += 1) {
-        await entra.click({ force: true }).catch(() => undefined);
+        // Dopo l'ingresso la pagina cambia e il pulsante sparisce: un click
+        // senza timeout resterebbe in attesa per sempre del vecchio nodo.
+        if (await entra.count() === 0) break;
+        await entra.click({ force: true, timeout: 3_000 }).catch(() => undefined);
         const entrato = await phone
           .evaluate(() => {
             const host = document.querySelector('app-caccia-play');

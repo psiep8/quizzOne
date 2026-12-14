@@ -156,27 +156,59 @@ export async function pairAdmin(
 }
 
 /**
+ * Safari su iPhone mostra «Installa su iPhone» in basso. Il banner è fisso e
+ * copre i pulsanti in fondo (AVANTI, CONFERMA E ENTRA, TOCCA QUI): senza il
+ * suo × il tocco finisce sul banner e l'azione resta in attesa per sempre
+ * (l'attesa di default dei click non ha limite). Su iPhone SE succedeva già
+ * all'ingresso, perché lo schermo è più basso.
+ */
+async function dismissIosInstallHint(page: Page): Promise<void> {
+  const dismiss = page.locator('.pwa-banner.ios-banner .banner-btn.dismiss');
+  // Il banner può comparire un attimo dopo il caricamento: si guarda per due
+  // secondi. Il click è sul DOM, non sulle coordinate: il banner si muove
+  // (`mobileAlive`) e un tocco a coordinate può finire fuori dal suo ×.
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (await dismiss.isVisible().catch(() => false)) {
+      await dismiss.evaluate((el) => (el as HTMLElement).click()).catch(() => undefined);
+      await page.waitForTimeout(100);
+      if (!(await dismiss.isVisible().catch(() => false))) return;
+    }
+    await page.waitForTimeout(250);
+  }
+}
+
+/**
  * Dopo CONFERMA E ENTRA: la prova del telefono fino alla schermata PRONTO.
  *
  * Il collegamento si misura da solo, la TV chiede «c'è il tuo nome?», il tocco
  * è il pulsante grande e il trascinamento si chiude da solo dopo un secondo.
  */
 export async function completeButtonTest(page: Page): Promise<void> {
+  await dismissIosInstallHint(page);
   const touch = page.getByRole('button', { name: 'TOCCA QUI' });
   await touch.waitFor({ state: 'visible', timeout: 30_000 });
-  await touch.click({ force: true });
+  await dismissIosInstallHint(page);
+  await touch.click({ force: true, timeout: 15_000 });
   const yes = page.getByRole('button', { name: /^SÌ$/ });
   await yes.waitFor({ state: 'visible', timeout: 30_000 });
-  await yes.click({ force: true });
+  await dismissIosInstallHint(page);
+  await yes.click({ force: true, timeout: 15_000 });
   await expect(page.locator('.ready-screen')).toBeVisible({ timeout: 30_000 });
 }
 
 /** Un telefono in sala: nome, colore, prova e la schermata di gioco dopo il reload. */
 export async function joinPhone(page: Page, gameId: number, name: string): Promise<void> {
   await page.goto(`/play?game=${gameId}`);
+  // Il banner iOS copre il fondo della schermata: si chiude prima del primo
+  // tocco, altrimenti AVANTI e CONFERMA E ENTRA non ricevono il click.
+  await dismissIosInstallHint(page);
   await page.locator('#team-name').fill(name);
-  await page.getByRole('button', { name: 'AVANTI' }).click({ force: true });
-  await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true });
+  // Il form è montato: il banner iOS è al suo posto e va chiuso adesso, prima
+  // dei due pulsanti in fondo.
+  await dismissIosInstallHint(page);
+  await page.getByRole('button', { name: 'AVANTI' }).click({ force: true, timeout: 15_000 });
+  await dismissIosInstallHint(page);
+  await page.getByRole('button', { name: 'CONFERMA E ENTRA' }).click({ force: true, timeout: 15_000 });
   await completeButtonTest(page);
   await page.reload();
   await expect(page.locator('.header-round')).toBeVisible({ timeout: 30_000 });

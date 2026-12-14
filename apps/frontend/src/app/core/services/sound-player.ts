@@ -127,6 +127,38 @@ export class SoundPlayer {
     return true;
   }
 
+  /**
+   * Mette in memoria un effetto prima che serva: fetch e decodifica avvengono
+   * al primo gesto, non nel frame in cui il suono deve partire (N-10b: lo
+   * stop del rullo pagava 92 ms di decodifica a CPU 4×).
+   */
+  warm(event: AudioEventId): void {
+    const files = AUDIO_FILES[event];
+    if (!files || files.length === 0) return;
+    const ctx = this.engine.context();
+    if (!ctx || !this.isEnabled()) return;
+    for (const file of files) {
+      const url = `assets/audio/${file}`;
+      if (this.buffers.has(url) || this.loading.has(url)) continue;
+      this.loading.add(url);
+      void fetch(url)
+        .then((response) => {
+          if (!response.ok) throw new Error(`${response.status} su ${url}`);
+          return response.arrayBuffer();
+        })
+        .then((data) => ctx.decodeAudioData(data))
+        .then((buffer) => {
+          this.buffers.set(url, buffer);
+        })
+        .catch(() => {
+          this.buffers.set(url, null);
+        })
+        .finally(() => {
+          this.loading.delete(url);
+        });
+    }
+  }
+
   /** Loop continuo (heartbeat, orologio), con il suo volume e il punto di ripresa. */
   startLoop(event: AudioEventId, level = 1, style: LoopStyle = {}, offsetSeconds = 0): void {
     const files = AUDIO_FILES[event];

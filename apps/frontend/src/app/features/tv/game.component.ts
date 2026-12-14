@@ -1829,6 +1829,12 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   async startNewRound(forcedType?: GameModeType) {
+    // Un solo round alla volta. Un secondo AVANTI durante l'apertura (uscita,
+    // targa, preparazione) prima faceva partire un altro round: i due
+    // caricamenti finivano in ordine imprevedibile, vinceva l'ultimo e la sala
+    // vedeva il gioco sbagliato mentre la scaletta perdeva un round. Il test
+    // locale può ancora forzare il tipo e interrompere l'apertura.
+    if (this.openingRound && !forcedType) return;
     // Solo la schermata TEST LOCALE passa il tipo: in serata resta undefined.
     this.localTestMode = Boolean(forcedType);
     // La scena sta uscendo e il server non ha ancora il round nuovo: uno
@@ -3145,7 +3151,9 @@ export class GameComponent implements OnInit, OnDestroy {
   adminNextRound(forcedType?: GameModeType): void {
     // Mentre il round sta aprendo il rullo non è ancora arrivato al via:
     // chiudere qui lascerebbe la TV con `isSpinning` acceso e timer zero.
-    if (this.closingRound || this.isSpinning()) return;
+    // Lo stesso vale per l'apertura in corso: un tocco in più non apre un
+    // secondo round (vinceva l'ultimo caricamento arrivato).
+    if (this.closingRound || this.isSpinning() || (this.openingRound && !forcedType)) return;
     this.cancelAutoAdvance();
 
     if (forcedType) {

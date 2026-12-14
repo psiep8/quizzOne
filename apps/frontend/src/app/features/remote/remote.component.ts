@@ -2612,6 +2612,15 @@ export class RemoteComponent implements OnInit, OnDestroy {
         this.azzardoSent.set(false);
       }
     }
+    // FF-04: la scena dell'Azzardo è in onda e lo stato arriva qui. Il round
+    // può essere stato annunciato con ROUND_INTRO e senza uno START_VOTING
+    // dopo: senza queste righe il telefono resta `round-intro` e CONFERMA LA
+    // PUNTATA non si può premere, anche se le fiches si vedono.
+    if (state.phase === 'BET' || state.phase === 'REVEAL') {
+      this.roundActive.set(true);
+      this.roundIntro.set(false);
+      this.roundClosed.set(false);
+    }
     // Anche il reveal resta dentro il pannello Azzardo: chiudere la manche non
     // deve far sparire il telefono dietro la schermata d'attesa.
     this.gameState.set(state.phase === 'BET' || state.phase === 'REVEAL' ? 'VOTING' : 'WAITING');

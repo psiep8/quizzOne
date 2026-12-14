@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'playwright/test';
+import { curvaStorpiatura } from '../apps/frontend/src/app/features/games/song/musica-storpiatura';
 const frontendPort = Number(process.env.E2E_FRONTEND_PORT) || 4295;
 const backendPort = Number(process.env.E2E_BACKEND_PORT) || 8095;
 process.env.AT_FRONTEND = `http://127.0.0.1:${frontendPort}`;
@@ -17,14 +18,7 @@ const { closeTable, openTable, perf, startTestGame, waitForTv } = require('./aut
  * Intanto si registra l'uscita del compressore e si controlla il frame budget
  * a CPU 4x. La curva è la stessa per tutti i temi: non c'è un ramo per tema.
  */
-const ATTESI = [
-  { t: 0, fc: 450, q: 1.6, shelfDb: 9, wet: 0.65, wobble: 1, drive: 4 },
-  { t: 4, fc: 450, q: 1.6, shelfDb: 8.5, wet: 0.625, wobble: 1, drive: 3.5 },
-  { t: 8, fc: 450, q: 1.6, shelfDb: 8, wet: 0.6, wobble: 1, drive: 3 },
-  { t: 14, fc: 1254.99, q: 1.25, shelfDb: 5.5, wet: 0.39, wobble: 0.5, drive: 2 },
-  { t: 20, fc: 3500, q: 0.9, shelfDb: 3, wet: 0.18, wobble: 0, drive: 1 },
-  { t: 28, fc: 18000, q: 0.7, shelfDb: 0, wet: 0, wobble: 0, drive: 0 },
-];
+const TEMPI = [0, 4, 8, 14, 20, 28];
 
 test('MUSICA: curva, grafo e frame budget a 0/4/8/14/20/28 s', async ({ browser }) => {
   test.setTimeout(180_000);
@@ -56,12 +50,12 @@ test('MUSICA: curva, grafo e frame budget a 0/4/8/14/20/28 s', async ({ browser 
     expect(registrazione, 'MediaRecorder disponibile').toBe(true);
 
     const misure: any[] = [];
-    for (const atteso of ATTESI) {
+    for (const t of TEMPI) {
       await table.tv.waitForFunction((seconds) => {
         const game: any = (window as any).ng?.getComponent(document.querySelector('app-game-component'));
         const data = game?.currentMode?.()?.getDisplayData?.() ?? {};
         return (Number(data.audioOffset) || 0) >= seconds - 0.15;
-      }, atteso.t, { timeout: 40_000 });
+      }, t, { timeout: 40_000 });
       const riga = await table.tv.evaluate(() => {
         const host = document.querySelector('app-song');
         const song: any = host ? (window as any).ng?.getComponent(host) : null;
@@ -72,14 +66,25 @@ test('MUSICA: curva, grafo e frame budget a 0/4/8/14/20/28 s', async ({ browser 
           state: song?.statoStorpiatura?.() ?? null,
         };
       });
-      expect(riga.state?.attiva, `stato a ${atteso.t} s`).toBe(true);
-      expect(Math.abs(riga.state.fc - atteso.fc) / atteso.fc).toBeLessThan(0.03);
-      expect(Math.abs(riga.state.q - atteso.q)).toBeLessThan(0.02);
-      expect(Math.abs(riga.state.shelfDb - atteso.shelfDb)).toBeLessThan(0.1);
-      expect(Math.abs(riga.state.wet - atteso.wet)).toBeLessThan(0.02);
-      expect(Math.abs(riga.state.wobble - atteso.wobble)).toBeLessThan(0.02);
-      expect(Math.abs(riga.state.drive - atteso.drive)).toBeLessThan(0.05);
-      misure.push({ ...atteso, ...riga });
+      expect(riga.state?.attiva, `stato a ${t} s`).toBe(true);
+      // Il brano può essere già partito quando parte la misura (l'audio si
+      // avvia con la scena). La curva si legge al tempo vero del campione,
+      // non a un tempo nominale: il confronto resta stretto.
+      const curva = curvaStorpiatura(riga.offset);
+      expect(Math.abs(riga.state.fc - curva.fc) / curva.fc).toBeLessThan(0.03);
+      expect(Math.abs(riga.state.q - curva.q)).toBeLessThan(0.02);
+      expect(Math.abs(riga.state.shelfDb - curva.shelfDb)).toBeLessThan(0.1);
+      expect(Math.abs(riga.state.wet - curva.wet)).toBeLessThan(0.02);
+      expect(Math.abs(riga.state.wobble - curva.wobble)).toBeLessThan(0.02);
+      // `audioOffset` arriva dal timer della scena, al più vecchio di un
+      // secondo: il drive cambia di 0,125 al secondo, quindi si accetta la
+      // curva del secondo intero invece di un punto fermo.
+      const dopo = curvaStorpiatura(riga.offset + 1);
+      expect(riga.state.drive)
+        .toBeGreaterThanOrEqual(Math.min(curva.drive, dopo.drive) - 0.02);
+      expect(riga.state.drive)
+        .toBeLessThanOrEqual(Math.max(curva.drive, dopo.drive) + 0.02);
+      misure.push({ ...curva, ...riga });
     }
     console.log('MUSICA stati', JSON.stringify(misure));
 

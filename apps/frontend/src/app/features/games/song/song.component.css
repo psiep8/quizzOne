@@ -323,16 +323,27 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 50%;
-  /* La copertina si schiarisce con il timer, un passo al secondo: la
-     transizione lunga rende il cambio continuo senza un rAF in più. */
-  transition: filter 1s linear;
+  /* Il filtro cambia a scatti (5 passi), senza transizione: una transizione
+     sul blur rasterizzava la copertina a ogni frame per tutto l'ascolto.
+     Con i valori fermi il filtro si cuoce una volta per passo. */
   backface-visibility: hidden;
-  /* N-10b: la copertina sfocata vive dentro il disco che ruota. Senza un layer
-     suo il blur viene rasterizzato di nuovo a ogni frame (533 ricalcoli in
-     17,9 s nel flusso vero): qui il filtro si cuoce una volta e la rotazione
-     muove solo la texture. */
+  /* N-10b: la copertina sfocata vive dentro il disco che ruota. Con un layer
+     suo il filtro si cuoce una volta e la rotazione muove solo la texture. */
   will-change: filter;
   transform: translateZ(0);
+}
+
+/* La copertina sfocata si rasterizza a un quarto e si ingrandisce con il
+   transform: il blur costa sedici volte meno (N-10b). Al reveal la classe
+   sparisce e la copertina torna piena e nitida. */
+.album-cover.cover-blur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25%;
+  height: 25%;
+  transform: scale(4);
+  transform-origin: top left;
 }
 
 .label-content {

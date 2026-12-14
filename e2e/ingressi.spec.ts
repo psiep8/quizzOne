@@ -116,6 +116,28 @@ function instrumentObservers(page: Page) {
         });
       }
     }).observe({ type: 'longtask', buffered: true } as any);
+    // LoAF: chi ha speso il frame (script, stile, layout). Serve a N-10b per
+    // non tirare a indovinare sulla causa del frame lungo.
+    w.__loaf = [];
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as any[]) {
+          w.__loaf.push({
+            duration: Math.round(entry.duration),
+            t: Math.round(entry.startTime),
+            style: entry.styleAndLayoutStart ? Math.round(entry.styleAndLayoutStart) : 0,
+            render: entry.renderStart ? Math.round(entry.renderStart) : 0,
+            scripts: (entry.scripts ?? []).map((script: any) => ({
+              src: String(script.sourceURL ?? '').split('/').pop(),
+              fn: script.functionName,
+              dur: Math.round(script.duration),
+            })),
+          });
+        }
+      }).observe({ type: 'long-animation-frame', buffered: true } as any);
+    } catch {
+      // Browser senza LoAF: resta il long task.
+    }
   });
 }
 
@@ -171,6 +193,7 @@ const reset = (tv: Page) => tv.evaluate(() => {
   w.__shift.length = 0;
   w.__long.length = 0;
   w.__frames.length = 0;
+  if (w.__loaf) w.__loaf.length = 0;
   w.__resetAt = performance.now();
 });
 
@@ -233,6 +256,7 @@ const readMetrics = (tv: Page) => tv.evaluate(() => {
         src: entry.attribution?.[0]?.src ?? '',
       })),
     resources,
+    loaf: ((w.__loaf ?? []) as any[]).slice(0, 8),
     // Quando è successo: un salto solo a metà scena non è la stessa cosa di
     // trenta salti sparsi, e la correzione è diversa.
     raw: shift
@@ -594,13 +618,17 @@ test.describe('N-10: foto e card', () => {
     expect(row.frame, 'cornice non trovata').not.toBeNull();
     const measured = row.frame!;
     const frameRatio = measured.frame.w / measured.frame.h;
-    // Se la foto remota non è arrivata, la verità sono le misure del round:
-    // la cornice deve comunque seguirle, non ripiegare sul 4/3.
-    const photoRatio = measured.natural
-      ? measured.natural.w / measured.natural.h
-      : measured.reserved;
-    expect(photoRatio, 'né foto né misure del round').not.toBeNull();
-    expect(Math.abs(frameRatio - photoRatio!)).toBeLessThan(0.12);
+    if (!measured.reserved) {
+      // Round senza misure: il componente ripiega sul 4/3 del CSS, che non
+      // muove nulla quando la foto arriva (la cornice non si ridimensiona).
+      expect(frameRatio).toBeCloseTo(4 / 3, 2);
+    } else {
+      // Con le misure del round la cornice deve seguirle, non ripiegare sul 4/3.
+      const photoRatio = measured.natural
+        ? measured.natural.w / measured.natural.h
+        : measured.reserved;
+      expect(Math.abs(frameRatio - photoRatio!)).toBeLessThan(0.12);
+    }
     if (!measured.natural) {
       expect(measured.placeholder, 'foto assente senza segnaposto').toBe(true);
     }
@@ -793,6 +821,7 @@ test.describe('N-10b: Musica a metà partita', () => {
       + `roll=${window(styleBefore, styleRoll)} fine=${window(styleRoll, styleAfter)}`,
     );
     console.log(`N-10b MUSIC long=${JSON.stringify(metrics.longRaw)} res=${JSON.stringify(metrics.resources)}`);
+    console.log(`N-10b loaf=${JSON.stringify(metrics.loaf)}`);
     expect(sawRoll, 'il rullo non è mai partito: misura vuota').toBe(true);
     expect(names.size, 'il nastro non ha cambiato nome').toBeGreaterThan(4);
     expect(type, 'la scena Musica non si è aperta a metà partita').toBe('MUSIC');

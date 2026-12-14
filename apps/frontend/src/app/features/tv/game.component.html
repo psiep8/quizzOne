@@ -250,6 +250,17 @@
   </div>
   }
 
+  @if (phase() === 'SELECTED' && !showQuestion() && categoryName()) {
+  <div class="category-slot" aria-live="polite" alive="drift" [aliveSeed]="5">
+    <div class="category-slot-kicker">CATEGORIA ESTRATTA</div>
+    <div class="category-slot-reel">
+      @for (name of slotNames(); track name; let i = $index) {
+      <div class="slot-row" [class.chosen]="i === 2">{{ name }}</div>
+      }
+    </div>
+  </div>
+  }
+
   @if (mode.requiresBubbles && !showTypeReveal() && phase() === 'SPINNING' && !slotRolling() && !bubblesDismissed()) {
   <div class="bubbles-area">
     @for (cat of bubbleCategories(); track cat.id) {
@@ -267,16 +278,6 @@
   }
 
 
-  @if (phase() === 'SELECTED' && !showQuestion() && categoryName()) {
-  <div class="category-slot" aria-live="polite" alive="drift" [aliveSeed]="5">
-    <div class="category-slot-kicker">CATEGORIA ESTRATTA</div>
-    <div class="category-slot-reel">
-      @for (name of slotNames(); track name; let i = $index) {
-      <div class="slot-row" [class.chosen]="i === 2">{{ name }}</div>
-      }
-    </div>
-  </div>
-  }
 
   @if (sceneMounted() && currentMode(); as mode) {
 

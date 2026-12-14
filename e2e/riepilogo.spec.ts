@@ -177,8 +177,10 @@ test.describe('N-11: riepilogo nella scena vera', () => {
     test.setTimeout(240_000);
     await openTv(page);
 
-    const rowsPerPage: Record<number, number> = { 4: 4, 8: 8, 10: 10, 14: 7, 20: 7 };
-    const counters: Record<number, string | null> = { 4: null, 8: null, 10: null, 14: '1 / 2', 20: '1 / 3' };
+    // Q-TRASV-12: da undici squadre il riepilogo è compatto, tutte in una
+    // pagina (fino a 24). Niente contatore pagine.
+    const rowsPerPage: Record<number, number> = { 4: 4, 8: 8, 10: 10, 14: 14, 20: 20 };
+    const counters: Record<number, string | null> = { 4: null, 8: null, 10: null, 14: null, 20: null };
 
     for (const count of [4, 8, 10, 14, 20]) {
       await openRecap(page, count);
@@ -210,7 +212,8 @@ test.describe('N-11: riepilogo nella scena vera', () => {
       );
 
       for (const row of before.rows) {
-        expect(row.height, `riga troppo schiacciata (${row.name})`).toBeGreaterThanOrEqual(30);
+        expect(row.height, `riga troppo schiacciata (${row.name})`)
+          .toBeGreaterThanOrEqual(count > 10 ? 22 : 30);
         expect(row.shadowRight, `ombra oltre il foglio (${row.name})`).toBeLessThanOrEqual(before.sheet!.right + 0.5);
         expect(row.shadowBottom, `ombra sul piede (${row.name})`).toBeLessThanOrEqual(before.footer!.top + 0.5);
         expect(row.align, `nome non a filo (${row.name})`).toBe('left');
@@ -416,7 +419,7 @@ test.describe('N-11: riepilogo a 1920×1080', () => {
     // Altezze attese a 1080p: tetto 17vh (183,6), cinque righe 151,4,
     // otto 90,9, dieci 70,7, sette righe al massimo di 96.
     const heights: Record<number, number> = {
-      2: 183.6, 3: 183.6, 4: 183.6, 5: 151.4, 8: 90.9, 10: 70.7, 14: 96, 20: 96,
+      2: 183.6, 3: 183.6, 4: 183.6, 5: 151.4, 8: 90.9, 10: 70.7,
     };
 
     for (const count of [2, 3, 4, 5, 8, 10, 14, 20]) {
@@ -431,11 +434,18 @@ test.describe('N-11: riepilogo a 1920×1080', () => {
       expect(before.scroll).toEqual([1920, 1080]);
       expect(before.header!.top).toBeGreaterThanOrEqual(before.dock!.bottom - 0.5);
       expect(before.few, `variante poche righe a ${count}`).toBe(count <= 5);
-      expect(before.rows.length).toBe(count <= 10 ? count : 7);
+      // Q-TRASV-12: fino a 24 squadre restano in una pagina sola.
+      expect(before.rows.length).toBe(count);
 
       for (const row of before.rows) {
-        expect(row.height, `riga fuori misura a ${count} squadre`).toBeGreaterThan(heights[count] - 2.5);
-        expect(row.height, `riga fuori misura a ${count} squadre`).toBeLessThan(heights[count] + 2.5);
+        if (count <= 10) {
+          expect(row.height, `riga fuori misura a ${count} squadre`).toBeGreaterThan(heights[count] - 2.5);
+          expect(row.height, `riga fuori misura a ${count} squadre`).toBeLessThan(heights[count] + 2.5);
+        } else {
+          // Compatto: le righe si dividono il foglio, fra 22 e 70 px.
+          expect(row.height, `riga fuori misura a ${count} squadre`).toBeGreaterThanOrEqual(22);
+          expect(row.height, `riga fuori misura a ${count} squadre`).toBeLessThanOrEqual(70);
+        }
         expect(row.shadowRight, `ombra oltre il foglio (${row.name})`).toBeLessThanOrEqual(1800.5);
         expect(row.shadowBottom, `ombra sul piede (${row.name})`).toBeLessThanOrEqual(before.footer!.top + 0.5);
         expect(row.clipped, `nome tagliato (${row.name})`).toBe(false);

@@ -24,6 +24,24 @@ const TV_SCENE: Record<RoundType, string> = {
   AZZARDO: 'app-azzardo',
 };
 
+/**
+ * Scaletta della simulazione (`?sim=1`): un gioco per volta, stessa scena e
+ * stesso telefono della serata. La Bomba vera cade al round 26 e su WebKit la
+ * TV impiega più di dieci minuti ad arrivarci; il difetto FF-01 non dipende
+ * dal numero del round.
+ */
+const SIM_DECK = [
+  'QUIZ', 'MUSIC', 'IMAGE_BLUR', 'WHEEL_OF_FORTUNE', 'TIMELINE', 'TIME_BUZZER',
+  'BOMBA', 'TENNIS_BATTLE', 'ULTIMA_SPIAGGIA', 'AZZARDO', 'ARENA', 'SPEED_RUSH', 'BIGLIE',
+] as const;
+
+/** Indice 0-based nella scaletta di simulazione. */
+const ROUND_INDEX: Record<RoundType, number> = {
+  MUSIC: SIM_DECK.indexOf('MUSIC'),
+  AZZARDO: SIM_DECK.indexOf('AZZARDO'),
+  BOMBA: SIM_DECK.indexOf('BOMBA'),
+};
+
 async function tvToken(page: Page, gameId: number): Promise<string> {
   return page.evaluate((id) => localStorage.getItem(`quizzone.session.${id}.TV`) ?? '', gameId);
 }
@@ -103,6 +121,40 @@ async function pickFirstBombaCell(tv: Page, phones: Page[], timeoutMs: number): 
   throw new Error('nessun telefono ha ottenuto il turno della Bomba');
 }
 
+/** Round aperti finora secondo la targa della TV (0 = lobby, prima di AVANTI). */
+async function roundsOpened(tv: Page): Promise<number> {
+  const info = tv.locator('.round-info');
+  if (!(await info.isVisible().catch(() => false))) return 0;
+  const text = await info.innerText().catch(() => '');
+  const match = text.match(/(\d+)\s*\/\s*(\d+)/);
+  return Number(match?.[1] ?? 0);
+}
+
+/**
+ * Si conta la targa, non i click. Un tocco di AVANTI apre un round, ma mentre
+ * il round sta aprendo (uscita, targa, preparazione) la TV ignora gli altri
+ * tocchi. Prima un'apertura lenta su WebKit faceva cliccare di nuovo dopo 8 s:
+ * due round partivano insieme e vinceva il caricamento arrivato per ultimo,
+ * per esempio la Ruota al posto dell'Azzardo.
+ */
+async function advanceTo(tv: Page, rounds: number): Promise<void> {
+  const advance = tv.locator('.tv-dock .dock-btn.advance');
+  // Ogni round apre la sua scena per intero prima di lasciare AVANTI: dieci
+  // round su WebKit valgono qualche minuto, non pochi secondi.
+  const deadline = Date.now() + 600_000;
+  while (Date.now() < deadline) {
+    const opened = await roundsOpened(tv);
+    if (opened >= rounds) return;
+    await advance.click({ force: true }).catch(() => undefined);
+    // Il numero sale appena il round è scelto: è il segno che il tocco è
+    // arrivato. Se non sale, il round precedente stava ancora aprendo.
+    await expect.poll(() => roundsOpened(tv), { timeout: 5_000 })
+      .toBeGreaterThan(opened).catch(() => undefined);
+    await tv.waitForTimeout(200);
+  }
+  throw new Error(`la TV non ha aperto il round ${rounds}`);
+}
+
 async function startRound(browser: Browser, names: string[], type: RoundType): Promise<{
   gameId: number;
   tv: Page;
@@ -130,7 +182,7 @@ async function startRound(browser: Browser, names: string[], type: RoundType): P
   await tv.addInitScript((id) => localStorage.setItem('activeGameId', String(id)), gameId);
   // Scaletta vera: Musica è il primo round, Azzardo l'ottavo, Bomba il nono.
   // Si avanza con AVANTI fino al gioco del test, senza saltare la scaletta.
-  await openTv(tv, gameId);
+  await openTv(tv, gameId, { sim: true });
   // Il token TV arriva con la sessione: si legge solo quando serve, dopo l'avvio.
   await expect.poll(() => tvToken(tv, gameId), { timeout: 30_000 }).not.toBe('');
 
@@ -150,23 +202,26 @@ async function startRound(browser: Browser, names: string[], type: RoundType): P
     });
     phones.push(phone);
   }
+  // Prima i telefoni entrano e arrivano alla schermata PRONTO, poi la TV gira
+  // i round: con le due cose in parallelo un ROUND_INTRO arrivava durante il
+  // test dei pulsanti e il telefono non trovava più `.ready-screen`.
   await Promise.all(phones.map((phone, index) => joinPhone(phone, gameId, names[index])));
 
   // La build di produzione non ha il dock TEST LOCALE: si attraversa la
-  // scaletta di simulazione con AVANTI, un round alla volta.
-  const advance = tv.locator('.dock-btn.advance');
-  await advance.waitFor({ state: 'visible', timeout: 20_000 });
+  // scaletta con AVANTI, un round alla volta, fino al gioco del test.
   const scene = tv.locator(TV_SCENE[type]);
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    if (await scene.isVisible().catch(() => false)) break;
-    await advance.click({ force: true }).catch(() => undefined);
-    const found = await scene.waitFor({ state: 'visible', timeout: 8_000 })
-      .then(() => true)
-      .catch(() => false);
-    if (found) break;
+  await advanceTo(tv, ROUND_INDEX[type] + 1);
+  // Safari su iPhone mostra il suggerimento «Installa su iPhone» in basso: è
+  // fisso e copre CONFERMA LA PUNTATA. Si chiude col suo ×, come farebbe un
+  // giocatore, prima di toccare il tavolo.
+  for (const phone of phones) {
+    const dismiss = phone.locator('.pwa-banner.ios-banner .banner-btn.dismiss');
+    if (await dismiss.isVisible().catch(() => false)) {
+      await dismiss.tap({ force: true }).catch(() => undefined);
+    }
   }
   try {
-    await expect(scene, `il round ${type} non è partito`).toBeVisible({ timeout: 30_000 });
+    await expect(scene, `il round ${type} non è partito`).toBeVisible({ timeout: 90_000 });
   } catch (error) {
     console.log('[TV]', (await tv.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 600));
     throw error;
@@ -188,7 +243,7 @@ async function startRound(browser: Browser, names: string[], type: RoundType): P
 
 test.describe('WebKit iPhone — FF-01 Bomba', () => {
   test('la casella scelta resta scelta: il polling non riporta indietro il tabellone', async ({ browser }) => {
-    test.setTimeout(480_000);
+    test.setTimeout(660_000);
     const table = await startRound(browser, ['BOMBA-1', 'BOMBA-2'], 'BOMBA');
     try {
       const { phone, label } = await pickFirstBombaCell(table.tv, table.phones, 120_000);
@@ -208,7 +263,7 @@ test.describe('WebKit iPhone — FF-01 Bomba', () => {
 
 test.describe('WebKit iPhone — FF-02a Musica', () => {
   test('i pulsanti sono premibili appena parte la manche', async ({ browser }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(420_000);
     const table = await startRound(browser, ['MUSICA-1'], 'MUSIC');
     try {
       const phone = table.phones[0];
@@ -227,7 +282,7 @@ test.describe('WebKit iPhone — FF-02a Musica', () => {
 
 test.describe('WebKit iPhone — FF-04 Azzardo', () => {
   test('dodici fiches su tre caselle, nessun invio automatico, conferma esplicita', async ({ browser }) => {
-    test.setTimeout(780_000);
+    test.setTimeout(900_000);
     const table = await startRound(browser, ['AZZARDO-1'], 'AZZARDO');
     try {
       const phone = table.phones[0];
@@ -252,7 +307,10 @@ test.describe('WebKit iPhone — FF-04 Azzardo', () => {
       await phone.waitForTimeout(1_200);
       await expect(confirm, 'nessun invio dopo l attesa').toBeVisible();
 
-      await confirm.tap();
+      // Ogni pulsante abilitato respira di 1,5 px (`mobileAlive`): senza
+      // `force` Playwright aspetta una stabilità che non arriva mai e la
+      // manche scade mentre il tocco è ancora in coda.
+      await confirm.tap({ force: true });
       await expect(phone.getByRole('button', { name: /PUNTATA CONFERMATA/ }))
         .toBeVisible({ timeout: 15_000 });
       await expect(phone.locator('.fiche-count')).toHaveText(['×4', '×4', '×4']);

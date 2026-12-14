@@ -178,6 +178,9 @@ test.describe('Azzardo — refresh TV durante la manche', () => {
       const stack = phone.locator('.azzardo-chip-stack').first();
       await stack.waitFor({ state: 'visible', timeout: 60_000 });
       await putChips(phone, 0, 3);
+      // FF-04: toccare le fiches non è una puntata. Al server arriva solo la
+      // conferma esplicita, come in sala.
+      await phone.locator('.azzardo-confirm').evaluate((el) => (el as HTMLElement).click());
       await expect.poll(async () => {
         const snapshot = await sync(gameId, token);
         return snapshot?.tvCheckpoint?.state?.phase;

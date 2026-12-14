@@ -200,6 +200,22 @@ function rispostaImpulso(ctx: BaseAudioContext, canali = 2): AudioBuffer {
   return buffer;
 }
 
+/**
+ * La risposta all'impulso costa 1,8 s di campioni per canale e non cambia mai:
+ * si genera una volta per contesto. Il primo gesto della TV la scalda con
+ * `preparaImpulsoStorpiatura`, così la scena Musica non la paga nel frame
+ * d'ingresso (N-10b).
+ */
+const impulsi = new WeakMap<BaseAudioContext, AudioBuffer>();
+
+export function preparaImpulsoStorpiatura(ctx: BaseAudioContext): AudioBuffer {
+  const cache = impulsi.get(ctx);
+  if (cache) return cache;
+  const buffer = rispostaImpulso(ctx);
+  impulsi.set(ctx, buffer);
+  return buffer;
+}
+
 export interface StatoStorpiatura {
   attiva: boolean;
   fc: number;
@@ -292,7 +308,7 @@ export class StorpiaturaGrafo {
 
     const dry = ctx.createGain();
     const convolver = ctx.createConvolver();
-    convolver.buffer = rispostaImpulso(ctx);
+    convolver.buffer = preparaImpulsoStorpiatura(ctx);
     convolver.normalize = true;
     const wet = ctx.createGain();
     this.dry = dry;

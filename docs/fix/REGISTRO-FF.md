@@ -46,7 +46,7 @@ hanno sempre una fine.
 | FF-02b Storpiatura | `musica-storpiatura.ts` r. 25: `FC_START = 450 Hz`, sotto la banda 650–700 richiesta: il brano resta cupo e non si riconosce nei primi 8 s | `FC_START = 650`; curva e tempi invariati (forte 0–8 s, apertura 8–20 s, pulito da 28 s) | `musica-storpiatura.spec.ts`: 650 ≤ FC_START ≤ 700, curva pulita a 28 s e al reveal |
 | FF-02c Banche locali | `musica-audio.mjs` avvisava soltanto; nessun controllo bloccava l'avvio | `check:kit` = `musica-audio.mjs --require` (386 brani con file) e `predev`: `npm run dev` non parte se un brano della banca è senza audio; tutto resta sullo stesso server locale | `musica-audio.test.mjs`, `check:kit` verde |
 | FF-03 Karaoke | `boot()` avviava `startManche(0)` anche con `songs = []`: nessuna manche, nessun errore, TV muta | Con zero manche: messaggio rosso in TV/regia («KARAOKE NON PARTE: nessuna manche con testi e audio pronti»), log e `finished` dopo 2,5 s per passare al bonus dopo | `karaoke-bonus.component.spec.ts` (avvio normale) e build; il caso mancante è coperto dal ramo `songs.length === 0` |
-| FF-04 Azzardo | `azzardoAddChip()` → `scheduleAzzardoSend()` r. 2695–2710: invio automatico 300 ms dopo ogni tocco; `azzardoPressStart` r. 2718–2727 ripete ogni 160 ms e si ferma solo su `pointerup`, che il ramo «inviata» non riceve più | Niente invio automatico: le fiches si spostano solo in locale, la puntata parte **solo** dal pulsante CONFERMA; pressione lunga con `setPointerCapture`, limite di 12 e fine garantita; allo scadere senza conferma nessuna puntata | unit remote: 12 fiches su 3 caselle, nessun invio prima della conferma; WebKit: tocco singolo = 1 fiche, 20 manche |
+| FF-04 Azzardo | `azzardoAddChip()` → `scheduleAzzardoSend()` r. 2695–2710: invio automatico 300 ms dopo ogni tocco; `azzardoPressStart` r. 2718–2727 ripete ogni 160 ms e si ferma solo su `pointerup`, che il ramo «inviata» non riceve più. In più `AZZARDO_STATE` non abbassava `roundIntro` (CONFERMA restava `disabled`) e due AVANTI ravvicinati sulla TV aprivano due round: vinceva il caricamento arrivato per ultimo (la Ruota al posto dell'Azzardo) | Niente invio automatico: le fiches si spostano solo in locale, la puntata parte **solo** dal pulsante CONFERMA; pressione lunga con `setPointerCapture`, limite di 12 e fine garantita; allo scadere senza conferma nessuna puntata. `AZZARDO_STATE` apre l'input come `MUSIC_PHASE`; la TV ignora AVANTI mentre un round sta aprendo | unit remote: 12 fiches su 3 caselle, nessun invio prima della conferma; WebKit iPhone 14: 12 fiches, conferma esplicita; il banner iOS si chiude col suo × |
 | FF-05 Arena | `podiumLabel(1)` diceva «VINCITORE»; i tasti Arena restavano nel DOM durante riepilogo e finale e non controllavano `inputReady` | Primo posto = «PRIMO POSTO»; la domanda Arena sparisce a round chiuso; VERO/FALSO e le risposte sono `disabled` anche senza input pronto | unit remote: card PRIMO POSTO, secondo/terzo posto, nessun podio fuori dai tre |
 | FF-06 Ruota | `nextManche()` non annunciava `START_VOTING`: il telefono restava `isBlocked` dalla manche precedente; 35 s a manche | `nextManche()` trasmette `START_VOTING` con la manche nuova; `mancheSeconds` 35 → 60, round 85 → 125 s | unit wheel: due manche, `START_VOTING` manche 2; test remoto del blocco; TEMPI/README/manuali aggiornati |
 
@@ -82,12 +82,107 @@ hanno sempre una fine.
 
 ## 8. Cosa non si chiude (e perché)
 
-- **WebKit E2E:** la spec `e2e/webkit/ff-01-02-04.spec.ts` esiste e gira su
-  WebKit Windows con i server avviati a mano. Su iPhone 14: FF-01 Bomba PASS,
-  FF-02a Musica PASS, FF-04 Azzardo rosso (il round scivola alla Ruota prima
-  delle fiches). iPhone SE e la suite completa non sono state eseguite.
+- **WebKit E2E (chiuso):** iPhone 14 **3/3** (Bomba 5,5 min, Musica 1,8 min,
+  Azzardo 5,3 min) e iPhone SE **3/3** (4,5 / 1,7 / 5,4 min) con la spec
+  finale: scaletta `?sim=1`, telefoni entrati prima della camminata dei round,
+  join sequenziali, banner iOS chiuso col suo ×, tap `force`. Server a mano
+  (`E2E_NO_WEBSERVER=1`), build di produzione.
 - **Backend E2E:** il jar `4.0.0-full` era precedente a ROUND_INTRO e respingeva
-  i broadcast TV («Azione non consentita»). Ricostruito il `4.0.2`.
+  i broadcast TV («Azione non consentita»). Ricostruito il `4.0.2`; la corsa
+  Chromium ha girato su `quizzone-be-4.0.2.jar`.
+- **Chromium E2E (non verde):** corsa piena in un solo processo, 152 test,
+  **136 passati e 12 rossi** in 1,7 h, sul build di sviluppo (`window.ng`).
+  Undici rossi sono risolti e verificati da soli:
+  - test rimasti indietro rispetto ai fix: `azzardo-refresh` (FF-04: la
+    puntata parte solo da CONFERMA), `caccia-c4` (FF-11: niente fullscreen),
+    `tv-telefoni` N-49 (FF-10: niente `rouletteTicks`, resta `rouletteLanding`);
+  - riepilogo 14 e 20 squadre: da Q-TRASV-12 stanno in una pagina sola, a
+    1280×720 e a 1920×1080 (il test chiedeva 7 righe e il contatore pagine);
+  - cornice «Indovina chi»: con le misure del round segue la foto; senza
+    misure resta il 4/3 del CSS (nessuno spostamento all'arrivo della foto);
+  - «storpiatura»: confronto con `curvaStorpiatura` al tempo vero
+    (`audioOffset`), non con una tabella fissa; il drive si legge nella curva
+    del secondo;
+  - «Musica isolata»: passa da sola (24 s) sul build di sviluppo;
+  - Sette e Mezzo refresh: mano da 1 carta e banco da 1 carta in DECIDE, e il
+    checkpoint si aspetta prima di leggere le carte;
+  - vinile T-2: il reveal riproduce il brano pulito da capo, quindi il disco
+    deve girare; lo stop fisico si misura sulla pausa della sala, non sulla
+    fine dell'ascolto. Restano la decelerazione di 0,6 s, il braccio alzato,
+    gli anelli spenti e il riavvio alla ripresa (PASS 1,2 min).
+  Restava **un rosso**, che si ripeteva anche da solo:
+  - «Musica a metà partita» (N-10b): **un** frame da 67–100 ms su ~240 a CPU
+    4×, nella finestra del rullo e dell'ingresso della scena. Misurato con i
+    long animation frame: il frame pesante è il passaggio dal rullo alla carta
+    della categoria (change detection del tabellone ~34 ms di script più ~30 ms
+    di stile), non il vinile. Un refactor del portello (rullo e carta in un
+    solo livello, carta già impaginata, nome scritto sul nodo, fase unica per
+    la Musica) ha portato il frame a 50 ms, ma non ha dato due PASS consecutivi,
+    ha aggiunto macchinario e la resa visiva non è stata verificata: **rimosso**.
+    Restano la versione semplice (due blocchi `@if`, carta montata a SELECTED)
+    e l'audio pre-decodificato al primo gesto. Provato e scartato anche:
+    precaricamento di tick e graffi, corona costruita due frame dopo
+    l'ingresso, `innerHTML` al posto delle 64 viste Angular. Dopo il ripristino
+    la corsa singola dà 67 ms (stesso punto di prima).
+  Build di sviluppo e `game.component.spec` (185/185) verdi.
+  La corsa completa (1,7 h) è stata rilanciata il 13/12: **146 passati e 3 rossi** in 1,9 h,
+  `test-results/full-final`. Oltre a N-10b (un frame da 67 ms, invariato)
+  sono rossi N-49 e BUG-ULTIMA-01. **N-49 risolto dopo la corsa:** il campione
+  `rouletteTicks` arriva dall'ingresso bonus `casino-pallina`
+  (`bonus-entrances.ts` più `game.component.ts:3449`), non dal giro. Il test
+  ora segna il confine dell'ingresso prima dei voti (`__after-entrance__`) e
+  controlla la sola finestra del giro: PASS da solo (58,6 s). L'ingresso è a
+  sorte, per questo la corsa piena lo ha colto: `join, rouletteTicks` in una
+  prova, `join, join, bell` in un'altra. **BUG-ULTIMA-01 non è un difetto di
+  gioco:** PASS da solo (1,6 min) con `AT_BACKEND`/`AT_FRONTEND` sulle porte
+  8095/4295; in corsa piena è caduto su un timeout di 30 s in `joinPhone`
+  (`.ready-screen`, `bench.ts:200`) sotto carico. Da solo il file chiede
+  quelle variabili, altrimenti `bench.ts` va su 8080 e il test muore con
+  `ECONNREFUSED`. La corsa completa è stata rifatta il 13/12 dopo il fix:
+  **145 passati e 4 rossi** in 1,9 h, `test-results/full-final2`. N-49 passa
+  (`[N49] ingresso: bell`) e BUG-ULTIMA-01 passa: il timeout del giro prima
+  era carico, non gioco. I quattro rossi: N-10b (4 frame oltre 50 ms,
+  max=83, recalc=852 (1083)); N-10 Musica isolata (1 frame oltre 50 ms nella
+  scena senza payload né audio); T-2 musica-vinile (frame [67, 67] a CPU 4×
+  con il brano in onda); Casino 7 manche (classifica finale: 0 righe in 20 s
+  dopo il refresh della sesta manche). Il gate non è verde: per la regola
+  «tag e push solo se è tutto verde» **niente tag `v4.0.2` e niente push**; i
+  fix restano nel worktree, non committati. I quattro rossi sono stati
+  rilanciati **da soli** il 13/12 (1 worker, server 8095/4295): **N-10 Musica
+  isolata passa** (`frame=50ms/0`, `cls=0`, `long=0`), al limite del budget:
+  in corsa piena un frame supera i 50 ms per il carico, non per la scena.
+  **N-10b resta rosso da solo** (4 frame oltre 50 ms, max=67, `recalc=921` in
+  1724 ms, 34 ricalcoli/s durante il rullo): è il filtro blur del disco che
+  gira, un difetto vero. **T-2 resta rosso da solo** (1 frame da 67 ms su 217
+  a CPU 4×): difetto vero anche se piccolo, che sotto carico peggiora
+  ([67, 67]). **Casino 7 manche non è il carico:** 2 corse su 3 finiscono con
+  «Nessun punto registrato.» e 0 righe, perché i due telefoni puntano sempre
+  la prima casella e in cinque manche possono perdere tutto (circa il 9% a
+  corsa); la terza passa in 4,8 min. Serve una girata decisa (numero forzato)
+  o un'asserzione che copra la classifica vuota, senza indebolirla.
+  EOL: riportati a LF i file di testo del worktree (nessun CR residuo);
+  `git diff` ora mostra 82 file, 392 inserzioni e 142 cancellazioni.
+- **Correzioni del 13/12 (tre prove verdi da sole):** Casino elenca in
+  finale tutte le squadre, anche a zero punti (`finaleRows()`), quindi la
+  classifica non è più vuota e l'asserzione sulle righe resta intera. La
+  copertina della Musica cambia blur in cinque passi senza transizione
+  (26, 20, 13, 7, 0) invece di un filtro animato a ogni frame; la risposta
+  all'impulso della storpiatura si genera una volta per contesto e si scalda
+  al primo gesto (N-10b: `recalc` da 1277 a 785 ms). Risultato: **N-10b PASS**
+  (max 33 ms, 0 frame oltre 50), **T-2 PASS** (173 frame, 0 oltre), **Casino
+  PASS**. Build development verde; i test unit non girano da questa share
+  UNC (esbuild: «entry point cannot be marked as external»).
+- **Corsa piena del 14/12 (corona dilazionata, blur a passi, riverbero in
+  cache): 145 passati e 3 rossi** in 2,1 h, `test-results/full-final4`.
+  Verdi: Casino, T-2 (215 frame, 0 oltre 50 ms), N-10 Musica isolata, N-49,
+  BUG-ULTIMA-01, Sette e Mezzo M-01/M-02. RossI rifatti da soli e verdi:
+  BADGE-TRASV-02 bonus CACCIA (1,0 min contro il timeout di 240 s) e T-3
+  8 telefoni (2,9 min contro i 60 s della card): sono flake sotto carico.
+- **N-10b, limite accettato per v4.0.2.** I dati LoAF mostrano attese di
+  stile/layout e del compositor senza script (un solo chunk da 89 ms): non
+  è un costo fisso della scena. Lo stesso build passa da solo (max 33 ms) e
+  sotto carico sale a 67-167 ms. Scelta: documentare il limite, senza
+  tagliare la scena e senza toccare l'asserzione.
 - **FF-11/12 prove su rete:** nessun test con 150 ms di latenza e 2% di perdita
   né prova a 4 telefoni. Il calcolo 10 → 6 m/s e la soglia 0,35 m sono
   documentati, ma il comportamento in sala non è stato visto.

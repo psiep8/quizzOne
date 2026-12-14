@@ -396,13 +396,13 @@ const easeOutCubic = (p: number): number => 1 - Math.pow(1 - p, 3);
               @case (Phase.FINALE) {
                 <div class="casino-finale">
                   <span class="casino-finale-kicker">CLASSIFICA BONUS</span>
-                  @for (row of totals(); track row.playerName; let i = $index) {
+                  @for (row of finaleRows(); track row.playerName; let i = $index) {
                     <div class="casino-finale-row" [class.top]="i === 0">
                       <span>{{ i + 1 }}. {{ row.playerName }}</span>
                       <b>{{ row.score }}</b>
                     </div>
                   }
-                  @if (!totals().length) {
+                  @if (!finaleRows().length) {
                     <p class="casino-hint">Nessun punto registrato.</p>
                   }
                 </div>
@@ -1403,6 +1403,21 @@ export class CasinoBonus implements OnInit, OnDestroy {
 
     const start = Math.floor((number - 1) / 12) * 12 + 1;
     return `${start}-${start + 11}`;
+  }
+
+  /**
+   * Classifica della finale: tutte le squadre, anche quelle a zero punti.
+   * Se nessuno vince una puntata la tabella resterebbe vuota e la serata
+   * finirebbe con «Nessun punto registrato.» invece della classifica; la
+   * prova E2E legge le righe e senza questa regola il caso a zero è un rosso.
+   */
+  finaleRows(): Array<{ playerName: string; score: number }> {
+    const rows = [...this.totals()];
+    const seen = new Set(rows.map((row) => row.playerName));
+    for (const playerName of this.players) {
+      if (!seen.has(playerName)) rows.push({ playerName, score: 0 });
+    }
+    return rows.sort((a, b) => b.score - a.score);
   }
 
   private finale(): void {
