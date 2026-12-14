@@ -61,16 +61,20 @@ test('MUSICA: curva, grafo e frame budget a 0/4/8/14/20/28 s', async ({ browser 
         const song: any = host ? (window as any).ng?.getComponent(host) : null;
         const game: any = (window as any).ng?.getComponent(document.querySelector('app-game-component'));
         const data = game?.currentMode?.()?.getDisplayData?.() ?? {};
+        const stato = song?.statoStorpiatura?.() ?? null;
         return {
           offset: Number(data.audioOffset) || 0,
-          state: song?.statoStorpiatura?.() ?? null,
+          // Il tempo della scena può restare indietro sotto carico: la curva si
+          // confronta con l'orologio audio, che è quello che muove il filtro.
+          tempo: Number(stato?.tempo ?? data.audioOffset) || 0,
+          state: stato,
         };
       });
       expect(riga.state?.attiva, `stato a ${t} s`).toBe(true);
       // Il brano può essere già partito quando parte la misura (l'audio si
       // avvia con la scena). La curva si legge al tempo vero del campione,
       // non a un tempo nominale: il confronto resta stretto.
-      const curva = curvaStorpiatura(riga.offset);
+      const curva = curvaStorpiatura(riga.tempo);
       expect(Math.abs(riga.state.fc - curva.fc) / curva.fc).toBeLessThan(0.03);
       expect(Math.abs(riga.state.q - curva.q)).toBeLessThan(0.02);
       expect(Math.abs(riga.state.shelfDb - curva.shelfDb)).toBeLessThan(0.1);

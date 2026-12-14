@@ -193,7 +193,19 @@ export async function completeButtonTest(page: Page): Promise<void> {
   await yes.waitFor({ state: 'visible', timeout: 30_000 });
   await dismissIosInstallHint(page);
   await yes.click({ force: true, timeout: 15_000 });
-  await expect(page.locator('.ready-screen')).toBeVisible({ timeout: 30_000 });
+  // Rete affollata: la prova si ferma sul segnale rosso e aspetta il tocco
+  // «CONTINUA COMUNQUE», che è quello che farebbe la squadra in sala. Si
+  // aspetta la prima delle due schermate, senza aggiungere attese fisse.
+  const pronta = page.locator('.ready-screen');
+  const continua = page.getByRole('button', { name: 'CONTINUA COMUNQUE' });
+  await Promise.race([
+    pronta.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined),
+    continua.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined),
+  ]);
+  if (await continua.isVisible().catch(() => false)) {
+    await continua.click({ force: true, timeout: 15_000 }).catch(() => undefined);
+  }
+  await expect(pronta).toBeVisible({ timeout: 60_000 });
 }
 
 /** Un telefono in sala: nome, colore, prova e la schermata di gioco dopo il reload. */

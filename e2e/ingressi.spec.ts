@@ -403,7 +403,9 @@ const deck = ONLY.length ? GAMES.filter((target) => ONLY.includes(target.game)) 
 
 test.describe('N-10: ingressi', () => {
   test('layout shift e long task per i giochi della scaletta @lungo', async ({ browser }) => {
-    test.setTimeout(900_000);
+    // Undici giochi con 6,5 s di misura ciascuno: da soli 14 minuti, nella suite
+    // piena 25. Il budget non è una soglia: le righe non hanno asserzioni.
+    test.setTimeout(2_700_000);
     const token = await bootstrapToken();
     const rows: Row[] = [];
     writeFileSync(OUT, '');

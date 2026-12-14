@@ -218,6 +218,8 @@ export function preparaImpulsoStorpiatura(ctx: BaseAudioContext): AudioBuffer {
 
 export interface StatoStorpiatura {
   attiva: boolean;
+  /** Tempo vero del brano sull'orologio audio, non quello mostrato in scena. */
+  tempo: number;
   fc: number;
   q: number;
   shelfDb: number;
@@ -249,6 +251,9 @@ export class StorpiaturaGrafo {
   private readonly input: AudioNode;
   private readonly output: AudioNode;
   private readonly nodi: AudioNode[] = [];
+  private origineDa = 0;
+  private origineQuando = 0;
+  private origina = false;
 
   constructor(
     ctx: BaseAudioContext,
@@ -336,6 +341,9 @@ export class StorpiaturaGrafo {
   programma(daSecondi: number, quando = this.ctx.currentTime): void {
     if (!this.attiva) return;
     const da = clamp(Number(daSecondi) || 0, 0, STORPIATURA.TOTAL_SECONDS);
+    this.origineDa = da;
+    this.origineQuando = quando;
+    this.origina = true;
     this.cancella(quando);
     this.setValori(curvaStorpiatura(da), quando);
 
@@ -358,10 +366,18 @@ export class StorpiaturaGrafo {
     this.rampaVerso(CURVA_PULITA, quando + STORPIATURA.REVEAL_RAMP_SECONDS);
   }
 
+  /** Punto della curva all'orologio audio: la scena può mostrare un tempo vecchio. */
+  offsetAudio(): number {
+    if (!this.origina) return 0;
+    const passato = this.ctx.currentTime - this.origineQuando;
+    return clamp(this.origineDa + passato, 0, STORPIATURA.TOTAL_SECONDS);
+  }
+
   stato(): StatoStorpiatura {
     if (!this.attiva) {
       return {
         attiva: false,
+        tempo: 0,
         fc: STORPIATURA.FC_END,
         q: STORPIATURA.Q_END,
         shelfDb: 0,
@@ -372,6 +388,7 @@ export class StorpiaturaGrafo {
     }
     return {
       attiva: true,
+      tempo: this.offsetAudio(),
       fc: this.lowpass?.frequency.value ?? STORPIATURA.FC_START,
       q: this.lowpass?.Q.value ?? STORPIATURA.Q_START,
       shelfDb: this.shelf?.gain.value ?? STORPIATURA.SHELF_START_DB,
