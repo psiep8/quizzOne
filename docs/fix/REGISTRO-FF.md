@@ -194,6 +194,40 @@ hanno sempre una fine.
   carico, non difetti del gioco; T-2 in un giro solo mostra un picco isolato
   da 67 ms, non riproducibile. **N-10b resta il limite della macchina.**
   Nessuna soglia e nessuna asserzione cambiate.
+- **Banco E2E, corse del 14/12 (`full-final7`, `full-final8`).**
+  **BUG-ULTIMA-01 e il 404:** il test cadeva su `POST /games/1/session`
+  perché `bench.ts` usava i default 8080/4200 mentre lo shard girava sulle sue
+  porte, e su 8080 rispondeva un altro servizio (`java -jar /app/app.jar`).
+  Ora `bench.ts` legge `E2E_BACKEND_PORT`/`E2E_FRONTEND_PORT` e, dentro gli
+  shard, il segreto del banco; `parallelo.mjs` non duplica più `AT_*`, che
+  restano come override per le prove a mano. In `full-final8` BUG-ULTIMA-01
+  passa (1,3 min). **C-4 e il pad:** il pad accetta il tocco solo con
+  `fase() === 'PLAY'`, squadra entrata e `mappaPronta()`; prima il test
+  trascinava un pad inerte e falliva sul movimento. Ora attende `.pad.attivo`
+  prima del trascinamento. Nella corsa piena l'attesa scade perché il build
+  statico di `full-final8` (`E2E_SKIP_BUILD=1`) non ha
+  `assets/treasure-hunt/palata/manifest.json`: il file è in
+  `apps/frontend/public`, il dist è vecchio e la richiesta riceve `index.html`
+  («Unexpected token '<'»). `full-final8` chiude con lo shard finale a
+  **118 passati, 1 rosso (C-4) e 1 saltato** (C-4b); frame e fase tranquilla
+  erano già verdi (T-3 8 telefoni, Timeline, BUG-ULTIMA-01 compresi). Dopo un
+  build development fresco C-4 e BUG-ULTIMA-01 passano insieme in 2,0 min con
+  le sole `E2E_*`, senza `AT_*`: la precondizione del pad è corretta e non
+  tocca soglie né asserzioni.
+- **Frame, corsa `full-final9` del 14/12: due rossi, non la macchina per D2.**
+  **D2 Caccia:** 478 frame a CPU 4×, 9 oltre 50 ms (max 83). La traccia
+  `test-results/frame/caccia-frame-D2...` mostra `index.json`, `manifest.json`,
+  `walk.bin`, `scene.json` e `map-tv.png` arrivati ~30 s **prima** della
+  finestra di misura, e nessuna richiesta `treasure-hunt` nei 10 s misurati:
+  il costo è il disegno della mappa vera con 20 omini e 100 posizioni al
+  secondo, non il download. `long task: []`: nessun blocco JS sopra 50 ms.
+  Prima del build fresco (dist senza `manifest.json`) lo stesso test faceva
+  604 frame e 0 oltre 50: il verde era un artefatto della mappa non caricata.
+  **D3 Biglie:** 142 frame, 2 oltre (67 e 83 ms) a 3,2 s, con due long task da
+  58 e 77 ms: è script della gara (i primi urti), non la mappa. D3 non lascia
+  traccia (`trace: 'off'` nello spec). Per separare il carico della macchina
+  da D2 serve un rilancio da solo a macchina ferma; se resta rosso, il rimedio
+  è ridurre il disegno per frame, non la soglia.
 - **N-10b, limite accettato per v4.0.2.** I dati LoAF mostrano attese di
   stile/layout e del compositor senza script (un solo chunk da 89 ms): non
   è un costo fisso della scena. Lo stesso build passa da solo (max 33 ms) e

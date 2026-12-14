@@ -9,12 +9,21 @@ import { expect, type Browser, type BrowserContext, type Page } from 'playwright
  * Playwright. Nessuna fixture: le stesse rotte che aprono la serata.
  */
 
-export const FRONTEND = process.env.AT_FRONTEND || 'http://127.0.0.1:4200';
-export const BACKEND = process.env.AT_BACKEND || 'http://127.0.0.1:8080';
+// Dentro gli shard le porte arrivano dal runner (E2E_*_PORT); a mano sul dev
+// server restano 4200/8080. AT_* resta come override per una prova singola.
+export const FRONTEND = process.env.AT_FRONTEND
+  || `http://127.0.0.1:${process.env.E2E_FRONTEND_PORT || 4200}`;
+export const BACKEND = process.env.AT_BACKEND
+  || `http://127.0.0.1:${process.env.E2E_BACKEND_PORT || 8080}`;
 
-/** Il segreto della regia: quello del `.env` locale, non quello del banco E2E. */
+const E2E_SECRET = 'e2e-control-secret-0000000000000000';
+
+/** Il segreto della regia: quello del banco negli shard, quello del `.env` a mano. */
 function controlSecret(): string {
   if (process.env.AT_SECRET) return process.env.AT_SECRET;
+  // Negli shard il backend nasce col segreto del banco: il `.env` della serata
+  // non vale e darebbe 401 sulle rotte di regia.
+  if (process.env.E2E_BACKEND_PORT) return E2E_SECRET;
   try {
     const env = readFileSync(join(process.cwd(), '.env'), 'utf8');
     const row = env.split(/\r?\n/).find((line) => line.trim().startsWith('CONTROL_SECRET='));
@@ -22,7 +31,7 @@ function controlSecret(): string {
   } catch {
     // senza .env si prova il segreto del banco E2E
   }
-  return 'e2e-control-secret-0000000000000000';
+  return E2E_SECRET;
 }
 
 export const SECRET = controlSecret();

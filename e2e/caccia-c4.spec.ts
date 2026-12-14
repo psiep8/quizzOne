@@ -128,6 +128,10 @@ async function phoneCamera(phone: Page): Promise<PhoneCameraState> {
 async function walkWithJoystick(phone: Page, dx = 90): Promise<void> {
   const before = await phoneCamera(phone);
   const pad = phone.locator('.pad');
+  // La mappa può arrivare dopo il via: finché non è pronta il pad è inerte
+  // (`pointer-events: none`) e il trascinamento non sposta nessuno. Si aspetta
+  // che il pad accetti il tocco, come farebbe il pollice sulla schermata vera.
+  await expect(pad).toHaveClass(/attivo/, { timeout: 30_000 });
   const box = await pad.boundingBox();
   expect(box, 'pad del joystick non visibile').not.toBeNull();
   const startX = box!.x + box!.width / 2;
