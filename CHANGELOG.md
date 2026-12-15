@@ -1,5 +1,42 @@
 # Changelog
 
+## 15 dicembre 2026 — Patch 4.0.3 (Biglie, Caccia, WebKit)
+
+- **Biglie TV.** La broadphase di Matter.js non ordina più ~1400 corpi statici a
+  ogni passo: griglia spaziale da 64 px applicata una volta, muri, sensori e
+  rocce controllati dalla griglia. Pista a strisce, emoji nello sprite e HUD in
+  cache. Stesse collisioni e stesse soglie; 242 frame a CPU 4×, 0 oltre 50 ms.
+- **Caccia TV.** La finestra TV si apre nel click di AVVIA (non dopo gli await,
+  che il browser può bloccare come popup); le X si aggiungono una per volta sul
+  fondo, la mappa riscalata si prepara una volta e l'anello del tesoro si
+  ridisegna da solo. Soglie e asserzioni invariate.
+- **Caccia telefono (FF-11).** Le media query stanno dopo le regole base: in
+  verticale la mappa resta larga, in orizzontale prende tutto lo schermo senza
+  cornice. A 320-430 px HUD, bussola, scala e joystick restano dentro la mappa,
+  senza numeri o nomi troncati. Prova sul campo a 390×844, 360×640, 320×568,
+  412×915 e 844×390: nessun taglio, nessuno schermo pieno forzato.
+- **Caccia rete (FF-12).** Prova con 4 telefoni, 150 ms di andata e ritorno e 2%
+  di perdita sui CACCIA_POS: 30 s di joystick. Da sola: 179,5-182,0 m percorsi
+  su 182,2-184,2 attesi (98,5-98,8%), 0 snap e 0 correzioni. Nella corsa completa
+  un telefono ha avuto 1 snap da 5,9 m per uno stallo del server, entro la
+  soglia ≤1. Nessuna soglia di gioco cambiata.
+- **Caccia TV (FF-14).** Screenshot rigenerati a 4 e 20 squadre: puntino da 8 px,
+  colore squadra, luoghi e rilievo leggibili; le X dei tesori restano sul fondo.
+- **Telefono.** Recupero del via di round perso sotto carico (T-3) e snapshot
+  dell'attesa che non riapre più il round precedente.
+- **Musica.** Curva di storpiatura sull'orologio audio e ingresso del telefono
+  più robusto.
+- **Banco E2E.** Porte e segreto da `E2E_*`, pesi aggiornati, filtri degli shard
+  combinati, file di testo LF. WebKit iPhone 14 e SE: 6/6 verdi (FF-01, FF-02a,
+  FF-04).
+- **Foto e PDF.** 19/19 foto vere del manuale rigenerate in 18,4 min, con la
+  Caccia in verticale a 390×844 e l'HUD senza troncature; la cattura ora
+  aspetta la fine dell'intro e scarta i cartelli di passaggio («Prossimo
+  gioco», punti Tennis, categoria estratta), e 10 coppie sono state rifatte con
+  test mirati verdi. Galleria e cinque PDF rigenerati, `docs:pdf:check` verde.
+- **Versione.** `4.0.3`; tabella Azzardo rigenerata (JSON + PDF) con la nuova
+  versione.
+
 ## 12 dicembre 2026 — Fix finali 4.0.2 (FF-01 … FF-14)
 
 - **FF-01 Bomba.** Il polling non riporta più indietro il tabellone dopo una

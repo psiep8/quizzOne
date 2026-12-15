@@ -330,3 +330,56 @@ con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
   Esiti: **`npm test` verde (uscita 0)**, **`test:sim` verde (91/91, uscita
   0)**, **`audit-banche --ci` OK**, `docs:pdf:check` verde, galleria verde
   (`test-results/npm-test-fix-15-12.log`, `test-sim-fix-15-12.log`).
+
+## 10. Chiusura 4.0.3 (15/12/2026)
+
+- **WebKit iPhone.** Installato WebKit 27.2 (`webkit-2388`) e rilanciata la
+  suite `e2e/webkit` sui due progetti iPhone: **6/6 verdi in 21,5 min**
+  (`test-results/webkit-15-12b.log`, `WEBKIT_EXIT=0`). iPhone 14: FF-01 4,3
+  min, FF-02a 1,5 min, FF-04 4,9 min; iPhone SE: 4,2, 1,5 e 4,9 min. La prima
+  corsa era rossa solo perché mancava il browser (`test-results/webkit-15-12.log`).
+- **FF-11 layout.** Nuovo `e2e/autotest/caccia-campo.spec.ts` (fuori dal giro
+  pieno): 390×844, 360×640, 320×568, 412×915 e 844×390, nessun overlay GIRA,
+  nessuno schermo pieno, nessun taglio. La prova ha trovato un difetto reale:
+  le media query di `caccia-play.component.ts` stavano **prima** delle regole
+  base, quindi a parità di specificità vinceva la cornice da tavolo (in
+  orizzontale restavano bordo e padding) e a 320-360 px l'HUD si troncava e la
+  bussola usciva dalla mappa. Ora le media query stanno dopo le regole base;
+  su schermi stretti HUD, bussola, scala e joystick sono compatti e dentro la
+  mappa. Screenshot in `test-results/caccia-campo/ff11-*.png`; la prova è
+  verde in 36,7 s. La foto del manuale con `MANUALE-1` ha poi mostrato che a
+  390 px l'HUD troncava ancora: la soglia compatta è passata da 380 a 430 px e
+  la foto Caccia è stata rigenerata.
+- **FF-12 rete.** Quattro telefoni nella stessa partita, 150 ms di andata e
+  ritorno (75+75) e 2% di perdita sui CACCIA_POS, 30 s di joystick a fondo
+  corsa. Da sola la prova chiude con **0 snap e 0 correzioni** su tutti e
+  quattro i telefoni, 179,5-182,0 m percorsi su 182,2-184,2 attesi
+  (98,5-98,8%), 5-8 pacchetti persi per telefono (`test-results/caccia-campo-ff12.log`).
+  Nella corsa completa RETE-3 ha avuto **1 snap da 5,9 m** per uno stallo del
+  server (correzione `speed` con 205 ms di ritardo nella consegna), comunque
+  entro la soglia ≤1. Il banco usa una coda FIFO che conserva la spaziatura dei
+  frame: con un `setTimeout` per frame i timer del browser comprimevano le
+  posizioni e facevano scattare la validazione `speed` anche senza perdita.
+  Nessuna soglia di gioco toccata.
+- **FF-14 screenshot.** Rigenerati `docs/screens/caccia/c5-tv-4-squadre.png` e
+  `c5-tv-20-squadre.png` con 4 e 20 omini STOMP veri, percorsi BFS calcolati da
+  `walk.bin` (~120 m di cammino), TV 1280×720. Puntini da 8 px, colore squadra,
+  X dei tesori sul fondo, classifica leggibile; la prova è verde in 2,1 min
+  (`test-results/caccia-campo.log`).
+- **Foto e PDF.** `e2e/foto/manuale.spec.ts` **19/19 verdi in 18,4 min**
+  (`test-results/manuale-15-12.log`): tutte le coppie TV/telefono sono state
+  rifatte con la partita vera. La Caccia è in verticale a 390×844, con HUD
+  completo; `caccia-verticale.spec.ts` e `partita.spec.ts --grep @foto-caccia`
+  rigenerano la foto del telefono e quella TV/telefono (3/3 verdi in 2,5 min,
+  `test-results/foto-caccia-15-12.log`). La prima passata aveva però colto
+  cartelli di transizione («Prossimo gioco», «Categoria estratta», punto del
+  Tennis): `scenaPronta` ora aspetta la fine di `roundIntro`, scarta «Prossimo
+  gioco» e i punti Tennis; Tennis, Ultima spiaggia, Cavallo, Ruota e Indovina
+  chi vengono giocati fino alla scena vera. Rifatte 10 coppie con test mirati,
+  tutti verdi (`test-results/manuale-fix*-15-12.log`). `docs:galleria` ha
+  riscritto i due manuali, `docs:pdf` i cinque PDF, `docs:pdf:check` è verde
+  (`test-results/galleria-15-12.log`, `pdf-15-12.log`, `pdf-check-15-12.log`).
+- **Release.** `VERSION` e i 10 file allineati a **4.0.3** (`versione.mjs
+  --check` verde), tabella Azzardo rigenerata (JSON + PDF) con la versione
+  4.0.3, CHANGELOG con la sezione del 15/12; `npm test` (1331 pass) e build di
+  produzione verdi prima di tag annotato `v4.0.3` su `main` e push.

@@ -17,7 +17,7 @@ quizzOne è un gioco multigiocatore per locali e feste: la TV mostra domande, ta
 
 quizzOne porta in sala un quiz a squadre in stile pub: nessuna app da installare, nessun account, un QR code sulla TV e il browser del telefono. La regia decide quando parte un round e quando si passa al successivo; il backend tiene sessioni, stato e recupero dopo un refresh.
 
-La versione è **4.0.2**. Il codice è la fonte di verità: se una frase di questo README non combacia con il comportamento, vale il codice.
+La versione è **4.0.3**. Il codice è la fonte di verità: se una frase di questo README non combacia con il comportamento, vale il codice.
 
 ## 2. Come si gioca
 
@@ -116,7 +116,7 @@ Quattro scene giocate davvero, non le demo: le cattura `e2e/foto/partita.spec.ts
 
 | Telefono | Telefono |
 |---|---|
-| **Caccia a schermo pieno: joystick, bussola e caldo/freddo**<br>![Telefono Caccia](docs/screens/partita/caccia-telefono-390x844.png) | **Casino: la manche e il numero uscito**<br>![Telefono Casino](docs/screens/partita/casino-7-manche-telefono-390x844.png) |
+| **Caccia in verticale: joystick, bussola e caldo/freddo**<br>![Telefono Caccia](docs/screens/partita/caccia-telefono-390x844.png) | **Casino: la manche e il numero uscito**<br>![Telefono Casino](docs/screens/partita/casino-7-manche-telefono-390x844.png) |
 
 ### Galleria: telefoni e regia
 
@@ -346,7 +346,7 @@ Prima di una serata con telefoni veri:
 1. `cp .env.test-night.example .env` e compila `CONTROL_SECRET` (≥ 32 caratteri) e `ALLOWED_ORIGINS` con IP LAN del PC.
 2. `npm run db:backup` (copia in `backups/`, fuori dal repository).
 3. `npm run dev`, poi `curl http://localhost:8080/health` deve rispondere `{"status":"ok"}`.
-   Con Docker: `QUIZZONE_TAG=4.0.2 docker compose up -d` fissa la versione, così un
+   Con Docker: `QUIZZONE_TAG=4.0.3 docker compose up -d` fissa la versione, così un
    aggiornamento sbagliato si annulla cambiando tag.
 4. Giro a vuoto con un iPhone e un Android: ingresso, un round, refresh della TV, blocco schermo di 60 secondi.
 

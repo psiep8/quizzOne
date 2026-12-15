@@ -1,6 +1,6 @@
 {
   "name": "quizzone",
-  "version": "4.0.2",
+  "version": "4.0.3",
   "private": true,
   "description": "Monorepo quizzOne: frontend Angular + backend Spring Boot",
   "engines": {
