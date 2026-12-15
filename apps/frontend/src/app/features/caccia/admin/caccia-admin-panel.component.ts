@@ -345,8 +345,12 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
       this.errore.set('Scegli una mappa generata.');
       return;
     }
+    // La finestra della TV si apre subito, dentro il gesto del click: dopo
+    // gli await il browser la bloccherebbe come popup.
+    const tvWindow = this.preparaTv();
     await this.aggiornaSquadre();
     if (this.squadre().length === 0) {
+      this.chiudiTv(tvWindow);
       this.errore.set('Nessun telefono collegato: apri /play sui telefoni, poi riprova.');
       return;
     }
@@ -364,7 +368,7 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
         }).subscribe({ next: resolve, error: reject });
       });
       this.stato.set(String(state?.phase ?? 'LOBBY'));
-      this.apriTv();
+      this.mostraTv(tvWindow);
       // La TV carica la lobby, i telefoni scelgono il personaggio, poi parte l'intro.
       setTimeout(() => {
         this.api.begin(this.gameId()).subscribe({
@@ -373,10 +377,36 @@ export class CacciaAdminPanelComponent implements OnInit, OnDestroy {
         });
       }, 1500);
     } catch (error) {
+      this.chiudiTv(tvWindow);
       this.errore.set(`Avvio non riuscito: ${messaggio(error)}`);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Finestra TV aperta nel gesto del click, prima di ogni attesa. */
+  private preparaTv(): Window | null {
+    try {
+      const finestra = window.open('about:blank', '_blank');
+      if (finestra) finestra.opener = null;
+      return finestra;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Porta sulla TV della caccia la finestra già aperta; se manca, la apre adesso. */
+  private mostraTv(finestra: Window | null): void {
+    const url = `/caccia?game=${this.gameId()}`;
+    if (finestra && !finestra.closed) {
+      finestra.location.href = url;
+      return;
+    }
+    this.apriTv();
+  }
+
+  private chiudiTv(finestra: Window | null): void {
+    if (finestra && !finestra.closed) finestra.close();
   }
 
   comando(kind: 'pause' | 'resume' | 'stop'): void {
