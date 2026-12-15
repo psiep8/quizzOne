@@ -285,6 +285,32 @@ con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
   Ultima spiaggia 2/2); shard 18/19/20: 74 + 9 + 37 passati, 1 saltato in
   shard 19 (`musica-11-temi` T-11 con tema vuoto). Su questa macchina sono
   verdi anche i precedenti rossi N-10b, T-2, Casino, N-49 e BUG-ULTIMA-01.
+  I 156 passati includono 3 prove Timeline rieseguite per il bug di
+  `argsFor` sotto.
+- **Filtri `argsFor` e prima corsa con il fix (`full-15-12b`).** `argsFor`
+  in `scripts/e2e/parallelo.mjs` usava solo il primo `grepInvert` del gruppo:
+  nello shard 18 la corsa piena del 15/12 ha rieseguito i test Timeline 4/8/14
+  già passati in fase tranquilla. Ora unisce tutti i filtri in un unico
+  pattern (`inverted.join('|')`); `node --check` e `check:e2e-plan` 4/4
+  verdi. La prima corsa con il fix (`test-results/full-15-12b.log`) ha chiuso
+  con `FULL_EXIT=1`: frame 4/4, fase tranquilla 17/17, shard 18/19/20
+  31 + 1 saltato / 19 / 66 + 1 rosso. Il rosso era
+  `musica-storpiatura.spec.ts` (28 frame oltre 50 ms su 49, 25 long task per
+  3,0 s) sotto carico degli altri shard; da sola passa (238 frame, 0 oltre,
+  worst 33). Con i pesi nuovi `ingressi` e `timeline` erano in gruppi diversi,
+  quindi in quel giro il filtro combinato non era in esercizio.
+- **Corsa piena `full-15-12c` — verde dopo il piano.** Spostata
+  `musica-storpiatura.spec.ts` in `QUIET_UNITS` (`all: true`, come
+  `musica-vinile`, perché misura il frame budget a CPU 4×),
+  `check:e2e-plan` 4/4 verde e corsa piena conclusa con `FULL_EXIT=0`
+  (`test-results/full-15-12c.log`): **153 passati, 0 falliti, 1 saltato**
+  (3 in meno della corsa precedente: niente più Timeline duplicate). Fase
+  frame 4/4 in 3,1 min; fase tranquilla 18/18 processi verdi, con
+  `musica-storpiatura` shard-9 in 1,5 min (237 frame, 0 oltre 50 ms, worst
+  33); shard 19/20/21: 29 + 1 saltato (`musica-11-temi` T-11), 17, 70
+  passati. Nello shard 21 `ingressi` e `timeline` erano nello stesso gruppo:
+  il filtro combinato ha escluso Timeline 4/8/14 già passate in fase
+  tranquilla e ha eseguito solo 10 e 20 squadre.
 - **Test non E2E — sistemati il 15/12.** Unit Biglie 22/22; backend 318
   passati, 0 falliti, 1 saltato. Sistemati i controlli preesistenti rossi
   senza toccare soglie né asserzioni di gioco:

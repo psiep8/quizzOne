@@ -144,6 +144,15 @@ export const QUIET_UNITS = [
     all: true,
   },
   {
+    // Il frame budget a CPU 4× è una misura: con altri shard accanto il
+    // renderer resta senza CPU (15/12: 28 frame oltre 50 ms su 49 con
+    // Timeline 10 squadre negli shard vicini; da sola 238 frame, 0 oltre).
+    file: 'e2e/musica-storpiatura.spec.ts',
+    minutes: 1.5,
+    quiet: true,
+    all: true,
+  },
+  {
     // I tre spec più pesanti (tre telefoni veri, cinque formati, refresh a
     // metà partita): sotto cinque shard la barra del Quiz resta a zero, Speed
     // Rush non si chiude e ROUND_ENDED non arriva al telefono. Da soli sono
