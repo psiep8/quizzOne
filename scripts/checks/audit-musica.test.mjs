@@ -61,8 +61,11 @@ function fullBank() {
   };
 }
 
+/** La banca finta non ha file audio sul disco: il controllo file resta spento. */
+const audit = (bank) => auditMusicThemes(bank, null, { checkFiles: false });
+
 test('la banca Musica completa passa senza problemi', () => {
-  const report = auditMusicThemes(fullBank(), null);
+  const report = audit(fullBank());
   assert.deepEqual(report.problems, []);
   assert.deepEqual(report.missing, []);
   assert.equal(report.total, 50);
@@ -73,7 +76,7 @@ test("un brano senza tema o senza decennio fa fallire l'audit", () => {
   const bank = fullBank();
   bank.tracks[0].theme = '';
   bank.tracks[1].decade = 0;
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.ok(report.missing.some((row) => row.field === 'theme'));
   assert.ok(report.missing.some((row) => row.field === 'decade'));
 });
@@ -81,7 +84,7 @@ test("un brano senza tema o senza decennio fa fallire l'audit", () => {
 test("un decennio che non combacia con l'anno è un problema", () => {
   const bank = fullBank();
   bank.tracks[0].decade = 1990;
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.ok(report.problems.some((row) => /decennio 1990/.test(row.detail)));
 });
 
@@ -89,21 +92,21 @@ test("un'era che non combacia con l'anno è un problema", () => {
   const bank = fullBank();
   bank.tracks[0].year = 2015;
   bank.tracks[0].decade = 2010;
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.ok(report.problems.some((row) => /era «Anni '70-'80»/.test(row.detail)));
 });
 
 test('un tema con artisti ripetuti non regge il mix 2+2+1', () => {
   const bank = fullBank();
   bank.tracks[2].artist = bank.tracks[1].artist;
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.ok(report.problems.some((row) => /mix 2 hit/.test(row.detail)));
 });
 
 test('un tema con meno di cinque brani fa fallire l\'audit', () => {
   const bank = fullBank();
   bank.tracks = bank.tracks.filter((track) => track.theme !== 'Rock' || track.difficulty !== 'hard');
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.ok(report.problems.some((row) => row.theme === 'Rock' && /servono almeno 5/.test(row.detail)));
 });
 
@@ -115,7 +118,7 @@ test("due brani della stessa opera nello stesso round non reggono il mix", () =>
   for (const track of bank.tracks) {
     if (track.theme === 'Colonne sonore') track.work = 'Stessa opera';
   }
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.ok(report.problems.some((row) => row.theme === 'Colonne sonore' && /soluzioni distinti/.test(row.detail)));
 });
 
@@ -123,7 +126,7 @@ test('un tema fuori dalle famiglie dichiarate fa fallire l\'audit', () => {
   const bank = fullBank();
   bank.tracks[0].theme = 'Jazz';
   bank.themes = [...bank.themes, 'Jazz'];
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.ok(report.problems.some((row) => row.theme === 'Jazz' && /fuori dalle epoche/.test(row.detail)));
 });
 
@@ -133,7 +136,7 @@ test('una banca con un tema in meno di quelli dichiarati fa fallire l\'audit', (
   // «Rock» sparisce dai temi e dai brani senza essere tolto dalle famiglie.
   bank.tracks = bank.tracks.filter((track) => track.theme !== 'Rock');
   bank.themes = bank.themes.filter((theme) => theme !== 'Rock');
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.ok(report.problems.some((row) => row.theme === 'Rock' && /famiglia dichiarata/.test(row.detail)));
   assert.ok(report.problems.some((row) => /temi 9/.test(row.detail)));
 });
@@ -143,7 +146,7 @@ test('i brani anni 60 con era vuota per scelta non sono un errore', () => {
   bank.tracks[0].year = 1966;
   bank.tracks[0].decade = 1960;
   bank.tracks[0].era = '';
-  const report = auditMusicThemes(bank, null);
+  const report = audit(bank);
   assert.deepEqual(report.problems, []);
   assert.deepEqual(report.missing, []);
 });

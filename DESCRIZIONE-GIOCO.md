@@ -449,7 +449,7 @@ ne sono di disponibili, il bonus si salta.
 
 Un turno per tavolo, **15 secondi** per decidere **CARTA** o **STAI**. La prima
 carta della squadra è coperta e la vede solo il telefono. Il banco gioca dopo e
-chiama carte finché non vi batte; il pareggio è del banco. Chi batte il banco
+chiama carte finché non vi batte; il pareggio è suo. Chi batte il banco
 prende **+500**; il **sette e mezzo naturale** paga **+1000**. Sconfitta e
 pareggio non tolgono punti. Il premio concordato con il bar lo consegnano
 barista e presentatore.

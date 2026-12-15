@@ -1,0 +1,26 @@
+# Fine riga stabili: nel repository e nel worktree i file di testo sono LF,
+# anche su Windows con core.autocrlf=true.
+* text=auto eol=lf
+
+# Gli script batch Windows restano CRLF (come in apps/backend/.gitattributes).
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# File binari: nessuna conversione né diff testuale.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.mp3 binary
+*.m4a binary
+*.ogg binary
+*.wav binary
+*.zip binary
+*.jar binary

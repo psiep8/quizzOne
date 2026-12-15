@@ -702,7 +702,7 @@ function musicThemeHoldsMix(pool, theme) {
   return false;
 }
 
-function auditMusicThemes(bank, media) {
+function auditMusicThemes(bank, media, options = {}) {
   const tracks = Array.isArray(bank?.tracks) ? bank.tracks : [];
   const themes = Array.isArray(bank?.themes) ? bank.themes : [];
   const familyThemes = Array.isArray(bank?.familyThemes) ? bank.familyThemes : [];
@@ -808,9 +808,10 @@ function auditMusicThemes(bank, media) {
   }
 
   // I file audio non sono versionati: la loro presenza si controlla solo dove
-  // esiste la cartella statica (la macchina della serata), non in CI.
+  // esiste la cartella statica (la macchina della serata), non in CI. I test
+  // passano `checkFiles: false` per non dipendere dai file locali.
   const staticMediaDir = join(staticDir, 'media');
-  const checkFiles = existsSync(staticMediaDir);
+  const checkFiles = options.checkFiles ?? existsSync(staticMediaDir);
   if (checkFiles) {
     for (const track of tracks) {
       if (!mediaFileExists(track.file)) {

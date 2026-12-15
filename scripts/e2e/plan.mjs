@@ -26,7 +26,11 @@ export const WEIGHTS_MINUTES = {
   'azzardo-refresh.spec.ts': 1.3,
   'sette-mezzo-refresh.spec.ts': 1,
   'riepilogo.spec.ts': 0.8,
-  'time-buzzer-riepilogo.spec.ts': 0.2,
+  // Misurata nella corsa piena del 15 dicembre 2026: 56 prove in 1,3 minuti.
+  'attesa.spec.ts': 1.3,
+  // Senza `QUIZZONE_MUSIC_THEME` la prova si salta: conta solo l'avvio.
+  'musica-11-temi.spec.ts': 0.2,
+  'musica-storpiatura.spec.ts': 1.5,
   // Misurate da sole sul build statico l'8 dicembre 2026: 20 battute a
   // 1280×720 in 0,6 minuti, i tre avvii fino a 20 telefoni in 1,4.
   'telefono-avvio.spec.ts': 1.4,

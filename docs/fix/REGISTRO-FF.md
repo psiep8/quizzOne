@@ -285,13 +285,22 @@ con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
   Ultima spiaggia 2/2); shard 18/19/20: 74 + 9 + 37 passati, 1 saltato in
   shard 19 (`musica-11-temi` T-11 con tema vuoto). Su questa macchina sono
   verdi anche i precedenti rossi N-10b, T-2, Casino, N-49 e BUG-ULTIMA-01.
-- **Test non E2E.** Unit Biglie 22/22; backend 318 passati, 0 falliti, 1
-  saltato. `npm test` si ferma a `check:e2e-plan` per voci preesistenti in
-  `scripts/e2e/plan.mjs` (peso mancante per `attesa.spec.ts`,
-  `musica-11-temi.spec.ts` e `musica-storpiatura.spec.ts`; peso orfano di
-  `time-buzzer-riepilogo.spec.ts`, cancellata da FF-09). `test:sim` ha due voci
-  preesistenti estranee a D3: `audit-musica.test.mjs` vede i file audio locali
-  in `apps/backend/src/main/resources/static/media` e `regola-banco.test.mjs`
-  usa una regex «è suo» mentre `DESCRIZIONE-GIOCO.md` dice «è del banco» (il
-  modulo `RULE` accetta entrambe). La galleria falliva per il worktree CRLF ed
-  è verde con i file a LF. Soglie e asserzioni non sono state toccate.
+- **Test non E2E — sistemati il 15/12.** Unit Biglie 22/22; backend 318
+  passati, 0 falliti, 1 saltato. Sistemati i controlli preesistenti rossi
+  senza toccare soglie né asserzioni di gioco:
+  - `scripts/e2e/plan.mjs`: pesi misurati per `attesa.spec.ts` (1,3),
+    `musica-storpiatura.spec.ts` (1,5) e `musica-11-temi.spec.ts` (0,2: senza
+    `QUIZZONE_MUSIC_THEME` si salta); tolto il peso orfano di
+    `time-buzzer-riepilogo.spec.ts` (cancellata da FF-09).
+  - `scripts/audit-banche.mjs`: `auditMusicThemes` accetta `checkFiles`; i test
+    della banca finta passano `{ checkFiles: false }` e restano indipendenti
+    dai file audio locali. Le asserzioni sono invariate; `audit-banche --ci`
+    controlla ancora i file veri sulla macchina della serata.
+  - `DESCRIZIONE-GIOCO.md`: «il pareggio è suo», allineato agli altri
+    documenti e al test B1.
+  - `.gitattributes` alla radice (`* text=auto eol=lf`, `.cmd` in CRLF, binari
+    esclusi): i file di testo restano LF anche dopo un checkout Windows, così
+    la galleria non torna rossa.
+  Esiti: **`npm test` verde (uscita 0)**, **`test:sim` verde (91/91, uscita
+  0)**, **`audit-banche --ci` OK**, `docs:pdf:check` verde, galleria verde
+  (`test-results/npm-test-fix-15-12.log`, `test-sim-fix-15-12.log`).
