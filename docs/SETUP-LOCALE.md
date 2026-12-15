@@ -394,6 +394,46 @@ misurata** e non sul numero di test. Il numero non è fisso: è al massimo 3
 ogni 2 CPU e 2 GB di RAM liberi per shard (1 solo se la RAM libera è sotto 3 GB).
 La corsa stampa il piano prima di partire.
 
+### Pesi del piano E2E
+
+Valori correnti di `scripts/e2e/plan.mjs` (15/12/2026): `WEIGHTS_MINUTES` è il
+peso misurato con tre shard; la fase tranquilla (`QUIET_UNITS` e `QUIET_SPECS`)
+gira un processo per volta, il resto va negli shard. Per `ingressi` e
+`timeline` il peso è diviso tra unità tranquille e resto (che ha un minimo di
+0,5); per `quiz-quattro-manche` e `t3-speed-arena` il full usa i minuti
+dell'unità tranquilla (4 e 2,8), non il peso in tabella.
+
+| Spec | `WEIGHTS_MINUTES` | Shard (min) | Fase tranquilla (min) |
+|---|---:|---:|---:|
+| `attesa.spec.ts` | 1,3 | 1,3 | — |
+| `azzardo-refresh.spec.ts` | 1,3 | — | 1,3 (tutta la spec, `QUIET_SPECS`) |
+| `badge-hud.spec.ts` | 4,5 | 4,5 | — |
+| `caccia-c4.spec.ts` | 2 | 2 | — |
+| `casino-7-manche.spec.ts` | — | — | 5 (tutta la spec) |
+| `classifica-film.spec.ts` | 3,7 | 3,7 | — |
+| `demo-battute.spec.ts` | 0,6 | 0,6 | — |
+| `ingressi.spec.ts` | 14,6 | 5,1 | 9,5 (N-10 ingressi 6, cornice 2, rullo 1,5) |
+| `liste-squadre.spec.ts` | 4,4 | 4,4 | — |
+| `musica-11-temi.spec.ts` | 0,2 | 0,2 | — |
+| `musica-5-manche.spec.ts` | 2,3 | — | 2,3 (tutta la spec) |
+| `musica-colonne-sonore.spec.ts` | 2 | — | 2 (tutta la spec, tema T-5) |
+| `musica-pubblicita.spec.ts` | — | — | 2 (tutta la spec, tema F-2) |
+| `musica-storpiatura.spec.ts` | 1,5 | — | 1,5 (tutta la spec) |
+| `musica-vinile.spec.ts` | 2 | — | 2 (tutta la spec, T-2) |
+| `quiz-quattro-manche.spec.ts` | 6,5 | — | 4 (tutta la spec) |
+| `riepilogo.spec.ts` | 0,8 | — | 0,8 (tutta la spec, `QUIET_SPECS`) |
+| `sette-mezzo-refresh.spec.ts` | 1 | 1 | — |
+| `sette-mezzo.spec.ts` | 3,5 | — | 3,5 (tutta la spec) |
+| `t3-speed-arena.spec.ts` | 2,5 | — | 2,8 (tutta la spec) |
+| `telefono-avvio.spec.ts` | 1,4 | 1,4 | — |
+| `timeline-b5-n23.spec.ts` | 5,5 | 0,5 | 7 (4 squadre 3, 8 squadre 4) |
+| `tv-telefoni.spec.ts` | 2,6 | — | 2,6 (tutta la spec) |
+| `ultima-penalita.spec.ts` | — | — | 3 (tutta la spec) |
+
+Restano fuori dal piano `venti-telefoni.spec.ts` (vive nello smoke) e gli spec
+`@frame` `caccia-frame.spec.ts` e `biglie-frame.spec.ts`, che girano da soli
+prima degli shard.
+
 Un worker per shard, sempre. Due test nello stesso backend si contendono la
 partita attiva (`/games/active`, `localStorage` con il `gameId`) e a due worker
 Azzardo e N-06 falliscono: la concorrenza si guadagna con processi separati,
