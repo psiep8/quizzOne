@@ -174,6 +174,8 @@ const RACE_SECONDS = 70;
  */
 const RACE_HARD_STOP = 120;
 const TRACK_START_X = 140;
+/** Larghezza massima di una striscia del livello pista, in pixel. */
+const TRACK_TILE_PX = 2048;
 /** Pista lunga: una gara dura fra i 60 e i 70 secondi anche senza ostacoli. */
 const TRACK_WORLD_LENGTH = 12000;
 /** 3 · 2 · 1 come al via di un kart: la corsa parte solo dopo. */
@@ -497,7 +499,10 @@ export class Biglie implements OnInit, OnDestroy {
    */
   private trackLayer?: {
     key: string;
-    canvas: HTMLCanvasElement;
+    /** Il livello è diviso in strisce: il blit ne legge solo una o due. */
+    tiles: Array<{ canvas: HTMLCanvasElement; x: number; width: number }>;
+    pxWidth: number;
+    pxHeight: number;
     x: number;
     y: number;
     width: number;
@@ -509,6 +514,8 @@ export class Biglie implements OnInit, OnDestroy {
   private backdropLayer?: { key: string; canvas: HTMLCanvasElement };
   /** Le biglie sono sfere ferme: il gradient si disegna una volta per taglia. */
   private marbleSprites = new Map<string, HTMLCanvasElement>();
+  /** Pannello "ORDINE DI CORSA" pronto da incollare finché non cambia. */
+  private hudLayer?: { key: string; canvas: HTMLCanvasElement };
 
   ngOnInit(): void {
     this.ws.status$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status: any) => {
@@ -2017,7 +2024,9 @@ export class Biglie implements OnInit, OnDestroy {
    * Si rifà solo se pista, misura o densità cambiano.
    */
   private ensureTrackLayer(track: BiglieTrack): {
-    canvas: HTMLCanvasElement;
+    tiles: Array<{ canvas: HTMLCanvasElement; x: number; width: number }>;
+    pxWidth: number;
+    pxHeight: number;
     x: number;
     y: number;
     width: number;
@@ -2039,20 +2048,32 @@ export class Biglie implements OnInit, OnDestroy {
       geometry.bounds.maxY - geometry.bounds.minY + geometry.width + margin * 2,
     );
     // Un'immagine sola, non sei Path2D da migliaia di punti a ogni frame.
+    // La densità preferita è quella dello schermo: il blit diventa una copia
+    // 1:1 invece di un ricampionamento. I limiti della tela restano di
+    // sicurezza per piste lunghe o schermi grandi.
     const scale = Math.min(
       this.drawScale * this.raceDpr,
-      8192 / width,
-      8192 / height,
+      4096 / height,
       Math.sqrt(16_000_000 / (width * height)),
     );
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.ceil(width * scale));
-    canvas.height = Math.max(1, Math.ceil(height * scale));
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    ctx.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
-    this.paintTrackLayer(ctx, track, geometry.width);
-    this.trackLayer = { key, canvas, x, y, width, height, scale };
+    const pxWidth = Math.max(1, Math.ceil(width * scale));
+    const pxHeight = Math.max(1, Math.ceil(height * scale));
+    // A strisce larghe al massimo TRACK_TILE_PX: il blit legge solo quella
+    // inquadrata e nessuna tela supera i limiti di texture del browser.
+    const tiles: Array<{ canvas: HTMLCanvasElement; x: number; width: number }> = [];
+    for (let px = 0; px < pxWidth; px += TRACK_TILE_PX) {
+      const tileWidth = Math.min(TRACK_TILE_PX, pxWidth - px);
+      const canvas = document.createElement('canvas');
+      canvas.width = tileWidth;
+      canvas.height = pxHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      ctx.setTransform(scale, 0, 0, scale, -(x * scale) - px, -y * scale);
+      this.paintTrackLayer(ctx, track, geometry.width);
+      tiles.push({ canvas, x: x + px / scale, width: tileWidth });
+    }
+    if (!tiles.length) return null;
+    this.trackLayer = { key, tiles, pxWidth, pxHeight, x, y, width, height, scale };
     return this.trackLayer;
   }
 
@@ -2143,39 +2164,60 @@ export class Biglie implements OnInit, OnDestroy {
     if (!layer) return;
     // Solo la porzione inquadrata, alla densità vera: il livello intero è
     // largo migliaia di pixel e ridisegnarlo tutto costava il frame.
-    const viewLeft = this.cameraX - this.raceW / this.drawScale;
-    const viewTop = this.cameraY - this.raceH * 2 / this.drawScale;
-    const viewRight = this.cameraX + this.raceW * 2 / this.drawScale;
-    const viewBottom = this.cameraY + this.raceH * 2 / this.drawScale;
-    const sx = Math.max(0, (viewLeft - layer.x) * layer.scale);
-    const sy = Math.max(0, (viewTop - layer.y) * layer.scale);
-    const sw = Math.min(layer.canvas.width - sx, (viewRight - viewLeft) * layer.scale);
-    const sh = Math.min(layer.canvas.height - sy, (viewBottom - viewTop) * layer.scale);
+    const scale = this.drawScale;
+    const viewLeft = this.cameraX - this.shakeX / scale;
+    const viewRight = this.cameraX + (this.raceW - this.shakeX) / scale;
+    const viewTop = this.cameraY - (this.raceH * TRACK_VIEW_CENTER + this.shakeY) / scale;
+    const viewBottom = this.cameraY + (this.raceH * (1 - TRACK_VIEW_CENTER) - this.shakeY) / scale;
+    const margin = 4;
+    // Riquadro intero in pixel del livello: bordi a pixel interi, così a
+    // densità 1:1 la copia non richiede filtro né bordi sfumati.
+    const sx = Math.max(0, Math.floor((viewLeft - margin - layer.x) * layer.scale));
+    const sy = Math.max(0, Math.floor((viewTop - margin - layer.y) * layer.scale));
+    const sourceRight = Math.min(
+      layer.pxWidth,
+      Math.ceil((viewRight + margin - layer.x) * layer.scale),
+    );
+    const sourceBottom = Math.min(
+      layer.pxHeight,
+      Math.ceil((viewBottom + margin - layer.y) * layer.scale),
+    );
+    const sw = sourceRight - sx;
+    const sh = sourceBottom - sy;
     if (sw > 0 && sh > 0) {
       // Blit in pixel di schermo: la sorgente e la tela sono alla stessa
       // densità, quindi il compositore copia invece di ricampionare.
       const dpr = this.raceDpr;
       // Pixel della sorgente per pixel CSS: 1:1 quando il livello non è
       // stato ridotto per stare nei limiti della tela.
-      const sourcePerCss = layer.scale / this.drawScale;
-      const originX = (layer.x - this.cameraX) * this.drawScale + this.shakeX;
+      const sourcePerCss = layer.scale / scale;
+      const originX = (layer.x - this.cameraX) * scale + this.shakeX;
       const originY = this.raceH * TRACK_VIEW_CENTER
-        + (layer.y - this.cameraY) * this.drawScale + this.shakeY;
-      const destX = Math.round((originX + sx / sourcePerCss) * dpr) / dpr;
+        + (layer.y - this.cameraY) * scale + this.shakeY;
       const destY = Math.round((originY + sy / sourcePerCss) * dpr) / dpr;
+      const destHeight = sh / sourcePerCss;
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.drawImage(
-        layer.canvas,
-        sx,
-        sy,
-        sw,
-        sh,
-        destX,
-        destY,
-        sw / sourcePerCss,
-        sh / sourcePerCss,
-      );
+      let tileX = 0;
+      for (const tile of layer.tiles) {
+        const from = Math.max(sx, tileX);
+        const to = Math.min(sx + sw, tileX + tile.width);
+        if (to > from) {
+          const destX = Math.round((originX + from / sourcePerCss) * dpr) / dpr;
+          ctx.drawImage(
+            tile.canvas,
+            from - tileX,
+            sy,
+            to - from,
+            sh,
+            destX,
+            destY,
+            (to - from) / sourcePerCss,
+            destHeight,
+          );
+        }
+        tileX += tile.width;
+      }
       ctx.restore();
     }
 
@@ -2751,7 +2793,8 @@ export class Biglie implements OnInit, OnDestroy {
 
     // BUG-BIGLIE-01: la sfera è sempre la stessa, quindi si disegna una volta
     // in uno sprite e si incolla; il gradient per frame era rastrellato 4×.
-    const sprite = this.marbleSprite(color, radius);
+    // Anche l'emoji sta nello sprite: il glifo a colori è caro da rastrellare.
+    const sprite = this.marbleSprite(color, radius, data.emoji);
     if (sprite) {
       const half = radius + 2;
       ctx.drawImage(sprite, x - half, y + bob - half, half * 2, half * 2);
@@ -2774,12 +2817,11 @@ export class Biglie implements OnInit, OnDestroy {
       ctx.strokeStyle = 'rgba(0, 0, 0, .5)';
       ctx.lineWidth = 2;
       ctx.stroke();
+      ctx.font = `${Math.round(radius * 1.05)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(data.emoji, x, y + bob + 1);
     }
-
-    ctx.font = `${Math.round(radius * 1.05)}px system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(data.emoji, x, y + bob + 1);
 
     if (leader && !marble.finished) {
       ctx.font = `${Math.round(radius * 1.1)}px system-ui, sans-serif`;
@@ -2798,9 +2840,9 @@ export class Biglie implements OnInit, OnDestroy {
     ctx.textBaseline = 'middle';
   }
 
-  /** Sfera della biglia pronta da incollare: gradient e bordo una volta sola. */
-  private marbleSprite(color: string, radius: number): HTMLCanvasElement | null {
-    const key = `${color}:${radius.toFixed(2)}:${this.raceDpr}`;
+  /** Sfera della biglia pronta da incollare: gradient, bordo ed emoji una volta sola. */
+  private marbleSprite(color: string, radius: number, emoji: string): HTMLCanvasElement | null {
+    const key = `${color}:${radius.toFixed(2)}:${this.raceDpr}:${emoji}`;
     const cached = this.marbleSprites.get(key);
     if (cached) return cached;
 
@@ -2831,6 +2873,10 @@ export class Biglie implements OnInit, OnDestroy {
     ctx.strokeStyle = 'rgba(0, 0, 0, .5)';
     ctx.lineWidth = 2;
     ctx.stroke();
+    ctx.font = `${Math.round(radius * 1.05)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, 0, 1);
     this.marbleSprites.set(key, canvas);
     return canvas;
   }
@@ -2845,46 +2891,60 @@ export class Biglie implements OnInit, OnDestroy {
     const rowHeight = 17;
     const boxWidth = Math.min(232, Math.max(176, w * 0.24));
     const boxHeight = 40 + ranked.length * rowHeight;
-    ctx.save();
-    ctx.fillStyle = 'rgba(241, 228, 201, .96)';
-    ctx.strokeStyle = '#15150f';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.rect(12, 12, boxWidth, boxHeight);
-    ctx.fill();
-    ctx.stroke();
+    // Il pannello cambia solo quando cambia l'ordine o un percentuale: si
+    // ridisegna allora, e negli altri frame si incolla quello pronto.
+    const cells = ranked.map((marble) => ({
+      name: marble.playerName.length > 15
+        ? `${marble.playerName.slice(0, 14)}…`
+        : marble.playerName,
+      color: this.marbleById(marble.marbleId)?.color ?? '#94a3b8',
+      value: marble.finished ? `P${marble.position}` : `${Math.round(Math.min(100, marble.x))}%`,
+    }));
+    const key = `${this.raceDpr}:${boxWidth.toFixed(1)}:${boxHeight}:`
+      + cells.map((cell) => `${cell.name}|${cell.color}|${cell.value}`).join(';');
+    if (this.hudLayer?.key !== key) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.ceil(boxWidth * this.raceDpr));
+      canvas.height = Math.max(1, Math.ceil(boxHeight * this.raceDpr));
+      const base = canvas.getContext('2d');
+      if (!base) return;
+      base.setTransform(this.raceDpr, 0, 0, this.raceDpr, 0, 0);
+      base.fillStyle = 'rgba(241, 228, 201, .96)';
+      base.strokeStyle = '#15150f';
+      base.lineWidth = 3;
+      base.beginPath();
+      base.rect(0, 0, boxWidth, boxHeight);
+      base.fill();
+      base.stroke();
 
-    ctx.fillStyle = '#ff4d2e';
-    ctx.fillRect(12, 12, boxWidth, 26);
+      base.fillStyle = '#ff4d2e';
+      base.fillRect(0, 0, boxWidth, 26);
 
-    ctx.fillStyle = '#fff8e8';
-    ctx.font = '800 10px ui-monospace, monospace';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('ORDINE DI CORSA', 24, 26);
+      base.fillStyle = '#fff8e8';
+      base.font = '800 10px ui-monospace, monospace';
+      base.textAlign = 'left';
+      base.textBaseline = 'middle';
+      base.fillText('ORDINE DI CORSA', 12, 14);
 
-    ranked.forEach((marble, index) => {
-      const body = this.marbleById(marble.marbleId);
-      const y = 50 + index * rowHeight;
-      ctx.fillStyle = body?.color ?? '#94a3b8';
-      ctx.beginPath();
-      ctx.arc(27, y, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#15150f';
-      ctx.font = '700 11px ui-monospace, monospace';
-      const name =
-        marble.playerName.length > 15 ? `${marble.playerName.slice(0, 14)}…` : marble.playerName;
-      ctx.fillText(name, 37, y);
-      ctx.fillStyle = 'color-mix(in srgb, var(--coal) 56%, transparent)';
-      ctx.textAlign = 'right';
-      ctx.fillText(
-        marble.finished ? `P${marble.position}` : `${Math.round(Math.min(100, marble.x))}%`,
-        boxWidth,
-        y,
-      );
-      ctx.textAlign = 'left';
-    });
-    ctx.restore();
+      cells.forEach((cell, index) => {
+        const y = 38 + index * rowHeight;
+        base.fillStyle = cell.color;
+        base.beginPath();
+        base.arc(15, y, 4, 0, Math.PI * 2);
+        base.fill();
+        base.fillStyle = '#15150f';
+        base.font = '700 11px ui-monospace, monospace';
+        base.fillText(cell.name, 25, y);
+        base.fillStyle = 'color-mix(in srgb, var(--coal) 56%, transparent)';
+        base.textAlign = 'right';
+        base.fillText(cell.value, boxWidth - 12, y);
+        base.textAlign = 'left';
+      });
+      this.hudLayer = { key, canvas };
+    }
+    if (this.hudLayer) {
+      ctx.drawImage(this.hudLayer.canvas, 12, 12, boxWidth, boxHeight);
+    }
   }
 
   private trailStyle(id: string): { color: string; scale: number } {
