@@ -204,21 +204,6 @@ const LUOGO_RAGGIO_M = 16;
     /* 100% e non 100vw: la pagina ha 10 px di padding per lato e con la
        larghezza del viewport il telefono usciva di 10 px a destra. */
     .telefono { width: min(100%, 760px, calc(100vh * 2.142857)); }
-    /* Sul telefono la caccia è orizzontale e prende tutto lo schermo: niente
-       cornice da tavolo, niente fasce nere. */
-    @media (orientation: landscape) {
-      .pagina { padding: 0; min-height: 100dvh; }
-      .telefono { width: 100vw; height: 100dvh; max-width: none; }
-      .cornice { width: 100%; height: 100%; padding: 0; border: 0; box-shadow: none; }
-      .schermo { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
-    }
-    /* FF-11: in verticale il gioco resta giocabile davvero: la mappa prende
-       tutta la larghezza e il joystick sta sotto, senza chiedere di ruotare. */
-    @media (orientation: portrait) {
-      .pagina { align-content: start; padding-top: 8dvh; }
-      .telefono { width: 100%; }
-      .schermo { width: 100%; }
-    }
     /* Al primo tocco del joystick il telefono chiede lo schermo pieno: il
        browser applica lì position fixed e inset 0 (stile UA, non un nostro
        foglio) e la cornice restava in cima con il resto del telefono vuoto.
@@ -286,6 +271,45 @@ const LUOGO_RAGGIO_M = 16;
     .base.attiva { opacity: .75; }
     .manopola { width: 54px; height: 54px; border: 3px solid var(--coal); border-radius: 50%; background: var(--acid); }
     .errore { max-width: 720px; margin: 0; padding: 8px 10px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: .74rem; }
+    /* FF-11: le media query stanno DOPO le regole base, o a parità di
+       specificità vincerebbe la cornice da tavolo. */
+    /* Telefono ruotato: la caccia prende tutto lo schermo, senza cornice da
+       tavolo né fasce nere. */
+    @media (orientation: landscape) {
+      .pagina { padding: 0; min-height: 100dvh; }
+      .telefono { width: 100vw; height: 100dvh; max-width: none; }
+      .cornice { width: 100%; height: 100%; padding: 0; border: 0; box-shadow: none; }
+      .schermo { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
+    }
+    /* FF-11: in verticale il gioco resta giocabile davvero: la mappa prende
+       tutta la larghezza e il joystick sta sotto, senza chiedere di ruotare. */
+    @media (orientation: portrait) {
+      .pagina { align-content: start; padding-top: 8dvh; }
+      .telefono { width: 100%; }
+      .schermo { width: 100%; }
+      /* La mappa verticale è bassa: la targhetta del nome sta più vicina
+         all'omino e non copre l'HUD. */
+      .nome-mappa { transform: translate(-50%, calc(-100% - 20px)); }
+    }
+    /* Schermi stretti (320-430 px): HUD, bussola, scala e joystick restano
+       dentro la mappa senza troncare numeri o nomi, anche con nomi squadra
+       lunghi come MANUALE-1. */
+    @media (orientation: portrait) and (max-width: 430px) {
+      .hud { gap: 2px; padding: 2px 3px; }
+      .dato { gap: 2px; padding: 1px 3px; }
+      .dato em { font-size: 9px; letter-spacing: 0; }
+      .dato b { font-size: 13px; }
+      .dato.nome b { font-size: 10px; letter-spacing: 0; }
+      .bussola { top: 33px; gap: 1px; padding: 2px 4px; }
+      .bussola-titolo { font-size: 8px; }
+      .bussola-rosa { width: 44px; height: 44px; }
+      .bussola b { font-size: 9px; }
+      .caldo { top: 33px; }
+      .base { left: 12px; bottom: 12px; width: 88px; height: 88px; }
+      .manopola { width: 42px; height: 42px; }
+      .scala-mappa { padding: 3px 3px 4px; }
+      .scala-mappa span { font-size: 9px; white-space: nowrap; }
+    }
   `],
 })
 export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
