@@ -175,7 +175,7 @@ test('Caccia: TV e telefono a caccia aperta @foto-caccia', async ({ browser }) =
     await fase(tv, 'PLAY');
 
     // Un passo col joystick: la mappa mostra il personaggio lontano dal bordo.
-    // Il tocco apre anche lo schermo pieno sul telefono, che è la scena vera.
+    // FF-11: si gioca in verticale, senza schermo pieno né rotazione.
     const pad = phones[0].locator('.pad');
     const box = await pad.boundingBox().catch(() => null);
     if (box) {
