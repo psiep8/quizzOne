@@ -176,6 +176,19 @@ const RACE_HARD_STOP = 120;
 const TRACK_START_X = 140;
 /** Larghezza massima di una striscia del livello pista, in pixel. */
 const TRACK_TILE_PX = 2048;
+/** Scia della biglia: stili fissi per fondo, condivisi fra i frame. */
+const TRAIL_STYLES: Record<string, { color: string; scale: number }> = {
+  rally: { color: 'rgba(180, 120, 60, .65)', scale: 0.38 },
+  f1: { color: 'rgba(203, 213, 225, .65)', scale: 0.3 },
+  neve: { color: 'rgba(248, 250, 252, .85)', scale: 0.34 },
+  vetro: { color: 'rgba(255, 248, 232, .8)', scale: 0.3 },
+  sabbia: { color: 'rgba(255, 197, 61, .7)', scale: 0.36 },
+  spazio: { color: 'rgba(241, 228, 201, .45)', scale: 0.24 },
+  magma: { color: 'rgba(255, 77, 46, .7)', scale: 0.34 },
+};
+const DEFAULT_TRAIL_STYLE = { color: 'rgba(125, 211, 252, .7)', scale: 0.28 };
+/** Matter è un modulo unico: la broadphase veloce si installa una volta sola. */
+const patchedMatter = new WeakSet<object>();
 /** Pista lunga: una gara dura fra i 60 e i 70 secondi anche senza ostacoli. */
 const TRACK_WORLD_LENGTH = 12000;
 /** 3 · 2 · 1 come al via di un kart: la corsa parte solo dopo. */
@@ -516,6 +529,9 @@ export class Biglie implements OnInit, OnDestroy {
   private marbleSprites = new Map<string, HTMLCanvasElement>();
   /** Pannello "ORDINE DI CORSA" pronto da incollare finché non cambia. */
   private hudLayer?: { key: string; canvas: HTMLCanvasElement };
+  /** Ordine di disegno e classifica HUD riusati a ogni frame. */
+  private drawOrder: RaceMarble[] = [];
+  private hudRanked: RaceMarble[] = [];
 
   ngOnInit(): void {
     this.ws.status$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status: any) => {
@@ -919,6 +935,108 @@ export class Biglie implements OnInit, OnDestroy {
   }
 
   /**
+   * Broadphase delle Biglie: muri e ostacoli sono fermi, quindi stanno fuori dal
+   * mondo Matter (che a ogni passo li scorrerebbe tutti) e vivono in una griglia
+   * spaziale. La biglia cerca solo i corpi vicini, con le stesse collisioni.
+   */
+  private installFastBroadphase(Matter: any): void {
+    if (!Matter || patchedMatter.has(Matter)) return;
+    const { Detector, Collision } = Matter;
+    if (
+      typeof Detector?.collisions !== 'function'
+      || typeof Collision?.collides !== 'function'
+    ) return;
+    patchedMatter.add(Matter);
+    const original = Detector.collisions;
+    const CELL = 64;
+    Detector.collisions = function (detector: any) {
+      const statics = detector?.quizzoneStatics;
+      if (!Array.isArray(statics)) return original(detector);
+      const bodies: any[] = Array.isArray(detector.bodies) ? detector.bodies : [];
+      for (const body of bodies) {
+        if (Array.isArray(body?.parts) && body.parts.length > 1) {
+          const saved = detector.bodies;
+          detector.bodies = bodies.concat(statics);
+          try {
+            return original(detector);
+          } finally {
+            detector.bodies = saved;
+          }
+        }
+      }
+      const pairs = detector.pairs;
+      const collisions: any[] = Array.isArray(detector.collisions)
+        ? detector.collisions
+        : (detector.collisions = []);
+      const canCollide = Detector.canCollide;
+      const collides = Collision.collides;
+      let grid = detector.quizzoneGrid;
+      if (!grid || grid.source !== statics) {
+        const cells = new Map<number, any[]>();
+        let reach = 0;
+        for (const body of statics) {
+          const bounds = body.bounds;
+          const cx = Math.floor(((bounds.min.x + bounds.max.x) * 0.5) / CELL);
+          const cy = Math.floor(((bounds.min.y + bounds.max.y) * 0.5) / CELL);
+          reach = Math.max(
+            reach,
+            (bounds.max.x - bounds.min.x) * 0.5,
+            (bounds.max.y - bounds.min.y) * 0.5,
+          );
+          const key = (cx + 2048) * 4096 + (cy + 2048);
+          let bucket = cells.get(key);
+          if (!bucket) {
+            bucket = [];
+            cells.set(key, bucket);
+          }
+          bucket.push(body);
+        }
+        grid = { source: statics, cells, reach };
+        detector.quizzoneGrid = grid;
+      }
+      let count = 0;
+      for (let i = 0; i < bodies.length; i++) {
+        const bodyA = bodies[i];
+        if (!bodyA || bodyA.isStatic || bodyA.isSleeping) continue;
+        const bounds = bodyA.bounds;
+        // Biglia contro biglia.
+        for (let j = i + 1; j < bodies.length; j++) {
+          const bodyB = bodies[j];
+          if (!bodyB || bodyB.isStatic || bodyB.isSleeping) continue;
+          const other = bodyB.bounds;
+          if (other.min.x > bounds.max.x || other.max.x < bounds.min.x) continue;
+          if (bounds.max.y < other.min.y || bounds.min.y > other.max.y) continue;
+          if (!canCollide(bodyA.collisionFilter, bodyB.collisionFilter)) continue;
+          const collision = collides(bodyA, bodyB, pairs);
+          if (collision) collisions[count++] = collision;
+        }
+        // Biglia contro i corpi fermi vicini (muri, ostacoli, sensori).
+        const reach = grid.reach;
+        const minCx = Math.floor((bounds.min.x - reach) / CELL);
+        const maxCx = Math.floor((bounds.max.x + reach) / CELL);
+        const minCy = Math.floor((bounds.min.y - reach) / CELL);
+        const maxCy = Math.floor((bounds.max.y + reach) / CELL);
+        for (let cx = minCx; cx <= maxCx; cx++) {
+          for (let cy = minCy; cy <= maxCy; cy++) {
+            const bucket = grid.cells.get((cx + 2048) * 4096 + (cy + 2048));
+            if (!bucket) continue;
+            for (const bodyB of bucket) {
+              const other = bodyB.bounds;
+              if (other.min.x > bounds.max.x || other.max.x < bounds.min.x) continue;
+              if (bounds.max.y < other.min.y || bounds.min.y > other.max.y) continue;
+              if (!canCollide(bodyA.collisionFilter, bodyB.collisionFilter)) continue;
+              const collision = collides(bodyA, bodyB, pairs);
+              if (collision) collisions[count++] = collision;
+            }
+          }
+        }
+      }
+      if (collisions.length !== count) collisions.length = count;
+      return collisions;
+    };
+  }
+
+  /**
    * Mondo fisico nella stessa geometria del disegno: i muri sono i segmenti
    * del bordo (`wallSegments`), le isole dei bivi la stessa striscia del
    * renderer (`islandSegments`), gli ostacoli stanno dove sono dipinti.
@@ -935,6 +1053,9 @@ export class Biglie implements OnInit, OnDestroy {
     engine.gravity.y = 0;
     engine.gravity.scale = 0;
     const world = engine.world;
+    // Muri e ostacoli sono fermi: stanno nella griglia della broadphase, non nel
+    // mondo Matter, così i suoi cicli per passo toccano solo le biglie in corsa.
+    const staticBodies: any[] = [];
     const count = Math.max(1, this.raceMarbles.length);
     const trackWidth = geometry.width;
     const radius = this.marbleRadius(count, trackWidth);
@@ -949,8 +1070,7 @@ export class Biglie implements OnInit, OnDestroy {
     // Muri: gli stessi segmenti che il renderer tratteggia sul bordo.
     for (const side of [-1, 1] as const) {
       for (const segment of wallSegments(geometry, side, -6, 3)) {
-        Composite.add(
-          world,
+        staticBodies.push(
           Bodies.rectangle(segment.x, segment.y, segment.length, wallThickness, {
             isStatic: true,
             angle: segment.angle,
@@ -963,8 +1083,7 @@ export class Biglie implements OnInit, OnDestroy {
     }
 
     const start = pointAtS(geometry, 0);
-    Composite.add(
-      world,
+    staticBodies.push(
       Bodies.rectangle(start.x - start.tx * 46, start.y - start.ty * 46, 44, trackWidth + 90, {
         isStatic: true,
         angle: start.angle,
@@ -978,8 +1097,7 @@ export class Biglie implements OnInit, OnDestroy {
       const lateral = hazard.offset * trackWidth * 0.3;
       const x = frame.x + frame.nx * lateral;
       const y = frame.y + frame.ny * lateral;
-      Composite.add(
-        world,
+      staticBodies.push(
         Bodies.circle(x, y, hazard.radius + 1, {
           isStatic: true,
           isSensor: true,
@@ -994,8 +1112,7 @@ export class Biglie implements OnInit, OnDestroy {
         || hazard.kind === 'meteorite'
         || hazard.kind === 'paracarro'
       ) {
-        Composite.add(
-          world,
+        staticBodies.push(
           Bodies.circle(x, y, hazard.radius * 0.82, {
             isStatic: true,
             restitution: Math.min(0.9, wallBounce * 1.1),
@@ -1124,6 +1241,9 @@ export class Biglie implements OnInit, OnDestroy {
       }
     });
 
+    this.installFastBroadphase(Matter);
+    engine.detector.quizzoneStatics = staticBodies;
+    engine.detector.quizzoneGrid = null;
     this.engine = engine;
   }
 
@@ -1699,7 +1819,10 @@ export class Biglie implements OnInit, OnDestroy {
 
     this.drawTrack(ctx, track, trackWidth, now);
 
-    const drawOrder = [...this.raceMarbles].sort((a, b) => {
+    const drawOrder = this.drawOrder;
+    drawOrder.length = 0;
+    for (const marble of this.raceMarbles) drawOrder.push(marble);
+    drawOrder.sort((a, b) => {
       const pointA = a.body?.position.y ?? 0;
       const pointB = b.body?.position.y ?? 0;
       return pointA - pointB;
@@ -1743,14 +1866,19 @@ export class Biglie implements OnInit, OnDestroy {
   }
 
   private leaderMarble(): RaceMarble | null {
-    return (
-      [...this.raceMarbles].sort((a, b) => {
-        const positionA = a.position ?? 999;
-        const positionB = b.position ?? 999;
-        if (positionA !== positionB) return positionA - positionB;
-        return b.x - a.x;
-      })[0] ?? null
-    );
+    let leader: RaceMarble | null = null;
+    for (const marble of this.raceMarbles) {
+      if (!leader) {
+        leader = marble;
+        continue;
+      }
+      const positionA = marble.position ?? 999;
+      const positionB = leader.position ?? 999;
+      if (positionA < positionB || (positionA === positionB && marble.x > leader.x)) {
+        leader = marble;
+      }
+    }
+    return leader;
   }
 
   /**
@@ -1914,22 +2042,25 @@ export class Biglie implements OnInit, OnDestroy {
       ctx.fill();
     }
 
+    const drift = track.id === 'neve' ? 0.018 : track.id === 'acqua' ? 0.008 : 0.003;
+    const dustFill =
+      track.id === 'neve'
+        ? 'rgba(248, 250, 252, .8)'
+        : track.id === 'acqua'
+          ? 'rgba(125, 211, 252, .45)'
+          : track.id === 'f1'
+            ? 'rgba(251, 191, 36, .45)'
+            : 'rgba(214, 162, 92, .38)';
+    const dustRadius = track.id === 'neve' ? 2.1 : 1.4;
+    const dustHeight = Math.max(1, h * 0.58);
     ctx.save();
     ctx.globalAlpha = 0.55;
+    ctx.fillStyle = dustFill;
     for (let index = 0; index < 38; index++) {
-      const drift = track.id === 'neve' ? 0.018 : track.id === 'acqua' ? 0.008 : 0.003;
       const px = ((index * 167 + now * drift) % (w + 80)) - 40;
-      const py = 22 + ((index * 97) % Math.max(1, h * 0.58));
-      ctx.fillStyle =
-        track.id === 'neve'
-          ? 'rgba(248, 250, 252, .8)'
-          : track.id === 'acqua'
-            ? 'rgba(125, 211, 252, .45)'
-            : track.id === 'f1'
-              ? 'rgba(251, 191, 36, .45)'
-              : 'rgba(214, 162, 92, .38)';
+      const py = 22 + ((index * 97) % dustHeight);
       ctx.beginPath();
-      ctx.arc(px, py, track.id === 'neve' ? 2.1 : 1.4, 0, Math.PI * 2);
+      ctx.arc(px, py, dustRadius, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -2882,7 +3013,10 @@ export class Biglie implements OnInit, OnDestroy {
   }
 
   private drawRaceHud(ctx: CanvasRenderingContext2D, w: number): void {
-    const ranked = [...this.raceMarbles].sort((a, b) => {
+    const ranked = this.hudRanked;
+    ranked.length = 0;
+    for (const marble of this.raceMarbles) ranked.push(marble);
+    ranked.sort((a, b) => {
       const positionA = a.position ?? 999;
       const positionB = b.position ?? 999;
       if (positionA !== positionB) return positionA - positionB;
@@ -2903,11 +3037,19 @@ export class Biglie implements OnInit, OnDestroy {
     const key = `${this.raceDpr}:${boxWidth.toFixed(1)}:${boxHeight}:`
       + cells.map((cell) => `${cell.name}|${cell.color}|${cell.value}`).join(';');
     if (this.hudLayer?.key !== key) {
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.ceil(boxWidth * this.raceDpr));
-      canvas.height = Math.max(1, Math.ceil(boxHeight * this.raceDpr));
+      const width = Math.max(1, Math.ceil(boxWidth * this.raceDpr));
+      const height = Math.max(1, Math.ceil(boxHeight * this.raceDpr));
+      const canvas = this.hudLayer?.canvas
+        && this.hudLayer.canvas.width === width
+        && this.hudLayer.canvas.height === height
+        ? this.hudLayer.canvas
+        : document.createElement('canvas');
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
       const base = canvas.getContext('2d');
       if (!base) return;
+      base.setTransform(1, 0, 0, 1, 0, 0);
+      base.clearRect(0, 0, width, height);
       base.setTransform(this.raceDpr, 0, 0, this.raceDpr, 0, 0);
       base.fillStyle = 'rgba(241, 228, 201, .96)';
       base.strokeStyle = '#15150f';
@@ -2948,24 +3090,7 @@ export class Biglie implements OnInit, OnDestroy {
   }
 
   private trailStyle(id: string): { color: string; scale: number } {
-    switch (id) {
-      case 'rally':
-        return { color: 'rgba(180, 120, 60, .65)', scale: 0.38 };
-      case 'f1':
-        return { color: 'rgba(203, 213, 225, .65)', scale: 0.3 };
-      case 'neve':
-        return { color: 'rgba(248, 250, 252, .85)', scale: 0.34 };
-      case 'vetro':
-        return { color: 'rgba(255, 248, 232, .8)', scale: 0.3 };
-      case 'sabbia':
-        return { color: 'rgba(255, 197, 61, .7)', scale: 0.36 };
-      case 'spazio':
-        return { color: 'rgba(241, 228, 201, .45)', scale: 0.24 };
-      case 'magma':
-        return { color: 'rgba(255, 77, 46, .7)', scale: 0.34 };
-      default:
-        return { color: 'rgba(125, 211, 252, .7)', scale: 0.28 };
-    }
+    return TRAIL_STYLES[id] ?? DEFAULT_TRAIL_STYLE;
   }
 
   private surfacePalette(id: string): { top: string; bottom: string; speck: string } {

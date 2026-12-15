@@ -245,3 +245,53 @@ hanno sempre una fine.
 - **FF-06 serata:** la Ruota passa da 85 a 125 s per round; con due Ruote la
   serata cresce di 80 s (atto 1 +40 s, atto 2 +40 s). Le nuove durate sono in
   `TEMPI-SERATA.md`; la scaletta non cambia.
+
+## 9. D2/D3 sulla macchina nuova (15/12/2026)
+
+Windows a 12 thread, 32 GB di RAM, Chromium E2E in raster software. Build
+development del frontend e `quizzone-be-4.0.2.jar`; input Caccia `palata.osm`
+(`148be22b`) e `rilievo.json` (`374d97dc`) recuperati da Git, asset rigenerati
+con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
+(Palata 2100×1181 m, 170 pezzi del telefono, hash coerenti).
+
+- **D3 Biglie — causa.** Profilo CDP: Matter.js al ~21% del CPU, ordinamento
+  della broadphase di ~1400 corpi statici a ogni passo. In
+  `biglie.component.ts`: broadphase a griglia propria (celle 64 px, patch una
+  volta via `WeakSet`), muri, sensori e rocce statici fuori dal mondo Matter e
+  controllati dalla griglia; `leaderMarble()` lineare, `drawOrder` e
+  `hudRanked` riusati, canvas HUD ripulito con `clearRect`, stile polvere
+  calcolato fuori dal ciclo. Stesse collisioni; soglie e asserzioni invariate.
+- **D3 Biglie — esiti.** Da solo: 241–242 frame a CPU 4×, max 17–33 ms, 0 frame
+  oltre 50 ms, nessun long task (quattro corse verdi di fila,
+  `test-results/d3-15-12c/d/e.log`). Sonda di gara: 4 biglie finite, 23–27
+  ostacoli a testa, punti 500/250/−200/−400; `stepPhysics` da ~689–729 ms a
+  ~189 ms su 4 s. In fase frame: 242 frame, max 17 ms, 0 oltre
+  (`test-results/frame-15-12.log`); in corsa piena: 233 frame, max 33 ms, 0
+  oltre.
+- **D2 Caccia — esiti.** Con gli asset rigenerati la finestra TV si apre nel
+  click di AVVIA; nessuna modifica a `caccia-admin-panel.component.ts`. Da
+  solo: 606 frame a CPU 4×, max 17 ms, 0 oltre (`test-results/d2-15-12.log`);
+  fase frame: 608 frame, max 17 ms, 0 oltre; corsa piena: 605 frame, max 17 ms,
+  0 oltre. Long task: nessuno.
+- **Fase frame intera** (`test-results/frame-15-12.log`): **4/4 verdi** in
+  3,1 min — D3, D2, N-10 Musica isolata (17 ms/0) e N-10b (1,1 min, 0 oltre
+  50 ms, `loaf=[]`).
+- **Corsa piena `full-15-12`** (`test-results/full-15-12.log`, `FULL_EXIT=0`):
+  **156 passati, 1 saltato, 0 rossi**. Fase frame 4/4 in 3,1 min; fase
+  tranquilla 17/17 processi verdi (Azzardo refresh, Casino 7 manche, N-10
+  ingressi 10,2 min, cornice e rullo, Musica 5 manche, Colonne sonore,
+  Pubblicità, vinile T-2, Quiz 4 manche, riepilogo, Sette e Mezzo, T-3
+  Speed/Arena con 4/8/20 telefoni, Timeline 4/8/14 squadre, TV+telefoni 8/8,
+  Ultima spiaggia 2/2); shard 18/19/20: 74 + 9 + 37 passati, 1 saltato in
+  shard 19 (`musica-11-temi` T-11 con tema vuoto). Su questa macchina sono
+  verdi anche i precedenti rossi N-10b, T-2, Casino, N-49 e BUG-ULTIMA-01.
+- **Test non E2E.** Unit Biglie 22/22; backend 318 passati, 0 falliti, 1
+  saltato. `npm test` si ferma a `check:e2e-plan` per voci preesistenti in
+  `scripts/e2e/plan.mjs` (peso mancante per `attesa.spec.ts`,
+  `musica-11-temi.spec.ts` e `musica-storpiatura.spec.ts`; peso orfano di
+  `time-buzzer-riepilogo.spec.ts`, cancellata da FF-09). `test:sim` ha due voci
+  preesistenti estranee a D3: `audit-musica.test.mjs` vede i file audio locali
+  in `apps/backend/src/main/resources/static/media` e `regola-banco.test.mjs`
+  usa una regex «è suo» mentre `DESCRIZIONE-GIOCO.md` dice «è del banco» (il
+  modulo `RULE` accetta entrambe). La galleria falliva per il worktree CRLF ed
+  è verde con i file a LF. Soglie e asserzioni non sono state toccate.
