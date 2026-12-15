@@ -104,12 +104,11 @@ function argsFor(group) {
   const greps = group.units.map((unit) => unit.grep).filter(Boolean);
   const inverted = group.units.map((unit) => unit.grepInvert).filter(Boolean);
   if (greps.length) args.push('--grep', greps.join('|'));
-  // Niente `|` negli argomenti: con `shell: true` su Windows la barra verticale
-  // è una pipe di cmd.exe e il comando dopo di essa viene eseguito a parte
-  // ("'frame' non è riconosciuto come comando"). Si passa quindi un solo
-  // pattern: i test @frame stanno solo in ingressi.spec.ts, così l'unità che
-  // esclude N-10 esclude già anche loro.
-  args.push('--grep-invert', inverted.length ? inverted[0] : frameArg);
+  // Tutti i filtri del gruppo in un unico pattern: Playwright accetta una sola
+  // regex per `--grep-invert`, e `eseguiShard` lancia node senza shell (quindi
+  // la `|` non diventa una pipe di cmd.exe). Senza filtri resta l'esclusione
+  // dei test @frame.
+  args.push('--grep-invert', inverted.length ? inverted.join('|') : frameArg);
   return args;
 }
 
