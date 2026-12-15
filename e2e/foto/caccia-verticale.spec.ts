@@ -3,15 +3,16 @@ import { BACKEND_PORT } from '../ports';
 import { bootstrapTvToken, openAdminTab, openTv, pairAdmin, pairingCode } from '../tv-bootstrap';
 
 /**
- * La foto del manuale per la Caccia: il telefono in orizzontale, come si gioca.
+ * La foto del manuale per la Caccia: il telefono in verticale, come si gioca
+ * dopo FF-11 (90×42 m di vista, nessuno schermo pieno forzato).
  *
  * Il flusso è quello di `e2e/foto/partita.spec.ts`: la regia si accoppia al
- * codice della lobby, la TV di servizio si chiude, i telefoni aprono la loro
- * pagina, la regia AVVIA e i telefoni scelgono DONNA. Qui lo schermo è 844×390
- * e si fotografa solo quando la mappa è in gioco (`PLAY`).
+ * codice della lobby, la TV di servizio si chiude, il telefono apre la sua
+ * pagina, la regia AVVIA e sceglie DONNA. Qui lo schermo è 390×844 e si
+ * fotografa solo quando la mappa è in gioco (`PLAY`).
  *
  *   E2E_STATIC=1 E2E_FRONTEND_PORT=4321 E2E_BACKEND_PORT=8123 \
- *     npx playwright test e2e/foto/caccia-orizzontale.spec.ts
+ *     npx playwright test e2e/foto/caccia-verticale.spec.ts
  */
 const OUT = 'docs/screens/manuale';
 const BACKEND = `http://127.0.0.1:${BACKEND_PORT}`;
@@ -33,7 +34,7 @@ async function createGame(): Promise<number> {
 async function apriTelefono(browser: any, contexts: BrowserContext[], gameId: number, team: string) {
   const context = await browser.newContext({
     ...devices['iPhone 14'],
-    viewport: { width: 844, height: 390 },
+    viewport: { width: 390, height: 844 },
   });
   contexts.push(context);
   const phone = await context.newPage();
@@ -50,7 +51,7 @@ function fase(phone: Page): Promise<string> {
   });
 }
 
-test('Caccia: telefono in orizzontale @foto-caccia', async ({ browser }) => {
+test('Caccia: telefono in verticale @foto-caccia', async ({ browser }) => {
   test.setTimeout(300_000);
   const contexts: BrowserContext[] = [];
 
