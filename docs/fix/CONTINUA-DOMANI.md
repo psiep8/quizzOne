@@ -1,91 +1,173 @@
 # quizzOne — handoff per la prossima macchina
 
-Data: 14 dicembre 2026. Stato: **push completato**, albero pulito, HEAD = `0fb8ed36`.
+Data: 15 dicembre 2026. Versione di gioco 4.0.0. Stato: **main pushato**,
+albero pulito.
 
-## Cosa è già fatto (commits su `main`, pushati)
+## Prompt (da incollare all'agente sulla nuova macchina)
 
-1. `47dd133d` — Banco E2E: porte e segreto da `E2E_*`, C-4 attende il pad attivo (`await expect(pad).toHaveClass(/attivo/)` in `walkWithJoystick`).
-2. `9c5cece7` — Caccia TV: X e tesori sul canvas statico `fondo` (sotto i puntini); `puntini`/`anelli` separati; `preparaBase` riscalata una volta per slug + `scaldaBase()` nel `load` dell'immagine; `disegnaPuntino`; `segnaPuntino`/`segnaAnello`/`rettangolo`; `soloImpulso` ridisegna solo l'anello e rimette il puntino coperto.
-3. `0fb8ed36` — Caccia TV: le X si aggiungono una per volta sul fondo. A ogni tesoro non si ribatte più il quadro 1600×900: la X nuova si disegna sopra il fondo già composto, con la stessa regola di sovrapposizione delle etichette. Il fondo si ricompone solo quando cambiano mappa o tesori visibili. Soglie e asserzioni invariate.
+> Lavora sul repository quizzOne (main, ultimo commit dopo il 15 dicembre 2026).
+> Obiettivo: chiudere D2 (Caccia TV, `framesOver50 === 0`) e D3 (Biglie TV,
+> `framesOver50 === 0`) nella fase frame E2E, senza toccare soglie né
+> asserzioni.
+>
+> 1. Rigenera gli asset della Caccia (mancano in questo clone): recupera
+>    `data/caccia/palata/palata.osm` e `data/caccia/palata/rilievo.json` dalla
+>    storia di Git, crea un Python 3.11-3.13 con `requirements.txt`, esegui
+>    `npm run caccia:palata -- --no-screens`, poi `npm run check:caccia-mappa`
+>    (deve dire «MAPPA — ok») e `npm run build:frontend`.
+> 2. Lancia D2 da solo (`e2e/caccia-frame.spec.ts`) e D3 da solo
+>    (`e2e/biglie-frame.spec.ts`). D2 non è mai stato misurato con la mappa
+>    presente; la finestra TV ora si apre nel click di AVVIA
+>    (`caccia-admin-panel.component.ts`, `preparaTv`/`mostraTv`/`chiudiTv`):
+>    verifica che la pagina TV si apra e che il test arrivi alla misura.
+> 3. D3 è ancora rosso sulla macchina vecchia (67 frame, 33 oltre 50 ms, max
+>    300 ms). Misura D3 sulla nuova macchina; se resta rosso, profila il
+>    disegno (`biglie.component.ts`: livello pista a strisce, sprite biglie con
+>    emoji, HUD in cache) e riduci il lavoro per frame. Non toccare soglie né
+>    asserzioni.
+> 4. Lancia la fase frame intera: `E2E_OUTPUT_DIR=test-results/frame-<tag>
+>    node scripts/e2e/run.mjs frame`. Poi i test del grande shard e, se tutto è
+>    verde, aggiorna il registro (`docs/fix/REGISTRO-FF.md`) e committa.
 
-## Esiti verdi già misurati (su build development, CPU 4×)
+## Cosa è cambiato su Windows (15 dicembre 2026)
 
-- D2 Caccia da solo: 596 frame / 0 oltre / max 50 ms (prima del commit `0fb8ed36`); dopo il commit `0fb8ed36`: 605 frame / 0 oltre / max 33 ms e 596 frame / 0 oltre / max 50 ms. Nessun long task.
-- D3 Biglie da solo: 141 frame, 0 oltre, max 50 ms, nessun long task.
-- C-4: 41,0 s; C-4b: 43,8 s; demo Caccia: 10,7 s.
-- 28 test del grande shard (ingressi, liste-squadre, musica-11-temi, musica-storpiatura, sette-mezzo-refresh, telefono-avvio, timeline-b5-n23, senza `@frame`): 28/28 verdi, EXIT=0.
-- Anello dell'impulso: verificato a 720p con la TV in primo piano. Si disegna (cerchi blu e verde attorno ai puntini). La mancata visione precedente era perché si accendeva solo la squadra rossa, il cui anello cadeva sopra la X rossa.
+Build development verificata (exit 0) con entrambe le modifiche; D2 e D3 **non
+sono verdi** sulla macchina Windows usata (4 core, Chromium in raster software
+SwiftShader, RAM libera oscillata fra 0,2 e 2,8 GB, altri processi in corso).
 
-## Da fare domani
+1. `apps/frontend/src/app/features/games/biglie/biglie.component.ts` (D3):
+   - livello pista (`ensureTrackLayer`/`drawTrack`): ritaglio al rettangolo
+     inquadrato (scena + shake), diviso in strisce da 2048 px, scala fino a
+     `drawScale * raceDpr` con limiti 4096/height e 16M px, blit 1:1 a pixel
+     interi; campo `trackLayer` con `tiles[]`, `pxWidth`, `pxHeight`;
+   - emoji della biglia incollata nello sprite (`marbleSprite(color, radius,
+     emoji)`, chiave con emoji);
+   - HUD «ORDINE DI CORSA» in cache (`hudLayer`, ridisegnato solo se cambia).
+2. `apps/frontend/src/app/features/caccia/admin/caccia-admin-panel.component.ts`
+   (D2): in `avvia()` la finestra TV si apre subito, dentro il click
+   (`preparaTv`, `about:blank`, `opener = null`), poi `mostraTv` la porta su
+   `/caccia?game=…` dopo gli await; `chiudiTv` la chiude se non ci sono
+   telefoni o se l'avvio fallisce. Se `window.open` torna null, si usa ancora
+   `apriTv()`. Motivazione: dopo HTTP e WebSocket il browser può bloccare la
+   finestra come popup.
+3. Questa scheda aggiornata.
 
-1. **Rilanciare la fase frame intera sul build attuale** (dopo il commit `0fb8ed36`). L'ultima corsa intera (`test-results/frame-final.log`) è **1 verde, 3 rossi**:
-   - D3: 1 frame a 50 ms (153 frame totali).
-   - D2: 7 frame lenti tra 3,0 e 5,8 s, max 167 ms, long task 86 ms.
-   - N-10b: 4 frame (67–117 ms, solo style/render).
-   - N-10 verde.
-   
-   Il commit `0fb8ed36` toglie il blit 1600×900 a ogni tesoro, che era il sospetto per D2 3,0–5,8 s. Va verificato che ora passi. Se passa, D2/D3 verdi e la suite Chromium è chiusa.
-   
-2. Se D2 o D3 restano rossi: profilare i blocchi (D2 3,0–5,8 s; D3 50 ms a ~3,9 s) e ridurre il lavoro per frame. Non toccare soglie né asserzioni.
+## Perché D2 non partiva su Windows
 
-3. Se tutto verde: nessun altro test da rilanciare (i 28 del grande shard sono già verdi).
+Il pannello mostrava «MAPPA · NESSUNA MAPPA» e `avvia()` usciva con «Scegli una
+mappa generata.» prima di aprire la finestra TV. Causa: in questo clone mancano
+gli asset generati della Caccia (ignorati da Git):
+`apps/frontend/public/assets/treasure-hunt/index.json`,
+`palata/map-tv.png` e `palata/phone/`. In `palata/` restano solo `manifest.json`,
+`scene.json`, `walk.bin` e `personaggi/`, cioè un residuo incoerente.
+Senza `index.json` `check:caccia-mappa` avvisa e la build prosegue; senza
+`map-tv.png` la TV mostra «Immagine della mappa non disponibile.».
+Mancano anche i due input locali `data/caccia/palata/palata.osm` e
+`data/caccia/palata/rilievo.json` (ignorati da Git, righe 112–116).
 
-## Comandi (WSL, da `/home/peppa/code/quizzOne`)
+## Rigenerare gli asset Caccia
 
-Variabili d'ambiente comuni:
+I due input sono ancora nella storia di Git (dimensioni verificate):
+
+- `data/caccia/palata/palata.osm`: 1.257.311 byte, commit `148be22b`
+- `data/caccia/palata/rilievo.json`: 12.964 byte, commit `374d97dc`
+
+Passi (Git Bash, dalla radice):
+
+```bash
+git show 148be22b:data/caccia/palata/palata.osm > data/caccia/palata/palata.osm
+git show 374d97dc:data/caccia/palata/rilievo.json > data/caccia/palata/rilievo.json
 ```
-export JAVA_HOME="$HOME/.sdkman/candidates/java/25.0.5.0+8-tem"
-export PATH="$HOME/.nvm/versions/node/v26.15.0/bin:$JAVA_HOME/bin:$PATH"
+
+Python con le dipendenze (`requirements.txt`: shapely 2.1.2, Pillow 12.0.0;
+serve Python 3.11–3.13: su 3.15 shapely 2.1.2 non ha il pacchetto):
+
+```bash
+py install 3.13                                   # Windows, se manca 3.13
+py -3.13 -m venv .tools/venv-caccia               # .tools/ è ignorata
+.tools/venv-caccia/Scripts/python -m pip install -r requirements.txt
+CACCIA_PYTHON="$PWD/.tools/venv-caccia/Scripts/python.exe" \
+  npm run caccia:palata -- --no-screens
+```
+
+Su Linux/macOS: `python3.13 -m venv .tools/venv-caccia`,
+`.tools/venv-caccia/bin/python -m pip install -r requirements.txt`,
+`CACCIA_PYTHON="$PWD/.tools/venv-caccia/bin/python" npm run caccia:palata -- --no-screens`.
+
+Il comando usa `data/caccia/palata/luoghi.json` (versionato) e centro/raggio di
+`data/caccia/impostazioni.json`, senza rete; riscrive `scene.json`, `walk.bin`,
+`map-tv.png`, `phone/`, `manifest.json` e `index.json`. In alternativa (serve
+rete): `npm run caccia:configura -- "Palata, Campobasso"`.
+
+Controllo e build:
+
+```bash
+npm run check:caccia-mappa    # atteso: «MAPPA — ok: Palata 2100×1181 m, … hash coerenti»
+npm run build:frontend
+```
+
+## Esiti misurati il 15 dicembre 2026 (Windows, build development)
+
+- D3 da solo (`test-results/d3-15-12f.log`, RAM libera all'avvio 0,7 GB):
+  **rosso** — 67 frame in 4 s, max 300 ms, 33 frame oltre 50 ms, long task
+  57–149 ms. Profilazione precedente: disegno JS ~7 ms/frame, fisica ~15–17
+  ms/frame, il resto raster nativo/software. Con `--use-angle=d3d11` il
+  Chromium di prova usa la GPU Intel Iris Xe (verificato con una sonda).
+- D2 da solo (`test-results/d2-15-12.log`): **rosso**, timeout 30 s in attesa
+  della pagina TV; causa reale asset mappa mancanti (vedi sopra). Non misurato
+  con la mappa presente.
+- Altre corse della tornata (`test-results/frame-15-12*.log`, `d3-15-12*.log`):
+  D3 65–96 frame con 7–33 over, N-10 e N-10b alternati verdi/rossi secondo il
+  carico; `frame-15-12.log` fallita per RAM libera 0,2 GB.
+
+## Comandi E2E
+
+```bash
 export E2E_STATIC=1 E2E_SKIP_BUILD=1
 export E2E_BACKEND_JAR=apps/backend/target/quizzone-be-4.0.2.jar
 export E2E_FRONTEND_PORT=4595 E2E_BACKEND_PORT=8195
 export E2E_MIN_FREE_RAM_GB=0.3
 ```
 
-Build development (richiesto dopo ogni modifica al frontend):
+Se manca il jar: `npm run build:backend`. Build frontend development:
+`npm run build --workspace quizzone-fe -- --configuration development`.
+
+Test singolo (log **fuori** da `E2E_OUTPUT_DIR`, che Playwright svuota):
+
+```bash
+E2E_OUTPUT_DIR=test-results/d2-<tag> node node_modules/playwright/cli.js test e2e/caccia-frame.spec.ts --project=chromium --workers=1 > test-results/d2-<tag>.log 2>&1
+E2E_OUTPUT_DIR=test-results/d3-<tag> node node_modules/playwright/cli.js test e2e/biglie-frame.spec.ts --project=chromium --workers=1 > test-results/d3-<tag>.log 2>&1
 ```
-npm run build --workspace quizzone-fe -- --configuration development
-```
-Verifica: exit 0 e `manifest.json` in `apps/frontend/dist/quizzone-fe`.
 
 Fase frame intera (~3,4 min):
-```
-E2E_OUTPUT_DIR=test-results/frame-<tag> node scripts/e2e/run.mjs frame
-```
-Log fuori da `E2E_OUTPUT_DIR` (Playwright svuota la cartella). Risultato atteso: tutte le fasi verdi. D2 e D3 devono avere `oltre 50ms: 0`.
-
-Test singolo (es. D2):
-```
-E2E_OUTPUT_DIR=test-results/d2-<tag> node node_modules/playwright/cli.js test e2e/caccia-frame.spec.ts --project=chromium --workers=1
-```
+`E2E_OUTPUT_DIR=test-results/frame-<tag> node scripts/e2e/run.mjs frame`.
+Esito atteso: tutte verdi, D2 e D3 con `oltre 50ms: 0`.
 
 Test C-4 (demo Caccia):
-```
-E2E_OUTPUT_DIR=test-results/c4-<tag> node node_modules/playwright/cli.js test e2e/caccia-c4.spec.ts --grep "avvio dalla regia" --project=chromium --workers=1
-```
-Porte alternative se 4595/8195 occupate: 4596/8196 con `E2E_DB_NAME=quizzone-e2e-8196`.
+`E2E_OUTPUT_DIR=test-results/c4-<tag> node node_modules/playwright/cli.js test e2e/caccia-c4.spec.ts --grep "avvio dalla regia" --project=chromium --workers=1`.
+Porte alternative se occupate: 4596/8196 con `E2E_DB_NAME=quizzone-e2e-8196`.
 
 ## File rilevanti
 
-- `apps/frontend/src/app/features/caccia/tv/caccia-tv.component.ts`: tutte le modifiche Caccia TV (commit `9c5cece7` + `0fb8ed36`).
-- `e2e/caccia-c4.spec.ts`: `await expect(pad).toHaveClass(/attivo/)` in `walkWithJoystick` (commit `47dd133d`).
-- `e2e/autotest/lib/bench.ts`: porte e segreto da `E2E_*` (commit `47dd133d`).
-- `docs/fix/REGISTRO-FF.md`: voci banco E2E e frame.
-- `e2e/biglie-frame.spec.ts`: D3, misura 4 s a CPU 4×, `framesOver50 === 0`.
-- `apps/frontend/src/app/features/games/biglie/biglie.component.ts`: renderer della gara (backdrop, niente `clearRect`), non toccato.
+- `apps/frontend/src/app/features/games/biglie/biglie.component.ts`: renderer
+  della gara Biglie (modifiche D3 di questa tornata).
+- `apps/frontend/src/app/features/caccia/admin/caccia-admin-panel.component.ts`:
+  apertura finestra TV in `avvia()`.
+- `apps/frontend/src/app/features/caccia/tv/caccia-tv.component.ts`: modifiche
+  Caccia TV dei commit `9c5cece7` e `0fb8ed36` (fondo statico, X una per volta,
+  mappa riscalata una volta).
+- `e2e/caccia-frame.spec.ts` (D2), `e2e/biglie-frame.spec.ts` (D3),
+  `e2e/autotest/lib/bench.ts` (porte e segreto da `E2E_*`), `e2e/caccia-c4.spec.ts`.
+- `docs/fix/REGISTRO-FF.md`: registro dei fix e dei banchi E2E.
+- `scripts/e2e/static-server.mjs`: serve `apps/frontend/dist/quizzone-fe/browser`
+  (un file assente ricade su `index.html`).
 
 ## Note operative
 
-- Macchina: 9,1 GB RAM. Usare `E2E_MIN_FREE_RAM_GB=0.3` e non lanciare più di un test alla volta su questa macchina (il grande shard gira in sequenza).
-- I comandi SYNC lunghi vengono cancellati a ~5 min e uccidono i processi in background: usare poll corti (2–4 min) e leggere il log.
-- Playwright svuota `E2E_OUTPUT_DIR`: tenere i log fuori dalla cartella.
-- Screenshot demo: ripristinare con `git checkout -- docs/screens/demo` dopo ogni corsa.
-- Non pushare da parte dell'assistente senza richiesta esplicita (qui l'utente ha chiesto il push, fatto).
-- Non toccare soglie né asserzioni; stile AGENTS.md; fine riga LF.
-
-## Decisioni prese (per non rifarle)
-
-- D2: dirty rect (opzione A scelta dall'utente), poi anello da solo durante l'impulso e mappa riscalata una volta per slug.
-- X e tesori visibili sul canvas statico `fondo`, sotto i puntini.
-- Commit in due parti (poi tre): banco E2E/C-4/REGISTRO e Caccia TV (due commit).
-- Spec C-4 modificata solo in modo temporaneo per le foto dell'anello, poi ripristinata (non committare modifiche temporanee).
+- Non toccare soglie né asserzioni dei test; stile AGENTS.md; fine riga LF.
+- Su macchine con poca RAM: `E2E_MIN_FREE_RAM_GB=0.3` e un test alla volta.
+- I comandi SYNC lunghi vengono troncati (~120–140 s): usare processi in
+  background e leggere il log.
+- Screenshot demo: ripristinare con `git checkout -- docs/screens/demo` dopo le
+  corse.
+- Non pushare senza richiesta esplicita dell'utente.
