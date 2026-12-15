@@ -238,20 +238,7 @@
 
     .shot img{filter:grayscale(1) contrast(1.04)}
 
-    .shot img{filter:grayscale(1) contrast(1.04)}/* GALLERIA:STILE:INIZIO */
-
-    .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:3mm}
-    /* Tre colonne da 50 mm: a 390 px lo schermo del telefono si legge (7 colonne
-       lo riducevano a 22 mm, dove il testo dentro le schermate spariva). */
-    .gallery.phones{grid-template-columns:repeat(3,50mm);justify-content:center;gap:3.5mm}
-    .shot{margin:0;border:2px solid var(--coal);box-shadow:4px 4px 0 var(--coal);background:var(--paper-hi)}
-    .shot img{display:block;width:100%;height:auto}
-    .shot figcaption{font:700 6.2pt/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:1mm 1.3mm;border-top:2px solid var(--coal)}
-    .gallery.phones .shot figcaption{font-size:6pt;padding:.8mm 1mm}
-
-    .shot img{filter:grayscale(1) contrast(1.04)}
-    /* GALLERIA:STILE:FINE */
-/* SCHEDE:STILE:INIZIO */
+    .shot img{filter:grayscale(1) contrast(1.04)}/* SCHEDE:STILE:INIZIO */
 
     .scheda{display:flex;flex-direction:column;gap:2.5mm}
     .scheda-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--coal);padding-bottom:1.2mm}
@@ -275,6 +262,19 @@
 
     .scheda-shots img{filter:grayscale(1) contrast(1.04)}
     /* SCHEDE:STILE:FINE */
+/* GALLERIA:STILE:INIZIO */
+
+    .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:3mm}
+    /* Tre colonne da 50 mm: a 390 px lo schermo del telefono si legge (7 colonne
+       lo riducevano a 22 mm, dove il testo dentro le schermate spariva). */
+    .gallery.phones{grid-template-columns:repeat(3,50mm);justify-content:center;gap:3.5mm}
+    .shot{margin:0;border:2px solid var(--coal);box-shadow:4px 4px 0 var(--coal);background:var(--paper-hi)}
+    .shot img{display:block;width:100%;height:auto}
+    .shot figcaption{font:700 6.2pt/1.2 var(--mono);letter-spacing:.03em;text-transform:uppercase;padding:1mm 1.3mm;border-top:2px solid var(--coal)}
+    .gallery.phones .shot figcaption{font-size:6pt;padding:.8mm 1mm}
+
+    .shot img{filter:grayscale(1) contrast(1.04)}
+    /* GALLERIA:STILE:FINE */
 </style>
 </head>
 <body>

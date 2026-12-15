@@ -297,7 +297,7 @@ async function attendiScena(tv: Page, phone: Page): Promise<void> {
  * Parole che dicono «non ancora»: pausa, attesa, rullo, preparazione. Una foto
  * scattata mentre una di queste è a schermo non spiega il gioco.
  */
-const NON_ANCORA = /IN PAUSA|IN ATTESA|ESTRAZIONE IN CORSO|PREPARAZIONE|CARICAMENTO/i;
+const NON_ANCORA = /IN PAUSA|IN ATTESA|ESTRAZIONE IN CORSO|PREPARAZIONE|CARICAMENTO|PUNTO AVVERSARIO|PUNTO!|HAI SBAGLIATO/i;
 
 /**
  * TV e telefono devono stare **entrambi** nella scena, e restarci: la pausa
@@ -312,11 +312,19 @@ async function scenaPronta(tv: Page, phone: Page, maxMs = 25_000): Promise<void>
   const scadenza = Date.now() + maxMs;
   let quietaDa = 0;
   while (Date.now() < scadenza) {
-    const [tvTesto, telefonoTesto] = await Promise.all([
+    const [tvTesto, telefonoTesto, intro] = await Promise.all([
       tv.evaluate(() => document.body.innerText).catch(() => 'x'),
       phone.evaluate(() => document.body.innerText).catch(() => 'x'),
+      phone.evaluate(() => {
+        const host = document.querySelector('app-remote-component');
+        const componente: any = host ? (window as any).ng?.getComponent(host) : null;
+        return componente?.roundIntro ? componente.roundIntro() === true : false;
+      }).catch(() => true),
     ]);
-    if (!NON_ANCORA.test(tvTesto) && !/IN PAUSA|IN ATTESA/i.test(telefonoTesto)) {
+    // «Prossimo gioco» e il cartello dei round sono stati di passaggio: la
+    // foto del manuale deve mostrare il gioco vero, non l'attesa.
+    if (!intro && !NON_ANCORA.test(tvTesto)
+        && !/IN PAUSA|IN ATTESA|PROSSIMO GIOCO|prossima sfida/i.test(telefonoTesto)) {
       quietaDa += 200;
       if (quietaDa >= 600) return;
     } else {
@@ -418,9 +426,24 @@ async function gioca(mode: string, tv: Page, phones: Page[], admin: Page): Promi
       await tv.waitForTimeout(1_500);
       return;
     }
-    case 'ULTIMA_SPIAGGIA':
-      await tocca(phone, ['.azzardo-stake']);
+    case 'ULTIMA_SPIAGGIA': {
+      // Prima il cartello «Categoria estratta», poi la scelta del livello da
+      // parte del telefono: si continua a scegliere finché la TV non mostra
+      // la domanda vera.
+      const scadenza = Date.now() + 30_000;
+      while (Date.now() < scadenza) {
+        await tocca(phone, ['.azzardo-stake']);
+        const [cartello, domanda] = await Promise.all([
+          tv
+            .evaluate(() => /CATEGORIA ESTRATTA|SCELTA SUL TELEFONO/i.test(document.body.innerText))
+            .catch(() => true),
+          phone.locator('.cavallo-question').count().catch(() => 0),
+        ]);
+        if (!cartello && domanda > 0) return;
+        await tv.waitForTimeout(700);
+      }
       return;
+    }
     case 'AZZARDO': {
       // Le fiche si possono mettere solo a input pronto: si riprova finché il
       // tavolo non ha almeno una fiche sopra.
@@ -496,7 +519,9 @@ for (const mode of scheduledModes()) {
       await raggiungi(tv, admin, phones, mode);
       await attendiScena(tv, phones[0]);
       await gioca(mode, tv, phones, admin);
-      await autoGioca(phones);
+      // Tennis e Ultima spiaggia sono già stati giocati in `gioca`: un altro
+      // tocco farebbe partire il punto o cambierebbe il livello scelto.
+      if (mode !== 'TENNIS_BATTLE' && mode !== 'ULTIMA_SPIAGGIA') await autoGioca(phones);
       await scenaPronta(tv, phones[0]);
       await scatta(tv, phones[0], mode);
     } finally {
@@ -609,6 +634,9 @@ for (const bonus of BONUS_TYPES) {
         await categoria.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined);
         await categoria.click({ force: true }).catch(() => undefined);
         await tv.waitForTimeout(2_500);
+        // Dopo il voto il telefono deve uscire dal cartello «Prossimo gioco»
+        // e mostrare la domanda del Cavallo.
+        await scenaPronta(tv, phones[0]);
       }
 
       if (bonus === 'SETTE_E_MEZZO') {
@@ -645,12 +673,8 @@ for (const bonus of BONUS_TYPES) {
           if (pronta && !cartello) break;
           await tv.waitForTimeout(1_000);
         }
-        // La Caccia si gioca col telefono in orizzontale: la foto del manuale
-        // deve mostrare lo schermo vero, non la pagina in verticale.
-        if (bonus === 'CACCIA') {
-          await phones[0].setViewportSize({ width: 844, height: 390 });
-          await phones[0].waitForTimeout(1_200);
-        }
+        // FF-11: la Caccia si gioca in verticale, come il telefono in sala.
+        // La foto del manuale resta 390×844, senza schermo pieno forzato.
         await tv.waitForTimeout(1_500);
         await scatta(tv, phones[0], bonus);
       }
