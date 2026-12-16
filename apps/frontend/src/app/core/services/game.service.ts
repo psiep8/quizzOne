@@ -91,9 +91,15 @@ export class GameService {
     return this.http.post<any>(`${this.baseUrl}/games`, {});
   }
 
-  /** Partita in corso sul server: serve a una TV nuova per riagganciarsi. */
-  getActiveGame(): Observable<{ gameId: number | null }> {
-    return this.http.get<{ gameId: number | null }>(`${this.baseUrl}/games/active`);
+  /**
+   * Partita in corso sul server: serve a una TV nuova per riagganciarsi.
+   * `current` è l'ID salvato dalla TV: il server lo preferisce se ha un round
+   * in corso, senza far ereditare a una partita nuova un vecchio round aperto.
+   */
+  getActiveGame(current?: number): Observable<{ gameId: number | null }> {
+    return this.http.get<{ gameId: number | null }>(`${this.baseUrl}/games/active`, {
+      params: current ? { current } : {},
+    });
   }
 
   /** Classifica completa calcolata dalla TV: il server la conserva per il recupero. */

@@ -889,7 +889,8 @@ export class GameComponent implements OnInit, OnDestroy {
 
     // La partita non è più solo quella dell'ultimo browser: si riparte
     // dall'ID salvato e si chiede al server quale serata è in corso.
-    const storedGameId = Number(localStorage.getItem('activeGameId')) || this.currentGameId() || 1;
+    const storedRaw = Number(localStorage.getItem('activeGameId')) || 0;
+    const storedGameId = storedRaw || this.currentGameId() || 1;
     this.currentGameId.set(storedGameId);
     this.ws.subscribeToGame(storedGameId);
 
@@ -912,7 +913,7 @@ export class GameComponent implements OnInit, OnDestroy {
     // La serata in corso è quella del server, non quella rimasta nello storage
     // del browser: si risolve prima di chiedere il codice, altrimenti una TV
     // con un vecchio token si ferma sulla partita sbagliata con 401.
-    const activeGameId = await this.fetchActiveGameId();
+    const activeGameId = await this.fetchActiveGameId(storedRaw || undefined);
     if (activeGameId > 0 && activeGameId !== this.currentGameId()) {
       this.currentGameId.set(activeGameId);
       localStorage.setItem('activeGameId', String(activeGameId));
@@ -4587,9 +4588,9 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   /** Partita in corso sul server, senza far fallire l'avvio della TV. */
-  private async fetchActiveGameId(): Promise<number> {
+  private async fetchActiveGameId(current?: number): Promise<number> {
     try {
-      const active = await firstValueFrom(this.gameService.getActiveGame());
+      const active = await firstValueFrom(this.gameService.getActiveGame(current));
       return Number(active?.gameId) || 0;
     } catch {
       return 0;

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -14,6 +15,9 @@ public interface GameStateRepository extends JpaRepository<GameStateEntity, Long
 
     /** Partita toccata più di recente: è quella che una nuova TV deve aprire. */
     Optional<GameStateEntity> findFirstByOrderByUpdatedAtDesc();
+
+    /** Stati di una partita, dal più recente: cerca il round in corso. */
+    List<GameStateEntity> findByStatusOrderByUpdatedAtDesc(String status);
 
     /**
      * Incrementa la sequenza direttamente sul database. L'UPDATE è atomico:

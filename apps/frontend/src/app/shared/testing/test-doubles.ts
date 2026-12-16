@@ -148,7 +148,7 @@ export class FakeGameService {
     return of(this.categories);
   }
 
-  getActiveGame(): Observable<{ gameId: number | null }> {
+  getActiveGame(_current?: number): Observable<{ gameId: number | null }> {
     return of({ gameId: 1 });
   }
 

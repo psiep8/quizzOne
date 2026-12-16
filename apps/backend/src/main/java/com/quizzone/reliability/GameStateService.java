@@ -192,6 +192,18 @@ public class GameStateService {
     }
 
     /**
+     * Partita con un round in corso (RUNNING con un tipo): una TV che si riapre
+     * a metà serata resta su quella anche se nel frattempo è stata creata una
+     * lobby nuova e vuota. La scadenza non conta: il reveal può essere in corso.
+     */
+    public Optional<Long> latestRunningGameId() {
+        return states.findByStatusOrderByUpdatedAtDesc("RUNNING").stream()
+                .filter(state -> state.getRoundType() != null && !state.getRoundType().isBlank())
+                .map(GameStateEntity::getGameId)
+                .findFirst();
+    }
+
+    /**
      * Il round è aperto su questa modalità? La scadenza non conta.
      *
      * <p>Serve al Time Buzzer: la sua finestra copre una manche, ma il round

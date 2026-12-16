@@ -101,14 +101,27 @@ public class GameController {
      * locale del dispositivo precedente.
      */
     @GetMapping("/active")
-    public Map<String, Object> activeGame() {
+    public Map<String, Object> activeGame(@RequestParam(value = "current", required = false) Long current) {
         Map<String, Object> out = new LinkedHashMap<>();
-        // La partita più recente è quella appena creata, anche prima che abbia
-        // uno stato: una TV nuova deve poter entrare subito in lobby. Se non
-        // esiste ancora una riga Game si ripiega sull'ultimo stato salvato.
-        Long gameId = gameRepo.findTopByOrderByIdDesc()
-                .map(Game::getId)
-                .orElseGet(() -> gameStateService.latestGameId().orElse(null));
+        // La partita con un round in corso vince su una lobby nuova e vuota:
+        // una TV ricaricata a metà serata non deve saltare altrove. Se però la
+        // TV chiede esplicitamente `current` (l'ID che aveva in memoria) e il
+        // round in corso è di un'altra partita, si torna alla più recente: una
+        // partita nuova non deve ereditare il round rimasto aperto da prima.
+        Long running = gameStateService.latestRunningGameId()
+                .filter(gameRepo::existsById)
+                .orElse(null);
+        Long gameId;
+        if (running != null && (current == null || running.equals(current))) {
+            gameId = running;
+        } else {
+            // La partita più recente, anche prima che abbia uno stato: una TV
+            // nuova deve poter entrare subito in lobby. Se non esiste ancora
+            // una riga Game si ripiega sull'ultimo stato salvato.
+            gameId = gameRepo.findTopByOrderByIdDesc()
+                    .map(Game::getId)
+                    .orElse(running != null ? running : gameStateService.latestGameId().orElse(null));
+        }
         out.put("gameId", gameId);
         return out;
     }
