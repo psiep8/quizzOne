@@ -383,3 +383,35 @@ con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
   --check` verde), tabella Azzardo rigenerata (JSON + PDF) con la versione
   4.0.3, CHANGELOG con la sezione del 15/12; `npm test` (1331 pass) e build di
   produzione verdi prima di tag annotato `v4.0.3` su `main` e push.
+
+## 11. Rifiniture del 16/12/2026 (checklist, Caccia TV, PDF)
+
+- **Checklist pagina 2.** Il contenuto superava il foglio A4 di 50,6 px:
+  `.page` ha altezza fissa 297 mm e `overflow: hidden`, quindi la nota finale e
+  il piede «CHECKLIST · PAGINA 2» sparivano. La pagina 2 ora usa `.page.densa`
+  (padding 10 mm 15 mm, gap 2 mm, voci `li` a 1,1 mm, righe squadre 5,6 mm);
+  pagina 1 invariata. Il piede dice «versione 4.0.3» su entrambe le pagine.
+  Rigenerato `docs/checklist-serata.pdf`: pagina 2 completa, nota e piede
+  leggibili; `docs:pdf:check` verde.
+- **Piede TV Caccia.** Nella media query `(max-height: 780px)` il piede scendeva
+  a `.58rem` (9,28 px): Space Mono a quella misura perde i tratti bassi e il
+  testo sembra tagliato, pur restando dentro i 720 px. Ora resta `.64rem`
+  (`flex: none`), senza altre modifiche al layout. Unit test del componente TV
+  13/13 verdi (`test-results/tv-spec-15-12.log`); FF-14 verde in 2,2 min
+  (`test-results/ff14-15-12.log`).
+- **Screenshot TV a 1280×720.** Rigenerati `c5-tv-4-squadre.png`,
+  `c5-tv-20-squadre.png`, `docs/screens/partita/caccia-tv-1280x720.png` e
+  `docs/screens/manuale/caccia-tv.png`: piede completo e leggibile («©
+  OpenStreetMap contributors», «1 X · 7/39 TESORI ANCORA NASCOSTI»). Le prove
+  foto Caccia sono verdi 2/2 in 1,9 min (`test-results/foto-caccia-16-12.log`);
+  le foto del telefono restano quelle versionate. FF-14 ora accende PUNTI in
+  regia prima di AVVIA, come C-4: la classifica mostra i punti veri (200,
+  «+200» in cronaca) invece di zeri; prova verde 1/1 in 2,3 min
+  (`test-results/ff14-16-12.log`).
+- **PDF dei manuali.** Rigenerati `manuale-serata.pdf` e
+  `manuale-serata-bn.pdf` (32 pagine): la nuova foto TV della Caccia è in
+  scheda (pagina 26) e in galleria (pagina 29), con il piede leggibile. Il
+  confronto pixel con i PDF precedenti mostra differenze solo dentro la foto TV
+  della Caccia. `TABELLA-AZZARDO.pdf`, `presentatore.pdf` e
+  `presentatore-bn.pdf` restano identici byte per byte (stessi checksum).
+  `docs:pdf:check`, `check:manuali` e `scripts/checks/docs.mjs` verdi.

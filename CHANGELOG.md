@@ -1,5 +1,20 @@
 # Changelog
 
+## 16 dicembre 2026 — Rifiniture (checklist, Caccia TV, PDF)
+
+- **Checklist stampabile.** La pagina 2 stava 50,6 px oltre il foglio A4 e
+  tagliava la nota finale e il piede. Ora usa spazi più stretti (`.page.densa`),
+  senza toccare pagina 1; il piede dice «versione 4.0.3». PDF rigenerato.
+- **Caccia TV.** Sotto 780 px di altezza il piede non scende più a `.58rem`:
+  Space Mono a 9,28 px perdeva i tratti bassi e il testo sembrava tagliato.
+  Resta a `.64rem`, dentro i 720 px. Rigenerati i quattro screenshot TV a
+  1280×720 (FF-14 a 4 e 20 squadre, partita, manuale).
+- **FF-14.** La prova accende PUNTI in regia prima di AVVIA, come C-4: gli
+  screenshot mostrano i punti veri in classifica (200, «+200» in cronaca).
+- **PDF dei manuali.** Rigenerati `manuale-serata.pdf` e
+  `manuale-serata-bn.pdf` con la nuova foto TV della Caccia, in scheda e in
+  galleria; gli altri PDF restano identici byte per byte.
+
 ## 15 dicembre 2026 — Patch 4.0.3 (Biglie, Caccia, WebKit)
 
 - **Biglie TV.** La broadphase di Matter.js non ordina più ~1400 corpi statici a
