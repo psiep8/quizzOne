@@ -36,6 +36,10 @@
   .teams{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm}
   .teams div{height:6.4mm;border-bottom:1px dotted var(--muted);font:700 7pt/6.4mm var(--mono);color:var(--muted)}
   .big{font:700 8pt/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+  /* Pagina 2 densa: spazi più stretti per stare dentro il foglio A4. */
+  .page.densa{padding:10mm 15mm;gap:2mm}
+  .page.densa li{padding:1.1mm 0}
+  .page.densa .teams div{height:5.6mm;line-height:5.6mm}
 </style>
 </head>
 <body>
@@ -91,7 +95,7 @@
   <div class="footer"><span>quizzOne · versione 4.0.0</span><span>checklist · pagina 1</span></div>
 </section>
 
-<section class="page">
+<section class="page densa">
   <div class="topline"><span><b class="tag">2 / 2</b> DIECI MINUTI PRIMA</span><span>quizzOne · checklist</span></div>
   <h1>PRIMA<br>DI PARTIRE</h1>
   <p class="lede">Con i telefoni in mano e la TV accesa. Qui si chiude tutto quello che può fermare il primo round.</p>
