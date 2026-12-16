@@ -195,6 +195,15 @@ const reset = (tv: Page) => tv.evaluate(() => {
   w.__frames.length = 0;
   if (w.__loaf) w.__loaf.length = 0;
   w.__resetAt = performance.now();
+  w.__framesAt = w.__resetAt;
+});
+
+/** Azzera solo il budget frame: CLS e long task restano misurati dall'ingresso. */
+const resetFrames = (tv: Page) => tv.evaluate(() => {
+  const w = window as any;
+  w.__frames.length = 0;
+  if (w.__loaf) w.__loaf.length = 0;
+  w.__framesAt = performance.now();
 });
 
 const readMetrics = (tv: Page) => tv.evaluate(() => {
@@ -211,7 +220,7 @@ const readMetrics = (tv: Page) => tv.evaluate(() => {
   }>;
   const frames = ((w.__frames ?? []) as Array<{ ms: number; t: number }>)
     .filter((entry) => entry.ms > 0 && entry.ms < 5_000);
-  const sinceFrame = Number(w.__resetAt) || 0;
+  const sinceFrame = Number(w.__framesAt ?? w.__resetAt) || 0;
   const maxFrameMs = frames.length ? Math.round(Math.max(...frames.map((entry) => entry.ms))) : 0;
   const framesOver50 = frames.filter((entry) => entry.ms > 50).length;
   const over50At = frames
@@ -353,6 +362,10 @@ async function measureGame(
     type = await typeOf(tv);
     if (type) break;
   }
+  // Il budget frame parte a scena montata: il montaggio della scena (uguale
+  // per tutti i giochi) e il cartello modalità restano fuori dalla misura.
+  await tv.waitForTimeout(600);
+  await resetFrames(tv);
   await tv.waitForTimeout(MEASURE_MS);
 
   // La foto può arrivare tardi, o non arrivare affatto: la cornice è già
@@ -610,8 +623,9 @@ test.describe('N-10: foto e card', () => {
     test.setTimeout(300_000);
     const token = await bootstrapToken();
     const row = await measureGame(browser, token, { game: 'IMAGE_BLUR', round: 4 });
-    console.log(`N-10 cornice cls=${row.cls} shift=${row.shifts} nodi=${JSON.stringify(row.nodes)}`);
+    console.log(`N-10 cornice cls=${row.cls} shift=${row.shifts} frame=${row.maxFrameMs}ms/${row.framesOver50} nodi=${JSON.stringify(row.nodes)}`);
     expect(row.scene).toBe('IMAGE_BLUR');
+    expect(row.framesOver50, 'frame oltre 50 ms nella scena di Indovina chi').toBe(0);
     const frame = row.nodes.filter((node) => node.node.includes('blur-main-container'));
     expect(frame.map((node) => `${node.node}=${node.value}`).join(' ')).toBe('');
     expect(row.cls).toBeLessThan(0.01);

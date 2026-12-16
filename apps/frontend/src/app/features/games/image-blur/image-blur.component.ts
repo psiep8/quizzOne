@@ -1,5 +1,4 @@
 import {ChangeDetectorRef, Component, EventEmitter, Input, Output, ChangeDetectionStrategy, OnChanges, SimpleChanges, inject} from '@angular/core';
-import {animate, style, transition, trigger} from '@angular/animations';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 
 @Component({
@@ -7,15 +6,7 @@ import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
   imports: [],
   templateUrl: './image-blur.component.html',
   styleUrl: './image-blur.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [
-    trigger('fadeInOut', [
-      transition(':enter', [
-        style({ opacity: 0, transform: 'scale(0.8)' }),
-        animate('300ms ease-out', style({ opacity: 1, transform: 'scale(1)' }))
-      ])
-    ])
-  ]
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ImageBlur implements OnChanges {
   @Input() displayData: any;
@@ -102,9 +93,16 @@ export class ImageBlur implements OnChanges {
   }
 
   private sanitizer = inject(DomSanitizer);
+  private cachedUrl = '';
+  private cachedSafeUrl: SafeUrl | string = '';
 
   getSafeUrl(url: string | undefined | null): SafeUrl | string {
     if (!url) return '';
-    return this.sanitizer.bypassSecurityTrustUrl(url);
+    // Stesso oggetto finché l'URL non cambia: senza cache ogni change detection
+    // riscriveva `src` sulla stessa foto e ne forzava un nuovo paint.
+    if (url === this.cachedUrl) return this.cachedSafeUrl;
+    this.cachedUrl = url;
+    this.cachedSafeUrl = this.sanitizer.bypassSecurityTrustUrl(url);
+    return this.cachedSafeUrl;
   }
 }

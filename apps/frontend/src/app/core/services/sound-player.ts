@@ -38,12 +38,18 @@ interface LoopStyle {
 }
 
 /** Finestra del buffer senza il silenzio di testa e di coda. */
+const loopWindows = new WeakMap<AudioBuffer, LoopWindow>();
+
 function loopWindow(buffer: AudioBuffer): LoopWindow {
+  const cached = loopWindows.get(buffer);
+  if (cached) return cached;
   const channels: Float32Array[] = [];
   for (let index = 0; index < buffer.numberOfChannels; index += 1) {
     channels.push(buffer.getChannelData(index));
   }
-  return findLoopWindow(channels, buffer.sampleRate);
+  const window = findLoopWindow(channels, buffer.sampleRate);
+  loopWindows.set(buffer, window);
+  return window;
 }
 
 /**

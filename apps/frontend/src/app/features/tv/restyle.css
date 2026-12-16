@@ -1414,6 +1414,14 @@
   animation: stageIn 700ms ease-out both;
 }
 
+/* Indovina chi: la scena entra già con la foto sfocata e il suo primo paint
+   costa; la dissolvenza del contenitore moltiplicava i frame oltre 50 ms.
+   Niente animazione d'ingresso sulla scena, il resto della regia resta. */
+.game-container.type-image-blur .question-area,
+.game-container.type-image-blur.stage-entrance .question-area {
+  animation: none !important;
+}
+
 /* Fase delle opzioni: qui NON si anima la scena. La regola precedente colpiva
    `question-area > *`, cioè la categoria, la barra del tempo e l'intero gioco:
    a ogni passaggio in `options` il timer spariva per 300 ms e la domanda per

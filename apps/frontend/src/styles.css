@@ -979,6 +979,9 @@ app-remote-component .tennis-card { animation: m-rise var(--motion-base) var(--e
    tocca solo l'opacità, così le due cose convivono.
    ============================================================ */
 
+/* Indovina chi: ingresso senza dissolvenze animate (vedi restyle.css). */
+app-game-component .type-reveal-overlay.no-anim,
+app-game-component .type-reveal-overlay.no-anim * { animation: none !important; }
 app-image-blur .blur-title{ animation: m-drop var(--motion-cinema) var(--ease-out) backwards; }
 app-image-blur .blur-main-container { animation: m-zoom-in var(--motion-cinema) var(--ease-out) backwards; }
 

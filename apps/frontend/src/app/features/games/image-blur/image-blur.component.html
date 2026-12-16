@@ -10,7 +10,7 @@
   }
 
   @if (displayData.buzzedPlayer) {
-    <div class="reservation-alert" @fadeInOut>
+    <div class="reservation-alert">
       <span class="alert-name">{{ displayData.buzzedPlayer }}</span>
       <span class="alert-text">SI È PRENOTATO!</span>
     </div>
@@ -24,6 +24,7 @@
         [class.loaded]="imgLoaded"
         [style.filter]="'blur(' + (displayData.blurAmount || 0) + 'px)'"
         referrerpolicy="no-referrer"
+        decoding="async"
         class="blur-img" (load)="onImgLoad($event)" (error)="onImgError()">
     } @else {
       <div class="blur-placeholder">
@@ -42,14 +43,14 @@
   }
 
   @if (displayData.clue) {
-    <div class="clue-card" @fadeInOut>
+    <div class="clue-card">
       <span class="clue-label">INDIZIO {{ displayData.clueIndex }} / {{ displayData.clueTotal }}</span>
       <p class="clue-text">{{ displayData.clue }}</p>
     </div>
   }
 
   @if (displayData.correctAnswer) {
-    <div class="reveal-answer" @fadeInOut>
+    <div class="reveal-answer">
       @if (displayData.revealedBy) {
         <span class="reveal-team">{{ displayData.revealedBy }} HA INDOVINATO</span>
       }

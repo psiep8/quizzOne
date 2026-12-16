@@ -4,6 +4,7 @@
   [class.stage-options-on]="stagePhase() === 'options'"
   [class.stage-counting]="stageCountdown() !== null"
   [class.game-running]="!!currentMode()"
+  [class.type-image-blur]="currentMode()?.type === 'IMAGE_BLUR'"
   [class.alive-calm]="isPaused()">
 
 <div class="alive-bubbles" aria-hidden="true">
@@ -214,7 +215,7 @@
   }
 
   @if (showTypeReveal()) {
-  <div class="type-reveal-overlay">
+  <div class="type-reveal-overlay" [class.no-anim]="showTypeReveal() === 'IMAGE_BLUR'">
     <div class="round-badge">
       ROUND {{ roundManager.getCurrentRound() }}/{{ roundManager.getTotalRounds() }}
     </div>
@@ -294,7 +295,7 @@
   </div>
   } @else {
 
-<div class="question-area" [class.no-padding]="!mode.requiresBubbles" [class.timeline-scene]="mode.type === 'TIMELINE'">
+  <div class="question-area" [class.no-padding]="!mode.requiresBubbles" [class.timeline-scene]="mode.type === 'TIMELINE'" [class.no-entry-anim]="mode.type === 'IMAGE_BLUR'">
 
   @if (mode.requiresBubbles && mode.type !== 'ULTIMA_SPIAGGIA' && categoryName()) {
   <div class="question-category" alive="breath" [aliveSeed]="3">🎯 {{ categoryName() }}</div>

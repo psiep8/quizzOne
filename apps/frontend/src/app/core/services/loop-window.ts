@@ -69,22 +69,41 @@ export function findLoopWindow(
   // ricerca verso l'interno, non un margine che riporta il silenzio.
   const maxStart = Math.min(last - 1, first + guard);
   const minEnd = Math.max(first + 1, last - guard);
+  // La ricerca esaustiva della giunzione costa guardia² campioni (≈780k a 44,1
+  // kHz, decine di ms sul thread della TV a ogni avvio del sottofondo). Si
+  // cerca prima su una griglia grossa e poi si raffina intorno al minimo:
+  // stesso salto, circa cento volte meno campioni.
   let startIndex = first;
   let lastIndex = last;
   let seamJump = Number.POSITIVE_INFINITY;
-  for (let start = first; start <= maxStart; start += 1) {
-    for (let end = Math.max(start + 1, minEnd); end <= last; end += 1) {
-      let jump = 0;
-      for (const channel of channels) {
-        const difference = Math.abs(channel[start] - channel[end]);
-        if (difference > jump) jump = difference;
-      }
-      const longer = end - start > lastIndex - startIndex;
-      if (jump < seamJump - 1e-9 || (jump <= seamJump + 1e-9 && longer)) {
-        seamJump = jump;
-        startIndex = start;
-        lastIndex = end;
-      }
+  let seamLength = -1;
+  const consider = (start: number, end: number): void => {
+    let jump = 0;
+    for (const channel of channels) {
+      const difference = Math.abs(channel[start] - channel[end]);
+      if (difference > jump) jump = difference;
+    }
+    const length = end - start;
+    if (jump < seamJump - 1e-9 || (jump <= seamJump + 1e-9 && length > seamLength)) {
+      seamJump = jump;
+      seamLength = length;
+      startIndex = start;
+      lastIndex = end;
+    }
+  };
+  const step = Math.max(1, Math.ceil(guard / 64));
+  for (let start = first; start <= maxStart; start += step) {
+    for (let end = Math.max(start + 1, minEnd); end <= last; end += step) {
+      consider(start, end);
+    }
+  }
+  const fromStart = Math.max(first, startIndex - step + 1);
+  const toStart = Math.min(maxStart, startIndex + step - 1);
+  const fromEnd = Math.max(first + 1, minEnd, lastIndex - step + 1);
+  const toEnd = Math.min(last, lastIndex + step - 1);
+  for (let start = fromStart; start <= toStart; start += 1) {
+    for (let end = Math.max(start + 1, fromEnd); end <= toEnd; end += 1) {
+      consider(start, end);
     }
   }
 

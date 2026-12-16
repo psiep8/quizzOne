@@ -91,7 +91,8 @@ describe('ImageBlurMode', () => {
     mode.cleanup();
   });
 
-  it('precarica la foto della manche successiva', () => {
+  it('precarica la foto della manche successiva a round avviato', async () => {
+    vi.useFakeTimers();
     const srcs: string[] = [];
     vi.stubGlobal('Image', class {
       set src(value: string) {
@@ -105,6 +106,12 @@ describe('ImageBlurMode', () => {
     const mode = new ImageBlurMode();
     mode.setConfig({ type: 'IMAGE_BLUR', payload: { manches }, gameId: 1, activePlayers: ['Anna'] });
     mode.initialize({ manches });
+    // Non durante l'ingresso in scena: la decodifica della foto dopo
+    // arriverebbe nel frame di montaggio.
+    expect(srcs).not.toContain('/b.jpg');
+    const started = mode.start();
+    await vi.advanceTimersByTimeAsync(10_000);
+    await started;
     expect(srcs).toContain('/b.jpg');
     vi.unstubAllGlobals();
     mode.cleanup();

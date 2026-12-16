@@ -63,7 +63,6 @@ export class ImageBlurMode extends GameModeBase {
       ? manche.clues.map((clue: any) => String(clue)).filter((clue: string) => clue.length > 0)
       : [];
     this.clueIndex.set(0);
-    this.preloadNext(safe);
   }
 
   /** Scalda la foto della manche dopo: al cambio non si vede il segnaposto. */
@@ -94,6 +93,7 @@ export class ImageBlurMode extends GameModeBase {
     this.stopBlurEffect();
     this.stopClueEffect();
     this.applyManche(this.mancheIndex() + 1);
+    this.preloadNext(this.mancheIndex());
     this.lastWinner.set(null);
     this.revealed.set(false);
     this.buzzedPlayer.set(null);
@@ -110,6 +110,9 @@ export class ImageBlurMode extends GameModeBase {
   protected async onStart(): Promise<void> {
     
     await this.runPreGameSequence(10000);
+    // La foto dopo si scalda a round avviato: durante l'ingresso in scena la
+    // decodifica della foto corrente basta e avanza per il budget frame.
+    this.preloadNext(this.mancheIndex());
     this.startBlurEffect();
     this.startClueEffect();
     this.saveCheckpoint();
@@ -144,6 +147,7 @@ export class ImageBlurMode extends GameModeBase {
     const savedManche = Number(state.mancheIndex);
     if (Number.isInteger(savedManche) && savedManche > 0) {
       this.applyManche(savedManche);
+      this.preloadNext(this.mancheIndex());
       this.blurElapsedSeconds = Math.min(this.timerDuration, Math.floor(elapsed));
       this.currentBlur.set(this.blurFor(this.blurElapsedSeconds));
       this.clueIndex.set(this.clues.length ? Math.min(this.clues.length - 1, clue) : 0);
