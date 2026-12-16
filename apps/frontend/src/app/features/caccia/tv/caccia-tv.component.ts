@@ -204,7 +204,8 @@ interface CronacaRow {
       h1 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
       .palco { flex: 1 1 0; min-height: 0; }
       .cronaca { max-height: 32vh; overflow: auto; }
-      .piede { flex: none; font-size: .58rem; }
+      /* Non scendere a .58rem: Space Mono a 9,28 px perde i tratti bassi e il piede sembra tagliato. */
+      .piede { flex: none; }
     }
   `],
 })
