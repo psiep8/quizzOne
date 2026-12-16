@@ -312,7 +312,7 @@ interface AudioCard {
       }
       .lab-btn.ghost {
         background: var(--paper-hi);
-        color: var(--tomato);
+        color: var(--tomato-ink);
       }
       .lab-stop {
         margin-top: 12px;

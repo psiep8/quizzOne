@@ -22,7 +22,7 @@ const screens = [
   { id: 'tv-admin', path: '/admin', width: 1366, height: 768 },
   { id: 'tv-bonus-preview', path: '/bonus-preview', width: 1366, height: 768 },
   ...['QUIZ', 'MUSIC', 'IMAGE_BLUR', 'TIMELINE', 'BOMBA', 'SPEED_RUSH', 'ARENA', 'AZZARDO', 'BIGLIE',
-    'BONUS_KARAOKE', 'BONUS_CAVALLO', 'BONUS_CASINO_FIVE'].map((key) => ({
+    'BONUS_KARAOKE', 'BONUS_CAVALLO', 'BONUS_CASINO'].map((key) => ({
       id: `tv-demo-${key.toLowerCase().replaceAll('_', '-')}`,
       path: `/tv?demo=${key}&regia=1`,
       width: 1280,

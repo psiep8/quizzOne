@@ -97,7 +97,7 @@ import { demoStageFor } from './demo/demo-stages';
     .demo-head { display: flex; align-items: center; gap: 16px; padding: 10px 2.2%; border-bottom: 4px solid var(--coal); }
     .demo-badge { padding: 3px 10px; background: var(--tomato); color: var(--paper-hi); font-family: var(--font-mono); font-size: 20px; font-weight: 800; letter-spacing: .14em; white-space: nowrap; }
     .demo-name { font-family: var(--font-display); font-size: 34px; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: clip; }
-    .demo-live { margin-left: auto; padding: 3px 10px; border: 3px solid var(--tomato); color: var(--tomato); font-family: var(--font-mono); font-size: 20px; font-weight: 800; letter-spacing: .12em; }
+    .demo-live { margin-left: auto; padding: 3px 10px; border: 3px solid var(--tomato); color: var(--tomato-ink); font-family: var(--font-mono); font-size: 20px; font-weight: 800; letter-spacing: .12em; }
     .demo-stage { position: relative; min-height: 0; overflow: hidden; }
     .demo-caption { display: flex; flex-direction: column; gap: 2px; padding: 6px 2.2%; background: var(--paper-hi); border-top: 4px solid var(--coal); }
     .demo-caption span { font-family: var(--font-display); font-size: 44px; line-height: 1.02; text-transform: uppercase; }

@@ -34,18 +34,23 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
 | `meta viewport` con `maximum-scale=1, user-scalable=no` su tutte le schermate | moderate (`meta-viewport`, 18 nodi) | Rimosso blocco zoom da `index.html`: `width=device-width, initial-scale=1, viewport-fit=cover` |
 | Pulsante «Tema di Natale» in admin: `aria-label` non conteneva il testo visibile «NATALE OFF/ON» | serious (`label-content-name-mismatch`, 1 nodo) | Etichetta accessibile ora inizia con il testo visibile: «NATALE OFF — Tema di Natale spento» |
 
-### Rimasugli (in backlog)
+### Contrasto (MT-B28) — corretto il 16/12/2026
 
-- **MT-B28** — `color-contrast` (serious): 27 nodi su 15 schermate, solo nel
-  tema predefinito ACIDO: lobby `h1` (#f4e8ce su #ff4d2e, 2,72), `.lobby-sub`
-  (1,87), `.demo-live` e card `bonus-preview` (1,92–2,62), `.ghost.lab-btn`
-  in `/audio` (3,12). Non corretto perché richiede di rivedere i token
-  `--tomato`/`--on-tomato` di tutti i temi; nessuna violazione critica resta
-  dopo le correzioni.
-- Dopo le correzioni: **0 violazioni critical, 0 moderate, 1 regola serious
-  (solo contrasto)**. Tutti i pulsanti hanno nome accessibile; i bersagli
-  touch del telefono sono ≥ 44 px (sotto, referto schermate); `lang="it"` e
-  `prefers-reduced-motion` sono gestiti dal tema/attese.
+- I 27 nodi `color-contrast` (serious) del tema ACIDO sono stati corretti
+  usando i token semantici, senza cambiare la palette dei temi: nella lobby
+  `h1`, `.lobby-sub` e `.lobby-audio` usano `var(--on-tomato)` (lo span del
+  titolo ha `on-tomato` con ombra `acid`); il cerchio `lobby-glow-a` arriva a
+  50vw per contenere il titolo fino a 1024×768; `.demo-live`, `.bp-card
+  strong` e `.lab-btn.ghost` usano `var(--tomato-ink)` (`.bp-number` usa
+  `var(--mustard-ink)`). In `axe.mjs` la chiave demo obsoleta
+  `BONUS_CASINO_FIVE` è diventata `BONUS_CASINO` (la schermata testava la
+  lobby invece della demo Casino).
+- Rieseguito `BASE_URL=http://127.0.0.1:4210 node scripts/checks/axe.mjs`: **0
+  violazioni su 18 schermate, 0 errori pagina**. Referto aggiornato in
+  `docs/AUDIT-GRAFICO/AXE-REPORT.md` e `.json`.
+- Tutti i pulsanti hanno nome accessibile; i bersagli touch del telefono sono
+  ≥ 44 px (sotto, referto schermate); `lang="it"` e `prefers-reduced-motion`
+  sono gestiti dal tema/attese.
 
 ## 3. Schermate e layout
 
@@ -65,12 +70,14 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
   ometteva `BONUS_SETTE_E_MEZZO`, `BONUS_CACCIA`, `BONUS_CASINO`: aggiornato
   all'elenco reale (`DEMO_ORDER`), da 18 a 19 chiavi; tutte le 19 demo ora si
   aprono.
-- **Note non bloccanti**: restano 2 `div.lobby-glow` decorativi fuori viewport
-  (sfondo volutamente tagliato), 3 testi a 9,28 px nello step `/play`
-  (**MT-B29**) e 410 elementi/38 testi delle miniature demo fuori dal 5% di
-  area sicura del frame (**MT-B30**, le miniature telefono/TV e il pager sono
-  volutamente al bordo; screenshot ispezionati: `demo-quiz`, `tv-lobby`,
-  `bonus-preview`, `phone/play`, `admin` 1024×768).
+- **Note non bloccanti** (giro completo del 16/12: **121/121 schermate
+  catturate, 0 fallite**, 0 scroll di pagina, 0 bersagli <44 px): restano 2
+  `div.lobby-glow` decorativi fuori viewport (sfondo volutamente tagliato), 3
+  testi a 9,28 px nello step `/play` (**MT-B29**) e 2016 elementi/178 testi
+  delle miniature demo fuori dal 5% di area sicura del frame su tutti i 5
+  formati TV (**MT-B30**: a 1280×720 erano 410/38; miniature telefono/TV e
+  pager volutamente al bordo). Screenshot ispezionati: `tv-lobby` a 1024 e
+  1920, `demo-quiz`, `phone/audio`, `bonus-preview`.
 - Screenshot: `docs/AUDIT-GRAFICO/screens/<viewport>/<schermata>.png`,
   referto `docs/AUDIT-GRAFICO/screens/report.md` (rigenerato il 16/12).
 

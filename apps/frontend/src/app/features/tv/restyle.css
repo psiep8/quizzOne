@@ -27,8 +27,8 @@
   opacity: 1;
 }
 .lobby-glow.glow-a {
-  width: 46vw;
-  height: 46vw;
+  width: 50vw;
+  height: 50vw;
   left: -19vw;
   top: -24vw;
   border-radius: 50%;
@@ -68,11 +68,11 @@
   line-height: 0.82;
   letter-spacing: 0.01em;
   text-transform: none;
-  color: var(--ink);
+  color: var(--on-tomato);
 }
 .lobby-title span {
-  color: var(--acid);
-  text-shadow: 5px 5px 0 var(--tomato);
+  color: var(--on-tomato);
+  text-shadow: 5px 5px 0 var(--acid);
 }
 .lobby-sub {
   margin: 12px 0 0;
@@ -81,7 +81,7 @@
   font-weight: 700;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--ink-dim);
+  color: var(--on-tomato);
 }
 
 /* Solo su un 4K CSS a 1×: la lobby chiede il 200%, perché la TV non scala da
@@ -1243,6 +1243,8 @@
 .lobby-audio {
   display: inline-block;
   margin-top: 10px;
+  color: var(--on-tomato);
+  border-color: var(--on-tomato);
 }
 
 .intro-progress {

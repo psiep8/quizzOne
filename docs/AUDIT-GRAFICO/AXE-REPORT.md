@@ -1,10 +1,9 @@
 # Report accessibilità axe-core (FASE 5)
 
-Data: 2026-12-16T14:52:36.341Z · motore axe-core (WCAG 2.1 A/AA) su 18 schermate · BASE_URL http://127.0.0.1:4210.
+Data: 2026-12-16T15:57:21.571Z · motore axe-core (WCAG 2.1 A/AA) su 18 schermate · BASE_URL http://127.0.0.1:4210.
 
 | Regola | Impatto | Nodi | Schermate | Aiuto |
 | --- | --- | --- | --- | --- |
-| color-contrast | serious | 27 | tv-lobby, phone-audio, tv-bonus-preview, tv-demo-quiz, tv-demo-music, tv-demo-image-blur, tv-demo-timeline, tv-demo-bomba, tv-demo-speed-rush, tv-demo-arena, tv-demo-azzardo, tv-demo-biglie, tv-demo-bonus-karaoke, tv-demo-bonus-cavallo, tv-demo-bonus-casino-five | Elements must meet minimum color contrast ratio thresholds |
 
 ## Dettaglio per schermata
 
@@ -12,71 +11,71 @@ Data: 2026-12-16T14:52:36.341Z · motore axe-core (WCAG 2.1 A/AA) su 18 schermat
 
 Nessuna violazione.
 
-### tv-lobby (1920x1080) — 1 regole, 0 errori pagina
+### tv-lobby (1920x1080) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 3 nodi): Elements must meet minimum color contrast ratio thresholds — es. h1
+Nessuna violazione.
 
 ### phone-setup (390x844) — 0 regole, 0 errori pagina
 
 Nessuna violazione.
 
-### phone-audio (390x844) — 1 regole, 0 errori pagina
+### phone-audio (390x844) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 2 nodi): Elements must meet minimum color contrast ratio thresholds — es. .ghost.lab-btn:nth-child(3)
+Nessuna violazione.
 
 ### tv-admin (1366x768) — 0 regole, 0 errori pagina
 
 Nessuna violazione.
 
-### tv-bonus-preview (1366x768) — 1 regole, 0 errori pagina
+### tv-bonus-preview (1366x768) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 8 nodi): Elements must meet minimum color contrast ratio thresholds — es. a[href$="karaoke"] > .bp-number
+Nessuna violazione.
 
-### tv-demo-quiz (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-quiz (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-music (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-music (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-image-blur (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-image-blur (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-timeline (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-timeline (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-bomba (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-bomba (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-speed-rush (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-speed-rush (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-arena (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-arena (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-azzardo (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-azzardo (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-biglie (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-biglie (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-bonus-karaoke (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-bonus-karaoke (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-bonus-cavallo (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-bonus-cavallo (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 1 nodi): Elements must meet minimum color contrast ratio thresholds — es. .demo-live
+Nessuna violazione.
 
-### tv-demo-bonus-casino-five (1280x720) — 1 regole, 0 errori pagina
+### tv-demo-bonus-casino (1280x720) — 0 regole, 0 errori pagina
 
-- **color-contrast** (serious, 3 nodi): Elements must meet minimum color contrast ratio thresholds — es. h1
+Nessuna violazione.
 

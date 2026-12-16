@@ -234,7 +234,7 @@ const PREVIEW_TYPES: readonly PreviewKind[] = PREVIEW_CARDS.map((card) => card.i
     }
     .bp-number {
       align-self: flex-end;
-      color: color-mix(in srgb, var(--coal) 30%, transparent);
+      color: var(--mustard-ink);
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 800;
@@ -248,7 +248,7 @@ const PREVIEW_TYPES: readonly PreviewKind[] = PREVIEW_CARDS.map((card) => card.i
       line-height: 0.92;
     }
     .bp-card strong {
-      color: var(--tomato);
+      color: var(--tomato-ink);
       font-family: var(--font-mono);
       font-size: 0.62rem;
       letter-spacing: 0.1em;
