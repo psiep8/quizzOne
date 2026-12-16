@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Cattura le schermate principali ai cinque viewport della serata e cerca
- * overflow, testi troppo piccoli e bersagli sotto i 44 px.
+ * overflow, testi troppo piccoli (dimensione reale, zoom compreso), testi
+ * tagliati nelle demo e bersagli sotto i 44 px.
  *
  * Uso: BASE_URL=http://127.0.0.1:4210 node scripts/checks/screens.mjs
  * Filtri facoltativi: `SCREENS=demo` (solo le demo) e `VIEWPORTS=tv|phone`
@@ -86,6 +87,7 @@ const auditScript = ({ phone, demo }) => {
   const tinyText = [];
   const outsideSafeArea = [];
   const smallDemoText = [];
+  const clippedDemoText = [];
 
   // Demo: l'area sicura è il 5% della scena di gioco (.demo-stage), non del
   // bordo del demo-frame: testata, didascalia e pager sono cornice. Dentro
@@ -105,6 +107,44 @@ const auditScript = ({ phone, demo }) => {
       bottom: safe.bottom - safe.height * 0.05,
     }
     : null;
+  // Fattore di scala reale: zoom e transform (scale) di tutti gli antenati,
+  // compreso l'elemento. `getComputedStyle().fontSize` ignora lo zoom: senza
+  // questo prodotto un testo dichiarato a 20 px ma ridotto a .39 misura ancora 20.
+  const scaleCache = new WeakMap();
+  const scaleOf = (el) => {
+    const cached = scaleCache.get(el);
+    if (cached !== undefined) return cached;
+    const style = getComputedStyle(el);
+    let scale = 1;
+    const zoom = parseFloat(style.zoom);
+    if (Number.isFinite(zoom) && zoom > 0) scale *= zoom;
+    const transform = style.transform;
+    if (transform && transform !== 'none') {
+      const match = transform.match(/^matrix(3d)?\(([^)]+)\)$/);
+      if (match) {
+        const values = match[2].split(',').map(Number);
+        if (match[1]) {
+          const sx = Math.hypot(values[0], values[1], values[2]);
+          const sy = Math.hypot(values[4], values[5], values[6]);
+          if (sx > 0 && sy > 0) scale *= Math.min(sx, sy);
+        } else {
+          const sx = Math.hypot(values[0], values[1]);
+          const sy = Math.hypot(values[2], values[3]);
+          if (sx > 0 && sy > 0) scale *= Math.min(sx, sy);
+        }
+      }
+    }
+    if (style.scale && style.scale !== 'none') {
+      const parts = style.scale.trim().split(/\s+/).map(Number).filter((n) => Number.isFinite(n));
+      if (parts.length) {
+        scale *= Math.min(parts[0], parts[1] ?? parts[0], parts[2] ?? parts[0]);
+      }
+    }
+    const parent = el.parentElement;
+    const total = scale * (parent ? scaleOf(parent) : 1);
+    scaleCache.set(el, total);
+    return total;
+  };
   const visibleRect = (el) => {
     const r = el.getBoundingClientRect();
     let left = r.left;
@@ -126,6 +166,31 @@ const auditScript = ({ phone, demo }) => {
     }
     return { left, right, top, bottom, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
   };
+  // Ritaglia un rettangolo contro i contenitori con overflow (padding box).
+  // Con `includeSelf` conta anche l'overflow dell'elemento stesso.
+  const clipRect = (el, rect, includeSelf = false) => {
+    let left = rect.left;
+    let right = rect.right;
+    let top = rect.top;
+    let bottom = rect.bottom;
+    for (let node = includeSelf ? el : el.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+      const ps = getComputedStyle(node);
+      const clipsX = /(hidden|clip|auto|scroll)/.test(ps.overflowX);
+      const clipsY = /(hidden|clip|auto|scroll)/.test(ps.overflowY);
+      if (!clipsX && !clipsY) continue;
+      const pr = node.getBoundingClientRect();
+      const z = scaleOf(node);
+      if (clipsX) {
+        left = Math.max(left, pr.left + (parseFloat(ps.borderLeftWidth) || 0) * z);
+        right = Math.min(right, pr.right - (parseFloat(ps.borderRightWidth) || 0) * z);
+      }
+      if (clipsY) {
+        top = Math.max(top, pr.top + (parseFloat(ps.borderTopWidth) || 0) * z);
+        bottom = Math.min(bottom, pr.bottom - (parseFloat(ps.borderBottomWidth) || 0) * z);
+      }
+    }
+    return { left, right, top, bottom, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+  };
 
   // Nelle demo conta solo la scena: la lobby che resta dietro non è in onda.
   for (const el of (demo && frame ? frame : document.body).querySelectorAll('*')) {
@@ -134,7 +199,18 @@ const auditScript = ({ phone, demo }) => {
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) continue;
     const visible = demo ? visibleRect(el) : rect;
-    if (demo && (visible.width <= 0 || visible.height <= 0)) continue;
+    const isText = textOf(el).length > 0 && el.children.length === 0;
+    if (demo && (visible.width <= 0 || visible.height <= 0)) {
+      if (isText) {
+        clippedDemoText.push({
+          selector: describe(el),
+          text: textOf(el),
+          why: 'fuori dal ritaglio',
+          cut: Math.round(rect.width) + '×' + Math.round(rect.height) + ' → 0',
+        });
+      }
+      continue;
+    }
 
     const bleedsRight = rect.right > vw + 1;
     const bleedsLeft = rect.left < -1;
@@ -171,26 +247,87 @@ const auditScript = ({ phone, demo }) => {
     }
 
     if (safeBox && scene && scene.contains(el)) {
-      const inside = visible.left >= safeBox.left - 1
-        && visible.right <= safeBox.right + 1
-        && visible.top >= safeBox.top - 1
-        && visible.bottom <= safeBox.bottom + 1;
+      // Il box intero deve stare nell'area sicura: non basta la parte che
+      // sopravvive al ritaglio di .demo-safe, altrimenti un elemento che
+      // sborda ma viene tagliato passerebbe per «dentro».
+      const inside = rect.left >= safeBox.left - 1
+        && rect.right <= safeBox.right + 1
+        && rect.top >= safeBox.top - 1
+        && rect.bottom <= safeBox.bottom + 1;
       if (!inside) {
         outsideSafeArea.push({
           selector: describe(el),
           text: textOf(el),
-          left: Math.round(visible.left),
-          right: Math.round(visible.right),
-          top: Math.round(visible.top),
-          bottom: Math.round(visible.bottom),
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          top: Math.round(rect.top),
+          bottom: Math.round(rect.bottom),
         });
       }
     }
 
-    if (demo && textOf(el).length > 0 && el.children.length === 0) {
-      const size = parseFloat(style.fontSize);
-      if (size > 0 && size < 20) {
-        smallDemoText.push({ selector: describe(el), text: textOf(el), fontSize: size });
+    if (demo && isText) {
+      const declared = parseFloat(style.fontSize);
+      const size = Math.round(declared * scaleOf(el) * 100) / 100;
+      if (declared > 0 && size < 20) {
+        smallDemoText.push({
+          selector: describe(el),
+          text: textOf(el),
+          fontSize: declared,
+          realFontSize: size,
+        });
+      }
+
+      // Testo tagliato. Orizzontale: il rettangolo del testo esce dal proprio
+      // box o da un antenato con overflow. Verticale: il box dell'elemento
+      // esce da un contenitore, oppure il testo è esteso oltre il proprio box
+      // (line-clamp). Il rettangolo del Range non si usa in verticale: include
+      // il leading del font e segnerebbe tagliato ogni testo a line-height 1.
+      let cutX = false;
+      let cutY = false;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const tr = range.getBoundingClientRect();
+      if (tr.width > 0) {
+        const shown = clipRect(el, tr, true);
+        cutX = tr.width - shown.width > 1;
+        if (cutX) {
+          clippedDemoText.push({
+            selector: describe(el),
+            text: textOf(el),
+            why: 'taglio orizzontale',
+            cut: Math.round(tr.width) + ' → ' + Math.round(shown.width) + ' px',
+          });
+        }
+      }
+      const boxShown = clipRect(el, rect);
+      if (rect.width - boxShown.width > 1 || rect.height - boxShown.height > 1) {
+        cutY = rect.height - boxShown.height > 1;
+        clippedDemoText.push({
+          selector: describe(el),
+          text: textOf(el),
+          why: cutY ? 'taglio verticale' : 'taglio orizzontale (box)',
+          cut: Math.round(rect.width) + '×' + Math.round(rect.height) + ' → '
+            + Math.round(boxShown.width) + '×' + Math.round(boxShown.height),
+        });
+      }
+      if (!cutX && /(hidden|clip)/.test(style.overflowX) && el.scrollWidth > el.clientWidth + 2) {
+        clippedDemoText.push({
+          selector: describe(el),
+          text: textOf(el),
+          why: 'ellissi orizzontale',
+          cut: el.scrollWidth + ' > ' + el.clientWidth,
+        });
+      }
+      const leading = Math.max(3, declared * 0.4);
+      if (!cutY && /(hidden|clip)/.test(style.overflowY)
+        && el.scrollHeight > el.clientHeight + leading) {
+        clippedDemoText.push({
+          selector: describe(el),
+          text: textOf(el),
+          why: 'taglio verticale (box)',
+          cut: el.scrollHeight + ' > ' + el.clientHeight,
+        });
       }
     }
   }
@@ -208,6 +345,7 @@ const auditScript = ({ phone, demo }) => {
     demoFrameMissing,
     outsideSafeArea,
     smallDemoText,
+    clippedDemoText,
     demoScrolls: demo ? doc.scrollWidth > vw + 1 || doc.scrollHeight > vh + 1 : false,
   };
 };
@@ -267,9 +405,9 @@ for (const vp of chosenViewports) {
       const audit = await page.evaluate(auditScript, { phone: vp.phone, demo: !!screen.demo });
           const demoBroken = audit.demoFrameMissing || (audit.demo && errors.length > 0);
       results.push({ ...audit, screen: screen.id, viewport: vp.id, ok: !demoBroken, errors });
-      console.log(`${vp.id}/${screen.id}: overflow=${audit.overflow.length} targets=${audit.smallTargets.length} tiny=${audit.tinyText.length} safe=${audit.outsideSafeArea.length} demoText=${audit.smallDemoText.length}`);
+      console.log(`${vp.id}/${screen.id}: overflow=${audit.overflow.length} targets=${audit.smallTargets.length} tiny=${audit.tinyText.length} safe=${audit.outsideSafeArea.length} demoText=${audit.smallDemoText.length} clip=${audit.clippedDemoText.length}`);
     } catch (err) {
-      results.push({ screen: screen.id, viewport: vp.id, ok: false, error: String(err), errors, overflow: [], smallTargets: [], tinyText: [] });
+      results.push({ screen: screen.id, viewport: vp.id, ok: false, error: String(err), errors, overflow: [], smallTargets: [], tinyText: [], outsideSafeArea: [], smallDemoText: [], clippedDemoText: [] });
       console.error(`${vp.id}/${screen.id}: FALLITO ${err}`);
     }
     await page.close();
@@ -285,6 +423,7 @@ const tiny = results.flatMap((r) => (r.tinyText || []).map((o) => ({ screen: r.s
 const demoResults = results.filter((r) => r.demo);
 const outsideSafe = results.flatMap((r) => (r.outsideSafeArea || []).map((o) => ({ screen: r.screen, viewport: r.viewport, ...o })));
 const tinyDemo = results.flatMap((r) => (r.smallDemoText || []).map((o) => ({ screen: r.screen, viewport: r.viewport, ...o })));
+const clippedDemo = results.flatMap((r) => (r.clippedDemoText || []).map((o) => ({ screen: r.screen, viewport: r.viewport, ...o })));
 const demoScroll = results.filter((r) => r.demoScrolls);
 const demoMissing = results.filter((r) => r.demoFrameMissing);
 const failed = results.filter((r) => !r.ok);
@@ -313,7 +452,8 @@ const lines = [
   `- Testi sotto 12 px (telefono): **${uniq(tiny, (o) => o.selector).length}**`,
   `- Demo catturate: **${demoResults.filter((r) => r.ok).length}** su ${DEMO_KEYS.length * 5} attese (5 formati TV)`,
   `- Demo con elementi fuori dall'area sicura (5% della scena): **${uniq(outsideSafe, (o) => o.selector).length}**`,
-  `- Demo con testo sotto 20 px: **${uniq(tinyDemo, (o) => o.selector).length}**`,
+  `- Demo con testo sotto 20 px reali: **${uniq(tinyDemo, (o) => o.selector).length}**`,
+  `- Demo con testi tagliati: **${uniq(clippedDemo, (o) => o.selector).length}**`,
   `- Demo con scroll: **${demoScroll.length}**`,
   '',
 ];
@@ -336,9 +476,16 @@ if (outsideSafe.length) {
   lines.push('');
 }
 if (tinyDemo.length) {
-  lines.push('## Demo con testo sotto 20 px', '');
+  lines.push('## Demo con testo sotto 20 px reali', '');
   for (const t of uniq(tinyDemo, (x) => x.selector).slice(0, 80)) {
-    lines.push(`- ${t.viewport}/${t.screen}: \`${t.selector}\` ${t.fontSize}px «${t.text}»`);
+    lines.push(`- ${t.viewport}/${t.screen}: \`${t.selector}\` ${t.fontSize}px → ${t.realFontSize}px reali «${t.text}»`);
+  }
+  lines.push('');
+}
+if (clippedDemo.length) {
+  lines.push('## Demo con testi tagliati', '');
+  for (const t of uniq(clippedDemo, (x) => x.selector).slice(0, 80)) {
+    lines.push(`- ${t.viewport}/${t.screen}: \`${t.selector}\` ${t.why} (${t.cut}) «${t.text}»`);
   }
   lines.push('');
 }
@@ -384,6 +531,6 @@ console.log(`\nReferto: ${path.join(OUT, 'report.md')}`);
 // Le demo sono un criterio di fine: fuori area sicura, testo piccolo o scroll
 // fanno fallire il controllo, non solo il referto.
 if (failed.length > 0 || outsideSafe.length > 0 || tinyDemo.length > 0
-  || demoScroll.length > 0 || demoMissing.length > 0) {
+  || clippedDemo.length > 0 || demoScroll.length > 0 || demoMissing.length > 0) {
   process.exitCode = 1;
 }

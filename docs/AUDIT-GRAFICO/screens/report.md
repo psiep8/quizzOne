@@ -1,6 +1,6 @@
 # Referto schermate
 
-Base: http://127.0.0.1:4210 · 2026-12-16T17:03:03.798Z
+Base: http://127.0.0.1:4210 · 2026-12-16T18:25:15.618Z
 
 - Schermate catturate: **121** (fallite: 0)
 - Pagine con scroll orizzontale: **0**
@@ -9,7 +9,8 @@ Base: http://127.0.0.1:4210 · 2026-12-16T17:03:03.798Z
 - Testi sotto 12 px (telefono): **0**
 - Demo catturate: **95** su 95 attese (5 formati TV)
 - Demo con elementi fuori dall'area sicura (5% della scena): **0**
-- Demo con testo sotto 20 px: **0**
+- Demo con testo sotto 20 px reali: **0**
+- Demo con testi tagliati: **0**
 - Demo con scroll: **0**
 
 ## Elementi fuori viewport

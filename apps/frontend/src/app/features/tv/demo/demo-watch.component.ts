@@ -304,18 +304,12 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
 
     .dw-real { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; }
 
-    /* I giochi veri usano vw/vh: nel riquadro della demo si tengono alla
-       misura della TV e si riducono in blocco, senza tagliare la scena. */
-    .dw-quiz app-quiz { display: block; width: 100vw; height: auto; zoom: .6; }
-    .dw-bomba app-bomba { display: block; width: 100vw; zoom: .6; }
+    /* I giochi veri stanno nel riquadro della demo senza zoom: un testo a
+       22 px resta a 22 px anche a 1024 px. Le regole compatte sono in
+       styles.css sotto .demo-stage. */
+    .dw-quiz app-quiz, .dw-bomba app-bomba { display: block; width: 100%; height: 100%; }
     .dw-song, .dw-caccia { position: relative; }
-    .dw-song app-song, .dw-caccia app-caccia-tv { position: static; display: block; width: 100vw; height: 100vh; z-index: 0; zoom: .6; }
-    @media (max-width: 1100px) {
-      .dw-quiz app-quiz, .dw-bomba app-bomba, .dw-song app-song, .dw-caccia app-caccia-tv { zoom: .39; }
-    }
-    @media (min-width: 1750px) {
-      .dw-quiz app-quiz, .dw-bomba app-bomba, .dw-song app-song, .dw-caccia app-caccia-tv { zoom: .5; }
-    }
+    .dw-song app-song, .dw-caccia app-caccia-tv { position: static; display: block; width: 100%; height: 100%; z-index: 0; }
 
     /* Indovina chi */
     .dw-row { display: flex; align-items: center; justify-content: center; gap: 34px; height: 100%; }
@@ -382,7 +376,9 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
     /* Arena */
     .dw-arena { position: relative; width: 280px; height: 280px; border-radius: 50%; border: 6px solid var(--coal); background: var(--paper-hi); transition: transform 3s linear; }
     .dw-arena.closing { transform: scale(.72); }
-    .dw-arena-token { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px; display: grid; place-items: center; border-radius: 50%; background: var(--tomato); color: var(--paper-hi); font-family: var(--font-mono); font-size: 20px; font-weight: 800; border: 2px solid var(--coal); }
+    /* Il cerchio si chiude a .72: il gettone parte da 28 px così resta
+       leggibile (≥20 px reali) anche da chiuso. */
+    .dw-arena-token { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; display: grid; place-items: center; border-radius: 50%; background: var(--tomato); color: var(--paper-hi); font-family: var(--font-mono); font-size: 28px; font-weight: 800; line-height: 1; border: 2px solid var(--coal); }
 
     /* Ultima spiaggia */
     .dw-levels { display: flex; align-items: flex-end; gap: 14px; }

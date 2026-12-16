@@ -61,7 +61,7 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
   orizzontale, 0 bersagli sotto 44 px sul telefono, 0 errori pagina.
 - **Demo** (`SCREENS=demo VIEWPORTS=tv`): **95/95 demo catturate** (19 chiavi ×
   5 formati TV), 0 fallite, 0 scroll di pagina, 0 overflow di viewport, **0
-  elementi fuori dall'area sicura, 0 testi demo <20 px**.
+  elementi fuori dall'area sicura, 0 testi demo <20 px reali, 0 testi tagliati**.
 - **Corretto**: `nav.admin-tabs` a 1024×768 usciva a destra (1284 px su 1024,
   scheda TEST LOCALE tagliata) — ora `flex-wrap: wrap` con `overflow-x:
   visible`; verificato a 1024×768 (0 elementi fuori viewport nella scheda
@@ -71,17 +71,21 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
   ometteva `BONUS_SETTE_E_MEZZO`, `BONUS_CACCIA`, `BONUS_CASINO`: aggiornato
   all'elenco reale (`DEMO_ORDER`), da 18 a 19 chiavi; tutte le 19 demo ora si
   aprono.
-- **Corretto (MT-B30)**: il 5% di area sicura vale ora per la sola scena di
-  gioco (`demo-safe` dentro `demo-stage`), non per il bordo del `demo-frame`;
-  lo scanner ignora la parte ritagliata dagli overflow. I giochi veri (Quiz,
-  Musica, Bomba, Caccia) sono scalati nel riquadro, i testi demo portati a ≥20
-  px con override sotto `.demo-stage`, il presentatore REGIA è nascosto sotto
-  1750 px e Immagine nascosta/Casino sono adattate al riquadro.
+- **Corretto (MT-B30)**: il 5% di area sicura vale per la sola scena di
+  gioco (`demo-safe` dentro `demo-stage`), non per il bordo del `demo-frame`.
+  Lo scanner misura la dimensione reale del testo (zoom, transform e scale
+  degli antenati compresi) e segnala i testi tagliati da overflow, ellissi,
+  line-clamp o ritaglio di `.demo-safe`; il controllo dell'area sicura usa il
+  box intero, non la sola parte visibile. I giochi veri (Quiz, Musica, Bomba,
+  Caccia) stanno nel riquadro senza zoom, con layout compatto e testi a
+  20–34 px reali; il gettone Arena è a 28 px (20,16 px reali a cerchio chiuso
+  .72); il presentatore REGIA è nascosto sotto 1750 px e Immagine
+  nascosta/Casino sono adattate al riquadro.
 - **Note non bloccanti** (giro completo del 16/12: **121/121 schermate
   catturate, 0 fallite**, 0 scroll di pagina, 0 bersagli <44 px, **0 testi
-  sotto 12 px** dopo MT-B29, **0 elementi fuori area sicura e 0 testi demo
-  <20 px** dopo MT-B30): restano i 10 `div.lobby-glow` decorativi fuori
-  viewport (sfondo volutamente tagliato). Screenshot ispezionati: `tv-lobby` a
+  sotto 12 px** dopo MT-B29, **0 elementi fuori area sicura, 0 testi demo
+  <20 px reali e 0 testi tagliati** dopo MT-B30): restano i 10
+  `div.lobby-glow` decorativi fuori viewport (sfondo volutamente tagliato). Screenshot ispezionati: `tv-lobby` a
   1024 e 1920, `demo-quiz`, `demo-music`, `demo-bomba`, `demo-bonus-caccia`,
   `demo-bonus-casino`, `demo-image-blur` a 1024/1280/1920, `phone/audio`,
   `bonus-preview`, `phone/play`.
