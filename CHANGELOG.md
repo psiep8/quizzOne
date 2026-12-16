@@ -1,6 +1,6 @@
 # Changelog
 
-## 16 dicembre 2026 — Rifiniture (checklist, Caccia TV, PDF)
+## 16 dicembre 2026 — Patch 4.0.4 (checklist, Caccia TV, PDF)
 
 - **Checklist stampabile.** La pagina 2 stava 50,6 px oltre il foglio A4 e
   tagliava la nota finale e il piede. Ora usa spazi più stretti (`.page.densa`),
@@ -17,6 +17,8 @@
 - **PDF dei manuali.** Rigenerati `manuale-serata.pdf` e
   `manuale-serata-bn.pdf` con la nuova foto TV della Caccia, in scheda e in
   galleria; gli altri PDF restano identici byte per byte.
+- **Versione.** `4.0.4`; checklist stampabile e tabella Azzardo rigenerate
+  (JSON + PDF) con la nuova versione.
 
 ## 15 dicembre 2026 — Patch 4.0.3 (Biglie, Caccia, WebKit)
 

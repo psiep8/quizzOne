@@ -422,3 +422,8 @@ con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
   della Caccia. `TABELLA-AZZARDO.pdf`, `presentatore.pdf` e
   `presentatore-bn.pdf` restano identici byte per byte (stessi checksum).
   `docs:pdf:check`, `check:manuali` e `scripts/checks/docs.mjs` verdi.
+- **Release 4.0.4.** `VERSION` e i 10 file allineati a **4.0.4**
+  (`versione.mjs --check` verde); checklist stampabile e tabella Azzardo
+  rigenerate (JSON + PDF) con la nuova versione; `npm test` verde (1331 pass,
+  `test-results/npm-test-16-12.log`) e build di produzione verde
+  (`test-results/build-16-12.log`) prima del commit di release, senza push.
