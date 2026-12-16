@@ -59,8 +59,9 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
 - **Base** (6 schermate × viewport TV 1920/1600/1366/1280/1024 e telefono
   360/390/412): **26/26 catturate**, 0 fallite, 0 pagine con scroll
   orizzontale, 0 bersagli sotto 44 px sul telefono, 0 errori pagina.
-- **Demo** (`SCREENS=demo VIEWPORTS=tv-1280x720`): **19/19 demo aperte**
-  (0 fallite), 0 scroll di pagina, 0 overflow di viewport.
+- **Demo** (`SCREENS=demo VIEWPORTS=tv`): **95/95 demo catturate** (19 chiavi ×
+  5 formati TV), 0 fallite, 0 scroll di pagina, 0 overflow di viewport, **0
+  elementi fuori dall'area sicura, 0 testi demo <20 px**.
 - **Corretto**: `nav.admin-tabs` a 1024×768 usciva a destra (1284 px su 1024,
   scheda TEST LOCALE tagliata) — ora `flex-wrap: wrap` con `overflow-x:
   visible`; verificato a 1024×768 (0 elementi fuori viewport nella scheda
@@ -70,14 +71,20 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
   ometteva `BONUS_SETTE_E_MEZZO`, `BONUS_CACCIA`, `BONUS_CASINO`: aggiornato
   all'elenco reale (`DEMO_ORDER`), da 18 a 19 chiavi; tutte le 19 demo ora si
   aprono.
+- **Corretto (MT-B30)**: il 5% di area sicura vale ora per la sola scena di
+  gioco (`demo-safe` dentro `demo-stage`), non per il bordo del `demo-frame`;
+  lo scanner ignora la parte ritagliata dagli overflow. I giochi veri (Quiz,
+  Musica, Bomba, Caccia) sono scalati nel riquadro, i testi demo portati a ≥20
+  px con override sotto `.demo-stage`, il presentatore REGIA è nascosto sotto
+  1750 px e Immagine nascosta/Casino sono adattate al riquadro.
 - **Note non bloccanti** (giro completo del 16/12: **121/121 schermate
   catturate, 0 fallite**, 0 scroll di pagina, 0 bersagli <44 px, **0 testi
-  sotto 12 px** dopo MT-B29): restano 2 `div.lobby-glow` decorativi fuori
-  viewport (sfondo volutamente tagliato) e 2016 elementi/178 testi delle
-  miniature demo fuori dal 5% di area sicura del frame su tutti i 5 formati TV
-  (**MT-B30**: a 1280×720 erano 410/38; miniature telefono/TV e pager
-  volutamente al bordo). Screenshot ispezionati: `tv-lobby` a 1024 e 1920,
-  `demo-quiz`, `phone/audio`, `bonus-preview`, `phone/play`.
+  sotto 12 px** dopo MT-B29, **0 elementi fuori area sicura e 0 testi demo
+  <20 px** dopo MT-B30): restano i 10 `div.lobby-glow` decorativi fuori
+  viewport (sfondo volutamente tagliato). Screenshot ispezionati: `tv-lobby` a
+  1024 e 1920, `demo-quiz`, `demo-music`, `demo-bomba`, `demo-bonus-caccia`,
+  `demo-bonus-casino`, `demo-image-blur` a 1024/1280/1920, `phone/audio`,
+  `bonus-preview`, `phone/play`.
 - Screenshot: `docs/AUDIT-GRAFICO/screens/<viewport>/<schermata>.png`,
   referto `docs/AUDIT-GRAFICO/screens/report.md` (rigenerato il 16/12).
 

@@ -49,7 +49,7 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
           </div>
         }
         @case ('IMAGE_BLUR') {
-          <div class="dw-center">
+          <div class="dw-row">
             <div class="dw-photo" [class.on]="phase() >= 2">
               <span class="dw-photo-mark">?</span>
               <span class="dw-photo-name">{{ f.IMAGE_BLUR.answer }}</span>
@@ -299,28 +299,32 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
     .dw { position: relative; height: 100%; min-height: 0; display: grid; place-items: center; overflow: hidden; }
     .dw-dark { background: var(--bg-0); }
     .dw-dark .dw-kicker { color: var(--acid); }
-    .dw-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; height: 100%; min-height: 0; padding: 6px 10px; }
+    .dw-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; min-height: 0; padding: 6px 10px; }
     .dw-kicker { font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: .14em; color: var(--tomato); text-align: center; text-transform: uppercase; }
 
     .dw-real { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; }
-    .dw-quiz { zoom: 1.2; }
-    .dw-quiz app-quiz { display: block; width: 100%; height: auto; }
-    .dw-bomba { zoom: .92; }
 
-    /* Musica e Caccia usano i componenti veri: qui si toglie solo il loro
-       posizionamento a tutto schermo, perché la scena è dentro la battuta. */
+    /* I giochi veri usano vw/vh: nel riquadro della demo si tengono alla
+       misura della TV e si riducono in blocco, senza tagliare la scena. */
+    .dw-quiz app-quiz { display: block; width: 100vw; height: auto; zoom: .6; }
+    .dw-bomba app-bomba { display: block; width: 100vw; zoom: .6; }
     .dw-song, .dw-caccia { position: relative; }
-    .dw-song app-song { position: absolute; inset: 0; z-index: 0; }
-    .dw-caccia app-caccia-tv { position: absolute; inset: 0; z-index: 0; }
+    .dw-song app-song, .dw-caccia app-caccia-tv { position: static; display: block; width: 100vw; height: 100vh; z-index: 0; zoom: .6; }
+    @media (max-width: 1100px) {
+      .dw-quiz app-quiz, .dw-bomba app-bomba, .dw-song app-song, .dw-caccia app-caccia-tv { zoom: .39; }
+    }
+    @media (min-width: 1750px) {
+      .dw-quiz app-quiz, .dw-bomba app-bomba, .dw-song app-song, .dw-caccia app-caccia-tv { zoom: .5; }
+    }
 
     /* Indovina chi */
     .dw-row { display: flex; align-items: center; justify-content: center; gap: 34px; height: 100%; }
-    .dw-photo { position: relative; width: 230px; height: 230px; display: grid; place-items: center; background: var(--bg-1); color: var(--paper); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--mustard); filter: blur(9px); transition: filter .6s linear; }
+    .dw-photo { position: relative; width: 190px; height: 190px; flex: none; display: grid; place-items: center; background: var(--bg-1); color: var(--paper); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--mustard); filter: blur(9px); transition: filter .6s linear; }
     .dw-photo.on { filter: blur(0); }
-    .dw-photo-mark { font-family: var(--font-display); font-size: 90px; }
+    .dw-photo-mark { font-family: var(--font-display); font-size: 72px; }
     .dw-photo-name { position: absolute; inset: auto 10px 10px; font-family: var(--font-mono); font-size: 20px; font-weight: 700; text-align: center; }
-    .dw-clues { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 620px; }
-    .dw-clue { padding: 10px 16px; background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: 26px; font-weight: 700; opacity: .25; }
+    .dw-clues { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 560px; }
+    .dw-clue { padding: 6px 12px; background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: 22px; font-weight: 700; opacity: .25; }
     .dw-clue.on { opacity: 1; }
 
     /* Musica */
@@ -378,7 +382,7 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
     /* Arena */
     .dw-arena { position: relative; width: 280px; height: 280px; border-radius: 50%; border: 6px solid var(--coal); background: var(--paper-hi); transition: transform 3s linear; }
     .dw-arena.closing { transform: scale(.72); }
-    .dw-arena-token { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; display: grid; place-items: center; border-radius: 50%; background: var(--tomato); color: var(--paper-hi); font-family: var(--font-mono); font-size: 16px; font-weight: 800; border: 2px solid var(--coal); }
+    .dw-arena-token { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px; display: grid; place-items: center; border-radius: 50%; background: var(--tomato); color: var(--paper-hi); font-family: var(--font-mono); font-size: 20px; font-weight: 800; border: 2px solid var(--coal); }
 
     /* Ultima spiaggia */
     .dw-levels { display: flex; align-items: flex-end; gap: 14px; }
@@ -392,7 +396,7 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
     .dw-bet-number { font-family: var(--font-mono); font-size: 32px; font-weight: 800; }
     .dw-bet-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; min-height: 22px; }
     .dw-bet-chips i { width: 18px; height: 18px; background: var(--tomato); border: 2px solid var(--coal); }
-    .dw-bet-cover { font-family: var(--font-mono); font-size: 18px; font-weight: 700; }
+    .dw-bet-cover { font-family: var(--font-mono); font-size: 20px; font-weight: 700; }
 
     /* Karaoke */
     .dw-lyric { font-family: var(--font-display); font-size: 46px; text-transform: uppercase; color: var(--paper); }
@@ -425,12 +429,12 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
 
     /* Casino */
     .dw-casino { display: flex; align-items: center; gap: 34px; }
-    .dw-wheel { position: relative; width: 230px; height: 230px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-hi); border: 8px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
-    .dw-wheel b { font-family: var(--font-display); font-size: 64px; }
-    .dw-wheel-ball { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--tomato); border: 2px solid var(--coal); top: 8px; left: 50%; transform-origin: 0 107px; animation: dw-ball-spin 3.4s linear infinite; }
+    .dw-wheel { position: relative; width: 210px; height: 210px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-hi); border: 8px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
+    .dw-wheel b { font-family: var(--font-display); font-size: 56px; }
+    .dw-wheel-ball { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--tomato); border: 2px solid var(--coal); top: 8px; left: 50%; transform-origin: 0 97px; animation: dw-ball-spin 3.4s linear infinite; }
     .dw-wheel-ball.spin { animation-duration: 1.2s; }
-    .dw-manches { display: flex; flex-direction: column; gap: 8px; }
-    .dw-manche { padding: 6px 12px; background: var(--paper-hi); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: 18px; font-weight: 700; opacity: .3; }
+    .dw-manches { display: flex; flex-direction: column; gap: 3px; }
+    .dw-manche { padding: 2px 10px; line-height: 1; background: var(--paper-hi); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: 20px; font-weight: 700; opacity: .3; }
     .dw-manche.done { opacity: 1; background: var(--acid); }
     .dw-manche.number { opacity: .3; border-style: dashed; }
     .dw-number { font-family: var(--font-mono); font-size: 24px; font-weight: 800; }
@@ -439,7 +443,7 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
     .dw-intro-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: center; }
     .dw-intro-box { display: grid; place-items: center; width: 230px; height: 150px; background: var(--paper-hi); border: 4px solid var(--coal); box-shadow: 8px 8px 0 var(--mustard); font-family: var(--font-display); font-size: 40px; }
     .dw-intro-box.mid { background: var(--acid); }
-    .dw-intro-box.phone { width: 112px; height: 200px; font-size: 18px; line-height: 1.05; text-align: center; }
+    .dw-intro-box.phone { width: 118px; height: 200px; font-size: 20px; line-height: 1.05; text-align: center; }
     .dw-intro-team { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; background: var(--paper-hi); border: 4px solid var(--coal); box-shadow: 6px 6px 0 var(--coal); font-family: var(--font-mono); font-size: 22px; font-weight: 700; }
     .dw-intro-team b { color: var(--tomato); font-size: 24px; letter-spacing: .1em; }
     .dw-intro-numbers { display: flex; align-items: baseline; gap: 18px; font-family: var(--font-display); }

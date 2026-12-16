@@ -38,22 +38,23 @@ import { demoStageFor } from './demo/demo-stages';
           </header>
 
           <div class="demo-stage">
-            @if (beat.kind === 'PUNTI') {
-              <div class="demo-points">
-                @for (row of s.points; track row.label) {
-                  <div class="demo-point" [class.good]="row.tone === 'good'"
-                    [class.bad]="row.tone === 'bad'" [class.neutral]="row.tone === 'neutral'">
-                    <span>{{ row.label }}</span>
-                    <b>{{ row.value }}</b>
-                  </div>
-                }
-              </div>
-            } @else if (beat.kind === 'TOCCA' && stage; as scene) {
-              <ng-container *ngComponentOutlet="scene.phone; inputs: { key: key, reduced: reducedMotion }" />
-            } @else if (stage; as scene) {
-              <ng-container *ngComponentOutlet="scene.watch; inputs: { key: key, reduced: reducedMotion, beat: beatIndex() }" />
-            }
-
+            <div class="demo-safe">
+              @if (beat.kind === 'PUNTI') {
+                <div class="demo-points">
+                  @for (row of s.points; track row.label) {
+                    <div class="demo-point" [class.good]="row.tone === 'good'"
+                      [class.bad]="row.tone === 'bad'" [class.neutral]="row.tone === 'neutral'">
+                      <span>{{ row.label }}</span>
+                      <b>{{ row.value }}</b>
+                    </div>
+                  }
+                </div>
+              } @else if (beat.kind === 'TOCCA' && stage; as scene) {
+                <ng-container *ngComponentOutlet="scene.phone; inputs: { key: key, reduced: reducedMotion }" />
+              } @else if (stage; as scene) {
+                <ng-container *ngComponentOutlet="scene.watch; inputs: { key: key, reduced: reducedMotion, beat: beatIndex() }" />
+              }
+            </div>
           </div>
 
           @if (beat.caption.length) {
@@ -94,13 +95,14 @@ import { demoStageFor } from './demo/demo-stages';
   styles: [`
     .demo-overlay { position: fixed; inset: 0; z-index: 30000; display: grid; place-items: center; padding: 2vh 2vw; background: var(--bg-0); overflow: hidden; }
     .demo-frame { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: min(96vw, calc(96vh * 16 / 9)); aspect-ratio: 16 / 9; background: var(--paper); color: var(--coal); border: 4px solid var(--coal); box-shadow: 14px 14px 0 var(--tomato); overflow: hidden; }
-    .demo-head { display: flex; align-items: center; gap: 16px; padding: 10px 2.2%; border-bottom: 4px solid var(--coal); }
+    .demo-head { display: flex; align-items: center; gap: 16px; padding: 8px 2.2%; border-bottom: 4px solid var(--coal); }
     .demo-badge { padding: 3px 10px; background: var(--tomato); color: var(--paper-hi); font-family: var(--font-mono); font-size: 20px; font-weight: 800; letter-spacing: .14em; white-space: nowrap; }
-    .demo-name { font-family: var(--font-display); font-size: 34px; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+    .demo-name { font-family: var(--font-display); font-size: 30px; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: clip; }
     .demo-live { margin-left: auto; padding: 3px 10px; border: 3px solid var(--tomato); color: var(--tomato-ink); font-family: var(--font-mono); font-size: 20px; font-weight: 800; letter-spacing: .12em; }
     .demo-stage { position: relative; min-height: 0; overflow: hidden; }
-    .demo-caption { display: flex; flex-direction: column; gap: 2px; padding: 6px 2.2%; background: var(--paper-hi); border-top: 4px solid var(--coal); }
-    .demo-caption span { font-family: var(--font-display); font-size: 44px; line-height: 1.02; text-transform: uppercase; }
+    .demo-safe { position: absolute; inset: 5%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
+    .demo-caption { display: flex; flex-direction: column; gap: 2px; padding: 4px 2.2%; background: var(--paper-hi); border-top: 4px solid var(--coal); }
+    .demo-caption span { font-family: var(--font-display); font-size: 28px; line-height: 1.02; text-transform: uppercase; }
     .demo-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; width: 96%; margin: 0 auto; height: 100%; align-content: center; }
     .demo-point { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px; border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--coal); }
     .demo-point span { font-family: var(--font-mono); font-size: 24px; font-weight: 800; letter-spacing: .1em; }
@@ -108,7 +110,7 @@ import { demoStageFor } from './demo/demo-stages';
     .demo-point.good { background: var(--mint); }
     .demo-point.bad { background: var(--tomato); color: var(--paper-hi); }
     .demo-point.neutral { background: var(--paper-hi); }
-    .demo-foot { display: flex; align-items: center; gap: 16px; padding: 6px 2.2%; border-top: 4px solid var(--coal); min-height: 52px; }
+    .demo-foot { display: flex; align-items: center; gap: 16px; padding: 4px 2.2%; border-top: 4px solid var(--coal); min-height: 44px; }
     .demo-progress { display: flex; gap: 6px; flex: 1; }
     .demo-seg { height: 8px; flex: 1; background: color-mix(in srgb, var(--coal) 18%, transparent); }
     .demo-seg.done, .demo-seg.active { background: var(--tomato); }
@@ -119,9 +121,16 @@ import { demoStageFor } from './demo/demo-stages';
     .demo-presenter { position: fixed; left: 12px; top: 12px; width: 330px; padding: 12px 14px; background: var(--mustard); color: var(--coal); border: 4px solid var(--coal); box-shadow: 8px 8px 0 var(--coal); font-family: var(--font-mono); font-size: 15px; line-height: 1.25; }
     .demo-presenter b { display: inline-block; margin-bottom: 4px; padding: 1px 6px; background: var(--coal); color: var(--mustard); letter-spacing: .14em; }
     .demo-presenter p { margin: 4px 0; }
-    .demo-note { font-size: 13px; opacity: .8; max-height: 220px; overflow: hidden; }
+    .demo-note { font-size: 13px; opacity: .8; }
     .demo-overlay.demo-regia { padding-left: 370px; }
     .demo-regia .demo-frame { width: min(calc(96vw - 400px), calc(96vh * 16 / 9)); }
+    /* Sotto i 1750 px il riquadro REGIA coprirebbe troppo la scena: resta la
+       sola navigazione in basso, e la demo usa tutta la larghezza. */
+    @media (max-width: 1749px) {
+      .demo-presenter { display: none; }
+      .demo-overlay.demo-regia { padding-left: 2vw; }
+      .demo-regia .demo-frame { width: min(96vw, calc(96vh * 16 / 9)); }
+    }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

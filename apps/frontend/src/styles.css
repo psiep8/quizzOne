@@ -1088,3 +1088,53 @@ app-game-component app-arena .arena-instruction { font-size: clamp(1.1rem, 1.6vw
 app-game-component app-arena .team-label { font-size: clamp(0.95rem, 1.15vw, 1.1rem) !important; }
 app-game-component app-arena .team-out { font-size: 0.8rem !important; }
 app-game-component app-arena .team-rank { font-size: 0.75rem !important; }
+
+/* Demo TV: la scena sta nel 5% di area sicura e ogni testo parte da 20 px.
+   I giochi veri restano quelli di sempre; queste regole valgono solo dentro
+   il riquadro della demo. */
+.demo-stage .dw-quiz .quiz-timer { height: 26px; }
+.demo-stage .dw-quiz .quiz-timer-label { font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-quiz .quiz-manche-tag { font-size: 20px !important; }
+.demo-stage .dw-quiz .option-letter { min-width: 44px; height: 44px; font-size: 20px !important; }
+
+.demo-stage .dw-bomba .bb-kicker,
+.demo-stage .dw-bomba .bb-cell-id,
+.demo-stage .dw-bomba .bb-cell-mark,
+.demo-stage .dw-bomba .bb-cell-names,
+.demo-stage .dw-bomba .bb-foot-label,
+.demo-stage .dw-bomba .bb-penalty,
+.demo-stage .dw-bomba .bb-reading,
+.demo-stage .dw-bomba .bb-event,
+.demo-stage .dw-bomba .bb-disarmed { font-size: 20px !important; }
+.demo-stage .dw-bomba .bb-clock,
+.demo-stage .dw-bomba .bb-cell-label,
+.demo-stage .dw-bomba .bb-foot-value,
+.demo-stage .dw-bomba .bb-prompt { font-size: 22px !important; }
+
+.demo-stage .dw-song .song-kicker,
+.demo-stage .dw-song .song-label,
+.demo-stage .dw-song .ledger-key,
+.demo-stage .dw-song .ledger-stamp,
+.demo-stage .dw-song .ledger-hint,
+.demo-stage .dw-song .phase-cell-label,
+.demo-stage .dw-song .reveal-stamp,
+.demo-stage .dw-song .reveal-title-small,
+.demo-stage .dw-song .label-text { font-size: 20px !important; }
+.demo-stage .dw-song .ledger-value,
+.demo-stage .dw-song .ledger-theme { font-size: 22px !important; }
+
+.demo-stage .dw-caccia .occhiello,
+.demo-stage .dw-caccia .dato em,
+.demo-stage .dw-caccia .dato b,
+.demo-stage .dw-caccia .interruttore,
+.demo-stage .dw-caccia .classifica h2,
+.demo-stage .dw-caccia .riga,
+.demo-stage .dw-caccia .tesori,
+.demo-stage .dw-caccia .cronaca h2,
+.demo-stage .dw-caccia .cronaca p,
+.demo-stage .dw-caccia .cronaca .ora { font-size: 20px !important; }
+.demo-stage .dw-caccia .caccia-tv.embedded { padding: 8px; gap: 6px; }
+.demo-stage .dw-caccia .piede { font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .classifica { width: min(380px, 34vw); }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .cronaca { width: min(380px, 34vw); }
+.demo-stage .dw-caccia .cronaca p { grid-template-columns: 64px 1fr; }

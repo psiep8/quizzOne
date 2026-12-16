@@ -87,12 +87,16 @@ const auditScript = ({ phone, demo }) => {
   const outsideSafeArea = [];
   const smallDemoText = [];
 
-  // Demo: la scena è 16:9 e il contenuto deve stare dentro il 5% dai bordi.
+  // Demo: l'area sicura è il 5% della scena di gioco (.demo-stage), non del
+  // bordo del demo-frame: testata, didascalia e pager sono cornice. Dentro
+  // .demo-safe conta solo la parte visibile, dopo il ritaglio di overflow.
   const frame = demo ? document.querySelector('.demo-frame') : null;
+  const stage = frame ? frame.querySelector('.demo-stage') : null;
+  const scene = stage ? stage.querySelector('.demo-safe') : null;
   // Una demo che non si apre non deve passare per «nessun problema»: la
   // pagina vuota è il guasto più facile da non vedere in un referto.
   const demoFrameMissing = !!demo && !frame;
-  const safe = frame ? frame.getBoundingClientRect() : null;
+  const safe = stage ? stage.getBoundingClientRect() : null;
   const safeBox = safe
     ? {
       left: safe.left + safe.width * 0.05,
@@ -101,6 +105,27 @@ const auditScript = ({ phone, demo }) => {
       bottom: safe.bottom - safe.height * 0.05,
     }
     : null;
+  const visibleRect = (el) => {
+    const r = el.getBoundingClientRect();
+    let left = r.left;
+    let right = r.right;
+    let top = r.top;
+    let bottom = r.bottom;
+    for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      const ps = getComputedStyle(p);
+      if (!/(hidden|clip|auto|scroll)/.test(ps.overflowX + ' ' + ps.overflowY)) continue;
+      const pr = p.getBoundingClientRect();
+      if (ps.overflowX !== 'visible') {
+        left = Math.max(left, pr.left);
+        right = Math.min(right, pr.right);
+      }
+      if (ps.overflowY !== 'visible') {
+        top = Math.max(top, pr.top);
+        bottom = Math.min(bottom, pr.bottom);
+      }
+    }
+    return { left, right, top, bottom, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+  };
 
   // Nelle demo conta solo la scena: la lobby che resta dietro non è in onda.
   for (const el of (demo && frame ? frame : document.body).querySelectorAll('*')) {
@@ -108,6 +133,8 @@ const auditScript = ({ phone, demo }) => {
     if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) continue;
+    const visible = demo ? visibleRect(el) : rect;
+    if (demo && (visible.width <= 0 || visible.height <= 0)) continue;
 
     const bleedsRight = rect.right > vw + 1;
     const bleedsLeft = rect.left < -1;
@@ -143,19 +170,19 @@ const auditScript = ({ phone, demo }) => {
       }
     }
 
-    if (safeBox && frame.contains(el) && el !== frame) {
-      const inside = rect.left >= safeBox.left - 1
-        && rect.right <= safeBox.right + 1
-        && rect.top >= safeBox.top - 1
-        && rect.bottom <= safeBox.bottom + 1;
+    if (safeBox && scene && scene.contains(el)) {
+      const inside = visible.left >= safeBox.left - 1
+        && visible.right <= safeBox.right + 1
+        && visible.top >= safeBox.top - 1
+        && visible.bottom <= safeBox.bottom + 1;
       if (!inside) {
         outsideSafeArea.push({
           selector: describe(el),
           text: textOf(el),
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-          top: Math.round(rect.top),
-          bottom: Math.round(rect.bottom),
+          left: Math.round(visible.left),
+          right: Math.round(visible.right),
+          top: Math.round(visible.top),
+          bottom: Math.round(visible.bottom),
         });
       }
     }
@@ -285,7 +312,7 @@ const lines = [
   `- Bersagli sotto 44 px (telefono): **${uniq(targets, (o) => o.selector).length}**`,
   `- Testi sotto 12 px (telefono): **${uniq(tiny, (o) => o.selector).length}**`,
   `- Demo catturate: **${demoResults.filter((r) => r.ok).length}** su ${DEMO_KEYS.length * 5} attese (5 formati TV)`,
-  `- Demo con elementi fuori dall'area sicura: **${uniq(outsideSafe, (o) => o.selector).length}**`,
+  `- Demo con elementi fuori dall'area sicura (5% della scena): **${uniq(outsideSafe, (o) => o.selector).length}**`,
   `- Demo con testo sotto 20 px: **${uniq(tinyDemo, (o) => o.selector).length}**`,
   `- Demo con scroll: **${demoScroll.length}**`,
   '',
