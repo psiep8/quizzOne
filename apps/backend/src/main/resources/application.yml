@@ -1,6 +1,8 @@
 spring:
   application:
     name: quizzone-be
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
   datasource:
     # File H2, non in memoria: un riavvio del backend ritrova partita, round,
     # risposte confermate e storico delle domande. Il percorso è relativo alla
@@ -26,6 +28,9 @@ server:
   # Porta e interfaccia arrivano da .env tramite SERVER_PORT / SERVER_ADDRESS.
   port: ${SERVER_PORT:8080}
   address: ${SERVER_ADDRESS:0.0.0.0}
+  # Spegnimento ordinato: chiude le richieste in corso prima di fermare H2,
+  # così un riavvio/aggiornamento non lascia transazioni a metà.
+  shutdown: graceful
 
 tmdb:
   api:
