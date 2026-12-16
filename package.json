@@ -1,6 +1,6 @@
 {
   "name": "quizzone",
-  "version": "4.0.4",
+  "version": "4.0.5",
   "private": true,
   "description": "Monorepo quizzOne: frontend Angular + backend Spring Boot",
   "engines": {
@@ -65,6 +65,7 @@
     "docs:pdf": "node scripts/docs/pdf.mjs",
     "docs:pdf:check": "node scripts/docs/pdf.mjs --check",
     "check:foto-celebrita": "node scripts/checks/foto-celebrita.mjs",
+    "check:volti-render": "node scripts/checks/volti-render.mjs",
     "check:caccia-personaggi": "node scripts/checks/caccia-personaggi.mjs",
     "check:caccia-mappa": "node scripts/checks/caccia-mappa.mjs",
     "check:manuali": "node --experimental-strip-types scripts/checks/manuali.mjs",
@@ -84,6 +85,8 @@
     "scarica:musica": "node scripts/banche/scarica-audio-musica.mjs",
     "scarica:karaoke": "node scripts/banche/scarica-audio-karaoke.mjs",
     "check:kit": "node scripts/checks/musica-audio.mjs --require",
+    "contenuti:genera": "node scripts/audio/generate-loops.mjs && node scripts/audio/render-vinyl.mjs && node scripts/audio/render-slot.mjs && node scripts/audio/render-marble-roll.mjs && node scripts/audio/render-caccia.mjs && node scripts/audio/process-audio.mjs && node scripts/banche/aggiungi-celebrita.mjs && node scripts/banche/normalizza-indizi.mjs && node scripts/banche/work-colonne-sonore.mjs && node scripts/normalizza-banche.mjs --write && npm run docs:punteggi -- --scrivi && npm run docs:schede && npm run docs:galleria && npm run docs:pdf",
+    "contenuti:verifica": "npm run check:musica-audio && npm run check:musica-soluzioni && npm run check:karaoke && npm run check:foto-celebrita && npm run check:caccia-mappa && npm run check:caccia-personaggi && node scripts/audit-banche.mjs --ci && npm run check:docs && npm run check:manuali && npm run check:versione && npm run check:temi && npm run docs:punteggi && npm run docs:pdf:check",
     "predev": "node scripts/checks/musica-audio.mjs --require"
   },
   "devDependencies": {

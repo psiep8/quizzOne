@@ -1,5 +1,75 @@
 # Changelog
 
+## 16 dicembre 2026 — Manutenzione 4.0.5 (documenti, contenuti, round media)
+
+- **Documenti.** Un solo documento vivo per argomento; i superati sono in
+  `docs/archivio/`. Nuovi: `STATUS.md`, `PRODUZIONE-PUB.md`,
+  `RISOLUZIONE-PROBLEMI.md`, `GENERAZIONE-CONTENUTI.md`, `MANUTENZIONE.md` e
+  il fascicolo `docs/manutenzione/` (baseline, progresso, backlog, candidati,
+  discrepanze, audit contenuti, round per gioco). Intestazioni a 4.0.5,
+  copertina manuale e checklist aggiornate.
+- **Regole allineate al codice.** Arena solo ±10 per risposta (nessun
+  piazzamento), Tennis +300/−200 (chi riposa resta a 0), Ruota 2×60 s con
+  ±500×tempo/60, Biglie +500/−400, Sette e Mezzo +500/+1000, Musica +200/−50.
+  Corretti manuali (IT e B/N), README, DESCRIZIONE, PRESENTAZIONE,
+  PRESENTATORE, PUNTEGGI, TEMPI, SOTTOFONDI, LICENZE, ARCHITETTURA,
+  SETUP-LOCALE, GUIDA-SERATA-LOCALE, demo e tabelle; rigenerati schede,
+  galleria, tabelle punteggi e PDF.
+- **Generazione contenuti.** Nuovi `npm run contenuti:genera` (catena locale
+  deterministica: audio, banche, indizi, colonne sonore, tabelle, schede,
+  galleria e PDF) e `npm run contenuti:verifica`. Corretti
+  `normalizza-banche.mjs` (idempotente), `normalizza-indizi.mjs` (non
+  sovrascrive i fatti d'epoca), `start-at-musica.mjs` (stderr di ffmpeg),
+  `work-colonne-sonore.mjs` (falso errore), `generate-loops.mjs` (commento),
+  `schermate-luoghi.mjs` (jar da `VERSION`), `verifica-contenuti.mjs` (jar da
+  `VERSION`). Aggiunto `check:volti-render`: 249/249 volti in Chromium e
+  249/249 in WebKit. Prova in cartella pulita: `contenuti:genera` e
+  `contenuti:verifica` verdi; i comandi di rete restano separati e documentati.
+- **Audit contenuti.** 80 file audio (59 effetti + 21 loop, 23,04 MB, tutti
+  AAC 44.1 kHz), 411 clip musicali/karaoke, 386 copertine, 249 foto, 16
+  sprite Caccia, mappa Palata; banche 1143 domande Quiz/Arena/Tennis/Cavallo,
+  360 Azzardo, 60 argomenti Bomba/110 affermazioni, 222 Timeline, 249
+  Celebrità (248 con quattro indizi), 386 brani Musica in 11 temi, 64
+  Karaoke, 62 Ruota; nessun doppione, nessun file orfano, nessun picco vero
+  oltre −0,1 dBFS.
+- **Karaoke.** Clip mancante: `skipMissingClip()` mostra «CLIP NON DISPONIBILE»
+  e passa alla manche dopo invece di restare fermo sul primo fotogramma; test
+  unitario aggiunto. E2E con 4 telefoni, 5 manche e clip vera: passato.
+- **Indovina chi.** `preloadNext()` precarica la foto della manche successiva
+  (con ripiego su `fallbackImageUrl`); test unitario aggiunto. Cornice senza
+  layout shift (`cls=0`, `shift=0`), foto caricata e sfocata all'ascolto,
+  limpida al reveal; verdetto che non copre la scheda.
+- **Azzardo.** Il refresh della TV non regala più un secondo: il tempo residuo
+  si arrotonda per difetto sul tempo passato dal salvataggio; test unitario
+  aggiunto. Refresh TV coperto nel test E2E.
+- **Loop e audio.** `game-timings.ts` ha `ARENA` (130 s, cerchio dopo 20 s);
+  `bed-map.spec.ts` verifica ogni gioco di `game-timings.ts` e i tre loop
+  orfani noti (`gioco-casino`, `gioco-cavallo`, `gioco-sette-e-mezzo`);
+  `loop-loudness.spec.ts` conferma i 21 loop a −23 LUFS con picco sotto
+  −3,5 dBFS. Documentati fase × loop, volumi, pause, ricarica TV e tre loop
+  orfani in `docs/manutenzione/round-loop.md`.
+- **Musica.** E2E su 5 manche, storpiatura (curva 0–8/8–20/20–30 s,
+  `framesOver50=0`), vinile, Colonne sonore, Pubblicità e **tutti gli 11 temi**
+  (11/11 verdi, 2 manche per tema, report in
+  `docs/test-autonomi/MUSICA-11-TEMI.md`).
+- **Caccia.** E2E FF-11 verticale/orizzontale, FF-14 screenshot 4/20 squadre,
+  C-4/C-4b (tesoro, classifica, refresh TV e telefono), D2 frame (613 frame,
+  oltre 50 ms: 0), `caccia.spec.ts` 2/2 (corretto un test che cercava `.gira`
+  su `/caccia/play`); FF-12 da solo verde (0 snap, 98,4–98,8%), instabile nel
+  gruppo (tracciato in backlog).
+- **Altri test.** `mirati.spec.ts` corretto (fase Musica `LISTEN`, perdente
+  senza pulsante): 2 test passati in 7,7 min; `test:frontend` 1336 passati e
+  2 saltati; `test:backend` 318 test (1 saltato), 65 classi; verdi anche
+  `test:sim`, `caccia:test`, `audit:banche --ci`, `check:kit`, `test:kit`,
+  `test:sito`, `test:launcher`; `check:volti-render` 249 × 2.
+- **Limiti noti.** Restano in `docs/manutenzione/BACKLOG.md`: tre loop non
+  usati, silenzi iniziali di loop/brani, 15 POI da confermare sul campo, 409
+  `stale-checkpoint` TV, FF-12 instabile sotto carico, due casi `mirati` da
+  riprodurre. Testo: non verificati ascolto reale, GPS e telefoni fisici,
+  iPhone/Safari reali, rete 4G e riavvio server in sala.
+- **Versione.** `4.0.5`, ramo `manutenzione/4.0.5`; tag annotato `v4.0.5` e
+  fast-forward di `main` solo a passata finale verde. Push non eseguito.
+
 ## 16 dicembre 2026 — Patch 4.0.4 (checklist, Caccia TV, PDF)
 
 - **Checklist stampabile.** La pagina 2 stava 50,6 px oltre il foglio A4 e

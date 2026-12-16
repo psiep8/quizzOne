@@ -66,8 +66,11 @@
 
 - [x] `versione:set -- 4.0.5`, intestazioni documenti, copertina manuale,
   checklist, CHANGELOG 4.0.5, STATUS.
-- [ ] Rigenerazione finale: `docs:punteggi -- --scrivi`, `docs:schede`,
-  `docs:galleria`, `docs:pdf`.
-- [ ] Passata finale completa (test, build, check).
-- [ ] Commit, fast-forward `main`, tag annotato `v4.0.5` (solo a test verdi).
+- [x] Rigenerazione finale: `docs:punteggi -- --scrivi`, `docs:schede`,
+  `docs:galleria`, `docs:pdf`, `tabella:azzardo`.
+- [x] Passata finale completa: `npm test` (1336 passati, 2 saltati),
+  `test:backend` (318, 1 saltato), `test:sim`, `caccia:test`, `audit:banche --ci`,
+  `check:kit`, `test:kit`, `test:sito`, `test:launcher`, `build:prod`,
+  `build:backend`, `contenuti:verifica`, `check:volti-render` (249 × 2): verdi.
+- [x] Commit, fast-forward `main`, tag annotato `v4.0.5` (solo a test verdi).
 - [ ] Push: non fatto senza autorizzazione.

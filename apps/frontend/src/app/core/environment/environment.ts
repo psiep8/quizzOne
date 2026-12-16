@@ -4,7 +4,7 @@
  * L'app chiama sempre la propria origine (`apiUrl` relativo):
  * - in sviluppo il dev-server Angular fa da proxy verso il backend (`proxy.conf.mjs`);
  * - in produzione la stessa origine serve i file statici e inoltra le API al backend
- *   (vedi docs/DEPLOYMENT.md);
+ *   (vedi docs/PRODUZIONE-PUB.md);
  * - `frontendUrl` segue l'host con cui il browser ha aperto la pagina, così il QR
  *   code punta automaticamente all'IP o al dominio giusto.
  *
