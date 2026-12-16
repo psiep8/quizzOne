@@ -1,0 +1,13 @@
+apps/frontend/src/app/features/caccia/prova/caccia-phone.component.ts(379,33): error TS2339: Property 'lock' does not exist on type 'ScreenOrientation'.
+apps/frontend/src/app/features/caccia/tv/caccia-tv.component.ts(25,3): error TS6133: 'disegnaPersonaggio' is declared but its value is never read.
+apps/frontend/src/app/features/caccia/tv/caccia-tv.component.ts(35,7): error TS6133: 'PALETTE' is declared but its value is never read.
+apps/frontend/src/app/features/foto/poster.component.ts(211,20): error TS6133: 'gameId' is declared but its value is never read.
+apps/frontend/src/app/features/games/quiz/quiz.mode.ts(179,11): error TS6133: 'weight' is declared but its value is never read.
+apps/frontend/src/app/features/games/song/music.mode.ts(351,11): error TS6133: 'secondsLeft' is declared but its value is never read.
+apps/frontend/src/app/features/remote/remote.component.ts(408,20): error TS6133: 'inputTrace' is declared but its value is never read.
+apps/frontend/src/app/features/remote/remote.component.ts(450,20): error TS6133: 'readyWatch' is declared but its value is never read.
+apps/frontend/src/app/features/remote/remote.component.ts(456,20): error TS6133: 'premioPunti' is declared but its value is never read.
+apps/frontend/src/app/features/remote/remote.component.ts(466,20): error TS6133: 'connectionWatch' is declared but its value is never read.
+apps/frontend/src/app/features/tv/demo-scripts.ts(7,3): error TS6133: 'BONUS_CASINO_NUMBER_POINTS' is declared but its value is never read.
+apps/frontend/src/app/features/tv/game.component.ts(2537,11): error TS6133: 'onBiglieRoundResult' is declared but its value is never read.
+apps/frontend/src/app/features/tv/game.component.ts(2544,11): error TS6133: 'finishBiglieRound' is declared but its value is never read.

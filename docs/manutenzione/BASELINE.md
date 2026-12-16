@@ -39,6 +39,24 @@
 brani), `check:musica-soluzioni`, `check:caccia-mappa`, `check:caccia-personaggi`,
 `check:foto-celebrita`, `check:karaoke`.
 
+## Misure FASE 1 (16 dicembre 2026, dopo modifiche FASE 8/9 e prima della pulizia)
+
+- Java: 164 file (96 main, 17.797 righe; 68 test), 0 dipendenze vulnerabili
+  secondo OSV sul `pom.xml`.
+- Frontend: 304 file `.ts` (180 sorgenti, 54.686 righe; 124 spec), bundle
+  `dist/quizzone-fe` 190 MB (include audio, volti e copertine), `build:prod`
+  verde con TypeScript 6.0.3 pinnato alla radice.
+- Documenti `.md` in `docs/`: 112; file in `scripts/` (esclusa `node_modules`):
+  211.
+- Strumenti: knip 5 file orfani, 2 dipendenze e 1 devDependency inutilizzate;
+  madge 0 cicli; jscpd 4,27% di cloni; ESLint 24 errori/28 warning; stylelint
+  59 segnalazioni; PMD 37; SpotBugs 114; OSV 265 record nei sorgenti tracciati
+  (Pillow 200, Electron 62, css-what 3) più 14 in `.worktrees`; gitleaks 373
+  hit generici nella storia (nessun segreto ad alta affidabilità); Semgrep 4
+  finding in codice morto; ZAP non avviato (Docker spento).
+- Report: `docs/manutenzione/REPORT-STRUMENTI.md` e
+  `docs/manutenzione/strumenti/README.md`.
+
 ## Note
 
 - `docs/manutenzione/` era vuota all'inizio di questa sessione.

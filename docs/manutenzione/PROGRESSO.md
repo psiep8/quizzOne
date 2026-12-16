@@ -66,6 +66,29 @@
 - [x] `docs/MANUTENZIONE.md` creato; aggiornato con avviso Playwright singolo e
   ordine dei comandi.
 
+## FASE 1 — strumenti e baseline (fatta il 16/12/2026)
+
+- [x] Installate solo devDependencies: knip 6.56.2, madge 8.0.0, jscpd 5.4.3,
+  ESLint 10.17.0 + angular-eslint 22.8.0 + typescript-eslint 8.76.0, stylelint
+  18.2.0, PurgeCSS 9.1.0, axe-core 4.14.1 + @axe-core/playwright 4.14.1,
+  con `typescript@~6.0.3` pinnato alla radice (senza il pin npm alzava TS 5.9.3
+  e rompeva `build:prod`).
+- [x] Configurati `eslint.config.mjs` e `stylelint.config.mjs`.
+- [x] Eseguiti knip, madge, jscpd, ESLint, tsc unused, stylelint, PurgeCSS,
+  PMD 7.17.0, SpotBugs 4.10.5.0 (tentativo FindSecBugs 1.14.0 via CLI: plugin
+  non caricato nel XML), ArchUnit 1.5.1 (analisi preliminare), JaCoCo 0.8.13
+  (sottoinsieme 24 test), gitleaks 8.30.1 (storia), OSV-Scanner 2.7.1,
+  Semgrep 1.189.0, `npm audit` 0.
+- [x] ZAP non avviato (daemon Docker non attivo): alternativa locale HTTP/STOMP
+  in `scripts/security/verifica-locale.mjs`.
+- [x] Scritti `REPORT-STRUMENTI.md`, `strumenti/README.md` e aggiornata
+  `BASELINE.md`; rimossi i JSON enormi non committabili.
+- [x] Rilievi: 5 file frontend orfani, 29 export/49 tipi non usati, 2 deps e
+  1 devDependency inutilizzate, 0 cicli madge, 4,27% cloni, 24 errori ESLint,
+  59 segnalazioni stylelint, 37 PMD, 114 SpotBugs, cicli di pacchetti e
+  controller→repository (ArchUnit), 265 record OSV nei sorgenti tracciati,
+  373 hit gitleaks generici nella storia.
+
 ## FASE 7 — rilascio
 
 - [x] `versione:set -- 4.0.5`, intestazioni documenti, copertina manuale,
