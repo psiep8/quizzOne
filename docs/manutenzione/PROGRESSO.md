@@ -51,14 +51,18 @@
 - [x] Round Musica: 5 manche, storpiatura (239 frame, `framesOver50=0`), vinile
   (245 frame, `framesOver50=0`), Colonne sonore, Pubblicità, **11 temi su 11**
   (`docs/test-autonomi/MUSICA-11-TEMI.md`), verdi (`round-musica.md`).
-- [x] Round Caccia: FF-11, FF-14, C-4, C-4b, D2 (613 frame, `framesOver50=0`),
-  `caccia.spec.ts` 2/2, FF-12 da solo (0 snap) verdi; FF-12 in gruppo instabile
-  (MT-B13) (`round-caccia.md`).
+- [x] Round Caccia: gruppo 7/7 (FF-11, FF-12, FF-14, `caccia.spec.ts` 2/2,
+  C-4, C-4b), FF-12 stabile nel gruppo con 0 correzioni `speed` (RETE-1 1 snap
+  `stale`, altre 0) dopo il tempo minimo di 0,1 s in `CacciaService` (MT-B13);
+  D2 da solo 611 frame, massimo 17 ms, 0 oltre 50 ms (`round-caccia.md`).
 - [x] Round Indovina chi: mirati verde; N-10 cornice passata (`cls=0`,
-  `shift=0`); misura IMAGE_BLUR: **6–9 frame oltre 50 ms** (MT-B15)
-  (`round-image-blur.md`).
-- [x] Round loop: refresh Caccia C-4/C-4b, Sette e Mezzo, Azzardo verdi;
-  `loop-loudness` 21 loop verdi (`round-loop.md`).
+  `shift=0`, `frame=17ms/0`); budget frame IMAGE_BLUR **0 frame oltre 50 ms**
+  (massimo 17 ms) dopo loop-window veloce, cache `SafeUrl`, niente animazioni
+  di scena e precarico foto differito; resta il montaggio scena comune alla
+  shell TV (MT-B17). `round-image-blur.md`.
+- [x] Round loop: refresh Caccia C-4/C-4b, Sette e Mezzo, Azzardo 2/2
+  consecutive dopo `/games/active?current=` (MT-B16); `loop-loudness` 21 loop
+  verdi (`round-loop.md`).
 - [x] `docs/MANUTENZIONE.md` creato; aggiornato con avviso Playwright singolo e
   ordine dei comandi.
 
@@ -73,4 +77,7 @@
   `check:kit`, `test:kit`, `test:sito`, `test:launcher`, `build:prod`,
   `build:backend`, `contenuti:verifica`, `check:volti-render` (249 × 2): verdi.
 - [x] Commit, fast-forward `main`, tag annotato `v4.0.5` (solo a test verdi).
+- [x] Rifinitura 16 dicembre: budget frame Indovina chi a 0 (scena), FF-12
+  stabile nel gruppo Caccia, `azzardo-refresh` 2/2, `/games/active?current=`;
+  backlog e verifiche aggiornati; nessuna fase residua del piano 4.0.5.
 - [ ] Push: non fatto senza autorizzazione.

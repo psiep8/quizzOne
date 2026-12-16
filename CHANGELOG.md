@@ -1,5 +1,31 @@
 # Changelog
 
+## 16 dicembre 2026 — Rifinitura 4.0.5 (budget frame, Caccia, refresh Azzardo)
+
+- **Indovina chi — budget frame.** Rimossi animazione e transizioni della scena,
+  `getSafeUrl` cachea l'oggetto `SafeUrl`, la ricerca della finestra di loop
+  audio (`findLoopWindow`) usa griglia grossa + raffino con cache per
+  `AudioBuffer`, il precarico della foto successiva parte a round avviato
+  invece che nel montaggio. Misura N-10 a scena montata: **0 frame oltre
+  50 ms** (massimo 17 ms), `cls=0`, `shift=0`; la cornice verifica ora
+  `framesOver50=0`. Resta il montaggio iniziale della scena (MT-B17).
+- **Caccia — FF-12 stabile nel gruppo.** `CacciaService.positionAt()` usa un
+  tempo minimo di 0,1 s fra pacchetti consecutivi: le raffiche di posizioni
+  arrivate sotto carico non generano più correzioni `speed`; finestra di
+  500 ms invariata. Nuovo test sulla raffica. Gruppo Caccia 7/7 (FF-12:
+  0 correzioni `speed`, 1 solo `stale` in RETE-1 con 1 snap ammesso, 0 snap
+  nelle altre, 97,9–99,0%); D2 da solo 611 frame, massimo 17 ms, 0 oltre 50.
+- **Refresh TV / `/games/active`.** Il backend accetta `current` (ID salvato
+  dalla TV): preferisce quel round `RUNNING` se esiste, senza far ereditare a
+  una partita nuova un vecchio round rimasto aperto; senza `current` una TV
+  nuova si riaggancia al round in corso, altrimenti alla partita più recente.
+  Nuovo `GameControllerActiveGameTest` (5 test); `azzardo-refresh` 2/2
+  consecutivi.
+- **Verifiche e limiti.** `test:backend` 324 test (1 saltato), `test:frontend`
+  1336 passati e 2 saltati; aggiornati `BACKLOG.md`, `PROGRESSO.md`, i round
+  `image-blur`, `caccia`, `loop` e `STATUS.md`. Restano aperti MT-B01/02/03/07/
+  B14/B17; push non eseguito.
+
 ## 16 dicembre 2026 — Manutenzione 4.0.5 (documenti, contenuti, round media)
 
 - **Documenti.** Un solo documento vivo per argomento; i superati sono in

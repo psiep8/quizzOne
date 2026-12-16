@@ -59,9 +59,11 @@ questa sessione**: tutti restano «da confermare» prima della serata.
 
 ## Esito delle prove
 
-Gruppo Caccia su Chromium (dev server, backend 4.0.4), 16 dicembre:
-**6 passati, 2 rossi** (9,2 min). I due rossi sono stati analizzati e
-rieseguiti a parte.
+Gruppo Caccia su Chromium (dev server, backend 4.0.5), 16 dicembre:
+**7 passati su 7** (9,9 min con lo script del gruppo; FF-11, FF-12, FF-14,
+`caccia.spec.ts` 2/2, C-4 e C-4b). D2 è stato aggiunto nella stessa
+invocazione e ha fatto 1 frame da 67 ms a 388 ms; rieseguito da solo è
+passato (611 frame, massimo 17 ms, 0 oltre 50 ms).
 
 - **FF-11 layout** — passato. `caccia-campo.spec.ts`: 390×844, 360×640,
   320×568, 412×915, 844×390; nessun taglio e nessuno schermo pieno forzato.
@@ -80,23 +82,29 @@ rieseguiti a parte.
   refresh di TV e telefono a metà caccia.
 - **D2 frame TV** — passato: 613 frame a CPU 4×, frame peggiore 17 ms,
   oltre 50 ms: 0, nessun long task.
-- **FF-12 rete (150 ms, 2% perdita, 4 telefoni, 30 s)** — **rosso nel gruppo**:
-  RETE-1 184,5 m (100,7%) con **2 snap** (soglia ≤1), RETE-2 202,4 m (111%)
-  con **12 snap**, RETE-3 178,9 m (98,5%) 0 snap, RETE-4 178,4 m (98,6%)
-  0 snap. Le correzioni sono tutte `speed`: fra due pacchetti accettati
-  passano 87–155 ms ma la distanza è 1,2–2,8 m (ammesso 0,67–1,08 m),
-  quindi il client ha inviato posizioni a raffica dopo uno stallo. Nel giro
-  da solo l'esito è riportato sotto.
+- **FF-12 rete (150 ms, 2% perdita, 4 telefoni, 30 s)** — **passato nel
+  gruppo** (16/12, dopo la correzione): RETE-1 182,3 m (99,0%) con 1 snap
+  (ammesso ≤1) e una sola correzione `stale` (seq 5→6, 0,6 m); RETE-2 180,6 m
+  (98,5%) 0 snap; RETE-3 178,8 m (97,9%) 0 snap; RETE-4 178,8 m (98,4%) 0 snap;
+  **0 correzioni `speed`** in tutte (prima: RETE-1 2 snap, RETE-2 12 snap).
+  Pacchetti persi 5–7 su 285–288, frame ritardati 285–286.
 
 ### FF-12 da solo
 
-**Passato** (1,7 min): RETE-1 180,9 m (98,8%), RETE-2 179,8 m (98,7%),
-RETE-3 179,0 m (98,5%), RETE-4 178,0 m (98,4%); **0 snap** per tutte,
-0 correzioni, 5–7 pacchetti persi su 288–292, 287–291 frame ritardati.
-Conclusione onesta: la prova passa da sola, ma nel gruppo con gli altri test
-Caccia è andata rossa per raffiche di posizioni (`speed`), quindi resta
-instabile sotto carico (MT-B13). Il gioco non ha mostrato correzioni né snap
-quando la macchina era scarica.
+**Passato** (1,7 min, prima della correzione): RETE-1 180,9 m (98,8%),
+RETE-2 179,8 m (98,7%), RETE-3 179,0 m (98,5%), RETE-4 178,0 m (98,4%);
+**0 snap** per tutte, 0 correzioni, 5–7 pacchetti persi su 288–292,
+287–291 frame ritardati.
+
+### Correzione
+
+`CacciaService.positionAt()` ora usa `MIN_FRAME_SECONDS = 0,1` nel controllo
+di velocità del singolo pacchetto: i frame del client escono ogni 100 ms, ma
+sotto carico arrivano al server a raffica nello stesso millisecondo e il
+tempo di consegna non è il tempo di gioco. La finestra di 500 ms resta
+invariata (6,15 m) e i test esistenti (0,8 m in 100 ms rifiutato; 12 salti da
+0,6 m fermati dalla finestra) restano verdi. Aggiunto il test
+`dueFrameAccettatiInRafficaNonVengonoCorretti`.
 
 ## Cosa non è stato verificato
 

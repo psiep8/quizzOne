@@ -47,6 +47,10 @@
 - **Cambio sottofondo**: `AudioService.applyBed` confronta l'id; se è lo stesso
   file non riparte da capo (nessun salto udibile), altrimenti `startBed` fa
   dissolvenza incrociata di 1,5 s. `stopBed` usa 0,6 s.
+- **Finestra di loop**: `findLoopWindow` cerca il punto di giunzione su una
+  griglia grossa e raffina intorno al minimo (~5k campioni invece di ~780k a
+  44,1 kHz); `SoundPlayer` cachea la finestra per `AudioBuffer`. Toglie dal
+  montaggio della scena un blocco di ~50–100 ms a CPU 4×.
 - **Volume**: `BED_LEVEL = 0,9`; Quiz e Indovina chi scendono di 6 dB con la
   domanda aperta (`bedDuckGain` = 0,501), gli altri no. I 21 loop sono a
   −23 LUFS (misurati −23,2…−22,9), picco vero massimo −3,5 dBFS.
@@ -112,9 +116,10 @@ finale.
 - `e2e/caccia-c4.spec.ts` (refresh TV/telefono): **passato** (16/12, gruppo
   Caccia: C-4 e C-4b). `e2e/sette-mezzo-refresh.spec.ts` (refresh TV/telefono):
   **passato** (16/12, 1 test con N-10, 4,1 min in gruppo).
-- `e2e/azzardo-refresh.spec.ts` (refresh TV BET e REVEAL): **passato** due
-  volte di seguito (16/12, 1,7 min); due timeout precedenti non riprodotti
-  (MT-B16).
+- `e2e/azzardo-refresh.spec.ts` (refresh TV BET e REVEAL): **passato 2/2**
+  consecutivi (16/12, 3,3 min con `--repeat-each=2`), dopo la correzione di
+  `/games/active` con `current` (MT-B16); prima c'erano stati due timeout con
+  la TV passata a `/games/3`.
 - WebKit iPhone: `e2e/webkit/ff-01-02-04.spec.ts` (Bomba, Musica, Azzardo,
   fiches, pulsanti) su iPhone 14 e iPhone SE: **6/6 passati** (16/12,
   21,7 min). Lo sblocco audio al primo tocco è verificato nel codice

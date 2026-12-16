@@ -37,9 +37,16 @@
   `MANUTENZIONE` e i documenti `manutenzione/`. Corretti: clip Karaoke
   mancante (salta la manche), precarico foto di Indovina chi, timer Azzardo
   dopo refresh (nessun secondo regalato), `ARENA` in `game-timings`, script di
-  generazione contenuti. Verifiche: `test:frontend` 1336 passati e 2 saltati,
-  `test:backend` 318 test (1 saltato), E2E Karaoke/Musica (11/11 temi)/Caccia/
-  refresh TV verdi; dettagli in [`manutenzione/`](manutenzione/).
+  generazione contenuti. Rifinitura del 16/12: budget frame di Indovina chi a
+  **0 frame oltre 50 ms** dopo il montaggio (massimo 17 ms, `cls=0`, `shift=0`)
+  con loop-window veloce, cache `SafeUrl` e precarico foto differito; `FF-12`
+  stabile nel gruppo Caccia (gruppo 7/7, 0 correzioni `speed`) con tempo minimo
+  di 0,1 s fra frame in `CacciaService`; `/games/active?current=` per non far
+  saltare la TV a una partita nuova durante il refresh (Azzardo 2/2).
+  Verifiche: `test:frontend` 1336 passati e 2 saltati, `test:backend` 324
+  test (1 saltato), E2E Karaoke/Musica (11/11 temi)/Caccia (7/7, FF-12
+  stabile)/N-10 Indovina chi/refresh Azzardo (2/2) verdi; dettagli in
+  [`manutenzione/`](manutenzione/).
 
 ## Da provare in sala (non verificabile in automatico)
 
@@ -53,8 +60,9 @@
 - Prova d'ascolto dei loop e degli effetti a volume vero (elenco breve in
   [`manutenzione/round-loop.md`](manutenzione/round-loop.md)); sblocco audio
   su iPhone reale al primo tocco (verificato solo nel codice e nei test).
-- Peso e fluidità di Indovina chi con CPU lenta: restano 6–9 frame oltre
-  50 ms all'ingresso (MT-B15).
+- Montaggio iniziale della scena Indovina chi con CPU lenta: il budget frame
+  dopo il montaggio è 0 frame oltre 50 ms, ma il montaggio della scena resta
+  da provare in sala (MT-B17, comune alla shell TV).
 - Prova su un PC Windows x64 fisico del Launcher con TV e secondo schermo.
 - Prova da un telefono fisico in 4G con tunnel reale e serata completa con
   20 telefoni.
@@ -76,9 +84,8 @@
 - La prova multi-dispositivo in rete reale resta manuale.
 - Problemi noti non bloccanti in [`manutenzione/BACKLOG.md`](manutenzione/BACKLOG.md):
   tre loop non mappati (MT-B01), silenzi iniziali (MT-B02/MT-B03), 15 POI
-  della Palata da confermare sul campo (MT-B07), `FF-12` instabile dentro il
-  gruppo Caccia (MT-B13), frame oltre 50 ms in Indovina chi (MT-B15),
-  checkpoint 409 TV (MT-B14).
+  della Palata da confermare sul campo (MT-B07), montaggio iniziale della scena
+  TV sotto CPU 4× (MT-B17), checkpoint 409 TV (MT-B14).
 
 ## Riferimenti
 
