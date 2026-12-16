@@ -1,12 +1,12 @@
 # quizzOne — descrizione approfondita del gioco
 
-> **Versione di gioco 4.0.0 — 6 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 > Questa descrizione è scritta sul comportamento del codice, non sulle vecchie
 > tabelle: fanno fede `apps/frontend/src/app/shared/schedule.ts`,
 > `apps/frontend/src/app/shared/models/scoring-rules.ts`, i mode dei giochi e i
 > componenti dei bonus. Se un altro documento dice diverso, vale il codice.
-> La procedura di pubblicazione e la prova da un telefono in 4G sono nella
-> [checklist deploy e prova 4G](docs/CHECKLIST-DEPLOY-4G.md).
+> La procedura di pubblicazione e la prova da un telefono in 4G sono in
+> [`docs/PRODUZIONE-PUB.md`](docs/PRODUZIONE-PUB.md).
 
 ---
 
@@ -201,12 +201,12 @@ successivi.
 
 **Ruolo:** indovinare un proverbio con le lettere che si aprono.
 
-- **TV:** **due manche da 35 secondi**, un proverbio ciascuna, con cinque
-  secondi di respiro fra le due. Le lettere si aprono con estrazione guidata;
+- **TV:** **due manche da 60 secondi**, un proverbio ciascuna, con sei secondi
+  di frase dopo ogni manche. Le lettere si aprono con estrazione guidata;
   vocale, consonante e lettera ripetuta hanno le loro regole dentro la manche.
-  Il round intero dura circa **75 secondi**.
+  Il round intero dura circa **125 secondi**.
 - **Telefono:** **PRENOTA E RISPONDI**, risposta a voce.
-- **Punti:** ogni manca vale **±500 × tempo rimasto / 35**: rispondere subito
+- **Punti:** ogni manca vale **±500 × tempo rimasto / 60**: rispondere subito
   vale il tetto, all'ultimo secondo zero. Chi non prenota prende 0.
 - **Estremi:** da **−1000** a **+1000** per round.
 - **Conduzione:** due proverbi distinti, mai lo stesso nella serata. La regia
@@ -318,11 +318,11 @@ fa il gioco.
 - **Difficoltà:** facili nei primi due scambi, medie dal terzo al quinto,
   difficili dal sesto. Le traiettorie e la velocità del disco cambiano con il
   tempo di risposta.
-- **Punti:** **+500** a chi vince la partita, **0** a chi perde. Se il tempo
-  scade in parità non c'è vincitore e non prende punti nessuno. Con un numero
-  dispari di squadre **riposa la prima in classifica, a zero punti**: non entra
-  in campo e non riceve un 500 a tavolino.
-- **Estremi:** da **0** a **+500** per round.
+- **Punti:** **+300** a chi vince la partita, **−200** a chi la perde. Se il
+  tempo scade in parità non c'è vincitore e non prende punti nessuno. Con un
+  numero dispari di squadre **riposa la prima in classifica, a zero punti**:
+  non entra in campo e non riceve punti a tavolino.
+- **Estremi:** da **−200** a **+300** per round.
 - **Conduzione:** le sfide si giocano in parallelo: il round dura il timer, non
   la somma delle partite.
 
@@ -496,7 +496,7 @@ anche se esce in più girate. Sullo zero incassa il banco. Massimo **+1500**.
 | Time Buzzer | +1800 | −600 | 3 manche; +600 solo col tempo perfetto |
 | Bomba | 0 | −500 per squadra | solo malus; il totale del round dipende da N |
 | Speed Rush | +800 | −400 | piazzamento |
-| Tennis Battle | +500 | 0 | nessun malus; con N dispari la prima riposa a 0 |
+| Tennis Battle | +300 | −200 | con N dispari la prima riposa a 0 |
 | Azzardo | +4000 | −4000 | minimo effettivo −3160 con tutte le fiches piazzate |
 | Ultima spiaggia | +500 | −500 | per apparizione; 5 apparizioni in serata |
 | Arena | nessun tetto | nessun tetto | ±10 per risposta, senza piazzamento |
@@ -580,17 +580,11 @@ round** serve solo per abbandonare quella fase.
 
 ---
 
-## 9. Limiti noti e incoerenze da allineare
+## 9. Limiti noti
 
-Questa descrizione segue il comportamento eseguito. Restano alcuni testi del
-repository non allineati, da correggere **prima** di una serata pubblica:
-
-| Punto | Comportamento eseguito | Testo da allineare |
-|---|---|---|
-| **Arena** | +10/−10 per risposta; il piazzamento non dà punti | `scoring-rules.ts` descrive ancora +1000/+500/−300; il mode e il test N-48 dicono il contrario |
-| **Biglie** | +500 al primo, −400 all'ultimo, scala `rankPoints` | la card introduttiva in TV mostra ancora 150/100/60/30 |
-| **Tennis con N dispari** | riposa la prima in classifica, a zero punti | README e tabella punteggi parlano ancora di +500 a tavolino |
-| **Sette e Mezzo** | +500 alla vittoria, +1000 col naturale | la nota della demo dice «premio del bar, nessun punto» |
+Questa descrizione segue il comportamento eseguito. I testi di manuali, demo,
+README e regole sono allineati al codice; i limiti che restano sono quelli di
+seguito.
 
 Altri limiti già dichiarati nel progetto:
 
@@ -607,7 +601,6 @@ Altri limiti già dichiarati nel progetto:
 - alcuni tempi e stati vivono ancora nella TV; i punteggi critici sono validati
   dal server dove previsto.
 
-La procedura per chiudere deploy e prova 4G è nella
-[checklist deploy e prova 4G](docs/CHECKLIST-DEPLOY-4G.md). Il registro di ciò
-che è stato realmente provato resta in
-[`docs/REGISTRO-PROVE.md`](docs/REGISTRO-PROVE.md).
+La procedura per chiudere deploy e prova 4G è in
+[`docs/PRODUZIONE-PUB.md`](docs/PRODUZIONE-PUB.md). Lo stato corrente e ciò che
+resta da provare sono in [`docs/STATUS.md`](docs/STATUS.md).

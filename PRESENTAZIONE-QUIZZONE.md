@@ -1,6 +1,6 @@
 # QUIZZONE — Il copione del presentatore
 
-> **VERSIONE 4.0.4 — 5 dicembre 2026.**
+> **VERSIONE 4.0.5 — 16 dicembre 2026.**
 > Il copione descrive la serata alla seconda major. Per i pulsanti del pannello admin
 > vedi `docs/PANNELLO-ADMIN.md`; per il telefono delle squadre vedi `docs/MANUALE-TELEFONO.md`.
 > Se un gioco o un punteggio cambia, questo file va riallineato.
@@ -88,7 +88,7 @@ Bonus, uno dentro ognuno dei cinque atti:
 | Atto | Bonus | Punti |
 | --- | --- | --- |
 | 1 | 🎤 Karaoke | +100 / +150 / +200 / +250 / +300 per manche; sbagliare non toglie punti |
-| 2 | 🃏 Sette e Mezzo | premio del bar, non punti |
+| 2 | 🃏 Sette e Mezzo | +500 alla vittoria, +1000 col naturale; premio del bar in aggiunta |
 | 3 | 🗺️ Caccia al tesoro | +100 / +200 / +500 per tesoro, cumulabili; nessun malus |
 | 4 | 🐎 Cavallo di Battaglia | premio del bar, non punti |
 | 5 | 🎰 Casino · 7 manche | +100 / +200 / +100 / +100 / +1000; massimo +1500 |
@@ -134,9 +134,9 @@ Per ogni gioco: cosa vede il pubblico in TV, cosa fanno i telefoni, come si segn
 
 ### RUOTA DELLA FORTUNA — il proverbio a lettere
 
-- **TV**: due manche da **35 secondi** (75 s con il respiro), un proverbio per manche; le lettere si aprono una alla volta.
+- **TV**: due manche da **60 secondi** (125 s con il respiro), un proverbio per manche; le lettere si aprono una alla volta.
 - **Telefoni**: prenotazione e risposta a voce.
-- **Punti**: **+500 × tempo rimasto / 35** per manche se il proverbio è giusto, **−500 × tempo rimasto / 35** se sbagliato; totale round **±1.000**.
+- **Punti**: **+500 × tempo rimasto / 60** per manche se il proverbio è giusto, **−500 × tempo rimasto / 60** se sbagliato; totale round **±1.000**.
 - *Da dire:* «Le lettere arrivano nell'ordine meno utile: le consonanti rare per prime.
   Chi lo sa già, rischi.»
 
@@ -160,7 +160,7 @@ Per ogni gioco: cosa vede il pubblico in TV, cosa fanno i telefoni, come si segn
 - **TV**: il tavolo, i portieri laser e il disco.
 - **Telefoni**: due squadre si sfidano a domande rapide; ogni risposta sbagliata o lenta
   allunga il tempo dell'avversario e rende il tiro più difficile.
-- **Punti**: tre round in serata, una partita per squadra in ogni round; chi vince prende **+500**, chi perde **0**.
+- **Punti**: tre round in serata, una partita per squadra in ogni round; chi vince prende **+300**, chi perde **−200**; con N dispari riposa la prima in classifica, a 0.
 - *Da dire:* «Rispondere velocemente non vi fa solo vincere il punto: toglie tempo e
   precisione a chi vi sta davanti.»
 
@@ -172,8 +172,9 @@ Per ogni gioco: cosa vede il pubblico in TV, cosa fanno i telefoni, come si segn
   - **primo quarto** del round: domande **facili**;
   - **metà centrale**: domande **medie**;
   - **ultimo quarto**: domande **difficili**.
-- **Punti**: **+10** per risposta corretta, **−10** per risposta sbagliata; al piazzamento
-  finale **+1000** al primo, **+500** al secondo, **−300** per chi resta nella metà bassa.
+- **Punti**: **+10** per risposta corretta, **−10** per risposta sbagliata; il
+  piazzamento finale non assegna punti. Dopo 20 secondi il cerchio si stringe e
+  chi resta fuori è eliminato.
 - *Da dire:* «Si parte facile, si finisce difficile: chi resta lucido negli ultimi trenta
   secondi si porta a casa l'atto.»
 
@@ -191,7 +192,7 @@ Non consumano un round: la TV li apre da sola in **un round interno dell'atto**,
 
 ### 🃏 Sette e Mezzo — nell'atto 2
 - Bonus 1v1 con il banco che **gioca dopo di voi e chiama finché non vi batte**: il pareggio è suo. Un turno per tavolo, dal fondo della classifica, **15 secondi**, CARTA o STAI.
-- La prima carta della squadra resta coperta e la vede solo il telefono. Chi batte il banco riceve il **premio concordato con il bar**, non punti; premio e consegna li gestiscono barista e presentatore.
+- La prima carta della squadra resta coperta e la vede solo il telefono. Chi batte il banco riceve **+500** (**+1000** col sette e mezzo naturale) e il **premio concordato con il bar**; premio e consegna li gestiscono barista e presentatore.
 - *Da dire:* «Il banco deve battervi: fermarsi alti lo costringe a rischiare.»
 
 ### 🗺️ Caccia al tesoro — nell'atto 3

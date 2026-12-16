@@ -1,12 +1,12 @@
 # Architettura di quizzOne
 
-> **Versione di gioco 4.0.0 — 6 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 
 Questo documento descrive **come è fatto dentro** quizzOne: processi, confini,
 chi possiede lo stato, come viaggiano eventi e dati, quali sono i limiti noti.
 Il README racconta il gioco; qui c'è il progetto.
 
-Versione di riferimento: **4.0.0**, `main` del 6 dicembre 2026. Se una frase
+Versione di riferimento: **4.0.5**, 16 dicembre 2026. Se una frase
 non combacia col codice, vale il codice.
 
 ---
@@ -120,7 +120,7 @@ eventi Timeline.
 
 Questa divisione è deliberata: la TV può permettersi stato di scena, il server
 no. I casi in cui un timer è dichiarato dal client sono un limite noto, non un
-dettaglio nascosto (elenco in `docs/fix/REGISTRO-V10.md`).
+dettaglio nascosto (elenco in `docs/archivio/fix/REGISTRO-V10.md`).
 
 ## 5. Ciclo di un round
 
@@ -187,7 +187,7 @@ perde `window.ng` e i test statici non possono pilotare Angular.
   ferma tutti i test.
 - I controlli visivi di TV e telefono restano manuali.
 - La dashboard di produzione non esiste: c'è la specifica in
-  `docs/SPEC-DASHBOARD-BAR.md`, l'implementazione è rimandata.
+  `docs/archivio/SPEC-DASHBOARD-BAR.md`, l'implementazione è rimandata.
 
 ## 9. Scelte e perché
 

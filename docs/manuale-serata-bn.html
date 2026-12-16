@@ -284,7 +284,7 @@
 <section class="page cover">
   <div class="cover-top">
     <span class="stamp">quizzOne / documento operativo</span>
-    <span class="stamp tomato">05.12.2026 · quizzOne 4.0.0</span>
+    <span class="stamp tomato">16.12.2026 · quizzOne 4.0.5</span>
   </div>
 
   <div class="kicker">Manuale per presentatore, regia e staff</div>
@@ -302,6 +302,7 @@
   <div class="cover-changes">
     <h3>COSA CAMBIA IN QUESTA VERSIONE</h3>
     <ul>
+      <li><b>Versione 4.0.5</b>: manutenzione di fine 2026 — documenti unificati e allineati al codice (Arena ±10 senza piazzamento, Tennis +300/−200, Ruota 2×60 s, Biglie +500/−400, Sette e Mezzo +500/+1000, Musica +200/−50), nuovi comandi contenuti:genera e contenuti:verifica, manuali e PDF rigenerati, fix a Karaoke (clip mancante) e Indovina chi (precarico della foto successiva), verifiche E2E su Musica, Caccia, Karaoke e loop.</li>
       <li><b>Versione 4.0.0</b>: il quinto bonus è la <b>Caccia al tesoro</b> (atto 3) al posto del Casino numero secco; il Casino dell’atto 5 ha <b>sette manche</b> (quattro puntate e il numero su tre girate); le demo della TV raccontano ogni gioco in <b>tre battute</b>.</li>
       <li><b>Versione 3.2.0</b>: dodici fiches da 50 nell'Azzardo; formati allineati al codice (Quiz 4×15 s, Indovina chi 4×45 s, Musica 4 round ×5 manche); Timeline senza carte ripetute (4/6/8 eventi negli atti 2/4/5), audit banche e test di avvio.</li>
       <li><b>Nome</b>: ora è <b>quizzOne</b> su TV, telefono, regia, demo e documenti.</li>
@@ -610,7 +611,7 @@
       <div class="where"><b>TV</b> frase + lettere · <b>TEL</b> prenotazione · <b>HOST</b> convalida la frase</div>
       <p><b>Due proverbi per round</b>, uno per manche. La prima lettera si apre dopo <b>1 secondo</b>, poi una ogni <b>8 secondi</b>, partendo dalle più rare. Il tavolo prenota e legge la frase; l'host giudica.</p>
       <p>Le lettere non tornano indietro: chi rischia prima ha meno informazioni e più punti.</p>
-      <div class="scoreline">Ogni manche <b>±500 × secondi rimasti / 35</b> · Due manche, due proverbi · Totale round <b>±1.000</b></div>
+      <div class="scoreline">Ogni manche <b>±500 × secondi rimasti / 60</b> · Due manche, due proverbi · Totale round <b>±1.000</b></div>
     </article>
 
     <article class="game-card">
@@ -744,18 +745,18 @@
         </div>
         <div>
           <p><b>Duello.</b> Chi riceve la palla risponde entro il tempo del colpo. Risposta giusta = palla rimandata; sbagliata o scaduta = punto all'avversario. Più rapida è la risposta, meno tempo resta all'altro.</p>
-          <p><b>Punteggio.</b> 15, 30, 40; sul 40-40 non si passa dal vantaggio, il punto dopo è subito il <b>killer point</b>. Le domande salgono da facili a difficili e il disco arriva dritto, a zig-zag, a giro o a salto.</p>
+          <p><b>Punteggio.</b> 15, 30, 40; sul 40-40 non si passa dal vantaggio, il punto dopo è subito il <b>killer point</b>. Le domande salgono da facili a difficili e il disco arriva dritto, a zig-zag, a giro o a salto. Con un numero dispari di squadre riposa la prima in classifica, a 0 punti.</p>
         </div>
       </div>
-      <div class="scoreline">Vincitore <b>+500</b> · Perdente <b>0</b> · Ogni punto è un gol per chi lo vince</div>
+      <div class="scoreline">Vincitore <b>+300</b> · Perdente <b>−200</b> · Chi riposa <b>0</b> · Ogni punto è un gol per chi lo vince</div>
     </article>
 
     <article class="game-card">
       <div class="game-top"><h3>ARENA</h3><span class="time">130 SEC</span></div>
       <div class="where"><b>TV</b> cerchio che si stringe · <b>TEL</b> Vero/Falso continuo</div>
       <p>Ogni telefono riceve una domanda diversa, il server la assegna e valida. Risposta giusta <b>+10</b>, sbagliata <b>−10</b> e 1,5 secondi di blocco prima della domanda successiva.</p>
-      <p>Dopo i primi 20 secondi il cerchio si stringe: chi resta fuori è eliminato. A fine round, per piazzamento: <b>+1000</b> al primo, <b>+500</b> alla metà alta, <b>−300</b> alla metà bassa e a chi è fuori.</p>
-      <div class="scoreline">Risposta <b>+10 / −10</b> · Podio <b>+1000 / +500</b> · Metà bassa <b>−300</b></div>
+      <p>Dopo i primi 20 secondi il cerchio si stringe: chi resta fuori è eliminato. Il piazzamento finale non assegna punti: conta solo il totale delle risposte.</p>
+      <div class="scoreline">Risposta <b>+10 / −10</b> · Piazzamento <b>0</b> · Nessun malus per chi non risponde</div>
     </article>
 
     <article class="game-card">
@@ -764,7 +765,7 @@
         <li><b>Azzardo.</b> Le fiches rimaste sul banco si perdono: vanno puntate tutte e dodici, e chi non punta paga fino a <b>500</b>.</li>
         <li><b>Ultima spiaggia.</b> Chi non sceglie il livello entro 12 secondi gioca <b>quello più basso</b> che gli resta.</li>
         <li><b>Tennis Battle.</b> Sul <b>40-40</b> non ci sono vantaggi: si chiude al <b>killer point</b>.</li>
-        <li><b>Arena.</b> Dopo <b>20 secondi</b> il cerchio si stringe: chi resta fuori è eliminato e paga <b>−300</b>.</li>
+        <li><b>Arena.</b> Dopo <b>20 secondi</b> il cerchio si stringe: chi resta fuori è eliminato e non prende altri punti.</li>
       </ul>
     </article>
 
@@ -812,8 +813,8 @@
       <tr><td>CASINO 7 MANCHE (bonus)</td><td>+100 / +200 / +100 / +100 / +1000 una volta sola</td><td>0 se la casella non esce</td><td>Sette manche, una girata ciascuna, scelta in 10 s; numero secco scelto una volta; massimo +1500; sullo zero il banco incassa.</td></tr>
       <tr><td>AZZARDO</td><td>50 × quota × copertura (×2/×3/×4; 1/0,9/0,7/0,67), −100 per fiche di scarto sulla primaria</td><td>50 × fiche × 100/80/60/40%; max −500 se la giusta è vuota, −450 con una fiche, −400 con due o più</td><td>8 manche: due giri CELEBRITÀ, CANZONI, PAESI, STORIA; tetti +500/−500 a manche (−450 con una fiche, −400 con due o più), +4000/−4000 nel round.</td></tr>
       <tr><td>ULTIMA SPIAGGIA</td><td>+livello scelto (100–500)</td><td>−livello intero (−100…−500)</td><td>5 apparizioni, una manche ciascuna; ogni livello una volta per squadra.</td></tr>
-      <tr><td>TENNIS BATTLE</td><td>+300 vincitore; 0 perdente</td><td>Punto all'avversario</td><td>Punteggio 15/30/40; killer point diretto sul 40-40.</td></tr>
-      <tr><td>ARENA</td><td>+10 a risposta; +1000 / +500 piazzamento</td><td>−10; −300 metà bassa</td><td>130 s; cerchio più stretto dopo 20 s.</td></tr>
+      <tr><td>TENNIS BATTLE</td><td>+300 vincitore; −200 perdente</td><td>0: chi riposa</td><td>Punteggio 15/30/40; killer point diretto sul 40-40; con N dispari riposa la prima in classifica, a 0.</td></tr>
+      <tr><td>ARENA</td><td>+10 a risposta</td><td>−10 a risposta</td><td>130 s; cerchio più stretto dopo 20 s; il piazzamento non dà punti.</td></tr>
     </tbody>
   </table>
 
@@ -912,10 +913,10 @@
   </div>
   <div class="scheda-body">
     <div class="scheda-text">
-      <p class="scheda-summary">Quattro round da cinque brani sullo stesso tema. Ogni brano ha un solo ascolto da 30 secondi: molto storpiato nei primi 8, poi sempre più chiaro.</p>
+      <p class="scheda-summary">Quattro round da cinque brani sullo stesso tema. Ogni brano si ascolta per trenta secondi di fila: parte ovattato e diventa chiaro piano piano.</p>
       <h3>Come si gioca</h3>
-      <ol class="scheda-how"><li>Ascolto unico: 30 secondi; nei primi 8 il brano è molto storpiato, a 20 si apre e a 28-30 è pulito.</li><li>Per tutti i 30 secondi puoi prenotare il tavolo.</li><li>Brano, titolo o autore si dicono a voce; la regia conferma. Sbagliato: −50 e il brano riparte dal punto.</li></ol>
-      <div class="scheda-score"><b>Punteggio</b>Giusto +200 · sbagliato −50 · Cinque manche, da −250 a +1.000 per round.</div>
+      <ol class="scheda-how"><li>Ascolto continuo: 30 secondi, senza pause.</li><li>PRENOTA E RISPONDI in qualsiasi momento dell'ascolto.</li><li>Titolo o artista si dicono a voce; la regia conferma.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>Brano giusto +200 · sbagliato −50 · Cinque manche, da −250 a +1.000 per round.</div>
     </div>
     <div class="scheda-shots">
       <figure><img src="screens/manuale/musica-tv.png" alt="INDOVINA LA CANZONE in TV"><figcaption>TV</figcaption></figure>
@@ -957,7 +958,7 @@
       <p class="scheda-summary">Due proverbi per round, uno per manche. Le lettere si aprono una ogni 8 secondi, dalle più rare: chi rischia prima ha meno indizi e più punti.</p>
       <h3>Come si gioca</h3>
       <ol class="scheda-how"><li>Leggi la frase in TV e prenota il tavolo quando la riconosci.</li><li>La prima lettera arriva dopo 1 secondo, poi una ogni 8.</li><li>Dì la frase completa: l'host giudica.</li></ol>
-      <div class="scheda-score"><b>Punteggio</b>Ogni manche ±500 × secondi/35 · Due manche · Totale round ±1.000.</div>
+      <div class="scheda-score"><b>Punteggio</b>Ogni manche ±500 × secondi/60 · Due manche · Totale round ±1.000.</div>
     </div>
     <div class="scheda-shots">
       <figure><img src="screens/manuale/ruota-della-fortuna-tv.png" alt="RUOTA DELLA FORTUNA in TV"><figcaption>TV</figcaption></figure>
@@ -1041,7 +1042,7 @@
       <p class="scheda-summary">Con n tavoli si giocano n/2 sfide, fino a quattro campi in parallelo. Il disco passa a chi deve rispondere: sbagliare o tardare è un punto all'avversario.</p>
       <h3>Come si gioca</h3>
       <ol class="scheda-how"><li>Guarda solo la tua sfida sul telefono: la TV mostra gli altri campi.</li><li>Rispondi prima che scada il tempo del colpo.</li><li>15, 30, 40; sul 40-40 il punto dopo è il killer point.</li></ol>
-      <div class="scheda-score"><b>Punteggio</b>Vincitore +500 · Perdente 0 · Ogni punto è un gol per chi lo vince.</div>
+      <div class="scheda-score"><b>Punteggio</b>Vincitore +300 · Perdente −200 · Chi riposa 0 · Ogni punto è un gol per chi lo vince.</div>
     </div>
     <div class="scheda-shots">
       <figure><img src="screens/manuale/tennis-battle-tv.png" alt="TENNIS BATTLE in TV"><figcaption>TV</figcaption></figure>
@@ -1104,7 +1105,7 @@
       <p class="scheda-summary">Ogni telefono riceve una domanda diversa, il server la assegna e la valida. Dopo 20 secondi il cerchio si stringe: chi resta fuori è eliminato.</p>
       <h3>Come si gioca</h3>
       <ol class="scheda-how"><li>Rispondi Vero o Falso il più in fretta possibile.</li><li>Ogni 1,5 secondi arriva la domanda successiva.</li><li>Resta dentro il cerchio fino alla fine del round.</li></ol>
-      <div class="scheda-score"><b>Punteggio</b>Risposta +10 / −10 · Podio +1.000 / +500 · Metà bassa e fuori −300.</div>
+      <div class="scheda-score"><b>Punteggio</b>Risposta +10 / −10 · Piazzamento 0 · Nessun malus per chi non risponde.</div>
     </div>
     <div class="scheda-shots">
       <figure><img src="screens/manuale/arena-tv.png" alt="ARENA BATTLE ROYALE in TV"><figcaption>TV</figcaption></figure>

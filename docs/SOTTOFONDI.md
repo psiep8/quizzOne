@@ -1,6 +1,6 @@
 # Sottofondi — i ventuno loop, uno per uno
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 
 Punto **§4.7** della specifica audio: la lettura del catalogo dei sottofondi per
 chi prova la sala. Il manifesto (`docs/MANIFESTO-AUDIO.md`) dice **cosa deve
@@ -99,7 +99,7 @@ ducking, non un secondo file.
 
 | Voce | Oggi | Tetto |
 |---|---|---|
-| Venti loop in casa | 21,00 MB | 22 MB |
+| Ventuno loop in casa | 21,95 MB | 22 MB |
 | Effetti (fuori dal conto degli atti) | 0,95 MB | 4 MB |
 
 Per atto, contando la base e un file per gioco della scaletta:

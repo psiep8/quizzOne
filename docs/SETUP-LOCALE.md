@@ -1,15 +1,15 @@
 # quizzOne: installazione e configurazione in locale
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 
-Guida per far girare il gioco su un computer, per una serata tra amici (PC collegato alla TV con HDMI, oppure browser della TV) o per un locale. I comandi sono quelli del repository (versione 4.0.4). I numeri su hardware e telefoni sono **indicazioni prudenti**, non limiti verificati: la prova con i telefoni veri resta il controllo finale.
+Guida per far girare il gioco su un computer, per una serata tra amici (PC collegato alla TV con HDMI, oppure browser della TV) o per un locale. I comandi sono quelli del repository (versione 4.0.5). I numeri su hardware e telefoni sono **indicazioni prudenti**, non limiti verificati: la prova con i telefoni veri resta il controllo finale.
 
 > **Per la serata usa [`GUIDA-SERATA-LOCALE.md`](GUIDA-SERATA-LOCALE.md)** e la
 > checklist [`checklist-serata.pdf`](checklist-serata.pdf): lì ci sono il
 > percorso unico, la rete, la TV, la regia e i telefoni. Questo documento resta
 > per installazione, sviluppo, test e problemi di configurazione.
 >
-> **Percorso unico dalla macchina vuota al kit:** [`SETTA-TUTTO.md`](SETTA-TUTTO.md).
+> **Percorso unico dalla macchina vuota al kit:** [`GENERAZIONE-CONTENUTI.md`](GENERAZIONE-CONTENUTI.md) e [`PRODUZIONE-PUB.md`](PRODUZIONE-PUB.md).
 
 ## 1. Quale modo scegliere
 
@@ -243,7 +243,8 @@ npm run kit:contenuti
 
 Il comando controlla testi, brani, foto e mappa e si ferma se il jar è vecchio.
 La procedura completa, dalla macchina vuota alla prova di download, è in
-[`SETTA-TUTTO.md`](SETTA-TUTTO.md).
+[`GENERAZIONE-CONTENUTI.md`](GENERAZIONE-CONTENUTI.md) e
+[`PRODUZIONE-PUB.md`](PRODUZIONE-PUB.md).
 
 ## 5. Serata tra amici: scenari
 
@@ -332,7 +333,7 @@ cambia e i telefoni sono quelli degli amici.
 ## 9. Dove trovare il resto
 
 - Panoramica, giochi, architettura e stato del progetto: [`README.md`](../README.md).
-- Sito Cloudflare Pages e gate del kit: [`SITO.md`](SITO.md), [`KIT.md`](KIT.md). Tunnel, dominio, PWA e backup: [`DEPLOYMENT.md`](DEPLOYMENT.md).
+- Sito Cloudflare Pages, gate del kit, tunnel, dominio, PWA e backup: [`PRODUZIONE-PUB.md`](PRODUZIONE-PUB.md).
 - Container unico e varianti di deploy: [`deploy/README.md`](../deploy/README.md).
 
 ## 10. Come si lanciano i test E2E

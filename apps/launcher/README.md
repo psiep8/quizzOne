@@ -62,4 +62,4 @@ src/                 core testabile con Node
 test/                test del core, senza display
 ```
 
-Le scelte e i limiti sono in [`docs/LAUNCHER.md`](../../docs/LAUNCHER.md).
+Le scelte e i limiti sono in [`docs/PRODUZIONE-PUB.md`](../../docs/PRODUZIONE-PUB.md).

@@ -1,6 +1,6 @@
 # quizzOne
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 
 **La serata di quiz da pub, con la TV come tabellone e il telefono come pulsantiera.**
 quizzOne è un gioco multigiocatore per locali e feste: la TV mostra domande, tabelloni e classifiche, ogni squadra risponde dal proprio telefono e il presentatore conduce la serata da `/admin`. Frontend Angular e backend Spring Boot vivono in questo monorepo.
@@ -17,7 +17,7 @@ quizzOne è un gioco multigiocatore per locali e feste: la TV mostra domande, ta
 
 quizzOne porta in sala un quiz a squadre in stile pub: nessuna app da installare, nessun account, un QR code sulla TV e il browser del telefono. La regia decide quando parte un round e quando si passa al successivo; il backend tiene sessioni, stato e recupero dopo un refresh.
 
-La versione è **4.0.4**. Il codice è la fonte di verità: se una frase di questo README non combacia con il comportamento, vale il codice.
+La versione è **4.0.5**. Il codice è la fonte di verità: se una frase di questo README non combacia con il comportamento, vale il codice.
 
 ## 2. Come si gioca
 
@@ -45,7 +45,7 @@ I punteggi della tabella vengono da `apps/frontend/src/app/shared/models/scoring
 | **Time Buzzer** | Riflessi | Tre manche da **20 secondi** per fermare il cronometro su un bersaglio di 5–20 secondi; tutte le squadre giocano sempre. | **+300** al primo, **−200** all'ultimo, 0 a metà se N è dispari; **+600** a chi centra il bersaglio entro 50 ms. I punti si sommano fra le manche. |
 | **Bomba** | Rischio | Un tabellone, un turno per squadra; quasi tutte le caselle sono vere, circa due ogni cinque squadre sono false. | Casella vera: **0** e si passa il turno; falsa scelta: fuori dal round con malus **−round10(500 × bombe rimaste / bombe iniziali)** — con 4 bombe **−500, −380, −250, −130** — scalato dal totale anche sotto zero. Chi non sceglie in tempo è fuori come se avesse preso una bomba. Durante l'ondata le caselle restano coperte; se restano solo bombe, il prossimo tavolo ne disinnesca una senza malus e il round chiude. |
 | **Speed Rush** | Riflessi | 90 secondi di risposte lampo; la corsia avanza a ogni risposta giusta. | **+800** al primo, **−400** all'ultimo, 0 a metà se N è dispari; chi non arriva è ultimo a pari merito. Punti calcolati dal server; le prove non si ripetono e salgono di difficoltà. |
-| **Tennis Battle** | Riflessi | Tre round in serata, una partita per squadra in ogni round: duello a coppie su un campo con le linee regolamentari (doppio, corridoi, riquadri di servizio); ogni risposta rimanda la palla; punteggio da tennis (15, 30, 40) e killer point diretto sul 40-40, senza vantaggi. Le domande salgono da facili a difficili e il disco arriva dritto, a zig-zag, a giro o a salto. | **+500** a chi vince la partita, **0** a chi perde; ogni gol subito è un gol per l'avversario. |
+| **Tennis Battle** | Riflessi | Tre round in serata, una partita per squadra in ogni round: duello a coppie su un campo con le linee regolamentari (doppio, corridoi, riquadri di servizio); ogni risposta rimanda la palla; punteggio da tennis (15, 30, 40) e killer point diretto sul 40-40, senza vantaggi. Le domande salgono da facili a difficili e il disco arriva dritto, a zig-zag, a giro o a salto. | **+300** a chi vince la partita, **−200** a chi la perde; con N dispari riposa la prima in classifica, a **0**; ogni gol subito è un gol per l'avversario. |
 | **Biglie** | Fortuna / spettacolo | Corsa di biglie su una pista con curve e ostacoli, disegnata e simulata dalla TV con la stessa geometria. Ogni tavolo sceglie una biglia una sola volta e la porta nelle due gare del round; non si gioca dal telefono durante la corsa. | **+500** al primo di ogni gara, **−400** all'ultimo, 0 a metà se N è dispari; i punti si sommano fra le due gare e fra i quattro round. |
 | **Azzardo** | Rischio | Otto manche numeriche in due giri da quattro categorie; dodici **fiche da poker** da 50 punti, tutte da puntare sulle quattro risposte. | Fiche giusta: **+50 × quota × copertura** (×2 facile, ×3 media, ×4 difficile; copertura 1 risposta **×1,0**, 2 **×0,9**, 3 **×0,7**, 4 **×0,67**); se la giusta non è la puntata più alta, la vincita scende di **100 per fiche di scarto** dalla seconda; fiche sbagliate: **−50 × fiche × 100/80/60/40%**, senza moltiplicatore, con la scala che riparte a ogni giro; le non puntate si perdono e chi non punta paga fino a **−500**; con una fiche sulla giusta la perdita si ferma a **−450**, con due o più a **−400**. Tetti: **+500** in vincita e **−500/−450/−400** in perdita a manche, **+4000/−4000** nel round. |
 | **Ultima spiaggia** | Rischio / sapere | Cinque livelli da 100 a 500, una volta per squadra in tutta la serata; una categoria per occorrenza. | **+100 / +200 / +300 / +400 / +500**; errore o mancata risposta **−livello intero**; chi non sceglie prende il livello più basso rimasto e, se sbaglia o non risponde, paga quel livello. |
@@ -164,7 +164,7 @@ flowchart LR
 - **Timeline** — TV: quattro eventi all’atto 2, sei al 4, otto al 5, da ordinare dal passato al presente. Telefono: si trascinano le carte; l’ordine iniziale è già una risposta e l’invio è automatico, si corregge fino allo scadere. Punti per posti esatti: con 4 eventi **+200 / +100 / 0 / −100 / −200**; con 6 **+300 / +200 / +100 / 0 / −50 / −100 / −200**; con 8 **+400 / +300 / +200 / +100 / 0 / −50 / −100 / −200 / −200**.
 - **Time Buzzer** — TV: tre manche da **20 secondi**, bersaglio segreto da 5 a 20 secondi, countdown 5-4-3-2-1. Il server arma i telefoni e dà l’istante ufficiale di partenza; telefono: **STOP** il più vicino possibile. Piazzamento **+300 / … / −200**, **+600** se l’errore è entro 50 ms; nessun taglio, i punti si sommano fra le manche.
 - **Bomba** — TV: tabellone da **2n + n/2** caselle, circa **due bombe ogni cinque tavoli**, un turno alla volta. Prima del primo turno ci sono **30 secondi** per leggere l’argomento. Telefono: si sceglie una casella solo al proprio turno. Casella vera **0** e turno passa; bomba **fuori** con malus **−round10(500 × bombe rimaste / bombe iniziali)** — 4 bombe: **−500, −380, −250, −130** — scalato anche sotto zero; chi non sceglie in tempo è fuori. La bomba esplode subito, il resto delle caselle resta coperto durante l’ondata e le bombe non scelte si disarmano a fine round; se restano solo bombe, il prossimo tavolo ne disinnesca una senza malus e il round chiude.
-- **Tennis Battle** — TV: duello a coppie, palla che passa, punteggio 15-30-40 e killer point diretto sul 40-40, senza vantaggi; le domande non compaiono in TV. Telefono: risposta quando arriva la palla; giusta rimanda, sbagliata o scaduta è punto per l’avversario. Vince la partita **+500**, perde **0**.
+- **Tennis Battle** — TV: duello a coppie, palla che passa, punteggio 15-30-40 e killer point diretto sul 40-40, senza vantaggi; le domande non compaiono in TV. Telefono: risposta quando arriva la palla; giusta rimanda, sbagliata o scaduta è punto per l’avversario. Vince la partita **+300**, perde **−200**; con N dispari riposa la prima in classifica, a 0.
 - **Ultima spiaggia** — TV: una categoria per occorrenza e cinque livelli. Telefono: si sceglie un livello **100–500** non ancora consumato, poi si risponde. Giusta **+livello**, sbagliata o scaduta **−livello intero**; chi non sceglie prende il livello più basso rimasto e, se sbaglia o non risponde, paga quel livello. Il livello resta consumato anche in caso di errore.
 - **Azzardo** — TV: otto manche numeriche in due giri da quattro categorie (celebrità, canzoni, paesi, storia), quattro risposte vicine; per celebrità, canzoni e paesi la domanda sta sopra l'immagine, con il titolo grande sotto. Manche e countdown restano in alto; la quota ×2/×3/×4 dipende dal livello. Telefono: dodici **fiche da poker** da **50**, tutte da puntare; la puntata parte da sola a ogni tocco e vale l’ultima. Le fiches non puntate si perdono e chi non punta paga fino a **−500**; con una fiche sulla giusta la perdita si ferma a **−450**, con due o più a **−400**. Fiche giusta **+50 × quota × copertura** (1 risposta ×1,0 · 2 ×0,9 · 3 ×0,7 · 4 ×0,67); se la giusta non è la puntata più alta, la vincita scende di **100 per fiche di scarto**; sbagliata **−50 × fiche × 100/80/60/40%** in ogni giro, senza moltiplicatore. Tetti: **+500** in vincita e **−500/−450/−400** in perdita a manche, **+4000** e **−4000** nel round.
 - **Arena Battle Royale** — TV: cerchio che si chiude, domande rapide, classifica in tempo reale. Telefono: vero/falso o quattro opzioni; giusta **+10**, sbagliata **−10**; chi resta fuori o inattivo è eliminato. Nessun piazzamento: il round somma solo **±10** per risposta.
@@ -270,7 +270,7 @@ cp .env.example .env
 npm run dev
 ```
 
-La guida unica per generare testi, musica, foto, mappa e pacchetto locale è **[`docs/SETTA-TUTTO.md`](docs/SETTA-TUTTO.md)**. La guida passo-passo per computer, TV, telefoni, Docker, LAN e problemi frequenti è in **[`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md)**. Per il sito Cloudflare Pages e il gate del kit la guida è **[`docs/SITO.md`](docs/SITO.md)** e **[`docs/KIT.md`](docs/KIT.md)**; per tunnel, dominio, VPS, PWA e backup **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)**; per il container unico **[`deploy/README.md`](deploy/README.md)**. Questo README non li duplica.
+La guida unica per generare testi, musica, foto, mappa e pacchetto locale è **[`docs/GENERAZIONE-CONTENUTI.md`](docs/GENERAZIONE-CONTENUTI.md)**. La guida passo-passo per computer, TV, telefoni, Docker, LAN e problemi frequenti è in **[`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md)**; per la serata in locale c'è **[`docs/GUIDA-SERATA-LOCALE.md`](docs/GUIDA-SERATA-LOCALE.md)** e per i problemi comuni **[`docs/RISOLUZIONE-PROBLEMI.md`](docs/RISOLUZIONE-PROBLEMI.md)**. Sito, kit, Launcher, VPS, tunnel e prova 4G sono in **[`docs/PRODUZIONE-PUB.md`](docs/PRODUZIONE-PUB.md)**; per il container unico **[`deploy/README.md`](deploy/README.md)**. Questo README non li duplica.
 
 Per chi conduce la serata la guida operativa è **[`docs/PRESENTATORE.md`](docs/PRESENTATORE.md)** (schermi, pulsanti, decisioni, imprevisti); il copione con le frasi da dire resta **[`PRESENTAZIONE-QUIZZONE.md`](PRESENTAZIONE-QUIZZONE.md)**. I pulsanti del pannello sono in **[`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md)**, il telefono delle squadre in **[`docs/MANUALE-TELEFONO.md`](docs/MANUALE-TELEFONO.md)**.
 
@@ -315,15 +315,15 @@ npm run build:frontend   # ng build
 npm run build:backend    # Maven package
 ```
 
-Il frontend ha **112 file di spec (1160 test al 5 dicembre 2026, tutti eseguiti)**; il backend ha **228 test**. Le verifiche coprono, tra l'altro: regole di punteggio e scaletta, contenuti del manuale, copertura delle demo, round manager, apertura/chiusura del manuale sul telefono, modalità TV, sessioni e riconnessione, prova dei pulsanti, API e servizi del backend.
+Il frontend ha **124 file di spec (1336 test passati, 2 saltati al 16 dicembre 2026)**; il backend ha **65 classi di test (318 test, 1 saltato)**. Le verifiche coprono, tra l'altro: regole di punteggio e scaletta, contenuti del manuale, copertura delle demo, round manager, apertura/chiusura del manuale sul telefono, modalità TV, sessioni e riconnessione, prova dei pulsanti, API e servizi del backend.
 
 **Limiti noti dei test**: la suite frontend deve compilare per intero (un solo errore TypeScript in una spec ferma tutti i test);  non esiste ancora una prova end-to-end multi-dispositivo in rete; i controlli visivi sono manuali (TV e telefono); i timer dichiarati dal client non sono interamente verificabili dal server.
 
 ## 10. Audio
 
-La colonna sonora della TV suona **file registrati** in `apps/frontend/public/assets/audio` (41 effetti e 20 loop in AAC `.m4a`, ~23 MB). Fonte e licenza di ogni file stanno in `FONTI.txt` e in `docs/CREDITI-AUDIO.md`. Nel codice non c'è più sintesi di eventi (Foley e i tappeti generati sono stati rimossi): resta solo la coda di stanza in `audio-dsp.ts`. Se un file manca, non suona nulla e compare un avviso in console.
+La colonna sonora della TV suona **file registrati** in `apps/frontend/public/assets/audio` (59 effetti e 21 loop in AAC `.m4a`, ~23 MB). Fonte e licenza di ogni file stanno in `FONTI.txt` e in `docs/CREDITI-AUDIO.md`. Nel codice non c'è più sintesi di eventi (Foley e i tappeti generati sono stati rimossi): resta solo la coda di stanza in `audio-dsp.ts`. Se un file manca, non suona nulla e compare un avviso in console.
 
-- **Sottofondi.** Piano a **20 loop**: una base per ciascun atto (5, tutte diverse) più un loop per i giochi e i bonus che ne reggono uno. **Oggi sono in cartella 20 su 20**, tutti consegnati e resi in casa; la mappa gioco → loop è in `core/services/bed-map.ts`, il registro dei file in `bed-loops.ts`; il documento di riferimento è [`docs/SOTTOFONDI.md`](docs/SOTTOFONDI.md).
+- **Sottofondi.** Piano a **21 loop**: una base per ciascun atto (5, tutte diverse) più un loop per i giochi e i bonus che ne reggono uno e il rotolamento delle Biglie. **Oggi sono in cartella 21 su 21**, tutti consegnati e resi in casa; la mappa gioco → loop è in `core/services/bed-map.ts`, il registro dei file in `bed-loops.ts`; il documento di riferimento è [`docs/SOTTOFONDI.md`](docs/SOTTOFONDI.md).
 - **Regola di riproduzione.** La base d'atto suona di default; il loop del gioco la sostituisce con una dissolvenza di 1,5 s e a fine gioco si torna alla base. Musica e Time Buzzer restano in silenzio; durante la domanda di Quiz e Indovina chi la musica scende di 6 dB. I loop si caricano con l'atto e il service worker li tiene in cache.
 - **Effetti e segnali.** Battito (dal round 20 cresce con la serata), tick del clock, suspense nei giochi a countdown, reveal, fanfara e podio. Mute con dissolvenza; la pausa ferma clock e battito.
 - **Canali e proprietari.** I loop passano da quattro canali — `bed`, `loop-gioco`, `effetto`, `voce` — con un proprietario per scena: al cambio di gioco, round, bonus, pausa, reset o uscita dalla TV il canale uscente si ferma con una dissolvenza di 300–600 ms, e una richiesta lenta non può riaccendere un loop già fermato. Il pannello `?audiodebug=1` mostra i canali e i proprietari in tempo reale.
@@ -339,22 +339,22 @@ Prima di una serata si ascolta la sala a volume vero: la checklist è in `docs/S
 > (`launcher/…`) e `/api/launcher` risponde 200. Il core include
 > `cloudflared` 2026.12.0; per la prima serata resta comunque più sicuro il
 > percorso locale qui sotto finché il Launcher non è provato su un PC fisico.
-> Dettagli in [`docs/REGISTRO-PROVE.md`](docs/REGISTRO-PROVE.md) §10.
+> Dettagli in [`docs/STATUS.md`](docs/STATUS.md).
 
 Prima di una serata con telefoni veri:
 
 1. `cp .env.test-night.example .env` e compila `CONTROL_SECRET` (≥ 32 caratteri) e `ALLOWED_ORIGINS` con IP LAN del PC.
 2. `npm run db:backup` (copia in `backups/`, fuori dal repository).
 3. `npm run dev`, poi `curl http://localhost:8080/health` deve rispondere `{"status":"ok"}`.
-   Con Docker: `QUIZZONE_TAG=4.0.4 docker compose up -d` fissa la versione, così un
+   Con Docker: `QUIZZONE_TAG=4.0.5 docker compose up -d` fissa la versione, così un
    aggiornamento sbagliato si annulla cambiando tag.
 4. Giro a vuoto con un iPhone e un Android: ingresso, un round, refresh della TV, blocco schermo di 60 secondi.
 
-Il programma completo (ruoli, tempi, prove di caduta, cosa annotare, emergenze) è in **`docs/SERATA-PROVA.md`**. La checklist rapida dei dieci minuti prima è in **`docs/SETUP-LOCALE.md`** (§6). Le voci aperte e lo stato delle correzioni sono in **`docs/fix/REGISTRO-V10.md`**.
+Il programma completo (ruoli, tempi, prove di caduta, cosa annotare, emergenze) è in **`docs/SERATA-PROVA.md`**. La checklist rapida dei dieci minuti prima è in **`docs/SETUP-LOCALE.md`** (§6). Le voci aperte e lo stato delle correzioni sono in **`docs/STATUS.md`** e **`docs/manutenzione/BACKLOG.md`**.
 
 ## 12. Stato e roadmap
 
-Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con stato e prova di ciascuno, è in [`docs/fix/REGISTRO-V10.md`](docs/fix/REGISTRO-V10.md). Una voce «corretta nel codice» significa verificata con test, **non** provata in sala.
+Il registro storico dei difetti delle due serate (F01–F55, N-01…N-55) è in [`docs/archivio/fix/REGISTRO-V10.md`](docs/archivio/fix/REGISTRO-V10.md). Una voce «corretta nel codice» significa verificata con test, **non** provata in sala. Lo stato corrente è in [`docs/STATUS.md`](docs/STATUS.md).
 
 **Pronto**
 
@@ -362,7 +362,7 @@ Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con 
 - Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows.
 - Launcher Windows x64 confezionato e pubblicato in R2; `/api/launcher` e il download firmato sono verificati.
 - Scaletta di 40 round in 5 atti, 13 modalità e 5 bonus sparsi nei round degli atti.
-- Ingresso con QR, squadre con token, ripresa dopo refresh o cambio dispositivo; la TV e la regia riprendono la maggior parte dei giochi e dei bonus dopo un refresh (matrice in `docs/fix/REGISTRO-V10.md`).
+- Ingresso con QR, squadre con token, ripresa dopo refresh o cambio dispositivo; la TV e la regia riprendono la maggior parte dei giochi e dei bonus dopo un refresh (matrice in `docs/archivio/fix/REGISTRO-V10.md`).
 - Manuale dei giochi sul telefono, apribile solo fuori dai round.
 - Sezione Demo nell'admin (introduzione, 13 giochi, 5 bonus) con tabella punti generata da `SCORING_RULES`.
 - Classifiche rapide e dettagliate, pausa, ripresa, diagnostica di regia, espulsione di una squadra dalla regia.
@@ -374,7 +374,7 @@ Il registro completo dei difetti delle due serate (F01–F55, N-01…N-55), con 
 **Limitato o aperto**
 
 - **Prima esecuzione su PC fisico:** download, attivazione e avvio headless su dati puliti sono verificati con lo stesso `app.asar` del pacchetto scaricato: gate ok, `cloudflared` presente, server/TV/relay avviati, nessun «kit incompleto». Manca il wrapper x64 su un PC Windows reale con TV e secondo schermo.
-- **Sottofondi:** 20 loop su 20 consegnati; resta la prova d'ascolto in sala a volume vero.
+- **Sottofondi:** 21 loop su 21 consegnati; resta la prova d'ascolto in sala a volume vero.
 - **Font:** i caratteri (Anton, Space Mono, Bricolage Grotesque) sono serviti dal repository in `apps/frontend/public/assets/fonts`, quindi la serata regge anche senza internet.
 - **Tempi dichiarati dal client:** alcune modalità usano tempi o stato del telefono; i punteggi non sono tutti verificabili lato server.
 - **Sicurezza:** mancano rate limiting e recupero assistito del nome; un partecipante può prenotare per primo il nickname di un'altra squadra. Le sessioni non vengono revocate cambiando `CONTROL_SECRET`.
@@ -410,17 +410,17 @@ Per segnalazioni o proposte: apri una issue nel repository.
 | Documento | A cosa serve |
 |---|---|
 | [`docs/SETUP-LOCALE.md`](docs/SETUP-LOCALE.md) | Installare e far girare il gioco su un computer, TV e telefoni |
-| [`docs/PRODUZIONE.md`](docs/PRODUZIONE.md) | VPS, dominio, HTTPS, backup, QR corto, collaudo |
-| [`docs/SPEC-DASHBOARD-BAR.md`](docs/SPEC-DASHBOARD-BAR.md) | Specifica della dashboard (non implementata) |
-| [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md) | Processi, stato per ruolo, WebSocket, database, test, limiti |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), [`deploy/README.md`](deploy/README.md) | Tunnel, dominio, container unico, backup |
-| [`docs/CHECKLIST-DEPLOY-4G.md`](docs/CHECKLIST-DEPLOY-4G.md) | Deploy Cloudflare del sito e del kit, prova reale da un telefono in 4G |
-| [`docs/SITO.md`](docs/SITO.md), [`docs/KIT.md`](docs/KIT.md), [`docs/LAUNCHER.md`](docs/LAUNCHER.md) | Sito, gate del kit, pacchetto e Launcher |
 | [`docs/GUIDA-SERATA-LOCALE.md`](docs/GUIDA-SERATA-LOCALE.md), [`docs/checklist-serata.pdf`](docs/checklist-serata.pdf) | Aprire TV e regia, rete, telefoni, checklist stampabile |
+| [`docs/RISOLUZIONE-PROBLEMI.md`](docs/RISOLUZIONE-PROBLEMI.md) | Guida di una pagina ai problemi più comuni |
+| [`docs/STATUS.md`](docs/STATUS.md) | Stato corrente, limiti noti e cose da provare in sala |
+| [`docs/PRODUZIONE-PUB.md`](docs/PRODUZIONE-PUB.md), [`deploy/README.md`](deploy/README.md) | VPS, sito Cloudflare, kit, Launcher, tunnel, backup, prova 4G |
+| [`docs/GENERAZIONE-CONTENUTI.md`](docs/GENERAZIONE-CONTENUTI.md) | Generare e verificare audio, banche, musica, volti, karaoke, Caccia, documenti e kit |
+| [`docs/MANUTENZIONE.md`](docs/MANUTENZIONE.md) | Ordine dei comandi per rifare tutto e gestire i rossi |
+| [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md) | Processi, stato per ruolo, WebSocket, database, test, limiti |
 | [`docs/PRESENTATORE.md`](docs/PRESENTATORE.md), [`docs/PANNELLO-ADMIN.md`](docs/PANNELLO-ADMIN.md) | Condurre la serata dalla regia |
 | [`docs/MANUALE-TELEFONO.md`](docs/MANUALE-TELEFONO.md), [`docs/manuale-serata.pdf`](docs/manuale-serata.pdf) | Guida per le squadre |
 | [`docs/SERATA-PROVA.md`](docs/SERATA-PROVA.md) | Programma e checklist della prova con telefoni veri |
-| [`docs/fix/REGISTRO-V10.md`](docs/fix/REGISTRO-V10.md) | Registro dei difetti e stato delle correzioni |
+| [`docs/archivio/`](docs/archivio/) | Documenti storici, specifiche superate e registri delle versioni precedenti |
 | [`docs/SOTTOFONDI.md`](docs/SOTTOFONDI.md), [`docs/MANIFESTO-AUDIO.md`](docs/MANIFESTO-AUDIO.md), [`docs/AUDIO-CATALOGO.md`](docs/AUDIO-CATALOGO.md), [`docs/CREDITI-AUDIO.md`](docs/CREDITI-AUDIO.md) | Audio: loop, file, catalogo, crediti |
 | [`docs/LICENZE.md`](docs/LICENZE.md) | SIAE, SCF, karaoke, YouTube, anteprime: cosa serve e come mostrarlo in app |
 | [`DESCRIZIONE-GIOCO.md`](DESCRIZIONE-GIOCO.md), [`PRESENTAZIONE-QUIZZONE.md`](PRESENTAZIONE-QUIZZONE.md) | Descrizione e copione di presentazione |

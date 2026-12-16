@@ -1,6 +1,6 @@
 # Tempi della serata
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 
 Quanto dura la serata, ricavato dai tempi dichiarati dai giochi. Qui c'è solo il
 **tempo di gioco dei quaranta round**: intro, classifiche rapide e dettagliate,
@@ -56,7 +56,7 @@ la seconda Bomba: con venti squadre è il più lungo.
 
 Solo la Bomba dipende dalla sala: 30 s di lettura + 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno
-aggiunti i cinque bonus (Karaoke, Sette e Mezzo, Cinque, Cavallo, Numero), le
+aggiunti i cinque bonus (Karaoke, Sette e Mezzo, Caccia al tesoro, Cavallo, Casino · 7 manche), le
 cinque classifiche rapide e le cinque dettagliate.
 
 ## Come si legge in regia

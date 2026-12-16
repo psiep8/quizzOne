@@ -1,6 +1,6 @@
 # Punteggi per round — massimo e minimo con N = 6 e N = 10
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 
 Tabella costruita dalle costanti reali, non da stime: `shared/models/scoring-rules.ts`,
 `shared/models/rank-points.ts`, i motori in `features/games/*`, e il server dove il
@@ -24,7 +24,7 @@ cambia la distribuzione dei piazzamenti (seconda tabella) e il numero di bombe.
 | **Timeline** | 4 eventi all'atto 2, 6 al 4, 8 al 5 | +400 | −200 | +400 | −200 | server/TV (`TIMELINE_POSITION_POINTS_BY_SIZE`) |
 | **Time Buzzer** | 3 manches, 2 occorrenze in serata | +1800 | −600 | +1800 | −600 | TV (`rankPoints` + perfetto) |
 | **Speed Rush** | 1 gara | +800 | −400 | +800 | −400 | server (`SpeedRushService`) |
-| **Tennis** | 1 partita per round; 3 round in serata | +500 | 0 | +500 | 0 | TV (`TENNIS_WIN`) |
+| **Tennis** | 1 partita per round; 3 round in serata | +300 | −200 | +300 | −200 | TV (`TENNIS_WIN`, `TENNIS_LOSS`) |
 | **Bomba** | tabellone a turni; 2 ondate in serata | 0 | −500 | 0 | −500 | server (`BombaService`) |
 | **Biglie** | 2 gare per round; 4 round in serata | +1000 | −800 | +1000 | −800 | TV (`rankPoints`) |
 | **Azzardo** | 8 manches, 2 giri; 2 occorrenze in serata | +4000 | −3160 | +4000 | −3160 | TV (`chipsBreakdown`) |
@@ -48,7 +48,7 @@ Note alle celle:
 - **Time Buzzer, +1800:** 3 manche da **20 secondi** × 600 del tempo perfetto
   (errore ≤ 50 ms, solo per il primo). Senza nessun tempo perfetto il massimo è
   +900 (3 × 300).
-- **Tennis, 0:** tre round in serata; in ogni round con N pari ogni squadra gioca una partita. Con N dispari la squadra senza avversario prende +500 a tavolino (`awardCourt` sul riposo). Il massimo per round è +500, in serata +1500.
+- **Tennis, +300 / −200:** tre round in serata; in ogni round con N pari ogni squadra gioca una partita. Chi vince prende **+300**, chi perde **−200**; con N dispari la squadra senza avversario (la prima in classifica) riposa a **0** punti. Il massimo per round è +300, il minimo −200.
 - **Bomba, −500 alla prima:** solo malus, nessun bonus. Il malus è
   `−round10(500 × bombe rimaste / bombe iniziali)`, con «rimaste» che conta anche
   la bomba appena presa. Si scala dal totale **anche sotto zero**: chi ha pochi
@@ -93,16 +93,15 @@ Note alle celle:
   Sport/Motori). Ogni manche vale **±500** in proporzione al tempo rimasto, per
   cui il round va da **−2000** a **+2000**. La banca ha almeno 60 persone per
   ambito, così tre serate non ripetono un volto.
-- **Ruota della fortuna, ±1000:** dal 30 novembre 2026 il round è di **due manche**
-  da **35 secondi** con **due proverbi distinti** (il server li prenota entrambi
-  all'apertura del round e non li ripete nella serata). Ogni manche vale **±500**
-  scalati dal tempo rimasto (`wheelManchePoints` in
-  `shared/models/wheel-scoring.ts`: rispondere subito vale il tetto, all'ultimo
-  secondo zero), quindi il round va da **−1000** a **+1000**. Chi non prenota
-  prende 0. Prima era una sola frase da 75 s a ±1000.
+- **Ruota della fortuna, ±1000:** il round è di **due manche** da **60 secondi**
+  con **due proverbi distinti** (il server li prenota entrambi all'apertura del
+  round e non li ripete nella serata). Ogni manche vale **±500** scalati dal
+  tempo rimasto (`wheelManchePoints` in `shared/models/wheel-scoring.ts`:
+  rispondere subito vale il tetto, all'ultimo secondo zero), quindi il round va
+  da **−1000** a **+1000**. Chi non prenota prende 0.
 - **Arena:** non è limitata dalle costanti: il numero di risposte rapide in 130 s
-  non è fissato. Il round somma **+10 / −10** per risposta; il piazzamento
-  **+1000 / +500 / −300** è stato rimosso.
+  non è fissato. Il round somma **+10 / −10** per risposta; il piazzamento non
+  assegna punti.
 
 ## 2. Dove N cambia davvero: le distribuzioni
 
@@ -167,14 +166,14 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
    **−250** e i quattro round a **−1000**. La partita resta la più pesante
    della serata, con un'escursione reale di **5000 punti** tra chi riconosce
    tutti i brani e chi sbaglia tutte le risposte.
-6. **Tennis: +500 / 0 per round.** Nessun rischio: 500 punti secchi a partita, fino a +1500 nei tre round, senza alcun malus. Asimmetrico rispetto a Biglie e Time Buzzer.
+6. **Tennis: +300 / −200 per round.** Chi vince prende 300, chi perde −200; con N dispari la prima in classifica riposa a 0. Asimmetrico rispetto a Biglie e Time Buzzer.
 7. **Timeline: da +200 a +400, minimo −200.** L'escursione cresce col formato:
    400 con 4 eventi, 500 con 6, 600 con 8. La versione a otto eventi resta la
    più pesante, ma il minimo non cambia e il round da quattro eventi è quello
    che pesa meno della serata.
 8. **Bonus: 300–600.** Un bonus intero vale meno di un round di Musica (1000) o di
    Speed Rush; è una scelta voluta (solo positivi), ma muove poco la classifica.
-9. **Arena: estremi non limitati.** +10/−10 per risposta più il piazzamento:
+9. **Arena: estremi non limitati.** +10/−10 per risposta, senza piazzamento:
    senza un tetto al numero di risposte, massimo e minimo non derivano dalle
    costanti e non sono confrontabili con gli altri giochi.
 10. **Bomba: solo malus, scalato anche sotto zero.** Deciso il 24 novembre 2026:
@@ -189,5 +188,5 @@ N=10  B=4   malus: −500, −380, −250, −130     totale round −1260
 - **Ultima spiaggia, chi non sceglie:** il codice assegna il livello più basso
   rimasto e il round prosegue; se la risposta manca o è sbagliata, perde il
   livello intero. `SCORING_RULES` ora lo dice esplicitamente.
-- **Arena:** definire un tetto alle risposte o dichiarare che il gioco è fuori
-  dalla tabella dei massimi/minimi.
+- **Arena:** il piazzamento non dà più punti; resta da decidere se mettere un
+  tetto alle risposte o dichiarare il gioco fuori dalla tabella dei massimi/minimi.

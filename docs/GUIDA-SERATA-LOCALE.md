@@ -1,6 +1,6 @@
 # Guida alla serata in locale
 
-> **Versione di gioco 4.0.0 · 7 dicembre 2026.** Sostituisce
+> **Versione di gioco 4.0.5 · 16 dicembre 2026.** Sostituisce
 > `docs/AVVIO-SERATA-ADMIN.md` e i §5–§7 di `docs/SETUP-LOCALE.md` (che restano
 > per sviluppo e test). Una serata = **1 PC**, **1 TV**, **1 rete**, **N
 > telefoni**, **1 telefono di regia**.
@@ -9,7 +9,7 @@
 > `cloudflared` 2026.12.0 sono pubblicati; l'avvio headless su dati puliti è
 > verificato. Per la prima serata resta consigliato il percorso locale qui
 > descritto finché non c'è una prova su un PC Windows fisico; stato in
-> `REGISTRO-PROVE.md` §10.
+> [`STATUS.md`](STATUS.md).
 
 La checklist stampabile è **[`checklist-serata.pdf`](checklist-serata.pdf)**
 (anche in [`checklist-serata.html`](checklist-serata.html)). I pulsanti sono in
@@ -272,7 +272,7 @@ Il manuale delle squadre è in [`MANUALE-TELEFONO.md`](MANUALE-TELEFONO.md).
 
 Scarica la **diagnostica** (`?diag=1`) e conservala per l'analisi dopo la
 serata. Se il problema resta, annota ora e gioco nel
-[`REGISTRO-V10.md`](fix/REGISTRO-V10.md): non ricreare la partita a punti già
+[`REGISTRO-V10.md`](archivio/fix/REGISTRO-V10.md): non ricreare la partita a punti già
 assegnati.
 
 ---

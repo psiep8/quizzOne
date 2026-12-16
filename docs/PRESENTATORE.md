@@ -1,6 +1,6 @@
 # quizzOne — Guida del presentatore
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 
 > Per chi conduce la serata. Dice **cosa vedi**, **cosa premi** e **cosa succede**
 > prima, durante e dopo ogni round. Il copione con le frasi da dire è in
@@ -84,8 +84,9 @@ giusta o sbagliata, e quando la serata avanza.
 | **✖️ CHIUDI BONUS** | Chiude il bonus in TV. | A bonus concluso. |
 | **🎬 APRI IN TV / ✖️ CHIUDI DEMO** | Apre o chiude la demo scelta. | Per spiegare un gioco. |
 
-Sulla TV, in alto: **🔊 audio**, **⏸️ pausa**, **🎨 tema**, **AVANTI** (round
-successivo), **🔄 reset**. Il reset va usato solo se siete davvero fuori strada.
+Sulla TV, in basso: **🔊 audio**, **⏸️ pausa**, **🎨 tema**, **AVANTI** (round
+successivo). Il reset della partita compare solo nella schermata di fine partita
+(**RESETTA PARTITA**) e va usato solo se siete davvero fuori strada.
 
 ---
 
@@ -153,7 +154,7 @@ niente.
    dopo **8, 16, 24, 32, 40** quella **dettagliata**, con podio e festeggiamento.
    La classifica resta in TV finché non premi **▶️ PARTI**.
 2. I bonus previsti sono **KARAOKE** nell’atto 1, **SETTE E MEZZO** nel 2, **CACCIA AL TESORO** nel 3, **CAVALLO** nel 4 e **CASINO · 7 MANCHE** nel 5. Ognuno parte da solo in un round interno dell’atto (mai il primo, mai l’ultimo).
-   - **Sette e Mezzo:** un tavolo alla volta, dal fondo della classifica, 15 secondi per decidere CARTA o STAI. **Il banco gioca dopo di voi e chiama finché non vi batte, il pareggio è suo.** Chi lo batte riceve il premio concordato con il bar: nessun punto, nessuna penalità.
+   - **Sette e Mezzo:** un tavolo alla volta, dal fondo della classifica, 15 secondi per decidere CARTA o STAI. **Il banco gioca dopo di voi e chiama finché non vi batte, il pareggio è suo.** Chi lo batte riceve **+500** (**+1000** col sette e mezzo naturale) e il premio concordato con il bar; sconfitta e pareggio non tolgono punti.
    - **Karaoke:** parte la clip, il testo scorre in TV e la musica si ferma a fine riga senza preavviso. Silenzio in aula: il primo tavolo che prenota dal telefono prende il microfono fisico e canta le frasi successive. Tu dalla regia premi **CORRETTO** o **SBAGLIATO**: sbagliare non toglie punti, blocca quel tavolo per la manche e riapre le prenotazioni alle altre squadre. Cinque manche, punti 100/150/200/250/300.
 3. Chiuso il bonus, la TV mostra il riepilogo per **otto secondi**, poi dieci di conto alla rovescia: in tutto diciotto secondi prima di ripartire da sola dal round successivo. **✖️ CHIUDI BONUS** serve solo a chiuderlo prima.
 4. **I punti dei bonus entrano in classifica alla chiusura del bonus**, una sola volta; dopo l’ultimo si vede la classifica finale aggiornata. Dillo tu: evita le proteste.

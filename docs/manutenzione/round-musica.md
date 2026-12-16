@@ -1,0 +1,108 @@
+# Round — Musica
+
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.** 5 manche da 30 s di ascolto
+> continuo, 8 s di reveal, storpiatura 0–8/8–20/20–30 s, 11 temi (3 ere + 8
+> famiglie), 386 brani.
+
+## Cosa dice il codice
+
+- `GAME_TIMINGS.MUSIC`: 5 manche, `listenSeconds: [30]`, `revealSeconds: 8`.
+- Storpiatura: `musica-storpiatura.ts` applica la curva 0–8 s (massima),
+  8–20 s (media), 20–30 s (pulita); `?storpiatura=0` la spegne.
+- Punti: +200 per risposta giusta, −50 per risposta sbagliata; il secondo
+  ascolto non cambia i punti.
+- La soluzione (titolo, artista, anno, opera, campagna) è nei dati della TV
+  solo dopo il reveal; il payload del telefono non la contiene
+  (`MusicCampaignPayloadTest`).
+- Un solo brano alla volta: `song.component.ts` ricrea il grafo audio solo se
+  cambia il brano; la clip parte da `startAt` (M-05) e l'offset di ripresa si
+  somma.
+- `startAt`: `start-at-musica.mjs` ha trovato «Naruto Shippuden» con 1,3 s di
+  silenzio iniziale → `startAt` 1,6 in `DOMANDE-DA-REVISIONARE.md`.
+
+## Verifiche eseguite
+
+- `npm run test:frontend`: 1336 test passati, inclusi `music.mode.spec.ts`,
+  `musica-storpiatura.spec.ts`, `music-work.spec.ts`,
+  `music-pubblicita.spec.ts`.
+- `check:musica-audio`: 386 brani con file; `check:musica-soluzioni`: 53
+  Colonne sonore, 30 Pubblicità.
+- `e2e/autotest/mirati.spec.ts` (Musica): prenotazione, giusto/sbagliato,
+  malus, secondo ascolto, refresh del telefono. Il test aspettava una fase
+  `BUZZ` che Musica non ha: corretto in `LISTEN` + `buzzing` (MT-doc-21).
+- `e2e/musica-11-temi.spec.ts`: un tema per volta con `QUIZZONE_MUSIC_THEME`.
+- `e2e/musica-5-manche.spec.ts`, `musica-colonne-sonore.spec.ts`,
+  `musica-pubblicita.spec.ts`, `musica-storpiatura.spec.ts`,
+  `musica-vinile.spec.ts`: da eseguire.
+
+## Esito delle prove
+
+`e2e/autotest/mirati.spec.ts` — test PRENOTAZIONI: **passato** (4,6 min,
+4 telefoni, TV e regia). Dati in `docs/test-autonomo/dati/mirati-musica.json`.
+
+| Manche | Prenotazione | Esito | Punti |
+| --- | --- | --- | --- |
+| 1 | PREN-A (due telefoni insieme, poi ripetizioni) | sbagliata | PREN-A −50, secondo ascolto |
+| 2 | PREN-C | giusta | PREN-C +200 |
+| 3 | PREN-D | sbagliata | 0 |
+| 4 | nessuno | ascolto scaduto | 0 |
+| 5 | il test clicca PREN-A, ma la TV registra PREN-D | — | 0 |
+
+- Manche 1: una sola prenotazione registrata, il perdente non ha più il
+  pulsante (schermata d'attesa), le ripetizioni non cambiano il vincitore,
+  la sbagliata costa −50 e riapre l'ascolto.
+- Manche 2: +200 per la risposta giusta.
+- Manche 5: **anomalia da verificare** (MT-B11). Il test ha cliccato PREN-A,
+  ma la TV ha registrato PREN-D e il refresh di PREN-A mostra
+  `WAITING_FOR_OTHER`; nessun punto è stato assegnato. Il test non asserisce
+  il vincitore, quindi è passato. Da riprodurre con calma: potrebbe essere un
+  ritardo del test o una prenotazione di un'altra squadra.
+
+### Altre prove Musica (Chromium, 16 dicembre)
+
+- `e2e/musica-5-manche.spec.ts` — **passato** (5,2 min totali del gruppo):
+  round 1/4, cinque manche, prenotazione a ogni manche, cinque brani distinti,
+  reveal con titolo e artista, nessun «IN PAUSA» sul telefono durante
+  l'introduzione, chiusura automatica e passaggio al Quiz.
+- `e2e/musica-storpiatura.spec.ts` — **passato**. Curva misurata a
+  0/4/8/14/20/28 s: filtro 650 Hz fino a 8 s (shelf 9→8 dB, drive 4→3),
+  poi 1511 Hz a 14 s (shelf 5,5, wet 0,39), 3495 Hz a 20 s (shelf 3,
+  wet 0,18, wobble ≈0), 18 kHz a 28 s (shelf 0, wet 0, drive 0).
+  Frame: 239 frame, `framesOver50 = 0`, `framesOver100 = 0`, frame peggiore
+  33 ms, 0 long task.
+- `e2e/musica-vinile.spec.ts` — **passato**: disco, braccio e anelli girano,
+  pausa dalla dock e ripresa, 245 frame a CPU 4×, oltre 50 ms: 0.
+- `e2e/musica-colonne-sonore.spec.ts` (T-5) — **passato** (1,3 min) con
+  `QUIZZONE_MUSIC_THEME="Colonne sonore"`: la TV chiede e rivela l'opera, il
+  telefono non riceve la soluzione.
+- `e2e/musica-pubblicita.spec.ts` (F-2) — **passato** (1,3 min) con
+  `QUIZZONE_MUSIC_THEME="Pubblicità"`: la TV chiede lo spot, il telefono non
+  riceve la campagna.
+- **11 temi** — `python scripts/e2e/musica-11-temi.py --no-push`, 11/11 verdi
+  (1,3–1,5 min per tema, 2 manche per tema = 22 manche). Report aggiornato in
+  `docs/test-autonomi/MUSICA-11-TEMI.md` + `results/*.json`. Per ogni tema:
+  brano HTTP 200 e in riproduzione dopo 0,4–0,5 s, copertina naturale 600/1000
+  con blur 26 all'ascolto e 0 al reveal, tasto prenota abilitato, soluzione
+  uguale tra regia e TV, verdetto che non copre il reveal.
+  **Nota:** in alcuni temi (Anni '70-'80, Anni '90-2000, …) la console TV
+  registra `409 POST /games/{id}/tv-state` (`stale-checkpoint`): corsa fra due
+  checkpoint, il server rifiuta quello vecchio e non si perde stato. È un
+  rumore noto (MT-B14), non un controllo rosso.
+- `startAt`: il silenzio iniziale dei quattro brani è in MT-B03; il report
+  misura il tempo di riproduzione (0,4–0,5 s) non il ritardo dall'ordine di
+  partire. La clip della manche dura 30 s e finisce con la fase `REVEAL`
+  (verificato dal codice e dai test unitari; non misurato al millisecondo).
+
+## Cosa non è stato verificato
+
+- Ascolto reale della storpiatura e del mixaggio.
+- Tutti gli 11 temi sono stati eseguiti il 16/12/2026 (11/11 verdi, 2 manche
+  per tema): il limite resta 2 manche su 5 per tema, non l'intero round.
+- `startAt` degli altri tre brani con silenzio iniziale (in backlog).
+- Anomalia manche 5 (MT-B11).
+
+## Cosa non è stato verificato
+
+- Ascolto reale della storpiatura e del missaggio.
+- Tutti gli 11 temi in un'unica passata (lo spec ne prova uno per esecuzione).
+- `startAt` degli altri tre brani con silenzio iniziale (in backlog).

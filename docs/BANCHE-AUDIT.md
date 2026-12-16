@@ -1,6 +1,6 @@
 # Audit delle banche domande
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 3.2.0 — 30 novembre 2026.**
 
 Generato da `node scripts/audit-banche.mjs --write`. Non modifica le banche:
 elenca ciò che va corretto a mano e i buchi di copertura.
@@ -24,22 +24,22 @@ elenca ciò che va corretto a mano e i buchi di copertura.
 
 | Categoria | A | B | C | D |
 | --- | --- | --- | --- | --- |
-| Storia | 16 | 6 | 7 | 6 |
-| Geografia e Viaggi | 19 | 11 | 10 | 10 |
-| Scienza e Spazio | 19 | 9 | 9 | 9 |
-| Natura e Animali | 18 | 8 | 8 | 9 |
-| Sport | 17 | 7 | 6 | 7 |
-| Cinema, Serie TV | 20 | 11 | 10 | 10 |
-| TV e Spettacolo | 19 | 8 | 8 | 9 |
-| Musica | 16 | 6 | 7 | 6 |
-| Arte e Architettura | 19 | 9 | 9 | 9 |
-| Politica e Attualità | 20 | 10 | 10 | 9 |
-| Motori | 16 | 7 | 6 | 6 |
-| Cibo e Gastronomia | 20 | 9 | 9 | 10 |
-| Lingua e Letteratura | 20 | 9 | 9 | 9 |
-| Anime e manga | 19 | 9 | 9 | 8 |
-| Gaming e Tecnologia | 19 | 9 | 9 | 9 |
-| Curiosità | 22 | 13 | 12 | 12 |
+| Storia | 8 | 9 | 9 | 9 |
+| Geografia e Viaggi | 13 | 12 | 12 | 13 |
+| Scienza e Spazio | 11 | 11 | 12 | 12 |
+| Natura e Animali | 11 | 10 | 11 | 11 |
+| Sport | 10 | 9 | 9 | 9 |
+| Cinema, Serie TV | 13 | 13 | 12 | 13 |
+| TV e Spettacolo | 11 | 11 | 11 | 11 |
+| Musica | 9 | 9 | 8 | 9 |
+| Arte e Architettura | 11 | 12 | 12 | 11 |
+| Politica e Attualità | 12 | 13 | 12 | 12 |
+| Motori | 9 | 9 | 9 | 8 |
+| Cibo e Gastronomia | 12 | 12 | 12 | 12 |
+| Lingua e Letteratura | 11 | 12 | 12 | 12 |
+| Anime e manga | 12 | 11 | 11 | 11 |
+| Gaming e Tecnologia | 11 | 12 | 12 | 11 |
+| Curiosità | 15 | 14 | 15 | 15 |
 
 ### Doppioni (0)
 
@@ -51,7 +51,7 @@ Nessuna.
 
 ## Timeline
 
-Eventi: **222** (servono almeno 18 per i tre round da 4, 6 e 8).
+Eventi: **222** (servono almeno 18 per i tre round da 4, 6, 8).
 
 | Categoria | Eventi | Round coperti |
 | --- | --- | --- |
@@ -303,10 +303,6 @@ Buchi: **0**.
 
 ## Indovina chi (media: people)
 
-> `media-it.json` non è versionato in questo repository: i conteggi di questa
-> sezione vengono da `celebrita-ambiti.json`; foto e descrizioni restano nella
-> banca media locale.
-
 Celebrità: **249**.
 
 | Categoria | Persone |
@@ -321,7 +317,7 @@ Celebrità: **249**.
 | Storia | 18 |
 | Televisione | 13 |
 
-Doppioni: **0**. Campi di classificazione mancanti: **0**.
+Doppioni: **0**. Campi mancanti o file assenti: **0**.
 
 ### Celebrità per ambito (quattro manche)
 
@@ -329,7 +325,7 @@ Persone classificate: **249**.
 
 | Ambito | Sotto-ambiti | Persone | Minimo specifica | Esito |
 | --- | --- | --- | --- | --- |
-| 1 — Storia, Arte, Scienza, Letteratura | arte 15, letteratura 12, scienza 15, storia 18 | 60 | 60 | ok |
+| 1 — Arte, Letteratura, Storia, Scienza | arte 15, letteratura 12, scienza 15, storia 18 | 60 | 60 | ok |
 | 2 — Musica | musica 61 | 61 | 60 | ok |
 | 3 — Cinema, TV, Spettacolo, Attualità | cinema 49, spettacolo 5, tv 13 | 67 | 60 | ok |
 | 4 — Sport, Motori | sport 61 | 61 | 60 | ok |
@@ -340,11 +336,11 @@ Nessuna persona senza ambito e nessun ambito inesistente.
 
 Persone con quattro indizi: **248**; non risolte: **1**.
 
-Quattro indizi per persona, due ampi e due specifici, fonte https su ognuno, nessun nome: **0 problemi** nei profili con indizi.
+Quattro indizi per persona, due ampi e due specifici, fonte https su ognuno, nessun nome: **0 problemi**.
 
 ## Indovina la canzone (media: music)
 
-Brani: **100**, artisti distinti: **28**. Doppioni: **0**. Campi o file mancanti: **0**.
+Brani: **0**, artisti distinti: **0**. Doppioni: **0**. Campi o file mancanti: **0**.
 
 ## Ruota della fortuna (frasi dal servizio)
 

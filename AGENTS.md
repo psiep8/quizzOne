@@ -1,6 +1,6 @@
 # quizzOne — istruzioni di progetto
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 5 dicembre 2026.**
 
 ## !IMPORTANT — Stile grafico obbligatorio
 
@@ -78,7 +78,7 @@ si applica.
 
 La skill di design [Impeccable](https://github.com/pbakaus/impeccable) è
 installata in `.claude/skills/impeccable/` e documentata in
-`docs/IMPECCABLE.md`, con il contesto in `PRODUCT.md` e `DESIGN.md`.
+`docs/archivio/IMPECCABLE.md`, con il contesto in `PRODUCT.md` e `DESIGN.md`.
 
 - Prima di un intervento grafico non banale, leggere
   `.claude/skills/impeccable/SKILL.md` e il riferimento del comando che serve

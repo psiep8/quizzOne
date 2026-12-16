@@ -209,7 +209,7 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
       'Risposta giusta +10, risposta sbagliata −10.',
       'Se il cerchio ti supera sei eliminato.',
     ],
-    tip: 'Il piazzamento finale vale più delle singole risposte: 1000 al primo, 500 alla metà alta, −300 alla metà bassa.',
+    tip: 'Ogni risposta giusta vale +10, ogni risposta sbagliata −10: il piazzamento finale non assegna punti. Dopo 20 secondi il cerchio si stringe.',
   },
   ULTIMA_SPIAGGIA: {
     name: 'ULTIMA SPIAGGIA',

@@ -1,0 +1,75 @@
+# Round — Indovina chi (Image Blur)
+
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.** 4 manche da 45 s, 500 punti
+> per manche, un indizio ogni 15 s, sfocatura da 40 a 0.
+
+## Cosa dice il codice
+
+- `GAME_TIMINGS.IMAGE_BLUR`: 4 manche, 45 s, 15 s di reveal, un indizio ogni
+  15 s.
+- Sfocatura: `blurFor(seconds) = 40 × (1 − (seconds/45)^0.55)`, quindi 40
+  all'inizio, 0 a 45 s; il timer e la sfocatura usano lo stesso tempo.
+- La soluzione (`correctAnswer`) è nei dati della TV solo dopo il reveal; il
+  payload del telefono non contiene il nome (`ImageBlurManchePayloadTest`).
+- La foto corrente si carica solo quando la manche è attiva; la foto della
+  manche successiva viene precaricata con `new Image()` in `applyManche`
+  (aggiunto in questa sessione).
+- Se la foto locale manca, il componente passa al ripiego remoto; se manca
+  anche quello, mostra il segnaposto con l'iniziale.
+- La cornice usa le misure `imageWidth`/`imageHeight` del round, così la foto
+  non sposta il layout quando arriva.
+
+## Verifiche eseguite
+
+- `image-blur.mode.spec.ts`: 4 manche, 45 s, sfocatura, indizi, ripresa,
+  precarico della foto successiva (test aggiunto).
+- `image-blur.component.spec.ts`: foto, fallback, segnaposto.
+- `ImageBlurManchePayloadTest` (backend): il nome non è nel payload del
+  telefono; 5 test, 1 saltato.
+- `e2e/autotest/mirati.spec.ts` (Indovina chi): 4 manche, prenotazione,
+  verdetto, doppia prenotazione, conferma senza prenotazione.
+- `e2e/ingressi.spec.ts` — «la cornice di Indovina chi non si allarga»:
+  **passato** (16/12): `cls=0`, `shift=0`, nodi `span.label` e `span.dot` a
+  0; cornice coerente con la foto 960×1280.
+- `N10_GAMES=IMAGE_BLUR ... -g "layout shift e long task"` (16/12, da solo):
+  scena IMAGE_BLUR aperta, `cls=0`, `shift=0`, 1 long task da 91 ms,
+  frame massimo 133 ms, **6 frame oltre 50 ms** (a 137, 9220, 9286, 9353,
+  9486, 9686 ms). Nel gruppo Caccia-era (stessa giornata) erano 9 frame,
+  long task 4, massimo 108 ms. La misura **non è 0**: vedi MT-B15.
+
+## Esito delle prove
+
+`e2e/autotest/mirati.spec.ts` — Indovina chi: **passato** (4 manche, 4
+telefoni, TV e regia). Dati in
+`docs/test-autonomo/dati/mirati-indovina-chi.json`.
+
+| Manche | Apertura | Prenotazione | Esito |
+| --- | --- | --- | --- |
+| 1 | blur 40, 500 punti | il test clicca PREN-A: `prenotato: false` | nessun punto |
+| 2 | blur 40, 500 punti | PREN-B | sbagliata: −444 |
+| 3 | blur 40, 500 punti | PREN-D (due telefoni insieme) | nessun punto |
+| 4 | blur 40, 500 punti | nessuno; regia conferma senza prenotazione | nessun punto |
+
+- La manche 1 non ha registrato la prenotazione di PREN-A: PREN-A era già
+  stata bloccata nella manche 1 della Musica? Il test passa lo stesso, ma il
+  caso va verificato (MT-B12).
+- La manche 2 conferma il malus da −444 per una risposta sbagliata.
+- La manche 3 conferma che due prenotazioni insieme non assegnano punti.
+- La manche 4 conferma che la regia non può assegnare punti senza prenotazione.
+- `blurAmount` iniziale 40 in tutte e 4 le manche; `manchePoints` 500.
+- Layout finale TV 1280×720: nessuno scroll orizzontale o verticale, nessun
+  elemento fuori area; testi piccoli solo nelle etichette di debug (10,8–11,2 px).
+
+## Cosa non è stato verificato
+
+- Ricarica della TV a metà manche: coperta da `image-blur.mode.spec.ts` per la
+  ripresa (timer, manche, punteggio); non c'è un E2E TV dedicato con foto.
+- Nessuna richiesta immagine dopo la fine del round: da misurare con la rete
+  del browser (non misurata in questa sessione). Il precarico della foto
+  successiva è verificato da test unitario; il nome non è nel payload del
+  telefono (test backend).
+- `framesOver50 = 0`: **non raggiunto** (6–9 frame oltre 50 ms all'ingresso
+  della scena, con CPU rallentata 4×); registrato in MT-B15.
+- Confronto visivo di tutte le 249 foto (fatto `check:volti-render` per il
+  rendering; il contenuto delle foto resta da rivedere a mano).
+- Anomalia manche 1 (MT-B12).

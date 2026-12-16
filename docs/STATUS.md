@@ -1,0 +1,92 @@
+# quizzOne — stato corrente
+
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.** Stato dopo la manutenzione
+> totale del 16 dicembre 2026 (ramo `manutenzione/4.0.5`, tag `v4.0.5`). Il registro storico
+> delle prove è in [`archivio/REGISTRO-PROVE.md`](archivio/REGISTRO-PROVE.md) e
+> [`archivio/fix/REGISTRO-V10.md`](archivio/fix/REGISTRO-V10.md).
+
+## Pronto e verificato
+
+- **Gioco**: 40 round in 5 atti da 8, 13 modalità, 5 bonus (Karaoke, Sette e
+  Mezzo, Caccia al tesoro, Cavallo, Casino · 7 manche). Scaletta in
+  `apps/frontend/src/app/shared/schedule.ts`.
+- **Regole e testi allineati al codice**: Arena solo ±10 per risposta (nessun
+  piazzamento), Tennis +300/−200 (chi riposa resta a 0), Ruota 2×60 s,
+  Biglie +500/−400 per gara, Sette e Mezzo +500/+1000. Manuali, demo, README,
+  PUNTEGGI, TEMPI, DESCRIZIONE e presentatore sono stati corretti e rigenerati.
+- **Banche**: 1143 domande Quiz/Arena/Tennis/Cavallo, 360 domande Azzardo,
+  60 argomenti Bomba con 110 affermazioni di riserva, 222 eventi Timeline,
+  249 persone Celebrità (248 con quattro indizi), 386 brani Musica in 11 temi,
+  64 canzoni karaoke.
+- **Audio**: 59 effetti e 21 loop in `apps/frontend/public/assets/audio`
+  (23,04 MB totali, 21,95 MB di loop), tutti in `.m4a`; crediti in
+  `docs/CREDITI-AUDIO.md`.
+- **Contenuti locali (fuori dal repository)**: 411 clip musicali/karaoke,
+  249 foto, 386 copertine, 64 testi karaoke, mappa Palata e 16 sprite
+  personaggio presenti su questa macchina e verificati.
+- **Sito e distribuzione**: sito pubblico su `https://quizzone.party`, release
+  R2 `4.0.0-ef652014748e6ad3`, Launcher Windows x64 pubblicato, core con
+  `cloudflared` 2026.12.0; invio e-mail Resend e Turnstile provati il
+  7 dicembre 2026.
+- **Documenti**: un solo documento vivo per argomento; il resto è in
+  [`docs/archivio/`](archivio/). Manuali (32+32 pagine), PDF, schede, galleria,
+  tabelle punteggi e tempi rigenerati e verificati.
+- **Manutenzione 4.0.5**: aggiunti `contenuti:genera`, `contenuti:verifica`,
+  `check:volti-render` (249/249 volti in Chromium e WebKit), `STATUS`,
+  `PRODUZIONE-PUB`, `RISOLUZIONE-PROBLEMI`, `GENERAZIONE-CONTENUTI`,
+  `MANUTENZIONE` e i documenti `manutenzione/`. Corretti: clip Karaoke
+  mancante (salta la manche), precarico foto di Indovina chi, timer Azzardo
+  dopo refresh (nessun secondo regalato), `ARENA` in `game-timings`, script di
+  generazione contenuti. Verifiche: `test:frontend` 1336 passati e 2 saltati,
+  `test:backend` 318 test (1 saltato), E2E Karaoke/Musica (11/11 temi)/Caccia/
+  refresh TV verdi; dettagli in [`manutenzione/`](manutenzione/).
+
+## Da provare in sala (non verificabile in automatico)
+
+- Ingresso e rientro su iPhone/Safari e Android/Chrome reali, blocco schermo,
+  cambio app, Wi-Fi spento e riacceso.
+- Time Buzzer, Arena (cerchio, movimento, inattività), Speed Rush a 90 s,
+  Tennis con linee del campo, Bomba con esplosione immediata, vibrazione e
+  suono sui telefoni, pausa di lettura e 3-2-1, respiro/bolle con `?perf=1`,
+  ingressi a sorpresa dei bonus, fiche dell'Azzardo.
+- Cavallo di battaglia (non aveva funzionato nella prima serata).
+- Prova d'ascolto dei loop e degli effetti a volume vero (elenco breve in
+  [`manutenzione/round-loop.md`](manutenzione/round-loop.md)); sblocco audio
+  su iPhone reale al primo tocco (verificato solo nel codice e nei test).
+- Peso e fluidità di Indovina chi con CPU lenta: restano 6–9 frame oltre
+  50 ms all'ingresso (MT-B15).
+- Prova su un PC Windows x64 fisico del Launcher con TV e secondo schermo.
+- Prova da un telefono fisico in 4G con tunnel reale e serata completa con
+  20 telefoni.
+- Firma e notarizzazione dei binari (procedura in
+  [`archivio/FIRMA-RILASCIO.md`](archivio/FIRMA-RILASCIO.md)).
+
+## Limiti noti
+
+- La TV possiede parte dello stato di scena: alcuni timer dichiarati dal client
+  non sono interamente verificabili dal server; i punteggi critici sono validati
+  dal server dove previsto.
+- La ripresa completa dei bonus non è ancora salvata sul server.
+- Mancano rate limiting sulle sessioni e recupero assistito del nome; un
+  partecipante può prenotare per primo il nickname di un'altra squadra; le
+  sessioni non vengono revocate cambiando `CONTROL_SECRET`.
+- La dashboard del bar (P-1) resta una specifica non implementata.
+- Il Launcher non è firmato né notarizzato: Windows mostrerà l'avviso
+  SmartScreen.
+- La prova multi-dispositivo in rete reale resta manuale.
+- Problemi noti non bloccanti in [`manutenzione/BACKLOG.md`](manutenzione/BACKLOG.md):
+  tre loop non mappati (MT-B01), silenzi iniziali (MT-B02/MT-B03), 15 POI
+  della Palata da confermare sul campo (MT-B07), `FF-12` instabile dentro il
+  gruppo Caccia (MT-B13), frame oltre 50 ms in Indovina chi (MT-B15),
+  checkpoint 409 TV (MT-B14).
+
+## Riferimenti
+
+- [`README.md`](../README.md) — panoramica, giochi, tecnologia.
+- [`GENERAZIONE-CONTENUTI.md`](GENERAZIONE-CONTENUTI.md) — come rigenerare i
+  contenuti.
+- [`MANUTENZIONE.md`](MANUTENZIONE.md) — ordine dei comandi e gestione dei rossi.
+- [`PRODUZIONE-PUB.md`](PRODUZIONE-PUB.md) — sito, kit, VPS, tunnel, 4G.
+- [`RISOLUZIONE-PROBLEMI.md`](RISOLUZIONE-PROBLEMI.md) — problemi comuni.
+- [`manutenzione/`](manutenzione/) — baseline, progresso, backlog, audit
+  contenuti e verifiche dei round.

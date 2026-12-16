@@ -1,6 +1,6 @@
 # Licenze — musica, karaoke e contenuti multimediali
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
 
 > **Stato:** bozza di lavoro, 28 novembre 2026.
 > **Non è un parere legale.** È una raccolta di informazioni generali sul diritto
@@ -62,7 +62,7 @@ evento in cui il pubblico partecipa.
 
 ### 2.1 I loop interni: la parte tranquilla
 
-I 21 sottofondi e i 41 effetti in `apps/frontend/public/assets/audio` sono:
+I 21 sottofondi e i 59 effetti in `apps/frontend/public/assets/audio` sono:
 
 - **Mixkit License** e **Mixkit Stock Music Free License** — uso gratuito anche
   commerciale, senza obbligo di attribuzione; non si possono ridistribuire come
