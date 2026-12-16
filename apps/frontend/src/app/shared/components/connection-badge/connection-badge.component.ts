@@ -16,6 +16,13 @@ export const RECONNECT_GRACE_MS = 2500;
   standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // L'input `role` distingue TV/telefono/admin; l'attributo ARIA deve essere
+  // un ruolo valido: la badge è un indicatore di stato live, non un ruolo
+  // personalizzato (axe: aria-roles).
+  host: {
+    '[attr.role]': '"status"',
+    '[attr.aria-live]': '"polite"',
+  },
   template: `
     <div
       class="conn-badge"

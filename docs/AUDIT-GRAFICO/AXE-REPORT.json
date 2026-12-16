@@ -1,0 +1,440 @@
+[
+  {
+    "screen": "tv-intro",
+    "path": "/tv",
+    "viewport": "1920x1080",
+    "violations": [],
+    "errors": []
+  },
+  {
+    "screen": "tv-lobby",
+    "path": "/tv",
+    "viewport": "1920x1080",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              "h1"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.72 (foreground color: #f4e8ce, background color: #ff4d2e, font size: 72.9pt (97.2px), font weight: normal). Expected contrast ratio of 3:1"
+          },
+          {
+            "target": [
+              ".lobby-sub"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.87 (foreground color: #f8b398, background color: #ff4d2e, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "button"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.72 (foreground color: #f4e8ce, background color: #ff4d2e, font size: 9.8pt (13.12px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ],
+        "count": 3
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "phone-setup",
+    "path": "/play?quad=1",
+    "viewport": "390x844",
+    "violations": [],
+    "errors": []
+  },
+  {
+    "screen": "phone-audio",
+    "path": "/audio",
+    "viewport": "390x844",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".ghost.lab-btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.12 (foreground color: #ff4d2e, background color: #fff8e8, font size: 9.6pt (12.8px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".lab-controls > .ghost.lab-btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.12 (foreground color: #ff4d2e, background color: #fff8e8, font size: 9.6pt (12.8px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ],
+        "count": 2
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-admin",
+    "path": "/admin",
+    "viewport": "1366x768",
+    "violations": [],
+    "errors": []
+  },
+  {
+    "screen": "tv-bonus-preview",
+    "path": "/bonus-preview",
+    "viewport": "1366x768",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              "a[href$=\"karaoke\"] > .bp-number"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.92 (foreground color: #afa691, background color: #f1e4c9, font size: 8.6pt (11.52px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "a[href$=\"karaoke\"] > strong"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 7.4pt (9.92px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "a[href$=\"sette\"] > .bp-number"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.92 (foreground color: #afa691, background color: #f1e4c9, font size: 8.6pt (11.52px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "a[href$=\"sette\"] > strong"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 7.4pt (9.92px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "a[href$=\"caccia\"] > .bp-number"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.92 (foreground color: #afa691, background color: #f1e4c9, font size: 8.6pt (11.52px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "a[href$=\"caccia\"] > strong"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 7.4pt (9.92px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "a[href$=\"cavallo\"] > .bp-number"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.92 (foreground color: #afa691, background color: #f1e4c9, font size: 8.6pt (11.52px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "a[href$=\"casino\"] > .bp-number"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.92 (foreground color: #afa691, background color: #f1e4c9, font size: 8.6pt (11.52px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ],
+        "count": 8
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-quiz",
+    "path": "/tv?demo=QUIZ&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-music",
+    "path": "/tv?demo=MUSIC&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-image-blur",
+    "path": "/tv?demo=IMAGE_BLUR&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-timeline",
+    "path": "/tv?demo=TIMELINE&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-bomba",
+    "path": "/tv?demo=BOMBA&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-speed-rush",
+    "path": "/tv?demo=SPEED_RUSH&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-arena",
+    "path": "/tv?demo=ARENA&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-azzardo",
+    "path": "/tv?demo=AZZARDO&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-biglie",
+    "path": "/tv?demo=BIGLIE&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-bonus-karaoke",
+    "path": "/tv?demo=BONUS_KARAOKE&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-bonus-cavallo",
+    "path": "/tv?demo=BONUS_CAVALLO&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".demo-live"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.62 (foreground color: #ff4d2e, background color: #f1e4c9, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "count": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "screen": "tv-demo-bonus-casino-five",
+    "path": "/tv?demo=BONUS_CASINO_FIVE&regia=1",
+    "viewport": "1280x720",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              "h1"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.72 (foreground color: #f4e8ce, background color: #ff4d2e, font size: 48.6pt (64.8px), font weight: normal). Expected contrast ratio of 3:1"
+          },
+          {
+            "target": [
+              ".lobby-sub"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.87 (foreground color: #f8b398, background color: #ff4d2e, font size: 9.6pt (12.8px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "button"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.72 (foreground color: #f4e8ce, background color: #ff4d2e, font size: 8.6pt (11.52px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ],
+        "count": 3
+      }
+    ],
+    "errors": []
+  }
+]

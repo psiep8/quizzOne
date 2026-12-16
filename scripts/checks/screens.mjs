@@ -49,9 +49,10 @@ const DEMO_KEYS = [
   'AZZARDO',
   'BIGLIE',
   'BONUS_KARAOKE',
-  'BONUS_CASINO_FIVE',
+  'BONUS_SETTE_E_MEZZO',
+  'BONUS_CACCIA',
   'BONUS_CAVALLO',
-  'BONUS_CASINO_NUMBER',
+  'BONUS_CASINO',
 ];
 
 const screens = [

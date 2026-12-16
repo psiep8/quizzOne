@@ -36,7 +36,9 @@
 .admin-tabs {
   flex: 0 0 auto;
   display: flex;
-  flex-wrap: nowrap;
+  /* A 1024/1280 le schede non entrano in una riga: vanno a capo invece di
+     nasconderne una parte fuori dallo schermo (FASE 5, referto schermate). */
+  flex-wrap: wrap;
   gap: 6px;
   padding: 8px clamp(14px, 3vw, 30px);
   background: var(--bg-1);
@@ -44,8 +46,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  overflow-x: visible;
 }
 .admin-tab {
   flex: 0 0 auto;
