@@ -1,0 +1,11 @@
+{
+  "gameId": 11,
+  "scoredBeforeCrash": 0,
+  "rankedBeforeCrash": 4,
+  "acceptedVotes": 4,
+  "recoveryMs": 62,
+  "seqBefore": 1,
+  "seqAfter": 1,
+  "identical": true,
+  "difference": null
+}

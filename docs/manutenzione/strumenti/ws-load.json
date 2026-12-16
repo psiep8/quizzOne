@@ -1,0 +1,44 @@
+{
+  "startedAt": "2026-12-16T14:38:37.345Z",
+  "finishedAt": "2026-12-16T14:38:49.745Z",
+  "api": "http://127.0.0.1:18080",
+  "gameId": 10,
+  "players": 20,
+  "rounds": [
+    {
+      "round": 1,
+      "players": 20,
+      "delivered": 20,
+      "lost": 0,
+      "p50": 8.98,
+      "p95": 10.23,
+      "p99": 10.34,
+      "max": 10.34,
+      "duplicates": 0
+    },
+    {
+      "round": 2,
+      "players": 20,
+      "delivered": 20,
+      "lost": 0,
+      "p50": 7.14,
+      "p95": 7.86,
+      "p99": 7.93,
+      "max": 7.93,
+      "duplicates": 0
+    },
+    {
+      "round": 3,
+      "players": 20,
+      "delivered": 20,
+      "lost": 0,
+      "p50": 7.38,
+      "p95": 8.29,
+      "p99": 8.37,
+      "max": 8.37,
+      "duplicates": 0
+    }
+  ],
+  "errorFrames": 0,
+  "serverErrors": []
+}
