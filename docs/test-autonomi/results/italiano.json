@@ -16,12 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "annalisa-sinceramente.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "laura-pausini-la-solitudine.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "annalisa-sinceramente.jpg · natural 600 · blur 26 px"
+      "dettaglio": "laura-pausini-la-solitudine.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: il tasto prenota",
@@ -31,7 +31,7 @@
     {
       "nome": "M1: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Sinceramente — Annalisa"
+      "dettaglio": "La Solitudine — Laura Pausini"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -41,12 +41,17 @@
     {
       "nome": "M1: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Sinceramente"
+      "dettaglio": "La Solitudine"
     },
     {
       "nome": "M1: copertina limpida nel reveal",
       "ok": true,
       "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M1: il verdetto non copre il reveal",
+      "ok": true,
+      "dettaglio": "verdetto in 360,633 · 560×79"
     },
     {
       "nome": "M1: la manche dopo parte",
@@ -66,12 +71,12 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "ligabue-non-e-tempo-per-noi.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "negramaro-la-prima-volta.m4a · 0.5 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "ligabue-non-e-tempo-per-noi.jpg · natural 600 · blur 26 px"
+      "dettaglio": "negramaro-la-prima-volta.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -81,7 +86,7 @@
     {
       "nome": "M2: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Non È Tempo Per Noi — Ligabue"
+      "dettaglio": "La prima volta — Negramaro"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -91,36 +96,41 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Non È Tempo Per Noi"
+      "dettaglio": "La prima volta"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
       "ok": true,
       "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M2: il verdetto non copre il reveal",
+      "ok": true,
+      "dettaglio": "verdetto in 360,633 · 560×79"
     }
   ],
   "manches": [
     {
       "manche": 1,
       "mancheLetta": 1,
-      "brano": "Sinceramente",
-      "artista": "Annalisa",
-      "copertina": "/media/covers/annalisa-sinceramente.jpg",
-      "soluzione": "Sinceramente",
+      "brano": "La Solitudine",
+      "artista": "Laura Pausini",
+      "copertina": "/media/covers/laura-pausini-la-solitudine.jpg",
+      "soluzione": "La Solitudine",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/annalisa-sinceramente.m4a",
-        "time": 0.507704,
+        "src": "http://127.0.0.1:4296/media/music/laura-pausini-la-solitudine.m4a",
+        "time": 0.439011,
         "status": 200,
         "duration": 30
       },
       "copertinaStato": {
-        "src": "/media/covers/annalisa-sinceramente.jpg",
+        "src": "/media/covers/laura-pausini-la-solitudine.jpg",
         "natural": 600,
-        "filter": "blur(26px)",
+        "filter": "blur(6.5px)",
         "blur": 26
       },
-      "regia": "Sinceramente — Annalisa",
-      "reveal": "Sinceramente",
+      "regia": "La Solitudine — Laura Pausini",
+      "reveal": "La Solitudine",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -130,24 +140,24 @@
     {
       "manche": 2,
       "mancheLetta": 2,
-      "brano": "Non È Tempo Per Noi",
-      "artista": "Ligabue",
-      "copertina": "/media/covers/ligabue-non-e-tempo-per-noi.jpg",
-      "soluzione": "Non È Tempo Per Noi",
+      "brano": "La prima volta",
+      "artista": "Negramaro",
+      "copertina": "/media/covers/negramaro-la-prima-volta.jpg",
+      "soluzione": "La prima volta",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/ligabue-non-e-tempo-per-noi.m4a",
-        "time": 0.545947,
+        "src": "http://127.0.0.1:4296/media/music/negramaro-la-prima-volta.m4a",
+        "time": 0.493424,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/ligabue-non-e-tempo-per-noi.jpg",
+        "src": "/media/covers/negramaro-la-prima-volta.jpg",
         "natural": 600,
-        "filter": "blur(14.7316px)",
+        "filter": "blur(6.5px)",
         "blur": 26
       },
-      "regia": "Non È Tempo Per Noi — Ligabue",
-      "reveal": "Non È Tempo Per Noi",
+      "regia": "La prima volta — Negramaro",
+      "reveal": "La prima volta",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -155,8 +165,7 @@
       }
     }
   ],
-  "pageErrors": [
-    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
-  ],
+  "pageErrors": [],
+  "badResponses": [],
   "uscita": 0
 }

@@ -2,13 +2,13 @@
  "fasi": [],
  "telefoni": [
   {
-   "text": "TEMPO\n2:53\nTESORI\n1\nPUNTI\n0\nCACCIA-1\n\nREGIA\n\nPAUSA\n\nIl tempo e il movimento sono fermi.",
+   "text": "TEMPO\n2:53\nTESORI\n1\nPUNTI\n200\nCACCIA-1\n\nREGIA\n\nPAUSA\n\nIl tempo e il movimento sono fermi.",
    "stato": {
     "fase": "PAUSA",
     "entrato": true,
     "personaggio": "donna",
     "tesori": 1,
-    "punti": 0
+    "punti": 200
    }
   },
   {
@@ -44,7 +44,7 @@
  ],
  "hand": 200,
  "tvIniziale": "🗺️\nLA MAPPA È APERTA\nCACCIA AL TESORO\n\nUn minuto di regole, poi cinque di mappa: i tesori si raccolgono muovendosi con il telefono.\n\nTESORI 100 / 200 / 500 · PREMI 2 × PARTECIPANTI\nTV\n🔊\n⏸️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\ningresso CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\nfalse\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA",
- "tvLobby": "TV\n🔊\n⏸️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\nattivo CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\nfalse\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA\n\nCACCIA AL TESORO · REGIA\n\nPALATA\nFASE\nLOBBY\nTEMPO\n3:00\nTESORI\n0 / 6\nPUNTI ON\nIN ATTESA DELLE SQUADRE\nCLASSIFICA\n1\nCACCIA-1\n0\n0 T\n2\nCACCIA-2\n0\n0 T\n3\nCACCIA-3\n0\n0 T\n4\nCACCIA-4\n0\n0 T\nCRONACA\n\nAncora niente da raccontare.\n\n© OpenStreetMap contributors\n0 X · 6 TESORI ANCORA NASCOSTI",
+ "tvLobby": "TV\n🔊\n⏸️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\nattivo CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\nfalse\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA\n\nCACCIA AL TESORO · REGIA\n\nPALATA\nFASE\nLOBBY\nTEMPO\n3:00\nTESORI\n0 / 8\nPUNTI ON\nIN ATTESA DELLE SQUADRE\nCLASSIFICA\n1\nCACCIA-1\n0\n0 T\n2\nCACCIA-2\n0\n0 T\n3\nCACCIA-3\n0\n0 T\n4\nCACCIA-4\n0\n0 T\nCRONACA\n\nAncora niente da raccontare.\n\n© OpenStreetMap contributors\n0 X · 8 TESORI ANCORA NASCOSTI",
  "lobby": [
   "TEMPO\n3:00\nTESORI\n0\nPUNTI\n0\nCACCIA-1\n\nCACCIA AL TESORO\n\nIN ATTESA\n\nLa regia avvia la caccia: resta su questa schermata.\n\nIN ATTESA DELLA REGIA",
   "TEMPO\n3:00\nTESORI\n0\nPUNTI\n0\nCACCIA-2\n\nCACCIA AL TESORO\n\nIN ATTESA\n\nLa regia avvia la caccia: resta su questa schermata.\n\nIN ATTESA DELLA REGIA",
@@ -52,7 +52,7 @@
   "TEMPO\n3:00\nTESORI\n0\nPUNTI\n0\nCACCIA-4\n\nCACCIA AL TESORO\n\nIN ATTESA\n\nLa regia avvia la caccia: resta su questa schermata.\n\nIN ATTESA DELLA REGIA"
  ],
  "begin": 200,
- "tvPlay": "TV\n🔊\n⏸️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\nattivo CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\nfalse\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA\n\nCACCIA AL TESORO · REGIA\n\nPALATA\nFASE\nIN CORSO\nTEMPO\n2:59\nTESORI\n1 / 6\nPUNTI ON\nCLASSIFICA\n1\nCACCIA-1\n0\n1 T\n2\nCACCIA-2\n0\n0 T\n3\nCACCIA-3\n0\n0 T\n4\nCACCIA-4\n0\n0 T\nCRONACA\n\n17:44\nCACCIA-1 · tesoro 200\n\n17:44\nVia!\n\n17:43\nLa caccia sta per cominciare\n\n© OpenStreetMap contributors\n1 X · 5 TESORI ANCORA NASCOSTI",
+ "tvPlay": "TV\n🔊\n⏸️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\nattivo CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\nfalse\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA\n\nCACCIA AL TESORO · REGIA\n\nPALATA\nFASE\nIN CORSO\nTEMPO\n2:59\nTESORI\n1 / 8\nPUNTI ON\nCLASSIFICA\n1\nCACCIA-1\n200\n1 T\n2\nCACCIA-2\n0\n0 T\n3\nCACCIA-3\n0\n0 T\n4\nCACCIA-4\n0\n0 T\nCRONACA\n\n11:41\nCACCIA-1 · tesoro 200 · +200\n\n11:41\nVia!\n\n11:40\nLa caccia sta per cominciare\n\n© OpenStreetMap contributors\n1 X · 7 TESORI ANCORA NASCOSTI",
  "layoutPhone": {
   "viewport": 844,
   "telefono": {
@@ -64,35 +64,35 @@
   "hudLabel": 11
  },
  "padBox": {
-  "x": 14,
-  "y": 14,
-  "width": 816,
-  "height": 362
+  "x": 0,
+  "y": 0,
+  "width": 844,
+  "height": 390
  },
  "dopoJoystick": {
   "phone": {
-   "text": "TEMPO\n2:54\nTESORI\n1\nPUNTI\n0\nCACCIA-1\nBUSSOLA\n↑\nSE\nAIUTO\nFREDDO",
+   "text": "TEMPO\n2:54\nTESORI\n1\nPUNTI\n200\nCACCIA-1\nBUSSOLA\nN\nE\nS\nO\nNE\nAIUTO\nGHIACCIO\nCACCIA-1\n10 m",
    "stato": {
     "fase": "PLAY",
     "entrato": true,
     "personaggio": "donna",
     "tesori": 1,
-    "punti": 0
+    "punti": 200
    }
   },
-  "tv": "TV\n🔊\n⏸️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\nattivo CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\nfalse\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA\n\nCACCIA AL TESORO · REGIA\n\nPALATA\nFASE\nIN CORSO\nTEMPO\n2:54\nTESORI\n1 / 6\nPUNTI ON\nCLASSIFICA\n1\nCACCIA-1\n0\n1 T\n2\nCACCIA-2\n0\n0 T\n3\nCACCIA-3\n0\n0 T\n4\nCACCIA-4\n0\n0 T\nCRONACA\n\n17:44\nCACCIA-1 · tesoro 200\n\n17:44\nVia!\n\n17:43\nLa caccia sta per cominciare\n\n© OpenStreetMap contributors\n1 X · 5 TESORI ANCORA NASCOSTI"
+  "tv": "TV\n🔊\n⏸️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\nattivo CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\nfalse\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA\n\nCACCIA AL TESORO · REGIA\n\nPALATA\nFASE\nIN CORSO\nTEMPO\n2:54\nTESORI\n1 / 8\nPUNTI ON\nCLASSIFICA\n1\nCACCIA-1\n200\n1 T\n2\nCACCIA-2\n0\n0 T\n3\nCACCIA-3\n0\n0 T\n4\nCACCIA-4\n0\n0 T\nCRONACA\n\n11:41\nCACCIA-1 · tesoro 200 · +200\n\n11:41\nVia!\n\n11:40\nLa caccia sta per cominciare\n\n© OpenStreetMap contributors\n1 X · 7 TESORI ANCORA NASCOSTI"
  },
  "pausaPremuta": true,
  "durantePausa": {
-  "tv": "TV\n🔊\n▶️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\nattivo CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\ntrue\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA\n\nCACCIA AL TESORO · REGIA\n\nPALATA\nFASE\nPAUSA\nTEMPO\n2:53\nTESORI\n1 / 6\nPUNTI ON\nCLASSIFICA\n1\nCACCIA-1\n0\n1 T\n2\nCACCIA-2\n0\n0 T\n3\nCACCIA-3\n0\n0 T\n4\nCACCIA-4\n0\n0 T\nCRONACA\n\n17:44\nPausa\n\n17:44\nCACCIA-1 · tesoro 200\n\n17:44\nVia!\n\n17:43\nLa caccia sta per comin",
+  "tv": "TV\n🔊\n▶️\n🎨\nAVANTI\n🔄\nBONUS · DEBUG\nATTO\n0\nFASE\nattivo CACCIA\nGUARDIA\nlibero\nPARTITA\n2\nPAUSA\ntrue\nRULLO\nfalse\nSERVER\nnessuno\nULTIMAAZIONE\nSTART CACCIA\n\nCACCIA AL TESORO · REGIA\n\nPALATA\nFASE\nPAUSA\nTEMPO\n2:53\nTESORI\n1 / 8\nPUNTI ON\nCLASSIFICA\n1\nCACCIA-1\n200\n1 T\n2\nCACCIA-2\n0\n0 T\n3\nCACCIA-3\n0\n0 T\n4\nCACCIA-4\n0\n0 T\nCRONACA\n\n11:41\nPausa\n\n11:41\nCACCIA-1 · tesoro 200 · +200\n\n11:41\nVia!\n\n11:40\nLa caccia sta ",
   "phone": {
-   "text": "TEMPO\n2:53\nTESORI\n1\nPUNTI\n0\nCACCIA-1\n\nREGIA\n\nPAUSA\n\nIl tempo e il movimento sono fermi.",
+   "text": "TEMPO\n2:53\nTESORI\n1\nPUNTI\n200\nCACCIA-1\n\nREGIA\n\nPAUSA\n\nIl tempo e il movimento sono fermi.",
    "stato": {
     "fase": "PAUSA",
     "entrato": true,
     "personaggio": "donna",
     "tesori": 1,
-    "punti": 0
+    "punti": 200
    }
   }
  }

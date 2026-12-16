@@ -16,12 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "la-rappresentante-di-lista-ciao-ciao.m4a · 0.4 s · HTTP 200"
+      "dettaglio": "plastic-bertrand-ca-plane-pour-moi.m4a · 0.6 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "la-rappresentante-di-lista-ciao-ciao.jpg · natural 600 · blur 26 px"
+      "dettaglio": "plastic-bertrand-ca-plane-pour-moi.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: il tasto prenota",
@@ -31,7 +31,7 @@
     {
       "nome": "M1: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)"
+      "dettaglio": "Heineken — 150 anni «Whatever You Call Us» (2023)"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -41,7 +41,7 @@
     {
       "nome": "M1: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Spotify"
+      "dettaglio": "Heineken"
     },
     {
       "nome": "M1: copertina limpida nel reveal",
@@ -71,12 +71,12 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "mahmood-blanco-brividi.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "paul-mccartney-dance-tonight.m4a · 0.5 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "mahmood-blanco-brividi.jpg · natural 600 · blur 26 px"
+      "dettaglio": "paul-mccartney-dance-tonight.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -86,7 +86,7 @@
     {
       "nome": "M2: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)"
+      "dettaglio": "Apple — iPod + iTunes «Mandolin» (2007)"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -96,7 +96,7 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Spotify"
+      "dettaglio": "Apple"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
@@ -113,24 +113,24 @@
     {
       "manche": 1,
       "mancheLetta": 1,
-      "brano": "Ciao ciao",
-      "artista": "La Rappresentante di Lista",
-      "copertina": "/media/covers/la-rappresentante-di-lista-ciao-ciao.jpg",
-      "soluzione": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)",
+      "brano": "Ça plane pour moi",
+      "artista": "Plastic Bertrand",
+      "copertina": "/media/covers/plastic-bertrand-ca-plane-pour-moi.jpg",
+      "soluzione": "Heineken — 150 anni «Whatever You Call Us» (2023)",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/la-rappresentante-di-lista-ciao-ciao.m4a",
-        "time": 0.439129,
+        "src": "http://127.0.0.1:4296/media/music/plastic-bertrand-ca-plane-pour-moi.m4a",
+        "time": 0.554376,
         "status": 200,
-        "duration": 30
+        "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/la-rappresentante-di-lista-ciao-ciao.jpg",
+        "src": "/media/covers/plastic-bertrand-ca-plane-pour-moi.jpg",
         "natural": 600,
-        "filter": "blur(26px)",
+        "filter": "blur(6.5px)",
         "blur": 26
       },
-      "regia": "Spotify — Sanremo «Ascolta la playlist di Sanremo. Responsabilmente» (2024)",
-      "reveal": "Spotify",
+      "regia": "Heineken — 150 anni «Whatever You Call Us» (2023)",
+      "reveal": "Heineken",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -140,24 +140,24 @@
     {
       "manche": 2,
       "mancheLetta": 2,
-      "brano": "Brividi",
-      "artista": "Mahmood & Blanco",
-      "copertina": "/media/covers/mahmood-blanco-brividi.jpg",
-      "soluzione": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)",
+      "brano": "Dance Tonight",
+      "artista": "Paul McCartney",
+      "copertina": "/media/covers/paul-mccartney-dance-tonight.jpg",
+      "soluzione": "Apple — iPod + iTunes «Mandolin» (2007)",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/mahmood-blanco-brividi.m4a",
-        "time": 0.507937,
+        "src": "http://127.0.0.1:4296/media/music/paul-mccartney-dance-tonight.m4a",
+        "time": 0.493424,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/mahmood-blanco-brividi.jpg",
+        "src": "/media/covers/paul-mccartney-dance-tonight.jpg",
         "natural": 600,
-        "filter": "blur(13.4328px)",
+        "filter": "blur(6.5px)",
         "blur": 26
       },
-      "regia": "Spotify — Sanremo «Con Spotify Sanremo non finisce mai» (2023)",
-      "reveal": "Spotify",
+      "regia": "Apple — iPod + iTunes «Mandolin» (2007)",
+      "reveal": "Apple",
       "revealCover": {
         "natural": 600,
         "filter": "none",

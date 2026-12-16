@@ -1,5 +1,5 @@
 {
-  "quando": "2026-12-10T14:47:54.918Z",
+  "quando": "2026-12-16T09:40:45.632Z",
   "manche": [
     {
       "manche": 1,
@@ -12,7 +12,7 @@
       "clip": {
         "src": "/media/music/elisa-luce-tramonti-a-nord-est.m4a",
         "duration": 30,
-        "currentTime": 0.214436,
+        "currentTime": 0.232648,
         "paused": false,
         "error": null
       },
@@ -30,9 +30,9 @@
         "lines": 9,
         "stopIndex": 6,
         "stopAtMs": 21360,
-        "src": "http://127.0.0.1:4296/media/music/elisa-luce-tramonti-a-nord-est.m4a",
+        "src": "http://127.0.0.1:4295/media/music/elisa-luce-tramonti-a-nord-est.m4a",
         "duration": 30,
-        "currentTime": 0.214436,
+        "currentTime": 0.232648,
         "paused": false,
         "error": null,
         "audioBlocked": false,
@@ -60,7 +60,7 @@
       "clip": {
         "src": "/media/music/elisa-gli-ostacoli-del-cuore.m4a",
         "duration": 30,
-        "currentTime": 0.269616,
+        "currentTime": 0.400601,
         "paused": false,
         "error": null
       },
@@ -93,7 +93,7 @@
       "clip": {
         "src": "/media/music/rino-gaetano-gianna.m4a",
         "duration": 30,
-        "currentTime": 0.395795,
+        "currentTime": 0.217431,
         "paused": false,
         "error": null
       },
@@ -130,7 +130,7 @@
       "clip": {
         "src": "/media/music/achille-lauro-rolling-stones.m4a",
         "duration": 30,
-        "currentTime": 0.294568,
+        "currentTime": 0.383998,
         "paused": false,
         "error": null
       },
@@ -171,7 +171,7 @@
       "clip": {
         "src": "/media/music/lucio-dalla-lanno-che-verra.m4a",
         "duration": 30,
-        "currentTime": 0.21617,
+        "currentTime": 0.243099,
         "paused": false,
         "error": null
       },
@@ -211,7 +211,7 @@
     "lines": 8,
     "stopIndex": 5,
     "stopAtMs": 23370,
-    "src": "http://127.0.0.1:4296/media/music/lucio-dalla-lanno-che-verra.m4a",
+    "src": "http://127.0.0.1:4295/media/music/lucio-dalla-lanno-che-verra.m4a",
     "duration": 30,
     "currentTime": 30,
     "paused": true,

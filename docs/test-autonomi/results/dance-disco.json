@@ -16,12 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "daft-punk-one-more-time.m4a · 0.4 s · HTTP 200"
+      "dettaglio": "haddaway-what-is-love-7-mix.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "daft-punk-one-more-time.jpg · natural 600 · blur 26 px"
+      "dettaglio": "haddaway-what-is-love-7-mix.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: il tasto prenota",
@@ -31,7 +31,7 @@
     {
       "nome": "M1: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "One More Time — Daft Punk"
+      "dettaglio": "What Is Love — Haddaway"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -41,12 +41,17 @@
     {
       "nome": "M1: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "One More Time"
+      "dettaglio": "What Is Love"
     },
     {
       "nome": "M1: copertina limpida nel reveal",
       "ok": true,
       "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M1: il verdetto non copre il reveal",
+      "ok": true,
+      "dettaglio": "verdetto in 360,633 · 560×79"
     },
     {
       "nome": "M1: la manche dopo parte",
@@ -66,12 +71,12 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "gloria-gaynor-i-will-survive.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "chic-le-freak.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "gloria-gaynor-i-will-survive.jpg · natural 600 · blur 26 px"
+      "dettaglio": "chic-le-freak.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -81,7 +86,7 @@
     {
       "nome": "M2: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "I Will Survive — Gloria Gaynor"
+      "dettaglio": "Le Freak — Chic"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -91,36 +96,41 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "I Will Survive"
+      "dettaglio": "Le Freak"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
       "ok": true,
       "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M2: il verdetto non copre il reveal",
+      "ok": true,
+      "dettaglio": "verdetto in 360,633 · 560×79"
     }
   ],
   "manches": [
     {
       "manche": 1,
       "mancheLetta": 1,
-      "brano": "One More Time",
-      "artista": "Daft Punk",
-      "copertina": "/media/covers/daft-punk-one-more-time.jpg",
-      "soluzione": "One More Time",
+      "brano": "What Is Love",
+      "artista": "Haddaway",
+      "copertina": "/media/covers/haddaway-what-is-love-7-mix.jpg",
+      "soluzione": "What Is Love",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/daft-punk-one-more-time.m4a",
-        "time": 0.412154,
+        "src": "http://127.0.0.1:4296/media/music/haddaway-what-is-love-7-mix.m4a",
+        "time": 0.420787,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/daft-punk-one-more-time.jpg",
+        "src": "/media/covers/haddaway-what-is-love-7-mix.jpg",
         "natural": 600,
-        "filter": "blur(26px)",
+        "filter": "blur(6.5px)",
         "blur": 26
       },
-      "regia": "One More Time — Daft Punk",
-      "reveal": "One More Time",
+      "regia": "What Is Love — Haddaway",
+      "reveal": "What Is Love",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -130,24 +140,24 @@
     {
       "manche": 2,
       "mancheLetta": 2,
-      "brano": "I Will Survive",
-      "artista": "Gloria Gaynor",
-      "copertina": "/media/covers/gloria-gaynor-i-will-survive.jpg",
-      "soluzione": "I Will Survive",
+      "brano": "Le Freak",
+      "artista": "Chic",
+      "copertina": "/media/covers/chic-le-freak.jpg",
+      "soluzione": "Le Freak",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/gloria-gaynor-i-will-survive.m4a",
-        "time": 0.463085,
+        "src": "http://127.0.0.1:4296/media/music/chic-le-freak.m4a",
+        "time": 0.432472,
         "status": 200,
-        "duration": 29.988571
+        "duration": 29.976961
       },
       "copertinaStato": {
-        "src": "/media/covers/gloria-gaynor-i-will-survive.jpg",
+        "src": "/media/covers/chic-le-freak.jpg",
         "natural": 600,
-        "filter": "blur(12.1349px)",
+        "filter": "blur(6.5px)",
         "blur": 26
       },
-      "regia": "I Will Survive — Gloria Gaynor",
-      "reveal": "I Will Survive",
+      "regia": "Le Freak — Chic",
+      "reveal": "Le Freak",
       "revealCover": {
         "natural": 600,
         "filter": "none",
@@ -155,8 +165,7 @@
       }
     }
   ],
-  "pageErrors": [
-    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
-  ],
+  "pageErrors": [],
+  "badResponses": [],
   "uscita": 0
 }

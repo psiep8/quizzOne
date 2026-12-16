@@ -1,0 +1,383 @@
+{
+  "quando": "2026-12-16T10:16:32.074Z",
+  "musica": [
+    {
+      "manche": 1,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "vincitore": "PREN-A",
+      "prenotazioniRegistrate": 1,
+      "perdenteBottoneDisabilitato": true,
+      "ripetizioneVincitore": false,
+      "ripetizionePerdente": false,
+      "vincitoreDopoRipetizioni": "PREN-A",
+      "dopoSbagliata": {
+        "phase": "LISTEN",
+        "points": 200,
+        "buzzedPlayer": null,
+        "wrongPlayers": [
+          "PREN-A"
+        ]
+      },
+      "deltaDopoSbagliata": [
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": -50,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 2,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "fase": "LISTEN",
+      "prenotato": true,
+      "vincitore": "PREN-C",
+      "deltaDopoGiusta": [
+        {
+          "name": "PREN-C",
+          "delta": 200,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 3,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "prenotato": true,
+      "vincitore": "PREN-D",
+      "deltaDopoSbagliata": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 4,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "nessunaPrenotazione": true,
+      "deltaSenzaRisposta": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 5,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "prenotato": false,
+      "vincitore": "PREN-D",
+      "dopoRefresh": {
+        "gameState": "WAITING_FOR_OTHER",
+        "text": "🍏 Installa su iPhone Tocca ⎋ poi \"Aggiungi a Home\" × ROUND 1/40 REMOTE P PREN-A CONNESSIONE RIPRISTINATA · sei ancora in partita Qualcuno si è prenotato ATTENDI: RISPONDE UN'ALTRA SQUADRA"
+      },
+      "deltaDopoRefresh": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    }
+  ],
+  "indovinaChi": [
+    {
+      "manche": 1,
+      "aperta": true,
+      "manchePoints": 500,
+      "blurIniziale": 40,
+      "prenotato": false,
+      "vincitore": null,
+      "delta": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 2,
+      "aperta": true,
+      "manchePoints": 500,
+      "blurIniziale": 40,
+      "prenotato": true,
+      "vincitore": "PREN-B",
+      "delta": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        },
+        {
+          "name": "PREN-B",
+          "delta": -444,
+          "total": -444
+        }
+      ]
+    },
+    {
+      "manche": 3,
+      "aperta": true,
+      "manchePoints": 500,
+      "blurIniziale": 40,
+      "vincitore": "PREN-D",
+      "delta": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": -444
+        }
+      ]
+    },
+    {
+      "manche": 4,
+      "aperta": true,
+      "manchePoints": 500,
+      "blurIniziale": 40,
+      "deltaSenzaPrenotazione": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": -444
+        }
+      ]
+    }
+  ],
+  "ruota": [
+    {
+      "manche": 1,
+      "faseIniziale": null,
+      "prenotato": true,
+      "vincitore": "PREN-A",
+      "delta": [
+        {
+          "name": "PREN-A",
+          "delta": 350,
+          "total": 300
+        },
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": -444
+        }
+      ]
+    },
+    {
+      "manche": 2,
+      "faseIniziale": null,
+      "prenotato": true,
+      "vincitore": "PREN-A",
+      "delta": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-A",
+          "delta": -225,
+          "total": 75
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": -444
+        }
+      ]
+    }
+  ],
+  "layoutFinale": {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "scrollWidth": 1280,
+    "scrollHeight": 720,
+    "horizontalScroll": false,
+    "verticalScroll": false,
+    "offenders": [],
+    "smallText": [
+      {
+        "text": "tv",
+        "size": 11.2
+      },
+      {
+        "text": "Round: 3/40",
+        "size": 10.9
+      },
+      {
+        "text": "PROVERBI E MODI DI DIRE",
+        "size": 10.8
+      },
+      {
+        "text": "MANCHE 2 / 2",
+        "size": 10.8
+      },
+      {
+        "text": "26s",
+        "size": 20.2
+      }
+    ],
+    "overflowText": []
+  },
+  "esito": "completato"
+}

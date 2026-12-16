@@ -15,22 +15,22 @@
  "statoFontana": {
   "gameId": 3,
   "phase": "PLAY",
-  "serverAt": 1796921124073,
+  "serverAt": 1797417741508,
   "joined": true,
   "treasures": 1,
   "type": "CACCIA",
-  "points": 0,
+  "points": 200,
   "corrected": false,
   "character": "donna",
   "hint": {
-   "hotCold": "cold",
-   "compass": "S"
+   "hotCold": "ice",
+   "compass": "SE"
   },
   "name": "ARRESTO-1",
   "x": 796.5,
-  "lastSeq": 133,
+  "lastSeq": 138,
   "action": "CACCIA_POSITION",
-  "y": 271.35,
+  "y": 271.14,
   "theme": "editorial-acid",
   "secondsLeft": 166,
   "map": {
@@ -44,22 +44,22 @@
  "statoStallo": {
   "gameId": 3,
   "phase": "PLAY",
-  "serverAt": 1796921139594,
+  "serverAt": 1797417757411,
   "joined": true,
   "treasures": 1,
   "type": "CACCIA",
-  "points": 0,
+  "points": 200,
   "corrected": false,
   "character": "donna",
   "hint": {
-   "hotCold": "cold",
-   "compass": "S"
+   "hotCold": "ice",
+   "compass": "SE"
   },
   "name": "ARRESTO-1",
-  "x": 800.02,
-  "lastSeq": 275,
+  "x": 801.33,
+  "lastSeq": 281,
   "action": "CACCIA_POSITION",
-  "y": 289.64,
+  "y": 289.86,
   "theme": "editorial-acid",
   "secondsLeft": 150,
   "map": {

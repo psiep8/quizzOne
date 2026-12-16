@@ -16,12 +16,12 @@
     {
       "nome": "M1: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "karol-g-nicki-minaj-tusa.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "fabio-rovazzi-andiamo-a-comandare-special-version.m4a · 0.5 s · HTTP 200"
     },
     {
       "nome": "M1: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "karol-g-nicki-minaj-tusa.jpg · natural 1000 · blur 26 px"
+      "dettaglio": "fabio-rovazzi-andiamo-a-comandare-special-version.jpg · natural 600 · blur 26 px"
     },
     {
       "nome": "M1: il tasto prenota",
@@ -31,7 +31,7 @@
     {
       "nome": "M1: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Tusa — Karol G"
+      "dettaglio": "Andiamo a comandare — Fabio Rovazzi"
     },
     {
       "nome": "M1: la prenotazione arriva in TV",
@@ -41,12 +41,17 @@
     {
       "nome": "M1: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Tusa"
+      "dettaglio": "Andiamo a comandare"
     },
     {
       "nome": "M1: copertina limpida nel reveal",
       "ok": true,
-      "dettaglio": "natural 1000 · blur 0"
+      "dettaglio": "natural 600 · blur 0"
+    },
+    {
+      "nome": "M1: il verdetto non copre il reveal",
+      "ok": true,
+      "dettaglio": "verdetto in 360,633 · 560×79"
     },
     {
       "nome": "M1: la manche dopo parte",
@@ -66,12 +71,12 @@
     {
       "nome": "M2: il brano arriva e suona",
       "ok": true,
-      "dettaglio": "baby-k-roma-bangkok-feat-giusy-ferreri.m4a · 0.5 s · HTTP 200"
+      "dettaglio": "boomdabash-alessandra-amoroso-mambo-salentino.m4a · 0.4 s · HTTP 200"
     },
     {
       "nome": "M2: copertina presente e sfocata",
       "ok": true,
-      "dettaglio": "baby-k-roma-bangkok-feat-giusy-ferreri.jpg · natural 600 · blur 26 px"
+      "dettaglio": "boomdabash-alessandra-amoroso-mambo-salentino.jpg · natural 1000 · blur 26 px"
     },
     {
       "nome": "M2: il tasto prenota",
@@ -81,7 +86,7 @@
     {
       "nome": "M2: la regia ha la soluzione giusta",
       "ok": true,
-      "dettaglio": "Roma-Bangkok — Baby K feat. Giusy Ferreri"
+      "dettaglio": "Mambo Salentino — Boomdabash feat. Alessandra Amoroso"
     },
     {
       "nome": "M2: la prenotazione arriva in TV",
@@ -91,38 +96,43 @@
     {
       "nome": "M2: reveal con la soluzione in TV",
       "ok": true,
-      "dettaglio": "Roma-Bangkok"
+      "dettaglio": "Mambo Salentino"
     },
     {
       "nome": "M2: copertina limpida nel reveal",
       "ok": true,
-      "dettaglio": "natural 600 · blur 0"
+      "dettaglio": "natural 1000 · blur 0"
+    },
+    {
+      "nome": "M2: il verdetto non copre il reveal",
+      "ok": true,
+      "dettaglio": "verdetto in 360,633 · 560×79"
     }
   ],
   "manches": [
     {
       "manche": 1,
       "mancheLetta": 1,
-      "brano": "Tusa",
-      "artista": "Karol G",
-      "copertina": "/media/covers/karol-g-nicki-minaj-tusa.jpg",
-      "soluzione": "Tusa",
+      "brano": "Andiamo a comandare",
+      "artista": "Fabio Rovazzi",
+      "copertina": "/media/covers/fabio-rovazzi-andiamo-a-comandare-special-version.jpg",
+      "soluzione": "Andiamo a comandare",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/karol-g-nicki-minaj-tusa.m4a",
-        "time": 0.458594,
+        "src": "http://127.0.0.1:4296/media/music/fabio-rovazzi-andiamo-a-comandare-special-version.m4a",
+        "time": 0.499229,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/karol-g-nicki-minaj-tusa.jpg",
-        "natural": 1000,
-        "filter": "blur(26px)",
+        "src": "/media/covers/fabio-rovazzi-andiamo-a-comandare-special-version.jpg",
+        "natural": 600,
+        "filter": "blur(6.5px)",
         "blur": 26
       },
-      "regia": "Tusa — Karol G",
-      "reveal": "Tusa",
+      "regia": "Andiamo a comandare — Fabio Rovazzi",
+      "reveal": "Andiamo a comandare",
       "revealCover": {
-        "natural": 1000,
+        "natural": 600,
         "filter": "none",
         "blur": 0
       }
@@ -130,31 +140,32 @@
     {
       "manche": 2,
       "mancheLetta": 2,
-      "brano": "Roma-Bangkok",
-      "artista": "Baby K feat. Giusy Ferreri",
-      "copertina": "/media/covers/baby-k-roma-bangkok-feat-giusy-ferreri.jpg",
-      "soluzione": "Roma-Bangkok",
+      "brano": "Mambo Salentino",
+      "artista": "Boomdabash feat. Alessandra Amoroso",
+      "copertina": "/media/covers/boomdabash-alessandra-amoroso-mambo-salentino.jpg",
+      "soluzione": "Mambo Salentino",
       "audio": {
-        "src": "http://127.0.0.1:4296/media/music/baby-k-roma-bangkok-feat-giusy-ferreri.m4a",
-        "time": 0.528785,
+        "src": "http://127.0.0.1:4296/media/music/boomdabash-alessandra-amoroso-mambo-salentino.m4a",
+        "time": 0.432459,
         "status": 200,
         "duration": 29.988571
       },
       "copertinaStato": {
-        "src": "/media/covers/baby-k-roma-bangkok-feat-giusy-ferreri.jpg",
-        "natural": 600,
-        "filter": "blur(14.3px)",
+        "src": "/media/covers/boomdabash-alessandra-amoroso-mambo-salentino.jpg",
+        "natural": 1000,
+        "filter": "blur(6.5px)",
         "blur": 26
       },
-      "regia": "Roma-Bangkok — Baby K feat. Giusy Ferreri",
-      "reveal": "Roma-Bangkok",
+      "regia": "Mambo Salentino — Boomdabash feat. Alessandra Amoroso",
+      "reveal": "Mambo Salentino",
       "revealCover": {
-        "natural": 600,
+        "natural": 1000,
         "filter": "none",
         "blur": 0
       }
     }
   ],
   "pageErrors": [],
+  "badResponses": [],
   "uscita": 0
 }

@@ -88,7 +88,14 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
     await waitForTv(tv, 'MUSIC', 60_000);
     for (let manche = 1; manche <= 5; manche += 1) {
       const row: any = { manche };
-      const buzzPhase = await waitDisplay(tv, (display) => display.phase === 'BUZZ', 35_000);
+      // Musica non ha una fase «BUZZ»: il tasto è armato in LISTEN con
+      // `buzzing` vero. Aspettare una fase inesistente faceva scadere
+      // l'ascolto prima del clic.
+      const buzzPhase = await waitDisplay(
+        tv,
+        (display) => display.phase === 'LISTEN' && display.buzzing === true,
+        35_000,
+      );
       row.fasePrenotazione = buzzPhase?.phase ?? null;
       row.puntiAscolto = buzzPhase?.points ?? null;
       row.ascolto = buzzPhase?.listen ?? buzzPhase?.listenIndex ?? null;
@@ -100,11 +107,12 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
         const afterBuzz = await readDisplay(tv);
         row.vincitore = afterBuzz?.buzzedPlayer ?? null;
         row.prenotazioniRegistrate = afterBuzz?.buzzedPlayer ? 1 : 0;
-        row.perdenteBottoneDisabilitato = await phones[1]
-          .locator('.buzz-button')
-          .first()
-          .isDisabled()
-          .catch(() => null);
+        // Chi perde passa alla schermata d'attesa: il pulsante sparisce.
+        // Se resta in pagina, deve essere disabilitato.
+        const loserBuzz = phones[1].locator('.buzz-button').first();
+        row.perdenteBottoneDisabilitato = (await loserBuzz.count()) === 0
+          ? true
+          : await loserBuzz.isDisabled({ timeout: 1000 }).catch(() => null);
         // Prenotazione ripetuta dallo stesso telefono e dall'altro.
         row.ripetizioneVincitore = await clickBuzz(phones[0]);
         row.ripetizionePerdente = await clickBuzz(phones[2]);

@@ -147,12 +147,15 @@ test('CACCIA: lobby, avvio, joystick, quattro telefoni', async ({ browser }) => 
     const nomi = ['CACCIA-1', 'CACCIA-2', 'CACCIA-3', 'CACCIA-4'];
     table = await openTable(browser, nomi);
     const gameId = table.gameId;
-    // In verticale la Caccia chiede di girare il telefono; poi si gioca in
-    // orizzontale a tutto schermo.
+    // La Caccia gioca anche in verticale (FF-11): niente pannello «gira».
+    // Si apre il telefono in verticale, poi si passa in orizzontale a tutto
+    // schermo per il joystick e il layout.
     await table.phones[0].goto(`/caccia/play?game=${gameId}&player=${encodeURIComponent(nomi[0])}`);
-    await expect(table.phones[0].locator('.gira')).toBeVisible({ timeout: 15_000 });
+    await expect(table.phones[0].locator('app-caccia-play .telefono')).toBeVisible({ timeout: 15_000 });
+    await expect(table.phones[0].locator('app-caccia-play .pad')).toBeVisible();
     for (const phone of table.phones) await phone.setViewportSize({ width: 844, height: 390 });
-    await expect(table.phones[0].locator('.gira')).toHaveCount(0);
+    await expect(table.phones[0].locator('app-caccia-play .telefono')).toBeVisible();
+    await expect(table.phones[0].locator('app-caccia-play .pad')).toBeVisible();
 
     // La mappa TV può arrivare dopo alcuni secondi: la scena deve mostrare
     // «CARICO LA MAPPA», non uno schermo nero. Il ritardo è artificiale e

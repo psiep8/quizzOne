@@ -1,0 +1,173 @@
+{
+  "quando": "2026-12-16T10:16:32.074Z",
+  "musica": [
+    {
+      "manche": 1,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "vincitore": "PREN-A",
+      "prenotazioniRegistrate": 1,
+      "perdenteBottoneDisabilitato": true,
+      "ripetizioneVincitore": false,
+      "ripetizionePerdente": false,
+      "vincitoreDopoRipetizioni": "PREN-A",
+      "dopoSbagliata": {
+        "phase": "LISTEN",
+        "points": 200,
+        "buzzedPlayer": null,
+        "wrongPlayers": [
+          "PREN-A"
+        ]
+      },
+      "deltaDopoSbagliata": [
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": -50,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 2,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "fase": "LISTEN",
+      "prenotato": true,
+      "vincitore": "PREN-C",
+      "deltaDopoGiusta": [
+        {
+          "name": "PREN-C",
+          "delta": 200,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 3,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "prenotato": true,
+      "vincitore": "PREN-D",
+      "deltaDopoSbagliata": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 4,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "nessunaPrenotazione": true,
+      "deltaSenzaRisposta": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    },
+    {
+      "manche": 5,
+      "fasePrenotazione": "LISTEN",
+      "puntiAscolto": 200,
+      "ascolto": 1,
+      "prenotato": false,
+      "vincitore": "PREN-D",
+      "dopoRefresh": {
+        "gameState": "WAITING_FOR_OTHER",
+        "text": "🍏 Installa su iPhone Tocca ⎋ poi \"Aggiungi a Home\" × ROUND 1/40 REMOTE P PREN-A CONNESSIONE RIPRISTINATA · sei ancora in partita Qualcuno si è prenotato ATTENDI: RISPONDE UN'ALTRA SQUADRA"
+      },
+      "deltaDopoRefresh": [
+        {
+          "name": "PREN-C",
+          "delta": 0,
+          "total": 200
+        },
+        {
+          "name": "PREN-D",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-A",
+          "delta": 0,
+          "total": -50
+        }
+      ]
+    }
+  ],
+  "indovinaChi": [],
+  "ruota": []
+}
