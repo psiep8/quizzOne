@@ -558,10 +558,6 @@ public class PartyGameService {
 
     // ------------------------------------------------------------------ Banche
 
-    private String configPayload(String type, int durationSeconds) {
-        return configPayload(type, durationSeconds, 1);
-    }
-
     private String configPayload(String type, int durationSeconds, int act) {
         JSONObject payload = new JSONObject();
         payload.put("type", type);

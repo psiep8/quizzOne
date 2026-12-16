@@ -592,15 +592,6 @@ public class QuestionBankService {
         return "difficile".equalsIgnoreCase(difficulty) || "hard".equalsIgnoreCase(difficulty);
     }
 
-    private int difficultyRank(String difficulty) {
-        String value = difficulty == null ? "" : difficulty.toLowerCase(Locale.ROOT);
-        return switch (value) {
-            case "facile", "easy" -> 1;
-            case "difficile", "hard" -> 3;
-            default -> 2;
-        };
-    }
-
     /** Difficolta della banca normalizzata: facile, medio, difficile. */
     private String normalizeArenaDifficulty(String difficulty) {
         String value = difficulty == null ? "" : difficulty.toLowerCase(Locale.ROOT);
@@ -980,10 +971,6 @@ public class QuestionBankService {
 
     private double round2(double value) {
         return Math.round(value * 100) / 100.0;
-    }
-
-    private double round1(double value) {
-        return Math.round(value * 10) / 10.0;
     }
 
     private String fromBank(String category, String type, Predicate<String> isAvailable) {

@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 
 @SpringBootApplication
 @EntityScan({ "com.quizzone.domain", "com.quizzone.reliability.domain" })
