@@ -802,6 +802,16 @@ async function catturaTvCaccia(browser: Browser, squadre: number, outFile: strin
     }
     await expect(admin.locator('.caccia-panel .squadra')).toHaveCount(squadre, { timeout: 60_000 });
 
+    // B10: la regia parte con i punti spenti. Qui si accendono come in C-4,
+    // così la classifica degli screenshot mostra i punti veri.
+    const punti = admin.locator('.caccia-panel label.campo')
+      .filter({ hasText: /PUNTI\s*(ON|OFF)/ })
+      .first()
+      .getByRole('button');
+    await expect(punti).toBeVisible({ timeout: 15_000 });
+    if ((await punti.innerText()).trim() !== 'ON') await punti.click();
+    await expect(punti).toHaveText('ON');
+
     const avvia = admin.locator('.caccia-panel').getByRole('button', { name: 'AVVIA' });
     await expect(avvia).toBeEnabled({ timeout: 20_000 });
     const popup = adminContext.waitForEvent('page', { timeout: 30_000 });
