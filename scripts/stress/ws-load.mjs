@@ -77,11 +77,14 @@ async function main() {
   };
 
   const socketOptions = { url: WS, topics: ['responses', 'status'], onMessage };
+  const phoneOptions = { url: WS, topics: ['status'], onMessage };
   const tvSocket = new StompClient(tv, 'TV', gameId, socketOptions);
   const adminSocket = new StompClient(admin, 'ADMIN', gameId, socketOptions);
   await Promise.all([tvSocket.connect(), adminSocket.connect()]);
   const phones = await Promise.all(names.map(async (name) => {
-    const socket = new StompClient(tokens[name], name, gameId, socketOptions);
+    // Il telefono non ascolta /responses (dati delle altre squadre): l'eco
+    // delle risposte viene misurato sulla socket della TV, come in serata.
+    const socket = new StompClient(tokens[name], name, gameId, phoneOptions);
     await socket.connect();
     return socket;
   }));

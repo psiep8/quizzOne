@@ -111,7 +111,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 String kind = match.group(3);
                 if (SimpMessageType.SUBSCRIBE.equals(type)) {
                     if (!"topic".equals(match.group(1)) || "answer".equals(kind)
-                            || ("admin".equals(kind) && !"ADMIN".equals(session.getRole())))
+                            || ("admin".equals(kind) && !"ADMIN".equals(session.getRole()))
+                            // Le risposte rapide dei telefoni portano indice e tempo
+                            // altrui: solo TV e regia possono ascoltarle.
+                            || ("responses".equals(kind) && "REMOTE".equals(session.getRole())))
                         throw new AccessDeniedException("Sottoscrizione non consentita");
                     if ("caccia".equals(kind) && match.group(4) != null) {
                         String requested;

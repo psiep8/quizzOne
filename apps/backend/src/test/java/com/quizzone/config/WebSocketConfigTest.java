@@ -47,6 +47,19 @@ class WebSocketConfigTest {
     }
 
     @Test
+    void ilTelefonoNonSiIscriveAlCanaleDelleRisposteAltrui() {
+        ChannelInterceptor telefono = interceptorForTelefono("Anna");
+        assertThatThrownBy(() -> telefono.preSend(subscribe("/topic/game/7/responses"), null))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> telefono.preSend(subscribe("/topic/game/7/admin"), null))
+                .isInstanceOf(AccessDeniedException.class);
+
+        ChannelInterceptor tv = interceptorFor(true);
+        assertThatCode(() -> tv.preSend(subscribe("/topic/game/7/responses"), null))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
     void ilTelefonoPuoLeggereIlPubblicoEMaiIlTopicDiUnAltro() {
         ChannelInterceptor interceptor = interceptorForTelefono("Anna");
 

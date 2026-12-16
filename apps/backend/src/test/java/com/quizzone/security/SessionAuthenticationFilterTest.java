@@ -139,6 +139,48 @@ class SessionAuthenticationFilterTest {
     }
 
     @Test
+    void laFotoSiLeggeSenzaSessioneMaIlPercorsoSulDiscoNo() throws Exception {
+        DeviceSessionService sessions = mock(DeviceSessionService.class);
+        DeviceSessionEntity phone = new DeviceSessionEntity();
+        phone.setGameId(7L);
+        phone.setRole("REMOTE");
+        phone.setPlayerName("Anna");
+        when(sessions.authenticate("phone-token")).thenReturn(Optional.of(phone));
+        DeviceSessionEntity regia = new DeviceSessionEntity();
+        regia.setGameId(7L);
+        regia.setRole("TV");
+        regia.setRegia(true);
+        when(sessions.authenticate("tv-token")).thenReturn(Optional.of(regia));
+        var filter = new SessionAuthenticationFilter(sessions);
+
+        var file = new MockHttpServletRequest("GET", "/games/7/photos/anna/file");
+        file.setServletPath("/games/7/photos/anna/file");
+        var fileResponse = new MockHttpServletResponse();
+        filter.doFilter(file, fileResponse, new MockFilterChain());
+        assertThat(fileResponse.getStatus()).isEqualTo(200);
+
+        var path = new MockHttpServletRequest("GET", "/games/7/photos/anna/path");
+        path.setServletPath("/games/7/photos/anna/path");
+        var pathResponse = new MockHttpServletResponse();
+        filter.doFilter(path, pathResponse, new MockFilterChain());
+        assertThat(pathResponse.getStatus()).isEqualTo(401);
+
+        var pathPhone = new MockHttpServletRequest("GET", "/games/7/photos/anna/path");
+        pathPhone.setServletPath("/games/7/photos/anna/path");
+        pathPhone.addHeader("X-Session-Token", "phone-token");
+        var pathPhoneResponse = new MockHttpServletResponse();
+        filter.doFilter(pathPhone, pathPhoneResponse, new MockFilterChain());
+        assertThat(pathPhoneResponse.getStatus()).isEqualTo(403);
+
+        var pathRegia = new MockHttpServletRequest("GET", "/games/7/photos/anna/path");
+        pathRegia.setServletPath("/games/7/photos/anna/path");
+        pathRegia.addHeader("X-Session-Token", "tv-token");
+        var pathRegiaResponse = new MockHttpServletResponse();
+        filter.doFilter(pathRegia, pathRegiaResponse, new MockFilterChain());
+        assertThat(pathRegiaResponse.getStatus()).isEqualTo(200);
+    }
+
+    @Test
     void otherRegiaRoutesStillNeedASession() throws Exception {
         var filter = new SessionAuthenticationFilter(mock(DeviceSessionService.class));
         var request = new MockHttpServletRequest("GET", "/health/segreto");

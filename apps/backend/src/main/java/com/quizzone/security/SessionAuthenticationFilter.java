@@ -94,9 +94,12 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         // N-52/N-55: classifica e foto si leggono anche dal poster aperto in una
-        // scheda senza sessione. Sono le stesse cose già in chiaro in TV.
+        // scheda senza sessione. Sono le stesse cose già in chiaro in TV; il
+        // percorso assoluto sul disco (`/photos/{team}/path`) resta alla regia.
+        boolean publicPhotos = game.matches() && ("photos".equals(game.group(2))
+                || (game.group(2).startsWith("photos/") && game.group(2).endsWith("/file")));
         if ("GET".equals(method) && game.matches()
-                && ("leaderboard".equals(game.group(2)) || game.group(2).startsWith("photos"))) {
+                && ("leaderboard".equals(game.group(2)) || publicPhotos)) {
             response.setHeader("Cache-Control", "no-store");
             chain.doFilter(request, response);
             return;

@@ -294,23 +294,26 @@ export class WebSocketService {
 
     const topic = `/topic/game/${this.activeGameId}`;
 
-    this.subscriptions = [
-      this.client.subscribe(`${topic}/responses`, (message) => {
+    this.subscriptions = [];
+    // Il telefono non ascolta /responses: porta indice e tempo di risposta
+    // delle altre squadre. Servono solo alla TV e alla regia.
+    if (this.role !== 'REMOTE') {
+      this.subscriptions.push(this.client.subscribe(`${topic}/responses`, (message) => {
         const data = this.parse(message.body);
         if (!data) return;
 
         this.responses.update((prev) => [...prev, data]);
         this.responses$.next(data);
-      }),
-      this.client.subscribe(`${topic}/status`, (message) => {
-        const data = this.parse(message.body);
-        // La regia deve vedere chi si prenota: senza PLAYER_PRENOTATO il
-        // presentatore non può confermare e il round resta fermo sul buzz.
-        if (data && !(this.role === 'ADMIN' && ['SHOW_QUESTION', 'START_VOTING'].includes(data.action))) {
-          this.status$.next(data);
-        }
-      }),
-    ];
+      }));
+    }
+    this.subscriptions.push(this.client.subscribe(`${topic}/status`, (message) => {
+      const data = this.parse(message.body);
+      // La regia deve vedere chi si prenota: senza PLAYER_PRENOTATO il
+      // presentatore non può confermare e il round resta fermo sul buzz.
+      if (data && !(this.role === 'ADMIN' && ['SHOW_QUESTION', 'START_VOTING'].includes(data.action))) {
+        this.status$.next(data);
+      }
+    }));
     if (this.role === 'ADMIN') {
       this.subscriptions.push(this.client.subscribe(`${topic}/admin`, (message) => {
         const data = this.parse(message.body);

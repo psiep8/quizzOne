@@ -1,6 +1,8 @@
 package com.quizzone.controller;
 
+import com.quizzone.reliability.domain.DeviceSessionEntity;
 import com.quizzone.service.PhotoStoreService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
@@ -37,10 +39,22 @@ public class PhotoController {
     public ResponseEntity<?> upload(
             @PathVariable long gameId,
             @RequestParam("team") String team,
-            @RequestParam("photo") MultipartFile photo) {
+            @RequestParam("photo") MultipartFile photo,
+            HttpServletRequest request) {
         try {
             if (photo == null || photo.isEmpty()) {
                 return ResponseEntity.badRequest().body(Map.of("error", "Foto mancante"));
+            }
+            // Un telefono può caricare solo la foto della propria squadra:
+            // il nome nel multipart non è una credenziale. La regia (TV/ADMIN)
+            // resta libera di caricare per conto di un tavolo.
+            Object principal = request.getAttribute("quizzone.session");
+            if (principal instanceof DeviceSessionEntity session && "REMOTE".equals(session.getRole())) {
+                String own = session.getPlayerName() == null ? "" : PhotoStoreService.slug(session.getPlayerName());
+                if (!own.equals(PhotoStoreService.slug(team))) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                            .body(Map.of("error", "Foto di un'altra squadra"));
+                }
             }
             PhotoStoreService.Foto saved = photos.save(gameId, team, photo.getBytes());
             return ResponseEntity.ok(Map.of(
