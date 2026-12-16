@@ -11,6 +11,9 @@
   1280×720 (FF-14 a 4 e 20 squadre, partita, manuale).
 - **FF-14.** La prova accende PUNTI in regia prima di AVVIA, come C-4: gli
   screenshot mostrano i punti veri in classifica (200, «+200» in cronaca).
+- **Foto partita Caccia.** Anche il test della partita accende PUNTI in regia
+  prima di AVVIA: la TV 1280×720 mostra CACCIA-2 a 200 punti e «+200» in
+  cronaca, il telefono CACCIA-1 resta a 0. Rigenerate foto TV e telefono.
 - **PDF dei manuali.** Rigenerati `manuale-serata.pdf` e
   `manuale-serata-bn.pdf` con la nuova foto TV della Caccia, in scheda e in
   galleria; gli altri PDF restano identici byte per byte.

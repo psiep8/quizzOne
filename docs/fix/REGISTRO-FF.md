@@ -408,6 +408,13 @@ con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
   regia prima di AVVIA, come C-4: la classifica mostra i punti veri (200,
   «+200» in cronaca) invece di zeri; prova verde 1/1 in 2,3 min
   (`test-results/ff14-16-12.log`).
+- **Foto partita Caccia.** Anche la prova della partita (`partita.spec.ts`)
+  accende PUNTI in regia prima di AVVIA, come C-4 e FF-14. Rigenerate
+  `docs/screens/partita/caccia-tv-1280x720.png` e `caccia-telefono-390x844.png`
+  (prova verde 1/1 in 46,5 s, `test-results/foto-partita-16-12.log`): in TV
+  CACCIA-2 ha 200 punti e la cronaca dice «tesoro 200 · +200», tesori 1/4,
+  piede leggibile; sul telefono CACCIA-1 resta a 0 punti e 0 tesori, con lo
+  stesso tempo della TV.
 - **PDF dei manuali.** Rigenerati `manuale-serata.pdf` e
   `manuale-serata-bn.pdf` (32 pagine): la nuova foto TV della Caccia è in
   scheda (pagina 26) e in galleria (pagina 29), con il piede leggibile. Il
