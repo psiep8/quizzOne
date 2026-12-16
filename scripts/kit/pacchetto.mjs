@@ -301,7 +301,7 @@ export async function costruisciPacchetto({
             'con SPRING_WEB_RESOURCES_STATIC_LOCATIONS=file:///PERCORSO/core/frontend/,classpath:/static/',
             'e SPRING_MVC_STATIC_PATH_PATTERN=/** (senza, /tv risponde 404).',
             'Apri la TV con ?regia=<CONTROL_SECRET>: senza, resta in lobby e la partita non parte.',
-            'Esempio nella guida docs/SETTA-TUTTO.md §9.',
+            'Esempio nella guida docs/PRODUZIONE-PUB.md.',
           ].join('\n'),
       '',
       'Il Launcher verifica ogni file con manifest.json prima di abilitare GIOCA.',

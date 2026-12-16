@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rende i sottofondi che mancano al manifesto: tredici loop strumentali
+ * Rende i sottofondi che mancano al manifesto: quattordici loop strumentali
  * originali, 62 s, 44,1 kHz stereo, scritti come wav in
  * apps/frontend/public/assets/audio/_src/loop/.
  *
@@ -12,7 +12,7 @@
  * musica e il giro non salta.
  *
  * Uso:
- *   node scripts/audio/generate-loops.mjs            # tutti e tredici
+ *   node scripts/audio/generate-loops.mjs            # tutti e quattordici
  *   node scripts/audio/generate-loops.mjs --only atto-1
  */
 

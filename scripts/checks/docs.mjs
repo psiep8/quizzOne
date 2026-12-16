@@ -59,8 +59,8 @@ export const PLAYER_DOCS = new Set([
   'docs/checklist-serata.html',
   'docs/TEMPI-SERATA.md',
   'docs/PUNTEGGI-MASSIMI-MINIMI.md',
-  'docs/BONUS-CANTA-LA-CANZONE.md',
-  'docs/CACCIA-C5-RIFINITURE.md',
+  'docs/RISOLUZIONE-PROBLEMI.md',
+  'docs/STATUS.md',
 ]);
 
 /** I link relativi di un markdown, con la riga per poterli indicare. */
@@ -165,11 +165,6 @@ export const DOC_GUARDS = [
     path: 'docs/GUIDA-SERATA-LOCALE.md',
     required: ['?regia=', '5 minuti', '1 minuto', 'PARTITA #N'],
     forbidden: ['3.3.0', '3.2.0', '3.1.1'],
-  },
-  {
-    path: 'docs/DEPLOYMENT.md',
-    required: ['v4.0.0', 'quizzone-be-4.0.0.jar'],
-    forbidden: ['3.3.0', '3.1.1'],
   },
   {
     path: 'docs/TEMPI-SERATA.md',

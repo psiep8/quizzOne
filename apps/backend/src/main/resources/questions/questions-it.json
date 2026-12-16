@@ -14,8 +14,8 @@
       "options": [
         "1848",
         "1815",
-        "1789",
-        "1776"
+        "1776",
+        "1789"
       ],
       "theme": null,
       "explanation": null
@@ -31,8 +31,8 @@
       "options": [
         "Thomas Jefferson",
         "John Adams",
-        "Abraham Lincoln",
-        "George Washington"
+        "George Washington",
+        "Abraham Lincoln"
       ],
       "theme": null,
       "explanation": null
@@ -46,10 +46,10 @@
       "question": "Quale muro è caduto nel 1989, segnando la fine della Guerra Fredda?",
       "correctAnswer": "Il Muro di Berlino",
       "options": [
-        "Il Muro di Berlino",
+        "Il Vallo Antonino",
         "Il Muro di Adriano",
         "La Muraglia cinese",
-        "Il Vallo Antonino"
+        "Il Muro di Berlino"
       ],
       "theme": null,
       "explanation": null
@@ -62,8 +62,8 @@
       "question": "Quale condottiero francese fu sconfitto nella battaglia di Waterloo?",
       "correctAnswer": "Napoleone",
       "options": [
-        "Luigi XIV",
         "Napoleone",
+        "Luigi XIV",
         "Carlo Magno",
         "Robespierre"
       ],
@@ -79,8 +79,8 @@
       "correctAnswer": "Quella egizia",
       "options": [
         "Quella greca",
-        "Quella romana",
         "Quella egizia",
+        "Quella romana",
         "Quella maya"
       ],
       "theme": null,
@@ -94,10 +94,10 @@
       "question": "Chi fu il primo imperatore romano?",
       "correctAnswer": "Augusto",
       "options": [
-        "Nerone",
+        "Augusto",
         "Traiano",
         "Giulio Cesare",
-        "Augusto"
+        "Nerone"
       ],
       "theme": null,
       "explanation": null
@@ -111,8 +111,8 @@
       "question": "Quale trattato pose fine alla Prima guerra mondiale con la Germania?",
       "correctAnswer": "Il trattato di Versailles",
       "options": [
-        "Il trattato di Versailles",
         "La pace di Westfalia",
+        "Il trattato di Versailles",
         "Il trattato di Vienna",
         "Il trattato di Tordesillas"
       ],
@@ -128,8 +128,8 @@
       "correctAnswer": "Ferdinando Magellano",
       "options": [
         "Cristoforo Colombo",
-        "Ferdinando Magellano",
         "Vasco da Gama",
+        "Ferdinando Magellano",
         "James Cook"
       ],
       "theme": null,
@@ -146,8 +146,8 @@
       "options": [
         "Carlo Alberto",
         "Re Umberto I",
-        "Vittorio Emanuele II",
-        "Napoleone III"
+        "Napoleone III",
+        "Vittorio Emanuele II"
       ],
       "theme": null,
       "explanation": null
@@ -161,8 +161,8 @@
       "correctAnswer": "Costantino",
       "options": [
         "Giustiniano",
-        "Teodosio",
         "Costantino",
+        "Teodosio",
         "Diocleziano"
       ],
       "theme": null,
@@ -178,8 +178,8 @@
       "options": [
         "1975",
         "1961",
-        "1991",
-        "1989"
+        "1989",
+        "1991"
       ],
       "theme": null,
       "explanation": null
@@ -192,10 +192,10 @@
       "question": "Chi fu il primo uomo a mettere piede sulla Luna?",
       "correctAnswer": "Neil Armstrong",
       "options": [
-        "Neil Armstrong",
+        "Michael Collins",
         "Yuri Gagarin",
         "Buzz Aldrin",
-        "Michael Collins"
+        "Neil Armstrong"
       ],
       "theme": null,
       "explanation": null
@@ -208,8 +208,8 @@
       "question": "Quale regina britannica regnò per 63 anni nell'Ottocento?",
       "correctAnswer": "Vittoria",
       "options": [
-        "Elisabetta I",
         "Vittoria",
+        "Elisabetta I",
         "Anna",
         "Maria Stuarda"
       ],
@@ -224,10 +224,10 @@
       "question": "Quale battaglia del 1815 segnò la sconfitta definitiva di Napoleone?",
       "correctAnswer": "Waterloo",
       "options": [
-        "Trafalgar",
+        "Waterloo",
         "Borodino",
         "Austerlitz",
-        "Waterloo"
+        "Trafalgar"
       ],
       "theme": null,
       "explanation": null
@@ -240,8 +240,8 @@
       "question": "Chi guidò la spedizione dei Mille nel 1860?",
       "correctAnswer": "Giuseppe Garibaldi",
       "options": [
-        "Giuseppe Garibaldi",
         "Giuseppe Mazzini",
+        "Giuseppe Garibaldi",
         "Vittorio Emanuele II",
         "Camillo Benso di Cavour"
       ],
@@ -257,8 +257,8 @@
       "correctAnswer": "I Capetingi",
       "options": [
         "I Merovingi",
-        "I Capetingi",
         "I Borbone",
+        "I Capetingi",
         "I Valois"
       ],
       "theme": null,
@@ -274,8 +274,8 @@
       "options": [
         "1914",
         "1916",
-        "1915",
-        "1917"
+        "1917",
+        "1915"
       ],
       "theme": null,
       "explanation": null
@@ -290,8 +290,8 @@
       "options": [
         "Basilio II",
         "Eraclio",
-        "Leone III",
-        "Giustiniano"
+        "Giustiniano",
+        "Leone III"
       ],
       "theme": null,
       "explanation": null
@@ -304,10 +304,10 @@
       "question": "Chi fu il primo califfo dopo la morte di Maometto?",
       "correctAnswer": "Abu Bakr",
       "options": [
-        "Abu Bakr",
+        "Omar",
         "Alì",
         "Othman",
-        "Omar"
+        "Abu Bakr"
       ],
       "theme": null,
       "explanation": null
@@ -321,8 +321,8 @@
       "question": "Quale trattato del 1648 chiuse la Guerra dei Trent'anni?",
       "correctAnswer": "La pace di Westfalia",
       "options": [
-        "Il trattato di Utrecht",
         "La pace di Westfalia",
+        "Il trattato di Utrecht",
         "Il trattato di Rastatt",
         "La pace di Cateau-Cambrésis"
       ],
@@ -338,8 +338,8 @@
       "correctAnswer": "Enrico VII",
       "options": [
         "Riccardo III",
-        "Enrico VIII",
         "Enrico VII",
+        "Enrico VIII",
         "Edoardo IV"
       ],
       "theme": null,
@@ -355,8 +355,8 @@
       "options": [
         "Antiochia",
         "Trebisonda",
-        "Nicea in Bitinia",
-        "Costantinopoli"
+        "Costantinopoli",
+        "Nicea in Bitinia"
       ],
       "theme": null,
       "explanation": null
@@ -369,10 +369,10 @@
       "question": "Quale rivolta contadina scosse l'Inghilterra nel 1381?",
       "correctAnswer": "La rivolta di Wat Tyler",
       "options": [
-        "La rivolta di Wat Tyler",
+        "La rivolta dei Lollardi",
         "La guerra delle Due Rose",
         "La rivolta di Jack Cade",
-        "La rivolta dei Lollardi"
+        "La rivolta di Wat Tyler"
       ],
       "theme": null,
       "explanation": null
@@ -385,8 +385,8 @@
       "question": "Chi fu proclamato imperatore tedesco nella Sala degli Specchi nel 1871?",
       "correctAnswer": "Guglielmo I",
       "options": [
-        "Federico III",
         "Guglielmo I",
+        "Federico III",
         "Guglielmo II",
         "Ottone von Bismarck"
       ],
@@ -402,8 +402,8 @@
       "correctAnswer": "Gli Inca",
       "options": [
         "I Maya",
-        "Gli Aztechi",
         "Gli Inca",
+        "Gli Aztechi",
         "Gli Olmechi"
       ],
       "theme": null,
@@ -700,8 +700,8 @@
       "options": [
         "Melbourne",
         "Sydney",
-        "Canberra",
-        "Perth"
+        "Perth",
+        "Canberra"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -716,9 +716,9 @@
       "correctAnswer": "Parigi",
       "options": [
         "Marsiglia",
-        "Lione",
+        "Parigi",
         "Bordeaux",
-        "Parigi"
+        "Lione"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -732,9 +732,9 @@
       "question": "Qual è la montagna più alta del mondo?",
       "correctAnswer": "L'Everest",
       "options": [
-        "L'Everest",
-        "Il K2",
         "Il Monte Bianco",
+        "Il K2",
+        "L'Everest",
         "Il Cervino"
       ],
       "theme": "Geografia",
@@ -749,9 +749,9 @@
       "correctAnswer": "Il Pacifico",
       "options": [
         "L'Artico",
-        "Il Pacifico",
+        "L'Indiano",
         "L'Atlantico",
-        "L'Indiano"
+        "Il Pacifico"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -764,9 +764,9 @@
       "question": "Qual è la capitale del Giappone?",
       "correctAnswer": "Tokyo",
       "options": [
-        "Osaka",
-        "Kyoto",
         "Tokyo",
+        "Kyoto",
+        "Osaka",
         "Seul"
       ],
       "theme": "Geografia",
@@ -780,10 +780,10 @@
       "question": "Qual è il lago più profondo del mondo?",
       "correctAnswer": "Il lago Bajkal",
       "options": [
-        "Il lago Vittoria",
+        "Il lago Bajkal",
         "Il Mar Caspio",
         "Il lago Superiore",
-        "Il lago Bajkal"
+        "Il lago Vittoria"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -796,8 +796,8 @@
       "question": "Quale stretto separa l'Europa dall'Africa?",
       "correctAnswer": "Gibilterra",
       "options": [
-        "Gibilterra",
         "Il Bosforo",
+        "Gibilterra",
         "Lo stretto di Messina",
         "Lo stretto di Bering"
       ],
@@ -813,8 +813,8 @@
       "correctAnswer": "Budapest",
       "options": [
         "Vienna",
-        "Budapest",
         "Bratislava",
+        "Budapest",
         "Belgrado"
       ],
       "theme": "Geografia",
@@ -829,9 +829,9 @@
       "correctAnswer": "La fossa delle Marianne",
       "options": [
         "La dorsale medio-atlantica",
-        "La fossa delle Marianne",
+        "La fossa di Porto Rico",
         "La fossa delle Tonga",
-        "La fossa di Porto Rico"
+        "La fossa delle Marianne"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -844,9 +844,9 @@
       "question": "Quale Stato è il più piccolo del mondo?",
       "correctAnswer": "Città del Vaticano",
       "options": [
-        "Il Liechtenstein",
-        "Il Principato di Monaco",
         "Città del Vaticano",
+        "Il Principato di Monaco",
+        "Il Liechtenstein",
         "San Marino"
       ],
       "theme": "Geografia",
@@ -861,9 +861,9 @@
       "correctAnswer": "Madrid",
       "options": [
         "Valencia",
-        "Siviglia",
+        "Madrid",
         "Barcellona",
-        "Madrid"
+        "Siviglia"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -876,9 +876,9 @@
       "question": "Qual è il fiume più lungo d'Italia?",
       "correctAnswer": "Il Po",
       "options": [
-        "Il Po",
-        "L'Adige",
         "Il Tevere",
+        "L'Adige",
+        "Il Po",
         "L'Arno"
       ],
       "theme": "Geografia",
@@ -893,9 +893,9 @@
       "correctAnswer": "Africa",
       "options": [
         "Oceania",
-        "Africa",
+        "Asia",
         "America meridionale",
-        "Asia"
+        "Africa"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -910,8 +910,8 @@
       "options": [
         "Porto",
         "Coimbra",
-        "Lisbona",
-        "Faro"
+        "Faro",
+        "Lisbona"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -924,10 +924,10 @@
       "question": "Quale mare bagna la costa di Napoli?",
       "correctAnswer": "Il mar Tirreno",
       "options": [
-        "Il mar Adriatico",
+        "Il mar Tirreno",
         "Il mar Ionio",
         "Il mar Ligure",
-        "Il mar Tirreno"
+        "Il mar Adriatico"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -940,8 +940,8 @@
       "question": "Qual è la valuta ufficiale del Regno Unito?",
       "correctAnswer": "La sterlina",
       "options": [
-        "La sterlina",
         "L'euro",
+        "La sterlina",
         "Il dollaro",
         "La corona danese"
       ],
@@ -957,8 +957,8 @@
       "correctAnswer": "L'Algeria",
       "options": [
         "La Libia",
-        "L'Algeria",
         "La Repubblica Democratica del Congo",
+        "L'Algeria",
         "Il Sudan"
       ],
       "theme": "Geografia",
@@ -974,8 +974,8 @@
       "options": [
         "I Carpazi",
         "Gli Appennini",
-        "Le Alpi",
-        "I Pirenei"
+        "I Pirenei",
+        "Le Alpi"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -990,9 +990,9 @@
       "correctAnswer": "Astana",
       "options": [
         "Almaty",
-        "Bishkek",
+        "Astana",
         "Tashkent",
-        "Astana"
+        "Bishkek"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -1005,9 +1005,9 @@
       "question": "Quale fiume attraversa Baghdad?",
       "correctAnswer": "Il Tigri",
       "options": [
-        "Il Tigri",
-        "Il Karun",
         "L'Eufrate",
+        "Il Karun",
+        "Il Tigri",
         "Il Giordano"
       ],
       "theme": "Geografia",
@@ -1023,9 +1023,9 @@
       "correctAnswer": "La Francia",
       "options": [
         "La Russia",
-        "La Francia",
+        "Gli Stati Uniti",
         "La Cina",
-        "Gli Stati Uniti"
+        "La Francia"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -1038,9 +1038,9 @@
       "question": "Quale lago è il più salato del mondo?",
       "correctAnswer": "Il Mar Morto",
       "options": [
-        "Il Mar d'Aral",
-        "Il Mar Caspio",
         "Il Mar Morto",
+        "Il Mar Caspio",
+        "Il Mar d'Aral",
         "Il lago Titicaca"
       ],
       "theme": "Geografia",
@@ -1055,9 +1055,9 @@
       "correctAnswer": "Wellington",
       "options": [
         "Christchurch",
-        "Dunedin",
+        "Wellington",
         "Auckland",
-        "Wellington"
+        "Dunedin"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -1070,9 +1070,9 @@
       "question": "Quale stretto separa l'Asia dall'America?",
       "correctAnswer": "Lo stretto di Bering",
       "options": [
-        "Lo stretto di Bering",
-        "Lo stretto di Malacca",
         "Lo stretto di Magellano",
+        "Lo stretto di Malacca",
+        "Lo stretto di Bering",
         "Lo stretto di Hormuz"
       ],
       "theme": "Geografia",
@@ -1087,9 +1087,9 @@
       "correctAnswer": "L'Atacama",
       "options": [
         "Il Namib",
-        "L'Atacama",
+        "Il Mojave",
         "Il Thar",
-        "Il Mojave"
+        "L'Atacama"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -1384,8 +1384,8 @@
       "options": [
         "Fosforo",
         "Francio",
-        "Fluoro",
-        "Ferro"
+        "Ferro",
+        "Fluoro"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1399,10 +1399,10 @@
       "question": "Qual è il pianeta più vicino al Sole?",
       "correctAnswer": "Mercurio",
       "options": [
-        "Mercurio",
+        "Marte",
         "Terra",
         "Venere",
-        "Marte"
+        "Mercurio"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -1416,8 +1416,8 @@
       "question": "Quale elemento chimico ha come simbolo O?",
       "correctAnswer": "Ossigeno",
       "options": [
-        "Ozono",
         "Ossigeno",
+        "Ozono",
         "Oro",
         "Osmio"
       ],
@@ -1433,8 +1433,8 @@
       "correctAnswer": "206",
       "options": [
         "156",
-        "106",
         "206",
+        "106",
         "306"
       ],
       "theme": "Scienza",
@@ -1450,8 +1450,8 @@
       "options": [
         "L'ossigeno",
         "L'azoto atmosferico",
-        "L'idrogeno",
-        "L'anidride carbonica"
+        "L'anidride carbonica",
+        "L'idrogeno"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1464,10 +1464,10 @@
       "question": "Quale metallo è liquido a temperatura ambiente?",
       "correctAnswer": "Il mercurio",
       "options": [
-        "Il mercurio",
+        "L'alluminio",
         "Il piombo",
         "Lo stagno",
-        "L'alluminio"
+        "Il mercurio"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -1480,8 +1480,8 @@
       "question": "Quale organo pompa il sangue nel corpo umano?",
       "correctAnswer": "Il cuore",
       "options": [
-        "I reni",
         "Il cuore",
+        "I reni",
         "I polmoni",
         "Il fegato"
       ],
@@ -1496,10 +1496,10 @@
       "question": "Chi ha formulato la teoria della relatività?",
       "correctAnswer": "Albert Einstein",
       "options": [
-        "Niels Bohr",
+        "Albert Einstein",
         "Isaac Newton",
         "Max Planck",
-        "Albert Einstein"
+        "Niels Bohr"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1512,8 +1512,8 @@
       "question": "Qual è il pianeta con la massa maggiore del sistema solare?",
       "correctAnswer": "Giove",
       "options": [
-        "Giove",
         "Urano",
+        "Giove",
         "Saturno",
         "Nettuno"
       ],
@@ -1530,8 +1530,8 @@
       "options": [
         "Il gravitone",
         "Il quark top",
-        "Il neutrino tau",
-        "Il bosone di Higgs"
+        "Il bosone di Higgs",
+        "Il neutrino tau"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1545,8 +1545,8 @@
       "correctAnswer": "Otto",
       "options": [
         "Sette",
-        "Nove",
         "Otto",
+        "Nove",
         "Dieci"
       ],
       "theme": "Spazio",
@@ -1562,8 +1562,8 @@
       "options": [
         "L'elio",
         "L'idrogeno",
-        "L'azoto",
-        "L'ossigeno"
+        "L'ossigeno",
+        "L'azoto"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1578,8 +1578,8 @@
       "correctAnswer": "Il newton",
       "options": [
         "Il joule",
-        "Il newton",
         "Il pascal",
+        "Il newton",
         "Il watt"
       ],
       "theme": "Scienza",
@@ -1595,8 +1595,8 @@
       "options": [
         "Nettuno",
         "Urano",
-        "Saturno",
-        "Giove"
+        "Giove",
+        "Saturno"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -1609,10 +1609,10 @@
       "question": "Qual è il simbolo chimico dell'oro?",
       "correctAnswer": "Au",
       "options": [
-        "Ag",
+        "Au",
         "Cu",
         "Fe",
-        "Au"
+        "Ag"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1625,8 +1625,8 @@
       "question": "Quante camere ha il cuore umano?",
       "correctAnswer": "Quattro",
       "options": [
-        "Quattro",
         "Due",
+        "Quattro",
         "Cinque",
         "Tre"
       ],
@@ -1642,8 +1642,8 @@
       "correctAnswer": "Isaac Newton",
       "options": [
         "Albert Einstein",
-        "Isaac Newton",
         "Giovanni Keplero",
+        "Isaac Newton",
         "Galileo Galilei"
       ],
       "theme": "Scienza",
@@ -1659,8 +1659,8 @@
       "options": [
         "Il lisosoma",
         "Il ribosoma",
-        "Il mitocondrio",
-        "Il nucleo"
+        "Il nucleo",
+        "Il mitocondrio"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1674,10 +1674,10 @@
       "question": "Qual è l'elemento più abbondante nell'universo?",
       "correctAnswer": "L'idrogeno",
       "options": [
-        "L'idrogeno",
+        "L'elio",
         "Il carbonio",
         "L'ossigeno",
-        "L'elio"
+        "L'idrogeno"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -1690,8 +1690,8 @@
       "question": "Che cosa misura l'unità astronomica?",
       "correctAnswer": "La distanza media tra Terra e Sole",
       "options": [
-        "Il diametro del Sole",
         "La distanza media tra Terra e Sole",
+        "Il diametro del Sole",
         "La distanza percorsa dalla luce in un anno",
         "La distanza tra Terra e Luna"
       ],
@@ -1707,8 +1707,8 @@
       "correctAnswer": "Alexander Fleming",
       "options": [
         "Robert Koch",
-        "Louis Pasteur",
         "Alexander Fleming",
+        "Louis Pasteur",
         "Jonas Salk"
       ],
       "theme": "Scienza",
@@ -1725,8 +1725,8 @@
       "options": [
         "La legge di Avogadro",
         "La legge di Dalton",
-        "La legge di Charles",
-        "La legge di Boyle"
+        "La legge di Boyle",
+        "La legge di Charles"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1739,10 +1739,10 @@
       "question": "Quale pianeta ha la rotazione più lenta del sistema solare?",
       "correctAnswer": "Venere",
       "options": [
-        "Venere",
+        "Giove",
         "Mercurio",
         "Marte",
-        "Giove"
+        "Venere"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -1755,8 +1755,8 @@
       "question": "Qual è il pH di una soluzione neutra a 25 gradi?",
       "correctAnswer": "7",
       "options": [
-        "0",
         "7",
+        "0",
         "1",
         "14"
       ],
@@ -1772,8 +1772,8 @@
       "correctAnswer": "L'elettrone",
       "options": [
         "Il positrone",
-        "Il neutrone",
         "L'elettrone",
+        "Il neutrone",
         "Il protone"
       ],
       "theme": "Scienza",
@@ -1789,8 +1789,8 @@
       "options": [
         "Giordano Bruno",
         "Claudio Tolomeo",
-        "Tycho Brahe",
-        "Niccolò Copernico"
+        "Niccolò Copernico",
+        "Tycho Brahe"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -2057,8 +2057,8 @@
       "correctAnswer": "L'elefante africano",
       "options": [
         "L'ippopotamo",
-        "Il rinoceronte bianco",
         "L'elefante africano",
+        "Il rinoceronte bianco",
         "La giraffa"
       ],
       "theme": "Animali",
@@ -2075,8 +2075,8 @@
       "options": [
         "La tigre",
         "Il koala",
-        "Il panda",
-        "Il camaleonte"
+        "Il camaleonte",
+        "Il panda"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2089,10 +2089,10 @@
       "question": "Quale organo permette ai pesci di respirare sott'acqua?",
       "correctAnswer": "Le branchie",
       "options": [
-        "Le branchie",
+        "Le pinne",
         "Le squame",
         "I polmoni",
-        "Le pinne"
+        "Le branchie"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2106,8 +2106,8 @@
       "question": "Quale pianta produce le ghiande?",
       "correctAnswer": "La quercia",
       "options": [
-        "Il pino",
         "La quercia",
+        "Il pino",
         "La betulla",
         "Il faggio"
       ],
@@ -2123,8 +2123,8 @@
       "question": "Qual è il gruppo animale più numeroso sulla Terra?",
       "correctAnswer": "Gli insetti",
       "options": [
-        "Gli insetti",
         "I mammiferi",
+        "Gli insetti",
         "Gli uccelli",
         "I rettili"
       ],
@@ -2140,8 +2140,8 @@
       "correctAnswer": "Il ghepardo",
       "options": [
         "Il leopardo",
-        "La tigre",
         "Il ghepardo",
+        "La tigre",
         "Il leone"
       ],
       "theme": "Animali",
@@ -2157,8 +2157,8 @@
       "options": [
         "Il tonno",
         "Il polpo",
-        "Lo squalo",
-        "Il delfino"
+        "Il delfino",
+        "Lo squalo"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2172,8 +2172,8 @@
       "correctAnswer": "Il Sahara",
       "options": [
         "L'Atacama",
-        "Il Sahara",
         "Il Gobi",
+        "Il Sahara",
         "Il Kalahari"
       ],
       "theme": "Natura",
@@ -2187,10 +2187,10 @@
       "question": "Quale parte della pianta assorbe acqua e sali minerali?",
       "correctAnswer": "Le radici",
       "options": [
-        "Le radici",
+        "Il fusto",
         "Le foglie",
         "Il fiore",
-        "Il fusto"
+        "Le radici"
       ],
       "theme": "Natura",
       "explanation": null
@@ -2205,8 +2205,8 @@
       "options": [
         "Il tonno rosso",
         "Il capodoglio",
-        "Lo squalo bianco",
-        "Lo squalo balena"
+        "Lo squalo balena",
+        "Lo squalo bianco"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2219,8 +2219,8 @@
       "question": "Quante zampe ha un ragno?",
       "correctAnswer": "Otto",
       "options": [
-        "Sei",
         "Otto",
+        "Sei",
         "Dieci",
         "Quattro"
       ],
@@ -2237,8 +2237,8 @@
       "options": [
         "Il condor",
         "L'emu",
-        "Lo struzzo",
-        "L'albatros"
+        "L'albatros",
+        "Lo struzzo"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2251,10 +2251,10 @@
       "question": "Come si chiama il gruppo di leoni che vive insieme?",
       "correctAnswer": "Il branco",
       "options": [
-        "Il gregge",
+        "Il branco",
         "Lo stormo",
         "La muta",
-        "Il branco"
+        "Il gregge"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2267,8 +2267,8 @@
       "question": "Quale albero produce il sughero?",
       "correctAnswer": "La quercia da sughero",
       "options": [
-        "La quercia da sughero",
         "Il pino marittimo",
+        "La quercia da sughero",
         "Il faggio comune",
         "Il castagno"
       ],
@@ -2284,8 +2284,8 @@
       "correctAnswer": "L'elefante",
       "options": [
         "Il cammello",
-        "L'elefante",
         "Il rinoceronte",
+        "L'elefante",
         "La giraffa"
       ],
       "theme": "Animali",
@@ -2300,10 +2300,10 @@
       "question": "Qual è il mammifero più piccolo del mondo?",
       "correctAnswer": "Il pipistrello calabrone",
       "options": [
-        "Il pipistrello calabrone",
+        "Il criceto nano",
         "Il topolino delle risaie",
         "Il toporagno etrusco",
-        "Il criceto nano"
+        "Il pipistrello calabrone"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2316,8 +2316,8 @@
       "question": "Quale ordine di mammiferi depone le uova?",
       "correctAnswer": "I monotremi",
       "options": [
-        "I marsupiali",
         "I monotremi",
+        "I marsupiali",
         "I chirotteri",
         "I placentati"
       ],
@@ -2333,8 +2333,8 @@
       "correctAnswer": "Il vischio",
       "options": [
         "L'ortica",
-        "L'edera",
         "Il vischio",
+        "L'edera",
         "Il trifoglio"
       ],
       "theme": "Natura",
@@ -2350,8 +2350,8 @@
       "options": [
         "Il mamba nero",
         "Il taipan",
-        "La vipera del Gabon",
-        "Il cobra reale"
+        "Il cobra reale",
+        "La vipera del Gabon"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2364,10 +2364,10 @@
       "question": "Quali organismi costruiscono le barriere coralline?",
       "correctAnswer": "I polipi del corallo",
       "options": [
-        "I polipi del corallo",
+        "Le spugne marine",
         "I molluschi bivalvi",
         "I ricci di mare",
-        "Le spugne marine"
+        "I polipi del corallo"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2380,8 +2380,8 @@
       "question": "Quale uccello è capace di volare all'indietro?",
       "correctAnswer": "Il colibrì",
       "options": [
-        "Il martin pescatore",
         "Il colibrì",
+        "Il martin pescatore",
         "Il picchio",
         "Il rondone"
       ],
@@ -2397,8 +2397,8 @@
       "correctAnswer": "Il girino",
       "options": [
         "La ninfa",
-        "La crisalide",
         "Il girino",
+        "La crisalide",
         "Il bruco"
       ],
       "theme": "Animali",
@@ -2414,8 +2414,8 @@
       "options": [
         "Il puma americano",
         "Il giaguaro",
-        "Il leopardo africano",
-        "Il leopardo delle nevi"
+        "Il leopardo delle nevi",
+        "Il leopardo africano"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2428,10 +2428,10 @@
       "question": "Quale organo permette ai serpenti di percepire il calore?",
       "correctAnswer": "Le fossette termorecettrici",
       "options": [
-        "Le fossette termorecettrici",
+        "La lingua biforcuta",
         "I polmoni rudimentali",
         "Le squame ventrali",
-        "La lingua biforcuta"
+        "Le fossette termorecettrici"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2739,8 +2739,8 @@
       "question": "Quanti giocatori per squadra scendono in campo nel calcio?",
       "correctAnswer": "11",
       "options": [
-        "11",
         "10",
+        "11",
         "12",
         "9"
       ],
@@ -2757,8 +2757,8 @@
       "correctAnswer": "Il tennis",
       "options": [
         "Lo squash",
-        "Il tennis",
         "Il padel",
+        "Il tennis",
         "Il badminton"
       ],
       "theme": null,
@@ -2774,8 +2774,8 @@
       "options": [
         "La Germania",
         "L'Italia",
-        "Il Brasile",
-        "L'Argentina"
+        "L'Argentina",
+        "Il Brasile"
       ],
       "theme": null,
       "explanation": null
@@ -2788,10 +2788,10 @@
       "question": "Quanto misura una maratona?",
       "correctAnswer": "42,195 chilometri",
       "options": [
-        "50 chilometri",
+        "42,195 chilometri",
         "21,097 chilometri",
         "30 chilometri",
-        "42,195 chilometri"
+        "50 chilometri"
       ],
       "theme": null,
       "explanation": null
@@ -2804,8 +2804,8 @@
       "question": "Di che colore è la maglia del leader del Tour de France?",
       "correctAnswer": "Gialla",
       "options": [
-        "Gialla",
         "Bianca",
+        "Gialla",
         "Verde",
         "Rosa"
       ],
@@ -2821,10 +2821,10 @@
       "question": "Quante volte l'Italia ha vinto i Mondiali di calcio?",
       "correctAnswer": "Quattro",
       "options": [
-        "Quattro",
+        "Tre",
         "Cinque",
         "Due",
-        "Tre"
+        "Quattro"
       ],
       "theme": null,
       "explanation": null
@@ -2838,8 +2838,8 @@
       "question": "Quale nazione ha vinto il primo Mondiale di calcio nel 1930?",
       "correctAnswer": "L'Uruguay",
       "options": [
-        "L'Argentina",
         "L'Uruguay",
+        "L'Argentina",
         "L'Italia",
         "Il Brasile"
       ],
@@ -2855,8 +2855,8 @@
       "correctAnswer": "La Milano-Sanremo",
       "options": [
         "Il Giro di Lombardia",
-        "Il Giro del Piemonte",
         "La Milano-Sanremo",
+        "Il Giro del Piemonte",
         "La Strade Bianche"
       ],
       "theme": null,
@@ -2872,8 +2872,8 @@
       "options": [
         "Il Torino",
         "Il Milan",
-        "L'Inter",
-        "La Juventus"
+        "La Juventus",
+        "L'Inter"
       ],
       "theme": null,
       "explanation": null
@@ -2886,10 +2886,10 @@
       "question": "Quale pugile amava ripetere di essere il più grande, the greatest?",
       "correctAnswer": "Muhammad Ali",
       "options": [
-        "Mike Tyson",
+        "Muhammad Ali",
         "Rocky Marciano",
         "Joe Frazier",
-        "Muhammad Ali"
+        "Mike Tyson"
       ],
       "theme": null,
       "explanation": null
@@ -2903,8 +2903,8 @@
       "correctAnswer": "Tre",
       "options": [
         "Cinque",
-        "Tre",
         "Quattro",
+        "Tre",
         "Due"
       ],
       "theme": null,
@@ -2920,8 +2920,8 @@
       "options": [
         "Nel golf",
         "Nel curling",
-        "Nel biliardo",
-        "Nel bowling"
+        "Nel bowling",
+        "Nel biliardo"
       ],
       "theme": null,
       "explanation": null
@@ -2934,10 +2934,10 @@
       "question": "Quanti anelli compongono il simbolo olimpico?",
       "correctAnswer": "Cinque",
       "options": [
-        "Sei",
+        "Cinque",
         "Quattro",
         "Tre",
-        "Cinque"
+        "Sei"
       ],
       "theme": null,
       "explanation": null
@@ -2950,10 +2950,10 @@
       "question": "In quale Paese si sono svolte le prime Olimpiadi moderne nel 1896?",
       "correctAnswer": "In Grecia",
       "options": [
-        "In Grecia",
+        "In Francia",
         "In Italia",
         "In Inghilterra",
-        "In Francia"
+        "In Grecia"
       ],
       "theme": null,
       "explanation": null
@@ -2966,8 +2966,8 @@
       "question": "Quanti giocatori schiera in campo una squadra di pallacanestro?",
       "correctAnswer": "Cinque",
       "options": [
-        "Sei",
         "Cinque",
+        "Sei",
         "Quattro",
         "Sette"
       ],
@@ -2983,8 +2983,8 @@
       "correctAnswer": "Novak Djokovic",
       "options": [
         "Rafael Nadal",
-        "Pete Sampras",
         "Novak Djokovic",
+        "Pete Sampras",
         "Roger Federer"
       ],
       "theme": null,
@@ -3000,8 +3000,8 @@
       "options": [
         "Al Mugello",
         "A Misano",
-        "A Imola",
-        "A Monza"
+        "A Monza",
+        "A Imola"
       ],
       "theme": null,
       "explanation": null
@@ -3014,10 +3014,10 @@
       "question": "Quale nazionale ha vinto gli Europei di calcio del 2021?",
       "correctAnswer": "L'Italia",
       "options": [
-        "L'Italia",
+        "La Spagna",
         "La Francia",
         "L'Inghilterra",
-        "La Spagna"
+        "L'Italia"
       ],
       "theme": null,
       "explanation": null
@@ -3030,8 +3030,8 @@
       "question": "Chi detiene il record del mondo dei 100 metri piani maschili?",
       "correctAnswer": "Usain Bolt",
       "options": [
-        "Usain Bolt",
         "Tyson Gay",
+        "Usain Bolt",
         "Asafa Powell",
         "Yohan Blake"
       ],
@@ -3047,8 +3047,8 @@
       "correctAnswer": "Quindici",
       "options": [
         "Undici",
-        "Quindici",
         "Sedici",
+        "Quindici",
         "Tredici"
       ],
       "theme": null,
@@ -3065,8 +3065,8 @@
       "options": [
         "L'Australia",
         "L'Inghilterra",
-        "La Nuova Zelanda",
-        "Il Sudafrica"
+        "Il Sudafrica",
+        "La Nuova Zelanda"
       ],
       "theme": null,
       "explanation": null
@@ -3079,10 +3079,10 @@
       "question": "In quale sport si assegna la Coppa Davis?",
       "correctAnswer": "Nel tennis",
       "options": [
-        "Nel rugby",
+        "Nel tennis",
         "Nel golf",
         "Nella pallamano",
-        "Nel tennis"
+        "Nel rugby"
       ],
       "theme": null,
       "explanation": null
@@ -3095,8 +3095,8 @@
       "question": "Quale città ha ospitato i Giochi olimpici estivi del 1992?",
       "correctAnswer": "Barcellona",
       "options": [
-        "Barcellona",
         "Atlanta",
+        "Barcellona",
         "Seoul",
         "Sydney"
       ],
@@ -3112,8 +3112,8 @@
       "correctAnswer": "1500 m nuoto, 40 km bici, 10 km corsa",
       "options": [
         "2000 m nuoto, 60 km bici, 15 km corsa",
-        "1500 m nuoto, 40 km bici, 10 km corsa",
         "750 m nuoto, 20 km bici, 5 km corsa",
+        "1500 m nuoto, 40 km bici, 10 km corsa",
         "1000 m nuoto, 30 km bici, 10 km corsa"
       ],
       "theme": null,
@@ -3129,8 +3129,8 @@
       "options": [
         "Sebastian Vettel",
         "Charles Leclerc",
-        "Max Verstappen",
-        "Lewis Hamilton"
+        "Lewis Hamilton",
+        "Max Verstappen"
       ],
       "theme": null,
       "explanation": null
@@ -3143,10 +3143,10 @@
       "question": "Quale squadra ha vinto lo scudetto di Serie A nella stagione 2022-2023?",
       "correctAnswer": "Il Napoli",
       "options": [
-        "L'Inter",
+        "Il Napoli",
         "Il Milan",
         "La Juventus",
-        "Il Napoli"
+        "L'Inter"
       ],
       "theme": null,
       "explanation": null
@@ -3159,8 +3159,8 @@
       "question": "Quale nazione ha vinto il Mondiale di calcio del 2014?",
       "correctAnswer": "La Germania",
       "options": [
-        "Il Brasile",
         "La Germania",
+        "Il Brasile",
         "L'Argentina",
         "L'Olanda"
       ],
@@ -3445,9 +3445,9 @@
       "correctAnswer": "James Cameron",
       "options": [
         "Ridley Scott",
-        "Martin Scorsese",
+        "James Cameron",
         "Steven Spielberg",
-        "James Cameron"
+        "Martin Scorsese"
       ],
       "theme": "Cinema",
       "explanation": null
@@ -3461,9 +3461,9 @@
       "question": "Quale attore interpreta Jack Sparrow nella saga Pirati dei Caraibi?",
       "correctAnswer": "Johnny Depp",
       "options": [
-        "Johnny Depp",
-        "Brad Pitt",
         "Orlando Bloom",
+        "Brad Pitt",
+        "Johnny Depp",
         "Keanu Reeves"
       ],
       "theme": "Cinema",
@@ -3478,9 +3478,9 @@
       "correctAnswer": "Simba",
       "options": [
         "Scar",
-        "Simba",
+        "Mufasa",
         "Timon",
-        "Mufasa"
+        "Simba"
       ],
       "theme": "Cinema",
       "explanation": null
@@ -3493,9 +3493,9 @@
       "question": "Quale film italiano del 1997 ha vinto l'Oscar come miglior film straniero?",
       "correctAnswer": "La vita è bella",
       "options": [
-        "Il postino",
-        "Malèna",
         "La vita è bella",
+        "Malèna",
+        "Il postino",
         "Nuovo Cinema Paradiso"
       ],
       "theme": "Cinema",
@@ -3543,9 +3543,9 @@
       "correctAnswer": "Il Trono di Spade",
       "options": [
         "Vikings: Valhalla",
-        "Roma antica",
+        "Il Trono di Spade",
         "The Witcher",
-        "Il Trono di Spade"
+        "Roma antica"
       ],
       "theme": "Serie TV",
       "explanation": null
@@ -3560,9 +3560,9 @@
       "correctAnswer": "Quarto potere",
       "options": [
         "Via col vento",
-        "Quarto potere",
+        "Il monello",
         "Il grande sonno",
-        "Il monello"
+        "Quarto potere"
       ],
       "theme": "Cinema",
       "explanation": null
@@ -3591,9 +3591,9 @@
       "question": "Chi interpreta Harry Potter nei film della saga?",
       "correctAnswer": "Daniel Radcliffe",
       "options": [
-        "Daniel Radcliffe",
-        "Elijah Wood",
         "Rupert Grint",
+        "Elijah Wood",
+        "Daniel Radcliffe",
         "Tom Felton"
       ],
       "theme": "Cinema",
@@ -3608,9 +3608,9 @@
       "correctAnswer": "Nemo",
       "options": [
         "Up",
-        "Nemo",
+        "Toy Story",
         "Cars",
-        "Toy Story"
+        "Nemo"
       ],
       "theme": "Cinema",
       "explanation": null
@@ -3623,9 +3623,9 @@
       "question": "Quale sitcom ha come protagonisti Ross, Rachel e Chandler?",
       "correctAnswer": "Friends",
       "options": [
-        "The Big Bang Theory",
-        "How I Met Your Mother",
         "Friends",
+        "How I Met Your Mother",
+        "The Big Bang Theory",
         "Seinfeld"
       ],
       "theme": "Serie TV",
@@ -3640,9 +3640,9 @@
       "correctAnswer": "Steven Spielberg",
       "options": [
         "James Cameron",
-        "George Lucas",
+        "Steven Spielberg",
         "Ridley Scott",
-        "Steven Spielberg"
+        "George Lucas"
       ],
       "theme": "Cinema",
       "explanation": null
@@ -3655,9 +3655,9 @@
       "question": "Quale attore interpreta Iron Man nel Marvel Cinematic Universe?",
       "correctAnswer": "Robert Downey Jr.",
       "options": [
-        "Robert Downey Jr.",
-        "Chris Hemsworth",
         "Chris Evans",
+        "Chris Hemsworth",
+        "Robert Downey Jr.",
         "Mark Ruffalo"
       ],
       "theme": "Cinema",
@@ -3672,9 +3672,9 @@
       "correctAnswer": "Hawkins",
       "options": [
         "Silent Hill",
-        "Hawkins",
+        "Derry",
         "Riverdale",
-        "Derry"
+        "Hawkins"
       ],
       "theme": "Serie TV",
       "explanation": null
@@ -3799,9 +3799,9 @@
       "question": "Chi ha composto la colonna sonora di C'era una volta il West?",
       "correctAnswer": "Ennio Morricone",
       "options": [
-        "Nino Rota",
-        "Piero Piccioni",
         "Ennio Morricone",
+        "Piero Piccioni",
+        "Nino Rota",
         "Luis Bacalov"
       ],
       "theme": "Cinema",
@@ -3817,9 +3817,9 @@
       "correctAnswer": "Succession",
       "options": [
         "The Newsroom",
-        "Billions",
+        "Succession",
         "Mad Men",
-        "Succession"
+        "Billions"
       ],
       "theme": "Serie TV",
       "explanation": null
@@ -3832,9 +3832,9 @@
       "question": "Quale film di Kubrick è tratto da un romanzo di Anthony Burgess?",
       "correctAnswer": "Arancia meccanica",
       "options": [
-        "Arancia meccanica",
-        "Full Metal Jacket",
         "Lolita di Kubrick",
+        "Full Metal Jacket",
+        "Arancia meccanica",
         "The Shining"
       ],
       "theme": "Cinema",
@@ -3849,9 +3849,9 @@
       "correctAnswer": "Olivia Colman",
       "options": [
         "Rachel Weisz",
-        "Olivia Colman",
+        "Glenn Close",
         "Emma Stone",
-        "Glenn Close"
+        "Olivia Colman"
       ],
       "theme": "Cinema",
       "explanation": null
@@ -3864,9 +3864,9 @@
       "question": "Quale serie HBO racconta il traffico di droga a Baltimora?",
       "correctAnswer": "The Wire",
       "options": [
-        "I Soprano",
-        "Oz",
         "The Wire",
+        "Oz",
+        "I Soprano",
         "Boardwalk Empire"
       ],
       "theme": "Serie TV",
@@ -3881,9 +3881,9 @@
       "correctAnswer": "Il Padrino",
       "options": [
         "Il padrino - Parte II",
-        "Quei bravi ragazzi",
+        "Il Padrino",
         "C'era una volta in America",
-        "Il Padrino"
+        "Quei bravi ragazzi"
       ],
       "theme": "Cinema",
       "explanation": null
@@ -3896,9 +3896,9 @@
       "question": "Quale regista ha girato Inception e Interstellar?",
       "correctAnswer": "Christopher Nolan",
       "options": [
-        "Christopher Nolan",
-        "Denis Villeneuve",
         "J. J. Abrams",
+        "Denis Villeneuve",
+        "Christopher Nolan",
         "Ridley Scott"
       ],
       "theme": "Cinema",
@@ -3913,9 +3913,9 @@
       "correctAnswer": "The Handmaid's Tale",
       "options": [
         "Black Mirror",
-        "The Handmaid's Tale",
+        "3% (serie)",
         "Altered Carbon",
-        "3% (serie)"
+        "The Handmaid's Tale"
       ],
       "theme": "Serie TV",
       "explanation": null
@@ -3928,9 +3928,9 @@
       "question": "Quale film dello Studio Ghibli ha vinto l'Oscar nel 2003?",
       "correctAnswer": "La città incantata",
       "options": [
-        "Ponyo",
-        "Il mio vicino Totoro",
         "La città incantata",
+        "Il mio vicino Totoro",
+        "Ponyo",
         "Principessa Mononoke"
       ],
       "theme": "Cinema",
@@ -3945,9 +3945,9 @@
       "correctAnswer": "Russell Crowe",
       "options": [
         "Gerard Butler",
-        "Brad Pitt",
+        "Russell Crowe",
         "Mel Gibson",
-        "Russell Crowe"
+        "Brad Pitt"
       ],
       "theme": "Cinema",
       "explanation": null
@@ -4324,10 +4324,10 @@
       "question": "Quale quiz storico conduceva Mike Bongiorno chiedendo di lasciare o raddoppiare?",
       "correctAnswer": "Lascia o raddoppia?",
       "options": [
-        "Rischiatutto",
+        "Lascia o raddoppia?",
         "Il Telemike",
         "Il gioco dei pacchi",
-        "Lascia o raddoppia?"
+        "Rischiatutto"
       ],
       "theme": "TV",
       "explanation": null
@@ -4341,8 +4341,8 @@
       "question": "Che tipo di programma è il TG1?",
       "correctAnswer": "Un telegiornale",
       "options": [
-        "Un telegiornale",
         "Una fiction",
+        "Un telegiornale",
         "Un reality",
         "Un talk show"
       ],
@@ -4358,8 +4358,8 @@
       "correctAnswer": "Rai 3",
       "options": [
         "Rai 2",
-        "Rai 3",
         "Rai 1",
+        "Rai 3",
         "Rete 4"
       ],
       "theme": "TV",
@@ -4376,8 +4376,8 @@
       "options": [
         "4 Ristoranti",
         "Cucine da incubo",
-        "MasterChef",
-        "Bake Off"
+        "Bake Off",
+        "MasterChef"
       ],
       "theme": "TV",
       "explanation": null
@@ -4390,10 +4390,10 @@
       "question": "Come si chiama il festival musicale che si tiene ogni anno a Sanremo?",
       "correctAnswer": "Il Festival di Sanremo",
       "options": [
-        "Il Festivalbar",
+        "Il Festival di Sanremo",
         "Umbria Jazz",
         "Il Concerto del Primo Maggio",
-        "Il Festival di Sanremo"
+        "Il Festivalbar"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -4406,8 +4406,8 @@
       "question": "Quale conduttore ha presentato il Festival di Sanremo per cinque edizioni consecutive fino al 2024?",
       "correctAnswer": "Amadeus",
       "options": [
-        "Carlo Conti",
         "Amadeus",
+        "Carlo Conti",
         "Pippo Baudo",
         "Fabio Fazio"
       ],
@@ -4424,8 +4424,8 @@
       "correctAnswer": "Porta a Porta",
       "options": [
         "Piazzapulita",
-        "Otto e mezzo",
         "Porta a Porta",
+        "Otto e mezzo",
         "Report Rai 3"
       ],
       "theme": "TV",
@@ -4441,8 +4441,8 @@
       "options": [
         "Striscia la notizia",
         "Presadiretta",
-        "Le Iene",
-        "Report"
+        "Report",
+        "Le Iene"
       ],
       "theme": "TV",
       "explanation": null
@@ -4456,10 +4456,10 @@
       "question": "In quale programma i concorrenti scelgono un pacco per vincere un premio?",
       "correctAnswer": "Affari tuoi",
       "options": [
-        "Affari tuoi",
+        "Caduta libera",
         "L'eredità",
         "Reazione a catena",
-        "Caduta libera"
+        "Affari tuoi"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -4472,10 +4472,10 @@
       "question": "Chi conduce il programma Uomini e donne?",
       "correctAnswer": "Maria De Filippi",
       "options": [
-        "Mara Venier",
+        "Maria De Filippi",
         "Milly Carlucci",
         "Barbara D'Urso",
-        "Maria De Filippi"
+        "Mara Venier"
       ],
       "theme": "TV",
       "explanation": null
@@ -4488,8 +4488,8 @@
       "question": "Quale conduttore ha presentato il Festival di Sanremo nel 2021 e nel 2022?",
       "correctAnswer": "Amadeus",
       "options": [
-        "Amadeus",
         "Fabio Fazio",
+        "Amadeus",
         "Pippo Baudo",
         "Carlo Conti"
       ],
@@ -4505,8 +4505,8 @@
       "correctAnswer": "In Liguria",
       "options": [
         "In Piemonte",
-        "In Liguria",
         "In Campania",
+        "In Liguria",
         "In Emilia-Romagna"
       ],
       "theme": "Spettacolo",
@@ -4522,8 +4522,8 @@
       "options": [
         "Porta a Porta",
         "Ballando con le stelle",
-        "L'eredità",
-        "Affari tuoi"
+        "Affari tuoi",
+        "L'eredità"
       ],
       "theme": "TV",
       "explanation": null
@@ -4536,8 +4536,8 @@
       "question": "Chi conduce Porta a Porta?",
       "correctAnswer": "Bruno Vespa",
       "options": [
-        "Gianni Letta",
         "Bruno Vespa",
+        "Gianni Letta",
         "Maurizio Costanzo",
         "Enrico Mentana"
       ],
@@ -4553,8 +4553,8 @@
       "correctAnswer": "Il Grande Fratello",
       "options": [
         "L'isola dei famosi",
-        "Pechino Express",
         "Il Grande Fratello",
+        "Pechino Express",
         "Ciao Darwin"
       ],
       "theme": "TV",
@@ -4570,8 +4570,8 @@
       "options": [
         "Romanzo criminale",
         "Il commissario Montalbano",
-        "Suburra",
-        "Gomorra"
+        "Gomorra",
+        "Suburra"
       ],
       "theme": "TV",
       "explanation": null
@@ -4584,10 +4584,10 @@
       "question": "Quale premio viene assegnato al miglior film alla Mostra di Venezia?",
       "correctAnswer": "Il Leone d'oro",
       "options": [
-        "Il Leone d'oro",
+        "L'Oscar",
         "La Palma d'oro",
         "L'Orso d'oro",
-        "L'Oscar"
+        "Il Leone d'oro"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -4600,8 +4600,8 @@
       "question": "Chi conduce Chi l'ha visto? da molti anni?",
       "correctAnswer": "Federica Sciarelli",
       "options": [
-        "Milena Gabanelli",
         "Federica Sciarelli",
+        "Milena Gabanelli",
         "Bianca Berlinguer",
         "Lilli Gruber"
       ],
@@ -4616,8 +4616,8 @@
       "question": "Quale serie televisiva è ambientata a Westeros?",
       "correctAnswer": "Il Trono di Spade",
       "options": [
-        "Il Trono di Spade",
         "The Witcher",
+        "Il Trono di Spade",
         "Rome (serie)",
         "Vikings: Valhalla"
       ],
@@ -4634,8 +4634,8 @@
       "correctAnswer": "1990",
       "options": [
         "1985",
-        "1990",
         "1995",
+        "1990",
         "2000"
       ],
       "theme": "TV",
@@ -4651,8 +4651,8 @@
       "options": [
         "Michael Sheen",
         "Hugh Grant",
-        "Hugh Laurie",
-        "Benedict Cumberbatch"
+        "Benedict Cumberbatch",
+        "Hugh Laurie"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -4665,10 +4665,10 @@
       "question": "Quale serie italiana ha come protagonista un commissario interpretato da Luca Zingaretti?",
       "correctAnswer": "Il commissario Montalbano",
       "options": [
-        "Il capo dei capi",
+        "Il commissario Montalbano",
         "La piovra (serie)",
         "Gomorra - La serie",
-        "Il commissario Montalbano"
+        "Il capo dei capi"
       ],
       "theme": "TV",
       "explanation": null
@@ -4681,8 +4681,8 @@
       "question": "Quale show di Rai 1 mette in gara personaggi famosi nel ballo?",
       "correctAnswer": "Ballando con le stelle",
       "options": [
-        "Ballando con le stelle",
         "Tu si que vales",
+        "Ballando con le stelle",
         "Tale e quale show",
         "Amici di Maria"
       ],
@@ -4698,8 +4698,8 @@
       "correctAnswer": "La casa di carta",
       "options": [
         "Élite (serie)",
-        "La casa di carta",
         "Vis a vis",
+        "La casa di carta",
         "Narcos: Messico"
       ],
       "theme": "TV",
@@ -4715,8 +4715,8 @@
       "options": [
         "Kim Rossi Stuart",
         "Raoul Bova",
-        "Michele Placido",
-        "Luca Zingaretti"
+        "Luca Zingaretti",
+        "Michele Placido"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -4729,10 +4729,10 @@
       "question": "Chi ha condotto Le Iene con Ilary Blasi nei primi anni Duemila?",
       "correctAnswer": "Teo Mammucari",
       "options": [
-        "Luciana Littizzetto",
+        "Teo Mammucari",
         "Paola Cortellesi",
         "Sabrina Ferilli",
-        "Teo Mammucari"
+        "Luciana Littizzetto"
       ],
       "theme": "TV",
       "explanation": null
@@ -4999,8 +4999,8 @@
       "options": [
         "Vincenzo Bellini",
         "Giacomo Puccini",
-        "Gioachino Rossini",
-        "Giuseppe Verdi"
+        "Giuseppe Verdi",
+        "Gioachino Rossini"
       ],
       "theme": null,
       "explanation": null
@@ -5014,10 +5014,10 @@
       "question": "Quale gruppo ha inciso Bohemian Rhapsody?",
       "correctAnswer": "I Queen",
       "options": [
-        "I Beatles",
+        "I Queen",
         "I Pink Floyd",
         "I Led Zeppelin",
-        "I Queen"
+        "I Beatles"
       ],
       "theme": null,
       "explanation": null
@@ -5030,8 +5030,8 @@
       "question": "Quale strumento ha 88 tasti?",
       "correctAnswer": "Il pianoforte",
       "options": [
-        "Il pianoforte",
         "La fisarmonica",
+        "Il pianoforte",
         "L'organo",
         "Il clavicembalo"
       ],
@@ -5047,8 +5047,8 @@
       "correctAnswer": "Domenico Modugno",
       "options": [
         "Adriano Celentano",
-        "Domenico Modugno",
         "Gino Paoli",
+        "Domenico Modugno",
         "Lucio Battisti"
       ],
       "theme": null,
@@ -5065,8 +5065,8 @@
       "options": [
         "I Kinks",
         "I Rolling Stones",
-        "I Beatles",
-        "Gli Who"
+        "Gli Who",
+        "I Beatles"
       ],
       "theme": null,
       "explanation": null
@@ -5079,10 +5079,10 @@
       "question": "Quale band italiana ha vinto l'Eurovision nel 2021?",
       "correctAnswer": "I Måneskin",
       "options": [
-        "I Negramaro",
+        "I Måneskin",
         "Il Volo",
         "Gli Eurythmics",
-        "I Måneskin"
+        "I Negramaro"
       ],
       "theme": null,
       "explanation": null
@@ -5095,8 +5095,8 @@
       "question": "A quale famiglia di strumenti appartiene il violino?",
       "correctAnswer": "Agli archi",
       "options": [
-        "Agli archi",
         "Agli ottoni",
+        "Agli archi",
         "Ai legni",
         "Alle percussioni"
       ],
@@ -5112,10 +5112,10 @@
       "question": "Quale compositore, divenuto sordo, scrisse la Nona sinfonia?",
       "correctAnswer": "Ludwig van Beethoven",
       "options": [
-        "Ludwig van Beethoven",
+        "Wolfgang Amadeus Mozart",
         "Franz Schubert",
         "Johann Sebastian Bach",
-        "Wolfgang Amadeus Mozart"
+        "Ludwig van Beethoven"
       ],
       "theme": null,
       "explanation": null
@@ -5128,8 +5128,8 @@
       "question": "Quale album dei Pink Floyd ha in copertina un prisma che scompone la luce?",
       "correctAnswer": "The Dark Side of the Moon",
       "options": [
-        "Wish You Were Here",
         "The Dark Side of the Moon",
+        "Wish You Were Here",
         "Animals (album)",
         "The Wall (album)"
       ],
@@ -5146,8 +5146,8 @@
       "options": [
         "Richard Strauss",
         "Gustav Mahler",
-        "Richard Wagner",
-        "Giuseppe Verdi"
+        "Giuseppe Verdi",
+        "Richard Wagner"
       ],
       "theme": null,
       "explanation": null
@@ -5161,8 +5161,8 @@
       "correctAnswer": "Il violino",
       "options": [
         "La tromba",
-        "Il violino",
         "Il clarinetto",
+        "Il violino",
         "Il flauto"
       ],
       "theme": null,
@@ -5177,8 +5177,8 @@
       "correctAnswer": "I Pink Floyd",
       "options": [
         "Gli Who",
-        "I Led Zeppelin",
         "I Pink Floyd",
+        "I Led Zeppelin",
         "I Queen"
       ],
       "theme": null,
@@ -5194,8 +5194,8 @@
       "options": [
         "Johann Sebastian Bach",
         "Wolfgang Amadeus Mozart",
-        "Franz Schubert",
-        "Ludwig van Beethoven"
+        "Ludwig van Beethoven",
+        "Franz Schubert"
       ],
       "theme": null,
       "explanation": null
@@ -5208,10 +5208,10 @@
       "question": "Quale strumento a fiato è il più acuto dell'orchestra?",
       "correctAnswer": "L'ottavino",
       "options": [
-        "L'ottavino",
+        "Il clarinetto",
         "L'oboe",
         "Il flauto traverso",
-        "Il clarinetto"
+        "L'ottavino"
       ],
       "theme": null,
       "explanation": null
@@ -5224,8 +5224,8 @@
       "question": "Chi era il cantante dei Queen?",
       "correctAnswer": "Freddie Mercury",
       "options": [
-        "Mick Jagger",
         "Freddie Mercury",
+        "Mick Jagger",
         "David Bowie",
         "Robert Plant"
       ],
@@ -5241,10 +5241,10 @@
       "question": "Quale compositore è noto per Le quattro stagioni?",
       "correctAnswer": "Antonio Vivaldi",
       "options": [
-        "Arcangelo Corelli",
+        "Antonio Vivaldi",
         "Johann Pachelbel",
         "Georg Friedrich Händel",
-        "Antonio Vivaldi"
+        "Arcangelo Corelli"
       ],
       "theme": null,
       "explanation": null
@@ -5257,8 +5257,8 @@
       "question": "In quale città è nato il jazz?",
       "correctAnswer": "New Orleans",
       "options": [
-        "New Orleans",
         "Chicago",
+        "New Orleans",
         "New York",
         "Memphis"
       ],
@@ -5275,8 +5275,8 @@
       "correctAnswer": "Maurice Ravel",
       "options": [
         "Claude Debussy",
-        "Maurice Ravel",
         "Erik Satie",
+        "Maurice Ravel",
         "Camille Saint-Saëns"
       ],
       "theme": null,
@@ -5292,8 +5292,8 @@
       "options": [
         "La scala cromatica",
         "La scala pentatonica",
-        "La scala diatonica",
-        "La scala blues"
+        "La scala blues",
+        "La scala diatonica"
       ],
       "theme": null,
       "explanation": null
@@ -5306,10 +5306,10 @@
       "question": "Quale etichetta pubblicò i primi singoli dei Beatles?",
       "correctAnswer": "La Parlophone",
       "options": [
-        "La EMI America",
+        "La Parlophone",
         "La Decca",
         "La Columbia",
-        "La Parlophone"
+        "La EMI America"
       ],
       "theme": null,
       "explanation": null
@@ -5322,8 +5322,8 @@
       "question": "Chi ha scritto Il barbiere di Siviglia?",
       "correctAnswer": "Gioachino Rossini",
       "options": [
-        "Gioachino Rossini",
         "Gaetano Donizetti",
+        "Gioachino Rossini",
         "Giuseppe Verdi",
         "Wolfgang Amadeus Mozart"
       ],
@@ -5339,8 +5339,8 @@
       "correctAnswer": "Il corno inglese",
       "options": [
         "Il fagotto",
-        "Il corno inglese",
         "Il controfagotto",
+        "Il corno inglese",
         "Il sassofono"
       ],
       "theme": null,
@@ -5356,8 +5356,8 @@
       "options": [
         "Sol minore",
         "Re minore",
-        "La maggiore",
-        "Do maggiore"
+        "Do maggiore",
+        "La maggiore"
       ],
       "theme": null,
       "explanation": null
@@ -5372,8 +5372,8 @@
       "options": [
         "Il clavicembalo",
         "L'organo",
-        "Il pianoforte",
-        "La fisarmonica"
+        "La fisarmonica",
+        "Il pianoforte"
       ],
       "theme": null,
       "explanation": null
@@ -5387,8 +5387,8 @@
       "correctAnswer": "Il Portogallo",
       "options": [
         "La Spagna",
-        "La Grecia",
         "Il Portogallo",
+        "La Grecia",
         "Il Brasile"
       ],
       "theme": null,
@@ -5683,9 +5683,9 @@
       "question": "Chi ha dipinto la Gioconda?",
       "correctAnswer": "Leonardo da Vinci",
       "options": [
-        "Leonardo da Vinci",
-        "Caravaggio",
         "Michelangelo",
+        "Caravaggio",
+        "Leonardo da Vinci",
         "Raffaello"
       ],
       "theme": "Arte",
@@ -5700,9 +5700,9 @@
       "correctAnswer": "Michelangelo",
       "options": [
         "Donatello",
-        "Michelangelo",
+        "Canova",
         "Bernini",
-        "Canova"
+        "Michelangelo"
       ],
       "theme": "Arte",
       "explanation": null
@@ -5715,9 +5715,9 @@
       "question": "In quale museo si trova la Venere di Milo?",
       "correctAnswer": "Al Louvre",
       "options": [
-        "Al British Museum",
-        "Ai Musei Vaticani",
         "Al Louvre",
+        "Ai Musei Vaticani",
+        "Al British Museum",
         "Agli Uffizi"
       ],
       "theme": "Arte",
@@ -5733,9 +5733,9 @@
       "correctAnswer": "Vincent van Gogh",
       "options": [
         "Paul Cézanne",
-        "Claude Monet",
+        "Vincent van Gogh",
         "Paul Gauguin",
-        "Vincent van Gogh"
+        "Claude Monet"
       ],
       "theme": "Arte",
       "explanation": null
@@ -5748,9 +5748,9 @@
       "question": "Chi ha affrescato la volta della Cappella Sistina?",
       "correctAnswer": "Michelangelo",
       "options": [
-        "Michelangelo",
-        "Perugino",
         "Botticelli",
+        "Perugino",
+        "Michelangelo",
         "Raffaello"
       ],
       "theme": "Arte",
@@ -5831,9 +5831,9 @@
       "correctAnswer": "Il futurismo",
       "options": [
         "Il surrealismo",
-        "Il dadaismo",
+        "Il futurismo",
         "Il simbolismo",
-        "Il futurismo"
+        "Il dadaismo"
       ],
       "theme": "Arte",
       "explanation": null
@@ -5847,9 +5847,9 @@
       "correctAnswer": "A Roma",
       "options": [
         "A Napoli",
-        "A Roma",
+        "Ad Atene",
         "A Verona",
-        "Ad Atene"
+        "A Roma"
       ],
       "theme": "Architettura",
       "explanation": null
@@ -5942,9 +5942,9 @@
       "question": "Quale stile architettonico caratterizza il Duomo di Milano?",
       "correctAnswer": "Il gotico",
       "options": [
-        "Il gotico",
-        "Il romanico",
         "Il neoclassico",
+        "Il romanico",
+        "Il gotico",
         "Il barocco"
       ],
       "theme": "Architettura",
@@ -5959,9 +5959,9 @@
       "correctAnswer": "Giotto",
       "options": [
         "Masaccio",
-        "Giotto",
+        "Piero della Francesca",
         "Cimabue",
-        "Piero della Francesca"
+        "Giotto"
       ],
       "theme": "Arte",
       "explanation": null
@@ -5975,9 +5975,9 @@
       "question": "Quale architetto progettò la Sagrada Família?",
       "correctAnswer": "Antoni Gaudí",
       "options": [
-        "Mies van der Rohe",
-        "Frank Lloyd Wright",
         "Antoni Gaudí",
+        "Frank Lloyd Wright",
+        "Mies van der Rohe",
         "Le Corbusier"
       ],
       "theme": "Architettura",
@@ -5992,9 +5992,9 @@
       "correctAnswer": "Il futurismo",
       "options": [
         "Il dadaismo",
-        "Il surrealismo",
+        "Il futurismo",
         "Il simbolismo",
-        "Il futurismo"
+        "Il surrealismo"
       ],
       "theme": "Arte",
       "explanation": null
@@ -6007,9 +6007,9 @@
       "question": "Chi scolpì la Pietà di San Pietro?",
       "correctAnswer": "Michelangelo",
       "options": [
-        "Michelangelo",
-        "Jacopo Sansovino",
         "Gian Lorenzo Bernini",
+        "Jacopo Sansovino",
+        "Michelangelo",
         "Andrea del Verrocchio"
       ],
       "theme": "Arte",
@@ -6024,9 +6024,9 @@
       "correctAnswer": "Las Meninas",
       "options": [
         "La nascita di Venere",
-        "Las Meninas",
+        "Il Giardino delle delizie",
         "La ronda di notte",
-        "Il Giardino delle delizie"
+        "Las Meninas"
       ],
       "theme": "Arte",
       "explanation": null
@@ -6039,9 +6039,9 @@
       "question": "Quale tecnica usa Piero della Francesca nella Flagellazione?",
       "correctAnswer": "La prospettiva geometrica",
       "options": [
-        "L'affresco a secco",
-        "La tempera su tela",
         "La prospettiva geometrica",
+        "La tempera su tela",
+        "L'affresco a secco",
         "Il chiaroscuro a olio"
       ],
       "theme": "Arte",
@@ -6056,9 +6056,9 @@
       "correctAnswer": "La Basilica Palladiana",
       "options": [
         "Palazzo Grassi",
-        "Palazzo Ducale",
+        "La Basilica Palladiana",
         "Ca' d'Oro a Venezia",
-        "La Basilica Palladiana"
+        "Palazzo Ducale"
       ],
       "theme": "Architettura",
       "explanation": null
@@ -6071,9 +6071,9 @@
       "question": "Chi ha dipinto Il carro del fieno?",
       "correctAnswer": "Hieronymus Bosch",
       "options": [
-        "Hieronymus Bosch",
-        "Jan van Eyck",
         "Rogier van der Weyden",
+        "Jan van Eyck",
+        "Hieronymus Bosch",
         "Pieter Bruegel il Vecchio"
       ],
       "theme": "Arte",
@@ -6326,8 +6326,8 @@
       "question": "In quale anno è entrata in vigore la Costituzione italiana?",
       "correctAnswer": "1948",
       "options": [
-        "1945",
         "1948",
+        "1945",
         "1946",
         "1950"
       ],
@@ -6344,8 +6344,8 @@
       "options": [
         "Lo stato federale",
         "La monarchia costituzionale",
-        "La repubblica parlamentare",
-        "La repubblica presidenziale"
+        "La repubblica presidenziale",
+        "La repubblica parlamentare"
       ],
       "theme": "Attualità",
       "explanation": null
@@ -6359,10 +6359,10 @@
       "question": "Chi è il capo dello Stato in Italia?",
       "correctAnswer": "Il Presidente della Repubblica",
       "options": [
-        "Il Presidente della Camera",
+        "Il Presidente della Repubblica",
         "Il Presidente del Consiglio",
         "Il Presidente della Corte costituzionale",
-        "Il Presidente della Repubblica"
+        "Il Presidente della Camera"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6376,8 +6376,8 @@
       "question": "Quanti Stati fanno parte dell'Unione Europea?",
       "correctAnswer": "27",
       "options": [
-        "27",
         "25",
+        "27",
         "28",
         "30"
       ],
@@ -6393,8 +6393,8 @@
       "correctAnswer": "La NATO",
       "options": [
         "L'Eurocorps",
-        "La NATO",
         "L'OSCE",
+        "La NATO",
         "L'ONU"
       ],
       "theme": "Politica",
@@ -6409,8 +6409,8 @@
       "correctAnswer": "Il Presidente della Repubblica",
       "options": [
         "La Corte costituzionale",
-        "Il corpo elettorale",
         "Il Presidente della Repubblica",
+        "Il corpo elettorale",
         "Il Presidente del Senato"
       ],
       "theme": "Politica",
@@ -6426,8 +6426,8 @@
       "options": [
         "Il trattato di Amsterdam",
         "Il trattato di Lisbona",
-        "Il trattato di Roma",
-        "Il trattato di Maastricht"
+        "Il trattato di Maastricht",
+        "Il trattato di Roma"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6441,10 +6441,10 @@
       "question": "Quanti anni dura il mandato del Presidente della Repubblica italiana?",
       "correctAnswer": "Sette",
       "options": [
-        "Sette",
+        "Cinque",
         "Sei",
         "Nove",
-        "Cinque"
+        "Sette"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6457,8 +6457,8 @@
       "question": "Quale organo dell'ONU ha cinque membri permanenti con diritto di veto?",
       "correctAnswer": "Il Consiglio di sicurezza",
       "options": [
-        "Il Segretariato",
         "Il Consiglio di sicurezza",
+        "Il Segretariato",
         "L'Assemblea generale",
         "La Corte internazionale di giustizia"
       ],
@@ -6473,8 +6473,8 @@
       "question": "Quanti giudici compongono la Corte costituzionale italiana?",
       "correctAnswer": "Quindici",
       "options": [
-        "Quindici",
         "Nove",
+        "Quindici",
         "Dodici",
         "Ventuno"
       ],
@@ -6491,8 +6491,8 @@
       "options": [
         "A Bruxelles",
         "A Parigi",
-        "A New York",
-        "A Ginevra"
+        "A Ginevra",
+        "A New York"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6505,10 +6505,10 @@
       "question": "Quanti Stati membri ha l'Unione europea dal 2013?",
       "correctAnswer": "27",
       "options": [
-        "30",
+        "27",
         "25",
         "28",
-        "27"
+        "30"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6521,8 +6521,8 @@
       "question": "Quale moneta è in uso in Italia?",
       "correctAnswer": "L'euro",
       "options": [
-        "L'euro",
         "La lira",
+        "L'euro",
         "La corona",
         "Il franco"
       ],
@@ -6538,8 +6538,8 @@
       "correctAnswer": "1948",
       "options": [
         "1946",
-        "1947",
         "1948",
+        "1947",
         "1950"
       ],
       "theme": "Politica",
@@ -6555,8 +6555,8 @@
       "options": [
         "La Corte di giustizia",
         "La Commissione europea",
-        "La Banca centrale europea",
-        "Il Parlamento europeo"
+        "Il Parlamento europeo",
+        "La Banca centrale europea"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6569,10 +6569,10 @@
       "question": "Chi nomina il Presidente del Consiglio in Italia?",
       "correctAnswer": "Il Presidente della Repubblica",
       "options": [
-        "Il Presidente della Repubblica",
+        "Il corpo elettorale",
         "La Corte costituzionale",
         "Il Parlamento con voto diretto",
-        "Il corpo elettorale"
+        "Il Presidente della Repubblica"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6585,8 +6585,8 @@
       "question": "Quale organizzazione succedette alla Società delle Nazioni?",
       "correctAnswer": "L'ONU",
       "options": [
-        "L'Unione europea",
         "L'ONU",
+        "L'Unione europea",
         "La NATO",
         "Il Consiglio d'Europa"
       ],
@@ -6603,8 +6603,8 @@
       "correctAnswer": "Cinque",
       "options": [
         "Quindici",
-        "Cinque",
         "Dieci",
+        "Cinque",
         "Sette"
       ],
       "theme": "Politica",
@@ -6620,8 +6620,8 @@
       "options": [
         "Il trattato di Lisbona",
         "L'Atto unico europeo",
-        "Il trattato di Maastricht",
-        "Il trattato di Roma"
+        "Il trattato di Roma",
+        "Il trattato di Maastricht"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6634,10 +6634,10 @@
       "question": "In quale anno è caduto il regime di Ceaușescu in Romania?",
       "correctAnswer": "1989",
       "options": [
-        "1987",
+        "1989",
         "1993",
         "1991",
-        "1989"
+        "1987"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6650,8 +6650,8 @@
       "question": "Chi fu il primo Segretario generale dell'ONU?",
       "correctAnswer": "Trygve Lie",
       "options": [
-        "Trygve Lie",
         "U Thant",
+        "Trygve Lie",
         "Kurt Waldheim",
         "Dag Hammarskjöld"
       ],
@@ -6667,8 +6667,8 @@
       "correctAnswer": "Il Regno Unito",
       "options": [
         "L'Islanda",
-        "Il Regno Unito",
         "La Norvegia",
+        "Il Regno Unito",
         "La Svizzera"
       ],
       "theme": "Politica",
@@ -6684,8 +6684,8 @@
       "options": [
         "150",
         "100",
-        "139",
-        "120"
+        "120",
+        "139"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6698,10 +6698,10 @@
       "question": "Quale accordo del 1984 pose le basi del ritorno di Hong Kong alla Cina?",
       "correctAnswer": "La dichiarazione congiunta sino-britannica",
       "options": [
-        "L'accordo di Shanghai",
+        "La dichiarazione congiunta sino-britannica",
         "La convenzione di Pechino",
         "Il trattato di Nanchino",
-        "La dichiarazione congiunta sino-britannica"
+        "L'accordo di Shanghai"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6714,8 +6714,8 @@
       "question": "Quale organo italiano può dichiarare illegittima una legge?",
       "correctAnswer": "La Corte costituzionale",
       "options": [
-        "La Corte costituzionale",
         "Il Consiglio superiore della magistratura",
+        "La Corte costituzionale",
         "La Cassazione",
         "Il Consiglio di Stato"
       ],
@@ -6998,8 +6998,8 @@
       "correctAnswer": "Volkswagen",
       "options": [
         "Peugeot",
-        "Fiat Auto",
         "Volkswagen",
+        "Fiat Auto",
         "Renault"
       ],
       "theme": null,
@@ -7016,8 +7016,8 @@
       "options": [
         "La Maserati",
         "La Lamborghini",
-        "La Porsche",
-        "La Ferrari"
+        "La Ferrari",
+        "La Porsche"
       ],
       "theme": null,
       "explanation": null
@@ -7030,10 +7030,10 @@
       "question": "Come si chiama la gara di durata più famosa, corsa in Francia?",
       "correctAnswer": "La 24 Ore di Le Mans",
       "options": [
-        "La 24 Ore di Le Mans",
+        "La Targa Florio",
         "La Mille Miglia",
         "Il Rally di Montecarlo",
-        "La Targa Florio"
+        "La 24 Ore di Le Mans"
       ],
       "theme": null,
       "explanation": null
@@ -7046,8 +7046,8 @@
       "question": "Quanti mondiali di Formula 1 ha vinto Michael Schumacher?",
       "correctAnswer": "Sette",
       "options": [
-        "Tre",
         "Sette",
+        "Tre",
         "Nove",
         "Cinque"
       ],
@@ -7064,8 +7064,8 @@
       "options": [
         "Nico Rosberg",
         "Sebastian Vettel",
-        "Lewis Hamilton",
-        "Fernando Alonso"
+        "Fernando Alonso",
+        "Lewis Hamilton"
       ],
       "theme": null,
       "explanation": null
@@ -7079,10 +7079,10 @@
       "question": "Quale scuderia ha vinto più titoli costruttori nella storia della Formula 1?",
       "correctAnswer": "La Ferrari",
       "options": [
-        "La McLaren",
+        "La Ferrari",
         "La Mercedes",
         "La Williams",
-        "La Ferrari"
+        "La McLaren"
       ],
       "theme": null,
       "explanation": null
@@ -7095,8 +7095,8 @@
       "question": "Quale pilota è soprannominato il Kaiser?",
       "correctAnswer": "Michael Schumacher",
       "options": [
-        "Michael Schumacher",
         "Niki Lauda",
+        "Michael Schumacher",
         "Alain Prost",
         "Sebastian Vettel"
       ],
@@ -7113,8 +7113,8 @@
       "correctAnswer": "Sei",
       "options": [
         "Otto",
-        "Sei",
         "Quattro",
+        "Sei",
         "Dieci"
       ],
       "theme": null,
@@ -7129,8 +7129,8 @@
       "question": "Chi ha vinto il primo campionato mondiale di Formula 1 nel 1950?",
       "correctAnswer": "Nino Farina",
       "options": [
-        "Stirling Moss",
         "Nino Farina",
+        "Stirling Moss",
         "Juan Manuel Fangio",
         "Alberto Ascari"
       ],
@@ -7146,8 +7146,8 @@
       "correctAnswer": "Max Verstappen",
       "options": [
         "Valtteri Bottas",
-        "Charles Leclerc",
         "Max Verstappen",
+        "Charles Leclerc",
         "Lewis Hamilton"
       ],
       "theme": null,
@@ -7162,8 +7162,8 @@
       "correctAnswer": "La Ferrari",
       "options": [
         "La Maserati",
-        "La Lamborghini",
         "La Ferrari",
+        "La Lamborghini",
         "La Porsche"
       ],
       "theme": null,
@@ -7179,8 +7179,8 @@
       "options": [
         "In Germania",
         "In Inghilterra",
-        "In Francia",
-        "In Italia"
+        "In Italia",
+        "In Francia"
       ],
       "theme": null,
       "explanation": null
@@ -7193,10 +7193,10 @@
       "question": "Quale scuderia ha vinto più titoli costruttori in Formula 1?",
       "correctAnswer": "La Ferrari",
       "options": [
-        "La Ferrari",
+        "La McLaren",
         "La Williams",
         "La Mercedes",
-        "La McLaren"
+        "La Ferrari"
       ],
       "theme": null,
       "explanation": null
@@ -7209,8 +7209,8 @@
       "question": "Come si chiama la gara di durata più celebre in Francia?",
       "correctAnswer": "La 24 Ore di Le Mans",
       "options": [
-        "Il Gran Premio di Francia",
         "La 24 Ore di Le Mans",
+        "Il Gran Premio di Francia",
         "La Parigi-Dakar",
         "Il Rally di Monte Carlo"
       ],
@@ -7227,8 +7227,8 @@
       "options": [
         "La BMW",
         "La Mercedes-Benz",
-        "La Porsche",
-        "L'Audi"
+        "L'Audi",
+        "La Porsche"
       ],
       "theme": null,
       "explanation": null
@@ -7241,10 +7241,10 @@
       "question": "Quanti cilindri ha un motore V8?",
       "correctAnswer": "Otto",
       "options": [
-        "Dieci",
+        "Otto",
         "Quattro",
         "Sei",
-        "Otto"
+        "Dieci"
       ],
       "theme": null,
       "explanation": null
@@ -7257,8 +7257,8 @@
       "question": "Quale pilota è soprannominato Il Dottore nel motomondiale?",
       "correctAnswer": "Valentino Rossi",
       "options": [
-        "Valentino Rossi",
         "Casey Stoner",
+        "Valentino Rossi",
         "Giacomo Agostini",
         "Jorge Lorenzo"
       ],
@@ -7274,8 +7274,8 @@
       "correctAnswer": "Dante Giacosa",
       "options": [
         "Marcello Gandini",
-        "Dante Giacosa",
         "Giorgetto Giugiaro",
+        "Dante Giacosa",
         "Battista Pininfarina"
       ],
       "theme": null,
@@ -7291,8 +7291,8 @@
       "options": [
         "1946",
         "1955",
-        "1961",
-        "1950"
+        "1950",
+        "1961"
       ],
       "theme": null,
       "explanation": null
@@ -7305,10 +7305,10 @@
       "question": "Quale casa ha realizzato la Miura, antesignana delle supercar?",
       "correctAnswer": "La Lamborghini",
       "options": [
-        "La Lamborghini",
+        "La Maserati",
         "La Ferrari",
         "La De Tomaso",
-        "La Maserati"
+        "La Lamborghini"
       ],
       "theme": null,
       "explanation": null
@@ -7321,8 +7321,8 @@
       "question": "Quale sigla indica i motori turbo a iniezione diretta del gruppo Volkswagen?",
       "correctAnswer": "TSI",
       "options": [
-        "TSFI",
         "TSI",
+        "TSFI",
         "TDI",
         "MDE"
       ],
@@ -7338,8 +7338,8 @@
       "correctAnswer": "Joan Mir",
       "options": [
         "Andrea Dovizioso",
-        "Franco Morbidelli",
         "Joan Mir",
+        "Franco Morbidelli",
         "Álex Márquez"
       ],
       "theme": null,
@@ -7355,8 +7355,8 @@
       "options": [
         "La Ferrari F40",
         "La Bugatti EB110",
-        "La Jaguar XJ220",
-        "La McLaren F1"
+        "La McLaren F1",
+        "La Jaguar XJ220"
       ],
       "theme": null,
       "explanation": null
@@ -7369,10 +7369,10 @@
       "question": "Quale moto ha vinto il titolo MotoGP 2004 con Valentino Rossi?",
       "correctAnswer": "La Yamaha",
       "options": [
-        "La Yamaha",
+        "La Ducati",
         "La Honda",
         "L'Aprilia",
-        "La Ducati"
+        "La Yamaha"
       ],
       "theme": null,
       "explanation": null
@@ -7385,8 +7385,8 @@
       "question": "Quale pilota ha vinto il Rally di Monte Carlo più volte in era moderna?",
       "correctAnswer": "Sébastien Loeb",
       "options": [
-        "Walter Röhrl",
         "Sébastien Loeb",
+        "Walter Röhrl",
         "Carlos Sainz",
         "Sébastien Ogier"
       ],
@@ -7765,9 +7765,9 @@
       "correctAnswer": "Il guanciale",
       "options": [
         "Lo speck",
-        "La salsiccia",
+        "Il guanciale",
         "La pancetta",
-        "Il guanciale"
+        "La salsiccia"
       ],
       "theme": "Cibo",
       "explanation": null
@@ -7781,9 +7781,9 @@
       "question": "Quale vino piemontese si produce con uve Nebbiolo?",
       "correctAnswer": "Il Barolo",
       "options": [
-        "Il Barolo",
-        "Il Chianti",
         "Il Prosecco",
+        "Il Chianti",
+        "Il Barolo",
         "Il Nero d'Avola"
       ],
       "theme": "Cibo",
@@ -7798,9 +7798,9 @@
       "correctAnswer": "Il babà",
       "options": [
         "La sfogliatella",
-        "Il babà",
+        "La pastiera",
         "Il tiramisù",
-        "La pastiera"
+        "Il babà"
       ],
       "theme": "Cibo",
       "explanation": null
@@ -7813,9 +7813,9 @@
       "question": "Quale formaggio si usa nel tiramisù?",
       "correctAnswer": "Il mascarpone",
       "options": [
-        "Lo stracchino",
-        "La ricotta",
         "Il mascarpone",
+        "La ricotta",
+        "Lo stracchino",
         "Il philadelphia"
       ],
       "theme": "Cibo",
@@ -7894,9 +7894,9 @@
       "correctAnswer": "Il fior di latte",
       "options": [
         "Il pecorino romano",
-        "Il gorgonzola",
+        "Il fior di latte",
         "Il taleggio",
-        "Il fior di latte"
+        "Il gorgonzola"
       ],
       "theme": "Cibo",
       "explanation": null
@@ -7909,9 +7909,9 @@
       "question": "Quale spezia dà al curry il colore giallo?",
       "correctAnswer": "La curcuma",
       "options": [
-        "La curcuma",
-        "Lo zafferano",
         "Il peperoncino",
+        "Lo zafferano",
+        "La curcuma",
         "Il pepe nero"
       ],
       "theme": "Cibo",
@@ -7926,9 +7926,9 @@
       "correctAnswer": "Il pesto",
       "options": [
         "Il ragù bianco",
-        "Il pesto",
+        "La salsa aurora",
         "La salsa verde",
-        "La salsa aurora"
+        "Il pesto"
       ],
       "theme": "Cibo",
       "explanation": null
@@ -7941,9 +7941,9 @@
       "question": "Quale caffè si serve con una dose d'acqua più lunga?",
       "correctAnswer": "L'espresso lungo",
       "options": [
-        "Il ristretto",
-        "Il macchiato",
         "L'espresso lungo",
+        "Il macchiato",
+        "Il ristretto",
         "Il caffè corretto"
       ],
       "theme": "Cibo",
@@ -7958,9 +7958,9 @@
       "correctAnswer": "La sfogliatella",
       "options": [
         "Il tiramisù",
-        "Il cannolo siciliano",
+        "La sfogliatella",
         "Il panettone",
-        "La sfogliatella"
+        "Il cannolo siciliano"
       ],
       "theme": "Cibo",
       "explanation": null
@@ -8353,8 +8353,8 @@
       "correctAnswer": "L'",
       "options": [
         "Lo",
-        "L'",
         "La",
+        "L'",
         "Il"
       ],
       "theme": "Lingua",
@@ -8370,8 +8370,8 @@
       "options": [
         "L'ossimoro",
         "L'anafora retorica",
-        "La metafora",
-        "La personificazione"
+        "La personificazione",
+        "La metafora"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -8384,10 +8384,10 @@
       "question": "Quale modo e tempo verbale è cantassi?",
       "correctAnswer": "Congiuntivo imperfetto",
       "options": [
-        "Congiuntivo imperfetto",
+        "Congiuntivo presente",
         "Indicativo imperfetto",
         "Condizionale presente",
-        "Congiuntivo presente"
+        "Congiuntivo imperfetto"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -8401,8 +8401,8 @@
       "question": "Quale di queste parole è un palindromo?",
       "correctAnswer": "Anna",
       "options": [
-        "Luna",
         "Anna",
+        "Luna",
         "Casa",
         "Sole"
       ],
@@ -8419,8 +8419,8 @@
       "correctAnswer": "La sintassi",
       "options": [
         "La semantica",
-        "La morfologia",
         "La sintassi",
+        "La morfologia",
         "La fonetica"
       ],
       "theme": "Lingua",
@@ -8437,8 +8437,8 @@
       "options": [
         "Alessandro Manzoni",
         "Francesco Petrarca",
-        "Dante Alighieri",
-        "Giovanni Boccaccio"
+        "Giovanni Boccaccio",
+        "Dante Alighieri"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -8453,8 +8453,8 @@
       "options": [
         "Pinocchio",
         "Il Gattopardo",
-        "I Malavoglia",
-        "I promessi sposi"
+        "I promessi sposi",
+        "I Malavoglia"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -8467,10 +8467,10 @@
       "question": "Chi ha scritto 1984?",
       "correctAnswer": "George Orwell",
       "options": [
-        "George Orwell",
+        "Ray Bradbury",
         "Aldous Huxley",
         "Franz Kafka",
-        "Ray Bradbury"
+        "George Orwell"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -8483,8 +8483,8 @@
       "question": "Quale poeta ha scritto L'infinito?",
       "correctAnswer": "Giacomo Leopardi",
       "options": [
-        "Eugenio Montale",
         "Giacomo Leopardi",
+        "Eugenio Montale",
         "Giovanni Pascoli",
         "Giuseppe Ungaretti"
       ],
@@ -8499,8 +8499,8 @@
       "question": "Chi ha scritto Cent'anni di solitudine?",
       "correctAnswer": "Gabriel García Márquez",
       "options": [
-        "Gabriel García Márquez",
         "Jorge Luis Borges",
+        "Gabriel García Márquez",
         "Julio Cortázar",
         "Pablo Neruda"
       ],
@@ -8515,10 +8515,10 @@
       "question": "Quante vocali ha l'alfabeto italiano?",
       "correctAnswer": "Cinque",
       "options": [
-        "Sei",
+        "Cinque",
         "Sette",
         "Quattro",
-        "Cinque"
+        "Sei"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -8532,8 +8532,8 @@
       "question": "Chi ha scritto Pinocchio?",
       "correctAnswer": "Carlo Collodi",
       "options": [
-        "Carlo Collodi",
         "Edmondo De Amicis",
+        "Carlo Collodi",
         "Emilio Salgari",
         "Gianni Rodari"
       ],
@@ -8549,8 +8549,8 @@
       "correctAnswer": "Il punto interrogativo",
       "options": [
         "La virgola semplice",
-        "Il punto interrogativo",
         "I due punti",
+        "Il punto interrogativo",
         "Il punto esclamativo"
       ],
       "theme": "Lingua",
@@ -8565,8 +8565,8 @@
       "correctAnswer": "Alessandro Manzoni",
       "options": [
         "Giacomo Leopardi",
-        "Italo Svevo",
         "Alessandro Manzoni",
+        "Italo Svevo",
         "Ugo Foscolo"
       ],
       "theme": "Letteratura",
@@ -8582,8 +8582,8 @@
       "options": [
         "La litote",
         "La metafora",
-        "L'anafora",
-        "L'iperbole"
+        "L'iperbole",
+        "L'anafora"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -8596,10 +8596,10 @@
       "question": "Chi ha scritto Il nome della rosa?",
       "correctAnswer": "Umberto Eco",
       "options": [
-        "Umberto Eco",
+        "Primo Levi",
         "Italo Calvino",
         "Leonardo Sciascia",
-        "Primo Levi"
+        "Umberto Eco"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -8613,8 +8613,8 @@
       "correctAnswer": "Primo Levi",
       "options": [
         "Carlo Levi",
-        "Primo Levi",
         "Elie Wiesel",
+        "Primo Levi",
         "Italo Calvino"
       ],
       "theme": "Letteratura",
@@ -8631,8 +8631,8 @@
       "options": [
         "Marcovaldo",
         "Il visconte dimezzato",
-        "Il barone rampante",
-        "Le città invisibili"
+        "Le città invisibili",
+        "Il barone rampante"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -8645,10 +8645,10 @@
       "question": "Quale movimento letterario italiano lanciò il primo manifesto nel 1909?",
       "correctAnswer": "Il futurismo",
       "options": [
-        "Il verismo",
+        "Il futurismo",
         "L'ermetismo",
         "Il crepuscolarismo",
-        "Il futurismo"
+        "Il verismo"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -8661,8 +8661,8 @@
       "question": "Chi ha scritto Il Gattopardo?",
       "correctAnswer": "Tomasi di Lampedusa",
       "options": [
-        "Tomasi di Lampedusa",
         "Elsa Morante",
+        "Tomasi di Lampedusa",
         "Natalia Ginzburg",
         "Leonardo Sciascia"
       ],
@@ -8678,8 +8678,8 @@
       "correctAnswer": "La metafora",
       "options": [
         "L'ossimoro",
-        "La metafora",
         "La metonimia",
+        "La metafora",
         "La sineddoche"
       ],
       "theme": "Lingua",
@@ -8695,8 +8695,8 @@
       "options": [
         "Alessandro Manzoni",
         "Vittorio Alfieri",
-        "Ugo Foscolo",
-        "Giacomo Leopardi"
+        "Giacomo Leopardi",
+        "Ugo Foscolo"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -8709,10 +8709,10 @@
       "question": "Quale autore russo ha scritto Delitto e castigo?",
       "correctAnswer": "Fëdor Dostoevskij",
       "options": [
-        "Anton Čechov",
+        "Fëdor Dostoevskij",
         "Lev Tolstoj",
         "Ivan Turgenev",
-        "Fëdor Dostoevskij"
+        "Anton Čechov"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -8725,8 +8725,8 @@
       "question": "Quale poema di Ludovico Ariosto racconta le avventure di Orlando?",
       "correctAnswer": "L'Orlando furioso",
       "options": [
-        "L'Orlando furioso",
         "L'Orlando innamorato",
+        "L'Orlando furioso",
         "La Gerusalemme liberata",
         "Il Morgante"
       ],
@@ -8980,9 +8980,9 @@
       "correctAnswer": "Akira Toriyama",
       "options": [
         "Naoko Takeuchi",
-        "Eiichiro Oda",
+        "Akira Toriyama",
         "Masashi Kishimoto",
-        "Akira Toriyama"
+        "Eiichiro Oda"
       ],
       "theme": "Anime",
       "explanation": null
@@ -9028,9 +9028,9 @@
       "question": "In Attack on Titan, chi è il protagonista?",
       "correctAnswer": "Eren Jaeger",
       "options": [
-        "Eren Jaeger",
-        "Mikasa Ackerman",
         "Armin Arlert",
+        "Mikasa Ackerman",
+        "Eren Jaeger",
         "Levi Ackerman"
       ],
       "theme": "Anime",
@@ -9046,9 +9046,9 @@
       "correctAnswer": "Studio Ghibli",
       "options": [
         "Kyoto Animation",
-        "Studio Ghibli",
+        "Madhouse",
         "Toei Animation",
-        "Madhouse"
+        "Studio Ghibli"
       ],
       "theme": "Anime",
       "explanation": null
@@ -9078,9 +9078,9 @@
       "question": "Quale anime ha come protagonisti i fratelli Elric?",
       "correctAnswer": "Fullmetal Alchemist",
       "options": [
-        "Death Note",
-        "Sword Art Online",
         "Fullmetal Alchemist",
+        "Sword Art Online",
+        "Death Note",
         "Demon Slayer"
       ],
       "theme": "Anime",
@@ -9095,9 +9095,9 @@
       "correctAnswer": "Death Note",
       "options": [
         "Monster",
-        "Tokyo Ghoul",
+        "Death Note",
         "Parasyte",
-        "Death Note"
+        "Tokyo Ghoul"
       ],
       "theme": "Manga",
       "explanation": null
@@ -9175,9 +9175,9 @@
       "question": "Chi ha diretto la maggior parte dei film dello Studio Ghibli?",
       "correctAnswer": "Hayao Miyazaki",
       "options": [
-        "Hayao Miyazaki",
-        "Mamoru Hosoda",
         "Isao Takahata",
+        "Mamoru Hosoda",
+        "Hayao Miyazaki",
         "Makoto Shinkai"
       ],
       "theme": "Anime",
@@ -9192,9 +9192,9 @@
       "correctAnswer": "Monkey D. Luffy",
       "options": [
         "Roronoa Zoro",
-        "Monkey D. Luffy",
+        "Sanji il cuoco",
         "Nami la navigatrice",
-        "Sanji il cuoco"
+        "Monkey D. Luffy"
       ],
       "theme": "Anime",
       "explanation": null
@@ -9207,9 +9207,9 @@
       "question": "Quale anime segue le avventure di una ciurma di pirati?",
       "correctAnswer": "One Piece",
       "options": [
-        "Bleach",
-        "Hunter x Hunter",
         "One Piece",
+        "Hunter x Hunter",
+        "Bleach",
         "Fairy Tail"
       ],
       "theme": "Anime",
@@ -9648,10 +9648,10 @@
       "question": "Quale azienda ha creato Mario?",
       "correctAnswer": "Nintendo",
       "options": [
-        "Nintendo",
+        "Sega",
         "Microsoft",
         "Sony",
-        "Sega"
+        "Nintendo"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9664,8 +9664,8 @@
       "question": "Quale console Nintendo è uscita nel 2017?",
       "correctAnswer": "Switch",
       "options": [
-        "GameCube",
         "Switch",
+        "GameCube",
         "Wii U",
         "3DS"
       ],
@@ -9682,8 +9682,8 @@
       "correctAnswer": "Android",
       "options": [
         "Symbian",
-        "iOS",
         "Android",
+        "iOS",
         "Windows Phone"
       ],
       "theme": "Tecnologia",
@@ -9698,10 +9698,10 @@
       "question": "Chi è stato il cofondatore di Microsoft insieme a Paul Allen?",
       "correctAnswer": "Bill Gates",
       "options": [
-        "Mark Zuckerberg",
+        "Bill Gates",
         "Steve Jobs",
         "Steve Wozniak",
-        "Bill Gates"
+        "Mark Zuckerberg"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9714,8 +9714,8 @@
       "question": "Quale piattaforma di distribuzione digitale possiede Valve?",
       "correctAnswer": "Steam",
       "options": [
-        "Steam",
         "GOG",
+        "Steam",
         "Epic Games Store",
         "Origin"
       ],
@@ -9733,8 +9733,8 @@
       "options": [
         "La memoria RAM",
         "La scheda video",
-        "Il disco rigido",
-        "Il processore"
+        "Il processore",
+        "Il disco rigido"
       ],
       "theme": "Tecnologia",
       "explanation": null
@@ -9748,8 +9748,8 @@
       "correctAnswer": "Twitter",
       "options": [
         "Instagram",
-        "Twitter",
         "TikTok",
+        "Twitter",
         "Facebook"
       ],
       "theme": "Gaming",
@@ -9763,10 +9763,10 @@
       "question": "Quale videogioco battle royale è sviluppato da Epic Games?",
       "correctAnswer": "Fortnite",
       "options": [
-        "Fortnite",
+        "Apex Legends",
         "Warzone",
         "PUBG",
-        "Apex Legends"
+        "Fortnite"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9779,8 +9779,8 @@
       "question": "Quale azienda produce PlayStation?",
       "correctAnswer": "Sony",
       "options": [
-        "Sega",
         "Sony",
+        "Sega",
         "Nintendo",
         "Microsoft"
       ],
@@ -9796,8 +9796,8 @@
       "correctAnswer": "2007",
       "options": [
         "2010",
-        "2009",
         "2007",
+        "2009",
         "2005"
       ],
       "theme": "Gaming",
@@ -9812,8 +9812,8 @@
       "correctAnswer": "Sony",
       "options": [
         "Sega",
-        "Nintendo",
         "Sony",
+        "Nintendo",
         "Microsoft"
       ],
       "theme": "Gaming",
@@ -9829,8 +9829,8 @@
       "options": [
         "Instagram",
         "TikTok",
-        "LinkedIn",
-        "Twitter"
+        "Twitter",
+        "LinkedIn"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9846,8 +9846,8 @@
       "options": [
         "Apple",
         "IBM Corporation",
-        "Microsoft",
-        "Google"
+        "Google",
+        "Microsoft"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9860,10 +9860,10 @@
       "question": "Come si chiama il protagonista della serie The Legend of Zelda?",
       "correctAnswer": "Link",
       "options": [
-        "Ganondorf",
+        "Link",
         "Zelda",
         "Navi",
-        "Link"
+        "Ganondorf"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9876,8 +9876,8 @@
       "question": "Quale browser è sviluppato da Google?",
       "correctAnswer": "Chrome",
       "options": [
-        "Chrome",
         "Firefox",
+        "Chrome",
         "Safari",
         "Edge"
       ],
@@ -9893,8 +9893,8 @@
       "correctAnswer": "L'hertz",
       "options": [
         "Il watt",
-        "L'hertz",
         "Il byte",
+        "L'hertz",
         "Il pixel"
       ],
       "theme": "Tecnologia",
@@ -9910,8 +9910,8 @@
       "options": [
         "C#",
         "Python",
-        "Ruby",
-        "Java"
+        "Java",
+        "Ruby"
       ],
       "theme": "Tecnologia",
       "explanation": null
@@ -9924,10 +9924,10 @@
       "question": "Quale azienda ha creato il motore grafico Unreal Engine?",
       "correctAnswer": "Epic Games",
       "options": [
-        "Epic Games",
+        "Valve",
         "Unity Technologies",
         "id Software",
-        "Valve"
+        "Epic Games"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9941,8 +9941,8 @@
       "question": "Quale protocollo assegna automaticamente gli indirizzi IP?",
       "correctAnswer": "DHCP",
       "options": [
-        "SMTP",
         "DHCP",
+        "SMTP",
         "DNS",
         "FTP"
       ],
@@ -9958,8 +9958,8 @@
       "correctAnswer": "Otto",
       "options": [
         "Sedici",
-        "Quattro",
         "Otto",
+        "Quattro",
         "Due"
       ],
       "theme": "Tecnologia",
@@ -9975,8 +9975,8 @@
       "options": [
         "PUBG",
         "Apex Legends",
-        "Warzone",
-        "Fortnite"
+        "Fortnite",
+        "Warzone"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9989,10 +9989,10 @@
       "question": "Quale rete sociale ha superato per prima il miliardo di utenti attivi?",
       "correctAnswer": "Facebook",
       "options": [
-        "Facebook",
+        "TikTok",
         "Instagram",
         "YouTube",
-        "TikTok"
+        "Facebook"
       ],
       "theme": "Tecnologia",
       "explanation": null
@@ -10005,8 +10005,8 @@
       "question": "Quale standard di rete è conosciuto come Wi-Fi 6?",
       "correctAnswer": "802.11ax",
       "options": [
-        "802.11g",
         "802.11ax",
+        "802.11g",
         "802.11ac",
         "802.11n"
       ],
@@ -10022,8 +10022,8 @@
       "correctAnswer": "NVIDIA",
       "options": [
         "AMD",
-        "Intel",
         "NVIDIA",
+        "Intel",
         "Qualcomm"
       ],
       "theme": "Gaming",
@@ -10039,8 +10039,8 @@
       "options": [
         "ResNet",
         "AlphaGo",
-        "BERT",
-        "GPT"
+        "GPT",
+        "BERT"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -10053,10 +10053,10 @@
       "question": "Quale console Sega uscì nel 1998 e chiuse la produzione nel 2001?",
       "correctAnswer": "Dreamcast",
       "options": [
-        "Dreamcast",
+        "Game Gear",
         "Saturn",
         "Mega Drive",
-        "Game Gear"
+        "Dreamcast"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -10321,9 +10321,9 @@
       "question": "Qual è l'animale più veloce in volo?",
       "correctAnswer": "Il falco pellegrino",
       "options": [
-        "Il falco pellegrino",
-        "L'albatro urlatore",
         "L'aquila reale",
+        "L'albatro urlatore",
+        "Il falco pellegrino",
         "La rondine"
       ],
       "theme": null,
@@ -10339,9 +10339,9 @@
       "correctAnswer": "Venere",
       "options": [
         "Mercurio",
-        "Venere",
+        "Giove",
         "Marte",
-        "Giove"
+        "Venere"
       ],
       "theme": null,
       "explanation": null
@@ -10371,9 +10371,9 @@
       "question": "Quale mammifero depone le uova?",
       "correctAnswer": "L'ornitorinco",
       "options": [
-        "Il canguro",
-        "Il delfino",
         "L'ornitorinco",
+        "Il delfino",
+        "Il canguro",
         "Il pipistrello"
       ],
       "theme": null,
@@ -10422,9 +10422,9 @@
       "correctAnswer": "Il polpo",
       "options": [
         "Il delfino",
-        "Lo squalo",
+        "Il polpo",
         "La tartaruga",
-        "Il polpo"
+        "Lo squalo"
       ],
       "theme": null,
       "explanation": null
@@ -10533,9 +10533,9 @@
       "question": "Qual è il pianeta più grande del sistema solare?",
       "correctAnswer": "Giove",
       "options": [
-        "Giove",
-        "Urano",
         "Saturno",
+        "Urano",
+        "Giove",
         "Nettuno"
       ],
       "theme": null,
@@ -10550,9 +10550,9 @@
       "correctAnswer": "Cinque",
       "options": [
         "Sei",
-        "Cinque",
+        "Quattro",
         "Tre",
-        "Quattro"
+        "Cinque"
       ],
       "theme": null,
       "explanation": null
@@ -10565,9 +10565,9 @@
       "question": "Quale animale ha la lingua più lunga rispetto al corpo?",
       "correctAnswer": "Il camaleonte",
       "options": [
-        "La giraffa",
-        "Il serpente",
         "Il camaleonte",
+        "Il serpente",
+        "La giraffa",
         "Il formichiere"
       ],
       "theme": null,
@@ -10582,9 +10582,9 @@
       "correctAnswer": "Un chilogrammo",
       "options": [
         "Due chilogrammi",
-        "Dieci grammi",
+        "Un chilogrammo",
         "Mezzo chilogrammo",
-        "Un chilogrammo"
+        "Dieci grammi"
       ],
       "theme": null,
       "explanation": null
@@ -10726,9 +10726,9 @@
       "question": "Quante ossa ha in media lo scheletro di un adulto?",
       "correctAnswer": "206",
       "options": [
-        "206",
-        "246",
         "186",
+        "246",
+        "206",
         "226"
       ],
       "theme": null,
@@ -10995,8 +10995,8 @@
       "correctAnswer": "Pippo Baudo",
       "options": [
         "Mike Bongiorno",
-        "Enzo Tortora",
         "Pippo Baudo",
+        "Enzo Tortora",
         "Corrado"
       ],
       "theme": "TV",
@@ -11026,9 +11026,9 @@
       "question": "Quale ingegnere ha progettato la Torre Eiffel?",
       "correctAnswer": "Gustave Eiffel",
       "options": [
-        "Antoni Gaudí",
-        "Le Corbusier",
         "Gustave Eiffel",
+        "Le Corbusier",
+        "Antoni Gaudí",
         "Santiago Calatrava"
       ],
       "theme": "Architettura",
@@ -11043,9 +11043,9 @@
       "correctAnswer": "Il Colosseo",
       "options": [
         "Il Pantheon",
-        "Le Terme di Caracalla",
+        "Il Colosseo",
         "Il Foro Romano",
-        "Il Colosseo"
+        "Le Terme di Caracalla"
       ],
       "theme": "Architettura",
       "explanation": null
@@ -11058,9 +11058,9 @@
       "question": "Come si chiama la cupola di Brunelleschi a Firenze?",
       "correctAnswer": "La cupola di Santa Maria del Fiore",
       "options": [
-        "La cupola di Santa Maria del Fiore",
-        "La cupola di San Pietro",
         "La cupola del Pantheon",
+        "La cupola di San Pietro",
+        "La cupola di Santa Maria del Fiore",
         "La cupola di San Marco"
       ],
       "theme": "Architettura",
@@ -11139,9 +11139,9 @@
       "correctAnswer": "Le Corbusier",
       "options": [
         "Walter Gropius",
-        "Le Corbusier",
+        "Alvar Aalto",
         "Mies van der Rohe",
-        "Alvar Aalto"
+        "Le Corbusier"
       ],
       "theme": "Architettura",
       "explanation": null
@@ -11154,9 +11154,9 @@
       "question": "Quale ponte veneziano in legno attraversa il Canal Grande?",
       "correctAnswer": "Il ponte dell'Accademia",
       "options": [
-        "Il ponte di Rialto",
-        "Il ponte degli Scalzi",
         "Il ponte dell'Accademia",
+        "Il ponte degli Scalzi",
+        "Il ponte di Rialto",
         "Il ponte della Costituzione"
       ],
       "theme": "Architettura",
@@ -11171,9 +11171,9 @@
       "correctAnswer": "Frank Lloyd Wright",
       "options": [
         "Renzo Piano",
-        "Ieoh Ming Pei",
+        "Frank Lloyd Wright",
         "Frank Gehry",
-        "Frank Lloyd Wright"
+        "Ieoh Ming Pei"
       ],
       "theme": "Architettura",
       "explanation": null
@@ -11188,8 +11188,8 @@
       "options": [
         "Edgar Allan Poe",
         "Jules Verne",
-        "Arthur Conan Doyle",
-        "Agatha Christie"
+        "Agatha Christie",
+        "Arthur Conan Doyle"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -11202,8 +11202,8 @@
       "question": "Quale autore ha scritto il romanzo Il sentiero dei nidi di ragno?",
       "correctAnswer": "Italo Calvino",
       "options": [
-        "Elio Vittorini",
         "Italo Calvino",
+        "Elio Vittorini",
         "Cesare Pavese",
         "Beppe Fenoglio"
       ],
@@ -11218,10 +11218,10 @@
       "question": "Quale poeta ha scritto la canzone Italia mia?",
       "correctAnswer": "Francesco Petrarca",
       "options": [
-        "Ludovico Ariosto",
+        "Francesco Petrarca",
         "Dante Alighieri",
         "Giovanni Boccaccio",
-        "Francesco Petrarca"
+        "Ludovico Ariosto"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -11234,8 +11234,8 @@
       "question": "Quale parola è un articolo determinativo?",
       "correctAnswer": "Il",
       "options": [
-        "Il",
         "Uno",
+        "Il",
         "Alcuni",
         "Un"
       ],
@@ -11251,8 +11251,8 @@
       "correctAnswer": "Un",
       "options": [
         "Il",
-        "Un",
         "Lo",
+        "Un",
         "Uno"
       ],
       "theme": "Lingua",
@@ -11268,8 +11268,8 @@
       "options": [
         "Il nome",
         "L'aggettivo",
-        "Il verbo",
-        "L'avverbio"
+        "L'avverbio",
+        "Il verbo"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -11283,8 +11283,8 @@
       "correctAnswer": "Il passato prossimo",
       "options": [
         "Il futuro semplice",
-        "Il presente",
         "Il passato prossimo",
+        "Il presente",
         "L'imperfetto"
       ],
       "theme": "Lingua",
@@ -11300,8 +11300,8 @@
       "options": [
         "Il complemento di mezzo",
         "Il complemento oggetto",
-        "Il complemento di luogo",
-        "Il complemento di termine"
+        "Il complemento di termine",
+        "Il complemento di luogo"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -11314,10 +11314,10 @@
       "question": "Quale parola è un pronome personale?",
       "correctAnswer": "Lui",
       "options": [
-        "Lui",
+        "Bello",
         "Correre",
         "Velocemente",
-        "Bello"
+        "Lui"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -11331,8 +11331,8 @@
       "correctAnswer": "L'anafora",
       "options": [
         "L'epifora",
-        "L'anafora",
         "Il chiasmo",
+        "L'anafora",
         "L'antitesi"
       ],
       "theme": "Lingua",
@@ -11348,8 +11348,8 @@
       "options": [
         "Il genitivo",
         "Il dativo",
-        "L'accusativo",
-        "Il nominativo"
+        "Il nominativo",
+        "L'accusativo"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -11362,10 +11362,10 @@
       "question": "Quale tempo verbale indica un'azione futura rispetto al passato?",
       "correctAnswer": "Il futuro anteriore",
       "options": [
-        "Il condizionale passato",
+        "Il futuro anteriore",
         "Il congiuntivo imperfetto",
         "Il trapassato prossimo",
-        "Il futuro anteriore"
+        "Il condizionale passato"
       ],
       "theme": "Lingua",
       "explanation": null
@@ -11378,8 +11378,8 @@
       "question": "Quale tipo di proposizione è introdotta da 'benché'?",
       "correctAnswer": "Una subordinata concessiva",
       "options": [
-        "Una subordinata concessiva",
         "Una subordinata causale",
+        "Una subordinata concessiva",
         "Una subordinata finale",
         "Una coordinata avversativa"
       ],
@@ -11394,9 +11394,9 @@
       "question": "Quale monumento simbolo di Parigi è una torre di ferro?",
       "correctAnswer": "La Torre Eiffel",
       "options": [
-        "Notre-Dame",
-        "Il Sacro Cuore",
         "La Torre Eiffel",
+        "Il Sacro Cuore",
+        "Notre-Dame",
         "L'Arco di Trionfo"
       ],
       "theme": "Viaggi",
@@ -11411,9 +11411,9 @@
       "correctAnswer": "La Torre di Pisa",
       "options": [
         "Il Ponte Vecchio",
-        "Il Duomo di Milano",
+        "La Torre di Pisa",
         "Castel del Monte",
-        "La Torre di Pisa"
+        "Il Duomo di Milano"
       ],
       "theme": "Viaggi",
       "explanation": null
@@ -11426,9 +11426,9 @@
       "question": "Quale città è famosa per i canali e le gondole?",
       "correctAnswer": "Venezia",
       "options": [
-        "Venezia",
-        "Genova",
         "Trieste",
+        "Genova",
+        "Venezia",
         "Bari"
       ],
       "theme": "Viaggi",
@@ -11443,9 +11443,9 @@
       "correctAnswer": "Il bed and breakfast",
       "options": [
         "L'ostello della gioventù",
-        "Il bed and breakfast",
+        "Il resort",
         "Il campeggio",
-        "Il resort"
+        "Il bed and breakfast"
       ],
       "theme": "Viaggi",
       "explanation": null
@@ -11458,10 +11458,10 @@
       "question": "Quale città spagnola è celebre per la Sagrada Família?",
       "correctAnswer": "Barcellona",
       "options": [
-        "Valencia",
+        "Barcellona",
         "Siviglia",
         "Madrid",
-        "Barcellona"
+        "Valencia"
       ],
       "theme": "Viaggi",
       "explanation": null
@@ -11474,8 +11474,8 @@
       "question": "Quale monumento di Agra è patrimonio UNESCO e mausoleo?",
       "correctAnswer": "Il Taj Mahal",
       "options": [
-        "Il Taj Mahal",
         "Il palazzo di Jaipur",
+        "Il Taj Mahal",
         "Il Forte Rosso",
         "Il Qutb Minar"
       ],
@@ -11491,8 +11491,8 @@
       "correctAnswer": "Praga",
       "options": [
         "Cracovia",
-        "Praga",
         "Budapest",
+        "Praga",
         "Vienna"
       ],
       "theme": "Viaggi",
@@ -11508,8 +11508,8 @@
       "options": [
         "L'Elba",
         "La Sardegna",
-        "La Sicilia",
-        "Capri"
+        "Capri",
+        "La Sicilia"
       ],
       "theme": "Viaggi",
       "explanation": null
@@ -11522,10 +11522,10 @@
       "question": "Quale città giapponese è celebre per i templi vicino al monte Fuji?",
       "correctAnswer": "Kyoto",
       "options": [
-        "Osaka",
+        "Kyoto",
         "Sapporo",
         "Nagoya",
-        "Kyoto"
+        "Osaka"
       ],
       "theme": "Viaggi",
       "explanation": null
@@ -11538,9 +11538,9 @@
       "question": "Quale sito turco è famoso per le rocce a cono della Cappadocia?",
       "correctAnswer": "Göreme",
       "options": [
-        "Efeso",
-        "Pamukkale",
         "Göreme",
+        "Pamukkale",
+        "Efeso",
         "Troia"
       ],
       "theme": "Viaggi",
@@ -11555,9 +11555,9 @@
       "correctAnswer": "Il Serengeti",
       "options": [
         "L'Etosha",
-        "Il Chobe",
+        "Il Serengeti",
         "Il Kruger",
-        "Il Serengeti"
+        "Il Chobe"
       ],
       "theme": "Viaggi",
       "explanation": null
@@ -11570,9 +11570,9 @@
       "question": "Quale capitale europea è attraversata dal Danubio e ha il castello di Buda?",
       "correctAnswer": "Budapest",
       "options": [
-        "Budapest",
-        "Belgrado",
         "Vienna",
+        "Belgrado",
+        "Budapest",
         "Bratislava"
       ],
       "theme": "Viaggi",
@@ -11587,9 +11587,9 @@
       "correctAnswer": "Il Bernina Express",
       "options": [
         "Il Glacier Express",
-        "Il Bernina Express",
+        "L'Orient Express",
         "Il Treno Rosso",
-        "L'Orient Express"
+        "Il Bernina Express"
       ],
       "theme": "Viaggi",
       "explanation": null
@@ -11602,9 +11602,9 @@
       "question": "Quale arcipelago norvegese è noto per il sole di mezzanotte e i fiordi?",
       "correctAnswer": "Le Lofoten",
       "options": [
-        "Le Ebridi",
-        "Le Orcadi",
         "Le Lofoten",
+        "Le Orcadi",
+        "Le Ebridi",
         "Le Shetland"
       ],
       "theme": "Viaggi",
@@ -11618,10 +11618,10 @@
       "question": "Quale strumento misura la temperatura?",
       "correctAnswer": "Il termometro",
       "options": [
-        "Il termometro",
+        "Il barometro",
         "L'igrometro",
         "L'anemometro",
-        "Il barometro"
+        "Il termometro"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -11634,8 +11634,8 @@
       "question": "Qual è il satellite naturale della Terra?",
       "correctAnswer": "La Luna",
       "options": [
-        "Europa",
         "La Luna",
+        "Europa",
         "Titano",
         "Marte"
       ],
@@ -11651,8 +11651,8 @@
       "correctAnswer": "Marte",
       "options": [
         "Giove",
-        "Venere",
         "Marte",
+        "Venere",
         "Mercurio"
       ],
       "theme": "Spazio",
@@ -11666,10 +11666,10 @@
       "question": "Quale agenzia spaziale portò l'uomo sulla Luna nel 1969?",
       "correctAnswer": "La NASA",
       "options": [
-        "Roscosmos",
+        "La NASA",
         "JAXA",
         "L'ESA",
-        "La NASA"
+        "Roscosmos"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -11682,8 +11682,8 @@
       "question": "Qual è la stella più vicina alla Terra dopo il Sole?",
       "correctAnswer": "Proxima Centauri",
       "options": [
-        "Proxima Centauri",
         "Sirio (stella)",
+        "Proxima Centauri",
         "Alpha Centauri A",
         "Betelgeuse"
       ],
@@ -11699,8 +11699,8 @@
       "correctAnswer": "Nettuno",
       "options": [
         "Urano",
-        "Nettuno",
         "Giove",
+        "Nettuno",
         "Saturno"
       ],
       "theme": "Spazio",
@@ -11716,8 +11716,8 @@
       "options": [
         "La galassia del Sombrero",
         "Andromeda",
-        "La Via Lattea",
-        "Il Triangolo"
+        "Il Triangolo",
+        "La Via Lattea"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -11730,10 +11730,10 @@
       "question": "Quale missione portò per la prima volta un rover su Marte nel 1997?",
       "correctAnswer": "Pathfinder",
       "options": [
-        "Pathfinder",
+        "Opportunity",
         "Spirit",
         "Curiosity",
-        "Opportunity"
+        "Pathfinder"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -11746,8 +11746,8 @@
       "question": "Qual è il nome del telescopio spaziale lanciato nel 2021?",
       "correctAnswer": "James Webb",
       "options": [
-        "Keplero",
         "James Webb",
+        "Keplero",
         "Spitzer",
         "Hubble"
       ],
@@ -11763,8 +11763,8 @@
       "correctAnswer": "Circa 5.500 °C",
       "options": [
         "Circa 500 °C",
-        "Circa 150 °C",
         "Circa 5.500 °C",
+        "Circa 150 °C",
         "Circa 55.000 °C"
       ],
       "theme": "Spazio",
@@ -11779,8 +11779,8 @@
       "correctAnswer": "Il fiore",
       "options": [
         "La foglia",
-        "Il fusto",
         "Il fiore",
+        "Il fusto",
         "La radice"
       ],
       "theme": "Natura",
@@ -11796,8 +11796,8 @@
       "options": [
         "Il metano",
         "L'azoto",
-        "L'anidride carbonica",
-        "L'ossigeno"
+        "L'ossigeno",
+        "L'anidride carbonica"
       ],
       "theme": "Natura",
       "explanation": null
@@ -11812,8 +11812,8 @@
       "options": [
         "Il Congo",
         "La Nuova Guinea",
-        "L'Amazzonia",
-        "Il Borneo"
+        "Il Borneo",
+        "L'Amazzonia"
       ],
       "theme": "Natura",
       "explanation": null
@@ -11826,10 +11826,10 @@
       "question": "Quale fenomeno atmosferico è legato ai gas serra?",
       "correctAnswer": "L'effetto serra",
       "options": [
-        "L'aurora boreale",
+        "L'effetto serra",
         "Il vento solare",
         "La marea",
-        "L'effetto serra"
+        "L'aurora boreale"
       ],
       "theme": "Natura",
       "explanation": null
@@ -11842,8 +11842,8 @@
       "question": "Quale processo trasforma l'azoto atmosferico in forme usabili dalle piante?",
       "correctAnswer": "La fissazione dell'azoto",
       "options": [
-        "La respirazione",
         "La fissazione dell'azoto",
+        "La respirazione",
         "La fotosintesi",
         "La traspirazione"
       ],
@@ -11859,8 +11859,8 @@
       "correctAnswer": "La tundra",
       "options": [
         "La steppa",
-        "La savana",
         "La tundra",
+        "La savana",
         "La taiga"
       ],
       "theme": "Natura",
@@ -11876,8 +11876,8 @@
       "options": [
         "La nepente",
         "La drosera",
-        "La sarracenia",
-        "La dionea"
+        "La dionea",
+        "La sarracenia"
       ],
       "theme": "Natura",
       "explanation": null
@@ -11890,10 +11890,10 @@
       "question": "Quale gruppo di organismi ricava energia decomponendo materia organica morta?",
       "correctAnswer": "I decompositori",
       "options": [
-        "I decompositori",
+        "I consumatori primari",
         "I consumatori secondari",
         "I produttori",
-        "I consumatori primari"
+        "I decompositori"
       ],
       "theme": "Natura",
       "explanation": null
@@ -11906,8 +11906,8 @@
       "question": "Quale accordo internazionale del 1997 riguarda la riduzione dei gas serra?",
       "correctAnswer": "Il protocollo di Kyoto",
       "options": [
-        "Il protocollo di Montreal",
         "Il protocollo di Kyoto",
+        "Il protocollo di Montreal",
         "L'accordo di Parigi",
         "La convenzione di Ramsar"
       ],
@@ -11986,9 +11986,9 @@
       "question": "Quale tecnica rosola la carne e poi la cuoce lentamente con liquidi?",
       "correctAnswer": "La brasatura",
       "options": [
-        "La brasatura",
-        "La frittura",
         "La scottatura",
+        "La frittura",
+        "La brasatura",
         "La marinatura"
       ],
       "theme": "Gastronomia",
@@ -12003,9 +12003,9 @@
       "correctAnswer": "La besciamella",
       "options": [
         "Il ragù",
-        "La besciamella",
+        "La salsa di soia",
         "La maionese",
-        "La salsa di soia"
+        "La besciamella"
       ],
       "theme": "Gastronomia",
       "explanation": null
@@ -12018,9 +12018,9 @@
       "question": "Quale metodo conserva i cibi sottaceto?",
       "correctAnswer": "La conservazione in aceto",
       "options": [
-        "L'affumicatura",
-        "La liofilizzazione",
         "La conservazione in aceto",
+        "La liofilizzazione",
+        "L'affumicatura",
         "La surgelazione"
       ],
       "theme": "Gastronomia",
@@ -12035,9 +12035,9 @@
       "correctAnswer": "Il termometro da cucina",
       "options": [
         "La schiumarola",
-        "Il mestolo da cucina",
+        "Il termometro da cucina",
         "Il timer da cucina",
-        "Il termometro da cucina"
+        "Il mestolo da cucina"
       ],
       "theme": "Gastronomia",
       "explanation": null
@@ -12050,9 +12050,9 @@
       "question": "Quale tecnica cuoce gli alimenti sfruttando il vapore?",
       "correctAnswer": "La cottura a vapore",
       "options": [
-        "La cottura a vapore",
-        "La frittura",
         "La brasatura",
+        "La frittura",
+        "La cottura a vapore",
         "La gratinatura"
       ],
       "theme": "Gastronomia",
@@ -12131,8 +12131,8 @@
       "correctAnswer": "La carta con NFC",
       "options": [
         "La banconota da 500 euro",
-        "La carta con NFC",
         "Il vaglia postale",
+        "La carta con NFC",
         "Il libretto degli assegni"
       ],
       "theme": "Attualità",
@@ -12148,8 +12148,8 @@
       "options": [
         "Netflix",
         "Spotify",
-        "Zoom",
-        "Steam"
+        "Steam",
+        "Zoom"
       ],
       "theme": "Attualità",
       "explanation": null
@@ -12162,10 +12162,10 @@
       "question": "Quale fonte rinnovabile sfrutta il sole per produrre elettricità?",
       "correctAnswer": "Il fotovoltaico",
       "options": [
-        "Il carbone",
+        "Il fotovoltaico",
         "Il nucleare a fissione",
         "Il gas naturale",
-        "Il fotovoltaico"
+        "Il carbone"
       ],
       "theme": "Attualità",
       "explanation": null
@@ -12178,8 +12178,8 @@
       "question": "Che cosa misura l'inflazione?",
       "correctAnswer": "L'aumento dei prezzi",
       "options": [
-        "L'aumento dei prezzi",
         "La disoccupazione",
+        "L'aumento dei prezzi",
         "Il prodotto interno lordo",
         "Il debito pubblico"
       ],
@@ -12195,8 +12195,8 @@
       "correctAnswer": "L'accordo di Parigi",
       "options": [
         "Il protocollo di Kyoto",
-        "Il trattato di Maastricht",
         "L'accordo di Parigi",
+        "Il trattato di Maastricht",
         "La convenzione dell'Aia"
       ],
       "theme": "Attualità",
@@ -12212,8 +12212,8 @@
       "options": [
         "L'UNESCO",
         "L'ILO",
-        "La FAO",
-        "L'OMS"
+        "L'OMS",
+        "La FAO"
       ],
       "theme": "Attualità",
       "explanation": null
@@ -12226,10 +12226,10 @@
       "question": "Quale materia prima ha visto forti rincari dopo il 2021?",
       "correctAnswer": "Il gas naturale",
       "options": [
-        "Il gas naturale",
+        "Il sale",
         "L'acqua potabile",
         "La carta",
-        "Il sale"
+        "Il gas naturale"
       ],
       "theme": "Attualità",
       "explanation": null
@@ -12242,8 +12242,8 @@
       "question": "Quale tipo di energia è al centro della transizione energetica?",
       "correctAnswer": "Le rinnovabili",
       "options": [
-        "Il petrolio",
         "Le rinnovabili",
+        "Il petrolio",
         "Il carbone",
         "Lo scisto bituminoso"
       ],
@@ -12259,8 +12259,8 @@
       "correctAnswer": "Facebook",
       "options": [
         "MySpace",
-        "LinkedIn",
         "Facebook",
+        "LinkedIn",
         "Flickr"
       ],
       "theme": "Attualità",
@@ -12275,8 +12275,8 @@
       "correctAnswer": "L'indice dei prezzi al consumo",
       "options": [
         "Lo spread sui titoli",
-        "L'indice dei prezzi al consumo",
         "Il tasso di cambio",
+        "L'indice dei prezzi al consumo",
         "Il PIL pro capite"
       ],
       "theme": "Attualità",
@@ -12292,8 +12292,8 @@
       "options": [
         "La riduzione della spesa pubblica",
         "L'aumento delle imposte",
-        "L'aumento dei tassi di interesse",
-        "La svalutazione della moneta"
+        "La svalutazione della moneta",
+        "L'aumento dei tassi di interesse"
       ],
       "theme": "Attualità",
       "explanation": null
@@ -12306,10 +12306,10 @@
       "question": "Quale patto europeo disciplina la stabilità dei bilanci nazionali?",
       "correctAnswer": "Il patto di stabilità",
       "options": [
-        "Il trattato di Schengen",
+        "Il patto di stabilità",
         "Il regolamento Dublino",
         "La convenzione di Lomé",
-        "Il patto di stabilità"
+        "Il trattato di Schengen"
       ],
       "theme": "Attualità",
       "explanation": null
@@ -12322,8 +12322,8 @@
       "question": "Quale istituto italiano produce le statistiche ufficiali del Paese?",
       "correctAnswer": "L'ISTAT",
       "options": [
-        "L'ISTAT",
         "La Corte dei Conti",
+        "L'ISTAT",
         "La Banca d'Italia",
         "Il Ministero dell'Economia"
       ],
@@ -12339,8 +12339,8 @@
       "correctAnswer": "Horizon Europe",
       "options": [
         "LIFE",
-        "Horizon Europe",
         "Erasmus+",
+        "Horizon Europe",
         "Europa Creativa"
       ],
       "theme": "Attualità",
@@ -12354,9 +12354,9 @@
       "question": "Quale serie italiana racconta le indagini di un prete di paese?",
       "correctAnswer": "Don Matteo",
       "options": [
-        "Un posto al sole",
-        "La piovra",
         "Don Matteo",
+        "La piovra",
+        "Un posto al sole",
         "Il commissario Montalbano"
       ],
       "theme": "Serie TV",
@@ -12371,9 +12371,9 @@
       "correctAnswer": "I Simpson",
       "options": [
         "I Griffin",
-        "South Park",
+        "I Simpson",
         "Beavis and Butt-Head",
-        "I Simpson"
+        "South Park"
       ],
       "theme": "Serie TV",
       "explanation": null
@@ -12434,9 +12434,9 @@
       "question": "Quale serie è ambientata in una grande tenuta inglese all'inizio del Novecento?",
       "correctAnswer": "Downton Abbey",
       "options": [
-        "Downton Abbey",
-        "Belgravia",
         "Poldark",
+        "Belgravia",
+        "Downton Abbey",
         "The Crown"
       ],
       "theme": "Serie TV",
@@ -12451,9 +12451,9 @@
       "correctAnswer": "La casa di carta",
       "options": [
         "Narcos: Messico",
-        "La casa di carta",
+        "Vis a vis",
         "Élite (serie)",
-        "Vis a vis"
+        "La casa di carta"
       ],
       "theme": "Serie TV",
       "explanation": null
@@ -12466,9 +12466,9 @@
       "question": "Quale serie antologica racconta storie distopiche autonome?",
       "correctAnswer": "Black Mirror",
       "options": [
-        "American Horror Story",
-        "The Twilight Zone",
         "Black Mirror",
+        "The Twilight Zone",
+        "American Horror Story",
         "Fargo"
       ],
       "theme": "Serie TV",
@@ -12482,10 +12482,10 @@
       "question": "Quale arte performativa si svolge su un palco davanti al pubblico?",
       "correctAnswer": "Il teatro",
       "options": [
-        "La pittura",
+        "Il teatro",
         "La scultura",
         "La fotografia",
-        "Il teatro"
+        "La pittura"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -12498,8 +12498,8 @@
       "question": "Come si chiama lo spettacolo con musica e canto in un teatro?",
       "correctAnswer": "L'opera lirica",
       "options": [
-        "L'opera lirica",
         "La maratona",
+        "L'opera lirica",
         "Il reading",
         "Il concerto rock"
       ],
@@ -12516,8 +12516,8 @@
       "options": [
         "Il Nastro d'argento",
         "Il Telegatto",
-        "Il David di Donatello",
-        "Il premio Ubu"
+        "Il premio Ubu",
+        "Il David di Donatello"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -12530,10 +12530,10 @@
       "question": "Quale festival teatrale si tiene ogni anno a Spoleto?",
       "correctAnswer": "Il Festival dei Due Mondi",
       "options": [
-        "Il Festival dei Due Mondi",
+        "Il Festival di Sanremo",
         "Il festival di Ravello",
         "La Biennale di Venezia",
-        "Il Festival di Sanremo"
+        "Il Festival dei Due Mondi"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -12546,8 +12546,8 @@
       "question": "Chi ha scritto la commedia Sei personaggi in cerca d'autore?",
       "correctAnswer": "Luigi Pirandello",
       "options": [
-        "Luigi Pirandello",
         "Eduardo De Filippo",
+        "Luigi Pirandello",
         "Dario Fo",
         "Carlo Goldoni"
       ],
@@ -12563,8 +12563,8 @@
       "correctAnswer": "Eduardo De Filippo",
       "options": [
         "Luigi Pirandello",
-        "Eduardo De Filippo",
         "Carlo Goldoni",
+        "Eduardo De Filippo",
         "Dario Fo drammaturgo"
       ],
       "theme": "Spettacolo",
@@ -12580,8 +12580,8 @@
       "options": [
         "Eduardo De Filippo",
         "Luca Ronconi",
-        "Giorgio Strehler",
-        "Carmelo Bene"
+        "Carmelo Bene",
+        "Giorgio Strehler"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -12691,9 +12691,9 @@
       "correctAnswer": "Tite Kubo",
       "options": [
         "Masashi Kishimoto",
-        "Yoshihiro Togashi",
+        "Tite Kubo",
         "Eiichiro Oda",
-        "Tite Kubo"
+        "Yoshihiro Togashi"
       ],
       "theme": "Manga",
       "explanation": null
@@ -12706,9 +12706,9 @@
       "question": "Quale manga racconta le vicende di un ragazzo che diventa uno shinigami?",
       "correctAnswer": "Bleach",
       "options": [
-        "Bleach",
-        "Fairy Tail",
         "Naruto",
+        "Fairy Tail",
+        "Bleach",
         "One Piece"
       ],
       "theme": "Manga",
@@ -12723,9 +12723,9 @@
       "correctAnswer": "Ribon",
       "options": [
         "Afternoon",
-        "Ribon",
+        "Big Comic",
         "Weekly Shonen Jump",
-        "Big Comic"
+        "Ribon"
       ],
       "theme": "Manga",
       "explanation": null
@@ -12738,9 +12738,9 @@
       "question": "Chi ha creato il manga Hunter x Hunter?",
       "correctAnswer": "Yoshihiro Togashi",
       "options": [
-        "Akira Toriyama",
-        "Naoko Takeuchi",
         "Yoshihiro Togashi",
+        "Naoko Takeuchi",
+        "Akira Toriyama",
         "Tite Kubo"
       ],
       "theme": "Manga",
@@ -12772,8 +12772,8 @@
       "options": [
         "Star Fox 64",
         "Metroid Prime",
-        "The Legend of Zelda",
-        "Kirby's Dream Land"
+        "Kirby's Dream Land",
+        "The Legend of Zelda"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -12786,8 +12786,8 @@
       "question": "Quale gioco di ruolo ha vinto il premio di gioco dell'anno nel 2023?",
       "correctAnswer": "Baldur's Gate 3",
       "options": [
-        "Final Fantasy XVI",
         "Baldur's Gate 3",
+        "Final Fantasy XVI",
         "Starfield",
         "Diablo IV"
       ],
@@ -12803,8 +12803,8 @@
       "correctAnswer": "FromSoftware",
       "options": [
         "CD Projekt",
-        "BioWare",
         "FromSoftware",
+        "BioWare",
         "Bethesda"
       ],
       "theme": "Gaming",
@@ -12818,10 +12818,10 @@
       "question": "Quale dispositivo stampa documenti su carta?",
       "correctAnswer": "La stampante",
       "options": [
-        "La stampante",
+        "La tastiera",
         "Il router",
         "Il monitor",
-        "La tastiera"
+        "La stampante"
       ],
       "theme": "Tecnologia",
       "explanation": null
@@ -12834,8 +12834,8 @@
       "question": "Quale apparecchio collega la rete locale a internet?",
       "correctAnswer": "Il router",
       "options": [
-        "La stampante",
         "Il router",
+        "La stampante",
         "Il proiettore",
         "Lo scanner"
       ],
@@ -12851,8 +12851,8 @@
       "correctAnswer": "La memoria di massa",
       "options": [
         "Il registro",
-        "La cache del processore",
         "La memoria di massa",
+        "La cache del processore",
         "La RAM"
       ],
       "theme": "Tecnologia",
@@ -12866,10 +12866,10 @@
       "question": "Quale formato di immagine supporta la trasparenza?",
       "correctAnswer": "PNG",
       "options": [
-        "TXT",
+        "PNG",
         "BMP",
         "JPG",
-        "PNG"
+        "TXT"
       ],
       "theme": "Tecnologia",
       "explanation": null
@@ -12882,8 +12882,8 @@
       "question": "Quale rete sociale è usata per i contenuti professionali?",
       "correctAnswer": "LinkedIn",
       "options": [
-        "LinkedIn",
         "TikTok",
+        "LinkedIn",
         "Discord",
         "Snapchat"
       ],
@@ -12900,8 +12900,8 @@
       "options": [
         "MD5",
         "AES",
-        "DES",
-        "RSA"
+        "RSA",
+        "DES"
       ],
       "theme": "Tecnologia",
       "explanation": null
@@ -14618,9 +14618,9 @@
       "correctAnswer": "4",
       "options": [
         "5",
-        "4",
+        "3",
         "6",
-        "3"
+        "4"
       ],
       "explanation": null
     },
@@ -14632,9 +14632,9 @@
       "question": "Quale pianeta è il più vicino al Sole?",
       "correctAnswer": "Mercurio",
       "options": [
-        "Marte",
-        "Venere",
         "Mercurio",
+        "Venere",
+        "Marte",
         "Terra"
       ],
       "explanation": null
@@ -14648,9 +14648,9 @@
       "correctAnswer": "Oro",
       "options": [
         "Alluminio",
-        "Argento",
+        "Oro",
         "Rame",
-        "Oro"
+        "Argento"
       ],
       "explanation": null
     },
@@ -14662,9 +14662,9 @@
       "question": "Qual è la moneta del Giappone?",
       "correctAnswer": "Yen",
       "options": [
-        "Yen",
-        "Won",
         "Yuan",
+        "Won",
+        "Yen",
         "Ringgit"
       ],
       "explanation": null
@@ -14678,9 +14678,9 @@
       "correctAnswer": "20",
       "options": [
         "19",
-        "20",
+        "18",
         "21",
-        "18"
+        "20"
       ],
       "explanation": null
     },
@@ -14873,8 +14873,8 @@
       "correctAnswer": "1985",
       "options": [
         "1981",
-        "1985",
         "1989",
+        "1985",
         "1992"
       ],
       "theme": "Gaming",
@@ -14888,8 +14888,8 @@
       "question": "In quale anno è entrata in servizio la prima linea della metropolitana di Roma?",
       "correctAnswer": "1955",
       "options": [
-        "1937",
         "1955",
+        "1937",
         "1968",
         "1980"
       ],
@@ -14904,8 +14904,8 @@
       "question": "Qual è la capitale dell'Austria?",
       "correctAnswer": "Vienna",
       "options": [
-        "Graz",
         "Vienna",
+        "Graz",
         "Salisburgo",
         "Innsbruck"
       ],
@@ -14921,8 +14921,8 @@
       "question": "In che anno è iniziata la Prima guerra mondiale?",
       "correctAnswer": "1914",
       "options": [
-        "1914",
         "1912",
+        "1914",
         "1916",
         "1918"
       ],
@@ -14938,9 +14938,9 @@
       "question": "Chi guidò il regime fascista italiano dal 1922?",
       "correctAnswer": "Benito Mussolini",
       "options": [
-        "Benito Mussolini",
-        "Vittorio Emanuele III",
         "Pietro Badoglio",
+        "Vittorio Emanuele III",
+        "Benito Mussolini",
         "Giovanni Giolitti"
       ],
       "theme": null,
@@ -14972,8 +14972,8 @@
       "question": "Quale battaglia del 1571 vide la Lega Santa battere la flotta ottomana?",
       "correctAnswer": "Lepanto",
       "options": [
-        "Lepanto",
         "Prevesa",
+        "Lepanto",
         "Navarino",
         "Trafalgar"
       ],
@@ -14989,9 +14989,9 @@
       "question": "Sotto quale imperatore romano iniziò la costruzione del Colosseo?",
       "correctAnswer": "Vespasiano",
       "options": [
-        "Vespasiano",
-        "Traiano",
         "Adriano",
+        "Traiano",
+        "Vespasiano",
         "Nerone"
       ],
       "theme": null,
@@ -15006,10 +15006,10 @@
       "question": "In che anno Cristoforo Colombo arrivò per la prima volta in America?",
       "correctAnswer": "1492",
       "options": [
-        "1492",
+        "1503",
         "1498",
         "1487",
-        "1503"
+        "1492"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Cristoforo Colombo"
@@ -15023,9 +15023,9 @@
       "question": "Chi fu il primo imperatore di Roma?",
       "correctAnswer": "Augusto",
       "options": [
-        "Augusto",
-        "Giulio Cesare",
         "Tiberio",
+        "Giulio Cesare",
+        "Augusto",
         "Caligola"
       ],
       "theme": null,
@@ -15040,10 +15040,10 @@
       "question": "Quale trattato del 1920 chiuse la pace con l'Ungheria dopo la Grande guerra?",
       "correctAnswer": "Il trattato del Trianon",
       "options": [
-        "Il trattato del Trianon",
+        "Il trattato di Losanna",
         "Il trattato di Saint-Germain",
         "Il trattato di Sèvres",
-        "Il trattato di Losanna"
+        "Il trattato del Trianon"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Trattato del Trianon"
@@ -15074,8 +15074,8 @@
       "question": "Quale città fu capitale dell'Impero bizantino fino al 1453?",
       "correctAnswer": "Costantinopoli",
       "options": [
-        "Costantinopoli",
         "Gerusalemme",
+        "Costantinopoli",
         "Trebisonda",
         "Antiochia"
       ],
@@ -15091,8 +15091,8 @@
       "question": "Qual è la capitale della Germania?",
       "correctAnswer": "Berlino",
       "options": [
-        "Berlino",
         "Monaco di Baviera",
+        "Berlino",
         "Amburgo",
         "Francoforte"
       ],
@@ -15108,9 +15108,9 @@
       "question": "Qual è l'oceano più esteso della Terra?",
       "correctAnswer": "L'oceano Pacifico",
       "options": [
-        "L'oceano Pacifico",
-        "L'oceano Atlantico",
         "L'oceano Indiano",
+        "L'oceano Atlantico",
+        "L'oceano Pacifico",
         "L'oceano Artico"
       ],
       "theme": null,
@@ -15125,8 +15125,8 @@
       "question": "Quale nazione ha per capitale Oslo?",
       "correctAnswer": "La Norvegia",
       "options": [
-        "La Norvegia",
         "La Svezia",
+        "La Norvegia",
         "La Danimarca",
         "La Finlandia"
       ],
@@ -15142,9 +15142,9 @@
       "question": "Qual è l'isola più grande del Mediterraneo?",
       "correctAnswer": "La Sicilia",
       "options": [
-        "La Sicilia",
-        "La Sardegna",
         "Cipro",
+        "La Sardegna",
+        "La Sicilia",
         "Corsica"
       ],
       "theme": null,
@@ -15159,10 +15159,10 @@
       "question": "Qual è il fiume più lungo dell'Africa?",
       "correctAnswer": "Il Nilo",
       "options": [
-        "Il Nilo",
+        "Lo Zambesi",
         "Il Congo",
         "Il Niger",
-        "Lo Zambesi"
+        "Il Nilo"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Nilo"
@@ -15193,8 +15193,8 @@
       "question": "Quale catena montuosa segna il confine tra Europa e Asia in Russia?",
       "correctAnswer": "Gli Urali",
       "options": [
-        "Gli Urali",
         "Il Caucaso",
+        "Gli Urali",
         "I Monti Altaj",
         "I Carpazi"
       ],
@@ -15210,9 +15210,9 @@
       "question": "Quale deserto si estende tra Cile e Perù?",
       "correctAnswer": "L'Atacama",
       "options": [
-        "L'Atacama",
-        "Il Namib",
         "Il Gobi",
+        "Il Namib",
+        "L'Atacama",
         "Il Kalahari"
       ],
       "theme": null,
@@ -15227,10 +15227,10 @@
       "question": "Qual è la capitale del Kirghizistan?",
       "correctAnswer": "Biškek",
       "options": [
-        "Biškek",
+        "Taškent",
         "Almaty",
         "Dušanbe",
-        "Taškent"
+        "Biškek"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Biškek"
@@ -15261,9 +15261,9 @@
       "question": "Quante ossa ha il corpo di un adulto?",
       "correctAnswer": "206",
       "options": [
-        "206",
-        "186",
         "226",
+        "186",
+        "206",
         "246"
       ],
       "theme": null,
@@ -15278,10 +15278,10 @@
       "question": "Quanti pianeti compongono il sistema solare?",
       "correctAnswer": "Otto",
       "options": [
-        "Otto",
+        "Dieci",
         "Nove",
         "Sette",
-        "Dieci"
+        "Otto"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Sistema solare"
@@ -15312,8 +15312,8 @@
       "question": "Quale organo produce l'insulina?",
       "correctAnswer": "Il pancreas",
       "options": [
-        "Il pancreas",
         "Il fegato",
+        "Il pancreas",
         "La tiroide",
         "I reni"
       ],
@@ -15329,9 +15329,9 @@
       "question": "Qual è l'unità di misura della potenza nel Sistema Internazionale?",
       "correctAnswer": "Il watt",
       "options": [
-        "Il watt",
-        "Il joule",
         "Il pascal",
+        "Il joule",
+        "Il watt",
         "Il newton"
       ],
       "theme": null,
@@ -15346,10 +15346,10 @@
       "question": "Qual è la velocità approssimativa della luce nel vuoto?",
       "correctAnswer": "300.000 km al secondo",
       "options": [
-        "300.000 km al secondo",
+        "3.000.000 km al secondo",
         "30.000 km al secondo",
         "3.000 km al secondo",
-        "3.000.000 km al secondo"
+        "300.000 km al secondo"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Velocità della luce"
@@ -15363,9 +15363,9 @@
       "question": "Quale pianeta impiega più tempo a ruotare su sé stesso che a completare un anno?",
       "correctAnswer": "Venere",
       "options": [
-        "Venere",
-        "Mercurio",
         "Marte",
+        "Mercurio",
+        "Venere",
         "Giove"
       ],
       "theme": null,
@@ -15380,10 +15380,10 @@
       "question": "Chi pubblicò la prima tavola periodica degli elementi nel 1869?",
       "correctAnswer": "Dmitrij Mendeleev",
       "options": [
-        "Dmitrij Mendeleev",
+        "Robert Boyle",
         "Antoine Lavoisier",
         "John Dalton",
-        "Robert Boyle"
+        "Dmitrij Mendeleev"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Tavola periodica degli elementi"
@@ -15414,8 +15414,8 @@
       "question": "Qual è la luna più grande del sistema solare?",
       "correctAnswer": "Ganimede",
       "options": [
-        "Ganimede",
         "Titano",
+        "Ganimede",
         "Callisto",
         "La Luna"
       ],
@@ -15431,10 +15431,10 @@
       "question": "Quale animale è il più veloce sulla terraferma?",
       "correctAnswer": "Il ghepardo",
       "options": [
-        "Il ghepardo",
+        "L'antilope",
         "Il leone",
         "Il cavallo",
-        "L'antilope"
+        "Il ghepardo"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Ghepardo"
@@ -15465,8 +15465,8 @@
       "question": "Qual è l'uccello più grande che non sa volare?",
       "correctAnswer": "Lo struzzo",
       "options": [
-        "Lo struzzo",
         "L'emù",
+        "Lo struzzo",
         "Il pinguino imperatore",
         "Il casuario"
       ],
@@ -15482,9 +15482,9 @@
       "question": "Quale insetto produce il filo di seta?",
       "correctAnswer": "Il baco da seta",
       "options": [
-        "Il baco da seta",
-        "La falena notturna",
         "Il bruco peloso",
+        "La falena notturna",
+        "Il baco da seta",
         "La coccinella"
       ],
       "theme": null,
@@ -15499,10 +15499,10 @@
       "question": "Qual è il rettile più grande del mondo?",
       "correctAnswer": "Il coccodrillo marino",
       "options": [
-        "Il coccodrillo marino",
+        "Il varano di Komodo",
         "Il pitone reticolato",
         "La tartaruga liuto",
-        "Il varano di Komodo"
+        "Il coccodrillo marino"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Coccodrillo marino"
@@ -15533,8 +15533,8 @@
       "question": "Quale animale ha la gestazione più lunga?",
       "correctAnswer": "L'elefante",
       "options": [
-        "L'elefante",
         "La balenottera azzurra",
+        "L'elefante",
         "La giraffa",
         "Il rinoceronte"
       ],
@@ -15550,9 +15550,9 @@
       "question": "Quale serpente è il più lungo del mondo?",
       "correctAnswer": "Il pitone reticolato",
       "options": [
-        "Il pitone reticolato",
-        "Il cobra reale",
         "L'anaconda verde",
+        "Il cobra reale",
+        "Il pitone reticolato",
         "Il pitone birmano"
       ],
       "theme": null,
@@ -15567,10 +15567,10 @@
       "question": "Quale uccello compie la migrazione più lunga?",
       "correctAnswer": "La sterna artica",
       "options": [
-        "La sterna artica",
+        "Il falco pellegrino",
         "La rondine",
         "L'airone cenerino",
-        "Il falco pellegrino"
+        "La sterna artica"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Sterna artica"
@@ -15601,8 +15601,8 @@
       "question": "In quale sport si gioca su 18 buche?",
       "correctAnswer": "Il golf",
       "options": [
-        "Il golf",
         "Il tennis",
+        "Il golf",
         "Il bowling",
         "Il croquet"
       ],
@@ -15618,9 +15618,9 @@
       "question": "Quanti giocatori per squadra sono in campo nel basket?",
       "correctAnswer": "Cinque",
       "options": [
-        "Cinque",
-        "Sei",
         "Sette",
+        "Sei",
+        "Cinque",
         "Quattro"
       ],
       "theme": null,
@@ -15635,8 +15635,8 @@
       "question": "Ogni quanti anni si disputano i Giochi olimpici estivi?",
       "correctAnswer": "Quattro",
       "options": [
-        "Quattro",
         "Due",
+        "Quattro",
         "Tre",
         "Cinque"
       ],
@@ -15652,9 +15652,9 @@
       "question": "Quale nazione ha vinto più Mondiali di calcio?",
       "correctAnswer": "Il Brasile",
       "options": [
-        "Il Brasile",
-        "La Germania",
         "L'Italia",
+        "La Germania",
+        "Il Brasile",
         "L'Argentina"
       ],
       "theme": null,
@@ -15669,10 +15669,10 @@
       "question": "In quale sport si parla di «strike» e di «spare»?",
       "correctAnswer": "Il bowling",
       "options": [
-        "Il bowling",
+        "Il golf",
         "Il curling",
         "Il biliardo",
-        "Il golf"
+        "Il bowling"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Bowling"
@@ -15703,8 +15703,8 @@
       "question": "In quale anno si tennero le Olimpiadi di Roma?",
       "correctAnswer": "1960",
       "options": [
-        "1960",
         "1956",
+        "1960",
         "1964",
         "1948"
       ],
@@ -15720,9 +15720,9 @@
       "question": "Quale club vinse la prima Champions League con questa denominazione, nel 1993?",
       "correctAnswer": "Il Marsiglia",
       "options": [
-        "Il Marsiglia",
-        "Il Milan",
         "L'Ajax",
+        "Il Milan",
+        "Il Marsiglia",
         "Il Barcellona"
       ],
       "theme": null,
@@ -15737,10 +15737,10 @@
       "question": "Chi detiene il record mondiale dei 100 metri piani maschili?",
       "correctAnswer": "Usain Bolt",
       "options": [
-        "Usain Bolt",
+        "Yohan Blake",
         "Tyson Gay",
         "Asafa Powell",
-        "Yohan Blake"
+        "Usain Bolt"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Record mondiali di atletica leggera"
@@ -15771,9 +15771,9 @@
       "question": "Chi ha diretto E.T. l'extra-terrestre?",
       "correctAnswer": "Steven Spielberg",
       "options": [
-        "Steven Spielberg",
-        "George Lucas",
         "Ridley Scott",
+        "George Lucas",
+        "Steven Spielberg",
         "Robert Zemeckis"
       ],
       "theme": null,
@@ -15788,10 +15788,10 @@
       "question": "Quale film del 1993 porta sullo schermo i dinosauri di Hammond?",
       "correctAnswer": "Jurassic Park",
       "options": [
-        "Jurassic Park",
+        "Dinosauri",
         "Il mondo perduto",
         "Parco giochi",
-        "Dinosauri"
+        "Jurassic Park"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Jurassic Park (film)"
@@ -15805,9 +15805,9 @@
       "question": "Chi interpreta Neo nella saga di Matrix?",
       "correctAnswer": "Keanu Reeves",
       "options": [
-        "Keanu Reeves",
-        "Laurence Fishburne",
         "Brad Pitt",
+        "Laurence Fishburne",
+        "Keanu Reeves",
         "Tom Cruise"
       ],
       "theme": null,
@@ -15822,10 +15822,10 @@
       "question": "Quale film Pixar del 1995 è il primo lungometraggio interamente in CGI?",
       "correctAnswer": "Toy Story",
       "options": [
-        "Toy Story",
+        "Shrek",
         "A Bug's Life",
         "Monsters & Co.",
-        "Shrek"
+        "Toy Story"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Toy Story - Il mondo dei giocattoli"
@@ -15856,8 +15856,8 @@
       "question": "In quale città è ambientata la serie Stranger Things?",
       "correctAnswer": "Hawkins",
       "options": [
-        "Hawkins",
         "Derry",
+        "Hawkins",
         "Riverdale",
         "Twin Peaks"
       ],
@@ -15873,8 +15873,8 @@
       "question": "Chi ha diretto 8½?",
       "correctAnswer": "Federico Fellini",
       "options": [
-        "Federico Fellini",
         "Michelangelo Antonioni",
+        "Federico Fellini",
         "Vittorio De Sica",
         "Luchino Visconti"
       ],
@@ -15890,9 +15890,9 @@
       "question": "Chi ha interpretato il Joker in Il cavaliere oscuro?",
       "correctAnswer": "Heath Ledger",
       "options": [
-        "Heath Ledger",
-        "Jack Nicholson",
         "Joaquin Phoenix",
+        "Jack Nicholson",
+        "Heath Ledger",
         "Jared Leto"
       ],
       "theme": null,
@@ -15907,10 +15907,10 @@
       "question": "Quale film ha vinto la Palma d'oro a Cannes nel 2019?",
       "correctAnswer": "Parasite",
       "options": [
-        "Parasite",
+        "Once Upon a Time in Hollywood",
         "Joker",
         "Dolor y gloria",
-        "Once Upon a Time in Hollywood"
+        "Parasite"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Parasite (film 2019)"
@@ -15941,9 +15941,9 @@
       "question": "Quale rete trasmette il TG1?",
       "correctAnswer": "Rai 1",
       "options": [
-        "Rai 1",
-        "Rai 2",
         "Rete 4",
+        "Rai 2",
+        "Rai 1",
         "Italia 1"
       ],
       "theme": null,
@@ -15958,10 +15958,10 @@
       "question": "In quale città si tiene il Festival della canzone italiana?",
       "correctAnswer": "Sanremo",
       "options": [
-        "Sanremo",
+        "Napoli",
         "Roma",
         "Torino",
-        "Napoli"
+        "Sanremo"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Festival di Sanremo"
@@ -15992,8 +15992,8 @@
       "question": "Quale programma di Maria De Filippi cerca nuovi talenti canori?",
       "correctAnswer": "Amici",
       "options": [
-        "Amici",
         "X Factor",
+        "Amici",
         "The Voice",
         "Ti lascio una canzone"
       ],
@@ -16009,9 +16009,9 @@
       "question": "Quale serie racconta le indagini del commissario di Vigata?",
       "correctAnswer": "Il commissario Montalbano",
       "options": [
-        "Il commissario Montalbano",
-        "Che Dio ci aiuti",
         "Il Commissario Rex",
+        "Che Dio ci aiuti",
+        "Il commissario Montalbano",
         "Napoli Centrale"
       ],
       "theme": null,
@@ -16026,10 +16026,10 @@
       "question": "Quale conduttore ha guidato il Festival di Sanremo 2024?",
       "correctAnswer": "Amadeus",
       "options": [
-        "Amadeus",
+        "Gerry Scotti",
         "Carlo Conti",
         "Paolo Bonolis",
-        "Gerry Scotti"
+        "Amadeus"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Festival di Sanremo 2024"
@@ -16060,8 +16060,8 @@
       "question": "In quale anno è iniziata in Italia la prima edizione del Grande Fratello?",
       "correctAnswer": "2000",
       "options": [
-        "2000",
         "1998",
+        "2000",
         "2002",
         "2004"
       ],
@@ -16077,9 +16077,9 @@
       "question": "In quale anno è andata in onda la prima edizione italiana di X Factor?",
       "correctAnswer": "2008",
       "options": [
-        "2008",
-        "2006",
         "2010",
+        "2006",
+        "2008",
         "2012"
       ],
       "theme": null,
@@ -16094,10 +16094,10 @@
       "question": "Quale attrice interpreta Daenerys Targaryen ne Il Trono di Spade?",
       "correctAnswer": "Emilia Clarke",
       "options": [
-        "Emilia Clarke",
+        "Maisie Williams",
         "Sophie Turner",
         "Lena Headey",
-        "Maisie Williams"
+        "Emilia Clarke"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Il Trono di Spade"
@@ -16128,8 +16128,8 @@
       "question": "Quale strumento a fiato è fatto di ottone con tre pistoni?",
       "correctAnswer": "La tromba",
       "options": [
-        "La tromba",
         "Il flauto traverso",
+        "La tromba",
         "Il clarinetto",
         "Il sassofono"
       ],
@@ -16145,9 +16145,9 @@
       "question": "Chi ha scritto La donna cannone?",
       "correctAnswer": "Francesco De Gregori",
       "options": [
-        "Francesco De Gregori",
-        "Fabrizio De André",
         "Lucio Dalla",
+        "Fabrizio De André",
+        "Francesco De Gregori",
         "Francesco Guccini"
       ],
       "theme": null,
@@ -16162,10 +16162,10 @@
       "question": "Quale gruppo britannico ha inciso Yesterday?",
       "correctAnswer": "I Beatles",
       "options": [
-        "I Beatles",
+        "Gli Who",
         "I Rolling Stones",
         "I Queen",
-        "Gli Who"
+        "I Beatles"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Yesterday (brano musicale)"
@@ -16196,8 +16196,8 @@
       "question": "Quale album dei Pink Floyd del 1973 contiene Money?",
       "correctAnswer": "The Dark Side of the Moon",
       "options": [
-        "The Dark Side of the Moon",
         "Wish You Were Here",
+        "The Dark Side of the Moon",
         "Atom Heart Mother",
         "The Division Bell"
       ],
@@ -16230,8 +16230,8 @@
       "question": "Chi ha composto l'oratorio Il Messia?",
       "correctAnswer": "Georg Friedrich Händel",
       "options": [
-        "Georg Friedrich Händel",
         "Johann Sebastian Bach",
+        "Georg Friedrich Händel",
         "Antonio Vivaldi",
         "Joseph Haydn"
       ],
@@ -16247,9 +16247,9 @@
       "question": "Chi ha composto il balletto L'uccello di fuoco?",
       "correctAnswer": "Igor Stravinskij",
       "options": [
-        "Igor Stravinskij",
-        "Sergej Prokof'ev",
         "Claude Debussy",
+        "Sergej Prokof'ev",
+        "Igor Stravinskij",
         "Maurice Ravel"
       ],
       "theme": null,
@@ -16264,10 +16264,10 @@
       "question": "Quale gruppo tedesco pubblicò l'album Autobahn nel 1974?",
       "correctAnswer": "I Kraftwerk",
       "options": [
-        "I Kraftwerk",
+        "I Tangerine Dream",
         "I Can",
         "I Neu!",
-        "I Tangerine Dream"
+        "I Kraftwerk"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Autobahn (album)"
@@ -16281,10 +16281,10 @@
       "question": "Chi ha scolpito il David di Firenze?",
       "correctAnswer": "Michelangelo",
       "options": [
-        "Michelangelo",
+        "Cellini",
         "Donatello",
         "Bernini",
-        "Cellini"
+        "Michelangelo"
       ],
       "theme": null,
       "explanation": "Wikipedia it: David (Michelangelo)"
@@ -16315,10 +16315,10 @@
       "question": "Chi ha dipinto La nascita di Venere?",
       "correctAnswer": "Botticelli",
       "options": [
-        "Botticelli",
+        "Mantegna",
         "Raffaello",
         "Giorgione",
-        "Mantegna"
+        "Botticelli"
       ],
       "theme": null,
       "explanation": "Wikipedia it: La nascita di Venere"
@@ -16349,8 +16349,8 @@
       "question": "Quale corrente artistica ha in Claude Monet il suo esponente più noto?",
       "correctAnswer": "L'impressionismo",
       "options": [
-        "L'impressionismo",
         "Il cubismo",
+        "L'impressionismo",
         "Il romanticismo",
         "Il barocco"
       ],
@@ -16366,9 +16366,9 @@
       "question": "Chi ha dipinto L'urlo?",
       "correctAnswer": "Edvard Munch",
       "options": [
-        "Edvard Munch",
-        "Gustav Klimt",
         "Egon Schiele",
+        "Gustav Klimt",
+        "Edvard Munch",
         "Paul Klee"
       ],
       "theme": null,
@@ -16383,9 +16383,9 @@
       "question": "Chi ha progettato il museo Guggenheim di Bilbao?",
       "correctAnswer": "Frank Gehry",
       "options": [
-        "Frank Gehry",
-        "Norman Foster",
         "Renzo Piano",
+        "Norman Foster",
+        "Frank Gehry",
         "Zaha Hadid"
       ],
       "theme": null,
@@ -16400,10 +16400,10 @@
       "question": "Chi ha dipinto Las Meninas?",
       "correctAnswer": "Diego Velázquez",
       "options": [
-        "Diego Velázquez",
+        "Bartolomé Murillo",
         "Francisco Goya",
         "El Greco",
-        "Bartolomé Murillo"
+        "Diego Velázquez"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Las Meninas"
@@ -16434,8 +16434,8 @@
       "question": "Quale architetto ha progettato la cupola di San Pietro a Roma?",
       "correctAnswer": "Michelangelo",
       "options": [
-        "Michelangelo",
         "Brunelleschi",
+        "Michelangelo",
         "Bramante",
         "Bernini"
       ],
@@ -16451,9 +16451,9 @@
       "question": "In quale città ha sede il Parlamento italiano?",
       "correctAnswer": "Roma",
       "options": [
-        "Roma",
-        "Milano",
         "Torino",
+        "Milano",
+        "Roma",
         "Firenze"
       ],
       "theme": null,
@@ -16468,10 +16468,10 @@
       "question": "Quanti Paesi fanno parte del G7?",
       "correctAnswer": "Sette",
       "options": [
-        "Sette",
+        "Dieci",
         "Cinque",
         "Otto",
-        "Dieci"
+        "Sette"
       ],
       "theme": null,
       "explanation": "Wikipedia it: G7"
@@ -16485,9 +16485,9 @@
       "question": "In quale città ha sede principale l'ONU?",
       "correctAnswer": "New York",
       "options": [
-        "New York",
-        "Ginevra",
         "Parigi",
+        "Ginevra",
+        "New York",
         "Vienna"
       ],
       "theme": null,
@@ -16502,10 +16502,10 @@
       "question": "Quanti deputati ha la Camera italiana dopo la riforma del 2020?",
       "correctAnswer": "400",
       "options": [
-        "400",
+        "500",
         "630",
         "315",
-        "500"
+        "400"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Camera dei deputati"
@@ -16536,8 +16536,8 @@
       "question": "Quale istituzione europea ha sede a Francoforte?",
       "correctAnswer": "La Banca centrale europea",
       "options": [
-        "La Banca centrale europea",
         "Il Parlamento europeo",
+        "La Banca centrale europea",
         "La Commissione europea",
         "La Corte di giustizia"
       ],
@@ -16553,10 +16553,10 @@
       "question": "Quale trattato del 1992 ha istituito l'Unione europea?",
       "correctAnswer": "Il trattato di Maastricht",
       "options": [
-        "Il trattato di Maastricht",
+        "L'Atto unico europeo",
         "Il trattato di Roma",
         "Il trattato di Lisbona",
-        "L'Atto unico europeo"
+        "Il trattato di Maastricht"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Trattato di Maastricht"
@@ -16587,8 +16587,8 @@
       "question": "In quale anno è entrato in vigore il trattato di Lisbona?",
       "correctAnswer": "2009",
       "options": [
-        "2009",
         "2007",
+        "2009",
         "2005",
         "2011"
       ],
@@ -16604,9 +16604,9 @@
       "question": "Quanti seggi ha il Parlamento europeo nella legislatura iniziata nel 2024?",
       "correctAnswer": "720",
       "options": [
-        "720",
-        "705",
         "751",
+        "705",
+        "720",
         "736"
       ],
       "theme": null,
@@ -16621,8 +16621,8 @@
       "question": "Quale casa ha prodotto la 500, simbolo del boom italiano?",
       "correctAnswer": "Fiat",
       "options": [
-        "Fiat",
         "Renault",
+        "Fiat",
         "Volkswagen",
         "Opel"
       ],
@@ -16638,9 +16638,9 @@
       "question": "Quale azienda italiana produce la Vespa?",
       "correctAnswer": "Piaggio",
       "options": [
-        "Piaggio",
-        "Ducati",
         "Aprilia",
+        "Ducati",
+        "Piaggio",
         "Benelli"
       ],
       "theme": null,
@@ -16655,10 +16655,10 @@
       "question": "Quale casa giapponese produce la Corolla?",
       "correctAnswer": "Toyota",
       "options": [
-        "Toyota",
+        "Mazda",
         "Honda",
         "Nissan",
-        "Mazda"
+        "Toyota"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Toyota Corolla"
@@ -16689,8 +16689,8 @@
       "question": "Quale gara di durata si corre a Le Mans?",
       "correctAnswer": "La 24 Ore",
       "options": [
-        "La 24 Ore",
         "La 12 Ore",
+        "La 24 Ore",
         "La 1000 Miglia",
         "La 6 Ore"
       ],
@@ -16706,9 +16706,9 @@
       "question": "Quale modello Tesla è una berlina compatta?",
       "correctAnswer": "La Model 3",
       "options": [
-        "La Model 3",
-        "La Model X",
         "La Model S",
+        "La Model X",
+        "La Model 3",
         "Il Cybertruck"
       ],
       "theme": null,
@@ -16723,8 +16723,8 @@
       "question": "Quale costruttore vinse il primo titolo mondiale costruttori di Formula 1, nel 1958?",
       "correctAnswer": "La Vanwall",
       "options": [
-        "La Vanwall",
         "La Ferrari",
+        "La Vanwall",
         "La Maserati",
         "La Cooper"
       ],
@@ -16740,9 +16740,9 @@
       "question": "Chi ha vinto il titolo mondiale di Formula 1 nel 2021?",
       "correctAnswer": "Max Verstappen",
       "options": [
-        "Max Verstappen",
-        "Lewis Hamilton",
         "Charles Leclerc",
+        "Lewis Hamilton",
+        "Max Verstappen",
         "Valtteri Bottas"
       ],
       "theme": null,
@@ -16757,10 +16757,10 @@
       "question": "In quale anno la Formula 1 ha introdotto l'ala mobile DRS?",
       "correctAnswer": "2011",
       "options": [
-        "2011",
+        "2015",
         "2009",
         "2013",
-        "2015"
+        "2011"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Drag Reduction System"
@@ -16791,10 +16791,10 @@
       "question": "Quale piatto milanese si prepara con riso e zafferano?",
       "correctAnswer": "Risotto alla milanese",
       "options": [
-        "Risotto alla milanese",
+        "La panissa vercellese",
         "La paella valenciana",
         "Il riso al salto",
-        "La panissa vercellese"
+        "Risotto alla milanese"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Risotto alla milanese"
@@ -16825,10 +16825,10 @@
       "question": "Quale dolce siciliano si riempie di ricotta dolce?",
       "correctAnswer": "Il cannolo",
       "options": [
-        "Il cannolo",
+        "La cassata",
         "La sfogliatella",
         "Il babà",
-        "La cassata"
+        "Il cannolo"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Cannolo siciliano"
@@ -16859,8 +16859,8 @@
       "question": "Quale spezia si ricava dagli stimmi del croco?",
       "correctAnswer": "Lo zafferano",
       "options": [
-        "Lo zafferano",
         "La curcuma",
+        "Lo zafferano",
         "Il pepe",
         "La paprica"
       ],
@@ -16876,9 +16876,9 @@
       "question": "Da quale cereale si ricava la farina per il pane più comune in Italia?",
       "correctAnswer": "Dal grano tenero",
       "options": [
-        "Dal grano tenero",
-        "Dal riso",
         "Dal mais",
+        "Dal riso",
+        "Dal grano tenero",
         "Dall'orzo"
       ],
       "theme": null,
@@ -16893,10 +16893,10 @@
       "question": "Quale formaggio campano è prodotto con latte di bufala?",
       "correctAnswer": "La mozzarella di bufala",
       "options": [
-        "La mozzarella di bufala",
+        "La scamorza affumicata",
         "Il provolone del Monaco",
         "Il caciocavallo",
-        "La scamorza affumicata"
+        "La mozzarella di bufala"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Mozzarella di bufala campana"
@@ -16927,8 +16927,8 @@
       "question": "Quale vino rosso piemontese si produce con uve Nebbiolo e invecchia almeno 38 mesi?",
       "correctAnswer": "Il Barolo",
       "options": [
-        "Il Barolo",
         "Il Barbaresco",
+        "Il Barolo",
         "Il Gattinara",
         "Il Dolcetto"
       ],
@@ -16944,9 +16944,9 @@
       "question": "Quale tecnica di cottura sottovuoto a bassa temperatura prende il nome dal suo inventore?",
       "correctAnswer": "La sous-vide",
       "options": [
-        "La sous-vide",
-        "La confit",
         "La brasatura",
+        "La confit",
+        "La sous-vide",
         "La frittura a vuoto"
       ],
       "theme": null,
@@ -16978,8 +16978,8 @@
       "question": "Qual è il plurale di «camicia»?",
       "correctAnswer": "Camicie",
       "options": [
-        "Camicie",
         "Camice",
+        "Camicie",
         "Camicii",
         "Camicia"
       ],
@@ -17012,8 +17012,8 @@
       "question": "Chi ha scritto la poesia L'infinito?",
       "correctAnswer": "Giacomo Leopardi",
       "options": [
-        "Giacomo Leopardi",
         "Ugo Foscolo",
+        "Giacomo Leopardi",
         "Giovanni Pascoli",
         "Gabriele D'Annunzio"
       ],
@@ -17029,9 +17029,9 @@
       "question": "Chi ha scritto Il vecchio e il mare?",
       "correctAnswer": "Ernest Hemingway",
       "options": [
-        "Ernest Hemingway",
-        "John Steinbeck",
         "Francis Scott Fitzgerald",
+        "John Steinbeck",
+        "Ernest Hemingway",
         "William Faulkner"
       ],
       "theme": null,
@@ -17046,10 +17046,10 @@
       "question": "Quale romanzo di Orwell racconta il regime del Grande Fratello?",
       "correctAnswer": "1984",
       "options": [
-        "1984",
+        "Il mondo nuovo",
         "La fattoria degli animali",
         "Fahrenheit 451",
-        "Il mondo nuovo"
+        "1984"
       ],
       "theme": null,
       "explanation": "Wikipedia it: 1984 (romanzo)"
@@ -17063,9 +17063,9 @@
       "question": "Chi ha scritto La coscienza di Zeno?",
       "correctAnswer": "Italo Svevo",
       "options": [
-        "Italo Svevo",
-        "Luigi Pirandello",
         "Federico Tozzi",
+        "Luigi Pirandello",
+        "Italo Svevo",
         "Alberto Moravia"
       ],
       "theme": null,
@@ -17080,10 +17080,10 @@
       "question": "Come si chiama la figura retorica che accosta due termini opposti?",
       "correctAnswer": "Ossimoro",
       "options": [
-        "Ossimoro",
+        "Anafora",
         "Metafora",
         "Sinestesia",
-        "Anafora"
+        "Ossimoro"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Ossimoro"
@@ -17114,8 +17114,8 @@
       "question": "Quale poeta latino ha scritto l'Eneide?",
       "correctAnswer": "Virgilio",
       "options": [
-        "Virgilio",
         "Ovidio",
+        "Virgilio",
         "Orazio",
         "Lucano"
       ],
@@ -17131,10 +17131,10 @@
       "question": "Chi è il protagonista di One Piece?",
       "correctAnswer": "Monkey D. Luffy",
       "options": [
-        "Monkey D. Luffy",
+        "Son Goku",
         "Roronoa Zoro",
         "Naruto Uzumaki",
-        "Son Goku"
+        "Monkey D. Luffy"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Monkey D. Luffy"
@@ -17165,8 +17165,8 @@
       "question": "In quale manga un quaderno uccide chi ne legge il nome?",
       "correctAnswer": "Death Note",
       "options": [
-        "Death Note",
         "Il Libro dei Morti",
+        "Death Note",
         "Il Grimorio",
         "Il Diario Nero"
       ],
@@ -17182,9 +17182,9 @@
       "question": "Quale manga di basket ha come protagonista Hanamichi Sakuragi?",
       "correctAnswer": "Slam Dunk",
       "options": [
-        "Slam Dunk",
-        "Kuroko no Basket",
         "Captain Tsubasa",
+        "Kuroko no Basket",
+        "Slam Dunk",
         "Haikyu!!"
       ],
       "theme": null,
@@ -17199,10 +17199,10 @@
       "question": "Chi ha creato il manga L'attacco dei giganti?",
       "correctAnswer": "Hajime Isayama",
       "options": [
-        "Hajime Isayama",
+        "Tite Kubo",
         "Eiichiro Oda",
         "Masashi Kishimoto",
-        "Tite Kubo"
+        "Hajime Isayama"
       ],
       "theme": null,
       "explanation": "Wikipedia it: L'attacco dei giganti"
@@ -17233,8 +17233,8 @@
       "question": "In quale anno è iniziata la serializzazione di One Piece?",
       "correctAnswer": "1997",
       "options": [
-        "1997",
         "1995",
+        "1997",
         "1999",
         "2001"
       ],
@@ -17250,9 +17250,9 @@
       "question": "Chi ha scritto il manga Death Note?",
       "correctAnswer": "Tsugumi Ohba",
       "options": [
-        "Tsugumi Ohba",
-        "Takeshi Obata",
         "Hajime Isayama",
+        "Takeshi Obata",
+        "Tsugumi Ohba",
         "Naoki Urasawa"
       ],
       "theme": null,
@@ -17267,10 +17267,10 @@
       "question": "Quale studio ha animato il film Akira del 1988?",
       "correctAnswer": "TMS Entertainment",
       "options": [
-        "TMS Entertainment",
+        "Toei Animation",
         "Studio Ghibli",
         "Production I.G",
-        "Toei Animation"
+        "TMS Entertainment"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Akira (film)"
@@ -17301,9 +17301,9 @@
       "question": "Quale console Nintendo del 2006 usava un telecomando a movimento?",
       "correctAnswer": "Wii",
       "options": [
-        "Wii",
-        "GameCube",
         "Switch",
+        "GameCube",
+        "Wii",
         "N64"
       ],
       "theme": null,
@@ -17318,10 +17318,10 @@
       "question": "Quale azienda produce la PlayStation?",
       "correctAnswer": "Sony",
       "options": [
-        "Sony",
+        "Sega",
         "Nintendo",
         "Microsoft",
-        "Sega"
+        "Sony"
       ],
       "theme": null,
       "explanation": "Wikipedia it: PlayStation"
@@ -17335,10 +17335,10 @@
       "question": "Quale formato immagine supporta la trasparenza ed è diffuso sul web?",
       "correctAnswer": "PNG",
       "options": [
-        "PNG",
+        "TIFF",
         "JPEG",
         "BMP",
-        "TIFF"
+        "PNG"
       ],
       "theme": null,
       "explanation": "Wikipedia it: PNG"
@@ -17369,8 +17369,8 @@
       "question": "Quale protocollo rende cifrata la navigazione sul web?",
       "correctAnswer": "HTTPS",
       "options": [
-        "HTTPS",
         "FTP",
+        "HTTPS",
         "SMTP",
         "HTTP"
       ],
@@ -17386,9 +17386,9 @@
       "question": "Quale linguaggio definisce lo stile delle pagine web?",
       "correctAnswer": "CSS",
       "options": [
-        "CSS",
-        "HTML",
         "SQL",
+        "HTML",
+        "CSS",
         "Python"
       ],
       "theme": null,
@@ -17403,10 +17403,10 @@
       "question": "Quale console Sony è uscita nel 2020?",
       "correctAnswer": "PlayStation 5",
       "options": [
-        "PlayStation 5",
+        "PSP",
         "PlayStation 4",
         "PlayStation 4 Pro",
-        "PSP"
+        "PlayStation 5"
       ],
       "theme": null,
       "explanation": "Wikipedia it: PlayStation 5"
@@ -17437,8 +17437,8 @@
       "question": "Quale standard corrisponde al Wi-Fi 6?",
       "correctAnswer": "802.11ax",
       "options": [
-        "802.11ax",
         "802.11ac",
+        "802.11ax",
         "802.11n",
         "802.11g"
       ],
@@ -17454,9 +17454,9 @@
       "question": "Quale algoritmo asimmetrico è alla base della maggior parte dei certificati HTTPS?",
       "correctAnswer": "RSA",
       "options": [
-        "RSA",
-        "MD5",
         "SHA-1",
+        "MD5",
+        "RSA",
         "AES"
       ],
       "theme": null,
@@ -17488,8 +17488,8 @@
       "question": "Quale metallo liquido è usato nei termometri tradizionali?",
       "correctAnswer": "Il mercurio",
       "options": [
-        "Il mercurio",
         "Il piombo",
+        "Il mercurio",
         "Lo stagno",
         "Il sodio"
       ],
@@ -17505,8 +17505,8 @@
       "question": "Quante corde ha una chitarra classica?",
       "correctAnswer": "Sei",
       "options": [
-        "Sei",
         "Quattro",
+        "Sei",
         "Cinque",
         "Sette"
       ],
@@ -17522,9 +17522,9 @@
       "question": "Quante carte ci sono in un mazzo da poker senza jolly?",
       "correctAnswer": "52",
       "options": [
-        "52",
-        "48",
         "54",
+        "48",
+        "52",
         "56"
       ],
       "theme": null,
@@ -17539,10 +17539,10 @@
       "question": "Quale organo filtra il sangue e produce l'urina?",
       "correctAnswer": "I reni",
       "options": [
-        "I reni",
+        "Il pancreas",
         "Il fegato",
         "La milza",
-        "Il pancreas"
+        "I reni"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Rene"
@@ -17573,10 +17573,10 @@
       "question": "Qual è l'unità di misura della pressione nel Sistema Internazionale?",
       "correctAnswer": "Il pascal",
       "options": [
-        "Il pascal",
+        "Il torr",
         "Il bar",
         "L'atmosfera",
-        "Il torr"
+        "Il pascal"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Pascal (unità di misura)"
@@ -17607,8 +17607,8 @@
       "question": "Quale pianeta ha il campo magnetico più intenso del sistema solare?",
       "correctAnswer": "Giove",
       "options": [
-        "Giove",
         "Saturno",
+        "Giove",
         "Terra",
         "Nettuno"
       ],
@@ -17624,14 +17624,14 @@
       "question": "Quale metallo ha il punto di fusione più alto?",
       "correctAnswer": "Il tungsteno",
       "options": [
-        "Il tungsteno",
-        "Il platino",
         "Il titanio",
+        "Il platino",
+        "Il tungsteno",
         "Il molibdeno"
       ],
       "theme": null,
       "explanation": "Wikipedia it: Tungsteno"
     }
   ],
-  "normalizedAt": "2026-11-20T20:01:05.277Z"
+  "normalizedAt": "2026-12-16T09:29:57.759Z"
 }

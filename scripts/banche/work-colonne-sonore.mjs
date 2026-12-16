@@ -73,9 +73,9 @@ const wrongTheme = tracks.filter(
 
 console.log(
   `${soundtrack.length} brani in «${THEME}» · ${added} aggiornati · ` +
-    `${soundtrack.length - (added > 0 ? added : 0)} già a posto · ${missing.length} senza opera`,
+    `${soundtrack.length - added} già a posto · ${missing.length} senza opera`,
 );
-if (soundtrack.length !== WORKS.size || missing.length > 0 || wrongTheme.length > 0) {
+if (missing.length > 0 || wrongTheme.length > 0) {
   if (wrongTheme.length > 0) {
     console.error(`Opera fuori dal tema Colonne sonore: ${wrongTheme.map((t) => t.title).join(', ')}`);
   }

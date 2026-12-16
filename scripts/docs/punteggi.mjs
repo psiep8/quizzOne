@@ -66,6 +66,7 @@ const {
   SCORING_RULES,
   SPEED_RUSH_FIRST,
   SPEED_RUSH_LAST,
+  TENNIS_LOSS,
   TENNIS_WIN,
   TIME_BUZZER_FIRST,
   TIME_BUZZER_LAST,
@@ -236,15 +237,15 @@ const RIGHE = [
   },
   {
     gioco: 'TENNIS BATTLE',
-    corretta: () => `+${TENNIS_WIN} vincitore; 0 perdente`,
-    errore: () => "Punto all'avversario",
-    note: () => 'Punteggio 15/30/40; killer point diretto sul 40-40.', // `manuale`: il conteggio dei punti del tennis.
+    corretta: () => `+${TENNIS_WIN} vincitore; ${signedPoints(TENNIS_LOSS)} perdente`,
+    errore: () => '0: chi riposa',
+    note: () => 'Punteggio 15/30/40; killer point diretto sul 40-40; con N dispari riposa la prima in classifica, a 0.', // `manuale`: il conteggio dei punti del tennis.
   },
   {
     gioco: 'ARENA',
-    corretta: () => '+10 a risposta; +1000 / +500 piazzamento',
-    errore: () => '−10; −300 metà bassa',
-    note: () => '130 s; cerchio più stretto dopo 20 s.', // `manuale`: durata e restringimento non sono nei due file.
+    corretta: () => '+10 a risposta',
+    errore: () => '−10 a risposta',
+    note: () => '130 s; cerchio più stretto dopo 20 s; il piazzamento non dà punti.', // `manuale`: durata e restringimento non sono nei due file.
   },
 ];
 

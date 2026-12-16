@@ -10,7 +10,7 @@
  *
  * <pre>
  * npm run kit:contenuti
- * node scripts/kit/verifica-contenuti.mjs --jar apps/backend/target/quizzone-be-4.0.0.jar
+ * node scripts/kit/verifica-contenuti.mjs --jar apps/backend/target/quizzone-be-<versione>.jar
  * </pre>
  */
 
@@ -18,6 +18,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { readVersion } from '../versione.mjs';
 import { elencoZip } from './zip.mjs';
 
 export const RADICE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -147,7 +148,7 @@ export function verificaContenuti({ root = RADICE, jar, frontend } = {}) {
   // Il jar è la copia che parte davvero nel kit: se il backend è vecchio,
   // il pacchetto sarebbe completo solo sulla carta.
   let vociJar = [];
-  const jarReale = jar ? resolve(jar) : join(radice, 'apps/backend/target/quizzone-be-4.0.0.jar');
+  const jarReale = jar ? resolve(jar) : join(radice, 'apps/backend/target', `quizzone-be-${readVersion(radice)}.jar`);
   if (file(jarReale)) {
     try {
       vociJar = elencoZip(readFileSync(jarReale)).map((voce) => voce.nome);

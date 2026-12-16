@@ -17,7 +17,7 @@
  * I file audio non sono versionati: senza la cartella statica lo script lo dice
  * e non inventa misure.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,13 +68,9 @@ if (!ffmpeg) {
 
 /** Silenzio iniziale e fine del silenzio, dal log di ffmpeg. */
 function leadingSilence(file) {
-  let log = '';
-  try {
-    execFileSync(ffmpeg, ['-hide_banner', '-i', file, '-af', 'silencedetect=noise=-40dB:d=1',
-      '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] });
-  } catch (error) {
-    log = String(error.stderr ?? '');
-  }
+  const result = spawnSync(ffmpeg, ['-hide_banner', '-i', file, '-af', 'silencedetect=noise=-40dB:d=1',
+    '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] });
+  const log = String(result.stderr ?? '');
   const starts = [...log.matchAll(/silence_start:\s*(-?[\d.]+)/g)].map((m) => Number(m[1]));
   const ends = [...log.matchAll(/silence_end:\s*([\d.]+)/g)].map((m) => Number(m[1]));
   if (!starts.length || starts[0] > 0.25 || !ends.length) return 0;

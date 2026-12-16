@@ -21,7 +21,9 @@ const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = join(rootDir, 'apps', 'backend', 'src', 'main', 'resources', 'questions', 'questions-it.json');
 const write = process.argv.includes('--write');
 
-const bank = JSON.parse(readFileSync(file, 'utf8'));
+const original = readFileSync(file, 'utf8');
+const bank = JSON.parse(original);
+const before = JSON.stringify(bank, null, 2);
 
 function normalizeText(value) {
   return String(value ?? '')
@@ -112,7 +114,8 @@ for (const [, questions] of [...groups.entries()].sort((a, b) => a[0].localeComp
 
 bank.questions = withoutTennisDuplicates;
 bank.version = Math.max(3, Number(bank.version) || 0);
-bank.normalizedAt = new Date().toISOString();
+const changed = JSON.stringify(bank, null, 2) !== before;
+if (changed) bank.normalizedAt = new Date().toISOString();
 
 console.log('Domande:', bank.questions.length);
 console.log('Rimosse:', removed.length);
@@ -127,8 +130,12 @@ for (const question of bank.questions) {
 console.log('Posizione risposta nei Quiz:', distribution.join(' / '));
 
 if (write) {
-  writeFileSync(file, `${JSON.stringify(bank, null, 2)}\n`, 'utf8');
-  console.log('Scritto', file);
+  if (changed) {
+    writeFileSync(file, `${JSON.stringify(bank, null, 2)}\n`, 'utf8');
+    console.log('Scritto', file);
+  } else {
+    console.log('Già normalizzata: nessuna modifica.');
+  }
 } else {
   console.log('Anteprima: rilancia con --write per salvare.');
 }

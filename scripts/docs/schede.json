@@ -62,7 +62,7 @@
       "La prima lettera arriva dopo 1 secondo, poi una ogni 8.",
       "Dì la frase completa: l'host giudica."
     ],
-    "score": "Ogni manche ±500 × secondi/35 · Due manche · Totale round ±1.000.",
+    "score": "Ogni manche ±500 × secondi/60 · Due manche · Totale round ±1.000.",
     "photos": ["manuale/ruota-della-fortuna-tv.png", "manuale/ruota-della-fortuna-telefono.png"]
   },
   {
@@ -114,7 +114,7 @@
       "Rispondi prima che scada il tempo del colpo.",
       "15, 30, 40; sul 40-40 il punto dopo è il killer point."
     ],
-    "score": "Vincitore +500 · Perdente 0 · Ogni punto è un gol per chi lo vince.",
+    "score": "Vincitore +300 · Perdente −200 · Chi riposa 0 · Ogni punto è un gol per chi lo vince.",
     "photos": ["manuale/tennis-battle-tv.png", "manuale/tennis-battle-telefono.png"]
   },
   {
@@ -153,7 +153,7 @@
       "Ogni 1,5 secondi arriva la domanda successiva.",
       "Resta dentro il cerchio fino alla fine del round."
     ],
-    "score": "Risposta +10 / −10 · Podio +1.000 / +500 · Metà bassa e fuori −300.",
+    "score": "Risposta +10 / −10 · Piazzamento 0 · Nessun malus per chi non risponde.",
     "photos": ["manuale/arena-tv.png", "manuale/arena-telefono.png"]
   },
   {

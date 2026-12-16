@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 /**
@@ -16,7 +16,8 @@ const env = {
   E2E_BACKEND_PORT: '8097',
 };
 
-const jar = 'apps/backend/target/quizzone-be-4.0.0.jar';
+const version = readFileSync('VERSION', 'utf8').trim();
+const jar = `apps/backend/target/quizzone-be-${version}.jar`;
 if (!env.E2E_BACKEND_JAR && existsSync(jar)) env.E2E_BACKEND_JAR = jar;
 
 const result = spawnSync(

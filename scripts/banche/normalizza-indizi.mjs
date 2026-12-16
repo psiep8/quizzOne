@@ -34,11 +34,15 @@ function senzaLuogo(testo) {
 }
 
 const TIPI = ['professione', 'epoca', 'carriera', 'anagrafica'];
+const giaNormalizzate = new Set();
 for (const persona of banca.persone ?? []) {
   // Lo sport lascia il vecchio ambito 3: la quarta manche è sua.
   if (persona.sottoAmbito === 'sport') persona.ambito = 4;
   // Già normalizzata: non si rimescola una seconda volta.
-  if (persona.indizi[2]?.tipo === 'carriera' && persona.indizi[3]?.tipo === 'anagrafica') continue;
+  if (persona.indizi[2]?.tipo === 'carriera' && persona.indizi[3]?.tipo === 'anagrafica') {
+    giaNormalizzate.add(persona.nome);
+    continue;
+  }
   const [professione, epoca, anagrafica, carriera] = persona.indizi;
   persona.indizi = [
     { ...professione, tipo: TIPI[0] },
@@ -107,9 +111,14 @@ const CARRIERE_DISTINTE = new Map([
   ['Federica Brignone', 'Campionessa olimpica nel supergigante e nello slalom gigante a Milano Cortina 2026.'],
 ]);
 
+const EPOCA_GENERICA = /^(?:Considerato|È ritenuto|È considerato|Definitosi)\b/;
 for (const persona of banca.persone ?? []) {
+  // Una banca già normalizzata può avere fatti d'epoca più recenti
+  // (epoche-distinte.mjs): si sostituisce solo l'epoca generica di standing.
   const fatto = FATTI_DISTINTI.get(persona.nome);
-  if (fatto) persona.indizi[1].testo = fatto;
+  if (fatto && (!giaNormalizzate.has(persona.nome) || EPOCA_GENERICA.test(persona.indizi[1]?.testo ?? ''))) {
+    persona.indizi[1].testo = fatto;
+  }
   const professione = PROFESSIONI_DISTINTE.get(persona.nome);
   if (professione) persona.indizi[0].testo = professione;
   const carriera = CARRIERE_DISTINTE.get(persona.nome);
