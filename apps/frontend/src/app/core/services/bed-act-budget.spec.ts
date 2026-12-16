@@ -30,8 +30,8 @@ import {
  * non si nominano: si contano i giochi.</p>
  *
  * <p>Il peso dei file veri, senza proiezioni, lo controlla già
- * `audio-assets.spec.ts`; qui interessa cosa succede quando i tredici mancanti
- * arrivano.</p>
+ * `audio-assets.spec.ts`; qui interessa la proiezione del piano a loop
+ * completi.</p>
  */
 /** La cartella si cerca dalla radice del progetto: il runner parte da lì. */
 const AUDIO_ROOT = [
@@ -64,7 +64,7 @@ const PLANNED: Partial<Record<GameModeType, string>> = {
   AZZARDO: 'loop/gioco-azzardo.m4a',
 };
 
-/** Fra i venti ma fuori dalla scaletta: il rotolamento e il finale di serata. */
+/** Fra i ventuno ma fuori dalla scaletta: il rotolamento e il finale di serata. */
 const OFF_SCHEDULE = ['loop/biglie.m4a', 'loop/gioco-casino-finale.m4a'];
 
 /** Peso vero se il file c'è, altrimenti il minimo che dovrà rispettare. */

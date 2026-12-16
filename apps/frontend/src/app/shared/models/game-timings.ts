@@ -10,6 +10,11 @@ export const GAME_TIMINGS = {
     manches: 4,
     mancheSeconds: 15,
   },
+  ARENA: {
+    // Vero/Falso continuo: 130 s di round, il cerchio si stringe dopo 20 s.
+    seconds: 130,
+    shrinkAfterSeconds: 20,
+  },
   MUSIC: {
     // Un round = cinque manche (cinque brani), tutte sullo stesso tema.
     // Ogni manca si ascolta per trenta secondi di fila: il brano parte molto

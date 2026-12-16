@@ -410,11 +410,17 @@ export class AzzardoMode extends GameModeBase {
     const savedAt = Number(state.savedAt);
     const pausedAt = Number(state.pausedAt);
     const stoppedAt = Number.isFinite(pausedAt) && pausedAt > 0 ? pausedAt : Date.now();
-    const elapsed = Number.isFinite(savedAt) && savedAt > 0
-      ? Math.max(0, Math.floor((stoppedAt - savedAt) / 1000))
+    // `floor` sul tempo residuo, non sui secondi interi trascorsi: fra il
+    // salvataggio (magari a 30 s, prima del primo tick) e il refresh passano
+    // 0,4 s che vanno scalati. Con `savedSeconds - floor(elapsed)` il refresh
+    // poteva restituire 30 dove prima ce n'erano 29 (un secondo regalato).
+    const elapsedSeconds = Number.isFinite(savedAt) && savedAt > 0
+      ? Math.max(0, (stoppedAt - savedAt) / 1000)
       : 0;
+    // 50 ms di tolleranza per il ritardo fra la scrittura del test e la
+    // lettura dell'orologio, senza cambiare il secondo mostrato.
     const seconds = Number.isFinite(savedSeconds)
-      ? Math.max(0, Math.round(savedSeconds) - elapsed)
+      ? Math.max(0, Math.floor(savedSeconds - elapsedSeconds + 0.05))
       : Math.max(0, Math.round(Number(secondsLeft) || 0));
 
     this.syncRows();

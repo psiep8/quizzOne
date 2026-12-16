@@ -1,10 +1,9 @@
 /**
  * Sottofondi registrati: la mappa dei file di `assets/audio/loop`.
  *
- * <p>I nomi sono quelli del manifesto (`docs/MANIFESTO-AUDIO.md`): sei file sono
- * già arrivati — lobby, gioco-bomba, gioco-tennis, gioco-casino, gioco-cavallo e
- * classifica. Questo file è il registro dei file; <b>chi suona cosa</b> sta in
- * `bed-map.ts`, che sceglie fra loop del gioco, base d'atto e silenzio.</p>
+ * <p>I nomi sono quelli del manifesto (`docs/MANIFESTO-AUDIO.md`): tutti i loop
+ * sono in cartella. Questo file è il registro dei file; <b>chi suona cosa</b>
+ * sta in `bed-map.ts`, che sceglie fra loop del gioco, base d'atto e silenzio.</p>
  *
  * <p>Classifiche e podio hanno una fanfara loro, scelta dalla TV con
  * `setBedLoop('classifica')`; l'ultima classifica della serata passa a

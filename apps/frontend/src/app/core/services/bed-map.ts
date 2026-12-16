@@ -6,11 +6,10 @@
  * gioco: aggiungere un gioco a `GameModeType` senza una riga in `GAME_BEDS`
  * non compila.</p>
  *
- * <p>I cinque file d'atto (`loop/atto-1…5.m4a`) sono nel manifesto ma non
- * ancora consegnati: `READY_ACTS` dice quali sono in cartella, e finché è vuoto
- * la base resta la lobby — meglio il jazz della lobby di un loop che non parte.
- * Un test confronta `READY_ACTS` con i file su disco: appena un atto arriva,
- * scordarselo qui fa fallire la suite.</p>
+ * <p>I cinque file d'atto (`loop/atto-1…5.m4a`) sono in cartella: `READY_ACTS`
+ * dice quali sono disponibili, e un atto non pronto ricade sulla lobby — meglio
+ * il jazz della lobby di un loop che non parte. Un test confronta `READY_ACTS`
+ * con i file su disco: scordarselo qui fa fallire la suite.</p>
  */
 import { BED_LOOPS } from './bed-loops';
 import { ACT_DECKS } from '../../shared/schedule';
@@ -38,7 +37,7 @@ export const ACT_BEDS: Record<ActNumber, BedTrack> = {
 };
 
 /**
- * Gli atti con il file già elaborato in `assets/audio/loop`: oggi nessuno.
+ * Gli atti con il file già elaborato in `assets/audio/loop`: tutti e cinque.
  * Si allunga di un numero appena il file arriva, e la base dell'atto prende il
  * posto della lobby.
  */

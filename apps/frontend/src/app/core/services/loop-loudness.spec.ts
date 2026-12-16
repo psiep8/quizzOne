@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
  * «pesa» all'orecchio; il RMS dei campioni dice quanto è denso, e i due non
  * coincidono: un sub a 27 Hz non si sente ma riempie la forma d'onda. È così
  * che `gioco-ultima-spiaggia` era arrivato a −16,6 dB di RMS contro i −23…−25
- * degli altri, restando formalmente a −23 LUFS. Questo test misura i venti
+ * degli altri, restando formalmente a −23 LUFS. Questo test misura i ventuno
  * file veri con ffmpeg e ferma un caso del genere.
  *
  * `ffmpeg` è quello statico di `.tools/`; dove non c'è (o con `FFMPEG_PATH`)
@@ -41,14 +41,14 @@ const LUFS_TARGET = -23;
 const LUFS_TOLERANCE = 0.5;
 /**
  * Tetto del RMS dei campioni: sopra −19 dB il brano è troppo denso per un
- * tappeto sotto la voce, anche se il LUFS è giusto. I venti file stanno fra
+ * tappeto sotto la voce, anche se il LUFS è giusto. I ventuno file stanno fra
  * −19,7 e −25,5 dB.
  */
 const RMS_CEILING = -19;
 /** Picco vero massimo: il manifesto chiede ≤ −1,5 dBTP. */
 const TRUE_PEAK_CEILING = -1.5;
-/** I loop del manifesto: cinque basi d'atto, quattordici giochi, il rotolamento. */
-const MANIFEST_LOOPS = 20;
+/** I loop del manifesto: cinque basi d'atto, quindici giochi/bonus, il rotolamento. */
+const MANIFEST_LOOPS = 21;
 
 function measure(file: string): { lufs: number | null; truePeak: number | null; rms: number | null } {
   const ffmpeg = FFMPEG;
@@ -80,13 +80,13 @@ function measure(file: string): { lufs: number | null; truePeak: number | null; 
   };
 }
 
-describe.skipIf(!FFMPEG)('Loudness dei venti sottofondi', () => {
+describe.skipIf(!FFMPEG)('Loudness dei ventuno sottofondi', () => {
   const loops = existsSync(join(AUDIO_ROOT, 'loop'))
     ? readdirSync(join(AUDIO_ROOT, 'loop')).filter((name) => name.endsWith('.m4a')).sort()
     : [];
 
-  it('misura tutti e venti i loop', () => {
-    expect(loops, 'il manifesto promette venti sottofondi').toHaveLength(MANIFEST_LOOPS);
+  it('misura tutti e ventuno i loop', () => {
+    expect(loops, 'il manifesto promette ventuno sottofondi').toHaveLength(MANIFEST_LOOPS);
   });
 
   it('ogni loop sta a −23 LUFS, con un RMS e un picco da tappeto', () => {

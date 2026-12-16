@@ -448,7 +448,7 @@ export const AUDIO_EVENTS = {
   ambient: {
     id: 'ambient',
     label: 'Tappeto del pub',
-    when: 'Sempre, sotto la serata: sei loop registrati, uno per famiglia di giochi.',
+    when: 'Sempre, sotto la serata: ventuno loop registrati fra atti, giochi, bonus, lobby e classifica.',
     source: 'bed',
     bus: 'tv',
     volume: 1,

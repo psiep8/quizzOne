@@ -255,8 +255,8 @@ export const BIGLIE_ROUND_SECONDS =
               </div>
               <p class="bg-hint">
                 Una biglia a testa, scelta una volta sola in ordine sorteggiato.
-                Due gare, punti cumulativi: 150 / 100 / 60 / 30 ai primi,
-                −30 / −60 / −100 / −150 agli ultimi.
+                Due gare, punti cumulativi: +500 al primo, −400 all'ultimo,
+                zero a metà se le squadre sono dispari.
                 I punti delle gare entrano nella classifica della serata.
               </p>
             </div>
@@ -288,7 +288,7 @@ export const BIGLIE_ROUND_SECONDS =
               <span class="bg-surface" [style.background]="currentTrack()?.tint">
                 {{ currentTrack()?.emoji }} {{ currentTrack()?.surface }}
               </span>
-              <span class="bg-hint">Punti gara: 150 · 100 · 60 · 30 · −30 · −60 · −100 · −150 · due gare per round</span>
+              <span class="bg-hint">Punti gara: +500 al primo · −400 all'ultimo · 0 a metà se N dispari · due gare per round</span>
               <span class="bg-race-clock" [class.hot]="secondsLeft() <= 4">{{ secondsLeft() }}s</span>
             </div>
             <div class="bg-race-stage">

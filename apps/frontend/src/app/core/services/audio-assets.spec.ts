@@ -55,10 +55,11 @@ function matchesPattern(pattern: string, url: string): boolean {
 }
 
 /**
- * Tetti del §4.4: i ventuno sottofondi (5 basi d'atto, 14 giochi e bonus, il
- * rotolamento delle Biglie) stanno sotto i 22 MB e nessun atto da solo sfonda i
- * 6 MB fra la sua base e i loop dei giochi che la scaletta gli assegna. Un
- * file che non è ancora in cartella non pesa: il conto è su quelli veri.
+ * Tetti del §4.4: i ventuno sottofondi (5 basi d'atto, 15 giochi/bonus/sala,
+ * il rotolamento delle Biglie) stanno sotto i 22 MB e nessun atto da solo
+ * sfonda i 6 MB fra la sua base e i loop dei giochi che la scaletta gli
+ * assegna. Un file che non è ancora in cartella non pesa: il conto è su quelli
+ * veri.
  */
 const SOTTOFONDI_BUDGET_BYTES = 22 * 1024 * 1024;
 const ACT_BUDGET_BYTES = 6 * 1024 * 1024;

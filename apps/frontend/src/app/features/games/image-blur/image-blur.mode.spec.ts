@@ -91,6 +91,25 @@ describe('ImageBlurMode', () => {
     mode.cleanup();
   });
 
+  it('precarica la foto della manche successiva', () => {
+    const srcs: string[] = [];
+    vi.stubGlobal('Image', class {
+      set src(value: string) {
+        srcs.push(value);
+      }
+    });
+    const manches = [
+      { manche: 1, correctAnswer: 'Einstein', imageUrl: '/a.jpg', clues: ['fisico tedesco'] },
+      { manche: 2, correctAnswer: 'Mina', imageUrl: '/b.jpg', clues: ['cantante italiana'] },
+    ];
+    const mode = new ImageBlurMode();
+    mode.setConfig({ type: 'IMAGE_BLUR', payload: { manches }, gameId: 1, activePlayers: ['Anna'] });
+    mode.initialize({ manches });
+    expect(srcs).toContain('/b.jpg');
+    vi.unstubAllGlobals();
+    mode.cleanup();
+  });
+
   it('dura quarantacinque secondi per manche', () => {
     const mode = new ImageBlurMode();
 

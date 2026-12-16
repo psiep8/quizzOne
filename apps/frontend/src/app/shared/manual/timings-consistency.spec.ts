@@ -35,7 +35,7 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
   BOMBA: [20, 30],
   SPEED_RUSH: [90],
   TENNIS_BATTLE: [12],
-  ARENA: [],
+  ARENA: [GAME_TIMINGS.ARENA.seconds, GAME_TIMINGS.ARENA.shrinkAfterSeconds],
   AZZARDO: [15],
   ULTIMA_SPIAGGIA: [15],
   BIGLIE: [],

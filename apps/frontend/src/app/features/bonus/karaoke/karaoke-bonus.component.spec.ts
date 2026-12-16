@@ -420,6 +420,35 @@ describe('KaraokeBonus — microfono conteso', () => {
     vi.useRealTimers();
   });
 
+  it('clip mancante: salta la manche con un avviso e non resta bloccata', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(KaraokeBonus);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('gameId', 1);
+    fixture.componentRef.setInput('players', ['Anna']);
+    fixture.componentRef.setInput('preview', true);
+    fixture.componentRef.setInput('resume', null);
+    fixture.detectChanges();
+
+    vi.advanceTimersByTime(250);
+    fixture.detectChanges();
+    expect(component.phase()).toBe('PLAYING');
+
+    (component as any).skipMissingClip();
+    fixture.detectChanges();
+    expect(component.phase()).toBe('REVEAL');
+    expect(component.reveal()?.heading).toContain('CLIP NON DISPONIBILE');
+    expect(component.errore()).toContain('saltata');
+
+    // Con una sola canzone in banca, saltata l'unica manche si va alla finale.
+    vi.advanceTimersByTime(1500);
+    fixture.detectChanges();
+    expect(component.phase()).toBe('FINALE');
+
+    fixture.destroy();
+    vi.useRealTimers();
+  });
+
   it('ferma la clip il più tardi possibile, lasciando due righe da cantare', () => {
     const { fixture, component } = mount();
     const lunga: KaraokeManche = {

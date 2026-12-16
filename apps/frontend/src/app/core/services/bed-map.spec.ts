@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { GAME_MODE_TYPES } from '../../shared/enums/game-mode-type';
+import { GAME_TIMINGS } from '../../shared/models/game-timings';
 import { ACT_DECKS } from '../../shared/schedule';
 import { BED_LOOPS } from './bed-loops';
 import {
@@ -129,6 +130,27 @@ describe('Mappa dei sottofondi — giochi', () => {
     expect(GAME_BEDS.TIME_BUZZER).toBeNull();
     // FF-10: il bonus Casino non ha sottofondo, nemmeno mentre gira.
     expect(bedForGame('BONUS_CASINO', 1)).toBeNull();
+  });
+
+  it('ogni gioco di game-timings ha un letto o il silenzio dichiarato', () => {
+    for (const type of Object.keys(GAME_TIMINGS)) {
+      expect(GAME_MODE_TYPES, `${type} non è una modalità vera`).toContain(type);
+      expect(type in GAME_BEDS, `${type} manca da GAME_BEDS`).toBe(true);
+    }
+  });
+
+  it('non aggiunge loop orfani oltre ai tre noti (vedi round-loop.md)', () => {
+    // Loop usati fuori da GAME_BEDS: lobby, classifica, finale, Caccia (TV).
+    const fuoriMappa = ['lobby', 'classifica', 'gioco-casino-finale', 'gioco-caccia'];
+    const usati = new Set(
+      Object.values(GAME_BEDS)
+        .filter((bed): bed is BedTrack => !!bed && bed !== ACT_BASE)
+        .map((bed) => bed.id),
+    );
+    const orfani = Object.keys(BED_LOOPS)
+      .filter((id) => !usati.has(id) && !fuoriMappa.includes(id))
+      .sort();
+    expect(orfani).toEqual(['gioco-casino', 'gioco-cavallo', 'gioco-sette-e-mezzo']);
   });
 
   it('lascia la lobby e i tipi sconosciuti sulla base d’atto', () => {

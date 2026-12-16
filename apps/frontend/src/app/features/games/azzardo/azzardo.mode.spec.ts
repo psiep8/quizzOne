@@ -189,6 +189,24 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
     mode.cleanup();
   });
 
+  it('un refresh subito dopo una puntata non regala un secondo', () => {
+    const { mode } = setup();
+
+    mode.restore(15, {
+      revision: 5,
+      state: {
+        manche: 0,
+        phase: AzzardoPhase.BET,
+        secondsLeft: 30,
+        savedAt: Date.now() - 400,
+        stakes: [{ playerName: 'Anna', chips: [0, 0, 3, 0] }],
+      },
+    });
+
+    expect(mode.getDisplayData().secondsLeft).toBe(29);
+    mode.cleanup();
+  });
+
   it('riprende la puntata in corso con le fiches già sul tavolo', () => {
     const { mode } = setup();
 

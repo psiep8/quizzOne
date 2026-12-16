@@ -9,6 +9,7 @@ import {IMAGE_BLUR_MANCHE_POINTS} from '../../../shared/models/scoring-rules';
 interface ImageBlurManche {
   manche?: number;
   imageUrl?: string;
+  fallbackImageUrl?: string;
   imageFallback?: boolean;
   correctAnswer?: string;
   clues?: string[];
@@ -62,6 +63,16 @@ export class ImageBlurMode extends GameModeBase {
       ? manche.clues.map((clue: any) => String(clue)).filter((clue: string) => clue.length > 0)
       : [];
     this.clueIndex.set(0);
+    this.preloadNext(safe);
+  }
+
+  /** Scalda la foto della manche dopo: al cambio non si vede il segnaposto. */
+  private preloadNext(index: number): void {
+    const next = this.manches[index + 1];
+    const url = String(next?.imageUrl || next?.fallbackImageUrl || '');
+    if (!url || typeof Image === 'undefined') return;
+    const img = new Image();
+    img.src = url;
   }
 
   /**

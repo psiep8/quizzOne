@@ -90,7 +90,7 @@ const POINTS: Record<string, [string, string, string]> = {
   BOMBA: ['0', `−${Math.abs(BOMBA_PEAK)}`, '0'],
   SPEED_RUSH: [`+${SPEED_RUSH_FIRST}`, `−${Math.abs(SPEED_RUSH_LAST)}`, '0'],
   TENNIS_BATTLE: [`+${TENNIS_WIN}`, signedPoints(TENNIS_LOSS), '0'],
-  ARENA: ['+1000', '−300', '0'],
+  ARENA: ['+10', '−10', '0'],
   ULTIMA_SPIAGGIA: ['+500', '−500', '0'],
   AZZARDO: ['+500', '−500', '0'],
   BIGLIE: [`+${BIGLIE_FIRST}`, `−${Math.abs(BIGLIE_LAST)}`, '0'],

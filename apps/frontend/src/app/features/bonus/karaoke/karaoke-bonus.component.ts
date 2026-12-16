@@ -641,6 +641,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.reveal.set(null);
     this.answerLines.set([]);
     this.audioBlocked.set(false);
+    this.errore.set(null);
     this.clipTime.set(0);
     this.activeLine.set(-1);
     this.stopAtMs = this.chooseStop(song);
@@ -661,8 +662,13 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.audioEl.volume = 0.92;
     this.audioEl.currentTime = 0;
     this.audioEl.addEventListener('ended', () => this.stopClip());
+    // Clip mancante o illeggibile: non si resta fermi sul primo fotogramma.
+    this.audioEl.addEventListener('error', () => this.skipMissingClip());
     this.playbackTimer = setInterval(() => this.tickPlayback(), 80);
-    void this.audioEl.play().catch(() => this.audioBlocked.set(true));
+    void this.audioEl.play().catch(() => {
+      if (this.audioEl?.error) this.skipMissingClip();
+      else this.audioBlocked.set(true);
+    });
   }
 
   private startVisualPlayback(): void {
@@ -690,6 +696,10 @@ export class KaraokeBonus implements OnInit, OnDestroy {
 
   private tickPlayback(): void {
     if (this.phase() !== Phase.PLAYING || this.pause.isPaused) return;
+    if (this.audioEl?.error) {
+      this.skipMissingClip();
+      return;
+    }
     const elapsed = this.audioEl ? this.audioEl.currentTime * 1000 : this.clipTime();
     this.clipTime.set(elapsed);
     this.activeLine.set(this.lineIndexAt(elapsed));
@@ -703,6 +713,27 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.clipTime.set(this.stopAtMs);
     this.activeLine.set(this.stopIndex());
     this.beginSteal();
+  }
+
+  /**
+   * Clip assente o non decodificabile: la manche si salta con un avviso e si
+   * passa alla successiva (o alla finale). Mai bloccati sul primo fotogramma.
+   */
+  private skipMissingClip(): void {
+    if (this.phase() !== Phase.PLAYING) return;
+    this.stopPlayback();
+    const titolo = this.song()?.titolo ?? '';
+    const messaggio = `CLIP NON DISPONIBILE: «${titolo}» saltata`;
+    this.errore.set(messaggio);
+    console.warn('[BONUS]', messaggio, { gameId: this.gameId });
+    this.phase.set(Phase.REVEAL);
+    this.secondsLeft.set(0);
+    this.micPlayer.set(null);
+    this.answerLines.set([]);
+    this.reveal.set({ heading: 'CLIP NON DISPONIBILE', rows: [] });
+    this.publish();
+    this.emitCheckpoint();
+    this.later(this.preview ? 1400 : 4200, () => this.startManche(this.manche()));
   }
 
   private beginSteal(): void {

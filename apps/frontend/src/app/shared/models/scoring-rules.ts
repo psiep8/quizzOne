@@ -262,10 +262,10 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     note: `Quattro round, due gare per round, tutti corrono: ${signedPoints(BIGLIE_FIRST)} al primo, ${signedPoints(BIGLIE_LAST)} all'ultimo, 0 a metà se N è dispari. I punti si sommano fra le due gare e fra i round.`,
   },
   ARENA: {
-    correct: '+10 a risposta; +1000/+500 piazzamento',
-    wrong: '−10 a risposta; −300 metà bassa',
-    missed: '0 durante il gioco; −300 fuori dal podio',
-    note: 'Le risposte rapide valgono +10/−10; il piazzamento finale assegna 1000/500/−300.',
+    correct: '+10 a risposta',
+    wrong: '−10 a risposta',
+    missed: '0 (nessun malus)',
+    note: 'Vero/Falso continuo per 130 secondi: ogni risposta giusta vale +10, ogni risposta sbagliata −10. Il piazzamento finale non assegna punti; dopo 20 secondi il cerchio si stringe e chi resta fuori è eliminato.',
   },
 };
 
