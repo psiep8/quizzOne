@@ -1,5 +1,57 @@
 # Changelog
 
+## 16 dicembre 2026 — Manutenzione totale 4.0.5 (fasi 1–7)
+
+- **FASE 1 — strumenti e baseline [MT-STR-01].** Aggiunti knip, jscpd, ESLint
+  + angular-eslint + typescript-eslint, stylelint, PurgeCSS, axe-core +
+  @axe-core/playwright, TypeScript ~6.0.3; configurazioni `eslint.config.mjs`
+  e `stylelint.config.mjs`; report in `docs/manutenzione/REPORT-STRUMENTI.md`,
+  `strumenti/README.md` e baseline aggiornata. ZAP non avviabile (Docker
+  daemon inattivo), sostituito dal probe locale HTTP/STOMP.
+- **FASE 2 — flussi [MT-FLU-01].** Serata simulata da 40 round con 20
+  telefoni e 5 bonus (`full-match`, 2092 azioni, 0 errori espliciti, fault
+  injection e riconnessione riusciti); `stress:ws` 20×3 round (60/60
+  consegne, 0 persi/doppioni, p95 7,9–10,3 ms); `restart-check` dopo kill -9
+  con stato identico; nuovo `Invarianti1000Test` (1000 partite, 2 test verdi);
+  `ripetizioni-serata` 0 ripetizioni; `audit:banche --ci` OK; soak breve su
+  backend separato. Limiti: 30/40 round giocati dal bot (TIMELINE, SPEED_RUSH,
+  ARENA, TIME_BUZZER richiedono l'apertura TV, MT-B25); soak 3 ore non
+  completato; H2 dopo crash può collidere sull'identità di una nuova partita
+  (MT-B27). Report: `REPORT-FLUSSI.md`.
+- **FASE 3 — sicurezza [MT-SIC-01].** Corretti: upload foto di un'altra
+  squadra da REMOTE (ora solo propria squadra), `/photos/{team}/path` pubblico
+  (ora solo regia), sottoscrizione `/responses` da telefono (ora solo TV/regia,
+  anche nel client), chiave Pexels hardcoded di default (rimossa con il
+  fallback morto), aggiunti CSP e Referrer-Policy. Nuovi test
+  `PhotoControllerTest`, `EndpointSecurityMatrixTest` e aggiornati
+  `WebSocketConfigTest`/`SessionAuthenticationFilterTest` (19/19); probe
+  locale `scripts/security/verifica-locale.mjs` **64/64 PASS**; scritti
+  `REPORT-SICUREZZA.md` e `MODELLO-MINACCE.md`; residui in backlog
+  (MT-B18..B24).
+- **FASE 4 — pulizia [MT-PUL-01].** Rimossi `QuestionGeneratorService.java`
+  (591 righe), componenti/worklet orfani, `sw.js`, metodi privati e import
+  morti, `@angular/pwa`, `sockjs-client`, `@types/sockjs-client`; `madge`
+  tolto dalle devDependencies (conflitto peer con TS6) e `vite` aggiunto per
+  `vitest`. `build:prod` verde, `test:frontend` 1336 passati/2 saltati;
+  `REPORT-CODICE-MORTO.md` con prima/dopo. `proxy.conf.mjs` mantenuto (falso
+  positivo knip).
+- **FASE 5 — estetica e accessibilità [MT-EST-01].** axe-core su 18
+  schermate: corretti `aria-roles` critico di `app-connection-badge` (ruolo
+  `status`), zoom disabilitato nel viewport, etichetta del tema di Natale;
+  restano 27 nodi di contrasto nel tema ACIDO (MT-B28). `screens.mjs`: 26/26
+  schermate base, 19/19 demo, corretto l'elenco `DEMO_KEYS` e il wrap delle
+  schede admin a 1024/1280; residui MT-B29/B30/B31. Report:
+  `REPORT-ESTETICA.md`, `AXE-REPORT.md`, `screens/report.md`.
+- **FASE 6 — stabilità [MT-STB-01].** Backup e ripristino provati su copia
+  isolata del DB (partita #9 ripresa); `backup-db.mjs` ora trova il `.mv.db`
+  più recente e accetta `--source` (profili prod/test-night); aggiunto
+  spegnimento ordinato `server.shutdown: graceful`; audit timer/listener,
+  profili, Dockerfile non-root (build Docker non eseguibile: daemon inattivo).
+  Report: `REPORT-STABILITA.md`.
+- **FASE 7 — rilascio.** `VERSION` 4.0.5, CHANGELOG, STATUS, PROGRESSO,
+  BACKLOG e report aggiornati; passata finale verde (dettagli in
+  `PROGRESSO.md`); fast-forward `main` e tag `v4.0.5`.
+
 ## 16 dicembre 2026 — Rifinitura 4.0.5 (budget frame, Caccia, refresh Azzardo)
 
 - **Indovina chi — budget frame.** Rimossi animazione e transizioni della scena,

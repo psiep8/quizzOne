@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-16T14:38:24.727Z",
+  "timestamp": "2026-12-16T15:10:50.654Z",
   "api": "http://127.0.0.1:18080",
   "total": 64,
   "passed": 64,
@@ -123,7 +123,7 @@
     {
       "name": "TV regia genera codice di abbinamento",
       "ok": true,
-      "detail": "{\"ttlSeconds\":300,\"code\":\"739486\",\"expiresAt\":1797432196197}"
+      "detail": "{\"code\":\"674904\",\"ttlSeconds\":300,\"expiresAt\":1797434141910}"
     },
     {
       "name": "codice di abbinamento monouso",
@@ -158,7 +158,7 @@
     {
       "name": "REMOTE carica la propria foto (PNG vero)",
       "ok": true,
-      "detail": "200 {\"url\":\"/games/6/photos/anna/file\",\"team\":\"anna\",\"bytes\":12,\"savedAt\":\"2026-12-16T14:38:16.362571200Z\"}"
+      "detail": "200 {\"savedAt\":\"2026-12-16T15:10:42.142306700Z\",\"bytes\":12,\"team\":\"anna\",\"url\":\"/games/2/photos/anna/file\"}"
     },
     {
       "name": "foto pubblica per poster senza sessione",
@@ -198,7 +198,7 @@
     {
       "name": "upload con team path traversal resta nello slug sicuro",
       "ok": true,
-      "detail": "200 {\"url\":\"/games/6/photos/evil/file\",\"team\":\"evil\",\"bytes\":12,\"savedAt\":\"2026-12-16T14:38:16.412212400Z\"}"
+      "detail": "200 {\"savedAt\":\"2026-12-16T15:10:42.211479500Z\",\"bytes\":12,\"team\":\"evil\",\"url\":\"/games/2/photos/evil/file\"}"
     },
     {
       "name": "REMOTE con team path traversal → 403",
@@ -243,7 +243,7 @@
     {
       "name": "JSON malformato senza stack trace",
       "ok": true,
-      "detail": "400 {\"timestamp\":\"2026-12-16T14:38:16.455Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/games/6/session\""
+      "detail": "400 {\"timestamp\":\"2026-12-16T15:10:42.291Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/games/2/session\""
     },
     {
       "name": "STOMP senza token rifiutato",

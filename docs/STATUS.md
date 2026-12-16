@@ -47,6 +47,22 @@
   test (1 saltato), E2E Karaoke/Musica (11/11 temi)/Caccia (7/7, FF-12
   stabile)/N-10 Indovina chi/refresh Azzardo (2/2) verdi; dettagli in
   [`manutenzione/`](manutenzione/).
+- **Manutenzione totale 16/12 (fasi 1–7)**: strumenti e baseline (knip, ESLint,
+  stylelint, PMD/SpotBugs, ArchUnit, gitleaks, OSV, Semgrep, axe-core); serata
+  simulata 40 round/20 telefoni, `stress:ws` 20×3, `restart-check`, test a
+  proprietà su 1000 partite, ripetizioni 0; correzioni di sicurezza (upload
+  foto di squadra, `/photos/{team}/path`, topic `/responses`, chiave Pexels,
+  CSP/Referrer-Policy) con probe locale 64/64 e test di regressione; pulizia
+  codice morto e dipendenze (`QuestionGeneratorService`, componenti orfani,
+  PWA/SockJS, madge); accessibilità axe (corretti ruolo della badge, zoom,
+  etichetta Natale; restano contrasti in MT-B28); backup/ripristino provati e
+  `backup-db.mjs` esteso ai profili; spegnimento ordinato configurato.
+  Verifiche finali: `test:frontend` 1336 passati/2 saltati, `test:backend` 332
+  (1 saltato), `test:sim` 91/91, `build:prod` e `build:backend` verdi, probe
+  sicurezza 64/64 sul jar finale, `e2e:frame` 4/4, `e2e:smoke` 10 passati +
+  `M-03b` ripetuto verde da solo (1/1), tutti i `check:*` verdi. Dettagli in
+  [`manutenzione/`](manutenzione/) (`REPORT-FLUSSI.md`, `REPORT-SICUREZZA.md`,
+  `REPORT-CODICE-MORTO.md`, `REPORT-ESTETICA.md`, `REPORT-STABILITA.md`).
 
 ## Da provare in sala (non verificabile in automatico)
 
@@ -85,7 +101,16 @@
 - Problemi noti non bloccanti in [`manutenzione/BACKLOG.md`](manutenzione/BACKLOG.md):
   tre loop non mappati (MT-B01), silenzi iniziali (MT-B02/MT-B03), 15 POI
   della Palata da confermare sul campo (MT-B07), montaggio iniziale della scena
-  TV sotto CPU 4× (MT-B17), checkpoint 409 TV (MT-B14).
+  TV sotto CPU 4× (MT-B17), checkpoint 409 TV (MT-B14), nessun rate limit
+  REST/STOMP (MT-B18), sessione TV senza segreto che può scrivere checkpoint
+  (MT-B19), dipendenze OSV Electron/Pillow (MT-B20), contrasto axe nel tema
+  ACIDO (MT-B28), H2 dopo crash su nuova partita (MT-B27), demo TV fuori dal
+  5% di area sicura (MT-B30), radius/bounce legacy (MT-B31).
+- Limiti della manutenzione: soak da 3 ore non completato (solo soak breve);
+  ZAP e build Docker non eseguiti perché il daemon Docker non è attivo;
+  FindSecBugs non caricato via CLI; `e2e:full` non rieseguito per intero in
+  questa sessione (restano verdi gli E2E di area e i test automatici);
+  rotazione della vecchia chiave Pexels a cura del proprietario se reale.
 
 ## Riferimenti
 
