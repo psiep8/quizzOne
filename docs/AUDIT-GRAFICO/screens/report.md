@@ -1,12 +1,12 @@
 # Referto schermate
 
-Base: http://127.0.0.1:4210 · 2026-12-16T16:01:08.652Z
+Base: http://127.0.0.1:4210 · 2026-12-16T16:29:35.651Z
 
 - Schermate catturate: **121** (fallite: 0)
 - Pagine con scroll orizzontale: **0**
-- Elementi che escono dal viewport: **12**
+- Elementi che escono dal viewport: **10**
 - Bersagli sotto 44 px (telefono): **0**
-- Testi sotto 12 px (telefono): **3**
+- Testi sotto 12 px (telefono): **0**
 - Demo catturate: **95** su 95 attese (5 formati TV)
 - Demo con elementi fuori dall'area sicura: **2016**
 - Demo con testo sotto 20 px: **178**
@@ -180,8 +180,6 @@ Base: http://127.0.0.1:4210 · 2026-12-16T16:01:08.652Z
 
 ## Elementi fuori viewport
 
-- tv-1920x1080/tv-intro: `div.lobby-glow.glow-a.ng-tns-c2029962202-0` esce a sinistra (-365→595, 960/960) «»
-- tv-1920x1080/tv-intro: `div.lobby-glow.glow-b.ng-tns-c2029962202-0` esce a destra (-499→2381, 2880/2880) «»
 - tv-1920x1080/tv-lobby: `div.lobby-glow.glow-a` esce a sinistra (-365→595, 960/960) «»
 - tv-1920x1080/tv-lobby: `div.lobby-glow.glow-b` esce a destra (-499→2381, 2880/2880) «»
 - tv-1600x900/tv-lobby: `div.lobby-glow.glow-a` esce a sinistra (-304→496, 800/800) «»
@@ -192,10 +190,4 @@ Base: http://127.0.0.1:4210 · 2026-12-16T16:01:08.652Z
 - tv-1280x720/tv-lobby: `div.lobby-glow.glow-b` esce a destra (-333→1587, 1920/1920) «»
 - tv-1024x768/tv-lobby: `div.lobby-glow.glow-a` esce a sinistra (-195→317, 512/512) «»
 - tv-1024x768/tv-lobby: `div.lobby-glow.glow-b` esce a destra (-266→1270, 1536/1536) «»
-
-## Testi sotto 12 px
-
-- phone-360x640/play: `b` 9.28px «1»
-- phone-390x844/play: `b` 9.28px «1»
-- phone-412x915/play: `b` 9.28px «1»
 

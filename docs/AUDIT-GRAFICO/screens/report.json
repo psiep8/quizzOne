@@ -4,28 +4,7 @@
     "viewport": "tv-1920x1080",
     "horizontalOverflow": false,
     "documentScrollWidth": 1920,
-    "overflow": [
-      {
-        "selector": "div.lobby-glow.glow-a.ng-tns-c2029962202-0",
-        "text": "",
-        "left": -365,
-        "right": 595,
-        "width": 960,
-        "scrollWidth": 960,
-        "clientWidth": 960,
-        "why": "esce a sinistra"
-      },
-      {
-        "selector": "div.lobby-glow.glow-b.ng-tns-c2029962202-0",
-        "text": "",
-        "left": -499,
-        "right": 2381,
-        "width": 2880,
-        "scrollWidth": 2880,
-        "clientWidth": 2880,
-        "why": "esce a destra"
-      }
-    ],
+    "overflow": [],
     "smallTargets": [],
     "tinyText": [],
     "demo": false,
@@ -5803,34 +5782,42 @@
       {
         "selector": "div.vinyl-disc",
         "text": "?",
-        "left": 491,
-        "right": 1043,
+        "left": 490,
+        "right": 1044,
         "top": 338,
-        "bottom": 890
+        "bottom": 891
       },
       {
         "selector": "svg",
         "text": "",
-        "left": 497,
-        "right": 1037,
-        "top": 344,
-        "bottom": 884
+        "left": 496,
+        "right": 1038,
+        "top": 343,
+        "bottom": 885
       },
       {
         "selector": "g",
         "text": "",
-        "left": 524,
-        "right": 1010,
-        "top": 371,
-        "bottom": 857
+        "left": 523,
+        "right": 1011,
+        "top": 370,
+        "bottom": 858
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 632,
-        "right": 902,
+        "left": 642,
+        "right": 892,
+        "top": 489,
+        "bottom": 739
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 631,
+        "right": 903,
         "top": 479,
-        "bottom": 749
+        "bottom": 750
       },
       {
         "selector": "circle",
@@ -5851,26 +5838,26 @@
       {
         "selector": "circle",
         "text": "",
-        "left": 589,
-        "right": 945,
-        "top": 436,
-        "bottom": 792
+        "left": 588,
+        "right": 946,
+        "top": 435,
+        "bottom": 793
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 578,
-        "right": 956,
-        "top": 425,
-        "bottom": 803
+        "left": 577,
+        "right": 957,
+        "top": 424,
+        "bottom": 804
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 567,
-        "right": 967,
+        "left": 566,
+        "right": 968,
         "top": 414,
-        "bottom": 814
+        "bottom": 815
       },
       {
         "selector": "circle",
@@ -5883,18 +5870,18 @@
       {
         "selector": "circle",
         "text": "",
-        "left": 535,
-        "right": 999,
-        "top": 382,
-        "bottom": 846
+        "left": 534,
+        "right": 1000,
+        "top": 381,
+        "bottom": 847
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 524,
-        "right": 1010,
-        "top": 371,
-        "bottom": 857
+        "left": 523,
+        "right": 1011,
+        "top": 370,
+        "bottom": 858
       },
       {
         "selector": "g",
@@ -5907,10 +5894,10 @@
       {
         "selector": "circle",
         "text": "",
-        "left": 608,
-        "right": 926,
-        "top": 455,
-        "bottom": 773
+        "left": 607,
+        "right": 927,
+        "top": 454,
+        "bottom": 774
       },
       {
         "selector": "circle",
@@ -5923,18 +5910,18 @@
       {
         "selector": "path",
         "text": "",
-        "left": 667,
-        "right": 872,
+        "left": 665,
+        "right": 871,
         "top": 614,
         "bottom": 839
       },
       {
         "selector": "path",
         "text": "",
-        "left": 640,
+        "left": 638,
         "right": 787,
         "top": 598,
-        "bottom": 789
+        "bottom": 788
       },
       {
         "selector": "aside.music-ledger",
@@ -11136,106 +11123,98 @@
       {
         "selector": "div.vinyl-disc",
         "text": "?",
-        "left": 502,
-        "right": 806,
-        "top": 371,
-        "bottom": 676
+        "left": 500,
+        "right": 807,
+        "top": 370,
+        "bottom": 677
       },
       {
         "selector": "svg",
         "text": "",
-        "left": 507,
-        "right": 801,
-        "top": 377,
-        "bottom": 670
+        "left": 506,
+        "right": 802,
+        "top": 376,
+        "bottom": 671
       },
       {
         "selector": "g",
         "text": "",
-        "left": 522,
-        "right": 786,
-        "top": 391,
-        "bottom": 655
+        "left": 521,
+        "right": 787,
+        "top": 390,
+        "bottom": 656
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 557,
+        "left": 556,
         "right": 751,
         "top": 426,
-        "bottom": 620
+        "bottom": 621
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 551,
+        "left": 550,
         "right": 757,
-        "top": 421,
-        "bottom": 626
+        "top": 420,
+        "bottom": 627
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 545,
-        "right": 762,
-        "top": 415,
-        "bottom": 632
+        "left": 544,
+        "right": 763,
+        "top": 414,
+        "bottom": 633
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 534,
-        "right": 774,
-        "top": 403,
-        "bottom": 644
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 528,
-        "right": 780,
-        "top": 397,
-        "bottom": 649
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 522,
-        "right": 786,
-        "top": 391,
-        "bottom": 655
-      },
-      {
-        "selector": "g",
-        "text": "",
-        "left": 539,
-        "right": 768,
-        "top": 409,
-        "bottom": 638
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 539,
-        "right": 768,
-        "top": 409,
-        "bottom": 638
-      },
-      {
-        "selector": "path",
-        "text": "",
-        "left": 598,
-        "right": 710,
-        "top": 523,
+        "left": 533,
+        "right": 775,
+        "top": 402,
         "bottom": 645
       },
       {
+        "selector": "circle",
+        "text": "",
+        "left": 527,
+        "right": 781,
+        "top": 396,
+        "bottom": 650
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 521,
+        "right": 787,
+        "top": 390,
+        "bottom": 656
+      },
+      {
+        "selector": "g",
+        "text": "",
+        "left": 539,
+        "right": 769,
+        "top": 408,
+        "bottom": 639
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 539,
+        "right": 769,
+        "top": 408,
+        "bottom": 639
+      },
+      {
         "selector": "path",
         "text": "",
-        "left": 584,
-        "right": 665,
-        "top": 515,
-        "bottom": 617
+        "left": 595,
+        "right": 708,
+        "top": 523,
+        "bottom": 645
       },
       {
         "selector": "aside.music-ledger",
@@ -16511,154 +16490,154 @@
       {
         "selector": "div.vinyl-disc",
         "text": "?",
-        "left": 462,
-        "right": 764,
-        "top": 361,
-        "bottom": 662
+        "left": 466,
+        "right": 760,
+        "top": 364,
+        "bottom": 659
       },
       {
         "selector": "svg",
         "text": "",
-        "left": 468,
-        "right": 758,
-        "top": 366,
-        "bottom": 656
+        "left": 471,
+        "right": 755,
+        "top": 369,
+        "bottom": 653
       },
       {
         "selector": "g",
         "text": "",
-        "left": 482,
-        "right": 744,
-        "top": 381,
-        "bottom": 642
+        "left": 485,
+        "right": 741,
+        "top": 384,
+        "bottom": 639
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 552,
-        "right": 674,
-        "top": 450,
-        "bottom": 572
+        "left": 553,
+        "right": 673,
+        "top": 452,
+        "bottom": 571
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 546,
-        "right": 680,
-        "top": 445,
-        "bottom": 578
+        "left": 548,
+        "right": 678,
+        "top": 446,
+        "bottom": 577
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 540,
-        "right": 686,
-        "top": 439,
-        "bottom": 584
+        "left": 542,
+        "right": 684,
+        "top": 440,
+        "bottom": 582
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 535,
-        "right": 691,
-        "top": 433,
-        "bottom": 590
+        "left": 536,
+        "right": 690,
+        "top": 435,
+        "bottom": 588
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 531,
+        "right": 695,
+        "top": 429,
+        "bottom": 594
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 519,
+        "right": 707,
+        "top": 418,
+        "bottom": 605
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 514,
+        "right": 712,
+        "top": 412,
+        "bottom": 611
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 508,
+        "right": 718,
+        "top": 406,
+        "bottom": 616
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 497,
+        "right": 729,
+        "top": 395,
+        "bottom": 628
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 491,
+        "right": 735,
+        "top": 389,
+        "bottom": 633
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 485,
+        "right": 741,
+        "top": 384,
+        "bottom": 639
+      },
+      {
+        "selector": "g",
+        "text": "",
+        "left": 502,
+        "right": 724,
+        "top": 401,
+        "bottom": 622
       },
       {
         "selector": "circle",
         "text": "",
         "left": 529,
         "right": 697,
-        "top": 427,
+        "top": 428,
         "bottom": 595
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 517,
-        "right": 709,
-        "top": 416,
-        "bottom": 607
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 511,
-        "right": 715,
-        "top": 410,
-        "bottom": 613
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 506,
-        "right": 720,
-        "top": 404,
-        "bottom": 619
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 494,
-        "right": 732,
-        "top": 392,
-        "bottom": 630
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 488,
-        "right": 738,
-        "top": 387,
-        "bottom": 636
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 482,
-        "right": 744,
-        "top": 381,
-        "bottom": 642
-      },
-      {
-        "selector": "g",
-        "text": "",
-        "left": 500,
-        "right": 726,
-        "top": 398,
-        "bottom": 624
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 527,
-        "right": 699,
-        "top": 426,
-        "bottom": 597
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 500,
-        "right": 726,
-        "top": 398,
-        "bottom": 624
+        "left": 502,
+        "right": 724,
+        "top": 401,
+        "bottom": 622
       },
       {
         "selector": "path",
         "text": "",
-        "left": 555,
-        "right": 666,
+        "left": 563,
+        "right": 670,
         "top": 511,
         "bottom": 631
       },
       {
         "selector": "path",
         "text": "",
-        "left": 541,
-        "right": 623,
-        "top": 502,
-        "bottom": 602
+        "left": 549,
+        "right": 624,
+        "top": 504,
+        "bottom": 606
       },
       {
         "selector": "aside.music-ledger",
@@ -22315,41 +22294,41 @@
       {
         "selector": "div.vinyl-disc",
         "text": "?",
-        "left": 396,
-        "right": 700,
-        "top": 446,
-        "bottom": 749
+        "left": 398,
+        "right": 698,
+        "top": 448,
+        "bottom": 748
       },
       {
         "selector": "svg",
         "text": "",
-        "left": 402,
-        "right": 694,
-        "top": 451,
-        "bottom": 744
+        "left": 403,
+        "right": 692,
+        "top": 453,
+        "bottom": 742
       },
       {
         "selector": "g",
         "text": "",
-        "left": 416,
-        "right": 679,
-        "top": 466,
-        "bottom": 729
+        "left": 418,
+        "right": 678,
+        "top": 467,
+        "bottom": 728
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 498,
-        "right": 598,
+        "left": 499,
+        "right": 597,
         "top": 548,
         "bottom": 647
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 492,
+        "left": 493,
         "right": 603,
-        "top": 542,
+        "top": 543,
         "bottom": 653
       },
       {
@@ -22357,152 +22336,152 @@
         "text": "",
         "left": 487,
         "right": 609,
-        "top": 536,
-        "bottom": 659
+        "top": 537,
+        "bottom": 658
       },
       {
         "selector": "circle",
         "text": "",
         "left": 481,
-        "right": 615,
-        "top": 530,
-        "bottom": 665
+        "right": 614,
+        "top": 531,
+        "bottom": 664
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 475,
-        "right": 621,
+        "left": 476,
+        "right": 620,
         "top": 525,
-        "bottom": 671
+        "bottom": 670
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 469,
-        "right": 627,
-        "top": 519,
+        "left": 470,
+        "right": 626,
+        "top": 520,
         "bottom": 676
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 464,
+        "right": 632,
+        "top": 514,
+        "bottom": 681
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 452,
+        "right": 643,
+        "top": 502,
+        "bottom": 693
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 447,
+        "right": 649,
+        "top": 496,
+        "bottom": 699
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 441,
+        "right": 655,
+        "top": 491,
+        "bottom": 705
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 429,
+        "right": 666,
+        "top": 479,
+        "bottom": 716
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 424,
+        "right": 672,
+        "top": 473,
+        "bottom": 722
+      },
+      {
+        "selector": "circle",
+        "text": "",
+        "left": 418,
+        "right": 678,
+        "top": 467,
+        "bottom": 728
+      },
+      {
+        "selector": "g",
+        "text": "",
+        "left": 435,
+        "right": 661,
+        "top": 485,
+        "bottom": 710
       },
       {
         "selector": "circle",
         "text": "",
         "left": 463,
         "right": 633,
-        "top": 513,
-        "bottom": 682
+        "top": 512,
+        "bottom": 683
       },
       {
         "selector": "circle",
         "text": "",
-        "left": 451,
-        "right": 644,
-        "top": 501,
-        "bottom": 694
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 446,
-        "right": 650,
-        "top": 495,
-        "bottom": 700
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 440,
-        "right": 656,
-        "top": 489,
-        "bottom": 706
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 428,
-        "right": 668,
-        "top": 478,
-        "bottom": 717
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 422,
-        "right": 674,
-        "top": 472,
-        "bottom": 723
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 416,
-        "right": 679,
-        "top": 466,
-        "bottom": 729
-      },
-      {
-        "selector": "g",
-        "text": "",
-        "left": 434,
-        "right": 662,
-        "top": 484,
-        "bottom": 712
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 462,
-        "right": 634,
-        "top": 511,
-        "bottom": 684
-      },
-      {
-        "selector": "circle",
-        "text": "",
-        "left": 434,
-        "right": 662,
-        "top": 484,
-        "bottom": 712
+        "left": 435,
+        "right": 661,
+        "top": 485,
+        "bottom": 710
       },
       {
         "selector": "path",
         "text": "",
-        "left": 494,
-        "right": 604,
+        "left": 498,
+        "right": 606,
         "top": 598,
         "bottom": 719
       },
       {
         "selector": "path",
         "text": "",
-        "left": 479,
+        "left": 483,
         "right": 559,
-        "top": 589,
-        "bottom": 692
+        "top": 590,
+        "bottom": 694
       },
       {
         "selector": "div.vinyl-label",
         "text": "?",
-        "left": 438,
-        "right": 658,
-        "top": 487,
-        "bottom": 708
+        "left": 439,
+        "right": 657,
+        "top": 488,
+        "bottom": 707
       },
       {
         "selector": "div.label-content.ng-star-inserted",
         "text": "?",
-        "left": 481,
-        "right": 615,
-        "top": 553,
-        "bottom": 642
+        "left": 479,
+        "right": 616,
+        "top": 556,
+        "bottom": 639
       },
       {
         "selector": "div.label-text",
         "text": "?",
-        "left": 584,
-        "right": 603,
-        "top": 618,
-        "bottom": 635
+        "left": 585,
+        "right": 604,
+        "top": 616,
+        "bottom": 633
       },
       {
         "selector": "div.vinyl-center",
@@ -27387,28 +27366,7 @@
     "documentScrollWidth": 360,
     "overflow": [],
     "smallTargets": [],
-    "tinyText": [
-      {
-        "selector": "b",
-        "text": "1",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "2",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "3",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "4",
-        "fontSize": 9.28
-      }
-    ],
+    "tinyText": [],
     "demo": false,
     "demoFrameMissing": false,
     "outsideSafeArea": [],
@@ -27442,28 +27400,7 @@
     "documentScrollWidth": 390,
     "overflow": [],
     "smallTargets": [],
-    "tinyText": [
-      {
-        "selector": "b",
-        "text": "1",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "2",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "3",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "4",
-        "fontSize": 9.28
-      }
-    ],
+    "tinyText": [],
     "demo": false,
     "demoFrameMissing": false,
     "outsideSafeArea": [],
@@ -27497,28 +27434,7 @@
     "documentScrollWidth": 412,
     "overflow": [],
     "smallTargets": [],
-    "tinyText": [
-      {
-        "selector": "b",
-        "text": "1",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "2",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "3",
-        "fontSize": 9.28
-      },
-      {
-        "selector": "b",
-        "text": "4",
-        "fontSize": 9.28
-      }
-    ],
+    "tinyText": [],
     "demo": false,
     "demoFrameMissing": false,
     "outsideSafeArea": [],

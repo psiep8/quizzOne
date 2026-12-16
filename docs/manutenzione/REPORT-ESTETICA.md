@@ -71,13 +71,13 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
   all'elenco reale (`DEMO_ORDER`), da 18 a 19 chiavi; tutte le 19 demo ora si
   aprono.
 - **Note non bloccanti** (giro completo del 16/12: **121/121 schermate
-  catturate, 0 fallite**, 0 scroll di pagina, 0 bersagli <44 px): restano 2
-  `div.lobby-glow` decorativi fuori viewport (sfondo volutamente tagliato), 3
-  testi a 9,28 px nello step `/play` (**MT-B29**) e 2016 elementi/178 testi
-  delle miniature demo fuori dal 5% di area sicura del frame su tutti i 5
-  formati TV (**MT-B30**: a 1280×720 erano 410/38; miniature telefono/TV e
-  pager volutamente al bordo). Screenshot ispezionati: `tv-lobby` a 1024 e
-  1920, `demo-quiz`, `phone/audio`, `bonus-preview`.
+  catturate, 0 fallite**, 0 scroll di pagina, 0 bersagli <44 px, **0 testi
+  sotto 12 px** dopo MT-B29): restano 2 `div.lobby-glow` decorativi fuori
+  viewport (sfondo volutamente tagliato) e 2016 elementi/178 testi delle
+  miniature demo fuori dal 5% di area sicura del frame su tutti i 5 formati TV
+  (**MT-B30**: a 1280×720 erano 410/38; miniature telefono/TV e pager
+  volutamente al bordo). Screenshot ispezionati: `tv-lobby` a 1024 e 1920,
+  `demo-quiz`, `phone/audio`, `bonus-preview`, `phone/play`.
 - Screenshot: `docs/AUDIT-GRAFICO/screens/<viewport>/<schermata>.png`,
   referto `docs/AUDIT-GRAFICO/screens/report.md` (rigenerato il 16/12).
 

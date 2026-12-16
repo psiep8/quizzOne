@@ -1817,14 +1817,14 @@ app-attesa { display: block; width: 100%; }
   background: var(--paper);
   border: 2px solid var(--coal);
   font-family: var(--font-mono);
-  font-size: .5rem;
+  font-size: .75rem;
   font-weight: 700;
   letter-spacing: .05em;
   line-height: 1;
   opacity: .5;
   white-space: nowrap;
 }
-.setup-step b { font-size: .58rem; }
+.setup-step b { font-size: .78rem; }
 .setup-step.on { background: var(--acid); color: var(--on-acid); opacity: 1; box-shadow: 2px 2px 0 var(--coal); }
 .setup-step.done { background: var(--mint); color: var(--on-mint); opacity: 1; }
 .setup-big {
