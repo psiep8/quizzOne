@@ -74,6 +74,13 @@ public class CacciaService {
     private static final long WALL_COOLDOWN_MS = 250;
     /** Tolleranza del singolo pacchetto: copre il jitter, non un saltino. */
     private static final double POSITION_TOLERANCE_M = 0.15;
+    /**
+     * Tempo minimo riconosciuto fra due pacchetti consecutivi. I frame del
+     * client escono ogni 100 ms; sotto carico arrivano a raffica (stesso ms) e
+     * il controllo di velocità usava l'istante di consegna, correggendo anche
+     * chi si muove regolarmente.
+     */
+    private static final double MIN_FRAME_SECONDS = 0.1;
     /** Finestra della velocità media: piccoli salti ripetuti non passano. */
     private static final long SPEED_WINDOW_MS = 500;
     private static final double SPEED_WINDOW_TOLERANCE_M = 0.15;
@@ -352,7 +359,7 @@ public class CacciaService {
             double distance = Math.hypot(x - player.x, y - player.y);
             boolean first = player.lastAt == 0;
             if (!first) {
-                double elapsedSeconds = Math.max(0, (now - player.lastAt) / 1000.0);
+                double elapsedSeconds = Math.max(MIN_FRAME_SECONDS, Math.max(0, (now - player.lastAt) / 1000.0));
                 // Un pacchetto non può valere più della velocità per il tempo
                 // trascorso: il margine piccolo copre il jitter, non 1,9 m.
                 if (distance > maxSpeedMps * elapsedSeconds + POSITION_TOLERANCE_M) {

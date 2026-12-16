@@ -260,6 +260,25 @@ class CacciaServiceTest {
     }
 
     @Test
+    void dueFrameAccettatiInRafficaNonVengonoCorretti() {
+        service.start(3_015L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
+        service.begin(3_015L);
+        CacciaService.Player anna = service.roundForTest(3_015L).players.get("anna");
+        long base = System.currentTimeMillis();
+        anna.lastAt = base;
+        anna.x = 100;
+        anna.y = 100;
+
+        // Stesso passo del client (4,8 m/s ogni 100 ms) consegnato in raffica:
+        // il server non deve scambiare la compressione della rete per velocità.
+        for (int step = 1; step <= 3; step++) {
+            JSONObject result = service.positionAt(3_015L, "Anna", 100 + step * 0.48, 100, "destra", step,
+                    base + 100 + step * 2L);
+            assertThat(result.getBoolean("corrected")).as("frame " + step).isFalse();
+        }
+    }
+
+    @Test
     void unSaltinoDaOttantaCentimetriVieneRifiutatoSubito() {
         service.start(3_014L, "fixture", "sunset-pop", 180, false, 600, List.of("Anna", "Bruno"));
         service.begin(3_014L);
