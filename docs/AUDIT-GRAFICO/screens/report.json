@@ -4,28 +4,7 @@
     "viewport": "tv-1920x1080",
     "horizontalOverflow": false,
     "documentScrollWidth": 1920,
-    "overflow": [
-      {
-        "selector": "div.lobby-glow.glow-a.ng-tns-c2029962202-0",
-        "text": "",
-        "left": -365,
-        "right": 595,
-        "width": 960,
-        "scrollWidth": 960,
-        "clientWidth": 960,
-        "why": "esce a sinistra"
-      },
-      {
-        "selector": "div.lobby-glow.glow-b.ng-tns-c2029962202-0",
-        "text": "",
-        "left": -499,
-        "right": 2381,
-        "width": 2880,
-        "scrollWidth": 2880,
-        "clientWidth": 2880,
-        "why": "esce a destra"
-      }
-    ],
+    "overflow": [],
     "smallTargets": [],
     "tinyText": [],
     "demo": false,
@@ -45,7 +24,7 @@
     "documentScrollWidth": 1920,
     "overflow": [
       {
-        "selector": "div.lobby-glow.glow-a",
+        "selector": "div.lobby-glow.glow-a.ng-tns-c2029962202-0",
         "text": "",
         "left": -365,
         "right": 595,
@@ -55,7 +34,7 @@
         "why": "esce a sinistra"
       },
       {
-        "selector": "div.lobby-glow.glow-b",
+        "selector": "div.lobby-glow.glow-b.ng-tns-c2029962202-0",
         "text": "",
         "left": -499,
         "right": 2381,
@@ -480,7 +459,7 @@
     "documentScrollWidth": 1600,
     "overflow": [
       {
-        "selector": "div.lobby-glow.glow-a",
+        "selector": "div.lobby-glow.glow-a.ng-tns-c2029962202-0",
         "text": "",
         "left": -304,
         "right": 496,
@@ -490,7 +469,7 @@
         "why": "esce a sinistra"
       },
       {
-        "selector": "div.lobby-glow.glow-b",
+        "selector": "div.lobby-glow.glow-b.ng-tns-c2029962202-0",
         "text": "",
         "left": -416,
         "right": 1984,
@@ -915,7 +894,7 @@
     "documentScrollWidth": 1366,
     "overflow": [
       {
-        "selector": "div.lobby-glow.glow-a",
+        "selector": "div.lobby-glow.glow-a.ng-tns-c2029962202-0",
         "text": "",
         "left": -260,
         "right": 423,
@@ -925,7 +904,7 @@
         "why": "esce a sinistra"
       },
       {
-        "selector": "div.lobby-glow.glow-b",
+        "selector": "div.lobby-glow.glow-b.ng-tns-c2029962202-0",
         "text": "",
         "left": -355,
         "right": 1694,
@@ -1350,7 +1329,7 @@
     "documentScrollWidth": 1280,
     "overflow": [
       {
-        "selector": "div.lobby-glow.glow-a",
+        "selector": "div.lobby-glow.glow-a.ng-tns-c2029962202-0",
         "text": "",
         "left": -243,
         "right": 397,
@@ -1360,7 +1339,7 @@
         "why": "esce a sinistra"
       },
       {
-        "selector": "div.lobby-glow.glow-b",
+        "selector": "div.lobby-glow.glow-b.ng-tns-c2029962202-0",
         "text": "",
         "left": -333,
         "right": 1587,
@@ -1785,7 +1764,7 @@
     "documentScrollWidth": 1024,
     "overflow": [
       {
-        "selector": "div.lobby-glow.glow-a",
+        "selector": "div.lobby-glow.glow-a.ng-tns-c2029962202-0",
         "text": "",
         "left": -195,
         "right": 317,
@@ -1795,7 +1774,7 @@
         "why": "esce a sinistra"
       },
       {
-        "selector": "div.lobby-glow.glow-b",
+        "selector": "div.lobby-glow.glow-b.ng-tns-c2029962202-0",
         "text": "",
         "left": -266,
         "right": 1270,
