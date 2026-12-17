@@ -124,12 +124,12 @@ public class MediaCheckService {
             List<Command> commands,
             Map<String, Integer> metrics) {
 
-        static Result running() {
+        public static Result running() {
             return new Result("RUNNING", System.currentTimeMillis(), false, 0, 0, 0, "giallo", false,
                     List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
         }
 
-        static Result empty() {
+        public static Result empty() {
             return new Result("IDLE", 0L, false, 0, 0, 0, "giallo", false,
                     List.of(), List.of("Controllo non ancora eseguito"), List.of(), List.of(), List.of(), Map.of());
         }
@@ -206,6 +206,10 @@ public class MediaCheckService {
     public Result snapshot() {
         if (running) return Result.running();
         return lastResult == null ? Result.empty() : lastResult;
+    }
+
+    public Path root() {
+        return root;
     }
 
     private Result compute(boolean deep) {
@@ -813,28 +817,40 @@ public class MediaCheckService {
 
     private List<Command> commandsFor(List<Item> missing) {
         Set<String> categories = new LinkedHashSet<>();
-        List<Item> missingItems = missing;
-        for (Item item : missingItems) categories.add(item.category());
+        for (Item item : missing) categories.add(item.category());
+        Set<String> ids = new LinkedHashSet<>();
+        if (categories.contains(CAT_IMMAGINI)) ids.add("contenuti-genera");
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_MUSICA))) ids.add("scarica-musica");
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_INDOVINA_CHI))) {
+            ids.add("volti-genera");
+            ids.add("indizi-genera");
+        }
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_KARAOKE)
+                && (item.id().startsWith("lyrics:") || item.id().contains(":righe")))) {
+            ids.add("karaoke-testi");
+        }
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_KARAOKE)
+                && item.id().startsWith("karaoke:"))) {
+            ids.add("scarica-karaoke");
+        }
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_CACCIA)
+                && (item.id().contains(":chunk:") || item.id().contains(":manifest") || item.id().contains(":pois")))) {
+            ids.add("caccia-palata");
+        }
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_CACCIA) && item.id().contains(":personaggio:"))) {
+            ids.add("caccia-personaggi");
+        }
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_CACCIA)
+                && (item.id().equals("caccia:index") || item.id().equals("caccia:personaggi")))) {
+            ids.add("caccia-genera");
+            ids.add("caccia-personaggi");
+        }
+        if (categories.contains(CAT_LOOP_SUONI)) ids.add("contenuti-genera");
         List<Command> commands = new ArrayList<>();
-        if (categories.contains(CAT_BANCHE) || categories.contains(CAT_IMMAGINI)) {
-            commands.add(new Command("contenuti", "npm run contenuti:genera"));
-        }
-        if (missingItems.stream().anyMatch(item -> item.category().equals(CAT_MUSICA))) {
-            commands.add(new Command("musica", "npm run scarica:musica"));
-        }
-        if (missingItems.stream().anyMatch(item -> item.category().equals(CAT_INDOVINA_CHI))) {
-            commands.add(new Command("volti", "node scripts/banche/genera-volti.mjs"));
-            commands.add(new Command("indizi", "node scripts/banche/genera-indizi.mjs"));
-        }
-        if (missingItems.stream().anyMatch(item -> item.category().equals(CAT_KARAOKE))) {
-            commands.add(new Command("karaoke", "npm run karaoke:testi"));
-        }
-        if (missingItems.stream().anyMatch(item -> item.category().equals(CAT_CACCIA))) {
-            commands.add(new Command("caccia-mappa", "npm run caccia:palata -- --no-screens"));
-            commands.add(new Command("caccia-personaggi", "npm run caccia:personaggi"));
-        }
-        if (categories.contains(CAT_LOOP_SUONI)) {
-            commands.add(new Command("audio", "npm run contenuti:genera"));
+        for (String id : ids) {
+            for (MediaJobService.JobDef job : MediaJobService.JOBS) {
+                if (job.id().equals(id)) commands.add(new Command(job.id(), job.command()));
+            }
         }
         return commands;
     }

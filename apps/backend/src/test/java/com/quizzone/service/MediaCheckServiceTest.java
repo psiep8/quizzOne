@@ -14,6 +14,19 @@ class MediaCheckServiceTest {
     Path root;
 
     @Test
+    void nessunPercorsoAssolutoNellaRisposta() throws Exception {
+        fixtureCompleta();
+
+        var result = new MediaCheckService(root, false).runNow(false);
+        String json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(result);
+        String absolute = root.toAbsolutePath().toString();
+
+        assertThat(json).doesNotContain(absolute);
+        assertThat(json).doesNotContain(absolute.replace("\\", "/"));
+        assertThat(json).doesNotContain(absolute.replace("\\", "\\\\"));
+    }
+
+    @Test
     void laVocePresenteNonFinisceNeiMancanti() throws Exception {
         fixtureCompleta();
 
