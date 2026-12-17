@@ -7,6 +7,7 @@
 ## Cosa dice il codice
 
 - `GAME_TIMINGS.MUSIC`: 5 manche, `listenSeconds: [30]`, `revealSeconds: 8`.
+- Avanzamento manche: dopo la conferma giusta la TV non programma un proprio timeout; il reveal di 8 s di `MusicMode` apre la manche successiva. La TV riallinea round (`PLAYING`), timer e `START_VOTING` dal callback locale `onBroadcast` (`MUSIC_PHASE`), senza dipendere dall'eco WebSocket, che resta solo come ripiego. Un unico timer annullabile legato alla manche corrente evita salti su avanzamenti manuali o scadenze (MT-B32).
 - Storpiatura: `musica-storpiatura.ts` applica la curva 0–8 s (massima),
   8–20 s (media), 20–30 s (pulita); `?storpiatura=0` la spegne.
 - Punti: +200 per risposta giusta, −50 per risposta sbagliata; il secondo
@@ -30,6 +31,8 @@
 - `e2e/autotest/mirati.spec.ts` (Musica): prenotazione, giusto/sbagliato,
   malus, secondo ascolto, refresh del telefono. Il test aspettava una fase
   `BUZZ` che Musica non ha: corretto in `LISTEN` + `buzzing` (MT-doc-21).
+  Nuova esecuzione 17/12: 2/2 test passati in 6,6 min (PRENOTAZIONI 3,8 min),
+  Musica 5/5 con un solo avanzamento dopo la conferma giusta.
 - `e2e/musica-11-temi.spec.ts`: un tema per volta con `QUIZZONE_MUSIC_THEME`.
 - `e2e/musica-5-manche.spec.ts`, `musica-colonne-sonore.spec.ts`,
   `musica-pubblicita.spec.ts`, `musica-storpiatura.spec.ts`,
@@ -37,12 +40,12 @@
 
 ## Esito delle prove
 
-`e2e/autotest/mirati.spec.ts` — test PRENOTAZIONI: **passato** (3,6 min,
-4 telefoni, TV e regia). Dati in `docs/test-autonomo/dati/mirati-musica.json`.
+`e2e/autotest/mirati.spec.ts` — test PRENOTAZIONI: **passato** (3,8 min,
+4 telefoni, TV e regia; esecuzione 17/12). Dati in `docs/test-autonomo/dati/mirati-musica.json`.
 
 | Manche | Prenotazione | Esito | Punti |
 | --- | --- | --- | --- |
-| 1 | PREN-B (due telefoni insieme, poi ripetizioni) | sbagliata | PREN-B −50, secondo ascolto |
+| 1 | PREN-A (due telefoni insieme, poi ripetizioni) | sbagliata | PREN-A −50, secondo ascolto |
 | 2 | PREN-C | giusta | PREN-C +200 |
 | 3 | PREN-D | sbagliata | PREN-D −50 |
 | 4 | nessuno | ascolto scaduto | 0 |
@@ -59,6 +62,12 @@
   in `LISTEN` prima di cliccare. PREN-A prenota, vince e prende +200; dopo il
   refresh risulta `LOCKED`. La causa era un `START_VOTING` in ritardo del timer
   del reveal che azzerava `buzzedPlayer` in regia.
+- Doppio avanzamento (MT-B32, **corretto il 17/12**): `confirmCorrect` non
+  programma più `nextManche` per Musica; il reveal di 8 s della modalità resta
+  l'unica sorgente e la TV si riallinea dal callback locale `onBroadcast`
+  (`MUSIC_PHASE`), senza dipendere dall'eco WebSocket. Prova TV: manche 2 a
+  ~8,1 s, un solo avanzamento, secondo telefono riarmato e vincitore `PREN-B`
+  (`2763855b`).
 
 ### Altre prove Musica (Chromium, 16 dicembre)
 

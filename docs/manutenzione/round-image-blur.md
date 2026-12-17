@@ -6,7 +6,11 @@
 ## Cosa dice il codice
 
 - `GAME_TIMINGS.IMAGE_BLUR`: 4 manche, 45 s, 15 s di reveal, un indizio ogni
-  15 s.
+  15 s. Il reveal TV tra le manche usa `IMAGE_BLUR_REVEAL_MS` = 6 s.
+- Avanzamento manche: un unico timer TV annullabile (`scheduleMancheAdvance`)
+  gestisce conferma giusta e scadenza; il callback è legato alla manche
+  corrente e viene cancellato su avanzamento manuale, reset e destroy, così i
+  timeout vecchi non saltano una manche (MT-B32).
 - Sfocatura: `blurFor(seconds) = 40 × (1 − (seconds/45)^0.55)`, quindi 40
   all'inizio, 0 a 45 s; il timer e la sfocatura usano lo stesso tempo.
 - La soluzione (`correctAnswer`) è nei dati della TV solo dopo il reveal; il
@@ -35,7 +39,9 @@
 - `ImageBlurManchePayloadTest` (backend): il nome non è nel payload del
   telefono; 5 test, 1 saltato.
 - `e2e/autotest/mirati.spec.ts` (Indovina chi): 4 manche, prenotazione,
-  verdetto, doppia prenotazione, conferma senza prenotazione.
+  verdetto, doppia prenotazione, conferma senza prenotazione. Nuova esecuzione
+  17/12: 2/2 test passati in 6,6 min (PRENOTAZIONI 3,8 min), Indovina chi 4/4
+  con un solo avanzamento dopo la conferma giusta.
 - `e2e/ingressi.spec.ts` — «la cornice di Indovina chi non si allarga»:
   **passato** (16/12): `cls=0`, `shift=0`, nodi `span.label` e `span.dot` a
   0; cornice coerente con la foto 960×1280.
@@ -51,7 +57,7 @@
 ## Esito delle prove
 
 `e2e/autotest/mirati.spec.ts` — Indovina chi: **passato** (4 manche, 4
-telefoni, TV e regia). Dati in
+telefoni, TV e regia; esecuzione 17/12, dati aggiornati). Dati in
 `docs/test-autonomo/dati/mirati-indovina-chi.json`.
 
 | Manche | Apertura | Prenotazione | Esito |
@@ -65,6 +71,10 @@ telefoni, TV e regia). Dati in
   dopo i 10 s di pre-gioco; PREN-A prenota e prende +500.
 - Il test lascia alla TV l'avanzamento automatico dopo la conferma giusta:
   `blurAmount` iniziale 40 in tutte e 4 le manche e `manchePoints` 500.
+- Doppio avanzamento (MT-B32, **corretto il 17/12**): il timer di
+  `confirmCorrect` e quello di `onModeTimeout` ora passano dallo stesso timer
+  annullabile legato alla manche corrente; la prova TV misura un solo
+  avanzamento a ~6,1 s (`1064bca0`).
 - La manche 2 conferma il malus da −444 per una risposta sbagliata.
 - La manche 3 conferma che due prenotazioni insieme non assegnano punti.
 - La manche 4 conferma che la regia non può assegnare punti senza prenotazione.
