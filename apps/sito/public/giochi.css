@@ -1,0 +1,402 @@
+/*
+ * Pagina Giochi e bonus — stessa carta e inchiostro del sito.
+ *
+ * Senza JavaScript le schede restano una griglia verticale leggibile: filtri,
+ * frecce e carosello a scatti si accendono solo con la classe `.js`.
+ */
+
+.giochi-indice {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper-hi);
+  border-bottom: 4px solid var(--coal);
+  padding: 8px 0 10px;
+}
+
+.indice-riga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.indice-sezioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+
+.indice-sezioni a {
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.indice-sezioni a:hover {
+  border-bottom-color: var(--tomato);
+}
+
+.filtri {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.js .filtri {
+  display: flex;
+}
+
+.filtro-gruppo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.filtro {
+  font: 700 11px var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  background: var(--paper-hi);
+  color: var(--coal);
+  padding: 6px 8px;
+  min-height: 34px;
+  cursor: pointer;
+}
+
+.filtro:hover {
+  background: var(--mustard);
+}
+
+.filtro[aria-pressed='true'] {
+  background: var(--acid);
+  box-shadow: 2px 2px 0 var(--coal);
+}
+
+.filtro[aria-pressed='true']:hover {
+  background: var(--acid);
+}
+
+.indice-voci {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.indice-voci li {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.indice-voci a {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 2px solid var(--coal);
+  background: var(--paper);
+  font-size: 11px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.indice-voci a:hover {
+  background: var(--mustard);
+  color: var(--coal);
+}
+
+/* Le ancore non finiscono sotto l'indice fisso. */
+#telefono,
+#punti,
+#schede {
+  scroll-margin-top: 220px;
+}
+
+@media (min-width: 720px) {
+  #telefono,
+  #punti,
+  #schede {
+    scroll-margin-top: 140px;
+  }
+}
+
+/* ---------- passi dal telefono ---------- */
+
+.passi-telefono {
+  counter-reset: passo;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 720px) {
+  .passi-telefono {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.passo {
+  position: relative;
+  padding-top: 48px;
+  min-width: 0;
+}
+
+.passo .stamp {
+  left: -3px;
+  top: -3px;
+}
+
+.passo-icona {
+  display: inline-grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 10px;
+  border: 3px solid var(--coal);
+  background: var(--acid);
+  color: var(--coal);
+  box-shadow: 3px 3px 0 var(--coal);
+}
+
+.passo h3 {
+  margin-bottom: 8px;
+}
+
+.passo p:last-child {
+  margin-bottom: 0;
+}
+
+.note-telefono {
+  margin-top: 24px;
+}
+
+.note-telefono h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.note-telefono ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.note-telefono li:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- barra e carosello ---------- */
+
+.schede-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.schede-barra p {
+  margin: 0;
+}
+
+.frecce {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.js .frecce {
+  display: flex;
+}
+
+.freccia {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  background: var(--acid);
+  color: var(--coal);
+  box-shadow: 3px 3px 0 var(--coal);
+  padding: 8px 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.freccia:hover:not(:disabled) {
+  background: var(--mustard);
+}
+
+.freccia:disabled {
+  background: var(--paper-2);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.schede-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.carosello {
+  padding: 4px 16px 22px 4px;
+  margin-top: -4px;
+  margin-bottom: -22px;
+}
+
+.js .carosello {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}
+
+.js .schede-lista {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.scheda-gioco {
+  scroll-margin-top: 210px;
+  min-width: 0;
+}
+
+.js .scheda-gioco {
+  flex: 0 0 min(86vw, 680px);
+  width: min(86vw, 680px);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.scheda-gioco[hidden] {
+  display: none !important;
+}
+
+.scheda-gioco:focus {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 4px;
+}
+
+.scheda-testa h3 {
+  font-size: clamp(28px, 4vw, 38px);
+  margin: 12px 0 6px;
+}
+
+.scheda-atti {
+  margin: 0 0 12px;
+  font: 12px/1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.scheda-immagini {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 720px) {
+  .scheda-immagini {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    align-items: start;
+  }
+}
+
+.foto-tv,
+.foto-telefono {
+  margin: 0;
+  background: var(--bg-0);
+  border: 3px solid var(--coal);
+  box-shadow: 4px 4px 0 var(--coal);
+  padding: 5px 5px 0;
+  min-width: 0;
+}
+
+.foto-telefono {
+  max-width: 190px;
+}
+
+@media (min-width: 720px) {
+  .foto-telefono {
+    max-width: none;
+  }
+}
+
+.foto-tv img,
+.foto-telefono img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px solid var(--coal);
+}
+
+.foto-tv figcaption,
+.foto-telefono figcaption {
+  color: var(--paper);
+  font: 10px/1.5 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 2px 5px;
+}
+
+.scheda-dettagli {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.scheda-dettagli > div {
+  border-top: 2px dotted var(--coal);
+  padding-top: 10px;
+}
+
+.scheda-dettagli dt {
+  font: 700 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tomato-ink);
+  margin-bottom: 4px;
+}
+
+.scheda-dettagli dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.scheda-dettagli dd ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.scheda-dettagli dd li {
+  margin-bottom: 4px;
+}
+
+.scheda-dettagli dd li:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- movimento ridotto ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .js .carosello {
+    scroll-behavior: auto;
+  }
+}
