@@ -102,7 +102,7 @@ import { demoStageFor } from './demo/demo-stages';
     .demo-stage { position: relative; min-height: 0; overflow: hidden; }
     .demo-safe { position: absolute; inset: 5%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
     .demo-caption { display: flex; flex-direction: column; gap: 2px; padding: 4px 2.2%; background: var(--paper-hi); border-top: 4px solid var(--coal); }
-    .demo-caption span { font-family: var(--font-display); font-size: 28px; line-height: 1.02; text-transform: uppercase; }
+    .demo-caption span { font-family: var(--font-display); font-size: 40px; line-height: 1.02; text-transform: uppercase; }
     .demo-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; width: 96%; margin: 0 auto; height: 100%; align-content: center; }
     .demo-point { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px; border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--coal); }
     .demo-point span { font-family: var(--font-mono); font-size: 24px; font-weight: 800; letter-spacing: .1em; }
