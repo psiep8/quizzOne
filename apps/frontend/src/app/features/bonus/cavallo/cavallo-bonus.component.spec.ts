@@ -20,7 +20,7 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     }).compileComponents();
   });
 
-  function mount(resume: any = null, players: string[] = ['Anna', 'Bruno']) {
+  function mount(resume: any = null, players: string[] = ['Anna', 'Bruno'], paused = false) {
     const fixture = TestBed.createComponent(CavalloBonus);
     const component = fixture.componentInstance;
     fixture.componentRef.setInput('gameId', 1);
@@ -30,6 +30,7 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
       { id: 2, name: 'MUSICA', active: true },
     ]);
     if (resume) fixture.componentRef.setInput('resume', resume);
+    if (paused) fixture.componentRef.setInput('paused', true);
 
     const checkpoints: any[] = [];
     const finished: number[] = [];
@@ -126,6 +127,38 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
 
       expect(component.phase()).toBe(component.Phase.FINALE);
       vi.advanceTimersByTime(1900);
+      expect(finished).toHaveLength(0);
+      vi.advanceTimersByTime(200);
+      expect(finished).toHaveLength(1);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('la pausa in finale salva il tempo rimasto e il refresh in pausa non lo consuma', () => {
+    vi.useFakeTimers();
+    try {
+      const first = mount();
+      (first.component as any).finale(false);
+      vi.advanceTimersByTime(2000);
+      first.fixture.componentRef.setInput('paused', true);
+      first.fixture.detectChanges();
+      const saved = first.checkpoints.at(-1);
+      expect(saved.paused).toBe(true);
+      expect(saved.finaleDelayMs).toBe(5000);
+      first.fixture.destroy();
+
+      // La TV si ricarica dopo un minuto, ancora in pausa: il tempo fermo non conta.
+      vi.advanceTimersByTime(60000);
+      const { fixture, component, finished } = mount(saved, ['Anna', 'Bruno'], true);
+      expect(component.phase()).toBe(component.Phase.FINALE);
+      vi.advanceTimersByTime(10000);
+      expect(finished).toHaveLength(0);
+
+      fixture.componentRef.setInput('paused', false);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(4900);
       expect(finished).toHaveLength(0);
       vi.advanceTimersByTime(200);
       expect(finished).toHaveLength(1);

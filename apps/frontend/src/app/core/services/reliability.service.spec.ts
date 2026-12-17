@@ -140,4 +140,49 @@ describe('ReliabilityService — checkpoint TV', () => {
     expect(after.request.body.revision).toBe(11);
     after.flush({ saved: true, revision: 11 });
   });
+
+  it('RIAVVIA senza revisione vista fa ripartire il contatore dal nuovo 1', () => {
+    const isBonusState = (url: string): boolean => url.endsWith('/bonus-state');
+    service.saveBonusSession({ act: 0, type: 'CASINO', status: 'STARTED', reset: true });
+    const reset = http.expectOne((req) => isBonusState(req.url));
+    expect(reset.request.body.revision).toBeUndefined();
+    reset.flush({ saved: true, revision: 1 });
+
+    // Il segno d'avvio che segue deve superare la revisione del reset.
+    service.saveBonusAct({ act: 0, type: 'CASINO', status: 'STARTED' });
+    const marker = http.expectOne((req) => isBonusState(req.url));
+    expect(marker.request.body.revision).toBe(2);
+    marker.flush({ saved: true, revision: 2 });
+
+    service.saveBonusSession({ act: 0, type: 'CASINO', status: 'STARTED', paused: true });
+    const paused = http.expectOne((req) => isBonusState(req.url));
+    expect(paused.request.body.revision).toBe(3);
+    paused.flush({ saved: true, revision: 3 });
+  });
+
+  it('segno d’avvio, chiusura e pausa crescono di revisione e si allineano al 409', () => {
+    const isBonusState = (url: string): boolean => url.endsWith('/bonus-state');
+    service.saveBonusAct({ act: 0, type: 'CAVALLO', status: 'STARTED' });
+    const start = http.expectOne((req) => isBonusState(req.url));
+    expect(start.request.body).toMatchObject({ status: 'STARTED', revision: 1 });
+    start.flush({ saved: true });
+
+    service.saveBonusAct({ act: 0, type: 'CAVALLO', status: 'CLOSED' });
+    const close = http.expectOne((req) => isBonusState(req.url));
+    expect(close.request.body).toMatchObject({ status: 'CLOSED', revision: 2 });
+    // Chiusura rifiutata come vecchia: il contatore resta e il prossimo invio cresce.
+    close.flush({ saved: false });
+
+    service.saveBonusAct({ act: 1, type: 'KARAOKE', status: 'STARTED' });
+    const stale = http.expectOne((req) => isBonusState(req.url));
+    expect(stale.request.body.revision).toBe(3);
+    stale.flush({ error: 'stale-bonus-state', revision: 20 }, { status: 409, statusText: 'Conflict' });
+
+    service.saveBonusSession({
+      act: 1, type: 'KARAOKE', status: 'STARTED', state: { manche: 1 }, scores: [], paused: false,
+    });
+    const next = http.expectOne((req) => isBonusState(req.url));
+    expect(next.request.body.revision).toBe(21);
+    next.flush({ saved: true, revision: 21 });
+  });
 });

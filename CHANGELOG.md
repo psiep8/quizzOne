@@ -11,25 +11,29 @@
   `/sync` restituisce `bonusSession` e `tvCheckpoint` solo alla TV di regia:
   telefoni e lobby li ricevono nulli. La chiusura è atomica: un checkpoint o
   un avvio tardivo dopo `CLOSED` non fa risorgere il bonus (409) salvo reset
-  esplicito, e una chiusura di un altro atto non tocca il bonus nuovo. La
-  revisione è un contatore del servizio, allineato da snapshot, risposte e
-  409, e il reset non torna a zero. Test: `BonusSessionTest` (stato dopo
-  riavvio, revisione, validazione, autorizzazione, chiusura, reset, `/sync`
-  ripulito).
+  esplicito, e una chiusura di un altro atto non tocca il bonus nuovo. Ogni
+  invio (avvio, checkpoint, pausa, chiusura) porta una revisione unica per
+  partita, allineata da snapshot, risposte e 409: dopo una chiusura, un cambio
+  di atto/tipo o RIAVVIA, checkpoint e chiusure del bonus vecchio vengono
+  bloccati. Il reset non torna a zero. Test: `BonusSessionTest` (stato dopo
+  riavvio, revisione, blocco invii vecchi dopo cambio atto/tipo e riavvio,
+  validazione, autorizzazione, chiusura, reset, `/sync` ripulito).
 - **TV.** La sessione completa sostituisce il solo checkpoint per Karaoke,
   Sette e Mezzo, Cavallo e Casino; i punti del bonus vengono salvati sul
   server e riportati nella classifica del bonus dopo un refresh. Karaoke
   riprende dalla clip al punto salvato e chiude la finale; Casino salva il
   reveal senza ripagarlo e chiude la finale senza rigirare; Karaoke, Casino
-  e Cavallo salvano la durata della finale e la riprendono col tempo rimasto;
-  la Caccia salva la pausa nella sessione e in `FINE` si riattacca pagando i
-  punti una volta sola (RIAVVIA azzera la caccia sul server). Restano i
-  ripieghi sui vecchi checkpoint. Test: `game.component.spec.ts` (sessione,
-  punti ripristinati, stato senza segno `bonusAct`, chiusura che vince,
-  Caccia in `FINE`), `reliability.service.spec.ts` (revisione senza orologio,
-  409, reset), Karaoke, Casino e Cavallo (clip/reveal/finale col tempo
-  rimasto); mirati frontend 280/280, `test:frontend` 1366 passati e 2 saltati,
-  `test:backend` 396 test (1 saltato), `check:docs` ok.
+  e Cavallo salvano il tempo rimasto della finale e lo riprendono col tempo
+  rimasto, anche se la TV si ricarica in pausa (il tempo fermo non consuma la
+  finale); la Caccia salva la pausa nella sessione e in `FINE` si riattacca
+  pagando i punti una volta sola (RIAVVIA azzera la caccia sul server).
+  Restano i ripieghi sui vecchi checkpoint. Test: `game.component.spec.ts`
+  (sessione, punti ripristinati, stato senza segno `bonusAct`, chiusura che
+  vince, revisione del segno), `reliability.service.spec.ts` (revisione senza
+  orologio, 409, reset, segno e pausa), Karaoke, Casino e Cavallo
+  (clip/reveal/finale col tempo rimasto e pausa durante la finale);
+  `test:frontend` 1371 passati e 2 saltati, `test:backend` 396 test
+  (1 saltato), `check:docs` ok.
 
 ## 17 dicembre 2026 — Dipendenze: Electron 45.8.1 e Pillow 13.0.0 (MT-B20)
 

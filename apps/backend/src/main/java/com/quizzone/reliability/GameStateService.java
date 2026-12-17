@@ -541,26 +541,60 @@ public class GameStateService {
      * chiusura in ritardo di un altro atto o tipo non tocca il bonus nuovo.</p>
      */
     public boolean saveBonusAct(long gameId, JSONObject bonus) {
+        return saveBonusAct(gameId, bonus, null);
+    }
+
+    public boolean saveBonusAct(long gameId, JSONObject bonus, Long revision) {
         return withRoundLock(gameId, () -> {
+            JSONObject existing = bonusSession(gameId).orElse(null);
+            JSONObject marker = bonusAct(gameId).orElse(null);
+            long lastRevision = Math.max(bonusRevision(existing), bonusRevision(marker));
             if ("CLOSED".equals(bonus.optString("status"))) {
-                JSONObject current = bonusSession(gameId).orElse(null);
-                if (current == null) current = bonusAct(gameId).orElse(null);
+                JSONObject current = existing != null ? existing : marker;
                 if (current != null
                         && (current.optInt("act", -1) != bonus.optInt("act", -2)
                                 || !current.optString("type").equals(bonus.optString("type")))) {
                     // Chiusura vecchia arrivata dopo l'avvio del bonus nuovo.
                     return false;
                 }
+                boolean restarted = (existing != null && existing.optBoolean("restarted", false))
+                        || (marker != null && marker.optBoolean("restarted", false));
+                long closeRevision;
+                if (revision != null) {
+                    // Anche una chiusura in ritardo deve superare l'ultima
+                    // revisione: vale dopo un cambio di atto/tipo e dopo un
+                    // riavvio dello stesso atto e tipo.
+                    if (revision <= lastRevision) return false;
+                    closeRevision = revision;
+                } else {
+                    // Dopo un riavvio esplicito una chiusura senza revisione
+                    // non può dimostrare di essere quella del bonus nuovo.
+                    if (restarted) return false;
+                    closeRevision = lastRevision + 1L;
+                }
                 // Bonus chiuso: niente stato da riaprire, nemmeno i checkpoint
                 // vecchi che vivevano fuori dalla sessione.
-                stateBlobs.save(gameId, BONUS_ACT_BLOB, bonus.toString());
+                stateBlobs.save(gameId, BONUS_ACT_BLOB, new JSONObject()
+                        .put("act", bonus.optInt("act", 0))
+                        .put("type", bonus.optString("type"))
+                        .put("status", "CLOSED")
+                        .put("revision", closeRevision)
+                        .put("restarted", restarted)
+                        .put("updatedAt", System.currentTimeMillis()).toString());
                 stateBlobs.forget(gameId, BONUS_SESSION_BLOB);
                 tvCheckpoint(gameId).filter(stored -> stored.optBoolean("bonus"))
                         .ifPresent(stored -> stateBlobs.forget(gameId, TV_CHECKPOINT_BLOB));
                 stateBlobs.forget(gameId, SETTE_MEZZO_BLOB);
                 return true;
             }
-            stateBlobs.save(gameId, BONUS_ACT_BLOB, bonus.toString());
+            long markerRevision = revision != null ? revision : lastRevision;
+            if (revision != null && revision <= lastRevision) return false;
+            stateBlobs.save(gameId, BONUS_ACT_BLOB, new JSONObject()
+                    .put("act", bonus.optInt("act", 0))
+                    .put("type", bonus.optString("type"))
+                    .put("status", bonus.optString("status", "STARTED"))
+                    .put("revision", markerRevision)
+                    .put("updatedAt", System.currentTimeMillis()).toString());
             return true;
         });
     }
@@ -579,19 +613,33 @@ public class GameStateService {
             JSONObject state, boolean stateProvided, JSONArray scores, Boolean paused, boolean reset) {
         return withRoundLock(gameId, () -> {
             JSONObject existing = bonusSession(gameId).orElse(null);
+            JSONObject marker = bonusAct(gameId).orElse(null);
             boolean same = existing != null
                     && existing.optInt("act", -1) == act
                     && type.equals(existing.optString("type"));
-            long storedRevision = same ? existing.optLong("revision", 0L) : 0L;
+            long existingRevision = bonusRevision(existing);
+            long lastRevision = Math.max(existingRevision, bonusRevision(marker));
             if (!reset) {
-                boolean closedSame = bonusAct(gameId)
-                        .filter(marker -> "CLOSED".equals(marker.optString("status"))
-                                && marker.optInt("act", -1) == act
-                                && type.equals(marker.optString("type")))
-                        .isPresent();
-                if (closedSame) return new BonusSave(false, 0L);
-                if (stateProvided && revision != null && same && revision <= storedRevision) {
-                    return new BonusSave(false, storedRevision);
+                boolean closedSame = marker != null
+                        && "CLOSED".equals(marker.optString("status"))
+                        && marker.optInt("act", -1) == act
+                        && type.equals(marker.optString("type"));
+                if (closedSame) return new BonusSave(false, lastRevision);
+                // Dopo la chiusura nessun checkpoint o pausa può riaprire una
+                // sessione, nemmeno con un altro atto o tipo o con una
+                // revisione più alta: serve prima il segno d'avvio del nuovo
+                // bonus oppure un reset esplicito.
+                if ((stateProvided || paused != null) && marker != null
+                        && "CLOSED".equals(marker.optString("status"))) {
+                    return new BonusSave(false, lastRevision);
+                }
+                // La revisione vale per tutto il bonus della partita: un invio
+                // vecchio non passa nemmeno cambiando atto o tipo.
+                if (revision != null && revision <= lastRevision) {
+                    return new BonusSave(false, lastRevision);
+                }
+                if (!stateProvided && revision == null && existing != null && !same) {
+                    return new BonusSave(false, lastRevision);
                 }
             }
             long now = System.currentTimeMillis();
@@ -600,16 +648,17 @@ public class GameStateService {
                     .put("type", type)
                     .put("status", "STARTED")
                     .put("updatedAt", now);
+            boolean restarted = reset || (same && existing.optBoolean("restarted", false));
             if (reset) {
-                // La revisione non torna a zero: un checkpoint ancora in volo
-                // del bonus vecchio non deve poter passare dopo il riavvio.
-                long nextRevision = Math.max(storedRevision, revision == null ? 0L : revision) + 1L;
+                // La revisione non torna a zero: un checkpoint o una chiusura
+                // ancora in volo del bonus vecchio non devono passare.
+                long nextRevision = Math.max(lastRevision, revision == null ? 0L : revision) + 1L;
                 session.put("revision", nextRevision);
                 session.put("state", JSONObject.NULL);
                 session.put("scores", new JSONArray());
                 session.put("paused", false);
             } else if (stateProvided) {
-                session.put("revision", revision == null ? storedRevision + 1 : revision);
+                session.put("revision", revision == null ? lastRevision + 1L : revision);
                 session.put("state", state == null ? JSONObject.NULL : state);
                 JSONArray nextScores = scores != null
                         ? scores
@@ -620,9 +669,12 @@ public class GameStateService {
                         ? paused
                         : (same && existing.optBoolean("paused", false)));
             } else {
-                // Solo il segno d'avvio: se la sessione e' la stessa, stato e
-                // punti gia' salvati restano (una ripresa non li azzera).
-                session.put("revision", storedRevision);
+                // Solo il segno d'avvio o la pausa: se la sessione e' la
+                // stessa, stato e punti gia' salvati restano.
+                long nextRevision = revision != null
+                        ? revision
+                        : (same ? lastRevision : lastRevision + 1L);
+                session.put("revision", nextRevision);
                 session.put("state", same && existing.has("state")
                         ? existing.opt("state") : JSONObject.NULL);
                 session.put("scores", same && existing.optJSONArray("scores") != null
@@ -631,14 +683,22 @@ public class GameStateService {
                         ? paused
                         : (same && existing.optBoolean("paused", false)));
             }
+            session.put("restarted", restarted);
+            long savedRevision = session.optLong("revision", 0L);
             stateBlobs.save(gameId, BONUS_SESSION_BLOB, session.toString());
             stateBlobs.save(gameId, BONUS_ACT_BLOB, new JSONObject()
                     .put("act", act)
                     .put("type", type)
                     .put("status", "STARTED")
+                    .put("revision", savedRevision)
+                    .put("restarted", restarted)
                     .put("updatedAt", now).toString());
-            return new BonusSave(true, session.optLong("revision", 0L));
+            return new BonusSave(true, savedRevision);
         });
+    }
+
+    private static long bonusRevision(JSONObject blob) {
+        return blob == null ? 0L : Math.max(0L, blob.optLong("revision", 0L));
     }
 
     public Optional<JSONObject> bonusSession(long gameId) {

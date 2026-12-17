@@ -15,13 +15,14 @@ describe('CasinoBonus — ripresa dopo un refresh della TV', () => {
     }).compileComponents();
   });
 
-  function mount(resume: any) {
+  function mount(resume: any, paused = false) {
     const fixture = TestBed.createComponent(CasinoBonus);
     const component = fixture.componentInstance;
     fixture.componentRef.setInput('gameId', 1);
     fixture.componentRef.setInput('players', ['Anna', 'Bruno']);
     fixture.componentRef.setInput('variant', 'COLOR');
     fixture.componentRef.setInput('resume', resume);
+    if (paused) fixture.componentRef.setInput('paused', true);
 
     const results: any[] = [];
     const finished: number[] = [];
@@ -137,6 +138,40 @@ describe('CasinoBonus — ripresa dopo un refresh della TV', () => {
 
     vi.useRealTimers();
     fixture.destroy();
+  });
+
+  it('la pausa durante la finale salva il tempo rimasto e il refresh in pausa non lo consuma', () => {
+    vi.useFakeTimers();
+    try {
+      const first = mount(null);
+      const checkpoints: any[] = [];
+      first.component.checkpoint.subscribe((checkpoint) => checkpoints.push(checkpoint));
+      (first.component as any).finale();
+      vi.advanceTimersByTime(2000);
+      first.fixture.componentRef.setInput('paused', true);
+      first.fixture.detectChanges();
+      const saved = checkpoints.at(-1);
+      expect(saved.paused).toBe(true);
+      expect(saved.finaleDelayMs).toBe(5000);
+      first.fixture.destroy();
+
+      // La TV si ricarica dopo un minuto, ancora in pausa: il tempo fermo non conta.
+      vi.advanceTimersByTime(60000);
+      const second = mount(saved, true);
+      expect(second.component.phase()).toBe(second.component.Phase.FINALE);
+      vi.advanceTimersByTime(10000);
+      expect(second.finished).toEqual([]);
+
+      second.fixture.componentRef.setInput('paused', false);
+      second.fixture.detectChanges();
+      vi.advanceTimersByTime(4900);
+      expect(second.finished).toEqual([]);
+      vi.advanceTimersByTime(200);
+      expect(second.finished).toHaveLength(1);
+      second.fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('la pausa congela il giro della ruota e lo riarma alla ripresa', () => {

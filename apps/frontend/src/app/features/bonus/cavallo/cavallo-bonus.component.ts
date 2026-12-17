@@ -540,7 +540,11 @@ export class CavalloBonus implements OnInit, OnDestroy {
   @Input()
   set paused(value: boolean) {
     const was = this.pause.isPaused;
+    const pausing = value === true && !was;
+    const resuming = value === false && was;
+    if (pausing) this.freezeFinaleClock();
     this.pause.setPaused(value);
+    if (resuming) this.resumeFinaleClock();
     // La pausa è uno stato del bonus: senza checkpoint, un refresh della TV
     // riaprirebbe la votazione già in corsa.
     if (this.pausedReady && was !== this.pause.isPaused) this.saveCheckpoint();
@@ -630,8 +634,10 @@ export class CavalloBonus implements OnInit, OnDestroy {
   private pausedReady = false;
   private readonly pause = new TvPause();
   private rushExpired = false;
-  /** Durata della finale salvata nel checkpoint: si riprende col tempo rimasto. */
+  /** Tempo rimasto della finale al checkpoint: si riprende da lì. */
   private finaleDelayMs = 0;
+  /** Inizio del conto della finale; 0 quando è fermo in pausa. */
+  private finaleClockAt = 0;
 
   readonly categoryVoteCounts = signal<Record<string, number>>({});
 
@@ -792,9 +798,11 @@ export class CavalloBonus implements OnInit, OnDestroy {
 
     const savedSeconds = Number(state?.secondsLeft);
     const savedAt = Number(state?.savedAt);
-    const elapsed = Number.isFinite(savedAt) && savedAt > 0
-      ? Math.max(0, Math.floor((Date.now() - savedAt) / 1000))
-      : 0;
+    // In pausa il tempo trascorso prima del ricaricamento non consuma il conto.
+    const savedPaused = state?.paused === true;
+    const elapsed = savedPaused || !(Number.isFinite(savedAt) && savedAt > 0)
+      ? 0
+      : Math.max(0, Math.floor((Date.now() - savedAt) / 1000));
     const seconds = Number.isFinite(savedSeconds) ? Math.max(0, Math.round(savedSeconds) - elapsed) : 0;
 
     if (phase === Phase.FINALE) {
@@ -803,14 +811,15 @@ export class CavalloBonus implements OnInit, OnDestroy {
       const savedFinale = Number(state?.finaleDelayMs);
       let finaleMs: number;
       if (Number.isFinite(savedFinale) && savedFinale > 0) {
-        const elapsedMs = Number.isFinite(savedAt) && savedAt > 0
-          ? Math.max(0, Date.now() - savedAt)
-          : 0;
+        const elapsedMs = savedPaused || !(Number.isFinite(savedAt) && savedAt > 0)
+          ? 0
+          : Math.max(0, Date.now() - savedAt);
         finaleMs = Math.max(0, savedFinale - elapsedMs);
       } else {
         finaleMs = (seconds > 0 ? seconds : 3) * 1000;
       }
       this.finaleDelayMs = finaleMs;
+      this.finaleClockAt = this.paused ? 0 : Date.now();
       this.publish();
       this.later(finaleMs, () => this.finished.emit());
       return;
@@ -903,8 +912,26 @@ export class CavalloBonus implements OnInit, OnDestroy {
       reveals: this.reveals(),
       message: this.message(),
       rushExpired: this.rushExpired,
-      finaleDelayMs: this.finaleDelayMs,
+      finaleDelayMs: this.phase() === Phase.FINALE ? this.finaleLeftMs() : 0,
     });
+  }
+
+  /** Tempo residuo della finale: fermo in pausa, riparte dalla pausa. */
+  private finaleLeftMs(): number {
+    if (this.phase() !== Phase.FINALE) return 0;
+    if (!this.finaleClockAt) return Math.max(0, this.finaleDelayMs);
+    return Math.max(0, this.finaleDelayMs - (Date.now() - this.finaleClockAt));
+  }
+
+  private freezeFinaleClock(): void {
+    if (this.phase() !== Phase.FINALE || !this.finaleClockAt) return;
+    this.finaleDelayMs = this.finaleLeftMs();
+    this.finaleClockAt = 0;
+  }
+
+  private resumeFinaleClock(): void {
+    if (this.phase() !== Phase.FINALE || this.finaleClockAt) return;
+    this.finaleClockAt = Date.now();
   }
 
   ngOnDestroy(): void {
@@ -1384,6 +1411,7 @@ export class CavalloBonus implements OnInit, OnDestroy {
       this.total.set(0);
     }
     this.finaleDelayMs = this.preview ? 4000 : empty ? 5000 : 7000;
+    this.finaleClockAt = this.paused ? 0 : Date.now();
     this.publish();
     this.saveCheckpoint();
     this.later(this.finaleDelayMs, () => this.finished.emit());

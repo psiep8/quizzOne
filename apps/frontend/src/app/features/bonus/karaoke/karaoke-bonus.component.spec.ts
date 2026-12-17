@@ -563,4 +563,48 @@ describe('KaraokeBonus — microfono conteso', () => {
       vi.useRealTimers();
     }
   });
+
+  it('la pausa in finale salva il tempo rimasto e il refresh in pausa non lo consuma', () => {
+    vi.useFakeTimers();
+    try {
+      const first = mount(1, { ...STEAL_RESUME });
+      const checkpoints: any[] = [];
+      first.component.checkpoint.subscribe((checkpoint) => checkpoints.push(checkpoint));
+      (first.component as any).finale();
+      vi.advanceTimersByTime(1000);
+      first.fixture.componentRef.setInput('paused', true);
+      first.fixture.detectChanges();
+      const saved = checkpoints.at(-1);
+      expect(saved.paused).toBe(true);
+      expect(saved.finaleDelayMs).toBe(2000);
+      first.fixture.destroy();
+
+      // La TV si ricarica dopo un minuto, ancora in pausa: il tempo fermo non conta.
+      vi.advanceTimersByTime(60000);
+      const fixture = TestBed.createComponent(KaraokeBonus);
+      const component = fixture.componentInstance;
+      fixture.componentRef.setInput('gameId', 1);
+      fixture.componentRef.setInput('players', ['Anna']);
+      fixture.componentRef.setInput('preview', true);
+      fixture.componentRef.setInput('resume', saved);
+      fixture.componentRef.setInput('paused', true);
+      const finished: number[] = [];
+      component.finished.subscribe(() => finished.push(1));
+      fixture.detectChanges();
+
+      expect(component.phase()).toBe('FINALE');
+      vi.advanceTimersByTime(10000);
+      expect(finished).toHaveLength(0);
+
+      fixture.componentRef.setInput('paused', false);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(1900);
+      expect(finished).toHaveLength(0);
+      vi.advanceTimersByTime(200);
+      expect(finished).toHaveLength(1);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

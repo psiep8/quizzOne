@@ -281,12 +281,20 @@ public class ReliabilityController {
             return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-state"));
         }
         int actIndex = act.intValue();
+        Long revision = null;
+        Object rawRevision = payload.get("revision");
+        if (rawRevision != null) {
+            if (!(rawRevision instanceof Number number) || number.longValue() <= 0) {
+                return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-revision"));
+            }
+            revision = number.longValue();
+        }
         if ("CLOSED".equals(rawStatus)) {
             boolean saved = gameState.saveBonusAct(gameId, new JSONObject()
                     .put("act", actIndex)
                     .put("type", type)
                     .put("status", "CLOSED")
-                    .put("updatedAt", System.currentTimeMillis()));
+                    .put("updatedAt", System.currentTimeMillis()), revision);
             return ResponseEntity.ok(Map.of("saved", saved));
         }
 
@@ -295,14 +303,6 @@ public class ReliabilityController {
         Object rawState = payload.get("state");
         if (stateProvided && rawState != null && !(rawState instanceof Map<?, ?>)) {
             return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-state"));
-        }
-        Long revision = null;
-        Object rawRevision = payload.get("revision");
-        if (rawRevision != null) {
-            if (!(rawRevision instanceof Number number) || number.longValue() <= 0) {
-                return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-revision"));
-            }
-            revision = number.longValue();
         }
         if (stateProvided && !reset && revision == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-revision"));

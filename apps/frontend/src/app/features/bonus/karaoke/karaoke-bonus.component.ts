@@ -352,7 +352,11 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   @Input()
   set paused(value: boolean) {
     const was = this.pause.isPaused;
+    const pausing = value === true && !was;
+    const resuming = value === false && was;
+    if (pausing) this.freezeFinaleClock();
     this.pause.setPaused(value);
+    if (resuming) this.resumeFinaleClock();
     if (this.pausedReady && was !== this.pause.isPaused) {
       this.emitCheckpoint();
       if (this.pause.isPaused) this.audioEl?.pause();
@@ -433,8 +437,10 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   private stopAtMs = 0;
   /** Attesa del reveal salvata nel checkpoint: riprende col tempo rimasto. */
   private revealDelayMs = 0;
-  /** Durata della finale salvata nel checkpoint: si riprende col tempo rimasto. */
+  /** Tempo rimasto della finale al checkpoint: si riprende da lì. */
   private finaleDelayMs = 0;
+  /** Inizio del conto della finale; 0 quando è fermo in pausa. */
+  private finaleClockAt = 0;
   /** Numero della prenotazione nella manche: il telefono si riarma a ogni
    *  riapertura dopo un verdetto sbagliato. */
   private buzzAttempt = 0;
@@ -842,15 +848,37 @@ export class KaraokeBonus implements OnInit, OnDestroy {
 
   private finale(): void {
     this.stopPlayback();
+    // Il cronometro della manche può essere ancora armato: in finale non deve
+    // scattare e riaprire un reveal.
+    this.pause.clearClock();
     this.phase.set(Phase.FINALE);
     this.micPlayer.set(null);
     this.answerLines.set([]);
     this.secondsLeft.set(0);
     this.finaleDelayMs = this.preview ? 3000 : 6000;
+    this.finaleClockAt = this.paused ? 0 : Date.now();
     this.publish();
     // Anche la finale resta sul server: un refresh non la riapre da capo.
     this.emitCheckpoint();
     this.later(this.finaleDelayMs, () => this.finished.emit());
+  }
+
+  /** Tempo residuo della finale: fermo in pausa, riparte dalla pausa. */
+  private finaleLeftMs(): number {
+    if (this.phase() !== Phase.FINALE) return 0;
+    if (!this.finaleClockAt) return Math.max(0, this.finaleDelayMs);
+    return Math.max(0, this.finaleDelayMs - (Date.now() - this.finaleClockAt));
+  }
+
+  private freezeFinaleClock(): void {
+    if (this.phase() !== Phase.FINALE || !this.finaleClockAt) return;
+    this.finaleDelayMs = this.finaleLeftMs();
+    this.finaleClockAt = 0;
+  }
+
+  private resumeFinaleClock(): void {
+    if (this.phase() !== Phase.FINALE || this.finaleClockAt) return;
+    this.finaleClockAt = Date.now();
   }
 
   private chooseStop(song: KaraokeManche): number {
@@ -919,9 +947,10 @@ export class KaraokeBonus implements OnInit, OnDestroy {
 
     const rawPhase = String(state?.phase ?? '');
     const savedAt = Number(state?.savedAt);
-    const elapsedMs = Number.isFinite(savedAt) && savedAt > 0
-      ? Math.max(0, Date.now() - savedAt)
-      : 0;
+    // In pausa il tempo trascorso prima del ricaricamento non consuma il conto.
+    const elapsedMs = state?.paused === true || !(Number.isFinite(savedAt) && savedAt > 0)
+      ? 0
+      : Math.max(0, Date.now() - savedAt);
     const savedSeconds = Number(state?.secondsLeft);
     const seconds = Number.isFinite(savedSeconds)
       ? Math.max(0, Math.round(savedSeconds) - Math.floor(elapsedMs / 1000))
@@ -940,6 +969,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       this.finaleDelayMs = Number.isFinite(savedFinale) && savedFinale > 0
         ? Math.max(0, savedFinale - elapsedMs)
         : (this.preview ? 3000 : 6000);
+      this.finaleClockAt = this.paused ? 0 : Date.now();
       this.publish();
       this.later(this.finaleDelayMs, () => this.finished.emit());
       return;
@@ -985,7 +1015,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       stopAtMs: this.stopAtMs,
       clipTime: Math.round(this.clipTime()),
       revealDelayMs: this.revealDelayMs,
-      finaleDelayMs: this.finaleDelayMs,
+      finaleDelayMs: this.phase() === Phase.FINALE ? this.finaleLeftMs() : 0,
       buzzAttempt: this.buzzAttempt,
       micPlayer: this.micPlayer(),
       blocked: this.blocked(),

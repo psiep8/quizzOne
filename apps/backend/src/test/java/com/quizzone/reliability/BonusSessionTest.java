@@ -81,6 +81,22 @@ class BonusSessionTest {
         return Map.of("act", act, "type", type, "status", "STARTED");
     }
 
+    private Map<String, Object> started(long gameId, DeviceSessionEntity tv, int act, String type,
+            long revision) {
+        Map<String, Object> body = new LinkedHashMap<>(started(gameId, tv, act, type));
+        body.put("revision", revision);
+        return body;
+    }
+
+    private Map<String, Object> closed(int act, String type, Long revision) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("act", act);
+        body.put("type", type);
+        body.put("status", "CLOSED");
+        if (revision != null) body.put("revision", revision);
+        return body;
+    }
+
     private Map<String, Object> checkpoint(long gameId, DeviceSessionEntity tv, int act, String type,
             long revision, Object state, Object scores) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -99,7 +115,7 @@ class BonusSessionTest {
         var tv = regiaTv(gameId, "tv760");
 
         assertThat(reliabilityController.saveBonusAct(gameId, tv,
-                started(gameId, tv, 3, "CAVALLO")).getStatusCode().value()).isEqualTo(200);
+                started(gameId, tv, 3, "CAVALLO", 1L)).getStatusCode().value()).isEqualTo(200);
 
         Map<String, Object> scene = Map.of(
                 "phase", "QUESTION",
@@ -123,8 +139,9 @@ class BonusSessionTest {
         assertThat(session.getJSONObject("state").getJSONArray("questions").length()).isEqualTo(1);
         assertThat(session.getJSONArray("scores").getJSONObject(0).getString("playerName")).isEqualTo("Anna");
         assertThat(session.getJSONArray("scores").getJSONObject(0).getInt("score")).isEqualTo(300);
-        assertThat(restartedService().snapshot(gameId).getJSONObject("bonusAct").getString("status"))
-                .isEqualTo("STARTED");
+        JSONObject startedMarker = restartedService().snapshot(gameId).getJSONObject("bonusAct");
+        assertThat(startedMarker.getString("status")).isEqualTo("STARTED");
+        assertThat(startedMarker.getLong("revision")).isEqualTo(5L);
 
         // Revisione vecchia: il server tiene lo stato nuovo e risponde 409.
         ResponseEntity<Object> stale = reliabilityController.saveBonusAct(gameId, tv,
@@ -147,9 +164,9 @@ class BonusSessionTest {
 
         // Un avvio senza stato (ripresa della TV) non cancella la sessione.
         assertThat(reliabilityController.saveBonusAct(gameId, tv,
-                started(gameId, tv, 3, "CAVALLO")).getStatusCode().value()).isEqualTo(200);
+                started(gameId, tv, 3, "CAVALLO", 7L)).getStatusCode().value()).isEqualTo(200);
         JSONObject kept = restartedService().snapshot(gameId).getJSONObject("bonusSession");
-        assertThat(kept.getLong("revision")).isEqualTo(6L);
+        assertThat(kept.getLong("revision")).isEqualTo(7L);
         assertThat(kept.getJSONObject("state").getString("phase")).isEqualTo("FINALE");
         assertThat(kept.getJSONArray("scores").getJSONObject(0).getInt("score")).isEqualTo(300);
 
@@ -172,19 +189,36 @@ class BonusSessionTest {
                         "state", Map.of("phase", "QUESTION"))).getStatusCode().value()).isEqualTo(200);
         reliabilityController.saveSetteMezzoState(gameId, Map.of("sessionToken", tvTokenByDevice.get("tv760"),
                 "state", Map.of("index", 1)));
-        assertThat(reliabilityController.saveBonusAct(gameId, tv,
-                Map.of("act", 3, "type", "CAVALLO", "status", "CLOSED")).getStatusCode().value())
-                .isEqualTo(200);
+        assertThat(reliabilityController.saveBonusAct(gameId, tv, closed(3, "CAVALLO", 8L))
+                .getStatusCode().value()).isEqualTo(200);
         JSONObject closed = restartedService().snapshot(gameId);
         assertThat(closed.getJSONObject("bonusAct").getString("status")).isEqualTo("CLOSED");
+        assertThat(closed.getJSONObject("bonusAct").getLong("revision")).isEqualTo(8L);
         assertThat(closed.isNull("bonusSession")).isTrue();
         assertThat(closed.isNull("tvCheckpoint")).isTrue();
         assertThat(closed.isNull("setteMezzoState")).isTrue();
 
-        // Checkpoint o avvio arrivati dopo la chiusura non fanno risorgere il bonus.
+        // Checkpoint o avvio arrivati dopo la chiusura non fanno risorgere il bonus,
+        // nemmeno se cambiano atto o tipo.
         assertThat(reliabilityController.saveBonusAct(gameId, tv,
                 checkpoint(gameId, tv, 3, "CAVALLO", 99, Map.of("phase", "QUESTION"),
                         List.of(Map.of("playerName", "Anna", "score", 300)))).getStatusCode().value())
+                .isEqualTo(409);
+        assertThat(reliabilityController.saveBonusAct(gameId, tv,
+                checkpoint(gameId, tv, 4, "KARAOKE", 7, Map.of("manche", 1), List.of()))
+                .getStatusCode().value()).isEqualTo(409);
+        // Anche con atto/tipo diverso e revisione alta, dopo CLOSED la sessione
+        // non risorge finché non arriva il segno d'avvio del nuovo bonus.
+        assertThat(reliabilityController.saveBonusAct(gameId, tv,
+                checkpoint(gameId, tv, 4, "KARAOKE", 99, Map.of("manche", 1), List.of()))
+                .getStatusCode().value()).isEqualTo(409);
+        Map<String, Object> strayPause = new LinkedHashMap<>();
+        strayPause.put("act", 4);
+        strayPause.put("type", "KARAOKE");
+        strayPause.put("status", "STARTED");
+        strayPause.put("revision", 99L);
+        strayPause.put("paused", true);
+        assertThat(reliabilityController.saveBonusAct(gameId, tv, strayPause).getStatusCode().value())
                 .isEqualTo(409);
         assertThat(reliabilityController.saveBonusAct(gameId, tv,
                 started(gameId, tv, 3, "CAVALLO")).getStatusCode().value()).isEqualTo(409);
@@ -194,36 +228,60 @@ class BonusSessionTest {
 
         // Una chiusura in ritardo di un altro bonus non tocca il segno corrente.
         ResponseEntity<Object> strayClose = reliabilityController.saveBonusAct(gameId, tv,
-                Map.of("act", 2, "type", "KARAOKE", "status", "CLOSED"));
+                closed(2, "KARAOKE", null));
         assertThat(strayClose.getStatusCode().value()).isEqualTo(200);
         assertThat(strayClose.getBody()).isEqualTo(Map.of("saved", false));
         assertThat(restartedService().snapshot(gameId).getJSONObject("bonusAct").getInt("act"))
                 .isEqualTo(3);
 
-        // RIAVVIA BONUS (reset esplicito) riapre lo stesso atto e tipo.
+        // RIAVVIA BONUS (reset esplicito) riapre lo stesso atto e tipo con
+        // una revisione più alta di quella della chiusura.
         Map<String, Object> reopen = new LinkedHashMap<>();
         reopen.put("act", 3);
         reopen.put("type", "CAVALLO");
         reopen.put("status", "STARTED");
         reopen.put("reset", true);
+        reopen.put("revision", 8L);
         assertThat(reliabilityController.saveBonusAct(gameId, tv, reopen).getStatusCode().value())
                 .isEqualTo(200);
         JSONObject reopened = restartedService().snapshot(gameId).getJSONObject("bonusSession");
         assertThat(reopened.getString("status")).isEqualTo("STARTED");
+        assertThat(reopened.getLong("revision")).isEqualTo(9L);
         assertThat(reopened.getJSONArray("scores").length()).isZero();
 
-        // Nuova sessione e reset partita: non resta nulla da riprendere.
+        // Chiusure e checkpoint del vecchio giro dello stesso atto e tipo non
+        // passano dopo il riavvio, con o senza revisione.
+        assertThat(reliabilityController.saveBonusAct(gameId, tv, closed(3, "CAVALLO", 8L))
+                .getBody()).isEqualTo(Map.of("saved", false));
+        assertThat(reliabilityController.saveBonusAct(gameId, tv, closed(3, "CAVALLO", null))
+                .getBody()).isEqualTo(Map.of("saved", false));
         assertThat(reliabilityController.saveBonusAct(gameId, tv,
-                checkpoint(gameId, tv, 4, "KARAOKE", 8, Map.of("manche", 1), List.of())).getStatusCode().value())
-                .isEqualTo(200);
-        // Una chiusura tardiva del vecchio atto non cancella la sessione nuova.
+                checkpoint(gameId, tv, 3, "CAVALLO", 7, Map.of("manche", 9), List.of()))
+                .getStatusCode().value()).isEqualTo(409);
+        assertThat(restartedService().snapshot(gameId).getJSONObject("bonusSession")
+                .getLong("revision")).isEqualTo(9L);
+
+        // Nuovo bonus in un altro atto e tipo: i suoi invii passano, quelli
+        // vecchi no, nemmeno con una chiusura tardiva.
+        assertThat(reliabilityController.saveBonusAct(gameId, tv,
+                started(gameId, tv, 4, "KARAOKE", 10L)).getStatusCode().value()).isEqualTo(200);
+        assertThat(reliabilityController.saveBonusAct(gameId, tv,
+                checkpoint(gameId, tv, 4, "KARAOKE", 11, Map.of("manche", 1), List.of()))
+                .getStatusCode().value()).isEqualTo(200);
         ResponseEntity<Object> lateClose = reliabilityController.saveBonusAct(gameId, tv,
-                Map.of("act", 3, "type", "CAVALLO", "status", "CLOSED"));
+                closed(3, "CAVALLO", 8L));
         assertThat(lateClose.getBody()).isEqualTo(Map.of("saved", false));
+        assertThat(reliabilityController.saveBonusAct(gameId, tv,
+                checkpoint(gameId, tv, 3, "CAVALLO", 7, Map.of("manche", 9), List.of()))
+                .getStatusCode().value()).isEqualTo(409);
+        assertThat(reliabilityController.saveBonusAct(gameId, tv,
+                started(gameId, tv, 3, "CAVALLO", 8L)).getStatusCode().value()).isEqualTo(409);
         JSONObject newSession = restartedService().snapshot(gameId).getJSONObject("bonusSession");
         assertThat(newSession.getInt("act")).isEqualTo(4);
         assertThat(newSession.getString("type")).isEqualTo("KARAOKE");
         assertThat(newSession.getString("status")).isEqualTo("STARTED");
+        assertThat(newSession.getLong("revision")).isEqualTo(11L);
+        assertThat(newSession.getJSONObject("state").getInt("manche")).isEqualTo(1);
         gameState.reset(gameId);
         JSONObject reset = restartedService().snapshot(gameId);
         assertThat(reset.isNull("bonusAct")).isTrue();
@@ -288,12 +346,24 @@ class BonusSessionTest {
         assertThat(session.getLong("revision")).isEqualTo(4L);
         assertThat(session.isNull("state")).isTrue();
         assertThat(session.getJSONArray("scores").length()).isZero();
+        // Chiusure del vecchio bonus dello stesso atto e tipo: bloccate anche
+        // senza revisione, perché il server sa che il bonus è stato riavviato.
+        assertThat(reliabilityController.saveBonusAct(gameId, tv, closed(0, "CASINO", 3L))
+                .getBody()).isEqualTo(Map.of("saved", false));
+        assertThat(reliabilityController.saveBonusAct(gameId, tv, closed(0, "CASINO", null))
+                .getBody()).isEqualTo(Map.of("saved", false));
         assertThat(reliabilityController.saveBonusAct(gameId, tv,
                 checkpoint(gameId, tv, 0, "CASINO", 3, Map.of("manche", 9), List.of())).getStatusCode().value())
                 .isEqualTo(409);
         assertThat(reliabilityController.saveBonusAct(gameId, tv,
                 checkpoint(gameId, tv, 0, "CASINO", 5, Map.of("manche", 1), List.of())).getStatusCode().value())
                 .isEqualTo(200);
+        assertThat(reliabilityController.saveBonusAct(gameId, tv, closed(0, "CASINO", 4L))
+                .getBody()).isEqualTo(Map.of("saved", false));
+        assertThat(reliabilityController.saveBonusAct(gameId, tv, closed(0, "CASINO", null))
+                .getBody()).isEqualTo(Map.of("saved", false));
+        assertThat(restartedService().snapshot(gameId).getJSONObject("bonusSession")
+                .getLong("revision")).isEqualTo(5L);
     }
 
     @Test

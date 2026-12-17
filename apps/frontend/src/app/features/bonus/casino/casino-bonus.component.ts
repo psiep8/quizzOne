@@ -670,7 +670,11 @@ export class CasinoBonus implements OnInit, OnDestroy {
   @Input()
   set paused(value: boolean) {
     const was = this.pause.isPaused;
+    const pausing = value === true && !was;
+    const resuming = value === false && was;
+    if (pausing) this.freezeFinaleClock();
     this.pause.setPaused(value);
+    if (resuming) this.resumeFinaleClock();
     // La pausa è uno stato del bonus: senza checkpoint, un refresh della TV
     // riaprirebbe la manche già in corsa.
     if (this.pausedReady && was !== this.pause.isPaused) this.emitCheckpoint();
@@ -763,8 +767,10 @@ export class CasinoBonus implements OnInit, OnDestroy {
   private readonly scoreMap = new Map<string, number>();
   /** Numero secco: il premio è già stato pagato in una girata precedente. */
   private numberAwarded = false;
-  /** Durata della finale salvata nel checkpoint: si riprende col tempo rimasto. */
+  /** Tempo rimasto della finale al checkpoint: si riprende da lì. */
   private finaleDelayMs = 0;
+  /** Inizio del conto della finale; 0 quando è fermo in pausa. */
+  private finaleClockAt = 0;
   /** Pausa, cronometro e attese: ferma anche il giro della ruota. */
   /** Input iniziale applicato: da lì in poi ogni cambio di pausa va nel checkpoint. */
   private pausedReady = false;
@@ -865,16 +871,18 @@ export class CasinoBonus implements OnInit, OnDestroy {
       this.secondsLeft.set(0);
       const savedFinale = Number(state?.finaleDelayMs);
       const savedAt = Number(state?.savedAt);
-      const elapsedMs = Number.isFinite(savedAt) && savedAt > 0
-        ? Math.max(0, Date.now() - savedAt)
-        : 0;
+      // In pausa il tempo passato prima del ricaricamento non conta.
+      const elapsedMs = state?.paused === true || !(Number.isFinite(savedAt) && savedAt > 0)
+        ? 0
+        : Math.max(0, Date.now() - savedAt);
       const finaleMs = Number.isFinite(savedFinale) && savedFinale > 0
         ? Math.max(0, savedFinale - elapsedMs)
         : this.remainingSeconds(state) > 0
           ? this.remainingSeconds(state) * 1000
           : (this.preview ? 4000 : 7000);
-      this.publish();
       this.finaleDelayMs = finaleMs;
+      this.finaleClockAt = this.paused ? 0 : Date.now();
+      this.publish();
       this.later(finaleMs, () => this.finished.emit());
       return;
     }
@@ -937,9 +945,9 @@ export class CasinoBonus implements OnInit, OnDestroy {
   private remainingSeconds(state: any): number {
     const saved = Number(state?.secondsLeft);
     const savedAt = Number(state?.savedAt);
-    const elapsed = Number.isFinite(savedAt) && savedAt > 0
-      ? Math.max(0, Math.floor((Date.now() - savedAt) / 1000))
-      : 0;
+    const elapsed = state?.paused === true || !(Number.isFinite(savedAt) && savedAt > 0)
+      ? 0
+      : Math.max(0, Math.floor((Date.now() - savedAt) / 1000));
     return Number.isFinite(saved) ? Math.max(0, Math.round(saved) - elapsed) : 0;
   }
 
@@ -956,8 +964,26 @@ export class CasinoBonus implements OnInit, OnDestroy {
       winner: this.spinNumber(),
       awarded: this.numberAwarded,
       reveal: this.reveal(),
-      finaleDelayMs: this.finaleDelayMs,
+      finaleDelayMs: this.phase() === Phase.FINALE ? this.finaleLeftMs() : 0,
     });
+  }
+
+  /** Tempo residuo della finale: fermo in pausa, riparte dalla pausa. */
+  private finaleLeftMs(): number {
+    if (this.phase() !== Phase.FINALE) return 0;
+    if (!this.finaleClockAt) return Math.max(0, this.finaleDelayMs);
+    return Math.max(0, this.finaleDelayMs - (Date.now() - this.finaleClockAt));
+  }
+
+  private freezeFinaleClock(): void {
+    if (this.phase() !== Phase.FINALE || !this.finaleClockAt) return;
+    this.finaleDelayMs = this.finaleLeftMs();
+    this.finaleClockAt = 0;
+  }
+
+  private resumeFinaleClock(): void {
+    if (this.phase() !== Phase.FINALE || this.finaleClockAt) return;
+    this.finaleClockAt = Date.now();
   }
 
   ngOnDestroy(): void {
@@ -1033,6 +1059,7 @@ export class CasinoBonus implements OnInit, OnDestroy {
     this.settled.set(false);
     this.spinNumber.set(null);
     this.finaleDelayMs = 0;
+    this.finaleClockAt = 0;
     if (manche.id === 'NUMBER' && this.skipsNumberVote(index)) {
       // Numero scelto una volta sola: le girate 2 e 3 non riaprono il voto.
       this.phase.set(Phase.SPIN);
@@ -1482,6 +1509,7 @@ export class CasinoBonus implements OnInit, OnDestroy {
     this.rule.set('Manche chiusa: classifica del bonus.');
     this.secondsLeft.set(0);
     this.finaleDelayMs = this.preview ? 4000 : 7000;
+    this.finaleClockAt = this.paused ? 0 : Date.now();
     this.publish();
     // La finale resta sul server: un refresh la chiude col tempo rimasto.
     this.emitCheckpoint();

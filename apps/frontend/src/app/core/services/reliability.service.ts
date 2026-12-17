@@ -253,9 +253,15 @@ export class ReliabilityService {
   saveBonusAct(bonus: { act: number; type: string; status: 'STARTED' | 'CLOSED' }): void {
     const token = this.sessionToken();
     if (!token || this.role !== 'TV' || this.gameId == null) return;
-    this.http.post(`${this.baseUrl}/games/${this.gameId}/bonus-state`, bonus, {
-      headers: { 'X-Session-Token': token },
-    }).subscribe({ error: () => undefined });
+    const revision = this.nextBonusRevision();
+    const body = { ...bonus, revision };
+    this.http.post<{ saved?: boolean; revision?: number }>(
+      `${this.baseUrl}/games/${this.gameId}/bonus-state`, body, {
+        headers: { 'X-Session-Token': token },
+      }).subscribe({
+      next: (response) => this.alignBonusRevision(response?.revision),
+      error: (error: unknown) => this.alignBonusConflict(error),
+    });
   }
 
   /**
@@ -286,39 +292,51 @@ export class ReliabilityService {
   }): void {
     const token = this.sessionToken();
     if (!token || this.role !== 'TV' || this.gameId == null) return;
-    const hasState = Object.prototype.hasOwnProperty.call(update, 'state');
     let body: typeof update & { revision?: number } = update;
     if (update.reset) {
       // Manda fin dove è arrivato il contatore: il server riparte da lì e
-      // respinge i checkpoint ancora in volo del bonus vecchio.
-      if (this.lastBonusRevision > 0) body = { ...update, revision: this.lastBonusRevision };
-    } else if (hasState) {
-      const revision = this.lastBonusRevision + 1;
-      this.lastBonusRevision = revision;
+      // respinge checkpoint e chiusure ancora in volo del bonus vecchio.
+      const sent = this.lastBonusRevision;
+      if (sent > 0) body = { ...update, revision: sent };
+      // Il server riparte da sent + 1: il contatore locale si porta avanti,
+      // così il segno d'avvio che segue non arriva con la stessa revisione.
+      this.lastBonusRevision = sent + 1;
+    } else {
+      const revision = this.nextBonusRevision();
       body = { ...update, revision };
     }
     this.http.post<{ saved?: boolean; revision?: number }>(
       `${this.baseUrl}/games/${this.gameId}/bonus-state`, body, {
         headers: { 'X-Session-Token': token },
       }).subscribe({
-      next: (response) => {
-        const serverRevision = Number(response?.revision);
-        if (Number.isFinite(serverRevision) && serverRevision >= 0) {
-          this.lastBonusRevision = Math.max(this.lastBonusRevision, Math.floor(serverRevision));
-        }
-      },
-      error: (error: unknown) => {
-        // Revisione vecchia (409): il server dice qual è l'ultima buona. Si
-        // allinea il contatore, senza rimandare il payload vecchio; il
-        // prossimo checkpoint parte da lì.
-        const httpError = error as HttpErrorResponse;
-        const serverRevision = Number(httpError?.error?.revision);
-        if (httpError?.status === 409
-            && Number.isFinite(serverRevision) && serverRevision >= 0) {
-          this.lastBonusRevision = Math.max(this.lastBonusRevision, Math.floor(serverRevision));
-        }
-      },
+      next: (response) => this.alignBonusRevision(response?.revision),
+      error: (error: unknown) => this.alignBonusConflict(error),
     });
+  }
+
+  private nextBonusRevision(): number {
+    const revision = this.lastBonusRevision + 1;
+    this.lastBonusRevision = revision;
+    return revision;
+  }
+
+  private alignBonusRevision(revision: unknown): void {
+    const serverRevision = Number(revision);
+    if (Number.isFinite(serverRevision) && serverRevision >= 0) {
+      this.lastBonusRevision = Math.max(this.lastBonusRevision, Math.floor(serverRevision));
+    }
+  }
+
+  private alignBonusConflict(error: unknown): void {
+    // Revisione vecchia (409): il server dice qual è l'ultima buona. Si
+    // allinea il contatore, senza rimandare il payload vecchio; il prossimo
+    // invio parte da lì.
+    const httpError = error as HttpErrorResponse;
+    const serverRevision = Number(httpError?.error?.revision);
+    if (httpError?.status === 409
+        && Number.isFinite(serverRevision) && serverRevision >= 0) {
+      this.lastBonusRevision = Math.max(this.lastBonusRevision, Math.floor(serverRevision));
+    }
   }
 
   private lastBonusRevision = 0;

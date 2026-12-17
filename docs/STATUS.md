@@ -13,15 +13,18 @@
   (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e
   revisione del servizio, non dell'orologio del client. `POST
   /games/{id}/bonus-state` accetta lo stato completo e rifiuta una revisione
-  vecchia con 409; la chiusura è atomica e un invio tardivo dopo `CLOSED` non
-  fa risorgere il bonus; i telefoni e la lobby non ricevono la sessione in
-  `/sync`. La TV salva e riprende Karaoke, Sette e Mezzo, Cavallo e Casino
-  dallo stato completo (Karaoke riparte dalla clip; Casino non ripaga il
-  reveal né rigira la finale; Karaoke, Casino e Cavallo chiudono la finale col
-  tempo rimasto; Caccia riprende dal server anche in pausa e in `FINE`, senza
-  ripagare i punti). Test: `BonusSessionTest` (backend), test di ripresa di
-  Karaoke/Casino/Cavallo e TV; suite backend 396 test (1 saltato),
-  `test:frontend` 1366 passati e 2 saltati, `check:docs` ok.
+  vecchia con 409; avvio, checkpoint, pausa e chiusura condividono una
+  revisione unica per partita, quindi checkpoint e chiusure in ritardo di un
+  bonus vecchio restano bloccati anche cambiando atto/tipo o dopo un riavvio
+  dello stesso atto e tipo; la chiusura è atomica e i telefoni e la lobby non
+  ricevono la sessione in `/sync`. La TV salva e riprende Karaoke, Sette e
+  Mezzo, Cavallo e Casino dallo stato completo (Karaoke riparte dalla clip;
+  Casino non ripaga il reveal né rigira la finale; Karaoke, Casino e Cavallo
+  chiudono la finale col tempo rimasto anche dopo un refresh in pausa; Caccia
+  riprende dal server anche in pausa e in `FINE`, senza ripagare i punti).
+  Test: `BonusSessionTest` (backend), test di ripresa e pausa delle finali e
+  TV; suite backend 396 test (1 saltato), `test:frontend` 1371 passati e 2
+  saltati, `check:docs` ok.
 - **Sicurezza 4.0.6 (17/12)**: **MT-B19** — la TV senza regia resta in sola
   lettura (`tv-state`, `bonus-state`, `caccia/scoreboard`, `sette-mezzo-state`
   e azioni STOMP TV richiedono la regia; `ADMIN` resta autorizzato sulla

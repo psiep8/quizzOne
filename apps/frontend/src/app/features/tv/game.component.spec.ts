@@ -662,7 +662,7 @@ describe('GameComponent', () => {
     component.bonusResume.set(null);
     tv.applyAuthoritativeState({
       hasState: true, status: 'CREATED', roundIndex: 8,
-      bonusAct: { act: 0, type: 'KARAOKE', status: 'CLOSED' },
+      bonusAct: { act: 0, type: 'KARAOKE', status: 'CLOSED', revision: 12 },
       bonusSession: {
         act: 0, type: 'KARAOKE', status: 'STARTED', revision: 4,
         state: { phase: 'STEAL' }, scores: [],
@@ -672,6 +672,9 @@ describe('GameComponent', () => {
     // Anche se una sessione vecchia è rimasta nello snapshot, il segno chiuso vince.
     expect(component.bonusResume()).toBeNull();
     expect(component.bonusEntrance()).toBeNull();
+    // Anche senza sessione il contatore si allinea alla revisione del segno,
+    // così il prossimo bonus non arriva con una revisione vecchia.
+    expect(reliability.observedBonusRevisions).toContain(12);
   });
 
   it('alla ripresa i punti del bonus salvati sul server tornano e si pagano una volta', async () => {

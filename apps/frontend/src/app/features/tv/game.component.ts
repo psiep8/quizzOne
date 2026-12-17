@@ -4956,7 +4956,10 @@ export class GameComponent implements OnInit, OnDestroy {
 
     const bonusAct = snapshot?.bonusAct;
     const bonusSession = snapshot?.bonusSession;
+    // Il contatore del bonus vale anche per il segno d'avvio/chiusura: dopo
+    // una chiusura senza sessione la revisione resta nel segno `bonusAct`.
     this.reliability.observeBonusRevision(bonusSession?.revision);
+    this.reliability.observeBonusRevision(bonusAct?.revision);
     const savedAct = Number(bonusAct?.act ?? bonusSession?.act);
     const savedType = String(bonusAct?.type ?? bonusSession?.type ?? '');
     const savedStatus = String(bonusAct?.status ?? bonusSession?.status ?? '');
