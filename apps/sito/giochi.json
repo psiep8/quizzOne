@@ -1,0 +1,442 @@
+{
+  "versione": 1,
+  "aggiornato": "2026-12-17",
+  "fonti": {
+    "punti": "apps/frontend/src/app/shared/models/scoring-rules.ts",
+    "tempi": "apps/frontend/src/app/shared/models/game-timings.ts",
+    "scaletta": "apps/frontend/src/app/shared/schedule.ts",
+    "manuale": "apps/frontend/src/app/shared/manual/manual-content.ts"
+  },
+  "telefono": {
+    "titolo": "Come si gioca dal telefono",
+    "introduzione": "Non serve installare nulla: ogni squadra gioca dal browser del proprio telefono. La TV mostra la scena, il telefono manda le risposte.",
+    "passi": [
+      {
+        "icona": "qr",
+        "titolo": "Link o QR",
+        "testo": "Apri il link mostrato in TV o inquadra il QR dei giocatori. Un telefono per squadra: due squadre non condividono lo stesso telefono."
+      },
+      {
+        "icona": "nome",
+        "titolo": "Nome squadra",
+        "testo": "Scrivi il nome della squadra, poi scegli il colore e conferma. Dopo l'ingresso il nome e il colore non si cambiano più."
+      },
+      {
+        "icona": "selfie",
+        "titolo": "Selfie",
+        "testo": "Scatta o scegli una foto della squadra: è facoltativa, ma consigliata. La foto resta sul PC del kit e appare in TV."
+      },
+      {
+        "icona": "attesa",
+        "titolo": "Attesa",
+        "testo": "Supera la prova del telefono, che dura 15 secondi, e attendi PRONTO. La TV vede la squadra in sala e il semaforo in regia diventa verde."
+      },
+      {
+        "icona": "risposta",
+        "titolo": "Risposta",
+        "testo": "Guarda la TV: quando tocca alla squadra, il telefono si accende. Tocca la risposta, premi STOP o prenotati secondo il gioco. Le risposte sono a tempo: il tempo ufficiale è quello del server."
+      }
+    ],
+    "note": [
+      "Un telefono per squadra: ogni telefono è una squadra.",
+      "Pagina ricaricata o rete caduta: riapri la stessa pagina nello stesso browser e sulla stessa rete. La squadra riprende dal token salvato; non cancellare i dati del sito e non cambiare browser.",
+      "Se la regia mette in pausa, il telefono mostra IN PAUSA e blocca gli input. Se lo schermo si blocca o si esce dal browser, al ritorno il telefono resta bloccato finché il server non conferma se il round è ancora aperto.",
+      "Prenotazioni e risposte chiudono alla scadenza: dopo la fine del round il telefono non manda più nulla.",
+      "Nome della squadra e foto restano sul PC del kit: non vengono inviati al sito."
+    ]
+  },
+  "punti": {
+    "titolo": "Come funzionano risposte e punti",
+    "regole": [
+      {
+        "titolo": "Risposta multipla",
+        "testo": "Nel QUIZ si tocca A, B, C o D: un solo invio per manche e il telefono si blocca dopo la scelta. La risposta arriva al server e non si cambia."
+      },
+      {
+        "titolo": "Prenotazione",
+        "testo": "In Musica, Indovina chi, Ruota della fortuna e Karaoke il turno si prende con il pulsante sul telefono: vince il primo tocco. La risposta si dice a voce e la regia conferma."
+      },
+      {
+        "titolo": "Risposte a tempo",
+        "testo": "Il tempo ufficiale è quello del server: alla scadenza prenotazioni e risposte si chiudono. Nel QUIZ vale la prima risposta e non si cambia; nella Timeline si corregge l'ordine fino allo scadere e vale l'ultimo invio; nell'Azzardo vale l'ultima puntata."
+      },
+      {
+        "titolo": "Risposte simultanee e turni",
+        "testo": "Arena, Speed Rush, Time Buzzer, Azzardo e Ultima spiaggia fanno giocare tutte le squadre insieme. Bomba va a turno, Tennis sfida a coppie, Biglie corre con tutte le biglie."
+      },
+      {
+        "titolo": "Abilità e fortuna",
+        "testo": "I giochi di abilità premiano prontezza e conoscenza (Quiz, Speed Rush, Tennis, Timeline); gli altri uniscono scelta e fortuna (Azzardo, Biglie, Sette e mezzo, Casino). Le regole non cambiano durante la serata."
+      },
+      {
+        "titolo": "Bonus velocità",
+        "testo": "Nel QUIZ, Indovina chi e Ruota della fortuna la risposta vale di più se arriva presto: la quota scala con il tempo rimasto. Nel Time Buzzer un errore entro 50 ms dal bersaglio vale +600."
+      },
+      {
+        "titolo": "Classifiche",
+        "testo": "Classifica rapida dopo i round 4, 12, 20, 28 e 36; dettagliata a fine atto, dopo i round 8, 16, 24, 32 e 40. I punti dei bonus entrano in classifica una sola volta, alla chiusura."
+      },
+      {
+        "titolo": "Solo punti, nessun denaro",
+        "testo": "Il gioco non usa denaro: le classifiche sono a punti. I premi del bar di Sette e mezzo e Cavallo di battaglia li consegnano barista e presentatore; nel Cavallo di battaglia l'app non assegna punti."
+      }
+    ]
+  },
+  "voci": [
+    {
+      "slug": "quiz",
+      "nome": "QUIZ",
+      "tipo": "gioco",
+      "atti": [1, 2, 3, 4, 5],
+      "round": 5,
+      "comeSiGioca": [
+        "Leggi la domanda in TV: quattro opzioni, una sola risposta.",
+        "Tocca A, B, C o D sul telefono entro 15 secondi.",
+        "Un solo invio per manche: dopo la scelta il telefono si blocca.",
+        "La risposta esatta vale in proporzione al tempo rimasto."
+      ],
+      "dalTelefono": "Tocca A, B, C o D. Non c'è prenotazione: si risponde e si attende la TV.",
+      "punti": "Giusto: +quota × secondi/15. Sbagliato: −quota × secondi/15. Nessuna risposta: 0. La difficoltà divide i 1000 punti del round fra le quattro manches: il round va da −1000 a +1000.",
+      "durata": "4 manches da 15 secondi · 5 round in serata",
+      "immagine": {
+        "tv": "Schermata TV del QUIZ: domanda a quattro risposte con il cronometro",
+        "telefono": "Telefono del QUIZ: quattro tasti A, B, C e D per rispondere"
+      }
+    },
+    {
+      "slug": "musica",
+      "nome": "INDOVINA LA CANZONE",
+      "tipo": "gioco",
+      "atti": [1, 2, 4, 5],
+      "round": 4,
+      "comeSiGioca": [
+        "Ascolta il brano: 30 secondi di fila, senza pause. Parte ovattato e si apre piano.",
+        "Tocca PRENOTA E RISPONDI quando riconosci la canzone.",
+        "Dì brano, titolo o artista al presentatore: la TV svela la soluzione.",
+        "La regia conferma; un errore a voce chiude la manche per la squadra."
+      ],
+      "dalTelefono": "Tocca PRENOTA E RISPONDI in qualsiasi momento dei 30 secondi di ascolto.",
+      "punti": "Brano giusto: +200. Risposta sbagliata a voce: −50. Cinque manche per round: da −250 a +1000. La partita va da −1000 a +4000.",
+      "durata": "5 brani da 30 secondi per round · 4 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Indovina la canzone: giradischi, brano in ascolto e tabellone dei punti",
+        "telefono": "Telefono di Indovina la canzone: pulsante PRENOTA E RISPONDI durante l'ascolto"
+      }
+    },
+    {
+      "slug": "indovina-chi",
+      "nome": "INDOVINA CHI",
+      "tipo": "gioco",
+      "atti": [1, 3, 5],
+      "round": 3,
+      "comeSiGioca": [
+        "Guarda la foto sfocata in TV: si schiarisce con il passare dei secondi.",
+        "Tocca PRENOTATI appena riconosci il personaggio. Un indizio ogni 15 secondi.",
+        "Dì il nome al presentatore: la conferma arriva dalla regia.",
+        "Quattro manche da 45 secondi, una per ambito."
+      ],
+      "dalTelefono": "Tocca PRENOTATI quando riconosci il personaggio. Il telefono si blocca fino alla manche successiva.",
+      "punti": "Ogni manche: +500 se giusto, −500 se sbagliato, in proporzione al tempo rimasto. Totale del round da −2000 a +2000. Nessuna risposta: 0.",
+      "durata": "4 manches da 45 secondi; un indizio ogni 15 secondi · 3 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Indovina chi: foto sfocata da riconoscere e barra del tempo",
+        "telefono": "Telefono di Indovina chi: pulsante PRENOTATI per rispondere a voce"
+      }
+    },
+    {
+      "slug": "ruota-della-fortuna",
+      "nome": "RUOTA DELLA FORTUNA",
+      "tipo": "gioco",
+      "atti": [1, 2],
+      "round": 2,
+      "comeSiGioca": [
+        "Leggi la frase in TV e prenota quando riconosci il proverbio.",
+        "La prima lettera arriva dopo 1 secondo, poi una ogni 8 secondi.",
+        "Dì la frase completa al presentatore: la regia conferma.",
+        "Due manche da 60 secondi, un proverbio ciascuna."
+      ],
+      "dalTelefono": "Tocca PRENOTA E RISPONDI quando pensi di aver risolto; poi dì la frase al presentatore.",
+      "punti": "Ogni manche: +500 se giusto, −500 se sbagliato, moltiplicati per i secondi rimasti su 60. Due manche per round: da −1000 a +1000.",
+      "durata": "2 manche da 60 secondi per round (125 s con presentazione e reveal) · 2 round in serata",
+      "immagine": {
+        "tv": "Schermata TV della Ruota della fortuna: caselle delle lettere di un proverbio",
+        "telefono": "Telefono della Ruota della fortuna: pulsante PRENOTA E RISPONDI"
+      }
+    },
+    {
+      "slug": "timeline",
+      "nome": "TIMELINE",
+      "tipo": "gioco",
+      "atti": [2, 4, 5],
+      "round": 3,
+      "comeSiGioca": [
+        "Ordina le carte in TV dal più antico al più recente.",
+        "Trascina le carte sul telefono: l'ordine iniziale è già una risposta valida.",
+        "Hai 45 secondi; l'ordine si aggiorna da solo fino allo scadere.",
+        "Conta la posizione esatta di ogni evento."
+      ],
+      "dalTelefono": "Trascina le carte per correggere l'ordine. Non serve inviare: il telefono manda l'ordine aggiornato.",
+      "punti": "Posti giusti → punti. 4 eventi: 0→−200, 1→−100, 2→0, 3→+100, 4→+200. 6 eventi: 0→−200, 1→−100, 2→−50, 3→0, 4→+100, 5→+200, 6→+300. 8 eventi: 0→−200, 1→−200, 2→−100, 3→−50, 4→0, 5→+100, 6→+200, 7→+300, 8→+400.",
+      "durata": "45 secondi per round · 3 round in serata (4, 6 e 8 eventi)",
+      "immagine": {
+        "tv": "Schermata TV di Timeline: quattro carte di eventi da ordinare per data",
+        "telefono": "Telefono di Timeline: carte trascinabili per correggere l'ordine"
+      }
+    },
+    {
+      "slug": "time-buzzer",
+      "nome": "TIME BUZZER",
+      "tipo": "gioco",
+      "atti": [3, 5],
+      "round": 2,
+      "comeSiGioca": [
+        "Premi STOP quando pensi che sia passato il tempo bersaglio.",
+        "Il bersaglio è nascosto tra 5 e 20 secondi; il telefono non mostra il cronometro.",
+        "Tutte le squadre giocano ogni manche, senza eliminazioni.",
+        "Chi non preme è ultimo della manche."
+      ],
+      "dalTelefono": "Premi STOP al momento giusto. Non c'è un cronometro sul telefono: il tempo degli altri arriva alla TV.",
+      "punti": "Primo: +300. Ultimo: −200. Punti per distanza dal bersaglio. Errore entro 50 ms dal bersaglio: +600 al posto dei 300. I punti si sommano fra le tre manche.",
+      "durata": "3 manches da 20 secondi per round · bersaglio tra 5 e 20 secondi · 2 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Time Buzzer: cronometro fermato a 9 secondi e 40 centesimi",
+        "telefono": "Telefono di Time Buzzer: grande pulsante rosso STOP"
+      }
+    },
+    {
+      "slug": "bomba",
+      "nome": "BOMBA",
+      "tipo": "gioco",
+      "atti": [4, 5],
+      "round": 2,
+      "comeSiGioca": [
+        "Prima del turno ci sono 30 secondi per leggere l'argomento.",
+        "Al proprio turno si sceglie una casella in 20 secondi.",
+        "Casella vera: si resta in gioco e si passa il turno. Bomba: si esce dal round.",
+        "Le caselle vere non danno punti: servono a restare in vita."
+      ],
+      "dalTelefono": "Tocca una casella quando la TV indica il turno della squadra. Se scade il tempo sei fuori come con una bomba.",
+      "punti": "Solo malus: −round10(500 × bombe rimaste / bombe iniziali). Con 4 bombe: −500, −380, −250, −130. Chi si salva prende 0.",
+      "durata": "30 secondi per la lettura, 20 secondi a turno · 2 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Bomba: esplosione di una casella e squadra eliminata",
+        "telefono": "Telefono di Bomba: tabellone di caselle da scegliere al proprio turno"
+      }
+    },
+    {
+      "slug": "speed-rush",
+      "nome": "SPEED RUSH",
+      "tipo": "gioco",
+      "atti": [1, 3, 4],
+      "round": 3,
+      "comeSiGioca": [
+        "Sul telefono compare una microprova: matematica, colori, bandiere, parole o tap.",
+        "Tocca la risposta giusta il prima possibile: la corsia avanza.",
+        "Un errore fa arretrare la corsia; la TV mostra le corsie, non le domande.",
+        "Vince chi arriva primo entro 90 secondi."
+      ],
+      "dalTelefono": "Tocca la risposta giusta o il bersaglio del tap. Le prove si susseguono sul telefono.",
+      "punti": "Piazzamento: +800 al primo, −400 all'ultimo, 0 a metà se le squadre sono dispari. La catena accelera la corsia, non moltiplica i punti.",
+      "durata": "90 secondi per round · 3 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Speed Rush: corsie delle squadre e tempo rimasto",
+        "telefono": "Telefono di Speed Rush: microprova con tre colori da scegliere"
+      }
+    },
+    {
+      "slug": "tennis-battle",
+      "nome": "TENNIS BATTLE",
+      "tipo": "gioco",
+      "atti": [1, 2, 3],
+      "round": 3,
+      "comeSiGioca": [
+        "Si sfida in coppia: fino a quattro campi in parallelo, la TV mostra gli altri.",
+        "Rispondi quando il telefono passa la pallina: sbagliare o tardare dà il punto all'avversario.",
+        "Punteggio 15, 30, 40; sul 40-40 un solo punto decide il game (killer point).",
+        "Partita al meglio di tre game; 12 secondi per risposta."
+      ],
+      "dalTelefono": "Guarda solo la tua sfida sul telefono e tocca la risposta quando arriva la pallina.",
+      "punti": "Chi vince la partita: +300. Chi la perde: −200. Chi riposa: 0. Nessun punto per il set.",
+      "durata": "5 minuti (300 secondi) per round · 12 secondi per risposta · 3 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Tennis Battle: campo diviso fra due squadre e punteggio 15-0",
+        "telefono": "Telefono di Tennis Battle: domanda con la palla e tempo per rispondere"
+      }
+    },
+    {
+      "slug": "azzardo",
+      "nome": "AZZARDO",
+      "tipo": "gioco",
+      "atti": [2, 4],
+      "round": 2,
+      "comeSiGioca": [
+        "Otto manche numeriche con quattro risposte vicine, in due giri da quattro categorie.",
+        "Ogni squadra ha 12 fiches da 50 punti, tutte da distribuire entro 30 secondi.",
+        "La puntata parte a ogni tocco; le fiches lasciate sul banco si perdono.",
+        "Al reveal la TV mostra la risposta esatta e calcola vincite e perdite."
+      ],
+      "dalTelefono": "Tocca + e − per distribuire le fiches sulle quattro risposte; il tocco lungo ne aggiunge di più.",
+      "punti": "Fiche giuste: 50 × quota (×2 facile, ×3 media, ×4 difficile) × copertura (1 risposta ×1,0; 2 ×0,9; 3 ×0,7; 4 ×0,67). Se la giusta non è la puntata più alta, la vincita scende di 100 per ogni fiche di scarto dalla seconda. Fiche sbagliate o non puntate: −50 × fiche × 100/80/60/40%. Chi non punta perde fino a 500 punti. Tetti: +500 e −500 a manche (−450 con una fiche, −400 con due o più), +4000 e −4000 nel round.",
+      "durata": "8 manche da 30 secondi di puntata · 2 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Azzardo: domanda numerica con quattro risposte e quota",
+        "telefono": "Telefono di Azzardo: dodici fiches da distribuire sulle quattro risposte"
+      }
+    },
+    {
+      "slug": "ultima-spiaggia",
+      "nome": "ULTIMA SPIAGGIA",
+      "tipo": "gioco",
+      "atti": [1, 2, 3, 4, 5],
+      "round": 5,
+      "comeSiGioca": [
+        "Scegli un livello tra 100, 200, 300, 400 e 500 punti, entro 12 secondi.",
+        "Ogni livello si consuma una volta per squadra in tutta la serata.",
+        "Rispondi alla domanda della categoria entro 20 secondi.",
+        "Chi non sceglie gioca il livello più basso rimasto."
+      ],
+      "dalTelefono": "Tocca il livello scelto, poi la risposta alla domanda. La scelta è definitiva.",
+      "punti": "Risposta giusta: +livello. Sbagliata o scaduta: −livello. Massimo in serata: +1500. Cinque round, un livello per round.",
+      "durata": "12 secondi per il livello, 20 secondi per la risposta · 5 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Ultima spiaggia: categoria e attesa della scelta del livello",
+        "telefono": "Telefono di Ultima spiaggia: domanda con quattro risposte e livello scelto"
+      }
+    },
+    {
+      "slug": "arena",
+      "nome": "ARENA BATTLE ROYALE",
+      "tipo": "gioco",
+      "atti": [3, 5],
+      "round": 2,
+      "comeSiGioca": [
+        "Ogni telefono riceve una domanda diversa: vero/falso oppure quattro opzioni.",
+        "Rispondi il prima possibile: +10 se giusta, −10 se sbagliata.",
+        "Dopo 20 secondi il cerchio si stringe; chi resta fuori è eliminato.",
+        "Il piazzamento finale non assegna altri punti."
+      ],
+      "dalTelefono": "Tocca VERO o FALSO, oppure una delle quattro opzioni. Il server valida ogni risposta.",
+      "punti": "Risposta giusta: +10. Risposta sbagliata: −10. Nessuna risposta: 0. Il piazzamento non assegna punti.",
+      "durata": "130 secondi per round; il cerchio si stringe dopo 20 secondi · 2 round in serata",
+      "immagine": {
+        "tv": "Schermata TV di Arena: cerchio che si stringe con i personaggi delle squadre",
+        "telefono": "Telefono di Arena: domanda vero/falso con due tasti"
+      }
+    },
+    {
+      "slug": "biglie",
+      "nome": "BIGLIE",
+      "tipo": "gioco",
+      "atti": [2, 3, 4, 5],
+      "round": 4,
+      "comeSiGioca": [
+        "Quando la TV apre le scelte, ogni tavolo sceglie una biglia e la tiene per il round.",
+        "Ogni round ha due gare su piste diverse, scelte dal seme.",
+        "Guarda le gare in TV: il telefono non guida.",
+        "I punti entrano in classifica a ogni arrivo."
+      ],
+      "dalTelefono": "Scegli la biglia quando la TV chiama il tavolo; poi guardi la corsa.",
+      "punti": "Ogni gara: +500 al primo, −400 all'ultimo, 0 a metà se N è dispari. I punti si sommano fra le due gare e fra i round.",
+      "durata": "4 round, 2 gare per round (circa 70 secondi a gara) · 10 secondi per scegliere la biglia",
+      "immagine": {
+        "tv": "Schermata TV di Biglie: pista a ostacoli con il cartello della gara",
+        "telefono": "Telefono di Biglie: scelta della biglia per il round"
+      }
+    },
+    {
+      "slug": "karaoke",
+      "nome": "KARAOKE",
+      "tipo": "bonus",
+      "atto": 1,
+      "comeSiGioca": [
+        "Ascolta e leggi il testo in TV: la clip dura 30 secondi.",
+        "A fine riga la musica si ferma senza preavviso.",
+        "Il primo tavolo che prenota prende il microfono e canta le frasi successive.",
+        "La regia dice CORRETTO o SBAGLIATO; sbagliare non toglie punti e riapre le prenotazioni."
+      ],
+      "dalTelefono": "Tocca PRENOTA IL MICROFONO al silenzio: vale il primo tocco.",
+      "punti": "Una manche vale +100, +150, +200, +250 o +300 in ordine. Sbagliato: 0. Massimo +1000.",
+      "durata": "5 manche con clip da 30 secondi · bonus dell'atto 1",
+      "immagine": {
+        "tv": "Schermata TV del Karaoke: testo sincronizzato della canzone e riga in corso",
+        "telefono": "Telefono del Karaoke: testo da cantare e pulsante per prenotare il microfono"
+      }
+    },
+    {
+      "slug": "sette-e-mezzo",
+      "nome": "SETTE E MEZZO",
+      "tipo": "bonus",
+      "atto": 2,
+      "comeSiGioca": [
+        "Un turno per tavolo, dal fondo della classifica, contro il banco della TV.",
+        "Guarda la prima carta e scegli CARTA o STAI entro 15 secondi.",
+        "Chi supera 7½ sballa; Asso vale 1, figure ½, il Re di denari è la matta.",
+        "Il banco gioca dopo e vince i pareggi."
+      ],
+      "dalTelefono": "Tocca CARTA o STAI quando la TV chiama il tuo tavolo.",
+      "punti": "Chi batte il banco: +500. Sette e mezzo naturale: +1000. Pareggio o sconfitta: 0 punti. Il premio del bar lo consegnano barista e presentatore.",
+      "durata": "15 secondi per decidere CARTA o STAI · una mano, bonus dell'atto 2",
+      "immagine": {
+        "tv": "Schermata TV di Sette e mezzo: banco e tavoli con le carte scoperte",
+        "telefono": "Telefono di Sette e mezzo: pulsanti CARTA e STAI con la mano della squadra"
+      }
+    },
+    {
+      "slug": "caccia",
+      "nome": "CACCIA AL TESORO",
+      "tipo": "bonus",
+      "atto": 3,
+      "comeSiGioca": [
+        "Un minuto di regole, poi la mappa in TV e il joystick sul telefono.",
+        "Ogni partecipante ha due tesori sulla mappa: si raccolgono passandoci sopra.",
+        "I tesori valgono +100, +200 o +500; non si tolgono punti.",
+        "I tesori non raccolti alla scadenza si perdono."
+      ],
+      "dalTelefono": "Muovi il personaggio con il joystick del telefono e scegli il personaggio nella lobby.",
+      "punti": "Tesoro raccolto: +100, +200 o +500, cumulabili. Nessun malus. In mappa ci sono due premi per partecipante.",
+      "durata": "1 minuto di regole e 5 minuti di mappa · bonus dell'atto 3",
+      "immagine": {
+        "tv": "Schermata TV della Caccia al tesoro: mappa con percorsi, tesori e classifica",
+        "telefono": "Telefono della Caccia al tesoro: mappa con joystick per muovere il personaggio"
+      }
+    },
+    {
+      "slug": "cavallo",
+      "nome": "CAVALLO DI BATTAGLIA",
+      "tipo": "bonus",
+      "atto": 4,
+      "comeSiGioca": [
+        "Ogni squadra sceglie la propria categoria dal telefono in 15 secondi.",
+        "Poi risponde a otto domande flash in 60 secondi.",
+        "Vince chi ha più risposte giuste; a pari merito chi termina prima le otto domande, altrimenti la prima in elenco.",
+        "Con zero risposte giuste il premio non viene assegnato; nessun punto in classifica."
+      ],
+      "dalTelefono": "Scegli la categoria e tocca la risposta giusta a ogni domanda.",
+      "punti": "Nessun punto in classifica. Il vincitore riceve il premio concordato con il bar, consegnato da barista e presentatore.",
+      "durata": "8 domande in 60 secondi; 15 secondi per la categoria · bonus dell'atto 4",
+      "immagine": {
+        "tv": "Schermata TV del Cavallo di battaglia: numero della domanda e tabellone delle risposte",
+        "telefono": "Telefono del Cavallo di battaglia: domanda a scelta multipla della categoria scelta"
+      }
+    },
+    {
+      "slug": "casino-7-manche",
+      "nome": "CASINO 7 MANCHE",
+      "tipo": "bonus",
+      "atto": 5,
+      "comeSiGioca": [
+        "Sette manche: colore, dozzina, parità, alto/basso e tre girate di numero secco.",
+        "Scegli la casella a ogni manche entro 10 secondi.",
+        "Il numero da 0 a 36 si sceglie una volta sola, prima delle tre girate.",
+        "Lo zero è del banco; i punti entrano in classifica alla chiusura del bonus."
+      ],
+      "dalTelefono": "Tocca la casella della manche, poi scegli il numero secco; la ruota gira in TV.",
+      "punti": "Colore +100, dozzina +200, parità +100, alto/basso +100. Numero secco +1000, una volta sola. Massimo +1500; sbagliato o non scelto: 0.",
+      "durata": "7 manche; 10 secondi per ogni scelta; 3 girate finali · bonus dell'atto 5",
+      "immagine": {
+        "tv": "Schermata TV del Casino 7 manche: roulette e tabella delle puntate",
+        "telefono": "Telefono del Casino 7 manche: scelta della casella e del numero"
+      }
+    }
+  ]
+}

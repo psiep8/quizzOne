@@ -81,6 +81,7 @@
     "stress:ws": "node scripts/stress/ws-load.mjs",
     "stress:restart": "node scripts/stress/restart-check.mjs",
     "docs:schede": "node scripts/docs/schede.mjs",
+    "docs:giochi": "node scripts/docs/giochi.mjs",
     "check:musica-soluzioni": "node scripts/checks/musica-soluzioni.mjs",
     "scarica:musica": "node scripts/banche/scarica-audio-musica.mjs",
     "scarica:karaoke": "node scripts/banche/scarica-audio-karaoke.mjs",

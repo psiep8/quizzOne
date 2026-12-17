@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Giochi e bonus — quizzOne</title>
+    <meta
+      name="description"
+      content="Le schede dei 13 giochi e dei 5 bonus di quizzOne: come si gioca dal telefono, come si fanno i punti, quanto dura ogni round e le immagini di TV e telefono."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="giochi.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script src="giochi.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Salta al contenuto</a>
+
+    <header class="top">
+      <div class="wrap">
+        <a class="logo" href="index.html">quizz<b>O</b>ne <small>serate quiz</small></a>
+        <nav aria-label="Principale">
+          <a href="index.html">Home</a>
+          <a href="giochi.html" aria-current="page">Giochi</a>
+          <a href="guida.html">Guida</a>
+          <a href="kit.html">Kit</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero compact">
+        <div class="wrap">
+          <span class="kicker">13 giochi · 5 bonus · 5 atti</span>
+          <h1>Tredici giochi,<br /><em>cinque bonus.</em></h1>
+          <p class="lead">
+            Quaranta round in cinque atti da otto. Ogni scheda dice come si gioca, cosa si tocca sul
+            telefono, come si fanno i punti e quanto dura. Le immagini sono schermate di partita con
+            squadre di prova.
+          </p>
+        </div>
+      </section>
+
+      <div class="strip" aria-hidden="true"></div>
+
+      <nav class="giochi-indice" aria-label="Indice della pagina">
+        <div class="wrap">
+          <div class="indice-riga">
+            <div class="indice-sezioni">
+              <a href="#telefono">Dal telefono</a>
+              <a href="#punti">Risposte e punti</a>
+              <a href="#schede">Schede</a>
+            </div>
+            <div class="filtri" role="group" aria-label="Filtra le schede">
+              <div class="filtro-gruppo" role="group" aria-label="Tipo di scheda">
+                <button type="button" class="filtro" data-filtro-tipo="tutti" aria-pressed="true">Tutti</button>
+                <button type="button" class="filtro" data-filtro-tipo="gioco" aria-pressed="false">Giochi</button>
+                <button type="button" class="filtro" data-filtro-tipo="bonus" aria-pressed="false">Bonus</button>
+              </div>
+              <div class="filtro-gruppo" role="group" aria-label="Atto">
+                <button type="button" class="filtro" data-filtro-atto="" aria-pressed="true">Tutti gli atti</button>
+                <button type="button" class="filtro" data-filtro-atto="1" aria-pressed="false">Atto 1</button>
+                <button type="button" class="filtro" data-filtro-atto="2" aria-pressed="false">Atto 2</button>
+                <button type="button" class="filtro" data-filtro-atto="3" aria-pressed="false">Atto 3</button>
+                <button type="button" class="filtro" data-filtro-atto="4" aria-pressed="false">Atto 4</button>
+                <button type="button" class="filtro" data-filtro-atto="5" aria-pressed="false">Atto 5</button>
+              </div>
+            </div>
+          </div>
+          <ul class="indice-voci" aria-label="Voci dei giochi e dei bonus">
+              <li><a href="#gioco-quiz" data-indice="quiz">QUIZ</a></li>
+              <li><a href="#gioco-musica" data-indice="musica">INDOVINA LA CANZONE</a></li>
+              <li><a href="#gioco-indovina-chi" data-indice="indovina-chi">INDOVINA CHI</a></li>
+              <li><a href="#gioco-ruota-della-fortuna" data-indice="ruota-della-fortuna">RUOTA DELLA FORTUNA</a></li>
+              <li><a href="#gioco-timeline" data-indice="timeline">TIMELINE</a></li>
+              <li><a href="#gioco-time-buzzer" data-indice="time-buzzer">TIME BUZZER</a></li>
+              <li><a href="#gioco-bomba" data-indice="bomba">BOMBA</a></li>
+              <li><a href="#gioco-speed-rush" data-indice="speed-rush">SPEED RUSH</a></li>
+              <li><a href="#gioco-tennis-battle" data-indice="tennis-battle">TENNIS BATTLE</a></li>
+              <li><a href="#gioco-azzardo" data-indice="azzardo">AZZARDO</a></li>
+              <li><a href="#gioco-ultima-spiaggia" data-indice="ultima-spiaggia">ULTIMA SPIAGGIA</a></li>
+              <li><a href="#gioco-arena" data-indice="arena">ARENA BATTLE ROYALE</a></li>
+              <li><a href="#gioco-biglie" data-indice="biglie">BIGLIE</a></li>
+              <li><a href="#gioco-karaoke" data-indice="karaoke">KARAOKE</a></li>
+              <li><a href="#gioco-sette-e-mezzo" data-indice="sette-e-mezzo">SETTE E MEZZO</a></li>
+              <li><a href="#gioco-caccia" data-indice="caccia">CACCIA AL TESORO</a></li>
+              <li><a href="#gioco-cavallo" data-indice="cavallo">CAVALLO DI BATTAGLIA</a></li>
+              <li><a href="#gioco-casino-7-manche" data-indice="casino-7-manche">CASINO 7 MANCHE</a></li>
+          </ul>
+        </div>
+      </nav>
+
+        <section class="section" id="telefono">
+          <div class="wrap">
+            <div class="section-head">
+              <h2>Come si gioca dal telefono</h2>
+              <p>Non serve installare nulla: ogni squadra gioca dal browser del proprio telefono. La TV mostra la scena, il telefono manda le risposte.</p>
+            </div>
+            <ol class="passi-telefono">
+            <li class="card passo">
+              <span class="stamp">01</span>
+              <span class="passo-icona" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><rect x="5" y="5" width="15" height="15"/><rect x="28" y="5" width="15" height="15"/><rect x="5" y="28" width="15" height="15"/><path d="M28 28h6v6h-6zM38 28h5M28 38h6M38 38h5"/></svg></span>
+              <h3>Link o QR</h3>
+              <p>Apri il link mostrato in TV o inquadra il QR dei giocatori. Un telefono per squadra: due squadre non condividono lo stesso telefono.</p>
+            </li>
+            <li class="card passo">
+              <span class="stamp">02</span>
+              <span class="passo-icona" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><rect x="4" y="9" width="40" height="30"/><circle cx="17" cy="22" r="5"/><path d="M9 34c1-5 4-7 8-7s7 2 8 7M29 19h10M29 26h10M29 32h6"/></svg></span>
+              <h3>Nome squadra</h3>
+              <p>Scrivi il nome della squadra, poi scegli il colore e conferma. Dopo l'ingresso il nome e il colore non si cambiano più.</p>
+            </li>
+            <li class="card passo">
+              <span class="stamp">03</span>
+              <span class="passo-icona" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><path d="M6 15h9l3-5h12l3 5h9v25H6z"/><circle cx="24" cy="27" r="8"/><circle cx="37" cy="20" r="1.5"/></svg></span>
+              <h3>Selfie</h3>
+              <p>Scatta o scegli una foto della squadra: è facoltativa, ma consigliata. La foto resta sul PC del kit e appare in TV.</p>
+            </li>
+            <li class="card passo">
+              <span class="stamp">04</span>
+              <span class="passo-icona" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="19"/><path d="M24 12v12l8 6"/></svg></span>
+              <h3>Attesa</h3>
+              <p>Supera la prova del telefono, che dura 15 secondi, e attendi PRONTO. La TV vede la squadra in sala e il semaforo in regia diventa verde.</p>
+            </li>
+            <li class="card passo">
+              <span class="stamp">05</span>
+              <span class="passo-icona" aria-hidden="true"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><rect x="12" y="4" width="24" height="40"/><path d="M12 34h24M20 39h8"/><circle cx="24" cy="22" r="5"/></svg></span>
+              <h3>Risposta</h3>
+              <p>Guarda la TV: quando tocca alla squadra, il telefono si accende. Tocca la risposta, premi STOP o prenotati secondo il gioco. Le risposte sono a tempo: il tempo ufficiale è quello del server.</p>
+            </li>
+            </ol>
+            <div class="notice info note-telefono">
+              <h3>Da sapere</h3>
+              <ul>
+            <li>Un telefono per squadra: ogni telefono è una squadra.</li>
+            <li>Pagina ricaricata o rete caduta: riapri la stessa pagina nello stesso browser e sulla stessa rete. La squadra riprende dal token salvato; non cancellare i dati del sito e non cambiare browser.</li>
+            <li>Se la regia mette in pausa, il telefono mostra IN PAUSA e blocca gli input. Se lo schermo si blocca o si esce dal browser, al ritorno il telefono resta bloccato finché il server non conferma se il round è ancora aperto.</li>
+            <li>Prenotazioni e risposte chiudono alla scadenza: dopo la fine del round il telefono non manda più nulla.</li>
+            <li>Nome della squadra e foto restano sul PC del kit: non vengono inviati al sito.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-alt" id="punti">
+          <div class="wrap">
+            <div class="section-head">
+              <h2>Come funzionano risposte e punti</h2>
+              <p>Le regole valgono per tutte le squadre. I punti li calcola il server e restano in classifica.</p>
+            </div>
+            <div class="grid g2 regole-punti">
+            <article class="card regola">
+              <h3>Risposta multipla</h3>
+              <p>Nel QUIZ si tocca A, B, C o D: un solo invio per manche e il telefono si blocca dopo la scelta. La risposta arriva al server e non si cambia.</p>
+            </article>
+            <article class="card regola">
+              <h3>Prenotazione</h3>
+              <p>In Musica, Indovina chi, Ruota della fortuna e Karaoke il turno si prende con il pulsante sul telefono: vince il primo tocco. La risposta si dice a voce e la regia conferma.</p>
+            </article>
+            <article class="card regola">
+              <h3>Risposte a tempo</h3>
+              <p>Il tempo ufficiale è quello del server: alla scadenza prenotazioni e risposte si chiudono. Nel QUIZ vale la prima risposta e non si cambia; nella Timeline si corregge l'ordine fino allo scadere e vale l'ultimo invio; nell'Azzardo vale l'ultima puntata.</p>
+            </article>
+            <article class="card regola">
+              <h3>Risposte simultanee e turni</h3>
+              <p>Arena, Speed Rush, Time Buzzer, Azzardo e Ultima spiaggia fanno giocare tutte le squadre insieme. Bomba va a turno, Tennis sfida a coppie, Biglie corre con tutte le biglie.</p>
+            </article>
+            <article class="card regola">
+              <h3>Abilità e fortuna</h3>
+              <p>I giochi di abilità premiano prontezza e conoscenza (Quiz, Speed Rush, Tennis, Timeline); gli altri uniscono scelta e fortuna (Azzardo, Biglie, Sette e mezzo, Casino). Le regole non cambiano durante la serata.</p>
+            </article>
+            <article class="card regola">
+              <h3>Bonus velocità</h3>
+              <p>Nel QUIZ, Indovina chi e Ruota della fortuna la risposta vale di più se arriva presto: la quota scala con il tempo rimasto. Nel Time Buzzer un errore entro 50 ms dal bersaglio vale +600.</p>
+            </article>
+            <article class="card regola">
+              <h3>Classifiche</h3>
+              <p>Classifica rapida dopo i round 4, 12, 20, 28 e 36; dettagliata a fine atto, dopo i round 8, 16, 24, 32 e 40. I punti dei bonus entrano in classifica una sola volta, alla chiusura.</p>
+            </article>
+            <article class="card regola">
+              <h3>Solo punti, nessun denaro</h3>
+              <p>Il gioco non usa denaro: le classifiche sono a punti. I premi del bar di Sette e mezzo e Cavallo di battaglia li consegnano barista e presentatore; nel Cavallo di battaglia l'app non assegna punti.</p>
+            </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="schede">
+          <div class="wrap">
+            <div class="section-head">
+              <h2>Schede di giochi e bonus</h2>
+              <p>
+                Scorri le schede in orizzontale con le frecce o con la tastiera (sinistra e destra).
+                I filtri mostrano tutti i giochi, i bonus o le schede di un atto.
+              </p>
+            </div>
+            <noscript>
+              <div class="notice info">
+                <p>
+                  JavaScript è disattivato: filtri, frecce e scorrimento a scatti non sono attivi.
+                  Tutte le schede sono elencate qui sotto, in ordine, con le immagini.
+                </p>
+              </div>
+            </noscript>
+            <div class="schede-barra">
+              <p id="filtro-stato" class="small strong" role="status" aria-live="polite">18 schede · Tutti · Tutti gli atti</p>
+              <div class="frecce" aria-label="Scorri le schede">
+                <button type="button" class="freccia" data-scorri="-1" aria-label="Scheda precedente">← Precedente</button>
+                <button type="button" class="freccia" data-scorri="1" aria-label="Scheda successiva">Successiva →</button>
+              </div>
+            </div>
+            <div class="carosello" id="carosello" tabindex="0" role="region" aria-label="Schede di giochi e bonus" aria-roledescription="carosello">
+              <div class="schede-lista">
+            <article class="card scheda-gioco" id="gioco-quiz" tabindex="-1" data-tipo="gioco" data-atti="1 2 3 4 5" aria-labelledby="nome-quiz">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 5 round</span>
+                <h3 id="nome-quiz">QUIZ</h3>
+                <p class="scheda-atti">In scaletta negli atti 1, 2, 3, 4, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/quiz-tv.webp" />
+                    <img
+                      src="assets/img/giochi/quiz-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV del QUIZ: domanda a quattro risposte con il cronometro"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/quiz-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/quiz-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono del QUIZ: quattro tasti A, B, C e D per rispondere"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Leggi la domanda in TV: quattro opzioni, una sola risposta.</li>
+                <li>Tocca A, B, C o D sul telefono entro 15 secondi.</li>
+                <li>Un solo invio per manche: dopo la scelta il telefono si blocca.</li>
+                <li>La risposta esatta vale in proporzione al tempo rimasto.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca A, B, C o D. Non c'è prenotazione: si risponde e si attende la TV.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Giusto: +quota × secondi/15. Sbagliato: −quota × secondi/15. Nessuna risposta: 0. La difficoltà divide i 1000 punti del round fra le quattro manches: il round va da −1000 a +1000.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>4 manches da 15 secondi · 5 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-musica" tabindex="-1" data-tipo="gioco" data-atti="1 2 4 5" aria-labelledby="nome-musica">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 4 round</span>
+                <h3 id="nome-musica">INDOVINA LA CANZONE</h3>
+                <p class="scheda-atti">In scaletta negli atti 1, 2, 4, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/musica-tv.webp" />
+                    <img
+                      src="assets/img/giochi/musica-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Indovina la canzone: giradischi, brano in ascolto e tabellone dei punti"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/musica-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/musica-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Indovina la canzone: pulsante PRENOTA E RISPONDI durante l'ascolto"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Ascolta il brano: 30 secondi di fila, senza pause. Parte ovattato e si apre piano.</li>
+                <li>Tocca PRENOTA E RISPONDI quando riconosci la canzone.</li>
+                <li>Dì brano, titolo o artista al presentatore: la TV svela la soluzione.</li>
+                <li>La regia conferma; un errore a voce chiude la manche per la squadra.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca PRENOTA E RISPONDI in qualsiasi momento dei 30 secondi di ascolto.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Brano giusto: +200. Risposta sbagliata a voce: −50. Cinque manche per round: da −250 a +1000. La partita va da −1000 a +4000.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>5 brani da 30 secondi per round · 4 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-indovina-chi" tabindex="-1" data-tipo="gioco" data-atti="1 3 5" aria-labelledby="nome-indovina-chi">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 3 round</span>
+                <h3 id="nome-indovina-chi">INDOVINA CHI</h3>
+                <p class="scheda-atti">In scaletta negli atti 1, 3, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/indovina-chi-tv.webp" />
+                    <img
+                      src="assets/img/giochi/indovina-chi-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Indovina chi: foto sfocata da riconoscere e barra del tempo"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/indovina-chi-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/indovina-chi-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Indovina chi: pulsante PRENOTATI per rispondere a voce"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Guarda la foto sfocata in TV: si schiarisce con il passare dei secondi.</li>
+                <li>Tocca PRENOTATI appena riconosci il personaggio. Un indizio ogni 15 secondi.</li>
+                <li>Dì il nome al presentatore: la conferma arriva dalla regia.</li>
+                <li>Quattro manche da 45 secondi, una per ambito.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca PRENOTATI quando riconosci il personaggio. Il telefono si blocca fino alla manche successiva.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Ogni manche: +500 se giusto, −500 se sbagliato, in proporzione al tempo rimasto. Totale del round da −2000 a +2000. Nessuna risposta: 0.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>4 manches da 45 secondi; un indizio ogni 15 secondi · 3 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-ruota-della-fortuna" tabindex="-1" data-tipo="gioco" data-atti="1 2" aria-labelledby="nome-ruota-della-fortuna">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 2 round</span>
+                <h3 id="nome-ruota-della-fortuna">RUOTA DELLA FORTUNA</h3>
+                <p class="scheda-atti">In scaletta negli atti 1, 2.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/ruota-della-fortuna-tv.webp" />
+                    <img
+                      src="assets/img/giochi/ruota-della-fortuna-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV della Ruota della fortuna: caselle delle lettere di un proverbio"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/ruota-della-fortuna-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/ruota-della-fortuna-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono della Ruota della fortuna: pulsante PRENOTA E RISPONDI"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Leggi la frase in TV e prenota quando riconosci il proverbio.</li>
+                <li>La prima lettera arriva dopo 1 secondo, poi una ogni 8 secondi.</li>
+                <li>Dì la frase completa al presentatore: la regia conferma.</li>
+                <li>Due manche da 60 secondi, un proverbio ciascuna.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca PRENOTA E RISPONDI quando pensi di aver risolto; poi dì la frase al presentatore.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Ogni manche: +500 se giusto, −500 se sbagliato, moltiplicati per i secondi rimasti su 60. Due manche per round: da −1000 a +1000.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>2 manche da 60 secondi per round (125 s con presentazione e reveal) · 2 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-timeline" tabindex="-1" data-tipo="gioco" data-atti="2 4 5" aria-labelledby="nome-timeline">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 3 round</span>
+                <h3 id="nome-timeline">TIMELINE</h3>
+                <p class="scheda-atti">In scaletta negli atti 2, 4, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/timeline-tv.webp" />
+                    <img
+                      src="assets/img/giochi/timeline-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Timeline: quattro carte di eventi da ordinare per data"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/timeline-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/timeline-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Timeline: carte trascinabili per correggere l'ordine"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Ordina le carte in TV dal più antico al più recente.</li>
+                <li>Trascina le carte sul telefono: l'ordine iniziale è già una risposta valida.</li>
+                <li>Hai 45 secondi; l'ordine si aggiorna da solo fino allo scadere.</li>
+                <li>Conta la posizione esatta di ogni evento.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Trascina le carte per correggere l'ordine. Non serve inviare: il telefono manda l'ordine aggiornato.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Posti giusti → punti. 4 eventi: 0→−200, 1→−100, 2→0, 3→+100, 4→+200. 6 eventi: 0→−200, 1→−100, 2→−50, 3→0, 4→+100, 5→+200, 6→+300. 8 eventi: 0→−200, 1→−200, 2→−100, 3→−50, 4→0, 5→+100, 6→+200, 7→+300, 8→+400.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>45 secondi per round · 3 round in serata (4, 6 e 8 eventi)</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-time-buzzer" tabindex="-1" data-tipo="gioco" data-atti="3 5" aria-labelledby="nome-time-buzzer">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 2 round</span>
+                <h3 id="nome-time-buzzer">TIME BUZZER</h3>
+                <p class="scheda-atti">In scaletta negli atti 3, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/time-buzzer-tv.webp" />
+                    <img
+                      src="assets/img/giochi/time-buzzer-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Time Buzzer: cronometro fermato a 9 secondi e 40 centesimi"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/time-buzzer-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/time-buzzer-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Time Buzzer: grande pulsante rosso STOP"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Premi STOP quando pensi che sia passato il tempo bersaglio.</li>
+                <li>Il bersaglio è nascosto tra 5 e 20 secondi; il telefono non mostra il cronometro.</li>
+                <li>Tutte le squadre giocano ogni manche, senza eliminazioni.</li>
+                <li>Chi non preme è ultimo della manche.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Premi STOP al momento giusto. Non c'è un cronometro sul telefono: il tempo degli altri arriva alla TV.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Primo: +300. Ultimo: −200. Punti per distanza dal bersaglio. Errore entro 50 ms dal bersaglio: +600 al posto dei 300. I punti si sommano fra le tre manche.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>3 manches da 20 secondi per round · bersaglio tra 5 e 20 secondi · 2 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-bomba" tabindex="-1" data-tipo="gioco" data-atti="4 5" aria-labelledby="nome-bomba">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 2 round</span>
+                <h3 id="nome-bomba">BOMBA</h3>
+                <p class="scheda-atti">In scaletta negli atti 4, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/bomba-tv.webp" />
+                    <img
+                      src="assets/img/giochi/bomba-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Bomba: esplosione di una casella e squadra eliminata"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/bomba-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/bomba-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Bomba: tabellone di caselle da scegliere al proprio turno"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Prima del turno ci sono 30 secondi per leggere l'argomento.</li>
+                <li>Al proprio turno si sceglie una casella in 20 secondi.</li>
+                <li>Casella vera: si resta in gioco e si passa il turno. Bomba: si esce dal round.</li>
+                <li>Le caselle vere non danno punti: servono a restare in vita.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca una casella quando la TV indica il turno della squadra. Se scade il tempo sei fuori come con una bomba.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Solo malus: −round10(500 × bombe rimaste / bombe iniziali). Con 4 bombe: −500, −380, −250, −130. Chi si salva prende 0.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>30 secondi per la lettura, 20 secondi a turno · 2 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-speed-rush" tabindex="-1" data-tipo="gioco" data-atti="1 3 4" aria-labelledby="nome-speed-rush">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 3 round</span>
+                <h3 id="nome-speed-rush">SPEED RUSH</h3>
+                <p class="scheda-atti">In scaletta negli atti 1, 3, 4.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/speed-rush-tv.webp" />
+                    <img
+                      src="assets/img/giochi/speed-rush-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Speed Rush: corsie delle squadre e tempo rimasto"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/speed-rush-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/speed-rush-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Speed Rush: microprova con tre colori da scegliere"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Sul telefono compare una microprova: matematica, colori, bandiere, parole o tap.</li>
+                <li>Tocca la risposta giusta il prima possibile: la corsia avanza.</li>
+                <li>Un errore fa arretrare la corsia; la TV mostra le corsie, non le domande.</li>
+                <li>Vince chi arriva primo entro 90 secondi.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca la risposta giusta o il bersaglio del tap. Le prove si susseguono sul telefono.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Piazzamento: +800 al primo, −400 all'ultimo, 0 a metà se le squadre sono dispari. La catena accelera la corsia, non moltiplica i punti.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>90 secondi per round · 3 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-tennis-battle" tabindex="-1" data-tipo="gioco" data-atti="1 2 3" aria-labelledby="nome-tennis-battle">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 3 round</span>
+                <h3 id="nome-tennis-battle">TENNIS BATTLE</h3>
+                <p class="scheda-atti">In scaletta negli atti 1, 2, 3.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/tennis-battle-tv.webp" />
+                    <img
+                      src="assets/img/giochi/tennis-battle-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Tennis Battle: campo diviso fra due squadre e punteggio 15-0"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/tennis-battle-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/tennis-battle-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Tennis Battle: domanda con la palla e tempo per rispondere"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Si sfida in coppia: fino a quattro campi in parallelo, la TV mostra gli altri.</li>
+                <li>Rispondi quando il telefono passa la pallina: sbagliare o tardare dà il punto all'avversario.</li>
+                <li>Punteggio 15, 30, 40; sul 40-40 un solo punto decide il game (killer point).</li>
+                <li>Partita al meglio di tre game; 12 secondi per risposta.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Guarda solo la tua sfida sul telefono e tocca la risposta quando arriva la pallina.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Chi vince la partita: +300. Chi la perde: −200. Chi riposa: 0. Nessun punto per il set.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>5 minuti (300 secondi) per round · 12 secondi per risposta · 3 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-azzardo" tabindex="-1" data-tipo="gioco" data-atti="2 4" aria-labelledby="nome-azzardo">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 2 round</span>
+                <h3 id="nome-azzardo">AZZARDO</h3>
+                <p class="scheda-atti">In scaletta negli atti 2, 4.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/azzardo-tv.webp" />
+                    <img
+                      src="assets/img/giochi/azzardo-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Azzardo: domanda numerica con quattro risposte e quota"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/azzardo-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/azzardo-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Azzardo: dodici fiches da distribuire sulle quattro risposte"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Otto manche numeriche con quattro risposte vicine, in due giri da quattro categorie.</li>
+                <li>Ogni squadra ha 12 fiches da 50 punti, tutte da distribuire entro 30 secondi.</li>
+                <li>La puntata parte a ogni tocco; le fiches lasciate sul banco si perdono.</li>
+                <li>Al reveal la TV mostra la risposta esatta e calcola vincite e perdite.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca + e − per distribuire le fiches sulle quattro risposte; il tocco lungo ne aggiunge di più.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Fiche giuste: 50 × quota (×2 facile, ×3 media, ×4 difficile) × copertura (1 risposta ×1,0; 2 ×0,9; 3 ×0,7; 4 ×0,67). Se la giusta non è la puntata più alta, la vincita scende di 100 per ogni fiche di scarto dalla seconda. Fiche sbagliate o non puntate: −50 × fiche × 100/80/60/40%. Chi non punta perde fino a 500 punti. Tetti: +500 e −500 a manche (−450 con una fiche, −400 con due o più), +4000 e −4000 nel round.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>8 manche da 30 secondi di puntata · 2 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-ultima-spiaggia" tabindex="-1" data-tipo="gioco" data-atti="1 2 3 4 5" aria-labelledby="nome-ultima-spiaggia">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 5 round</span>
+                <h3 id="nome-ultima-spiaggia">ULTIMA SPIAGGIA</h3>
+                <p class="scheda-atti">In scaletta negli atti 1, 2, 3, 4, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/ultima-spiaggia-tv.webp" />
+                    <img
+                      src="assets/img/giochi/ultima-spiaggia-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Ultima spiaggia: categoria e attesa della scelta del livello"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/ultima-spiaggia-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/ultima-spiaggia-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Ultima spiaggia: domanda con quattro risposte e livello scelto"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Scegli un livello tra 100, 200, 300, 400 e 500 punti, entro 12 secondi.</li>
+                <li>Ogni livello si consuma una volta per squadra in tutta la serata.</li>
+                <li>Rispondi alla domanda della categoria entro 20 secondi.</li>
+                <li>Chi non sceglie gioca il livello più basso rimasto.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca il livello scelto, poi la risposta alla domanda. La scelta è definitiva.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Risposta giusta: +livello. Sbagliata o scaduta: −livello. Massimo in serata: +1500. Cinque round, un livello per round.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>12 secondi per il livello, 20 secondi per la risposta · 5 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-arena" tabindex="-1" data-tipo="gioco" data-atti="3 5" aria-labelledby="nome-arena">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 2 round</span>
+                <h3 id="nome-arena">ARENA BATTLE ROYALE</h3>
+                <p class="scheda-atti">In scaletta negli atti 3, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/arena-tv.webp" />
+                    <img
+                      src="assets/img/giochi/arena-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Arena: cerchio che si stringe con i personaggi delle squadre"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/arena-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/arena-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Arena: domanda vero/falso con due tasti"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Ogni telefono riceve una domanda diversa: vero/falso oppure quattro opzioni.</li>
+                <li>Rispondi il prima possibile: +10 se giusta, −10 se sbagliata.</li>
+                <li>Dopo 20 secondi il cerchio si stringe; chi resta fuori è eliminato.</li>
+                <li>Il piazzamento finale non assegna altri punti.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca VERO o FALSO, oppure una delle quattro opzioni. Il server valida ogni risposta.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Risposta giusta: +10. Risposta sbagliata: −10. Nessuna risposta: 0. Il piazzamento non assegna punti.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>130 secondi per round; il cerchio si stringe dopo 20 secondi · 2 round in serata</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-biglie" tabindex="-1" data-tipo="gioco" data-atti="2 3 4 5" aria-labelledby="nome-biglie">
+              <header class="scheda-testa">
+                <span class="tag">Gioco · 4 round</span>
+                <h3 id="nome-biglie">BIGLIE</h3>
+                <p class="scheda-atti">In scaletta negli atti 2, 3, 4, 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/biglie-tv.webp" />
+                    <img
+                      src="assets/img/giochi/biglie-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Biglie: pista a ostacoli con il cartello della gara"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/biglie-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/biglie-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Biglie: scelta della biglia per il round"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Quando la TV apre le scelte, ogni tavolo sceglie una biglia e la tiene per il round.</li>
+                <li>Ogni round ha due gare su piste diverse, scelte dal seme.</li>
+                <li>Guarda le gare in TV: il telefono non guida.</li>
+                <li>I punti entrano in classifica a ogni arrivo.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Scegli la biglia quando la TV chiama il tavolo; poi guardi la corsa.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Ogni gara: +500 al primo, −400 all'ultimo, 0 a metà se N è dispari. I punti si sommano fra le due gare e fra i round.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>4 round, 2 gare per round (circa 70 secondi a gara) · 10 secondi per scegliere la biglia</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-karaoke" tabindex="-1" data-tipo="bonus" data-atti="1" aria-labelledby="nome-karaoke">
+              <header class="scheda-testa">
+                <span class="tag alt">Bonus · Atto 1</span>
+                <h3 id="nome-karaoke">KARAOKE</h3>
+                <p class="scheda-atti">Bonus dell'atto 1.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/karaoke-tv.webp" />
+                    <img
+                      src="assets/img/giochi/karaoke-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV del Karaoke: testo sincronizzato della canzone e riga in corso"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/karaoke-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/karaoke-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono del Karaoke: testo da cantare e pulsante per prenotare il microfono"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Ascolta e leggi il testo in TV: la clip dura 30 secondi.</li>
+                <li>A fine riga la musica si ferma senza preavviso.</li>
+                <li>Il primo tavolo che prenota prende il microfono e canta le frasi successive.</li>
+                <li>La regia dice CORRETTO o SBAGLIATO; sbagliare non toglie punti e riapre le prenotazioni.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca PRENOTA IL MICROFONO al silenzio: vale il primo tocco.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Una manche vale +100, +150, +200, +250 o +300 in ordine. Sbagliato: 0. Massimo +1000.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>5 manche con clip da 30 secondi · bonus dell'atto 1</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-sette-e-mezzo" tabindex="-1" data-tipo="bonus" data-atti="2" aria-labelledby="nome-sette-e-mezzo">
+              <header class="scheda-testa">
+                <span class="tag alt">Bonus · Atto 2</span>
+                <h3 id="nome-sette-e-mezzo">SETTE E MEZZO</h3>
+                <p class="scheda-atti">Bonus dell'atto 2.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/sette-e-mezzo-tv.webp" />
+                    <img
+                      src="assets/img/giochi/sette-e-mezzo-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV di Sette e mezzo: banco e tavoli con le carte scoperte"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/sette-e-mezzo-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/sette-e-mezzo-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono di Sette e mezzo: pulsanti CARTA e STAI con la mano della squadra"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Un turno per tavolo, dal fondo della classifica, contro il banco della TV.</li>
+                <li>Guarda la prima carta e scegli CARTA o STAI entro 15 secondi.</li>
+                <li>Chi supera 7½ sballa; Asso vale 1, figure ½, il Re di denari è la matta.</li>
+                <li>Il banco gioca dopo e vince i pareggi.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca CARTA o STAI quando la TV chiama il tuo tavolo.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Chi batte il banco: +500. Sette e mezzo naturale: +1000. Pareggio o sconfitta: 0 punti. Il premio del bar lo consegnano barista e presentatore.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>15 secondi per decidere CARTA o STAI · una mano, bonus dell'atto 2</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-caccia" tabindex="-1" data-tipo="bonus" data-atti="3" aria-labelledby="nome-caccia">
+              <header class="scheda-testa">
+                <span class="tag alt">Bonus · Atto 3</span>
+                <h3 id="nome-caccia">CACCIA AL TESORO</h3>
+                <p class="scheda-atti">Bonus dell'atto 3.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/caccia-tv.webp" />
+                    <img
+                      src="assets/img/giochi/caccia-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV della Caccia al tesoro: mappa con percorsi, tesori e classifica"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/caccia-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/caccia-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono della Caccia al tesoro: mappa con joystick per muovere il personaggio"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Un minuto di regole, poi la mappa in TV e il joystick sul telefono.</li>
+                <li>Ogni partecipante ha due tesori sulla mappa: si raccolgono passandoci sopra.</li>
+                <li>I tesori valgono +100, +200 o +500; non si tolgono punti.</li>
+                <li>I tesori non raccolti alla scadenza si perdono.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Muovi il personaggio con il joystick del telefono e scegli il personaggio nella lobby.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Tesoro raccolto: +100, +200 o +500, cumulabili. Nessun malus. In mappa ci sono due premi per partecipante.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>1 minuto di regole e 5 minuti di mappa · bonus dell'atto 3</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-cavallo" tabindex="-1" data-tipo="bonus" data-atti="4" aria-labelledby="nome-cavallo">
+              <header class="scheda-testa">
+                <span class="tag alt">Bonus · Atto 4</span>
+                <h3 id="nome-cavallo">CAVALLO DI BATTAGLIA</h3>
+                <p class="scheda-atti">Bonus dell'atto 4.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/cavallo-tv.webp" />
+                    <img
+                      src="assets/img/giochi/cavallo-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV del Cavallo di battaglia: numero della domanda e tabellone delle risposte"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/cavallo-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/cavallo-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono del Cavallo di battaglia: domanda a scelta multipla della categoria scelta"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Ogni squadra sceglie la propria categoria dal telefono in 15 secondi.</li>
+                <li>Poi risponde a otto domande flash in 60 secondi.</li>
+                <li>Vince chi ha più risposte giuste; a pari merito chi termina prima le otto domande, altrimenti la prima in elenco.</li>
+                <li>Con zero risposte giuste il premio non viene assegnato; nessun punto in classifica.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Scegli la categoria e tocca la risposta giusta a ogni domanda.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Nessun punto in classifica. Il vincitore riceve il premio concordato con il bar, consegnato da barista e presentatore.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>8 domande in 60 secondi; 15 secondi per la categoria · bonus dell'atto 4</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="card scheda-gioco" id="gioco-casino-7-manche" tabindex="-1" data-tipo="bonus" data-atti="5" aria-labelledby="nome-casino-7-manche">
+              <header class="scheda-testa">
+                <span class="tag alt">Bonus · Atto 5</span>
+                <h3 id="nome-casino-7-manche">CASINO 7 MANCHE</h3>
+                <p class="scheda-atti">Bonus dell'atto 5.</p>
+              </header>
+              <div class="scheda-immagini">
+                <figure class="foto-tv">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/casino-7-manche-tv.webp" />
+                    <img
+                      src="assets/img/giochi/casino-7-manche-tv.jpg"
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Schermata TV del Casino 7 manche: roulette e tabella delle puntate"
+                    />
+                  </picture>
+                  <figcaption>TV · 1280×720</figcaption>
+                </figure>
+                <figure class="foto-telefono">
+                  <picture>
+                    <source type="image/webp" srcset="assets/img/giochi/casino-7-manche-telefono.webp" />
+                    <img
+                      src="assets/img/giochi/casino-7-manche-telefono.jpg"
+                      width="390"
+                      height="844"
+                      loading="lazy"
+                      decoding="async"
+                      alt="Telefono del Casino 7 manche: scelta della casella e del numero"
+                    />
+                  </picture>
+                  <figcaption>Telefono · 390×844</figcaption>
+                </figure>
+              </div>
+              <dl class="scheda-dettagli">
+                <div>
+                  <dt>Come si gioca</dt>
+                  <dd>
+                    <ul>
+                <li>Sette manche: colore, dozzina, parità, alto/basso e tre girate di numero secco.</li>
+                <li>Scegli la casella a ogni manche entro 10 secondi.</li>
+                <li>Il numero da 0 a 36 si sceglie una volta sola, prima delle tre girate.</li>
+                <li>Lo zero è del banco; i punti entrano in classifica alla chiusura del bonus.</li>
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dal telefono</dt>
+                  <dd>Tocca la casella della manche, poi scegli il numero secco; la ruota gira in TV.</dd>
+                </div>
+                <div>
+                  <dt>Come si fanno i punti</dt>
+                  <dd>Colore +100, dozzina +200, parità +100, alto/basso +100. Numero secco +1000, una volta sola. Massimo +1500; sbagliato o non scelto: 0.</dd>
+                </div>
+                <div>
+                  <dt>Durata</dt>
+                  <dd>7 manche; 10 secondi per ogni scelta; 3 girate finali · bonus dell'atto 5</dd>
+                </div>
+              </dl>
+            </article>
+              </div>
+            </div>
+          </div>
+        </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <b>quizzOne</b> · gioco a punti, senza denaro.<br />
+            Nessun cookie, nessun tracciamento.
+          </div>
+          <div class="foot-links">
+            <a href="index.html">Home</a>
+            <a href="guida.html">Guida</a>
+            <a href="kit.html">Kit</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="contatti.html">Contatti</a>
+            <a href="crediti.html">Crediti</a>
+          </div>
+        </div>
+        <p class="fine">
+          Le immagini mostrano partite di prova con squadre di fantasia. I punteggi vengono da
+          <span class="mono">scoring-rules.ts</span>, i tempi da <span class="mono">game-timings.ts</span>
+          e dalla scaletta del gioco.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
