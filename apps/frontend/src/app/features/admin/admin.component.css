@@ -115,6 +115,7 @@
 .admin-scroll[data-admin-tab="test"] .tab-test,
 .admin-scroll[data-admin-tab="licenze"] .tab-licenze { display: block; }
 .admin-scroll[data-admin-tab="remoti"] .diag-panel.tab-remoti { display: flex; }
+.media-admin-wrap { padding: 0 clamp(10px, 2vw, 24px) 24px; }
 
 .header.admin-header {
   flex: 0 0 auto;

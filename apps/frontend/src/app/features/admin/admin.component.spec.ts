@@ -7,6 +7,7 @@ import { FakeWebSocketService } from '../../shared/testing/test-doubles';
 import { FakeReliabilityService } from '../../shared/testing/test-doubles';
 import { ReliabilityService } from '../../core/services/reliability.service';
 import { GameService } from '../../core/services/game.service';
+import { MediaAdminService } from '../../core/services/media-admin.service';
 import { ButtonTestService } from '../../core/services/button-test.service';
 import { FakeButtonTestService } from '../../shared/testing/fake-button-test.service';
 import { of } from 'rxjs';
@@ -22,6 +23,21 @@ const gameServiceDouble = {
   resetGame: () => of({}),
 };
 
+/** Tab MEDIA: stato vuoto e lavori spenti, senza chiamate reali. */
+const mediaAdminDouble = {
+  check: () => of({
+    status: 'IDLE', checkedAt: 0, deep: false, total: 0, present: 0, missingCount: 0,
+    light: 'giallo', ready: false, categories: [], verdictIssues: [], missing: [],
+    orphans: [], commands: [], metrics: {},
+  }),
+  jobs: () => of({
+    available: false, profileAllowed: false, toolsAvailable: false, activeJob: null,
+    state: 'IDLE', exitCode: null, jobs: [], log: [],
+  }),
+  startJob: () => of({}),
+  cancelJob: () => of({}),
+};
+
 describe('Admin', () => {
   let component: Admin;
   let fixture: ComponentFixture<Admin>;
@@ -33,7 +49,8 @@ describe('Admin', () => {
       providers: [{ provide: WebSocketService, useClass: FakeWebSocketService },
         { provide: ReliabilityService, useClass: FakeReliabilityService as any },
         { provide: ButtonTestService, useClass: FakeButtonTestService },
-        { provide: GameService, useValue: gameServiceDouble }],
+        { provide: GameService, useValue: gameServiceDouble },
+        { provide: MediaAdminService, useValue: mediaAdminDouble }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Admin);
@@ -254,7 +271,7 @@ describe('Admin', () => {
     expect(component.adminTab()).toBe('remoti');
     expect(component.remoteCount()).toBe(1);
     expect(component.adminTabs.map((tab) => tab.id)).toEqual([
-      'remoti', 'giudizio', 'serata', 'caccia', 'foto', 'statistiche', 'categorie', 'demo', 'test', 'licenze',
+      'remoti', 'giudizio', 'serata', 'caccia', 'foto', 'media', 'statistiche', 'categorie', 'demo', 'test', 'licenze',
     ]);
     expect(component.adminTabs.at(-1)?.label).toBe('LICENZE');
     component.selectAdminTab('giudizio');

@@ -73,6 +73,12 @@
     </div>
   }
 
+  @if (adminTab() === 'media') {
+    <div class="media-admin-wrap">
+      <app-media-admin-panel />
+    </div>
+  }
+
   <div class="flow-panel photo-panel tab-foto">
     <div class="flow-title">📷 FOTO, POSTER, DIPLOMI
       <span class="photo-count">{{ photos().length }} FOTO</span>
