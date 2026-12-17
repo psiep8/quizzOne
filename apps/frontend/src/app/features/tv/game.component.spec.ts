@@ -35,6 +35,8 @@ import { bonusEntranceFor } from '../../shared/bonus-entrances';
 import { BonusEntrance } from '../bonus/bonus-entrance/bonus-entrance.component';
 import { GAME_TIMINGS } from '../../shared/models/game-timings';
 import { QuizMode } from '../games/quiz/quiz.mode';
+import { MusicMode } from '../games/song/music.mode';
+import { ImageBlurMode } from '../games/image-blur/image-blur.mode';
 
 describe('GameComponent', () => {
   let component: GameComponent;
@@ -1170,6 +1172,159 @@ describe('GameComponent', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('avanzamento manche: Musica e Indovina chi', () => {
+    function attachMode(mode: { setConfig(config: any): void }, type: 'MUSIC' | 'IMAGE_BLUR', payload: any): any {
+      component.currentGameId.set(1);
+      TestBed.inject(RoundManagerService).restoreRound(1);
+      component.round.set({ roundIndex: 1, status: GamePhase.PLAYING } as any);
+      component.currentMode.set(mode as any);
+      const config = (component as unknown as {
+        buildModeConfig(type: string, payload: any, players: string[]): any;
+      }).buildModeConfig(type, payload, ['Anna', 'Bruno']);
+      mode.setConfig(config);
+      return config;
+    }
+
+    const musicPayload = {
+      type: 'MUSIC',
+      round: 1,
+      theme: 'Rock',
+      themes: ['Rock'],
+      songs: [
+        { title: 'Prima', artist: 'Artista A', year: '1990', previewUrl: '/a.m4a', albumCover: '/a.jpg' },
+        { title: 'Seconda', artist: 'Artista B', year: '1995', previewUrl: '/b.m4a', albumCover: '/b.jpg' },
+        { title: 'Terza', artist: 'Artista C', year: '2000', previewUrl: '/c.m4a', albumCover: '/c.jpg' },
+      ],
+    };
+
+    const blurPayload = {
+      type: 'IMAGE_BLUR',
+      manches: [1, 2, 3].map((manche) => ({
+        manche,
+        imageUrl: `/${manche}.jpg`,
+        correctAnswer: `Soluzione ${manche}`,
+        clues: ['indizio'],
+        points: 500,
+      })),
+    };
+
+    it('Musica: un solo avanzamento a 8 s e riallineamento locale senza eco WebSocket', async () => {
+      vi.useFakeTimers();
+      try {
+        const mode = new MusicMode();
+        attachMode(mode, 'MUSIC', musicPayload);
+        mode.initialize(musicPayload);
+        await mode.start();
+        mode.handleBuzz('Anna');
+        ws.broadcasted.length = 0;
+
+        component.confirmCorrect();
+        expect(mode.getDisplayData()).toMatchObject({ manche: 1, phase: 'REVEAL' });
+        expect(component.round()?.status).toBe(GamePhase.REVEAL);
+
+        // Il vecchio timer TV da 3 s non deve più aprire la manche in anticipo.
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(mode.getDisplayData()).toMatchObject({ manche: 1, phase: 'REVEAL' });
+
+        // Al termine del reveal di 8 s la modalità apre la manche 2 e il
+        // callback locale riallinea round, timer e regia senza eco WebSocket.
+        await vi.advanceTimersByTimeAsync(5_000);
+        expect(mode.getDisplayData()).toMatchObject({ manche: 2, phase: 'LISTEN' });
+        expect(component.round()?.status).toBe(GamePhase.PLAYING);
+        expect(component.timer()).toBe(30);
+        expect(ws.broadcasted.some((entry) => {
+          const body = entry.body;
+          return body.action === WsAction.START_VOTING
+            && body.type === 'MUSIC'
+            && Number(body.manche) === 2;
+        })).toBe(true);
+
+        // L'eco MUSIC_PHASE in arrivo dopo non apre una terza manche.
+        ws.status$.next({ action: 'MUSIC_PHASE', state: { manche: 2, phase: 'LISTEN' } });
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(mode.getDisplayData()).toMatchObject({ manche: 2, phase: 'LISTEN' });
+        mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Indovina chi: la conferma giusta apre una sola volta la manche dopo 6 s', async () => {
+      vi.useFakeTimers();
+      try {
+        const mode = new ImageBlurMode();
+        attachMode(mode, 'IMAGE_BLUR', blurPayload);
+        mode.initialize(blurPayload);
+        await mode.start();
+        mode.handleBuzz('Anna');
+
+        component.confirmCorrect();
+        expect(component.round()?.status).toBe(GamePhase.REVEAL);
+
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(mode.getDisplayData().manche).toBe(1);
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(mode.getDisplayData().manche).toBe(2);
+        expect(component.round()?.status).toBe(GamePhase.PLAYING);
+
+        await vi.advanceTimersByTimeAsync(6_000);
+        expect(mode.getDisplayData().manche).toBe(2);
+        mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Indovina chi: un AVANTI manuale annulla il timer di conferma e non salta la manche', async () => {
+      vi.useFakeTimers();
+      try {
+        const mode = new ImageBlurMode();
+        attachMode(mode, 'IMAGE_BLUR', blurPayload);
+        mode.initialize(blurPayload);
+        await mode.start();
+        mode.handleBuzz('Anna');
+        ws.broadcasted.length = 0;
+
+        component.confirmCorrect();
+        await vi.advanceTimersByTimeAsync(1_000);
+        ws.status$.next({ action: WsAction.ADMIN_NEXT_MANCHE });
+        expect(mode.getDisplayData().manche).toBe(2);
+        expect(ws.broadcasted.filter((entry) => entry.body.action === WsAction.START_VOTING)).toHaveLength(1);
+
+        await vi.advanceTimersByTimeAsync(6_000);
+        expect(mode.getDisplayData().manche).toBe(2);
+        expect(ws.broadcasted.filter((entry) => entry.body.action === WsAction.START_VOTING)).toHaveLength(1);
+        mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Indovina chi: la scadenza apre una sola manche dopo il reveal di 6 s', async () => {
+      vi.useFakeTimers();
+      try {
+        const mode = new ImageBlurMode();
+        attachMode(mode, 'IMAGE_BLUR', blurPayload);
+        mode.initialize(blurPayload);
+        await mode.start();
+
+        await vi.advanceTimersByTimeAsync(GAME_TIMINGS.IMAGE_BLUR.seconds * 1000 + 1_000);
+        expect(component.revealPending()).toBe(true);
+        expect(mode.getDisplayData().manche).toBe(1);
+
+        await vi.advanceTimersByTimeAsync(5_000);
+        expect(mode.getDisplayData().manche).toBe(1);
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(mode.getDisplayData().manche).toBe(2);
+        expect(component.revealPending()).toBe(false);
+        expect(component.round()?.status).toBe(GamePhase.PLAYING);
+        mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   it('libera AVANTI se il server non conferma la chiusura del round', async () => {
