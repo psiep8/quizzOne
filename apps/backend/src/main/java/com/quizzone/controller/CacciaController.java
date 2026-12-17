@@ -178,7 +178,15 @@ public class CacciaController {
      * generale. Il server compone l'istantanea; la TV non manda punti né nomi.
      */
     @PostMapping("/{gameId}/caccia/scoreboard")
-    public Map<String, Object> scoreboard(@PathVariable("gameId") Long gameId) {
+    public Map<String, Object> scoreboard(@PathVariable("gameId") Long gameId,
+            @RequestAttribute("quizzone.session") DeviceSessionEntity session) {
+        // La classifica della caccia la scrive solo la regia (ADMIN o TV con
+        // segreto): uno schermo di lobby non può sovrascriverla (MT-B19).
+        boolean regia = "ADMIN".equals(session.getRole())
+                || ("TV".equals(session.getRole()) && session.regiaAttiva());
+        if (!regia || !session.getGameId().equals(gameId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "tv-regia-required");
+        }
         int saved = scoreboard.save(gameId, caccia.scoreboardEntries(gameId));
         return Map.of("saved", saved, "gameId", gameId);
     }

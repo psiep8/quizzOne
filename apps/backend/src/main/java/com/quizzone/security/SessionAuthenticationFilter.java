@@ -33,23 +33,16 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
      * TV registrata senza segreto: lobby e presenza, niente regia. Può
      * sincronizzarsi (il controller toglie le soluzioni) e tenere viva la
      * sessione; ogni altra rotta — codici, round, reset, checkpoint — è chiusa.
+     * La scrittura dei checkpoint (tv-state, bonus-state, caccia/scoreboard,
+     * sette-mezzo-state) richiede una TV di regia: uno schermo di lobby resta
+     * in sola lettura (MT-B19).
      */
     private static final Set<String> SCREEN_GET = Set.of("sync", "diagnostics", "pairing-code", "caccia/state",
             // Dati già in chiaro sulla TV della lobby: prova pulsanti, seme
             // dell'ingresso bonus e punti dei round chiusi.
             "button-test", "bonus-entrance", "round-scores");
     private static final Set<String> SCREEN_POST = Set.of("session/heartbeat", "session/disconnect",
-            "pairing-code",
-            // Il checkpoint del round è lo stato che la TV ha già a schermo: la
-            // lobby lo salva a ogni manche, altrimenti dopo un refresh riparte
-            // da zero. Non apre né chiude il round: quello resta alla regia.
-            "tv-state",
-            // Anche il bonus dell'atto è uno stato della TV: segna se è partito
-            // o è chiuso, così un refresh non lo salta e non lo riapre.
-            "bonus-state",
-            // La TV della caccia chiude il tesoro e salva la classifica, ma non
-            // può avviare, fermare o riaprire il round: quello resta alla regia.
-            "caccia/scoreboard");
+            "pairing-code");
     /**
      * Il rinnovo della sessione deve arrivare al controller anche con un token
      * scaduto: lì diventa un 410 "ri-registra", non un 401 che il client non

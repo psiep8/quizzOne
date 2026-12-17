@@ -1103,6 +1103,8 @@ class ReliabilityIntegrationTest {
         expectStompRejected(remote.sessionToken(), "SEND\ndestination:/topic/game/513/status\ncontent-type:application/json\n\n{}\0");
         expectStompRejected(remote.sessionToken(), "SEND\ndestination:/app/game/513/status\ncontent-type:application/json\n\n{\"action\":\"BONUS_RESULT\",\"playerName\":\"Anna\",\"score\":9999}\0");
         expectStompRejected(tv.sessionToken(), "SEND\ndestination:/app/game/513/status\ncontent-type:application/json\n\n{\"action\":\"ARENA_ANSWER\",\"playerName\":\"Anna\"}\0");
+        // La TV senza regia è uno schermo di lobby: non può pubblicare azioni TV.
+        expectStompRejected(tv.sessionToken(), "SEND\ndestination:/app/game/513/status\ncontent-type:application/json\n\n{\"action\":\"SHOW_QUESTION\",\"type\":\"QUIZ\"}\0");
     }
 
     private void expectStompRejected(String token, String frame) throws Exception {
@@ -1131,6 +1133,7 @@ class ReliabilityIntegrationTest {
     void statoDiRegiaPrivatoESanitizzatoPerIlTopicComune() throws Exception {
         long game = 519L;
         var tv = sessions.register(game, "tv", "TV", null, null);
+        sessions.grantRegia(tv.sessionToken());
         var admin = sessions.register(game, "admin", "ADMIN", null, null);
         var remote = sessions.register(game, "phone", "REMOTE", "Anna", null);
         BlockingQueue<String> privateFrames = new LinkedBlockingQueue<>();
@@ -1168,6 +1171,7 @@ class ReliabilityIntegrationTest {
     void dueTelefoniRicevonoPrimoQuizDaTvSenzaSoluzioni() throws Exception {
         long gameId = 8103L;
         String tv = sessions.register(gameId, "quiz-ws-tv", "TV", null, null).sessionToken();
+        sessions.grantRegia(tv);
         String anna = sessions.register(gameId, "quiz-ws-a", "REMOTE", "Anna", null).sessionToken();
         String bruno = sessions.register(gameId, "quiz-ws-b", "REMOTE", "Bruno", null).sessionToken();
         gameState.startRound(gameId, "QUIZ", 1, "quiz-ws-8103", "{}");
@@ -1234,6 +1238,7 @@ class ReliabilityIntegrationTest {
         long gameId = 8108L;
         String payload = "{}";
         String tv = sessions.register(gameId, "order-tv", "TV", null, null).sessionToken();
+        sessions.grantRegia(tv);
         String anna = sessions.register(gameId, "order-a", "REMOTE", "Anna", null).sessionToken();
         String bruno = sessions.register(gameId, "order-b", "REMOTE", "Bruno", null).sessionToken();
         gameState.startRound(gameId, "QUIZ", 1, "order-r1", payload);
@@ -1444,6 +1449,7 @@ class ReliabilityIntegrationTest {
         long gameId = 510L;
         BlockingQueue<String> frames = new LinkedBlockingQueue<>();
         var tv = sessions.register(gameId, "tv-ws", "TV", null, null);
+        sessions.grantRegia(tv.sessionToken());
         WebSocket socket = HttpClient.newHttpClient().newWebSocketBuilder()
                 .buildAsync(URI.create("ws://localhost:" + port + "/ws-quizzone"), new WebSocket.Listener() {
                     private final StringBuilder buffer = new StringBuilder();

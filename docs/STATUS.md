@@ -101,11 +101,11 @@
 - Problemi noti non bloccanti in [`manutenzione/BACKLOG.md`](manutenzione/BACKLOG.md):
   tre loop non mappati (MT-B01), silenzi iniziali (MT-B02/MT-B03), 15 POI
   della Palata da confermare sul campo (MT-B07), montaggio iniziale della scena
-  TV sotto CPU 4× (MT-B17), checkpoint 409 TV (MT-B14), nessun rate limit
-  REST/STOMP (MT-B18), sessione TV senza segreto che può scrivere checkpoint
-  (MT-B19), dipendenze OSV Electron/Pillow (MT-B20), contrasto axe nel tema
-  ACIDO (MT-B28), H2 dopo crash su nuova partita (MT-B27), demo TV fuori dal
-  5% di area sicura (MT-B30), radius/bounce legacy (MT-B31).
+  TV sotto CPU 4× (MT-B17), checkpoint 409 TV (MT-B14), dipendenze OSV
+  Electron/Pillow (MT-B20), contrasto axe nel tema ACIDO (MT-B28), H2 dopo
+  crash su nuova partita (MT-B27), demo TV fuori dal 5% di area sicura
+  (MT-B30), radius/bounce legacy (MT-B31). Rate limit REST/STOMP (MT-B18) e
+  checkpoint TV riservati alla regia (MT-B19) corretti il 17/12.
 - Limiti della manutenzione: soak da 3 ore non completato (solo soak breve);
   ZAP e build Docker non eseguiti perché il daemon Docker non è attivo;
   FindSecBugs non caricato via CLI; `e2e:full` non rieseguito per intero in

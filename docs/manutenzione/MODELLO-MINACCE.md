@@ -9,7 +9,7 @@ servizio pubblico multi-tenant con utenti non fidati.
 | Attore | Fiducia | Cosa può fare |
 | --- | --- | --- |
 | Telefono partecipante (`REMOTE`) | Bassa | Registrarsi con un nome, inviare risposte/azioni proprie, leggere lo stato e il proprio topic Caccia. |
-| TV schermo (`TV` senza segreto) | Bassa | Vedere lobby/stato sanitizzato, salvare checkpoint TV e classifica Caccia. |
+| TV schermo (`TV` senza segreto) | Bassa | Vedere lobby/stato sanitizzato, sincronizzarsi e stare in ascolto STOMP in sola lettura. |
 | TV regia (`TV` con `X-Control-Secret`) | Alta | Comandare round, leggere soluzioni e stato completo. |
 | Admin/regia (`ADMIN`, segreto o codice a 6 cifre) | Alta | Comandare round, espellere, resettare, gestire foto. |
 | Rete locale / Wi-Fi ospite | Non fidata | Vedere traffico HTTP/WS in chiaro se il server è esposto in HTTP; può inviare richieste dirette. |
@@ -25,14 +25,19 @@ servizio pubblico multi-tenant con utenti non fidati.
   sessione tutto ciò che non è un asset pubblico o una rotta dichiarata;
   verifica che la partita della sessione coincida con quella della URL; limita
   `REMOTE` a una whitelist di GET/POST e al proprio nome; limita la TV senza
-  regia a letture e checkpoint non sensibili; riserva la regia a `ADMIN`/TV con
-  segreto.
+  regia alla sola lettura (nessun checkpoint, bonus, classifica Caccia o mano
+  Sette e Mezzo); riserva la regia a `ADMIN`/TV con segreto.
 - **Canale STOMP**: handshake autenticato con token di sessione, whitelist di
-  azioni per ruolo (le azioni di regia non sono inviabili da un telefono),
-  controllo del nome squadra, destinazioni `/app` e `/topic` consentite,
-  blocco del topic admin ai non ADMIN, blocco di `/topic/.../responses` ai
-  telefoni, topic Caccia privato solo alla squadra, limite payload 256 KB,
-  `Origin` ammesso solo se in `ALLOWED_ORIGINS`.
+  azioni per ruolo (le azioni di regia non sono inviabili da un telefono e le
+  azioni TV solo da una TV con segreto), controllo del nome squadra,
+  destinazioni `/app` e `/topic` consentite, blocco del topic admin ai non
+  ADMIN, blocco di `/topic/.../responses` ai telefoni, topic Caccia privato
+  solo alla squadra, limite payload 256 KB, `Origin` ammesso solo se in
+  `ALLOWED_ORIGINS`.
+- **Rate limit applicativo** (MT-B18): token bucket per sessione/IP su REST
+  (`429` con `Retry-After`), per sessione su messaggi STOMP (SEND/SUBSCRIBE),
+  per apertura socket e massimo 8 socket contemporanee per token; configurabile
+  in `game.rate-limit`.
 - **Abbinamento regia**: codice a 6 cifre monouso, TTL 5 minuti, massimo 5
   tentativi poi blocco di 1 minuto; il codice si genera solo da TV con segreto
   o con `X-Control-Secret`. Confronto del segreto a tempo costante
@@ -61,10 +66,10 @@ servizio pubblico multi-tenant con utenti non fidati.
   sessione `ADMIN`/TV regia ha gli stessi poteri della regia (token bearer senza
   secondo fattore; nessuna protezione da replay dei comandi admin nelle stesse
   condizioni di rete). Il segreto di regia va cambiato per ogni serata.
-- **Nessun rate limit applicativo su REST/STOMP**: il payload è limitato e le
-  azioni sono filtrate, ma un client autenticato può inviare molte richieste
-  o aprire molte socket; il mitigamento è la rete locale/chiusura della serata.
-  Il pairing ha già il proprio blocco dopo 5 errori.
+- **Rate limit in memoria**: i limiti REST/STOMP contano per processo e si
+  azzerano a un riavvio; dietro un reverse proxy l'IP anonimo è quello del
+  proxy (le sessioni autenticate restano per token). Il pairing ha comunque
+  il proprio blocco dopo 5 errori.
 - **Foto e nomi visibili**: le foto dei tavoli e la classifica sono pubbliche
   per partita (servono al poster aperto senza sessione); un selfie caricato
   resta sul disco del server in `data/photos` finché la regia non lo cancella.

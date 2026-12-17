@@ -86,12 +86,16 @@ class RoundPauseTest {
         long gameId = 739L;
         gameState.startRound(gameId, "ARENA", 1, "g739-r1", "{}");
         var tv = sessions.register(gameId, "tv739", "TV", "", null);
+        sessions.grantRegia(tv.sessionToken());
+        var lobby = sessions.register(gameId, "lobby739", "TV", "", null);
         var remote = sessions.register(gameId, "remote739", "REMOTE", "Anna", null);
         var tvSession = sessions.authenticate(tv.sessionToken()).orElseThrow();
+        var lobbySession = sessions.authenticate(lobby.sessionToken()).orElseThrow();
         var remoteSession = sessions.authenticate(remote.sessionToken()).orElseThrow();
         Map<String, Object> checkpoint = Map.of("mode", "ARENA", "roundIndex", 1, "revision", 2, "state",
                 Map.of("teams", List.of(Map.of("playerName", "Anna", "distance", 25))));
         assertThat(reliabilityController.saveTvCheckpoint(gameId, remoteSession, checkpoint).getStatusCode().value()).isEqualTo(403);
+        assertThat(reliabilityController.saveTvCheckpoint(gameId, lobbySession, checkpoint).getStatusCode().value()).isEqualTo(403);
         assertThat(reliabilityController.saveTvCheckpoint(gameId, tvSession, checkpoint).getStatusCode().value()).isEqualTo(200);
         JSONObject stored = restartedService().snapshot(gameId).getJSONObject("tvCheckpoint");
         assertThat(stored.getString("mode")).isEqualTo("ARENA");
@@ -121,6 +125,7 @@ class RoundPauseTest {
         long gameId = 741L;
         gameState.startRound(gameId, "BOMBA", 1, "g741-r1", "{}");
         var tv = sessions.register(gameId, "tv741", "TV", "", null);
+        sessions.grantRegia(tv.sessionToken());
         var remote = sessions.register(gameId, "remote741", "REMOTE", "Anna", null);
         var tvSession = sessions.authenticate(tv.sessionToken()).orElseThrow();
         var remoteSession = sessions.authenticate(remote.sessionToken()).orElseThrow();
@@ -150,7 +155,9 @@ class RoundPauseTest {
         long gameId = 743L;
         gameState.startRound(gameId, "QUIZ", 1, "g743-r1", "{}");
         gameState.closeRound(gameId, "test");
-        var tv = sessions.authenticate(sessions.register(gameId, "tv743", "TV", "", null).sessionToken())
+        var tvRegistration = sessions.register(gameId, "tv743", "TV", "", null);
+        sessions.grantRegia(tvRegistration.sessionToken());
+        var tv = sessions.authenticate(tvRegistration.sessionToken())
                 .orElseThrow();
 
         // Il bonus vive fuori dai round: il checkpoint non ha roundIndex né round aperto.
@@ -178,7 +185,9 @@ class RoundPauseTest {
     void ilBonusDellAttoRestaSulServerFincheNonSiChiude() {
         long gameId = 747L;
         gameState.startRound(gameId, "QUIZ", 8, "g747-r8", "{}");
-        var tv = sessions.authenticate(sessions.register(gameId, "tv747", "TV", "", null).sessionToken())
+        var tvRegistration = sessions.register(gameId, "tv747", "TV", "", null);
+        sessions.grantRegia(tvRegistration.sessionToken());
+        var tv = sessions.authenticate(tvRegistration.sessionToken())
                 .orElseThrow();
 
         assertThat(reliabilityController.saveBonusAct(gameId, tv,
@@ -195,10 +204,15 @@ class RoundPauseTest {
         assertThat(gameState.snapshot(gameId).getJSONObject("bonusAct").getString("status"))
                 .isEqualTo("CLOSED");
 
-        // Solo la TV della partita scrive il bonus dell'atto.
+        // Solo la TV di regia della partita scrive il bonus dell'atto.
         var remote = sessions.authenticate(sessions.register(gameId, "remote747", "REMOTE", "Anna", null).sessionToken())
                 .orElseThrow();
         assertThat(reliabilityController.saveBonusAct(gameId, remote,
+                Map.of("act", 0, "type", "CAVALLO", "status", "STARTED")).getStatusCode().value())
+                .isEqualTo(403);
+        var lobby = sessions.authenticate(sessions.register(gameId, "lobby747", "TV", "", null).sessionToken())
+                .orElseThrow();
+        assertThat(reliabilityController.saveBonusAct(gameId, lobby,
                 Map.of("act", 0, "type", "CAVALLO", "status", "STARTED")).getStatusCode().value())
                 .isEqualTo(403);
         assertThat(reliabilityController.saveBonusAct(gameId, tv,

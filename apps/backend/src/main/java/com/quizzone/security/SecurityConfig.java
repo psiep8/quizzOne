@@ -1,5 +1,7 @@
 package com.quizzone.security;
 
+import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import com.quizzone.reliability.DeviceSessionService;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
@@ -48,6 +50,18 @@ public class SecurityConfig {
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'");
+
+    /**
+     * Limite REST subito dopo la catena di sicurezza: lì l'attributo di
+     * sessione è già valorizzato dal filtro di autenticazione (MT-B18).
+     */
+    @Bean
+    public FilterRegistrationBean<RestRateLimitFilter> restRateLimitFilter(RateLimitService rateLimits) {
+        FilterRegistrationBean<RestRateLimitFilter> registration =
+                new FilterRegistrationBean<>(new RestRateLimitFilter(rateLimits));
+        registration.setOrder(SecurityFilterProperties.DEFAULT_FILTER_ORDER + 1);
+        return registration;
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DeviceSessionService sessions) throws Exception {

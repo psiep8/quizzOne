@@ -40,6 +40,18 @@ game:
   security:
     control-secret: ${CONTROL_SECRET:}
     allowed-origins: ${ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200,http://*.localhost:4200}
+  # Limiti applicativi REST/STOMP per sessione e IP (MT-B18).
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    rest-burst: ${RATE_LIMIT_REST_BURST:80}
+    rest-refill-per-second: ${RATE_LIMIT_REST_REFILL_PER_SECOND:40}
+    anonymous-burst: ${RATE_LIMIT_ANONYMOUS_BURST:200}
+    anonymous-refill-per-second: ${RATE_LIMIT_ANONYMOUS_REFILL_PER_SECOND:80}
+    stomp-burst: ${RATE_LIMIT_STOMP_BURST:100}
+    stomp-refill-per-second: ${RATE_LIMIT_STOMP_REFILL_PER_SECOND:50}
+    connect-burst: ${RATE_LIMIT_CONNECT_BURST:12}
+    connect-refill-per-second: ${RATE_LIMIT_CONNECT_REFILL_PER_SECOND:2}
+    max-sockets-per-token: ${RATE_LIMIT_MAX_SOCKETS_PER_TOKEN:8}
   # Affidabilità: la finestra di risposta è decisa dal server, l'heartbeat
   # distingue un telefono collegato da uno che ha perso il Wi-Fi.
   reliability:

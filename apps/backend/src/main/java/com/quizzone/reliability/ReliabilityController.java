@@ -196,7 +196,8 @@ public class ReliabilityController {
             @RequestBody(required = false) Map<String, Object> body) {
         Map<String, Object> payload = body == null ? Map.of() : body;
         boolean tvSession = sessions.authenticate(string(payload.get("sessionToken")))
-                .filter(s -> s.getGameId().equals(gameId) && "TV".equals(s.getRole())).isPresent();
+                .filter(s -> s.getGameId().equals(gameId) && "TV".equals(s.getRole())
+                        && s.regiaAttiva()).isPresent();
         if (!tvSession) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Sessione TV non valida"));
@@ -218,14 +219,16 @@ public class ReliabilityController {
 
     /**
      * Checkpoint TV del round aperto: uno solo, con la modalità che lo scrive.
-     * Solo la TV autenticata può salvarlo.
+     * Solo la TV di regia può salvarlo: uno schermo di lobby resta in sola
+     * lettura (MT-B19).
      */
     @PostMapping("/tv-state")
     public ResponseEntity<Object> saveTvCheckpoint(@PathVariable("gameId") Long gameId,
             @RequestAttribute("quizzone.session") DeviceSessionEntity session,
             @RequestBody Map<String, Object> body) {
-        if (!"TV".equals(session.getRole()) || !session.getGameId().equals(gameId)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "tv-required"));
+        if (!"TV".equals(session.getRole()) || !session.regiaAttiva()
+                || !session.getGameId().equals(gameId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "tv-regia-required"));
         }
         Object rawState = body.get("state");
         Object rawRoundIndex = body.get("roundIndex");
@@ -256,8 +259,9 @@ public class ReliabilityController {
     public ResponseEntity<Object> saveBonusAct(@PathVariable("gameId") Long gameId,
             @RequestAttribute("quizzone.session") DeviceSessionEntity session,
             @RequestBody(required = false) Map<String, Object> body) {
-        if (!"TV".equals(session.getRole()) || !session.getGameId().equals(gameId)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "tv-required"));
+        if (!"TV".equals(session.getRole()) || !session.regiaAttiva()
+                || !session.getGameId().equals(gameId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "tv-regia-required"));
         }
         Map<String, Object> payload = body == null ? Map.of() : body;
         Object rawAct = payload.get("act");

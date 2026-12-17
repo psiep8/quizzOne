@@ -55,7 +55,7 @@ che l'inventario reale dei controller resti coerente.
 | Pagine e asset | `/`, `/tv`, `/play`, `/admin`, `/basket`, `/bonus-preview`, `/selfie`, `/poster`, `/diplomi`, `/media/**`, asset statici, `/manifest.webmanifest`, `/ngsw.json`, `/ngsw-worker.js`, `/icons/**`, `/assets/**`, `/p/**`, `/bonus-preview/**`, `/sim-*.html`, `/quad.html` | — | — | — |
 | Salute e dati pubblici | `GET /health`, `GET /games/active`, `GET /games/{id}/leaderboard`, `GET /games/{id}/photos`, `GET /games/{id}/photos/{team}/file`, `GET /games/{id}/diagnostics` (senza eventi se senza sessione), `GET /categories`, `GET /categories/admin`, `GET /karaoke/pronostico` | — | — | — |
 | Sessioni | `POST /games/{id}/session` (REMOTE libero; TV solo schermo senza segreto; TV regia/ADMIN con segreto o codice), `POST .../session/heartbeat`, `POST .../session/disconnect`, `POST /pairing-code` (verificata nel controller) | lettura propria sessione e heartbeat/disconnect | come pubblico + heartbeat/disconnect | tutto, incluse sessioni TV/ADMIN con segreto o pairing |
-| Gioco REST | — | `GET sync`, `arena-question` (solo proprio `playerId`), `bomba/state` (solo proprio `player`), `speed-rush/task`, `basket/state`, `button-test/me`, `quiz/answers`, `caccia/state` (solo propria squadra); `POST arena-answer`, `timeline-answer`, `time-buzzer/stop`, `bomba/pick`, `speed-rush/answer`, `basket/shot`, `button-test/step`, `button-test/ping`, `quiz/answer`, `photos` (solo propria squadra) | `GET sync`, `diagnostics` (sanitizzato), `pairing-code` (dal controller: 401/403), `caccia/state`, `button-test`, `bonus-entrance`, `round-scores`; `POST heartbeat`, `disconnect`, `tv-state`, `bonus-state`, `caccia/scoreboard` (nessuna apertura/chiusura round, nessuna soluzione) | Tutto il resto: `/state`, `/reset`, apertura/chiusura round, `/round`, comandi regia, storici, pairing-code, photo `/path`, `/e2e/**` (richiede anche `X-Control-Secret`), ecc. |
+| Gioco REST | — | `GET sync`, `arena-question` (solo proprio `playerId`), `bomba/state` (solo proprio `player`), `speed-rush/task`, `basket/state`, `button-test/me`, `quiz/answers`, `caccia/state` (solo propria squadra); `POST arena-answer`, `timeline-answer`, `time-buzzer/stop`, `bomba/pick`, `speed-rush/answer`, `basket/shot`, `button-test/step`, `button-test/ping`, `quiz/answer`, `photos` (solo propria squadra) | `GET sync`, `diagnostics` (sanitizzato), `pairing-code` (dal controller: 401/403), `caccia/state`, `button-test`, `bonus-entrance`, `round-scores`; `POST heartbeat`, `disconnect` (nessuna apertura/chiusura round, nessuna soluzione; dal 17/12 nessuna scrittura di checkpoint: MT-B19) | Tutto il resto: `/state`, `/reset`, apertura/chiusura round, `/round`, comandi regia, storici, pairing-code, photo `/path`, `/e2e/**` (richiede anche `X-Control-Secret`), ecc. |
 | WebSocket | handshake `/ws-quizzone` (Origin in `ALLOWED_ORIGINS`), `OPTIONS` | solo dopo CONNECT con token valido: `/app/game/{id}/status` con azioni proprie, `/topic/game/{id}/status`; niente `/responses`, niente topic admin, niente Caccia altrui, niente `/topic` in publish | come REMOTE ma con proprie letture; azioni round negate | tutte le destinazioni ammesse dalla whitelist azioni (`ADMIN_*`, `ROUND_ENDED`, ecc.), `/topic/game/{id}/responses`, admin e Caccia |
 
 `POST /games/{id}/photos` è pubblico nel filtro (necessario al primo caricamento
@@ -67,12 +67,14 @@ partita e applica il controllo squadra; senza token il controller rifiuta.
 Non corretti in questa fase perché non critici o accettati per la serata
 locale (dettagli e passi in `BACKLOG.md`):
 
-- **MT-B18** — nessun rate limit applicativo su REST/STOMP (resta il blocco
-  pairing e i limiti del sito; mitigazione: rete locale chiusa).
-- **MT-B19** — una sessione `TV` senza segreto può essere creata da chiunque
-  conosca l'ID partita e scrivere `tv-state`, `bonus-state`,
-  `caccia/scoreboard`; non legge soluzioni e non comanda round. Impatto:
-  checkpoint/classifica Caccia sovrascrivibili.
+- **MT-B18** — **corretto il 17/12**: rate limit REST/STOMP con token bucket
+  per sessione, IP anonimo, messaggi STOMP e socket per token
+  (`RateLimitService`, `RestRateLimitFilter`, `WebSocketConfig`); 429 con
+  `Retry-After` sul REST, `AccessDeniedException` su STOMP.
+- **MT-B19** — **corretto il 17/12**: una sessione `TV` senza segreto resta in
+  sola lettura;   `tv-state`, `bonus-state`, `caccia/scoreboard` e
+  `sette-mezzo-state` richiedono una TV di regia (403 `tv-regia-required`);
+  anche le azioni STOMP `TV_ACTIONS` sono riservate alla TV di regia.
 - **MT-B20** — OSV: Electron 38.8.6 e Pillow 12.0.0 da valutare/aggiornare.
 - **MT-B21** — URL download kit riutilizzabile 15 minuti (limitato al manifest).
 - **MT-B22** — chiave Pexels rimossa: ruotare se era reale.

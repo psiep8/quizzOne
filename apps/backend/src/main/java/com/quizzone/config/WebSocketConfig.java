@@ -2,9 +2,12 @@ package com.quizzone.config;
 
 import com.quizzone.reliability.DeviceSessionService;
 import com.quizzone.reliability.domain.DeviceSessionEntity;
+import com.quizzone.security.RateLimitProperties;
+import com.quizzone.security.RateLimitService;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -49,6 +52,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             "ADMIN_SHOW_INTRO", "ADMIN_START_BONUS", "ADMIN_STOP_BONUS", "CHRISTMAS_TOGGLE",
             "ADMIN_RESTART_BONUS", "ADMIN_RESUME_ACT", "ADMIN_ACT_PAUSE_SECONDS", "ADMIN_KARAOKE_RESULT",
             "ADMIN_CLOSE_LEADERBOARD", "ADMIN_RESET_GAME");
+    /** Azioni che può pubblicare solo la TV di regia; la lobby resta in ascolto (MT-B19). */
     static final Set<String> TV_ACTIONS = Set.of("SHOW_QUESTION", "START_VOTING", "PLAYER_PRENOTATO",
             "ROUND_ENDED", "ROUND_RECAP", "ROUND_RECAP_END", "LEADERBOARD_SHOWN", "LEADERBOARD_CLOSED",
             "BLOCKED_ERROR", "BONUS_ENDED", "BONUS_STARTED", "ARENA_ELIMINATED", "ARENA_ENDED",
@@ -59,10 +63,19 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private static final Logger log = LoggerFactory.getLogger(WebSocketConfig.class);
     private final DeviceSessionService sessions;
     private final String[] origins;
+    private final RateLimitService rateLimits;
 
+    /** Costruttore per i test che non hanno bisogno del limite STOMP. */
+    public WebSocketConfig(DeviceSessionService sessions, String allowedOrigins) {
+        this(sessions, allowedOrigins, new RateLimitService(new RateLimitProperties()));
+    }
+
+    @Autowired
     public WebSocketConfig(DeviceSessionService sessions,
-            @Value("${game.security.allowed-origins:http://localhost:4200,http://127.0.0.1:4200,http://*.localhost:4200}") String allowedOrigins) {
+            @Value("${game.security.allowed-origins:http://localhost:4200,http://127.0.0.1:4200,http://*.localhost:4200}") String allowedOrigins,
+            RateLimitService rateLimits) {
         this.sessions = sessions;
+        this.rateLimits = rateLimits;
         this.origins = Arrays.stream(allowedOrigins.split(",")).map(String::trim).toArray(String[]::new);
         if (Arrays.asList(this.origins).contains("*"))
             log.warn("ALLOWED_ORIGINS=*: chiunque raggiunga il server può aprire la socket. "
@@ -94,9 +107,17 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 SimpMessageType type = headers.getMessageType();
                 if (SimpMessageType.CONNECT.equals(type)) {
                     String token = headers.getFirstNativeHeader("X-Session-Token");
-                    if (sessions.authenticate(token).isEmpty() || headers.getSessionAttributes() == null)
+                    DeviceSessionEntity session = sessions.authenticate(token)
+                            .orElseThrow(() -> new AccessDeniedException("Sessione non valida"));
+                    if (headers.getSessionAttributes() == null)
                         throw new AccessDeniedException("Sessione non valida");
+                    if (!rateLimits.allowConnect(session.getSessionToken(), headers.getSessionId()))
+                        throw new AccessDeniedException("Troppe connessioni: riprova tra poco");
                     headers.getSessionAttributes().put("token", token);
+                    return message;
+                }
+                if (SimpMessageType.DISCONNECT.equals(type)) {
+                    rateLimits.closeSocket(headers.getSessionId());
                     return message;
                 }
                 if (!SimpMessageType.MESSAGE.equals(type) && !SimpMessageType.SUBSCRIBE.equals(type)) return message;
@@ -104,6 +125,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         (String) headers.getSessionAttributes().get("token");
                 DeviceSessionEntity session = sessions.authenticate(token)
                         .orElseThrow(() -> new AccessDeniedException("Sessione non valida"));
+                if (!rateLimits.allowStomp(session.getSessionToken()))
+                    throw new AccessDeniedException("Troppe richieste: riprova tra poco");
                 String destination = headers.getDestination();
                 Matcher match = DESTINATION.matcher(destination == null ? "" : destination);
                 if (!match.matches() || !Long.toString(session.getGameId()).equals(match.group(2)))
@@ -146,7 +169,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         throw new AccessDeniedException("Azione non consentita");
                 } else {
                     String action = payload.optString("action");
-                    boolean permitted = ("TV".equals(session.getRole()) && TV_ACTIONS.contains(action))
+                    boolean tvRegia = "TV".equals(session.getRole()) && session.regiaAttiva();
+                    boolean permitted = (tvRegia && TV_ACTIONS.contains(action))
                             || ("ADMIN".equals(session.getRole()) && ADMIN_ACTIONS.contains(action));
                     if ("answer".equals(match.group(3)) || !permitted)
                         throw new AccessDeniedException("Azione non consentita");

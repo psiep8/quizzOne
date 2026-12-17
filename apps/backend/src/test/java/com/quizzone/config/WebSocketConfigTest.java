@@ -2,6 +2,8 @@ package com.quizzone.config;
 
 import com.quizzone.reliability.DeviceSessionService;
 import com.quizzone.reliability.domain.DeviceSessionEntity;
+import com.quizzone.security.RateLimitProperties;
+import com.quizzone.security.RateLimitService;
 import org.junit.jupiter.api.Test;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.simp.stomp.StompCommand;
@@ -109,6 +111,54 @@ class WebSocketConfigTest {
     }
 
     @Test
+    void laTvSenzaRegiaNonPubblicaAzioniTvMaLaRegiaSì() {
+        String payload = "{\"action\":\"SHOW_QUESTION\"}";
+
+        ChannelInterceptor lobby = interceptorFor(false);
+        assertThatThrownBy(() -> lobby.preSend(send("/app/game/7/status", payload), null))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("Azione non consentita");
+
+        ChannelInterceptor regia = interceptorFor(true);
+        assertThatCode(() -> regia.preSend(send("/app/game/7/status", payload), null))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void iMessaggiStompOltreLoScattoVengonoRifiutati() {
+        RateLimitProperties props = new RateLimitProperties();
+        props.setStompBurst(2);
+        props.setStompRefillPerSecond(0.001);
+        ChannelInterceptor interceptor = interceptorWith(new RateLimitService(props, () -> 0L), true);
+        String payload = "{\"action\":\"SHOW_QUESTION\"}";
+
+        assertThatCode(() -> interceptor.preSend(send("/app/game/7/status", payload), null))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> interceptor.preSend(subscribe("/topic/game/7/status"), null))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> interceptor.preSend(send("/app/game/7/status", payload), null))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("Troppe richieste");
+    }
+
+    @Test
+    void ilTettoDelleSocketContemporaneeSiLiberaAllaChiusura() {
+        RateLimitProperties props = new RateLimitProperties();
+        props.setConnectBurst(10);
+        props.setConnectRefillPerSecond(10);
+        props.setMaxSocketsPerToken(1);
+        ChannelInterceptor interceptor = interceptorWith(new RateLimitService(props, () -> 0L), true);
+
+        assertThatCode(() -> interceptor.preSend(connect("s1"), null)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> interceptor.preSend(connect("s2"), null))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("Troppe connessioni");
+
+        assertThatCode(() -> interceptor.preSend(disconnect("s1"), null)).doesNotThrowAnyException();
+        assertThatCode(() -> interceptor.preSend(connect("s2"), null)).doesNotThrowAnyException();
+    }
+
+    @Test
     void laTvRegiaPuoSottoscrivereGliStessiTopicDelloSchermo() {
         ChannelInterceptor interceptor = interceptorFor(true);
 
@@ -119,6 +169,10 @@ class WebSocketConfigTest {
     }
 
     private ChannelInterceptor interceptorFor(boolean regia) {
+        return interceptorWith(new RateLimitService(new RateLimitProperties()), regia);
+    }
+
+    private ChannelInterceptor interceptorWith(RateLimitService rateLimits, boolean regia) {
         DeviceSessionService sessions = mock(DeviceSessionService.class);
         DeviceSessionEntity tv = new DeviceSessionEntity();
         tv.setGameId(7L);
@@ -127,7 +181,7 @@ class WebSocketConfigTest {
         tv.setSecurityVersion(1);
         tv.setRegia(regia);
         when(sessions.authenticate(TOKEN)).thenReturn(Optional.of(tv));
-        return new WebSocketConfig(sessions, "http://127.0.0.1:4200").clientInboundAuthorization();
+        return new WebSocketConfig(sessions, "http://127.0.0.1:4200", rateLimits).clientInboundAuthorization();
     }
 
     private ChannelInterceptor interceptorForTelefono(String playerName) {
@@ -158,5 +212,22 @@ class WebSocketConfigTest {
         attributes.put("token", TOKEN);
         accessor.setSessionAttributes(attributes);
         return MessageBuilder.createMessage(payload.getBytes(StandardCharsets.UTF_8), accessor.getMessageHeaders());
+    }
+
+    private Message<byte[]> connect(String sessionId) {
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.CONNECT);
+        accessor.setSessionId(sessionId);
+        accessor.addNativeHeader("X-Session-Token", TOKEN);
+        accessor.setSessionAttributes(new HashMap<>());
+        return MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
+    }
+
+    private Message<byte[]> disconnect(String sessionId) {
+        StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.DISCONNECT);
+        accessor.setSessionId(sessionId);
+        Map<String, Object> attributes = new HashMap<>();
+        attributes.put("token", TOKEN);
+        accessor.setSessionAttributes(attributes);
+        return MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
     }
 }
