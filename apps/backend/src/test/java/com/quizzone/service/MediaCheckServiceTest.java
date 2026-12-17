@@ -1,0 +1,267 @@
+package com.quizzone.service;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class MediaCheckServiceTest {
+
+    @TempDir
+    Path root;
+
+    @Test
+    void laVocePresenteNonFinisceNeiMancanti() throws Exception {
+        fixtureCompleta();
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isTrue();
+        assertThat(result.missing()).isEmpty();
+        assertThat(result.orphans()).isEmpty();
+        assertThat(result.categories()).extracting("id")
+                .contains("musica", "indovina_chi", "karaoke", "caccia", "loop_suoni", "immagini_domande", "banche_domande");
+    }
+
+    @Test
+    void ilFileAssenteVieneSegnalatoConMotivoAssente() throws Exception {
+        fixtureCompleta();
+        Files.delete(questions().resolve("music-themes.json"));
+        fixtureQuestionsSenzaTema();
+        // Togliamo un file reale della banca Musica.
+        fixtureCompleta();
+        Files.delete(staticDir().resolve("media/music/tema-a-0.m4a"));
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.missing()).anySatisfy(item -> {
+            assertThat(item.id()).isEqualTo("music:0:audio");
+            assertThat(item.reason()).isEqualTo("assente");
+            assertThat(item.file()).isEqualTo("/media/music/tema-a-0.m4a");
+        });
+    }
+
+    @Test
+    void ilFileVuotoVieneSegnalatoConMotivoVuoto() throws Exception {
+        fixtureCompleta();
+        Files.writeString(staticDir().resolve("media/music/tema-a-0.m4a"), "");
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.missing()).anySatisfy(item -> {
+            assertThat(item.id()).isEqualTo("music:0:audio");
+            assertThat(item.reason()).isEqualTo("vuoto");
+        });
+    }
+
+    @Test
+    void ilJsonRottoVieneSegnalatoConMotivoIlleggibile() throws Exception {
+        fixtureCompleta();
+        Files.writeString(questions().resolve("music-themes.json"), "{rotto");
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.missing()).anySatisfy(item -> {
+            assertThat(item.id()).isEqualTo("bank:music-themes.json");
+            assertThat(item.reason()).isEqualTo("illeggibile");
+        });
+    }
+
+    @Test
+    void unFileSenzaVoceVieneSegnalatoComeOrfano() throws Exception {
+        fixtureCompleta();
+        Files.writeString(staticDir().resolve("media/music/orfano.m4a"), "xxxx");
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.orphans()).contains("/media/music/orfano.m4a");
+    }
+
+    @Test
+    void unPercorsoConTraversalNonEsceDallaCartellaStatic() throws Exception {
+        fixtureCompleta();
+        var themes = Files.readString(questions().resolve("music-themes.json"));
+        Files.writeString(questions().resolve("music-themes.json"),
+                themes.replace("/media/music/tema-a-0.m4a", "/media/../../segreto.m4a"));
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.missing()).anySatisfy(item -> {
+            assertThat(item.id()).isEqualTo("music:0:audio");
+            assertThat(item.reason()).isEqualTo("formato_errato");
+            assertThat(item.file()).doesNotContain("..");
+        });
+    }
+
+    @Test
+    void ilJsonDellaRispostaNonContienePercorsiAssoluti() throws Exception {
+        fixtureCompleta();
+        Files.delete(staticDir().resolve("media/music/tema-a-0.m4a"));
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        String json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(result);
+        assertThat(json).doesNotContain(root.toAbsolutePath().toString());
+        assertThat(json).doesNotContain(root.toString().replace("\\", "\\\\"));
+    }
+
+    @Test
+    void ilVerdettoDiventaNonProntoSeMancaUnLoop() throws Exception {
+        fixtureCompleta();
+        Files.delete(frontendPublic().resolve("assets/audio/loop/atto-1.m4a"));
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.missing()).anySatisfy(item -> {
+            assertThat(item.id()).startsWith("loop:");
+            assertThat(item.category()).isEqualTo("loop_suoni");
+            assertThat(item.reason()).isEqualTo("assente");
+        });
+        assertThat(result.verdictIssues()).anyMatch(issue -> issue.toLowerCase().contains("loop"));
+    }
+
+    private void fixtureQuestionsSenzaTema() {
+        // Helper vuoto: tiene il test leggibile, la fixture viene ricreata subito dopo.
+    }
+
+    private Path questions() {
+        return root.resolve("apps/backend/src/main/resources/questions");
+    }
+
+    private Path staticDir() {
+        return root.resolve("apps/backend/src/main/resources/static");
+    }
+
+    private Path frontendPublic() {
+        return root.resolve("apps/frontend/public");
+    }
+
+    private void fixtureCompleta() throws Exception {
+        MediaCheckService jeu = new MediaCheckService(root, false);
+        Files.createDirectories(questions());
+        Files.createDirectories(staticDir().resolve("media/music"));
+        Files.createDirectories(staticDir().resolve("media/covers"));
+        Files.createDirectories(staticDir().resolve("media/people"));
+        Files.createDirectories(frontendPublic().resolve("scripts"));
+
+        String[] banks = MediaCheckService.requiredBanks().toArray(String[]::new);
+        for (String bank : banks) {
+            Files.writeString(questions().resolve(bank), "{}\n");
+        }
+        Files.writeString(questions().resolve("questions-it.json"), "{\"questions\":["
+                + "{\"id\":\"q1\"},{\"id\":\"q2\"},{\"id\":\"q3\"},{\"id\":\"q4\"},{\"id\":\"q5\"}]}");
+        Files.writeString(questions().resolve("azzardo-it.json"), "[{\"id\":\"a1\"},{\"id\":\"a2\"}]");
+        Files.writeString(questions().resolve("bomba-it.json"),
+                "{\"topics\":[{\"id\":\"b1\"},{\"id\":\"b2\"}]}");
+        Files.writeString(questions().resolve("timeline-it.json"),
+                "{\"events\":[{\"id\":\"t1\"},{\"id\":\"t2\"},{\"id\":\"t3\"}]}");
+        Files.writeString(questions().resolve("bonus-scelte.json"), "{\"scelte\":[{\"id\":\"s1\"}]}");
+        StringBuilder ambitiJson = new StringBuilder("{\"persone\":[");
+        StringBuilder indiziJson = new StringBuilder("{\"persone\":[");
+        StringBuilder mediaJson = new StringBuilder("{\"music\":[],\"people\":[");
+        for (int i = 1; i <= 15; i++) {
+            if (i > 1) { ambitiJson.append(','); indiziJson.append(','); mediaJson.append(','); }
+            String nome = "Mario Testa " + i;
+            ambitiJson.append("{\"nome\":\"").append(nome).append("\"}");
+            indiziJson.append("{\"nome\":\"").append(nome).append("\",\"ambito\":1,\"indizi\":[")
+                    .append("{\"testo\":\"uno\"},{\"testo\":\"due\"},{\"testo\":\"tre\"},{\"testo\":\"quattro\"}]}");
+            mediaJson.append("{\"name\":\"").append(nome).append("\",\"file\":\"/media/people/mario-")
+                    .append(i).append(".jpg\"}");
+            Files.writeString(staticDir().resolve("media/people/mario-" + i + ".jpg"), "immagine-valida");
+        }
+        ambitiJson.append("]}");
+        indiziJson.append("]}");
+        mediaJson.append("]}");
+        Files.writeString(questions().resolve("celebrita-ambiti.json"), ambitiJson.toString());
+        Files.writeString(questions().resolve("celebrita-indizi.json"), indiziJson.toString());
+        Files.writeString(questions().resolve("media-it.json"), mediaJson.toString());
+
+        // Musica: quattro temi, ognuno con un round completo (2 hit, 2 medium, 1 hard).
+        String[] themes = {"Tema A", "Tema B", "Tema C", "Tema D"};
+        StringBuilder themesJson = new StringBuilder("{\"themes\":[");
+        for (int t = 0; t < themes.length; t++) {
+            if (t > 0) themesJson.append(',');
+            themesJson.append('"').append(themes[t]).append('"');
+        }
+        themesJson.append("],\"tracks\":[");
+        String[] bands = {"hit", "hit", "medium", "medium", "hard"};
+        StringBuilder tracks = new StringBuilder();
+        for (int t = 0; t < themes.length; t++) {
+            for (int i = 0; i < bands.length; i++) {
+                String slug = "tema-" + (char) ('a' + t) + "-" + i;
+                if (tracks.length() > 0) tracks.append(',');
+                tracks.append("{\"file\":\"/media/music/").append(slug).append(".m4a\",")
+                        .append("\"title\":\"Titolo ").append(slug).append("\",")
+                        .append("\"artist\":\"Artista ").append(slug).append("\",")
+                        .append("\"theme\":\"").append(themes[t]).append("\",")
+                        .append("\"difficulty\":\"").append(bands[i]).append("\",")
+                        .append("\"albumCover\":\"/media/covers/").append(slug).append(".jpg\"}");
+                Files.writeString(staticDir().resolve("media/music/" + slug + ".m4a"), "audio-valido");
+                Files.writeString(staticDir().resolve("media/covers/" + slug + ".jpg"), "cover-valida");
+            }
+        }
+        themesJson.append(tracks).append("]}");
+        Files.writeString(questions().resolve("music-themes.json"), themesJson.toString());
+
+        // Karaoke: cinque canzoni con clip, testi e almeno tre righe.
+        StringBuilder songs = new StringBuilder("{\"canzoni\":[");
+        StringBuilder lyrics = new StringBuilder("{\"manche\":[");
+        for (int i = 1; i <= 5; i++) {
+            if (i > 1) { songs.append(','); lyrics.append(','); }
+            String file = "/media/music/karaoke-" + i + ".m4a";
+            songs.append("{\"manche\":").append(i).append(",\"titolo\":\"Canzone ").append(i)
+                    .append("\",\"artista\":\"Artista ").append(i).append("\",\"file\":\"").append(file).append("\"}");
+            lyrics.append("{\"manche\":").append(i).append(",\"titolo\":\"Canzone ").append(i)
+                    .append("\",\"file\":\"").append(file).append("\",\"righe\":[")
+                    .append("{\"inizioMs\":0,\"testo\":\"uno\"},{\"inizioMs\":1000,\"testo\":\"due\"},")
+                    .append("{\"inizioMs\":2000,\"testo\":\"tre\"}]}");
+            Files.writeString(staticDir().resolve("media/music/karaoke-" + i + ".m4a"), "clip-karaoke");
+        }
+        songs.append("]}");
+        lyrics.append("]}");
+        Files.writeString(questions().resolve("karaoke-bank.json"), songs.toString());
+        Files.writeString(questions().resolve("lyrics-bonus-it.json"), lyrics.toString());
+
+        // Caccia: indice, manifest, scena con POI, chunk e personaggi.
+        Path hunt = frontendPublic().resolve("assets/treasure-hunt");
+        Path palata = hunt.resolve("palata");
+        Files.createDirectories(palata.resolve("phone"));
+        Files.createDirectories(palata.resolve("personaggi"));
+        Files.createDirectories(root.resolve("scripts/stickers"));
+        Files.writeString(root.resolve("scripts/stickers/temi.json"), "{\"tema1\":{}}");
+        Files.writeString(palata.resolve("personaggi/personaggi.json"), "{\"temi\":[\"tema1\"]}");
+        Files.writeString(palata.resolve("personaggi/tema1-uomo.png"), "png-uomo");
+        Files.writeString(palata.resolve("personaggi/tema1-donna.png"), "png-donna");
+        Files.writeString(hunt.resolve("index.json"), "{\"maps\":[{\"id\":\"palata\",\"map\":\"palata/map-tv.png\","
+                + "\"scene\":\"palata/scene.json\",\"walk\":\"palata/walk.bin\","
+                + "\"manifest\":\"palata/manifest.json\",\"checks_passed\":true}]}");
+        Files.writeString(palata.resolve("scene.json"), "{\"places\":[{\"id\":\"piazza\"}]}");
+        Files.writeString(palata.resolve("walk.bin"), "walk");
+        Files.writeString(palata.resolve("map-tv.png"), "mappa");
+        Files.writeString(palata.resolve("phone/chunk-00-00.png"), "chunk");
+        Files.writeString(palata.resolve("manifest.json"),
+                "{\"files\":{\"scene.json\":\"x\",\"walk.bin\":\"x\",\"map-tv.png\":\"x\"},"
+                        + "\"phone_chunks\":[{\"file\":\"phone/chunk-00-00.png\"}]}");
+
+        // Loop e suoni: tutti i file attesi presenti.
+        Files.createDirectories(frontendPublic().resolve("assets/audio"));
+        for (String loop : MediaCheckService.expectedLoops()) {
+            Path file = frontendPublic().resolve(loop);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, "loop-audio");
+        }
+        for (String sound : MediaCheckService.expectedSounds()) {
+            Path file = frontendPublic().resolve(sound);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, "suono-audio");
+        }
+        // jeu non usato: la fixture resta dati puri.
+        assertThat(jeu).isNotNull();
+    }
+}

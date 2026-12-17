@@ -120,17 +120,30 @@ export function verificaContenuti({ root = RADICE, jar, frontend } = {}) {
   const indice = file(indicePath) ? leggiJson(indicePath, problemi, 'musica/foto') : null;
   const music = Array.isArray(indice?.music) ? indice.music : [];
   const people = Array.isArray(indice?.people) ? indice.people : [];
-  for (const voce of [...music, ...people]) {
-    if (!voce?.file) continue;
-    if (!file(percorsoMedia(radice, voce.file))) {
-      problemi.push(`musica/foto: manca il file ${voce.file}`);
+  // La banca Musica della serata è music-themes.json: media-it.json ha music
+  // vuoto (MT-B04) e i brani arrivano da qui, con la copertina quando c'è.
+  const temiPath = join(domande, 'music-themes.json');
+  if (!file(temiPath)) {
+    problemi.push('musica: manca questions/music-themes.json');
+  }
+  const temi = file(temiPath) ? leggiJson(temiPath, problemi, 'musica') : null;
+  const braniTemi = Array.isArray(temi?.tracks) ? temi.tracks : [];
+  for (const voce of [...music, ...people, ...braniTemi]) {
+    for (const campo of ['file', 'albumCover']) {
+      const percorso = String(voce?.[campo] ?? '').trim();
+      if (!percorso) continue;
+      if (!file(percorsoMedia(radice, percorso))) {
+        problemi.push(`${campo === 'albumCover' ? 'copertina' : 'musica/foto'}: manca il file ${percorso}`);
+      }
     }
   }
   const fileMusica = contaFile(join(mediaDir, 'music'), ['.m4a', '.mp3', '.ogg', '.wav']);
   const fileFoto = contaFile(join(mediaDir, 'people'), ['.jpg', '.jpeg', '.png', '.webp']);
-  if (music.length === 0) problemi.push('musica: la banca non contiene brani');
+  if (braniTemi.length === 0) problemi.push('musica: la banca non contiene brani');
   if (people.length === 0) problemi.push('foto: la banca non contiene volti');
-  if (fileMusica < music.length) problemi.push(`musica: ${fileMusica} file in static/media/music, ${music.length} in banca`);
+  if (fileMusica < Math.max(music.length, braniTemi.length)) {
+    problemi.push(`musica: ${fileMusica} file in static/media/music, ${Math.max(music.length, braniTemi.length)} in banca`);
+  }
   if (fileFoto < people.length) problemi.push(`foto: ${fileFoto} file in static/media/people, ${people.length} in banca`);
 
   // Mappa: indice della Caccia e mappa Palata (la stessa che usa il frontend).
@@ -194,7 +207,7 @@ export function verificaContenuti({ root = RADICE, jar, frontend } = {}) {
     problemi,
     report: {
       testiKaraoke: manche.length,
-      brani: music.length,
+      brani: braniTemi.length,
       volti: people.length,
       fileMusica,
       fileFoto,
@@ -217,6 +230,10 @@ if (isMain) {
     jar: argomento('--jar'),
     frontend: argomento('--frontend') || join(RADICE, 'apps/frontend/dist/quizzone-fe/browser'),
   });
+  if (process.argv.includes('--json')) {
+    console.log(JSON.stringify(esito, null, 2));
+    process.exit(esito.ok ? 0 : 1);
+  }
   const r = esito.report;
   console.log(`CONTENUTI — karaoke ${r.testiKaraoke} manche · musica ${r.brani} (${r.fileMusica} file) · foto ${r.volti} (${r.fileFoto} file) · mappa ${r.chunkMappa} chunk, ${r.personaggiMappa} personaggi`);
   if (!esito.ok) {
