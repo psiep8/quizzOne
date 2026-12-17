@@ -1,0 +1,234 @@
+<section class="media-panel" aria-labelledby="media-title">
+  <div class="media-head">
+    <div>
+      <h2 id="media-title" class="flow-title">MEDIA — CONTROLLO CONTENUTI</h2>
+      <p class="flow-note">
+        Confronta ogni voce dei JSON con i file presenti nel pacchetto in uso.
+        Il controllo è in sola lettura e non mostra percorsi del disco.
+      </p>
+    </div>
+    <div class="media-actions">
+      <label class="media-deep">
+        <input type="checkbox" [checked]="deep()" (change)="toggleDeep($event)" />
+        <span>Controllo approfondito (ffprobe)</span>
+      </label>
+      <button type="button" class="flow-btn primary media-check-btn"
+        (click)="controllaOra()" [disabled]="running()">
+        {{ running() ? 'CONTROLLO IN CORSO…' : 'CONTROLLA ORA' }}
+      </button>
+    </div>
+  </div>
+
+  <p class="media-license-note">
+    Uso e licenze dei contenuti sono a carico del proprietario; i file scaricati restano fuori dal repository.
+  </p>
+
+  @if (error(); as message) {
+    <p class="media-error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="media-notice" role="status">{{ message }}</p>
+  }
+
+  @if (result(); as r) {
+    @if (r.status === 'IDLE') {
+      <p class="media-empty">Nessun controllo eseguito. Premi <b>CONTROLLA ORA</b> per iniziare.</p>
+    } @else if (r.status === 'RUNNING' || r.status === 'ERROR') {
+      <p class="media-running" role="status" aria-live="polite">
+        {{ r.status === 'RUNNING' ? 'Controllo in corso…' : 'Controllo non riuscito.' }}
+      </p>
+      @if (r.status === 'ERROR' && r.verdictIssues.length) {
+        <div class="media-issues" role="alert">
+          <ul>
+            @for (issue of r.verdictIssues; track issue) {
+              <li>{{ issue }}</li>
+            }
+          </ul>
+        </div>
+      }
+    } @else {
+      <div class="media-verdict"
+        [class.is-verde]="r.light === 'verde'"
+        [class.is-giallo]="r.light === 'giallo'"
+        [class.is-rosso]="r.light === 'rosso'"
+        data-testid="media-verdict">
+        <span class="media-light" aria-hidden="true"></span>
+        <div class="media-verdict-text">
+          <b class="media-verdict-label">{{ r.ready ? 'PRONTO' : 'NON PRONTO' }}</b>
+          <span>
+            per la serata · {{ r.ready ? 'tutte le soglie minime sono coperte' : 'mancano contenuti o soglie minime' }}
+          </span>
+        </div>
+        <span class="media-date">
+          Controllo: {{ formatCheckedAt(r.checkedAt) }}
+          · {{ r.deep ? 'approfondito' : 'rapido' }}
+        </span>
+      </div>
+
+      <div class="media-kpis" aria-label="Riepilogo del controllo">
+        <div class="media-kpi"><span>Totali</span><b>{{ r.total }}</b></div>
+        <div class="media-kpi"><span>Presenti</span><b>{{ r.present }}</b></div>
+        <div class="media-kpi"><span>Mancanti</span><b>{{ r.missingCount }}</b></div>
+        <div class="media-kpi"><span>Orfani</span><b>{{ r.orphans.length }}</b></div>
+      </div>
+
+      @if (r.verdictIssues.length) {
+        <div class="media-issues">
+          <h3>Perché non è pronto</h3>
+          <ul>
+            @for (issue of r.verdictIssues; track issue) {
+              <li>{{ issue }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="media-table-wrap">
+        <table class="media-table media-categories">
+          <thead>
+            <tr>
+              <th scope="col">Semaforo</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Presenti</th>
+              <th scope="col">Mancanti</th>
+              <th scope="col">Totali</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (category of r.categories; track category.id) {
+              <tr>
+                <td>
+                  <span class="media-light" [class.is-verde]="category.light === 'verde'"
+                    [class.is-giallo]="category.light === 'giallo'"
+                    [class.is-rosso]="category.light === 'rosso'"
+                    [attr.aria-label]="'Semaforo ' + category.light"></span>
+                </td>
+                <th scope="row">{{ category.label }}</th>
+                <td>{{ category.present }}</td>
+                <td>{{ category.missing }}</td>
+                <td>{{ category.total }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <section class="media-missing" aria-labelledby="media-missing-title">
+        <h3 id="media-missing-title">Elenco mancanti ({{ filteredMissing().length }} di {{ r.missing.length }})</h3>
+        @if (r.missing.length) {
+          <div class="media-filters">
+            <label>Categoria
+              <select [value]="filterCategory()" (change)="setFilterCategory($event)">
+                <option value="">Tutte</option>
+                @for (category of categoryOptions(); track category.id) {
+                  <option [value]="category.id">{{ category.label }}</option>
+                }
+              </select>
+            </label>
+            <label>Gioco
+              <select [value]="filterGame()" (change)="setFilterGame($event)">
+                <option value="">Tutti</option>
+                @for (game of gameOptions(); track game) {
+                  <option [value]="game">{{ game }}</option>
+                }
+              </select>
+            </label>
+            <label>Tema / titolo / file
+              <input type="search" [value]="filterText()" (input)="setFilterText($event)"
+                placeholder="Cerca…" aria-label="Cerca per tema, titolo o file" />
+            </label>
+            <button type="button" class="media-filter-reset" (click)="resetFilters()">Azzera filtri</button>
+          </div>
+          <div class="media-actions media-export">
+            <button type="button" class="flow-btn" (click)="exportCsv()">Esporta CSV</button>
+            <button type="button" class="flow-btn" (click)="exportJson()">Esporta JSON</button>
+          </div>
+        }
+        @if (filteredMissing().length) {
+          <div class="media-table-wrap media-missing-wrap">
+            <table class="media-table">
+              <thead>
+                <tr>
+                  <th scope="col">Id</th>
+                  <th scope="col">Gioco</th>
+                  <th scope="col">Titolo</th>
+                  <th scope="col">File atteso</th>
+                  <th scope="col">Motivo</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of filteredMissing(); track item.id) {
+                  <tr>
+                    <td class="media-id">{{ item.id }}</td>
+                    <td>{{ item.game }}</td>
+                    <td>{{ item.title }}</td>
+                    <td class="media-file">{{ item.file }}</td>
+                    <td>{{ reasonLabel(item.reason) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (r.missing.length) {
+          <p class="media-empty">Nessun mancante con questi filtri.</p>
+        } @else {
+          <p class="media-empty">Nessun file mancante: tutte le voci controllate sono presenti.</p>
+        }
+      </section>
+
+      @if (r.orphans.length) {
+        <details class="media-orphans">
+          <summary>File orfani ({{ r.orphans.length }})</summary>
+          <ul>
+            @for (orphan of r.orphans; track orphan) {
+              <li><code>{{ orphan }}</code></li>
+            }
+          </ul>
+        </details>
+      }
+
+      <section class="media-recovery" aria-labelledby="media-recovery-title">
+        <h3 id="media-recovery-title">Recupero dei mancanti</h3>
+        @if (r.missing.length) {
+          <div class="media-actions media-commands-actions">
+            <button type="button" class="flow-btn" (click)="copyCommands()">
+              COPIA COMANDI
+            </button>
+            @if (jobs()?.available) {
+              <button type="button" class="flow-btn primary" (click)="startDownload()"
+                [disabled]="!canDownload()">
+                {{ jobActive() ? 'LAVORO IN CORSO…' : 'SCARICA MANCANTI' }}
+              </button>
+            }
+            @if (jobActive()) {
+              <button type="button" class="flow-btn ghost media-cancel" (click)="cancelJob()">
+                ANNULLA
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="media-empty">Tutti i contenuti sono presenti: non c'è nulla da scaricare.</p>
+        }
+        @if (r.commands.length) {
+          <ul class="media-commands" aria-label="Comandi npm run per i file mancanti">
+            @for (command of r.commands; track command.id) {
+              <li><code>{{ command.command }}</code></li>
+            }
+          </ul>
+        } @else if (r.missing.length) {
+          <p class="flow-note">
+            Per queste voci non c'è un comando automatico: ripristina i file dal backup o dal kit.
+          </p>
+        }
+        @if (jobNotice(); as message) {
+          <p class="media-notice" role="status">{{ message }}</p>
+        }
+        @if (jobs()?.log?.length) {
+          <pre class="media-log" aria-label="Log del lavoro">{{ jobLog() }}</pre>
+        }
+      </section>
+    }
+  } @else if (!error()) {
+    <p class="media-empty">Caricamento del controllo…</p>
+  }
+</section>

@@ -19,6 +19,7 @@ import { teamReadiness } from '../../shared/models/team-readiness';
 import { DEMO_ORDER, DEMO_SCRIPTS } from '../tv/demo-scripts';
 import { buildAdminStats } from './admin-stats';
 import { CacciaAdminPanelComponent } from '../caccia/admin/caccia-admin-panel.component';
+import { MediaAdminPanelComponent } from './media/media-admin-panel.component';
 import { PhotoService, TeamPhoto } from '../../core/services/photo.service';
 import type { RoundScoreHistory } from '../tv/leaderboard/leaderboard-detailed-component/leaderboard-film';
 
@@ -55,6 +56,7 @@ type AdminTab =
   | 'serata'
   | 'caccia'
   | 'foto'
+  | 'media'
   | 'statistiche'
   | 'categorie'
   | 'demo'
@@ -118,7 +120,7 @@ const KNOWN_WS_ACTIONS = new Set<string>(Object.values(WsAction));
 @Component({
   selector: 'app-admin-component',
   standalone: true,
-  imports: [CommonModule, ConnectionBadge, CacciaAdminPanelComponent],
+  imports: [CommonModule, ConnectionBadge, CacciaAdminPanelComponent, MediaAdminPanelComponent],
   templateUrl: './admin.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './admin.component.css',
@@ -140,6 +142,7 @@ export class Admin implements OnInit, OnDestroy {
     { id: 'serata', label: 'SERATA', icon: '🎛️' },
     { id: 'caccia', label: 'CACCIA', icon: '🗺️' },
     { id: 'foto', label: 'FOTO/POSTER', icon: '📷' },
+    { id: 'media', label: 'MEDIA', icon: '🎞️' },
     { id: 'statistiche', label: 'STATISTICHE', icon: '📊' },
     { id: 'categorie', label: 'CATEGORIE', icon: '🗂️' },
     { id: 'demo', label: 'DEMO', icon: '🎬' },
