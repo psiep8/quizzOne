@@ -4,7 +4,28 @@
     "viewport": "tv-1920x1080",
     "horizontalOverflow": false,
     "documentScrollWidth": 1920,
-    "overflow": [],
+    "overflow": [
+      {
+        "selector": "div.lobby-glow.glow-a.ng-tns-c2029962202-0",
+        "text": "",
+        "left": -365,
+        "right": 595,
+        "width": 960,
+        "scrollWidth": 960,
+        "clientWidth": 960,
+        "why": "esce a sinistra"
+      },
+      {
+        "selector": "div.lobby-glow.glow-b.ng-tns-c2029962202-0",
+        "text": "",
+        "left": -499,
+        "right": 2381,
+        "width": 2880,
+        "scrollWidth": 2880,
+        "clientWidth": 2880,
+        "why": "esce a destra"
+      }
+    ],
     "smallTargets": [],
     "tinyText": [],
     "demo": false,
@@ -12,7 +33,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-intro",
     "ok": true,
     "errors": []
@@ -51,7 +72,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-lobby",
     "ok": true,
     "errors": []
@@ -69,7 +90,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "bonus-preview",
     "ok": true,
     "errors": []
@@ -87,7 +108,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "admin",
     "ok": true,
     "errors": []
@@ -105,7 +126,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-intro",
     "ok": true,
     "errors": []
@@ -123,7 +144,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-quiz",
     "ok": true,
     "errors": []
@@ -141,7 +162,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-music",
     "ok": true,
     "errors": []
@@ -159,7 +180,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-image-blur",
     "ok": true,
     "errors": []
@@ -177,7 +198,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-wheel-of-fortune",
     "ok": true,
     "errors": []
@@ -195,7 +216,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-timeline",
     "ok": true,
     "errors": []
@@ -213,7 +234,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-time-buzzer",
     "ok": true,
     "errors": []
@@ -231,7 +252,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bomba",
     "ok": true,
     "errors": []
@@ -249,7 +270,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-speed-rush",
     "ok": true,
     "errors": []
@@ -267,7 +288,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-tennis-battle",
     "ok": true,
     "errors": []
@@ -285,7 +306,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-arena",
     "ok": true,
     "errors": []
@@ -303,7 +324,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-ultima-spiaggia",
     "ok": true,
     "errors": []
@@ -321,7 +342,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-azzardo",
     "ok": true,
     "errors": []
@@ -339,7 +360,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-biglie",
     "ok": true,
     "errors": []
@@ -357,7 +378,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-karaoke",
     "ok": true,
     "errors": []
@@ -375,7 +396,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-sette-e-mezzo",
     "ok": true,
     "errors": []
@@ -393,7 +414,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-caccia",
     "ok": true,
     "errors": []
@@ -411,7 +432,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-cavallo",
     "ok": true,
     "errors": []
@@ -429,7 +450,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-casino",
     "ok": true,
     "errors": []
@@ -447,7 +468,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-intro",
     "ok": true,
     "errors": []
@@ -486,7 +507,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-lobby",
     "ok": true,
     "errors": []
@@ -504,7 +525,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "bonus-preview",
     "ok": true,
     "errors": []
@@ -522,7 +543,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "admin",
     "ok": true,
     "errors": []
@@ -540,7 +561,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-intro",
     "ok": true,
     "errors": []
@@ -558,7 +579,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-quiz",
     "ok": true,
     "errors": []
@@ -576,7 +597,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-music",
     "ok": true,
     "errors": []
@@ -594,7 +615,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-image-blur",
     "ok": true,
     "errors": []
@@ -612,7 +633,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-wheel-of-fortune",
     "ok": true,
     "errors": []
@@ -630,7 +651,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-timeline",
     "ok": true,
     "errors": []
@@ -648,7 +669,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-time-buzzer",
     "ok": true,
     "errors": []
@@ -666,7 +687,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bomba",
     "ok": true,
     "errors": []
@@ -684,7 +705,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-speed-rush",
     "ok": true,
     "errors": []
@@ -702,7 +723,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-tennis-battle",
     "ok": true,
     "errors": []
@@ -720,7 +741,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-arena",
     "ok": true,
     "errors": []
@@ -738,7 +759,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-ultima-spiaggia",
     "ok": true,
     "errors": []
@@ -756,7 +777,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-azzardo",
     "ok": true,
     "errors": []
@@ -774,7 +795,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-biglie",
     "ok": true,
     "errors": []
@@ -792,7 +813,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-karaoke",
     "ok": true,
     "errors": []
@@ -810,7 +831,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-sette-e-mezzo",
     "ok": true,
     "errors": []
@@ -828,7 +849,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-caccia",
     "ok": true,
     "errors": []
@@ -846,7 +867,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-cavallo",
     "ok": true,
     "errors": []
@@ -864,7 +885,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-casino",
     "ok": true,
     "errors": []
@@ -882,7 +903,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-intro",
     "ok": true,
     "errors": []
@@ -921,7 +942,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-lobby",
     "ok": true,
     "errors": []
@@ -939,7 +960,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "bonus-preview",
     "ok": true,
     "errors": []
@@ -957,7 +978,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "admin",
     "ok": true,
     "errors": []
@@ -975,7 +996,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-intro",
     "ok": true,
     "errors": []
@@ -993,7 +1014,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-quiz",
     "ok": true,
     "errors": []
@@ -1011,7 +1032,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-music",
     "ok": true,
     "errors": []
@@ -1029,7 +1050,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-image-blur",
     "ok": true,
     "errors": []
@@ -1047,7 +1068,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-wheel-of-fortune",
     "ok": true,
     "errors": []
@@ -1065,7 +1086,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-timeline",
     "ok": true,
     "errors": []
@@ -1083,7 +1104,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-time-buzzer",
     "ok": true,
     "errors": []
@@ -1101,7 +1122,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bomba",
     "ok": true,
     "errors": []
@@ -1119,7 +1140,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-speed-rush",
     "ok": true,
     "errors": []
@@ -1137,7 +1158,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-tennis-battle",
     "ok": true,
     "errors": []
@@ -1155,7 +1176,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-arena",
     "ok": true,
     "errors": []
@@ -1173,7 +1194,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-ultima-spiaggia",
     "ok": true,
     "errors": []
@@ -1191,7 +1212,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-azzardo",
     "ok": true,
     "errors": []
@@ -1209,7 +1230,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-biglie",
     "ok": true,
     "errors": []
@@ -1227,7 +1248,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-karaoke",
     "ok": true,
     "errors": []
@@ -1245,7 +1266,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-sette-e-mezzo",
     "ok": true,
     "errors": []
@@ -1263,7 +1284,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-caccia",
     "ok": true,
     "errors": []
@@ -1281,7 +1302,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-cavallo",
     "ok": true,
     "errors": []
@@ -1299,7 +1320,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-casino",
     "ok": true,
     "errors": []
@@ -1317,7 +1338,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-intro",
     "ok": true,
     "errors": []
@@ -1356,7 +1377,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-lobby",
     "ok": true,
     "errors": []
@@ -1374,7 +1395,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "bonus-preview",
     "ok": true,
     "errors": []
@@ -1392,7 +1413,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "admin",
     "ok": true,
     "errors": []
@@ -1410,7 +1431,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-intro",
     "ok": true,
     "errors": []
@@ -1428,7 +1449,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-quiz",
     "ok": true,
     "errors": []
@@ -1446,7 +1467,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-music",
     "ok": true,
     "errors": []
@@ -1464,7 +1485,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-image-blur",
     "ok": true,
     "errors": []
@@ -1482,7 +1503,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-wheel-of-fortune",
     "ok": true,
     "errors": []
@@ -1500,7 +1521,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-timeline",
     "ok": true,
     "errors": []
@@ -1518,7 +1539,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-time-buzzer",
     "ok": true,
     "errors": []
@@ -1536,7 +1557,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bomba",
     "ok": true,
     "errors": []
@@ -1554,7 +1575,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-speed-rush",
     "ok": true,
     "errors": []
@@ -1572,7 +1593,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-tennis-battle",
     "ok": true,
     "errors": []
@@ -1590,7 +1611,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-arena",
     "ok": true,
     "errors": []
@@ -1608,7 +1629,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-ultima-spiaggia",
     "ok": true,
     "errors": []
@@ -1626,7 +1647,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-azzardo",
     "ok": true,
     "errors": []
@@ -1644,7 +1665,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-biglie",
     "ok": true,
     "errors": []
@@ -1662,7 +1683,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-karaoke",
     "ok": true,
     "errors": []
@@ -1680,7 +1701,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-sette-e-mezzo",
     "ok": true,
     "errors": []
@@ -1698,7 +1719,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-caccia",
     "ok": true,
     "errors": []
@@ -1716,7 +1737,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-cavallo",
     "ok": true,
     "errors": []
@@ -1734,7 +1755,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-casino",
     "ok": true,
     "errors": []
@@ -1752,7 +1773,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-intro",
     "ok": true,
     "errors": []
@@ -1791,7 +1812,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "tv-lobby",
     "ok": true,
     "errors": []
@@ -1809,7 +1830,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "bonus-preview",
     "ok": true,
     "errors": []
@@ -1827,7 +1848,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "admin",
     "ok": true,
     "errors": []
@@ -1845,7 +1866,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-intro",
     "ok": true,
     "errors": []
@@ -1863,7 +1884,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-quiz",
     "ok": true,
     "errors": []
@@ -1881,7 +1902,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-music",
     "ok": true,
     "errors": []
@@ -1899,7 +1920,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-image-blur",
     "ok": true,
     "errors": []
@@ -1917,7 +1938,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-wheel-of-fortune",
     "ok": true,
     "errors": []
@@ -1935,7 +1956,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-timeline",
     "ok": true,
     "errors": []
@@ -1953,7 +1974,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-time-buzzer",
     "ok": true,
     "errors": []
@@ -1971,7 +1992,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bomba",
     "ok": true,
     "errors": []
@@ -1989,7 +2010,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-speed-rush",
     "ok": true,
     "errors": []
@@ -2007,7 +2028,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-tennis-battle",
     "ok": true,
     "errors": []
@@ -2025,7 +2046,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-arena",
     "ok": true,
     "errors": []
@@ -2043,7 +2064,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-ultima-spiaggia",
     "ok": true,
     "errors": []
@@ -2061,7 +2082,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-azzardo",
     "ok": true,
     "errors": []
@@ -2079,7 +2100,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-biglie",
     "ok": true,
     "errors": []
@@ -2097,7 +2118,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-karaoke",
     "ok": true,
     "errors": []
@@ -2115,7 +2136,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-sette-e-mezzo",
     "ok": true,
     "errors": []
@@ -2133,7 +2154,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-caccia",
     "ok": true,
     "errors": []
@@ -2151,7 +2172,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-cavallo",
     "ok": true,
     "errors": []
@@ -2169,7 +2190,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "demo-bonus-casino",
     "ok": true,
     "errors": []
@@ -2187,7 +2208,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "play",
     "ok": true,
     "errors": []
@@ -2205,7 +2226,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "audio",
     "ok": true,
     "errors": []
@@ -2223,7 +2244,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "play",
     "ok": true,
     "errors": []
@@ -2241,7 +2262,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "audio",
     "ok": true,
     "errors": []
@@ -2259,7 +2280,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "play",
     "ok": true,
     "errors": []
@@ -2277,7 +2298,7 @@
     "outsideSafeArea": [],
     "smallDemoText": [],
     "clippedDemoText": [],
-    "demoScrolls": false,
+    "demoScrolls": [],
     "screen": "audio",
     "ok": true,
     "errors": []

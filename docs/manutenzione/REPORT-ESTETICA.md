@@ -60,8 +60,9 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
   360/390/412): **26/26 catturate**, 0 fallite, 0 pagine con scroll
   orizzontale, 0 bersagli sotto 44 px sul telefono, 0 errori pagina.
 - **Demo** (`SCREENS=demo VIEWPORTS=tv`): **95/95 demo catturate** (19 chiavi ×
-  5 formati TV), 0 fallite, 0 scroll di pagina, 0 overflow di viewport, **0
-  elementi fuori dall'area sicura, 0 testi demo <20 px reali, 0 testi tagliati**.
+  5 formati TV), 0 fallite, 0 overflow di cornice/scena, 0 overflow di viewport,
+  **0 elementi fuori dall'area sicura, 0 testi demo <20 px reali, 0 testi
+  tagliati**.
 - **Corretto**: `nav.admin-tabs` a 1024×768 usciva a destra (1284 px su 1024,
   scheda TEST LOCALE tagliata) — ora `flex-wrap: wrap` con `overflow-x:
   visible`; verificato a 1024×768 (0 elementi fuori viewport nella scheda
@@ -81,13 +82,13 @@ telefono setup/audio, admin, bonus-preview, 12 demo TV. Zero errori pagina.
   reali; il gettone Arena è a 28 px (20,16 px reali a cerchio chiuso .72); il
   presentatore REGIA è nascosto sotto 1750 px e Immagine nascosta/Casino sono
   adattate al riquadro. Revisione: nel scanner un solo ritaglio (senza ramo
-  ellissi ridondante) e attese demo calcolate sui filtri; nelle demo tolte
-  regole morte e `!important` inutili; in `demo-watch` rimossi gli stili
-  morti di Musica e Caccia.
+  ellissi ridondante), attese demo calcolate sui filtri e overflow misurato su
+  `.demo-frame` e `.demo-stage`; nelle demo tolte regole morte e `!important`
+  inutili; in `demo-watch` rimossi gli stili morti di Musica e Caccia.
 - **Note non bloccanti** (giro completo del 16/12: **121/121 schermate
   catturate, 0 fallite**, 0 scroll di pagina, 0 bersagli <44 px, **0 testi
   sotto 12 px** dopo MT-B29, **0 elementi fuori area sicura, 0 testi demo
-  <20 px reali e 0 testi tagliati** dopo MT-B30): restano i 10
+  <20 px reali e 0 testi tagliati** dopo MT-B30): restano i
   `div.lobby-glow` decorativi fuori viewport (sfondo volutamente tagliato). Screenshot ispezionati: `tv-lobby` a
   1024 e 1920, `demo-quiz`, `demo-music`, `demo-bomba`, `demo-bonus-caccia`,
   `demo-bonus-casino`, `demo-image-blur` a 1024/1280/1920, `phone/audio`,

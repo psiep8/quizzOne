@@ -94,11 +94,21 @@ const auditScript = ({ phone, demo }) => {
   // che resta dietro non è in onda. Un elemento della scena deve stare in
   // .demo-safe con il box intero, non solo con la parte visibile.
   const frame = demo ? document.querySelector('.demo-frame') : null;
-  const scene = frame ? frame.querySelector('.demo-safe') : null;
+  const stage = frame ? frame.querySelector('.demo-stage') : null;
+  const scene = stage ? stage.querySelector('.demo-safe') : null;
   // Una demo che non si apre non deve passare per «nessun problema»: la
   // pagina vuota è il guasto più facile da non vedere in un referto.
   const demoFrameMissing = !!demo && (!frame || !scene);
   const safeBox = scene ? scene.getBoundingClientRect() : null;
+  // Con html/body fissi il documento non scorre mai: l'overflow vero è quello
+  // della cornice demo e della scena, che hanno overflow: hidden.
+  const overflowOf = (el) => {
+    if (!el) return null;
+    const x = Math.max(0, el.scrollWidth - el.clientWidth);
+    const y = Math.max(0, el.scrollHeight - el.clientHeight);
+    return x > 1 || y > 1 ? { where: describe(el), x, y } : null;
+  };
+  const demoScrolls = demo ? [overflowOf(frame), overflowOf(stage)].filter(Boolean) : [];
   // Fattore di scala reale: zoom e transform (scale) di tutti gli antenati,
   // compreso l'elemento. `getComputedStyle().fontSize` ignora lo zoom: senza
   // questo prodotto un testo dichiarato a 20 px ma ridotto a .39 misura ancora 20.
@@ -310,7 +320,7 @@ const auditScript = ({ phone, demo }) => {
     outsideSafeArea,
     smallDemoText,
     clippedDemoText,
-    demoScrolls: demo ? doc.scrollWidth > vw + 1 || doc.scrollHeight > vh + 1 : false,
+    demoScrolls,
   };
 };
 
@@ -371,7 +381,7 @@ for (const vp of chosenViewports) {
       results.push({ ...audit, screen: screen.id, viewport: vp.id, ok: !demoBroken, errors });
       console.log(`${vp.id}/${screen.id}: overflow=${audit.overflow.length} targets=${audit.smallTargets.length} tiny=${audit.tinyText.length} safe=${audit.outsideSafeArea.length} demoText=${audit.smallDemoText.length} clip=${audit.clippedDemoText.length}`);
     } catch (err) {
-      results.push({ screen: screen.id, viewport: vp.id, ok: false, error: String(err), errors, overflow: [], smallTargets: [], tinyText: [], outsideSafeArea: [], smallDemoText: [], clippedDemoText: [] });
+      results.push({ screen: screen.id, viewport: vp.id, ok: false, error: String(err), errors, overflow: [], smallTargets: [], tinyText: [], outsideSafeArea: [], smallDemoText: [], clippedDemoText: [], demoScrolls: [] });
       console.error(`${vp.id}/${screen.id}: FALLITO ${err}`);
     }
     await page.close();
@@ -388,7 +398,8 @@ const demoResults = results.filter((r) => r.demo);
 const outsideSafe = results.flatMap((r) => (r.outsideSafeArea || []).map((o) => ({ screen: r.screen, viewport: r.viewport, ...o })));
 const tinyDemo = results.flatMap((r) => (r.smallDemoText || []).map((o) => ({ screen: r.screen, viewport: r.viewport, ...o })));
 const clippedDemo = results.flatMap((r) => (r.clippedDemoText || []).map((o) => ({ screen: r.screen, viewport: r.viewport, ...o })));
-const demoScroll = results.filter((r) => r.demoScrolls);
+const demoScroll = results.flatMap((r) => (r.demoScrolls || []).map((o) => ({ screen: r.screen, viewport: r.viewport, ...o })));
+const demoScrollPages = new Set(demoScroll.map((o) => `${o.screen}|${o.viewport}`)).size;
 const demoMissing = results.filter((r) => r.demoFrameMissing);
 const failed = results.filter((r) => !r.ok);
 const bleeding = results.filter((r) => r.horizontalOverflow);
@@ -422,7 +433,7 @@ const lines = [
   `- Demo con elementi fuori dall'area sicura (.demo-safe, 5% della scena): **${uniq(outsideSafe, (o) => o.selector).length}**`,
   `- Demo con testo sotto 20 px reali: **${uniq(tinyDemo, (o) => o.selector).length}**`,
   `- Demo con testi tagliati: **${uniq(clippedDemo, (o) => o.selector).length}**`,
-  `- Demo con scroll: **${demoScroll.length}**`,
+  `- Demo con overflow nella cornice o nella scena: **${demoScrollPages}**`,
   '',
 ];
 
@@ -458,8 +469,10 @@ if (clippedDemo.length) {
   lines.push('');
 }
 if (demoScroll.length) {
-  lines.push('## Demo con scroll', '');
-  for (const r of demoScroll) lines.push(`- ${r.viewport}/${r.screen}: la pagina scorre`);
+  lines.push('## Demo con overflow nella cornice o nella scena', '');
+  for (const o of demoScroll) {
+    lines.push(`- ${o.viewport}/${o.screen}: \`${o.where}\` sborda di ${o.x}×${o.y} px`);
+  }
   lines.push('');
 }
 if (failed.length) {
