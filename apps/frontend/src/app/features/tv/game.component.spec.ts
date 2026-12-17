@@ -1302,6 +1302,46 @@ describe('GameComponent', () => {
       }
     });
 
+    it('Indovina chi: AVANTI durante il reveal di scadenza azzera revealPending e riapre il timer', async () => {
+      vi.useFakeTimers();
+      try {
+        const mode = new ImageBlurMode();
+        attachMode(mode, 'IMAGE_BLUR', blurPayload);
+        mode.initialize(blurPayload);
+        await mode.start();
+        component.stagePhase.set('live');
+
+        // Scadenza della manche: parte il reveal di 6 s con il timer spento.
+        await vi.advanceTimersByTimeAsync(GAME_TIMINGS.IMAGE_BLUR.seconds * 1000 + 1_000);
+        expect(component.revealPending()).toBe(true);
+        expect(component.timerVisible()).toBe(false);
+
+        // Stato del popup timeout presente prima dell'AVANTI manuale.
+        component.resultType.set('correct');
+        component.resultPoints.set(0);
+        component.resultPlayerName.set('Tempo Scaduto!');
+        component.showResultPopup.set(true);
+
+        ws.status$.next({ action: WsAction.ADMIN_NEXT_MANCHE });
+
+        expect(mode.getDisplayData().manche).toBe(2);
+        expect(component.revealPending()).toBe(false);
+        expect(component.showResultPopup()).toBe(false);
+        expect(component.resultPlayerName()).toBe('');
+        expect(component.resultPoints()).toBe(0);
+        expect(component.round()?.status).toBe(GamePhase.PLAYING);
+        expect(component.timer()).toBe(45);
+        expect(component.timerVisible()).toBe(true);
+
+        // Il vecchio timer di scadenza, annullato, non salta alla manche 3.
+        await vi.advanceTimersByTimeAsync(6_000);
+        expect(mode.getDisplayData().manche).toBe(2);
+        mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('Indovina chi: la scadenza apre una sola manche dopo il reveal di 6 s', async () => {
       vi.useFakeTimers();
       try {

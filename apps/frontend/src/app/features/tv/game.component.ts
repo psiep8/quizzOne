@@ -1162,8 +1162,15 @@ export class GameComponent implements OnInit, OnDestroy {
         } else {
           mode?.nextManche?.();
           if (mode?.type === 'IMAGE_BLUR') {
+            // Se l'AVANTI manuale annulla il timer del reveal di scadenza, la
+            // nuova manche deve ripartire pulita: revealPending spegneva il
+            // timer e il popup timeout restava nei dati della TV.
+            this.revealPending.set(false);
             this.timer.set(mode.getTimerValue());
             this.showResultPopup.set(false);
+            this.resultType.set('correct');
+            this.resultPoints.set(0);
+            this.resultPlayerName.set('');
             const current = this.round();
             if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
             this.publishNextManche(mode);
