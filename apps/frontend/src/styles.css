@@ -1099,30 +1099,29 @@ app-game-component app-arena .team-rank { font-size: 0.75rem !important; }
   gap: 8px; width: 100%; height: 100%; padding: 0; overflow: visible;
 }
 .demo-stage .dw-quiz .quiz-manche-line { margin: 0; }
-.demo-stage .dw-quiz .quiz-manche-tag { padding: 3px 10px; font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-quiz .quiz-manche-tag { font-size: 20px !important; line-height: 1; }
 .demo-stage .dw-quiz .quiz-timer { width: min(100%, 520px); height: 28px; margin: 0; }
-.demo-stage .dw-quiz .quiz-timer-label { font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-quiz .quiz-timer-label { font-size: 20px; line-height: 1; }
 .demo-stage .dw-quiz .quiz-question { min-height: 0; margin: 0; font-size: 34px !important; line-height: 1.08; }
 .demo-stage .dw-quiz .quiz-options-grid {
   width: min(100%, 760px); min-height: 0; margin: 4px 0 0;
   grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
 }
 .demo-stage .dw-quiz .quiz-option-btn {
-  gap: 12px; padding: 8px 12px; font-size: 22px !important; line-height: 1.2;
+  font-size: 22px !important; line-height: 1.2;
   box-shadow: 4px 4px 0 var(--tomato);
 }
 .demo-stage .dw-quiz .option-letter { min-width: 46px; width: 46px; height: 46px; font-size: 22px !important; }
-.demo-stage .dw-quiz .option-text { font-size: 22px !important; line-height: 1.15; }
+.demo-stage .dw-quiz .option-text { font-size: 22px; line-height: 1.15; }
 
 /* Bomba */
 .demo-stage .dw-bomba .bb-wrap { gap: 4px; width: 100%; height: 100%; padding: 0 4px 4px; justify-content: center; }
 .demo-stage .dw-bomba .bb-head { gap: 10px; flex-wrap: nowrap; }
-.demo-stage .dw-bomba .bb-kicker { padding: 2px 8px; font-size: 20px !important; line-height: 1; transform: none; }
-.demo-stage .dw-bomba .bb-title { font-size: 26px !important; line-height: 1; }
-.demo-stage .dw-bomba .bb-turn { font-size: inherit !important; }
-.demo-stage .dw-bomba .bb-clock { font-size: 22px !important; line-height: 1; }
+.demo-stage .dw-bomba .bb-kicker { padding: 2px 8px; font-size: 20px; line-height: 1; transform: none; }
+.demo-stage .dw-bomba .bb-title { font-size: 26px; line-height: 1; }
+.demo-stage .dw-bomba .bb-clock { font-size: 22px; line-height: 1; }
 .demo-stage .dw-bomba .bb-prompt {
-  max-width: 100%; margin: 0; padding: 4px 12px; font-size: 24px !important;
+  max-width: 100%; margin: 0; padding: 4px 12px; font-size: 24px;
   line-height: 1.1; box-shadow: 4px 4px 0 var(--tomato);
 }
 .demo-stage .dw-bomba .bb-board { width: 100%; gap: 6px; }
@@ -1131,13 +1130,12 @@ app-game-component app-arena .team-rank { font-size: 0.75rem !important; }
   box-shadow: 2px 2px 0 var(--coal);
 }
 .demo-stage .dw-bomba .bb-cell-top { gap: 6px; }
-.demo-stage .dw-bomba .bb-cell-id { min-width: 24px; height: 24px; font-size: 20px !important; line-height: 1; }
-.demo-stage .dw-bomba .bb-cell-mark { font-size: 20px !important; line-height: 1; }
-.demo-stage .dw-bomba .bb-cell-label { font-size: 20px !important; line-height: 1.1; }
-.demo-stage .dw-bomba .bb-cell-names { font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-bomba .bb-cell-mark { font-size: 20px; line-height: 1; }
+.demo-stage .dw-bomba .bb-cell-label { font-size: 20px; line-height: 1.1; }
+.demo-stage .dw-bomba .bb-cell-names { font-size: 20px; line-height: 1; }
 .demo-stage .dw-bomba .bb-foot { gap: 8px; }
-.demo-stage .dw-bomba .bb-foot-label { font-size: 20px !important; line-height: 1; }
-.demo-stage .dw-bomba .bb-foot-value { font-size: 22px !important; line-height: 1; }
+.demo-stage .dw-bomba .bb-foot-label { font-size: 20px; line-height: 1; }
+.demo-stage .dw-bomba .bb-foot-value { font-size: 22px; line-height: 1; }
 
 /* Musica */
 .demo-stage .dw-song .song-container {
@@ -1148,32 +1146,32 @@ app-game-component app-arena .team-rank { font-size: 0.75rem !important; }
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
   gap: 4px 12px; margin: 0;
 }
-.demo-stage .dw-song .song-kicker { margin: 0; font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-song .song-kicker { margin: 0; font-size: 20px; line-height: 1; }
 .demo-stage .dw-song .song-title { font-size: 30px !important; line-height: 1; }
 .demo-stage .dw-song .song-label {
-  margin: 0; padding: 2px 8px; font-size: 20px !important; line-height: 1;
+  margin: 0; padding: 2px 8px; font-size: 20px; line-height: 1;
   border-width: 2px; box-shadow: 3px 3px 0 var(--acid);
 }
 .demo-stage .dw-song .music-board { width: 100%; flex-wrap: nowrap; gap: 16px; }
 .demo-stage .dw-song .vinyl-stage { width: 160px; height: 160px; margin: 0; }
 .demo-stage .dw-song .vinyl-label { width: 64px; height: 64px; border-width: 3px; }
-.demo-stage .dw-song .label-text { font-size: 20px !important; }
+.demo-stage .dw-song .label-text { font-size: 20px; }
 .demo-stage .dw-song .music-ledger {
   width: 460px; max-width: 100%; gap: 2px; padding: 6px 10px;
   border-width: 3px; box-shadow: 4px 4px 0 var(--coal);
 }
 .demo-stage .dw-song .ledger-row { padding-bottom: 1px; border-bottom-width: 2px; }
-.demo-stage .dw-song .ledger-key { font-size: 20px !important; line-height: 1; }
-.demo-stage .dw-song .ledger-value { font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-song .ledger-key { font-size: 20px; line-height: 1; }
+.demo-stage .dw-song .ledger-value { font-size: 20px; line-height: 1; }
 .demo-stage .dw-song .ledger-row--points { padding: 2px 6px; }
-.demo-stage .dw-song .ledger-row--points .ledger-value { font-size: 22px !important; line-height: 1; }
-.demo-stage .dw-song .ledger-theme { font-size: 22px !important; line-height: 1; }
-.demo-stage .dw-song .ledger-stamp { margin-top: 0; padding: 2px 8px; font-size: 20px !important; line-height: 1; transform: none; }
+.demo-stage .dw-song .music-ledger .ledger-row--points .ledger-value { font-size: 22px; line-height: 1; }
+.demo-stage .dw-song .ledger-theme { font-size: 22px; line-height: 1; }
+.demo-stage .dw-song .ledger-stamp { margin-top: 0; padding: 2px 8px; font-size: 20px; line-height: 1; transform: none; }
 .demo-stage .dw-song .ledger-hint { display: none; }
 .demo-stage .dw-song .phase-strip { gap: 8px; margin-top: 4px; flex-wrap: nowrap; }
 .demo-stage .dw-song .phase-cell { min-width: 0; padding: 4px 10px; gap: 0; }
-.demo-stage .dw-song .phase-cell-value { font-size: 20px !important; line-height: 1; }
-.demo-stage .dw-song .phase-cell-label { font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-song .phase-cell-value { font-size: 20px; line-height: 1; }
+.demo-stage .dw-song .phase-cell-label { font-size: 20px; line-height: 1; }
 .demo-stage .dw-song .audio-status { display: none; }
 .demo-stage .dw-song .timer-circle { display: none; }
 .demo-stage .dw-song .song-reveal { position: absolute; inset: 0; padding: 0; overflow: hidden; z-index: 50; }
@@ -1181,12 +1179,10 @@ app-game-component app-arena .team-rank { font-size: 0.75rem !important; }
   width: min(100%, 760px); max-width: 100%; max-height: none; padding: 8px 16px; gap: 4px;
   overflow: visible; box-shadow: 6px 6px 0 var(--tomato); animation: none;
 }
-.demo-stage .dw-song .reveal-stamp { padding: 2px 8px; font-size: 20px !important; line-height: 1; transform: none; }
-.demo-stage .dw-song .reveal-work { font-size: 44px !important; line-height: 1; }
-.demo-stage .dw-song .reveal-title { font-size: 40px !important; line-height: 1; }
-.demo-stage .dw-song .reveal-title-small { font-size: 20px !important; line-height: 1.1; }
-.demo-stage .dw-song .reveal-artist { font-size: 20px !important; line-height: 1.1; }
-.demo-stage .dw-song .reveal-year { font-size: 20px !important; line-height: 1.1; }
+.demo-stage .dw-song .reveal-stamp { padding: 2px 8px; font-size: 20px; line-height: 1; transform: none; }
+.demo-stage .dw-song .reveal-work { font-size: 44px; line-height: 1; }
+.demo-stage .dw-song .reveal-title-small { font-size: 20px; line-height: 1.1; }
+.demo-stage .dw-song .reveal-artist { font-size: 20px; line-height: 1.1; }
 
 /* Caccia: il selettore ha un livello in più delle regole del componente
    (che includono gli attributi di scoping) per vincere senza !important. */
@@ -1194,18 +1190,18 @@ app-game-component app-arena .team-rank { font-size: 0.75rem !important; }
   width: 100%; height: 100%; min-height: 0; padding: 4px 6px; gap: 4px;
 }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .testata { padding-right: 0; gap: 10px; flex-wrap: nowrap; }
-.demo-stage .dw-caccia .caccia-tv.embedded.demo .occhiello { margin: 0; font-size: 20px !important; line-height: 1; }
-.demo-stage .dw-caccia .caccia-tv.embedded.demo h1 { margin: 0; font-size: 26px !important; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .occhiello { margin: 0; font-size: 20px; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo h1 { margin: 0; font-size: 26px; line-height: 1; }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .hud { gap: 6px; flex-wrap: nowrap; }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .dato {
   min-width: 0; gap: 0; padding: 2px 6px; border-width: 2px;
   box-shadow: 3px 3px 0 var(--tomato);
 }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .dato em,
-.demo-stage .dw-caccia .caccia-tv.embedded.demo .dato b { font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .dato b { font-size: 20px; line-height: 1; }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .interruttore {
   padding: 4px 8px; border-width: 2px; box-shadow: 3px 3px 0 var(--coal);
-  font-size: 20px !important; line-height: 1;
+  font-size: 20px; line-height: 1;
 }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .palco {
   min-height: 0; border-width: 3px; box-shadow: 4px 4px 0 var(--coal);
@@ -1214,21 +1210,21 @@ app-game-component app-arena .team-rank { font-size: 0.75rem !important; }
   top: 6px; right: 6px; width: 330px; padding: 6px 8px; border-width: 2px;
   box-shadow: 4px 4px 0 var(--tomato);
 }
-.demo-stage .dw-caccia .caccia-tv.embedded.demo .classifica h2 { margin: 0 0 2px; font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .classifica h2 { margin: 0 0 2px; font-size: 20px; line-height: 1; }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .riga {
   grid-template-columns: 20px 12px minmax(0, 1fr) auto auto; gap: 8px; padding: 2px 0;
-  font-size: 20px !important; line-height: 1;
+  font-size: 20px; line-height: 1;
 }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .pallino { width: 10px; height: 10px; }
-.demo-stage .dw-caccia .caccia-tv.embedded.demo .tesori { padding: 0 4px; font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .tesori { padding: 0 4px; font-size: 20px; line-height: 1; }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .cronaca {
   left: 6px; bottom: 6px; width: 360px; max-height: none; overflow: hidden;
   padding: 6px 8px; border-width: 2px; box-shadow: 4px 4px 0 var(--cobalt);
 }
-.demo-stage .dw-caccia .caccia-tv.embedded.demo .cronaca h2 { margin: 0 0 2px; font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .cronaca h2 { margin: 0 0 2px; font-size: 20px; line-height: 1; }
 .demo-stage .dw-caccia .caccia-tv.embedded.demo .cronaca p {
   grid-template-columns: 64px 1fr; gap: 6px; padding: 2px 0;
-  font-size: 20px !important; line-height: 1;
+  font-size: 20px; line-height: 1;
 }
-.demo-stage .dw-caccia .caccia-tv.embedded.demo .cronaca .ora { font-size: 20px !important; line-height: 1; }
-.demo-stage .dw-caccia .caccia-tv.embedded.demo .piede { font-size: 20px !important; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .cronaca .ora { font-size: 20px; line-height: 1; }
+.demo-stage .dw-caccia .caccia-tv.embedded.demo .piede { font-size: 20px; line-height: 1; }

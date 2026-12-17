@@ -321,17 +321,6 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
     .dw-clue { padding: 6px 12px; background: var(--paper-hi); color: var(--coal); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: 22px; font-weight: 700; opacity: .25; }
     .dw-clue.on { opacity: 1; }
 
-    /* Musica */
-    .dw-vinyl { width: 210px; height: 210px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-1); border: 4px solid var(--coal); box-shadow: 8px 8px 0 var(--acid); animation: dw-spin 2.4s linear infinite; }
-    .dw-vinyl span { font-size: 46px; color: var(--acid); }
-    .dw-wave { display: flex; align-items: center; gap: 8px; height: 200px; }
-    .dw-wave span { width: 12px; background: var(--acid); border: 2px solid var(--coal); animation: dw-wave 1.1s ease-in-out infinite alternate; }
-    .dw-reveal { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px; min-width: 380px; background: var(--paper-hi); color: var(--coal); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--coal); }
-    .dw-reveal.on { box-shadow: 10px 10px 0 var(--tomato); }
-    .dw-reveal-kicker { font-family: var(--font-mono); font-size: 20px; font-weight: 700; letter-spacing: .1em; color: var(--tomato); }
-    .dw-reveal-title { font-family: var(--font-display); font-size: 52px; line-height: 1; }
-    .dw-reveal-sub { font-family: var(--font-mono); font-size: 24px; font-weight: 700; }
-
     /* Ruota */
     .dw-phrase { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 980px; }
     .dw-letter { display: grid; place-items: center; width: 38px; height: 50px; background: var(--paper-hi); color: transparent; border: 3px solid var(--coal); font-family: var(--font-display); font-size: 34px; }
@@ -406,15 +395,6 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
     .dw-bank { display: flex; align-items: center; gap: 18px; padding: 10px 18px; background: var(--paper-hi); border: 4px solid var(--coal); font-family: var(--font-mono); font-size: 22px; font-weight: 700; }
     .dw-bank b { font-family: var(--font-display); font-size: 38px; }
 
-    /* Caccia */
-    .dw-map { position: relative; width: 760px; height: 300px; background: var(--paper-hi); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--mustard); overflow: hidden; }
-    .dw-coin { position: absolute; width: 54px; height: 54px; margin: -27px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--coal); font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--coal); animation: dw-coin 1.6s ease-in-out infinite alternate; }
-    .dw-coin.scontato { background: var(--acid); }
-    .dw-coin.impegnativo { background: var(--mustard); }
-    .dw-coin.raro { background: var(--tomato); color: var(--paper-hi); }
-    .dw-coin.taken { opacity: .25; animation: none; }
-    .dw-avatar { position: absolute; width: 40px; height: 40px; margin: -20px; display: grid; place-items: center; background: var(--cobalt); color: var(--paper-hi); border: 3px solid var(--coal); font-size: 20px; transition: left 2.6s linear, top 2.6s linear; }
-
     /* Cavallo */
     .dw-horse { display: flex; gap: 10px; }
     .dw-horse-slot { display: grid; place-items: center; width: 54px; height: 54px; background: var(--paper-hi); border: 3px solid var(--coal); font-family: var(--font-mono); font-size: 26px; font-weight: 800; }
@@ -452,28 +432,20 @@ import { DEMO_CACCIA_STATE, DEMO_FIXTURES } from './demo-fixtures';
     .dw-end { position: absolute; inset: 0; pointer-events: none; animation: demoSceneEnd 8s linear forwards; }
 
     @keyframes demoSceneEnd { from { opacity: 0; } to { opacity: 0; } }
-    @keyframes dw-spin { to { transform: rotate(360deg); } }
-    @keyframes dw-wave { from { transform: scaleY(.4); } to { transform: scaleY(1.1); } }
     @keyframes dw-dial { from { transform: rotate(0deg); } to { transform: rotate(320deg); } }
     @keyframes dw-ball { from { left: 8%; } to { left: 84%; } }
     @keyframes dw-ball-spin { to { transform: rotate(360deg); } }
-    @keyframes dw-coin { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
 
     /* Reduced motion: fermi immagine, nessun movimento. */
-    .dw-reduced .dw-vinyl, .dw-reduced .dw-wave span, .dw-reduced .dw-dial-hand,
-    .dw-reduced .dw-ball, .dw-reduced .dw-wheel-ball, .dw-reduced .dw-coin,
+    .dw-reduced .dw-dial-hand, .dw-reduced .dw-ball, .dw-reduced .dw-wheel-ball,
     .dw-reduced .dw-end { animation: none; }
     .dw-reduced .dw-dial-hand { transform: rotate(300deg); }
-
     .dw-reduced .dw-photo { filter: none; }
-    .dw-reduced .dw-arena { transform: scale(.72); }
-    .dw-reduced .dw-clue { opacity: 1; }
 
     /* La preferenza di sistema vale anche senza il flag del componente. */
     @media (prefers-reduced-motion: reduce) {
-      .dw-vinyl, .dw-wave span, .dw-dial-hand, .dw-ball, .dw-wheel-ball, .dw-coin, .dw-end { animation: none; }
+      .dw-dial-hand, .dw-ball, .dw-wheel-ball, .dw-end { animation: none; }
       .dw-dial-hand { transform: rotate(300deg); }
-      .dw-arena { transform: scale(.72); }
     }
   `],
 })
