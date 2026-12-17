@@ -31,7 +31,10 @@
 }
 
 .indice-sezioni a {
-  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 2px;
   border-bottom: 2px solid transparent;
 }
 
@@ -64,8 +67,8 @@
   border-radius: 0;
   background: var(--paper-hi);
   color: var(--coal);
-  padding: 6px 8px;
-  min-height: 34px;
+  padding: 10px 10px;
+  min-height: 44px;
   cursor: pointer;
 }
 
@@ -98,8 +101,10 @@
 }
 
 .indice-voci a {
-  display: inline-block;
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
   border: 2px solid var(--coal);
   background: var(--paper);
   font-size: 11px;
@@ -112,18 +117,23 @@
   color: var(--coal);
 }
 
+.indice-voci a[aria-current='true'] {
+  background: var(--acid);
+  box-shadow: 2px 2px 0 var(--coal);
+}
+
 /* Le ancore non finiscono sotto l'indice fisso. */
 #telefono,
 #punti,
 #schede {
-  scroll-margin-top: 220px;
+  scroll-margin-top: 280px;
 }
 
 @media (min-width: 720px) {
   #telefono,
   #punti,
   #schede {
-    scroll-margin-top: 140px;
+    scroll-margin-top: 150px;
   }
 }
 
@@ -228,8 +238,8 @@
   background: var(--acid);
   color: var(--coal);
   box-shadow: 3px 3px 0 var(--coal);
-  padding: 8px 12px;
-  min-height: 40px;
+  padding: 10px 14px;
+  min-height: 44px;
   cursor: pointer;
 }
 
@@ -271,8 +281,18 @@
 }
 
 .scheda-gioco {
-  scroll-margin-top: 210px;
+  scroll-margin-top: 280px;
   min-width: 0;
+}
+
+@media (min-width: 720px) {
+  .scheda-gioco {
+    scroll-margin-top: 150px;
+  }
+}
+
+.scheda-gioco.in-vista {
+  box-shadow: 10px 10px 0 var(--tomato);
 }
 
 .js .scheda-gioco {

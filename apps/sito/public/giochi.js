@@ -19,6 +19,7 @@
   const filtriAtto = Array.from(document.querySelectorAll('[data-filtro-atto]'));
   const frecce = Array.from(document.querySelectorAll('[data-scorri]'));
   const indice = document.querySelector('.giochi-indice');
+  const linkIndice = Array.from(document.querySelectorAll('.indice-voci a[data-indice]'));
 
   const movimentoRidotto = () =>
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,6 +55,30 @@
     }
   }
 
+  function aggiornaInVista() {
+    const { visibili, indice: posizione } = schedaPiuVicina();
+    const attiva = posizione >= 0 ? visibili[posizione] : null;
+    for (const scheda of schede) {
+      scheda.classList.toggle('in-vista', scheda === attiva);
+    }
+    for (const link of linkIndice) {
+      if (attiva && attiva.id === `gioco-${link.dataset.indice}`) {
+        link.setAttribute('aria-current', 'true');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  let frameInVista = 0;
+  function pianificaInVista() {
+    if (frameInVista) return;
+    frameInVista = window.requestAnimationFrame(() => {
+      frameInVista = 0;
+      aggiornaInVista();
+    });
+  }
+
   function applicaFiltri() {
     let visibili = 0;
     for (const scheda of schede) {
@@ -67,6 +92,7 @@
     stato.textContent = `${visibili} ${visibili === 1 ? 'scheda' : 'schede'} · ${etichettaTipo()} · ${etichettaAtto()}`;
     carosello.scrollLeft = 0;
     aggiornaFrecce();
+    aggiornaInVista();
   }
 
   for (const bottone of filtriTipo) {
@@ -153,8 +179,14 @@
     }
   });
 
-  carosello.addEventListener('scroll', aggiornaFrecce, { passive: true });
-  window.addEventListener('resize', aggiornaFrecce);
+  carosello.addEventListener('scroll', () => {
+    aggiornaFrecce();
+    pianificaInVista();
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    aggiornaFrecce();
+    aggiornaInVista();
+  });
 
   for (const link of document.querySelectorAll('.giochi-indice a[data-indice]')) {
     link.addEventListener('click', (evento) => {

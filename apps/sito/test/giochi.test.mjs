@@ -100,7 +100,7 @@ test('i punti vengono da scoring-rules.ts e i tempi da game-timings.ts', () => {
     bomba: ['−500', '−380', '−250', '−130'],
     'speed-rush': ['+800', '−400'],
     'tennis-battle': ['+300', '−200'],
-    azzardo: ['±500', '±4000', '×0,67'],
+    azzardo: ['+500 e −500', '+4000 e −4000', '×0,67'],
     'ultima-spiaggia': ['+livello', '−livello', '+1500'],
     arena: ['+10', '−10'],
     biglie: ['+500', '−400'],
@@ -142,6 +142,14 @@ test('i punti vengono da scoring-rules.ts e i tempi da game-timings.ts', () => {
   assert.ok(perSlug.timeline.durata.includes('45 secondi'));
   assert.ok(perSlug['time-buzzer'].durata.includes('20 secondi'));
   assert.ok(perSlug['time-buzzer'].durata.includes('5 e 20 secondi'));
+  assert.ok(perSlug.timeline.punti.includes('0→−200, 1→−100, 2→0, 3→+100, 4→+200'));
+  assert.ok(perSlug.timeline.punti.includes('8 eventi: 0→−200, 1→−200, 2→−100, 3→−50, 4→0, 5→+100, 6→+200, 7→+300, 8→+400'));
+  assert.ok(perSlug['tennis-battle'].punti.includes('Nessun punto per il set'));
+  assert.ok(perSlug['sette-e-mezzo'].punti.includes('Il premio del bar lo consegnano'));
+  assert.ok(perSlug.azzardo.punti.includes('−450 con una fiche, −400 con due o più'));
+  assert.ok(perSlug.biglie.punti.includes('fra le due gare e fra i round'));
+  assert.equal(perSlug['speed-rush'].punti.includes('gli altri a scalare'), false);
+  assert.equal(perSlug.biglie.punti.includes('gli altri a scalare'), false);
 });
 
 test('la pagina è generata da giochi.json e resta sincronizzata', () => {
@@ -208,10 +216,16 @@ test('le sezioni in cima spiegano telefono, risposte, classifiche e punti', () =
     'token salvato',
     'Risposta multipla',
     'Prenotazione',
-    'Simultanee',
+    'vince il primo tocco',
+    'Risposte a tempo',
+    'prima risposta',
+    'ultimo invio',
+    'ultima puntata',
+    'Risposte simultanee',
+    'Abilità e fortuna',
     'Bonus velocità',
     'Classifica rapida',
-    'dettagliata',
+    'dettagliata a fine atto',
     'non usa denaro',
   ]) {
     assert.ok(testo.includes(parola), `sezione in cima senza «${parola}»`);

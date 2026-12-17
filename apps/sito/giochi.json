@@ -34,13 +34,14 @@
       {
         "icona": "risposta",
         "titolo": "Risposta",
-        "testo": "Guarda la TV: quando tocca alla squadra, il telefono si accende. Tocca la risposta, premi STOP o prenotati secondo il gioco."
+        "testo": "Guarda la TV: quando tocca alla squadra, il telefono si accende. Tocca la risposta, premi STOP o prenotati secondo il gioco. Le risposte sono a tempo: il tempo ufficiale è quello del server."
       }
     ],
     "note": [
       "Un telefono per squadra: ogni telefono è una squadra.",
       "Pagina ricaricata o rete caduta: riapri la stessa pagina nello stesso browser e sulla stessa rete. La squadra riprende dal token salvato; non cancellare i dati del sito e non cambiare browser.",
       "Se la regia mette in pausa, il telefono mostra IN PAUSA e blocca gli input. Se lo schermo si blocca o si esce dal browser, al ritorno il telefono resta bloccato finché il server non conferma se il round è ancora aperto.",
+      "Prenotazioni e risposte chiudono alla scadenza: dopo la fine del round il telefono non manda più nulla.",
       "Nome della squadra e foto restano sul PC del kit: non vengono inviati al sito."
     ]
   },
@@ -53,15 +54,19 @@
       },
       {
         "titolo": "Prenotazione",
-        "testo": "In Musica, Indovina chi, Ruota della fortuna e Karaoke il turno si prende con il pulsante sul telefono. La risposta si dice a voce e la regia conferma."
+        "testo": "In Musica, Indovina chi, Ruota della fortuna e Karaoke il turno si prende con il pulsante sul telefono: vince il primo tocco. La risposta si dice a voce e la regia conferma."
       },
       {
-        "titolo": "Simultanee e turni",
+        "titolo": "Risposte a tempo",
+        "testo": "Il tempo ufficiale è quello del server: alla scadenza prenotazioni e risposte si chiudono. Nel QUIZ vale la prima risposta e non si cambia; nella Timeline si corregge l'ordine fino allo scadere e vale l'ultimo invio; nell'Azzardo vale l'ultima puntata."
+      },
+      {
+        "titolo": "Risposte simultanee e turni",
         "testo": "Arena, Speed Rush, Time Buzzer, Azzardo e Ultima spiaggia fanno giocare tutte le squadre insieme. Bomba va a turno, Tennis sfida a coppie, Biglie corre con tutte le biglie."
       },
       {
-        "titolo": "Abilità e scelta",
-        "testo": "Alcuni giochi premiano prontezza e conoscenza (Quiz, Speed Rush, Tennis, Timeline); altri uniscono scelta e fortuna (Azzardo, Biglie, Sette e mezzo, Casino). Le regole non cambiano durante la serata."
+        "titolo": "Abilità e fortuna",
+        "testo": "I giochi di abilità premiano prontezza e conoscenza (Quiz, Speed Rush, Tennis, Timeline); gli altri uniscono scelta e fortuna (Azzardo, Biglie, Sette e mezzo, Casino). Le regole non cambiano durante la serata."
       },
       {
         "titolo": "Bonus velocità",
@@ -69,7 +74,7 @@
       },
       {
         "titolo": "Classifiche",
-        "testo": "Classifica rapida dopo i round 4, 12, 20, 28 e 36; dettagliata dopo i round 8, 16, 24, 32 e 40. I punti dei bonus entrano in classifica una sola volta, alla chiusura."
+        "testo": "Classifica rapida dopo i round 4, 12, 20, 28 e 36; dettagliata a fine atto, dopo i round 8, 16, 24, 32 e 40. I punti dei bonus entrano in classifica una sola volta, alla chiusura."
       },
       {
         "titolo": "Solo punti, nessun denaro",
@@ -171,7 +176,7 @@
         "Conta la posizione esatta di ogni evento."
       ],
       "dalTelefono": "Trascina le carte per correggere l'ordine. Non serve inviare: il telefono manda l'ordine aggiornato.",
-      "punti": "4 eventi: da −200 a +200 (0 posti giusti → −200; 4 → +200). 6 eventi: da −200 a +300. 8 eventi: da −200 a +400. Ogni evento al posto giusto incrementa il punteggio.",
+      "punti": "Posti giusti → punti. 4 eventi: 0→−200, 1→−100, 2→0, 3→+100, 4→+200. 6 eventi: 0→−200, 1→−100, 2→−50, 3→0, 4→+100, 5→+200, 6→+300. 8 eventi: 0→−200, 1→−200, 2→−100, 3→−50, 4→0, 5→+100, 6→+200, 7→+300, 8→+400.",
       "durata": "45 secondi per round · 3 round in serata (4, 6 e 8 eventi)",
       "immagine": {
         "tv": "Schermata TV di Timeline: quattro carte di eventi da ordinare per data",
@@ -191,7 +196,7 @@
         "Chi non preme è ultimo della manche."
       ],
       "dalTelefono": "Premi STOP al momento giusto. Non c'è un cronometro sul telefono: il tempo degli altri arriva alla TV.",
-      "punti": "Primo: +300. Ultimo: −200. Gli altri a scalare. Errore entro 50 ms dal bersaglio: +600 al posto dei 300. I punti si sommano fra le tre manche.",
+      "punti": "Primo: +300. Ultimo: −200. Punti per distanza dal bersaglio. Errore entro 50 ms dal bersaglio: +600 al posto dei 300. I punti si sommano fra le tre manche.",
       "durata": "3 manches da 20 secondi per round · bersaglio tra 5 e 20 secondi · 2 round in serata",
       "immagine": {
         "tv": "Schermata TV di Time Buzzer: cronometro fermato a 9 secondi e 40 centesimi",
@@ -231,7 +236,7 @@
         "Vince chi arriva primo entro 90 secondi."
       ],
       "dalTelefono": "Tocca la risposta giusta o il bersaglio del tap. Le prove si susseguono sul telefono.",
-      "punti": "Piazzamento: +800 al primo, −400 all'ultimo, 0 a metà se le squadre sono dispari; gli altri a scalare. La catena accelera la corsia, non moltiplica i punti.",
+      "punti": "Piazzamento: +800 al primo, −400 all'ultimo, 0 a metà se le squadre sono dispari. La catena accelera la corsia, non moltiplica i punti.",
       "durata": "90 secondi per round · 3 round in serata",
       "immagine": {
         "tv": "Schermata TV di Speed Rush: corsie delle squadre e tempo rimasto",
@@ -251,7 +256,7 @@
         "Partita al meglio di tre game; 12 secondi per risposta."
       ],
       "dalTelefono": "Guarda solo la tua sfida sul telefono e tocca la risposta quando arriva la pallina.",
-      "punti": "Chi vince la partita: +300. Chi la perde: −200. Chi riposa: 0. Nessun punto per il singolo game.",
+      "punti": "Chi vince la partita: +300. Chi la perde: −200. Chi riposa: 0. Nessun punto per il set.",
       "durata": "5 minuti (300 secondi) per round · 12 secondi per risposta · 3 round in serata",
       "immagine": {
         "tv": "Schermata TV di Tennis Battle: campo diviso fra due squadre e punteggio 15-0",
@@ -271,7 +276,7 @@
         "Al reveal la TV mostra la risposta esatta e calcola vincite e perdite."
       ],
       "dalTelefono": "Tocca + e − per distribuire le fiches sulle quattro risposte; il tocco lungo ne aggiunge di più.",
-      "punti": "Fiche giuste: 50 × quota (×2 facile, ×3 media, ×4 difficile) × copertura (1 risposta ×1,0; 2 ×0,9; 3 ×0,7; 4 ×0,67). Se la giusta non è la puntata più alta, la vincita scende di 100 per ogni fiche di scarto dalla seconda. Fiche sbagliate o non puntate: −50 × fiche × 100/80/60/40%. Tetti: ±500 a manche, ±4000 nel round.",
+      "punti": "Fiche giuste: 50 × quota (×2 facile, ×3 media, ×4 difficile) × copertura (1 risposta ×1,0; 2 ×0,9; 3 ×0,7; 4 ×0,67). Se la giusta non è la puntata più alta, la vincita scende di 100 per ogni fiche di scarto dalla seconda. Fiche sbagliate o non puntate: −50 × fiche × 100/80/60/40%. Chi non punta perde fino a 500 punti. Tetti: +500 e −500 a manche (−450 con una fiche, −400 con due o più), +4000 e −4000 nel round.",
       "durata": "8 manche da 30 secondi di puntata · 2 round in serata",
       "immagine": {
         "tv": "Schermata TV di Azzardo: domanda numerica con quattro risposte e quota",
@@ -331,7 +336,7 @@
         "I punti entrano in classifica a ogni arrivo."
       ],
       "dalTelefono": "Scegli la biglia quando la TV chiama il tavolo; poi guardi la corsa.",
-      "punti": "Ogni gara: +500 al primo, −400 all'ultimo, 0 a metà se N è dispari; gli altri a scalare. I punti delle due gare si sommano.",
+      "punti": "Ogni gara: +500 al primo, −400 all'ultimo, 0 a metà se N è dispari. I punti si sommano fra le due gare e fra i round.",
       "durata": "4 round, 2 gare per round (circa 70 secondi a gara) · 10 secondi per scegliere la biglia",
       "immagine": {
         "tv": "Schermata TV di Biglie: pista a ostacoli con il cartello della gara",
@@ -369,7 +374,7 @@
         "Il banco gioca dopo e vince i pareggi."
       ],
       "dalTelefono": "Tocca CARTA o STAI quando la TV chiama il tuo tavolo.",
-      "punti": "Chi batte il banco: +500. Sette e mezzo naturale: +1000. Pareggio o sconfitta: 0 punti. Il premio concordato con il bar si aggiunge.",
+      "punti": "Chi batte il banco: +500. Sette e mezzo naturale: +1000. Pareggio o sconfitta: 0 punti. Il premio del bar lo consegnano barista e presentatore.",
       "durata": "15 secondi per decidere CARTA o STAI · una mano, bonus dell'atto 2",
       "immagine": {
         "tv": "Schermata TV di Sette e mezzo: banco e tavoli con le carte scoperte",
@@ -403,7 +408,7 @@
       "comeSiGioca": [
         "Ogni squadra sceglie la propria categoria dal telefono in 15 secondi.",
         "Poi risponde a otto domande flash in 60 secondi.",
-        "Vince chi ha più risposte giuste; a pari merito chi termina prima le otto domande.",
+        "Vince chi ha più risposte giuste; a pari merito chi termina prima le otto domande, altrimenti la prima in elenco.",
         "Con zero risposte giuste il premio non viene assegnato; nessun punto in classifica."
       ],
       "dalTelefono": "Scegli la categoria e tocca la risposta giusta a ogni domanda.",

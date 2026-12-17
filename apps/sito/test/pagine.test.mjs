@@ -39,6 +39,10 @@ test('home, kit, guida non dicono nulla di falso su regole, privacy e versione',
   );
   assert.ok(home.includes('+500 se batti il banco, +1000 col sette e mezzo naturale, più il premio'), 'home: Sette e mezzo');
   assert.ok(home.includes('Ogni squadra sceglie la propria categoria dal telefono, poi risponde a otto domande'), 'home: Cavallo');
+  assert.ok(home.includes('distribuiscile con − e +'), 'home: Azzardo');
+  const guida = leggi('guida.html');
+  assert.ok(guida.includes('le classifiche sono a punti'), 'guida: bonus e premi del bar');
+  assert.ok(guida.includes('I premi del bar di Sette e mezzo e Cavallo di battaglia'), 'guida: premi del bar');
 
   const privacy = leggi('privacy.html');
   assert.ok(privacy.includes('versione 4.0.6'), 'privacy: versione aggiornata');

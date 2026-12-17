@@ -37,6 +37,8 @@ test('giochi: schede, immagini, filtri, indice e scorrimento a scatti', async ({
   await expect(page.locator('h1')).toContainText('Tredici giochi');
   await expect(page.locator('.scheda-gioco')).toHaveCount(18);
   await expect(page.locator('#filtro-stato')).toHaveText('18 schede · Tutti · Tutti gli atti');
+  await expect(page.locator('#gioco-quiz')).toHaveClass(/in-vista/);
+  await expect(page.locator('.indice-voci a[data-indice="quiz"]')).toHaveAttribute('aria-current', 'true');
 
   // Ogni scheda ha due immagini dichiarate, con alt e lazy.
   const immagini = page.locator('.scheda-gioco img');
@@ -94,6 +96,8 @@ test('giochi: schede, immagini, filtri, indice e scorrimento a scatti', async ({
   await expect(page.locator('.scheda-gioco:visible')).toHaveCount(5);
   await expect(page.locator('#filtro-stato')).toHaveText('5 schede · Bonus · Tutti gli atti');
   await expect(page.locator('[data-filtro-tipo="bonus"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#gioco-karaoke')).toHaveClass(/in-vista/);
+  await expect(page.locator('.indice-voci a[data-indice="karaoke"]')).toHaveAttribute('aria-current', 'true');
 
   await page.locator('[data-filtro-tipo="gioco"]').click();
   await expect(page.locator('.scheda-gioco:visible')).toHaveCount(13);
@@ -138,6 +142,9 @@ test('giochi: schede, immagini, filtri, indice e scorrimento a scatti', async ({
   await attendiFermo(page);
   const dopoAvanti = await carosello.evaluate((nodo) => nodo.scrollLeft);
   expect(dopoAvanti).toBeGreaterThan(partenza);
+  await expect(page.locator('#gioco-musica')).toHaveClass(/in-vista/);
+  await expect(page.locator('#gioco-quiz')).not.toHaveClass(/in-vista/);
+  await expect(page.locator('.indice-voci a[data-indice="musica"]')).toHaveAttribute('aria-current', 'true');
   await page.locator('[data-scorri="-1"]').click();
   await page.waitForFunction(
     (dopo) => (document.getElementById('carosello')?.scrollLeft ?? 0) < dopo,
@@ -171,6 +178,8 @@ test('giochi: schede, immagini, filtri, indice e scorrimento a scatti', async ({
   await expect(page.locator('#gioco-cavallo')).toBeVisible();
   await expect(page.locator('#gioco-cavallo')).toBeFocused();
   await expect(page.locator('#gioco-cavallo')).toBeInViewport();
+  await expect(page.locator('#gioco-cavallo')).toHaveClass(/in-vista/);
+  await expect(page.locator('.indice-voci a[data-indice="cavallo"]')).toHaveAttribute('aria-current', 'true');
   await expect(page.locator('#filtro-stato')).toHaveText('18 schede · Tutti · Tutti gli atti');
 
   // Movimento ridotto: il carosello non usa lo scorrimento animato.
@@ -192,6 +201,15 @@ test('giochi: schede, immagini, filtri, indice e scorrimento a scatti', async ({
   // Axe: nessun errore, nei due progetti (390 e 1280).
   await page.goto('/giochi.html');
   expect(await violazioniAxe(page), `axe ${info.project.name}`).toEqual([]);
+});
+
+test('giochi: voce di menu da home, kit e guida', async ({ page }) => {
+  for (const percorso of ['/', '/kit.html', '/guida.html']) {
+    await page.goto(percorso);
+    await page.locator('header nav').getByRole('link', { name: 'Giochi', exact: true }).click();
+    await expect(page).toHaveURL(/\/giochi\.html$/);
+    await expect(page.locator('h1')).toContainText('Tredici giochi');
+  }
 });
 
 test('giochi: nessun link o asset locale rotto', async ({ page, request }) => {
@@ -254,6 +272,16 @@ test('giochi: leggibile a 360, 768 e 1280 senza overflow', async ({ page }) => {
     const primaScheda = await page.locator('.scheda-gioco').first().boundingBox();
     expect(primaScheda, `prima scheda a ${larghezza}px`).not.toBeNull();
     expect(primaScheda!.width).toBeLessThanOrEqual(larghezza);
+
+    const tocchiPiccoli = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.giochi-indice a, .filtri button, .frecce button'))
+        .filter((nodo) => {
+          const rect = nodo.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && rect.height < 44;
+        })
+        .map((nodo) => `${(nodo.textContent ?? '').trim()}: ${Math.round(nodo.getBoundingClientRect().height)}px`),
+    );
+    expect(tocchiPiccoli, `tap target sotto 44px a ${larghezza}px`).toEqual([]);
 
     // L'indice resta agganciato in alto mentre si scorre la pagina.
     await page.evaluate(() => window.scrollTo(0, 900));
