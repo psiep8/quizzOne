@@ -1,5 +1,16 @@
 # Changelog
 
+## 17 dicembre 2026 — Dipendenze: Electron 45.8.1 e Pillow 13.0.0 (MT-B20)
+
+- **MT-B20 — aggiornamento dipendenze.** Electron da 38.8.6 a 45.8.1
+  (`apps/launcher`) e Pillow da 12.0.0 a 13.0.0 (`requirements.txt`). L'API OSV
+  non segnala più avvisi diretti per entrambi (Pillow 12.0.0 ne aveva 100).
+  Verifiche: `test:launcher` 53/53, `test:guscio` con Electron 45.8.1 1/1,
+  `test:kit` 21 passati + 1 saltato (symlink su Windows), `check:kit`, Caccia
+  9/9 e generatore personaggi riprovati con Pillow 13. Restano 13 avvisi
+  `npm audit` di sviluppo in `electron-builder` (0 in produzione) e 3 su
+  `css-what` in `scripts/stickers`.
+
 ## 17 dicembre 2026 — Stabilità: allocatore ID sicuro su H2 (MT-B27)
 
 - **MT-B27 — nuova partita dopo un crash.** Gli ID generati usano la tabella

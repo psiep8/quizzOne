@@ -24,6 +24,11 @@
   esistenti: una nuova partita non dà più 500 dopo un crash del backend. Test:
   `IdAllocatorRestartTest` (creazione nuova partita dopo il riavvio); suite
   backend 393 test, 0 falliti, 1 saltato.
+- **MT-B20 — dipendenze aggiornate (17/12).** Electron `45.8.1` e Pillow
+  `13.0.0` non hanno più avvisi OSV diretti. Verifiche: Launcher 53/53, guscio
+  Electron headless 1/1, kit 21 passati + 1 saltato (symlink su Windows),
+  `check:kit` ok, Caccia 9/9 e generatore personaggi con Pillow 13. Restano
+  13 avvisi `npm audit` di sviluppo in `electron-builder` (0 in produzione).
 - **Gioco**: 40 round in 5 atti da 8, 13 modalità, 5 bonus (Karaoke, Sette e
   Mezzo, Caccia al tesoro, Cavallo, Casino · 7 manche). Scaletta in
   `apps/frontend/src/app/shared/schedule.ts`.
@@ -119,11 +124,12 @@
 - Problemi noti non bloccanti in [`manutenzione/BACKLOG.md`](manutenzione/BACKLOG.md):
   tre loop non mappati (MT-B01), silenzi iniziali (MT-B02/MT-B03), 15 POI
   della Palata da confermare sul campo (MT-B07), montaggio iniziale della scena
-  TV sotto CPU 4× (MT-B17), checkpoint 409 TV (MT-B14), dipendenze OSV
-  Electron/Pillow (MT-B20), contrasto axe nel tema ACIDO (MT-B28), demo TV
-  fuori dal 5% di area sicura (MT-B30), radius/bounce legacy (MT-B31). Rate
-  limit REST/STOMP (MT-B18), checkpoint TV riservati alla regia (MT-B19) e
-  allocatore ID sicuro su H2 (MT-B27) corretti il 17/12.
+  TV sotto CPU 4× (MT-B17), checkpoint 409 TV (MT-B14), 3 avvisi OSV
+  `css-what` in `scripts/stickers`, contrasto axe nel tema ACIDO (MT-B28),
+  demo TV fuori dal 5% di area sicura (MT-B30), radius/bounce legacy (MT-B31).
+  Rate limit REST/STOMP (MT-B18), checkpoint TV riservati alla regia (MT-B19),
+  dipendenze Electron/Pillow (MT-B20) e allocatore ID sicuro su H2 (MT-B27)
+  corretti il 17/12.
 - Limiti della manutenzione: soak da 3 ore non completato (solo soak breve);
   ZAP e build Docker non eseguiti perché il daemon Docker non è attivo;
   FindSecBugs non caricato via CLI; `e2e:full` non rieseguito per intero in
