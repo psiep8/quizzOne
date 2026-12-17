@@ -2297,10 +2297,16 @@ export class GameComponent implements OnInit, OnDestroy {
         return Array.isArray(response?.penalties) ? response.penalties : [];
       },
       quizRoundStartId,
-      onBroadcast: guard((event: any) => this.ws.broadcastStatus(this.currentGameId()!,
-        this.phoneSafeState(event.action === WsAction.QUIZ_STATE
-          ? { ...event, roundStartId: quizRoundStartId }
-          : event))),
+      onBroadcast: guard((event: any) => {
+        this.ws.broadcastStatus(this.currentGameId()!,
+          this.phoneSafeState(event.action === WsAction.QUIZ_STATE
+            ? { ...event, roundStartId: quizRoundStartId }
+            : event));
+        // Musica: il mode annuncia qui ogni fase e ogni manche. La TV si
+        // riallinea subito sullo stato locale, senza aspettare l'eco del
+        // WebSocket; l'eco resta solo un ripiego innocuo.
+        if (event?.action === 'MUSIC_PHASE') this.onMusicPhase(event);
+      }),
       onSetteMezzoState: guard((state: unknown | null) => this.reliability.saveSetteMezzoState(state)),
       onUltimaSpiaggiaLevel: guard((playerName: string, level: number) => {
         // Il livello è consumato per tutta la partita, non solo per la manche:
