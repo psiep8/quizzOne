@@ -630,6 +630,12 @@ export class GameComponent implements OnInit, OnDestroy {
 
   /** Il reset ha già la conferma dell'utente: il reload non deve richiederla di nuovo. */
   private resetReloadInFlight = false;
+  /** Unico timer che apre la manche successiva dopo conferma o scadenza. */
+  private mancheAdvanceTimer?: ReturnType<typeof setTimeout>;
+  /** Ultima manche di Musica annunciata dal mode: evita doppi avanzamenti. */
+  private musicAnnouncedManche = 0;
+  /** Il reveal di Musica in corso nasce da una conferma giusta. */
+  private musicConfirmedAdvance = false;
 
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any) {
@@ -1127,6 +1133,11 @@ export class GameComponent implements OnInit, OnDestroy {
     this.ws.status$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status: any) => {
       if (!status) return;
 
+      if (status.action === 'MUSIC_PHASE') {
+        this.onMusicPhase(status);
+        return;
+      }
+
       if (status.action === 'ADMIN_CONFIRM_CORRECT') {
         this.confirmCorrect();
       } else if (status.action === 'ADMIN_CONFIRM_WRONG') {
@@ -1137,15 +1148,24 @@ export class GameComponent implements OnInit, OnDestroy {
         // Canzone e Indovina chi: il via alla manche successiva lo decide il
         // presentatore. La nuova manche va riannunciata a telefoni e regia,
         // altrimenti la regia resta sulla soluzione della manche precedente.
+        // Un eventuale timer di conferma/scadenza ancora in volo è vecchio.
+        this.cancelMancheAdvance();
+        this.musicConfirmedAdvance = false;
         const mode = this.currentMode();
         if (mode?.type === 'MUSIC' && mode.hasNextManche?.()) {
           mode.nextManche?.();
           this.timer.set(mode.getTimerValue());
+          this.showResultPopup.set(false);
+          const current = this.round();
+          if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
           this.publishNextManche(mode);
         } else {
           mode?.nextManche?.();
           if (mode?.type === 'IMAGE_BLUR') {
             this.timer.set(mode.getTimerValue());
+            this.showResultPopup.set(false);
+            const current = this.round();
+            if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
             this.publishNextManche(mode);
           }
         }
@@ -1249,6 +1269,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.destroyed = true;
+    this.cancelMancheAdvance();
     if (this.aliveFrame !== undefined) cancelAnimationFrame(this.aliveFrame);
     if (this.introTimer) clearTimeout(this.introTimer);
     if (this.bonusEntranceTimer) clearTimeout(this.bonusEntranceTimer);
@@ -2611,8 +2632,7 @@ export class GameComponent implements OnInit, OnDestroy {
       this.audioService.playTimeUp();
       this.isSpinning.set(false);
       this.revealPending.set(true);
-      setTimeout(() => {
-        if (modeToken && modeToken !== this.activeModeToken) return;
+      this.scheduleMancheAdvance(mode, IMAGE_BLUR_REVEAL_MS, () => {
         this.revealPending.set(false);
         this.showTimeoutPopup();
         this.audioService.playReveal();
@@ -2621,9 +2641,11 @@ export class GameComponent implements OnInit, OnDestroy {
         const current = this.round();
         if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
         this.publishNextManche(mode);
-      }, IMAGE_BLUR_REVEAL_MS);
+      }, modeToken);
       return;
     }
+
+    this.cancelMancheAdvance();
 
     // L'Arena chiude da sola il round quando resta un solo giocatore:
     // evitiamo di completare il round due volte, ma il timer scaduto deve
@@ -2756,7 +2778,14 @@ export class GameComponent implements OnInit, OnDestroy {
     // TV mostra il verdetto, poi apre la foto successiva e riarma i telefoni;
     // la classifica e la chiusura arrivano solo dopo la terza.
     if (mode.hasNextManche?.()) {
-      setTimeout(() => {
+      // Musica: il reveal di 8 secondi e l'avvio della manche successiva
+      // appartengono alla modalità. La TV non deve programmare un secondo
+      // avanzamento: saltarebbe una manche e falserebbe sfocatura e prenotazioni.
+      if (mode.type === 'MUSIC') {
+        this.musicConfirmedAdvance = true;
+        return;
+      }
+      this.scheduleMancheAdvance(mode, revealMs, () => {
         this.showResultPopup.set(false);
         mode.nextManche?.();
         this.timer.set(mode.getTimerValue());
@@ -2764,7 +2793,7 @@ export class GameComponent implements OnInit, OnDestroy {
         if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
         this.audioService.playReveal();
         this.publishNextManche(mode);
-      }, revealMs);
+      });
       return;
     }
 
@@ -2796,11 +2825,82 @@ export class GameComponent implements OnInit, OnDestroy {
       : REVEAL_DELAY_MS);
   }
 
-/**
- * Manche successiva dello stesso round: la TV mostra la nuova proposta e il telefono si riarma.
- * Il tipo è quello della modalità aperta, non IMAGE_BLUR: con il tipo fisso la
- * seconda manche della Ruota portava i telefoni sulla schermata di Indovina chi.
- */
+  /** Annulla l'avanzamento automatico di manche ancora in volo. */
+  private cancelMancheAdvance(): void {
+    if (this.mancheAdvanceTimer) {
+      clearTimeout(this.mancheAdvanceTimer);
+      this.mancheAdvanceTimer = undefined;
+    }
+  }
+
+  /** Manche corrente dichiarata dalla modalità (0 se non disponibile). */
+  private currentMancheOf(mode: IGameMode): number {
+    const value = Number((mode.getDisplayData?.() as any)?.manche ?? 0);
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  /**
+   * Programma l'apertura della manche successiva con un solo timer.
+   *
+   * Il timer viene annullato se nel frattempo la modalità è già avanzata
+   * (timer del reveal di Musica, scadenza, AVANTI o regia) o se il round è
+   * cambiato: un vecchio timeout non deve mai saltare una manche.
+   */
+  private scheduleMancheAdvance(
+    mode: IGameMode,
+    delayMs: number,
+    advance: () => void,
+    modeToken?: object,
+  ): void {
+    this.cancelMancheAdvance();
+    const manche = this.currentMancheOf(mode);
+    this.mancheAdvanceTimer = setTimeout(() => {
+      this.mancheAdvanceTimer = undefined;
+      if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
+      if (modeToken && modeToken !== this.activeModeToken) return;
+      if (manche > 0 && this.currentMancheOf(mode) !== manche) return;
+      advance();
+    }, delayMs);
+  }
+
+  /**
+   * Musica: la modalità apre da sola la manche dopo il reveal di 8 secondi.
+   * La TV riallinea round e regia quando arriva il nuovo MUSIC_PHASE, senza
+   * chiamare un secondo `nextManche`.
+   */
+  private onMusicPhase(status: any): void {
+    const mode = this.currentMode();
+    if (!mode || mode.type !== 'MUSIC') return;
+    const state = status?.state ?? {};
+    const manche = Number(state.manche) || 0;
+    if (!manche) return;
+    const previous = this.musicAnnouncedManche;
+    // Un MUSIC_PHASE vecchio, arrivato dopo la manche nuova, non riavvolge
+    // lo stato né fa ripartire l'avanzamento.
+    if (manche < previous) return;
+    this.musicAnnouncedManche = manche;
+    const phase = String(state.phase ?? '').toUpperCase();
+    if (previous <= 0 || manche <= previous || phase !== 'LISTEN') return;
+
+    const afterConfirm = this.musicConfirmedAdvance;
+    this.musicConfirmedAdvance = false;
+    this.cancelMancheAdvance();
+    this.revealPending.set(false);
+    this.showResultPopup.set(false);
+    this.timer.set(mode.getTimerValue());
+    const current = this.round();
+    if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
+    if (afterConfirm) {
+      this.audioService.playReveal();
+      this.publishNextManche(mode);
+    }
+  }
+
+  /**
+   * Manche successiva dello stesso round: la TV mostra la nuova proposta e il telefono si riarma.
+   * Il tipo è quello della modalità aperta, non IMAGE_BLUR: con il tipo fisso la
+   * seconda manche della Ruota portava i telefoni sulla schermata di Indovina chi.
+   */
   private publishNextManche(mode: IGameMode): void {
     const data = this.getSafeDisplayData();
     // Una manche nuova riapre il voto. Con il solo SHOW_QUESTION il telefono
@@ -4071,7 +4171,10 @@ export class GameComponent implements OnInit, OnDestroy {
     this.audioService.resetAudio();
     this.audioService.stopSuspense();
     this.cancelAutoAdvance();
+    this.cancelMancheAdvance();
     this.clearBonusTimer();
+    this.musicAnnouncedManche = 0;
+    this.musicConfirmedAdvance = false;
     this.bonusActive.set(false);
     this.bonusType.set(null);
     this.bonusResult.set([]);
