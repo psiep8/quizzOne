@@ -56,10 +56,10 @@ public class MediaCheckService {
      * - schedule.ts: 4 round MUSIC, 3 IMAGE_BLUR, 5 QUIZ, 3 TIMELINE, 2 AZZARDO, 2 BOMBA;
      * - MusicRoundService.MANCHES = 5; ImageBlur: 4 manche per round;
      * - Quiz: 4 manche per round; Azzardo: 8 manche per round;
-     * - Arena: 2 round con batch minimo di 10 Vero/Falso (QuestionBankService.MIN_ARENA_QUESTIONS);
+     * - Arena: 20 Vero/Falso per il pool di un round (GameController.prepareArena, count=20);
      * - Tennis: 20 domande TENNIS_BATTLE per la banca piena (tennis-battle.mode.ts);
      * - Ultima spiaggia: 5 occorrenze, ognuna con una categoria e cinque fasce;
-     * - Azzardo: 2 domande per categoria e livello (8 manche / 4 categorie);
+     * - Azzardo: 2 domande per categoria e livello 1-3 (8 manche / 4 categorie, levelForDifficulty);
      * - Bomba: 2 round da almeno 5 affermazioni (BombaService.cellsFor(2));
      * - Timeline: 3 round da 4, 6 e 8 eventi (18 in tutto);
      * - KaraokeService.MANCHE_PER_PARTITA = 5; bonus scelte = 5 manche.
@@ -73,13 +73,10 @@ public class MediaCheckService {
     static final int QUIZ_ROUNDS = 5;
     static final int QUIZ_MANCHES = 4;
     static final int TIMELINE_MIN_EVENTS = 18;
-    static final int AZZARDO_ROUNDS = 2;
     static final int AZZARDO_MANCHES = 8;
     static final int AZZARDO_LEVELS = 3;
     static final int BOMBA_ROUNDS = 2;
-    static final int ARENA_ROUNDS = 2;
-    static final int ARENA_MIN_QUESTIONS = 10;
-    static final int TRUE_FALSE_MIN_QUESTIONS = ARENA_ROUNDS * ARENA_MIN_QUESTIONS;
+    static final int TRUE_FALSE_MIN_QUESTIONS = 20;
     static final int TENNIS_MIN_QUESTIONS = 20;
     static final int ULTIMA_SPIAGGIA_ROUNDS = 5;
     static final int BOMBA_MIN_STATEMENTS = BOMBA_ROUNDS * BombaService.cellsFor(2);
@@ -851,8 +848,6 @@ public class MediaCheckService {
             issues.add("loop/suoni: mancano " + missing.stream().filter(item -> item.category().equals(CAT_LOOP_SUONI)).count()
                     + " file (tutti i loop e i suoni devono essere presenti)");
         }
-        checkBankCount(parsed, "questions-it.json", "questions", QUIZ_ROUNDS * QUIZ_MANCHES, "quiz", issues);
-        checkBankCount(parsed, "azzardo-it.json", "items", AZZARDO_ROUNDS * AZZARDO_MANCHES, "azzardo", issues);
         checkBankCount(parsed, "bomba-it.json", "topics", BOMBA_ROUNDS, "bomba", issues);
         checkBankCount(parsed, "timeline-it.json", "events", TIMELINE_MIN_EVENTS, "timeline", issues);
         checkQuestionBankTypes(parsed, issues);
@@ -943,6 +938,7 @@ public class MediaCheckService {
         for (int index = 0; rows != null && index < rows.length(); index++) {
             JSONObject row = rows.optJSONObject(index);
             if (row == null) continue;
+            if (row.optString("question", "").isBlank()) continue;
             int level = row.optInt("level", 2);
             String category = row.optString("category", "").trim().toUpperCase(Locale.ROOT);
             if (level < 1 || level > AZZARDO_LEVELS) continue;
