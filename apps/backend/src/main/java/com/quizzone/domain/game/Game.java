@@ -1,5 +1,6 @@
 package com.quizzone.domain.game;
 
+import com.quizzone.config.SafeId;
 import com.quizzone.domain.enums.GameStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -14,7 +15,7 @@ import lombok.NoArgsConstructor;
 public class Game {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SafeId("game")
     private Long id;
 
     @Enumerated(EnumType.STRING)

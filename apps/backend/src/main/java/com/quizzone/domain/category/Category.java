@@ -1,5 +1,7 @@
 package com.quizzone.domain.category;
 
+import com.quizzone.config.SafeId;
+
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +15,7 @@ import lombok.AllArgsConstructor;
 public class Category {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SafeId("category")
     private Long id;
 
     private String name;

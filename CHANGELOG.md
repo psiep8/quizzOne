@@ -1,5 +1,16 @@
 # Changelog
 
+## 17 dicembre 2026 — Stabilità: allocatore ID sicuro su H2 (MT-B27)
+
+- **MT-B27 — nuova partita dopo un crash.** Gli ID generati usano la tabella
+  `id_allocator`, letta e incrementata nella stessa transazione
+  dell'inserimento (`@SafeId`/`SafeIdGenerator`, stessa connessione, nessuna
+  seconda connessione al pool); `IdAllocatorSync` allinea i contatori a
+  `max(id) + 1` anche sui database con vecchie colonne IDENTITY. Dopo un crash
+  una nuova partita non dà più 500. Test: `IdAllocatorRestartTest` (DB H2 file
+  vecchio con sequenza riportata a 1, nuova partita con ID 3 e dopo riavvio con
+  ID 4); `npm run test:backend` 393 passati, 1 saltato, 0 falliti.
+
 ## 17 dicembre 2026 — Correzione demo TV
 
 - **Demo TV — sottotitolo a 40 px.** `.demo-caption span` in

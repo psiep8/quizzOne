@@ -1,5 +1,7 @@
 package com.quizzone.domain.question;
 
+import com.quizzone.config.SafeId;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -14,7 +16,7 @@ import lombok.NoArgsConstructor;
 public class QuestionOption {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SafeId("question_option")
     private Long id;
 
     @Column(name = "opt_value")

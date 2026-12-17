@@ -1,9 +1,9 @@
 package com.quizzone.reliability.domain;
 
+import com.quizzone.config.SafeId;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
 public class DeviceSessionEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SafeId("device_session")
     private Long id;
 
     @Column(name = "game_id", nullable = false)

@@ -1,5 +1,6 @@
 package com.quizzone.domain.game_round;
 
+import com.quizzone.config.SafeId;
 import com.quizzone.domain.enums.GameType;
 import com.quizzone.domain.enums.RoundStatus;
 import com.quizzone.domain.game.Game;
@@ -17,7 +18,7 @@ import lombok.NoArgsConstructor;
 public class GameRound {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SafeId("game_round")
     private Long id;
 
     @ManyToOne

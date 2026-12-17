@@ -1,5 +1,6 @@
 package com.quizzone.domain.question;
 
+import com.quizzone.config.SafeId;
 import com.quizzone.domain.category.Category;
 import com.quizzone.domain.enums.QuestionType;
 import jakarta.persistence.*;
@@ -17,7 +18,7 @@ import java.util.List;
 public class Question {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SafeId("question")
     private Long id;
 
     @ManyToOne
