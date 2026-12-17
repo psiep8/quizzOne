@@ -1,5 +1,29 @@
 # Changelog
 
+## 17 dicembre 2026 — Rilascio 4.0.6 (sicurezza)
+
+- **MT-B19 — TV senza regia in sola lettura.** `tv-state`, `bonus-state`,
+  `caccia/scoreboard` e `sette-mezzo-state` richiedono una TV di regia (403
+  `tv-regia-required`); `caccia/scoreboard` resta consentita ad `ADMIN`. Anche le
+  azioni STOMP `TV_ACTIONS` sono riservate alla TV di regia: la lobby può solo
+  sottoscrivere. Test: `SessionAuthenticationFilterTest`, `RoundPauseTest`,
+  `CacciaScoreboardAccessTest`, `WebSocketConfigTest`,
+  `ReliabilityIntegrationTest` (socket reale).
+- **MT-B18 — rate limit REST e STOMP.** Token bucket in memoria:
+  `RestRateLimitFilter` dopo la catena di sicurezza (429 + `Retry-After`;
+  default 80 richieste di scatto e 40/s per sessione, 200/80/s per IP anonimo);
+  STOMP 100/50/s sui messaggi, 12/2/s sulle aperture e massimo 8 socket per
+  token, liberate su DISCONNECT o `SessionDisconnectEvent` tramite mappa
+  `sessionId → token`. Configurabile in `game.rate-limit` (`RATE_LIMIT_*`).
+  Test: `RateLimitServiceTest`, `RestRateLimitFilterTest`,
+  `RateLimitHttpIntegrationTest`, `WebSocketConfigTest`.
+- **Verifiche.** Suite backend completa verde (exit 0), `npm run check:docs`
+  ok, e2e mirati `mirati.spec.ts` 2/2 (6,0 min), `e2e:smoke` 10 passati +
+  2 saltati + `M-03b` 1/1 al rilancio (flaky noto del bootstrap TV, 11,2 s).
+  Probe live sul backend: lobby 403 su checkpoint/classifica, burst REST 140
+  richieste → 85×200 e 55×429 con `Retry-After: 1`. Non rifatte le prove
+  manuali in sala (iPhone/Android/4G/Launcher).
+
 ## 16 dicembre 2026 — Manutenzione totale 4.0.5 (fasi 1–7)
 
 - **FASE 1 — strumenti e baseline [MT-STR-01].** Aggiunti knip, jscpd, ESLint

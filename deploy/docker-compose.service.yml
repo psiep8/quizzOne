@@ -12,7 +12,7 @@ services:
       dockerfile: Dockerfile
       args:
         NG_CONFIG: production
-    image: quizzone:${QUIZZONE_TAG:-4.0.5}
+    image: quizzone:${QUIZZONE_TAG:-4.0.6}
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod

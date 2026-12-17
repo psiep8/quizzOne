@@ -1,6 +1,6 @@
 # Licenze — musica, karaoke e contenuti multimediali
 
-> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
+> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
 
 > **Stato:** bozza di lavoro, 28 novembre 2026.
 > **Non è un parere legale.** È una raccolta di informazioni generali sul diritto

@@ -1,12 +1,23 @@
 # quizzOne — stato corrente
 
-> **Versione di gioco 4.0.5 — 16 dicembre 2026.** Stato dopo la manutenzione
-> totale del 16 dicembre 2026 (ramo `manutenzione/4.0.5`, tag `v4.0.5`). Il registro storico
+> **Versione di gioco 4.0.6 — 17 dicembre 2026.** Stato dopo la manutenzione
+> totale del 16 dicembre 2026 (ramo `manutenzione/4.0.5`, tag `v4.0.5`) e il
+> rilascio di sicurezza 4.0.6 del 17 dicembre 2026. Il registro storico
 > delle prove è in [`archivio/REGISTRO-PROVE.md`](archivio/REGISTRO-PROVE.md) e
 > [`archivio/fix/REGISTRO-V10.md`](archivio/fix/REGISTRO-V10.md).
 
 ## Pronto e verificato
 
+- **Sicurezza 4.0.6 (17/12)**: **MT-B19** — la TV senza regia resta in sola
+  lettura (`tv-state`, `bonus-state`, `caccia/scoreboard`, `sette-mezzo-state`
+  e azioni STOMP TV richiedono la regia; `ADMIN` resta autorizzato sulla
+  classifica Caccia). **MT-B18** — rate limit in memoria su REST (429 +
+  `Retry-After`), messaggi/aperture STOMP e massimo 8 socket per token, con
+  chiusura tracciata per `sessionId`; configurabile in `game.rate-limit`.
+  Verifiche: suite backend completa verde, `e2e:smoke` 10 passati + 2 saltati
+  + `M-03b` 1/1 al rilancio, `mirati.spec.ts` 2/2, probe live 403/429;
+  dettagli in [`CHANGELOG.md`](../CHANGELOG.md) e
+  [`manutenzione/BACKLOG.md`](manutenzione/BACKLOG.md).
 - **Gioco**: 40 round in 5 atti da 8, 13 modalità, 5 bonus (Karaoke, Sette e
   Mezzo, Caccia al tesoro, Cavallo, Casino · 7 manche). Scaletta in
   `apps/frontend/src/app/shared/schedule.ts`.
@@ -91,9 +102,10 @@
   non sono interamente verificabili dal server; i punteggi critici sono validati
   dal server dove previsto.
 - La ripresa completa dei bonus non è ancora salvata sul server.
-- Mancano rate limiting sulle sessioni e recupero assistito del nome; un
-  partecipante può prenotare per primo il nickname di un'altra squadra; le
-  sessioni non vengono revocate cambiando `CONTROL_SECRET`.
+- Il rate limit REST/STOMP è in memoria per processo e si azzera a un
+  riavvio; manca il recupero assistito del nome, un partecipante può prenotare
+  per primo il nickname di un'altra squadra e le sessioni non vengono revocate
+  cambiando `CONTROL_SECRET`.
 - La dashboard del bar (P-1) resta una specifica non implementata.
 - Il Launcher non è firmato né notarizzato: Windows mostrerà l'avviso
   SmartScreen.

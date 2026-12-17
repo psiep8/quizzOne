@@ -1,6 +1,6 @@
 # Architettura di quizzOne
 
-> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
+> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
 
 Questo documento descrive **come è fatto dentro** quizzOne: processi, confini,
 chi possiede lo stato, come viaggiano eventi e dati, quali sono i limiti noti.

@@ -1,6 +1,6 @@
 # Risoluzione problemi — una pagina per la serata
 
-> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
+> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
 
 Le regole d'oro: **non ricreare la partita**, **non cancellare il database**,
 **non toccare il codice durante la serata**. Annota, fotografa, riproduci dopo.

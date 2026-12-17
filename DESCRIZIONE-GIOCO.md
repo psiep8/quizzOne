@@ -1,6 +1,6 @@
 # quizzOne — descrizione approfondita del gioco
 
-> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
+> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
 > Questa descrizione è scritta sul comportamento del codice, non sulle vecchie
 > tabelle: fanno fede `apps/frontend/src/app/shared/schedule.ts`,
 > `apps/frontend/src/app/shared/models/scoring-rules.ts`, i mode dei giochi e i

@@ -1,6 +1,6 @@
 # Sottofondi — i ventuno loop, uno per uno
 
-> **Versione di gioco 4.0.5 — 16 dicembre 2026.**
+> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
 
 Punto **§4.7** della specifica audio: la lettura del catalogo dei sottofondi per
 chi prova la sala. Il manifesto (`docs/MANIFESTO-AUDIO.md`) dice **cosa deve

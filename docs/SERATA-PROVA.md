@@ -1,6 +1,6 @@
 # Serata di prova — programma operativo
 
-> **Versione di gioco 4.0.5 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
 
 La prima serata con telefoni veri serve a scoprire quello che la simulazione non
 può dire: blocco schermo, browser in background, fotocamera, vibrazione, audio

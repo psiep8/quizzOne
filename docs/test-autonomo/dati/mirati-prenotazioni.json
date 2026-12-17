@@ -1,33 +1,33 @@
 {
-  "quando": "2026-12-17T11:46:14.017Z",
+  "quando": "2026-12-17T13:57:21.094Z",
   "musica": [
     {
       "manche": 1,
       "fasePrenotazione": "LISTEN",
       "puntiAscolto": 200,
       "ascolto": 1,
-      "vincitore": "PREN-B",
+      "vincitore": "PREN-A",
       "prenotazioniRegistrate": 1,
       "perdenteBottoneDisabilitato": true,
       "ripetizioneVincitore": false,
       "ripetizionePerdente": false,
-      "vincitoreDopoRipetizioni": "PREN-B",
+      "vincitoreDopoRipetizioni": "PREN-A",
       "dopoSbagliata": {
         "phase": "LISTEN",
         "points": 200,
         "buzzedPlayer": null,
         "wrongPlayers": [
-          "PREN-B"
+          "PREN-A"
         ]
       },
       "deltaDopoSbagliata": [
         {
-          "name": "PREN-A",
+          "name": "PREN-C",
           "delta": 0,
           "total": 0
         },
         {
-          "name": "PREN-C",
+          "name": "PREN-B",
           "delta": 0,
           "total": 0
         },
@@ -37,7 +37,7 @@
           "total": 0
         },
         {
-          "name": "PREN-B",
+          "name": "PREN-A",
           "delta": -50,
           "total": -50
         }
@@ -58,7 +58,7 @@
           "total": 200
         },
         {
-          "name": "PREN-A",
+          "name": "PREN-B",
           "delta": 0,
           "total": 0
         },
@@ -68,7 +68,7 @@
           "total": 0
         },
         {
-          "name": "PREN-B",
+          "name": "PREN-A",
           "delta": 0,
           "total": -50
         }
@@ -88,7 +88,7 @@
           "total": 200
         },
         {
-          "name": "PREN-A",
+          "name": "PREN-B",
           "delta": 0,
           "total": 0
         },
@@ -98,7 +98,7 @@
           "total": -50
         },
         {
-          "name": "PREN-B",
+          "name": "PREN-A",
           "delta": 0,
           "total": -50
         }
@@ -117,7 +117,7 @@
           "total": 200
         },
         {
-          "name": "PREN-A",
+          "name": "PREN-B",
           "delta": 0,
           "total": 0
         },
@@ -127,7 +127,7 @@
           "total": -50
         },
         {
-          "name": "PREN-B",
+          "name": "PREN-A",
           "delta": 0,
           "total": -50
         }
@@ -153,15 +153,15 @@
         {
           "name": "PREN-A",
           "delta": 200,
-          "total": 200
-        },
-        {
-          "name": "PREN-D",
-          "delta": 0,
-          "total": -50
+          "total": 150
         },
         {
           "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-D",
           "delta": 0,
           "total": -50
         }
@@ -180,7 +180,7 @@
         {
           "name": "PREN-A",
           "delta": 500,
-          "total": 700
+          "total": 650
         },
         {
           "name": "PREN-C",
@@ -188,12 +188,12 @@
           "total": 200
         },
         {
-          "name": "PREN-D",
+          "name": "PREN-B",
           "delta": 0,
-          "total": -50
+          "total": 0
         },
         {
-          "name": "PREN-B",
+          "name": "PREN-D",
           "delta": 0,
           "total": -50
         }
@@ -210,7 +210,7 @@
         {
           "name": "PREN-A",
           "delta": 0,
-          "total": 700
+          "total": 650
         },
         {
           "name": "PREN-C",
@@ -225,7 +225,7 @@
         {
           "name": "PREN-B",
           "delta": -444,
-          "total": -494
+          "total": -444
         }
       ]
     },
@@ -234,12 +234,12 @@
       "aperta": true,
       "manchePoints": 500,
       "blurIniziale": 40,
-      "vincitore": "PREN-C",
+      "vincitore": "PREN-D",
       "delta": [
         {
           "name": "PREN-A",
           "delta": 0,
-          "total": 700
+          "total": 650
         },
         {
           "name": "PREN-C",
@@ -254,7 +254,7 @@
         {
           "name": "PREN-B",
           "delta": 0,
-          "total": -494
+          "total": -444
         }
       ]
     },
@@ -267,7 +267,7 @@
         {
           "name": "PREN-A",
           "delta": 0,
-          "total": 700
+          "total": 650
         },
         {
           "name": "PREN-C",
@@ -282,7 +282,7 @@
         {
           "name": "PREN-B",
           "delta": 0,
-          "total": -494
+          "total": -444
         }
       ]
     }
@@ -296,8 +296,8 @@
       "delta": [
         {
           "name": "PREN-A",
-          "delta": 358,
-          "total": 1058
+          "delta": 350,
+          "total": 1000
         },
         {
           "name": "PREN-C",
@@ -312,7 +312,7 @@
         {
           "name": "PREN-B",
           "delta": 0,
-          "total": -494
+          "total": -444
         }
       ]
     },
@@ -325,7 +325,7 @@
         {
           "name": "PREN-A",
           "delta": -225,
-          "total": 833
+          "total": 775
         },
         {
           "name": "PREN-C",
@@ -340,7 +340,7 @@
         {
           "name": "PREN-B",
           "delta": 0,
-          "total": -494
+          "total": -444
         }
       ]
     }
