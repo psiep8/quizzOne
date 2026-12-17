@@ -1,50 +1,50 @@
 {
-  "quando": "2026-12-17T09:59:47.447Z",
+  "quando": "2026-12-17T11:29:17.846Z",
   "manche": [
     {
       "manche": 1,
-      "bersaglio": 8580,
+      "bersaglio": 14020,
       "mancheTv": 1,
       "statoTelefoni": [
         {
           "phase": "running",
-          "target": 8580,
+          "target": 14020,
           "manche": 1,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 8580,
+          "target": 14020,
           "manche": 1,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 8580,
+          "target": 14020,
           "manche": 1,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 8580,
+          "target": 14020,
           "manche": 1,
           "eliminated": false
         }
       ],
-      "prestoBersaglio": 8580,
+      "prestoBersaglio": 14020,
       "reveal": {
-        "target": 8580,
+        "target": 14020,
         "results": [
           {
             "playerName": "BUZ-A",
-            "ms": 8676,
-            "error": 96,
+            "ms": 14098,
+            "error": 78,
             "eliminated": false
           },
           {
             "playerName": "BUZ-B",
-            "ms": 9173,
-            "error": 593,
+            "ms": 14624,
+            "error": 604,
             "eliminated": false
           },
           {
@@ -68,11 +68,11 @@
       "guess": [
         {
           "playerName": "BUZ-A",
-          "ms": 8676
+          "ms": 14098
         },
         {
           "playerName": "BUZ-B",
-          "ms": 9173
+          "ms": 14624
         }
       ],
       "delta": [
@@ -100,47 +100,47 @@
     },
     {
       "manche": 2,
-      "bersaglio": 10470,
+      "bersaglio": 10620,
       "mancheTv": 2,
       "statoTelefoni": [
         {
           "phase": "running",
-          "target": 10470,
+          "target": 10620,
           "manche": 2,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 10470,
+          "target": 10620,
           "manche": 2,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 10470,
+          "target": 10620,
           "manche": 2,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 10470,
+          "target": 10620,
           "manche": 2,
           "eliminated": false
         }
       ],
       "reveal": {
-        "target": 10470,
+        "target": 10620,
         "results": [
           {
             "playerName": "BUZ-A",
-            "ms": 10524,
-            "error": 54,
+            "ms": 10657,
+            "error": 37,
             "eliminated": false
           },
           {
             "playerName": "BUZ-C",
-            "ms": 9977,
-            "error": 493,
+            "ms": 10101,
+            "error": 519,
             "eliminated": false
           },
           {
@@ -164,18 +164,18 @@
       "guess": [
         {
           "playerName": "BUZ-C",
-          "ms": 9977
+          "ms": 10101
         },
         {
           "playerName": "BUZ-A",
-          "ms": 10524
+          "ms": 10657
         }
       ],
       "delta": [
         {
           "name": "BUZ-A",
-          "delta": 300,
-          "total": 600
+          "delta": 600,
+          "total": 900
         },
         {
           "name": "BUZ-B",
@@ -196,51 +196,37 @@
     },
     {
       "manche": 3,
-      "bersaglio": 17570,
+      "bersaglio": 7980,
       "mancheTv": 3,
       "statoTelefoni": [
         {
           "phase": "running",
-          "target": 17570,
+          "target": 7980,
           "manche": 3,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 17570,
+          "target": 7980,
           "manche": 3,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 17570,
+          "target": 7980,
           "manche": 3,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 17570,
+          "target": 7980,
           "manche": 3,
           "eliminated": false
         }
       ],
       "reveal": {
-        "target": 17570,
+        "target": 7980,
         "results": [
-          {
-            "playerName": "BUZ-B",
-            "ms": 0,
-            "error": 9007199254740991,
-            "missed": true,
-            "eliminated": false
-          },
-          {
-            "playerName": "BUZ-A",
-            "ms": 0,
-            "error": 9007199254740991,
-            "missed": true,
-            "eliminated": false
-          },
           {
             "playerName": "BUZ-C",
             "ms": 0,
@@ -249,7 +235,21 @@
             "eliminated": false
           },
           {
+            "playerName": "BUZ-B",
+            "ms": 0,
+            "error": 9007199254740991,
+            "missed": true,
+            "eliminated": false
+          },
+          {
             "playerName": "BUZ-D",
+            "ms": 0,
+            "error": 9007199254740991,
+            "missed": true,
+            "eliminated": false
+          },
+          {
+            "playerName": "BUZ-A",
             "ms": 0,
             "error": 9007199254740991,
             "missed": true,
@@ -263,23 +263,23 @@
       "delta": [
         {
           "name": "BUZ-A",
-          "delta": 150,
-          "total": 750
+          "delta": -200,
+          "total": 700
         },
         {
-          "name": "BUZ-B",
+          "name": "BUZ-C",
           "delta": 300,
           "total": 350
         },
         {
-          "name": "BUZ-C",
-          "delta": -100,
-          "total": -50
+          "name": "BUZ-B",
+          "delta": 150,
+          "total": 200
         },
         {
           "name": "BUZ-D",
-          "delta": -200,
-          "total": -600
+          "delta": -100,
+          "total": -500
         }
       ]
     }

@@ -1,33 +1,33 @@
 {
-  "quando": "2026-12-17T09:56:09.027Z",
+  "quando": "2026-12-17T11:25:29.655Z",
   "musica": [
     {
       "manche": 1,
       "fasePrenotazione": "LISTEN",
       "puntiAscolto": 200,
       "ascolto": 1,
-      "vincitore": "PREN-B",
+      "vincitore": "PREN-A",
       "prenotazioniRegistrate": 1,
       "perdenteBottoneDisabilitato": true,
       "ripetizioneVincitore": false,
       "ripetizionePerdente": false,
-      "vincitoreDopoRipetizioni": "PREN-B",
+      "vincitoreDopoRipetizioni": "PREN-A",
       "dopoSbagliata": {
         "phase": "LISTEN",
         "points": 200,
         "buzzedPlayer": null,
         "wrongPlayers": [
-          "PREN-B"
+          "PREN-A"
         ]
       },
       "deltaDopoSbagliata": [
         {
-          "name": "PREN-D",
+          "name": "PREN-B",
           "delta": 0,
           "total": 0
         },
         {
-          "name": "PREN-A",
+          "name": "PREN-D",
           "delta": 0,
           "total": 0
         },
@@ -37,7 +37,7 @@
           "total": 0
         },
         {
-          "name": "PREN-B",
+          "name": "PREN-A",
           "delta": -50,
           "total": -50
         }
@@ -58,17 +58,17 @@
           "total": 200
         },
         {
+          "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
           "name": "PREN-D",
           "delta": 0,
           "total": 0
         },
         {
           "name": "PREN-A",
-          "delta": 0,
-          "total": 0
-        },
-        {
-          "name": "PREN-B",
           "delta": 0,
           "total": -50
         }
@@ -88,7 +88,7 @@
           "total": 200
         },
         {
-          "name": "PREN-A",
+          "name": "PREN-B",
           "delta": 0,
           "total": 0
         },
@@ -98,7 +98,7 @@
           "total": -50
         },
         {
-          "name": "PREN-B",
+          "name": "PREN-A",
           "delta": 0,
           "total": -50
         }
@@ -117,7 +117,7 @@
           "total": 200
         },
         {
-          "name": "PREN-A",
+          "name": "PREN-B",
           "delta": 0,
           "total": 0
         },
@@ -127,7 +127,7 @@
           "total": -50
         },
         {
-          "name": "PREN-B",
+          "name": "PREN-A",
           "delta": 0,
           "total": -50
         }
@@ -153,15 +153,15 @@
         {
           "name": "PREN-A",
           "delta": 200,
-          "total": 200
-        },
-        {
-          "name": "PREN-D",
-          "delta": 0,
-          "total": -50
+          "total": 150
         },
         {
           "name": "PREN-B",
+          "delta": 0,
+          "total": 0
+        },
+        {
+          "name": "PREN-D",
           "delta": 0,
           "total": -50
         }
