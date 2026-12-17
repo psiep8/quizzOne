@@ -63,6 +63,50 @@ async function currentRound(gameId, token) {
   return { status: result.status, round: result.json, payload: parseJson(result.json?.payload) };
 }
 
+/** Round che il backend apre solo su richiesta della TV (generate-ai-round). */
+const TV_ROUND_TYPES = new Set(['TIMELINE', 'SPEED_RUSH', 'ARENA', 'TIME_BUZZER']);
+const TV_CATEGORY_BY_TYPE = {
+  ARENA: 'ARENA',
+  SPEED_RUSH: 'CULTURA GENERALE',
+  TIME_BUZZER: 'CULTURA GENERALE',
+};
+let timelineCategory = 'Storia';
+
+async function loadTimelineCategory() {
+  const result = await api('/categories', 'GET');
+  const rows = Array.isArray(result.json) ? result.json : [];
+  const row = rows.find((category) => category?.timeline === true);
+  if (row?.name) timelineCategory = String(row.name);
+}
+
+/**
+ * Apre il round come la TV vera (features/tv/game.component.ts): la richiesta
+ * parte con il token TV e `round` è la posizione 1-based nella scaletta.
+ */
+async function tvOpenRound(state, type, scheduleRound) {
+  const category = type === 'TIMELINE'
+    ? timelineCategory
+    : (TV_CATEGORY_BY_TYPE[type] || 'CULTURA GENERALE');
+  const query = new URLSearchParams({
+    category,
+    type,
+    difficulty: 'medio',
+    round: String(scheduleRound),
+  });
+  const opened = await httpAction('tv-open-round', `/games/${state.gameId}/generate-ai-round?${query}`, {
+    method: 'GET', token: state.tv, expect: 200,
+  });
+  if (opened.status !== 200) log(`apertura TV ${type}: ${opened.status}`);
+  return opened;
+}
+
+/** Chiude il round aperto dalla TV prima del successivo o del test tardivo. */
+async function tvCloseRound(state) {
+  return httpAction('tv-close-round', `/games/${state.gameId}/round/close`, {
+    token: state.tv, body: { reason: 'skipped' }, expect: 200,
+  });
+}
+
 async function httpAction(label, path, { method = 'POST', body, token, expect } = {}) {
   const result = await api(path, method, body, token ? { 'X-Session-Token': token } : {});
   action({ at: Date.now(), label, transport: 'http', method, path, body, status: result.status, response: result.json ?? result.text.slice(0, 400), expect: expect ?? null });
@@ -165,7 +209,7 @@ async function roundTimeBuzzer(state, clients) {
   const MANCHES = 3;
   for (let manche = 1; manche <= MANCHES; manche += 1) {
     const started = await httpAction('time-buzzer-start', `/games/${state.gameId}/time-buzzer/start`, {
-      token: state.admin, body: { manche }, expect: 200,
+      token: state.tv, body: { manche }, expect: 200,
     });
     if (started.status !== 200) return;
     // Il tempo dichiarato è quello davvero trascorso dal via del server: con
@@ -290,13 +334,13 @@ async function roundArena(state, clients) {
   await httpAction('arena-cross-player', `/games/${state.gameId}/arena-answer`, {
     token: state.phones.Anna,
     body: { playerId: 'Bruno', questionId: 'inesistente', answer: 'VERO', deviceId: 'Bruno' },
-    expect: 400,
+    expect: 403,
   });
 }
 
 async function roundSpeedRush(state, clients) {
   const start = await httpAction('speed-rush-start', `/games/${state.gameId}/speed-rush/start`, {
-    token: state.admin, body: { players: TEAMS }, expect: 'ok',
+    token: state.tv, body: { players: TEAMS }, expect: 'ok',
   });
   if (start.status !== 200) log(`speed-rush start ${start.status}`);
   await sleep(800);
@@ -327,6 +371,9 @@ async function roundSpeedRush(state, clients) {
   }));
   await httpAction('speed-rush-invalid-task', `/games/${state.gameId}/speed-rush/answer`, {
     token: state.phones.Anna, body: { taskId: 'task-inesistente', answer: 0 }, expect: 409,
+  });
+  await httpAction('speed-rush-finish', `/games/${state.gameId}/speed-rush/finish`, {
+    token: state.tv, expect: 200,
   });
 }
 
@@ -477,6 +524,7 @@ async function run() {
   // Connessioni STOMP in parallelo: 16 socket reali, non una finta sequenza.
   await Promise.all(TEAMS.map((name) => clients[name].connect()));
   await setupScenario(state, clients);
+  await loadTimelineCategory();
 
   const handlers = {
     QUIZ: () => roundQuiz(state, clients),
@@ -502,14 +550,23 @@ async function run() {
     const startedAt = Date.now();
     admin.status({ action: 'ADMIN_START_ROUND' });
     await sleep(3000);
+    const tvRound = TV_ROUND_TYPES.has(type);
+    if (tvRound) {
+      // Come la TV: chiude il round precedente, poi apre quello nuovo.
+      await tvCloseRound(state);
+      await tvOpenRound(state, type, index + 1);
+    }
+    let result = null;
     try {
-      const result = await handlers[type]();
-      if (type === 'TIMELINE') timeline = result;
+      result = await handlers[type]();
     } catch (error) {
       log(`errore handler ${type}: ${error.message}`);
       action({ at: Date.now(), label: `handler-${type}`, transport: 'local', status: 'error', response: error.message });
+    } finally {
+      if (tvRound) await tvCloseRound(state);
     }
-    // Late answer: una Timeline vecchia inviata nel round successivo deve dare 409.
+    if (type === 'TIMELINE') timeline = result;
+    // Late answer: una Timeline gia chiusa inviata dopo deve dare 409.
     if (type === 'TIMELINE' && timeline?.roundId) {
       await httpAction('timeline-late-after-close', `/games/${gameId}/timeline-answer`, {
         token: state.phones.Bruno,

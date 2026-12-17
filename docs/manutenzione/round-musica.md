@@ -37,26 +37,28 @@
 
 ## Esito delle prove
 
-`e2e/autotest/mirati.spec.ts` — test PRENOTAZIONI: **passato** (4,6 min,
+`e2e/autotest/mirati.spec.ts` — test PRENOTAZIONI: **passato** (3,6 min,
 4 telefoni, TV e regia). Dati in `docs/test-autonomo/dati/mirati-musica.json`.
 
 | Manche | Prenotazione | Esito | Punti |
 | --- | --- | --- | --- |
-| 1 | PREN-A (due telefoni insieme, poi ripetizioni) | sbagliata | PREN-A −50, secondo ascolto |
+| 1 | PREN-B (due telefoni insieme, poi ripetizioni) | sbagliata | PREN-B −50, secondo ascolto |
 | 2 | PREN-C | giusta | PREN-C +200 |
-| 3 | PREN-D | sbagliata | 0 |
+| 3 | PREN-D | sbagliata | PREN-D −50 |
 | 4 | nessuno | ascolto scaduto | 0 |
-| 5 | il test clicca PREN-A, ma la TV registra PREN-D | — | 0 |
+| 5 | PREN-A | giusta | PREN-A +200; refresh `LOCKED` |
 
 - Manche 1: una sola prenotazione registrata, il perdente non ha più il
   pulsante (schermata d'attesa), le ripetizioni non cambiano il vincitore,
   la sbagliata costa −50 e riapre l'ascolto.
 - Manche 2: +200 per la risposta giusta.
-- Manche 5: **anomalia da verificare** (MT-B11). Il test ha cliccato PREN-A,
-  ma la TV ha registrato PREN-D e il refresh di PREN-A mostra
-  `WAITING_FOR_OTHER`; nessun punto è stato assegnato. Il test non asserisce
-  il vincitore, quindi è passato. Da riprodurre con calma: potrebbe essere un
-  ritardo del test o una prenotazione di un'altra squadra.
+- Manche 3: la sbagliata ora arriva davvero alla TV e costa −50 (prima il
+  test la perdeva per la corsa col timer del reveal).
+- Manche 5 (MT-B11, **corretto il 17/12**): il test lascia alla TV
+  l'avanzamento automatico dopo la risposta giusta e aspetta la manche esatta
+  in `LISTEN` prima di cliccare. PREN-A prenota, vince e prende +200; dopo il
+  refresh risulta `LOCKED`. La causa era un `START_VOTING` in ritardo del timer
+  del reveal che azzerava `buzzedPlayer` in regia.
 
 ### Altre prove Musica (Chromium, 16 dicembre)
 
@@ -99,7 +101,6 @@
 - Tutti gli 11 temi sono stati eseguiti il 16/12/2026 (11/11 verdi, 2 manche
   per tema): il limite resta 2 manche su 5 per tema, non l'intero round.
 - `startAt` degli altri tre brani con silenzio iniziale (in backlog).
-- Anomalia manche 5 (MT-B11).
 
 ## Cosa non è stato verificato
 

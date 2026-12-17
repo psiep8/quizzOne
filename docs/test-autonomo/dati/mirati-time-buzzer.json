@@ -1,61 +1,61 @@
 {
-  "quando": "2026-12-16T10:21:09.463Z",
+  "quando": "2026-12-17T09:59:47.447Z",
   "manche": [
     {
       "manche": 1,
-      "bersaglio": 7750,
+      "bersaglio": 8580,
       "mancheTv": 1,
       "statoTelefoni": [
         {
           "phase": "running",
-          "target": 7750,
+          "target": 8580,
           "manche": 1,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 7750,
+          "target": 8580,
           "manche": 1,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 7750,
+          "target": 8580,
           "manche": 1,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 7750,
+          "target": 8580,
           "manche": 1,
           "eliminated": false
         }
       ],
-      "prestoBersaglio": 7750,
+      "prestoBersaglio": 8580,
       "reveal": {
-        "target": 7750,
+        "target": 8580,
         "results": [
           {
             "playerName": "BUZ-A",
-            "ms": 7877,
-            "error": 127,
+            "ms": 8676,
+            "error": 96,
             "eliminated": false
           },
           {
             "playerName": "BUZ-B",
-            "ms": 8371,
-            "error": 621,
+            "ms": 9173,
+            "error": 593,
             "eliminated": false
           },
           {
-            "playerName": "BUZ-D",
+            "playerName": "BUZ-C",
             "ms": 0,
             "error": 9007199254740991,
             "missed": true,
             "eliminated": false
           },
           {
-            "playerName": "BUZ-C",
+            "playerName": "BUZ-D",
             "ms": 0,
             "error": 9007199254740991,
             "missed": true,
@@ -68,11 +68,11 @@
       "guess": [
         {
           "playerName": "BUZ-A",
-          "ms": 7877
+          "ms": 8676
         },
         {
           "playerName": "BUZ-B",
-          "ms": 8371
+          "ms": 9173
         }
       ],
       "delta": [
@@ -87,12 +87,12 @@
           "total": 150
         },
         {
-          "name": "BUZ-D",
+          "name": "BUZ-C",
           "delta": -100,
           "total": -100
         },
         {
-          "name": "BUZ-C",
+          "name": "BUZ-D",
           "delta": -200,
           "total": -200
         }
@@ -100,58 +100,58 @@
     },
     {
       "manche": 2,
-      "bersaglio": 5240,
+      "bersaglio": 10470,
       "mancheTv": 2,
       "statoTelefoni": [
         {
           "phase": "running",
-          "target": 5240,
+          "target": 10470,
           "manche": 2,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 5240,
+          "target": 10470,
           "manche": 2,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 5240,
+          "target": 10470,
           "manche": 2,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 5240,
+          "target": 10470,
           "manche": 2,
           "eliminated": false
         }
       ],
       "reveal": {
-        "target": 5240,
+        "target": 10470,
         "results": [
           {
             "playerName": "BUZ-A",
-            "ms": 5247,
-            "error": 7,
+            "ms": 10524,
+            "error": 54,
             "eliminated": false
           },
           {
             "playerName": "BUZ-C",
-            "ms": 4692,
-            "error": 548,
+            "ms": 9977,
+            "error": 493,
             "eliminated": false
           },
           {
-            "playerName": "BUZ-D",
+            "playerName": "BUZ-B",
             "ms": 0,
             "error": 9007199254740991,
             "missed": true,
             "eliminated": false
           },
           {
-            "playerName": "BUZ-B",
+            "playerName": "BUZ-D",
             "ms": 0,
             "error": 9007199254740991,
             "missed": true,
@@ -164,78 +164,78 @@
       "guess": [
         {
           "playerName": "BUZ-C",
-          "ms": 4692
+          "ms": 9977
         },
         {
           "playerName": "BUZ-A",
-          "ms": 5247
+          "ms": 10524
         }
       ],
       "delta": [
         {
           "name": "BUZ-A",
-          "delta": 600,
-          "total": 900
+          "delta": 300,
+          "total": 600
         },
         {
           "name": "BUZ-B",
-          "delta": -200,
-          "total": -50
+          "delta": -100,
+          "total": 50
         },
         {
           "name": "BUZ-C",
           "delta": 150,
-          "total": -50
+          "total": 50
         },
         {
           "name": "BUZ-D",
-          "delta": -100,
-          "total": -200
+          "delta": -200,
+          "total": -400
         }
       ]
     },
     {
       "manche": 3,
-      "bersaglio": 15960,
+      "bersaglio": 17570,
       "mancheTv": 3,
       "statoTelefoni": [
         {
           "phase": "running",
-          "target": 15960,
+          "target": 17570,
           "manche": 3,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 15960,
+          "target": 17570,
           "manche": 3,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 15960,
+          "target": 17570,
           "manche": 3,
           "eliminated": false
         },
         {
           "phase": "running",
-          "target": 15960,
+          "target": 17570,
           "manche": 3,
           "eliminated": false
         }
       ],
       "reveal": {
-        "target": 15960,
+        "target": 17570,
         "results": [
           {
-            "playerName": "BUZ-A",
+            "playerName": "BUZ-B",
             "ms": 0,
             "error": 9007199254740991,
             "missed": true,
             "eliminated": false
           },
           {
-            "playerName": "BUZ-D",
+            "playerName": "BUZ-A",
             "ms": 0,
             "error": 9007199254740991,
             "missed": true,
@@ -249,7 +249,7 @@
             "eliminated": false
           },
           {
-            "playerName": "BUZ-B",
+            "playerName": "BUZ-D",
             "ms": 0,
             "error": 9007199254740991,
             "missed": true,
@@ -263,23 +263,23 @@
       "delta": [
         {
           "name": "BUZ-A",
-          "delta": 300,
-          "total": 1200
+          "delta": 150,
+          "total": 750
         },
         {
-          "name": "BUZ-D",
-          "delta": 150,
-          "total": -50
+          "name": "BUZ-B",
+          "delta": 300,
+          "total": 350
         },
         {
           "name": "BUZ-C",
           "delta": -100,
-          "total": -150
+          "total": -50
         },
         {
-          "name": "BUZ-B",
+          "name": "BUZ-D",
           "delta": -200,
-          "total": -250
+          "total": -600
         }
       ]
     }

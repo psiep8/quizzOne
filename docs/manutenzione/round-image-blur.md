@@ -56,18 +56,18 @@ telefoni, TV e regia). Dati in
 
 | Manche | Apertura | Prenotazione | Esito |
 | --- | --- | --- | --- |
-| 1 | blur 40, 500 punti | il test clicca PREN-A: `prenotato: false` | nessun punto |
+| 1 | blur 40, 500 punti | PREN-A | giusta: +500 |
 | 2 | blur 40, 500 punti | PREN-B | sbagliata: −444 |
-| 3 | blur 40, 500 punti | PREN-D (due telefoni insieme) | nessun punto |
+| 3 | blur 40, 500 punti | PREN-C (due telefoni insieme) | nessun punto |
 | 4 | blur 40, 500 punti | nessuno; regia conferma senza prenotazione | nessun punto |
 
-- La manche 1 non ha registrato la prenotazione di PREN-A: PREN-A era già
-  stata bloccata nella manche 1 della Musica? Il test passa lo stesso, ma il
-  caso va verificato (MT-B12).
+- Manche 1 (MT-B12, **corretto il 17/12**): il test aspetta il tasto armato
+  dopo i 10 s di pre-gioco; PREN-A prenota e prende +500.
+- Il test lascia alla TV l'avanzamento automatico dopo la conferma giusta:
+  `blurAmount` iniziale 40 in tutte e 4 le manche e `manchePoints` 500.
 - La manche 2 conferma il malus da −444 per una risposta sbagliata.
 - La manche 3 conferma che due prenotazioni insieme non assegnano punti.
 - La manche 4 conferma che la regia non può assegnare punti senza prenotazione.
-- `blurAmount` iniziale 40 in tutte e 4 le manche; `manchePoints` 500.
 - Layout finale TV 1280×720: nessuno scroll orizzontale o verticale, nessun
   elemento fuori area; testi piccoli solo nelle etichette di debug (10,8–11,2 px).
 
@@ -85,4 +85,3 @@ telefoni, TV e regia). Dati in
   MT-B17; il budget non lo include.
 - Confronto visivo di tutte le 249 foto (fatto `check:volti-render` per il
   rendering; il contenuto delle foto resta da rivedere a mano).
-- Anomalia manche 1 (MT-B12).

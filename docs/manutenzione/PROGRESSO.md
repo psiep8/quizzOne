@@ -42,8 +42,9 @@
 - [x] Fix clip Karaoke mancante (`skipMissingClip`) + test unitario.
 - [x] Fix precarico foto successiva in Indovina chi + test unitario.
 - [x] Fix timer Azzardo dopo refresh (nessun secondo regalato) + test unitario.
-- [x] Fix test `mirati.spec.ts` (fase Musica `LISTEN`, perdente senza pulsante):
-  2 test passati in 7,7 min.
+- [x] Fix test `mirati.spec.ts` (fase Musica `LISTEN`, perdente senza pulsante,
+  attese manche esatte e avanzamento automatico TV): 2 test passati in 6,4 min;
+  MT-B11 e MT-B12 chiusi.
 - [x] `test:backend`: 318 test, 0 falliti, 1 saltato, 65 classi, BUILD SUCCESS.
 - [x] `test:sim`, `caccia:test`, `audit:banche --ci`, `check:kit`, `test:kit`,
   `test:sito`, `test:launcher`: verdi (da riconfermare in passata finale).
@@ -92,11 +93,11 @@
 ## FASE 2 — collaudo funzionale (fatta il 16/12/2026)
 
 - [x] Serata simulata `full-match.mjs` (`ROUNDS_MODE=serata`, 20 telefoni, 5
-  bonus): 40/40 round aperti, 5/5 bonus, 2092 azioni, 0 errori espliciti,
-  `FULL_EXIT:0`; fault injection Anna-come-Bruno rifiutata, riconnessione
-  Elena riuscita, heartbeat non validi 410. Limite: 30/40 round giocati dal
-  bot, TIMELINE/SPEED_RUSH/ARENA/TIME_BUZZER richiedono l'apertura TV
-  (MT-B25). Report: `REPORT-FLUSSI.md`.
+  bonus, 17/12/2026): 40/40 round giocati davvero (10 aperti dalla TV:
+  TIMELINE 3, SPEED_RUSH 3, ARENA 2, TIME_BUZZER 2), 5/5 bonus, 2601 azioni,
+  0 errori espliciti, 0 404/409 inattesi, `FULL_EXIT:0`; fault injection
+  Anna-come-Bruno rifiutata, riconnessione Elena riuscita, heartbeat non
+  validi 410. MT-B25 chiuso. Report: `REPORT-FLUSSI.md`.
 - [x] `stress:ws` 20 telefoni × 3 round: 20/20 consegne ogni round, 0 persi,
   0 doppioni, 0 errorFrames, p95 7,86–10,34 ms.
 - [x] `restart-check` (kill -9 + riavvio): stato identico (`seq` 1/1, 4/4

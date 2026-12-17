@@ -12,11 +12,11 @@ in coda). Dati grezzi: `docs/manutenzione/strumenti/full-serata-summary.json`.
 
 | Voce | Esito |
 | --- | --- |
-| Partita | #2, 20 giocatori (Anna…Marta) |
-| Round avviati | 40/40 della scaletta serata (`MUSIC`, `QUIZ`, `WHEEL_OF_FORTUNE`, `TENNIS_BATTLE`, `IMAGE_BLUR`, `SPEED_RUSH`, `ULTIMA_SPIAGGIA`, `AZZARDO`, `BIGLIE`, `TIMELINE`, `TIME_BUZZER`, `ARENA`, `BOMBA`) |
+| Partita | #10, 20 giocatori (Anna…Marta) |
+| Round avviati | 40/40 della scaletta serata (`MUSIC`, `QUIZ`, `WHEEL_OF_FORTUNE`, `TENNIS_BATTLE`, `IMAGE_BLUR`, `SPEED_RUSH`, `ULTIMA_SPIAGGIA`, `AZZARDO`, `BIGLIE`, `TIMELINE`, `TIME_BUZZER`, `ARENA`, `BOMBA`); tutti giocati davvero, 10 aperti dalla TV |
 | Bonus | 5/5: `KARAOKE`, `SETTE_E_MEZZO`, `CASINO_FIVE`, `CAVALLO`, `CASINO_NUMBER` |
-| Azioni registrate | 2092: 1313 frame STOMP inviati, 243 risposte HTTP 200, 0 errori espliciti dell'harness |
-| Durata | 27 min 42 s (dalle 14:04:50 alle 14:32:32 UTC) |
+| Azioni registrate | 2601: 1313 frame STOMP inviati, 1269 risposte HTTP 200, 0 errori espliciti dell'harness |
+| Durata | 27 min 41 s (dalle 10:02:41 alle 10:30:22 UTC) |
 | Esito processo | `FULL_EXIT:0` |
 
 ### Fault injection e riconnessione
@@ -36,30 +36,32 @@ in coda). Dati grezzi: `docs/manutenzione/strumenti/full-serata-summary.json`.
 | Codice | Azioni | Dettaglio |
 | --- | --- | --- |
 | 403 | 2 | `arena-cross-player` (atteso, controllo sessione) |
-| 404 | 3 | `timeline-round` (limite dell'harness, vedi sotto) |
-| 409 | 528 | 3 `speed-rush-start`, 360 `speed-rush-task`, 3 `speed-rush-invalid-task`, 2 `time-buzzer-start`, 160 `arena-question` |
+| 409 | 6 | 3 `speed-rush-invalid-task` (atteso) + 3 `timeline-late-after-close` (atteso) |
 | 410 | 2 | heartbeat con token non valido / body assente (atteso) |
+| 422 | 2 | `time-buzzer-stop` con `ms: 0` (atteso, tempo non plausibile) |
 
-### Limite emerso dall'harness (MT-B25)
+Nessun 404 e nessun 409 inatteso.
 
-Il bot `full-match.mjs` apre i round via HTTP/regia, ma alcuni giochi
-richiedono l'azione TV che li apre davvero:
+### Apertura TV dei round (MT-B25, corretto il 17/12)
 
-- **TIMELINE** (3 round): `/current-round` risponde 404 finché la TV non apre
-  il round; il bot salta il round.
-- **SPEED_RUSH** (3 round): `POST /speed-rush/start` risponde 409 («Round
-  Speed Rush non attivo»); tutte le 360 `speed-rush-task` sono 409.
-- **ARENA** (2 round): `arena-question` 160 × 409, perché il round Arena non
-  viene aperto dal bot.
-- **TIME_BUZZER** (2 round): `time-buzzer-start` 2 × 409 prima che la TV apra
-  la manche.
+`full-match.mjs` ora apre TIMELINE, SPEED_RUSH, ARENA e TIME_BUZZER con il
+token TV, come la TV vera: `GET /games/{id}/generate-ai-round` con la
+categoria giusta e la posizione nella scaletta (`round`), poi
+`POST /games/{id}/round/close` prima del round successivo e in chiusura.
+Le azioni TV-side usano il token TV (`time-buzzer/start`, `speed-rush/start`,
+`speed-rush/finish`).
 
-Quindi **30/40 round sono stati giocati davvero dal bot** e 10 sono passati
-solo come apertura/chiusura senza risposte; tutti i 40 round sono stati
-comunque aperti e chiusi nel flusso serata, e i cinque bonus sono stati
-eseguiti. La copertura di TIMELINE/SPEED_RUSH/ARENA/TIME_BUZZER resta affidata
-agli E2E TV e ai test dedicati (`test:sim`, `Round*Test`); aggiungere l'apertura
-TV al bot è in `BACKLOG.md` (MT-B25).
+- **TIMELINE** (3 round): 3 aperture 200, 60 risposte 200, 3 replay 200,
+  3 risposte tardive 409 dopo la chiusura.
+- **SPEED_RUSH** (3 round): 3 start 200, 360 task 200, 360 risposte 200,
+  3 task invalidi 409, 3 finish 200.
+- **ARENA** (2 round): 40 domande 200, 40 risposte 200, 2 accessi incrociati 403.
+- **TIME_BUZZER** (2 round): 6 start 200, 118 stop 200, 2 stop 422 attesi
+  (`ms: 0`), 6 tempi registrati.
+- Aperture/chiusure TV: `tv-open-round` 10 × 200, `tv-close-round` 20 × 200.
+
+Tutti i **40/40 round** sono stati giocati davvero dal bot (30 aperti dal
+flusso regia, 10 dalla TV), con i cinque bonus eseguiti.
 
 ## Carico WebSocket: 20 telefoni, 3 round
 

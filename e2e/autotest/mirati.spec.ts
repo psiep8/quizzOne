@@ -39,6 +39,19 @@ async function clickBuzz(phone: Page): Promise<boolean> {
   return true;
 }
 
+async function waitBuzzReady(phone: Page, timeoutMs = 15_000): Promise<boolean> {
+  const button = phone.locator('.buzz-button').first();
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await button.isVisible().catch(() => false)
+      && !(await button.isDisabled().catch(() => true))) {
+      return true;
+    }
+    await phone.waitForTimeout(100);
+  }
+  return false;
+}
+
 async function waitDisplay(tv: Page, predicate: (display: any) => boolean, timeoutMs = 30_000): Promise<any> {
   const deadline = Date.now() + timeoutMs;
   let last: any = null;
@@ -93,7 +106,8 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
       // l'ascolto prima del clic.
       const buzzPhase = await waitDisplay(
         tv,
-        (display) => display.phase === 'LISTEN' && display.buzzing === true,
+        (display) => display.phase === 'LISTEN' && display.buzzing === true
+          && Number(display.manche) === manche,
         35_000,
       );
       row.fasePrenotazione = buzzPhase?.phase ?? null;
@@ -101,7 +115,8 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
       row.ascolto = buzzPhase?.listen ?? buzzPhase?.listenIndex ?? null;
       const before = await readScores(tv);
       if (manche === 1) {
-        // Due telefoni quasi insieme: 0 ms di scarto.
+        // Due telefoni quasi insieme: 0 ms di scarto, entrambi col tasto armato.
+        await Promise.all([waitBuzzReady(phones[0]), waitBuzzReady(phones[1])]);
         await Promise.all([clickBuzz(phones[0]), clickBuzz(phones[1])]);
         await tv.waitForTimeout(700);
         const afterBuzz = await readDisplay(tv);
@@ -133,6 +148,7 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
       } else if (manche === 2) {
         // Al secondo ascolto prenota il terzo telefono: giusto = +100.
         row.fase = (await readDisplay(tv))?.phase;
+        await waitBuzzReady(phones[2]);
         row.prenotato = await clickBuzz(phones[2]);
         await tv.waitForTimeout(600);
         row.vincitore = (await readDisplay(tv))?.buzzedPlayer ?? null;
@@ -142,6 +158,7 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
         await hideDebug(tv);
         await snap(tv, 'musica', 'prenotazione-giusta', 'tv', '1280x720');
       } else if (manche === 3) {
+        await waitBuzzReady(phones[3]);
         row.prenotato = await clickBuzz(phones[3]);
         await tv.waitForTimeout(600);
         row.vincitore = (await readDisplay(tv))?.buzzedPlayer ?? null;
@@ -156,6 +173,7 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
         row.deltaSenzaRisposta = await deltaScores(tv, beforeAbsent);
       } else {
         // Prenotazione e refresh del telefono mentre ha il microfono.
+        await waitBuzzReady(phones[0]);
         row.prenotato = await clickBuzz(phones[0]);
         await tv.waitForTimeout(600);
         row.vincitore = (await readDisplay(tv))?.buzzedPlayer ?? null;
@@ -173,8 +191,32 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
       save(`${DATA_ROOT}/mirati-musica.json`, record);
       // Avanza alla manche dopo, se il gioco non l'ha già fatto.
       if (manche < 5) {
-        await adminCall(admin, 'nextManche');
-        await tv.waitForTimeout(700);
+        if (manche === 2) {
+          // Dopo una risposta giusta la TV apre da sola la manche 3 alla fine
+          // del reveal: non chiamare nextManche, o il timer del reveal manda
+          // uno START_VOTING in ritardo e azzera la prenotazione della manche 3.
+          await waitDisplay(
+            tv,
+            (display) => display.phase === 'LISTEN' && display.buzzing === true
+              && Number(display.manche) === 3,
+            12_000,
+          );
+          await tv.waitForTimeout(300);
+        } else {
+          await waitDisplay(
+            tv,
+            (display) => display.phase === 'LISTEN' && !display.buzzedPlayer,
+            8_000,
+          );
+          await adminCall(admin, 'nextManche');
+          await waitDisplay(
+            tv,
+            (display) => display.phase === 'LISTEN' && display.buzzing === true
+              && Number(display.manche) === manche + 1,
+            8_000,
+          );
+          await tv.waitForTimeout(300);
+        }
       }
     }
 
@@ -183,13 +225,18 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
     await waitForTv(tv, 'IMAGE_BLUR', 60_000);
     for (let manche = 1; manche <= 4; manche += 1) {
       const row: any = { manche };
-      const opened = await waitDisplay(tv, (display) => display.blurAmount !== undefined, 25_000);
+      const opened = await waitDisplay(
+        tv,
+        (display) => display.blurAmount !== undefined && Number(display.manche) === manche,
+        25_000,
+      );
       row.aperta = Boolean(opened);
       row.manchePoints = opened?.manchePoints ?? null;
       row.blurIniziale = opened?.blurAmount ?? null;
       const before = await readScores(tv);
       if (manche === 1) {
-        await tv.waitForTimeout(2000);
+        // L'ingresso in scena fa 10 s di pre-gioco: il tasto si arma solo dopo.
+        await waitBuzzReady(phones[0], 20_000);
         row.prenotato = await clickBuzz(phones[0]);
         await tv.waitForTimeout(500);
         row.vincitore = (await readDisplay(tv))?.buzzedPlayer ?? null;
@@ -200,6 +247,7 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
         await snap(tv, 'indovina-chi', 'buzz-giusto', 'tv', '1280x720');
       } else if (manche === 2) {
         await tv.waitForTimeout(5000);
+        await waitBuzzReady(phones[1]);
         row.prenotato = await clickBuzz(phones[1]);
         await tv.waitForTimeout(500);
         row.vincitore = (await readDisplay(tv))?.buzzedPlayer ?? null;
@@ -207,6 +255,7 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
         await tv.waitForTimeout(1200);
         row.delta = await deltaScores(tv, before);
       } else if (manche === 3) {
+        await Promise.all([waitBuzzReady(phones[2]), waitBuzzReady(phones[3])]);
         await Promise.all([clickBuzz(phones[2]), clickBuzz(phones[3])]);
         await tv.waitForTimeout(700);
         row.vincitore = (await readDisplay(tv))?.buzzedPlayer ?? null;
@@ -220,8 +269,30 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
       record.indovinaChi.push(row);
       save(`${DATA_ROOT}/mirati-indovina-chi.json`, record);
       if (manche < 4) {
-        await adminCall(admin, 'nextManche');
-        await tv.waitForTimeout(900);
+        if (manche === 1) {
+          // Dopo la conferma giusta la TV passa da sola alla manche 2 dopo il
+          // reveal (6 s): chiamare nextManche prima lascia un timer in ritardo
+          // che salta alla manche 3 e falsa sfocatura e prenotazioni.
+          await waitDisplay(
+            tv,
+            (display) => Number(display.manche) === 2 && display.blurAmount !== undefined,
+            12_000,
+          );
+          await tv.waitForTimeout(300);
+        } else {
+          await waitDisplay(
+            tv,
+            (display) => Number(display.manche) === manche && !display.buzzedPlayer,
+            6_000,
+          );
+          await adminCall(admin, 'nextManche');
+          await waitDisplay(
+            tv,
+            (display) => Number(display.manche) === manche + 1 && display.blurAmount !== undefined,
+            8_000,
+          );
+          await tv.waitForTimeout(300);
+        }
       }
     }
 
