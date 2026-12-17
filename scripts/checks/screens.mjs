@@ -57,8 +57,8 @@ const DEMO_KEYS = [
 ];
 
 const screens = [
-  // L'intro si chiude da sola dopo 1,5 s con reduced-motion: l'orologio
-  // fermo la tiene in scena per la foto e per il controllo.
+  // Con reduced-motion l'intro si chiude dopo 1,5 s: il finto matchMedia
+  // nasconde il reduce solo al JS (timer a 7,8 s), il CSS resta senza animazioni.
   { id: 'tv-intro', path: '/tv', for: 'tv', holdIntro: true },
   { id: 'tv-lobby', path: '/tv', for: 'tv', click: '.intro-start' },
   // `quad=1` è la via che la regia usa per aprire un telefono in un browser
@@ -346,12 +346,11 @@ const chosenViewports = viewportFilter === 'tv'
       : viewports;
 
 for (const vp of chosenViewports) {
-  const contextOptions = {
+  const context = await browser.newContext({
     viewport: { width: vp.width, height: vp.height },
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
-  };
-  const context = await browser.newContext(contextOptions);
+  });
   const dir = path.join(OUT, vp.id);
   await mkdir(dir, { recursive: true });
 
@@ -359,10 +358,7 @@ for (const vp of chosenViewports) {
     if (screen.for === 'tv' && vp.phone) continue;
     if (screen.for === 'phone' && !vp.phone) continue;
 
-    // L'orologio di Playwright vale per tutto il contesto: chi lo ferma
-    // prende un contesto suo, così le schermate dopo non restano congelate.
-    const screenContext = screen.holdIntro ? await browser.newContext(contextOptions) : context;
-    const page = await screenContext.newPage();
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (err) => errors.push(String(err)));
     page.on('console', (msg) => {
@@ -370,12 +366,23 @@ for (const vp of chosenViewports) {
     });
 
     try {
-      if (screen.holdIntro) await page.clock.install({ time: new Date() });
-      await page.goto(`${BASE}${screen.path}`, { waitUntil: 'domcontentloaded', timeout: 30_000 });
       if (screen.holdIntro) {
-        await page.locator('.intro-screen').waitFor({ state: 'attached', timeout: 10_000 });
-        await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+        await page.addInitScript(() => {
+          const matchMedia = window.matchMedia.bind(window);
+          window.matchMedia = (query) => {
+            const list = matchMedia(query);
+            if (query !== '(prefers-reduced-motion: reduce)') return list;
+            return new Proxy(list, {
+              get: (target, prop) => {
+                if (prop === 'matches') return false;
+                const value = target[prop];
+                return typeof value === 'function' ? value.bind(target) : value;
+              },
+            });
+          };
+        });
       }
+      await page.goto(`${BASE}${screen.path}`, { waitUntil: 'domcontentloaded', timeout: 30_000 });
       await page.waitForTimeout(1500);
       if (screen.click) {
         const target = page.locator(screen.click).first();
@@ -396,7 +403,6 @@ for (const vp of chosenViewports) {
       console.error(`${vp.id}/${screen.id}: FALLITO ${err}`);
     }
     await page.close();
-    if (screenContext !== context) await screenContext.close();
   }
   await context.close();
 }
