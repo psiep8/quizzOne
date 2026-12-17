@@ -56,8 +56,13 @@ public class MediaCheckService {
      * - schedule.ts: 4 round MUSIC, 3 IMAGE_BLUR, 5 QUIZ, 3 TIMELINE, 2 AZZARDO, 2 BOMBA;
      * - MusicRoundService.MANCHES = 5; ImageBlur: 4 manche per round;
      * - Quiz: 4 manche per round; Azzardo: 8 manche per round;
+     * - Arena: 2 round con batch minimo di 10 Vero/Falso (QuestionBankService.MIN_ARENA_QUESTIONS);
+     * - Tennis: 20 domande TENNIS_BATTLE per la banca piena (tennis-battle.mode.ts);
+     * - Ultima spiaggia: 5 occorrenze, ognuna con una categoria e cinque fasce;
+     * - Azzardo: 2 domande per categoria e livello (8 manche / 4 categorie);
+     * - Bomba: 2 round da almeno 5 affermazioni (BombaService.cellsFor(2));
      * - Timeline: 3 round da 4, 6 e 8 eventi (18 in tutto);
-     * - KaraokeService.MANCHE_PER_PARTITA = 5.
+     * - KaraokeService.MANCHE_PER_PARTITA = 5; bonus scelte = 5 manche.
      * Le ripetizioni fra serate sono coperte dalla capacità per tema (2 hit + 2 medium + 1 hard).
      */
     static final int MUSIC_ROUNDS = 4;
@@ -70,7 +75,19 @@ public class MediaCheckService {
     static final int TIMELINE_MIN_EVENTS = 18;
     static final int AZZARDO_ROUNDS = 2;
     static final int AZZARDO_MANCHES = 8;
+    static final int AZZARDO_LEVELS = 3;
     static final int BOMBA_ROUNDS = 2;
+    static final int ARENA_ROUNDS = 2;
+    static final int ARENA_MIN_QUESTIONS = 10;
+    static final int TRUE_FALSE_MIN_QUESTIONS = ARENA_ROUNDS * ARENA_MIN_QUESTIONS;
+    static final int TENNIS_MIN_QUESTIONS = 20;
+    static final int ULTIMA_SPIAGGIA_ROUNDS = 5;
+    static final int BOMBA_MIN_STATEMENTS = BOMBA_ROUNDS * BombaService.cellsFor(2);
+
+    private static final List<String> AZZARDO_CATEGORIES =
+            List.of("CELEBRITÀ", "CANZONI", "PAESI", "STORIA");
+    private static final List<String> ULTIMA_SPIAGGIA_BANDS =
+            List.of("facile", "medio-facile", "media", "medio-difficile", "difficile");
 
     private static final List<String> REQUIRED_BANKS = List.of(
             "questions-it.json", "azzardo-it.json", "bomba-it.json", "timeline-it.json",
@@ -838,6 +855,10 @@ public class MediaCheckService {
         checkBankCount(parsed, "azzardo-it.json", "items", AZZARDO_ROUNDS * AZZARDO_MANCHES, "azzardo", issues);
         checkBankCount(parsed, "bomba-it.json", "topics", BOMBA_ROUNDS, "bomba", issues);
         checkBankCount(parsed, "timeline-it.json", "events", TIMELINE_MIN_EVENTS, "timeline", issues);
+        checkQuestionBankTypes(parsed, issues);
+        checkAzzardoBankTypes(parsed, issues);
+        checkBombaStatements(parsed, issues);
+        checkBonusChoices(parsed, issues);
         if (issues.isEmpty() && !missing.isEmpty()) {
             issues.add("mancano " + missing.size() + " contenuti");
         }
@@ -851,6 +872,128 @@ public class MediaCheckService {
         int count = array == null ? 0 : array.length();
         if (count < minimum) {
             issues.add(label + ": " + count + " voci in " + name + ", servono almeno " + minimum);
+        }
+    }
+
+    private void checkQuestionBankTypes(Map<String, JSONObject> parsed, List<String> issues) {
+        JSONObject bank = parsed.get("questions-it.json");
+        if (bank == null) return;
+        JSONArray questions = bank.optJSONArray("questions");
+        int quiz = 0;
+        int trueFalse = 0;
+        int tennis = 0;
+        Map<String, Integer> bandTotals = new HashMap<>();
+        Map<String, Map<String, Integer>> bandsByCategory = new HashMap<>();
+        for (int index = 0; questions != null && index < questions.length(); index++) {
+            JSONObject row = questions.optJSONObject(index);
+            if (row == null) continue;
+            String type = row.optString("type", "").trim().toUpperCase(Locale.ROOT);
+            if ("QUIZ".equals(type)) {
+                quiz++;
+                String band = row.optString("spiaggiaBand", "").trim().toLowerCase(Locale.ROOT);
+                if (band.isEmpty()) continue;
+                bandTotals.merge(band, 1, Integer::sum);
+                String category = row.optString("category", "").trim();
+                if (!category.isEmpty()) {
+                    bandsByCategory.computeIfAbsent(category, key -> new HashMap<>())
+                            .merge(band, 1, Integer::sum);
+                }
+            } else if ("TRUE_FALSE".equals(type)) {
+                trueFalse++;
+            } else if ("TENNIS_BATTLE".equals(type)) {
+                tennis++;
+            }
+        }
+        int quizMin = QUIZ_ROUNDS * QUIZ_MANCHES;
+        if (quiz < quizMin) {
+            issues.add("quiz: domande QUIZ " + quiz + ", servono almeno " + quizMin);
+        }
+        if (trueFalse < TRUE_FALSE_MIN_QUESTIONS) {
+            issues.add("arena: domande TRUE_FALSE " + trueFalse + ", servono almeno "
+                    + TRUE_FALSE_MIN_QUESTIONS);
+        }
+        if (tennis < TENNIS_MIN_QUESTIONS) {
+            issues.add("tennis: domande TENNIS_BATTLE " + tennis + ", servono almeno "
+                    + TENNIS_MIN_QUESTIONS);
+        }
+        for (String band : ULTIMA_SPIAGGIA_BANDS) {
+            if (bandTotals.getOrDefault(band, 0) == 0) {
+                issues.add("ultima spiaggia: fascia " + band + " senza domande");
+            }
+        }
+        int completeRounds = 0;
+        for (Map<String, Integer> bands : bandsByCategory.values()) {
+            int min = Integer.MAX_VALUE;
+            for (String band : ULTIMA_SPIAGGIA_BANDS) {
+                min = Math.min(min, bands.getOrDefault(band, 0));
+            }
+            if (min != Integer.MAX_VALUE) completeRounds += min;
+        }
+        if (completeRounds < ULTIMA_SPIAGGIA_ROUNDS) {
+            issues.add("ultima spiaggia: round completi " + completeRounds + ", servono almeno "
+                    + ULTIMA_SPIAGGIA_ROUNDS + " (serve una categoria con tutte e cinque le fasce)");
+        }
+    }
+
+    private void checkAzzardoBankTypes(Map<String, JSONObject> parsed, List<String> issues) {
+        JSONObject bank = parsed.get("azzardo-it.json");
+        if (bank == null) return;
+        JSONArray rows = bank.optJSONArray("items");
+        Map<String, Integer> counts = new HashMap<>();
+        for (int index = 0; rows != null && index < rows.length(); index++) {
+            JSONObject row = rows.optJSONObject(index);
+            if (row == null) continue;
+            int level = row.optInt("level", 2);
+            String category = row.optString("category", "").trim().toUpperCase(Locale.ROOT);
+            if (level < 1 || level > AZZARDO_LEVELS) continue;
+            if (!AZZARDO_CATEGORIES.contains(category)) continue;
+            counts.merge(level + "|" + category, 1, Integer::sum);
+        }
+        int needed = AZZARDO_MANCHES / AZZARDO_CATEGORIES.size();
+        for (int level = 1; level <= AZZARDO_LEVELS; level++) {
+            for (String category : AZZARDO_CATEGORIES) {
+                int count = counts.getOrDefault(level + "|" + category, 0);
+                if (count < needed) {
+                    issues.add("azzardo: " + category + " livello " + level + " ha " + count
+                            + " domande, servono almeno " + needed);
+                }
+            }
+        }
+    }
+
+    private void checkBombaStatements(Map<String, JSONObject> parsed, List<String> issues) {
+        JSONObject bank = parsed.get("bomba-it.json");
+        if (bank == null) return;
+        JSONArray rows = bank.optJSONArray("statements");
+        int valid = 0;
+        for (int index = 0; rows != null && index < rows.length(); index++) {
+            JSONObject row = rows.optJSONObject(index);
+            if (row == null) continue;
+            if (!row.has("true") || row.optString("statement", "").isBlank()) continue;
+            valid++;
+        }
+        if (valid < BOMBA_MIN_STATEMENTS) {
+            issues.add("bomba: affermazioni " + valid + ", servono almeno " + BOMBA_MIN_STATEMENTS);
+        }
+    }
+
+    private void checkBonusChoices(Map<String, JSONObject> parsed, List<String> issues) {
+        JSONObject bank = parsed.get("bonus-scelte.json");
+        if (bank == null) return;
+        JSONArray rows = bank.optJSONArray("manche");
+        int valid = 0;
+        for (int index = 0; rows != null && index < rows.length(); index++) {
+            JSONObject row = rows.optJSONObject(index);
+            if (row == null) continue;
+            if (row.optString("titolo", "").isBlank()
+                    || row.optString("artista", "").isBlank()
+                    || row.optString("file", "").isBlank()) {
+                continue;
+            }
+            valid++;
+        }
+        if (valid < KARAOKE_MANCHES) {
+            issues.add("bonus scelte: manche valide " + valid + ", servono almeno " + KARAOKE_MANCHES);
         }
     }
 

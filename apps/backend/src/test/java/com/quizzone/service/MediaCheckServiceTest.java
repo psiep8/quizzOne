@@ -119,6 +119,92 @@ class MediaCheckServiceTest {
     }
 
     @Test
+    void ilVerdettoContaLeDomandeQuiz() throws Exception {
+        fixtureCompleta();
+        scriviDomande(false, true, true, false);
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.verdictIssues()).anyMatch(issue -> issue.toLowerCase().contains("quiz"));
+    }
+
+    @Test
+    void ilVerdettoContaLeDomandeTrueFalse() throws Exception {
+        fixtureCompleta();
+        scriviDomande(true, false, true, true);
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.verdictIssues()).anyMatch(issue -> issue.contains("TRUE_FALSE"));
+    }
+
+    @Test
+    void ilVerdettoContaLeDomandeTennis() throws Exception {
+        fixtureCompleta();
+        scriviDomande(true, true, false, true);
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.verdictIssues()).anyMatch(issue -> issue.contains("TENNIS_BATTLE"));
+    }
+
+    @Test
+    void ilVerdettoRichiedeLeCinqueFasceDiUltimaSpiaggia() throws Exception {
+        fixtureCompleta();
+        scriviDomande(true, true, true, false);
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.verdictIssues()).anyMatch(issue -> issue.toLowerCase().contains("ultima spiaggia"));
+    }
+
+    @Test
+    void ilVerdettoRichiedeCategorieELivelliDiAzzardo() throws Exception {
+        fixtureCompleta();
+        StringBuilder azzardo = new StringBuilder("[");
+        for (int i = 0; i < 16; i++) {
+            if (i > 0) azzardo.append(',');
+            azzardo.append("{\"id\":\"a").append(i)
+                    .append("\",\"level\":1,\"category\":\"CELEBRITÀ\"}");
+        }
+        Files.writeString(questions().resolve("azzardo-it.json"), azzardo.append(']').toString());
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.verdictIssues())
+                .anyMatch(issue -> issue.toLowerCase().contains("azzardo") && issue.contains("CELEBRITÀ"));
+    }
+
+    @Test
+    void ilVerdettoRichiedeLeAffermazioniBomba() throws Exception {
+        fixtureCompleta();
+        Files.writeString(questions().resolve("bomba-it.json"),
+                "{\"topics\":[{\"id\":\"b1\"},{\"id\":\"b2\"}],\"statements\":[]}");
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.verdictIssues())
+                .anyMatch(issue -> issue.toLowerCase().contains("bomba") && issue.toLowerCase().contains("affermazioni"));
+    }
+
+    @Test
+    void ilVerdettoRichiedeLeScelteBonus() throws Exception {
+        fixtureCompleta();
+        Files.writeString(questions().resolve("bonus-scelte.json"), "{\"manche\":[]}");
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.verdictIssues()).anyMatch(issue -> issue.toLowerCase().contains("bonus"));
+    }
+
+    @Test
     void laCanzoneKaraokeSenzaTestoVieneSegnalata() throws Exception {
         fixtureCompleta();
         String bank = Files.readString(questions().resolve("karaoke-bank.json"));
@@ -174,12 +260,37 @@ class MediaCheckServiceTest {
         for (String bank : banks) {
             Files.writeString(questions().resolve(bank), "{}\n");
         }
-        Files.writeString(questions().resolve("questions-it.json"), idsJson("questions", "q", 20));
-        Files.writeString(questions().resolve("azzardo-it.json"), idsArray("a", 16));
+        scriviDomande(true, true, true, true);
+        StringBuilder azzardo = new StringBuilder("[");
+        for (int level = 1; level <= 3; level++) {
+            for (String category : List.of("CELEBRITÀ", "CANZONI", "PAESI", "STORIA")) {
+                for (int i = 0; i < 2; i++) {
+                    if (azzardo.length() > 1) azzardo.append(',');
+                    azzardo.append("{\"id\":\"a").append(level).append('-').append(category).append('-').append(i)
+                            .append("\",\"level\":").append(level)
+                            .append(",\"category\":\"").append(category).append("\"}");
+                }
+            }
+        }
+        Files.writeString(questions().resolve("azzardo-it.json"), azzardo.append(']').toString());
+        StringBuilder statements = new StringBuilder();
+        for (int i = 1; i <= 10; i++) {
+            if (i > 1) statements.append(',');
+            statements.append("{\"id\":\"s").append(i).append("\",\"statement\":\"Frase ")
+                    .append(i).append("\",\"true\":").append(i % 2 == 0).append('}');
+        }
         Files.writeString(questions().resolve("bomba-it.json"),
-                "{\"topics\":[{\"id\":\"b1\"},{\"id\":\"b2\"}]}");
+                "{\"topics\":[{\"id\":\"b1\"},{\"id\":\"b2\"}],\"statements\":[" + statements + "]}");
         Files.writeString(questions().resolve("timeline-it.json"), idsJson("events", "t", 18));
-        Files.writeString(questions().resolve("bonus-scelte.json"), "{\"manche\":[]}");
+        StringBuilder scelte = new StringBuilder();
+        for (int i = 1; i <= 5; i++) {
+            if (i > 1) scelte.append(',');
+            scelte.append("{\"manche\":").append(i).append(",\"punti\":").append(100 + (i - 1) * 50)
+                    .append(",\"titolo\":\"Canzone bonus ").append(i)
+                    .append("\",\"artista\":\"Artista ").append(i)
+                    .append("\",\"file\":\"/media/music/karaoke-").append(i).append(".m4a\"}");
+        }
+        Files.writeString(questions().resolve("bonus-scelte.json"), "{\"manche\":[" + scelte + "]}");
         StringBuilder ambitiJson = new StringBuilder("{\"persone\":[");
         StringBuilder indiziJson = new StringBuilder("{\"persone\":[");
         StringBuilder mediaJson = new StringBuilder("{\"music\":[],\"people\":[");
@@ -277,6 +388,43 @@ class MediaCheckServiceTest {
             Files.createDirectories(file.getParent());
             Files.writeString(file, "suono-audio");
         }
+    }
+
+    private void scriviDomande(boolean quiz, boolean trueFalse, boolean tennis, boolean conFasce) throws Exception {
+        StringBuilder rows = new StringBuilder();
+        if (quiz) {
+            if (conFasce) {
+                for (String band : List.of("facile", "medio-facile", "media", "medio-difficile", "difficile")) {
+                    for (int i = 0; i < 5; i++) {
+                        appendQuestion(rows, "q-" + band + "-" + i, "QUIZ", band);
+                    }
+                }
+            } else {
+                for (int i = 0; i < 20; i++) {
+                    appendQuestion(rows, "q-" + i, "QUIZ", null);
+                }
+            }
+        }
+        if (trueFalse) {
+            for (int i = 0; i < 20; i++) {
+                appendQuestion(rows, "tf-" + i, "TRUE_FALSE", null);
+            }
+        }
+        if (tennis) {
+            for (int i = 0; i < 20; i++) {
+                appendQuestion(rows, "tennis-" + i, "TENNIS_BATTLE", null);
+            }
+        }
+        Files.writeString(questions().resolve("questions-it.json"),
+                "{\"questions\":[" + rows + "]}");
+    }
+
+    private static void appendQuestion(StringBuilder rows, String id, String type, String band) {
+        if (rows.length() > 0) rows.append(',');
+        rows.append("{\"id\":\"").append(id).append("\",\"type\":\"").append(type)
+                .append("\",\"category\":\"Storia\"");
+        if (band != null) rows.append(",\"spiaggiaBand\":\"").append(band).append('"');
+        rows.append('}');
     }
 
     private static String idsJson(String key, String prefix, int count) {
