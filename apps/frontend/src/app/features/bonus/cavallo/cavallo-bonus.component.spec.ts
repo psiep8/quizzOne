@@ -100,6 +100,41 @@ describe('CavalloBonus — ripresa dopo un refresh della TV', () => {
     });
   }
 
+  it('la finale salva la durata e riprende col tempo rimasto', () => {
+    vi.useFakeTimers();
+    try {
+      const first = mount();
+      (first.component as any).finale(false);
+      const saved = first.checkpoints.at(-1);
+      expect(saved.finaleDelayMs).toBe(7000);
+      first.fixture.destroy();
+
+      const savedAt = Date.now() - 5000;
+      const { fixture, component, finished } = mount({
+        phase: 'FINALE',
+        secondsLeft: 0,
+        finaleDelayMs: saved.finaleDelayMs,
+        savedAt,
+        chosenCategory: 'MUSICA',
+        questionsByTeam: {},
+        index: 0,
+        total: 8,
+        scores: [],
+        votes: [],
+        answers: [],
+      });
+
+      expect(component.phase()).toBe(component.Phase.FINALE);
+      vi.advanceTimersByTime(1900);
+      expect(finished).toHaveLength(0);
+      vi.advanceTimersByTime(200);
+      expect(finished).toHaveLength(1);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('riprende la votazione della categoria con i voti già dati', () => {
     const { component, fixture } = mount({
       phase: 'CATEGORY',

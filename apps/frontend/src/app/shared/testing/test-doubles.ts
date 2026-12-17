@@ -481,6 +481,35 @@ export class FakeReliabilityService {
     this.bonusActs.push(bonus);
   }
 
+  readonly bonusSessions: Array<{
+    act: number;
+    type: string;
+    status: string;
+    state?: unknown;
+    scores?: Array<{ playerName: string; score: number }>;
+    paused?: boolean;
+    reset?: boolean;
+  }> = [];
+
+  readonly observedBonusRevisions: number[] = [];
+
+  observeBonusRevision(revision: unknown): void {
+    const value = Number(revision);
+    if (Number.isFinite(value) && value >= 0) this.observedBonusRevisions.push(Math.floor(value));
+  }
+
+  saveBonusSession(update: {
+    act: number;
+    type: string;
+    status: string;
+    state?: unknown;
+    scores?: Array<{ playerName: string; score: number }>;
+    paused?: boolean;
+    reset?: boolean;
+  }): void {
+    this.bonusSessions.push(update);
+  }
+
   token(): string | null {
     return this.sessionToken();
   }

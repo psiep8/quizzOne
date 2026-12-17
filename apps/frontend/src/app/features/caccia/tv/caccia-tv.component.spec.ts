@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { CacciaTvComponent } from './caccia-tv.component';
@@ -381,6 +381,35 @@ describe('CacciaTvComponent — mappa dentro il bonus', () => {
       // Un secondo evento di FINE non chiude due volte.
       component.applica({ kind: 'PHASE', gameId: 7, phase: 'FINE' });
       vi.advanceTimersByTime(6000);
+      expect(finished).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('se riparte con il server già in FINE paga i punti una volta sola', async () => {
+    vi.useFakeTimers();
+    try {
+      api.state.mockReturnValue(of(snapshot({ phase: 'FINE', secondsLeft: 0, remaining: 0 })));
+      const { component, finished, points } = mount();
+
+      // La prima lettura dello stato riattacca la scena alla FINE del server.
+      await vi.advanceTimersByTimeAsync(0);
+      expect(component.fase()).toBe('FINE');
+      expect(points).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(6000);
+      expect(points).toHaveBeenCalledTimes(1);
+      expect(points).toHaveBeenCalledWith([
+        { playerName: 'Anna', score: 300 },
+        { playerName: 'Bruno', score: 100 },
+      ]);
+      expect(finished).toHaveBeenCalledTimes(1);
+
+      // Un secondo stato FINE non ripaga.
+      component.applica(snapshot({ phase: 'FINE', secondsLeft: 0, remaining: 0 }));
+      await vi.advanceTimersByTimeAsync(6000);
+      expect(points).toHaveBeenCalledTimes(1);
       expect(finished).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();

@@ -763,6 +763,8 @@ export class CasinoBonus implements OnInit, OnDestroy {
   private readonly scoreMap = new Map<string, number>();
   /** Numero secco: il premio è già stato pagato in una girata precedente. */
   private numberAwarded = false;
+  /** Durata della finale salvata nel checkpoint: si riprende col tempo rimasto. */
+  private finaleDelayMs = 0;
   /** Pausa, cronometro e attese: ferma anche il giro della ruota. */
   /** Input iniziale applicato: da lì in poi ogni cambio di pausa va nel checkpoint. */
   private pausedReady = false;
@@ -852,10 +854,57 @@ export class CasinoBonus implements OnInit, OnDestroy {
     );
     this.votesView.set([...this.votes.entries()].map(([playerName, choice]) => ({ playerName, choice })));
 
+    const savedPhase = String(state?.phase ?? '');
+    if (savedPhase === Phase.FINALE) {
+      // La finale era già in scena: si chiude col tempo rimasto, senza rigirare.
+      this.phase.set(Phase.FINALE);
+      this.title.set(this.variant === 'FIVE'
+        ? 'CASINO · 5 MANCHE'
+        : this.variant === 'SEVEN' ? 'CASINO · 7 MANCHE' : 'CASINO');
+      this.rule.set('Manche chiusa: classifica del bonus.');
+      this.secondsLeft.set(0);
+      const savedFinale = Number(state?.finaleDelayMs);
+      const savedAt = Number(state?.savedAt);
+      const elapsedMs = Number.isFinite(savedAt) && savedAt > 0
+        ? Math.max(0, Date.now() - savedAt)
+        : 0;
+      const finaleMs = Number.isFinite(savedFinale) && savedFinale > 0
+        ? Math.max(0, savedFinale - elapsedMs)
+        : this.remainingSeconds(state) > 0
+          ? this.remainingSeconds(state) * 1000
+          : (this.preview ? 4000 : 7000);
+      this.publish();
+      this.finaleDelayMs = finaleMs;
+      this.later(finaleMs, () => this.finished.emit());
+      return;
+    }
+
     // Attenzione: Number(null) è 0, non NaN. Il numero uscito c'è solo se salvato.
     const savedWinner = state?.winner;
     const winner = savedWinner == null || savedWinner === '' ? Number.NaN : Number(savedWinner);
     if (Number.isFinite(winner) && winner >= 0) {
+      if (savedPhase === Phase.REVEAL) {
+        // Il reveal era già stato calcolato: si rimette in scena senza
+        // ripagare i punti né rimandare di nuovo il risultato alla TV.
+        this.spinNumber.set(winner);
+        this.winner.set(this.labelFor(manche.id, winner));
+        const savedReveal = state?.reveal;
+        this.reveal.set(savedReveal && typeof savedReveal === 'object'
+          ? savedReveal
+          : {
+              heading: `GIRATA ${this.manche()} · ESCE ${winner} · ${this.winner()}`,
+              rows: this.players.map((playerName) => ({
+                playerName,
+                label: this.votes.get(playerName) || '—',
+                points: 0,
+              })),
+            });
+        this.phase.set(Phase.REVEAL);
+        this.secondsLeft.set(0);
+        this.publish();
+        this.later(this.preview ? 1500 : REVEAL_MS, () => this.startManche(this.manche()));
+        return;
+      }
       // Il numero era già uscito: si rigira verso lo stesso, senza ricalcolarlo.
       this.phase.set(Phase.SPIN);
       this.secondsLeft.set(0);
@@ -906,6 +955,8 @@ export class CasinoBonus implements OnInit, OnDestroy {
       scores: this.totals(),
       winner: this.spinNumber(),
       awarded: this.numberAwarded,
+      reveal: this.reveal(),
+      finaleDelayMs: this.finaleDelayMs,
     });
   }
 
@@ -981,6 +1032,7 @@ export class CasinoBonus implements OnInit, OnDestroy {
     this.reveal.set(null);
     this.settled.set(false);
     this.spinNumber.set(null);
+    this.finaleDelayMs = 0;
     if (manche.id === 'NUMBER' && this.skipsNumberVote(index)) {
       // Numero scelto una volta sola: le girate 2 e 3 non riaprono il voto.
       this.phase.set(Phase.SPIN);
@@ -1376,8 +1428,10 @@ export class CasinoBonus implements OnInit, OnDestroy {
 
     this.reveal.set({ heading: `GIRATA ${this.manche()} · ESCE ${number} · ${winner}`, rows });
     this.publish();
-    this.emitCheckpoint();
+    // Prima il risultato alla TV (che aggiorna i punti del bonus), poi il
+    // checkpoint: così i punti della manche sono già nel server.
     this.emitRows(rows);
+    this.emitCheckpoint();
     this.later(this.preview ? 1500 : REVEAL_MS, () => this.startManche(this.manche()));
   }
 
@@ -1427,8 +1481,11 @@ export class CasinoBonus implements OnInit, OnDestroy {
       : this.variant === 'SEVEN' ? 'CASINO · 7 MANCHE' : 'CASINO');
     this.rule.set('Manche chiusa: classifica del bonus.');
     this.secondsLeft.set(0);
+    this.finaleDelayMs = this.preview ? 4000 : 7000;
     this.publish();
-    this.later(this.preview ? 4000 : 7000, () => this.finished.emit());
+    // La finale resta sul server: un refresh la chiude col tempo rimasto.
+    this.emitCheckpoint();
+    this.later(this.finaleDelayMs, () => this.finished.emit());
   }
 
   private beginVote(phase: Phase, seconds: number, onEnd: () => void, keepVotes = false): void {

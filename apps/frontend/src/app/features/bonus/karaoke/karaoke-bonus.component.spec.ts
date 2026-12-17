@@ -464,4 +464,103 @@ describe('KaraokeBonus — microfono conteso', () => {
 
     fixture.destroy();
   });
+
+  it('la ripresa durante la clip riparte dal punto salvato e si ferma allo stop', () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(KaraokeBonus);
+      const component = fixture.componentInstance;
+      fixture.componentRef.setInput('gameId', 1);
+      fixture.componentRef.setInput('players', ['Anna', 'Bruno']);
+      fixture.componentRef.setInput('preview', true);
+      fixture.componentRef.setInput('resume', {
+        ...STEAL_RESUME,
+        phase: 'PLAYING',
+        secondsLeft: 0,
+        clipTime: 4000,
+        stopAtMs: 9000,
+        stopIndex: 3,
+        savedAt: Date.now(),
+      });
+      const checkpoints: any[] = [];
+      component.checkpoint.subscribe((value) => checkpoints.push(value));
+      fixture.detectChanges();
+
+      expect(component.phase()).toBe('PLAYING');
+      expect(component.clipTime()).toBeGreaterThanOrEqual(4000);
+      expect(component.activeLine()).toBeGreaterThanOrEqual(0);
+
+      vi.advanceTimersByTime(5100);
+      fixture.detectChanges();
+      expect(component.phase()).toBe('STEAL');
+      expect(component.clipTime()).toBe(9000);
+      // Il punto della clip è arrivato al server col checkpoint.
+      expect(checkpoints.some((checkpoint) => checkpoint.clipTime > 0)).toBe(true);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('la ripresa dalla finale chiude il karaoke senza rigiocare le manche', () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(KaraokeBonus);
+      const component = fixture.componentInstance;
+      fixture.componentRef.setInput('gameId', 1);
+      fixture.componentRef.setInput('players', ['Anna']);
+      fixture.componentRef.setInput('preview', true);
+      fixture.componentRef.setInput('resume', {
+        ...STEAL_RESUME,
+        phase: 'FINALE',
+        secondsLeft: 0,
+        scores: [{ playerName: 'Anna', score: 100 }],
+      });
+      const finished: number[] = [];
+      component.finished.subscribe(() => finished.push(1));
+      fixture.detectChanges();
+
+      expect(component.phase()).toBe('FINALE');
+      expect(component.totals()).toEqual([{ playerName: 'Anna', score: 100 }]);
+      vi.advanceTimersByTime(3100);
+      expect(finished).toHaveLength(1);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('la finale salva la durata e riprende col tempo rimasto', () => {
+    vi.useFakeTimers();
+    try {
+      const first = mount(1, { ...STEAL_RESUME });
+      const checkpoints: any[] = [];
+      first.component.checkpoint.subscribe((checkpoint) => checkpoints.push(checkpoint));
+      (first.component as any).finale();
+      const saved = checkpoints.at(-1);
+      expect(saved.finaleDelayMs).toBe(3000);
+      first.fixture.destroy();
+
+      const fixture = TestBed.createComponent(KaraokeBonus);
+      const component = fixture.componentInstance;
+      fixture.componentRef.setInput('gameId', 1);
+      fixture.componentRef.setInput('players', ['Anna']);
+      fixture.componentRef.setInput('preview', true);
+      fixture.componentRef.setInput('resume', {
+        ...saved,
+        savedAt: Date.now() - 2000,
+      });
+      const finished: number[] = [];
+      component.finished.subscribe(() => finished.push(1));
+      fixture.detectChanges();
+
+      vi.advanceTimersByTime(900);
+      expect(finished).toHaveLength(0);
+      vi.advanceTimersByTime(200);
+      expect(finished).toHaveLength(1);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

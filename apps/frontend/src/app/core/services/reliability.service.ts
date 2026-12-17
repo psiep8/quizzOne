@@ -259,6 +259,71 @@ export class ReliabilityService {
   }
 
   /**
+   * Allinea il contatore delle revisioni del bonus a quello del server
+   * (snapshot o risposta). Il contatore non usa l'orologio del dispositivo:
+   * due TV con orologi diversi non si scartano i checkpoint a vicenda.
+   */
+  observeBonusRevision(revision: unknown): void {
+    const value = Number(revision);
+    if (Number.isFinite(value) && value >= 0) {
+      this.lastBonusRevision = Math.max(this.lastBonusRevision, Math.floor(value));
+    }
+  }
+
+  /**
+   * Sessione completa del bonus dell'atto: stato della scena, punti già
+   * maturati, pausa e revisione. La revisione è un contatore del servizio,
+   * non l'orologio del dispositivo.
+   */
+  saveBonusSession(update: {
+    act: number;
+    type: string;
+    status: 'STARTED' | 'CLOSED';
+    state?: unknown;
+    scores?: Array<{ playerName: string; score: number }>;
+    paused?: boolean;
+    reset?: boolean;
+  }): void {
+    const token = this.sessionToken();
+    if (!token || this.role !== 'TV' || this.gameId == null) return;
+    const hasState = Object.prototype.hasOwnProperty.call(update, 'state');
+    let body: typeof update & { revision?: number } = update;
+    if (update.reset) {
+      // Manda fin dove è arrivato il contatore: il server riparte da lì e
+      // respinge i checkpoint ancora in volo del bonus vecchio.
+      if (this.lastBonusRevision > 0) body = { ...update, revision: this.lastBonusRevision };
+    } else if (hasState) {
+      const revision = this.lastBonusRevision + 1;
+      this.lastBonusRevision = revision;
+      body = { ...update, revision };
+    }
+    this.http.post<{ saved?: boolean; revision?: number }>(
+      `${this.baseUrl}/games/${this.gameId}/bonus-state`, body, {
+        headers: { 'X-Session-Token': token },
+      }).subscribe({
+      next: (response) => {
+        const serverRevision = Number(response?.revision);
+        if (Number.isFinite(serverRevision) && serverRevision >= 0) {
+          this.lastBonusRevision = Math.max(this.lastBonusRevision, Math.floor(serverRevision));
+        }
+      },
+      error: (error: unknown) => {
+        // Revisione vecchia (409): il server dice qual è l'ultima buona. Si
+        // allinea il contatore, senza rimandare il payload vecchio; il
+        // prossimo checkpoint parte da lì.
+        const httpError = error as HttpErrorResponse;
+        const serverRevision = Number(httpError?.error?.revision);
+        if (httpError?.status === 409
+            && Number.isFinite(serverRevision) && serverRevision >= 0) {
+          this.lastBonusRevision = Math.max(this.lastBonusRevision, Math.floor(serverRevision));
+        }
+      },
+    });
+  }
+
+  private lastBonusRevision = 0;
+
+  /**
    * Checkpoint TV del round aperto: lo stato che serve a ripararlo dopo un
    * refresh. Un solo endpoint per tutte le modalità; il server lo lega al round
    * corrente e scarta revisioni vecchie. Un errore di rete non ferma il gioco.

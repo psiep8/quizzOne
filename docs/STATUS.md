@@ -8,6 +8,20 @@
 
 ## Pronto e verificato
 
+- **Ripresa completa dei bonus sul server (17/12).** La sessione del bonus
+  dell'atto vive sul server (`bonus-session`): tipo, atto, stato della scena
+  (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e
+  revisione del servizio, non dell'orologio del client. `POST
+  /games/{id}/bonus-state` accetta lo stato completo e rifiuta una revisione
+  vecchia con 409; la chiusura è atomica e un invio tardivo dopo `CLOSED` non
+  fa risorgere il bonus; i telefoni e la lobby non ricevono la sessione in
+  `/sync`. La TV salva e riprende Karaoke, Sette e Mezzo, Cavallo e Casino
+  dallo stato completo (Karaoke riparte dalla clip; Casino non ripaga il
+  reveal né rigira la finale; Karaoke, Casino e Cavallo chiudono la finale col
+  tempo rimasto; Caccia riprende dal server anche in pausa e in `FINE`, senza
+  ripagare i punti). Test: `BonusSessionTest` (backend), test di ripresa di
+  Karaoke/Casino/Cavallo e TV; suite backend 396 test (1 saltato),
+  `test:frontend` 1366 passati e 2 saltati, `check:docs` ok.
 - **Sicurezza 4.0.6 (17/12)**: **MT-B19** — la TV senza regia resta in sola
   lettura (`tv-state`, `bonus-state`, `caccia/scoreboard`, `sette-mezzo-state`
   e azioni STOMP TV richiedono la regia; `ADMIN` resta autorizzato sulla
@@ -112,7 +126,6 @@
 - La TV possiede parte dello stato di scena: alcuni timer dichiarati dal client
   non sono interamente verificabili dal server; i punteggi critici sono validati
   dal server dove previsto.
-- La ripresa completa dei bonus non è ancora salvata sul server.
 - Il rate limit REST/STOMP è in memoria per processo e si azzera a un
   riavvio; manca il recupero assistito del nome, un partecipante può prenotare
   per primo il nickname di un'altra squadra e le sessioni non vengono revocate

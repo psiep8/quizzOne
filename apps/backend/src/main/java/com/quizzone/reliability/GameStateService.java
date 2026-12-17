@@ -42,6 +42,10 @@ public class GameStateService {
     public record Change(long version, long seq, String eventId) {
     }
 
+    /** Esito del salvataggio di una sessione bonus. */
+    public record BonusSave(boolean saved, long revision) {
+    }
+
     private final GameStateRepository states;
     private final GameEventRepository events;
     private final GameRoundRepository rounds;
@@ -457,6 +461,8 @@ public class GameStateService {
     public static final String TV_CHECKPOINT_BLOB = "tv-checkpoint";
     /** Bonus dell'atto: avviato o chiuso, così un refresh non lo salta. */
     public static final String BONUS_ACT_BLOB = "bonus-act";
+    /** Sessione completa del bonus in corso: stato della scena, punti e pausa. */
+    public static final String BONUS_SESSION_BLOB = "bonus-session";
 
     /** Chiave del blob che ricorda l'ultimo round annunciato dalla TV. */
     public static final String ROUND_ANNOUNCED_BLOB = "round-announced";
@@ -526,9 +532,117 @@ public class GameStateService {
         stateBlobs.forget(gameId, TV_CHECKPOINT_BLOB);
     }
 
-    /** Bonus dell'atto corrente: la TV segna quando parte e quando si chiude. */
-    public void saveBonusAct(long gameId, JSONObject bonus) {
-        stateBlobs.save(gameId, BONUS_ACT_BLOB, bonus.toString());
+    /**
+     * Bonus dell'atto corrente: la TV segna quando parte e quando si chiude.
+     *
+     * <p>La chiusura cancella sessione, checkpoint bonus e mano in un colpo
+     * solo sotto lo stesso lock dello snapshot: non esiste un istante in cui
+     * lo snapshot vede il bonus chiuso ma la sessione ancora viva. Una
+     * chiusura in ritardo di un altro atto o tipo non tocca il bonus nuovo.</p>
+     */
+    public boolean saveBonusAct(long gameId, JSONObject bonus) {
+        return withRoundLock(gameId, () -> {
+            if ("CLOSED".equals(bonus.optString("status"))) {
+                JSONObject current = bonusSession(gameId).orElse(null);
+                if (current == null) current = bonusAct(gameId).orElse(null);
+                if (current != null
+                        && (current.optInt("act", -1) != bonus.optInt("act", -2)
+                                || !current.optString("type").equals(bonus.optString("type")))) {
+                    // Chiusura vecchia arrivata dopo l'avvio del bonus nuovo.
+                    return false;
+                }
+                // Bonus chiuso: niente stato da riaprire, nemmeno i checkpoint
+                // vecchi che vivevano fuori dalla sessione.
+                stateBlobs.save(gameId, BONUS_ACT_BLOB, bonus.toString());
+                stateBlobs.forget(gameId, BONUS_SESSION_BLOB);
+                tvCheckpoint(gameId).filter(stored -> stored.optBoolean("bonus"))
+                        .ifPresent(stored -> stateBlobs.forget(gameId, TV_CHECKPOINT_BLOB));
+                stateBlobs.forget(gameId, SETTE_MEZZO_BLOB);
+                return true;
+            }
+            stateBlobs.save(gameId, BONUS_ACT_BLOB, bonus.toString());
+            return true;
+        });
+    }
+
+    /**
+     * Salva la sessione completa del bonus dell'atto.
+     *
+     * <p>Lo stato della scena (fase, tempi, carte, domande), i punti gia'
+     * maturati nel bonus e la pausa restano sul server: una TV riavviata o un
+     * altro schermo di regia riprendono il bonus da qui. La revisione deve
+     * crescere, così un checkpoint fuori ordine non torna indietro. Dopo la
+     * chiusura, per lo stesso atto e tipo, solo un reset esplicito riapre il
+     * bonus: un invio in ritardo non lo fa risorgere.</p>
+     */
+    public BonusSave saveBonusSession(long gameId, int act, String type, Long revision,
+            JSONObject state, boolean stateProvided, JSONArray scores, Boolean paused, boolean reset) {
+        return withRoundLock(gameId, () -> {
+            JSONObject existing = bonusSession(gameId).orElse(null);
+            boolean same = existing != null
+                    && existing.optInt("act", -1) == act
+                    && type.equals(existing.optString("type"));
+            long storedRevision = same ? existing.optLong("revision", 0L) : 0L;
+            if (!reset) {
+                boolean closedSame = bonusAct(gameId)
+                        .filter(marker -> "CLOSED".equals(marker.optString("status"))
+                                && marker.optInt("act", -1) == act
+                                && type.equals(marker.optString("type")))
+                        .isPresent();
+                if (closedSame) return new BonusSave(false, 0L);
+                if (stateProvided && revision != null && same && revision <= storedRevision) {
+                    return new BonusSave(false, storedRevision);
+                }
+            }
+            long now = System.currentTimeMillis();
+            JSONObject session = new JSONObject()
+                    .put("act", act)
+                    .put("type", type)
+                    .put("status", "STARTED")
+                    .put("updatedAt", now);
+            if (reset) {
+                // La revisione non torna a zero: un checkpoint ancora in volo
+                // del bonus vecchio non deve poter passare dopo il riavvio.
+                long nextRevision = Math.max(storedRevision, revision == null ? 0L : revision) + 1L;
+                session.put("revision", nextRevision);
+                session.put("state", JSONObject.NULL);
+                session.put("scores", new JSONArray());
+                session.put("paused", false);
+            } else if (stateProvided) {
+                session.put("revision", revision == null ? storedRevision + 1 : revision);
+                session.put("state", state == null ? JSONObject.NULL : state);
+                JSONArray nextScores = scores != null
+                        ? scores
+                        : (same && existing.optJSONArray("scores") != null
+                                ? existing.optJSONArray("scores") : new JSONArray());
+                session.put("scores", nextScores);
+                session.put("paused", paused != null
+                        ? paused
+                        : (same && existing.optBoolean("paused", false)));
+            } else {
+                // Solo il segno d'avvio: se la sessione e' la stessa, stato e
+                // punti gia' salvati restano (una ripresa non li azzera).
+                session.put("revision", storedRevision);
+                session.put("state", same && existing.has("state")
+                        ? existing.opt("state") : JSONObject.NULL);
+                session.put("scores", same && existing.optJSONArray("scores") != null
+                        ? existing.optJSONArray("scores") : new JSONArray());
+                session.put("paused", paused != null
+                        ? paused
+                        : (same && existing.optBoolean("paused", false)));
+            }
+            stateBlobs.save(gameId, BONUS_SESSION_BLOB, session.toString());
+            stateBlobs.save(gameId, BONUS_ACT_BLOB, new JSONObject()
+                    .put("act", act)
+                    .put("type", type)
+                    .put("status", "STARTED")
+                    .put("updatedAt", now).toString());
+            return new BonusSave(true, session.optLong("revision", 0L));
+        });
+    }
+
+    public Optional<JSONObject> bonusSession(long gameId) {
+        return stateBlobs.load(gameId, BONUS_SESSION_BLOB).map(JSONObject::new);
     }
 
     public Optional<JSONObject> bonusAct(long gameId) {
@@ -537,6 +651,7 @@ public class GameStateService {
 
     public void forgetBonusAct(long gameId) {
         stateBlobs.forget(gameId, BONUS_ACT_BLOB);
+        stateBlobs.forget(gameId, BONUS_SESSION_BLOB);
     }
 
     /** Salva lo snapshot della mano: la TV lo riscrive a ogni cambio di fase. */
@@ -608,6 +723,8 @@ public class GameStateService {
         out.put("tvCheckpoint", tvCheckpoint(gameId).orElse(null));
         // Bonus dell'atto: dopo un refresh la TV lo riapre o sa che è chiuso.
         out.put("bonusAct", bonusAct(gameId).orElse(null));
+        // Sessione completa del bonus in corso: stato, punti e pausa.
+        out.put("bonusSession", bonusSession(gameId).orElse(null));
         return out;
     }
 
@@ -626,6 +743,8 @@ public class GameStateService {
     private void resetLocked(long gameId) {
         stateBlobs.forget(gameId, TV_CHECKPOINT_BLOB);
         stateBlobs.forget(gameId, BONUS_ACT_BLOB);
+        stateBlobs.forget(gameId, BONUS_SESSION_BLOB);
+        stateBlobs.forget(gameId, SETTE_MEZZO_BLOB);
         tx.executeWithoutResult(status -> {
             events.deleteByGameId(gameId);
             rounds.deleteByGameId(gameId);

@@ -630,6 +630,8 @@ export class CavalloBonus implements OnInit, OnDestroy {
   private pausedReady = false;
   private readonly pause = new TvPause();
   private rushExpired = false;
+  /** Durata della finale salvata nel checkpoint: si riprende col tempo rimasto. */
+  private finaleDelayMs = 0;
 
   readonly categoryVoteCounts = signal<Record<string, number>>({});
 
@@ -798,8 +800,19 @@ export class CavalloBonus implements OnInit, OnDestroy {
     if (phase === Phase.FINALE) {
       this.phase.set(Phase.FINALE);
       this.secondsLeft.set(0);
+      const savedFinale = Number(state?.finaleDelayMs);
+      let finaleMs: number;
+      if (Number.isFinite(savedFinale) && savedFinale > 0) {
+        const elapsedMs = Number.isFinite(savedAt) && savedAt > 0
+          ? Math.max(0, Date.now() - savedAt)
+          : 0;
+        finaleMs = Math.max(0, savedFinale - elapsedMs);
+      } else {
+        finaleMs = (seconds > 0 ? seconds : 3) * 1000;
+      }
+      this.finaleDelayMs = finaleMs;
       this.publish();
-      this.later((seconds > 0 ? seconds : 3) * 1000, () => this.finished.emit());
+      this.later(finaleMs, () => this.finished.emit());
       return;
     }
 
@@ -890,6 +903,7 @@ export class CavalloBonus implements OnInit, OnDestroy {
       reveals: this.reveals(),
       message: this.message(),
       rushExpired: this.rushExpired,
+      finaleDelayMs: this.finaleDelayMs,
     });
   }
 
@@ -1369,9 +1383,10 @@ export class CavalloBonus implements OnInit, OnDestroy {
     if (empty) {
       this.total.set(0);
     }
+    this.finaleDelayMs = this.preview ? 4000 : empty ? 5000 : 7000;
     this.publish();
     this.saveCheckpoint();
-    this.later(this.preview ? 4000 : empty ? 5000 : 7000, () => this.finished.emit());
+    this.later(this.finaleDelayMs, () => this.finished.emit());
   }
 
   private startClock(seconds: number, onEnd: () => void): void {

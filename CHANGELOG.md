@@ -1,5 +1,36 @@
 # Changelog
 
+## 17 dicembre 2026 — Ripresa completa dei bonus sul server
+
+- **Sessione bonus sul server.** Nuovo blob `bonus-session` (atto, tipo,
+  stato, revisione, stato completo della scena, punti già maturati, pausa).
+  `POST /games/{id}/bonus-state` accetta lo stato completo, rifiuta una
+  revisione vecchia con 409 `stale-bonus-state`, valida tipo e punti e
+  supporta il riavvio esplicito (`reset`). La chiusura cancella sessione,
+  checkpoint bonus e mano Sette e Mezzo; il reset partita pulisce tutto.
+  `/sync` restituisce `bonusSession` e `tvCheckpoint` solo alla TV di regia:
+  telefoni e lobby li ricevono nulli. La chiusura è atomica: un checkpoint o
+  un avvio tardivo dopo `CLOSED` non fa risorgere il bonus (409) salvo reset
+  esplicito, e una chiusura di un altro atto non tocca il bonus nuovo. La
+  revisione è un contatore del servizio, allineato da snapshot, risposte e
+  409, e il reset non torna a zero. Test: `BonusSessionTest` (stato dopo
+  riavvio, revisione, validazione, autorizzazione, chiusura, reset, `/sync`
+  ripulito).
+- **TV.** La sessione completa sostituisce il solo checkpoint per Karaoke,
+  Sette e Mezzo, Cavallo e Casino; i punti del bonus vengono salvati sul
+  server e riportati nella classifica del bonus dopo un refresh. Karaoke
+  riprende dalla clip al punto salvato e chiude la finale; Casino salva il
+  reveal senza ripagarlo e chiude la finale senza rigirare; Karaoke, Casino
+  e Cavallo salvano la durata della finale e la riprendono col tempo rimasto;
+  la Caccia salva la pausa nella sessione e in `FINE` si riattacca pagando i
+  punti una volta sola (RIAVVIA azzera la caccia sul server). Restano i
+  ripieghi sui vecchi checkpoint. Test: `game.component.spec.ts` (sessione,
+  punti ripristinati, stato senza segno `bonusAct`, chiusura che vince,
+  Caccia in `FINE`), `reliability.service.spec.ts` (revisione senza orologio,
+  409, reset), Karaoke, Casino e Cavallo (clip/reveal/finale col tempo
+  rimasto); mirati frontend 280/280, `test:frontend` 1366 passati e 2 saltati,
+  `test:backend` 396 test (1 saltato), `check:docs` ok.
+
 ## 17 dicembre 2026 — Dipendenze: Electron 45.8.1 e Pillow 13.0.0 (MT-B20)
 
 - **MT-B20 — aggiornamento dipendenze.** Electron da 38.8.6 a 45.8.1

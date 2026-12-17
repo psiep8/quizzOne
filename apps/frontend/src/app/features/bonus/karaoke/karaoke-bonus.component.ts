@@ -431,6 +431,10 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   private playbackTimer?: ReturnType<typeof setInterval>;
   private pausedReady = false;
   private stopAtMs = 0;
+  /** Attesa del reveal salvata nel checkpoint: riprende col tempo rimasto. */
+  private revealDelayMs = 0;
+  /** Durata della finale salvata nel checkpoint: si riprende col tempo rimasto. */
+  private finaleDelayMs = 0;
   /** Numero della prenotazione nella manche: il telefono si riarma a ogni
    *  riapertura dopo un verdetto sbagliato. */
   private buzzAttempt = 0;
@@ -565,6 +569,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       this.pause.clearClock();
       this.phase.set(Phase.REVEAL);
       this.secondsLeft.set(0);
+      this.revealDelayMs = this.preview
+        ? 4000
+        : Math.max(1200, BONUS_KARAOKE_SECONDS * 1000 - this.stopAtMs) + 800;
       this.publish();
       this.emitCheckpoint();
       this.singAfterCorrect();
@@ -644,6 +651,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.errore.set(null);
     this.clipTime.set(0);
     this.activeLine.set(-1);
+    this.finaleDelayMs = 0;
     this.stopAtMs = this.chooseStop(song);
     this.stopIndex.set(this.lineIndexAt(Math.max(0, this.stopAtMs - 50)));
     this.buzzAttempt = 0;
@@ -657,10 +665,21 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       return;
     }
 
+    this.playClip(0);
+  }
+
+  /** Avvia la clip dal punto indicato: 0 a inizio manche, clipTime alla ripresa. */
+  private playClip(fromMs: number): void {
+    this.stopPlayback();
+    const song = this.song();
+    if (!song) return;
+    const from = Math.max(0, fromMs);
     this.audioEl = new Audio(song.file);
     this.audioEl.preload = 'auto';
     this.audioEl.volume = 0.92;
-    this.audioEl.currentTime = 0;
+    this.audioEl.currentTime = from / 1000;
+    this.clipTime.set(from);
+    this.activeLine.set(this.lineIndexAt(from));
     this.audioEl.addEventListener('ended', () => this.stopClip());
     // Clip mancante o illeggibile: non si resta fermi sul primo fotogramma.
     this.audioEl.addEventListener('error', () => this.skipMissingClip());
@@ -671,14 +690,21 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     });
   }
 
-  private startVisualPlayback(): void {
+  private startVisualPlayback(startMs = 0): void {
     // Il banco di prova usa lo stop vero: `startManche` ha già scelto il punto
     // con `chooseStop`, lo stesso della serata, quindi la clip si ferma dove si
     // fermerebbe davvero e restano due righe da cantare. Qui si simula solo lo
     // scorrere del tempo, senza audio: la pausa ferma il conto, come farebbe
     // `currentTime` del brano vero, e la ripresa non fa saltare la clip avanti.
-    let elapsed = 0;
+    let elapsed = Math.max(0, startMs);
+    this.clipTime.set(elapsed);
+    this.activeLine.set(this.lineIndexAt(elapsed));
+    if (elapsed >= this.stopAtMs) {
+      this.stopClip();
+      return;
+    }
     let last = Date.now();
+    let lastLine = this.activeLine();
     this.playbackTimer = setInterval(() => {
       if (this.phase() !== Phase.PLAYING) return;
       const now = Date.now();
@@ -689,7 +715,16 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       elapsed += now - last;
       last = now;
       this.clipTime.set(elapsed);
-      this.activeLine.set(this.lineIndexAt(elapsed));
+      const line = this.lineIndexAt(elapsed);
+      if (line !== lastLine) {
+        lastLine = line;
+        this.activeLine.set(line);
+        // Il punto della clip nel testo viaggia col checkpoint: un refresh
+        // riprende dalla riga giusta invece che dal primo fotogramma.
+        this.emitCheckpoint();
+      } else {
+        this.activeLine.set(line);
+      }
       if (elapsed >= this.stopAtMs) this.stopClip();
     }, 50);
   }
@@ -702,7 +737,10 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     }
     const elapsed = this.audioEl ? this.audioEl.currentTime * 1000 : this.clipTime();
     this.clipTime.set(elapsed);
-    this.activeLine.set(this.lineIndexAt(elapsed));
+    const line = this.lineIndexAt(elapsed);
+    const changed = line !== this.activeLine();
+    this.activeLine.set(line);
+    if (changed) this.emitCheckpoint();
     if (elapsed >= this.stopAtMs) this.stopClip();
   }
 
@@ -731,9 +769,10 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.micPlayer.set(null);
     this.answerLines.set([]);
     this.reveal.set({ heading: 'CLIP NON DISPONIBILE', rows: [] });
+    this.revealDelayMs = this.preview ? 1400 : 4200;
     this.publish();
     this.emitCheckpoint();
-    this.later(this.preview ? 1400 : 4200, () => this.startManche(this.manche()));
+    this.later(this.revealDelayMs, () => this.startManche(this.manche()));
   }
 
   private beginSteal(): void {
@@ -795,9 +834,10 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.micPlayer.set(null);
     this.answerLines.set(this.correctLines());
     this.reveal.set({ heading, rows: [] });
+    this.revealDelayMs = this.preview ? 1400 : 4200;
     this.publish();
     this.emitCheckpoint();
-    this.later(this.preview ? 1400 : 4200, () => this.startManche(this.manche()));
+    this.later(this.revealDelayMs, () => this.startManche(this.manche()));
   }
 
   private finale(): void {
@@ -806,8 +846,11 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.micPlayer.set(null);
     this.answerLines.set([]);
     this.secondsLeft.set(0);
+    this.finaleDelayMs = this.preview ? 3000 : 6000;
     this.publish();
-    this.later(this.preview ? 3000 : 6000, () => this.finished.emit());
+    // Anche la finale resta sul server: un refresh non la riapre da capo.
+    this.emitCheckpoint();
+    this.later(this.finaleDelayMs, () => this.finished.emit());
   }
 
   private chooseStop(song: KaraokeManche): number {
@@ -867,16 +910,59 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.micPlayer.set(state?.micPlayer ?? null);
     this.blocked.set(Array.isArray(state?.blocked) ? state.blocked : []);
     const scores: any[] = Array.isArray(state?.scores) ? state.scores : [];
+    this.scores.clear();
     for (const row of scores) {
       const name = String(row?.playerName ?? '').trim();
       if (name) this.scores.set(name, Number(row?.score) || 0);
     }
     this.refreshTotals();
-    const phase = state?.phase as Phase;
-    this.phase.set(phase === Phase.JUDGE || phase === Phase.STEAL || phase === Phase.REVEAL ? phase : Phase.PLAYING);
-    this.secondsLeft.set(Number(state?.secondsLeft) || 0);
+
+    const rawPhase = String(state?.phase ?? '');
+    const savedAt = Number(state?.savedAt);
+    const elapsedMs = Number.isFinite(savedAt) && savedAt > 0
+      ? Math.max(0, Date.now() - savedAt)
+      : 0;
+    const savedSeconds = Number(state?.secondsLeft);
+    const seconds = Number.isFinite(savedSeconds)
+      ? Math.max(0, Math.round(savedSeconds) - Math.floor(elapsedMs / 1000))
+      : 0;
+    const savedClip = Number(state?.clipTime);
+    const clip = Number.isFinite(savedClip) ? Math.max(0, savedClip) : 0;
+    this.revealDelayMs = Number(state?.revealDelayMs) > 0
+      ? Math.max(0, Number(state.revealDelayMs) - elapsedMs)
+      : (this.preview ? 1400 : 4200);
+
+    if (rawPhase === Phase.FINALE) {
+      // La finale era già in scena: si chiude col tempo rimasto, senza rigiocare.
+      this.phase.set(Phase.FINALE);
+      this.secondsLeft.set(0);
+      const savedFinale = Number(state?.finaleDelayMs);
+      this.finaleDelayMs = Number.isFinite(savedFinale) && savedFinale > 0
+        ? Math.max(0, savedFinale - elapsedMs)
+        : (this.preview ? 3000 : 6000);
+      this.publish();
+      this.later(this.finaleDelayMs, () => this.finished.emit());
+      return;
+    }
+
+    const phase: Phase = rawPhase === Phase.JUDGE || rawPhase === Phase.STEAL || rawPhase === Phase.REVEAL
+      ? rawPhase as Phase
+      : Phase.PLAYING;
+    this.phase.set(phase);
+    this.secondsLeft.set(seconds);
     this.answerLines.set(phase === Phase.JUDGE || phase === Phase.REVEAL ? this.correctLines() : []);
+    if (phase === Phase.PLAYING) {
+      this.clipTime.set(clip);
+      this.activeLine.set(this.lineIndexAt(clip));
+    }
     this.publish();
+    if (phase === Phase.PLAYING) {
+      // La clip riparte dal punto salvato, non dal primo fotogramma.
+      if (this.preview) this.startVisualPlayback(clip);
+      else if (clip >= this.stopAtMs) this.stopClip();
+      else this.playClip(clip);
+      return;
+    }
     if (phase === Phase.STEAL) {
       this.startBuzzClock();
       // Anche una ripresa salta `beginSteal`: il banco deve prenotare lo stesso.
@@ -884,7 +970,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     }
     if (phase === Phase.JUDGE) this.startJudgeClock();
     if (phase === Phase.REVEAL) {
-      this.later(this.preview ? 1400 : 4200, () => this.startManche(this.manche()));
+      this.later(this.revealDelayMs, () => this.startManche(this.manche()));
     }
   }
 
@@ -897,6 +983,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       savedAt: Date.now(),
       stopIndex: this.stopIndex(),
       stopAtMs: this.stopAtMs,
+      clipTime: Math.round(this.clipTime()),
+      revealDelayMs: this.revealDelayMs,
+      finaleDelayMs: this.finaleDelayMs,
       buzzAttempt: this.buzzAttempt,
       micPlayer: this.micPlayer(),
       blocked: this.blocked(),

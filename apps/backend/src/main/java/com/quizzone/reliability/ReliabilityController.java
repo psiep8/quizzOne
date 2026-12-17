@@ -251,9 +251,17 @@ public class ReliabilityController {
                 : ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "stale-checkpoint"));
     }
 
+    /** Tipi di bonus dell'atto ammessi nella sessione sul server. */
+    private static final java.util.Set<String> BONUS_SESSION_TYPES = java.util.Set.of(
+            "KARAOKE", "SETTE_E_MEZZO", "CACCIA", "CAVALLO", "CASINO");
+
     /**
-     * Bonus dell'atto: la TV dice se è partito o è stato chiuso. Così un
-     * refresh non lo salta e non lo riapre una volta pagato.
+     * Bonus dell'atto: la TV segna l'avvio, lo stato completo e la chiusura.
+     *
+     * <p>Con {@code state} il server conserva l'intera scena del bonus (fase,
+     * tempi, carte, domande, punti gia' maturati, pausa) per farla riprendere
+     * dopo un refresh. Senza {@code state} resta il solo segno d'avvio o di
+     * chiusura, come prima.</p>
      */
     @PostMapping("/bonus-state")
     public ResponseEntity<Object> saveBonusAct(@PathVariable("gameId") Long gameId,
@@ -268,16 +276,76 @@ public class ReliabilityController {
         Object rawType = payload.get("type");
         Object rawStatus = payload.get("status");
         if (!(rawAct instanceof Number act) || act.intValue() < 0
-                || !(rawType instanceof String type) || type.isBlank()
+                || !(rawType instanceof String type) || !BONUS_SESSION_TYPES.contains(type)
                 || !("STARTED".equals(rawStatus) || "CLOSED".equals(rawStatus))) {
             return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-state"));
         }
-        gameState.saveBonusAct(gameId, new JSONObject()
-                .put("act", act.intValue())
-                .put("type", type)
-                .put("status", String.valueOf(rawStatus))
-                .put("updatedAt", System.currentTimeMillis()));
-        return ResponseEntity.ok(Map.of("saved", true));
+        int actIndex = act.intValue();
+        if ("CLOSED".equals(rawStatus)) {
+            boolean saved = gameState.saveBonusAct(gameId, new JSONObject()
+                    .put("act", actIndex)
+                    .put("type", type)
+                    .put("status", "CLOSED")
+                    .put("updatedAt", System.currentTimeMillis()));
+            return ResponseEntity.ok(Map.of("saved", saved));
+        }
+
+        boolean reset = Boolean.TRUE.equals(payload.get("reset"));
+        boolean stateProvided = payload.containsKey("state");
+        Object rawState = payload.get("state");
+        if (stateProvided && rawState != null && !(rawState instanceof Map<?, ?>)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-state"));
+        }
+        Long revision = null;
+        Object rawRevision = payload.get("revision");
+        if (rawRevision != null) {
+            if (!(rawRevision instanceof Number number) || number.longValue() <= 0) {
+                return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-revision"));
+            }
+            revision = number.longValue();
+        }
+        if (stateProvided && !reset && revision == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-revision"));
+        }
+        JSONObject state = rawState instanceof Map<?, ?> map ? new JSONObject(map) : null;
+        JSONArray scores = null;
+        if (payload.containsKey("scores")) {
+            Object rawScores = payload.get("scores");
+            if (!(rawScores instanceof java.util.List<?> rows)) {
+                return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-scores"));
+            }
+            scores = sanitizeBonusScores(rows);
+            if (scores == null) {
+                return ResponseEntity.badRequest().body(Map.of("error", "invalid-bonus-scores"));
+            }
+        }
+        Boolean paused = payload.get("paused") instanceof Boolean flag ? flag : null;
+        GameStateService.BonusSave result = gameState.saveBonusSession(
+                gameId, actIndex, type, revision, state, stateProvided, scores, paused, reset);
+        if (!result.saved()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "stale-bonus-state", "revision", result.revision()));
+        }
+        return ResponseEntity.ok(Map.of("saved", true, "revision", result.revision()));
+    }
+
+    /** Punti del bonus in formato controllato: nome non vuoto e punteggio finito. */
+    private JSONArray sanitizeBonusScores(java.util.List<?> rows) {
+        if (rows.size() > 64) return null;
+        JSONArray out = new JSONArray();
+        for (Object raw : rows) {
+            if (!(raw instanceof Map<?, ?> row)) return null;
+            Object rawName = row.get("playerName");
+            Object rawScore = row.get("score");
+            if (!(rawName instanceof String name) || name.isBlank() || name.length() > 80
+                    || !(rawScore instanceof Number score)) {
+                return null;
+            }
+            double value = score.doubleValue();
+            if (!Double.isFinite(value)) return null;
+            out.put(new JSONObject().put("playerName", name.trim()).put("score", value));
+        }
+        return out;
     }
 
     private boolean secretMatches(String supplied) {
@@ -362,9 +430,12 @@ public class ReliabilityController {
             JSONObject round = snapshot.optJSONObject("currentRound");
             if (round != null) round.put("payload", sanitizePayload(round.opt("payload"), "MUSIC".equals(round.optString("type"))));
             sync.put("events", sanitizePayload(sync.getJSONArray("events"), false));
-            // La mano Sette e Mezzo contiene la carta coperta e il mazzo ordinato:
-            // la TV regia la usa per riprendere il bonus, telefono e lobby no.
+            // La mano Sette e Mezzo, il checkpoint TV e la sessione bonus
+            // contengono la carta coperta, il mazzo ordinato o le risposte:
+            // la TV regia li usa per riprendere il bonus, telefono e lobby no.
             snapshot.put("setteMezzoState", JSONObject.NULL);
+            snapshot.put("tvCheckpoint", JSONObject.NULL);
+            snapshot.put("bonusSession", JSONObject.NULL);
         }
 
         Map<String, Object> out = new LinkedHashMap<>();

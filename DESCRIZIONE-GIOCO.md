@@ -597,9 +597,9 @@ Altri limiti già dichiarati nel progetto:
   su un PC fisico;
 - il core include `cloudflared` 2026.12.0;
 - la resa visiva e sonora dei bonus va verificata su TV e telefoni reali;
-- la ripresa completa dei bonus non è ancora salvata sul server;
-- alcuni tempi e stati vivono ancora nella TV; i punteggi critici sono validati
-  dal server dove previsto.
+- alcuni tempi e stati dei round vivono ancora nella TV; i punteggi critici
+  sono validati dal server dove previsto. La sessione completa dei bonus
+  (stato, punti, pausa) è salvata sul server dal 17 dicembre 2026.
 
 La procedura per chiudere deploy e prova 4G è in
 [`docs/PRODUZIONE-PUB.md`](docs/PRODUZIONE-PUB.md). Lo stato corrente e ciò che

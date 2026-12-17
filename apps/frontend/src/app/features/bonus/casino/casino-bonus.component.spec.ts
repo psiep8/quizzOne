@@ -120,8 +120,11 @@ describe('CasinoBonus — ripresa dopo un refresh della TV', () => {
   it('la pausa durante la finale non chiude il bonus a schermo fermo', () => {
     vi.useFakeTimers();
     const { component, finished, fixture } = mount(null);
+    const checkpoints: any[] = [];
+    component.checkpoint.subscribe((checkpoint) => checkpoints.push(checkpoint));
 
     (component as any).finale();
+    expect(checkpoints.at(-1)?.finaleDelayMs).toBe(7000);
     fixture.componentRef.setInput('paused', true);
     fixture.detectChanges();
     vi.advanceTimersByTime(10000);
@@ -227,6 +230,83 @@ describe('CasinoBonus — ripresa dopo un refresh della TV', () => {
     expect(spinOnce).toHaveBeenCalledTimes(1);
     expect(component.phase()).not.toBe('RESPIN');
     fixture.destroy();
+  });
+
+  it('la ripresa durante il reveal non ripaga i punti né rimanda il risultato', () => {
+    const { fixture, component, results } = mount({
+      phase: 'REVEAL',
+      manche: 1,
+      votes: [{ playerName: 'Anna', choice: 'ROSSO' }],
+      scores: [{ playerName: 'Anna', score: 100 }],
+      winner: 1,
+      awarded: false,
+      secondsLeft: 0,
+      savedAt: Date.now(),
+      reveal: {
+        heading: 'GIRATA 1 · ESCE 1 · ROSSO',
+        rows: [{ playerName: 'Anna', label: 'ROSSO', points: 100 }],
+      },
+    });
+    const addPoints = vi.spyOn(component as any, 'addPoints');
+
+    expect(component.phase()).toBe(component.Phase.REVEAL);
+    expect(component.totals()).toEqual([{ playerName: 'Anna', score: 100 }]);
+    expect(component.reveal()?.heading).toContain('ROSSO');
+    expect(addPoints).not.toHaveBeenCalled();
+    expect(results).toEqual([]);
+    fixture.destroy();
+  });
+
+  it('la ripresa durante la finale chiude il bonus senza rigirare', () => {
+    vi.useFakeTimers();
+    try {
+      const { fixture, component, results, finished } = mount({
+        phase: 'FINALE',
+        manche: 1,
+        votes: [],
+        scores: [{ playerName: 'Anna', score: 100 }],
+        winner: null,
+        secondsLeft: 7,
+        savedAt: Date.now(),
+      });
+      const spin = vi.spyOn(component as any, 'spinManche').mockResolvedValue(undefined);
+
+      expect(component.phase()).toBe(component.Phase.FINALE);
+      expect(component.totals()).toEqual([{ playerName: 'Anna', score: 100 }]);
+      expect(spin).not.toHaveBeenCalled();
+      expect(results).toEqual([]);
+
+      vi.advanceTimersByTime(7100);
+      expect(finished).toHaveLength(1);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('la ripresa durante la finale usa il tempo rimasto, non sette secondi interi', () => {
+    vi.useFakeTimers();
+    try {
+      const savedAt = Date.now() - 5000;
+      const { fixture, finished } = mount({
+        phase: 'FINALE',
+        manche: 1,
+        votes: [],
+        scores: [{ playerName: 'Anna', score: 100 }],
+        winner: null,
+        secondsLeft: 0,
+        finaleDelayMs: 7000,
+        savedAt,
+      });
+
+      vi.advanceTimersByTime(1900);
+      expect(finished).toHaveLength(0);
+      vi.advanceTimersByTime(200);
+      expect(finished).toHaveLength(1);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('senza tempo rimasto va diretto alla ruota', () => {

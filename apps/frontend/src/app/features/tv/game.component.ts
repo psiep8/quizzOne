@@ -347,7 +347,7 @@ export class GameComponent implements OnInit, OnDestroy {
   readonly bonusGuardReason = signal('libero');
   bonusActive = signal(false);
   bonusType = signal<BonusType | null>(null);
-  /** Stato del bonus da riaprire dopo un refresh (per ora solo Casino). */
+  /** Stato completo del bonus da riaprire dopo un refresh, letto dal server. */
   bonusResume = signal<any | null>(null);
   /** Caccia: la mappa gira nello stage e la chiusura arriva dalla sua FINE. */
   private cacciaStopped = false;
@@ -575,6 +575,8 @@ export class GameComponent implements OnInit, OnDestroy {
   private lastButtonTestPing = 0;
   /** Bonus dell'atto salvato sul server: avviato o già chiuso. */
   private serverBonus: { act: number; type: string; status: string } | null = null;
+  /** Punti del bonus già maturati, letti dalla sessione sul server. */
+  private pendingBonusScores: Array<{ playerName: string; score: number }> | null = null;
   private bonusScoresMap = new Map<string, number>();
   private bonusAwarded = false;
   private bonusTimer?: ReturnType<typeof setInterval>;
@@ -3462,6 +3464,7 @@ export class GameComponent implements OnInit, OnDestroy {
         mode.resume();
       }
       this.isPaused.set(false);
+      if (!mode && this.bonusActive() && this.bonusType() === 'CACCIA') this.saveBonusPaused(false);
       // Il clock era stato fermato alla pausa: si riapre solo se il round ha
       // ancora un conto alla rovescia da suonare, e il sottofondo riparte.
       if (mode) {
@@ -3492,6 +3495,9 @@ export class GameComponent implements OnInit, OnDestroy {
         mode.pause();
       }
       this.isPaused.set(true);
+      // La Caccia non ha un checkpoint proprio: la pausa resta nella sessione
+      // bonus sul server, così un refresh non fa ripartire il tempo.
+      if (!mode && this.bonusActive() && this.bonusType() === 'CACCIA') this.saveBonusPaused(true);
       // La fotografia si salva qui, non a ogni tick: se la TV si riavvia in
       // pausa, il telefono che rientra deve ritrovare il gioco da questo stato.
       this.ws.persistLastStates();
@@ -3500,6 +3506,16 @@ export class GameComponent implements OnInit, OnDestroy {
         secondsLeft: this.timer(),
       });
     }
+  }
+
+  /** Aggiorna solo la pausa della sessione bonus sul server (per la Caccia). */
+  private saveBonusPaused(paused: boolean): void {
+    const type = this.bonusType();
+    if (!type) return;
+    const roundAct = this.roundManager.bonusActIndex();
+    const act = roundAct >= 0 ? roundAct : (this.serverBonus?.act ?? -1);
+    if (act < 0) return;
+    this.reliability.saveBonusSession({ act, type, status: 'STARTED', paused });
   }
 
   /** Bonus: parte dalla TV dopo il round dello slot (o su comando admin) e non consuma un round. */
@@ -3655,6 +3671,11 @@ export class GameComponent implements OnInit, OnDestroy {
     this.bonusType.set(type);
     this.bonusAwarded = false;
     this.bonusScoresMap.clear();
+    const seeded = this.pendingBonusScores;
+    this.pendingBonusScores = null;
+    if (seeded) {
+      for (const row of seeded) this.bonusScoresMap.set(row.playerName, row.score);
+    }
     this.bonusResult.set([]);
     this.bonusShowResult.set(false);
 
@@ -3727,12 +3748,30 @@ export class GameComponent implements OnInit, OnDestroy {
   /**
    * Caccia all'atto 3: si avvia sul server con i tavoli della serata e la
    * mappa predefinita. Dopo un refresh la caccia è già in scena: si riattacca
-   * allo stato esistente invece di ripartire da zero.
+   * allo stato esistente invece di ripartire da zero. Vale anche quando il
+   * server è già in FINE: la scena mostra la classifica finale e paga i punti
+   * una sola volta, senza rigiocare la caccia.
    */
   private async startCacciaBonus(): Promise<void> {
     this.cacciaStopped = false;
     const gameId = this.currentGameId();
     if (!gameId) return;
+    // Prima lo stato del server: una caccia già in corso o già finita si
+    // riattacca alla sua scena, anche se i tavoli locali non sono ancora
+    // arrivati dopo il refresh.
+    try {
+      const state: any = await firstValueFrom(this.cacciaApi.state(gameId));
+      const players = Array.isArray(state?.players) ? state.players.length : 0;
+      const found = Array.isArray(state?.found) ? state.found.length : 0;
+      if (state?.phase && (players > 0 || found > 0)) {
+        const finished = state.phase === 'FINE';
+        this.cacciaRunning = !finished;
+        this.cacciaStopped = finished;
+        return;
+      }
+    } catch {
+      // Nessuna caccia avviata per questa partita: si parte adesso.
+    }
     // Senza tavoli la mappa non ha squadre: il bonus si salta come il Karaoke
     // senza testi, invece di andare in scena con zero omini.
     const teams = this.bonusPlayers();
@@ -3745,16 +3784,6 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!mapSlug) {
       this.skipCacciaBonus('CACCIA saltata: nessuna mappa generata');
       return;
-    }
-    try {
-      const state: any = await firstValueFrom(this.cacciaApi.state(gameId));
-      if (state?.phase && state.phase !== 'FINE'
-          && Array.isArray(state.players) && state.players.length) {
-        this.cacciaRunning = true;
-        return;
-      }
-    } catch {
-      // Nessuna caccia avviata per questa partita: si parte adesso.
     }
     this.cacciaRunning = true;
     this.cacciaApi.start(gameId, {
@@ -3861,11 +3890,16 @@ export class GameComponent implements OnInit, OnDestroy {
     this.bonusScoresMap.clear();
     this.bonusResume.set(null);
     this.serverBonus = null;
+    this.pendingBonusScores = null;
     this.bonusGuardReason.set('azzerato da RIAVVIA BONUS');
 
     // Il bonus non era chiuso e pagato: il segno locale non deve bloccare la ripresa.
     const act = this.roundManager.bonusActIndex();
     const gameId = this.currentGameId();
+    if (gameId && act >= 0) {
+      // Anche la sessione completa sul server riparte da zero.
+      this.reliability.saveBonusSession({ act, type, status: 'STARTED', reset: true });
+    }
     if (gameId && act >= 0) {
       const closed = this.closedBonusActsOf(gameId);
       closed.delete(act);
@@ -3882,6 +3916,16 @@ export class GameComponent implements OnInit, OnDestroy {
       revision: Date.now(),
       state: null,
     });
+    // RIAVVIA BONUS è una partita nuova del bonus: per la Caccia va azzerato
+    // anche lo stato sul server, altrimenti la FINE appena salvata verrebbe
+    // ripresa e i punti pagati di nuovo.
+    if (type === 'CACCIA' && gameId) {
+      try {
+        await firstValueFrom(this.cacciaApi.reset(gameId));
+      } catch {
+        // Server non raggiungibile: si riparte comunque dal flusso normale.
+      }
+    }
     // L'ingresso è già stato visto in questa scheda: si riparte dalla schermata vera.
     await this.startBonus(type);
   }
@@ -3946,6 +3990,7 @@ export class GameComponent implements OnInit, OnDestroy {
       if (closed === 'SETTE_E_MEZZO') this.reliability.saveSetteMezzoState(null);
     }
     this.bonusResume.set(null);
+    this.pendingBonusScores = null;
 
     const ranking = [...this.bonusScoresMap.entries()]
       .map(([playerName, score]) => ({ playerName, score }))
@@ -3994,28 +4039,42 @@ export class GameComponent implements OnInit, OnDestroy {
     }, summaryMs);
   }
 
-  /** La mano del Sette e Mezzo vive sul server: un refresh non la perde. */
-  onSetteEMezzoBonusCheckpoint(state: any): void {
+  /**
+   * La sessione completa del bonus vive sul server: stato della scena, punti
+   * già maturati e pausa. Un refresh o un altro schermo di regia riprende da qui.
+   */
+  private saveBonusSessionCheckpoint(type: BonusType, state: any): void {
     if (!state) return;
-    this.reliability.saveSetteMezzoState(state);
-  }
-
-  /** Il Casino salva voti e numero uscito: un refresh non li perde. */
-  onBonusCheckpoint(type: BonusType, state: any): void {
-    if (!state) return;
-    this.reliability.saveTvCheckpoint({
-      mode: `BONUS_${type}`,
-      roundIndex: -1,
-      revision: Date.now(),
+    const roundAct = this.roundManager.bonusActIndex();
+    const act = roundAct >= 0 ? roundAct : (this.serverBonus?.act ?? -1);
+    if (act < 0) return;
+    const scores = [...this.bonusScoresMap.entries()]
+      .map(([playerName, score]) => ({ playerName, score }))
+      .sort((a, b) => a.playerName.localeCompare(b.playerName));
+    this.reliability.saveBonusSession({
+      act,
+      type,
+      status: 'STARTED',
       state,
+      scores,
+      paused: this.isPaused(),
     });
   }
 
+  /** La mano del Sette e Mezzo vive nella sessione del bonus sul server. */
+  onSetteEMezzoBonusCheckpoint(state: any): void {
+    this.saveBonusSessionCheckpoint('SETTE_E_MEZZO', state);
+  }
+
+  /** Karaoke, Cavallo e Casino salvano lo stato completo nel server a ogni fase. */
+  onBonusCheckpoint(type: BonusType, state: any): void {
+    this.saveBonusSessionCheckpoint(type, state);
+  }
+
   /**
-   * Bonus interrotto da un refresh: si riapre quello che il server sa ancora
-   * avviato per l'atto corrente. Il Casino riparte dal checkpoint (voti,
-   * numero uscito, punti); gli altri ripartono dall'inizio, invece di essere
-   * saltati in silenzio.
+   * Bonus interrotto da un refresh: si riapre dalla sessione completa che il
+   * server conserva (stato, punti, pausa), con ripiego sul solo segno d'avvio
+   * e sui vecchi checkpoint per partite salvate prima di questa modifica.
    */
   private offerBonusRecovery(snapshot: any): void {
     if (this.currentMode() || this.bonusActive() || this.bonusEntrance() || this.isSpinning()) return;
@@ -4024,34 +4083,65 @@ export class GameComponent implements OnInit, OnDestroy {
     // Il bonus vive fuori dal round: il suo atto è quello del server, mentre la
     // scaletta locale è già tornata a zero quando il bonus è in scena.
     const act = this.serverBonus?.act ?? this.roundManager.bonusActIndex();
-    // Un bonus già chiuso e pagato non torna, anche se il server dice STARTED.
+    // Un bonus già chiuso e pagato non torna, anche se arriva una sessione
+    // vecchia o uno snapshot resta a metà della chiusura.
+    if (this.serverBonus?.status === 'CLOSED' && this.serverBonus.act === act) return;
     if (this.closedBonusActsOf(this.currentGameId()).has(act)) return;
 
+    const session = snapshot?.bonusSession;
+    const sessionType = String(session?.type ?? '');
+    const sessionStarted = session?.status === 'STARTED'
+      && (BONUS_TYPES as readonly string[]).includes(sessionType);
     const checkpoint = snapshot?.tvCheckpoint;
     const mode = String(checkpoint?.mode ?? '');
-    const resume = checkpoint?.state && mode.startsWith('BONUS_') ? checkpoint.state : null;
-    // Il Sette e Mezzo non usa il checkpoint TV: riprende la mano del server
-    // (il blob `sette-mezzo-hand` è solo sua, la modalità sette-e-mezzo non esiste più).
+    const legacyResume = checkpoint?.state && mode.startsWith('BONUS_') ? checkpoint.state : null;
+    // Il Sette e Mezzo può avere anche la vecchia mano nel blob dedicato.
     const savedHand = snapshot?.setteMezzoState ?? null;
-    const setteMezzoHand = savedHand;
 
     let type: BonusType | null = null;
-    if (this.serverBonus?.status === 'STARTED'
+    let state: any = null;
+    let paused = snapshot?.paused === true;
+    if (sessionStarted) {
+      type = sessionType as BonusType;
+      state = session?.state ?? null;
+      if (!state) {
+        if (type === 'SETTE_E_MEZZO') state = savedHand;
+        else if (legacyResume && mode === `BONUS_${type}`) state = legacyResume;
+      }
+      paused = paused || session?.paused === true;
+      // I punti già maturati nel bonus non si perdono con il refresh.
+      this.pendingBonusScores = this.readBonusScores(session?.scores);
+    } else if (this.serverBonus?.status === 'STARTED'
       && (BONUS_TYPES as readonly string[]).includes(this.serverBonus.type)) {
       type = this.serverBonus.type as BonusType;
-    } else if (resume) {
-      // Senza il segno sul server vale il checkpoint TV, ma solo per i bonus
-      // che sanno riprendere da lì: Casino e Karaoke. Cavallo e Sette no.
+      const resume = legacyResume && mode === `BONUS_${type}` ? legacyResume : null;
+      state = resume ?? (type === 'SETTE_E_MEZZO' ? savedHand : null);
+    } else if (legacyResume) {
+      // Vecchio checkpoint senza sessione: vale solo per i bonus che sanno
+      // riprendere da lì (Casino e Karaoke).
       const fromCheckpoint = mode.slice('BONUS_'.length) as BonusType;
-      if (fromCheckpoint === 'KARAOKE' || CASINO_BONUS_TYPES.includes(fromCheckpoint)) type = fromCheckpoint;
+      if (fromCheckpoint === 'KARAOKE' || CASINO_BONUS_TYPES.includes(fromCheckpoint)) {
+        type = fromCheckpoint;
+        state = legacyResume;
+      }
     }
     if (!type) return;
-    const state = resume && mode === `BONUS_${type}`
-      ? resume
-      : (type === 'SETTE_E_MEZZO' ? setteMezzoHand : null);
     // La pausa era nella sala al momento del refresh: si torna con la sala ferma.
-    if (snapshot?.paused === true || state?.paused === true) this.isPaused.set(true);
+    if (paused || state?.paused === true) this.isPaused.set(true);
     void this.startBonus(type, state);
+  }
+
+  /** Punti del bonus letti dal server: nome valido e punteggio finito. */
+  private readBonusScores(raw: unknown): Array<{ playerName: string; score: number }> {
+    if (!Array.isArray(raw)) return [];
+    const out: Array<{ playerName: string; score: number }> = [];
+    for (const row of raw) {
+      const playerName = String((row as any)?.playerName ?? '').trim();
+      const score = Number((row as any)?.score);
+      if (!playerName || !Number.isFinite(score)) continue;
+      out.push({ playerName, score });
+    }
+    return out;
   }
 
   /**
@@ -4865,10 +4955,13 @@ export class GameComponent implements OnInit, OnDestroy {
     }
 
     const bonusAct = snapshot?.bonusAct;
-    const savedAct = Number(bonusAct?.act);
-    const savedType = String(bonusAct?.type ?? '');
+    const bonusSession = snapshot?.bonusSession;
+    this.reliability.observeBonusRevision(bonusSession?.revision);
+    const savedAct = Number(bonusAct?.act ?? bonusSession?.act);
+    const savedType = String(bonusAct?.type ?? bonusSession?.type ?? '');
+    const savedStatus = String(bonusAct?.status ?? bonusSession?.status ?? '');
     this.serverBonus = Number.isInteger(savedAct) && savedAct >= 0 && savedType
-      ? { act: savedAct, type: savedType, status: String(bonusAct?.status ?? '') }
+      ? { act: savedAct, type: savedType, status: savedStatus }
       : null;
 
     this.offerRoundRecovery(snapshot);

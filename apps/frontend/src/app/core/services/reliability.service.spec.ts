@@ -74,4 +74,70 @@ describe('ReliabilityService — checkpoint TV', () => {
     service.saveTvCheckpoint({ mode: 'ARENA', roundIndex: 2, revision: 2, state: {} });
     http.expectOne((req) => isTvState(req.url)).flush({ saved: true });
   });
+
+  it('salva la sessione bonus con revisione contata dal servizio, non dall\'orologio', () => {
+    const isBonusState = (url: string): boolean => url.endsWith('/bonus-state');
+    // La revisione del server è molto avanti rispetto all'orologio locale:
+    // se il servizio usasse Date.now(), il primo invio sarebbe nel passato.
+    const serverRevision = Date.now() + 1_000_000;
+    service.observeBonusRevision(serverRevision);
+    service.saveBonusSession({
+      act: 0, type: 'CASINO', status: 'STARTED',
+      state: { manche: 1 }, scores: [{ playerName: 'Anna', score: 100 }], paused: false,
+    });
+    const first = http.expectOne((req) => isBonusState(req.url));
+    expect(first.request.headers.get('X-Session-Token')).toBe('token-tv');
+    expect(first.request.body.revision).toBe(serverRevision + 1);
+    first.flush({ saved: true, revision: serverRevision + 1 });
+
+    // Ogni checkpoint cresce di uno, senza saltare all'orologio.
+    service.saveBonusSession({
+      act: 0, type: 'CASINO', status: 'STARTED', state: { manche: 2 }, scores: [], paused: false,
+    });
+    const second = http.expectOne((req) => isBonusState(req.url));
+    expect(second.request.body.revision).toBe(serverRevision + 2);
+    second.flush({ saved: true, revision: serverRevision + 2 });
+  });
+
+  it('su 409 si allinea alla revisione del server e il checkpoint dopo passa', () => {
+    const isBonusState = (url: string): boolean => url.endsWith('/bonus-state');
+    service.saveBonusSession({
+      act: 0, type: 'CAVALLO', status: 'STARTED', state: { phase: 'QUESTION' }, scores: [], paused: false,
+    });
+    const stale = http.expectOne((req) => isBonusState(req.url));
+    expect(stale.request.body.revision).toBe(1);
+    stale.flush({ error: 'stale-bonus-state', revision: 500 }, { status: 409, statusText: 'Conflict' });
+
+    // Non si rimanda il payload vecchio: il prossimo parte dalla revisione server.
+    service.saveBonusSession({
+      act: 0, type: 'CAVALLO', status: 'STARTED', state: { phase: 'FINALE' }, scores: [], paused: false,
+    });
+    const fresh = http.expectOne((req) => isBonusState(req.url));
+    expect(fresh.request.body.revision).toBe(501);
+    fresh.flush({ saved: true, revision: 501 });
+  });
+
+  it('RIAVVIA manda la revisione raggiunta e il server riparte da quella', () => {
+    const isBonusState = (url: string): boolean => url.endsWith('/bonus-state');
+    service.observeBonusRevision(8);
+    service.saveBonusSession({
+      act: 0, type: 'CASINO', status: 'STARTED', state: { manche: 1 }, scores: [], paused: false,
+    });
+    const before = http.expectOne((req) => isBonusState(req.url));
+    expect(before.request.body.revision).toBe(9);
+    before.flush({ saved: true, revision: 9 });
+
+    service.saveBonusSession({ act: 0, type: 'CASINO', status: 'STARTED', reset: true });
+    const reset = http.expectOne((req) => isBonusState(req.url));
+    expect(reset.request.body.reset).toBe(true);
+    expect(reset.request.body.revision).toBe(9);
+    reset.flush({ saved: true, revision: 10 });
+
+    service.saveBonusSession({
+      act: 0, type: 'CASINO', status: 'STARTED', state: { manche: 1 }, scores: [], paused: false,
+    });
+    const after = http.expectOne((req) => isBonusState(req.url));
+    expect(after.request.body.revision).toBe(11);
+    after.flush({ saved: true, revision: 11 });
+  });
 });

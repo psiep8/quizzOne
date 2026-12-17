@@ -617,23 +617,111 @@ describe('GameComponent', () => {
     expect(addPoints).toHaveBeenCalledWith('Anna', 300, true);
   });
 
-  it('salva il checkpoint del bonus e lo riapre dopo un refresh', () => {
-    component.onBonusCheckpoint('KARAOKE', { votes: [], scores: [], winner: null });
+  it('salva la sessione completa del bonus e la riapre dopo un refresh', () => {
+    const rounds = TestBed.inject(RoundManagerService);
+    rounds.restoreRound(8);
+    component.currentGameId.set(1);
+    component.onBonusResult({ playerName: 'Anna', score: 100 });
+    const state = { votes: [{ playerName: 'Anna', choice: 'ROSSO' }], scores: [], winner: null };
+    component.onBonusCheckpoint('KARAOKE', state);
 
-    expect(reliability.tvCheckpoints.at(-1)).toMatchObject({
-      mode: 'BONUS_KARAOKE',
-      roundIndex: -1,
+    expect(reliability.bonusSessions.at(-1)).toMatchObject({
+      act: 0,
+      type: 'KARAOKE',
+      status: 'STARTED',
+      state,
+      scores: [{ playerName: 'Anna', score: 100 }],
     });
+    // La revisione è del servizio, non del componente.
+    expect(reliability.bonusSessions.at(-1)).not.toHaveProperty('revision');
 
     const tv = component as unknown as { applyAuthoritativeState(snapshot: any): void };
-    const state = { votes: [{ playerName: 'Anna', choice: 'ROSSO' }], scores: [], winner: null };
     tv.applyAuthoritativeState({
-      hasState: true, status: 'CREATED', roundIndex: 0,
-      tvCheckpoint: { mode: 'BONUS_KARAOKE', bonus: true, revision: 5, state },
+      hasState: true, status: 'CREATED', roundIndex: 8,
+      bonusAct: { act: 0, type: 'KARAOKE', status: 'STARTED' },
+      bonusSession: {
+        act: 0, type: 'KARAOKE', status: 'STARTED', revision: 5, paused: true,
+        state,
+        scores: [{ playerName: 'Anna', score: 100 }],
+      },
     });
 
     expect(component.bonusResume()).toEqual(state);
     expect(component.bonusEntrance()).toBe('KARAOKE');
+    expect(component.isPaused()).toBe(true);
+    expect((component as any).pendingBonusScores).toEqual([{ playerName: 'Anna', score: 100 }]);
+    // La revisione vista sul server allinea il contatore del servizio.
+    expect(reliability.observedBonusRevisions).toContain(5);
+  });
+
+  it('non riapre la sessione se il server dice che il bonus è già chiuso', () => {
+    const rounds = TestBed.inject(RoundManagerService);
+    rounds.restoreRound(8);
+    component.currentGameId.set(1);
+    const tv = component as unknown as { applyAuthoritativeState(snapshot: any): void };
+    component.bonusResume.set(null);
+    tv.applyAuthoritativeState({
+      hasState: true, status: 'CREATED', roundIndex: 8,
+      bonusAct: { act: 0, type: 'KARAOKE', status: 'CLOSED' },
+      bonusSession: {
+        act: 0, type: 'KARAOKE', status: 'STARTED', revision: 4,
+        state: { phase: 'STEAL' }, scores: [],
+      },
+    });
+
+    // Anche se una sessione vecchia è rimasta nello snapshot, il segno chiuso vince.
+    expect(component.bonusResume()).toBeNull();
+    expect(component.bonusEntrance()).toBeNull();
+  });
+
+  it('alla ripresa i punti del bonus salvati sul server tornano e si pagano una volta', async () => {
+    const rounds = TestBed.inject(RoundManagerService);
+    rounds.restoreRound(8);
+    component.currentGameId.set(1);
+    const tv = component as unknown as { applyAuthoritativeState(snapshot: any): void; beginBonus(type: string): Promise<void> };
+    tv.applyAuthoritativeState({
+      hasState: true, status: 'CREATED', roundIndex: 8,
+      bonusAct: { act: 0, type: 'CASINO', status: 'STARTED' },
+      bonusSession: {
+        act: 0, type: 'CASINO', status: 'STARTED', revision: 7, paused: false,
+        state: { phase: 'PICK', manche: 2 },
+        scores: [{ playerName: 'Anna', score: 300 }, { playerName: 'Bruno', score: 100 }],
+      },
+    });
+
+    // Il componente riparte dallo stato e la TV ritrova i punti già maturati.
+    component.bonusEntrance.set(null);
+    await tv.beginBonus('CASINO');
+    expect((component as any).bonusScoresMap.get('Anna')).toBe(300);
+    expect((component as any).bonusScoresMap.get('Bruno')).toBe(100);
+
+    component.bonusActive.set(true);
+    component.bonusType.set('CASINO');
+    const leaderboard = TestBed.inject(LeaderboardService);
+    const addPoints = vi.spyOn(leaderboard, 'addPoints');
+    (component as unknown as { finishBonus(): void }).finishBonus();
+
+    expect(addPoints).toHaveBeenCalledWith('Anna', 300, true);
+    expect(addPoints).toHaveBeenCalledWith('Bruno', 100, true);
+  });
+
+  it('la sessione del bonus accetta anche lo stato senza il vecchio segno bonusAct', () => {
+    const rounds = TestBed.inject(RoundManagerService);
+    rounds.restoreRound(8);
+    component.currentGameId.set(1);
+    const tv = component as unknown as { applyAuthoritativeState(snapshot: any): void };
+    const state = { phase: 'QUESTION', secondsLeft: 30 };
+    tv.applyAuthoritativeState({
+      hasState: true, status: 'CREATED', roundIndex: 8,
+      bonusSession: {
+        act: 0, type: 'CAVALLO', status: 'STARTED', revision: 3,
+        state, scores: [],
+      },
+    });
+
+    expect(component.bonusResume()).toEqual(state);
+    expect(component.bonusEntrance()).toBe('CAVALLO');
+    expect((component as any).serverBonus).toEqual({ act: 0, type: 'CAVALLO', status: 'STARTED' });
   });
 
   it('l’ingresso del bonus arriva dal seme della partita, non dal caso', async () => {
@@ -740,16 +828,27 @@ describe('GameComponent', () => {
     expect(component.bonusEntrance()).toBe('CAVALLO');
   });
 
-  it('salva la mano del Sette e Mezzo e la cancella alla chiusura', () => {
+  it('salva la mano del Sette e Mezzo nella sessione bonus e la cancella alla chiusura', () => {
+    const rounds = TestBed.inject(RoundManagerService);
+    rounds.restoreRound(8);
+    component.currentGameId.set(1);
     const hand = { order: ['Anna'], index: 0, hand: ['7-DENARI', 'RE-COPPE'], phase: 'DECIDE' };
     component.onSetteEMezzoBonusCheckpoint(hand);
-    expect(reliability.setteMezzoStates.at(-1)).toEqual(hand);
+    expect(reliability.bonusSessions.at(-1)).toMatchObject({
+      act: 0,
+      type: 'SETTE_E_MEZZO',
+      status: 'STARTED',
+      state: hand,
+    });
 
     component.bonusEntrance.set(null);
     component.bonusActive.set(true);
     component.bonusType.set('SETTE_E_MEZZO');
     (component as unknown as { finishBonus(): void }).finishBonus();
 
+    // Il server cancella sessione e vecchio blob alla chiusura; la TV chiude
+    // anche il vecchio canale per pulizia.
+    expect(reliability.bonusActs.at(-1)).toMatchObject({ status: 'CLOSED' });
     expect(reliability.setteMezzoStates.at(-1)).toBeNull();
   });
 
@@ -3542,11 +3641,63 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     vi.spyOn(api, 'state').mockReturnValue(of({
       gameId: 5, phase: 'PLAY', players: [{ name: 'Anna' }],
     }) as any);
+    vi.spyOn(component, 'bonusPlayers').mockReturnValue([]);
     const start = vi.spyOn(api, 'start');
+    const finish = vi.spyOn(component as any, 'finishBonus').mockImplementation(() => undefined);
 
     await (component as any).startCacciaBonus();
 
+    // Lo stato del server basta: non servono i tavoli locali già caricati.
     expect(start).not.toHaveBeenCalled();
+    expect(finish).not.toHaveBeenCalled();
+    expect((component as any).cacciaRunning).toBe(true);
+  });
+
+  it('se il server è già in FINE si riattacca e paga i punti una volta sola', async () => {
+    vi.useFakeTimers();
+    try {
+      const component = create();
+      const api = TestBed.inject(CacciaApiService);
+      vi.spyOn(api, 'state').mockReturnValue(of({
+        gameId: 5,
+        phase: 'FINE',
+        secondsLeft: 0,
+        players: [
+          { name: 'Anna', points: 300, treasures: 2 },
+          { name: 'Bruno', points: 100, treasures: 1 },
+        ],
+        found: [{ id: 1, name: 'Anna' }],
+        remaining: 0,
+      }) as any);
+      vi.spyOn(component, 'bonusPlayers').mockReturnValue([]);
+      const start = vi.spyOn(api, 'start');
+      const begin = vi.spyOn(api, 'begin');
+
+      await (component as any).startCacciaBonus();
+
+      // Niente nuova caccia: la TV si aggancia alla FINE già sul server.
+      expect(start).not.toHaveBeenCalled();
+      expect(begin).not.toHaveBeenCalled();
+      expect((component as any).cacciaRunning).toBe(false);
+      expect((component as any).cacciaStopped).toBe(true);
+
+      component.bonusActive.set(true);
+      component.bonusType.set('CACCIA');
+      const addPoints = vi.spyOn(TestBed.inject(LeaderboardService), 'addPoints');
+      component.onCacciaPoints([
+        { playerName: 'Anna', score: 300 },
+        { playerName: 'Bruno', score: 100 },
+      ]);
+      component.onCacciaFinished();
+      component.onCacciaFinished();
+
+      // La FINE può arrivare più volte: in classifica i punti entrano una volta.
+      expect(addPoints).toHaveBeenCalledTimes(2);
+      expect(addPoints).toHaveBeenCalledWith('Anna', 300, true);
+      expect(addPoints).toHaveBeenCalledWith('Bruno', 100, true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('i punti della mappa entrano in classifica e la FINE chiude il bonus', () => {
@@ -3647,6 +3798,26 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     (component as any).sampleAudioDiagnostics();
 
     expect(diagnostic.entries().some((row) => row.code === 'N-07b')).toBe(true);
+  });
+
+  it('RIAVVIA BONUS della Caccia azzera la caccia sul server prima di ripartire', async () => {
+    const component = create();
+    const rounds = TestBed.inject(RoundManagerService);
+    rounds.restoreRound(8);
+    const api = TestBed.inject(CacciaApiService);
+    const calls: string[] = [];
+    vi.spyOn(api, 'reset').mockImplementation(() => {
+      calls.push('reset');
+      return of({ reset: true, gameId: 5 }) as any;
+    });
+    vi.spyOn(component, 'startBonus').mockImplementation(async () => {
+      calls.push('start');
+    });
+
+    await (component as any).restartBonus('CACCIA');
+
+    // Senza reset la vecchia FINE verrebbe ripresa e i punti pagati di nuovo.
+    expect(calls).toEqual(['reset', 'start']);
   });
 
   it('la lobby non copre il bonus in scena', () => {
