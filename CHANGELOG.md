@@ -1,5 +1,15 @@
 # Changelog
 
+## 17 dicembre 2026 — Correzione demo TV
+
+- **Demo TV — sottotitolo a 40 px.** `.demo-caption span` in
+  `demo-stage.component.ts` torna da 28 px a 40 px, la soglia di leggibilità
+  controllata da `e2e/demo-battute.spec.ts`; rigenerate le 59 foto delle
+  battute in `docs/screens/demo/` (`81a9abf9`).
+- **Verifica Playwright completa.** `npm run e2e:full`: 153 passati, 1 saltato
+  (`T-11` di `musica-11-temi`), 0 falliti, exit 0; fase frame 4/4,
+  `demo-battute` e `musica-vinile` T-2 verdi.
+
 ## 17 dicembre 2026 — Rilascio 4.0.6 (sicurezza)
 
 - **MT-B19 — TV senza regia in sola lettura.** `tv-state`, `bonus-state`,
