@@ -5,9 +5,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,18 +54,22 @@ public class MediaCheckService {
     /**
      * Soglie minime lette dal modello di gioco:
      * - schedule.ts: 4 round MUSIC, 3 IMAGE_BLUR, 5 QUIZ, 3 TIMELINE, 2 AZZARDO, 2 BOMBA;
-     * - MusicRoundService.MANCHES = 5;
+     * - MusicRoundService.MANCHES = 5; ImageBlur: 4 manche per round;
+     * - Quiz: 4 manche per round; Azzardo: 8 manche per round;
+     * - Timeline: 3 round da 4, 6 e 8 eventi (18 in tutto);
      * - KaraokeService.MANCHE_PER_PARTITA = 5.
      * Le ripetizioni fra serate sono coperte dalla capacità per tema (2 hit + 2 medium + 1 hard).
      */
     static final int MUSIC_ROUNDS = 4;
     static final int MUSIC_MANCHES = 5;
     static final int IMAGE_BLUR_ROUNDS = 3;
-    static final int IMAGE_BLUR_MANCHES = 5;
+    static final int IMAGE_BLUR_MANCHES = 4;
     static final int KARAOKE_MANCHES = 5;
     static final int QUIZ_ROUNDS = 5;
-    static final int TIMELINE_ROUNDS = 3;
+    static final int QUIZ_MANCHES = 4;
+    static final int TIMELINE_MIN_EVENTS = 18;
     static final int AZZARDO_ROUNDS = 2;
+    static final int AZZARDO_MANCHES = 8;
     static final int BOMBA_ROUNDS = 2;
 
     private static final List<String> REQUIRED_BANKS = List.of(
@@ -135,26 +141,44 @@ public class MediaCheckService {
         }
     }
 
+    private static final long CACHE_TTL_MS = 5_000L;
+
     private final Path root;
     private final Path questionsDir;
     private final Path staticDir;
-    private final Path frontendPublicDir;
-    private final Path stickersThemes;
+    private final List<Path> frontendRoots;
+    private final boolean sourceQuestions;
+    private final boolean sourceStatic;
+    private final boolean sourceFrontend;
     private final boolean defaultDeep;
     private volatile Result lastResult;
     private volatile boolean running;
 
     @Autowired
-    public MediaCheckService(@Value("${game.media-check.root:}") String configuredRoot) {
-        this(resolveRoot(configuredRoot), false);
+    public MediaCheckService(@Value("${game.media-check.root:}") String configuredRoot,
+            @Value("${spring.web.resources.static-locations:}") String staticLocations) {
+        this(resolveRoot(configuredRoot), false, parseStaticLocations(staticLocations));
     }
 
     MediaCheckService(Path root, boolean defaultDeep) {
+        this(root, defaultDeep, List.of());
+    }
+
+    MediaCheckService(Path root, boolean defaultDeep, List<Path> extraFrontendRoots) {
         this.root = root.toAbsolutePath().normalize();
         this.questionsDir = this.root.resolve("apps/backend/src/main/resources/questions");
         this.staticDir = this.root.resolve("apps/backend/src/main/resources/static");
-        this.frontendPublicDir = this.root.resolve("apps/frontend/public");
-        this.stickersThemes = this.root.resolve("scripts/stickers/temi.json");
+        this.sourceQuestions = Files.isDirectory(this.questionsDir);
+        this.sourceStatic = Files.isDirectory(this.staticDir);
+        List<Path> roots = new ArrayList<>();
+        Path publicDir = this.root.resolve("apps/frontend/public").normalize();
+        if (Files.isDirectory(publicDir)) roots.add(publicDir);
+        for (Path extra : extraFrontendRoots) {
+            if (extra != null && Files.isDirectory(extra)) roots.add(extra.toAbsolutePath().normalize());
+        }
+        this.sourceFrontend = !roots.isEmpty();
+        if (roots.isEmpty()) roots.add(publicDir);
+        this.frontendRoots = List.copyOf(roots);
         this.defaultDeep = defaultDeep;
     }
 
@@ -185,7 +209,8 @@ public class MediaCheckService {
             return Result.running();
         }
         Result last = lastResult;
-        if (!refresh && last != null && last.deep() == deep && "DONE".equals(last.status())) {
+        if (!refresh && last != null && last.deep() == deep && "DONE".equals(last.status())
+                && System.currentTimeMillis() - last.checkedAt() < CACHE_TTL_MS) {
             return last;
         }
         running = true;
@@ -220,8 +245,8 @@ public class MediaCheckService {
         checkBanks(items, parsed);
         checkQuestionsImages(items, parsed, referencedMedia);
         checkMusic(items, parsed, referencedMedia, deep);
-        checkPeople(items, parsed, referencedMedia);
-        checkKaraoke(items, parsed, referencedMedia, deep);
+        PeopleCounts people = checkPeople(items, parsed, referencedMedia);
+        int playableKaraoke = checkKaraoke(items, parsed, referencedMedia, deep);
         Map<String, Boolean> extraVerdict = new LinkedHashMap<>();
         checkCaccia(items, referencedMedia, extraVerdict);
         checkAudioAssets(items, deep);
@@ -236,7 +261,7 @@ public class MediaCheckService {
         }
 
         List<String> verdictIssues = new ArrayList<>();
-        verdictIssues.addAll(verdictIssues(parsed, missing, extraVerdict));
+        verdictIssues.addAll(verdictIssues(parsed, missing, extraVerdict, people, playableKaraoke));
 
         List<CategorySummary> categories = List.of(
                 summarize(CAT_MUSICA, "Musica", counts, missing),
@@ -254,14 +279,14 @@ public class MediaCheckService {
         List<Command> commands = commandsFor(missing);
         Map<String, Integer> metrics = new LinkedHashMap<>();
         metrics.put("braniMusica", countPresent(items, CAT_MUSICA, ":audio"));
-        metrics.put("volti", peopleWithPhoto);
-        metrics.put("indizi", peopleWithClues);
+        metrics.put("volti", people.withPhoto());
+        metrics.put("indizi", people.withClues());
         metrics.put("testiKaraoke", countPresent(items, CAT_KARAOKE, "lyrics:"));
         metrics.put("canzoniKaraoke", playableKaraoke);
         metrics.put("chunkMappa", countPresent(items, CAT_CACCIA, ":chunk:"));
         metrics.put("personaggiMappa", countPresent(items, CAT_CACCIA, ":personaggio:"));
-        metrics.put("loop", (int) items.stream().filter(i -> i.id().startsWith("loop:")).count());
-        metrics.put("suoni", (int) items.stream().filter(i -> i.id().startsWith("suono:")).count());
+        metrics.put("loop", countPresent(items, CAT_LOOP_SUONI, "loop:"));
+        metrics.put("suoni", countPresent(items, CAT_LOOP_SUONI, "suono:"));
         return new Result("DONE", System.currentTimeMillis(), deep, total, present, missing.size(),
                 light, ready, categories, List.copyOf(verdictIssues), List.copyOf(missing),
                 List.copyOf(orphans), List.copyOf(commands), Map.copyOf(metrics));
@@ -271,19 +296,19 @@ public class MediaCheckService {
 
     private void checkBanks(List<Item> items, Map<String, JSONObject> parsed) {
         for (String name : REQUIRED_BANKS) {
-            Path path = questionsDir.resolve(name);
             String logical = "questions/" + name;
             String id = "bank:" + name;
-            if (!Files.isRegularFile(path)) {
+            MediaFile file = questionFile(name);
+            if (!file.exists()) {
                 items.add(new Item(id, CAT_BANCHE, "SISTEMA", name, logical, "missing", "assente"));
                 continue;
             }
-            if (size(path) == 0) {
+            if (file.size() == 0) {
                 items.add(new Item(id, CAT_BANCHE, "SISTEMA", name, logical, "missing", "vuoto"));
                 continue;
             }
             try {
-                String text = Files.readString(path, StandardCharsets.UTF_8).trim();
+                String text = file.readString().trim();
                 JSONObject json;
                 if (text.startsWith("[")) {
                     json = new JSONObject().put("items", new JSONArray(text));
@@ -302,6 +327,12 @@ public class MediaCheckService {
         for (String name : List.of("questions-it.json", "azzardo-it.json", "bomba-it.json", "timeline-it.json")) {
             JSONObject bank = parsed.get(name);
             if (bank == null) continue;
+            String game = switch (name) {
+                case "azzardo-it.json" -> "AZZARDO";
+                case "bomba-it.json" -> "BOMBA";
+                case "timeline-it.json" -> "TIMELINE";
+                default -> "QUIZ";
+            };
             List<String> paths = new ArrayList<>();
             collectMediaPaths(bank, paths);
             int index = 0;
@@ -309,16 +340,16 @@ public class MediaCheckService {
                 String logical = safeLogical(raw);
                 String id = "immagine:" + name + ":" + (index++);
                 if (!logical.startsWith("/media/")) {
-                    items.add(new Item(id, CAT_IMMAGINI, "QUIZ", name, logical, "missing", "formato_errato"));
+                    items.add(new Item(id, CAT_IMMAGINI, game, name, logical, "missing", "formato_errato"));
                     continue;
                 }
-                Path file = resolveMediaPath(logical);
+                MediaFile file = resolveMedia(logical);
                 if (file == null) {
-                    items.add(new Item(id, CAT_IMMAGINI, "QUIZ", name, safeLogical(logical), "missing", "formato_errato"));
+                    items.add(new Item(id, CAT_IMMAGINI, game, name, safeLogical(logical), "missing", "formato_errato"));
                     continue;
                 }
                 referenced.add(logical);
-                items.add(checkFile(id, CAT_IMMAGINI, "QUIZ", name, logical, file, IMAGE_EXT, false));
+                items.add(checkFile(id, CAT_IMMAGINI, game, name, logical, file, IMAGE_EXT, false));
             }
         }
     }
@@ -360,8 +391,8 @@ public class MediaCheckService {
             if (!display.startsWith("/media/music/")) {
                 items.add(new Item(audioId, CAT_MUSICA, "MUSICA", title, display, "missing", "formato_errato"));
             } else {
-                Path file = resolveMediaPath(display);
-                referenced.add(display);
+                MediaFile file = resolveMedia(display);
+                if (file != null) referenced.add(display);
                 items.add(file == null
                         ? new Item(audioId, CAT_MUSICA, "MUSICA", title, "/media/[non-valido]", "missing", "formato_errato")
                         : checkFile(audioId, CAT_MUSICA, "MUSICA", title + " [" + theme + "]", display, file, AUDIO_EXT, deep));
@@ -374,7 +405,7 @@ public class MediaCheckService {
                     items.add(new Item(coverId, CAT_MUSICA, "MUSICA", title + " [copertina]",
                             "/media/[non-valido]", "missing", "formato_errato"));
                 } else {
-                    Path file = resolveMediaPath(coverDisplay);
+                    MediaFile file = resolveMedia(coverDisplay);
                     if (file != null) referenced.add(coverDisplay);
                     items.add(file == null
                             ? new Item(coverId, CAT_MUSICA, "MUSICA", title + " [copertina]",
@@ -388,7 +419,10 @@ public class MediaCheckService {
 
     // ------------------------------------------------------------------ volti
 
-    private void checkPeople(List<Item> items, Map<String, JSONObject> parsed, Set<String> referenced) {
+    private record PeopleCounts(int withPhoto, int withClues) {
+    }
+
+    private PeopleCounts checkPeople(List<Item> items, Map<String, JSONObject> parsed, Set<String> referenced) {
         JSONObject media = parsed.get("media-it.json");
         Map<String, String> filesByName = new HashMap<>();
         Set<String> namesWithPhoto = new HashSet<>();
@@ -407,7 +441,7 @@ public class MediaCheckService {
                             display.startsWith("/media/") ? "/media/[non-valido]" : display,
                             "missing", "formato_errato"));
                 } else {
-                    Path file = resolveMediaPath(display);
+                    MediaFile file = resolveMedia(display);
                     if (file != null) referenced.add(display);
                     Item result = file == null
                             ? new Item(id, CAT_INDOVINA_CHI, "IMAGE_BLUR", name,
@@ -453,89 +487,91 @@ public class MediaCheckService {
                         "questions/celebrita-indizi.json", "missing", "assente"));
             }
         }
-        // Salviamo i conteggi per il verdetto tramite il field della classe.
-        peopleWithPhoto = namesWithPhoto.size();
-        peopleWithClues = withClues;
+        return new PeopleCounts(namesWithPhoto.size(), withClues);
     }
-
-    private int peopleWithPhoto;
-    private int peopleWithClues;
 
     // ----------------------------------------------------------------- karaoke
 
-    private void checkKaraoke(List<Item> items, Map<String, JSONObject> parsed, Set<String> referenced, boolean deep) {
+    private int checkKaraoke(List<Item> items, Map<String, JSONObject> parsed, Set<String> referenced, boolean deep) {
         Set<String> lyricTitles = new HashSet<>();
+        Map<String, Boolean> lyricAudio = new HashMap<>();
         JSONObject lyrics = parsed.get("lyrics-bonus-it.json");
         JSONArray manche = lyrics == null ? null : lyrics.optJSONArray("manche");
         for (int i = 0; manche != null && i < manche.length(); i++) {
             JSONObject row = manche.optJSONObject(i);
             if (row == null) continue;
             String title = row.optString("titolo", "").trim();
+            String titleKey = title.toLowerCase(Locale.ROOT);
             String raw = row.optString("file", "").trim();
             String display = safeLogical(raw);
             String id = "lyrics:" + i + ":audio";
             JSONArray righe = row.optJSONArray("righe");
+            boolean hasText = false;
             if (righe == null || righe.length() < 3) {
                 items.add(new Item("lyrics:" + i + ":righe", CAT_KARAOKE, "KARAOKE", title,
                         "questions/lyrics-bonus-it.json", "missing", "vuoto"));
-            } else {
-                lyricTitles.add(title.toLowerCase(Locale.ROOT));
+            } else if (!titleKey.isBlank()) {
+                lyricTitles.add(titleKey);
+                hasText = true;
             }
+            Item audioItem;
             if (!display.startsWith("/media/")) {
-                items.add(new Item(id, CAT_KARAOKE, "KARAOKE", title, "/media/[non-valido]",
-                        "missing", "formato_errato"));
-                continue;
+                audioItem = new Item(id, CAT_KARAOKE, "KARAOKE", title, "/media/[non-valido]",
+                        "missing", "formato_errato");
+            } else {
+                MediaFile file = resolveMedia(display);
+                if (file != null) referenced.add(display);
+                audioItem = file == null
+                        ? new Item(id, CAT_KARAOKE, "KARAOKE", title, "/media/[non-valido]", "missing", "formato_errato")
+                        : checkFile(id, CAT_KARAOKE, "KARAOKE", title, display, file, AUDIO_EXT, deep);
             }
-            Path file = resolveMediaPath(display);
-            if (file != null) referenced.add(display);
-            items.add(file == null
-                    ? new Item(id, CAT_KARAOKE, "KARAOKE", title, "/media/[non-valido]", "missing", "formato_errato")
-                    : checkFile(id, CAT_KARAOKE, "KARAOKE", title, display, file, AUDIO_EXT, deep));
+            items.add(audioItem);
+            if (hasText && "present".equals(audioItem.status())) lyricAudio.put(titleKey, true);
         }
         JSONObject bank = parsed.get("karaoke-bank.json");
         JSONArray songs = bank == null ? null : bank.optJSONArray("canzoni");
+        int playable = 0;
+        Set<String> counted = new HashSet<>();
         for (int i = 0; songs != null && i < songs.length(); i++) {
             JSONObject song = songs.optJSONObject(i);
             if (song == null) continue;
-            String title = (song.optString("titolo", "") + " — " + song.optString("artista", "")).trim();
+            String songTitle = song.optString("titolo", "").trim();
+            String titleKey = songTitle.toLowerCase(Locale.ROOT);
+            String title = (songTitle + " — " + song.optString("artista", "")).trim();
+            boolean hasText = !titleKey.isBlank() && lyricTitles.contains(titleKey);
+            if (!hasText) {
+                items.add(new Item("karaoke:" + i + ":testo", CAT_KARAOKE, "KARAOKE", title,
+                        "questions/lyrics-bonus-it.json", "missing", "assente"));
+            }
             String raw = song.optString("file", "").trim();
             String display = safeLogical(raw);
             String id = "karaoke:" + i + ":clip";
+            Item clipItem;
             if (!display.startsWith("/media/")) {
-                items.add(new Item(id, CAT_KARAOKE, "KARAOKE", title, "/media/[non-valido]",
-                        "missing", "formato_errato"));
-                continue;
+                clipItem = new Item(id, CAT_KARAOKE, "KARAOKE", title, "/media/[non-valido]",
+                        "missing", "formato_errato");
+            } else {
+                MediaFile file = resolveMedia(display);
+                if (file != null) referenced.add(display);
+                clipItem = file == null
+                        ? new Item(id, CAT_KARAOKE, "KARAOKE", title, "/media/[non-valido]", "missing", "formato_errato")
+                        : checkFile(id, CAT_KARAOKE, "KARAOKE", title, display, file, AUDIO_EXT, deep);
             }
-            Path file = resolveMediaPath(display);
-            if (file != null) referenced.add(display);
-            items.add(file == null
-                    ? new Item(id, CAT_KARAOKE, "KARAOKE", title, "/media/[non-valido]", "missing", "formato_errato")
-                    : checkFile(id, CAT_KARAOKE, "KARAOKE", title, display, file, AUDIO_EXT, deep));
-        }
-        playableKaraoke = 0;
-        if (songs != null) {
-            Set<String> counted = new HashSet<>();
-            for (int i = 0; i < songs.length(); i++) {
-                JSONObject song = songs.optJSONObject(i);
-                if (song == null) continue;
-                String title = song.optString("titolo", "").trim().toLowerCase(Locale.ROOT);
-                String display = safeLogical(song.optString("file", "").trim());
-                if (title.isBlank() || !lyricTitles.contains(title) || !counted.add(title)) continue;
-                Path file = display.startsWith("/media/") ? resolveMediaPath(display) : null;
-                if (file != null && Files.isRegularFile(file) && size(file) > 0) playableKaraoke++;
+            items.add(clipItem);
+            if (hasText && Boolean.TRUE.equals(lyricAudio.get(titleKey))
+                    && "present".equals(clipItem.status()) && counted.add(titleKey)) {
+                playable++;
             }
         }
+        return playable;
     }
-
-    private int playableKaraoke;
 
     // ------------------------------------------------------------------ caccia
 
     private void checkCaccia(List<Item> items, Set<String> referenced, Map<String, Boolean> extra) {
-        Path hunt = frontendPublicDir.resolve("assets/treasure-hunt");
-        Path indexPath = hunt.resolve("index.json");
         String indexLogical = "assets/treasure-hunt/index.json";
-        if (!Files.isRegularFile(indexPath)) {
+        MediaFile indexFile = resolveFrontend(indexLogical);
+        if (indexFile == null || !indexFile.exists()) {
             items.add(new Item("caccia:index", CAT_CACCIA, "CACCIA", "Indice mappe",
                     indexLogical, "missing", "assente"));
             extra.put("caccia", false);
@@ -543,7 +579,7 @@ public class MediaCheckService {
         }
         JSONObject index;
         try {
-            index = new JSONObject(Files.readString(indexPath, StandardCharsets.UTF_8));
+            index = new JSONObject(indexFile.readString());
         } catch (IOException | JSONException error) {
             items.add(new Item("caccia:index", CAT_CACCIA, "CACCIA", "Indice mappe",
                     indexLogical, "missing", "illeggibile"));
@@ -554,47 +590,61 @@ public class MediaCheckService {
                 indexLogical, "present", null));
         JSONArray maps = index.optJSONArray("maps");
         boolean ready = maps != null && maps.length() > 0;
+        if (!ready) {
+            items.add(new Item("caccia:index:maps", CAT_CACCIA, "CACCIA", "Indice mappe [elenco]",
+                    indexLogical, "missing", "vuoto"));
+        }
         for (int m = 0; maps != null && m < maps.length(); m++) {
             JSONObject map = maps.optJSONObject(m);
-            if (map == null) continue;
+            if (map == null) {
+                items.add(new Item("caccia:map:" + m, CAT_CACCIA, "CACCIA", "Mappa " + m,
+                        indexLogical, "missing", "vuoto"));
+                ready = false;
+                continue;
+            }
             String id = map.optString("id", "map" + m);
+            String mapLogical = safeRelative(map.optString("map", ""));
+            String folder = parentFolder(mapLogical);
             for (String key : List.of("map", "scene", "walk", "manifest")) {
                 String raw = map.optString(key, "").trim();
-                String display = "assets/treasure-hunt/" + safeRelative(raw);
-                Path file = resolveFrontendPath(display);
+                String relative = safeRelative(raw);
+                String logical = "assets/treasure-hunt/" + relative;
                 Item item;
-                if (!safeRelative(raw).equals(raw) || raw.isBlank()) {
+                if (!relative.equals(raw) || raw.isBlank()) {
                     item = new Item("caccia:" + id + ":" + key, CAT_CACCIA, "CACCIA", "Mappa " + id,
                             "assets/treasure-hunt/[non-valido]", "missing", "formato_errato");
-                } else if (file == null) {
-                    item = new Item("caccia:" + id + ":" + key, CAT_CACCIA, "CACCIA", "Mappa " + id,
-                            display, "missing", "formato_errato");
                 } else {
-                    if (file.startsWith(hunt)) referenced.add(display);
-                    item = checkFile("caccia:" + id + ":" + key, CAT_CACCIA, "CACCIA",
-                            "Mappa " + id + " [" + key + "]", display, file, null, false);
+                    MediaFile file = resolveFrontend(logical);
+                    if (file == null) {
+                        item = new Item("caccia:" + id + ":" + key, CAT_CACCIA, "CACCIA", "Mappa " + id,
+                                logical, "missing", "formato_errato");
+                    } else {
+                        referenced.add(logical);
+                        item = checkFile("caccia:" + id + ":" + key, CAT_CACCIA, "CACCIA",
+                                "Mappa " + id + " [" + key + "]", logical, file, null, false);
+                    }
                 }
                 items.add(item);
                 if (!"present".equals(item.status())) ready = false;
             }
-            Path folder = hunt.resolve(safeRelative(map.optString("map", ""))).getParent();
-            Path manifestPath = folder == null ? null : folder.resolve("manifest.json");
-            if (manifestPath != null && Files.isRegularFile(manifestPath)) {
+            String manifestLogical = "assets/treasure-hunt/" + safeRelative(map.optString("manifest", ""));
+            MediaFile manifestFile = resolveFrontend(manifestLogical);
+            if (manifestFile != null && manifestFile.exists()) {
                 try {
-                    JSONObject manifest = new JSONObject(Files.readString(manifestPath, StandardCharsets.UTF_8));
+                    JSONObject manifest = new JSONObject(manifestFile.readString());
                     JSONArray chunks = manifest.optJSONArray("phone_chunks");
                     if (chunks == null || chunks.length() == 0) {
                         items.add(new Item("caccia:" + id + ":chunks", CAT_CACCIA, "CACCIA",
-                                "Mappa " + id + " [pezzi telefono]", "assets/treasure-hunt/" + safeRelative(map.optString("map", "")),
-                                "missing", "assente"));
+                                "Mappa " + id + " [pezzi telefono]", manifestLogical, "missing", "assente"));
                         ready = false;
                     } else {
                         for (int c = 0; c < chunks.length(); c++) {
                             JSONObject chunk = chunks.optJSONObject(c);
                             String relative = chunk == null ? "" : chunk.optString("file", "");
-                            String logical = "assets/treasure-hunt/" + map.optString("id", "palata") + "/" + safeRelative(relative);
-                            Path file = safeRelative(relative).equals(relative) && !relative.isBlank()
-                                    ? resolveFrontendPath(logical) : null;
+                            String safe = safeRelative(relative);
+                            String logical = "assets/treasure-hunt/" + (folder.isBlank() ? "" : folder + "/") + safe;
+                            MediaFile file = safe.equals(relative) && !relative.isBlank()
+                                    ? resolveFrontend(logical) : null;
                             Item item = file == null
                                     ? new Item("caccia:" + id + ":chunk:" + c, CAT_CACCIA, "CACCIA",
                                     "Mappa " + id + " [chunk " + c + "]", logical, "missing", "formato_errato")
@@ -606,48 +656,67 @@ public class MediaCheckService {
                     }
                 } catch (IOException | JSONException error) {
                     items.add(new Item("caccia:" + id + ":manifest", CAT_CACCIA, "CACCIA",
-                            "Mappa " + id + " [manifest]", "assets/treasure-hunt/" + safeRelative(map.optString("manifest", "")),
-                            "missing", "illeggibile"));
+                            "Mappa " + id + " [manifest]", manifestLogical, "missing", "illeggibile"));
                     ready = false;
                 }
             }
-            Path scenePath = folder == null ? null : folder.resolve("scene.json");
-            if (scenePath != null && Files.isRegularFile(scenePath)) {
+            String sceneLogical = "assets/treasure-hunt/" + safeRelative(map.optString("scene", ""));
+            MediaFile sceneFile = resolveFrontend(sceneLogical);
+            if (sceneFile != null && sceneFile.exists()) {
                 try {
-                    JSONObject scene = new JSONObject(Files.readString(scenePath, StandardCharsets.UTF_8));
+                    JSONObject scene = new JSONObject(sceneFile.readString());
                     JSONArray places = scene.optJSONArray("places");
                     if (places == null || places.length() == 0) {
                         items.add(new Item("caccia:" + id + ":pois", CAT_CACCIA, "CACCIA",
-                                "Mappa " + id + " [POI]", "assets/treasure-hunt/" + map.optString("id", "palata") + "/scene.json",
-                                "missing", "assente"));
+                                "Mappa " + id + " [POI]", sceneLogical, "missing", "assente"));
                         ready = false;
                     }
                 } catch (IOException | JSONException error) {
+                    items.add(new Item("caccia:" + id + ":pois", CAT_CACCIA, "CACCIA",
+                            "Mappa " + id + " [POI]", sceneLogical, "missing", "illeggibile"));
                     ready = false;
                 }
             }
         }
-        // Fogli personaggio: un uomo e una donna per ogni tema di scripts/stickers/temi.json.
-        if (!Files.isRegularFile(stickersThemes)) {
+        // Fogli personaggio: un uomo e una donna per ogni tema dichiarato dal frontend.
+        String charactersLogical = "assets/treasure-hunt/palata/personaggi/personaggi.json";
+        MediaFile charactersFile = resolveFrontend(charactersLogical);
+        if (charactersFile == null || !charactersFile.exists()) {
             items.add(new Item("caccia:personaggi", CAT_CACCIA, "CACCIA", "Fogli personaggio",
-                    "scripts/stickers/temi.json", "missing", "assente"));
+                    charactersLogical, "missing", "assente"));
             ready = false;
         } else {
             try {
-                JSONObject themes = new JSONObject(Files.readString(stickersThemes, StandardCharsets.UTF_8));
-                for (String theme : themes.keySet()) {
-                    for (String kind : List.of("uomo", "donna")) {
-                        String logical = "assets/treasure-hunt/palata/personaggi/" + theme + "-" + kind + ".png";
-                        Path file = resolveFrontendPath(logical);
-                        Item item = checkFile("caccia:personaggio:" + theme + ":" + kind, CAT_CACCIA, "CACCIA",
-                                "Personaggio " + theme + " (" + kind + ")", logical, file, IMAGE_EXT, false);
-                        items.add(item);
-                        if (!"present".equals(item.status())) ready = false;
+                JSONObject themes = new JSONObject(charactersFile.readString());
+                JSONArray themeList = themes.optJSONArray("temi");
+                if (themeList == null || themeList.length() == 0) {
+                    items.add(new Item("caccia:personaggi", CAT_CACCIA, "CACCIA", "Fogli personaggio",
+                            charactersLogical, "missing", "vuoto"));
+                    ready = false;
+                } else {
+                    int validThemes = 0;
+                    for (int t = 0; t < themeList.length(); t++) {
+                        String theme = themeList.optString(t, "").trim();
+                        if (theme.isBlank()) continue;
+                        validThemes++;
+                        for (String kind : List.of("uomo", "donna")) {
+                            String logical = "assets/treasure-hunt/palata/personaggi/" + theme + "-" + kind + ".png";
+                            MediaFile file = resolveFrontend(logical);
+                            Item item = checkFile("caccia:personaggio:" + theme + ":" + kind, CAT_CACCIA, "CACCIA",
+                                    "Personaggio " + theme + " (" + kind + ")", logical, file, IMAGE_EXT, false);
+                            items.add(item);
+                            if (!"present".equals(item.status())) ready = false;
+                        }
+                    }
+                    if (validThemes == 0) {
+                        items.add(new Item("caccia:personaggi", CAT_CACCIA, "CACCIA", "Fogli personaggio",
+                                charactersLogical, "missing", "vuoto"));
+                        ready = false;
                     }
                 }
             } catch (IOException | JSONException error) {
                 items.add(new Item("caccia:personaggi", CAT_CACCIA, "CACCIA", "Fogli personaggio",
-                        "scripts/stickers/temi.json", "missing", "illeggibile"));
+                        charactersLogical, "missing", "illeggibile"));
                 ready = false;
             }
         }
@@ -659,15 +728,15 @@ public class MediaCheckService {
     private void checkAudioAssets(List<Item> items, boolean deep) {
         for (String logical : expectedLoops()) {
             String name = logical.substring(logical.lastIndexOf('/') + 1);
-            Path file = resolveFrontendPath(logical);
+            MediaFile file = resolveFrontend(logical);
             items.add(checkFile("loop:" + name, CAT_LOOP_SUONI, "AUDIO", "Loop " + name,
-                    "assets/" + logical.replace("assets/", ""), file, AUDIO_EXT, deep));
+                    logical, file, AUDIO_EXT, deep));
         }
         for (String logical : expectedSounds()) {
             String name = logical.substring(logical.lastIndexOf('/') + 1);
-            Path file = resolveFrontendPath(logical);
+            MediaFile file = resolveFrontend(logical);
             items.add(checkFile("suono:" + name, CAT_LOOP_SUONI, "AUDIO", "Suono " + name,
-                    "assets/" + logical.replace("assets/", ""), file, AUDIO_EXT, deep));
+                    logical, file, AUDIO_EXT, deep));
         }
     }
 
@@ -695,7 +764,7 @@ public class MediaCheckService {
     // ------------------------------------------------------------------ verdetto
 
     private List<String> verdictIssues(Map<String, JSONObject> parsed, List<Item> missing,
-            Map<String, Boolean> extra) {
+            Map<String, Boolean> extra, PeopleCounts people, int playableKaraoke) {
         List<String> issues = new ArrayList<>();
         if (missing.stream().anyMatch(item -> item.category().equals(CAT_BANCHE))) {
             issues.add("banche domande: file mancante o illeggibile");
@@ -721,8 +790,8 @@ public class MediaCheckService {
                 JSONObject track = tracks.optJSONObject(i);
                 String theme = track == null ? "" : track.optString("theme", "");
                 String display = track == null ? "" : safeLogical(track.optString("file", ""));
-                Path file = display.startsWith("/media/") ? resolveMediaPath(display) : null;
-                if (file == null || !Files.isRegularFile(file) || size(file) == 0) continue;
+                MediaFile file = display.startsWith("/media/") ? resolveMedia(display) : null;
+                if (file == null || !file.exists() || file.size() == 0) continue;
                 usable++;
                 int[] row = bands.computeIfAbsent(theme, key -> new int[3]);
                 switch (track.optString("difficulty", "")) {
@@ -746,12 +815,12 @@ public class MediaCheckService {
                         + (MUSIC_ROUNDS * MUSIC_MANCHES) + " per " + MUSIC_ROUNDS + " round da " + MUSIC_MANCHES);
             }
         }
-        if (peopleWithPhoto < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES) {
-            issues.add("indovina chi: volti con foto " + peopleWithPhoto + ", servono almeno "
+        if (people.withPhoto() < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES) {
+            issues.add("indovina chi: volti con foto " + people.withPhoto() + ", servono almeno "
                     + (IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES));
         }
-        if (peopleWithClues < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES) {
-            issues.add("indovina chi: persone con quattro indizi " + peopleWithClues + ", servono almeno "
+        if (people.withClues() < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES) {
+            issues.add("indovina chi: persone con quattro indizi " + people.withClues() + ", servono almeno "
                     + (IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES));
         }
         if (playableKaraoke < KARAOKE_MANCHES) {
@@ -765,10 +834,13 @@ public class MediaCheckService {
             issues.add("loop/suoni: mancano " + missing.stream().filter(item -> item.category().equals(CAT_LOOP_SUONI)).count()
                     + " file (tutti i loop e i suoni devono essere presenti)");
         }
-        checkBankCount(parsed, "questions-it.json", "questions", QUIZ_ROUNDS, "quiz", issues);
-        checkBankCount(parsed, "azzardo-it.json", "items", AZZARDO_ROUNDS, "azzardo", issues);
+        checkBankCount(parsed, "questions-it.json", "questions", QUIZ_ROUNDS * QUIZ_MANCHES, "quiz", issues);
+        checkBankCount(parsed, "azzardo-it.json", "items", AZZARDO_ROUNDS * AZZARDO_MANCHES, "azzardo", issues);
         checkBankCount(parsed, "bomba-it.json", "topics", BOMBA_ROUNDS, "bomba", issues);
-        checkBankCount(parsed, "timeline-it.json", "events", TIMELINE_ROUNDS, "timeline", issues);
+        checkBankCount(parsed, "timeline-it.json", "events", TIMELINE_MIN_EVENTS, "timeline", issues);
+        if (issues.isEmpty() && !missing.isEmpty()) {
+            issues.add("mancano " + missing.size() + " contenuti");
+        }
         return issues;
     }
 
@@ -785,24 +857,20 @@ public class MediaCheckService {
     // ------------------------------------------------------------------- util
 
     private Item checkFile(String id, String category, String game, String title, String display,
-            Path file, Set<String> allowedExt, boolean deep) {
-        if (file == null || !Files.isRegularFile(file)) {
+            MediaFile file, Set<String> allowedExt, boolean deep) {
+        if (file == null || !file.exists()) {
             return new Item(id, category, game, title, display, "missing", "assente");
         }
-        long bytes = size(file);
-        if (bytes == 0) {
+        if (file.size() == 0) {
             return new Item(id, category, game, title, display, "missing", "vuoto");
         }
-        if (!Files.isReadable(file)) {
+        if (!file.readable()) {
             return new Item(id, category, game, title, display, "missing", "illeggibile");
         }
-        if (allowedExt != null) {
-            String ext = extension(file.getFileName().toString());
-            if (!allowedExt.contains(ext)) {
-                return new Item(id, category, game, title, display, "missing", "formato_errato");
-            }
+        if (allowedExt != null && !allowedExt.contains(extension(display))) {
+            return new Item(id, category, game, title, display, "missing", "formato_errato");
         }
-        if (deep && allowedExt == AUDIO_EXT && isDurationAnomalous(file)) {
+        if (deep && AUDIO_EXT.equals(allowedExt) && file.path() != null && isDurationAnomalous(file.path())) {
             return new Item(id, category, game, title, display, "missing", "durata_anomala");
         }
         return new Item(id, category, game, title, display, "present", null);
@@ -821,29 +889,34 @@ public class MediaCheckService {
         Set<String> ids = new LinkedHashSet<>();
         if (categories.contains(CAT_IMMAGINI)) ids.add("contenuti-genera");
         if (missing.stream().anyMatch(item -> item.category().equals(CAT_MUSICA))) ids.add("scarica-musica");
-        if (missing.stream().anyMatch(item -> item.category().equals(CAT_INDOVINA_CHI))) {
-            ids.add("volti-genera");
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_INDOVINA_CHI)
+                && item.id().startsWith("indizi:"))) {
             ids.add("indizi-genera");
         }
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_INDOVINA_CHI)
+                && (item.id().startsWith("person:") || item.id().startsWith("ambito:")))) {
+            ids.add("volti-genera");
+        }
         if (missing.stream().anyMatch(item -> item.category().equals(CAT_KARAOKE)
-                && (item.id().startsWith("lyrics:") || item.id().contains(":righe")))) {
+                && (item.id().startsWith("lyrics:") || item.id().endsWith(":testo")))) {
             ids.add("karaoke-testi");
         }
         if (missing.stream().anyMatch(item -> item.category().equals(CAT_KARAOKE)
-                && item.id().startsWith("karaoke:"))) {
+                && item.id().startsWith("karaoke:") && item.id().endsWith(":clip"))) {
             ids.add("scarica-karaoke");
         }
         if (missing.stream().anyMatch(item -> item.category().equals(CAT_CACCIA)
-                && (item.id().contains(":chunk:") || item.id().contains(":manifest") || item.id().contains(":pois")))) {
+                && (item.id().contains(":map") || item.id().contains(":scene") || item.id().contains(":walk")
+                || item.id().contains(":manifest") || item.id().contains(":chunk:") || item.id().contains(":pois")))) {
             ids.add("caccia-palata");
         }
-        if (missing.stream().anyMatch(item -> item.category().equals(CAT_CACCIA) && item.id().contains(":personaggio:"))) {
+        if (missing.stream().anyMatch(item -> item.category().equals(CAT_CACCIA)
+                && (item.id().contains(":personaggio:") || item.id().equals("caccia:personaggi")))) {
             ids.add("caccia-personaggi");
         }
         if (missing.stream().anyMatch(item -> item.category().equals(CAT_CACCIA)
-                && (item.id().equals("caccia:index") || item.id().equals("caccia:personaggi")))) {
+                && (item.id().equals("caccia:index") || item.id().equals("caccia:index:maps")))) {
             ids.add("caccia-genera");
-            ids.add("caccia-personaggi");
         }
         if (categories.contains(CAT_LOOP_SUONI)) ids.add("contenuti-genera");
         List<Command> commands = new ArrayList<>();
@@ -879,20 +952,96 @@ public class MediaCheckService {
         return !Double.isFinite(seconds) || seconds <= 0.2 || seconds > 1800;
     }
 
-    private Path resolveMediaPath(String logical) {
+    private record MediaFile(String logical, Path path, ClassPathResource resource) {
+        boolean exists() {
+            return path != null ? Files.isRegularFile(path) : resource != null && resource.exists();
+        }
+
+        long size() {
+            try {
+                if (path != null) return Files.size(path);
+                if (resource != null && resource.exists()) {
+                    long length = resource.contentLength();
+                    if (length >= 0) return length;
+                    try (var input = resource.getInputStream()) {
+                        return input.read() == -1 ? 0 : 1;
+                    }
+                }
+            } catch (IOException ignored) {
+                // File illeggibile o risorsa non disponibile.
+            }
+            return 0;
+        }
+
+        boolean readable() {
+            if (path != null) return Files.isReadable(path);
+            return resource != null && resource.exists() && resource.isReadable();
+        }
+
+        String readString() throws IOException {
+            if (path != null) return Files.readString(path, StandardCharsets.UTF_8);
+            if (resource != null) return resource.getContentAsString(StandardCharsets.UTF_8);
+            throw new IOException("file assente");
+        }
+    }
+
+    private MediaFile questionFile(String name) {
+        Path path = questionsDir.resolve(name).normalize();
+        if (sourceQuestions) return new MediaFile("questions/" + name, path, null);
+        ClassPathResource resource = new ClassPathResource("questions/" + name);
+        if (resource.exists()) return new MediaFile("questions/" + name, null, resource);
+        return new MediaFile("questions/" + name, path, null);
+    }
+
+    private MediaFile resolveMedia(String logical) {
         if (logical == null || !logical.startsWith("/media/") || logical.contains("..") || logical.contains("\\")) {
             return null;
         }
-        Path candidate = staticDir.resolve(logical.substring("/".length())).normalize();
-        return candidate.startsWith(staticDir.normalize()) ? candidate : null;
+        Path candidate = staticDir.resolve(logical.substring(1)).normalize();
+        if (!candidate.startsWith(staticDir.normalize())) return null;
+        if (sourceStatic) return new MediaFile(logical, candidate, null);
+        ClassPathResource resource = new ClassPathResource("static" + logical);
+        if (resource.exists()) return new MediaFile(logical, null, resource);
+        return new MediaFile(logical, candidate, null);
     }
 
-    private Path resolveFrontendPath(String logical) {
+    private MediaFile resolveFrontend(String logical) {
         if (logical == null || logical.contains("..") || logical.contains("\\") || logical.startsWith("/")) {
             return null;
         }
-        Path candidate = frontendPublicDir.resolve(logical).normalize();
-        return candidate.startsWith(frontendPublicDir.normalize()) ? candidate : null;
+        Path first = null;
+        for (Path root : frontendRoots) {
+            Path candidate = root.resolve(logical).normalize();
+            if (!candidate.startsWith(root.normalize())) continue;
+            if (first == null) first = candidate;
+            if (Files.isRegularFile(candidate)) return new MediaFile(logical, candidate, null);
+        }
+        if (!sourceFrontend) {
+            ClassPathResource resource = new ClassPathResource("static/" + logical);
+            if (resource.exists()) return new MediaFile(logical, null, resource);
+        }
+        return first == null ? null : new MediaFile(logical, first, null);
+    }
+
+    private static List<Path> parseStaticLocations(String raw) {
+        List<Path> out = new ArrayList<>();
+        if (raw == null || raw.isBlank()) return out;
+        for (String part : raw.split(",")) {
+            String value = part.trim();
+            if (!value.startsWith("file:")) continue;
+            try {
+                Path path = Path.of(URI.create(value));
+                if (Files.isDirectory(path)) out.add(path.toAbsolutePath().normalize());
+            } catch (RuntimeException ignored) {
+                // Voce di static-locations non valida: si prova con le altre.
+            }
+        }
+        return out;
+    }
+
+    private static String parentFolder(String relative) {
+        int slash = relative.lastIndexOf('/');
+        return slash < 0 ? "" : relative.substring(0, slash);
     }
 
     private static String safeLogical(String raw) {
@@ -921,14 +1070,6 @@ public class MediaCheckService {
     private static String extension(String name) {
         int dot = name.lastIndexOf('.');
         return dot < 0 ? "" : name.substring(dot).toLowerCase(Locale.ROOT);
-    }
-
-    private static long size(Path file) {
-        try {
-            return Files.size(file);
-        } catch (IOException error) {
-            return 0;
-        }
     }
 
     private static int countPresent(List<Item> items, String category, String idToken) {

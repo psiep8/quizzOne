@@ -78,7 +78,8 @@ public class MediaJobService {
     @Autowired
     public MediaJobService(@Value("${spring.profiles.active:}") String profiles,
             MediaCheckService checkService) {
-        this(checkService.root(), profileAllowed(profiles), toolsAvailableOnPath(),
+        this(checkService.root(), profileAllowed(profiles),
+                toolsAvailableOnPath() && Files.isRegularFile(checkService.root().resolve("package.json")),
                 checkService, MediaJobService::defaultCommand);
     }
 

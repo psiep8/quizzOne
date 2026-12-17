@@ -281,7 +281,7 @@
   padding: 8px 10px;
 }
 .media-orphans summary {
-  min-height: 32px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   font-family: var(--font-mono);

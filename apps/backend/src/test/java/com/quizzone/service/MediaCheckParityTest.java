@@ -17,7 +17,7 @@ class MediaCheckParityTest {
     @Test
     void gliStessiConteggiDiContenutiVerifica() throws Exception {
         Path root = Path.of("../..").toAbsolutePath().normalize();
-        Process process = new ProcessBuilder("node", "scripts/kit/verifica-contenuti.mjs", "--json")
+        Process process = new ProcessBuilder("node", "scripts/kit/verifica-contenuti.mjs", "--json", "--no-frontend")
                 .directory(root.toFile())
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .start();

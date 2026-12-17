@@ -228,7 +228,9 @@ if (isMain) {
   const esito = verificaContenuti({
     root: argomento('--root') || RADICE,
     jar: argomento('--jar'),
-    frontend: argomento('--frontend') || join(RADICE, 'apps/frontend/dist/quizzone-fe/browser'),
+    frontend: process.argv.includes('--no-frontend')
+      ? undefined
+      : (argomento('--frontend') || join(RADICE, 'apps/frontend/dist/quizzone-fe/browser')),
   });
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify(esito, null, 2));

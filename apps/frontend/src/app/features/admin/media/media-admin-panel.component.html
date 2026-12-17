@@ -37,6 +37,15 @@
       <p class="media-running" role="status" aria-live="polite">
         {{ r.status === 'RUNNING' ? 'Controllo in corso…' : 'Controllo non riuscito.' }}
       </p>
+      @if (r.status === 'ERROR' && r.verdictIssues.length) {
+        <div class="media-issues" role="alert">
+          <ul>
+            @for (issue of r.verdictIssues; track issue) {
+              <li>{{ issue }}</li>
+            }
+          </ul>
+        </div>
+      }
     } @else {
       <div class="media-verdict"
         [class.is-verde]="r.light === 'verde'"

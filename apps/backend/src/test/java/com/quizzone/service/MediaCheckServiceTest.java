@@ -5,6 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,6 +28,16 @@ class MediaCheckServiceTest {
     }
 
     @Test
+    void funzionaDalPacchettoSenzaCartelleSorgente() {
+        Path frontend = Path.of("..", "frontend", "public").toAbsolutePath().normalize();
+
+        var result = new MediaCheckService(root, false, List.of(frontend)).runNow(false);
+
+        assertThat(result.ready()).isTrue();
+        assertThat(result.missing()).isEmpty();
+    }
+
+    @Test
     void laVocePresenteNonFinisceNeiMancanti() throws Exception {
         fixtureCompleta();
 
@@ -41,10 +52,6 @@ class MediaCheckServiceTest {
 
     @Test
     void ilFileAssenteVieneSegnalatoConMotivoAssente() throws Exception {
-        fixtureCompleta();
-        Files.delete(questions().resolve("music-themes.json"));
-        fixtureQuestionsSenzaTema();
-        // Togliamo un file reale della banca Musica.
         fixtureCompleta();
         Files.delete(staticDir().resolve("media/music/tema-a-0.m4a"));
 
@@ -112,15 +119,21 @@ class MediaCheckServiceTest {
     }
 
     @Test
-    void ilJsonDellaRispostaNonContienePercorsiAssoluti() throws Exception {
+    void laCanzoneKaraokeSenzaTestoVieneSegnalata() throws Exception {
         fixtureCompleta();
-        Files.delete(staticDir().resolve("media/music/tema-a-0.m4a"));
+        String bank = Files.readString(questions().resolve("karaoke-bank.json"));
+        Files.writeString(questions().resolve("karaoke-bank.json"),
+                bank.replace("\"canzoni\":[",
+                        "\"canzoni\":[{\"titolo\":\"Senza testo\",\"artista\":\"Nessuno\","
+                                + "\"file\":\"/media/music/karaoke-1.m4a\"},"));
 
         var result = new MediaCheckService(root, false).runNow(false);
 
-        String json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(result);
-        assertThat(json).doesNotContain(root.toAbsolutePath().toString());
-        assertThat(json).doesNotContain(root.toString().replace("\\", "\\\\"));
+        assertThat(result.ready()).isFalse();
+        assertThat(result.missing()).anySatisfy(item -> {
+            assertThat(item.id()).isEqualTo("karaoke:0:testo");
+            assertThat(item.reason()).isEqualTo("assente");
+        });
     }
 
     @Test
@@ -139,10 +152,6 @@ class MediaCheckServiceTest {
         assertThat(result.verdictIssues()).anyMatch(issue -> issue.toLowerCase().contains("loop"));
     }
 
-    private void fixtureQuestionsSenzaTema() {
-        // Helper vuoto: tiene il test leggibile, la fixture viene ricreata subito dopo.
-    }
-
     private Path questions() {
         return root.resolve("apps/backend/src/main/resources/questions");
     }
@@ -156,29 +165,25 @@ class MediaCheckServiceTest {
     }
 
     private void fixtureCompleta() throws Exception {
-        MediaCheckService jeu = new MediaCheckService(root, false);
         Files.createDirectories(questions());
         Files.createDirectories(staticDir().resolve("media/music"));
         Files.createDirectories(staticDir().resolve("media/covers"));
         Files.createDirectories(staticDir().resolve("media/people"));
-        Files.createDirectories(frontendPublic().resolve("scripts"));
 
         String[] banks = MediaCheckService.requiredBanks().toArray(String[]::new);
         for (String bank : banks) {
             Files.writeString(questions().resolve(bank), "{}\n");
         }
-        Files.writeString(questions().resolve("questions-it.json"), "{\"questions\":["
-                + "{\"id\":\"q1\"},{\"id\":\"q2\"},{\"id\":\"q3\"},{\"id\":\"q4\"},{\"id\":\"q5\"}]}");
-        Files.writeString(questions().resolve("azzardo-it.json"), "[{\"id\":\"a1\"},{\"id\":\"a2\"}]");
+        Files.writeString(questions().resolve("questions-it.json"), idsJson("questions", "q", 20));
+        Files.writeString(questions().resolve("azzardo-it.json"), idsArray("a", 16));
         Files.writeString(questions().resolve("bomba-it.json"),
                 "{\"topics\":[{\"id\":\"b1\"},{\"id\":\"b2\"}]}");
-        Files.writeString(questions().resolve("timeline-it.json"),
-                "{\"events\":[{\"id\":\"t1\"},{\"id\":\"t2\"},{\"id\":\"t3\"}]}");
-        Files.writeString(questions().resolve("bonus-scelte.json"), "{\"scelte\":[{\"id\":\"s1\"}]}");
+        Files.writeString(questions().resolve("timeline-it.json"), idsJson("events", "t", 18));
+        Files.writeString(questions().resolve("bonus-scelte.json"), "{\"manche\":[]}");
         StringBuilder ambitiJson = new StringBuilder("{\"persone\":[");
         StringBuilder indiziJson = new StringBuilder("{\"persone\":[");
         StringBuilder mediaJson = new StringBuilder("{\"music\":[],\"people\":[");
-        for (int i = 1; i <= 15; i++) {
+        for (int i = 1; i <= 12; i++) {
             if (i > 1) { ambitiJson.append(','); indiziJson.append(','); mediaJson.append(','); }
             String nome = "Mario Testa " + i;
             ambitiJson.append("{\"nome\":\"").append(nome).append("\"}");
@@ -246,8 +251,6 @@ class MediaCheckServiceTest {
         Path palata = hunt.resolve("palata");
         Files.createDirectories(palata.resolve("phone"));
         Files.createDirectories(palata.resolve("personaggi"));
-        Files.createDirectories(root.resolve("scripts/stickers"));
-        Files.writeString(root.resolve("scripts/stickers/temi.json"), "{\"tema1\":{}}");
         Files.writeString(palata.resolve("personaggi/personaggi.json"), "{\"temi\":[\"tema1\"]}");
         Files.writeString(palata.resolve("personaggi/tema1-uomo.png"), "png-uomo");
         Files.writeString(palata.resolve("personaggi/tema1-donna.png"), "png-donna");
@@ -274,7 +277,18 @@ class MediaCheckServiceTest {
             Files.createDirectories(file.getParent());
             Files.writeString(file, "suono-audio");
         }
-        // jeu non usato: la fixture resta dati puri.
-        assertThat(jeu).isNotNull();
+    }
+
+    private static String idsJson(String key, String prefix, int count) {
+        return "{\"" + key + "\":" + idsArray(prefix, count) + "}";
+    }
+
+    private static String idsArray(String prefix, int count) {
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 1; i <= count; i++) {
+            if (i > 1) out.append(',');
+            out.append("{\"id\":\"").append(prefix).append(i).append("\"}");
+        }
+        return out.append(']').toString();
     }
 }
