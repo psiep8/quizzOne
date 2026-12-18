@@ -1,6 +1,6 @@
 # Generazione dei contenuti
 
-> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
 
 Tutto ciò che il gioco mostra o suona nasce da script in `scripts/`. Questo
 documento dice, per ogni famiglia di contenuti: **comando**, **prerequisiti**,

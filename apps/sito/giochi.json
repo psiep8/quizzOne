@@ -388,16 +388,16 @@
       "atto": 3,
       "comeSiGioca": [
         "Un minuto di regole, poi la mappa in TV e il joystick sul telefono.",
-        "Ogni partecipante ha due tesori sulla mappa: si raccolgono passandoci sopra.",
-        "I tesori valgono +100, +200 o +500; non si tolgono punti.",
+        "La targhetta col nome, sopra il personaggio, cambia colore (ghiaccio, freddo, tiepido, caldo, qui) e batte più forte quando il tesoro è vicino.",
+        "Ogni partecipante ha due tesori sulla mappa: si raccolgono passandoci sopra; valgono +100, +200 o +500 e non si tolgono punti.",
         "I tesori non raccolti alla scadenza si perdono."
       ],
-      "dalTelefono": "Muovi il personaggio con il joystick del telefono e scegli il personaggio nella lobby.",
+      "dalTelefono": "Muovi il personaggio con il joystick (in basso c'è solo quello) e guarda la targhetta col tuo nome; scegli il personaggio nella lobby.",
       "punti": "Tesoro raccolto: +100, +200 o +500, cumulabili. Nessun malus. In mappa ci sono due premi per partecipante.",
       "durata": "1 minuto di regole e 5 minuti di mappa · bonus dell'atto 3",
       "immagine": {
         "tv": "Schermata TV della Caccia al tesoro: mappa con percorsi, tesori e classifica",
-        "telefono": "Telefono della Caccia al tesoro: mappa con joystick per muovere il personaggio"
+        "telefono": "Telefono della Caccia al tesoro in verticale: mappa con joystick e targhetta del nome colorata"
       }
     },
     {

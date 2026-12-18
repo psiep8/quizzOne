@@ -179,7 +179,7 @@ test.describe('Caccia — prove sul campo', () => {
           const schermo = document.querySelector('.schermo')?.getBoundingClientRect();
           const overlay: Record<string, { left: number; top: number; right: number; bottom: number }> = {};
           if (schermo) {
-            for (const selettore of ['.nome-mappa', '.bussola', '.caldo', '.scala-mappa', '.luogo-mappa']) {
+            for (const selettore of ['.nome-mappa', '.scala-mappa', '.luogo-mappa']) {
               const element = document.querySelector(selettore);
               if (!element) continue;
               const r = element.getBoundingClientRect();
@@ -204,6 +204,7 @@ test.describe('Caccia — prove sul campo', () => {
             hudOverflow: hud ? hud.scrollWidth - hud.clientWidth : null,
             dati,
             overlay,
+            aiuti: document.querySelectorAll('.bussola, .caldo').length,
             gira: document.querySelectorAll('.gira').length,
             fullscreen: document.fullscreenElement !== null,
             fase: component?.fase?.(),
@@ -215,6 +216,7 @@ test.describe('Caccia — prove sul campo', () => {
         const where = `${vp.width}×${vp.height}`;
         expect(report.fase, `fase a ${where}`).toBe('PLAY');
         expect(report.gira, `overlay GIRA IL TELEFONO a ${where}`).toBe(0);
+        expect(report.aiuti, `bussola o riquadro AIUTO ancora presenti a ${where}`).toBe(0);
         expect(report.fullscreen, `schermo pieno forzato a ${where}`).toBe(false);
         expect(report.scrollWidth, `scroll orizzontale a ${where}`).toBeLessThanOrEqual(vp.width + 1);
         expect(report.telefono, `contenitore telefono a ${where}`).not.toBeNull();

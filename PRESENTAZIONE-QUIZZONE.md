@@ -1,6 +1,6 @@
 # QUIZZONE — Il copione del presentatore
 
-> **VERSIONE 4.0.7 —  17 dicembre 2026.**
+> **VERSIONE 4.0.8 —  18 dicembre 2026.**
 > Il copione descrive la serata alla seconda major. Per i pulsanti del pannello admin
 > vedi `docs/PANNELLO-ADMIN.md`; per il telefono delle squadre vedi `docs/MANUALE-TELEFONO.md`.
 > Se un gioco o un punteggio cambia, questo file va riallineato.
@@ -196,9 +196,10 @@ Non consumano un round: la TV li apre da sola in **un round interno dell'atto**,
 - *Da dire:* «Il banco deve battervi: fermarsi alti lo costringe a rischiare.»
 
 ### 🗺️ Caccia al tesoro — nell'atto 3
-- Un minuto di regole, poi **cinque minuti di mappa** sul telefono: joystick per muoversi e tesori da passare sopra per raccoglierli. In mappa ci sono **due premi per partecipante**.
+- Un minuto di regole, poi **cinque minuti di mappa** sul telefono: joystick per muoversi (in basso c'è solo quello) e tesori da passare sopra per raccoglierli. In mappa ci sono **due premi per partecipante**.
+- Sopra il personaggio c'è la **targhetta col nome della squadra**: cambia colore con il caldo/freddo (**ghiaccio, freddo, tiepido, caldo, qui**) e batte come un cuore. Più il tesoro è vicino, più il colore è forte e più il battito è rapido. Niente bussola: la camera segue il personaggio.
 - Punti: **+100** tesoro scontato, **+200** impegnativo, **+500** raro; si sommano e non si perde mai nulla. I premi non raccolti alla scadenza si perdono.
-- *Da dire:* «Cinque minuti, occhio alla mappa: quello che non prendi resta lì.»
+- *Da dire:* «Guardate la targhetta col vostro nome: più batte e più si colora, più il tesoro è vicino. Ghiaccio è lontano, qui è sotto i piedi.»
 
 ### 🐎 Cavallo di Battaglia — nell'atto 4
 - Ogni squadra sceglie la propria categoria dal telefono; poi **otto domande difficili**, una dietro l'altra.

@@ -1,6 +1,6 @@
 # quizzOne — Guida del presentatore
 
-> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
 
 > Per chi conduce la serata. Dice **cosa vedi**, **cosa premi** e **cosa succede**
 > prima, durante e dopo ogni round. Il copione con le frasi da dire è in
@@ -156,6 +156,7 @@ niente.
 2. I bonus previsti sono **KARAOKE** nell’atto 1, **SETTE E MEZZO** nel 2, **CACCIA AL TESORO** nel 3, **CAVALLO** nel 4 e **CASINO · 7 MANCHE** nel 5. Ognuno parte da solo in un round interno dell’atto (mai il primo, mai l’ultimo).
    - **Sette e Mezzo:** un tavolo alla volta, dal fondo della classifica, 15 secondi per decidere CARTA o STAI. **Il banco gioca dopo di voi e chiama finché non vi batte, il pareggio è suo.** Chi lo batte riceve **+500** (**+1000** col sette e mezzo naturale) e il premio concordato con il bar; sconfitta e pareggio non tolgono punti.
    - **Karaoke:** parte la clip, il testo scorre in TV e la musica si ferma a fine riga senza preavviso. Silenzio in aula: il primo tavolo che prenota dal telefono prende il microfono fisico e canta le frasi successive. Tu dalla regia premi **CORRETTO** o **SBAGLIATO**: sbagliare non toglie punti, blocca quel tavolo per la manche e riapre le prenotazioni alle altre squadre. Cinque manche, punti 100/150/200/250/300.
+   - **Caccia al tesoro:** cinque minuti di mappa sul telefono, in basso c'è solo il joystick. Sopra il personaggio la targhetta col nome della squadra cambia colore (**ghiaccio, freddo, tiepido, caldo, qui**) e batte come un cuore: più il tesoro è vicino, più il colore è forte e più il battito è rapido. Niente bussola: la camera segue il personaggio. Due premi per partecipante; i non raccolti si perdono; punti 100/200/500 cumulabili, nessun malus. Dillo tu: «Guardate la targhetta col vostro nome: più batte e più si colora, più il tesoro è vicino.»
 3. Chiuso il bonus, la TV mostra il riepilogo per **otto secondi**, poi dieci di conto alla rovescia: in tutto diciotto secondi prima di ripartire da sola dal round successivo. **✖️ CHIUDI BONUS** serve solo a chiuderlo prima.
 4. **I punti dei bonus entrano in classifica alla chiusura del bonus**, una sola volta; dopo l’ultimo si vede la classifica finale aggiornata. Dillo tu: evita le proteste.
 

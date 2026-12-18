@@ -1,8 +1,8 @@
 # quizzOne: installazione e configurazione in locale
 
-> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
 
-Guida per far girare il gioco su un computer, per una serata tra amici (PC collegato alla TV con HDMI, oppure browser della TV) o per un locale. I comandi sono quelli del repository (versione 4.0.7). I numeri su hardware e telefoni sono **indicazioni prudenti**, non limiti verificati: la prova con i telefoni veri resta il controllo finale.
+Guida per far girare il gioco su un computer, per una serata tra amici (PC collegato alla TV con HDMI, oppure browser della TV) o per un locale. I comandi sono quelli del repository (versione 4.0.8). I numeri su hardware e telefoni sono **indicazioni prudenti**, non limiti verificati: la prova con i telefoni veri resta il controllo finale.
 
 > **Per la serata usa [`GUIDA-SERATA-LOCALE.md`](GUIDA-SERATA-LOCALE.md)** e la
 > checklist [`checklist-serata.pdf`](checklist-serata.pdf): lì ci sono il

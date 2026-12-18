@@ -1,6 +1,6 @@
 # quizzOne — descrizione approfondita del gioco
 
-> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
 > Questa descrizione è scritta sul comportamento del codice, non sulle vecchie
 > tabelle: fanno fede `apps/frontend/src/app/shared/schedule.ts`,
 > `apps/frontend/src/app/shared/models/scoring-rules.ts`, i mode dei giochi e i
@@ -456,7 +456,10 @@ barista e presentatore.
 
 ### 5.3 Caccia al tesoro
 
-Cinque minuti di mappa sul telefono, con joystick e tesori da passare sopra.
+Cinque minuti di mappa sul telefono, con joystick (in basso c'è solo quello)
+e tesori da passare sopra. Sopra il personaggio la targhetta col nome della
+squadra cambia colore (**ghiaccio, freddo, tiepido, caldo, qui**) e batte più
+forte quando il tesoro è vicino; la camera segue il personaggio, senza bussola.
 In mappa ci sono **due premi per partecipante**; quelli non raccolti alla
 scadenza si perdono. Ogni tesoro vale **+100** (scontato), **+200**
 (impegnativo) o **+500** (raro); i punti sono cumulabili e non c'è alcun malus.

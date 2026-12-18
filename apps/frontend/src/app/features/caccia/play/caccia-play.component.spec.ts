@@ -112,7 +112,7 @@ describe('CacciaPlayComponent — vista privata', () => {
     expect(component.tema()).toBe('neon-cyberpunk');
   });
 
-  it('il caldo/freddo del server diventa una banda e un bip', () => {
+  it('il caldo/freddo del server diventa la banda della targhetta e un bip', () => {
     const fixture = TestBed.createComponent(CacciaPlayComponent);
     const component = fixture.componentInstance;
     const audio = TestBed.inject(CacciaAudioCues) as any;
@@ -134,31 +134,38 @@ describe('CacciaPlayComponent — vista privata', () => {
 
     expect(component.caldoFreddo()).toBe('hot');
     expect(component.caldoLabel()).toBe('CALDO');
-    expect(component.bussola()).toBe('E');
     expect(audio.handle).toHaveBeenCalledWith({ sound: 'cacciaCaldo' });
   });
 
-  it('la bussola mostra gli otto settori del server', () => {
+  it('la targhetta del nome copre tutte le bande caldo/freddo e ignora la bussola', () => {
     const fixture = TestBed.createComponent(CacciaPlayComponent);
-    const component = fixture.componentInstance;
-
-    component.applica({
-      gameId: 1,
-      type: 'CACCIA',
-      action: 'CACCIA_POSITION',
-      phase: 'PLAY',
-      secondsLeft: 100,
-      points: 0,
-      treasures: 0,
-      x: 50,
-      y: 50,
-      direction: 'giu',
-      corrected: false,
-      hint: { hotCold: 'cold', compass: 'NO' },
-    });
-
-    expect(component.bussola()).toBe('NO');
-    expect(component.bussolaGradi()).toBe(315);
+    const component = fixture.componentInstance as any;
+    const bande: Array<[string, string]> = [
+      ['ice', 'GHIACCIO'],
+      ['cold', 'FREDDO'],
+      ['warm', 'TIEPIDO'],
+      ['hot', 'CALDO'],
+      ['here', 'QUI!'],
+    ];
+    for (const [banda, etichetta] of bande) {
+      component.applica({
+        gameId: 1,
+        type: 'CACCIA',
+        action: 'CACCIA_POSITION',
+        phase: 'PLAY',
+        secondsLeft: 100,
+        points: 0,
+        treasures: 0,
+        x: 50,
+        y: 50,
+        direction: 'giu',
+        corrected: false,
+        hint: { hotCold: banda, compass: 'NO' },
+      });
+      expect(component.caldoFreddo()).toBe(banda);
+      expect(component.caldoLabel()).toBe(etichetta);
+    }
+    expect('bussola' in component).toBe(false);
   });
 
   it('BUG-CACCIA-04: il join fallito si ritenta e l’errore sparisce al successo', () => {

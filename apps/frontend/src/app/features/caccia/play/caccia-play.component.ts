@@ -82,7 +82,13 @@ const LUOGO_RAGGIO_M = 16;
                 aria-hidden="true"></canvas>
 
               @if (fase() === 'PLAY' && mappaPronta()) {
-                <span class="nome-mappa" #tag>{{ squadra() }}</span>
+                <span class="nome-mappa" #tag
+                  [class.ice]="caldoFreddo() === 'ice'"
+                  [class.cold]="caldoFreddo() === 'cold'"
+                  [class.warm]="caldoFreddo() === 'warm'"
+                  [class.hot]="caldoFreddo() === 'hot'"
+                  [class.here]="caldoFreddo() === 'here'"
+                  [attr.aria-label]="caldoFreddo() ? squadra() + ' · ' + caldoLabel() : squadra()">{{ squadra() }}</span>
                 <div class="scala-mappa" aria-hidden="true"><i></i><span>10 m</span></div>
                 @if (luogo(); as nome) {
                   <span class="luogo-mappa">SEI A {{ nome }}</span>
@@ -90,47 +96,10 @@ const LUOGO_RAGGIO_M = 16;
               }
             </div>
 
-            <!-- In orizzontale la fascia non esiste (display: contents) e
-                 bussola, caldo/freddo e pad restano sopra la mappa; in
-                 verticale è la fascia sotto il campo. -->
+            <!-- In orizzontale la fascia non esiste (display: contents) e il
+                 pad resta sopra la mappa; in verticale è la fascia sotto il
+                 campo e contiene solo il joystick. -->
             <div class="fascia">
-              @if (fase() === 'PLAY' && bussola(); as direzione) {
-                <div class="bussola" role="status" [attr.aria-label]="'Bussola verso il tesoro: ' + direzione">
-                  <span class="bussola-titolo">BUSSOLA</span>
-                  <svg class="bussola-rosa" viewBox="0 0 56 56" aria-hidden="true">
-                    <circle cx="28" cy="28" r="25" fill="var(--paper-hi)" stroke="var(--coal)" stroke-width="2" />
-                    <g stroke="var(--coal)" stroke-width="1.5" stroke-linecap="round">
-                      <line x1="28" y1="5" x2="28" y2="10" />
-                      <line x1="28" y1="46" x2="28" y2="51" />
-                      <line x1="5" y1="28" x2="10" y2="28" />
-                      <line x1="46" y1="28" x2="51" y2="28" />
-                      <line x1="11.7" y1="11.7" x2="15.2" y2="15.2" />
-                      <line x1="40.8" y1="40.8" x2="44.3" y2="44.3" />
-                      <line x1="11.7" y1="44.3" x2="15.2" y2="40.8" />
-                      <line x1="40.8" y1="15.2" x2="44.3" y2="11.7" />
-                    </g>
-                    <g class="ago" [style.transform]="'rotate(' + bussolaGradi() + 'deg)'">
-                      <polygon points="28,4 36,27 28,31 20,27" fill="#ff4d2e" />
-                      <polygon points="28,52 36,29 28,25 20,29" fill="#15150f" />
-                    </g>
-                    <g class="lettere">
-                      <text x="28" y="15">N</text>
-                      <text x="47" y="28">E</text>
-                      <text x="28" y="44">S</text>
-                      <text x="9" y="28">O</text>
-                    </g>
-                    <circle cx="28" cy="28" r="2.5" fill="var(--paper-hi)" stroke="var(--coal)" stroke-width="2" />
-                  </svg>
-                  <b>{{ direzione }}</b>
-                </div>
-              }
-
-              @if (fase() === 'PLAY' && caldoFreddo(); as caldo) {
-                <div class="caldo" [class.ice]="caldo === 'ice'" [class.cold]="caldo === 'cold'" [class.warm]="caldo === 'warm'" [class.hot]="caldo === 'hot'" [class.here]="caldo === 'here'" role="status">
-                  <span>AIUTO</span><b>{{ caldoLabel() }}</b>
-                </div>
-              }
-
               <div class="pad" #pad [class.attivo]="fase() === 'PLAY' && entrato() && mappaPronta()"
                 (pointerdown)="onPadDown($event)" (pointermove)="onPadMove($event)"
                 (pointerup)="onPadUp($event)" (pointercancel)="onPadUp($event)">
@@ -255,27 +224,23 @@ const LUOGO_RAGGIO_M = 16;
     .anteprima { width: 18px; height: 24px; flex: none; background-repeat: no-repeat; background-size: 90px 96px; image-rendering: pixelated; }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
     .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; z-index: 7; }
-    .bussola { position: absolute; top: 40px; left: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 5px 3px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 4; }
-    .bussola-titolo { font-size: 9px; letter-spacing: .12em; opacity: .66; }
-    .bussola-rosa { display: block; width: 58px; height: 58px; }
-    .bussola-rosa .ago { transform-box: fill-box; transform-origin: center; }
-    .bussola-rosa .lettere text { font-family: var(--font-mono); font-size: 8px; font-weight: 700; fill: var(--coal); text-anchor: middle; }
-    .bussola b { font-size: 11px; line-height: 1; letter-spacing: .06em; }
-    .caldo { position: absolute; top: 40px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 4; }
-    .nome-mappa { position: absolute; z-index: 2; padding: 2px 5px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 2px 2px 0 var(--coal); font-family: var(--font-mono); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 48px)); }
+    .nome-mappa { position: absolute; z-index: 2; padding: 2px 6px; background: var(--paper-hi); color: var(--coal); border: 2px solid var(--coal); box-shadow: 2px 2px 0 var(--coal); font-family: var(--font-mono); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 48px)); transform-origin: 50% 100%; --battito-durata: 1.8s; --battito-forza: 1.04; animation: battito var(--battito-durata) ease-in-out infinite; }
+    /* Caldo/freddo sulla targhetta del nome: più il tesoro è vicino, più il
+       colore è forte e più il battito è rapido. */
+    .nome-mappa.ice { background: var(--cobalt); color: var(--paper-hi); --battito-durata: 2.2s; --battito-forza: 1.03; }
+    .nome-mappa.cold { background: var(--paper-hi); color: var(--coal); --battito-durata: 1.8s; --battito-forza: 1.04; }
+    .nome-mappa.warm { background: var(--mustard); color: var(--coal); --battito-durata: 1.2s; --battito-forza: 1.07; }
+    .nome-mappa.hot { background: var(--tomato); color: var(--paper-hi); --battito-durata: .8s; --battito-forza: 1.1; box-shadow: 3px 3px 0 var(--coal); }
+    .nome-mappa.here { background: var(--mint); color: var(--coal); --battito-durata: .55s; --battito-forza: 1.14; box-shadow: 4px 4px 0 var(--coal); }
+    @keyframes battito {
+      0%, 48%, 100% { scale: 1; }
+      12%, 36% { scale: var(--battito-forza); }
+      24% { scale: 1; }
+    }
     .scala-mappa { position: absolute; right: 14px; bottom: 12px; width: calc(100% / 7.5); z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 3px 5px 4px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); pointer-events: none; }
     .scala-mappa i { display: block; height: 8px; border-left: 3px solid var(--coal); border-right: 3px solid var(--coal); border-bottom: 3px solid var(--coal); }
     .scala-mappa span { text-align: center; font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .04em; }
     .luogo-mappa { position: absolute; left: 14px; bottom: 12px; z-index: 2; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .04em; pointer-events: none; }
-    .caldo span { font-size: .46rem; letter-spacing: .12em; opacity: .62; }
-    .caldo b { font-size: .6rem; letter-spacing: .06em; }
-    .caldo span { font-size: .42rem; }
-    .caldo.ice { background: var(--cobalt); color: var(--paper-hi); }
-    .caldo.cold { background: var(--paper-hi); }
-    .caldo.warm { background: var(--mustard); }
-    .caldo.hot { background: var(--tomato); color: var(--paper-hi); }
-    .caldo.here { background: var(--mint); color: var(--coal); animation: pulso-here 0.6s ease-in-out infinite alternate; }
-    @keyframes pulso-here { from { transform: scale(1); } to { transform: scale(1.08); } }
     .pad { position: absolute; inset: 0; touch-action: none; pointer-events: none; }
     /* Solo in gioco il pad cattura il dito: in lobby lascia cliccare DONNA. */
     .pad.attivo { pointer-events: auto; }
@@ -295,7 +260,8 @@ const LUOGO_RAGGIO_M = 16;
     }
     /* FF-11: in verticale la mappa prende tutto lo schermo con una vista
        verticale vera (canvas da 240 px logici, non stirato): HUD in cima,
-       joystick nella fascia sotto, bussola e caldo/freddo fuori dal campo. */
+       joystick nella fascia sotto; il caldo/freddo sta sulla targhetta del
+       nome, sopra il personaggio. */
     @media (orientation: portrait) {
       :host { height: 100dvh; min-height: 0; overflow: hidden; }
       .pagina { display: block; height: 100dvh; min-height: 0; padding: 0; }
@@ -325,13 +291,6 @@ const LUOGO_RAGGIO_M = 16;
         background: var(--paper-2); border-top: 3px solid var(--coal);
       }
       .pad { order: 1; position: relative; inset: auto; flex: 1 1 auto; min-width: 0; height: 100%; }
-      .bussola { order: 2; position: static; inset: auto; z-index: auto; flex: none; gap: 2px; padding: 5px 6px 4px; }
-      .bussola-titolo { font-size: 8px; }
-      .bussola-rosa { width: 58px; height: 58px; }
-      .bussola b { font-size: 11px; }
-      .caldo { order: 3; position: static; inset: auto; z-index: auto; flex: none; align-items: center; min-width: 78px; gap: 2px; padding: 6px 8px; text-align: center; }
-      .caldo span { font-size: .5rem; letter-spacing: .1em; }
-      .caldo b { font-size: .68rem; letter-spacing: .04em; }
       .base { left: calc(50% - 48px); top: calc(50% - 48px); bottom: auto; width: 96px; height: 96px; }
       .manopola { width: 46px; height: 46px; }
       .nome-mappa { font-size: 12px; transform: translate(-50%, calc(-100% - 40px)); }
@@ -347,7 +306,7 @@ const LUOGO_RAGGIO_M = 16;
         bottom: calc(clamp(132px, 20dvh, 168px) + 10px);
       }
     }
-    /* Schermi stretti (320-430 px): HUD, bussola, scala e joystick restano
+    /* Schermi stretti (320-430 px): HUD, targhetta, scala e joystick restano
        leggibili e dentro lo schermo, anche con nomi squadra lunghi come
        MANUALE-1. */
     @media (orientation: portrait) and (max-width: 430px) {
@@ -356,19 +315,16 @@ const LUOGO_RAGGIO_M = 16;
       .dato em { font-size: 9px; letter-spacing: 0; }
       .dato b { font-size: 13px; }
       .dato.nome b { font-size: 10px; letter-spacing: 0; }
-      .bussola { padding: 4px 5px 3px; }
-      .bussola-rosa { width: 48px; height: 48px; }
-      .bussola b { font-size: 10px; }
-      .caldo { min-width: 72px; padding: 5px 6px; }
       .base { left: calc(50% - 44px); top: calc(50% - 44px); width: 88px; height: 88px; }
       .manopola { width: 42px; height: 42px; }
       .scala-mappa { padding: 3px 3px 4px; }
       .scala-mappa span { font-size: 9px; white-space: nowrap; }
     }
     @media (orientation: portrait) and (max-width: 360px) {
-      .fascia { gap: 8px; padding-left: 8px; padding-right: 8px; }
-      .bussola-rosa { width: 44px; height: 44px; }
-      .caldo { min-width: 68px; padding: 5px; }
+      .fascia { padding-left: 8px; padding-right: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nome-mappa { animation: none; }
     }
   `],
 })
@@ -390,13 +346,6 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly errore = signal<string | null>(null);
   readonly avviso = signal<string | null>(null);
   readonly caldoFreddo = signal<'ice' | 'cold' | 'warm' | 'hot' | 'here' | null>(null);
-  readonly bussola = signal<'N' | 'NE' | 'E' | 'SE' | 'S' | 'SO' | 'O' | 'NO' | null>(null);
-  readonly bussolaGradi = computed(() => {
-    const direzione = this.bussola();
-    const settori = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
-    const indice = direzione ? settori.indexOf(direzione) : -1;
-    return indice < 0 ? 0 : indice * 45;
-  });
   readonly caldoLabel = computed(() => {
     const band = this.caldoFreddo();
     return band === 'here' ? 'QUI!' : band === 'hot' ? 'CALDO' : band === 'warm' ? 'TIEPIDO' : band === 'cold' ? 'FREDDO' : band === 'ice' ? 'GHIACCIO' : '';
@@ -692,7 +641,6 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
         setTimeout(() => this.avviso.set(null), 1400);
       } else {
         this.caldoFreddo.set(null);
-        this.bussola.set(null);
       }
       return;
     }
@@ -725,7 +673,6 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.tesori.set(Number(state.treasures) || 0);
       if (state.phase !== 'PLAY') {
         this.caldoFreddo.set(null);
-        this.bussola.set(null);
       }
       if (state.character === 'uomo' || state.character === 'donna') this.personaggio.set(state.character);
       this.tema.set(temaPersonaggio(state.theme ?? this.tema()));
@@ -763,13 +710,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  /** Banda del server: il bip si fa più fitto quando il tesoro è vicino. */
+  /** Banda del server: la targhetta del nome la mostra e il bip si fa più fitto quando il tesoro è vicino. */
   private leggiHint(hint: any): void {
-    const direzione = hint?.compass;
-    if (direzione === 'N' || direzione === 'NE' || direzione === 'E' || direzione === 'SE'
-      || direzione === 'S' || direzione === 'SO' || direzione === 'O' || direzione === 'NO') {
-      this.bussola.set(direzione);
-    }
     const band = hint?.hotCold;
     if (band !== 'ice' && band !== 'cold' && band !== 'warm' && band !== 'hot' && band !== 'here') return;
     this.caldoFreddo.set(band);

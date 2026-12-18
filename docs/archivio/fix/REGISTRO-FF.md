@@ -464,3 +464,25 @@ con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
   `check:manuali`, `docs:pdf:check` e `check:docs` verdi; `audit:design`
   senza segnalazioni sul componente Caccia (restano avvisi già presenti in
   altri file). Commit `ef830087` su `main` e push su `origin/main`.
+- **Rifiniture UI e testi (18/12, prima del rilascio).** Nascosta la bussola
+  (inutile con la camera 2D agganciata al personaggio) e tolto il riquadro
+  «AIUTO» in basso a destra: nella fascia sotto resta solo il joystick. Il
+  caldo/freddo (ghiaccio, freddo, tiepido, caldo, qui) è sulla targhetta del
+  nome sopra il personaggio, con battito cardiaco che accelera e cresce di
+  colore avvicinandosi al tesoro (`@keyframes battito`, `scale` con
+  `prefers-reduced-motion`). Aggiornati manuale serata (card, tabella, scheda
+  S17), `MANUALE-TELEFONO.md`, manuale in app, `PRESENTAZIONE-QUIZZONE.md`,
+  `PRESENTATORE.md`, didascalie README e scheda Caccia del sito
+  (`giochi.json`, `giochi.html`, immagini jpg/webp); rigenerate le foto di
+  manuale e partita (`caccia-telefono.png`, `caccia-telefono-390x844.png`,
+  `caccia-tv-1280x720.png`). `e2e/foto/partita.spec.ts` usa `openPhone` e
+  `scale: 'css'` per la foto da 390×844. Test: unitari Caccia 56/56 (13/13
+  nel file play); C-4 e C-4b 2/2; FF-11 5 formati; foto manuale 1/1 e partita
+  1/1.
+  Suite di rilascio di `docs/MANUTENZIONE.md` §6 verde (`npm test` incluso).
+- **Rilascio 4.0.8.** `VERSION` e i target allineati a 4.0.8; intestazioni dei
+  documenti vivi, `CHANGELOG.md`, `docs/STATUS.md`, questo registro, privacy
+  del sito, checklist, copioni, tabella Azzardo e PDF aggiornati. Verifiche:
+  controlli di rilascio di `docs/MANUTENZIONE.md` §6 (versione, contenuti,
+  frontend, backend, simulazioni, Caccia, build prod e backend, PDF) verdi.
+  Commit di release su `main`, senza push.

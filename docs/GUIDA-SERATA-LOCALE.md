@@ -1,6 +1,6 @@
 # Guida alla serata in locale
 
-> **Versione di gioco 4.0.7 ·  17 dicembre 2026.** Sostituisce
+> **Versione di gioco 4.0.8 ·  18 dicembre 2026.** Sostituisce
 > `docs/AVVIO-SERATA-ADMIN.md` e i §5–§7 di `docs/SETUP-LOCALE.md` (che restano
 > per sviluppo e test). Una serata = **1 PC**, **1 TV**, **1 rete**, **N
 > telefoni**, **1 telefono di regia**.

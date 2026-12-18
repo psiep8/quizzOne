@@ -45,7 +45,7 @@ test('home, kit, guida non dicono nulla di falso su regole, privacy e versione',
   assert.ok(guida.includes('I premi del bar di Sette e mezzo e Cavallo di battaglia'), 'guida: premi del bar');
 
   const privacy = leggi('privacy.html');
-  assert.ok(privacy.includes('versione 4.0.7'), 'privacy: versione aggiornata');
+  assert.ok(privacy.includes('versione 4.0.8'), 'privacy: versione aggiornata');
   assert.match(privacy, /Il sito <b>non usa cookie<\/b>/i, 'privacy: nessun cookie');
   const kit = leggi('kit.html');
   assert.ok(kit.includes('3 dispositivi'), 'kit: limite dispositivi');

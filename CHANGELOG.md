@@ -1,5 +1,39 @@
 # Changelog
 
+## 18 dicembre 2026 — Rilascio 4.0.8 (Caccia in verticale)
+
+- **Caccia in verticale (18 dicembre).** Il telefono usa tutto lo schermo con
+  una vista verticale vera: canvas da 240 px logici (45 m di larghezza) e alto
+  quanto il campo, con la vista ricavata dal canvas così la mappa non si
+  stira; HUD in cima, joystick nella fascia sotto (centrato sotto il dito),
+  niente bussola né riquadro AIUTO. In orizzontale resta il layout precedente.
+  Il caldo/freddo è sulla targhetta col nome della squadra, sopra il
+  personaggio: sfondo ghiaccio, freddo, tiepido, caldo o qui e battito
+  cardiaco che accelera e si fa più marcato quando il tesoro è vicino.
+  Rigenerate `docs/screens/manuale/caccia-telefono.png`,
+  `docs/screens/manuale/caccia-tv.png`,
+  `docs/screens/partita/caccia-telefono-390x844.png` e
+  `docs/screens/partita/caccia-tv-1280x720.png`, e i PDF `manuale-serata.pdf`
+  e `manuale-serata-bn.pdf`. Aggiornati manuale (HTML, schede,
+  `docs/MANUALE-TELEFONO.md`, manuale in app), copione
+  `PRESENTAZIONE-QUIZZONE.md` e guida `docs/PRESENTATORE.md`. Test: unitari
+  Caccia 56/56 (vista verticale 45×75 m e banda della targhetta); C-4 e C-4b
+  2/2 con controllo di canvas verticale, joystick sotto la mappa, nessuna
+  bussola né AIUTO e targhetta del nome presente; FF-11 5 formati (390×844,
+  360×640, 320×568, 412×915, 844×390); FF-12 4 telefoni, 30 s di joystick
+  (98,5–98,7%, 0 correzioni); D2 TV a 720p 613 frame, max 33 ms, 0 oltre
+  50 ms; foto manuale e partita verdi; `check:manuali`, `check:docs` e
+  `docs:pdf:check` ok. Commit `ef830087` per il fix iniziale.
+- **Rilascio 4.0.8.** Versione portata a 4.0.8 (`VERSION`, pacchetti, pom,
+  Docker, compose di servizio, script di avvio), intestazioni dei documenti
+  vivi allineate, pagina privacy e scheda Caccia del sito aggiornate
+  (`giochi.json`, `giochi.html`, immagini jpg/webp), checklist, copioni e
+  tabella Azzardo rigenerati, PDF dei manuali ricostruiti con le foto nuove;
+  `docs/STATUS.md` e `docs/archivio/fix/REGISTRO-FF.md` aggiornati. Verifiche:
+  controlli di rilascio di `docs/MANUTENZIONE.md` §6 (versione, contenuti,
+  frontend, backend, simulazioni, Caccia, build prod e backend, PDF) tutti
+  verdi.
+
 ## 17 dicembre 2026 — Rilascio 4.0.7 (ripresa completa dei bonus sul server)
 
 - **Sessione bonus sul server.** Nuovo blob `bonus-session` (atto, tipo,
@@ -62,21 +96,6 @@
     `musica-11-temi` —, 0 falliti, exit 0; frame 4/4, fase tranquilla e tre
     shard verdi, compresi T-3 4/8/20 telefoni, Sette e Mezzo, Casino e
     `musica-storpiatura`).
-- **Caccia in verticale (18 dicembre).** Il telefono usa tutto lo schermo con
-  una vista verticale vera: canvas da 240 px logici (45 m di larghezza) e alto
-  quanto il campo, con la vista ricavata dal canvas così la mappa non si
-  stira; HUD in cima, joystick nella fascia sotto (centrato sotto il dito),
-  bussola e caldo/freddo fuori dal campo. In orizzontale resta il layout
-  precedente. Rigenerate `docs/screens/manuale/caccia-telefono.png` e
-  `caccia-tv.png`, `docs/screens/partita/caccia-telefono-390x844.png` e
-  `caccia-tv-1280x720.png`, e i PDF `manuale-serata.pdf` e
-  `manuale-serata-bn.pdf`. Test: unitari Caccia 56/56 (nuovo test sulla vista
-  verticale 45×75 m); C-4 2/2 con controllo di canvas verticale, joystick
-  sotto la mappa e bussola/caldo fuori dal campo; FF-11 5 formati (390×844,
-  360×640, 320×568, 412×915, 844×390); FF-12 4 telefoni, 30 s di joystick
-  (98,5–98,7%, 0 correzioni); D2 TV a 720p 613 frame, max 33 ms, 0 oltre
-  50 ms; foto manuale e partita verdi; `check:manuali`, `check:docs` e
-  `docs:pdf:check` ok. Commit `ef830087`.
 - **Pubblicazione 4.0.7 (18 dicembre).** Kit `quizzone-kit-core-4.0.7.zip`
   (575,2 MB, 703 file) caricato in R2 nella release immutabile
   `releases/4.0.7-aef332ed608a8cf9`, con `manifest.json` aggiornato per ultimo;

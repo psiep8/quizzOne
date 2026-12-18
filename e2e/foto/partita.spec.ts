@@ -83,7 +83,7 @@ async function chiudiBanner(page: Page): Promise<void> {
 }
 
 async function foto(page: Page, name: string): Promise<void> {
-  await page.screenshot({ path: `${OUT}/${name}`, animations: 'disabled' });
+  await page.screenshot({ path: `${OUT}/${name}`, animations: 'disabled', scale: 'css' });
 }
 
 /** La TV resta in scena mentre il gioco disegna: si aspetta il frame, non un tempo. */
@@ -156,9 +156,7 @@ test('Caccia: TV e telefono a caccia aperta @foto-caccia', async ({ browser }) =
 
     const phones: Page[] = [];
     for (const team of ['CACCIA-1', 'CACCIA-2'] as const) {
-      const context = await browser.newContext({ ...devices['iPhone 14'] });
-      contexts.push(context);
-      const phone = await context.newPage();
+      const phone = await openPhone(browser, contexts);
       await phone.goto(`/caccia/play?game=${gameId}&player=${team}`, { waitUntil: 'domcontentloaded' });
       phones.push(phone);
     }

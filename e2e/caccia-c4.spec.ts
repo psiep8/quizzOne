@@ -253,7 +253,8 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
 
       // La mappa verticale usa lo schermo con una vista vera: canvas da 240 px
       // logici con lo stesso rapporto del campo (non stirato), joystick nella
-      // fascia sotto, bussola e caldo/freddo fuori dal campo.
+      // fascia sotto senza bussola né riquadro AIUTO; il caldo/freddo sta sulla
+      // targhetta del nome.
       const layout = await phones[0].evaluate(() => {
         const box = (selector: string) => {
           const el = document.querySelector(selector);
@@ -268,6 +269,7 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
           campo: box('.campo'),
           canvas: canvas ? { width: canvas.width, height: canvas.height } : null,
           pad: box('.pad'),
+          nome: box('.nome-mappa'),
           bussola: box('.bussola'),
           caldo: box('.caldo'),
         };
@@ -282,10 +284,9 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
         .toBeGreaterThan(layout.viewport * 0.6);
       expect(layout.pad, 'joystick assente').not.toBeNull();
       expect(layout.pad!.top, 'joystick sotto la mappa').toBeGreaterThanOrEqual(layout.campo!.bottom - 1);
+      expect(layout.nome, 'targhetta del nome assente').not.toBeNull();
       for (const chiave of ['bussola', 'caldo'] as const) {
-        const riquadro = layout[chiave];
-        if (!riquadro) continue;
-        expect(riquadro.top, `${chiave} fuori dalla mappa`).toBeGreaterThanOrEqual(layout.campo!.bottom - 1);
+        expect(layout[chiave], `${chiave} non deve più comparire`).toBeNull();
       }
 
       // 4. La TV chiude il tesoro, salva la classifica e la mostra; i punti

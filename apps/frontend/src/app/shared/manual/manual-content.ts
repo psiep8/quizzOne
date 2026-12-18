@@ -284,10 +284,11 @@ const BONUS_COPY: Record<BonusType, EntryCopy> = {
     name: 'CACCIA AL TESORO',
     icon: '🗺️',
     summary: 'Un minuto di regole e cinque di mappa: i tesori valgono 100, 200 e 500 punti.',
-    objective: 'Muoversi con il telefono sulla mappa della TV e passare sopra ai tesori per raccoglierli. I premi in mappa sono il doppio dei partecipanti; quelli non raccolti si perdono.',
+    objective: 'Muoversi con il telefono sulla mappa della TV e passare sopra ai tesori per raccoglierli. Sopra il personaggio, la targhetta col nome cambia colore e batte più forte quando il tesoro è vicino: ghiaccio, freddo, tiepido, caldo, qui. I premi in mappa sono il doppio dei partecipanti; quelli non raccolti si perdono.',
     phone: [
       'Entra nella lobby con il personaggio scelto.',
-      'Muoviti con il joystick: il telefono manda la posizione e la TV la corregge.',
+      'Muoviti con il joystick, unico comando nella fascia sotto: il telefono manda la posizione e la TV la corregge.',
+      'Guarda la targhetta col tuo nome sopra il personaggio: più si colora e più batte, più il tesoro è vicino.',
       'Passa sopra a un tesoro per raccoglierlo: sul telefono arrivano monete e «yeaaaaa».',
     ],
     tip: 'Cinque minuti di gioco e un minuto di regole. Solo punti: la Caccia non toglie nulla, e i tesori non raccolti non tornano.',

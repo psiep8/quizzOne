@@ -1,6 +1,6 @@
 # quizzOne — manutenzione: ordine dei comandi
 
-> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
 
 Pagina unica per rifare tutto in futuro: contenuti → controlli → test →
 sicurezza → documenti → rilascio. I tempi sono indicativi su un PC di sviluppo

@@ -1,6 +1,6 @@
 # quizzOne
 
-> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
 
 **La serata di quiz da pub, con la TV come tabellone e il telefono come pulsantiera.**
 quizzOne è un gioco multigiocatore per locali e feste: la TV mostra domande, tabelloni e classifiche, ogni squadra risponde dal proprio telefono e il presentatore conduce la serata da `/admin`. Frontend Angular e backend Spring Boot vivono in questo monorepo.
@@ -17,7 +17,7 @@ quizzOne è un gioco multigiocatore per locali e feste: la TV mostra domande, ta
 
 quizzOne porta in sala un quiz a squadre in stile pub: nessuna app da installare, nessun account, un QR code sulla TV e il browser del telefono. La regia decide quando parte un round e quando si passa al successivo; il backend tiene sessioni, stato e recupero dopo un refresh.
 
-La versione è **4.0.7**. Il codice è la fonte di verità: se una frase di questo README non combacia con il comportamento, vale il codice.
+La versione è **4.0.8**. Il codice è la fonte di verità: se una frase di questo README non combacia con il comportamento, vale il codice.
 
 ## 2. Come si gioca
 
@@ -86,7 +86,7 @@ manuale stampabile. Le battute delle vecchie demo restano in
 | **Sette e Mezzo** | in un round dell'atto 2 | Bonus 1v1: **il banco gioca dopo e chiama finché non vi batte, il pareggio è suo**; 15 s per tavolo, carta o stai, la prima carta della squadra è coperta e la vede solo il telefono. | Chi batte il banco riceve **+500** (**+1000** col sette e mezzo naturale) e il **premio concordato con il bar**; premio e consegna li gestiscono barista e presentatore. |
 | **Casino · 7 manche** | in un round dell'atto 5 | Sette manche: colore, dozzina, parità e alto/basso, una girata ciascuna con scelta entro dieci secondi; poi un numero scelto una volta e tenuto per tre girate. | **+100** colore, **+200** dozzina, **+100** parità, **+100** alto/basso, **+1000** numero beccato una volta sola: massimo **+1500**. Sullo zero il banco incassa. |
 | **Cavallo di battaglia** | in un round dell'atto 4 | Ogni squadra sceglie la propria categoria dal telefono, poi otto domande flash. | Il vincitore riceve il **premio concordato con il bar**; a pari punti vince chi chiude prima le otto domande, se nessuna le chiude la prima in elenco; con zero risposte giuste il premio non viene assegnato. Premio e consegna li gestiscono barista e presentatore. |
-| **Caccia al tesoro** | in un round dell'atto 3 | Cinque minuti di mappa sul telefono: joystick, tesori da passare sopra per raccoglierli, due premi per partecipante. I premi non raccolti alla scadenza si perdono. | **+100** tesoro scontato, **+200** impegnativo, **+500** raro; si sommano, **nessun malus**. |
+| **Caccia al tesoro** | in un round dell'atto 3 | Cinque minuti di mappa sul telefono: joystick, tesori da passare sopra per raccoglierli, due premi per partecipante. Sopra il personaggio la targhetta col nome cambia colore e batte più forte avvicinandosi al tesoro. I premi non raccolti alla scadenza si perdono. | **+100** tesoro scontato, **+200** impegnativo, **+500** raro; si sommano, **nessun malus**. |
 
 **Karaoke e Casino pagano punti, che entrano nella classifica della serata una sola volta, alla chiusura del bonus; i premi di Sette e Mezzo e Cavallo li gestiscono barista e presentatore, non l'app.** Dopo il bonus dell’atto 5 la TV mostra la classifica finale aggiornata.
 
@@ -116,7 +116,7 @@ Quattro scene giocate davvero, non le demo: le cattura `e2e/foto/partita.spec.ts
 
 | Telefono | Telefono |
 |---|---|
-| **Caccia in verticale: joystick, bussola e caldo/freddo**<br>![Telefono Caccia](docs/screens/partita/caccia-telefono-390x844.png) | **Casino: la manche e il numero uscito**<br>![Telefono Casino](docs/screens/partita/casino-7-manche-telefono-390x844.png) |
+| **Caccia in verticale: joystick e targhetta caldo/freddo**<br>![Telefono Caccia](docs/screens/partita/caccia-telefono-390x844.png) | **Casino: la manche e il numero uscito**<br>![Telefono Casino](docs/screens/partita/casino-7-manche-telefono-390x844.png) |
 
 ### Galleria: telefoni e regia
 
@@ -191,7 +191,7 @@ flowchart LR
 - **Sette e Mezzo** — bonus 1v1 con il banco che gioca dopo e chiama finché non vi batte: 15 secondi per tavolo, carta o stai; la prima carta della squadra è coperta e la vede solo il telefono. Chi batte il banco riceve +500 (+1000 col naturale) e il premio del bar; pari e sconfitte non tolgono nulla.
 - **Casino · 7 manche** — quattro puntate (colore, dozzina, parità, alto/basso) con scelta entro dieci secondi, poi un numero da 0 a 36 scelto una volta e tenuto per tre girate. Punti **+100 / +200 / +100 / +100** più **+1000** al numero beccato una volta sola: massimo **+1500**; sullo zero il banco incassa.
 - **Cavallo di battaglia** — ogni squadra sceglie la propria categoria dal telefono, poi gioca otto domande flash. Vince chi ha più risposte esatte; a pari punti vince chi chiude prima le otto domande, se nessuna le chiude la prima in elenco; con zero risposte giuste il premio non viene assegnato. Premio del bar, nessun punto in classifica.
-- **Caccia al tesoro** — cinque minuti di mappa sul telefono, joystick per muoversi e tesori da passare sopra; in mappa ci sono **due premi per partecipante** e quelli non raccolti alla scadenza si perdono. Punti **+100** (scontato), **+200** (impegnativo), **+500** (raro), cumulabili: solo bonus, nessun malus.
+- **Caccia al tesoro** — cinque minuti di mappa sul telefono, joystick per muoversi (in basso c'è solo quello) e tesori da passare sopra; la targhetta col nome, sopra il personaggio, cambia colore (ghiaccio, freddo, tiepido, caldo, qui) e batte più forte avvicinandosi al tesoro. In mappa ci sono **due premi per partecipante** e quelli non raccolti alla scadenza si perdono. Punti **+100** (scontato), **+200** (impegnativo), **+500** (raro), cumulabili: solo bonus, nessun malus.
 
 ### Flusso dei telefoni
 
@@ -346,7 +346,7 @@ Prima di una serata con telefoni veri:
 1. `cp .env.test-night.example .env` e compila `CONTROL_SECRET` (≥ 32 caratteri) e `ALLOWED_ORIGINS` con IP LAN del PC.
 2. `npm run db:backup` (copia in `backups/`, fuori dal repository).
 3. `npm run dev`, poi `curl http://localhost:8080/health` deve rispondere `{"status":"ok"}`.
-   Con Docker: `QUIZZONE_TAG=4.0.7 docker compose up -d` fissa la versione, così un
+   Con Docker: `QUIZZONE_TAG=4.0.8 docker compose up -d` fissa la versione, così un
    aggiornamento sbagliato si annulla cambiando tag.
 4. Giro a vuoto con un iPhone e un Android: ingresso, un round, refresh della TV, blocco schermo di 60 secondi.
 

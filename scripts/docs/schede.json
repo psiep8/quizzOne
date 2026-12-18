@@ -212,11 +212,11 @@
     "slug": "caccia",
     "name": "CACCIA AL TESORO",
     "kind": "BONUS · ATTO 3",
-    "summary": "Mappa in TV, joystick sul telefono. Ogni partecipante ha due premi sulla mappa: passaci sopra col personaggio per raccoglierli.",
+    "summary": "Mappa in TV, joystick sul telefono. Sopra il personaggio la targhetta col nome cambia colore e batte più forte quando il tesoro è vicino: ghiaccio, freddo, tiepido, caldo, qui. Ogni partecipante ha due premi sulla mappa: passaci sopra col personaggio per raccoglierli.",
     "how": [
-      "Muovi il personaggio con il joystick del telefono.",
-      "Raccogli i due premi che ti spettano.",
-      "I premi non raccolti si perdono; la classifica si chiude alla fine."
+      "Muovi il personaggio con il joystick del telefono: in basso c'è solo quello.",
+      "Guarda la targhetta col tuo nome: più batte e più si colora, più il tesoro è vicino.",
+      "Raccogli i due premi che ti spettano; i premi non raccolti si perdono e la classifica si chiude alla fine."
     ],
     "score": "Tesoro +100, +200, +500 per premio, cumulabili · Massimo 2 × partecipanti.",
     "photos": ["manuale/caccia-tv.png", "manuale/caccia-telefono.png"]

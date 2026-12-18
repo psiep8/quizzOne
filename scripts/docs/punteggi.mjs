@@ -205,7 +205,7 @@ const RIGHE = [
     errore: () => '0 (i non raccolti si perdono)',
     note: () =>
       `${parola(CACCIA_PRIZES_PER_PLAYER, true)} premi per partecipante, movimento col joystick, ` +
-      'classifica solo alla chiusura.',
+      'targhetta caldo/freddo col battito, classifica solo alla chiusura.',
   },
   {
     gioco: 'CASINO 7 MANCHE (bonus)',

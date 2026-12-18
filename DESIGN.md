@@ -25,7 +25,7 @@ spacing:
   xl: "40px"
 ---
 
-> **Versione di gioco 4.0.0 — 5 dicembre 2026.**
+> **Versione di gioco 4.0.8 — 18 dicembre 2026.**
 
 # Design System: Pub Game
 
