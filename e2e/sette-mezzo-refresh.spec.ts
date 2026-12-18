@@ -148,7 +148,9 @@ test.describe('Bonus Sette e Mezzo: refresh TV a metà mano', () => {
           headers: { 'X-Session-Token': token },
         });
         const body = await response.json();
-        return body.snapshot?.setteMezzoState ?? null;
+        // La mano del bonus vive nella sessione bonus sul server; il vecchio
+        // blob resta come ripiego per le partite salvate prima.
+        return body.snapshot?.bonusSession?.state ?? body.snapshot?.setteMezzoState ?? null;
       }, gameId);
 
       // Il checkpoint è scritto dalla TV a ogni cambio di fase: aspettiamo la

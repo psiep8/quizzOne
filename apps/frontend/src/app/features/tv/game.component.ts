@@ -4047,7 +4047,20 @@ export class GameComponent implements OnInit, OnDestroy {
     if (!state) return;
     const roundAct = this.roundManager.bonusActIndex();
     const act = roundAct >= 0 ? roundAct : (this.serverBonus?.act ?? -1);
-    if (act < 0) return;
+    if (act < 0) {
+      // Bonus avviato fuori scaletta (pulsanti di prova della regia, `sim=1`):
+      // senza atto resta il vecchio checkpoint TV, che non lo richiede.
+      if (type === 'SETTE_E_MEZZO') this.reliability.saveSetteMezzoState(state);
+      else {
+        this.reliability.saveTvCheckpoint({
+          mode: `BONUS_${type}`,
+          roundIndex: -1,
+          revision: Date.now(),
+          state,
+        });
+      }
+      return;
+    }
     const scores = [...this.bonusScoresMap.entries()]
       .map(([playerName, score]) => ({ playerName, score }))
       .sort((a, b) => a.playerName.localeCompare(b.playerName));

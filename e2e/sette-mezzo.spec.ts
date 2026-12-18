@@ -215,7 +215,9 @@ test.describe('Sette e Mezzo: tavolo vero, rifrescato a metà mano', () => {
             headers: { 'X-Session-Token': token },
           });
           const body = await response.json();
-          return body.snapshot?.setteMezzoState ?? null;
+          // La mano del bonus vive nella sessione bonus sul server; il vecchio
+          // blob resta come ripiego per le partite salvate prima.
+          return body.snapshot?.bonusSession?.state ?? body.snapshot?.setteMezzoState ?? null;
         }, gameId),
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 5_000)),
       ]);

@@ -5055,6 +5055,38 @@ describe('RemoteComponent', () => {
     expect(component.gameState()).toBe(PlayerStatus.ELIMINATED);
   });
 
+  it('T-3 Arena: un START_VOTING ripetuto della stessa Arena non riapre la domanda a chi è eliminato', () => {
+    component.nickname.set('Anna');
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    const request = vi.spyOn(game, 'getArenaQuestion').mockReturnValue(
+      of({ question: 'Domanda', options: ['VERO', 'FALSO'], isTrueFalse: true, questionId: 'q1' }),
+    );
+    ws.status$.next({ action: 'SHOW_QUESTION', type: 'ARENA', round: 11 });
+    ws.status$.next({ action: 'GAME_RESUMED' });
+    expect(component.arenaQuestion()?.questionId).toBe('q1');
+
+    ws.status$.next({ action: 'ARENA_ELIMINATED', playerName: 'Anna' });
+    fixture.detectChanges();
+    expect(String(fixture.nativeElement.textContent)).toContain("ELIMINATO DALL'ARENA");
+    const calls = request.mock.calls.length;
+
+    // Il via della TV può arrivare dopo l'eliminazione: stesso round, non si riapre.
+    ws.status$.next({ action: 'START_VOTING', type: 'ARENA', round: 11 });
+    fixture.detectChanges();
+    expect(component.arenaEliminated()).toBe(true);
+    expect(component.arenaQuestion()).toBeNull();
+    expect(component.gameState()).toBe(PlayerStatus.ELIMINATED);
+    expect(request.mock.calls.length).toBe(calls);
+    expect(String(fixture.nativeElement.textContent)).toContain("ELIMINATO DALL'ARENA");
+
+    // Il round Arena successivo invece riparte normalmente.
+    ws.status$.next({ action: 'START_VOTING', type: 'ARENA', round: 12 });
+    fixture.detectChanges();
+    expect(component.arenaEliminated()).toBe(false);
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+    expect(request.mock.calls.length).toBe(calls + 1);
+  });
+
   it('M-01: il totale del Sette e Mezzo sul telefono è a parole, mai «5.5» o ½', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

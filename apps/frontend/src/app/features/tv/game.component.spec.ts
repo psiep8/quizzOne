@@ -654,6 +654,22 @@ describe('GameComponent', () => {
     expect(reliability.observedBonusRevisions).toContain(5);
   });
 
+  it('bonus fuori scaletta: salva il checkpoint TV quando manca l\'atto', () => {
+    component.currentGameId.set(1);
+    const state = { manche: 6, phase: 'REVEAL' };
+    component.onBonusCheckpoint('CASINO', state);
+
+    expect(reliability.bonusSessions).toHaveLength(0);
+    expect(reliability.tvCheckpoints.at(-1)).toMatchObject({
+      mode: 'BONUS_CASINO',
+      roundIndex: -1,
+      state,
+    });
+
+    component.onSetteEMezzoBonusCheckpoint({ cards: [1, 2] });
+    expect(reliability.setteMezzoStates.at(-1)).toEqual({ cards: [1, 2] });
+  });
+
   it('non riapre la sessione se il server dice che il bonus è già chiuso', () => {
     const rounds = TestBed.inject(RoundManagerService);
     rounds.restoreRound(8);

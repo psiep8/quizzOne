@@ -9,7 +9,9 @@
   supporta il riavvio esplicito (`reset`). La chiusura cancella sessione,
   checkpoint bonus e mano Sette e Mezzo; il reset partita pulisce tutto.
   `/sync` restituisce `bonusSession` e `tvCheckpoint` solo alla TV di regia:
-  telefoni e lobby li ricevono nulli. La chiusura è atomica: un checkpoint o
+  telefoni e lobby li ricevono nulli, salvo la vista ridotta del checkpoint
+  Arena (squadre, punti e ordine di uscita) che il telefono usa per mostrare
+  l'esito dopo un refresh (vedi «Correzioni dopo il giro E2E»). La chiusura è atomica: un checkpoint o
   un avvio tardivo dopo `CLOSED` non fa risorgere il bonus (409) salvo reset
   esplicito, e una chiusura di un altro atto non tocca il bonus nuovo. Ogni
   invio (avvio, checkpoint, pausa, chiusura) porta una revisione unica per
@@ -40,6 +42,26 @@
   privacy del sito aggiornata; tag annotato `v4.0.7`. Verifiche: controlli di
   rilascio di `docs/MANUTENZIONE.md` §6 (versione, contenuti, frontend,
   backend, simulazioni, Caccia, build prod e backend, PDF).
+- **Correzioni dopo il giro E2E (18 dicembre).**
+  - TV: un bonus avviato fuori scaletta (pulsanti di prova della regia,
+    `sim=1`), senza atto nella scaletta, salva ancora il vecchio checkpoint TV
+    (Sette e Mezzo o `BONUS_<tipo>` con `roundIndex: -1`) invece di perdere
+    lo stato. Test: `game.component.spec.ts`.
+  - Telefono: un `START_VOTING` Arena ripetuto della stessa Arena non riapre
+    la domanda a chi è già eliminato (il via della TV può arrivare dopo
+    l'eliminazione); un round Arena nuovo passa. Test:
+    `remote.component.spec.ts` (T-3).
+  - Backend `/sync`: telefono e lobby ricevono il checkpoint Arena ridotto
+    (modalità, revisione, squadre con nome, eliminato e punti, ordine di
+    uscita), senza domande né risposte; gli altri checkpoint restano nulli.
+    Così il telefono mostra l'esito Arena dopo un refresh. Test:
+    `BonusSessionTest` (4/4, nuovo test sulla vista Arena nello `/sync`).
+  - E2E: `sette-mezzo.spec.ts` e `sette-mezzo-refresh.spec.ts` leggono la
+    mano da `bonusSession.state`, con ripiego su `setteMezzoState`.
+  - Verifica: `npm run e2e:full` verde (150 passati, 1 saltato — T-11 di
+    `musica-11-temi` —, 0 falliti, exit 0; frame 4/4, fase tranquilla e tre
+    shard verdi, compresi T-3 4/8/20 telefoni, Sette e Mezzo, Casino e
+    `musica-storpiatura`).
 
 ## 17 dicembre 2026 — Dipendenze: Electron 45.8.1 e Pillow 13.0.0 (MT-B20)
 

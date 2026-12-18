@@ -406,6 +406,37 @@ class BonusSessionTest {
         assertThat((List<?>) session.get("scores")).hasSize(1);
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void syncDaAlTelefonoLaVistaArenaDelCheckpointSenzaDatiDiGioco() {
+        long gameId = 765L;
+        DeviceSessionEntity tv = regiaTv(gameId, "tv765");
+        gameState.startRound(gameId, "ARENA", 0, "g765-r0", "{\"questions\":[],\"type\":\"ARENA\"}");
+        Map<String, Object> arenaState = Map.of(
+                "teams", List.of(
+                        Map.of("playerName", "Anna", "distance", 1000, "eliminated", true, "score", 30),
+                        Map.of("playerName", "Bruno", "distance", 40, "eliminated", false, "score", 20)),
+                "eliminatedPlayers", List.of("Anna"),
+                "appliedAnswerSeqs", List.of(7));
+        assertThat(reliabilityController.saveTvCheckpoint(gameId, tv,
+                Map.of("mode", "ARENA", "roundIndex", 0, "revision", 1, "state", arenaState))
+                .getStatusCode().value()).isEqualTo(200);
+
+        var remoteRegistration = sessions.register(gameId, "remote765", "REMOTE", "Anna", null);
+        DeviceSessionEntity remote = sessions.authenticate(remoteRegistration.sessionToken()).orElseThrow();
+        Map<String, Object> remoteSnapshot = (Map<String, Object>) syncWith(gameId, remote).get("snapshot");
+        Map<String, Object> checkpoint = (Map<String, Object>) remoteSnapshot.get("tvCheckpoint");
+        assertThat(checkpoint.get("mode")).isEqualTo("ARENA");
+        Map<String, Object> state = (Map<String, Object>) checkpoint.get("state");
+        assertThat((List<String>) state.get("eliminatedPlayers")).containsExactly("Anna");
+        List<Map<String, Object>> teams = (List<Map<String, Object>>) state.get("teams");
+        assertThat(teams).hasSize(2);
+        assertThat(teams.get(0)).containsEntry("playerName", "Anna")
+                .containsEntry("eliminated", true).containsEntry("score", 30L);
+        assertThat(teams.get(0)).doesNotContainKey("distance");
+        assertThat(state).doesNotContainKey("appliedAnswerSeqs");
+    }
+
     @SuppressWarnings("unchecked")
     private Map<String, Object> syncWith(long gameId, DeviceSessionEntity session) {
         MockHttpServletRequest request = new MockHttpServletRequest();

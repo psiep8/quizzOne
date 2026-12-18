@@ -396,6 +396,46 @@ public class ReliabilityController {
     }
 
     /**
+     * Vista del checkpoint TV ammessa a telefono e lobby: solo per l'Arena,
+     * che non contiene carte né risposte, e solo con i campi che servono a
+     * mostrare l'esito (squadre, punti e ordine di eliminazione).
+     */
+    private Object limitedTvCheckpoint(Object rawCheckpoint) {
+        if (!(rawCheckpoint instanceof JSONObject checkpoint)
+                || !"ARENA".equals(checkpoint.optString("mode"))) {
+            return JSONObject.NULL;
+        }
+        JSONObject state = checkpoint.optJSONObject("state");
+        JSONArray teams = new JSONArray();
+        JSONArray eliminated = new JSONArray();
+        if (state != null) {
+            JSONArray rawTeams = state.optJSONArray("teams");
+            if (rawTeams != null) {
+                for (int i = 0; i < rawTeams.length(); i++) {
+                    JSONObject team = rawTeams.optJSONObject(i);
+                    if (team == null) continue;
+                    teams.put(new JSONObject()
+                            .put("playerName", team.optString("playerName"))
+                            .put("eliminated", team.optBoolean("eliminated"))
+                            .put("score", team.optLong("score")));
+                }
+            }
+            JSONArray rawEliminated = state.optJSONArray("eliminatedPlayers");
+            if (rawEliminated != null) {
+                for (int i = 0; i < rawEliminated.length(); i++) {
+                    eliminated.put(rawEliminated.opt(i));
+                }
+            }
+        }
+        return new JSONObject()
+                .put("mode", "ARENA")
+                .put("revision", checkpoint.optLong("revision"))
+                .put("state", new JSONObject()
+                        .put("teams", teams)
+                        .put("eliminatedPlayers", eliminated));
+    }
+
+    /**
      * Sincronizzazione: snapshot autorevole + eventi mancanti.
      *
      * <p>È la chiamata che un dispositivo fa appena torna online: con questa
@@ -433,8 +473,10 @@ public class ReliabilityController {
             // La mano Sette e Mezzo, il checkpoint TV e la sessione bonus
             // contengono la carta coperta, il mazzo ordinato o le risposte:
             // la TV regia li usa per riprendere il bonus, telefono e lobby no.
+            // Fa eccezione il checkpoint Arena, che non ha domande né risposte:
+            // telefono e lobby lo ricevono ridotto a squadre e ordine di uscita.
             snapshot.put("setteMezzoState", JSONObject.NULL);
-            snapshot.put("tvCheckpoint", JSONObject.NULL);
+            snapshot.put("tvCheckpoint", limitedTvCheckpoint(snapshot.opt("tvCheckpoint")));
             snapshot.put("bonusSession", JSONObject.NULL);
         }
 

@@ -26,6 +26,17 @@
   Test: `BonusSessionTest` (backend), test di ripresa e pausa delle finali e
   TV; suite backend 396 test (1 saltato), `test:frontend` 1371 passati e 2
   saltati, `check:docs` ok.
+- **Correzioni 4.0.7 dopo il giro E2E (18/12).** La TV salva ancora il vecchio
+  checkpoint (Sette e Mezzo o `BONUS_<tipo>`) per un bonus avviato fuori
+  scaletta, senza atto; un `START_VOTING` Arena ripetuto dello stesso round
+  non riapre la domanda a chi è già eliminato; `/sync` manda a telefono e
+  lobby la vista ridotta del checkpoint Arena (squadre con nome, eliminato e
+  punti, ordine di uscita), senza domande né risposte, così l'esito Arena
+  resta dopo un refresh. Test: `game.component.spec.ts`,
+  `remote.component.spec.ts` (T-3), `BonusSessionTest` (4/4). Verifica:
+  `npm run e2e:full` verde (150 passati, 1 saltato — T-11 di
+  `musica-11-temi` —, 0 falliti, exit 0; frame 4/4, fase tranquilla e tre
+  shard verdi).
 - **Sicurezza 4.0.6 (17/12)**: **MT-B19** — la TV senza regia resta in sola
   lettura (`tv-state`, `bonus-state`, `caccia/scoreboard`, `sette-mezzo-state`
   e azioni STOMP TV richiedono la regia; `ADMIN` resta autorizzato sulla
