@@ -1,14 +1,15 @@
 # quizzOne — stato corrente
 
-> **Versione di gioco 4.0.6 — 17 dicembre 2026.** Stato dopo la manutenzione
-> totale del 16 dicembre 2026 (ramo `manutenzione/4.0.5`, tag `v4.0.5`) e il
-> rilascio di sicurezza 4.0.6 del 17 dicembre 2026. Il registro storico
+> **Versione di gioco 4.0.7 — 17 dicembre 2026.** Stato dopo la manutenzione
+> totale del 16 dicembre 2026 (ramo `manutenzione/4.0.5`, tag `v4.0.5`), il
+> rilascio di sicurezza 4.0.6 e il rilascio 4.0.7 (ripresa completa dei bonus
+> sul server, tag `v4.0.7`) del 17 dicembre 2026. Il registro storico
 > delle prove è in [`archivio/REGISTRO-PROVE.md`](archivio/REGISTRO-PROVE.md) e
 > [`archivio/fix/REGISTRO-V10.md`](archivio/fix/REGISTRO-V10.md).
 
 ## Pronto e verificato
 
-- **Ripresa completa dei bonus sul server (17/12).** La sessione del bonus
+- **Rilascio 4.0.7 — ripresa completa dei bonus sul server (17/12).** La sessione del bonus
   dell'atto vive sul server (`bonus-session`): tipo, atto, stato della scena
   (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e
   revisione del servizio, non dell'orologio del client. `POST

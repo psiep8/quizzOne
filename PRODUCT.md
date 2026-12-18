@@ -1,6 +1,6 @@
 # Product
 
-> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
 
 <!-- impeccable:product-schema 1 -->
 

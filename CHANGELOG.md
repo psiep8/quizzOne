@@ -1,6 +1,6 @@
 # Changelog
 
-## 17 dicembre 2026 — Ripresa completa dei bonus sul server
+## 17 dicembre 2026 — Rilascio 4.0.7 (ripresa completa dei bonus sul server)
 
 - **Sessione bonus sul server.** Nuovo blob `bonus-session` (atto, tipo,
   stato, revisione, stato completo della scena, punti già maturati, pausa).
@@ -34,6 +34,12 @@
   (clip/reveal/finale col tempo rimasto e pausa durante la finale);
   `test:frontend` 1371 passati e 2 saltati, `test:backend` 396 test
   (1 saltato), `check:docs` ok.
+- **Rilascio 4.0.7.** Versione portata a 4.0.7 (`VERSION`, pacchetti, pom,
+  Docker, compose di servizio, script di avvio), intestazioni dei documenti
+  vivi allineate, checklist, copioni e tabella Azzardo rigenerati, pagina
+  privacy del sito aggiornata; tag annotato `v4.0.7`. Verifiche: controlli di
+  rilascio di `docs/MANUTENZIONE.md` §6 (versione, contenuti, frontend,
+  backend, simulazioni, Caccia, build prod e backend, PDF).
 
 ## 17 dicembre 2026 — Dipendenze: Electron 45.8.1 e Pillow 13.0.0 (MT-B20)
 

@@ -1,6 +1,6 @@
 # Manifesto audio — suoni registrati
 
-> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
 
 Fase 0 della sostituzione dell'audio sintetizzato (SPEC-SUONI-REALI.md).
 

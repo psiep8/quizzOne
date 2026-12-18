@@ -1,6 +1,6 @@
 # quizzOne — produzione e pubblicazione
 
-> **Versione di gioco 4.0.6 —  17 dicembre 2026.**
+> **Versione di gioco 4.0.7 —  17 dicembre 2026.**
 
 Documento unico per portare quizzOne fuori dal computer di sviluppo: sito
 pubblico, kit scaricabile, Launcher, tunnel, VPS, backup e prova da un telefono

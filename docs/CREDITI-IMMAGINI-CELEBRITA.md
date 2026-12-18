@@ -1,6 +1,6 @@
 # Crediti delle immagini della banca Celebrità
 
-> **Versione di gioco 4.0.6.**
+> **Versione di gioco 4.0.7.**
 
 Generato da `node scripts/banche/genera-volti.mjs`. Ogni volto della banca
 locale arriva da Wikimedia Commons: autore e licenza sono registrati qui.
