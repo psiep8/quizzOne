@@ -33,6 +33,13 @@ export const VERSION_TARGETS = [
   // nome: se resta indietro, il comando parte e non trova il file.
   'apps/backend/start-8090.cmd',
   'apps/frontend/package.json',
+  // Il Launcher ha una versione propria mostrata nel pannello: deve seguire
+  // quella di gioco, altrimenti il download dal sito mostra un numero vecchio.
+  'apps/launcher/package.json',
+  'apps/launcher/package-lock.json',
+  'apps/launcher/main.mjs',
+  'apps/launcher/cli.mjs',
+  'apps/launcher/src/diagnostica.mjs',
   'apps/backend/pom.xml',
   'deploy/docker-compose.service.yml',
   'README.md',
@@ -52,9 +59,11 @@ export function applyVersion(path, text, version) {
   switch (path) {
     case 'package.json':
     case 'apps/frontend/package.json':
+    case 'apps/launcher/package.json':
       return text.replace(/"version"\s*:\s*"[^"]*"/, `"version": "${version}"`);
 
-    case 'package-lock.json': {
+    case 'package-lock.json':
+    case 'apps/launcher/package-lock.json': {
       // Non basta la prima occorrenza: la radice, il workspace "" e
       // apps/frontend hanno ognuno la propria. Il resto del file resta com'è
       // (JSON.stringify(null, 2) riproduce il formato di npm).
@@ -74,6 +83,13 @@ export function applyVersion(path, text, version) {
 
     case 'apps/backend/start-8090.cmd':
       return text.replace(/quizzone-be-\d+\.\d+\.\d+\.jar/g, `quizzone-be-${version}.jar`);
+
+    case 'apps/launcher/main.mjs':
+    case 'apps/launcher/cli.mjs':
+      return text.replace(/const VERSIONE = '[^']*';/, `const VERSIONE = '${version}';`);
+
+    case 'apps/launcher/src/diagnostica.mjs':
+      return text.replace(/versione = '[^']*'/, `versione = '${version}'`);
 
     case 'apps/backend/pom.xml':
       // Solo la versione del progetto: quella del parent Spring resta sua.

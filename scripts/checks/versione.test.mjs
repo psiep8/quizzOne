@@ -23,6 +23,34 @@ test('E: il pom cambia la versione del progetto, non quella del parent Spring', 
   assert.match(next, /quizzone-be<\/artifactId><version>3\.2\.0<\/version>/);
 });
 
+test('E: il Launcher segue la versione di gioco', () => {
+  assert.equal(
+    applyVersion('apps/launcher/package.json', '{"name":"quizzone-launcher", "version": "3.1.1"}', '3.2.0'),
+    '{"name":"quizzone-launcher", "version": "3.2.0"}',
+  );
+  assert.equal(
+    applyVersion('apps/launcher/main.mjs', "const VERSIONE = '3.1.1';", '3.2.0'),
+    "const VERSIONE = '3.2.0';",
+  );
+  assert.equal(
+    applyVersion('apps/launcher/cli.mjs', "const VERSIONE = '3.1.1';", '3.2.0'),
+    "const VERSIONE = '3.2.0';",
+  );
+  assert.equal(
+    applyVersion('apps/launcher/src/diagnostica.mjs', "  versione = '3.1.1',\n", '3.2.0'),
+    "  versione = '3.2.0',\n",
+  );
+  const lock = JSON.stringify({
+    name: 'quizzone-launcher',
+    version: '3.1.1',
+    lockfileVersion: 3,
+    packages: { '': { name: 'quizzone-launcher', version: '3.1.1' } },
+  }, null, 2) + '\n';
+  const parsed = JSON.parse(applyVersion('apps/launcher/package-lock.json', lock, '3.2.0'));
+  assert.equal(parsed.version, '3.2.0');
+  assert.equal(parsed.packages[''].version, '3.2.0');
+});
+
 test('E: il lock porta la stessa versione in radice e nei due workspace', () => {
   const lock = JSON.stringify({
     name: 'quizzone',

@@ -14,7 +14,7 @@ import { preflight } from './src/preflight.mjs';
 import { apriSessione, riparaTutto, scaricaTutto } from './src/sessione.mjs';
 import { leggiStato, scriviStato } from './src/stato.mjs';
 
-const VERSIONE = '4.0.0';
+const VERSIONE = '4.0.8';
 const argomenti = process.argv.slice(2);
 const comando = argomenti[0] ?? 'aiuto';
 const valore = (nome) => {

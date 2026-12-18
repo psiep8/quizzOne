@@ -31,7 +31,7 @@ node --test apps/launcher/test/*.test.mjs
 ```bash
 npm install
 npm run dist:win
-# -> dist/quizzone-launcher-4.0.0-win-x64.zip
+# -> dist/quizzone-launcher-4.0.8-win-x64.zip
 ```
 
 Il pacchetto è Windows x64, non firmato: Windows mostrerà l'avviso

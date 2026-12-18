@@ -110,13 +110,13 @@ test('guscio Electron headless: preload, stato e renderer senza Node', { timeout
     assert.ok(pagina, 'il renderer del Launcher non è comparso');
 
     await pagina.waitForFunction(
-      () => document.querySelector('#versione')?.textContent?.includes('4.0.0'),
+      () => document.querySelector('#versione')?.textContent?.includes('4.0.8'),
       undefined,
       { timeout: 15_000 },
     );
 
     assert.match(await pagina.title(), /quizzOne/);
-    assert.equal(await pagina.locator('#versione').textContent(), 'versione 4.0.0');
+    assert.equal(await pagina.locator('#versione').textContent(), 'versione 4.0.8');
     assert.equal(await pagina.locator('#attiva').isDisabled(), true);
     assert.equal(await pagina.locator('#scarica').isDisabled(), true);
     assert.equal(await pagina.locator('#gioca').isDisabled(), true);
@@ -161,7 +161,7 @@ test('guscio Electron headless: preload, stato e renderer senza Node', { timeout
 
     const risposta = await pagina.evaluate(() => window.quizzone.stato());
     assert.equal(risposta.ok, true);
-    assert.equal(risposta.stato.versione, '4.0.0');
+    assert.equal(risposta.stato.versione, '4.0.8');
     assert.equal(risposta.stato.kit.code, null);
     assert.equal(risposta.stato.kit.deviceId, null);
     assert.doesNotMatch(JSON.stringify(risposta), /deviceToken|controlSecret|@/);

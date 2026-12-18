@@ -56,7 +56,7 @@ Dettagli, licenze e cosa non va nel repository: [`GENERAZIONE-CONTENUTI.md`](GEN
 | `node scripts/audit-banche.mjs --ci` | 5–15 s | Doppioni, campi, copertura, Ultima spiaggia |
 | `npm run check:docs` | 2 s | Documenti vivi, intestazioni di versione, guardie |
 | `npm run check:manuali` | 5 s | 32+32 pagine, parità IT/B-N, numeri allineati |
-| `npm run check:versione` | 2 s | Versione uguale in 11 file |
+| `npm run check:versione` | 2 s | Versione uguale in 16 file |
 | `npm run check:temi` | 2 s | Contrasto dei temi |
 | `npm run docs:punteggi` | 2 s | Tabelle punteggi allineate al codice |
 | `npm run docs:pdf:check` | 2 s | PDF più recenti delle sorgenti |
