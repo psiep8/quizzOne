@@ -33,6 +33,16 @@
   controlli di rilascio di `docs/MANUTENZIONE.md` §6 (versione, contenuti,
   frontend, backend, simulazioni, Caccia, build prod e backend, PDF) tutti
   verdi.
+- **Launcher 4.0.8.** Il Launcher segue ora la versione di gioco (16 file
+  controllati da `check:versione`): versione portata a 4.0.8 in
+  `package.json`, lock, `main.mjs`, `cli.mjs` e `diagnostica.mjs`, con test
+  del guscio aggiornati. Nuova build Windows x64 con Electron 45.8.1:
+  `quizzone-launcher-4.0.8-win-x64.zip` (153.960.849 byte, sha256
+  `0a558ad3c6f37d4e54997c30ec6ab23651c2455313a2ddf22a02754cff8eaabc`),
+  caricata in R2 `launcher/…` e registrata in KV `launcher` (percorso, byte e
+  sha256), così il download dal sito dà la 4.0.8. Verifiche: Launcher 53/53,
+  guscio Electron headless 1/1, `check:versione` ok, sha256 uguale dopo il
+  nuovo scaricamento da R2. Commit `90ad1f3e`.
 
 ## 17 dicembre 2026 — Rilascio 4.0.7 (ripresa completa dei bonus sul server)
 
