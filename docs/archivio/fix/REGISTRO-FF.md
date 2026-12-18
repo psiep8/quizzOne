@@ -427,3 +427,40 @@ con `caccia:palata -- --no-screens` (14 luoghi); `check:caccia-mappa` ok
   rigenerate (JSON + PDF) con la nuova versione; `npm test` verde (1331 pass,
   `test-results/npm-test-16-12.log`) e build di produzione verde
   (`test-results/build-16-12.log`) prima del commit di release, senza push.
+
+## 12. Caccia verticale, foto e manuale del 18/12/2026 (FF-11)
+
+- **Causa.** In verticale lo schermo restava il formato 240/112 dentro una
+  striscia in alto: mappa di ~170 px, ~550 px neri sotto, bussola e joystick
+  sovrapposti dentro il campo, pulsanti AUTO/GHIACCIO e targhetta sopra la
+  mappa. Un commento diceva «joystick sotto» ma il pad restava dentro il
+  canvas.
+- **Cambio.** `caccia-play.component.ts`: in verticale `.schermo` è una
+  griglia HUD / campo / fascia. Il campo è `#campo` e il canvas usa 240 px
+  logici di larghezza (45 m) con l'altezza presa dal rapporto reale del campo
+  (ResizeObserver a ogni cambio); la vista in metri si ricava dal canvas
+  (`viewWidth`, `viewHeight`), quindi la mappa è 1:1 e non stirata, e il
+  canvas dell'omino resta il doppio. HUD in cima, joystick nella fascia sotto
+  (base centrata sotto il dito), bussola e caldo/freddo nella fascia fuori
+  dal campo, scala 10 m corretta (2/9 della larghezza); in orizzontale
+  `.fascia` è `display: contents` e il layout resta quello di prima. L'errore
+  di connessione in verticale è fisso sopra la fascia, sempre visibile.
+  `caccia-engine.ts`: commento di `PHONE_VIEW_METERS` aggiornato.
+- **Test.** Unitari: `caccia-play.component.spec.ts` con nuovo caso
+  verticale (canvas 240×400 → vista 45×75 m, `topM` 0 al bordo), 8 file e
+  56 test Caccia verdi. `caccia-c4.spec.ts`: dopo FF-11 controlla canvas da
+  240 px, rapporto canvas/campo < 0,02, campo > 60% dello schermo, joystick
+  sotto la mappa e bussola/caldo fuori dal campo; C-4 e C-4b 2/2 verdi
+  (1,7 min). `e2e/autotest/caccia-campo.spec.ts`: FF-11 verde su 390×844,
+  360×640, 320×568, 412×915 e 844×390 (HUD overflow 0, nessun taglio); FF-12
+  verde (4 telefoni, 150 ms di latenza, 2% di perdita, 30 s di joystick:
+  178,4–181,1 m, 98,5–98,7%, 0 correzioni). `caccia-frame.spec.ts`: D2 verde
+  (613 frame a CPU 4×, max 33 ms, 0 oltre 50 ms).
+- **Foto e manuale.** Rigenerate con le prove vere
+  `docs/screens/manuale/caccia-telefono.png` e `caccia-tv.png`,
+  `docs/screens/partita/caccia-telefono-390x844.png` e
+  `caccia-tv-1280x720.png`; `npm run docs:pdf` ha riscritto
+  `manuale-serata.pdf` e `manuale-serata-bn.pdf` (32 pagine).
+  `check:manuali`, `docs:pdf:check` e `check:docs` verdi; `audit:design`
+  senza segnalazioni sul componente Caccia (restano avvisi già presenti in
+  altri file). Commit `ef830087` su `main` e push su `origin/main`.
