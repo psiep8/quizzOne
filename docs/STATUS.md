@@ -101,17 +101,19 @@
   personaggio presenti su questa macchina e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
   release R2 `4.0.8-b161f3f6ef5ba21b`, Launcher Windows x64 4.0.8
-  (`launcher/quizzone-launcher-4.0.8-win-x64.zip`, 153.960.849 byte, sha256
-  `0a558ad3…`) registrato in KV `launcher`; core con `cloudflared` 2026.12.0;
+  (`launcher/quizzone-launcher-4.0.8-win-x64.zip`, 153.961.325 byte, sha256
+  `996cf172…`) registrato in KV `launcher`; core con `cloudflared` 2026.12.0;
   invio e-mail Resend e Turnstile provati il 7 dicembre 2026.
 - **Launcher 4.0.8 (18/12).** Versione del Launcher allineata a quella di
   gioco in `package.json`, lock, `main.mjs`, `cli.mjs` e `diagnostica.mjs`,
-  ora controllata anche da `check:versione` (16 file). Nuova build Windows x64
-  `quizzone-launcher-4.0.8-win-x64.zip` (Electron 45.8.1, 153.960.849 byte,
-  sha256 `0a558ad3…`), caricata in R2 `launcher/…` e registrata in KV
-  `launcher` con percorso, byte e sha256. Verifiche: Launcher 53/53, guscio
-  Electron headless 1/1, `check:versione` ok, sha256 uguale dopo il nuovo
-  scaricamento da R2. Commit `90ad1f3e`.
+  ora controllata anche da `check:versione` (16 file). La barra di avanzamento
+  del download mostra i MB reali dell'intero pacchetto (ricevuti / totali /
+  mancanti) e cresce in modo continuo anche con più pacchetti. Nuova build
+  Windows x64 `quizzone-launcher-4.0.8-win-x64.zip` (Electron 45.8.1,
+  153.961.325 byte, sha256 `996cf172…`), caricata in R2 `launcher/…` e
+  registrata in KV `launcher` con percorso, byte e sha256. Verifiche: Launcher
+  54/54, guscio Electron headless 1/1, `check:versione` ok, sha256 uguale dopo
+  il nuovo scaricamento da R2. Commit `90ad1f3e`.
 - **Documenti**: un solo documento vivo per argomento; il resto è in
   [`docs/archivio/`](archivio/). Manuali (32+32 pagine), PDF, schede, galleria,
   tabelle punteggi e tempi rigenerati e verificati.

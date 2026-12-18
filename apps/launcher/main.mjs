@@ -240,6 +240,14 @@ async function scarica() {
       const errori = esito.pacchetti.flatMap((p) => p.errori ?? []).map((e) => `${e.path}: ${e.messaggio}`);
       throw new Error(`Download incompleto. ${errori.slice(0, 3).join(' · ')}`);
     }
+    const totali = (manifest?.packages ?? []).reduce(
+      (somma, pacchetto) =>
+        somma + (pacchetto.files ?? []).reduce((t, file) => t + (Number(file.bytes) || 0), 0),
+      0,
+    );
+    if (totali > 0) {
+      mainWindow?.webContents.send('launcher:progresso', { file: null, ricevuti: totali, totali });
+    }
     return statoPubblico();
   } finally {
     occupato = false;

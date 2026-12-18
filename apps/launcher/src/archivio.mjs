@@ -229,11 +229,22 @@ export async function scaricaPacchetto({
   cartella,
   urlPerFile,
   continua = true,
+  onProgress,
+  progressoBase = 0,
+  progressoTotale,
   ...opzioni
 }) {
+  const files = pacchetto.files ?? [];
+  const totaleFiles = files.reduce(
+    (somma, file) => somma + (Number.isFinite(file.bytes) ? file.bytes : 0),
+    0,
+  );
+  const totale = Number.isFinite(progressoTotale) && progressoTotale > 0 ? progressoTotale : totaleFiles;
+  const base = Number.isFinite(progressoBase) && progressoBase > 0 ? progressoBase : 0;
   const esiti = [];
   const errori = [];
-  for (const file of pacchetto.files) {
+  let fatti = 0;
+  for (const file of files) {
     const destinazione = join(cartella, file.path);
     try {
       const esito = await scaricaFile({
@@ -242,8 +253,18 @@ export async function scaricaPacchetto({
         bytes: file.bytes,
         sha256: file.sha256,
         ...opzioni,
+        onProgress: onProgress
+          ? (dato) =>
+              onProgress({
+                ...dato,
+                ricevuti: Math.min(totale, base + fatti + dato.ricevuti),
+                totali: totale,
+              })
+          : undefined,
       });
+      fatti += Number.isFinite(file.bytes) ? file.bytes : 0;
       esiti.push({ path: file.path, ...esito });
+      onProgress?.({ file: destinazione, ricevuti: Math.min(totale, base + fatti), totali: totale });
     } catch (errore) {
       errori.push({ path: file.path, code: errore.code ?? 'rete', messaggio: errore.message });
       if (!continua) break;

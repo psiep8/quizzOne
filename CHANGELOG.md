@@ -36,11 +36,14 @@
 - **Launcher 4.0.8.** Il Launcher segue ora la versione di gioco (16 file
   controllati da `check:versione`): versione portata a 4.0.8 in
   `package.json`, lock, `main.mjs`, `cli.mjs` e `diagnostica.mjs`, con test
-  del guscio aggiornati. Nuova build Windows x64 con Electron 45.8.1:
-  `quizzone-launcher-4.0.8-win-x64.zip` (153.960.849 byte, sha256
-  `0a558ad3c6f37d4e54997c30ec6ab23651c2455313a2ddf22a02754cff8eaabc`),
+  del guscio aggiornati. La barra di avanzamento del download mostra ora i MB
+  reali dell'intero pacchetto (ricevuti / totali / mancanti) e cresce in modo
+  continuo anche con più pacchetti, invece del solo file corrente. Nuova build
+  Windows x64 con Electron 45.8.1: `quizzone-launcher-4.0.8-win-x64.zip`
+  (153.961.325 byte, sha256
+  `996cf1726f602a8f1c0ff4e3da3ad165c0f5a7e291b01bdbbdcd0214bf47a54c`),
   caricata in R2 `launcher/…` e registrata in KV `launcher` (percorso, byte e
-  sha256), così il download dal sito dà la 4.0.8. Verifiche: Launcher 53/53,
+  sha256), così il download dal sito dà la 4.0.8. Verifiche: Launcher 54/54,
   guscio Electron headless 1/1, `check:versione` ok, sha256 uguale dopo il
   nuovo scaricamento da R2. Commit `90ad1f3e`.
 

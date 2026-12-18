@@ -164,6 +164,16 @@ export async function scaricaTutto({
     return corrente;
   };
   const esiti = [];
+  const totale = pacchetti.reduce(
+    (somma, pacchetto) =>
+      somma +
+      (pacchetto.files ?? []).reduce(
+        (parziale, file) => parziale + (Number.isFinite(file.bytes) ? file.bytes : 0),
+        0,
+      ),
+    0,
+  );
+  let base = 0;
   for (const pacchetto of pacchetti) {
     if (Number(corrente.download.e) - Math.floor(Date.now() / 1000) < 60) await aggiorna();
     const esegui = () =>
@@ -173,6 +183,8 @@ export async function scaricaTutto({
         urlPerFile: (path) =>
           urlFile(corrente, { sito, kit: stato.kitCode, device: stato.deviceId, path }),
         onProgress,
+        progressoBase: base,
+        progressoTotale: totale,
         dormi,
       });
     let esito = await esegui();
@@ -184,6 +196,7 @@ export async function scaricaTutto({
       registraPacchetto(stato, corrente, pacchetto);
       await scriviStato(percorsi.stato, stato, fsPromises);
     }
+    if (Number.isFinite(esito.bytes)) base += esito.bytes;
     esiti.push({ id: pacchetto.id, ...esito });
   }
   return { ok: esiti.every((esito) => esito.ok), pacchetti: esiti };

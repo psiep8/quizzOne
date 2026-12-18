@@ -269,6 +269,42 @@ test('un pacchetto salta i file già validi e ripara solo i guasti', async () =>
   }
 });
 
+test('l’avanzamento del pacchetto è sul totale e non torna indietro a ogni file', async () => {
+  const cartella = mkdtempSync(join(tmpdir(), 'quizzone-progresso-'));
+  const server = await serverProva();
+  try {
+    const pacchetto = {
+      id: 'core',
+      files: [
+        { path: 'core/a.bin', bytes: CONTENUTO.length, sha256: SHA },
+        { path: 'core/b.bin', bytes: CONTENUTO.length, sha256: SHA },
+      ],
+    };
+    const eventi = [];
+    const esito = await scaricaPacchetto({
+      pacchetto,
+      cartella,
+      urlPerFile: () => `${server.base}/ok`,
+      dormi: async () => {},
+      onProgress: (dato) => eventi.push(dato),
+    });
+    assert.equal(esito.ok, true);
+    assert.ok(eventi.length > 0);
+    const totale = CONTENUTO.length * 2;
+    assert.ok(
+      eventi.every((evento) => evento.totali === totale),
+      'ogni evento deve dichiarare il totale del pacchetto',
+    );
+    for (let i = 1; i < eventi.length; i++) {
+      assert.ok(eventi[i].ricevuti >= eventi[i - 1].ricevuti, 'avanzamento monotono');
+    }
+    assert.equal(eventi.at(-1).ricevuti, totale);
+  } finally {
+    await server.chiudi();
+    rmSync(cartella, { recursive: true, force: true });
+  }
+});
+
 test('spazioLibero legge il filesystem senza inventare numeri', async () => {
   const cartella = mkdtempSync(join(tmpdir(), 'quizzone-statfs-'));
   try {

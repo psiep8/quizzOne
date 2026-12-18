@@ -18,7 +18,8 @@
   function formattaByte(byte) {
     if (!Number.isFinite(byte) || byte <= 0) return '0 MB';
     if (byte >= 1e9) return `${(byte / 1e9).toFixed(1)} GB`;
-    return `${Math.round(byte / 1e6)} MB`;
+    if (byte >= 10e6) return `${Math.round(byte / 1e6)} MB`;
+    return `${(byte / 1e6).toFixed(1)} MB`;
   }
 
   function formattaData(secondi) {
@@ -281,9 +282,13 @@
     $('cartella').addEventListener('click', () => void api.apriCartella());
     $('sito').addEventListener('click', () => void api.apriSito());
     api.onProgresso((dato) => {
-      const percento = dato.totali ? Math.min(100, Math.round((dato.ricevuti / dato.totali) * 100)) : 0;
+      const totali = Number(dato.totali) || 0;
+      const ricevuti = totali ? Math.max(0, Math.min(totali, Number(dato.ricevuti) || 0)) : 0;
+      const percento = totali ? Math.round((ricevuti / totali) * 100) : 0;
+      const mancano = Math.max(0, totali - ricevuti);
       $('barra').value = percento;
-      $('progresso').textContent = `${percento}% · ${formattaByte(dato.ricevuti)} / ${formattaByte(dato.totali)}`;
+      $('progresso').textContent =
+        `${percento}% · ${formattaByte(ricevuti)} / ${formattaByte(totali)} · mancano ${formattaByte(mancano)}`;
     });
   }
 
