@@ -235,7 +235,7 @@ telefono.
 ## 5. Stato attuale
 
 - Sito pubblico su `https://quizzone.party` con release R2
-  `4.0.7-aef332ed608a8cf9`; home con 13 giochi e 5 bonus.
+  `4.0.8-b161f3f6ef5ba21b`; home con 13 giochi e 5 bonus.
 - Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows; Launcher Windows
   x64 pubblicato in `launcher/…`; `/api/launcher` e download firmato rispondono
   200.

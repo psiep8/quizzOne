@@ -100,7 +100,7 @@
   249 foto, 386 copertine, 64 testi karaoke, mappa Palata e 16 sprite
   personaggio presenti su questa macchina e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
-  release R2 `4.0.7-aef332ed608a8cf9`, Launcher Windows x64 pubblicato, core
+  release R2 `4.0.8-b161f3f6ef5ba21b`, Launcher Windows x64 pubblicato, core
   con `cloudflared` 2026.12.0; invio e-mail Resend e Turnstile provati il
   7 dicembre 2026.
 - **Documenti**: un solo documento vivo per argomento; il resto è in
