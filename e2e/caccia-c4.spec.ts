@@ -251,6 +251,43 @@ test.describe('C-4: regia, TV e tre telefoni', () => {
       const schermoPieno = await phones[0].evaluate(() => document.fullscreenElement !== null);
       expect(schermoPieno, 'il joystick non deve chiedere lo schermo pieno').toBe(false);
 
+      // La mappa verticale usa lo schermo con una vista vera: canvas da 240 px
+      // logici con lo stesso rapporto del campo (non stirato), joystick nella
+      // fascia sotto, bussola e caldo/freddo fuori dal campo.
+      const layout = await phones[0].evaluate(() => {
+        const box = (selector: string) => {
+          const el = document.querySelector(selector);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+        };
+        const canvas = document.querySelector('app-caccia-play canvas:not(.personaggio-hd)') as HTMLCanvasElement | null;
+        return {
+          verticale: window.innerHeight > window.innerWidth,
+          viewport: window.innerHeight,
+          campo: box('.campo'),
+          canvas: canvas ? { width: canvas.width, height: canvas.height } : null,
+          pad: box('.pad'),
+          bussola: box('.bussola'),
+          caldo: box('.caldo'),
+        };
+      });
+      expect(layout.verticale, 'C-4 gira su un telefono in verticale').toBe(true);
+      expect(layout.campo, 'campo mappa assente').not.toBeNull();
+      expect(layout.canvas, 'canvas della mappa assente').not.toBeNull();
+      expect(layout.canvas!.width, 'canvas verticale da 240 px logici').toBe(240);
+      expect(Math.abs(layout.canvas!.height / layout.canvas!.width
+        - layout.campo!.height / layout.campo!.width), 'mappa non stirata').toBeLessThan(0.02);
+      expect(layout.campo!.height, 'la mappa prende lo schermo')
+        .toBeGreaterThan(layout.viewport * 0.6);
+      expect(layout.pad, 'joystick assente').not.toBeNull();
+      expect(layout.pad!.top, 'joystick sotto la mappa').toBeGreaterThanOrEqual(layout.campo!.bottom - 1);
+      for (const chiave of ['bussola', 'caldo'] as const) {
+        const riquadro = layout[chiave];
+        if (!riquadro) continue;
+        expect(riquadro.top, `${chiave} fuori dalla mappa`).toBeGreaterThanOrEqual(layout.campo!.bottom - 1);
+      }
+
       // 4. La TV chiude il tesoro, salva la classifica e la mostra; i punti
       //    non sono nel payload telefono.
       const adminToken = await admin.evaluate(

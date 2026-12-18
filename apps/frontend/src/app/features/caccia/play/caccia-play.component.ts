@@ -65,14 +65,8 @@ const LUOGO_RAGGIO_M = 16;
       <section class="telefono" #phone>
         <div class="cornice">
           <div class="schermo">
-            <canvas #canvas width="480" height="224" aria-label="Mappa della caccia"></canvas>
-            <!-- Personaggio su un livello a doppia risoluzione: la mappa resta
-                 pixel art, l'omino no. -->
-            <canvas #ominoHd class="personaggio-hd" width="960" height="448"
-              aria-hidden="true"></canvas>
-
-            <!-- C-6: HUD in una barra sottile sopra la mappa, non un blocco che
-                 si mangia il campo di gioco. -->
+            <!-- C-6: HUD in una barra sottile; in verticale sta in cima fuori
+                 dalla mappa, in orizzontale resta sopra il campo. -->
             <header class="hud">
               <span class="dato"><em>TEMPO</em><b>{{ tempoLabel() }}</b></span>
               <span class="dato"><em>TESORI</em><b>{{ tesori() }}</b></span>
@@ -80,50 +74,69 @@ const LUOGO_RAGGIO_M = 16;
               <span class="dato nome"><b>{{ squadra() }}</b></span>
             </header>
 
-            @if (fase() === 'PLAY' && bussola(); as direzione) {
-              <div class="bussola" role="status" [attr.aria-label]="'Bussola verso il tesoro: ' + direzione">
-                <span class="bussola-titolo">BUSSOLA</span>
-                <svg class="bussola-rosa" viewBox="0 0 56 56" aria-hidden="true">
-                  <circle cx="28" cy="28" r="25" fill="var(--paper-hi)" stroke="var(--coal)" stroke-width="2" />
-                  <g stroke="var(--coal)" stroke-width="1.5" stroke-linecap="round">
-                    <line x1="28" y1="5" x2="28" y2="10" />
-                    <line x1="28" y1="46" x2="28" y2="51" />
-                    <line x1="5" y1="28" x2="10" y2="28" />
-                    <line x1="46" y1="28" x2="51" y2="28" />
-                    <line x1="11.7" y1="11.7" x2="15.2" y2="15.2" />
-                    <line x1="40.8" y1="40.8" x2="44.3" y2="44.3" />
-                    <line x1="11.7" y1="44.3" x2="15.2" y2="40.8" />
-                    <line x1="40.8" y1="15.2" x2="44.3" y2="11.7" />
-                  </g>
-                  <g class="ago" [style.transform]="'rotate(' + bussolaGradi() + 'deg)'">
-                    <polygon points="28,4 36,27 28,31 20,27" fill="#ff4d2e" />
-                    <polygon points="28,52 36,29 28,25 20,29" fill="#15150f" />
-                  </g>
-                  <g class="lettere">
-                    <text x="28" y="15">N</text>
-                    <text x="47" y="28">E</text>
-                    <text x="28" y="44">S</text>
-                    <text x="9" y="28">O</text>
-                  </g>
-                  <circle cx="28" cy="28" r="2.5" fill="var(--paper-hi)" stroke="var(--coal)" stroke-width="2" />
-                </svg>
-                <b>{{ direzione }}</b>
-              </div>
-            }
+            <div class="campo" #campo>
+              <canvas #canvas width="480" height="224" aria-label="Mappa della caccia"></canvas>
+              <!-- Personaggio su un livello a doppia risoluzione: la mappa resta
+                   pixel art, l'omino no. -->
+              <canvas #ominoHd class="personaggio-hd" width="960" height="448"
+                aria-hidden="true"></canvas>
 
-            @if (fase() === 'PLAY' && caldoFreddo(); as caldo) {
-              <div class="caldo" [class.ice]="caldo === 'ice'" [class.cold]="caldo === 'cold'" [class.warm]="caldo === 'warm'" [class.hot]="caldo === 'hot'" [class.here]="caldo === 'here'" role="status">
-                <span>AIUTO</span><b>{{ caldoLabel() }}</b>
-              </div>
-            }
-
-            @if (fase() === 'PLAY' && mappaPronta()) {
-              <span class="nome-mappa" #tag>{{ squadra() }}</span>
-              <div class="scala-mappa" aria-hidden="true"><i></i><span>10 m</span></div>
-              @if (luogo(); as nome) {
-                <span class="luogo-mappa">SEI A {{ nome }}</span>
+              @if (fase() === 'PLAY' && mappaPronta()) {
+                <span class="nome-mappa" #tag>{{ squadra() }}</span>
+                <div class="scala-mappa" aria-hidden="true"><i></i><span>10 m</span></div>
+                @if (luogo(); as nome) {
+                  <span class="luogo-mappa">SEI A {{ nome }}</span>
+                }
               }
-            }
+            </div>
+
+            <!-- In orizzontale la fascia non esiste (display: contents) e
+                 bussola, caldo/freddo e pad restano sopra la mappa; in
+                 verticale è la fascia sotto il campo. -->
+            <div class="fascia">
+              @if (fase() === 'PLAY' && bussola(); as direzione) {
+                <div class="bussola" role="status" [attr.aria-label]="'Bussola verso il tesoro: ' + direzione">
+                  <span class="bussola-titolo">BUSSOLA</span>
+                  <svg class="bussola-rosa" viewBox="0 0 56 56" aria-hidden="true">
+                    <circle cx="28" cy="28" r="25" fill="var(--paper-hi)" stroke="var(--coal)" stroke-width="2" />
+                    <g stroke="var(--coal)" stroke-width="1.5" stroke-linecap="round">
+                      <line x1="28" y1="5" x2="28" y2="10" />
+                      <line x1="28" y1="46" x2="28" y2="51" />
+                      <line x1="5" y1="28" x2="10" y2="28" />
+                      <line x1="46" y1="28" x2="51" y2="28" />
+                      <line x1="11.7" y1="11.7" x2="15.2" y2="15.2" />
+                      <line x1="40.8" y1="40.8" x2="44.3" y2="44.3" />
+                      <line x1="11.7" y1="44.3" x2="15.2" y2="40.8" />
+                      <line x1="40.8" y1="15.2" x2="44.3" y2="11.7" />
+                    </g>
+                    <g class="ago" [style.transform]="'rotate(' + bussolaGradi() + 'deg)'">
+                      <polygon points="28,4 36,27 28,31 20,27" fill="#ff4d2e" />
+                      <polygon points="28,52 36,29 28,25 20,29" fill="#15150f" />
+                    </g>
+                    <g class="lettere">
+                      <text x="28" y="15">N</text>
+                      <text x="47" y="28">E</text>
+                      <text x="28" y="44">S</text>
+                      <text x="9" y="28">O</text>
+                    </g>
+                    <circle cx="28" cy="28" r="2.5" fill="var(--paper-hi)" stroke="var(--coal)" stroke-width="2" />
+                  </svg>
+                  <b>{{ direzione }}</b>
+                </div>
+              }
+
+              @if (fase() === 'PLAY' && caldoFreddo(); as caldo) {
+                <div class="caldo" [class.ice]="caldo === 'ice'" [class.cold]="caldo === 'cold'" [class.warm]="caldo === 'warm'" [class.hot]="caldo === 'hot'" [class.here]="caldo === 'here'" role="status">
+                  <span>AIUTO</span><b>{{ caldoLabel() }}</b>
+                </div>
+              }
+
+              <div class="pad" #pad [class.attivo]="fase() === 'PLAY' && entrato() && mappaPronta()"
+                (pointerdown)="onPadDown($event)" (pointermove)="onPadMove($event)"
+                (pointerup)="onPadUp($event)" (pointercancel)="onPadUp($event)">
+                <span class="base" #base><span class="manopola" #knob></span></span>
+              </div>
+            </div>
 
             @if (inAttesa()) {
               <div class="pannello">
@@ -180,13 +193,7 @@ const LUOGO_RAGGIO_M = 16;
             @if (avviso(); as messaggio) {
               <div class="avviso" role="status">{{ messaggio }}</div>
             }
-
-            <div class="pad" #pad [class.attivo]="fase() === 'PLAY' && entrato() && mappaPronta()"
-              (pointerdown)="onPadDown($event)" (pointermove)="onPadMove($event)"
-              (pointerup)="onPadUp($event)" (pointercancel)="onPadUp($event)">
-              <span class="base" #base><span class="manopola" #knob></span></span>
-            </div>
-                    </div>
+          </div>
         </div>
 
       </section>
@@ -217,7 +224,12 @@ const LUOGO_RAGGIO_M = 16;
     }
     .telefono:fullscreen .cornice { width: min(100%, calc(100dvh * 2.142857)); }
     .cornice { padding: 6px; background: var(--paper-2); border: 4px solid var(--coal); box-shadow: 10px 10px 0 var(--tomato); }
-    .hud { position: absolute; inset: 0 0 auto 0; display: flex; align-items: stretch; gap: 3px; padding: 3px 4px; background: color-mix(in srgb, var(--paper) 78%, transparent); border-bottom: 2px solid var(--coal); pointer-events: none; }
+    /* Il campo è il riferimento di canvas e targhette: in orizzontale occupa
+       tutta la cornice, in verticale la cella tra HUD e fascia. */
+    .campo { position: absolute; inset: 0; overflow: hidden; background: var(--paper); }
+    .hud { position: absolute; inset: 0 0 auto 0; z-index: 3; display: flex; align-items: stretch; gap: 3px; padding: 3px 4px; background: color-mix(in srgb, var(--paper) 78%, transparent); border-bottom: 2px solid var(--coal); pointer-events: none; }
+    /* In orizzontale la fascia non esiste: i suoi figli sono sopra la mappa. */
+    .fascia { display: contents; }
     .dato { min-width: 0; display: flex; align-items: baseline; gap: 4px; padding: 1px 5px; background: color-mix(in srgb, var(--paper-hi) 86%, transparent); border: 2px solid var(--coal); }
     /* Pixel fissi, non rem: la radice tipografica della TV è più grande di 16
        px e con i rem le celle non entravano più, troncando «2:55». */
@@ -232,8 +244,8 @@ const LUOGO_RAGGIO_M = 16;
     /* L'omino sta su un canvas separato: la mappa resta pixel art, il
        personaggio viene disegnato a 2× e ridotto con interpolazione. */
     .personaggio-hd { position: absolute; inset: 0; pointer-events: none; image-rendering: auto; }
-    .pannello { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: color-mix(in srgb, var(--paper) 92%, transparent); text-align: center; }
-    .pannello.mappa { z-index: 3; background: var(--paper); }
+    .pannello { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px; background: color-mix(in srgb, var(--paper) 92%, transparent); text-align: center; }
+    .pannello.mappa { z-index: 6; background: var(--paper); }
     .etichetta { margin: 0; font-family: var(--font-mono); font-size: .56rem; letter-spacing: .2em; color: var(--tomato); }
     h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 8vw, 3.4rem); line-height: .95; text-transform: uppercase; }
     .nota { margin: 0; font-size: .74rem; color: color-mix(in srgb, var(--coal) 72%, transparent); }
@@ -242,14 +254,14 @@ const LUOGO_RAGGIO_M = 16;
     .personaggio.scelto { background: var(--acid); box-shadow: 5px 5px 0 var(--tomato); }
     .anteprima { width: 18px; height: 24px; flex: none; background-repeat: no-repeat; background-size: 90px 96px; image-rendering: pixelated; }
     .via { padding: 14px 18px; background: var(--tomato); color: var(--paper-hi); border: 3px solid var(--coal); box-shadow: 5px 5px 0 var(--coal); font-family: var(--font-mono); font-weight: 700; }
-    .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; }
-    .bussola { position: absolute; top: 40px; left: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 5px 3px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 2; }
+    .avviso { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 10px; background: var(--mustard); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: .66rem; z-index: 7; }
+    .bussola { position: absolute; top: 40px; left: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 5px 3px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 4; }
     .bussola-titolo { font-size: 9px; letter-spacing: .12em; opacity: .66; }
     .bussola-rosa { display: block; width: 58px; height: 58px; }
     .bussola-rosa .ago { transform-box: fill-box; transform-origin: center; }
     .bussola-rosa .lettere text { font-family: var(--font-mono); font-size: 8px; font-weight: 700; fill: var(--coal); text-anchor: middle; }
     .bussola b { font-size: 11px; line-height: 1; letter-spacing: .06em; }
-    .caldo { position: absolute; top: 40px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 2; }
+    .caldo { position: absolute; top: 40px; right: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding: 4px 7px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); z-index: 4; }
     .nome-mappa { position: absolute; z-index: 2; padding: 2px 5px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 2px 2px 0 var(--coal); font-family: var(--font-mono); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: .02em; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 48px)); }
     .scala-mappa { position: absolute; right: 14px; bottom: 12px; width: calc(100% / 7.5); z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 3px 5px 4px; background: var(--paper-hi); border: 2px solid var(--coal); box-shadow: 3px 3px 0 var(--coal); font-family: var(--font-mono); pointer-events: none; }
     .scala-mappa i { display: block; height: 8px; border-left: 3px solid var(--coal); border-right: 3px solid var(--coal); border-bottom: 3px solid var(--coal); }
@@ -281,34 +293,82 @@ const LUOGO_RAGGIO_M = 16;
       .cornice { width: 100%; height: 100%; padding: 0; border: 0; box-shadow: none; }
       .schermo { width: 100%; height: 100%; aspect-ratio: auto; border: 0; }
     }
-    /* FF-11: in verticale il gioco resta giocabile davvero: la mappa prende
-       tutta la larghezza e il joystick sta sotto, senza chiedere di ruotare. */
+    /* FF-11: in verticale la mappa prende tutto lo schermo con una vista
+       verticale vera (canvas da 240 px logici, non stirato): HUD in cima,
+       joystick nella fascia sotto, bussola e caldo/freddo fuori dal campo. */
     @media (orientation: portrait) {
-      .pagina { align-content: start; padding-top: 8dvh; }
-      .telefono { width: 100%; }
-      .schermo { width: 100%; }
-      /* La mappa verticale è bassa: la targhetta del nome sta più vicina
-         all'omino e non copre l'HUD. */
-      .nome-mappa { transform: translate(-50%, calc(-100% - 20px)); }
+      :host { height: 100dvh; min-height: 0; overflow: hidden; }
+      .pagina { display: block; height: 100dvh; min-height: 0; padding: 0; }
+      .telefono { width: 100%; height: 100dvh; max-width: none; }
+      .cornice { width: 100%; height: 100%; padding: 0; border: 0; box-shadow: none; background: var(--paper); }
+      .schermo {
+        width: 100%; height: 100%; aspect-ratio: auto; border: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-areas: 'hud' 'campo' 'fascia';
+      }
+      .hud {
+        grid-area: hud; position: relative; inset: auto; z-index: 3;
+        gap: 4px; padding: 6px 8px; background: var(--paper);
+        border-bottom: 3px solid var(--coal);
+      }
+      .dato { gap: 4px; padding: 2px 7px; }
+      .dato em { font-size: 11px; }
+      .dato b { font-size: 16px; }
+      .dato.nome b { font-size: 13px; }
+      .campo { grid-area: campo; position: relative; inset: auto; min-width: 0; min-height: 0; overflow: hidden; }
+      .fascia {
+        grid-area: fascia; display: flex; align-items: center; gap: 10px;
+        height: clamp(132px, 20dvh, 168px);
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+        background: var(--paper-2); border-top: 3px solid var(--coal);
+      }
+      .pad { order: 1; position: relative; inset: auto; flex: 1 1 auto; min-width: 0; height: 100%; }
+      .bussola { order: 2; position: static; inset: auto; z-index: auto; flex: none; gap: 2px; padding: 5px 6px 4px; }
+      .bussola-titolo { font-size: 8px; }
+      .bussola-rosa { width: 58px; height: 58px; }
+      .bussola b { font-size: 11px; }
+      .caldo { order: 3; position: static; inset: auto; z-index: auto; flex: none; align-items: center; min-width: 78px; gap: 2px; padding: 6px 8px; text-align: center; }
+      .caldo span { font-size: .5rem; letter-spacing: .1em; }
+      .caldo b { font-size: .68rem; letter-spacing: .04em; }
+      .base { left: calc(50% - 48px); top: calc(50% - 48px); bottom: auto; width: 96px; height: 96px; }
+      .manopola { width: 46px; height: 46px; }
+      .nome-mappa { font-size: 12px; transform: translate(-50%, calc(-100% - 40px)); }
+      /* La vista verticale è larga 45 m: 10 m sono 2/9 della larghezza. */
+      .scala-mappa { width: calc(100% / 4.5); right: 10px; bottom: 10px; }
+      .luogo-mappa { left: 10px; bottom: 10px; }
+      .avviso {
+        position: relative; grid-area: campo; align-self: start; justify-self: center;
+        margin-top: 10px; transform: none;
+      }
+      .errore {
+        position: fixed; left: 10px; right: 10px; z-index: 8;
+        bottom: calc(clamp(132px, 20dvh, 168px) + 10px);
+      }
     }
     /* Schermi stretti (320-430 px): HUD, bussola, scala e joystick restano
-       dentro la mappa senza troncare numeri o nomi, anche con nomi squadra
-       lunghi come MANUALE-1. */
+       leggibili e dentro lo schermo, anche con nomi squadra lunghi come
+       MANUALE-1. */
     @media (orientation: portrait) and (max-width: 430px) {
-      .hud { gap: 2px; padding: 2px 3px; }
+      .hud { gap: 2px; padding: 3px 5px; }
       .dato { gap: 2px; padding: 1px 3px; }
       .dato em { font-size: 9px; letter-spacing: 0; }
       .dato b { font-size: 13px; }
       .dato.nome b { font-size: 10px; letter-spacing: 0; }
-      .bussola { top: 33px; gap: 1px; padding: 2px 4px; }
-      .bussola-titolo { font-size: 8px; }
-      .bussola-rosa { width: 44px; height: 44px; }
-      .bussola b { font-size: 9px; }
-      .caldo { top: 33px; }
-      .base { left: 12px; bottom: 12px; width: 88px; height: 88px; }
+      .bussola { padding: 4px 5px 3px; }
+      .bussola-rosa { width: 48px; height: 48px; }
+      .bussola b { font-size: 10px; }
+      .caldo { min-width: 72px; padding: 5px 6px; }
+      .base { left: calc(50% - 44px); top: calc(50% - 44px); width: 88px; height: 88px; }
       .manopola { width: 42px; height: 42px; }
       .scala-mappa { padding: 3px 3px 4px; }
       .scala-mappa span { font-size: 9px; white-space: nowrap; }
+    }
+    @media (orientation: portrait) and (max-width: 360px) {
+      .fascia { gap: 8px; padding-left: 8px; padding-right: 8px; }
+      .bussola-rosa { width: 44px; height: 44px; }
+      .caldo { min-width: 68px; padding: 5px; }
     }
   `],
 })
@@ -354,6 +414,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly padRef = viewChild.required<ElementRef<HTMLElement>>('pad');
   private readonly baseRef = viewChild.required<ElementRef<HTMLElement>>('base');
   private readonly knobRef = viewChild.required<ElementRef<HTMLElement>>('knob');
+  private readonly campoRef = viewChild.required<ElementRef<HTMLElement>>('campo');
   private map: CacciaMap | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private personaggioCtx: CanvasRenderingContext2D | null = null;
@@ -365,10 +426,13 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Slug della mappa in caricamento: due stati privati non avviano due load. */
   private mappaInCorso: string | null = null;
   private readonly world = { width: 0, height: 0 };
+  /** Vista in metri del canvas corrente: 90×42 in orizzontale, 45×N in verticale. */
+  private readonly view = { width: PHONE_VIEW_METERS.width, height: PHONE_VIEW_METERS.height };
   private pointerId: number | null = null;
   private baseClient = { x: 0, y: 0 };
   private stick = { x: 0, y: 0 };
   private frame = 0;
+  private resizeObserver?: ResizeObserver;
   private lastFrame = 0;
   private lastSend = 0;
   private seq = 0;
@@ -427,11 +491,17 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       hd.imageSmoothingEnabled = true;
       this.personaggioCtx = hd;
     }
+    this.aggiornaCanvas();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.aggiornaCanvas());
+      this.resizeObserver.observe(this.campoRef().nativeElement);
+    }
     this.frame = requestAnimationFrame(this.loop);
   }
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
+    this.resizeObserver?.disconnect();
     if (this.timer) clearInterval(this.timer);
     if (this.attesaTimer) clearInterval(this.attesaTimer);
     if (this.joinTimer) clearTimeout(this.joinTimer);
@@ -476,14 +546,25 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     const pad = this.padRef().nativeElement;
     pad.setPointerCapture(event.pointerId);
     const rect = pad.getBoundingClientRect();
-    const margin = KNOB_RADIUS_PX + 18;
-    const left = Math.min(Math.max(event.clientX - rect.left, margin), Math.max(margin, rect.width - margin));
-    const top = Math.min(Math.max(event.clientY - rect.top, margin), Math.max(margin, rect.height - margin));
-    this.baseRef().nativeElement.style.left = `${left}px`;
-    this.baseRef().nativeElement.style.top = `${top}px`;
-    this.baseRef().nativeElement.style.bottom = 'auto';
-    this.baseRef().nativeElement.classList.add('attiva');
-    this.baseClient = { x: rect.left + left, y: rect.top + top };
+    const base = this.baseRef().nativeElement;
+    const size = base.offsetWidth || 112;
+    const half = size / 2;
+    const margin = 12;
+    // Il centro del joystick va sotto il dito, non il suo angolo in alto a
+    // sinistra; la base resta dentro il pad.
+    const left = Math.min(
+      Math.max(event.clientX - rect.left - half, margin),
+      Math.max(margin, rect.width - size - margin),
+    );
+    const top = Math.min(
+      Math.max(event.clientY - rect.top - half, margin),
+      Math.max(margin, rect.height - size - margin),
+    );
+    base.style.left = `${left}px`;
+    base.style.top = `${top}px`;
+    base.style.bottom = 'auto';
+    base.classList.add('attiva');
+    this.baseClient = { x: rect.left + left + half, y: rect.top + top + half };
     this.setKnob(0, 0);
     this.stick = { x: 0, y: 0 };
     // FF-11: nessuno schermo pieno obbligatorio e nessun blocco di
@@ -738,7 +819,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.camera = newCamera(this.body.x, this.body.y);
       this.world.width = map.widthM;
       this.world.height = map.heightM;
-      clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
+      clampCamera(this.camera, this.view, this.world);
     }).catch((error) => {
       this.mappaInCorso = null;
       this.mappaPronta.set(false);
@@ -766,7 +847,7 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       this.camera.y = this.body.y - 3;
       this.world.width = map.widthM;
       this.world.height = map.heightM;
-      clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
+      clampCamera(this.camera, this.view, this.world);
       const speed = Math.hypot(this.body.vx, this.body.vy);
       if (speed > 0.5) {
         this.passoAccum += speed * dt;
@@ -795,10 +876,16 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!ctx || !map) return;
     this.world.width = map.widthM;
     this.world.height = map.heightM;
-    clampCamera(this.camera, PHONE_VIEW_METERS, this.world);
+    // La vista nasce dal canvas: in verticale è 240 px larghi (45 m) e alta
+    // quanto lo schermo, così la mappa non si stira mai.
+    const viewWidth = ctx.canvas.width / PHONE_PPM;
+    const viewHeight = ctx.canvas.height / PHONE_PPM;
+    this.view.width = viewWidth;
+    this.view.height = viewHeight;
+    clampCamera(this.camera, this.view, this.world);
     snapCamera(this.camera);
-    const leftM = this.camera.x - PHONE_VIEW_METERS.width / 2;
-    const topM = this.camera.y - PHONE_VIEW_METERS.height / 2;
+    const leftM = this.camera.x - viewWidth / 2;
+    const topM = this.camera.y - viewHeight / 2;
 
     ctx.fillStyle = '#f1e4c9';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -815,9 +902,48 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     // Nome e scala sono DOM: testo vero, non pixel della mappa ingranditi.
     const tag = this.tagRef()?.nativeElement;
     if (tag) {
-      tag.style.left = `${((this.body.x - leftM) / PHONE_VIEW_METERS.width) * 100}%`;
-      tag.style.top = `${((this.body.y - topM) / PHONE_VIEW_METERS.height) * 100}%`;
+      tag.style.left = `${((this.body.x - leftM) / viewWidth) * 100}%`;
+      tag.style.top = `${((this.body.y - topM) / viewHeight) * 100}%`;
     }
+  }
+
+  /**
+   * Adatta il canvas alla forma del campo: 480×224 in orizzontale (90×42 m),
+   * 240 px di larghezza in verticale con l'altezza presa dallo schermo.
+   * La vista si legge dal canvas, quindi la mappa resta in scala in metri e
+   * non viene mai stirata; il canvas dell'omino resta il doppio.
+   */
+  private aggiornaCanvas(): void {
+    const canvas = this.canvasRef().nativeElement;
+    const hd = this.personaggioRef().nativeElement;
+    const rect = this.campoRef().nativeElement.getBoundingClientRect();
+    const verticale = rect.height > rect.width;
+    let width = 480;
+    let height = 224;
+    if (verticale) {
+      width = 240;
+      const aspetto = rect.width > 0 && rect.height > 0 ? rect.height / rect.width : 1.6;
+      height = Math.max(120, Math.round(width * aspetto));
+    }
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      hd.width = width * 2;
+      hd.height = height * 2;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (ctx) {
+        ctx.imageSmoothingEnabled = false;
+        this.ctx = ctx;
+      }
+      const hdCtx = hd.getContext('2d');
+      if (hdCtx) {
+        hdCtx.imageSmoothingEnabled = true;
+        this.personaggioCtx = hdCtx;
+      }
+    }
+    this.view.width = width / PHONE_PPM;
+    this.view.height = height / PHONE_PPM;
+    clampCamera(this.camera, this.view, this.world);
   }
 
   /** Nomi dei luoghi sul telefono, come le targhette della TV. */

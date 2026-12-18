@@ -4,7 +4,8 @@ import { bootstrapTvToken, openAdminTab, openTv, pairAdmin, pairingCode } from '
 
 /**
  * La foto del manuale per la Caccia: il telefono in verticale, come si gioca
- * dopo FF-11 (90×42 m di vista, nessuno schermo pieno forzato).
+ * dopo FF-11 (vista verticale da 45 m di larghezza, HUD in cima, joystick
+ * nella fascia sotto, nessuno schermo pieno forzato).
  *
  * Il flusso è quello di `e2e/foto/partita.spec.ts`: la regia si accoppia al
  * codice della lobby, la TV di servizio si chiude, il telefono apre la sua

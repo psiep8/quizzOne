@@ -220,6 +220,31 @@ describe('CacciaPlayComponent — vista privata', () => {
     expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 480, 224);
   });
 
+  it('FF-11: in verticale il canvas da 240×400 dà una vista 45×75 m, non stirata', () => {
+    const fixture = TestBed.createComponent(CacciaPlayComponent);
+    const component = fixture.componentInstance as any;
+    const draw = vi.fn();
+    const ctx = {
+      canvas: { width: 240, height: 400 },
+      fillRect: vi.fn(), fillText: vi.fn(),
+      save: vi.fn(), restore: vi.fn(), translate: vi.fn(), scale: vi.fn(),
+      beginPath: vi.fn(), arc: vi.fn(), fill: vi.fn(), stroke: vi.fn(),
+      moveTo: vi.fn(), lineTo: vi.fn(), closePath: vi.fn(), rect: vi.fn(),
+      ellipse: vi.fn(), measureText: vi.fn(() => ({ width: 10 })),
+    };
+
+    component.ctx = ctx;
+    component.chunks = { draw };
+    component.body = { x: 70, y: 30, direction: 'giu' };
+    component.camera = { x: 70, y: 30 };
+    component.render({ widthM: 120, heightM: 60, slug: 'palata' });
+
+    // 240 px = 45 m, 400 px = 75 m: la camera si ferma al bordo alto della
+    // mappa (metà vista = 37,5 m), quindi topM = 0 e la mappa non si allunga.
+    expect(draw).toHaveBeenCalledWith(ctx, 47.4375, 0, 480 / 90);
+    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 240, 400);
+  });
+
   it('una correzione del server sposta il corpo, non aggiunge punti', () => {
     const fixture = TestBed.createComponent(CacciaPlayComponent);
     const component = fixture.componentInstance;

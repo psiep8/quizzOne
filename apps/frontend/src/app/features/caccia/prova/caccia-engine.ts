@@ -22,7 +22,11 @@ export const VIEW_PIXELS = {
   width: VIEW_METERS.width * TV_PPM,
   height: VIEW_METERS.height * TV_PPM,
 };
-/** FF-11: telefono in verticale con 90×42 m di contesto visibile. */
+/**
+ * Telefono in orizzontale: 90×42 m di contesto visibile su 480×224 px logici.
+ * In verticale il canvas del telefono è largo 240 px (45 m) e l'altezza segue
+ * lo schermo: la vista in metri si ricava dal canvas, senza stirare la mappa.
+ */
 export const PHONE_VIEW_METERS = { width: 90, height: 42 };
 export const PHONE_VIEW_PIXELS = {
   width: PHONE_VIEW_METERS.width * PHONE_PPM,
