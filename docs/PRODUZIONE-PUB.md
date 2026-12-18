@@ -101,6 +101,17 @@ Regole:
 - non passare `.` a `wrangler pages deploy`: la configurazione dichiara già
   `pages_build_output_dir = "./public"`.
 
+**File oltre 300 MiB.** Wrangler si ferma a 300 MiB (errore «Wrangler only
+supports uploading files up to 300 MiB») e l'API REST di Cloudflare risponde
+413: il jar del backend (circa 399 MiB) non passa da `pubblica-r2.mjs`.
+Caricarlo con l'API S3 di R2 e una chiave R2 con permesso Object Read & Write
+sul bucket `quizzone-kit`: PUT verso
+`https://<CF_ACCOUNT_ID>.r2.cloudflarestorage.com/quizzone-kit/releases/<release>/core/server/quizzone-be-<versione>.jar`,
+con firma AWS SigV4 e regione `auto`. Verificare che l'ETag sia uguale
+all'MD5 del file. Dopo il jar, caricare con Wrangler o `pubblica-r2.mjs` i
+file rimanenti e per ultimi i due manifest (`releases/<release>/manifest.json`
+e `manifest.json`).
+
 Dopo il deploy verificare dalla dashboard Cloudflare: dominio personalizzato
 `quizzone.party` con certificato attivo, `SITO_ORIGIN` coerente, mittente
 `MAIL_FROM` verificato in Resend, site key Turnstile emessa per il dominio
