@@ -62,6 +62,13 @@
     `musica-11-temi` —, 0 falliti, exit 0; frame 4/4, fase tranquilla e tre
     shard verdi, compresi T-3 4/8/20 telefoni, Sette e Mezzo, Casino e
     `musica-storpiatura`).
+- **Pubblicazione 4.0.7 (18 dicembre).** Kit `quizzone-kit-core-4.0.7.zip`
+  (575,2 MB, 703 file) caricato in R2 nella release immutabile
+  `releases/4.0.7-aef332ed608a8cf9`, con `manifest.json` aggiornato per ultimo;
+  sito pubblicato su Cloudflare Pages (`quizzone.party`, privacy 4.0.7). Il
+  jar del backend (399 MiB) non passa da Wrangler (limite 300 MiB) né
+  dall'API REST (413): si carica con l'API S3 di R2 (firma AWS SigV4, chiave
+  R2 con Object Read & Write), poi Wrangler carica i manifest.
 
 ## 17 dicembre 2026 — Dipendenze: Electron 45.8.1 e Pillow 13.0.0 (MT-B20)
 
