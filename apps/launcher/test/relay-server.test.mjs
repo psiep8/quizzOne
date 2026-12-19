@@ -111,8 +111,26 @@ test('il comando del server punta il frontend esterno e ascolta solo in locale',
   assert.equal(comando.env.SPRING_MVC_STATIC_PATH_PATTERN, '/**');
   assert.match(comando.env.DB_URL, /quizzone;DB_CLOSE_DELAY=-1$/);
   assert.equal(comando.env.MEDIA_BASE_URL, 'https://abc.play.quizzone.it');
-  assert.deepEqual(comando.args, ['-Dfile.encoding=UTF-8', '-jar', 'C:/quizzone/server/quizzone.jar']);
+  assert.deepEqual(comando.args, [
+    '-Dfile.encoding=UTF-8',
+    `-Dquizzone.caccia.assets-root=${join('C:/quizzone/kit/frontend', 'assets', 'treasure-hunt')}`,
+    '-jar',
+    'C:/quizzone/server/quizzone.jar',
+  ]);
   assert.equal(comando.tv, 'http://127.0.0.1:9090/tv');
+});
+
+test('il comando del server indica gli asset della Caccia dentro il frontend', () => {
+  const frontend = join('C:/quizzone', 'kit', 'core', 'frontend');
+  const comando = comandoServer({
+    java: 'java',
+    jar: 'quizzone.jar',
+    frontend,
+    dati: 'C:/quizzone/dati',
+    porta: 9090,
+  });
+  const proprieta = comando.args.find((arg) => arg.startsWith('-Dquizzone.caccia.assets-root='));
+  assert.equal(proprieta, `-Dquizzone.caccia.assets-root=${join(frontend, 'assets', 'treasure-hunt')}`);
 });
 
 test('il server è pronto solo quando /health risponde status ok', async () => {

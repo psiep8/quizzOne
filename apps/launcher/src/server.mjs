@@ -21,6 +21,10 @@ export function comandoServer({ java, jar, frontend, dati, porta, mediaBaseUrl, 
     throw Object.assign(new Error('Porta non valida'), { code: 'server-porta' });
   }
   const statico = pathToFileURL(frontend).href.replace(/\/?$/, '/');
+  // La mappa della Caccia sta negli asset del frontend compilato
+  // (`frontend/assets/treasure-hunt`): il backend la legge da disco e nel kit
+  // non la trova con i percorsi di sviluppo, quindi serve il percorso esplicito.
+  const cacciaAssets = join(frontend, 'assets', 'treasure-hunt');
   const env = {
     ...process.env,
     SERVER_PORT: String(porta),
@@ -40,7 +44,7 @@ export function comandoServer({ java, jar, frontend, dati, porta, mediaBaseUrl, 
   };
   return {
     binario: java,
-    args: ['-Dfile.encoding=UTF-8', '-jar', jar],
+    args: ['-Dfile.encoding=UTF-8', `-Dquizzone.caccia.assets-root=${cacciaAssets}`, '-jar', jar],
     env,
     cwd: dati,
     url: `http://127.0.0.1:${porta}`,

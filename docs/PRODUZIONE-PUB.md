@@ -237,8 +237,8 @@ telefono.
 - Sito pubblico su `https://quizzone.party` con release R2
   `4.0.8-b161f3f6ef5ba21b`; home con 13 giochi e 5 bonus.
 - Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows; Launcher Windows
-  x64 4.0.8 in `launcher/quizzone-launcher-4.0.8-win-x64.zip` (153.961.325
-  byte, sha256 `996cf172…`), riferimento in KV `launcher`; `/api/launcher` e
+  x64 4.0.8 in `launcher/quizzone-launcher-4.0.8-win-x64.zip` (153.961.467
+  byte, sha256 `b6da6c31…`), riferimento in KV `launcher`; `/api/launcher` e
   download firmato rispondono 200.
 - Invio e-mail Resend e flusso Turnstile provati il 7 dicembre 2026.
 - Avvio headless del Launcher su dati puliti verificato; manca la prova su un PC
