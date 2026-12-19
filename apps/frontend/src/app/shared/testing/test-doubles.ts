@@ -191,6 +191,13 @@ export class FakeGameService {
     return of({ opened: true, gameId, deadlineAt });
   }
 
+  readonly ultimaLevels: Array<{ gameId: number; playerName: string; level: number }> = [];
+
+  recordUltimaSpiaggiaLevel(gameId: number, playerName: string, level: number): Observable<any> {
+    this.ultimaLevels.push({ gameId, playerName, level });
+    return of({ saved: true });
+  }
+
   resetGame(_gameId: number): Observable<any> {
     return of({ reset: true });
   }
@@ -365,6 +372,90 @@ export class FakeAudioService {
     this.preview.url = null;
     this.played.push('preview-stop');
   };
+
+  private fakeClip?: any;
+  private fakeMusic?: any;
+
+  prepareClip(url: string, fromSeconds = 0): HTMLAudioElement | undefined {
+    if (!this.fakeClip) {
+      this.fakeClip = {
+        src: '', currentTime: 0, loop: false, paused: true, error: null, volume: 1,
+        onended: null, onerror: null,
+        play: () => { this.fakeClip.paused = false; return Promise.resolve(); },
+        pause: () => { this.fakeClip.paused = true; },
+      };
+    }
+    this.fakeClip.src = url;
+    this.fakeClip.currentTime = fromSeconds;
+    this.fakeClip.loop = false;
+    this.fakeClip.paused = true;
+    this.fakeClip.error = null;
+    this.played.push(`clip:${url}`);
+    return this.fakeClip as HTMLAudioElement;
+  }
+
+  playClip = () => {
+    if (this.fakeClip) this.fakeClip.paused = false;
+    this.played.push('clip-play');
+    return Promise.resolve(!!this.fakeClip);
+  };
+
+  pauseClip = () => {
+    if (this.fakeClip) this.fakeClip.paused = true;
+    this.played.push('clip-pause');
+  };
+
+  stopClip = () => {
+    if (this.fakeClip) {
+      this.fakeClip.paused = true;
+      this.fakeClip.currentTime = 0;
+    }
+    this.played.push('clip-stop');
+  };
+
+  prepareMusic(url: string): HTMLAudioElement | undefined {
+    if (!this.fakeMusic) {
+      this.fakeMusic = {
+        src: '', currentTime: 0, loop: false, paused: true, volume: 1,
+        crossOrigin: '', preload: '', error: null,
+        play: () => { this.fakeMusic.paused = false; return Promise.resolve(); },
+        pause: () => { this.fakeMusic.paused = true; },
+      };
+    }
+    this.fakeMusic.src = url;
+    this.fakeMusic.currentTime = 0;
+    this.fakeMusic.loop = false;
+    this.fakeMusic.paused = true;
+    this.played.push(`music:${url}`);
+    return this.fakeMusic as HTMLAudioElement;
+  }
+
+  preloadMusic = (url: string) => this.played.push(`preload-music:${url}`);
+
+  playMusic = () => {
+    if (this.fakeMusic) this.fakeMusic.paused = false;
+    this.played.push('music-play');
+    return Promise.resolve(!!this.fakeMusic);
+  };
+
+  pauseMusic = () => {
+    if (this.fakeMusic) this.fakeMusic.paused = true;
+    this.played.push('music-pause');
+  };
+
+  stopMusic = () => {
+    if (this.fakeMusic) {
+      this.fakeMusic.paused = true;
+      this.fakeMusic.currentTime = 0;
+    }
+    this.played.push('music-stop');
+  };
+
+  markMusicStopped = () => this.played.push('music-stopped');
+
+  mediaSource(_element: HTMLAudioElement): MediaElementAudioSourceNode | undefined {
+    return undefined;
+  }
 
   readonly startAmbient = () => this.played.push('ambient');
   readonly stopAmbient = () => this.played.push('stop-ambient');

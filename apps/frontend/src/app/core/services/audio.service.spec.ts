@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AUDIO_EVENTS } from './audio-catalog';
@@ -276,6 +277,10 @@ class FakeSharedAudio {
     this.paused = true;
   }
 
+  muted = false;
+  error: unknown = null;
+  load(): void {}
+
   addEventListener(type: string, callback: () => void): void {
     const list = this.listeners.get(type) ?? [];
     list.push(callback);
@@ -390,5 +395,43 @@ describe('AudioService — anteprima musicale condivisa', () => {
     await audio.playPreview('/media/music/b.m4a', { loop: true });
     audio.setOwner('round:2:QUIZ');
     expect(audio.previewPlaying()).toBe(false);
+  });
+
+  it('PP-06: la clip Karaoke usa l’elemento condiviso del servizio e si spegne col proprietario', async () => {
+    const element = audio.prepareClip('/media/music/a.m4a', 1);
+    expect(element).toBeTruthy();
+    await expect(audio.playClip()).resolves.toBe(true);
+    expect(element!.loop).toBe(false);
+    expect(element!.currentTime).toBe(1);
+    expect(FakeSharedAudio.instances).toHaveLength(1);
+
+    audio.prepareClip('/media/music/b.m4a', 0);
+    expect(FakeSharedAudio.instances).toHaveLength(1);
+    expect(element!.src).toContain('/media/music/b.m4a');
+
+    audio.setOwner('round:2:QUIZ');
+    expect(element!.paused).toBe(true);
+  });
+
+  it('PP-06: la musica passa dal servizio e pausa/stop del proprietario la spengono', async () => {
+    const element = audio.prepareMusic('/media/music/c.m4a');
+    expect(element).toBeTruthy();
+    await expect(audio.playMusic()).resolves.toBe(true);
+    expect(element!.paused).toBe(false);
+
+    audio.pauseBeds();
+    expect(element!.paused).toBe(true);
+    audio.resumeBeds();
+    await vi.waitFor(() => expect(element!.paused).toBe(false));
+
+    audio.stopAll();
+    expect(element!.paused).toBe(true);
+  });
+
+  it('PP-06: Musica e Karaoke non creano elementi audio propri', () => {
+    const song = readFileSync('src/app/features/games/song/song.component.ts', 'utf8');
+    const karaoke = readFileSync('src/app/features/bonus/karaoke/karaoke-bonus.component.ts', 'utf8');
+    expect(song).not.toMatch(/new Audio\s*\(/);
+    expect(karaoke).not.toMatch(/new Audio\s*\(/);
   });
 });

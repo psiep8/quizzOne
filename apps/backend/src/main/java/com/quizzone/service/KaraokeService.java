@@ -54,8 +54,8 @@ public class KaraokeService {
 
     /** Una manche pronta per la TV. */
     public record Manche(int manche, int punti, String titolo, String artista, int anno,
-            String file, int offsetMs, int syncOffsetMs, boolean syncVerified, boolean testiPronti,
-            List<Line> righe, List<Line> risposte) {
+            String file, String albumCover, int offsetMs, int syncOffsetMs, boolean syncVerified,
+            boolean testiPronti, List<Line> righe, List<Line> risposte) {
     }
 
     /** Punti della manche, dal primo all'ultimo posto della scaletta. */
@@ -77,24 +77,42 @@ public class KaraokeService {
     private final JSONObject bankRoot;
     private final JSONObject lyricsRoot;
     private final Path writableBank;
+    private final LocalMediaBankService localMedia;
     private volatile List<Brano> banca;
 
     public KaraokeService() {
         this(readClasspathRoot("questions/karaoke-bank.json"),
                 readClasspathRoot("questions/lyrics-bonus-it.json"),
-                resolveWritableBank());
+                resolveWritableBank(), null);
+    }
+
+    /** Stessa banca media di Musica e Azzardo: copertine con gli stessi fallback. */
+    @org.springframework.beans.factory.annotation.Autowired
+    public KaraokeService(LocalMediaBankService localMedia) {
+        this(readClasspathRoot("questions/karaoke-bank.json"),
+                readClasspathRoot("questions/lyrics-bonus-it.json"),
+                resolveWritableBank(), localMedia);
     }
 
     /** Costruttore per i test e per far leggere una banca locale da file. */
     KaraokeService(Path bankPath, Path lyricsPath) {
-        this(readFileRoot(bankPath), readFileRoot(lyricsPath), bankPath);
+        this(readFileRoot(bankPath), readFileRoot(lyricsPath), bankPath, null);
     }
 
-    private KaraokeService(JSONObject bankRoot, JSONObject lyricsRoot, Path writableBank) {
+    private KaraokeService(JSONObject bankRoot, JSONObject lyricsRoot, Path writableBank,
+            LocalMediaBankService localMedia) {
         this.bankRoot = bankRoot == null ? new JSONObject() : bankRoot;
         this.lyricsRoot = lyricsRoot == null ? new JSONObject() : lyricsRoot;
         this.writableBank = writableBank;
+        this.localMedia = localMedia;
         this.banca = build(this.bankRoot, this.lyricsRoot);
+    }
+
+    private String coverUrl(String titolo, String artista) {
+        if (localMedia == null) return null;
+        return localMedia.findTrack(titolo, artista)
+                .map(track -> localMedia.url(track.albumCover()))
+                .orElse(null);
     }
 
     /** Tutta la banca, nell'ordine del file. */
@@ -156,6 +174,7 @@ public class KaraokeService {
                     brano.artista(),
                     brano.anno(),
                     brano.file(),
+                    coverUrl(brano.titolo(), brano.artista()),
                     brano.offsetMs(),
                     brano.syncOffsetMs(),
                     brano.syncVerified(),

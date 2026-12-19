@@ -2338,6 +2338,9 @@ export class GameComponent implements OnInit, OnDestroy {
         return Array.isArray(response?.penalties) ? response.penalties : [];
       },
       quizRoundStartId,
+      // PP-06: ogni modalità che apre una manche (Azzardo, Ultima Spiaggia,
+      // Tennis, Biglie) rinnova la scadenza con lo stesso metodo di PP-01.
+      onMancheStart: guard(() => this.openMancheOnServer(type)),
       onBroadcast: guard((event: any) => {
         // PP-01: ogni annuncio di manche rinnova la scadenza sul server. Il
         // relay del server rimette comunque la scadenza autorevole nel
@@ -2649,6 +2652,12 @@ export class GameComponent implements OnInit, OnDestroy {
       if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
       this.checkLeaderboardDisplay();
     }, REVEAL_DELAY_MS);
+  }
+
+  /** PP-06: Biglie chiede il rinnovo a ogni fase della gara. */
+  onBiglieMancheStart(): void {
+    if (this.currentMode()?.type !== 'BIGLIE') return;
+    this.openMancheOnServer('BIGLIE');
   }
 
   /** Round di serata (0-based) del Biglie aperto: decide le due piste del round. */

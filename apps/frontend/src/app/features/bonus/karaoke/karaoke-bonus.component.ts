@@ -15,6 +15,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { AudioService } from '../../../core/services/audio.service';
+import { TrackCoverComponent } from '../../../shared/components/track-cover/track-cover.component';
+import { trackCoverUrl, trackPreviewUrl } from '../../../shared/models/track-media';
 import { TvPause } from '../../../shared/tv-pause';
 import {
   BONUS_KARAOKE_BUZZ_SECONDS,
@@ -85,7 +87,7 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
 @Component({
   selector: 'app-karaoke-bonus',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TrackCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="karaoke-overlay">
@@ -122,8 +124,18 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
 
         @if (phase() !== Phase.FINALE) {
           <section class="karaoke-song" aria-live="polite">
-            <span class="karaoke-song-kicker">{{ song()?.artista }} · {{ song()?.anno }}</span>
-            <h2>{{ song()?.titolo }}</h2>
+            <div class="karaoke-cover">
+              <app-track-cover
+                [coverUrl]="coverUrl()"
+                [title]="song()?.titolo || ''"
+                [artist]="song()?.artista || ''"
+                [alt]="'Copertina di ' + (song()?.titolo || 'brano')">
+              </app-track-cover>
+            </div>
+            <div class="karaoke-song-text">
+              <span class="karaoke-song-kicker">{{ song()?.artista }} · {{ song()?.anno }}</span>
+              <h2>{{ song()?.titolo }}</h2>
+            </div>
           </section>
         }
 
@@ -281,7 +293,9 @@ const DEMO_MANCHES: KaraokeManche[] = Array.from({ length: 5 }, (_, index) => ({
     .karaoke-manche { display: flex; justify-content: space-between; gap: 5px; padding: 4px 8px; border: 2px solid color-mix(in srgb, var(--coal) 28%, transparent); background: var(--paper-2); color: color-mix(in srgb, var(--coal) 55%, transparent); font-family: var(--font-mono); font-size: clamp(.7rem, .8vw, .74rem); font-weight: 700; }
     .karaoke-manche.done { background: var(--mint); color: var(--on-mint); }
     .karaoke-manche.on { border-color: var(--coal); background: var(--acid); color: var(--coal); box-shadow: 3px 3px 0 var(--coal); }
-    .karaoke-song { display: flex; flex-direction: column; gap: 0; margin: 7px 0 9px; }
+    .karaoke-song { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 7px 0 9px; }
+    .karaoke-cover { width: clamp(64px, 10vh, 104px); height: clamp(64px, 10vh, 104px); border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal); overflow: hidden; }
+    .karaoke-song-text { display: flex; flex-direction: column; gap: 0; min-width: 0; }
     .karaoke-song-kicker { color: var(--tomato-ink); font-family: var(--font-mono); font-size: clamp(.62rem, .9vw, .8rem); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     .karaoke-song h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 3.3rem); font-weight: 400; line-height: .9; text-transform: uppercase; }
     .karaoke-stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: clamp(12px, 2vw, 24px); align-items: start; }
@@ -359,9 +373,11 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     if (resuming) this.resumeFinaleClock();
     if (this.pausedReady && was !== this.pause.isPaused) {
       this.emitCheckpoint();
-      if (this.pause.isPaused) this.audioEl?.pause();
+      if (this.pause.isPaused) this.audio.pauseClip();
       else if (this.phase() === Phase.PLAYING && this.audioEl && !this.audioBlocked()) {
-        void this.audioEl.play().catch(() => this.audioBlocked.set(true));
+        void this.audio.playClip().then((started) => {
+          if (!started) this.audioBlocked.set(true);
+        });
       }
     }
   }
@@ -378,10 +394,12 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   private karaokeService = inject(KaraokeService);
   private destroyRef = inject(DestroyRef);
   private readonly pause = new TvPause({
-    suspend: () => this.audioEl?.pause(),
+    suspend: () => this.audio.pauseClip(),
     resume: () => {
       if (this.phase() === Phase.PLAYING && this.audioEl && !this.audioBlocked()) {
-        void this.audioEl.play().catch(() => this.audioBlocked.set(true));
+        void this.audio.playClip().then((started) => {
+          if (!started) this.audioBlocked.set(true);
+        });
       }
     },
   });
@@ -414,6 +432,11 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       default: return 'CANTA LA CANZONE';
     }
   });
+
+  /** Copertina del brano, normalizzata dal modulo condiviso. */
+  coverUrl(): string {
+    return trackCoverUrl(this.song() ?? {});
+  }
 
   readonly rule = computed(() => {
     switch (this.phase()) {
@@ -499,13 +522,16 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.pause.dispose();
     this.stopPlayback();
+    this.audio.stopClip();
     this.audioEl = undefined;
   }
 
   startAudio(): void {
     if (!this.audioEl || this.phase() !== Phase.PLAYING) return;
     this.audioBlocked.set(false);
-    void this.audioEl.play().catch(() => this.audioBlocked.set(true));
+    void this.audio.playClip().then((started) => {
+      if (!started) this.audioBlocked.set(true);
+    });
   }
 
   /**
@@ -635,7 +661,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   private singAfterCorrect(): void {
     const remaining = Math.max(1200, BONUS_KARAOKE_SECONDS * 1000 - this.stopAtMs);
     if (!this.preview && this.audioEl && !this.audioBlocked()) {
-      void this.audioEl.play().catch(() => this.audioBlocked.set(true));
+      void this.audio.playClip().then((started) => {
+        if (!started) this.audioBlocked.set(true);
+      });
     }
     this.later(this.preview ? 4000 : remaining + 800, () => this.startManche(this.manche()));
   }
@@ -679,18 +707,27 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.stopPlayback();
     const song = this.song();
     if (!song) return;
+    const source = trackPreviewUrl(song);
+    if (!source) {
+      this.skipMissingClip();
+      return;
+    }
     const from = Math.max(0, fromMs);
-    this.audioEl = new Audio(song.file);
-    this.audioEl.preload = 'auto';
-    this.audioEl.volume = 0.92;
-    this.audioEl.currentTime = from / 1000;
+    // PP-06: l'elemento è quello condiviso di AudioService, mai un `new Audio`.
+    const element = this.audio.prepareClip(source, from / 1000);
+    if (!element) {
+      this.skipMissingClip();
+      return;
+    }
+    this.audioEl = element;
     this.clipTime.set(from);
     this.activeLine.set(this.lineIndexAt(from));
-    this.audioEl.addEventListener('ended', () => this.stopClip());
+    element.onended = () => this.stopClip();
     // Clip mancante o illeggibile: non si resta fermi sul primo fotogramma.
-    this.audioEl.addEventListener('error', () => this.skipMissingClip());
+    element.onerror = () => this.skipMissingClip();
     this.playbackTimer = setInterval(() => this.tickPlayback(), 80);
-    void this.audioEl.play().catch(() => {
+    void this.audio.playClip().then((started) => {
+      if (started) return;
       if (this.audioEl?.error) this.skipMissingClip();
       else this.audioBlocked.set(true);
     });
@@ -741,6 +778,9 @@ export class KaraokeBonus implements OnInit, OnDestroy {
       this.skipMissingClip();
       return;
     }
+    // Dopo lo sblocco TV la clip può essere ripartita dal servizio: il
+    // pulsante di emergenza sparisce appena l'elemento suona davvero.
+    if (this.audioBlocked() && this.audioEl && !this.audioEl.paused) this.audioBlocked.set(false);
     const elapsed = this.audioEl ? this.audioEl.currentTime * 1000 : this.clipTime();
     this.clipTime.set(elapsed);
     const line = this.lineIndexAt(elapsed);
@@ -753,7 +793,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   private stopClip(): void {
     if (this.phase() !== Phase.PLAYING) return;
     this.stopPlayback();
-    this.audioEl?.pause();
+    this.audio.stopClip();
     this.clipTime.set(this.stopAtMs);
     this.activeLine.set(this.stopIndex());
     this.beginSteal();
@@ -766,6 +806,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   private skipMissingClip(): void {
     if (this.phase() !== Phase.PLAYING) return;
     this.stopPlayback();
+    this.audio.stopClip();
     const titolo = this.song()?.titolo ?? '';
     const messaggio = `CLIP NON DISPONIBILE: «${titolo}» saltata`;
     this.errore.set(messaggio);
@@ -848,6 +889,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
 
   private finale(): void {
     this.stopPlayback();
+    this.audio.stopClip();
     // Il cronometro della manche può essere ancora armato: in finale non deve
     // scattare e riaprire un reveal.
     this.pause.clearClock();
@@ -1061,7 +1103,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   private stopPlayback(): void {
     if (this.playbackTimer) clearInterval(this.playbackTimer);
     this.playbackTimer = undefined;
-    this.audioEl?.pause();
+    this.audio.pauseClip();
   }
 
   private later(ms: number, action: () => void): void {

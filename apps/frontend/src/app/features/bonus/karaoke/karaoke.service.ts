@@ -25,6 +25,7 @@ export interface KaraokeManche {
   artista: string;
   anno: number;
   file: string;
+  albumCover?: string | null;
   offsetMs: number;
   syncOffsetMs?: number;
   syncVerified?: boolean;

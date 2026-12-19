@@ -60,18 +60,13 @@
           <path class="shine shine--thin" d="M200 200 L396 176 A330 330 0 0 1 380 230 Z"></path>
         </svg>
         <div class="vinyl-label">
-          @if (displayData?.albumCover) {
-            <img [src]="displayData.albumCover"
-                 alt="Copertina del brano"
-                 class="album-cover"
-                 [class.cover-blur]="blurAmount > 0"
-                 decoding="async"
-                 [style.filter]="'blur(' + blurAmount / 4 + 'px)'">
-          } @else {
-            <div class="label-content">
-              <div class="label-text">?</div>
-            </div>
-          }
+          <app-track-cover
+            [round]="true"
+            [blurPx]="blurAmount"
+            [coverUrl]="albumCoverUrl"
+            [title]="coverTitle"
+            [artist]="coverArtist">
+          </app-track-cover>
         </div>
         <div class="vinyl-center"></div>
       </div>
@@ -166,11 +161,13 @@
             }
           }
         }
-        @if (displayData.albumCover) {
-          <div class="reveal-cover">
-            <img [src]="displayData.albumCover" alt="Copertina del brano" decoding="async">
-          </div>
-        }
+        <div class="reveal-cover">
+          <app-track-cover
+            [coverUrl]="albumCoverUrl"
+            [title]="coverTitle"
+            [artist]="coverArtist">
+          </app-track-cover>
+        </div>
       </div>
     </div>
   }

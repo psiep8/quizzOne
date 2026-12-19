@@ -433,6 +433,8 @@ export class Biglie implements OnInit, OnDestroy {
   @Output() finished = new EventEmitter<void>();
   /** Stato del round (biglie assegnate, gare chiuse, classifica) per il server. */
   @Output() checkpoint = new EventEmitter<any>();
+  /** PP-06: una nuova fase della gara rinnova la scadenza sul server. */
+  @Output() mancheStart = new EventEmitter<void>();
 
   @ViewChild('raceCanvas') private raceCanvas?: ElementRef<HTMLCanvasElement>;
 
@@ -789,6 +791,7 @@ export class Biglie implements OnInit, OnDestroy {
   }
 
   private startIntro(): void {
+    this.mancheStart.emit();
     this.ensurePlan();
     this.phase.set(Phase.INTRO);
     this.secondsLeft.set(BIGLIE_INTRO_SECONDS);
@@ -817,6 +820,7 @@ export class Biglie implements OnInit, OnDestroy {
       return;
     }
 
+    this.mancheStart.emit();
     this.phase.set(Phase.PICK);
     this.currentPlayer.set(this.pickOrder[this.pickCursor]);
 
@@ -857,6 +861,7 @@ export class Biglie implements OnInit, OnDestroy {
       return;
     }
 
+    this.mancheStart.emit();
     this.ensurePlan();
     this.raceIndex.set(index);
     // Disegno della pista: seme del round più la gara. Le due gare hanno curve

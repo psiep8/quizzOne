@@ -89,6 +89,17 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
     fixture.destroy();
   });
 
+  it('PP-06: chiede il rinnovo della manche quando parte la gara', () => {
+    vi.useFakeTimers();
+    const { component, fixture } = mount();
+    let starts = 0;
+    (component as any).mancheStart.subscribe(() => starts++);
+    vi.advanceTimersByTime(800);
+    expect(starts).toBeGreaterThanOrEqual(1);
+    vi.useRealTimers();
+    fixture.destroy();
+  });
+
   it('N-45: ogni biglia porta il nome, anche oltre le prime sei', () => {
     const { fixture } = mount();
     const six = racerLabel('Squadra 1', 6, 0);

@@ -317,6 +317,12 @@
   overflow: hidden;
 }
 
+.vinyl-label app-track-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .album-cover {
   width: 100%;
   height: 100%;
@@ -762,10 +768,10 @@
   margin-top: clamp(4px, 1vh, 12px);
 }
 
-.reveal-cover img {
+.reveal-cover app-track-cover {
+  display: block;
   width: clamp(110px, 19vh, 190px);
   height: clamp(110px, 19vh, 190px);
-  object-fit: cover;
   border: 3px solid var(--coal);
   border-radius: 0;
   box-shadow: 6px 6px 0 var(--coal);

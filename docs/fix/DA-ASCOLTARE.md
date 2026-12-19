@@ -46,3 +46,17 @@ L'agente non può ascoltare l'audio: qui trovano posto le misure fatte sui file 
 
 - Ascolto soggettivo di timbro, volume percepito, assenza di click tra loop/duck/ripresa e qualità dei brani reali in sala.
 - Comportamento su TV fisica con browser diverso da Chromium (WebKit non installato in questo ambiente).
+
+## PP-06 — Musica e Karaoke sullo stesso canale audio della TV (19/12/2026)
+
+Nessun file audio è stato modificato: valgono le misure ffprobe/ffmpeg già riportate sopra per Karaoke (PP-02) e Azzardo (PP-03). Da sentire a orecchio:
+
+1. **Musica**: la clip parte una volta sola dopo lo sblocco TV (o al primo gesto se il browser aveva bloccato l'avvio), senza sovrapporsi a un secondo audio; pausa TV e riprendi riportano lo stesso brano dal punto giusto; cambio gioco o FERMA TUTTO lo spengono subito.
+2. **Karaoke**: la clip parte dall'inizio della manche, si ferma al punto scelto per la prenotazione, riprende dopo un CORRETTO fino alla fine dei 30 s e non lascia code quando si passa alla manche dopo.
+3. **Pausa e sblocco**: con pausa TV la clip tace e riparte solo se era in onda; al primo gesto dopo un blocco autoplay il brano Musica riparte da solo senza doppioni; il pulsante «AVVIA LA CLIP» del Karaoke sparisce appena l'elemento suona davvero.
+4. **Cambio proprietario**: passando da Musica a Karaoke o da un gioco all'altro non resta acceso nessun brano o clip del gioco precedente.
+
+### NON verificato dall'agente
+
+- Ascolto umano di Musica e Karaoke sulla TV fisica e assenza di click/doppioni percepiti all'orecchio.
+- Prova su browser diversi da Chromium (WebKit non installato in questo ambiente).

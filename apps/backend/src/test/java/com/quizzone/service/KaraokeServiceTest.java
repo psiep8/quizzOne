@@ -8,10 +8,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Banca del Karaoke: almeno dieci canzoni, gli artisti richiesti, cinque
@@ -85,6 +89,24 @@ class KaraokeServiceTest {
                     .as("seed %d", seed)
                     .containsExactly(100, 150, 200, 250, 300);
         }
+    }
+
+    @Test
+    void pp06LaManchePortaLaCopertinaDallaStessaBancaMediaDiMusicaEAzzardo() {
+        LocalMediaBankService local = mock(LocalMediaBankService.class);
+        when(local.findTrack(anyString(), anyString()))
+                .thenReturn(Optional.of(new LocalMediaBankService.Track(
+                        "La solitudine", "Laura Pausini", "1993",
+                        "/media/covers/laura-pausini-la-solitudine.jpg",
+                        "/media/music/laura-pausini-la-solitudine.m4a")));
+        when(local.url("/media/covers/laura-pausini-la-solitudine.jpg"))
+                .thenReturn("/media/covers/laura-pausini-la-solitudine.jpg");
+
+        KaraokeService conCopertine = new KaraokeService(local);
+
+        assertThat(conCopertine.selezione(42))
+                .extracting(KaraokeService.Manche::albumCover)
+                .containsOnly("/media/covers/laura-pausini-la-solitudine.jpg");
     }
 
     @Test

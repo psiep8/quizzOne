@@ -1,4 +1,6 @@
 import { AzzardoPhase } from './azzardo.mode';
+import { TrackCoverComponent } from '../../../shared/components/track-cover/track-cover.component';
+import { coverLetter as trackCoverLetter, trackPreviewUrl } from '../../../shared/models/track-media';
 import { AZZARDO_CHIP_VALUE, AZZARDO_MANCHES } from './azzardo-rules';
 import {
   ChangeDetectionStrategy,
@@ -19,7 +21,7 @@ import { AudioService } from '../../../core/services/audio.service';
  */
 @Component({
   selector: 'app-azzardo',
-  imports: [CommonModule],
+  imports: [CommonModule, TrackCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="az-wrap">
@@ -51,19 +53,11 @@ import { AudioService } from '../../../core/services/audio.service';
                 }
                 @case ('song') {
                   <div class="az-cover">
-                    @if (media.albumCover && mediaErrorUrl !== media.albumCover) {
-                      <img [src]="media.albumCover" alt="" (error)="onMediaError(media.albumCover)">
-                    } @else {
-                      <div class="az-cover-fallback az-media-fallback" role="img"
-                        [attr.aria-label]="'Copertina non disponibile: ' + (media.title || media.artist || 'brano')">
-                        <span class="az-cover-tag">CANZONI</span>
-                        <span class="az-cover-letter" aria-hidden="true">{{ coverLetter(media) }}</span>
-                        <span class="az-cover-bars" aria-hidden="true">
-                          <span></span><span></span><span></span><span></span><span></span>
-                        </span>
-                        <span class="az-cover-caption">{{ media.title || 'Brano senza copertina' }}</span>
-                      </div>
-                    }
+                    <app-track-cover
+                      [title]="media.title || ''"
+                      [artist]="media.artist || ''"
+                      [coverUrl]="media.albumCover || ''">
+                    </app-track-cover>
                   </div>
                 }
                 @case ('country') {
@@ -336,9 +330,7 @@ export class Azzardo implements OnChanges, OnDestroy {
   }
 
   coverLetter(media: any): string {
-    const source = String(media?.title || media?.artist || '').trim();
-    const match = source.match(/[\p{L}\p{N}]/u);
-    return (match ? match[0] : 'A').toUpperCase();
+    return trackCoverLetter(media);
   }
 
   letter(index: number): string {
@@ -390,7 +382,7 @@ export class Azzardo implements OnChanges, OnDestroy {
     if (this.displayData?.phase !== AzzardoPhase.BET) return null;
     const media = this.displayData?.media;
     if (!media || media.kind !== 'song') return null;
-    const url = String(media.previewUrl ?? '').trim();
+    const url = trackPreviewUrl(media);
     return url || null;
   }
 

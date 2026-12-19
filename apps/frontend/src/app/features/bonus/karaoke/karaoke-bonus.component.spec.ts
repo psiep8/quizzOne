@@ -76,6 +76,17 @@ describe('KaraokeBonus — microfono conteso', () => {
     return { fixture, component, results };
   }
 
+  it('PP-06: la manche mostra la copertina con il fallback condiviso', () => {
+    const { fixture, component } = mount();
+    const song = component.song();
+    expect(song).toBeTruthy();
+    const cover = fixture.nativeElement.querySelector('.karaoke-cover .track-cover-fallback') as HTMLElement;
+    expect(cover).toBeTruthy();
+    expect(cover.textContent).toContain(song!.titolo);
+    expect(cover.getAttribute('aria-label')).toContain('Copertina non disponibile');
+    fixture.destroy();
+  });
+
   it('il primo che prenota prende il microfono e la regia assegna i punti', () => {
     const { fixture, component, results } = mount();
     const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;

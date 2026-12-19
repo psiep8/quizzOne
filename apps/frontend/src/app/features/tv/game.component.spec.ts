@@ -38,6 +38,9 @@ import { QuizMode } from '../games/quiz/quiz.mode';
 import { MusicMode } from '../games/song/music.mode';
 import { ImageBlurMode } from '../games/image-blur/image-blur.mode';
 import { WheelOfFortuneMode } from '../games/wheel-fortune/wheel-fortune.mode';
+import { AzzardoMode } from '../games/azzardo/azzardo.mode';
+import { UltimaSpiaggiaMode } from '../games/ultima-spiaggia/ultima-spiaggia.mode';
+import { TennisBattleMode } from '../games/tennis-battle/tennis-battle.mode';
 
 describe('GameComponent', () => {
   let component: GameComponent;
@@ -1320,6 +1323,72 @@ describe('GameComponent', () => {
     expect(start?.body.type).toBe('WHEEL_OF_FORTUNE');
     expect(start?.body.roundDeadlineAt).toBe(deadline);
     wheel.cleanup();
+  });
+
+  it('PP-06: Azzardo, Ultima Spiaggia e Tennis chiedono il rinnovo della manche al server', async () => {
+    vi.useFakeTimers();
+    try {
+      const game = TestBed.inject(GameService) as unknown as FakeGameService;
+      component.currentGameId.set(1);
+      TestBed.inject(RoundManagerService).restoreRound(1);
+      component.round.set({ roundIndex: 1, status: GamePhase.PLAYING } as any);
+
+      const attach = (type: string, mode: any, payload: any, players = ['Anna', 'Bruno']) => {
+        component.currentMode.set(mode);
+        const config = (component as unknown as {
+          buildModeConfig(type: string, payload: any, players: string[]): any;
+        }).buildModeConfig(type, payload, players);
+        mode.setConfig(config);
+        mode.initialize(payload);
+        return config;
+      };
+
+      const azzardo = new AzzardoMode();
+      const azzardoPayload = {
+        level: 2,
+        questions: [
+          { question: 'Prima?', category: 'Storia', unit: 'anni', value: 50, options: [10, 20, 50, 90], answerIndex: 2 },
+          { question: 'Seconda?', category: 'Storia', unit: 'anni', value: 60, options: [10, 20, 60, 90], answerIndex: 2 },
+        ],
+      };
+      attach('AZZARDO', azzardo, azzardoPayload);
+      const azzardoStart = azzardo.start();
+      await vi.advanceTimersByTimeAsync(1300);
+      await azzardoStart;
+      expect(game.openMancheCalls.filter((c) => c.type === 'AZZARDO')).toHaveLength(1);
+      (azzardo as any).startBet();
+      expect(game.openMancheCalls.filter((c) => c.type === 'AZZARDO')).toHaveLength(2);
+      azzardo.cleanup();
+
+      const ultima = new UltimaSpiaggiaMode();
+      const ultimaPayload = {
+        category: 'Storia',
+        questions: [
+          { level: 100, question: 'Quando?', options: ['1900', '1910'], correctAnswer: '1900', category: 'Storia' },
+          { level: 200, question: 'Chi?', options: ['Anna', 'Bruno'], correctAnswer: 'Anna', category: 'Storia' },
+        ],
+      };
+      attach('ULTIMA_SPIAGGIA', ultima, ultimaPayload);
+      const ultimaStart = ultima.start();
+      await vi.advanceTimersByTimeAsync(1300);
+      await ultimaStart;
+      expect(game.openMancheCalls.filter((c) => c.type === 'ULTIMA_SPIAGGIA')).toHaveLength(1);
+      (ultima as any).startQuestion();
+      expect(game.openMancheCalls.filter((c) => c.type === 'ULTIMA_SPIAGGIA')).toHaveLength(2);
+      ultima.cleanup();
+
+      const tennis = new TennisBattleMode();
+      attach('TENNIS_BATTLE', tennis, {}, ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Fabio', 'Gina', 'Ivan', 'Luca', 'Marta']);
+      const tennisStart = tennis.start();
+      await vi.advanceTimersByTimeAsync(3100);
+      await tennisStart;
+      expect(game.openMancheCalls.filter((c) => c.type === 'TENNIS_BATTLE').length).toBeGreaterThanOrEqual(1);
+      (tennis as any).startNextMatch();
+      expect(game.openMancheCalls.filter((c) => c.type === 'TENNIS_BATTLE').length).toBeGreaterThanOrEqual(2);
+      tennis.cleanup();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   describe('avanzamento manche: Musica e Indovina chi', () => {

@@ -268,6 +268,8 @@ export class AzzardoMode extends GameModeBase {
       return;
     }
 
+    // PP-06: ogni manche rinnova la scadenza del round sul server.
+    this.config.onMancheStart?.();
     this.stakes.clear();
     this.points.clear();
     this.breakdowns.clear();

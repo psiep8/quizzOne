@@ -35,6 +35,8 @@ export interface GameModeConfig {
   onAnswerReceived?: (data: any) => void;
   /** Messaggio da mandare ai telefoni (es. nuova domanda dell'Tennis). */
   onBroadcast?: (event: any) => void;
+  /** PP-06: una nuova manche/fase di gioco rinnova la scadenza sul server. */
+  onMancheStart?: () => void;
   /** Ultima spiaggia: consuma il livello scelto per le occorrenze successive. */
   onUltimaSpiaggiaLevel?: (playerName: string, level: number) => void;
   /** Time Buzzer: il via della manche lo dà il server, che torna l'istante. */

@@ -96,13 +96,48 @@ describe('Song — audio pulito della partita Musica', () => {
       createBufferSource: vi.fn(),
     };
     song.audioContext = ctx;
+    let preloaded: FakeAudio | undefined;
+    let preloadedUrl = '';
+    let musicElement: FakeAudio | undefined;
     song.audioEngine = {
       context: () => ctx,
       output: () => fakeNode(),
-      unlock: vi.fn(async () => undefined),
+      unlock: vi.fn(async () => true),
       // T-2: la TV usa gli scratch anche nei test, come in produzione.
       playMusicaScratchIn: vi.fn(),
       playMusicaScratchOut: vi.fn(),
+      prepareMusic: vi.fn((url: string) => {
+        if (preloaded && preloadedUrl === url) {
+          musicElement = preloaded;
+          preloaded = undefined;
+          preloadedUrl = '';
+        } else {
+          musicElement = new FakeAudio(url);
+        }
+        musicElement.loop = false;
+        musicElement.preload = 'auto';
+        return musicElement;
+      }),
+      preloadMusic: vi.fn((url: string) => {
+        if (preloaded && preloadedUrl === url) return;
+        preloaded = new FakeAudio(url);
+        preloadedUrl = url;
+        preloaded.preload = 'auto';
+        preloaded.load();
+      }),
+      playMusic: vi.fn(async () => {
+        if (!musicElement) return false;
+        await musicElement.play();
+        return true;
+      }),
+      pauseMusic: vi.fn(() => musicElement?.pause()),
+      stopMusic: vi.fn(() => {
+        if (!musicElement) return;
+        musicElement.pause();
+        musicElement.currentTime = 0;
+      }),
+      markMusicStopped: vi.fn(),
+      mediaSource: vi.fn(() => null),
     };
     song.audioUnlocked = true;
     return ctx;
@@ -273,6 +308,36 @@ describe('Song — audio pulito della partita Musica', () => {
     vi.advanceTimersByTime(150);
     expect(context, 'contesto non preparato con un brano').toHaveBeenCalled();
     conBrano.destroy();
+  });
+
+  it('PP-06: al reveal senza copertina mostra il fallback condiviso, non un buco', () => {
+    fixture.componentRef.setInput('displayData', {
+      phase: 'REVEAL', revealed: true, songTitle: 'Imagine', artist: 'John Lennon', albumCover: '',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.reveal-cover')).toBeTruthy();
+    const fallback = fixture.nativeElement.querySelector('.reveal-cover .track-cover-fallback') as HTMLElement;
+    expect(fallback).toBeTruthy();
+    expect(fallback.textContent).toContain('Imagine');
+    expect(fallback.getAttribute('role')).toBe('img');
+  });
+
+  it('PP-06: se la copertina non si carica passa allo stesso fallback', () => {
+    fixture.componentRef.setInput('displayData', {
+      phase: 'REVEAL', revealed: true, songTitle: 'Imagine', artist: 'John Lennon',
+      albumCover: '/media/covers/missing.jpg',
+    });
+    fixture.detectChanges();
+    const image = fixture.nativeElement.querySelector('.reveal-cover img') as HTMLImageElement;
+    expect(image).toBeTruthy();
+
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.reveal-cover img')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.reveal-cover .track-cover-fallback')?.textContent)
+      .toContain('Imagine');
   });
 
   it('mostra l’etichetta mono con round, manca, ascolto e valore', () => {

@@ -264,6 +264,8 @@ export class UltimaSpiaggiaMode extends GameModeBase {
   }
 
   private startLevel(): void {
+    // PP-06: la scelta del livello apre la manche e rinnova la scadenza.
+    this.config.onMancheStart?.();
     this.picks.clear();
     this.answers.clear();
     this.points.clear();
@@ -301,6 +303,8 @@ export class UltimaSpiaggiaMode extends GameModeBase {
   }
 
   private startQuestion(): void {
+    // PP-06: anche la domanda aperta rinnova la scadenza della manche.
+    this.config.onMancheStart?.();
     this.assignMissingLevels();
     this.answers.clear();
     this.phase.set(UltimaSpiaggiaPhase.QUESTION);

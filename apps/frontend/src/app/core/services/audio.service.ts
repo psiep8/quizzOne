@@ -68,6 +68,19 @@ export class AudioService {
   private readonly warmedEvents = new Set<AudioEventId>();
   /** Un solo elemento <audio> per la TV: le anteprime lo riusano, mai `new Audio()` a ogni manche. */
   private previewAudio?: HTMLAudioElement;
+  /** PP-06: un solo elemento per il brano Musica e uno per la clip Karaoke. */
+  private musicAudio?: HTMLAudioElement;
+  private musicPreload?: HTMLAudioElement;
+  private musicPreloadUrl = '';
+  private musicLoadedUrl: string | null = null;
+  private musicWanted = false;
+  private musicPausedByPause = false;
+  private clipAudio?: HTMLAudioElement;
+  private clipLoadedUrl: string | null = null;
+  private clipWanted = false;
+  private clipPausedByPause = false;
+  /** Una sorgente Web Audio per elemento media: ricrearla sullo stesso dà errore. */
+  private readonly mediaSources = new WeakMap<HTMLAudioElement, MediaElementAudioSourceNode>();
   /** URL voluta dall'anteprima in corso (resta per il retry dopo lo sblocco). */
   private previewWantedUrl: string | null = null;
   /** URL già caricato nell'elemento condiviso: stesso URL non ricarica il file. */
@@ -129,7 +142,11 @@ export class AudioService {
   setOwner(owner: string): void {
     const previous = this.channels.currentOwner;
     this.channels.setOwner(owner);
-    if (this.channels.currentOwner !== previous) this.stopPreview();
+    if (this.channels.currentOwner !== previous) {
+      this.stopPreview();
+      this.stopMusic();
+      this.stopClip();
+    }
   }
 
   /** Canali attivi, per il pannello `?audiodebug=1` in sala. */
@@ -142,6 +159,12 @@ export class AudioService {
         owner: this.channels.currentOwner,
       });
     }
+    if (this.musicWanted && this.musicAudio && !this.musicAudio.paused) {
+      rows.push({ channel: 'voce', label: 'Brano Musica', owner: this.channels.currentOwner });
+    }
+    if (this.clipWanted && this.clipAudio && !this.clipAudio.paused) {
+      rows.push({ channel: 'voce', label: 'Clip Karaoke', owner: this.channels.currentOwner });
+    }
     return rows;
   }
 
@@ -149,6 +172,8 @@ export class AudioService {
   resetAudio(): void {
     this.paused = false;
     this.stopPreview();
+    this.stopMusic();
+    this.stopClip();
     this.channels.reset();
     this.player.stopBed(0.2);
     this.player.stopOneShots();
@@ -160,6 +185,8 @@ export class AudioService {
    */
   endSession(): void {
     this.stopPreview();
+    this.stopMusic();
+    this.stopClip();
     this.channels.release();
     this.player.stopBed(0.4);
     this.player.stopOneShots();
@@ -262,6 +289,14 @@ export class AudioService {
       this.previewPlaying.set(false);
       this.previewActive = false;
     }
+    if (this.musicAudio && !this.musicAudio.paused) {
+      this.musicPausedByPause = true;
+      this.musicAudio.pause();
+    }
+    if (this.clipAudio && !this.clipAudio.paused) {
+      this.clipPausedByPause = true;
+      this.clipAudio.pause();
+    }
     this.stopAmbient();
     // La pausa sospende ogni loop del proprietario attivo e ne ricorda il punto.
     this.channels.suspend();
@@ -284,6 +319,14 @@ export class AudioService {
       this.previewPausedByPause = false;
       void this.playPreview(this.previewWantedUrl, { loop: this.previewLoop });
     }
+    if (this.musicPausedByPause && this.musicWanted && this.audioEnabled()) {
+      this.musicPausedByPause = false;
+      void this.playMusic();
+    }
+    if (this.clipPausedByPause && this.clipWanted && this.audioEnabled()) {
+      this.clipPausedByPause = false;
+      void this.playClip();
+    }
   }
 
   /**
@@ -295,6 +338,9 @@ export class AudioService {
   async playPreview(url: string, options: { loop?: boolean } = {}): Promise<boolean> {
     const cleanUrl = (url ?? '').trim();
     if (!cleanUrl) return false;
+    // Un solo proprietario del canale voce: l'anteprima spegne musica e clip.
+    this.stopMusic();
+    this.stopClip();
     const loop = options.loop !== false;
     this.previewWantedUrl = cleanUrl;
     this.previewLoop = loop;
@@ -349,6 +395,229 @@ export class AudioService {
       }
       return false;
     }
+  }
+
+  /**
+   * PP-06: clip Karaoke sul solo elemento condiviso del servizio. Stesso
+   * proprietario, stessa pausa e stesso stop di anteprime e sottofondi.
+   */
+  prepareClip(url: string, fromSeconds = 0): HTMLAudioElement | undefined {
+    const cleanUrl = (url ?? '').trim();
+    if (!cleanUrl) return undefined;
+    this.stopPreview();
+    this.stopMusic();
+    this.clipWanted = true;
+    this.clipPausedByPause = false;
+    if (typeof Audio === 'undefined') return undefined;
+    if (!this.clipAudio) {
+      const element = new Audio();
+      element.preload = 'auto';
+      element.volume = 0.92;
+      this.clipAudio = element;
+    }
+    const element = this.clipAudio;
+    element.loop = false;
+    element.preload = 'auto';
+    if (this.clipLoadedUrl !== cleanUrl) {
+      try {
+        if (!element.paused) element.pause();
+        element.currentTime = 0;
+      } catch {
+        // elemento non pronto
+      }
+      element.src = cleanUrl;
+      this.clipLoadedUrl = cleanUrl;
+    }
+    try {
+      element.currentTime = Math.max(0, Number(fromSeconds) || 0);
+    } catch {
+      // elemento non pronto
+    }
+    return element;
+  }
+
+  async playClip(): Promise<boolean> {
+    const element = this.clipAudio;
+    if (!element) return false;
+    this.clipWanted = true;
+    if (!this.audioEnabled() || this.paused) return false;
+    try {
+      const started = element.play();
+      if (started && typeof started.then === 'function') await started;
+      this.sharedAudioPrimed = true;
+      this.unlocked.set(true);
+      this.audioBlocked.set(false);
+      this.audioBlockReason.set(null);
+      return true;
+    } catch (error) {
+      const name = previewErrorName(error);
+      if (name === 'NotAllowedError') {
+        this.audioBlocked.set(true);
+        this.audioBlockReason.set(name);
+      } else {
+        console.warn(`[audio] clip non riprodotta (${name || 'errore'})`);
+      }
+      return false;
+    }
+  }
+
+  pauseClip(): void {
+    this.clipPausedByPause = false;
+    try {
+      this.clipAudio?.pause();
+    } catch {
+      // niente da fermare
+    }
+  }
+
+  stopClip(): void {
+    this.clipWanted = false;
+    this.clipPausedByPause = false;
+    if (this.clipAudio) {
+      try {
+        this.clipAudio.pause();
+        this.clipAudio.currentTime = 0;
+      } catch {
+        // elemento non pronto
+      }
+    }
+  }
+
+  /**
+   * PP-06: il brano Musica passa dall'elemento del servizio: un solo
+   * proprietario del canale voce, sblocco e stop decisi qui.
+   */
+  prepareMusic(url: string): HTMLAudioElement | undefined {
+    const cleanUrl = (url ?? '').trim();
+    if (!cleanUrl) return undefined;
+    this.stopPreview();
+    this.stopClip();
+    this.musicWanted = true;
+    this.musicPausedByPause = false;
+    if (typeof Audio === 'undefined') return undefined;
+    let element: HTMLAudioElement;
+    if (this.musicPreload && this.musicPreloadUrl === cleanUrl) {
+      element = this.musicPreload;
+      this.musicPreload = undefined;
+      this.musicPreloadUrl = '';
+    } else {
+      if (!this.musicAudio) {
+        this.musicAudio = new Audio();
+      }
+      element = this.musicAudio;
+      if (this.musicLoadedUrl !== cleanUrl) {
+        try {
+          if (!element.paused) element.pause();
+          element.currentTime = 0;
+        } catch {
+          // elemento non pronto
+        }
+        element.src = cleanUrl;
+      }
+    }
+    // Un solo brano alla volta: il vecchio elemento non deve restare in onda
+    // quando si promuove quello precaricato.
+    if (this.musicAudio && this.musicAudio !== element) {
+      try {
+        this.musicAudio.pause();
+        this.musicAudio.currentTime = 0;
+      } catch {
+        // elemento non pronto
+      }
+    }
+    element.crossOrigin = 'anonymous';
+    element.loop = false;
+    element.preload = 'auto';
+    this.musicAudio = element;
+    this.musicLoadedUrl = cleanUrl;
+    return element;
+  }
+
+  preloadMusic(url: string): void {
+    const cleanUrl = (url ?? '').trim();
+    if (!cleanUrl || cleanUrl === this.musicLoadedUrl || cleanUrl === this.musicPreloadUrl) return;
+    if (typeof Audio === 'undefined') return;
+    if (!this.musicPreload) {
+      const element = new Audio();
+      element.preload = 'auto';
+      this.musicPreload = element;
+    }
+    const element = this.musicPreload;
+    try {
+      if (!element.paused) element.pause();
+    } catch {
+      // elemento non pronto
+    }
+    element.crossOrigin = 'anonymous';
+    element.preload = 'auto';
+    element.src = cleanUrl;
+    this.musicPreloadUrl = cleanUrl;
+    element.load();
+  }
+
+  async playMusic(): Promise<boolean> {
+    const element = this.musicAudio;
+    if (!element) return false;
+    this.musicWanted = true;
+    if (!this.audioEnabled() || this.paused) return false;
+    try {
+      const started = element.play();
+      if (started && typeof started.then === 'function') await started;
+      this.sharedAudioPrimed = true;
+      this.unlocked.set(true);
+      this.audioBlocked.set(false);
+      this.audioBlockReason.set(null);
+      return true;
+    } catch (error) {
+      const name = previewErrorName(error);
+      if (name === 'NotAllowedError') {
+        this.audioBlocked.set(true);
+        this.audioBlockReason.set(name);
+      } else if (name !== 'AbortError') {
+        console.warn(`[audio] brano non riprodotto (${name || 'errore'})`);
+      }
+      return false;
+    }
+  }
+
+  pauseMusic(): void {
+    this.musicPausedByPause = false;
+    try {
+      this.musicAudio?.pause();
+    } catch {
+      // niente da fermare
+    }
+  }
+
+  stopMusic(): void {
+    this.musicWanted = false;
+    this.musicPausedByPause = false;
+    if (this.musicAudio) {
+      try {
+        this.musicAudio.pause();
+        this.musicAudio.currentTime = 0;
+      } catch {
+        // elemento non pronto
+      }
+    }
+  }
+
+  /** Il componente sta sfumando in uscita: dimentica il brano senza tagliarlo. */
+  markMusicStopped(): void {
+    this.musicWanted = false;
+    this.musicPausedByPause = false;
+  }
+
+  /** Sorgente Web Audio unica per l'elemento Musica (la grafica di storpiatura). */
+  mediaSource(element: HTMLAudioElement): MediaElementAudioSourceNode | undefined {
+    const ctx = this.engine.context();
+    if (!ctx) return undefined;
+    let source = this.mediaSources.get(element);
+    if (!source) {
+      source = ctx.createMediaElementSource(element);
+      this.mediaSources.set(element, source);
+    }
+    return source;
   }
 
   /** Pausa dell'anteprima (pulsante ASCOLTA/PAUSA): l'elemento resta pronto. */
@@ -442,8 +711,43 @@ export class AudioService {
     this.audioBlockReason.set(null);
     if (this.previewWantedUrl && !this.previewPlaying() && !this.paused && this.audioEnabled()) {
       void this.playPreview(this.previewWantedUrl, { loop: this.previewLoop });
+    } else if (this.musicWanted && this.musicAudio && this.musicAudio.paused
+      && !this.paused && this.audioEnabled()) {
+      void this.playMusic();
+    } else if (this.clipWanted && this.clipAudio && this.clipAudio.paused
+      && !this.paused && this.audioEnabled()) {
+      void this.playClip();
     } else {
       this.primeSharedAudio();
+    }
+  }
+
+  /** Sblocca anche gli elementi voce già creati con lo stesso gesto utente. */
+  private primeVoiceElements(): void {
+    for (const element of [this.musicAudio, this.clipAudio]) {
+      if (!element || !element.paused) continue;
+      try {
+        const time = element.currentTime;
+        const wasMuted = element.muted;
+        element.muted = true;
+        const started = element.play();
+        const finish = () => {
+          try {
+            element.pause();
+            element.currentTime = time;
+          } catch {
+            // elemento non pronto
+          }
+          element.muted = wasMuted;
+        };
+        if (started && typeof started.then === 'function') {
+          void started.then(finish).catch(() => { element.muted = wasMuted; });
+        } else {
+          finish();
+        }
+      } catch {
+        // il gesto non ha sbloccato questo elemento: si riprova al prossimo
+      }
     }
   }
 
@@ -754,6 +1058,8 @@ export class AudioService {
    */
   stopAll(): void {
     this.stopPreview();
+    this.stopMusic();
+    this.stopClip();
     this.stopSuspense(0.3);
     this.stopClock(0.3);
     this.stopMarbleBed(0.3);
@@ -842,6 +1148,7 @@ export class AudioService {
    */
   async unlock(): Promise<boolean> {
     if (!this.previewWantedUrl) this.primeSharedAudio();
+    this.primeVoiceElements();
     const contextOk = await this.engine.unlock();
     this.warmRoundEffects();
     if (!contextOk) {
@@ -854,6 +1161,14 @@ export class AudioService {
     this.audioBlockReason.set(null);
     if (this.previewWantedUrl && !this.previewPlaying() && !this.paused && this.audioEnabled()) {
       return this.playPreview(this.previewWantedUrl, { loop: this.previewLoop });
+    }
+    if (this.musicWanted && this.musicAudio && this.musicAudio.paused
+      && !this.paused && this.audioEnabled()) {
+      void this.playMusic();
+    }
+    if (this.clipWanted && this.clipAudio && this.clipAudio.paused
+      && !this.paused && this.audioEnabled()) {
+      void this.playClip();
     }
     return true;
   }

@@ -15,10 +15,13 @@ import {
   ViewChild,
   ViewChildren,
   QueryList,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  effect,
 } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import { AudioService } from '../../../core/services/audio.service';
+import { TrackCoverComponent } from '../../../shared/components/track-cover/track-cover.component';
+import { trackArtist, trackCoverUrl, trackPreviewUrl, trackTitle } from '../../../shared/models/track-media';
 import { campaignParts, workKindLabel } from './music.mode';
 import { StorpiaturaGrafo, storpiaturaDaUrl } from './musica-storpiatura';
 import {
@@ -56,7 +59,7 @@ const FADE_SECONDS = 0.06;
 @Component({
   selector: 'app-song',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TrackCoverComponent],
   templateUrl: './song.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './song.component.css',
@@ -100,12 +103,22 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   private ultimaChiaveBrano = '';
   private ultimoListen = 1;
 
-  private preloaded?: HTMLAudioElement;
-  private preloadedUrl = '';
   private currentUrl = '';
 
   audioReady = signal(false);
   isPlaying = signal(false);
+
+  constructor() {
+    // PP-06: se il brano era partito prima del gesto di sblocco TV, riprova
+    // appena AudioService conferma lo sblocco (stesso elemento condiviso).
+    effect(() => {
+      const unlocked = (this.audioEngine as any).unlocked?.();
+      if (!unlocked) return;
+      if (this.displayData?.audioPlaying && !this.isPlaying() && this.audio) {
+        void this.playFrom(Number(this.displayData?.audioOffset) || 0);
+      }
+    });
+  }
 
   /** T-5: il timbro del reveal dice la forma dell'opera (film, serie, cartone). */
   workKindLabel(kind: string | undefined | null): string {
@@ -119,6 +132,19 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
 
   campaignDetail(campaign: string | undefined | null): string {
     return campaignParts(campaign).detail;
+  }
+
+  /** Campi normalizzati dal modulo condiviso di Musica, Azzardo e Karaoke. */
+  get albumCoverUrl(): string {
+    return trackCoverUrl(this.displayData ?? {});
+  }
+
+  get coverTitle(): string {
+    return trackTitle(this.displayData ?? {});
+  }
+
+  get coverArtist(): string {
+    return trackArtist(this.displayData ?? {});
   }
   /**
    * La copertina parte sfocata e si schiarisce con l'ascolto: 26 px a inizio
@@ -212,7 +238,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     // task lungo (contesto, master e riverbero della stanza) e la scena della
     // Musica non ha ancora niente da suonare: si crea al primo brano o al
     // primo gesto, che è anche quello che sblocca l'audio.
-    if (String(this.displayData?.previewUrl ?? '')) {
+    if (trackPreviewUrl(this.displayData ?? {})) {
       setTimeout(() => this.unlockAudioContext(), 100);
     }
   }
@@ -220,9 +246,9 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   ngOnChanges(changes: SimpleChanges) {
     if (changes['displayData'] && this.displayData) {
       const previous = changes['displayData'].previousValue;
-      const previewUrl = String(this.displayData.previewUrl ?? '');
+      const previewUrl = trackPreviewUrl(this.displayData);
       this.aggiornaTempoAscolto(previous);
-      if (previewUrl && previous?.previewUrl !== previewUrl) {
+      if (previewUrl && previewUrl !== trackPreviewUrl(previous)) {
         this.initAudio(previewUrl);
       }
 
@@ -260,36 +286,19 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       this.audioContext ??= this.audioEngine.context();
       if (!this.audioContext) return;
       await this.audioEngine.unlock();
-      if (this.audio && this.audio.paused) {
-        this.audio.muted = true;
-        try {
-          await this.audio.play();
-          this.audio.pause();
-        } catch {
-          // il browser non ha ancora sbloccato l'audio: si riprova al gesto
-        }
-        this.audio.muted = false;
-        this.audio.currentTime = 0;
-      }
       this.audioUnlocked = true;
     } catch (error) {
       console.warn('⚠️ Unlock failed:', error);
     }
   }
 
-  /** Il grafo si ricrea a ogni previewUrl: un elemento media ha una sola source. */
+  /** Il grafo si ricrea a ogni previewUrl; l'elemento è quello di AudioService. */
   private initAudio(url: string): void {
     if (!url || (url === this.currentUrl && this.audio)) return;
 
     this.teardown();
-    let element: HTMLAudioElement | undefined;
-    if (this.preloaded && this.preloadedUrl === url) {
-      element = this.preloaded;
-      this.preloaded = undefined;
-      this.preloadedUrl = '';
-    } else {
-      element = new Audio(url);
-    }
+    const element = this.audioEngine.prepareMusic(url);
+    if (!element) return;
     element.crossOrigin = 'anonymous';
     element.loop = false;
     element.preload = 'auto';
@@ -312,7 +321,10 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   private buildGraph(ctx: AudioContext): void {
     if (!this.audio) return;
     const out = this.audioEngine.output() ?? ctx.destination;
-    this.sourceNode = ctx.createMediaElementSource(this.audio);
+    // PP-06: la stessa sorgente Web Audio per l'elemento condiviso, mai due
+    // createMediaElementSource sullo stesso elemento.
+    this.sourceNode = this.audioEngine.mediaSource?.(this.audio)
+      ?? ctx.createMediaElementSource(this.audio);
     this.gainNode = ctx.createGain();
     this.gainNode.gain.value = 1;
     this.compressor = ctx.createDynamicsCompressor();
@@ -337,14 +349,8 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   private preload(url: string): void {
-    if (!url || url === this.currentUrl || url === this.preloadedUrl) return;
-    if (this.preloaded) this.preloaded.src = '';
-    const element = new Audio(url);
-    element.crossOrigin = 'anonymous';
-    element.preload = 'auto';
-    element.load();
-    this.preloaded = element;
-    this.preloadedUrl = url;
+    if (!url || url === this.currentUrl) return;
+    this.audioEngine.preloadMusic(url);
   }
 
   /** Riparte sempre da zero (o dall'offset della ripresa TV) con fade in. */
@@ -374,7 +380,8 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
         gain.setValueAtTime(0.0001, now);
         gain.linearRampToValueAtTime(1, now + FADE_SECONDS);
       }
-      await this.audio.play();
+      const started = await this.audioEngine.playMusic();
+      if (!started) return;
       this.isPlaying.set(true);
       this.startScene();
       // T-2: la testina scende sul solco. L'ascolto è unico: il suono vive una
@@ -492,6 +499,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       this.isPlaying.set(false);
       return;
     }
+    this.audioEngine.markMusicStopped();
     const ctx = this.audioContext;
     const gain = this.gainNode;
     if (ctx && gain && !this.audio.paused) {
@@ -502,9 +510,8 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     }
     if (this.stopTimeout) clearTimeout(this.stopTimeout);
     this.stopTimeout = setTimeout(() => {
+      this.audioEngine.stopMusic();
       if (!this.audio) return;
-      this.audio.pause();
-      this.audio.currentTime = 0;
       if (this.gainNode && this.audioContext) {
         this.gainNode.gain.cancelScheduledValues(this.audioContext.currentTime);
         this.gainNode.gain.setValueAtTime(1, this.audioContext.currentTime);
@@ -556,17 +563,12 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     this.stopAt = null;
     if (this.stopTimeout) clearTimeout(this.stopTimeout);
     this.teardown();
-    if (this.preloaded) this.preloaded.src = '';
-    this.preloaded = undefined;
     // Il contesto è condiviso con gli effetti della TV: non si chiude qui.
     this.audioContext = undefined;
   }
 
   private teardown(): void {
-    if (this.audio) {
-      this.audio.pause();
-      this.audio.src = '';
-    }
+    this.audioEngine.stopMusic();
     this.sourceNode?.disconnect();
     this.gainNode?.disconnect();
     this.storpiatura?.disconnetti();

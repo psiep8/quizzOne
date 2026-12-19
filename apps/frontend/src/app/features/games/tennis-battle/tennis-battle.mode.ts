@@ -335,6 +335,8 @@ export class TennisBattleMode extends GameModeBase {
   /** Esposto per il QA: accoppia i giocatori e serve la prima palla. */
   startMatch(): void {
     if (this.courts().length > 0) return;
+    // PP-06: la prima partita apre la manche e rinnova la scadenza.
+    this.config.onMancheStart?.();
 
     // Squadre dispari: riposa la prima in classifica, che resta a zero punti.
     // Non entra in campo e non vince nulla a tavolino.
@@ -373,6 +375,8 @@ export class TennisBattleMode extends GameModeBase {
   /** Partita successiva della sessione: serve quando la prima è tutta chiusa. */
   private startNextMatch(): void {
     if (this.pendingCourts.length === 0) return;
+    // PP-06: la seconda partita è una nuova manche e rinnova la scadenza.
+    this.config.onMancheStart?.();
     const next = this.pendingCourts.splice(0, TENNIS_MATCH_COURTS).map((court, index) => ({
       ...court,
       ...randomServe(),

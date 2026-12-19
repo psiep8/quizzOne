@@ -361,6 +361,7 @@
       [resume]="biglieResume()"
       [paused]="isPaused()"
       (checkpoint)="onBiglieCheckpoint($event)"
+      (mancheStart)="onBiglieMancheStart()"
       (result)="onBiglieRoundResult($event)"
       (finished)="finishBiglieRound()" />
   }
