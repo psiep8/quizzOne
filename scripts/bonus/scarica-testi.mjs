@@ -35,8 +35,9 @@ const sceltePath = join(questionsDir, 'bonus-scelte.json');
 const outputPath = join(questionsDir, 'lyrics-bonus-it.json');
 
 const CLIP_MS = 30_000;
-const STOP_MIN_MS = 5_000;
-const STOP_MAX_MS = 25_000;
+const STOP_MIN_MS = 10_000;
+const STOP_MAX_MS = 20_000;
+const STOP_TARGET_MS = 15_000;
 const MIN_RIGHE_PRIMA = 4;
 const MIN_RIGHE_DOPO = 2;
 
@@ -156,16 +157,26 @@ function clipLines(righe, offsetMs) {
     .filter((riga) => riga.inizioMs >= 0 && riga.inizioMs < CLIP_MS && riga.testo.length > 0);
 }
 
-/** Lo stop cade subito dopo l'ultima parola di una riga, mai a metà. */
+/** Lo stop cade a fine riga, il più vicino possibile alla metà della clip (15 s). */
 function chooseStop(lines, wantedIndex) {
-  const candidates = lines.filter((riga, index) => {
-    if (index < MIN_RIGHE_PRIMA) return false;
-    if (index > lines.length - 1 - MIN_RIGHE_DOPO) return false;
-    return riga.inizioMs >= STOP_MIN_MS && riga.inizioMs <= STOP_MAX_MS;
-  });
+  const wanted = lines.findIndex((riga) => riga.indice === wantedIndex);
+  if (wantedIndex && wanted >= 0 && wanted >= MIN_RIGHE_PRIMA - 1 && wanted <= lines.length - 1 - MIN_RIGHE_DOPO) {
+    const next = lines[wanted + 1];
+    const at = (next ? next.inizioMs : CLIP_MS) - 120;
+    if (at >= 5000) return { riga: lines[wanted], tempoMs: at };
+  }
+  const candidates = [];
+  for (let index = MIN_RIGHE_PRIMA - 1; index <= lines.length - 1 - MIN_RIGHE_DOPO; index++) {
+    const next = lines[index + 1];
+    if (!next) continue;
+    const at = next.inizioMs - 120;
+    if (at < 5000) continue;
+    candidates.push({ riga: lines[index], tempoMs: at, distanza: Math.abs(at - STOP_TARGET_MS) });
+  }
   if (!candidates.length) return null;
-  const wanted = candidates.find((riga) => riga.indice === wantedIndex);
-  return wanted ?? candidates[Math.floor(candidates.length / 2)];
+  const inRange = candidates.filter(({ tempoMs }) => tempoMs >= STOP_MIN_MS && tempoMs <= STOP_MAX_MS);
+  const pool = inRange.length ? inRange : candidates;
+  return pool.reduce((best, candidate) => (candidate.distanza < best.distanza ? candidate : best));
 }
 
 async function main() {
@@ -230,15 +241,14 @@ async function main() {
       continue;
     }
 
-    const stopIndex = lines.findIndex((riga) => riga.indice === stop.indice);
-    const before = lines.slice(0, stopIndex);
-    const after = lines.slice(stopIndex, stopIndex + 1 + Number(voce.righeSuccessive ?? MIN_RIGHE_DOPO));
-    const successive = after.slice(1);
+    const stopIndex = lines.findIndex((riga) => riga.indice === stop.riga.indice);
+    const before = lines.slice(0, stopIndex + 1);
+    const successive = lines.slice(stopIndex + 1, stopIndex + 1 + Number(voce.righeSuccessive ?? MIN_RIGHE_DOPO));
 
     // Scarto dello stop dal battito della riga: lo stop deve essere a fine
     // riga, quindi il tempo utile è la distanza dalla riga successiva.
     const next = lines[stopIndex + 1];
-    const finestraMs = next ? next.inizioMs - stop.inizioMs : CLIP_MS - stop.inizioMs;
+    const finestraMs = next ? next.inizioMs - stop.riga.inizioMs : CLIP_MS - stop.riga.inizioMs;
     msPeggiore = Math.max(msPeggiore, finestraMs);
 
     output.manche.push({
@@ -249,13 +259,13 @@ async function main() {
       file: String(voce.file ?? ''),
       offsetMs,
       righe: lines.map((riga) => ({ indice: riga.indice, inizioMs: riga.inizioMs, testo: riga.testo })),
-      stop: { indice: stop.indice, tempoMs: stop.inizioMs },
+      stop: { indice: stop.riga.indice, tempoMs: stop.tempoMs },
       righeCorrette: successive.map((riga) => ({ indice: riga.indice, testo: riga.testo })),
     });
 
     console.log(
       `✓ ${label}: ${lines.length} righe nella clip, ${before.length} prima dello stop, `
-      + `${successive.length} da cantare, stop a ${(stop.inizioMs / 1000).toFixed(2)} s `
+      + `${successive.length} da cantare, stop a ${(stop.tempoMs / 1000).toFixed(2)} s `
       + `(finestra ${finestraMs} ms, ${lyrics.parolaSync ? 'sync a parola' : 'sync a riga'})`,
     );
     await new Promise((done) => setTimeout(done, 400));

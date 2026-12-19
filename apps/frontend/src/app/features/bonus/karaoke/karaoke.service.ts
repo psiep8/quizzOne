@@ -26,6 +26,8 @@ export interface KaraokeManche {
   anno: number;
   file: string;
   offsetMs: number;
+  syncOffsetMs?: number;
+  syncVerified?: boolean;
   testiPronti: boolean;
   righe: KaraokeLine[];
   risposte: KaraokeLine[];
@@ -60,5 +62,33 @@ export class KaraokeService {
         map((response) => Array.isArray(response?.manche) ? response.manche : []),
         catchError(() => of([])),
       );
+  }
+
+  /** Banca intera per la taratura in regia (solo sviluppo). */
+  getBanca(): Observable<KaraokeManche[]> {
+    const token = this.reliability.token();
+    return this.http
+      .get<{ canzoni?: KaraokeManche[] }>(`${environment.apiUrl}/karaoke/banca`, {
+        headers: token ? { 'X-Session-Token': token } : {},
+      })
+      .pipe(
+        map((response) => Array.isArray(response?.canzoni) ? response.canzoni : []),
+        catchError(() => of([])),
+      );
+  }
+
+  /** Salva syncOffsetMs (e syncVerified) per il brano scelto. */
+  saveSync(titolo: string, syncOffsetMs: number, syncVerified?: boolean): Observable<{
+    titolo: string; syncOffsetMs: number; syncVerified: boolean;
+  } | null> {
+    const token = this.reliability.token();
+    const body: Record<string, unknown> = { titolo, syncOffsetMs };
+    if (typeof syncVerified === 'boolean') body['syncVerified'] = syncVerified;
+    return this.http
+      .post<{ titolo: string; syncOffsetMs: number; syncVerified: boolean }>(
+        `${environment.apiUrl}/karaoke/sync`, body,
+        { headers: token ? { 'X-Session-Token': token } : {} },
+      )
+      .pipe(catchError(() => of(null)));
   }
 }

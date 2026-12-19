@@ -158,7 +158,7 @@ Note:
 | **Tempo** | `karaoke:testi` 64 canzoni ~2–5 min; `prepara-clip` ~15–30 min (download e taglio); `scarica:karaoke` ~5–15 min; `check:karaoke` pochi secondi. |
 | **Idempotenza** | Sì: testi e clip già presenti non si riscaricano; `--forza` rigenera scelte e testi; `prepara-clip` riscrive banca e scelte. |
 | **Dove scrive** | `questions/lyrics-bonus-it.json` (ignorato), `questions/bonus-scelte.json` (ignorato), `questions/karaoke-bank.json` (versionato, 64 canzoni), `static/media/music/<artista>-<titolo>.m4a` (ignorato), `docs/test-autonomo/dati/karaoke-scaricato.json` (ignorato), `tmp-karaoke/` (temporanea). |
-| **Come si controlla** | `npm run check:karaoke` (banca ≥5 canzoni, clip presente, testi con ≥3 righe e tempi crescenti, almeno 5 canzoni suonabili; senza `--require` avvisa, con `--require` fallisce); `npm run karaoke:testi:check`. |
+| **Come si controlla** | `npm run check:karaoke` (banca ≥5 canzoni, clip presente, testi con ≥3 righe e tempi crescenti, almeno 5 canzoni con testo e `syncVerified=true`; verifica oggettiva durata LRCLIB contro `originalDurationMs` con scarto ≤3 s, coerenza `offsetMs`, prima riga entro 1500 ms e onset clip contro prima riga con scarto ≤400 ms; senza `--require` avvisa, con `--require` fallisce; `--sync-report` riscrive `docs/manutenzione/KARAOKE-SYNC.md`, `--offline` salta LRCLIB); `npm run karaoke:testi:check`. |
 | **Non va nel repo** | Testi sincronizzati, scelte, clip audio, report di download, `tmp-karaoke/`. |
 | **Origine/licenza da verificare** | Testi delle canzoni: **protetti da diritto d'autore**, tenuti solo in locale; dati LRC da LRCLIB (licenza aperta per i dati, non per i testi); audio da YouTube: da verificare i diritti per l'uso pubblico. |
 
@@ -167,10 +167,19 @@ Note:
 - `scarica-testi.mjs --dal-banca` crea `bonus-scelte.json` dalla banca se manca,
   chiede i testi sincronizzati a LRCLIB e scrive solo le righe della clip più le
   due successive; `--check` non scrive; `--forza` rigenera.
-- `prepara-clip.mjs` scarica il brano con `yt-dlp`, taglia 30 s da un inizio
-  riga, scrive la clip e aggiorna `karaoke-bank.json` e `bonus-scelte.json`.
+- `prepara-clip.mjs` scarica il brano con `yt-dlp`, misura la durata originale
+  (`originalDurationMs`), taglia 30 s da un inizio riga, scrive la clip e
+  aggiorna `karaoke-bank.json` e `bonus-scelte.json`; lascia
+  `syncVerified: false` finché la taratura non viene approvata.
 - `scarica-audio-karaoke.mjs` (`scarica:karaoke`) scarica solo la finestra di
   30 s indicata da `offsetMs` nella banca.
+- `syncOffsetMs` (millisecondi, positivo = testo più tardi, negativo = testo
+  prima) sposta le righe in un solo punto (`KaraokeService`), quindi TV e
+  telefono vedono lo stesso testo; `syncVerified: true` fa entrare il brano in
+  scaletta. La scheda **KARAOKE SYNC** della regia (solo sviluppo) ha
+  l'anteprima con testo scorrevole, i tasti ±100 ms che salvano il campo e
+  l'approvazione; l'elenco completo è in
+  [`manutenzione/KARAOKE-SYNC.md`](manutenzione/KARAOKE-SYNC.md).
 
 ## 6. Caccia al tesoro
 

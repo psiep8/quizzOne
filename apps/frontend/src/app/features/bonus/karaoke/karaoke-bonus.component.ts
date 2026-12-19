@@ -620,7 +620,7 @@ export class KaraokeBonus implements OnInit, OnDestroy {
     this.micPlayer.set(playerName);
     this.answerLines.set(this.correctLines());
     this.phase.set(Phase.JUDGE);
-    this.secondsLeft.set(60);
+    this.secondsLeft.set(this.preview ? 60 : BONUS_KARAOKE_BUZZ_SECONDS);
     this.publish();
     this.emitCheckpoint();
     this.startJudgeClock();
@@ -882,22 +882,28 @@ export class KaraokeBonus implements OnInit, OnDestroy {
   }
 
   private chooseStop(song: KaraokeManche): number {
-    // Lo stop cade il più tardi possibile, purché restino due righe da cantare
-    // e almeno cinque secondi di ascolto. Così la sala sente il brano e legge
-    // il testo invece di fermarsi alla prima riga.
-    const candidates: Array<{ index: number; at: number }> = [];
-    for (let index = 0; index < song.righe.length - 2; index++) {
+    // Lo stop cade verso metà clip (circa 15 s su 30), a fine riga, fra 10 e
+    // 20 secondi. Restano valide le regole della manche: almeno 4 righe già
+    // ascoltate prima dello stop (indice >= 3), 2 righe da cantare dopo e
+    // almeno 5 s di ascolto.
+    const target = BONUS_KARAOKE_SECONDS * 500;
+    const candidates: Array<{ index: number; at: number; distance: number }> = [];
+    for (let index = 3; index < song.righe.length - 2; index++) {
       const next = song.righe[index + 1];
       if (!next) continue;
       const at = next.inizioMs - 120;
-      if (at >= 5000 && at <= 25000) candidates.push({ index, at });
+      if (at < 5000) continue;
+      candidates.push({ index, at, distance: Math.abs(at - target) });
     }
     if (!candidates.length) {
-      return Math.min(12000, Math.max(5000, song.righe[Math.max(0, song.righe.length - 3)]?.inizioMs ?? 8000));
+      const fallback = song.righe[Math.max(0, song.righe.length - 3)]?.inizioMs ?? target;
+      return Math.min(20000, Math.max(5000, fallback));
     }
-    // L'ultimo punto valido è il più tardi possibile: più testo si sente,
-    // meglio è, e restano comunque due righe da cantare.
-    return candidates[candidates.length - 1].at;
+    const inRange = candidates.filter((candidate) => candidate.at >= 10000 && candidate.at <= 20000);
+    const pool = inRange.length ? inRange : candidates;
+    return pool.reduce((best, candidate) => (
+      candidate.distance < best.distance ? candidate : best
+    )).at;
   }
 
   private lineIndexAt(ms: number): number {

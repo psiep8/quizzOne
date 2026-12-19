@@ -1,0 +1,84 @@
+<section class="karaoke-sync-panel" aria-labelledby="karaoke-sync-title">
+  <div class="ks-head">
+    <div>
+      <h2 id="karaoke-sync-title" class="ks-title">KARAOKE — TARATURA SYNC</h2>
+      <p class="ks-note">
+        Strumento di sviluppo: ascolta l'anteprima, sposta il testo di 100 ms alla volta e salva
+        <code>syncOffsetMs</code> sul server. Un brano entra in scaletta solo dopo
+        <strong>SEGNA VERIFICATA</strong>.
+      </p>
+    </div>
+    <button type="button" class="ks-btn" (click)="reload()" [disabled]="saving()">↻ AGGIORNA BANCA</button>
+  </div>
+
+  @if (error(); as message) {
+    <p class="ks-error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="ks-notice" role="status">{{ message }}</p>
+  }
+
+  <div class="ks-picker">
+    <label for="ks-song">Brano con testo locale</label>
+    <select id="ks-song" [value]="selectedTitle()" (change)="selectSong($event)">
+      <option value="">— scegli un brano —</option>
+      @for (song of readySongs(); track song.titolo) {
+        <option [value]="song.titolo">
+          {{ song.artista }} — {{ song.titolo }} · {{ (song.syncOffsetMs ?? 0) >= 0 ? '+' : '' }}{{ song.syncOffsetMs ?? 0 }} ms · {{ song.syncVerified ? 'verificata' : 'da verificare' }}
+        </option>
+      }
+    </select>
+  </div>
+
+  @if (selected(); as song) {
+    <div class="ks-player">
+      <audio
+        class="ks-audio"
+        controls
+        preload="metadata"
+        [src]="song.file"
+        (timeupdate)="onTime($event)"
+        [attr.aria-label]="'Anteprima audio di ' + song.titolo"
+      ></audio>
+
+      <div class="ks-controls" role="group" aria-label="Sposta il testo e salva">
+        <button type="button" class="ks-btn ks-shift" (click)="shift(-100)" [disabled]="saving()">−100 ms</button>
+        <output class="ks-offset" data-testid="ks-offset">
+          {{ offset() >= 0 ? '+' : '' }}{{ offset() }} ms
+        </output>
+        <button type="button" class="ks-btn ks-shift" (click)="shift(100)" [disabled]="saving()">+100 ms</button>
+        <button
+          type="button"
+          class="ks-btn ks-approve"
+          [class.is-approved]="song.syncVerified"
+          (click)="toggleVerified()"
+          [disabled]="saving()"
+        >{{ song.syncVerified ? 'REVOCA VERIFICA' : 'SEGNA VERIFICATA' }}</button>
+      </div>
+
+      <p class="ks-status">
+        <span class="ks-badge" [class.is-ok]="song.syncVerified" [class.is-todo]="!song.syncVerified">
+          {{ song.syncVerified ? 'SYNC VERIFICATA' : 'DA ASCOLTARE A MANO' }}
+        </span>
+        <span>Prima riga {{ song.righe[0]?.inizioMs ?? 0 }} ms · {{ song.righe.length }} righe · offset salvato {{ song.syncOffsetMs ?? 0 }} ms</span>
+      </p>
+
+      <div class="ks-lyrics" #lyricsBox aria-label="Testo del brano">
+        @for (line of song.righe; track line.indice; let i = $index) {
+          <p
+            class="ks-line"
+            [class.active]="i === activeIndex()"
+            [attr.data-line-index]="i"
+          >
+            <span class="ks-time">{{ formatMs(line.inizioMs + offset()) }}</span>
+            <span class="ks-text">{{ line.testo }}</span>
+          </p>
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="ks-empty">
+      Nessun brano con testo locale: esegui <code>npm run karaoke:testi</code> e aggiorna la banca.
+    </p>
+  }
+</section>

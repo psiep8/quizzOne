@@ -20,6 +20,7 @@ import { DEMO_ORDER, DEMO_SCRIPTS } from '../tv/demo-scripts';
 import { buildAdminStats } from './admin-stats';
 import { CacciaAdminPanelComponent } from '../caccia/admin/caccia-admin-panel.component';
 import { MediaAdminPanelComponent } from './media/media-admin-panel.component';
+import { KaraokeSyncPanelComponent } from './karaoke-sync/karaoke-sync-panel.component';
 import { PhotoService, TeamPhoto } from '../../core/services/photo.service';
 import type { RoundScoreHistory } from '../tv/leaderboard/leaderboard-detailed-component/leaderboard-film';
 
@@ -60,6 +61,7 @@ type AdminTab =
   | 'statistiche'
   | 'categorie'
   | 'demo'
+  | 'karaokesync'
   | 'test'
   | 'licenze';
 
@@ -120,7 +122,7 @@ const KNOWN_WS_ACTIONS = new Set<string>(Object.values(WsAction));
 @Component({
   selector: 'app-admin-component',
   standalone: true,
-  imports: [CommonModule, ConnectionBadge, CacciaAdminPanelComponent, MediaAdminPanelComponent],
+  imports: [CommonModule, ConnectionBadge, CacciaAdminPanelComponent, MediaAdminPanelComponent, KaraokeSyncPanelComponent],
   templateUrl: './admin.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './admin.component.css',
@@ -146,7 +148,10 @@ export class Admin implements OnInit, OnDestroy {
     { id: 'statistiche', label: 'STATISTICHE', icon: '📊' },
     { id: 'categorie', label: 'CATEGORIE', icon: '🗂️' },
     { id: 'demo', label: 'DEMO', icon: '🎬' },
-    ...(isDevMode() ? [{ id: 'test' as const, label: 'TEST LOCALE', icon: '🧪' }] : []),
+    ...(isDevMode() ? [
+      { id: 'karaokesync' as const, label: 'KARAOKE SYNC', icon: '🎤' },
+      { id: 'test' as const, label: 'TEST LOCALE', icon: '🧪' },
+    ] : []),
     { id: 'licenze', label: 'LICENZE', icon: '📜' },
   ] as const;
   /** La schermata di test esiste solo col dev server, mai nel pacchetto di produzione. */

@@ -8,7 +8,10 @@
       "anno": 1993,
       "file": "/media/music/laura-pausini-la-solitudine.m4a",
       "offsetMs": 160770,
-      "manche": 1
+      "manche": 1,
+      "syncOffsetMs": 0,
+      "syncVerified": true,
+      "originalDurationMs": 235000
     },
     {
       "titolo": "Certe notti",
@@ -16,7 +19,10 @@
       "anno": 1995,
       "file": "/media/music/ligabue-certe-notti.m4a",
       "offsetMs": 50620,
-      "manche": 2
+      "manche": 2,
+      "syncOffsetMs": 0,
+      "syncVerified": true,
+      "originalDurationMs": 260000
     },
     {
       "titolo": "Più bella cosa",
@@ -24,7 +30,10 @@
       "anno": 1996,
       "file": "/media/music/eros-ramazzotti-piu-bella-cosa.m4a",
       "offsetMs": 49750,
-      "manche": 3
+      "manche": 3,
+      "syncOffsetMs": 0,
+      "syncVerified": true,
+      "originalDurationMs": 266000
     },
     {
       "titolo": "Ogni volta",
@@ -32,7 +41,10 @@
       "anno": 1982,
       "file": "/media/music/vasco-rossi-ogni-volta.m4a",
       "offsetMs": 30110,
-      "manche": 4
+      "manche": 4,
+      "syncOffsetMs": 0,
+      "syncVerified": true,
+      "originalDurationMs": 257000
     },
     {
       "titolo": "Sally",
@@ -40,7 +52,10 @@
       "anno": 1996,
       "file": "/media/music/vasco-rossi-sally.m4a",
       "offsetMs": 38990,
-      "manche": 5
+      "manche": 5,
+      "syncOffsetMs": 0,
+      "syncVerified": true,
+      "originalDurationMs": 283000
     },
     {
       "titolo": "Poetica",
@@ -48,7 +63,9 @@
       "anno": 2017,
       "file": "/media/music/cesare-cremonini-poetica.m4a",
       "offsetMs": 55020,
-      "manche": 6
+      "manche": 6,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "L'anno che verrà",
@@ -56,7 +73,9 @@
       "anno": 1979,
       "file": "/media/music/lucio-dalla-lanno-che-verra.m4a",
       "offsetMs": 174970,
-      "manche": 7
+      "manche": 7,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "La canzone del sole",
@@ -64,7 +83,9 @@
       "anno": 1971,
       "file": "/media/music/lucio-battisti-la-canzone-del-sole.m4a",
       "offsetMs": 63610,
-      "manche": 8
+      "manche": 8,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Gianna",
@@ -72,7 +93,9 @@
       "anno": 1978,
       "file": "/media/music/rino-gaetano-gianna.m4a",
       "offsetMs": 178240,
-      "manche": 9
+      "manche": 9,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Sinceramente",
@@ -80,7 +103,9 @@
       "anno": 2024,
       "file": "/media/music/annalisa-sinceramente.m4a",
       "offsetMs": 91330,
-      "manche": 10
+      "manche": 10,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "La noia",
@@ -88,7 +113,9 @@
       "anno": 2024,
       "file": "/media/music/angelina-mango-la-noia.m4a",
       "offsetMs": 250,
-      "manche": 11
+      "manche": 11,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Soldi",
@@ -96,7 +123,9 @@
       "anno": 2019,
       "file": "/media/music/mahmood-soldi.m4a",
       "offsetMs": 76210,
-      "manche": 12
+      "manche": 12,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Come nelle favole",
@@ -104,7 +133,9 @@
       "anno": 2011,
       "file": "/media/music/vasco-rossi-come-nelle-favole.m4a",
       "offsetMs": 17350,
-      "manche": 13
+      "manche": 13,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Balliamo sul mondo",
@@ -112,7 +143,9 @@
       "anno": 1990,
       "file": "/media/music/ligabue-balliamo-sul-mondo.m4a",
       "offsetMs": 197410,
-      "manche": 14
+      "manche": 14,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Ho messo via",
@@ -120,7 +153,9 @@
       "anno": 1993,
       "file": "/media/music/ligabue-ho-messo-via.m4a",
       "offsetMs": 111890,
-      "manche": 15
+      "manche": 15,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Eri bellissima",
@@ -128,7 +163,9 @@
       "anno": 1995,
       "file": "/media/music/ligabue-eri-bellissima.m4a",
       "offsetMs": 127680,
-      "manche": 16
+      "manche": 16,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Marmellata #25",
@@ -136,7 +173,9 @@
       "anno": 2003,
       "file": "/media/music/cesare-cremonini-marmellata-25.m4a",
       "offsetMs": 38090,
-      "manche": 17
+      "manche": 17,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "4 marzo 1943",
@@ -144,7 +183,9 @@
       "anno": 1971,
       "file": "/media/music/lucio-dalla-4-marzo-1943.m4a",
       "offsetMs": 158790,
-      "manche": 18
+      "manche": 18,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Attenti al lupo",
@@ -152,7 +193,9 @@
       "anno": 1990,
       "file": "/media/music/lucio-dalla-attenti-al-lupo.m4a",
       "offsetMs": 65830,
-      "manche": 19
+      "manche": 19,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Piazza Grande",
@@ -160,7 +203,9 @@
       "anno": 1972,
       "file": "/media/music/lucio-dalla-piazza-grande.m4a",
       "offsetMs": 101280,
-      "manche": 20
+      "manche": 20,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Il mio canto libero",
@@ -168,7 +213,9 @@
       "anno": 1972,
       "file": "/media/music/lucio-battisti-il-mio-canto-libero.m4a",
       "offsetMs": 242690,
-      "manche": 21
+      "manche": 21,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Acqua azzurra acqua chiara",
@@ -176,7 +223,9 @@
       "anno": 1969,
       "file": "/media/music/lucio-battisti-acqua-azzurra-acqua-chiara.m4a",
       "offsetMs": 106590,
-      "manche": 22
+      "manche": 22,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Con il nastro rosa",
@@ -184,7 +233,9 @@
       "anno": 1980,
       "file": "/media/music/lucio-battisti-con-il-nastro-rosa.m4a",
       "offsetMs": 156060,
-      "manche": 23
+      "manche": 23,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "A mano a mano",
@@ -192,7 +243,9 @@
       "anno": 1978,
       "file": "/media/music/rino-gaetano-a-mano-a-mano.m4a",
       "offsetMs": 138410,
-      "manche": 24
+      "manche": 24,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Ma il cielo è sempre più blu",
@@ -200,7 +253,9 @@
       "anno": 1975,
       "file": "/media/music/rino-gaetano-ma-il-cielo-e-sempre-piu-blu.m4a",
       "offsetMs": 184290,
-      "manche": 25
+      "manche": 25,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Nuntereggae più",
@@ -208,7 +263,9 @@
       "anno": 1978,
       "file": "/media/music/rino-gaetano-nuntereggae-piu.m4a",
       "offsetMs": 241670,
-      "manche": 26
+      "manche": 26,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "E ritorno da te",
@@ -216,7 +273,9 @@
       "anno": 2001,
       "file": "/media/music/laura-pausini-e-ritorno-da-te.m4a",
       "offsetMs": 147420,
-      "manche": 27
+      "manche": 27,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Simili",
@@ -224,7 +283,9 @@
       "anno": 2015,
       "file": "/media/music/laura-pausini-simili.m4a",
       "offsetMs": 115820,
-      "manche": 28
+      "manche": 28,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Terra promessa",
@@ -232,7 +293,9 @@
       "anno": 1984,
       "file": "/media/music/eros-ramazzotti-terra-promessa.m4a",
       "offsetMs": 83950,
-      "manche": 29
+      "manche": 29,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Un'emozione per sempre",
@@ -240,7 +303,9 @@
       "anno": 2003,
       "file": "/media/music/eros-ramazzotti-unemozione-per-sempre.m4a",
       "offsetMs": 52790,
-      "manche": 30
+      "manche": 30,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Bellissima",
@@ -248,7 +313,9 @@
       "anno": 2022,
       "file": "/media/music/annalisa-bellissima.m4a",
       "offsetMs": 160690,
-      "manche": 31
+      "manche": 31,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Mon amour",
@@ -256,7 +323,9 @@
       "anno": 2023,
       "file": "/media/music/annalisa-mon-amour.m4a",
       "offsetMs": 19340,
-      "manche": 32
+      "manche": 32,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Maschio",
@@ -264,7 +333,9 @@
       "anno": 2023,
       "file": "/media/music/annalisa-maschio.m4a",
       "offsetMs": 154380,
-      "manche": 33
+      "manche": 33,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "L'essenziale",
@@ -272,7 +343,9 @@
       "anno": 2013,
       "file": "/media/music/marco-mengoni-lessenziale.m4a",
       "offsetMs": 24590,
-      "manche": 34
+      "manche": 34,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Due vite",
@@ -280,7 +353,9 @@
       "anno": 2023,
       "file": "/media/music/marco-mengoni-due-vite.m4a",
       "offsetMs": 15850,
-      "manche": 35
+      "manche": 35,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Cambia un uomo",
@@ -288,7 +363,9 @@
       "anno": 2015,
       "file": "/media/music/marco-mengoni-cambia-un-uomo.m4a",
       "offsetMs": 79510,
-      "manche": 36
+      "manche": 36,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Giornate perse",
@@ -296,7 +373,9 @@
       "anno": 2015,
       "file": "/media/music/marco-mengoni-giornate-perse.m4a",
       "offsetMs": 68460,
-      "manche": 37
+      "manche": 37,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Luce (tramonti a nord est)",
@@ -304,7 +383,9 @@
       "anno": 2001,
       "file": "/media/music/elisa-luce-tramonti-a-nord-est.m4a",
       "offsetMs": 237160,
-      "manche": 38
+      "manche": 38,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Eppure sentire (un senso di te)",
@@ -312,7 +393,9 @@
       "anno": 2006,
       "file": "/media/music/elisa-eppure-sentire-un-senso-di-te.m4a",
       "offsetMs": 137310,
-      "manche": 39
+      "manche": 39,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Gli ostacoli del cuore",
@@ -320,7 +403,9 @@
       "anno": 2006,
       "file": "/media/music/elisa-gli-ostacoli-del-cuore.m4a",
       "offsetMs": 55250,
-      "manche": 40
+      "manche": 40,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Sere nere",
@@ -328,7 +413,9 @@
       "anno": 2003,
       "file": "/media/music/tiziano-ferro-sere-nere.m4a",
       "offsetMs": 164560,
-      "manche": 41
+      "manche": 41,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Ti scatterò una foto",
@@ -336,7 +423,9 @@
       "anno": 2006,
       "file": "/media/music/tiziano-ferro-ti-scattero-una-foto.m4a",
       "offsetMs": 230620,
-      "manche": 42
+      "manche": 42,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Il regalo più grande",
@@ -344,7 +433,9 @@
       "anno": 2008,
       "file": "/media/music/tiziano-ferro-il-regalo-piu-grande.m4a",
       "offsetMs": 146500,
-      "manche": 43
+      "manche": 43,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Alla mia età",
@@ -352,7 +443,9 @@
       "anno": 2008,
       "file": "/media/music/tiziano-ferro-alla-mia-eta.m4a",
       "offsetMs": 167860,
-      "manche": 44
+      "manche": 44,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Non me lo so spiegare",
@@ -360,7 +453,9 @@
       "anno": 2003,
       "file": "/media/music/tiziano-ferro-non-me-lo-so-spiegare.m4a",
       "offsetMs": 186840,
-      "manche": 45
+      "manche": 45,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Estate",
@@ -368,7 +463,9 @@
       "anno": 2007,
       "file": "/media/music/negramaro-estate.m4a",
       "offsetMs": 151950,
-      "manche": 46
+      "manche": 46,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Parlami d'amore",
@@ -376,7 +473,9 @@
       "anno": 2005,
       "file": "/media/music/negramaro-parlami-damore.m4a",
       "offsetMs": 107020,
-      "manche": 47
+      "manche": 47,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Mentre tutto scorre",
@@ -384,7 +483,9 @@
       "anno": 2005,
       "file": "/media/music/negramaro-mentre-tutto-scorre.m4a",
       "offsetMs": 133240,
-      "manche": 48
+      "manche": 48,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Fino all'imbrunire",
@@ -392,7 +493,9 @@
       "anno": 2020,
       "file": "/media/music/negramaro-fino-allimbrunire.m4a",
       "offsetMs": 140800,
-      "manche": 49
+      "manche": 49,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Occhi",
@@ -400,7 +503,9 @@
       "anno": 1989,
       "file": "/media/music/zucchero-occhi.m4a",
       "offsetMs": 175100,
-      "manche": 50
+      "manche": 50,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Baila (sexy thing)",
@@ -408,7 +513,9 @@
       "anno": 1990,
       "file": "/media/music/zucchero-baila-sexy-thing.m4a",
       "offsetMs": 35780,
-      "manche": 51
+      "manche": 51,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Vedo nero",
@@ -416,7 +523,9 @@
       "anno": 1987,
       "file": "/media/music/zucchero-vedo-nero.m4a",
       "offsetMs": 134530,
-      "manche": 52
+      "manche": 52,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Rolling Stones",
@@ -424,7 +533,9 @@
       "anno": 2019,
       "file": "/media/music/achille-lauro-rolling-stones.m4a",
       "offsetMs": 12050,
-      "manche": 53
+      "manche": 53,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Canto d'amore",
@@ -432,7 +543,9 @@
       "anno": 2023,
       "file": "/media/music/angelina-mango-canto-damore.m4a",
       "offsetMs": 6640,
-      "manche": 54
+      "manche": 54,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Blu celeste",
@@ -440,7 +553,9 @@
       "anno": 2021,
       "file": "/media/music/blanco-blu-celeste.m4a",
       "offsetMs": 82770,
-      "manche": 55
+      "manche": 55,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Brividi",
@@ -448,7 +563,9 @@
       "anno": 2022,
       "file": "/media/music/blanco-brividi.m4a",
       "offsetMs": 136610,
-      "manche": 56
+      "manche": 56,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Un briciolo di allegria",
@@ -456,7 +573,9 @@
       "anno": 2023,
       "file": "/media/music/blanco-un-briciolo-di-allegria.m4a",
       "offsetMs": 115750,
-      "manche": 57
+      "manche": 57,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Cenere",
@@ -464,7 +583,9 @@
       "anno": 2023,
       "file": "/media/music/lazza-cenere.m4a",
       "offsetMs": 79870,
-      "manche": 58
+      "manche": 58,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Tango",
@@ -472,7 +593,9 @@
       "anno": 2023,
       "file": "/media/music/tananai-tango.m4a",
       "offsetMs": 122630,
-      "manche": 59
+      "manche": 59,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Mille",
@@ -480,7 +603,9 @@
       "anno": 2021,
       "file": "/media/music/fedez-mille.m4a",
       "offsetMs": 85490,
-      "manche": 60
+      "manche": 60,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "La dolce vita",
@@ -488,7 +613,9 @@
       "anno": 2022,
       "file": "/media/music/fedez-la-dolce-vita.m4a",
       "offsetMs": 75480,
-      "manche": 61
+      "manche": 61,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Italodisco",
@@ -496,7 +623,9 @@
       "anno": 2023,
       "file": "/media/music/the-kolors-italodisco.m4a",
       "offsetMs": 12590,
-      "manche": 62
+      "manche": 62,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Ciao ciao",
@@ -504,7 +633,9 @@
       "anno": 2022,
       "file": "/media/music/la-rappresentante-di-lista-ciao-ciao.m4a",
       "offsetMs": 37020,
-      "manche": 63
+      "manche": 63,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     },
     {
       "titolo": "Chiamami per nome",
@@ -512,7 +643,9 @@
       "anno": 2021,
       "file": "/media/music/francesca-michielin-chiamami-per-nome.m4a",
       "offsetMs": 94080,
-      "manche": 64
+      "manche": 64,
+      "syncOffsetMs": 0,
+      "syncVerified": false
     }
   ]
 }

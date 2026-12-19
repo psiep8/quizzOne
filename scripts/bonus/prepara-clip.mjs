@@ -34,9 +34,9 @@ const bankPath = join(questionsDir, 'karaoke-bank.json');
 const sceltePath = join(questionsDir, 'bonus-scelte.json');
 
 const CLIP_MS = 30_000;
-const STOP_MIN_MS = 5_000;
-const STOP_MAX_MS = 25_000;
-const STOP_TARGET_MS = 14_000;
+const STOP_MIN_MS = 10_000;
+const STOP_MAX_MS = 20_000;
+const STOP_TARGET_MS = 15_000;
 const MIN_RIGHE = 7;
 const MIN_DOPO = 2;
 
@@ -156,7 +156,7 @@ function finestra(righe) {
     const dentro = righe
       .filter((riga) => riga.inizioMs >= inizio.inizioMs && riga.inizioMs < inizio.inizioMs + CLIP_MS);
     if (dentro.length < MIN_RIGHE) continue;
-    const stop = dentro.filter((riga, index) => index >= 4
+    const stop = dentro.filter((riga, index) => index >= 3
       && index <= dentro.length - 1 - MIN_DOPO
       && riga.inizioMs - inizio.inizioMs >= STOP_MIN_MS
       && riga.inizioMs - inizio.inizioMs <= STOP_MAX_MS);
@@ -170,6 +170,19 @@ function finestra(righe) {
     }
   }
   return migliore;
+}
+
+function durataMs(file) {
+  try {
+    const out = execFileSync('ffprobe', [
+      '-v', 'error', '-show_entries', 'format=duration',
+      '-of', 'default=noprint_wrappers=1:nokey=1', file,
+    ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const secondi = Number(String(out).trim());
+    return Number.isFinite(secondi) && secondi > 0 ? Math.round(secondi * 1000) : 0;
+  } catch {
+    return 0;
+  }
 }
 
 function trovaFile(base) {
@@ -226,6 +239,7 @@ async function main() {
     }
 
     const nome = `${slug(canzone.artista)}-${slug(canzone.titolo)}.m4a`;
+    const originaleMs = durataMs(sorgente);
     try {
       execFileSync('ffmpeg', [
         '-y', '-loglevel', 'error',
@@ -251,6 +265,9 @@ async function main() {
       anno: canzone.anno,
       file: `/media/music/${nome}`,
       offsetMs: scelta.inizioMs,
+      syncOffsetMs: 0,
+      syncVerified: false,
+      ...(originaleMs > 0 ? { originalDurationMs: originaleMs } : {}),
     });
     scelte.push({
       titolo: canzone.titolo,

@@ -7,10 +7,14 @@ import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 
@@ -29,6 +33,11 @@ import java.util.Random;
  * unisce alla banca. Se il file locale manca la manche arriva comunque con
  * titolo e audio, ma senza righe: la TV scrive «TESTO NON DISPONIBILE» e il
  * presentatore può lanciare lo script prima della serata.</p>
+ *
+ * <p>Per ogni brano la banca può avere {@code syncOffsetMs} (spostamento delle
+ * righe, positivo = testo più tardi, negativo = testo prima) e
+ * {@code syncVerified} (controllo oggettivo superato). Solo i brani con testo
+ * pronto e {@code syncVerified=true} entrano in scaletta.</p>
  */
 @Service
 public class KaraokeService {
@@ -39,12 +48,13 @@ public class KaraokeService {
 
     /** Una canzone della banca, senza punti: la posizione decide i punti. */
     public record Brano(int indice, String titolo, String artista, int anno, String file,
-            int offsetMs, boolean testiPronti, List<Line> righe, List<Line> risposte) {
+            int offsetMs, int syncOffsetMs, boolean syncVerified,
+            boolean testiPronti, List<Line> righe, List<Line> risposte) {
     }
 
     /** Una manche pronta per la TV. */
     public record Manche(int manche, int punti, String titolo, String artista, int anno,
-            String file, int offsetMs, boolean testiPronti,
+            String file, int offsetMs, int syncOffsetMs, boolean syncVerified, boolean testiPronti,
             List<Line> righe, List<Line> risposte) {
     }
 
@@ -54,6 +64,9 @@ public class KaraokeService {
     /** Quante manche gioca una partita. */
     public static final int MANCHE_PER_PARTITA = 5;
 
+    /** Limite ragionevole per la taratura a orecchio in regia. */
+    private static final int MAX_SYNC_OFFSET_MS = 5_000;
+
     /** Stato del bonus per la lobby: quante canzoni hanno un testo completo. */
     public record Pronostico(int canzoni, int pronte, int minimo, boolean ok) {
     }
@@ -61,10 +74,27 @@ public class KaraokeService {
     /** Dal 2018 in poi: la banca deve avere canzoni recenti per il pubblico giovane. */
     private static final int ANNO_RECENTE = 2018;
 
-    private final List<Brano> banca;
+    private final JSONObject bankRoot;
+    private final JSONObject lyricsRoot;
+    private final Path writableBank;
+    private volatile List<Brano> banca;
 
     public KaraokeService() {
-        this.banca = load();
+        this(readClasspathRoot("questions/karaoke-bank.json"),
+                readClasspathRoot("questions/lyrics-bonus-it.json"),
+                resolveWritableBank());
+    }
+
+    /** Costruttore per i test e per far leggere una banca locale da file. */
+    KaraokeService(Path bankPath, Path lyricsPath) {
+        this(readFileRoot(bankPath), readFileRoot(lyricsPath), bankPath);
+    }
+
+    private KaraokeService(JSONObject bankRoot, JSONObject lyricsRoot, Path writableBank) {
+        this.bankRoot = bankRoot == null ? new JSONObject() : bankRoot;
+        this.lyricsRoot = lyricsRoot == null ? new JSONObject() : lyricsRoot;
+        this.writableBank = writableBank;
+        this.banca = build(this.bankRoot, this.lyricsRoot);
     }
 
     /** Tutta la banca, nell'ordine del file. */
@@ -74,11 +104,14 @@ public class KaraokeService {
 
     /**
      * Il bonus è giocabile solo se almeno cinque canzoni hanno il testo
-     * sincronizzato: la lobby lo dichiara e la scaletta lo salta, invece di
-     * arrivare in TV con «TESTO NON DISPONIBILE» davanti al pubblico.
+     * sincronizzato e la sincronizzazione verificata: la lobby lo dichiara e
+     * la scaletta lo salta, invece di arrivare in TV con «TESTO NON
+     * DISPONIBILE» davanti al pubblico.
      */
     public Pronostico pronostico() {
-        int pronte = (int) banca.stream().filter(Brano::testiPronti).count();
+        int pronte = (int) banca.stream()
+                .filter(brano -> brano.testiPronti() && brano.syncVerified())
+                .count();
         return new Pronostico(banca.size(), pronte, MANCHE_PER_PARTITA, pronte >= MANCHE_PER_PARTITA);
     }
 
@@ -88,12 +121,15 @@ public class KaraokeService {
      * @param seed id della partita (0 nelle demo)
      */
     public List<Manche> selezione(long seed) {
-        if (banca.isEmpty()) return List.of();
-        // Solo i brani con testo sincronizzato possono essere cantati: gli altri
-        // restano in banca ma non entrano nella scaletta della partita.
-        List<Brano> cantabili = banca.stream().filter(Brano::testiPronti).toList();
-        List<Brano> pool = cantabili.size() >= MANCHE_PER_PARTITA ? cantabili : banca;
-        List<Brano> mescolata = new ArrayList<>(pool);
+        List<Brano> attuali = banca;
+        if (attuali.isEmpty()) return List.of();
+        // Solo i brani con testo sincronizzato e syncVerified entrano in
+        // scaletta: quelli da ascoltare a mano restano in banca ma fuori.
+        List<Brano> cantabili = attuali.stream()
+                .filter(brano -> brano.testiPronti() && brano.syncVerified())
+                .toList();
+        if (cantabili.isEmpty()) return List.of();
+        List<Brano> mescolata = new ArrayList<>(cantabili);
         Collections.shuffle(mescolata, new Random(seed));
 
         int quante = Math.min(MANCHE_PER_PARTITA, mescolata.size());
@@ -121,6 +157,8 @@ public class KaraokeService {
                     brano.anno(),
                     brano.file(),
                     brano.offsetMs(),
+                    brano.syncOffsetMs(),
+                    brano.syncVerified(),
                     brano.testiPronti(),
                     brano.righe(),
                     brano.risposte()));
@@ -128,15 +166,51 @@ public class KaraokeService {
         return List.copyOf(manches);
     }
 
-    private List<Brano> load() {
-        JSONArray bank = readArray("questions/karaoke-bank.json", "canzoni");
-        if (bank == null) bank = readArray("questions/karaoke-bank.json", "manche");
+    /**
+     * Taratura in regia: salva {@code syncOffsetMs} (e, se presente,
+     * {@code syncVerified}) nel file della banca e aggiorna subito le righe
+     * servite a TV e telefono.
+     */
+    public synchronized Brano saveSyncOffset(String titolo, int syncOffsetMs, Boolean syncVerified) {
+        if (Math.abs(syncOffsetMs) > MAX_SYNC_OFFSET_MS) {
+            throw new IllegalArgumentException("syncOffsetMs fuori intervallo: " + syncOffsetMs);
+        }
+        JSONArray rows = bankRows(bankRoot);
+        if (rows == null) throw new IllegalArgumentException("banca Karaoke assente");
+        String key = normalize(titolo);
+        JSONObject row = null;
+        for (int index = 0; index < rows.length(); index++) {
+            JSONObject candidate = rows.optJSONObject(index);
+            if (candidate != null && normalize(candidate.optString("titolo", "")).equals(key)) {
+                row = candidate;
+                break;
+            }
+        }
+        if (row == null) throw new IllegalArgumentException("brano Karaoke non trovato: " + titolo);
+        row.put("syncOffsetMs", syncOffsetMs);
+        if (syncVerified != null) row.put("syncVerified", syncVerified);
+
+        if (writableBank != null) {
+            writeBank(bankRoot, writableBank);
+        } else {
+            throw new IllegalStateException(
+                    "salvataggio sync disponibile solo in sviluppo: karaoke-bank.json non scrivibile");
+        }
+        this.banca = build(bankRoot, lyricsRoot);
+        final String wanted = key;
+        return banca.stream()
+                .filter(brano -> normalize(brano.titolo()).equals(wanted))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("brano Karaoke non trovato: " + titolo));
+    }
+
+    private List<Brano> build(JSONObject root, JSONObject lyricsRoot) {
+        JSONArray bank = bankRows(root);
         if (bank == null || bank.isEmpty()) {
             return List.of();
         }
-
+        JSONArray local = lyricsRoot == null ? null : lyricsRoot.optJSONArray("manche");
         Map<String, JSONObject> lyricsByTitle = new LinkedHashMap<>();
-        JSONArray local = readArray("questions/lyrics-bonus-it.json", "manche");
         if (local != null) {
             for (int index = 0; index < local.length(); index++) {
                 JSONObject row = local.optJSONObject(index);
@@ -153,9 +227,15 @@ public class KaraokeService {
             // Il testo si cerca per titolo: la selezione rimescola le manche,
             // quindi il numero del file locale non vale più.
             JSONObject lyrics = lyricsByTitle.get(normalize(title));
+            int syncOffset = row.optInt("syncOffsetMs", 0);
+            boolean verified = row.optBoolean("syncVerified", false);
 
-            List<Line> lines = lyrics == null ? List.of() : lines(lyrics.optJSONArray("righe"));
-            List<Line> answers = lyrics == null ? List.of() : lines(lyrics.optJSONArray("righeCorrette"));
+            List<Line> lines = lyrics == null
+                    ? List.of()
+                    : lines(lyrics.optJSONArray("righe"), syncOffset);
+            List<Line> answers = lyrics == null
+                    ? List.of()
+                    : lines(lyrics.optJSONArray("righeCorrette"), 0);
             int offset = lyrics == null ? Math.max(0, row.optInt("offsetMs", 0))
                     : Math.max(0, lyrics.optInt("offsetMs", row.optInt("offsetMs", 0)));
 
@@ -166,6 +246,8 @@ public class KaraokeService {
                     row.optInt("anno", 0),
                     row.optString("file", ""),
                     offset,
+                    syncOffset,
+                    verified,
                     !lines.isEmpty(),
                     lines,
                     answers));
@@ -173,32 +255,103 @@ public class KaraokeService {
         return List.copyOf(result);
     }
 
-    private List<Line> lines(JSONArray rows) {
+    private List<Line> lines(JSONArray rows, int syncOffsetMs) {
         if (rows == null) return List.of();
         List<Line> result = new ArrayList<>();
         for (int index = 0; index < rows.length(); index++) {
             JSONObject row = rows.optJSONObject(index);
             if (row == null || row.optString("testo", "").isBlank()) continue;
+            // Unico punto in cui syncOffsetMs sposta le righe: TV e telefono
+            // leggono le stesse righe già corrette dal servizio.
+            int inizio = Math.max(0, row.optInt("inizioMs", 0) + syncOffsetMs);
             result.add(new Line(
                     row.optInt("indice", index + 1),
-                    Math.max(0, row.optInt("inizioMs", 0)),
+                    inizio,
                     row.optString("testo", "")));
         }
         return List.copyOf(result);
     }
 
-    private JSONArray readArray(String path, String key) {
+    private static JSONArray bankRows(JSONObject root) {
+        if (root == null) return null;
+        JSONArray rows = root.optJSONArray("canzoni");
+        return rows != null ? rows : root.optJSONArray("manche");
+    }
+
+    private static JSONObject readClasspathRoot(String path) {
         ClassPathResource resource = new ClassPathResource(path);
         if (!resource.exists()) return null;
         try (InputStream stream = resource.getInputStream()) {
-            JSONObject root = new JSONObject(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
-            return root.optJSONArray(key);
+            return new JSONObject(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
         } catch (Exception ignored) {
             return null;
         }
     }
 
+    private static JSONObject readFileRoot(Path path) {
+        if (path == null || !Files.exists(path)) return null;
+        try {
+            return new JSONObject(Files.readString(path, StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static Path resolveWritableBank() {
+        for (Path candidate : List.of(
+                Path.of("src", "main", "resources", "questions", "karaoke-bank.json"),
+                Path.of("apps", "backend", "src", "main", "resources", "questions", "karaoke-bank.json"))) {
+            if (Files.isRegularFile(candidate) && Files.isWritable(candidate)) {
+                return candidate.toAbsolutePath().normalize();
+            }
+        }
+        try {
+            ClassPathResource resource = new ClassPathResource("questions/karaoke-bank.json");
+            if (resource.isFile()) {
+                Path path = resource.getFile().toPath();
+                if (Files.isRegularFile(path) && Files.isWritable(path)) {
+                    return path.toAbsolutePath().normalize();
+                }
+            }
+        } catch (Exception ignored) {
+            // jar o risorsa non scrivibile: la taratura resta spenta in produzione
+        }
+        return null;
+    }
+
+    private static void writeBank(JSONObject root, Path target) {
+        try {
+            Path parent = target.toAbsolutePath().getParent();
+            if (parent != null) Files.createDirectories(parent);
+            Path temp = Files.createTempFile(parent, "karaoke-bank-", ".json");
+            Files.writeString(temp, root.toString(2) + System.lineSeparator(), StandardCharsets.UTF_8);
+            try {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (Exception atomicFailed) {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+            mirrorToClasspath(root, target);
+        } catch (Exception error) {
+            throw new IllegalStateException("banca Karaoke non scrivibile: " + error.getMessage(), error);
+        }
+    }
+
+    /** In sviluppo la classe caricata viene da target/classes: aggiorna anche quella copia. */
+    private static void mirrorToClasspath(JSONObject root, Path alreadyWritten) {
+        try {
+            ClassPathResource resource = new ClassPathResource("questions/karaoke-bank.json");
+            if (!resource.isFile()) return;
+            Path classpathCopy = resource.getFile().toPath().toAbsolutePath().normalize();
+            if (classpathCopy.equals(alreadyWritten.toAbsolutePath().normalize())) return;
+            if (!Files.isWritable(classpathCopy)) return;
+            Files.writeString(classpathCopy, root.toString(2) + System.lineSeparator(), StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+            // la copia locale della banca non serve in produzione
+        }
+    }
+
     private String normalize(String value) {
-        return QuestionHistoryService.normalize(value);
+        return QuestionHistoryService.normalize(value)
+                .toLowerCase(Locale.ROOT);
     }
 }

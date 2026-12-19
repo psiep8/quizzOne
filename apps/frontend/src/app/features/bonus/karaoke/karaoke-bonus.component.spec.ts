@@ -5,6 +5,7 @@ import { KaraokeManche, KaraokeService } from './karaoke.service';
 import { WebSocketService } from '../../../core/websocket/web-socket.service';
 import { AudioService } from '../../../core/services/audio.service';
 import { FakeAudioService, FakeWebSocketService } from '../../../shared/testing/test-doubles';
+import { BONUS_KARAOKE_BUZZ_SECONDS } from '../../../shared/models/scoring-rules';
 
 const MANCHE: KaraokeManche = {
   manche: 1,
@@ -377,8 +378,10 @@ describe('KaraokeBonus — microfono conteso', () => {
     const stop = (component as any).chooseStop(song);
     expect((component as any).stopAtMs).toBe(stop);
     expect(component.stopIndex()).toBe((component as any).lineIndexAt(stop - 50));
-    // Il vecchio banco si fermava al massimo a 12 s: lo stop vero cade dopo.
-    expect(stop).toBeGreaterThan(12000);
+    // Lo stop vero cade nella finestra 10–20 s della nuova regola, non a un
+    // punto fisso scelto dal banco di prova.
+    expect(stop).toBeGreaterThanOrEqual(10000);
+    expect(stop).toBeLessThanOrEqual(20000);
 
     // E la clip si ferma davvero lì: dopo lo stop apre la prenotazione.
     vi.advanceTimersByTime(stop + 200);
@@ -449,20 +452,75 @@ describe('KaraokeBonus — microfono conteso', () => {
     vi.useRealTimers();
   });
 
-  it('ferma la clip il più tardi possibile, lasciando due righe da cantare', () => {
+  it('sceglie il fine riga più vicino al 50% della clip fra 10 e 20 secondi', () => {
     const { fixture, component } = mount();
+    const tempi = [0, 2500, 5000, 7500, 10000, 12500, 15000, 17500, 20000, 22500, 25000, 27500];
     const lunga: KaraokeManche = {
       ...MANCHE,
-      righe: [...MANCHE.righe, { indice: 7, inizioMs: 25200, testo: 'E se ti perdi tra la gente' }],
+      righe: tempi.map((inizioMs, index) => ({ indice: index + 1, inizioMs, testo: `Riga ${index + 1}` })),
     };
 
     const stop = (component as any).chooseStop(lunga);
 
-    // Almeno cinque righe ascoltate, non uno stop alla prima.
-    expect(stop).toBeGreaterThanOrEqual(lunga.righe[4].inizioMs);
-    expect(stop).toBeLessThan(lunga.righe[5].inizioMs);
-
+    // Il fine riga della quinta riga (prima della sesta a 15,0 s) è a 14,88 s:
+    // è il più vicino al bersaglio di 15 s, con 4 righe prima e 2 dopo.
+    expect(stop).toBe(15000 - 120);
+    expect(stop).toBeGreaterThanOrEqual(10000);
+    expect(stop).toBeLessThanOrEqual(20000);
     fixture.destroy();
+  });
+
+  it('ignora i fine riga con meno di 4 righe prima e sceglie il più vicino a metà clip', () => {
+    const { fixture, component } = mount();
+    const tempi = [0, 7000, 14000, 15000, 16000, 17500, 20000, 23000, 26000];
+    const song: KaraokeManche = {
+      ...MANCHE,
+      righe: tempi.map((inizioMs, index) => ({ indice: index + 1, inizioMs, testo: `Riga ${index + 1}` })),
+    };
+
+    const stop = (component as any).chooseStop(song);
+
+    // 14,88 s sarebbe vicino al bersaglio, ma ha solo 3 righe prima; il primo
+    // fine riga valido è dopo la quarta riga (15,88 s), ancora dentro 10–20 s.
+    expect(stop).toBeGreaterThanOrEqual(10000);
+    expect(stop).toBeLessThanOrEqual(20000);
+    expect(stop).toBe(16000 - 120);
+    fixture.destroy();
+  });
+
+  it('non sceglie un fine riga oltre 20 secondi se ce n’è uno valido fra 10 e 20', () => {
+    const { fixture, component } = mount();
+    const tempi = [0, 3000, 6000, 9000, 12000, 15000, 18000, 24000, 27000, 29500];
+    const song: KaraokeManche = {
+      ...MANCHE,
+      righe: tempi.map((inizioMs, index) => ({ indice: index + 1, inizioMs, testo: `Riga ${index + 1}` })),
+    };
+
+    const stop = (component as any).chooseStop(song);
+
+    expect(stop).toBeGreaterThanOrEqual(10000);
+    expect(stop).toBeLessThanOrEqual(20000);
+    expect(stop).toBeLessThan(song.righe[6].inizioMs);
+    fixture.destroy();
+  });
+
+  it('il cronometro del verdetto usa gli stessi secondi del manuale', () => {
+    vi.useFakeTimers();
+    try {
+      const { fixture, component } = mount(1, { ...STEAL_RESUME, secondsLeft: 12 });
+      fixture.componentRef.setInput('preview', false);
+      fixture.detectChanges();
+      const ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+
+      ws.status$.next({ action: 'KARAOKE_ACTION', playerName: 'Anna', manche: 1 });
+      fixture.detectChanges();
+
+      expect(component.phase()).toBe('JUDGE');
+      expect(component.secondsLeft()).toBe(BONUS_KARAOKE_BUZZ_SECONDS);
+      fixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('la ripresa durante la clip riparte dal punto salvato e si ferma allo stop', () => {

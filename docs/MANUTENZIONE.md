@@ -49,7 +49,7 @@ Dettagli, licenze e cosa non va nel repository: [`GENERAZIONE-CONTENUTI.md`](GEN
 | `npm run check:kit` | 5–15 s | Musica, foto, testi karaoke, mappa presenti e validi |
 | `npm run check:musica-audio` | 5–15 s | Ogni brano di `music-themes.json` ha il file e la durata |
 | `npm run check:musica-soluzioni` | 2 s | Opere e campagne dei temi Musica |
-| `npm run check:karaoke` | 2 s | Banca, testi e clip Karaoke |
+| `npm run check:karaoke` | 2 s | Banca, testi, clip e verifica sync Karaoke (elenco in `manutenzione/KARAOKE-SYNC.md`) |
 | `npm run check:foto-celebrita` | 2 s | Foto, slug, orfani, crediti |
 | `npm run check:volti-render` | 20–30 s | Tutti i 249 volti resi in Chromium e WebKit |
 | `npm run check:caccia-mappa` / `check:caccia-personaggi` | 2 s | Mappa, `walk.bin`, luoghi, sprite |

@@ -83,6 +83,12 @@
     </div>
   }
 
+  @if (localTest && adminTab() === 'karaokesync') {
+    <div class="media-admin-wrap tab-karaokesync">
+      <app-karaoke-sync-panel />
+    </div>
+  }
+
   <div class="flow-panel photo-panel tab-foto">
     <div class="flow-title">📷 FOTO, POSTER, DIPLOMI
       <span class="photo-count">{{ photos().length }} FOTO</span>

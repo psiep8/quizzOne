@@ -46,6 +46,7 @@ pannello admin e in TV, nei momenti previsti dal gioco.
 | **🧪 PROVA DEI PULSANTI** | Test dei telefoni prima della serata: vedi sezione 5. |
 | **🗂️ CATEGORIE & TIMELINE** | Aggiungere una categoria, accenderla o spegnerla, attivare Timeline. |
 | **🎬 DEMO** | Aprire in TV la spiegazione di un gioco o di un bonus, senza cambiare la partita. |
+| **🎤 KARAOKE SYNC** (solo sviluppo) | Anteprima del brano con testo scorrevole, ±100 ms che salvano `syncOffsetMs` e approvazione `syncVerified`. Non compare nella build di produzione. |
 | **🎬 CONTROLLO FLUSSO** | I pulsanti che fanno avanzare la serata: sezione 3. |
 | **Riquadro centrale** | Cambia in base al round: prenotazioni, decisioni, punti. Sezione 4. |
 

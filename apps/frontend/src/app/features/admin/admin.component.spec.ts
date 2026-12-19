@@ -271,7 +271,7 @@ describe('Admin', () => {
     expect(component.adminTab()).toBe('remoti');
     expect(component.remoteCount()).toBe(1);
     expect(component.adminTabs.map((tab) => tab.id)).toEqual([
-      'remoti', 'giudizio', 'serata', 'caccia', 'foto', 'media', 'statistiche', 'categorie', 'demo', 'test', 'licenze',
+      'remoti', 'giudizio', 'serata', 'caccia', 'foto', 'media', 'statistiche', 'categorie', 'demo', 'karaokesync', 'test', 'licenze',
     ]);
     expect(component.adminTabs.at(-1)?.label).toBe('LICENZE');
     component.selectAdminTab('giudizio');

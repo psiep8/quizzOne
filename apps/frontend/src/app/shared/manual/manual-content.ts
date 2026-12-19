@@ -257,10 +257,10 @@ const BONUS_COPY: Record<BonusType, EntryCopy> = {
   KARAOKE: {
     name: 'KARAOKE',
     icon: '🎤',
-    summary: 'Cinque canzoni italiane, clip da 30 secondi e microfono conteso: la musica si ferma senza preavviso.',
-    objective: `Leggere il testo karaoke in TV e ascoltare la clip. A fine riga la musica si ferma: il primo tavolo che prenota prende il microfono fisico e canta le frasi successive. La regia dice CORRETTO o SBAGLIATO; sbagliare non toglie punti e riapre le prenotazioni.`,
+    summary: 'Cinque canzoni italiane, clip da 30 secondi e microfono conteso: la musica si ferma verso metà clip, senza preavviso.',
+    objective: `Leggere il testo karaoke in TV e ascoltare la clip. Verso metà clip, a fine riga, la musica si ferma: il primo tavolo che prenota prende il microfono fisico e canta le frasi successive. La regia dice CORRETTO o SBAGLIATO; sbagliare non toglie punti e riapre le prenotazioni.`,
     phone: [
-      'Ascolta e leggi il testo: la clip dura 30 secondi.',
+      'Ascolta e leggi il testo: la clip dura 30 secondi e si ferma verso metà, a fine riga.',
       'Al silenzio tocca PRENOTA IL MICROFONO: vale il primo tocco.',
       `Canta le frasi successive al microfono del presentatore. La regia ha ${BONUS_KARAOKE_BUZZ_SECONDS} secondi per il verdetto.`,
       'Se sbagli resti fuori da quella manche; nessun malus.',

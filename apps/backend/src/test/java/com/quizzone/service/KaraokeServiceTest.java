@@ -1,8 +1,12 @@
 package com.quizzone.service;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.ClassPathResource;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -117,6 +121,104 @@ class KaraokeServiceTest {
                 .map(KaraokeService.Brano::titolo)
                 .toList());
         assertThat(viste).hasSizeLessThanOrEqualTo(service.banca().size());
+    }
+
+    @Test
+    void syncOffsetMsSpostaLeRigheDellaBancaEDellaManche(@TempDir Path dir) throws Exception {
+        Path bank = scrivi(dir, "karaoke-bank.json", bankJson("Test Sync", true, -200));
+        Path lyrics = scrivi(dir, "lyrics-bonus-it.json", lyricsJson("Test Sync"));
+        KaraokeService local = new KaraokeService(bank, lyrics);
+
+        assertThat(local.banca()).hasSize(1);
+        assertThat(local.banca().get(0).syncOffsetMs()).isEqualTo(-200);
+        assertThat(local.banca().get(0).syncVerified()).isTrue();
+        assertThat(local.banca().get(0).righe()).extracting(KaraokeService.Line::inizioMs)
+                .containsExactly(0, 1000);
+
+        List<KaraokeService.Manche> manches = local.selezione(7);
+        assertThat(manches).hasSize(1);
+        assertThat(manches.get(0).syncOffsetMs()).isEqualTo(-200);
+        assertThat(manches.get(0).righe()).extracting(KaraokeService.Line::inizioMs)
+                .containsExactly(0, 1000);
+    }
+
+    @Test
+    void syncOffsetMsPositivoRitardaLeRigheSenzaToccareOffsetMs(@TempDir Path dir) throws Exception {
+        Path bank = scrivi(dir, "karaoke-bank.json", bankJson("Test Sync", true, 350));
+        Path lyrics = scrivi(dir, "lyrics-bonus-it.json", lyricsJson("Test Sync"));
+        KaraokeService local = new KaraokeService(bank, lyrics);
+
+        assertThat(local.banca().get(0).offsetMs()).isEqualTo(50_000);
+        assertThat(local.banca().get(0).righe()).extracting(KaraokeService.Line::inizioMs)
+                .containsExactly(350, 1550);
+    }
+
+    @Test
+    void iBraniSenzaSyncVerifiedNonEntranoInScaletta(@TempDir Path dir) throws Exception {
+        Path bank = scrivi(dir, "karaoke-bank.json", """
+                {"canzoni":[
+                  {"titolo":"Verificata","artista":"Artista","anno":2024,"file":"/media/music/a.m4a","offsetMs":1000,"syncVerified":true},
+                  {"titolo":"Da ascoltare","artista":"Artista","anno":2024,"file":"/media/music/b.m4a","offsetMs":1000},
+                  {"titolo":"Rifiutata","artista":"Artista","anno":2024,"file":"/media/music/c.m4a","offsetMs":1000,"syncVerified":false}
+                ]}
+                """);
+        Path lyrics = scrivi(dir, "lyrics-bonus-it.json", """
+                {"manche":[
+                  {"titolo":"Verificata","offsetMs":1000,"righe":[{"indice":1,"inizioMs":0,"testo":"uno"},{"indice":2,"inizioMs":1500,"testo":"due"}],"righeCorrette":[{"indice":3,"testo":"tre"}]},
+                  {"titolo":"Da ascoltare","offsetMs":1000,"righe":[{"indice":1,"inizioMs":0,"testo":"uno"},{"indice":2,"inizioMs":1500,"testo":"due"}],"righeCorrette":[{"indice":3,"testo":"tre"}]},
+                  {"titolo":"Rifiutata","offsetMs":1000,"righe":[{"indice":1,"inizioMs":0,"testo":"uno"},{"indice":2,"inizioMs":1500,"testo":"due"}],"righeCorrette":[{"indice":3,"testo":"tre"}]}
+                ]}
+                """);
+        KaraokeService local = new KaraokeService(bank, lyrics);
+
+        assertThat(local.pronostico().pronte()).isEqualTo(1);
+        assertThat(local.pronostico().ok()).isFalse();
+        assertThat(local.selezione(3)).extracting(KaraokeService.Manche::titolo)
+                .containsExactly("Verificata");
+    }
+
+    @Test
+    void salvaSyncOffsetESyncVerifiedNellaBanca(@TempDir Path dir) throws Exception {
+        Path bank = scrivi(dir, "karaoke-bank.json", bankJson("Test Sync", false, 0));
+        Path lyrics = scrivi(dir, "lyrics-bonus-it.json", lyricsJson("Test Sync"));
+        KaraokeService local = new KaraokeService(bank, lyrics);
+
+        KaraokeService.Brano saved = local.saveSyncOffset("Test Sync", 150, true);
+
+        assertThat(saved.syncOffsetMs()).isEqualTo(150);
+        assertThat(saved.syncVerified()).isTrue();
+        assertThat(saved.righe()).extracting(KaraokeService.Line::inizioMs)
+                .containsExactly(150, 1350);
+        String raw = Files.readString(bank, StandardCharsets.UTF_8);
+        assertThat(raw).contains("\"syncOffsetMs\": 150");
+        assertThat(raw).contains("\"syncVerified\": true");
+        KaraokeService reloaded = new KaraokeService(bank, lyrics);
+        assertThat(reloaded.selezione(1)).extracting(KaraokeService.Manche::titolo)
+                .containsExactly("Test Sync");
+        assertThat(reloaded.banca().get(0).righe().get(1).inizioMs()).isEqualTo(1350);
+    }
+
+    private static Path scrivi(Path dir, String name, String content) throws Exception {
+        Path path = dir.resolve(name);
+        Files.writeString(path, content, StandardCharsets.UTF_8);
+        return path;
+    }
+
+    private static String bankJson(String title, boolean verified, int syncOffsetMs) {
+        return """
+                {"canzoni":[{"titolo":"%s","artista":"Artista","anno":2024,
+                  "file":"/media/music/test.m4a","offsetMs":50000,
+                  "syncOffsetMs":%d,"syncVerified":%s}]}
+                """.formatted(title, syncOffsetMs, verified);
+    }
+
+    private static String lyricsJson(String title) {
+        return """
+                {"manche":[{"titolo":"%s","offsetMs":50000,
+                  "righe":[{"indice":1,"inizioMs":0,"testo":"uno"},
+                           {"indice":2,"inizioMs":1200,"testo":"due"}],
+                  "righeCorrette":[{"indice":3,"testo":"tre"}]}]}
+                """.formatted(title);
     }
 
     @Test

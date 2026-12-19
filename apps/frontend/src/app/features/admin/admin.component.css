@@ -101,6 +101,7 @@
 .tab-statistiche,
 .tab-categorie,
 .tab-demo,
+.tab-karaokesync,
 .tab-test,
 .tab-licenze { display: none; }
 .admin-scroll .diag-panel.tab-remoti { display: none; }
@@ -112,6 +113,7 @@
 .admin-scroll[data-admin-tab="statistiche"] .tab-statistiche,
 .admin-scroll[data-admin-tab="categorie"] .tab-categorie,
 .admin-scroll[data-admin-tab="demo"] .tab-demo,
+.admin-scroll[data-admin-tab="karaokesync"] .tab-karaokesync,
 .admin-scroll[data-admin-tab="test"] .tab-test,
 .admin-scroll[data-admin-tab="licenze"] .tab-licenze { display: block; }
 .admin-scroll[data-admin-tab="remoti"] .diag-panel.tab-remoti { display: flex; }

@@ -2,6 +2,28 @@
 
 L'agente non può ascoltare l'audio: qui trovano posto le misure fatte sui file e l'elenco di ciò che deve sentire una persona. Aggiornare dopo ogni intervento audio.
 
+## PP-02 — Karaoke: stop a metà clip e testi sincronizzati (19/12/2026)
+
+### Cosa deve sentire una persona (5 brani con verifica oggettiva, `syncOffsetMs: 0`)
+
+1. **La solitudine** (Laura Pausini), **Certe notti** (Ligabue), **Più bella cosa** (Eros Ramazzotti), **Ogni volta** (Vasco Rossi), **Sally** (Vasco Rossi): ascoltare l'inizio della clip e verificare che la prima riga del testo parta con la voce (onset misurabile 0 ms, prima riga 0 ms).
+2. **Stop verso metà clip**: la clip deve fermarsi a fine riga fra 10 e 20 s (valori calcolati: La solitudine 13,94 s; Certe notti 16,01 s; Più bella cosa 16,10 s; Ogni volta 16,49 s; Sally 16,08 s), con almeno 4 righe già ascoltate e 2 righe ancora da cantare.
+3. **Dopo lo stop**: la finestra di prenotazione dura 30 s; il verdetto della regia ora usa gli stessi 30 s del manuale (prima il codice ne usava 60). Dopo CORRETTO la clip riparte dal punto di stop fino alla fine dei 30 s.
+4. **Eventuale ritardo residuo**: se una riga parte prima o dopo la voce, aprire la scheda **KARAOKE SYNC** in regia (solo sviluppo), ascoltare l'anteprima e correggere con ±100 ms; ogni tocco salva `syncOffsetMs`. Approvare con **SEGNA VERIFICATA** solo dopo l'ascolto.
+5. **Altri 59 brani**: restano «da ascoltare a mano» in `docs/manutenzione/KARAOKE-SYNC.md` e non entrano in scaletta finché non si caricano testi/clip reali e non li si approva.
+
+### Misure fatte sui file locali (LRCLIB / ffprobe / ffmpeg)
+
+- Durata LRCLIB contro durata sorgente misurata con yt-dlp/ffprobe: La solitudine 237,0 s contro 235,0 s (+2,0 s); Certe notti 261,0 contro 260,0 (+1,0 s); Più bella cosa 265,0 contro 266,0 (−1,0 s); Ogni volta 257,0 contro 257,0 (0,0 s); Sally 283,0 contro 283,0 (0,0 s). Tutti gli scarti sono ≤2 s (soglia 3 s).
+- Durata clip: 30,004 s (La solitudine), 30,004 s (Certe notti), 30,017 s (Più bella cosa), 30,000 s (Ogni volta), 30,001 s (Sally).
+- Onset energia (`ffmpeg silencedetect noise=-40dB d=0.05`): nessun silenzio iniziale rilevato, onset 0 ms per tutti e cinque; prima riga 0 ms, `offsetMs` uguale tra banca e testi, `syncOffsetMs` 0 ms. Scarto stimato 0 ms per tutti e cinque.
+- Gli altri 59 brani della banca non hanno testi locali reali (in questo clone hanno clip sintetiche da 30 s): stato «da ascoltare a mano (testi assenti)», `syncVerified: false`, esclusi dalla scaletta.
+
+### NON verificato dall'agente
+
+- Ascolto umano della voce e del ritmo di ogni riga sui 5 brani verificati (la misura oggettiva controlla durata, offset, prima riga e onset, non l'allineamento di ogni strofa).
+- I 59 brani restanti richiedono testi e clip reali e ascolto manuale prima dell'approvazione.
+
 ## PP-03 — Azzardo musicale (19/12/2026)
 
 ### Cosa deve sentire una persona (TV in sala, browser con blocco autoplay attivo)
