@@ -396,13 +396,29 @@ public class ReliabilityController {
     }
 
     /**
-     * Vista del checkpoint TV ammessa a telefono e lobby: solo per l'Arena,
-     * che non contiene carte né risposte, e solo con i campi che servono a
-     * mostrare l'esito (squadre, punti e ordine di eliminazione).
+     * Vista ridotta del checkpoint TV ammessa a telefono e lobby: per l'Arena
+     * (squadre, punti e ordine di eliminazione) e per il Time Buzzer (indice
+     * manche, fase e istante di partenza: servono al telefono ricaricato per
+     * riarmare lo STOP, senza tempi, bersaglio né esito).
      */
     private Object limitedTvCheckpoint(Object rawCheckpoint) {
-        if (!(rawCheckpoint instanceof JSONObject checkpoint)
-                || !"ARENA".equals(checkpoint.optString("mode"))) {
+        if (!(rawCheckpoint instanceof JSONObject checkpoint)) {
+            return JSONObject.NULL;
+        }
+        if ("TIME_BUZZER".equals(checkpoint.optString("mode"))) {
+            JSONObject state = checkpoint.optJSONObject("state");
+            JSONObject reduced = new JSONObject();
+            if (state != null) {
+                reduced.put("mancheIndex", state.optInt("mancheIndex", 0));
+                reduced.put("phase", state.optString("phase", ""));
+                reduced.put("startedAt", state.optLong("startedAt", 0L));
+            }
+            return new JSONObject()
+                    .put("mode", "TIME_BUZZER")
+                    .put("revision", checkpoint.optLong("revision"))
+                    .put("state", reduced);
+        }
+        if (!"ARENA".equals(checkpoint.optString("mode"))) {
             return JSONObject.NULL;
         }
         JSONObject state = checkpoint.optJSONObject("state");

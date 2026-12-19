@@ -437,6 +437,35 @@ class BonusSessionTest {
         assertThat(state).doesNotContainKey("appliedAnswerSeqs");
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void syncDaAlTelefonoIlViaTimeBuzzerSenzaTempiNeBersaglio() {
+        long gameId = 766L;
+        DeviceSessionEntity tv = regiaTv(gameId, "tv766");
+        gameState.startRound(gameId, "TIME_BUZZER", 3, "g766-r3",
+                "{\"type\":\"TIME_BUZZER\",\"question\":\"Quanto ci metti?\"}");
+        Map<String, Object> state = new LinkedHashMap<>();
+        state.put("mancheIndex", 2);
+        state.put("phase", "running");
+        state.put("startedAt", 1_700_000_000_000L);
+        state.put("targetMs", 7_340);
+        state.put("guesses", List.of(Map.of("playerName", "Anna", "ms", 1_200)));
+        state.put("reveal", Map.of("target", 7_340));
+        assertThat(reliabilityController.saveTvCheckpoint(gameId, tv,
+                Map.of("mode", "TIME_BUZZER", "roundIndex", 3, "revision", 1, "state", state))
+                .getStatusCode().value()).isEqualTo(200);
+
+        var remoteRegistration = sessions.register(gameId, "remote766", "REMOTE", "Anna", null);
+        DeviceSessionEntity remote = sessions.authenticate(remoteRegistration.sessionToken()).orElseThrow();
+        Map<String, Object> remoteSnapshot = (Map<String, Object>) syncWith(gameId, remote).get("snapshot");
+        Map<String, Object> checkpoint = (Map<String, Object>) remoteSnapshot.get("tvCheckpoint");
+        assertThat(checkpoint.get("mode")).isEqualTo("TIME_BUZZER");
+        Map<String, Object> reduced = (Map<String, Object>) checkpoint.get("state");
+        assertThat(reduced).containsEntry("mancheIndex", 2).containsEntry("phase", "running");
+        assertThat(((Number) reduced.get("startedAt")).longValue()).isEqualTo(1_700_000_000_000L);
+        assertThat(reduced).doesNotContainKeys("targetMs", "guesses", "reveal");
+    }
+
     @SuppressWarnings("unchecked")
     private Map<String, Object> syncWith(long gameId, DeviceSessionEntity session) {
         MockHttpServletRequest request = new MockHttpServletRequest();
