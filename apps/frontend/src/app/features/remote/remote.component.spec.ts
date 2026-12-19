@@ -2255,7 +2255,7 @@ describe('RemoteComponent', () => {
     }
   });
 
-  it('N-05: alla scadenza del server il round si chiude anche senza ROUND_ENDED', () => {
+  it('N-05/PP-01: alla scadenza locale il telefono chiede al server e chiude solo se il server dice chiuso', () => {
     vi.useFakeTimers();
     try {
       component.nickname.set('Anna');
@@ -2263,12 +2263,87 @@ describe('RemoteComponent', () => {
       clearInterval((component as any).roundDeadlineWatch);
       (component as any).roundDeadlineWatch = undefined;
       (component as any).startRoundDeadlineWatch();
-      component.onStartVoting('IMAGE_BLUR');
-      component.roundDeadlineAt.set(Date.now() - 1);
+      const expired = Date.now() - 1;
+      component.onStartVoting('WHEEL_OF_FORTUNE');
+      component.roundDeadlineAt.set(expired);
       expect(component.inputReady()).toBe(true);
+      // La manche 2 della Ruota è ancora aperta sul server, con la scadenza
+      // rinnovata: il telefono resta giocabile e prende la nuova scadenza.
+      const sync = vi.spyOn(reliability, 'sync').mockImplementation(async (fresh?: boolean) => {
+        if (fresh) {
+          reliability.syncState$.next({
+            hasState: true, status: 'RUNNING', roundType: 'WHEEL_OF_FORTUNE',
+            roundKey: 'g1-r1', roundIndex: 0, roundDeadlineAt: Date.now() + 40_000,
+            announced: true, currentRound: { type: 'WHEEL_OF_FORTUNE', roundKey: 'g1-r1' },
+          });
+        }
+      });
       vi.advanceTimersByTime(600);
+      expect(sync).toHaveBeenCalledWith(true);
+      expect(component.roundClosed()).toBe(false);
+      expect(component.roundActive()).toBe(true);
+      expect(component.inputReady()).toBe(true);
+      expect(component.roundDeadlineAt()).toBeGreaterThan(Date.now());
+
+      // Quando il server dice che il round è chiuso, il telefono si chiude.
+      reliability.syncState$.next({
+        hasState: true, status: 'WAITING', roundType: 'WHEEL_OF_FORTUNE',
+        roundKey: 'g1-r1', roundIndex: 0, roundDeadlineAt: expired,
+        currentRound: { type: 'WHEEL_OF_FORTUNE', roundKey: 'g1-r1' },
+      });
       expect(component.roundClosed()).toBe(true);
+      expect(component.roundActive()).toBe(false);
       expect(component.inputReady()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('PP-01: TIME_BUZZER_START del server riapre il round e porta la nuova scadenza', () => {
+    component.nickname.set('Anna');
+    component.onStartVoting('TIME_BUZZER');
+    const deadline = Date.now() + 50_000;
+    component.roundDeadlineAt.set(Date.now() - 1);
+    ws.status$.next({ action: 'TIME_BUZZER_START', manche: 2, startedAt: Date.now(), deadlineAt: deadline });
+    expect(component.roundDeadlineAt()).toBe(deadline);
+    expect(component.roundActive()).toBe(true);
+    expect(component.roundClosed()).toBe(false);
+    expect(component.buzzPhase()).toBe('running');
+
+    // Un telefono che si era chiuso in locale torna giocabile al via della manche.
+    component.roundActive.set(false);
+    component.roundClosed.set(true);
+    component.gameState.set(PlayerStatus.WAITING);
+    const nextDeadline = Date.now() + 70_000;
+    ws.status$.next({ action: 'TIME_BUZZER_START', manche: 3, startedAt: Date.now(), deadlineAt: nextDeadline });
+    expect(component.roundDeadlineAt()).toBe(nextDeadline);
+    expect(component.roundActive()).toBe(true);
+    expect(component.roundClosed()).toBe(false);
+    expect(component.buzzPhase()).toBe('running');
+  });
+
+  it('PP-01: ricarica del telefono a metà dell\'ultima manche del Time Buzzer, il tasto si riarma dallo snapshot', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(500_000);
+      component.nickname.set('Anna');
+      const startedAt = 490_000;
+      reliability.syncState$.next({
+        hasState: true, status: 'RUNNING', roundType: 'TIME_BUZZER', roundKey: 'g1-r1', roundIndex: 0,
+        roundDeadlineAt: 530_000, announced: true,
+        currentRound: { type: 'TIME_BUZZER', roundKey: 'g1-r1' },
+        tvCheckpoint: {
+          mode: 'TIME_BUZZER', revision: 7,
+          state: { mancheIndex: 2, phase: 'running', startedAt, targetMs: 12000 },
+        },
+      });
+      expect(component.roundActive()).toBe(true);
+      expect(component.roundClosed()).toBe(false);
+      expect(component.roundDeadlineAt()).toBe(530_000);
+      expect(component.questionType()).toBe('TIME_BUZZER');
+      expect(component.buzzPhase()).toBe('running');
+      expect(component.buzzManche()).toBe(3);
+      expect(component.inputReady()).toBe(true);
     } finally {
       vi.useRealTimers();
     }

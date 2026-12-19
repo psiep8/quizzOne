@@ -112,6 +112,8 @@ public class QuizService {
                 .put("startedAt", now - (MANCHE_MS - remaining))
                 .put("deadlineAt", now + remaining)
                 .put("answers", answers);
+        // PP-01: ogni manche del Quiz rinnova la scadenza del round sul server.
+        gameState.openManche(gameId, "QUIZ");
         save(gameId, state);
         return summary(state);
     }

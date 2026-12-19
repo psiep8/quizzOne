@@ -11,10 +11,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * La finestra di risposta è quella del gioco, non un valore unico per tutti.
- *
- * <p>La tolleranza copre rete, reveal e pausa fra una manche e l'altra; oltre
- * quella il round è chiuso e nessuna risposta viene registrata.</p>
+ * PP-01: la finestra di risposta di ogni gioco nasce dalla stessa fonte dei
+ * tempi del gioco (`game-timings.ts` -> `game-timings.json`), non da una
+ * tabella parallela destinata a restare indietro.
  */
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -24,26 +23,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RoundWindowTest {
 
     private static final long TOLERANCE_SECONDS = 30;
+    /** Tetto globale `game.reliability.answer-window-seconds`. */
+    private static final long ANSWER_WINDOW_SECONDS = 480;
 
     @Autowired
     private GameStateService gameState;
 
-    /** Durata dichiarata del round, come nel gioco. */
+    /** Durata reale del round, come nei tempi del gioco (`docs/TEMPI-SERATA.md`). */
     private static Map<String, Long> roundSeconds() {
         Map<String, Long> rounds = new LinkedHashMap<>();
-        rounds.put("QUIZ", 4 * (15 + 3L) + 3 * 5);
-        rounds.put("MUSIC", 200L);
-        // Indovina chi: quattro manche da 45 s più reveal e respiro (N-03).
+        rounds.put("QUIZ", 4 * (15 + 3L) + 3 * 8);
+        rounds.put("MUSIC", 5 * (30 + 8L));
         rounds.put("IMAGE_BLUR", 4 * (45 + 15L));
-        rounds.put("WHEEL_OF_FORTUNE", 75L);
+        rounds.put("WHEEL_OF_FORTUNE", 125L);
         rounds.put("TIMELINE", 45L);
-        rounds.put("TIME_BUZZER", 3 * (30 + 5L));
-        rounds.put("BOMBA", 105L);
+        rounds.put("TIME_BUZZER", 3 * (5 + 20 + 5 + 5L));
+        rounds.put("BOMBA", 30 + 8 * 20L);
         rounds.put("SPEED_RUSH", 90L);
         rounds.put("TENNIS_BATTLE", 300L);
+        rounds.put("BIGLIE", 8 + 10L + 2 * (3 + 70) + 4 + 7);
         rounds.put("ARENA", 130L);
-        rounds.put("AZZARDO", 8 * (30 + 7L) + 7 * 5 + 5);
-        rounds.put("ULTIMA_SPIAGGIA", 5 * (12 + 15 + 5L));
+        rounds.put("AZZARDO", 8 * (30 + 7L) + 7 * 8 + 5);
+        rounds.put("ULTIMA_SPIAGGIA", 12 + 20 + 10L);
         return rounds;
     }
 
@@ -56,11 +57,29 @@ class RoundWindowTest {
 
             long deadline = gameState.roundDeadline(gameId).orElseThrow();
             long windowSeconds = Math.round((deadline - System.currentTimeMillis()) / 1000.0);
+            // La Bomba copre la sala più grande (20 squadre), non solo le 8 della tabella.
+            long declared = "BOMBA".equals(round.getKey())
+                    ? 30 + 20 * 20L
+                    : round.getValue();
+            long expected = Math.min(ANSWER_WINDOW_SECONDS, declared + TOLERANCE_SECONDS);
 
             assertThat(windowSeconds)
                     .as("finestra di %s", round.getKey())
-                    .isBetween(round.getValue(), round.getValue() + TOLERANCE_SECONDS + 1);
+                    .isEqualTo(expected);
         }
+    }
+
+    @Test
+    void laBombaCopreAncheLaSalaPiuGrande() {
+        long gameId = 940L;
+        gameState.startRound(gameId, "BOMBA", 0, "g940-r0", "{}");
+
+        long deadline = gameState.roundDeadline(gameId).orElseThrow();
+        long windowSeconds = Math.round((deadline - System.currentTimeMillis()) / 1000.0);
+
+        // Lettura 30 s + venti turni da 20 s + tolleranza: la finestra globale
+        // non deve tagliare una Bomba da venti squadre.
+        assertThat(windowSeconds).isGreaterThanOrEqualTo(30 + 20 * 20L);
     }
 
     @Test
@@ -70,8 +89,6 @@ class RoundWindowTest {
         long deadline = gameState.roundDeadline(950L).orElseThrow();
         long windowSeconds = Math.round((deadline - System.currentTimeMillis()) / 1000.0);
 
-        // Con la vecchia finestra globale di 60 secondi la seconda manche
-        // arrivava già a round scaduto.
-        assertThat(windowSeconds).isGreaterThanOrEqualTo(3 * 30);
+        assertThat(windowSeconds).isEqualTo(3 * (5 + 20 + 5 + 5) + TOLERANCE_SECONDS);
     }
 }

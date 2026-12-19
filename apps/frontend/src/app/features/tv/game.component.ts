@@ -2307,10 +2307,20 @@ export class GameComponent implements OnInit, OnDestroy {
       },
       quizRoundStartId,
       onBroadcast: guard((event: any) => {
+        // PP-01: ogni annuncio di manche rinnova la scadenza sul server. Il
+        // relay del server rimette comunque la scadenza autorevole nel
+        // messaggio; la TV intanto si allinea per i prossimi annunci.
+        let outgoing = event;
+        if (event?.action === WsAction.START_VOTING) {
+          void this.openMancheOnServer(String(event.type ?? ''));
+          if (!(Number(event.roundDeadlineAt) > 0) && this.roundDeadlineAtMs > 0) {
+            outgoing = { ...event, roundDeadlineAt: this.roundDeadlineAtMs };
+          }
+        }
         this.ws.broadcastStatus(this.currentGameId()!,
-          this.phoneSafeState(event.action === WsAction.QUIZ_STATE
-            ? { ...event, roundStartId: quizRoundStartId }
-            : event));
+          this.phoneSafeState(outgoing.action === WsAction.QUIZ_STATE
+            ? { ...outgoing, roundStartId: quizRoundStartId }
+            : outgoing));
         // Musica: il mode annuncia qui ogni fase e ogni manche. La TV si
         // riallinea subito sullo stato locale, senza aspettare l'eco del
         // WebSocket; l'eco resta solo un ripiego innocuo.
@@ -2331,7 +2341,12 @@ export class GameComponent implements OnInit, OnDestroy {
         // Il via ai telefoni lo manda il backend, non la TV: così è lui a
         // sapere da quando parte il cronometro e può validare i tempi.
         this.gameService.startTimeBuzzer(this.currentGameId()!, manche).subscribe({
-          next: (res) => resolve(Number(res?.startedAt) || null),
+          next: (res) => {
+            // PP-01: la scadenza rinnovata per questa manche arriva col via.
+            const deadline = Number(res?.deadlineAt);
+            if (Number.isFinite(deadline) && deadline > 0) this.roundDeadlineAtMs = deadline;
+            resolve(Number(res?.startedAt) || null);
+          },
           error: () => resolve(null),
         });
       }),
@@ -2918,6 +2933,8 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   private publishNextManche(mode: IGameMode): void {
     const data = this.getSafeDisplayData();
+    // PP-01: una manche nuova rinnova la sua scadenza sul server.
+    void this.openMancheOnServer(mode.type);
     // Una manche nuova riapre il voto. Con il solo SHOW_QUESTION il telefono
     // restava sulla schermata d'attesa (VOTING non era mai riaperto) e la
     // regia perdeva i pulsanti di giudizio dopo la prima manche.
@@ -4408,6 +4425,23 @@ export class GameComponent implements OnInit, OnDestroy {
    * non deve consumarsi mentre il presentatore legge. Si tiene in pausa e si
    * riprende alla fine della sequenza, così la scadenza parte col via.
    */
+  /**
+   * PP-01: comunica al server l'apertura di una manche e prende la scadenza
+   * rinnovata (durata manche + tolleranza). Senza rete la TV non inventa
+   * valori: il relay del server rimetterà comunque la scadenza autorevole.
+   */
+  private openMancheOnServer(type: string): void {
+    const gameId = this.currentGameId();
+    if (!gameId) return;
+    this.gameService.openManche(gameId, type || undefined).subscribe({
+      next: (res) => {
+        const deadline = Number(res?.deadlineAt);
+        if (Number.isFinite(deadline) && deadline > 0) this.roundDeadlineAtMs = deadline;
+      },
+      error: () => {},
+    });
+  }
+
   private holdRoundDeadline(): void {
     const gameId = this.currentGameId();
     if (!gameId) return;

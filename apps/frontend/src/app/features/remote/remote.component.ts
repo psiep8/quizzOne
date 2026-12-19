@@ -365,6 +365,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   readonly hapticFlash = signal(false);
   private hapticTimer?: ReturnType<typeof setTimeout>;
   private roundDeadlineWatch?: ReturnType<typeof setInterval>;
+  /** Scadenza per cui è già partita la verifica al server (PP-01). */
+  private deadlineSyncedFor = 0;
   /** Dopo ROUND_INTRO: se il via non arriva, si richiede lo stato al server. */
   private roundIntroWatch?: ReturnType<typeof setInterval>;
   private roundIntroWatchTicks = 0;
@@ -1322,6 +1324,19 @@ export class RemoteComponent implements OnInit, OnDestroy {
           // cronometro e STOP resta premibile fino alla manche successiva.
           // Nient'altro (né lo stato che arriva dopo ogni voto, né un via
           // ripetuto) riporta il tasto su ATTENDI.
+          // PP-01: il via porta la scadenza rinnovata dal server per questa
+          // manche. Il round resta aperto (o si riapre) finché il server lo dice.
+          const serverDeadline = Number((status as any).deadlineAt ?? 0);
+          if (serverDeadline > 0) {
+            this.roundDeadlineAt.set(serverDeadline);
+            if (!this.roundActive() || this.roundClosed()) {
+              this.roundActive.set(true);
+              this.roundClosed.set(false);
+              this.gameState.set(PlayerStatus.VOTING);
+              this.closeManual(true, true);
+              this.isBlocked.set(false);
+            }
+          }
           const startManche = Number((status as any).manche ?? 0) || this.buzzManche() || 1;
           if (this.buzzArmedManche !== startManche) {
             this.buzzArmedManche = startManche;
@@ -2299,15 +2314,27 @@ export class RemoteComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Scadenza del server, non dell'orologio del telefono: quando arriva, il
-   * round si chiude subito anche se la TV non ha ancora mandato ROUND_ENDED.
+   * Scadenza del server, non dell'orologio del telefono.
+   *
+   * PP-01: alla scadenza locale il telefono non chiude più da solo: chiede
+   * lo stato al server. Se la manche è ancora aperta (per esempio la Ruota
+   * che ha appena aperto la manche 2) lo snapshot porta la nuova scadenza e
+   * il telefono resta giocabile; si chiude solo quando il server dice chiuso.
    */
   private startRoundDeadlineWatch(): void {
     if (this.roundDeadlineWatch) return;
     this.roundDeadlineWatch = setInterval(() => {
       const deadline = this.roundDeadlineAt();
       if (!deadline || !this.roundActive() || this.paused() || this.resyncing()) return;
-      if (this.reliability.serverNow() >= deadline) this.closeRoundLocally();
+      if (this.reliability.serverNow() < deadline) return;
+      if (this.deadlineSyncedFor === deadline) return;
+      this.deadlineSyncedFor = deadline;
+      void this.reliability.sync(true).finally(() => {
+        // Se il round è ancora aperto con la stessa scadenza (server in
+        // ritardo di poco) si richiede al prossimo giro; se è arrivata una
+        // scadenza nuova il prossimo controllo aspetta quella.
+        if (this.roundDeadlineAt() === deadline && this.roundActive()) this.deadlineSyncedFor = 0;
+      });
     }, 500);
   }
 
@@ -2341,18 +2368,6 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.roundIntroWatchTicks = 0;
   }
 
-  /** Round chiuso dal server: niente più tap, niente errori a schermo. */
-  private closeRoundLocally(): void {
-    if (!this.roundActive() || this.roundClosed()) return;
-    this.roundClosed.set(true);
-    this.roundActive.set(false);
-    this.gameState.set(PlayerStatus.WAITING);
-    this.hasAnswered.set(false);
-    this.speedLoadSeq++;
-    this.applySpeedTask(null);
-    this.invalidateArenaQuestion();
-    this.cancelTimelineSend();
-  }
 
   /**
    * Apre il round sul telefono. `resumed` distingue l'avvio della TV dalla
@@ -3504,6 +3519,28 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private ultimaSpiaggiaKey = '';
 
   /**
+   * PP-01: riarma il tasto del Time Buzzer dopo una ricarica a metà manche.
+   * Il cronometro parte dal via ufficiale salvato dalla TV, quindi il tempo
+   * misurato dal telefono resta confrontabile con quello del server.
+   */
+  private armBuzzFromCheckpoint(checkpoint: any): void {
+    const state = checkpoint?.mode === 'TIME_BUZZER' ? checkpoint.state : null;
+    if (!state || String(state.phase ?? '') !== 'running') return;
+    const startedAt = Number(state.startedAt ?? 0);
+    if (!Number.isFinite(startedAt) || startedAt <= 0) return;
+    const manche = Number(state.mancheIndex ?? 0) + 1;
+    if (!Number.isInteger(manche) || manche < 1) return;
+    this.buzzArmedManche = manche;
+    this.buzzManche.set(manche);
+    const elapsed = Math.max(0, this.reliability.serverNow() - startedAt);
+    this.buzzStartedAt = performance.now() - elapsed;
+    this.buzzEliminated.set(false);
+    this.buzzError.set('');
+    this.buzzPhase.set('running');
+    this.gameState.set(PlayerStatus.VOTING);
+  }
+
+  /**
    * Time Buzzer: l'unico tocco è STOP. Il tempo si misura con
    * `performance.now()` dalla ricezione del via, poi lo valida il server.
    */
@@ -4536,6 +4573,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
     const timelineId = type === 'TIMELINE' ? String(this.parsePayload(payload)?.roundId ?? '') : '';
     if (previousType === type && this.gameState() === PlayerStatus.VOTING
       && (type === 'TIMELINE' ? !!timelineId && timelineId === this.timelineRoundId : !newRound)) return;
+
+    // PP-01: telefono ricaricato a metà manche del Time Buzzer. Il checkpoint
+    // della TV porta il via ufficiale della manche: il tasto si riarma qui,
+    // senza aspettare un altro TIME_BUZZER_START che non arriverà.
+    if (type === 'TIME_BUZZER') this.armBuzzFromCheckpoint(snapshot.tvCheckpoint);
 
     // Anche i round guidati dalla TV (Bomba, Timeline, Ultima spiaggia, ...)
     // vanno riaperti dal snapshot: dopo un refresh il telefono deve ritrovare

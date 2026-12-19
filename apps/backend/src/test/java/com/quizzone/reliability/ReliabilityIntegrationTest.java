@@ -1618,28 +1618,31 @@ class ReliabilityIntegrationTest {
     }
 
     @Test
-    void timeBuzzerUsaLaDurataDelRoundPerLaFinestra() {
+    void timeBuzzerUsaLaManchePerLaFinestra() {
         var party = new com.quizzone.controller.PartyGamesController(partyGameService, questionBank,
                 messaging, gameState, idempotency, stateBlobs,
                 new com.quizzone.service.SpeedRushService(stateBlobs),
                 new com.quizzone.service.BasketService(stateBlobs), questionHistory);
 
-        // Durata dichiarata dal round: la finestra della manche la segue.
+        // PP-01: la finestra nasce dalla manche vera (20 s + 30 s di tolleranza),
+        // non dalla durata dichiarata nel payload del round.
         long gameId = 532L;
         gameState.startRound(gameId, "TIME_BUZZER", 1, "g532-r1",
-                "{\"type\":\"TIME_BUZZER\",\"duration\":20}");
+                "{\"type\":\"TIME_BUZZER\",\"duration\":45}");
         expireRound(gameId);
-        assertThat(party.timeBuzzerStart(gameId, Map.of("manche", 1)).getStatusCode().value()).isEqualTo(200);
+        var start = party.timeBuzzerStart(gameId, Map.of("manche", 1));
+        assertThat(start.getStatusCode().value()).isEqualTo(200);
         long remaining = gameState.roundDeadline(gameId).orElse(0L) - System.currentTimeMillis();
-        assertThat(remaining).isBetween(15_000L, 25_000L);
+        assertThat(remaining).isBetween(45_000L, 55_000L);
+        assertThat(((Map<?, ?>) start.getBody()).get("deadlineAt")).isNotNull();
 
-        // Senza durata nel payload resta il ripiego di 45 s.
+        // Anche senza payload la manche resta quella del gioco.
         long fallbackGame = 533L;
         gameState.startRound(fallbackGame, "TIME_BUZZER", 1, "g533-r1", "{}");
         expireRound(fallbackGame);
         assertThat(party.timeBuzzerStart(fallbackGame, Map.of("manche", 1)).getStatusCode().value()).isEqualTo(200);
         long fallback = gameState.roundDeadline(fallbackGame).orElse(0L) - System.currentTimeMillis();
-        assertThat(fallback).isBetween(40_000L, 50_000L);
+        assertThat(fallback).isBetween(45_000L, 55_000L);
     }
 
     /** Porta la scadenza del round nel passato, come a fine manche. */

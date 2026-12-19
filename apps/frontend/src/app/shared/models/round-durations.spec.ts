@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACT_DECKS, SCHEDULE } from '../schedule';
-import { GAME_TIMINGS } from './game-timings';
+import { GAME_DEADLINES, GAME_TIMINGS, ROUND_TOLERANCE_SECONDS } from './game-timings';
 import { TV_TIMING } from '../../features/tv/tv-timing';
 import {
   actSeconds,
@@ -91,6 +91,45 @@ describe('M-04: tempi per atto', () => {
     // Le etichette del documento non devono contenere codici interni.
     for (const label of Object.values(GAME_LABEL)) {
       expect(label).not.toMatch(/[A-Z]{3,}_/);
+    }
+  });
+});
+
+/**
+ * PP-01: una sola fonte dei tempi. `game-timings.ts` dichiara durata del
+ * round e della manche di tutti e 13 i giochi; il JSON del backend nasce da
+ * lì e questo test fallisce se le due copie divergono o se un gioco cambia
+ * durata senza aggiornare la tabella.
+ */
+describe('PP-01: tempi condivisi fra TV, telefoni e server', () => {
+  const BACKEND_JSON = '../backend/src/main/resources/game-timings.json';
+
+  it('ogni gioco dichiara la durata vera del round e della manche', () => {
+    for (const mode of Object.keys(GAME_LABEL) as Array<keyof typeof GAME_LABEL>) {
+      const row = (GAME_DEADLINES as Record<string, { roundSeconds: number; mancheSeconds: number }>)[mode];
+      expect(row, `tempi mancanti per ${mode}`).toBeTruthy();
+      expect(row.roundSeconds, `durata round di ${mode}`).toBe(roundSeconds(mode, 8));
+      expect(row.mancheSeconds, `durata manche di ${mode}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('la Bomba segue la formula lettura + turni per squadra', () => {
+    for (const teams of [2, 4, 8, 20]) {
+      expect(GAME_DEADLINES.BOMBA.readingSeconds + teams * GAME_DEADLINES.BOMBA.turnSeconds)
+        .toBe(roundSeconds('BOMBA', teams));
+    }
+    expect(GAME_DEADLINES.BOMBA.roundSeconds).toBe(roundSeconds('BOMBA', 8));
+    expect(GAME_DEADLINES.BOMBA.maxTeams).toBeGreaterThanOrEqual(20);
+  });
+
+  it('il JSON del backend nasce dalla stessa fonte e ha la tolleranza dichiarata', () => {
+    const json = JSON.parse(readFileSync(BACKEND_JSON, 'utf8'));
+    expect(json.toleranceSeconds).toBe(ROUND_TOLERANCE_SECONDS);
+    expect(Object.keys(json.rounds).sort()).toEqual(Object.keys(GAME_LABEL).sort());
+    for (const mode of Object.keys(GAME_LABEL)) {
+      expect(json.rounds[mode], `voce server di ${mode}`).toEqual(
+        (GAME_DEADLINES as Record<string, unknown>)[mode],
+      );
     }
   });
 });

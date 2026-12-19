@@ -37,6 +37,7 @@ import { GAME_TIMINGS } from '../../shared/models/game-timings';
 import { QuizMode } from '../games/quiz/quiz.mode';
 import { MusicMode } from '../games/song/music.mode';
 import { ImageBlurMode } from '../games/image-blur/image-blur.mode';
+import { WheelOfFortuneMode } from '../games/wheel-fortune/wheel-fortune.mode';
 
 describe('GameComponent', () => {
   let component: GameComponent;
@@ -1290,6 +1291,35 @@ describe('GameComponent', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('PP-01: la manche 2 della Ruota rinnova la scadenza sul server e la TV la conosce', () => {
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    const deadline = Date.now() + 90_000;
+    game.openMancheDeadline = deadline;
+    component.currentGameId.set(1);
+    TestBed.inject(RoundManagerService).restoreRound(1);
+    component.round.set({ roundIndex: 1, status: GamePhase.PLAYING } as any);
+    const wheel = new WheelOfFortuneMode();
+    component.currentMode.set(wheel as any);
+    const payload = { proverb: 'Chi va piano va sano', nextProverb: 'Meglio tardi che mai' };
+    const config = (component as unknown as {
+      buildModeConfig(type: string, payload: any, players: string[]): any;
+    }).buildModeConfig('WHEEL_OF_FORTUNE', payload, ['Anna', 'Bruno']);
+    wheel.setConfig(config);
+    wheel.initialize(payload);
+    wheel.restore(60, { revision: 1, state: { manche: 0 } });
+    ws.broadcasted.length = 0;
+
+    wheel.nextManche();
+
+    expect(game.openMancheCalls).toEqual([{ gameId: 1, type: 'WHEEL_OF_FORTUNE' }]);
+    expect((component as any).roundDeadlineAtMs).toBe(deadline);
+    const start = ws.broadcasted.find((entry) => entry.body.action === WsAction.START_VOTING);
+    expect(start, 'START_VOTING della manche 2 non trasmesso').toBeTruthy();
+    expect(start?.body.type).toBe('WHEEL_OF_FORTUNE');
+    expect(start?.body.roundDeadlineAt).toBe(deadline);
+    wheel.cleanup();
   });
 
   describe('avanzamento manche: Musica e Indovina chi', () => {

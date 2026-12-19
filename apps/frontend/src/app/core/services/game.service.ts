@@ -200,8 +200,11 @@ export class GameService {
   }
 
   /** Time Buzzer: il server dà il via alla manche e segna l'istante di partenza. */
-  startTimeBuzzer(gameId: number, manche: number): Observable<{ startedAt: number; manche: number }> {
-    return this.http.post<{ startedAt: number; manche: number }>(
+  startTimeBuzzer(
+    gameId: number,
+    manche: number,
+  ): Observable<{ startedAt: number; manche: number; deadlineAt?: number; replayed?: boolean }> {
+    return this.http.post<{ startedAt: number; manche: number; deadlineAt?: number; replayed?: boolean }>(
       `${this.baseUrl}/games/${gameId}/time-buzzer/start`,
       { manche },
     );
@@ -345,6 +348,18 @@ export class GameService {
 
   resumeRound(gameId: number): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/games/${gameId}/round/resume`, {});
+  }
+
+  /**
+   * PP-01: la TV apre una manche (o una nuova manche). Il server rinnova la
+   * scadenza del round di durata manche + tolleranza e restituisce il valore
+   * autorevole da mandare ai telefoni.
+   */
+  openManche(gameId: number, type?: string): Observable<{ opened: boolean; gameId: number; deadlineAt: number }> {
+    return this.http.post<{ opened: boolean; gameId: number; deadlineAt: number }>(
+      `${this.baseUrl}/games/${gameId}/round/manche`,
+      { type: type ?? null },
+    );
   }
 
   /** Espulsione dalla regia: revoca la sessione della squadra nella partita. */

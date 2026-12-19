@@ -54,7 +54,6 @@ public class PartyGamesController {
 
     private static final String BUZZER_BLOB = "time-buzzer-start";
     /** Ripiego se il payload del round non dichiara la durata della manche. */
-    private static final long TIME_BUZZER_FALLBACK_WINDOW_MS = 45_000;
     private final StateBlobService stateBlobs;
 
     public PartyGamesController(PartyGameService partyGameService, QuestionBankService questionBank,
@@ -233,7 +232,7 @@ public class PartyGamesController {
 
         JSONObject snapshot = gameStateService.snapshot(gameId);
         String roundKey = snapshot.optString("roundKey", "");
-        long startedAt = System.currentTimeMillis();
+        long startedAt = gameStateService.now();
 
         // Test-and-set atomico: due richieste simultanee per la stessa manche
         // provano lo stesso payload di partenza; una sola vince il CAS, l'altra
@@ -248,12 +247,14 @@ public class PartyGamesController {
                 // telefono che si è sbloccato o riconnesso deve poter armare
                 // il tasto, altrimenti resta su ATTENDI e non gioca.
                 long existingStart = existing.getLong("startedAt");
+                long currentDeadline = gameStateService.roundDeadline(gameId).orElse(0L);
                 messagingTemplate.convertAndSend("/topic/game/" + gameId + "/status", new JSONObject()
                         .put("action", "TIME_BUZZER_START")
                         .put("startedAt", existingStart)
                         .put("manche", manche)
+                        .put("deadlineAt", currentDeadline)
                         .toString());
-                return ResponseEntity.ok(buzzerStart(existingStart, manche, true));
+                return ResponseEntity.ok(buzzerStart(existingStart, manche, true, currentDeadline));
             }
 
             String nextPayload = new JSONObject()
@@ -265,15 +266,17 @@ public class PartyGamesController {
                 continue;
             }
 
-            // Nuova manche: finestra piena da adesso. Solo il vincitore del CAS
-            // allunga la deadline e manda il via ai telefoni.
-            gameStateService.extendRoundDeadline(gameId, timeBuzzerWindowMs(snapshot));
+            // Nuova manche: PP-01, la scadenza del round riparte da adesso per
+            // durata della manche più tolleranza. Solo il vincitore del CAS
+            // rinnova e manda il via ai telefoni, con la scadenza autorevole.
+            long deadlineAt = gameStateService.openManche(gameId, "TIME_BUZZER");
             messagingTemplate.convertAndSend("/topic/game/" + gameId + "/status", new JSONObject()
                     .put("action", "TIME_BUZZER_START")
                     .put("startedAt", startedAt)
                     .put("manche", manche)
+                    .put("deadlineAt", deadlineAt)
                     .toString());
-            return ResponseEntity.ok(buzzerStart(startedAt, manche, false));
+            return ResponseEntity.ok(buzzerStart(startedAt, manche, false, deadlineAt));
         }
 
         return ResponseEntity.status(409).body(Map.of(
@@ -281,19 +284,13 @@ public class PartyGamesController {
                 "message", "Il via è stato aggiornato da un'altra richiesta; riprova."));
     }
 
-    /** Durata della manche dichiarata dal round, in millisecondi. */
-    private long timeBuzzerWindowMs(JSONObject snapshot) {
-        JSONObject payload = snapshot == null ? null : snapshot.optJSONObject("payload");
-        double seconds = payload == null ? 0 : payload.optDouble("duration", 0);
-        return seconds > 0 ? Math.round(seconds * 1000) : TIME_BUZZER_FALLBACK_WINDOW_MS;
-    }
-
     /** Risposta del via: {@code replayed} dice se era già partita la manche. */
-    private Map<String, Object> buzzerStart(long startedAt, int manche, boolean replayed) {
+    private Map<String, Object> buzzerStart(long startedAt, int manche, boolean replayed, long deadlineAt) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("startedAt", startedAt);
         result.put("manche", manche);
         result.put("replayed", replayed);
+        result.put("deadlineAt", deadlineAt);
         return result;
     }
 
@@ -320,8 +317,20 @@ public class PartyGamesController {
             return ResponseEntity.status(409).body(Map.of("error", "time-buzzer-not-started"));
         }
 
-        long elapsed = System.currentTimeMillis() - start.getLong("startedAt");
+        long elapsed = gameStateService.now() - start.getLong("startedAt");
         double clientMs = readDouble(body.get("ms"));
+
+        // PP-01: la manche finisce dopo la sua durata vera. L'istante dopo la
+        // fine non accetta più tempi, anche se la rete di sicurezza del round
+        // è ancora aperta per la tolleranza.
+        long mancheMs = gameStateService.mancheLengthMs("TIME_BUZZER");
+        if (mancheMs > 0 && (clientMs > mancheMs || elapsed > mancheMs + CLOCK_TOLERANCE_MS)) {
+            Map<String, Object> rejected = new LinkedHashMap<>();
+            rejected.put("error", "manche-closed");
+            rejected.put("manche", start.getInt("manche"));
+            rejected.put("mancheMs", mancheMs);
+            return ResponseEntity.status(409).body(rejected);
+        }
 
         boolean plausible = clientMs > 0
                 && clientMs <= elapsed + CLOCK_TOLERANCE_MS
@@ -525,6 +534,23 @@ public class PartyGamesController {
         }
         return Map.of("resumed", true, "gameId", gameId, "shiftedMs", shiftedMs,
                 "deadlineAt", gameStateService.roundDeadline(gameId).orElse(0L));
+    }
+
+    /**
+     * PP-01: la TV annuncia l'apertura di una manche. Il server rinnova la
+     * scadenza del round (durata manche + tolleranza) e restituisce il valore
+     * autorevole da mostrare ai telefoni.
+     */
+    @PostMapping("/{gameId}/round/manche")
+    public Map<String, Object> openManche(@PathVariable("gameId") Long gameId,
+            @RequestBody(required = false) Map<String, Object> body) {
+        String type = body != null && body.get("type") != null ? String.valueOf(body.get("type")) : null;
+        long deadlineAt = gameStateService.openManche(gameId, type);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("opened", deadlineAt > 0);
+        result.put("gameId", gameId);
+        result.put("deadlineAt", deadlineAt);
+        return result;
     }
 
     private double readDouble(Object raw) {

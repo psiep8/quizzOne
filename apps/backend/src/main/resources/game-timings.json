@@ -1,0 +1,61 @@
+{
+  "source": "apps/frontend/src/app/shared/models/game-timings.ts",
+  "toleranceSeconds": 30,
+  "rounds": {
+    "QUIZ": {
+      "roundSeconds": 96,
+      "mancheSeconds": 15
+    },
+    "MUSIC": {
+      "roundSeconds": 190,
+      "mancheSeconds": 30
+    },
+    "IMAGE_BLUR": {
+      "roundSeconds": 240,
+      "mancheSeconds": 45
+    },
+    "WHEEL_OF_FORTUNE": {
+      "roundSeconds": 125,
+      "mancheSeconds": 60
+    },
+    "TIMELINE": {
+      "roundSeconds": 45,
+      "mancheSeconds": 45
+    },
+    "TIME_BUZZER": {
+      "roundSeconds": 105,
+      "mancheSeconds": 20
+    },
+    "BOMBA": {
+      "roundSeconds": 190,
+      "readingSeconds": 30,
+      "turnSeconds": 20,
+      "maxTeams": 20,
+      "mancheSeconds": 20
+    },
+    "SPEED_RUSH": {
+      "roundSeconds": 90,
+      "mancheSeconds": 90
+    },
+    "TENNIS_BATTLE": {
+      "roundSeconds": 300,
+      "mancheSeconds": 300
+    },
+    "BIGLIE": {
+      "roundSeconds": 175,
+      "mancheSeconds": 70
+    },
+    "ARENA": {
+      "roundSeconds": 130,
+      "mancheSeconds": 130
+    },
+    "AZZARDO": {
+      "roundSeconds": 357,
+      "mancheSeconds": 30
+    },
+    "ULTIMA_SPIAGGIA": {
+      "roundSeconds": 42,
+      "mancheSeconds": 42
+    }
+  }
+}

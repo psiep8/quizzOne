@@ -52,3 +52,40 @@ export const GAME_TIMINGS = {
     maxTargetSeconds: 20,
   },
 } as const;
+
+/** Tolleranza di rete e reveal concessa dal server oltre la durata dichiarata. */
+export const ROUND_TOLERANCE_SECONDS = 30;
+
+/**
+ * Durata reale di ogni round e di ogni manche, in secondi.
+ *
+ * PP-01: è la sola fonte dei tempi. Il server non ha più una tabella propria:
+ * legge `apps/backend/src/main/resources/game-timings.json`, generato da qui
+ * con `npm run tempi:genera`. `round-durations.spec.ts` fallisce se le due copie
+ * divergono o se un gioco cambia durata senza aggiornare questa tabella.
+ *
+ * - `roundSeconds`: durata dell'intero round (per la Bomba: con 8 squadre).
+ * - `mancheSeconds`: durata della manche aperta, base della scadenza rinnovata.
+ * - Bomba: lettura + un turno per squadra; `maxTeams` copre la sala più grande.
+ */
+export const GAME_DEADLINES = {
+  QUIZ: { roundSeconds: 96, mancheSeconds: 15 },
+  MUSIC: { roundSeconds: 190, mancheSeconds: 30 },
+  IMAGE_BLUR: { roundSeconds: 240, mancheSeconds: 45 },
+  WHEEL_OF_FORTUNE: { roundSeconds: 125, mancheSeconds: 60 },
+  TIMELINE: { roundSeconds: 45, mancheSeconds: 45 },
+  TIME_BUZZER: { roundSeconds: 105, mancheSeconds: 20 },
+  BOMBA: {
+    roundSeconds: 190,
+    readingSeconds: 30,
+    turnSeconds: 20,
+    maxTeams: 20,
+    mancheSeconds: 20,
+  },
+  SPEED_RUSH: { roundSeconds: 90, mancheSeconds: 90 },
+  TENNIS_BATTLE: { roundSeconds: 300, mancheSeconds: 300 },
+  BIGLIE: { roundSeconds: 175, mancheSeconds: 70 },
+  ARENA: { roundSeconds: 130, mancheSeconds: 130 },
+  AZZARDO: { roundSeconds: 357, mancheSeconds: 30 },
+  ULTIMA_SPIAGGIA: { roundSeconds: 42, mancheSeconds: 42 },
+} as const;

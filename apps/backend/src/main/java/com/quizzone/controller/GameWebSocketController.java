@@ -77,7 +77,7 @@ public class GameWebSocketController {
         });
     }
 
-    Map<String, Object> relayStatus(Long gameId, Map<String, Object> status) {
+    public Map<String, Object> relayStatus(Long gameId, Map<String, Object> status) {
         boolean quizMessage = "QUIZ_STATE".equals(status.get("action"))
                 || ("QUIZ".equals(status.get("type"))
                     && Set.of("SHOW_QUESTION", "START_VOTING").contains(status.get("action")));
@@ -101,6 +101,13 @@ public class GameWebSocketController {
             closed.put("reason", "round-closed");
             publish(gameId, closed);
             return null;
+        }
+        // PP-01: a ogni apertura di manche (START_VOTING) il server rinnova la
+        // scadenza del round. La scadenza autorevole viaggia con l'annuncio.
+        long mancheDeadlineAt = 0L;
+        if ("START_VOTING".equals(status.get("action"))) {
+            String mancheType = status.get("type") instanceof String type ? type : null;
+            mancheDeadlineAt = gameStateService.openManche(gameId, mancheType);
         }
         if ("ADMIN_STATE".equals(status.get("action"))) {
             messaging.convertAndSend("/topic/game/" + gameId + "/admin", (Object) status);
@@ -142,6 +149,9 @@ public class GameWebSocketController {
             return sanitized;
         }
         Map<String, Object> clean = cleanStatus(status);
+        if (mancheDeadlineAt > 0) {
+            clean.put("roundDeadlineAt", mancheDeadlineAt);
+        }
         if (quizMessage) {
             // L'identità e l'istante sono del server: un client non può
             // attribuire il proprio annuncio a un'altra apertura.

@@ -17,6 +17,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -25,6 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -63,6 +67,8 @@ public class GameStateService {
     public static final String ROUND_PAUSE_BLOB = "round-pause";
     /** Round già annunciati dalla TV: il telefono non deve anticiparne il contenuto. */
     private final ConcurrentMap<Long, String> announcedRoundKeys = new ConcurrentHashMap<>();
+    /** Orologio del server: i test lo sostituiscono per simulare attese lunghe. */
+    private volatile LongSupplier clock = System::currentTimeMillis;
 
     public GameStateService(GameStateRepository states, GameEventRepository events,
             GameRoundRepository rounds, ReliabilityProperties props,
@@ -86,6 +92,20 @@ public class GameStateService {
         synchronized (roundCommandLocks.computeIfAbsent(gameId, key -> new Object())) {
             return action.get();
         }
+    }
+
+    /** Istante corrente del server (sostituibile nei test a tempo accelerato). */
+    public long now() {
+        return clock.getAsLong();
+    }
+
+    /** Orologio finto per i test: PP-01 simula 90 s di attesa della regia in un colpo. */
+    void useClock(LongSupplier custom) {
+        this.clock = custom != null ? custom : System::currentTimeMillis;
+    }
+
+    void resetClock() {
+        this.clock = System::currentTimeMillis;
     }
 
     /** Identità univoca dell'apertura, anche quando chiave e timestamp vengono riutilizzati. */
@@ -122,7 +142,7 @@ public class GameStateService {
         try {
             return ensureTx.execute(status -> states.findById(gameId).orElseGet(() -> {
                 GameStateEntity fresh = newState(gameId);
-                fresh.setUpdatedAt(System.currentTimeMillis());
+                fresh.setUpdatedAt(now());
                 return states.saveAndFlush(fresh);
             }));
         } catch (DataIntegrityViolationException conflict) {
@@ -140,7 +160,7 @@ public class GameStateService {
     }
 
     private Change startRoundLocked(long gameId, String type, int roundIndex, String roundKey, String payload) {
-        long now = System.currentTimeMillis();
+        long now = now();
         forgetPause(gameId);
         long deadline = now + windowSecondsFor(type) * 1000L;
         JSONObject event = new JSONObject()
@@ -169,7 +189,7 @@ public class GameStateService {
         }
         GameStateEntity state = found.get();
         Long deadline = state.getRoundDeadlineAt();
-        return deadline == null || System.currentTimeMillis() <= deadline;
+        return deadline == null || now() <= deadline;
     }
 
     /**
@@ -183,7 +203,7 @@ public class GameStateService {
                 .filter(state -> "RUNNING".equals(state.getStatus()))
                 .filter(state -> state.getRoundType() != null && !state.getRoundType().isBlank())
                 .filter(state -> state.getRoundDeadlineAt() == null
-                        || System.currentTimeMillis() <= state.getRoundDeadlineAt())
+                        || now() <= state.getRoundDeadlineAt())
                 .isPresent();
     }
 
@@ -227,16 +247,74 @@ public class GameStateService {
      * tempo di risposta già concesso.</p>
      */
     public void extendRoundDeadline(long gameId, long windowMs) {
-        long now = System.currentTimeMillis();
+        long now = now();
         long deadline = now + windowMs;
         tx.executeWithoutResult(status -> states.extendRoundDeadline(gameId, deadline, now));
+    }
+
+    /**
+     * Apre una manche del round corrente: la finestra di risposta riparte da
+     * adesso per durata della manche più tolleranza.
+     *
+     * <p>La scadenza del round resta la rete di sicurezza lunga e non viene mai
+     * accorciata. Un round chiuso o di un altro tipo non si riapre; le attese
+     * della regia fra due manche non consumano la manche successiva.
+     * Restituisce la scadenza del round dopo il rinnovo (0 se non c'è).</p>
+     */
+    public long openManche(long gameId, String type) {
+        return withRoundLock(gameId, () -> {
+            Optional<GameStateEntity> found = states.findById(gameId);
+            if (found.isEmpty()) {
+                return 0L;
+            }
+            GameStateEntity state = found.get();
+            long current = state.getRoundDeadlineAt() == null ? 0L : state.getRoundDeadlineAt();
+            String currentType = state.getRoundType();
+            if (!"RUNNING".equals(state.getStatus()) || currentType == null
+                    || (type != null && !type.isBlank() && !type.equalsIgnoreCase(currentType))) {
+                return current;
+            }
+            long window = mancheWindowMs(currentType);
+            if (window <= 0) {
+                return current;
+            }
+            long now = now();
+            long candidate = now + window;
+            if (candidate > current) {
+                tx.executeWithoutResult(status -> states.extendRoundDeadline(gameId, candidate, now));
+                return candidate;
+            }
+            return current;
+        });
+    }
+
+    /** Durata della manche in millisecondi, senza tolleranza. */
+    public long mancheLengthMs(String type) {
+        if (type == null) {
+            return 0L;
+        }
+        Integer seconds = MANCHE_SECONDS.get(type.toUpperCase(Locale.ROOT));
+        return seconds == null ? 0L : seconds * 1000L;
+    }
+
+    /** Finestra di una manche aperta: durata della manche più tolleranza. */
+    public long mancheWindowMs(String type) {
+        int limit = props.getAnswerWindowSeconds();
+        if (limit <= 0) {
+            return 0L;
+        }
+        long lengthSeconds = mancheLengthMs(type) / 1000L;
+        if (lengthSeconds <= 0) {
+            return limit * 1000L;
+        }
+        return Math.min(limit, lengthSeconds + ROUND_TOLERANCE_SECONDS) * 1000L;
     }
 
     /** Il round deve essere aperto e appartenere alla modalità richiesta. */
     public boolean isActiveRoundType(long gameId, String roundType) {
         return states.findById(gameId).filter(state -> "RUNNING".equals(state.getStatus())
                 && roundType.equals(state.getRoundType())
-                && (state.getRoundDeadlineAt() == null || System.currentTimeMillis() <= state.getRoundDeadlineAt()))
+                && (state.getRoundDeadlineAt() == null || now() <= state.getRoundDeadlineAt()))
                 .isPresent();
     }
 
@@ -267,7 +345,7 @@ public class GameStateService {
         if (existing != null) {
             return true;
         }
-        long now = System.currentTimeMillis();
+        long now = now();
         roundPauses.put(gameId, now);
         stateBlobs.save(gameId, ROUND_PAUSE_BLOB,
                 new JSONObject().put("pausedAt", now).toString());
@@ -293,14 +371,14 @@ public class GameStateService {
         if (pausedAt == null) {
             return 0L;
         }
-        long delta = Math.max(0L, System.currentTimeMillis() - pausedAt);
+        long delta = Math.max(0L, now() - pausedAt);
         if (delta > 0) {
             tx.executeWithoutResult(status -> states.findById(gameId).ifPresent(state -> {
                 Long deadline = state.getRoundDeadlineAt();
                 if (deadline != null) {
                     state.setRoundDeadlineAt(deadline + delta);
                 }
-                state.setUpdatedAt(System.currentTimeMillis());
+                state.setUpdatedAt(now());
             }));
         }
         return delta;
@@ -339,7 +417,7 @@ public class GameStateService {
                     announcedRoundKeys.put(gameId, identity);
                     stateBlobs.save(gameId, ROUND_ANNOUNCED_BLOB,
                             new JSONObject().put("roundKey", key).put("roundStartId", identity)
-                                    .put("at", System.currentTimeMillis()).toString());
+                                    .put("at", now()).toString());
                 });
     }
 
@@ -380,7 +458,7 @@ public class GameStateService {
                 new JSONObject().put("reason", reason).toString(), null, null,
                 state -> {
                     state.setStatus("WAITING");
-                    state.setRoundDeadlineAt(System.currentTimeMillis());
+                    state.setRoundDeadlineAt(now());
                 });
         // Round chiuso: la mano Sette e Mezzo non va più ripresa.
         forgetSetteMezzoState(gameId);
@@ -406,7 +484,7 @@ public class GameStateService {
             for (int attempt = 0; attempt < 3; attempt++) {
                 try {
                     return tx.execute(status -> {
-                        long now = System.currentTimeMillis();
+                        long now = now();
                         int advanced = states.advanceSequence(gameId, now);
                         if (advanced != 1) {
                             throw new IllegalStateException("Stato assente per la partita " + gameId);
@@ -580,7 +658,7 @@ public class GameStateService {
                         .put("status", "CLOSED")
                         .put("revision", closeRevision)
                         .put("restarted", restarted)
-                        .put("updatedAt", System.currentTimeMillis()).toString());
+                        .put("updatedAt", now()).toString());
                 stateBlobs.forget(gameId, BONUS_SESSION_BLOB);
                 tvCheckpoint(gameId).filter(stored -> stored.optBoolean("bonus"))
                         .ifPresent(stored -> stateBlobs.forget(gameId, TV_CHECKPOINT_BLOB));
@@ -594,7 +672,7 @@ public class GameStateService {
                     .put("type", bonus.optString("type"))
                     .put("status", bonus.optString("status", "STARTED"))
                     .put("revision", markerRevision)
-                    .put("updatedAt", System.currentTimeMillis()).toString());
+                    .put("updatedAt", now()).toString());
             return true;
         });
     }
@@ -642,7 +720,7 @@ public class GameStateService {
                     return new BonusSave(false, lastRevision);
                 }
             }
-            long now = System.currentTimeMillis();
+            long now = now();
             JSONObject session = new JSONObject()
                     .put("act", act)
                     .put("type", type)
@@ -741,7 +819,7 @@ public class GameStateService {
         GameStateEntity state = states.findById(gameId).orElse(null);
 
         out.put("gameId", gameId);
-        out.put("serverTime", System.currentTimeMillis());
+        out.put("serverTime", now());
         if (state == null) {
             out.put("version", 0);
             out.put("seq", 0);
@@ -818,7 +896,7 @@ public class GameStateService {
             state.setRoundDeadlineAt(null);
             state.setSeq(0);
             state.setVersion(state.getVersion() + 1);
-            state.setUpdatedAt(System.currentTimeMillis());
+            state.setUpdatedAt(now());
             state.setLastSnapshotAt(state.getUpdatedAt());
             states.save(state);
         });
@@ -889,7 +967,7 @@ public class GameStateService {
         out.put("toSeq", to);
         out.put("complete", to >= currentSeq);
         out.put("stale", reset);
-        out.put("serverTime", System.currentTimeMillis());
+        out.put("serverTime", now());
         return out;
     }
 
@@ -925,7 +1003,7 @@ public class GameStateService {
             windowMs = Math.min(windowMs, deadline - started);
         }
 
-        long elapsed = System.currentTimeMillis() - started;
+        long elapsed = now() - started;
         if (elapsed <= 0) {
             return "facile";
         }
@@ -982,51 +1060,72 @@ public class GameStateService {
     }
 
     /**
-     * Durata dichiarata di ogni round, in secondi. Sta qui, accanto alla
-     * scadenza che ne deriva, perché la finestra di risposta è una regola di
-     * gioco e non una proprietà globale uguale per tutti.
+     * Tempi del gioco: PP-01, una sola fonte. Il JSON è generato da
+     * {@code apps/frontend/src/app/shared/models/game-timings.ts} con
+     * {@code npm run tempi:genera}; qui non si scrivono numeri a mano.
      */
-    private static final Map<String, Integer> ROUND_SECONDS = Map.ofEntries(
-            Map.entry("QUIZ", 4 * (15 + 3) + 3 * 5),
-            Map.entry("MUSIC", 200),
-            // Indovina chi: quattro manche da 45 s più il reveal e il respiro
-            // fra una e l'altra. Con 60 s la finestra si chiudeva a metà
-            // manche 2: i telefoni non potevano più prenotarsi (N-03).
-            Map.entry("IMAGE_BLUR", 4 * (45 + 15)),
-            Map.entry("WHEEL_OF_FORTUNE", 75),
-            Map.entry("TIMELINE", 45),
-            Map.entry("TIME_BUZZER", 3 * (20 + 5)),
-            Map.entry("BOMBA", 105),
-            Map.entry("SPEED_RUSH", 90),
-            Map.entry("TENNIS_BATTLE", 300),
-            Map.entry("BIGLIE", 300),
-            Map.entry("ARENA", 130),
-            // Azzardo: otto manche da 30 s di puntata e 7 s di reveal, più il
-            // respiro fra le manche e il finale.
-            Map.entry("AZZARDO", 8 * (30 + 7) + 7 * 5 + 5),
-            Map.entry("ULTIMA_SPIAGGIA", 5 * (12 + 15 + 5)));
+    private static final JSONObject GAME_TIMINGS = loadGameTimings();
+    private static final int ROUND_TOLERANCE_SECONDS = GAME_TIMINGS.optInt("toleranceSeconds", 30);
+    private static final Map<String, Integer> ROUND_SECONDS = new HashMap<>();
+    private static final Map<String, Integer> MANCHE_SECONDS = new HashMap<>();
+    private static final int BOMBA_READING_SECONDS;
+    private static final int BOMBA_TURN_SECONDS;
+    private static final int BOMBA_MAX_TEAMS;
 
-    /** Rete, reveal e pause fra una manche e l'altra. */
-    private static final int ROUND_TOLERANCE_SECONDS = 30;
+    static {
+        JSONObject rounds = GAME_TIMINGS.optJSONObject("rounds");
+        if (rounds != null) {
+            for (String key : rounds.keySet()) {
+                JSONObject row = rounds.optJSONObject(key);
+                if (row == null) continue;
+                if (row.has("roundSeconds")) ROUND_SECONDS.put(key, row.getInt("roundSeconds"));
+                if (row.has("mancheSeconds")) MANCHE_SECONDS.put(key, row.getInt("mancheSeconds"));
+            }
+        }
+        JSONObject bomba = rounds == null ? null : rounds.optJSONObject("BOMBA");
+        BOMBA_READING_SECONDS = bomba == null ? 0 : bomba.optInt("readingSeconds", 0);
+        BOMBA_TURN_SECONDS = bomba == null ? 0 : bomba.optInt("turnSeconds", 0);
+        BOMBA_MAX_TEAMS = bomba == null ? 0 : bomba.optInt("maxTeams", 0);
+        if (ROUND_SECONDS.isEmpty() || MANCHE_SECONDS.isEmpty()) {
+            throw new IllegalStateException("game-timings.json senza tempi di gioco");
+        }
+    }
 
-    /**
-     * La scadenza è quella del gioco: durata del round più una tolleranza.
-     *
-     * <p>Prima valeva {@code answer_window_seconds} per tutti (300 s): un
-     * round da 30 secondi restava "aperto" per cinque minuti, quindi un
-     * telefono riaperto poteva rispondere a un round già chiuso. La proprietà
-     * resta il tetto globale e il modo per spegnere la finestra nei test.</p>
-     */
-    private int windowSecondsFor(String type) {
+    private static JSONObject loadGameTimings() {
+        try (var in = GameStateService.class.getClassLoader().getResourceAsStream("game-timings.json")) {
+            if (in == null) {
+                throw new IllegalStateException("game-timings.json mancante nel classpath");
+            }
+            return new JSONObject(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException failure) {
+            throw new IllegalStateException("game-timings.json illeggibile", failure);
+        }
+    }
+
+    /** Durata dichiarata del round; la Bomba copre la sala più grande. */
+    private static Integer roundSecondsFor(String type) {
         if (type == null) {
-            return props.getAnswerWindowSeconds();
+            return null;
         }
         String key = type.toUpperCase(Locale.ROOT);
-        Integer seconds = ROUND_SECONDS.get(key);
-        if (seconds == null) {
-            return props.getAnswerWindowSeconds();
+        if ("BOMBA".equals(key) && BOMBA_READING_SECONDS > 0 && BOMBA_TURN_SECONDS > 0) {
+            return BOMBA_READING_SECONDS + BOMBA_MAX_TEAMS * BOMBA_TURN_SECONDS;
         }
-        return Math.min(props.getAnswerWindowSeconds(), seconds + ROUND_TOLERANCE_SECONDS);
+        return ROUND_SECONDS.get(key);
+    }
+
+    /**
+     * La scadenza di round è la rete di sicurezza del gioco: durata del round
+     * più una tolleranza. La proprietà globale resta il tetto e il modo per
+     * spegnere la finestra nei test.
+     */
+    private int windowSecondsFor(String type) {
+        int limit = props.getAnswerWindowSeconds();
+        Integer seconds = roundSecondsFor(type);
+        if (seconds == null) {
+            return limit;
+        }
+        return Math.min(limit, seconds + ROUND_TOLERANCE_SECONDS);
     }
 
     private GameStateEntity newState(long gameId) {
@@ -1035,7 +1134,7 @@ public class GameStateService {
         fresh.setVersion(1);
         fresh.setSeq(0);
         fresh.setStatus("CREATED");
-        fresh.setUpdatedAt(System.currentTimeMillis());
+        fresh.setUpdatedAt(now());
         return fresh;
     }
 

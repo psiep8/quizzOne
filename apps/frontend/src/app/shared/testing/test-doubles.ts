@@ -181,6 +181,16 @@ export class FakeGameService {
     return of({ resumed: true });
   }
 
+  readonly openMancheCalls: Array<{ gameId: number; type: string }> = [];
+  /** Scadenza restituita dal finto server alla prossima apertura di manche. */
+  openMancheDeadline: number | null = null;
+
+  openManche(gameId: number, type: string): Observable<any> {
+    this.openMancheCalls.push({ gameId, type });
+    const deadlineAt = this.openMancheDeadline ?? Date.now() + 90_000;
+    return of({ opened: true, gameId, deadlineAt });
+  }
+
   resetGame(_gameId: number): Observable<any> {
     return of({ reset: true });
   }

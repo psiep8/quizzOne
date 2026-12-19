@@ -18,8 +18,11 @@ import org.springframework.stereotype.Component;
 @Data
 public class ReliabilityProperties {
 
-    /** Quanto resta aperto un round, in secondi, dalla sua apertura sul server. */
-    private int answerWindowSeconds = 400;
+    /**
+     * Tetto della finestra di risposta del round, in secondi. La Bomba con venti
+     * squadre dura 430 s (30 di lettura + 20 turni da 20 s): il tetto la copre.
+     */
+    private int answerWindowSeconds = 480;
 
     /** Senza heartbeat per questo tempo il dispositivo è considerato offline. */
     private int heartbeatTimeoutSeconds = 25;

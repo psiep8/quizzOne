@@ -4,7 +4,7 @@ Regola: si lavora **sul primo compito non spuntato**. Un compito alla volta. Lo 
 
 | # | Fatto | ID | Compito | File |
 |---|---|---|---|---|
-| 1 | [ ] | PP-01 | Ruota e Time Buzzer: telefoni bloccati nell'ultima manche (tempi del server vecchi) | `docs/fix/PP-01.md` |
+| 1 | [x] | PP-01 | Ruota e Time Buzzer: telefoni bloccati nell'ultima manche (tempi del server vecchi) | `docs/fix/PP-01.md` |
 | 2 | [ ] | PP-04 | Azzardo telefono: 12 fiche obbligatorie, via CONFERMA | `docs/fix/PP-04.md` |
 | 3 | [ ] | PP-03 | Azzardo musicale: avvio automatico e copertina | `docs/fix/PP-03.md` |
 | 4 | [ ] | PP-02 | Karaoke: stop a meta' clip e testi sfasati | `docs/fix/PP-02.md` |
@@ -22,4 +22,4 @@ Regola: si lavora **sul primo compito non spuntato**. Un compito alla volta. Lo 
 | 16 | [ ] | REL | Release 4.1.0 (vedi `docs/fix/RILASCIO.md`) | `docs/fix/RILASCIO.md` |
 
 ## Note di sessione (scrivi qui blocchi e decisioni)
-- 
+- PP-01 (19/12/2026): fonte unica dei tempi (`game-timings.ts` -> `game-timings.json`, `npm run tempi:genera`), rinnovo della scadenza a ogni manche (`openManche`, relay `START_VOTING`, Quiz, Time Buzzer, `POST /games/{id}/round/manche`), telefono che alla scadenza locale chiede lo snapshot invece di chiudere da solo, ricarica a metà manche del Time Buzzer. Test verdi: backend `RoundWindowTest`, `MancheDeadlineTest`, `QuizServiceTest`, `Invarianti1000Test`, `ReliabilityIntegrationTest`, `RoundPauseTest`, `RoundDeadlineTest`, `GameWebSocketControllerTest`; frontend parità tempi, remote 199, TV 197, suite completa 1380. NON verificato: E2E con 4 telefoni (nessun server/browser E2E avviato); suite backend completa con 2 fallimenti ambientali preesistenti (copertine mancanti in `MediaCheckParityTest`/`MediaCheckServiceTest`). Dettagli in `docs/fix/note/PP-01.md`.
