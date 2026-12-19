@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { percorsoDaManifest, percorsiEsecuzione, trovaFile } from '../src/kitfiles.mjs';
+import { frontendCompleto, percorsoDaManifest, percorsiEsecuzione, trovaFile } from '../src/kitfiles.mjs';
 
 const MANIFEST = {
   schema: 1,
@@ -27,6 +29,34 @@ test('i percorsi del kit si ricavano dal manifest, non da nomi fissi', () => {
   assert.equal(percorsi.java, join('C:/dati/kit', 'core', 'runtime', 'bin', 'java.exe'));
   assert.equal(percorsi.cloudflared, join('C:/dati/kit', 'core', 'tools', 'cloudflared.exe'));
   assert.deepEqual(percorsi.mancanti, []);
+});
+
+test('il frontend è completo solo se ci sono tutti i file dichiarati nel manifest', async () => {
+  const cartella = mkdtempSync(join(tmpdir(), 'quizzone-frontend-'));
+  const manifest = {
+    packages: [
+      {
+        id: 'core',
+        files: [
+          { path: 'core/frontend/index.html', bytes: 1, sha256: 'a'.repeat(64) },
+          { path: 'core/frontend/assets/app.js', bytes: 1, sha256: 'a'.repeat(64) },
+          { path: 'core/server/quizzone.jar', bytes: 1, sha256: 'a'.repeat(64) },
+        ],
+      },
+    ],
+  };
+  try {
+    assert.equal(await frontendCompleto({ manifest, cartella }), false);
+    mkdirSync(join(cartella, 'core', 'frontend'), { recursive: true });
+    writeFileSync(join(cartella, 'core', 'frontend', 'index.html'), 'ok');
+    assert.equal(await frontendCompleto({ manifest, cartella }), false, 'senza app.js è incompleto');
+    mkdirSync(join(cartella, 'core', 'frontend', 'assets'), { recursive: true });
+    writeFileSync(join(cartella, 'core', 'frontend', 'assets', 'app.js'), 'ok');
+    assert.equal(await frontendCompleto({ manifest, cartella }), true);
+    assert.equal(await frontendCompleto({ manifest: { packages: [] }, cartella }), false);
+  } finally {
+    rmSync(cartella, { recursive: true, force: true });
+  }
 });
 
 test('un manifest senza eseguibili dice cosa manca', () => {

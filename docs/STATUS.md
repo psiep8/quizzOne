@@ -100,9 +100,9 @@
   249 foto, 386 copertine, 64 testi karaoke, mappa Palata e 16 sprite
   personaggio presenti su questa macchina e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
-  release R2 `4.0.8-b161f3f6ef5ba21b`, Launcher Windows x64 4.0.8
-  (`launcher/quizzone-launcher-4.0.8-win-x64.zip`, 153.961.467 byte, sha256
-  `b6da6c31…`) registrato in KV `launcher`; core con `cloudflared` 2026.12.0;
+  release R2 `4.0.8-d78e61b85ef3d53b`, Launcher Windows x64 4.0.8
+  (`launcher/quizzone-launcher-4.0.8-win-x64.zip`, 153.961.765 byte, sha256
+  `fa1ea800…`) registrato in KV `launcher`; core con `cloudflared` 2026.12.0;
   invio e-mail Resend e Turnstile provati il 7 dicembre 2026.
 - **Launcher 4.0.8 (18/12).** Versione del Launcher allineata a quella di
   gioco in `package.json`, lock, `main.mjs`, `cli.mjs` e `diagnostica.mjs`,
@@ -111,11 +111,22 @@
   mancanti) e cresce in modo continuo anche con più pacchetti. Passa al server
   anche `quizzone.caccia.assets-root` (`assets/treasure-hunt` del frontend),
   così la Caccia parte anche nel kit. Nuova build Windows x64
-  `quizzone-launcher-4.0.8-win-x64.zip` (Electron 45.8.1, 153.961.467 byte,
-  sha256 `b6da6c31…`), caricata in R2 `launcher/…` e registrata in KV
-  `launcher` con percorso, byte e sha256. Verifiche: Launcher 55/55, guscio
+  `quizzone-launcher-4.0.8-win-x64.zip` (Electron 45.8.1, 153.961.765 byte,
+  sha256 `fa1ea800…`), caricata in R2 `launcher/…` e registrata in KV
+  `launcher` con percorso, byte e sha256. `conFrontendLocale` protegge la
+  copia locale del frontend solo se ha tutti i file del manifest
+  (`frontendCompleto()` in `kitfiles.mjs`), così un download interrotto non
+  torna al posto di quello completo. Verifiche: Launcher 56/56, guscio
   Electron headless 1/1, `check:versione` ok, sha256 uguale dopo il nuovo
   scaricamento da R2. Commit `90ad1f3e`.
+- **Rotte frontend e kit 4.0.8 (19/12).** `SpaForwardController` inoltra a
+  `index.html` tutte le rotte Angular (Caccia, Caccia play/prova, selfie,
+  poster, audio, crediti, sette-e-mezzo, demo, attesa-demo, diplomi) e
+  `SessionAuthenticationFilter` le apre in GET senza sessione. Test:
+  `SpaForwardControllerTest`, `SessionAuthenticationFilterTest` (9/9),
+  `EndpointSecurityMatrixTest`; 11/11 sui test toccati. Jar ricompilato
+  (418.500.883 byte) e kit ricreato (704 file, 761.296.961 byte) nella release
+  R2 `4.0.8-d78e61b85ef3d53b`, manifest aggiornato per ultimo.
 - **Documenti**: un solo documento vivo per argomento; il resto è in
   [`docs/archivio/`](archivio/). Manuali (32+32 pagine), PDF, schede, galleria,
   tabelle punteggi e tempi rigenerati e verificati.

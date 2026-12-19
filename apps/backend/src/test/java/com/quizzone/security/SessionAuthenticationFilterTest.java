@@ -44,6 +44,32 @@ class SessionAuthenticationFilterTest {
     }
 
     @Test
+    void leRotteDelFrontendSiApronoSenzaSessioneAncheSuCacciaESelfie() throws Exception {
+        var filter = new SessionAuthenticationFilter(mock(DeviceSessionService.class));
+        for (String path : new String[] {
+                "/audio", "/crediti", "/sette-e-mezzo", "/caccia", "/caccia/play", "/caccia/prova",
+                "/selfie", "/selfie-tv", "/poster", "/diplomi", "/demo/prova", "/attesa-demo"
+        }) {
+            var request = new MockHttpServletRequest("GET", path);
+            request.setServletPath(path);
+            var response = new MockHttpServletResponse();
+            var chain = new MockFilterChain();
+
+            filter.doFilter(request, response, chain);
+
+            assertThat(response.getStatus()).as(path).isEqualTo(200);
+            assertThat(chain.getRequest()).as(path + " apre il frontend senza sessione").isNotNull();
+        }
+
+        // Solo la lettura: un POST sulla stessa rotta resta chiuso.
+        var post = new MockHttpServletRequest("POST", "/caccia");
+        post.setServletPath("/caccia");
+        var postResponse = new MockHttpServletResponse();
+        filter.doFilter(post, postResponse, new MockFilterChain());
+        assertThat(postResponse.getStatus()).isEqualTo(401);
+    }
+
+    @Test
     void ilTelefonoLeggeSoloLaPropriaCaccia() throws Exception {
         DeviceSessionService sessions = mock(DeviceSessionService.class);
         DeviceSessionEntity phone = new DeviceSessionEntity();

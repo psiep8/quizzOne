@@ -3,6 +3,7 @@
  * Il manifest è l'unica fonte: se un file non è dichiarato, non esiste.
  */
 
+import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 
 export function percorsoDaManifest(radice, percorso) {
@@ -16,6 +17,28 @@ export function trovaFile(manifest, espressione) {
     }
   }
   return null;
+}
+
+/**
+ * Il frontend sul disco è completo quando ci sono tutti i file dichiarati nel
+ * manifest, anche se il contenuto è stato corretto in locale. Una copia
+ * interrotta a metà (manca index.html o altri file) non va protetta: RIPARA
+ * deve poterla riempire con il download verificato.
+ */
+export async function frontendCompleto({ manifest, cartella, fsPromises = fs } = {}) {
+  const files = (manifest?.packages ?? [])
+    .flatMap((pacchetto) => pacchetto.files ?? [])
+    .filter((file) => String(file?.path ?? '').startsWith('core/frontend/'));
+  if (files.length === 0) return false;
+  for (const file of files) {
+    try {
+      const info = await fsPromises.stat(percorsoDaManifest(cartella, file.path));
+      if (!info.isFile()) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 export function percorsiEsecuzione({ manifest, cartella, piattaforma = process.platform } = {}) {

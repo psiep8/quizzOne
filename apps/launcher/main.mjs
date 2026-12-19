@@ -17,7 +17,7 @@ import {
   scriviConfigurazione,
   validaConfigurazione,
 } from './src/config.mjs';
-import { percorsiEsecuzione } from './src/kitfiles.mjs';
+import { frontendCompleto, percorsiEsecuzione } from './src/kitfiles.mjs';
 import { originiConsentite } from './src/origini.mjs';
 import { preflight } from './src/preflight.mjs';
 import { chiediCodiceRegia, creaSegretoRegia, leggiGiocoAttivo, urlGiocatori, urlRegia, urlTv } from './src/regia.mjs';
@@ -184,13 +184,15 @@ async function attivaKit(kitCode) {
 
 async function conFrontendLocale(azione) {
   // Il kit può avere un frontend corretto localmente. RIPARA/AGGIORNA non
-  // deve riportare i file ufficiali vecchi sopra questa copia.
+  // deve riportare i file ufficiali vecchi sopra questa copia. Una copia
+  // incompleta (download interrotto) non è una copia locale da proteggere:
+  // resta al suo posto e il download la riempie con i file verificati.
   const frontend = join(percorsiApp.kit, 'core', 'frontend');
   const copia = `${frontend}.override`;
   let spostato = false;
   try {
     const info = await fs.stat(frontend).catch(() => null);
-    if (info?.isDirectory()) {
+    if (info?.isDirectory() && (await frontendCompleto({ manifest, cartella: percorsiApp.kit }))) {
       await fs.rm(copia, { recursive: true, force: true });
       await fs.rename(frontend, copia);
       spostato = true;

@@ -58,7 +58,19 @@ class EndpointSecurityMatrixTest {
             Pattern.compile("GET /basket"),
             Pattern.compile("GET /bonus-preview"),
             Pattern.compile("GET /bonus-preview/[^/]+"),
-            Pattern.compile("GET /p/[^/]+"));
+            Pattern.compile("GET /p/[^/]+"),
+            Pattern.compile("GET /audio"),
+            Pattern.compile("GET /crediti"),
+            Pattern.compile("GET /sette-e-mezzo"),
+            Pattern.compile("GET /caccia"),
+            Pattern.compile("GET /caccia/play"),
+            Pattern.compile("GET /caccia/prova"),
+            Pattern.compile("GET /selfie"),
+            Pattern.compile("GET /selfie-tv"),
+            Pattern.compile("GET /poster"),
+            Pattern.compile("GET /diplomi"),
+            Pattern.compile("GET /demo/1"),
+            Pattern.compile("GET /attesa-demo"));
 
     @Test
     void ogniEndpointRestaChiusoSenzaSessioneTranneQuelliPubbliciEspliciti() throws Exception {

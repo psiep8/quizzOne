@@ -42,12 +42,25 @@
   passa ora al server anche `quizzone.caccia.assets-root` (cartella
   `assets/treasure-hunt` del frontend), così la Caccia parte anche nel kit.
   Nuova build Windows x64 con Electron 45.8.1:
-  `quizzone-launcher-4.0.8-win-x64.zip` (153.961.467 byte, sha256
-  `b6da6c31b18a809354f78af33d8d071dd8105c0d55b310e1f7e680ea2988fa7f`),
+  `quizzone-launcher-4.0.8-win-x64.zip` (153.961.765 byte, sha256
+  `fa1ea80048c8956de195974dae56665c4a5a097b501992219528960bb4df72d1`),
   caricata in R2 `launcher/…` e registrata in KV `launcher` (percorso, byte e
-  sha256), così il download dal sito dà la 4.0.8. Verifiche: Launcher 55/55,
-  guscio Electron headless 1/1, `check:versione` ok, sha256 uguale dopo il
-  nuovo scaricamento da R2. Commit `90ad1f3e`.
+  sha256), così il download dal sito dà la 4.0.8. In `conFrontendLocale` una
+  copia incompleta del frontend non viene più rimessa sopra il download:
+  `frontendCompleto()` in `kitfiles.mjs` protegge la copia locale solo se ci
+  sono tutti i file del manifest. Verifiche: Launcher 56/56, guscio Electron
+  headless 1/1, `check:versione` ok, sha256 uguale dopo il nuovo scaricamento
+  da R2. Commit `90ad1f3e`.
+- **Rotte frontend e kit 4.0.8 (19 dicembre).** `SpaForwardController`
+  inoltra a `index.html` tutte le rotte Angular (Caccia, Caccia play/prova,
+  selfie, poster, audio, crediti, sette-e-mezzo, demo, attesa-demo, diplomi),
+  e `SessionAuthenticationFilter` le apre in GET senza sessione. Test:
+  `SpaForwardControllerTest`, `SessionAuthenticationFilterTest` (9/9),
+  `EndpointSecurityMatrixTest`; 11/11 sui test toccati. Jar ricompilato
+  (418.500.883 byte) e kit ricreato (704 file, 761.296.961 byte) nella release
+  immutabile R2 `releases/4.0.8-d78e61b85ef3d53b`, con `manifest.json`
+  aggiornato per ultimo; Launcher 4.0.8 ripubblicato su R2/KV con lo stesso
+  fix del frontend locale.
 
 ## 17 dicembre 2026 — Rilascio 4.0.7 (ripresa completa dei bonus sul server)
 

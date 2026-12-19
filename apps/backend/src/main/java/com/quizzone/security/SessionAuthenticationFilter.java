@@ -61,7 +61,10 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
             // Sonda di salute: la interroga Docker, non ha una sessione.
             "/health");
     private static final Set<String> SPA_ROUTES = Set.of("/tv", "/play", "/admin", "/basket",
-            "/bonus-preview", "/selfie", "/selfie-tv", "/poster", "/diplomi");
+            "/audio", "/crediti", "/sette-e-mezzo",
+            "/caccia", "/caccia/play", "/caccia/prova",
+            "/selfie", "/selfie-tv", "/poster", "/diplomi",
+            "/bonus-preview", "/attesa-demo");
     private static final Pattern STATIC_ASSET = Pattern.compile(
             "^/(?:[\\w.-]+/)*[\\w.-]+\\.(?:js|css|ico|png|svg|webp|avif|jpg|jpeg|gif|woff2?|ttf|otf|webmanifest|json)$");
     private final DeviceSessionService sessions;
@@ -163,6 +166,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
                 || SPA_ROUTES.contains(path)
                 || path.startsWith("/p/")
                 || path.startsWith("/bonus-preview/")
+                || path.startsWith("/demo/")
                 || path.startsWith("/icons/")
                 || path.startsWith("/assets/")
                 || STATIC_ASSET.matcher(path).matches();
