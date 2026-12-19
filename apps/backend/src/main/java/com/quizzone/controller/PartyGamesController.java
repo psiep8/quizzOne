@@ -416,8 +416,26 @@ public class PartyGamesController {
                                     .put("multiplier", progress.optInt("multiplier", 1))
                                     .put("finished", progress.optBoolean("finished"))
                                     .put("position", progress.opt("position"))
-                                    .put("finishedAt", progress.opt("finishedAt"));
+                                    .put("finishedAt", progress.opt("finishedAt"))
+                                    .put("clockStarted", progress.optBoolean("clockStarted"))
+                                    .put("deadlineAt", progress.optLong("deadlineAt"))
+                                    .put("countdownActive", progress.optBoolean("countdownActive"))
+                                    .put("countdownEndsAt", progress.optLong("countdownEndsAt"))
+                                    .put("serverNow", progress.optLong("serverNow"))
+                                    .put("remainingMs", progress.optLong("remainingMs"))
+                                    .put("countdownRemainingMs", progress.optLong("countdownRemainingMs"))
+                                    .put("finishedCount", progress.optInt("finishedCount"))
+                                    .put("total", progress.optInt("total"))
+                                    .put("raceFinished", progress.optBoolean("raceFinished"));
                             messagingTemplate.convertAndSend("/topic/game/" + gameId + "/status", event.toString());
+                            JSONArray finishedResults = progress.optBoolean("raceFinished")
+                                    ? progress.optJSONArray("results") : null;
+                            if (finishedResults != null) {
+                                messagingTemplate.convertAndSend("/topic/game/" + gameId + "/status", new JSONObject()
+                                        .put("action", "SPEED_RUSH_RESULT")
+                                        .put("results", finishedResults)
+                                        .toString());
+                            }
                             return JsonSupport.toMap(progress);
                         })
                         .orElse(null));

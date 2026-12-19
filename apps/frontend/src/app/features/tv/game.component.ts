@@ -510,6 +510,7 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   private arenaFinished = false;
+  private speedRushFinished = false;
   /** Telefoni presenti sul backend: i bonus li usano anche senza classifica
    *  (dopo un reset la leaderboard è vuota e i tavoli sparirebbero). */
   readonly presencePlayers = signal<string[]>([]);
@@ -2313,7 +2314,7 @@ export class GameComponent implements OnInit, OnDestroy {
       activePlayers: activePlayers,
       onCountdownTick: guard((seconds) => this.onCountdownTick(seconds)),
       onPlayerEliminated: guard((playerName) => this.onArenaEliminated(playerName)),
-      onRoundEnded: guard(() => this.onArenaEnded()),
+      onRoundEnded: guard(() => this.onModeRoundEnded()),
       onTvCheckpoint: guard((checkpoint) => {
         // Una modalità chiusa può ancora emettere il suo ultimo stato: se il
         // round aperto è un altro, il server risponderebbe 409 (checkpoint di
@@ -2578,6 +2579,42 @@ export class GameComponent implements OnInit, OnDestroy {
       action: WsAction.ARENA_ELIMINATED,
       playerName,
     });
+  }
+
+  /** Fine del round decisa dalla modalità: Speed Rush chiude subito, Arena ha il podio. */
+  private onModeRoundEnded(): void {
+    const mode = this.currentMode();
+    if (mode?.type === 'SPEED_RUSH') {
+      this.onSpeedRushEnded();
+      return;
+    }
+    this.onArenaEnded();
+  }
+
+  /** NF-03: arrivano tutti (o scade il conto): il round TV si chiude subito. */
+  private onSpeedRushEnded(): void {
+    if (this.speedRushFinished) return;
+    const mode = this.currentMode();
+    if (!mode || mode.type !== 'SPEED_RUSH') return;
+    this.speedRushFinished = true;
+    mode.stop();
+    this.audioService.stopClock();
+    this.audioService.stopSuspense();
+    this.audioService.playPodium();
+    this.isSpinning.set(false);
+
+    const currentRound = this.round();
+    if (currentRound) {
+      this.round.set({ ...currentRound, status: GamePhase.REVEAL });
+    }
+    this.ws.broadcastStatus(this.currentGameId()!, { action: WsAction.ROUND_ENDED });
+    this.roundManager.completeRound('SPEED_RUSH');
+    this.traceRound('round chiuso', { type: 'SPEED_RUSH' });
+    const closedMode = this.currentMode();
+    setTimeout(() => {
+      if (this.destroyRef.destroyed || this.currentMode() !== closedMode) return;
+      this.checkLeaderboardDisplay();
+    }, REVEAL_DELAY_MS);
   }
 
   /**
@@ -4337,6 +4374,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.clearStageOverlays();
     this.ws.clearLastStates();
     this.arenaFinished = false;
+    this.speedRushFinished = false;
     if (this.bonusEntranceTimer) clearTimeout(this.bonusEntranceTimer);
     this.bonusEntranceTimer = undefined;
     this.bonusEntrance.set(null);
@@ -5257,6 +5295,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.restoreRoundPoints(this.openRoundIndex());
     // Il round riprende: Arena torna capace di chiudersi e di contare i punti.
     this.arenaFinished = false;
+    this.speedRushFinished = false;
     if (pending.type === 'ARENA') this.beginRoundScoring();
 
     const category = String(payload?.category ?? '').trim();

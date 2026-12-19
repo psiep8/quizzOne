@@ -38,7 +38,10 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
     GAME_TIMINGS.TIME_BUZZER.maxTargetSeconds,
   ],
   BOMBA: [20, 30],
-  SPEED_RUSH: [90],
+  SPEED_RUSH: [
+    GAME_TIMINGS.SPEED_RUSH.safetySeconds,
+    GAME_TIMINGS.SPEED_RUSH.countdownSeconds,
+  ],
   TENNIS_BATTLE: [12],
   ARENA: [GAME_TIMINGS.ARENA.seconds, GAME_TIMINGS.ARENA.shrinkAfterSeconds],
   AZZARDO: [15, 1.5],

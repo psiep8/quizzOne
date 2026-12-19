@@ -62,6 +62,12 @@ export const GAME_TIMINGS = {
     minTargetSeconds: 5,
     maxTargetSeconds: 20,
   },
+  SPEED_RUSH: {
+    // NF-03: senza arrivi la corsa chiude dopo 150 s; al primo arrivo parte
+    // un conto alla rovescia di 20 s. Se arrivano tutti si chiude subito.
+    safetySeconds: 150,
+    countdownSeconds: 20,
+  },
 } as const;
 
 /**
@@ -119,7 +125,8 @@ export const GAME_DEADLINES = {
     maxTeams: 20,
     mancheSeconds: 20,
   },
-  SPEED_RUSH: { roundSeconds: 90, mancheSeconds: 90 },
+  // NF-03: 150 s di rete di sicurezza + 20 s di conto alla rovescia.
+  SPEED_RUSH: { roundSeconds: 170, mancheSeconds: 170 },
   TENNIS_BATTLE: { roundSeconds: 300, mancheSeconds: 300 },
   BIGLIE: { roundSeconds: 175, mancheSeconds: 70 },
   ARENA: { roundSeconds: 130, mancheSeconds: 130 },

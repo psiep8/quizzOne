@@ -161,13 +161,13 @@
     "slug": "speed-rush",
     "name": "SPEED RUSH",
     "kind": "GIOCO",
-    "summary": "Novanta secondi di microprove: tap, intruso, ordine, somma, colori, memoria. Una prova giusta avanza, una sbagliata arretra di sei.",
+    "summary": "Corsa a microprove: si parte alla prima risposta. Al primo arrivo partono 20 secondi di conto alla rovescia, con 150 secondi di rete di sicurezza senza arrivi.",
     "how": [
       "Tocca la risposta giusta il più velocemente possibile.",
       "La catena moltiplica solo la velocità della corsia, non il punteggio.",
-      "Arriva prima degli altri alla fine della pista."
+      "Arriva prima degli altri: se arrivano tutti il round chiude subito."
     ],
-    "score": "1° +800 · Ultimo −400 · Posto di mezzo 0 se N è dispari · Gli altri a scalare.",
+    "score": "1° +800 · Ultimo −400 · Posto di mezzo 0 se N dispari · Non arrivati per progresso; pari merito: media dei posti.",
     "photos": ["manuale/speed-rush-tv.png", "manuale/speed-rush-telefono.png"]
   },
   {

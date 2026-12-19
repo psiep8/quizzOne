@@ -11,7 +11,7 @@
 
 ## Cosa è stato eseguito
 
-- Round SPEED_RUSH con quattro squadre, griglia di partenza, timer 90 s, attività «INTRUSO» sul telefono.
+- Round SPEED_RUSH con quattro squadre, griglia di partenza, rete di sicurezza 150 s e conto alla rovescia 20 s al primo arrivo, attività «INTRUSO» sul telefono.
 - Campagna completa, screenshot TV/telefono, layout, stile, frame.
 - Serata: 90 task bot accettati, 3 task invalidi respinti, 3 avvii con 409.
 
@@ -36,7 +36,7 @@ x=1107..1241, y=110..173; nessuna sovrapposizione.
 
 **Atteso:** i telefoni passano a Speed Rush e la prima risposta fa partire la corsa.
 
-**Osservato:** per ~9 s la TV mostra «0s AL TRAGUARDO / IN ATTESA DELLE SQUADRE / GRIGLIA DI PARTENZA» e i telefoni restano su ARENA, con la striscia «Risposta Arena non confermata…». Solo dopo 9 s il telefono passa a SPEED_RUSH e il timer parte a 90 s. Chi tocca durante l'attesa non fa partire nulla.
+**Osservato:** per ~9 s la TV mostra «0s AL TRAGUARDO / IN ATTESA DELLE SQUADRE / GRIGLIA DI PARTENZA» e i telefoni restano su ARENA, con la striscia «Risposta Arena non confermata…». Solo dopo 9 s il telefono passa a SPEED_RUSH e il timer parte. Chi tocca durante l'attesa non fa partire nulla.
 
 **Evidenza:** `dati/campagna.json` → `speed-rush.fasi[0..4]`; screenshot `img/speed-rush/fase02-tv-1280x720.png`, `img/speed-rush/fase02-tel-390x844.png`.
 
@@ -59,7 +59,7 @@ x=1107..1241, y=110..173; nessuna sovrapposizione.
 | Prova | Esito |
 |---|---|
 | Quattro squadre in griglia con lettere A/B/C/D | OK |
-| Timer 90 s dopo la prima risposta | OK |
+| Timer 150 s di rete di sicurezza e 20 s di conto alla rovescia al primo arrivo | OK |
 | Attività «INTRUSO» sul telefono («Tocca l'intruso 🍋🍎🍎🍎») | OK |
 | 90 task validi accettati in serata; 3 task invalidi respinti | OK |
 | Nessun frame > 50 ms su 241, long task 0 | OK |

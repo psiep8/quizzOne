@@ -181,7 +181,10 @@ const RIGHE = [
     gioco: 'SPEED RUSH',
     corretta: () => `+${SPEED_RUSH_FIRST} al primo`,
     errore: () => `${signedPoints(SPEED_RUSH_LAST)} all'ultimo; 0 a metà se N dispari`,
-    note: () => '90 s; chi non arriva è ultimo a pari merito.', // `manuale`: la durata non è in game-timings.
+    // NF-03: tempi da `game-timings.ts`, classifica per arrivo/progresso.
+    note: () =>
+      `${GAME_TIMINGS.SPEED_RUSH.safetySeconds} s di rete di sicurezza + ` +
+      `${GAME_TIMINGS.SPEED_RUSH.countdownSeconds} s al primo arrivo; chi non arriva si classifica per progresso, pari merito con media dei posti.`,
   },
   {
     gioco: 'BIGLIE',
@@ -379,8 +382,8 @@ export const RIGHE_TEMPI = [
   {
     gioco: 'SPEED RUSH',
     manche: () => `${volte('SPEED_RUSH')} round`,
-    tempo: () => '90 s', // speed-rush.mode.ts: SPEED_RUSH_ROUND_SECONDS
-    note: () => 'Chi non arriva è ultimo a pari merito.',
+    tempo: () => `${GAME_TIMINGS.SPEED_RUSH.safetySeconds} s + ${GAME_TIMINGS.SPEED_RUSH.countdownSeconds} s`,
+    note: () => 'Rete di sicurezza senza arrivi; al primo arrivo conto alla rovescia.',
   },
   {
     gioco: 'TENNIS BATTLE',

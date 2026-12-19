@@ -3101,6 +3101,31 @@ describe('GameComponent', () => {
     expect(leaderboard.getPlayerStats('Bruno')?.position).toBe(1);
   });
 
+  it('NF-03: Speed Rush chiude subito il round TV senza passare da ARENA_ENDED', () => {
+    vi.useFakeTimers();
+    try {
+      const rounds = TestBed.inject(RoundManagerService);
+      const complete = vi.spyOn(rounds, 'completeRound');
+      const stop = vi.fn();
+      ws.broadcasted.length = 0;
+      component.currentMode.set({
+        type: 'SPEED_RUSH',
+        stop,
+        getDisplayData: () => ({}),
+      } as any);
+
+      (component as any).onModeRoundEnded();
+
+      expect(stop).toHaveBeenCalledTimes(1);
+      expect(complete).toHaveBeenCalledWith('SPEED_RUSH');
+      const actions = ws.broadcasted.map((entry) => entry.body.action);
+      expect(actions).toContain(WsAction.ROUND_ENDED);
+      expect(actions).not.toContain(WsAction.ARENA_ENDED);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('starts Speed Rush with server-verified scoring', async () => {
     const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
     const game = TestBed.inject(GameService) as unknown as FakeGameService;

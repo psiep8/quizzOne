@@ -133,12 +133,117 @@ describe('SpeedRushMode — F-31 e F-32', () => {
     await vi.advanceTimersByTimeAsync(3000);
     await started;
     await vi.advanceTimersByTimeAsync(5000);
-    expect(mode.getTimerValue()).toBe(90);
+    expect(mode.getTimerValue()).toBe(150);
 
     mode.handlePartyEvent({ action: 'SPEED_RUSH_PROGRESS', playerName: 'Anna', progress: 2, streak: 1, multiplier: 1 });
     await vi.advanceTimersByTimeAsync(2000);
-    expect(mode.getTimerValue()).toBe(88);
+    expect(mode.getTimerValue()).toBe(148);
 
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+});
+
+describe('SpeedRushMode — NF-03 tempi e chiusura dal server', () => {
+  it('usa la rete di sicurezza da 150 s e il conto alla rovescia da 20 s del server', async () => {
+    vi.useFakeTimers();
+    const { mode, finishSpeedRush } = setup({ serverNow: () => Date.now() });
+
+    mode.handlePartyEvent({
+      action: 'SPEED_RUSH_PROGRESS', playerName: 'Anna', progress: 2, streak: 1, multiplier: 1,
+      clockStarted: true, deadlineAt: Date.now() + 150_000, countdownActive: false,
+      countdownEndsAt: 0, serverNow: Date.now(), remainingMs: 150_000,
+    });
+    expect(mode.getTimerValue()).toBe(150);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(mode.getTimerValue()).toBe(149);
+
+    const countdownEnd = Date.now() + 20_000;
+    mode.handlePartyEvent({
+      action: 'SPEED_RUSH_PROGRESS', playerName: 'Anna', progress: 100, finished: true, position: 1,
+      clockStarted: true, deadlineAt: countdownEnd, countdownActive: true,
+      countdownEndsAt: countdownEnd, serverNow: Date.now(), remainingMs: 20_000,
+    });
+    expect(mode.getTimerValue()).toBe(20);
+    expect((mode.getDisplayData() as any).countdownActive).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(mode.getTimerValue()).toBe(15);
+    mode.handlePartyEvent({
+      action: 'SPEED_RUSH_PROGRESS', playerName: 'Bruno', progress: 100, finished: true, position: 2,
+      clockStarted: true, deadlineAt: countdownEnd, countdownActive: true,
+      countdownEndsAt: countdownEnd, serverNow: Date.now(), remainingMs: 15_000,
+    });
+    expect(mode.getTimerValue()).toBe(15);
+
+    await vi.advanceTimersByTimeAsync(15_100);
+    expect(finishSpeedRush).toHaveBeenCalledTimes(1);
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('chiude subito il round TV quando il server dichiara finita la corsa', () => {
+    const onRoundEnded = vi.fn();
+    const { mode, finishSpeedRush } = setup({ onRoundEnded });
+    mode.handlePartyEvent({
+      action: 'SPEED_RUSH_RESULT',
+      results: [
+        { playerName: 'Anna', rank: 1, points: 800, finished: true },
+        { playerName: 'Bruno', rank: 2, points: -400, finished: true },
+      ],
+    });
+
+    expect(mode.getDisplayData().revealed).toBe(true);
+    expect(onRoundEnded).toHaveBeenCalledTimes(1);
+    expect(finishSpeedRush).not.toHaveBeenCalled();
+    mode.cleanup();
+  });
+
+  it('in pausa il conto si ferma e alla ripresa riparte dal secondo rimasto', async () => {
+    vi.useFakeTimers();
+    const { mode } = setup({ serverNow: () => Date.now() });
+    const end = Date.now() + 20_000;
+    mode.handlePartyEvent({
+      action: 'SPEED_RUSH_PROGRESS', playerName: 'Anna', progress: 100, finished: true, position: 1,
+      clockStarted: true, deadlineAt: end, countdownActive: true,
+      countdownEndsAt: end, serverNow: Date.now(), remainingMs: 20_000,
+    });
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(mode.getTimerValue()).toBe(18);
+
+    mode.pause();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(mode.getTimerValue()).toBe(18);
+
+    mode.resume();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(mode.getTimerValue()).toBe(17);
+    mode.cleanup();
+    vi.useRealTimers();
+  });
+
+  it('dopo un refresh a meta conto riprende il countdown dal server', async () => {
+    vi.useFakeTimers();
+    const now = Date.now();
+    const startSpeedRush = vi.fn().mockResolvedValue({
+      active: true, startedAt: now, deadlineAt: now + 15_000, clockStarted: true,
+      countdownActive: true, countdownEndsAt: now + 15_000,
+      serverNow: now, remainingMs: 15_000, countdownRemainingMs: 15_000,
+      finishedCount: 1, total: 2,
+      players: [
+        { playerName: 'Anna', progress: 100, streak: 2, multiplier: 2, finished: true, position: 1, finishedAt: 4000 },
+        { playerName: 'Bruno', progress: 40, streak: 1, multiplier: 1, finished: false, position: null, finishedAt: null },
+      ],
+    });
+    const { mode } = setup({ startSpeedRush, serverNow: () => Date.now() });
+
+    mode.restore(120);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect((mode.getDisplayData() as any).countdownActive).toBe(true);
+    expect(mode.getTimerValue()).toBe(15);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(mode.getTimerValue()).toBe(14);
     mode.cleanup();
     vi.useRealTimers();
   });

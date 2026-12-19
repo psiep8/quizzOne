@@ -5153,6 +5153,62 @@ describe('RemoteComponent', () => {
     expect(component.gameState()).toBe(PlayerStatus.VOTING);
   });
 
+  it('NF-03 Speed Rush: il telefono mostra il conto alla rovescia del server e lo ferma all\'esito', () => {
+    vi.useFakeTimers();
+    try {
+      component.nickname.set('Anna');
+      component.gameState.set(PlayerStatus.VOTING);
+      component.questionType.set('SPEED_RUSH');
+      component.roundActive.set(true);
+      const now = Date.now();
+      ws.status$.next({
+        action: 'SPEED_RUSH_PROGRESS',
+        playerName: 'Bruno', progress: 100, finished: true, position: 1,
+        clockStarted: true, deadlineAt: now + 20_000, countdownActive: true,
+        countdownEndsAt: now + 20_000, serverNow: now, remainingMs: 20_000,
+      });
+      fixture.detectChanges();
+      const clock = () => fixture.nativeElement.querySelector('.speed-clock') as HTMLElement | null;
+      expect(clock()).toBeTruthy();
+      expect(clock()!.textContent).toContain('20s');
+      vi.advanceTimersByTime(1000);
+      fixture.detectChanges();
+      expect(clock()!.textContent).toContain('19s');
+
+      ws.status$.next({
+        action: 'SPEED_RUSH_RESULT',
+        results: [{ playerName: 'Anna', rank: 1, points: 800, finished: false, total: 2 }],
+      });
+      fixture.detectChanges();
+      expect(clock()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('NF-03 Speed Rush: dopo refresh il task riporta il conto alla rovescia del server', () => {
+    component.nickname.set('Anna');
+    component.gameState.set(PlayerStatus.VOTING);
+    component.questionType.set('SPEED_RUSH');
+    component.roundActive.set(true);
+    const game = TestBed.inject(GameService) as unknown as FakeGameService;
+    const now = Date.now();
+    vi.spyOn(game, 'getSpeedRushTask').mockReturnValue(of({
+      taskId: 'sr-clock', kind: 'math', text: '2 + 2', options: [4, 5],
+      clockStarted: true, deadlineAt: now + 15_000, countdownActive: true,
+      countdownEndsAt: now + 15_000, serverNow: now, remainingMs: 15_000,
+      finishedCount: 1, total: 2,
+    } as any));
+
+    component.startSpeedRush();
+    fixture.detectChanges();
+
+    const clock = fixture.nativeElement.querySelector('.speed-clock') as HTMLElement | null;
+    expect(clock).toBeTruthy();
+    expect(clock!.textContent).toContain('15s');
+    expect(clock!.textContent).toContain('ULTIMI SECONDI');
+  });
+
   it('T-3 Speed Rush: dopo refresh il server restituisce l’esito di chi ha già finito', () => {
     component.nickname.set('Anna');
     component.gameState.set(PlayerStatus.VOTING);

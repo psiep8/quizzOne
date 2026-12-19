@@ -488,7 +488,7 @@
 
   <div class="note" style="margin-top:2.6mm">
     <span class="note-title">Tempi da tenere a mente</span>
-    Quiz 4×15 s (lettura 2,5–5 s prima del timer) · Indovina chi 4×45 s · Musica 4 round ×5 manche (30 s di ascolto + 16 s di reveal, +200/−50) · Timeline 45 s · Ruota 2×60 s (125 s) · Time Buzzer 3×20 s · Bomba 30 s lettura + 20 s per turno · Speed Rush 90 s · Tennis Battle a punti · Azzardo 8 manche (30 s puntata + 7 s reveal + 8 s lettura) · Ultima spiaggia 5 apparizioni (12 s livello + 20 s domanda + 10 s reveal) · Arena 130 s.
+    Quiz 4×15 s (lettura 2,5–5 s prima del timer) · Indovina chi 4×45 s · Musica 4 round ×5 manche (30 s di ascolto + 16 s di reveal, +200/−50) · Timeline 45 s · Ruota 2×60 s (125 s) · Time Buzzer 3×20 s · Bomba 30 s lettura + 20 s per turno · Speed Rush 150 s + 20 s · Tennis Battle a punti · Azzardo 8 manche (30 s puntata + 7 s reveal + 8 s lettura) · Ultima spiaggia 5 apparizioni (12 s livello + 20 s domanda + 10 s reveal) · Arena 130 s.
   </div>
 
   <div class="note warn" style="margin-top:2.2mm">
@@ -636,10 +636,11 @@
     </article>
 
     <article class="game-card">
-      <div class="game-top"><h3>SPEED RUSH</h3><span class="time">90 SEC</span></div>
+      <div class="game-top"><h3>SPEED RUSH</h3><span class="time">150+20 SEC</span></div>
       <div class="where"><b>TV</b> corsie e minigioco · <b>TEL</b> tocco rapido · <b>SERVER</b> misura l'arrivo</div>
       <p>Microprove da pochi secondi: tap, intruso, ordine, somma, colori, memoria. Una prova giusta avanza, una sbagliata arretra di 6. La catena (×2 a 2 di fila, ×3 a 5, ×4 a 10) moltiplica <b>solo la velocità della corsia</b>, non il punteggio finale.</p>
-      <p><b>Punteggio:</b> <b>+800</b> al primo, <b>−400</b> all'ultimo, zero a metà se N è dispari; gli altri a scalare. Chi non arriva è ultimo a pari merito. Il calcolo lo fa il server.</p>
+      <p><b>Tempo:</b> la corsa parte alla prima risposta e ha <b>150 secondi</b> di rete di sicurezza. Al primo arrivo partono <b>20 secondi</b> di conto alla rovescia; se arrivano tutti il round chiude subito.</p>
+      <p><b>Punteggio:</b> <b>+800</b> al primo, <b>−400</b> all'ultimo, zero a metà se N è dispari; gli altri a scalare. Gli arrivati sono ordinati per tempo d'arrivo; chi non arriva si classifica per progresso decrescente, a pari progresso conta chi lo ha raggiunto prima. Pari progresso e stesso istante: posto condiviso e punti medi dei posti occupati. Il calcolo lo fa il server.</p>
       <div class="scoreline">1° <b>+800</b> · ultimo <b>−400</b> · posto di mezzo (N dispari) <b>0</b></div>
     </article>
 
@@ -769,7 +770,7 @@
       <tr><td>RUOTA</td><td>±500 per manche × secondi rimasti / 60</td><td>Lo stesso valore in negativo</td><td>2 manche da 60 s, un proverbio ciascuna; totale round ±1.000.</td></tr>
       <tr><td>TIME BUZZER</td><td>+300 al primo; zero a metà se N dispari</td><td>−200 all'ultimo</td><td>Nessuna eliminazione; +600 se il bersaglio è centrato entro 50 ms.</td></tr>
       <tr><td>BOMBA</td><td>Nessun punto: solo malus</td><td>−round10(500 × bombe rimaste / iniziali); anche sotto zero</td><td>Tabellone a turni; 30 s di lettura + 20 s per turno; se restano solo bombe si disinnesca, 0.</td></tr>
-      <tr><td>SPEED RUSH</td><td>+800 al primo</td><td>−400 all'ultimo; 0 a metà se N dispari</td><td>90 s; chi non arriva è ultimo a pari merito.</td></tr>
+      <tr><td>SPEED RUSH</td><td>+800 al primo</td><td>−400 all'ultimo; 0 a metà se N dispari</td><td>150 s di rete di sicurezza + 20 s al primo arrivo; chi non arriva si classifica per progresso, pari merito con media dei posti.</td></tr>
       <tr><td>BIGLIE</td><td>+500 al primo di ogni gara</td><td>−400 all'ultimo; 0 a metà se N dispari</td><td>Due gare per round; punti sommati a ogni arrivo.</td></tr>
       <tr><td>SETTE E MEZZO (bonus)</td><td>+500 vittoria; +1000 naturale</td><td>0: la sconfitta non toglie nulla</td><td>Un turno per tavolo; 7½, matta; il banco gioca dopo e vince i pareggi.</td></tr>
       <tr><td>CACCIA AL TESORO (bonus)</td><td>+100 / +200 / +500 per tesoro</td><td>0 (i non raccolti si perdono)</td><td>Due premi per partecipante, movimento col joystick, targhetta caldo/freddo col battito, classifica solo alla chiusura.</td></tr>
@@ -806,7 +807,7 @@
       <tr><td>TIMELINE</td><td>—</td><td>45 s</td><td>Round 2, 4, 5; 4/6/8 eventi da schierare.</td></tr>
       <tr><td>TIME BUZZER</td><td>3</td><td>20 s ciascuna</td><td>Bersaglio nascosto fra 5 e 20 s.</td></tr>
       <tr><td>BOMBA</td><td>2 round a turni</td><td>30 s + 20 s per turno</td><td>Lettura del tabellone, poi un turno a squadra.</td></tr>
-      <tr><td>SPEED RUSH</td><td>3 round</td><td>90 s</td><td>Chi non arriva è ultimo a pari merito.</td></tr>
+      <tr><td>SPEED RUSH</td><td>3 round</td><td>150 s + 20 s</td><td>Rete di sicurezza senza arrivi; al primo arrivo conto alla rovescia.</td></tr>
       <tr><td>TENNIS BATTLE</td><td>3 round a sfide</td><td>a punti</td><td>15/30/40; killer point sul 40-40.</td></tr>
       <tr><td>AZZARDO</td><td>8</td><td>30 s + 7 s</td><td>Puntata e reveal; 12 fiches da 50.</td></tr>
       <tr><td>ULTIMA SPIAGGIA</td><td>5 apparizioni</td><td>12 s + 20 s + 10 s</td><td>Livelli 100/200/300/400/500, ognuno una volta.</td></tr>
@@ -1086,10 +1087,10 @@
   </div>
   <div class="scheda-body">
     <div class="scheda-text">
-      <p class="scheda-summary">Novanta secondi di microprove: tap, intruso, ordine, somma, colori, memoria. Una prova giusta avanza, una sbagliata arretra di sei.</p>
+      <p class="scheda-summary">Corsa a microprove: si parte alla prima risposta. Al primo arrivo partono 20 secondi di conto alla rovescia, con 150 secondi di rete di sicurezza senza arrivi.</p>
       <h3>Come si gioca</h3>
-      <ol class="scheda-how"><li>Tocca la risposta giusta il più velocemente possibile.</li><li>La catena moltiplica solo la velocità della corsia, non il punteggio.</li><li>Arriva prima degli altri alla fine della pista.</li></ol>
-      <div class="scheda-score"><b>Punteggio</b>1° +800 · Ultimo −400 · Posto di mezzo 0 se N è dispari · Gli altri a scalare.</div>
+      <ol class="scheda-how"><li>Tocca la risposta giusta il più velocemente possibile.</li><li>La catena moltiplica solo la velocità della corsia, non il punteggio.</li><li>Arriva prima degli altri: se arrivano tutti il round chiude subito.</li></ol>
+      <div class="scheda-score"><b>Punteggio</b>1° +800 · Ultimo −400 · Posto di mezzo 0 se N dispari · Non arrivati per progresso; pari merito: media dei posti.</div>
     </div>
     <div class="scheda-shots">
       <figure><img src="screens/manuale/speed-rush-tv.png" alt="SPEED RUSH in TV"><figcaption>TV</figcaption></figure>

@@ -173,16 +173,18 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   SPEED_RUSH: {
     name: 'SPEED RUSH',
     icon: '⚡',
-    summary: '90 secondi di risposte lampo: la corsia avanza a ogni risposta giusta.',
+    summary: 'Fino a 150 secondi di risposte lampo: al primo arrivo partono 20 secondi di conto alla rovescia.',
     objective: 'Rispondere al maggior numero di prove (matematica, colori, bandiere, parole, traduzioni) e arrivare tra i primi.',
     phone: [
       'Tocca la risposta giusta il prima possibile.',
       'Ogni errore fa arretrare la corsia.',
-      'La corsia avanza di poco: servono circa 25 risposte giuste per il traguardo.',
+      'La corsia avanza di poco: servono circa 28 risposte giuste per il traguardo.',
       'Le prove non si ripetono e diventano più difficili man mano che avanzi.',
       'La TV mostra solo le corsie: le domande sono sul telefono.',
+      'Senza arrivi la corsa chiude dopo 150 secondi; al primo arrivo parte un conto alla rovescia di 20 secondi.',
+      'Se arrivano tutti il round chiude subito; chi non è arrivato si classifica per progresso.',
     ],
-    tip: `Conta il piazzamento: ${SPEED_RUSH_FIRST} al primo, ${SPEED_RUSH_LAST} all’ultimo, zero a metà se le squadre sono dispari.`,
+    tip: `Conta il piazzamento: ${SPEED_RUSH_FIRST} al primo, ${SPEED_RUSH_LAST} all’ultimo, zero a metà se le squadre sono dispari. A pari progresso conta chi lo ha raggiunto prima; se ancora pari, stesso posto e punti medi.`,
   },
   TENNIS_BATTLE: {
     name: 'TENNIS BATTLE',

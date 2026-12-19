@@ -41,7 +41,8 @@ class RoundWindowTest {
         rounds.put("TIMELINE", 45L);
         rounds.put("TIME_BUZZER", 3 * (5 + 20 + 5 + 5L));
         rounds.put("BOMBA", 30 + 8 * 20L);
-        rounds.put("SPEED_RUSH", 90L);
+        // NF-03: 150 s di rete di sicurezza + 20 s di conto alla rovescia.
+        rounds.put("SPEED_RUSH", 170L);
         rounds.put("TENNIS_BATTLE", 300L);
         rounds.put("BIGLIE", 8 + 10L + 2 * (3 + 70) + 4 + 7);
         rounds.put("ARENA", 130L);

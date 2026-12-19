@@ -874,6 +874,12 @@
     }
     @case ('SPEED_RUSH') {
     <div class="speed-remote">
+      @if (speedClockStarted()) {
+      <div class="speed-clock" [class.hot]="speedClockCountdownActive() && speedClockSeconds() <= 10">
+        <span class="speed-clock-kicker">{{ speedClockCountdownActive() ? 'ULTIMI SECONDI' : 'IN CORSA' }}</span>
+        <b class="speed-clock-value">{{ speedClockSeconds() }}s</b>
+      </div>
+      }
       @if (speedOutcome(); as outcome) {
       <div class="speed-finished">
         <span class="speed-kicker">SPEED RUSH</span>

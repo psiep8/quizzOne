@@ -31,6 +31,23 @@ public final class RankPoints {
         return roundToTen(raw);
     }
 
+    /**
+     * Media dei punti dei posti occupati da un pari merito, arrotondata come
+     * {@link #points}: da usare quando più squadre condividono lo stesso rango.
+     */
+    public static int averagePoints(int firstRank, int lastRank, int n, int w, int l) {
+        if (lastRank < firstRank || firstRank < 1 || lastRank > n || n < 2) {
+            return 0;
+        }
+        long sum = 0;
+        int count = 0;
+        for (int rank = firstRank; rank <= lastRank; rank++) {
+            sum += points(rank, n, w, l);
+            count++;
+        }
+        return count == 0 ? 0 : roundToTen((double) sum / count);
+    }
+
     static int roundToTen(double value) {
         if (!Double.isFinite(value)) {
             return 0;

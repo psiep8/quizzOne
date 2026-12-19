@@ -1,6 +1,6 @@
 {
   "versione": 1,
-  "aggiornato": "2026-12-17",
+  "aggiornato": "2026-12-19",
   "fonti": {
     "punti": "apps/frontend/src/app/shared/models/scoring-rules.ts",
     "tempi": "apps/frontend/src/app/shared/models/game-timings.ts",
@@ -233,11 +233,11 @@
         "Sul telefono compare una microprova: matematica, colori, bandiere, parole o tap.",
         "Tocca la risposta giusta il prima possibile: la corsia avanza.",
         "Un errore fa arretrare la corsia; la TV mostra le corsie, non le domande.",
-        "Vince chi arriva primo entro 90 secondi."
+        "Si parte alla prima risposta: al primo arrivo partono 20 secondi di conto alla rovescia, con 150 secondi di rete di sicurezza senza arrivi."
       ],
       "dalTelefono": "Tocca la risposta giusta o il bersaglio del tap. Le prove si susseguono sul telefono.",
-      "punti": "Piazzamento: +800 al primo, −400 all'ultimo, 0 a metà se le squadre sono dispari. La catena accelera la corsia, non moltiplica i punti.",
-      "durata": "90 secondi per round · 3 round in serata",
+      "punti": "Piazzamento: +800 al primo, −400 all'ultimo, 0 a metà se le squadre sono dispari. Gli arrivati contano per tempo d'arrivo, gli altri per progresso; a pari progresso e istante i punti sono la media dei posti. La catena accelera la corsia, non moltiplica i punti.",
+      "durata": "150 secondi + 20 secondi per round · 3 round in serata",
       "immagine": {
         "tv": "Schermata TV di Speed Rush: corsie delle squadre e tempo rimasto",
         "telefono": "Telefono di Speed Rush: microprova con tre colori da scegliere"

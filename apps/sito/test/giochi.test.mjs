@@ -152,6 +152,9 @@ test('i punti vengono da scoring-rules.ts e i tempi da game-timings.ts', () => {
   assert.ok(perSlug['sette-e-mezzo'].punti.includes('Il premio del bar lo consegnano'));
   assert.ok(perSlug.azzardo.punti.includes('−450 con una fiche, −400 con due o più'));
   assert.ok(perSlug.biglie.punti.includes('fra le due gare e fra i round'));
+  assert.ok(perSlug['speed-rush'].durata.includes('150 secondi'));
+  assert.ok(perSlug['speed-rush'].durata.includes('20 secondi'));
+  assert.ok(perSlug['speed-rush'].punti.includes('media dei posti'));
   assert.equal(perSlug['speed-rush'].punti.includes('gli altri a scalare'), false);
   assert.equal(perSlug.biglie.punti.includes('gli altri a scalare'), false);
 });

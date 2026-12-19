@@ -17,9 +17,9 @@ import { CommonModule } from '@angular/common';
           <div class="sr-kicker">⚡ CORSA A TAP</div>
           <h2 class="sr-title">SPEED RUSH</h2>
         </div>
-        <div class="sr-clock" [class.hot]="timer <= 10">
+        <div class="sr-clock" [class.hot]="displayData?.countdownActive && timer <= 10">
           <span class="sr-clock-value">{{ timer }}s</span>
-          <span class="sr-clock-label">AL TRAGUARDO</span>
+          <span class="sr-clock-label">{{ displayData?.countdownActive ? 'ULTIMI SECONDI' : (displayData?.clockStarted ? 'IN CORSA' : 'AL VIA') }}</span>
         </div>
       </div>
 
@@ -32,7 +32,7 @@ import { CommonModule } from '@angular/common';
         <div class="sr-summary-rows">
           @for (row of displayData?.results; track row.playerName; let i = $index) {
           <div class="sr-summary-row">
-            <span class="sr-summary-pos">{{ i + 1 }}</span>
+            <span class="sr-summary-pos">{{ row.rank ?? i + 1 }}</span>
             <span class="sr-summary-name">{{ row.playerName }}</span>
             <span class="sr-summary-progress">{{ row.finished ? 'ARRIVATO' : (row.progress + '%') }}</span>
             <b class="sr-summary-points" [class.neg]="row.points < 0">{{ row.points > 0 ? '+' : '' }}{{ row.points }}</b>

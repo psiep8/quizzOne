@@ -234,8 +234,8 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
   SPEED_RUSH: {
     correct: `${signedPoints(SPEED_RUSH_FIRST)} al primo`,
     wrong: '0: la corsia arretra',
-    missed: `${signedPoints(SPEED_RUSH_LAST)}: chi non arriva è ultimo`,
-    note: `Piazzamento puro: ${signedPoints(SPEED_RUSH_FIRST)} al primo, ${signedPoints(SPEED_RUSH_LAST)} all'ultimo, zero a metà se N è dispari. Il punteggio lo calcola il server.`,
+    missed: `${signedPoints(SPEED_RUSH_LAST)}: chi non arriva si classifica per progresso`,
+    note: `Piazzamento puro: ${signedPoints(SPEED_RUSH_FIRST)} al primo, ${signedPoints(SPEED_RUSH_LAST)} all'ultimo, zero a metà se N è dispari. Gli arrivati sono ordinati per tempo d'arrivo; i non arrivati per progresso decrescente, a pari progresso conta chi lo ha raggiunto prima. Pari progresso e stesso istante: posto condiviso e punti medi dei posti occupati. Il punteggio lo calcola il server.`,
   },
   TENNIS_BATTLE: {
     correct: `${signedPoints(TENNIS_WIN)} a chi vince la partita`,

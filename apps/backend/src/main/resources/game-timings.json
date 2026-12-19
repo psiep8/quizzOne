@@ -38,8 +38,8 @@
       "mancheSeconds": 20
     },
     "SPEED_RUSH": {
-      "roundSeconds": 90,
-      "mancheSeconds": 90
+      "roundSeconds": 170,
+      "mancheSeconds": 170
     },
     "TENNIS_BATTLE": {
       "roundSeconds": 300,

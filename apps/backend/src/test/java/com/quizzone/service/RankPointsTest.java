@@ -35,6 +35,17 @@ class RankPointsTest {
     }
 
     @Test
+    void pariMeritoUsaLaMediaDeiPostiOccupati() {
+        assertThat(RankPoints.averagePoints(1, 2, 2, 800, -400)).isEqualTo(200);
+        assertThat(RankPoints.averagePoints(1, 2, 4, 800, -400)).isEqualTo(600);
+        assertThat(RankPoints.averagePoints(2, 3, 4, 800, -400)).isEqualTo(100);
+        assertThat(RankPoints.averagePoints(1, 3, 3, 800, -400)).isEqualTo(130);
+        assertThat(RankPoints.averagePoints(4, 4, 5, 800, -400)).isEqualTo(-200);
+        assertThat(RankPoints.averagePoints(3, 5, 5, 800, -400)).isEqualTo(-200);
+        assertThat(RankPoints.averagePoints(1, 2, 1, 800, -400)).isZero();
+    }
+
+    @Test
     void fuoriClassificaNonPaga() {
         assertThat(RankPoints.points(0, 6, 800, -400)).isZero();
         assertThat(RankPoints.points(7, 6, 800, -400)).isZero();

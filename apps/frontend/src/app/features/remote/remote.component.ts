@@ -93,6 +93,15 @@ const ARENA_PREFETCH_DELAY_MS = 1200;
     .timeline-remote, .speed-remote, .tennis-remote {
       display: flex; flex-direction: column; gap: 14px; padding: 16px; height: 100%; justify-content: center;
     }
+    .speed-clock {
+      align-self: center; display: flex; align-items: baseline; gap: 10px;
+      padding: 8px 16px; background: var(--paper-hi); color: var(--coal);
+      border: 3px solid var(--coal); box-shadow: 4px 4px 0 var(--coal);
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    }
+    .speed-clock-kicker { font-size: .68rem; font-weight: 700; letter-spacing: .16em; }
+    .speed-clock-value { font-size: 1.45rem; line-height: 1; }
+    .speed-clock.hot { background: var(--tomato); color: var(--on-tomato); }
     .tennis-remote { position: relative; }
     .tennis-diff {
       padding: 2px 7px; border: 1px solid var(--tomato); color: var(--tomato-ink);
@@ -631,6 +640,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
     elapsedMs: number;
     points: number | null;
   } | null>(null);
+  /** NF-03: conto alla rovescia del server anche sul telefono. */
+  speedClockStarted = signal(false);
+  speedClockCountdownActive = signal(false);
+  speedClockSeconds = signal(0);
+  private speedClockDeadlineAt = 0;
+  private speedClockInterval?: ReturnType<typeof setInterval>;
 
   tennisHits = signal(0);
 
@@ -1028,6 +1043,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.armQuizDeadline(0);
           this.cancelTimelineSend();
           this.speedLoadSeq++;
+          this.resetSpeedClock();
           this.applySpeedTask(null);
           this.invalidateArenaQuestion();
           this.tennisStateReady.set(false);
@@ -1472,10 +1488,16 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.cavalloCategory.set(null);
           break;
 
+        case 'SPEED_RUSH_PROGRESS': {
+          if (this.questionType() === 'SPEED_RUSH') this.applySpeedClock(status);
+          break;
+        }
+
         case 'SPEED_RUSH_RESULT': {
           // T-3: la corsa è chiusa per tutti. Chi ha già visto il proprio
           // tempo riceve qui i punti e la posizione definitiva; chi non è
           // arrivato vede comunque il piazzamento calcolato dal server.
+          this.resetSpeedClock();
           const results = Array.isArray(status.results) ? status.results : [];
           const mine = results.find((row: any) =>
             String(row?.playerName ?? '').trim().toLowerCase()
@@ -1511,6 +1533,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.roundActive.set(false);
           this.cancelTimelineSend();
           this.speedLoadSeq++;
+          this.resetSpeedClock();
           this.applySpeedTask(null);
           this.setteMezzoState.set(null);
           this.setteMezzoStand.set(false);
@@ -2497,7 +2520,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.arenaEliminated.set(false);
       this.arenaOutcome.set(null);
     }
-    if (type !== 'SPEED_RUSH') this.speedOutcome.set(null);
+    if (type !== 'SPEED_RUSH') {
+      this.speedOutcome.set(null);
+      this.resetSpeedClock();
+    }
     // Aprire il voto è aprire il round: la guardia di inputReady usa questo
     // stato anche quando l'annuncio arriva da un percorso di ripresa.
     this.roundActive.set(true);
@@ -3714,8 +3740,66 @@ export class RemoteComponent implements OnInit, OnDestroy {
   startSpeedRush(): void {
     this.speedLoadSeq++;
     this.speedOutcome.set(null);
+    this.resetSpeedClock();
     this.applySpeedTask(null);
     this.loadSpeedTask(0);
+  }
+
+  /** NF-03: il conto alla rovescia arriva dal server, mai da un timer locale. */
+  private applySpeedClock(source: any): void {
+    if (!source || typeof source !== 'object') return;
+    const hasTiming = ['clockStarted', 'deadlineAt', 'countdownActive', 'countdownEndsAt', 'remainingMs', 'serverNow']
+      .some((key) => source[key] !== undefined && source[key] !== null);
+    if (!hasTiming) return;
+    if (source.raceFinished) {
+      this.resetSpeedClock();
+      return;
+    }
+    const now = this.reliability.serverNow();
+    const started = source.clockStarted !== undefined
+      ? !!source.clockStarted
+      : Number(source.deadlineAt) > 0 || Number(source.remainingMs) > 0;
+    if (!started) {
+      this.resetSpeedClock();
+      return;
+    }
+    let deadline = Number(source.deadlineAt);
+    if (!(deadline > 0) && Number(source.remainingMs) > 0) deadline = now + Number(source.remainingMs);
+    if (!(deadline > 0) && Number(source.countdownEndsAt) > 0) deadline = Number(source.countdownEndsAt);
+    if (!(deadline > 0)) return;
+    this.speedClockDeadlineAt = deadline;
+    this.speedClockStarted.set(true);
+    this.speedClockCountdownActive.set(!!source.countdownActive);
+    this.tickSpeedClock();
+    if (!this.speedClockInterval) {
+      this.speedClockInterval = setInterval(() => this.tickSpeedClock(), 200);
+    }
+  }
+
+  private tickSpeedClock(): void {
+    if (!this.speedClockStarted() || this.speedClockDeadlineAt <= 0) return;
+    const remaining = this.speedClockDeadlineAt - this.reliability.serverNow();
+    const seconds = Math.max(0, Math.ceil(remaining / 1000));
+    this.speedClockSeconds.set(seconds);
+    if (remaining <= 0 && this.speedClockInterval) {
+      clearInterval(this.speedClockInterval);
+      this.speedClockInterval = undefined;
+    }
+  }
+
+  private stopSpeedClock(): void {
+    if (this.speedClockInterval) {
+      clearInterval(this.speedClockInterval);
+      this.speedClockInterval = undefined;
+    }
+  }
+
+  private resetSpeedClock(): void {
+    this.stopSpeedClock();
+    this.speedClockDeadlineAt = 0;
+    this.speedClockStarted.set(false);
+    this.speedClockCountdownActive.set(false);
+    this.speedClockSeconds.set(0);
   }
 
   /**
@@ -3754,10 +3838,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.gameService.getSpeedRushTask(gameId).subscribe({
       next: (task) => {
         if (seq !== this.speedLoadSeq) return;
+        this.applySpeedClock(task);
         // Dopo un refresh il server restituisce l'esito di chi ha già finito,
         // invece della prova successiva (che per lui non esiste).
-        if (task?.finished) {
-          this.applySpeedOutcome(task, true);
+        if (task?.raceFinished || task?.finished) {
+          this.applySpeedOutcome(task, !!task?.finished);
           this.applySpeedTask(null);
           return;
         }
@@ -3912,6 +3997,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
         if (seq !== this.speedLoadSeq) return;
         this.vibrate(response?.correct ? 30 : [40, 40, 40]);
         this.speedColorPicked.set([]);
+        this.applySpeedClock(response);
         if (response?.finished) {
           this.applySpeedOutcome(response, true);
           this.applySpeedTask(null);
@@ -4984,6 +5070,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.stopMicrophoneListening();
     this.stopBombaPolling();
     this.clearSpeedReaction();
+    this.stopSpeedClock();
     if (this.roundDeadlineWatch) {
       clearInterval(this.roundDeadlineWatch);
       this.roundDeadlineWatch = undefined;

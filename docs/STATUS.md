@@ -167,7 +167,7 @@
 
 - Ingresso e rientro su iPhone/Safari e Android/Chrome reali, blocco schermo,
   cambio app, Wi-Fi spento e riacceso.
-- Time Buzzer, Arena (cerchio, movimento, inattività), Speed Rush a 90 s,
+- Time Buzzer, Arena (cerchio, movimento, inattività), Speed Rush con rete di sicurezza 150 s e conto alla rovescia 20 s,
   Tennis con linee del campo, Bomba con esplosione immediata, vibrazione e
   suono sui telefoni, pausa di lettura e 3-2-1, respiro/bolle con `?perf=1`,
   ingressi a sorpresa dei bonus, fiche dell'Azzardo.

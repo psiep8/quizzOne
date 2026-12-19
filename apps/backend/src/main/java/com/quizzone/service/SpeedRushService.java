@@ -35,7 +35,10 @@ public class SpeedRushService {
     private static final int SPEED_RUSH_LAST = -400;
 
     private static final String BLOB = "speed-rush";
-    private static final long DURATION_MS = 90_000L;
+    /** NF-03: rete di sicurezza senza arrivi (150 s dalla prima risposta). */
+    private static final long SAFETY_MS = 150_000L;
+    /** NF-03: conto alla rovescia al primo arrivo. */
+    private static final long COUNTDOWN_MS = 20_000L;
     /**
      * Corsa lunga: con 2 punti per risposta e un solo raddoppio servono almeno
      * 25 risposte giuste per tagliare il traguardo (prima bastavano 4-5).
@@ -56,6 +59,8 @@ public class SpeedRushService {
         boolean finished;
         int position;
         long finishedAt = -1;
+        /** NF-03: istante assoluto in cui il progresso attuale è stato raggiunto. */
+        long progressAt;
         Task task;
         // F-33: variazione forzata per giocatore nelle prime otto prove.
         int tasksGiven;
@@ -67,6 +72,8 @@ public class SpeedRushService {
         String roundKey;
         long startedAt;
         long deadlineAt;
+        /** NF-03: fine del conto alla rovescia dopo il primo arrivo (0 se non attivo). */
+        long countdownEndsAt;
         /** F-32: la corsa parte alla prima risposta, non all'apertura. */
         boolean clockStarted;
         boolean finished;
@@ -206,16 +213,20 @@ public class SpeedRushService {
     public synchronized JSONObject start(long gameId, List<String> playerNames, String roundKey) {
         Session existing = session(gameId);
         String key = roundKey == null ? "" : roundKey;
-        if (existing != null && !existing.finished && key.equals(existing.roundKey)
-                && !existing.players.isEmpty()) {
+        if (existing != null && key.equals(existing.roundKey) && !existing.players.isEmpty()) {
+            if (!existing.finished && !existing.paused && existing.clockStarted
+                    && existing.deadlineAt > 0 && now() > existing.deadlineAt) {
+                finishSession(gameId, existing);
+            }
             return summary(existing);
         }
 
         Session session = new Session();
         session.roundKey = key;
-        session.startedAt = System.currentTimeMillis();
+        session.startedAt = now();
         // F-32: deadline 0 = cronometro non ancora partito.
         session.deadlineAt = 0L;
+        session.countdownEndsAt = 0L;
         Set<String> seen = new LinkedHashSet<>();
         if (playerNames != null) {
             for (String raw : playerNames) {
@@ -225,6 +236,7 @@ public class SpeedRushService {
                 }
                 PlayerState player = new PlayerState();
                 player.name = name;
+                player.progressAt = session.startedAt;
                 player.task = newTaskFor(player, difficultyFor(0), session.asked);
                 session.players.put(name.toLowerCase(Locale.ROOT), player);
             }
@@ -241,9 +253,9 @@ public class SpeedRushService {
         if (player == null) return Optional.empty();
         // T-3: chi ha già tagliato il traguardo rilegge il proprio esito anche
         // dopo un refresh, mentre la corsa è ancora aperta.
-        if (player.finished) return Optional.of(progressJson(session, player));
+        if (player.finished || session.finished) return Optional.of(progressJson(session, player));
         if (!accepting(session) || player.task == null) return Optional.empty();
-        return Optional.of(new JSONObject(player.task.publicJson()));
+        return Optional.of(withTiming(session, new JSONObject(player.task.publicJson())));
     }
 
     public synchronized Optional<JSONObject> answer(long gameId, String playerName, String taskId, Object rawAnswer) {
@@ -257,13 +269,19 @@ public class SpeedRushService {
             return Optional.empty();
         }
 
+        long now = now();
         // F-32: il primo a rispondere fa partire il tempo per tutti.
         if (!session.clockStarted) {
             session.clockStarted = true;
-            session.startedAt = System.currentTimeMillis();
-            session.deadlineAt = session.startedAt + DURATION_MS;
+            session.startedAt = now;
+            session.deadlineAt = now + SAFETY_MS;
+            session.countdownEndsAt = 0L;
+            for (PlayerState member : session.players.values()) {
+                member.progressAt = now;
+            }
         }
 
+        int beforeProgress = player.progress;
         boolean correct = player.task.answer().equals(normalizeAnswer(rawAnswer));
         if (correct) {
             player.streak++;
@@ -274,16 +292,29 @@ public class SpeedRushService {
             player.multiplier = 1;
             player.progress = Math.max(0, player.progress - STEP_BACK);
         }
+        if (player.progress != beforeProgress) {
+            player.progressAt = now;
+        }
 
         if (player.progress >= 100) {
             player.finished = true;
             player.position = ++session.finishedCount;
-            player.finishedAt = System.currentTimeMillis() - session.startedAt;
+            player.finishedAt = now - session.startedAt;
             player.task = null;
+            if (session.finishedCount >= session.players.size()) {
+                // NF-03: arrivano tutti, la gara si chiude subito.
+                finishSession(gameId, session);
+            } else if (session.finishedCount == 1) {
+                // NF-03: il conto parte una sola volta, al primo arrivo.
+                session.countdownEndsAt = now + COUNTDOWN_MS;
+                session.deadlineAt = session.countdownEndsAt;
+            }
         } else {
             player.task = newTaskFor(player, difficultyFor(player.progress), session.asked);
         }
-        persist(gameId, session);
+        if (!session.finished) {
+            persist(gameId, session);
+        }
         return Optional.of(progressJson(session, player));
     }
 
@@ -307,8 +338,9 @@ public class SpeedRushService {
         if (session == null || !session.paused) {
             return 0L;
         }
-        long delta = Math.max(0L, System.currentTimeMillis() - session.pausedAt);
+        long delta = Math.max(0L, now() - session.pausedAt);
         if (session.clockStarted) session.deadlineAt += delta;
+        if (session.countdownEndsAt > 0) session.countdownEndsAt += delta;
         session.paused = false;
         session.pausedAt = 0L;
         persist(gameId, session);
@@ -320,35 +352,73 @@ public class SpeedRushService {
         if (session == null) {
             return new JSONArray();
         }
+        return finishSession(gameId, session);
+    }
+
+    private JSONArray finishSession(long gameId, Session session) {
         session.finished = true;
+        JSONArray results = rankedResults(session);
+        persist(gameId, session);
+        return results;
+    }
+
+    /**
+     * NF-03: arrivati per ordine d'arrivo; non arrivati per progresso
+     * decrescente, spareggio per chi ha raggiunto prima quel progresso; pari
+     * merito con rango condiviso e media dei posti occupati.
+     */
+    private JSONArray rankedResults(Session session) {
         List<PlayerState> ranked = new ArrayList<>(session.players.values());
         ranked.sort(Comparator
                 .comparing((PlayerState player) -> !player.finished)
                 .thenComparingInt(player -> player.finished ? player.position : 0)
-                .thenComparing(Comparator.comparingInt((PlayerState player) -> player.progress).reversed()));
+                .thenComparing(Comparator.comparingInt((PlayerState player) -> player.progress).reversed())
+                .thenComparingLong(player -> player.progressAt));
 
-        int finishers = (int) ranked.stream().filter(player -> player.finished).count();
         int total = ranked.size();
+        int finishers = 0;
+        for (PlayerState player : ranked) {
+            if (player.finished) finishers++;
+        }
 
         JSONArray results = new JSONArray();
-        for (int index = 0; index < ranked.size(); index++) {
+        int index = 0;
+        for (; index < finishers; index++) {
             PlayerState player = ranked.get(index);
-            // I non arrivati sono tutti ultimi a pari merito: prendono il malus
-            // dell'ultimo posto, non zero.
-            int rank = player.finished ? index + 1 : Math.max(1, finishers + 1);
-            int points = RankPoints.points(rank, total, SPEED_RUSH_FIRST, SPEED_RUSH_LAST);
-            results.put(new JSONObject()
-                    .put("playerName", player.name)
-                    .put("points", points)
-                    .put("rank", rank)
-                    .put("total", total)
-                    .put("position", player.position > 0 ? player.position : JSONObject.NULL)
-                    .put("progress", player.progress)
-                    .put("finished", player.finished)
-                    .put("finishedAt", player.finishedAt >= 0 ? player.finishedAt : JSONObject.NULL));
+            int rank = player.position > 0 ? player.position : index + 1;
+            results.put(resultJson(player, rank,
+                    RankPoints.points(rank, total, SPEED_RUSH_FIRST, SPEED_RUSH_LAST), total));
         }
-        persist(gameId, session);
+        while (index < total) {
+            PlayerState firstOfGroup = ranked.get(index);
+            int start = index;
+            int end = index;
+            while (end + 1 < total
+                    && ranked.get(end + 1).progress == firstOfGroup.progress
+                    && ranked.get(end + 1).progressAt == firstOfGroup.progressAt) {
+                end++;
+            }
+            int sharedRank = start + 1;
+            int average = RankPoints.averagePoints(sharedRank, end + 1, total,
+                    SPEED_RUSH_FIRST, SPEED_RUSH_LAST);
+            for (int group = start; group <= end; group++) {
+                results.put(resultJson(ranked.get(group), sharedRank, average, total));
+            }
+            index = end + 1;
+        }
         return results;
+    }
+
+    private JSONObject resultJson(PlayerState player, int rank, int points, int total) {
+        return new JSONObject()
+                .put("playerName", player.name)
+                .put("points", points)
+                .put("rank", rank)
+                .put("total", total)
+                .put("position", player.position > 0 ? player.position : JSONObject.NULL)
+                .put("progress", player.progress)
+                .put("finished", player.finished)
+                .put("finishedAt", player.finishedAt >= 0 ? player.finishedAt : JSONObject.NULL);
     }
 
     public synchronized void forget(long gameId) {
@@ -361,7 +431,7 @@ public class SpeedRushService {
             return false;
         }
         // F-32: prima della prima risposta non c'è un tempo da consumare.
-        return !session.clockStarted || System.currentTimeMillis() <= session.deadlineAt;
+        return !session.clockStarted || now() <= session.deadlineAt;
     }
 
     private PlayerState player(Session session, String name) {
@@ -376,8 +446,9 @@ public class SpeedRushService {
      * porta tutto quello che serve a ridisegnarle senza un checkpoint suo.
      */
     private JSONObject summary(Session session) {
-        return new JSONObject()
+        JSONObject out = new JSONObject()
                 .put("active", !session.finished)
+                .put("finished", session.finished)
                 .put("startedAt", session.startedAt)
                 .put("deadlineAt", session.deadlineAt)
                 .put("players", session.players.values().stream()
@@ -389,6 +460,11 @@ public class SpeedRushService {
                                 .put("position", player.position > 0 ? player.position : JSONObject.NULL)
                                 .put("finishedAt", player.finishedAt >= 0 ? player.finishedAt : JSONObject.NULL))
                         .toList());
+        withTiming(session, out);
+        if (session.finished) {
+            out.put("results", rankedResults(session));
+        }
+        return out;
     }
 
     private JSONObject progressJson(Session session, PlayerState player) {
@@ -397,6 +473,17 @@ public class SpeedRushService {
         Integer points = session.finished && rank != null
                 ? RankPoints.points(rank, total, SPEED_RUSH_FIRST, SPEED_RUSH_LAST)
                 : null;
+        JSONArray results = session.finished ? rankedResults(session) : null;
+        if (results != null) {
+            for (int index = 0; index < results.length(); index++) {
+                JSONObject row = results.getJSONObject(index);
+                if (row.getString("playerName").equalsIgnoreCase(player.name)) {
+                    rank = row.getInt("rank");
+                    points = row.getInt("points");
+                    break;
+                }
+            }
+        }
         JSONObject out = new JSONObject()
                 .put("playerName", player.name)
                 .put("correct", player.streak > 0 || player.finished)
@@ -404,13 +491,40 @@ public class SpeedRushService {
                 .put("streak", player.streak)
                 .put("multiplier", player.multiplier)
                 .put("finished", player.finished)
+                .put("raceFinished", session.finished)
                 .put("total", total)
                 .put("rank", rank == null ? JSONObject.NULL : rank)
                 .put("points", points == null ? JSONObject.NULL : points)
                 .put("position", player.position > 0 ? player.position : JSONObject.NULL)
                 .put("finishedAt", player.finishedAt >= 0 ? player.finishedAt : JSONObject.NULL);
         out.put("nextTask", player.task == null ? JSONObject.NULL : new JSONObject(player.task.publicJson()));
+        withTiming(session, out);
+        if (results != null) {
+            out.put("results", results);
+        }
         return out;
+    }
+
+    /** NF-03: tempi autoritativi condivisi da TV e telefoni. */
+    private JSONObject withTiming(Session session, JSONObject target) {
+        long now = now();
+        boolean countdownActive = session.clockStarted && !session.finished && session.countdownEndsAt > 0;
+        return target
+                .put("clockStarted", session.clockStarted)
+                .put("deadlineAt", session.deadlineAt)
+                .put("countdownActive", countdownActive)
+                .put("countdownEndsAt", session.countdownEndsAt)
+                .put("serverNow", now)
+                .put("remainingMs", session.clockStarted && !session.finished && session.deadlineAt > 0
+                        ? Math.max(0L, session.deadlineAt - now) : 0L)
+                .put("countdownRemainingMs", countdownActive
+                        ? Math.max(0L, session.countdownEndsAt - now) : 0L)
+                .put("finishedCount", session.finishedCount)
+                .put("total", session.players.size());
+    }
+
+    private long now() {
+        return System.currentTimeMillis();
     }
 
     private int multiplierFor(int streak) {
@@ -870,6 +984,7 @@ public class SpeedRushService {
             restored.roundKey = json.optString("roundKey", "");
             restored.startedAt = json.optLong("startedAt", 0);
             restored.deadlineAt = json.optLong("deadlineAt", 0);
+            restored.countdownEndsAt = json.optLong("countdownEndsAt", 0);
             restored.clockStarted = json.optBoolean("clockStarted", restored.deadlineAt > 0);
             restored.finished = json.optBoolean("finished", false);
             restored.paused = json.optBoolean("paused", false);
@@ -891,6 +1006,7 @@ public class SpeedRushService {
                 player.finished = row.optBoolean("finished", false);
                 player.position = row.optInt("position", 0);
                 player.finishedAt = row.optLong("finishedAt", -1);
+                player.progressAt = row.optLong("progressAt", restored.startedAt);
                 player.tasksGiven = row.optInt("tasksGiven", 0);
                 player.lastKind = row.optString("lastKind", null);
                 JSONObject counts = row.optJSONObject("kindCounts");
@@ -927,6 +1043,7 @@ public class SpeedRushService {
                     .put("finished", player.finished)
                     .put("position", player.position)
                     .put("finishedAt", player.finishedAt)
+                    .put("progressAt", player.progressAt)
                     .put("tasksGiven", player.tasksGiven)
                     .put("lastKind", player.lastKind == null ? JSONObject.NULL : player.lastKind)
                     .put("kindCounts", new JSONObject(player.kindCounts));
@@ -943,6 +1060,7 @@ public class SpeedRushService {
                 .put("roundKey", session.roundKey)
                 .put("startedAt", session.startedAt)
                 .put("deadlineAt", session.deadlineAt)
+                .put("countdownEndsAt", session.countdownEndsAt)
                 .put("clockStarted", session.clockStarted)
                 .put("finished", session.finished)
                 .put("paused", session.paused)
