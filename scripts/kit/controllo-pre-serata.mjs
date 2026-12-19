@@ -9,11 +9,13 @@
  *   node scripts/kit/controllo-pre-serata.mjs
  *   node scripts/kit/controllo-pre-serata.mjs --json --no-http --no-playback
  */
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { resolveJavaHome } from '../java-home.mjs';
 import { readVersion } from '../versione.mjs';
 
 const RADICE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -47,28 +49,10 @@ const SOUNDS = [
   'sala/applause', 'sala/drumroll', 'sala/podium', 'sala/podiumReveal-1',
   'sala/podiumReveal-2', 'sala/podiumReveal-3',
 ];
-const ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
-const MUSICAL_THEMES = ['Italiano', 'Rock', 'Dance & disco', 'Pop', 'Latino & tormentoni', 'Rap & trap'];
 const AUDIO_EXT = ['.m4a', '.mp3', '.ogg', '.wav'];
 const IMAGE_EXT = ['.jpg', '.jpeg', '.png', '.webp'];
-const AZZARDO_CATEGORIES = ['CELEBRITÀ', 'CANZONI', 'PAESI', 'STORIA'];
-const ULTIMA_BANDS = ['facile', 'medio-facile', 'media', 'medio-difficile', 'difficile'];
-const MUSIC_ROUNDS = 4;
-const MUSIC_MANCHES = 5;
-const IMAGE_BLUR_ROUNDS = 3;
-const IMAGE_BLUR_MANCHES = 4;
-const KARAOKE_MANCHES = 5;
-const QUIZ_ROUNDS = 5;
-const QUIZ_MANCHES = 4;
-const TIMELINE_MIN_EVENTS = 18;
-const AZZARDO_MANCHES = 8;
-const AZZARDO_LEVELS = 3;
-const BOMBA_ROUNDS = 2;
-const BOMBA_MIN_STATEMENTS = 10;
-const TRUE_FALSE_MIN_QUESTIONS = 20;
-const TENNIS_MIN_QUESTIONS = 20;
-const ULTIMA_SPIAGGIA_ROUNDS = 5;
-const SIMULATION_EVENINGS = 20;
+const SIMULATION_CLASS = 'com.quizzone.service.MediaCheckSimulationCli';
+const BOOT_LAUNCHER = 'org.springframework.boot.loader.launch.PropertiesLauncher';
 
 const normalize = (value) => String(value ?? '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -288,158 +272,92 @@ function audioPresent(root, paths) {
   return paths.filter((logical) => filePresent(root, logical)).length;
 }
 
-function keysOf(rows, fn) {
-  return rows.map(fn);
+function newestBackendJar(root) {
+  const target = join(root, 'apps/backend/target');
+  if (!existsSync(target)) return null;
+  const jars = readdirSync(target)
+    .filter((name) => /^quizzone-be-.*\.jar$/.test(name))
+    .map((name) => join(target, name))
+    .filter((path) => statSync(path).isFile());
+  jars.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  return jars[0] ?? null;
 }
 
-function duplicateCount(keys) {
-  const seen = new Set();
-  let count = 0;
-  for (const key of keys) {
-    if (!key) continue;
-    if (seen.has(key)) count += 1;
-    seen.add(key);
+function javaExecutable() {
+  const home = process.env.QUIZZONE_JAVA_HOME || resolveJavaHome();
+  if (home) {
+    const candidate = join(home, 'bin', process.platform === 'win32' ? 'java.exe' : 'java');
+    if (existsSync(candidate)) return candidate;
   }
-  return count;
+  return 'java';
 }
 
-function simulate(root, banks, counts) {
-  let empty = 0;
-  let rounds = 0;
-  const minimums = {
-    'musica:round': MUSIC_ROUNDS, 'musica:manche': MUSIC_MANCHES,
-    'karaoke:canzoni': KARAOKE_MANCHES, 'quiz:domande': QUIZ_ROUNDS * QUIZ_MANCHES,
-    'timeline:eventi': TIMELINE_MIN_EVENTS, 'bomba:affermazioni': BOMBA_MIN_STATEMENTS,
-    'true_false:domande': TRUE_FALSE_MIN_QUESTIONS, 'tennis:domande': TENNIS_MIN_QUESTIONS,
-    'ultima_spiaggia:round': ULTIMA_SPIAGGIA_ROUNDS,
-  };
-  for (const era of ERA_THEMES) minimums[`musica:era:${era}`] = MUSIC_MANCHES;
-  const music = banks['music-themes.json'];
-  const declared = [...new Set(asArray(music?.themes).map((x) => String(x).trim()).filter(Boolean))];
-  const tracks = asArray(music?.tracks).filter((track) => {
-    const file = String(track?.file ?? '');
-    return file.startsWith('/media/') && filePresent(root, file);
+function classpathForClasses(root, classes) {
+  const targetDir = join(root, 'apps/backend/target');
+  const cpFile = join(targetDir, 'simulazione-classpath.txt');
+  if (!existsSync(cpFile)) {
+    const backend = join(root, 'apps/backend');
+    const args = ['-q', '-o', 'dependency:build-classpath',
+      '-Dmdep.outputFile=target/simulazione-classpath.txt'];
+    const home = process.env.QUIZZONE_JAVA_HOME || resolveJavaHome();
+    const env = home ? { ...process.env, JAVA_HOME: home } : process.env;
+    const options = { cwd: process.platform === 'win32' ? root : backend,
+      env, encoding: 'utf8', timeout: 180000 };
+    if (process.platform === 'win32') {
+      const script = join(root, 'scripts/mvn.mjs');
+      if (!existsSync(script)) return null;
+      spawnSync(process.execPath, [script, ...args], options);
+    } else {
+      const wrapper = join(backend, 'mvnw');
+      if (!existsSync(wrapper)) return null;
+      spawnSync('bash', [wrapper, ...args], options);
+    }
+  }
+  if (!existsSync(cpFile)) return null;
+  const deps = readFileSync(cpFile, 'utf8').trim();
+  return deps ? `${classes}${delimiter}${deps}` : classes;
+}
+
+function realSimulation(root) {
+  const classes = join(root, 'apps/backend/target/classes');
+  const jar = newestBackendJar(root);
+  const jarArgs = jar
+    ? [`-Dloader.main=${SIMULATION_CLASS}`, `-Dquizzone.root=${root}`, '-cp', jar, BOOT_LAUNCHER, root]
+    : null;
+  let args = null;
+  if (process.env.QUIZZONE_SIM_CLASSPATH) {
+    args = ['-cp', process.env.QUIZZONE_SIM_CLASSPATH, SIMULATION_CLASS, root];
+  } else if (existsSync(join(classes, 'com/quizzone/service/MediaCheckSimulationCli.class'))) {
+    const classpath = classpathForClasses(root, classes);
+    if (classpath) args = ['-cp', classpath, SIMULATION_CLASS, root];
+    else if (jarArgs) args = jarArgs;
+  } else if (jarArgs) {
+    args = jarArgs;
+  }
+  if (!args) {
+    throw new Error('Generatore reale non disponibile: esegui `npm run build:backend`.');
+  }
+  const run = spawnSync(javaExecutable(), args, {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 180000,
+    maxBuffer: 16 * 1024 * 1024,
   });
-  const pools = new Map();
-  const usableThemes = [];
-  for (const theme of declared) {
-    const pool = tracks.filter((track) => ERA_THEMES.includes(theme)
-      ? String(track.era ?? '').trim() === theme && MUSICAL_THEMES.includes(String(track.theme ?? '').trim())
-      : String(track.theme ?? '').trim() === theme);
-    pools.set(theme, pool);
-    minimums[`musica:tema:${theme}`] = MUSIC_MANCHES;
-    const count = (band) => pool.filter((t) => t.difficulty === band).length;
-    if (count('hit') >= 2 && count('medium') >= 2 && count('hard') >= 1) usableThemes.push(theme);
+  if (run.error) throw new Error(`Simulazione reale non avviata: ${run.error.message}`);
+  if (run.status !== 0) {
+    const detail = String(run.stderr || run.stdout || '').trim();
+    throw new Error(`Simulazione reale fallita (${run.status})${detail ? `: ${detail}` : ''}`);
   }
-  const pickRound = (pool, used) => {
-    const wanted = { hit: 2, medium: 2, hard: 1 };
-    const out = [];
-    for (const band of ['hit', 'medium', 'hard']) {
-      let taken = 0;
-      for (const track of pool) {
-        if (taken >= wanted[band]) break;
-        if (track.difficulty !== band) continue;
-        const key = `${normalize(track.artist)}|${normalize(track.title)}`;
-        if (used.has(key)) continue;
-        out.push(track);
-        taken += 1;
-      }
-      if (taken < wanted[band]) return null;
-    }
-    return out;
-  };
-
-  const hasUniqueSolution = (row) => {
-    const answer = String(row?.correctAnswer ?? '').trim();
-    if (!answer) return false;
-    const options = asArray(row?.options);
-    if (!options.length) return false;
-    return options.filter((o) => normalize(o) === normalize(answer)).length === 1;
-  };
-  const rowsOf = (bank, key, filter) => asArray(bank?.[key]).filter(filter);
-  const quizPool = rowsOf(banks['questions-it.json'], 'questions',
-    (row) => String(row?.type ?? '').trim().toUpperCase() === 'QUIZ' && hasUniqueSolution(row));
-  const trueFalsePool = rowsOf(banks['questions-it.json'], 'questions',
-    (row) => String(row?.type ?? '').trim().toUpperCase() === 'TRUE_FALSE' && hasUniqueSolution(row));
-  const tennisPool = rowsOf(banks['questions-it.json'], 'questions',
-    (row) => String(row?.type ?? '').trim().toUpperCase() === 'TENNIS_BATTLE' && hasUniqueSolution(row));
-  const timelinePool = rowsOf(banks['timeline-it.json'], 'events',
-    (row) => String(row?.label ?? '').trim() && typeof row?.year === 'number');
-  const bombaPool = rowsOf(banks['bomba-it.json'], 'statements',
-    (row) => String(row?.statement ?? '').trim() && typeof row?.true === 'boolean');
-  const choicePool = rowsOf(banks['bonus-scelte.json'], 'manche',
-    (row) => String(row?.titolo ?? '').trim() && String(row?.artista ?? '').trim() && String(row?.file ?? '').trim());
-  const azzardoPool = rowsOf(banks['azzardo-it.json'], 'items', (row) => (
-    String(row?.question ?? '').trim() && typeof row?.value === 'number'
-    && AZZARDO_CATEGORIES.includes(String(row?.category ?? '').trim().toUpperCase())
-    && Number(row?.level ?? 2) >= 1 && Number(row?.level ?? 2) <= AZZARDO_LEVELS));
-  const azzardoCounts = new Map();
-  for (const row of azzardoPool) {
-    const key = `${Number(row.level ?? 2)}|${String(row.category ?? '').trim().toUpperCase()}`;
-    azzardoCounts.set(key, (azzardoCounts.get(key) ?? 0) + 1);
+  let payload;
+  try {
+    payload = JSON.parse(String(run.stdout).trim());
+  } catch {
+    throw new Error(`Simulazione reale: risposta non valida: ${String(run.stdout).slice(0, 200)}`);
   }
-  const perPair = AZZARDO_MANCHES / AZZARDO_CATEGORIES.length;
-  let azzardoOk = azzardoPool.length >= AZZARDO_MANCHES;
-  for (let level = 1; level <= AZZARDO_LEVELS; level += 1) {
-    for (const category of AZZARDO_CATEGORIES) {
-      if ((azzardoCounts.get(`${level}|${category}`) ?? 0) < perPair) azzardoOk = false;
-    }
+  if (!payload || typeof payload !== 'object' || !payload.simulation) {
+    throw new Error('Simulazione reale: risposta senza simulation');
   }
-  const bandsByCategory = new Map();
-  for (const row of asArray(banks['questions-it.json']?.questions)) {
-    if (String(row?.type ?? '').trim().toUpperCase() !== 'QUIZ' || !hasUniqueSolution(row)) continue;
-    const band = String(row?.spiaggiaBand ?? '').trim().toLowerCase();
-    const category = String(row?.category ?? '').trim();
-    if (!band || !category) continue;
-    if (!bandsByCategory.has(category)) bandsByCategory.set(category, new Map());
-    const bands = bandsByCategory.get(category);
-    bands.set(band, (bands.get(band) ?? 0) + 1);
-  }
-  let ultimaRounds = 0;
-  for (const bands of bandsByCategory.values()) {
-    const min = Math.min(...ULTIMA_BANDS.map((band) => bands.get(band) ?? 0));
-    ultimaRounds += Number.isFinite(min) ? min : 0;
-  }
-  const musicCapacity = Math.min(MUSIC_ROUNDS, usableThemes.length);
-  let repeats = duplicateCount(keysOf(quizPool, (row) => row?.id ?? ''))
-    + duplicateCount(keysOf(timelinePool, (row) => `${normalize(row?.label)}|${row?.year}`))
-    + duplicateCount(keysOf(bombaPool, (row) => normalize(row?.statement)));
-  const emptyFor = (pool, minimum, emptyRounds) => (pool.length < minimum ? emptyRounds : 0);
-  for (let evening = 0; evening < SIMULATION_EVENINGS; evening += 1) {
-    rounds += MUSIC_ROUNDS + IMAGE_BLUR_ROUNDS + QUIZ_ROUNDS + 1 + 3 + 1
-      + BOMBA_ROUNDS + 1 + 1 + 1 + ULTIMA_SPIAGGIA_ROUNDS;
-    if (musicCapacity < MUSIC_ROUNDS) empty += MUSIC_ROUNDS - musicCapacity;
-    else {
-      const used = new Set();
-      for (let round = 0; round < MUSIC_ROUNDS; round += 1) {
-        const theme = usableThemes[(evening + round) % usableThemes.length];
-        const picked = pickRound(pools.get(theme) ?? [], used);
-        if (!picked) empty += 1;
-        else {
-          for (const track of picked) {
-            const key = `${normalize(track.artist)}|${normalize(track.title)}`;
-            if (used.has(key)) repeats += 1;
-            used.add(key);
-          }
-        }
-      }
-    }
-    if (counts.volti < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES
-      || counts.indizi < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES) empty += IMAGE_BLUR_ROUNDS;
-    if (counts.canzoniKaraoke < KARAOKE_MANCHES) empty += 1;
-    if (choicePool.length < KARAOKE_MANCHES) empty += 1;
-    empty += emptyFor(quizPool, QUIZ_ROUNDS * QUIZ_MANCHES, QUIZ_ROUNDS);
-    empty += emptyFor(trueFalsePool, TRUE_FALSE_MIN_QUESTIONS, 1);
-    empty += emptyFor(tennisPool, TENNIS_MIN_QUESTIONS, 1);
-    empty += emptyFor(timelinePool, TIMELINE_MIN_EVENTS, 1);
-    empty += emptyFor(bombaPool, BOMBA_MIN_STATEMENTS, BOMBA_ROUNDS);
-    if (!azzardoOk || azzardoPool.length < AZZARDO_MANCHES) empty += 1;
-    if (ultimaRounds < ULTIMA_SPIAGGIA_ROUNDS) empty += 1;
-  }
-  const issues = [];
-  if (empty > 0) issues.push(`simulazione serate: ${empty} round vuoti in ${SIMULATION_EVENINGS} serate`);
-  if (repeats > 0) issues.push(`simulazione serate: ${repeats} ripetizioni`);
-  return { evenings: SIMULATION_EVENINGS, rounds, emptyRounds: empty, repeats, issues, minimums };
+  return payload;
 }
 
 async function playbackProbe(baseUrl, urls, audioUrls, deep) {
@@ -629,8 +547,8 @@ export async function controlloPreSerata(options = {}) {
   const audioTotale = loopsPaths.length + soundsPaths.length;
   const audioPresenti = loopsPresent + soundsPresent;
   const anomalies = categoryAnomalies(root);
-  const counts = { volti: peoplePresent, indizi: withClues, canzoniKaraoke };
-  const simulation = simulate(root, banks, counts);
+  const simulationResult = realSimulation(root);
+  const simulation = simulationResult.simulation;
 
   // Controllo problemi di presenza per verdetto e missing (come pannello).
   const missing = [];
@@ -758,6 +676,7 @@ export async function controlloPreSerata(options = {}) {
   if (anomalies.length) {
     verdictIssues.push(`coerenza categorie: ${anomalies.length} ${anomalies.length === 1 ? 'anomalia' : 'anomalie'} (vedi elenco)`);
   }
+  if (simulationResult.bonusScelteIssue) verdictIssues.push(simulationResult.bonusScelteIssue);
   verdictIssues.push(...simulation.issues);
   if (http.failed) verdictIssues.push(`HTTP: ${http.failed} URL non raggiungibili`);
   if (playback.status === 'FALLITO') verdictIssues.push(`riproduzione: ${playback.failed} file non decodificati`);
