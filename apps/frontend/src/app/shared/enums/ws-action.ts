@@ -77,6 +77,8 @@ export const WsAction = {
   KARAOKE_STATE: 'KARAOKE_STATE',
   CAVALLO_STATE: 'CAVALLO_STATE',
   BIGLIE_STATE: 'BIGLIE_STATE',
+  /** La TV comunica se l'audio è sbloccato o bloccato dal browser. */
+  AUDIO_STATE: 'AUDIO_STATE',
   // Comandi del pannello admin
   ADMIN_REQUEST_STATE: 'ADMIN_REQUEST_STATE',
   ADMIN_STATE: 'ADMIN_STATE',

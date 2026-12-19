@@ -673,6 +673,14 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   constructor() {
+    // PP-03: lo stato dell'audio TV arriva alla regia (banner se bloccato).
+    effect(() => {
+      const unlocked = this.audioService.unlocked();
+      const blocked = this.audioService.audioBlocked();
+      const reason = this.audioService.audioBlockReason();
+      this.broadcastAudioState(unlocked, blocked, reason);
+    });
+
     // Rigenera il QR quando cambia la partita (prima apertura o recupero).
     effect(() => {
       this.currentGameId();
@@ -916,6 +924,7 @@ export class GameComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         if (this.bonusActive()) this.republishLiveState();
+        this.broadcastAudioState();
       });
 
     // La serata in corso è quella del server, non quella rimasta nello storage
@@ -1196,8 +1205,9 @@ export class GameComponent implements OnInit, OnDestroy {
         }
         else if (this.currentMode()) this.adminNextRound();
         else void this.startNewRound();
-      } else if (status.action === 'ADMIN_REQUEST_STATE') {
+      } else if (status.action === WsAction.ADMIN_REQUEST_STATE) {
         this.sendAdminState();
+        this.broadcastAudioState();
       } else if (status.action === 'ADMIN_SHOW_LEADERBOARD') {
         this.adminShowLeaderboard();
       } else if (status.action === WsAction.ADMIN_CLOSE_LEADERBOARD) {
@@ -1516,8 +1526,30 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   activateAudio(event?: Event): void {
     event?.stopPropagation();
+    void this.audioService.unlock();
     this.audioService.startAmbient();
     this.audioArmed.set(true);
+    this.broadcastAudioState();
+  }
+
+  /**
+   * PP-03: stato audio della TV per la regia. Ripete l'annuncio alla
+   * connessione, alla richiesta della regia e a ogni cambio di stato.
+   */
+  private broadcastAudioState(
+    unlocked = this.audioService.unlocked(),
+    blocked = this.audioService.audioBlocked(),
+    reason = this.audioService.audioBlockReason(),
+  ): void {
+    if (!this.ws.connected()) return;
+    const gameId = this.currentGameId();
+    if (!gameId) return;
+    this.ws.broadcastStatus(gameId, {
+      action: WsAction.AUDIO_STATE,
+      unlocked: !!unlocked,
+      blocked: !!blocked,
+      reason: reason ?? null,
+    });
   }
 
   /** Tocco, Invio o fine del conto alla rovescia: si entra nella home. */

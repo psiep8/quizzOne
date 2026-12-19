@@ -339,6 +339,32 @@ export class FakeAiGeneratorService {
 
 export class FakeAudioService {
   readonly played: string[] = [];
+  readonly unlocked = signal(false);
+  readonly audioBlocked = signal(false);
+  readonly audioBlockReason = signal<string | null>(null);
+  readonly previewPlaying = signal(false);
+  readonly preview: { url: string | null; loop: boolean } = { url: null, loop: false };
+  unlockCalls = 0;
+
+  readonly playPreview = (url: string, options?: { loop?: boolean }) => {
+    this.preview.url = url;
+    this.preview.loop = options?.loop !== false;
+    this.previewPlaying.set(true);
+    this.unlocked.set(true);
+    this.audioBlocked.set(false);
+    this.audioBlockReason.set(null);
+    this.played.push(`preview:${url}`);
+    return Promise.resolve(true);
+  };
+  readonly pausePreview = () => {
+    this.previewPlaying.set(false);
+    this.played.push('preview-pause');
+  };
+  readonly stopPreview = () => {
+    this.previewPlaying.set(false);
+    this.preview.url = null;
+    this.played.push('preview-stop');
+  };
 
   readonly startAmbient = () => this.played.push('ambient');
   readonly stopAmbient = () => this.played.push('stop-ambient');
@@ -415,8 +441,12 @@ export class FakeAudioService {
     return undefined;
   }
 
-  unlock(): Promise<void> {
-    return Promise.resolve();
+  unlock(): Promise<boolean> {
+    this.unlockCalls++;
+    this.unlocked.set(true);
+    this.audioBlocked.set(false);
+    this.audioBlockReason.set(null);
+    return Promise.resolve(true);
   }
 }
 

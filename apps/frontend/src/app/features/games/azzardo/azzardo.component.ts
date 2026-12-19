@@ -11,6 +11,7 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AudioService } from '../../../core/services/audio.service';
 
 /**
  * TV di AZZARDO: otto manche numeriche, due giri da quattro categorie.
@@ -53,7 +54,15 @@ import { CommonModule } from '@angular/common';
                     @if (media.albumCover && mediaErrorUrl !== media.albumCover) {
                       <img [src]="media.albumCover" alt="" (error)="onMediaError(media.albumCover)">
                     } @else {
-                      <span class="az-media-fallback">♪</span>
+                      <div class="az-cover-fallback az-media-fallback" role="img"
+                        [attr.aria-label]="'Copertina non disponibile: ' + (media.title || media.artist || 'brano')">
+                        <span class="az-cover-tag">CANZONI</span>
+                        <span class="az-cover-letter" aria-hidden="true">{{ coverLetter(media) }}</span>
+                        <span class="az-cover-bars" aria-hidden="true">
+                          <span></span><span></span><span></span><span></span><span></span>
+                        </span>
+                        <span class="az-cover-caption">{{ media.title || 'Brano senza copertina' }}</span>
+                      </div>
                     }
                   </div>
                 }
@@ -204,6 +213,19 @@ import { CommonModule } from '@angular/common';
     .az-photo img, .az-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
     .az-map img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
     .az-media-fallback { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6rem); line-height: 1; text-transform: uppercase; }
+    /* Copertina mancante: busta grafica con etichetta, iniziale e barre, mai il solo «♪». */
+    .az-cover-fallback { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(3px, .6vh, 6px); width: 100%; height: 100%; padding: 10%; background: var(--cobalt); color: var(--acid); text-transform: none; line-height: .9; }
+    .az-cover-fallback::before { content: ''; position: absolute; inset: 7%; border: 2px solid var(--acid); pointer-events: none; }
+    .az-cover-tag { padding: 2px 6px; background: var(--acid); color: var(--coal); border: 2px solid var(--coal); font-family: var(--font-mono); font-size: clamp(.48rem, .66vw, .62rem); font-weight: 800; letter-spacing: .14em; }
+    .az-cover-letter { font-family: var(--font-display); font-size: clamp(3rem, 9vh, 6.2rem); color: var(--acid); text-transform: uppercase; }
+    .az-cover-bars { display: flex; align-items: flex-end; gap: 4px; height: clamp(16px, 4vh, 28px); }
+    .az-cover-bars span { width: clamp(4px, .6vw, 7px); background: var(--acid); border: 2px solid var(--coal); }
+    .az-cover-bars span:nth-child(1) { height: 45%; }
+    .az-cover-bars span:nth-child(2) { height: 85%; }
+    .az-cover-bars span:nth-child(3) { height: 60%; }
+    .az-cover-bars span:nth-child(4) { height: 100%; }
+    .az-cover-bars span:nth-child(5) { height: 70%; }
+    .az-cover-caption { max-width: 94%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--paper-hi); font-family: var(--font-mono); font-size: clamp(.5rem, .7vw, .64rem); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
     .az-media-caption { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
     .az-media-title { font-family: var(--font-display); font-size: clamp(1.4rem, 2.8vw, 2.4rem); font-weight: 400; line-height: .95; text-transform: uppercase; text-align: center; }
     .az-media-sub { font-family: var(--font-mono); font-size: clamp(.72rem, 1.1vw, .95rem); letter-spacing: .04em; }
@@ -290,12 +312,16 @@ export class Azzardo implements OnChanges, OnDestroy {
   @Input() timer = 0;
 
   private cdr = inject(ChangeDetectorRef);
-  private audio?: HTMLAudioElement;
-  private audioUrl: string | null = null;
+  private readonly audio = inject(AudioService);
+  private audioKey: string | null = null;
   private mediaKey: string | null = null;
 
   mediaErrorUrl: string | null = null;
-  audioPlaying = false;
+
+  /** Anteprima in onda: la lettura del signal tiene il template sincronizzato. */
+  get audioPlaying(): boolean {
+    return this.audio.previewPlaying();
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['displayData']) {
@@ -305,7 +331,14 @@ export class Azzardo implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.stopAudio();
+    this.audio.stopPreview();
+    this.audioKey = null;
+  }
+
+  coverLetter(media: any): string {
+    const source = String(media?.title || media?.artist || '').trim();
+    const match = source.match(/[\p{L}\p{N}]/u);
+    return (match ? match[0] : 'A').toUpperCase();
   }
 
   letter(index: number): string {
@@ -343,18 +376,22 @@ export class Azzardo implements OnChanges, OnDestroy {
   }
 
   toggleAudio(): void {
-    if (!this.audio) {
-      this.syncAudio();
-    }
-    if (!this.audio) return;
-
-    if (this.audio.paused) {
-      void this.playAudio();
+    const url = this.currentPreviewUrl();
+    if (!url) return;
+    if (this.audio.previewPlaying()) {
+      this.audio.pausePreview();
     } else {
-      this.audio.pause();
-      this.audioPlaying = false;
-      this.cdr.markForCheck();
+      void this.audio.playPreview(url, { loop: true });
     }
+    this.cdr.markForCheck();
+  }
+
+  private currentPreviewUrl(): string | null {
+    if (this.displayData?.phase !== AzzardoPhase.BET) return null;
+    const media = this.displayData?.media;
+    if (!media || media.kind !== 'song') return null;
+    const url = String(media.previewUrl ?? '').trim();
+    return url || null;
   }
 
   private syncMedia(): void {
@@ -368,47 +405,22 @@ export class Azzardo implements OnChanges, OnDestroy {
     }
   }
 
+  /**
+   * Anteprima automatica a inizio manche: parte con BET, resta in loop per
+   * tutta la puntata, si ferma a READ/REVEAL/FINALE e alla distruzione.
+   * Un solo elemento condiviso e un solo proprietario (AudioService).
+   */
   private syncAudio(): void {
-    const url = this.displayData?.phase === AzzardoPhase.BET
-      ? this.displayData?.media?.previewUrl ?? null
-      : null;
-
-    if (url === this.audioUrl) return;
-    this.stopAudio();
-    this.audioUrl = url;
-    if (!url) return;
-
-    this.audio = new Audio(url);
-    this.audio.preload = 'auto';
-    this.audio.volume = 0.8;
-    this.audio.addEventListener('ended', () => {
-      this.audioPlaying = false;
+    const url = this.currentPreviewUrl();
+    const key = url ? `${this.displayData?.manche ?? 0}|${url}` : null;
+    if (key === this.audioKey) return;
+    if (this.audioKey !== null) this.audio.stopPreview();
+    this.audioKey = key;
+    if (!url) {
       this.cdr.markForCheck();
-    });
-    // Il gesto non è garantito sulla TV: se il browser blocca l'autoplay,
-    // resta il pulsante ASCOLTA nella scheda.
-    void this.playAudio();
-  }
-
-  private async playAudio(): Promise<void> {
-    if (!this.audio) return;
-    try {
-      await this.audio.play();
-      this.audioPlaying = true;
-    } catch {
-      this.audioPlaying = false;
+      return;
     }
+    void this.audio.playPreview(url, { loop: true });
     this.cdr.markForCheck();
-  }
-
-  private stopAudio(): void {
-    if (this.audio) {
-      this.audio.pause();
-      this.audio.currentTime = 0;
-      this.audio.src = '';
-      this.audio = undefined;
-    }
-    this.audioPlaying = false;
-    this.audioUrl = null;
   }
 }

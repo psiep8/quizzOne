@@ -4,6 +4,7 @@ import com.quizzone.dto.MusicTrackDto;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
 
 import java.util.List;
 import java.util.Optional;
@@ -151,6 +152,23 @@ class AzzardoMediaServiceTest {
 
         assertThat(media.forQuestion("CANZONI",
                 "In che anno è uscita Imagine di John Lennon?")).isNull();
+        verify(music, never()).findTrack(anyString(), anyString());
+    }
+
+    @Test
+    void laCanzoneDellaBancaTemiLocaleHaLaPreviewELaCopertinaAssenteNonMandaUrlRotta() {
+        // Clone pulito: media-it.json non c'è, ma music-themes.json è versionato.
+        LocalMediaBankService bank = new LocalMediaBankService(
+                "", new ClassPathResource("questions/media-it-assente.json"));
+        AzzardoMediaService service = new AzzardoMediaService(images, music, bank, true);
+
+        JSONObject result = service.forQuestion("CANZONI",
+                "In che anno è uscita Bohemian Rhapsody di Queen?");
+
+        assertThat(result).isNotNull();
+        assertThat(result.getString("previewUrl"))
+                .isEqualTo("/media/music/queen-bohemian-rhapsody.m4a");
+        assertThat(result.getString("albumCover")).isEmpty();
         verify(music, never()).findTrack(anyString(), anyString());
     }
 }

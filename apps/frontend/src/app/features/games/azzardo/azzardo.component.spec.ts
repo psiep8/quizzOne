@@ -1,57 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Azzardo } from './azzardo.component';
-
-class FakeAudio {
-  static played: string[] = [];
-
-  src: string;
-  paused = true;
-  volume = 1;
-  preload = 'auto';
-  currentTime = 0;
-
-  constructor(src: string) {
-    this.src = src;
-  }
-
-  play(): Promise<void> {
-    this.paused = false;
-    FakeAudio.played.push(this.src);
-    return Promise.resolve();
-  }
-
-  pause(): void {
-    this.paused = true;
-  }
-
-  addEventListener(): void {
-    // Il test non ha bisogno degli eventi del media.
-  }
-}
+import { AudioService } from '../../../core/services/audio.service';
+import { FakeAudioService } from '../../../shared/testing/test-doubles';
 
 describe('Azzardo media locale', () => {
   let fixture: ComponentFixture<Azzardo>;
-  let originalAudio: typeof Audio;
+  let audio: FakeAudioService;
 
   beforeEach(async () => {
-    FakeAudio.played = [];
-    originalAudio = window.Audio;
-    Object.defineProperty(window, 'Audio', { value: FakeAudio, configurable: true });
-
     await TestBed.configureTestingModule({
       imports: [Azzardo],
+      providers: [{ provide: AudioService, useClass: FakeAudioService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Azzardo);
+    audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
   });
 
   afterEach(() => {
     fixture.destroy();
-    Object.defineProperty(window, 'Audio', { value: originalAudio, configurable: true });
   });
 
-  function setBet(media: any): void {
+  function setBet(media: any, extra: Record<string, any> = {}): void {
     fixture.componentRef.setInput('displayData', {
       phase: 'BET',
       level: 2,
@@ -74,6 +45,7 @@ describe('Azzardo media locale', () => {
       rows: [],
       chips: 12,
       chipValue: 50,
+      ...extra,
     });
     fixture.detectChanges();
   }
@@ -138,7 +110,7 @@ describe('Azzardo media locale', () => {
     expect(fixture.nativeElement.querySelector('.az-bets')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('.az-option .az-fiche').length).toBe(0);
     expect(fixture.nativeElement.querySelectorAll('.az-option .az-fiche-count').length).toBe(0);
-    // Restano le spie di prontezza (anche per chi non ha ancora puntato),
+    // Restano spie di prontezza (anche per chi non ha ancora puntato),
     // ma senza il numero di fiches scelte.
     expect(fixture.nativeElement.querySelectorAll('.az-ready-team .az-fiche').length).toBe(2);
     expect(fixture.nativeElement.querySelectorAll('.az-ready-team .az-fiche-count').length).toBe(0);
@@ -174,7 +146,7 @@ describe('Azzardo media locale', () => {
     expect(row.textContent).toContain('150 pt su A');
   });
 
-  it('riproduce la preview e carica la copertina locale', async () => {
+  it('PP-03: riproduce la preview in loop da sola e carica la copertina locale', async () => {
     setBet({
       kind: 'song',
       title: 'Imagine',
@@ -184,12 +156,127 @@ describe('Azzardo media locale', () => {
     });
     await fixture.whenStable();
 
-    expect(FakeAudio.played)
-      .toContain('http://192.168.1.10:8080/media/music/john-lennon-imagine.m4a');
+    expect(audio.played).toContain('preview:http://192.168.1.10:8080/media/music/john-lennon-imagine.m4a');
+    expect(audio.preview.loop).toBe(true);
+    expect(fixture.componentInstance.audioPlaying).toBe(true);
+    expect(audio.played.filter((entry) => entry.startsWith('preview:'))).toHaveLength(1);
 
     const cover = fixture.nativeElement.querySelector('.az-cover img') as HTMLImageElement;
     expect(cover).toBeTruthy();
     expect(cover.getAttribute('src'))
       .toBe('http://192.168.1.10:8080/media/covers/john-lennon-imagine.jpg');
+  });
+
+  it('PP-03: non fa ripartire l’anteprima agli aggiornamenti della stessa manche', async () => {
+    const media = {
+      kind: 'song',
+      title: 'Imagine',
+      artist: 'John Lennon',
+      previewUrl: '/media/music/imagine.m4a',
+    };
+    setBet(media);
+    await fixture.whenStable();
+    expect(audio.played.filter((entry) => entry.startsWith('preview:'))).toHaveLength(1);
+
+    setBet(media, { secondsLeft: 12 });
+    setBet(media, { secondsLeft: 9 });
+    await fixture.whenStable();
+
+    expect(audio.played.filter((entry) => entry.startsWith('preview:'))).toHaveLength(1);
+  });
+
+  it('PP-03: ferma l’anteprima a REVEAL, READ e alla distruzione del componente', async () => {
+    const media = {
+      kind: 'song',
+      title: 'Imagine',
+      artist: 'John Lennon',
+      previewUrl: '/media/music/imagine.m4a',
+    };
+    setBet(media);
+    await fixture.whenStable();
+    expect(audio.previewPlaying()).toBe(true);
+
+    setBet(media, { phase: 'READ' });
+    expect(audio.previewPlaying()).toBe(false);
+    expect(audio.played).toContain('preview-stop');
+
+    audio.played.length = 0;
+    setBet(media, { phase: 'BET', manche: 3 });
+    await fixture.whenStable();
+    expect(audio.previewPlaying()).toBe(true);
+
+    setBet(media, { phase: 'REVEAL', manche: 3 });
+    expect(audio.previewPlaying()).toBe(false);
+
+    setBet(media, { phase: 'BET', manche: 4 });
+    await fixture.whenStable();
+    expect(audio.previewPlaying()).toBe(true);
+    fixture.destroy();
+    expect(audio.previewPlaying()).toBe(false);
+  });
+
+  it('PP-03: il pulsante ASCOLTA/PAUSA comanda lo stesso elemento condiviso', async () => {
+    setBet({
+      kind: 'song',
+      title: 'Imagine',
+      artist: 'John Lennon',
+      previewUrl: '/media/music/imagine.m4a',
+    });
+    await fixture.whenStable();
+    const button = fixture.nativeElement.querySelector('.az-play') as HTMLButtonElement;
+
+    button.click();
+    fixture.detectChanges();
+    expect(audio.played).toContain('preview-pause');
+    expect(audio.previewPlaying()).toBe(false);
+
+    button.click();
+    fixture.detectChanges();
+    expect(audio.previewPlaying()).toBe(true);
+    expect(audio.preview.url).toBe('/media/music/imagine.m4a');
+  });
+
+  it('PP-03: senza copertina mostra un fallback grafico decente, non solo «♪»', () => {
+    setBet({
+      kind: 'song',
+      title: 'Bohemian Rhapsody',
+      artist: 'Queen',
+      previewUrl: '/media/music/queen-bohemian-rhapsody.m4a',
+      albumCover: '',
+    });
+
+    const cover = fixture.nativeElement.querySelector('.az-cover') as HTMLElement;
+    expect(cover.querySelector('img')).toBeNull();
+    const fallback = cover.querySelector('.az-cover-fallback') as HTMLElement;
+    expect(fallback).toBeTruthy();
+    expect(fallback.textContent?.trim()).not.toBe('♪');
+    expect(fallback.textContent).toContain('B');
+    expect(fallback.textContent).toContain('Bohemian Rhapsody');
+    expect(fallback.getAttribute('role')).toBe('img');
+    expect(fallback.getAttribute('aria-label')).toContain('Copertina non disponibile');
+  });
+
+  it('PP-03: se la copertina non si carica passa al fallback grafico', () => {
+    setBet({
+      kind: 'song',
+      title: 'Imagine',
+      artist: 'John Lennon',
+      previewUrl: '/media/music/imagine.m4a',
+      albumCover: '/media/covers/imagine.jpg',
+    });
+    const image = fixture.nativeElement.querySelector('.az-cover img') as HTMLImageElement;
+    expect(image).toBeTruthy();
+
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    const cover = fixture.nativeElement.querySelector('.az-cover') as HTMLElement;
+    expect(cover.querySelector('img')).toBeNull();
+    expect(cover.querySelector('.az-cover-fallback')?.textContent).toContain('Imagine');
+  });
+
+  it('senza previewUrl non avvia nulla', () => {
+    setBet({ kind: 'song', title: 'Imagine', artist: 'John Lennon' });
+    expect(audio.played.some((entry) => entry.startsWith('preview:'))).toBe(false);
   });
 });

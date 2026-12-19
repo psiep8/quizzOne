@@ -97,11 +97,15 @@ export class AudioEngine {
     master.gain.linearRampToValueAtTime(this.enabled ? this.volume : 0, now + 0.03);
   }
 
-  /** Riprende il contesto dopo un gesto utente o al ritorno sulla scheda. */
-  async unlock(): Promise<void> {
+  /**
+   * Riprende il contesto dopo un gesto utente o al ritorno sulla scheda.
+   * Restituisce true se il contesto è pronto (o non esiste un AudioContext da
+   * riprendere), false se il browser lo tiene ancora sospeso.
+   */
+  async unlock(): Promise<boolean> {
     this.gestureSeen = true;
     const ctx = this.ensure();
-    if (!ctx) return;
+    if (!ctx) return true;
     if (ctx.state === 'suspended') {
       try {
         await ctx.resume();
@@ -110,6 +114,7 @@ export class AudioEngine {
       }
     }
     this.applyGain();
+    return ctx.state === 'running';
   }
 
   /**

@@ -3883,3 +3883,88 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     expect(local.nativeElement.querySelector('.central-action.lobby')).toBeNull();
   });
 });
+
+describe('GameComponent — stato audio TV per la regia (PP-03)', () => {
+  let component: GameComponent;
+  let fixture: ComponentFixture<GameComponent>;
+  let ws: FakeWebSocketService;
+  let audio: FakeAudioService;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [GameComponent],
+      providers: [
+        provideNoopAnimations(),
+        { provide: WebSocketService, useClass: FakeWebSocketService },
+        { provide: ReliabilityService, useClass: FakeReliabilityService as any },
+        { provide: GameService, useClass: FakeGameService },
+        { provide: AiGeneratorService, useClass: FakeAiGeneratorService },
+        { provide: AudioService, useClass: FakeAudioService },
+        { provide: ButtonTestService, useClass: FakeButtonTestService },
+        { provide: KaraokeService, useClass: FakeKaraokeService },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(GameComponent);
+    component = fixture.componentInstance;
+    ws = TestBed.inject(WebSocketService) as unknown as FakeWebSocketService;
+    audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
+    fixture.detectChanges();
+    await fixture.whenStable();
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it('activateAudio sblocca l’audio condiviso e annuncia lo stato alla regia', async () => {
+    component.currentGameId.set(7);
+    ws.connected.set(true);
+    ws.broadcasted.length = 0;
+
+    component.activateAudio();
+    await fixture.whenStable();
+
+    expect(audio.unlockCalls).toBeGreaterThan(0);
+    expect(audio.played).toContain('ambient');
+    expect(component.audioArmed()).toBe(true);
+    const state = ws.broadcasted
+      .map((entry) => entry.body)
+      .filter((body) => body?.action === WsAction.AUDIO_STATE)
+      .at(-1);
+    expect(state).toEqual(expect.objectContaining({
+      action: WsAction.AUDIO_STATE,
+      unlocked: true,
+      blocked: false,
+    }));
+  });
+
+  it('se l’audio resta bloccato manda AUDIO_STATE e lo ripete su ADMIN_REQUEST_STATE', async () => {
+    component.currentGameId.set(7);
+    ws.connected.set(true);
+    ws.broadcasted.length = 0;
+
+    audio.unlocked.set(false);
+    audio.audioBlocked.set(true);
+    audio.audioBlockReason.set('NotAllowedError');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const sent = ws.broadcasted
+      .map((entry) => entry.body)
+      .filter((body) => body?.action === WsAction.AUDIO_STATE)
+      .at(-1);
+    expect(sent).toEqual(expect.objectContaining({
+      action: WsAction.AUDIO_STATE,
+      unlocked: false,
+      blocked: true,
+      reason: 'NotAllowedError',
+    }));
+
+    ws.broadcasted.length = 0;
+    ws.status$.next({ action: WsAction.ADMIN_REQUEST_STATE });
+    await fixture.whenStable();
+    expect(ws.broadcasted.some((entry) =>
+      entry.body?.action === WsAction.AUDIO_STATE && entry.body?.blocked === true,
+    )).toBe(true);
+  });
+});

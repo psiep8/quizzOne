@@ -51,8 +51,11 @@ describe('Catalogo audio', () => {
   });
 
   it('non lascia fuori nessun metodo play*/start* del servizio', () => {
+    // L'anteprima musicale condivisa riproduce un URL arbitrario (Azzardo),
+    // non un suono del catalogo: non ha un evento associato per scelta.
+    const fuoriCatalogo = new Set(['playPreview']);
     const methods = Object.getOwnPropertyNames(AudioService.prototype).filter(
-      (name) => /^(play|start)[A-Z]/.test(name),
+      (name) => /^(play|start)[A-Z]/.test(name) && !fuoriCatalogo.has(name),
     );
     expect(methods.length).toBeGreaterThan(20);
     for (const method of methods) {

@@ -290,6 +290,34 @@ class MediaCheckServiceTest {
     }
 
     @Test
+    void laCopertinaDellAzzardoCanzonePresenteNonVaSegnalata() throws Exception {
+        fixtureCompleta();
+        scriviAzzardoCanzone();
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.missing())
+                .noneMatch(item -> item.id().startsWith("azzardo:"));
+    }
+
+    @Test
+    void laCopertinaDellAzzardoCanzoneMancanteVieneSegnalata() throws Exception {
+        fixtureCompleta();
+        scriviAzzardoCanzone();
+        Files.delete(staticDir().resolve("media/covers/tema-a-0.jpg"));
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.missing()).anySatisfy(item -> {
+            assertThat(item.id()).isEqualTo("azzardo:0:cover");
+            assertThat(item.category()).isEqualTo("musica");
+            assertThat(item.game()).isEqualTo("AZZARDO");
+            assertThat(item.reason()).isEqualTo("assente");
+        });
+    }
+
+    @Test
     void ilVerdettoRichiedeLeAffermazioniBomba() throws Exception {
         fixtureCompleta();
         scriviBomba(0, 0);
@@ -544,6 +572,12 @@ class MediaCheckServiceTest {
                 .append("\",\"category\":\"").append(category).append('"');
         if (band != null) rows.append(",\"spiaggiaBand\":\"").append(band).append('"');
         rows.append('}');
+    }
+
+    private void scriviAzzardoCanzone() throws Exception {
+        Files.writeString(questions().resolve("azzardo-it.json"),
+                "[{\"id\":\"a1\",\"level\":1,\"category\":\"CANZONI\","
+                        + "\"question\":\"In che anno è uscita Titolo tema-a-0 di Artista tema-a-0?\"}]");
     }
 
     private void scriviAzzardo(int perCoppia, boolean conTesto) throws Exception {

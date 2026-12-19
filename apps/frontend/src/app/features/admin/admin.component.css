@@ -117,6 +117,21 @@
 .admin-scroll[data-admin-tab="remoti"] .diag-panel.tab-remoti { display: flex; }
 .media-admin-wrap { padding: 0 clamp(10px, 2vw, 24px) 24px; }
 
+/* PP-03: avviso alla regia quando la TV non ha l'audio sbloccato. */
+.tv-audio-banner {
+  flex: 0 0 auto;
+  margin: 10px clamp(14px, 3vw, 30px);
+  padding: 10px 14px;
+  background: var(--tomato);
+  color: var(--on-tomato);
+  border: 3px solid var(--coal);
+  box-shadow: 6px 6px 0 var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
 .header.admin-header {
   flex: 0 0 auto;
   display: flex;

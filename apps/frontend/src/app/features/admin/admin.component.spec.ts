@@ -402,4 +402,23 @@ describe('Admin', () => {
     expect(component.buzzedPlayer()).toBeNull();
     expect(component.correctAnswer()).toBeNull();
   });
+
+  it('PP-03: mostra il banner esatto quando l’audio della TV è bloccato e lo toglie allo sblocco', async () => {
+    ws.status$.next({ action: 'AUDIO_STATE', unlocked: false, blocked: true, reason: 'NotAllowedError' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.tvAudioBlocked()).toBe(true);
+    const banner = fixture.nativeElement.querySelector('.tv-audio-banner') as HTMLElement;
+    expect(banner).toBeTruthy();
+    expect(banner.getAttribute('role')).toBe('alert');
+    expect(banner.textContent?.trim()).toBe('audio TV non sbloccato: tocca la TV');
+
+    ws.status$.next({ action: 'AUDIO_STATE', unlocked: true, blocked: false, reason: null });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.tvAudioBlocked()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.tv-audio-banner')).toBeNull();
+  });
 });

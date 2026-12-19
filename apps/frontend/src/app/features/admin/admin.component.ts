@@ -188,6 +188,8 @@ export class Admin implements OnInit, OnDestroy {
   readonly pairingBusy = signal(false);
   /** Pausa globale: il pulsante unico diventa RIPRENDI. */
   readonly paused = signal(false);
+  /** PP-03: la TV ha segnalato che il browser tiene l'audio bloccato. */
+  readonly tvAudioBlocked = signal(false);
   /**
    * Un solo pulsante primario, in basso, che dice cosa farà davvero.
    * In serata il presentatore non deve cercare il comando giusto fra dodici.
@@ -358,6 +360,10 @@ export class Admin implements OnInit, OnDestroy {
             }
             break;
           }
+
+          case WsAction.AUDIO_STATE:
+            this.tvAudioBlocked.set(status.blocked === true);
+            break;
 
           case 'GAME_PAUSED':
             this.paused.set(true);

@@ -28,6 +28,8 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Controllo di ciò che serve alla serata: confronta le voci delle banche JSON
@@ -85,6 +87,9 @@ public class MediaCheckService {
             List.of("CELEBRITÀ", "CANZONI", "PAESI", "STORIA");
     private static final List<String> ULTIMA_SPIAGGIA_BANDS =
             List.of("facile", "medio-facile", "media", "medio-difficile", "difficile");
+    /** Stessa forma delle domande CANZONI di Azzardo: «In che anno è uscita X di Y?». */
+    private static final Pattern AZZARDO_SONG = Pattern.compile(
+            "uscit[oa] (.+?) di (.+?)\\?\\s*$", Pattern.CASE_INSENSITIVE);
 
     private static final List<String> REQUIRED_BANKS = List.of(
             "questions-it.json", "azzardo-it.json", "bomba-it.json", "timeline-it.json",
@@ -259,6 +264,7 @@ public class MediaCheckService {
         checkBanks(items, parsed);
         checkQuestionsImages(items, parsed, referencedMedia);
         checkMusic(items, parsed, referencedMedia, deep);
+        checkAzzardoCovers(items, parsed, referencedMedia);
         PeopleCounts people = checkPeople(items, parsed, referencedMedia);
         int playableKaraoke = checkKaraoke(items, parsed, referencedMedia, deep);
         Map<String, Boolean> extraVerdict = new LinkedHashMap<>();
@@ -429,6 +435,92 @@ public class MediaCheckService {
                 }
             }
         }
+    }
+
+    /**
+     * Copertine delle manche CANZONI di Azzardo: il brano arriva dalla banca
+     * temi (stessa regola di LocalMediaBankService.findTrack), quindi qui si
+     * controlla che il file della copertina dichiarato esista davvero.
+     */
+    private void checkAzzardoCovers(List<Item> items, Map<String, JSONObject> parsed, Set<String> referenced) {
+        JSONObject bank = parsed.get("azzardo-it.json");
+        JSONObject music = parsed.get("music-themes.json");
+        if (bank == null || music == null) return;
+        JSONArray rows = bank.optJSONArray("items");
+        JSONArray tracks = music.optJSONArray("tracks");
+        if (rows == null || tracks == null) return;
+        for (int index = 0; index < rows.length(); index++) {
+            JSONObject row = rows.optJSONObject(index);
+            if (row == null) continue;
+            if (!"CANZONI".equalsIgnoreCase(row.optString("category", "").trim())) continue;
+            String question = row.optString("question", "").trim();
+            if (question.isBlank()) continue;
+            Matcher matcher = AZZARDO_SONG.matcher(question);
+            if (!matcher.find()) continue;
+            String title = matcher.group(1).trim();
+            String artist = matcher.group(2).trim();
+            JSONObject match = findThemeTrack(tracks, title, artist);
+            if (match == null) continue;
+            String id = "azzardo:" + index + ":cover";
+            String label = (match.optString("artist", "") + " — " + match.optString("title", "")).trim()
+                    + " [copertina]";
+            String cover = coverForThemeTrack(parsed, match).trim();
+            if (cover.isEmpty()) {
+                items.add(new Item(id, CAT_MUSICA, "AZZARDO", label,
+                        "/media/covers/[assente]", "missing", "assente"));
+                continue;
+            }
+            String display = safeLogical(cover);
+            if (!display.startsWith("/media/")) {
+                items.add(new Item(id, CAT_MUSICA, "AZZARDO", label,
+                        "/media/[non-valido]", "missing", "formato_errato"));
+                continue;
+            }
+            MediaFile file = resolveMedia(display);
+            if (file != null) referenced.add(display);
+            items.add(file == null
+                    ? new Item(id, CAT_MUSICA, "AZZARDO", label,
+                            "/media/[non-valido]", "missing", "formato_errato")
+                    : checkFile(id, CAT_MUSICA, "AZZARDO", label, display, file, IMAGE_EXT, false));
+        }
+    }
+
+    private JSONObject findThemeTrack(JSONArray tracks, String title, String artist) {
+        String cleanTitle = normalize(title);
+        String cleanArtist = normalize(artist);
+        if (cleanTitle.isBlank()) return null;
+        JSONObject prefixMatch = null;
+        for (int i = 0; i < tracks.length(); i++) {
+            JSONObject track = tracks.optJSONObject(i);
+            if (track == null) continue;
+            String trackTitle = normalize(track.optString("title", ""));
+            String trackArtist = normalize(track.optString("artist", ""));
+            if (trackTitle.equals(cleanTitle) && trackArtist.equals(cleanArtist)) {
+                return track;
+            }
+            if (prefixMatch != null) continue;
+            boolean sameTitle = trackTitle.equals(cleanTitle)
+                    || trackTitle.startsWith(cleanTitle + " ")
+                    || cleanTitle.startsWith(trackTitle + " ");
+            boolean sameArtist = cleanArtist.isBlank()
+                    || trackArtist.contains(cleanArtist)
+                    || cleanArtist.contains(trackArtist);
+            if (sameTitle && sameArtist) prefixMatch = track;
+        }
+        return prefixMatch;
+    }
+
+    private String coverForThemeTrack(Map<String, JSONObject> parsed, JSONObject track) {
+        String file = track.optString("file", "").trim();
+        JSONObject media = parsed.get("media-it.json");
+        JSONArray music = media == null ? null : media.optJSONArray("music");
+        for (int i = 0; music != null && i < music.length(); i++) {
+            JSONObject item = music.optJSONObject(i);
+            if (item == null || !file.equals(item.optString("file", "").trim())) continue;
+            String cover = item.optString("albumCover", "").trim();
+            if (!cover.isEmpty()) return cover;
+        }
+        return track.optString("albumCover", "").trim();
     }
 
     // ------------------------------------------------------------------ volti

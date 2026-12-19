@@ -87,7 +87,7 @@ public class LocalMediaBankService {
     }
 
     public boolean hasTracks() {
-        return !tracks.isEmpty();
+        return !tracks.isEmpty() || !taggedTracks.isEmpty();
     }
 
     public boolean hasPeople() {
@@ -183,26 +183,47 @@ public class LocalMediaBankService {
         if (exact != null) {
             return Optional.of(exact);
         }
+        for (TaggedTrack tagged : taggedTracks) {
+            if (QuestionHistoryService.normalize(tagged.title()).equals(cleanTitle)
+                    && QuestionHistoryService.normalize(tagged.artist()).equals(cleanArtist)) {
+                return Optional.of(asTrack(tagged));
+            }
+        }
 
         for (Track track : tracks) {
-            String trackTitle = QuestionHistoryService.normalize(track.title());
-            boolean sameTitle = trackTitle.equals(cleanTitle)
-                    || trackTitle.startsWith(cleanTitle + " ")
-                    || cleanTitle.startsWith(trackTitle + " ");
-            if (!sameTitle) {
-                continue;
-            }
-            String trackArtist = QuestionHistoryService.normalize(track.artist());
-            if (cleanArtist.isBlank()
-                    || trackArtist.contains(cleanArtist)
-                    || cleanArtist.contains(trackArtist)) {
+            if (matches(track.title(), track.artist(), cleanTitle, cleanArtist)) {
                 return Optional.of(track);
+            }
+        }
+        // La banca temi versionata contiene molti più brani di media-it:
+        // anche le domande Azzardo possono usare audio e copertina locali.
+        for (TaggedTrack tagged : taggedTracks) {
+            if (matches(tagged.title(), tagged.artist(), cleanTitle, cleanArtist)) {
+                return Optional.of(asTrack(tagged));
             }
         }
 
         // Nessun ripiego sul solo titolo: una cover di un altro artista non
         // è la canzone della domanda. Meglio la manche senza audio.
         return Optional.empty();
+    }
+
+    private static boolean matches(String title, String artist, String cleanTitle, String cleanArtist) {
+        String trackTitle = QuestionHistoryService.normalize(title);
+        boolean sameTitle = trackTitle.equals(cleanTitle)
+                || trackTitle.startsWith(cleanTitle + " ")
+                || cleanTitle.startsWith(trackTitle + " ");
+        if (!sameTitle) {
+            return false;
+        }
+        String trackArtist = QuestionHistoryService.normalize(artist);
+        return cleanArtist.isBlank()
+                || trackArtist.contains(cleanArtist)
+                || cleanArtist.contains(trackArtist);
+    }
+
+    private static Track asTrack(TaggedTrack track) {
+        return new Track(track.title(), track.artist(), track.year(), track.albumCover(), track.file());
     }
 
     /**
@@ -220,6 +241,11 @@ public class LocalMediaBankService {
             return file;
         }
         String path = file.startsWith("/") ? file : "/" + file;
+        // Una copertina non presente nel pacchetto non diventa un URL rotto:
+        // la TV mostra il fallback grafico senza una richiesta 404 in console.
+        if (path.startsWith("/media/covers/") && !new ClassPathResource("static" + path).exists()) {
+            return null;
+        }
         return configuredBaseUrl.isBlank() ? path : configuredBaseUrl + path;
     }
 

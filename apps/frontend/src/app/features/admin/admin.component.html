@@ -49,6 +49,10 @@
     </div>
   </div>
 
+  @if (tvAudioBlocked()) {
+    <div class="tv-audio-banner" role="alert">audio TV non sbloccato: tocca la TV</div>
+  }
+
   <nav class="admin-tabs" role="tablist" aria-label="Sezioni della regia">
     @for (tab of adminTabs; track tab.id) {
       <button type="button" class="admin-tab" role="tab"

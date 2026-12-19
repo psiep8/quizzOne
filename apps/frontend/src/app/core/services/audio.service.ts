@@ -20,6 +20,12 @@ const BED_FADE_SECONDS = 1.5;
 const BED_STOP_SECONDS = 0.6;
 /** Durata dell'abbassamento per la domanda: breve, si sente appena. */
 const BED_DUCK_SECONDS = 0.5;
+/** Anteprima musicale: il letto scende di 12 dB finché suona il brano. */
+const PREVIEW_BED_DUCK_DB = -12;
+const PREVIEW_BED_DUCK_GAIN = Math.pow(10, PREVIEW_BED_DUCK_DB / 20);
+/** Clip silenziosa minima: sblocca l'elemento <audio> condiviso al primo gesto. */
+const SILENT_AUDIO_SRC =
+  'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 /**
  * Effetti che suonano a ogni cambio scena: si decodificano al primo gesto,
  * così non pagano il loro costo nel frame in cui devono partire (N-10b).
@@ -60,6 +66,18 @@ export class AudioService {
   private paused = false;
   /** Effetti già decodificati al primo gesto: si fa una volta per TV. */
   private readonly warmedEvents = new Set<AudioEventId>();
+  /** Un solo elemento <audio> per la TV: le anteprime lo riusano, mai `new Audio()` a ogni manche. */
+  private previewAudio?: HTMLAudioElement;
+  /** URL voluta dall'anteprima in corso (resta per il retry dopo lo sblocco). */
+  private previewWantedUrl: string | null = null;
+  /** URL già caricato nell'elemento condiviso: stesso URL non ricarica il file. */
+  private previewLoadedUrl: string | null = null;
+  private previewLoop = true;
+  /** Anteprima davvero in onda: decide il duck del letto e il proprietario. */
+  private previewActive = false;
+  /** La pausa TV ha fermato l'anteprima: alla ripresa torna se ancora in onda. */
+  private previewPausedByPause = false;
+  private sharedAudioPrimed = false;
   /**
    * Rete di sicurezza del ticchettio: se la scena che lo ha acceso non lo
    * spegne (timeout mancato, round cambiato, TV ripresa a metà), il loop si
@@ -70,6 +88,13 @@ export class AudioService {
 
   /** Volume generale della TV, 0–1. Il muto resta il suo interruttore. */
   readonly masterVolume = signal(1);
+  /** True dopo un gesto o una riproduzione riuscita: la TV è sbloccata. */
+  readonly unlocked = signal(false);
+  /** True quando il browser ha rifiutato play(): la regia mostra il banner. */
+  readonly audioBlocked = signal(false);
+  readonly audioBlockReason = signal<string | null>(null);
+  /** Anteprima musicale dell'Azzardo in onda in questo momento. */
+  readonly previewPlaying = signal(false);
   /** Ultima riproduzione per evento: serve alla distanza minima del catalogo. */
   private readonly lastEventAt = new Map<string, number>();
 
@@ -89,7 +114,10 @@ export class AudioService {
     this.engine.setVolume(1);
     // Il primo gesto sblocca il contesto e decodifica gli effetti del rullo:
     // al loro primo uso non pagano più la decodifica nel frame (N-10b).
-    this.engine.armUnlock(() => this.warmRoundEffects());
+    this.engine.armUnlock(() => {
+      this.warmRoundEffects();
+      this.onFirstGesture();
+    });
   }
 
   /**
@@ -99,17 +127,28 @@ export class AudioService {
    * del vecchio proprietario viene rifiutato.
    */
   setOwner(owner: string): void {
+    const previous = this.channels.currentOwner;
     this.channels.setOwner(owner);
+    if (this.channels.currentOwner !== previous) this.stopPreview();
   }
 
   /** Canali attivi, per il pannello `?audiodebug=1` in sala. */
   channelSnapshot(): AudioChannelEntry[] {
-    return this.channels.snapshot();
+    const rows = this.channels.snapshot();
+    if (this.previewActive || this.previewPlaying()) {
+      rows.push({
+        channel: 'voce',
+        label: 'Anteprima brano',
+        owner: this.channels.currentOwner,
+      });
+    }
+    return rows;
   }
 
   /** Reset della serata: azzera loop, sottofondo e memoria di ripresa. */
   resetAudio(): void {
     this.paused = false;
+    this.stopPreview();
     this.channels.reset();
     this.player.stopBed(0.2);
     this.player.stopOneShots();
@@ -120,6 +159,7 @@ export class AudioService {
    * resta acceso oltre la scena che lo ha chiesto.
    */
   endSession(): void {
+    this.stopPreview();
     this.channels.release();
     this.player.stopBed(0.4);
     this.player.stopOneShots();
@@ -216,6 +256,12 @@ export class AudioService {
    */
   pauseBeds(): void {
     this.paused = true;
+    if (this.previewActive || this.previewPlaying()) {
+      this.previewPausedByPause = true;
+      this.previewAudio?.pause();
+      this.previewPlaying.set(false);
+      this.previewActive = false;
+    }
     this.stopAmbient();
     // La pausa sospende ogni loop del proprietario attivo e ne ricorda il punto.
     this.channels.suspend();
@@ -234,6 +280,171 @@ export class AudioService {
     this.startAmbient();
     // Riparte solo ciò che era in onda: battito, ticchettio, rotolamento.
     this.channels.resume();
+    if (this.previewPausedByPause && this.previewWantedUrl && this.audioEnabled()) {
+      this.previewPausedByPause = false;
+      void this.playPreview(this.previewWantedUrl, { loop: this.previewLoop });
+    }
+  }
+
+  /**
+   * Anteprima musicale della TV (Azzardo): un solo elemento <audio> condiviso,
+   * in loop, con il letto abbassato mentre suona. Se il browser rifiuta il
+   * play() con NotAllowedError, il blocco resta segnalato per la regia e
+   * l'anteprima riprova da sola al primo gesto utile (unlock).
+   */
+  async playPreview(url: string, options: { loop?: boolean } = {}): Promise<boolean> {
+    const cleanUrl = (url ?? '').trim();
+    if (!cleanUrl) return false;
+    const loop = options.loop !== false;
+    this.previewWantedUrl = cleanUrl;
+    this.previewLoop = loop;
+    this.previewPausedByPause = false;
+    if (!this.audioEnabled() || this.paused) {
+      this.previewPlaying.set(false);
+      this.previewActive = false;
+      this.applyBedLevel();
+      return false;
+    }
+    const element = this.ensureSharedAudio();
+    if (!element) return false;
+
+    const sameUrl = this.previewLoadedUrl === cleanUrl;
+    if (this.previewPlaying() && this.previewActive && sameUrl && !element.paused) {
+      element.loop = loop;
+      return true;
+    }
+    element.loop = loop;
+    if (!sameUrl) {
+      if (!element.paused) element.pause();
+      try {
+        element.currentTime = 0;
+      } catch {
+        // Elemento non ancora pronto: il nuovo src riparte comunque da zero.
+      }
+      element.src = cleanUrl;
+      this.previewLoadedUrl = cleanUrl;
+    }
+
+    try {
+      const started = element.play();
+      if (started && typeof started.then === 'function') await started;
+      this.sharedAudioPrimed = true;
+      this.unlocked.set(true);
+      this.audioBlocked.set(false);
+      this.audioBlockReason.set(null);
+      this.previewActive = true;
+      this.previewPlaying.set(true);
+      this.applyBedLevel();
+      return true;
+    } catch (error) {
+      const name = previewErrorName(error);
+      this.previewPlaying.set(false);
+      this.previewActive = false;
+      this.applyBedLevel();
+      if (name === 'NotAllowedError') {
+        this.audioBlocked.set(true);
+        this.audioBlockReason.set(name);
+      } else {
+        console.warn(`[audio] anteprima non riprodotta (${name || 'errore'})`);
+      }
+      return false;
+    }
+  }
+
+  /** Pausa dell'anteprima (pulsante ASCOLTA/PAUSA): l'elemento resta pronto. */
+  pausePreview(): void {
+    this.previewPausedByPause = false;
+    if (this.previewAudio) {
+      try {
+        this.previewAudio.pause();
+      } catch {
+        // niente da fermare
+      }
+    }
+    this.previewPlaying.set(false);
+    this.previewActive = false;
+    this.applyBedLevel();
+  }
+
+  /** Ferma e dimentica l'anteprima: reveal, fine manche, cambio scena, stopAll. */
+  stopPreview(): void {
+    this.previewWantedUrl = null;
+    this.previewPausedByPause = false;
+    if (this.previewAudio) {
+      try {
+        this.previewAudio.pause();
+        this.previewAudio.currentTime = 0;
+      } catch {
+        // elemento non pronto
+      }
+    }
+    this.previewPlaying.set(false);
+    this.previewActive = false;
+    this.applyBedLevel();
+  }
+
+  private ensureSharedAudio(): HTMLAudioElement | undefined {
+    if (typeof Audio === 'undefined') return undefined;
+    if (!this.previewAudio) {
+      const element = new Audio();
+      element.preload = 'auto';
+      element.volume = 0.85;
+      element.addEventListener('ended', () => {
+        if (!this.previewLoop) {
+          this.previewPlaying.set(false);
+          this.previewActive = false;
+          this.applyBedLevel();
+        }
+      });
+      element.addEventListener('error', () => {
+        if (!this.previewActive) return;
+        this.previewPlaying.set(false);
+        this.previewActive = false;
+        this.applyBedLevel();
+      });
+      this.previewAudio = element;
+    }
+    return this.previewAudio;
+  }
+
+  /** Sblocca l'elemento condiviso con una clip silenziosa durante il gesto. */
+  private primeSharedAudio(): void {
+    if (this.sharedAudioPrimed || this.previewActive || this.previewPlaying() || this.previewWantedUrl) return;
+    const element = this.ensureSharedAudio();
+    if (!element) return;
+    this.sharedAudioPrimed = true;
+    element.loop = false;
+    element.src = SILENT_AUDIO_SRC;
+    try {
+      const started = element.play();
+      if (started && typeof started.then === 'function') {
+        void started.then(() => {
+          if (!this.previewActive && !this.previewPlaying()) {
+            element.pause();
+            try {
+              element.currentTime = 0;
+            } catch {
+              // niente
+            }
+          }
+        }).catch(() => {
+          this.sharedAudioPrimed = false;
+        });
+      }
+    } catch {
+      this.sharedAudioPrimed = false;
+    }
+  }
+
+  private onFirstGesture(): void {
+    this.unlocked.set(true);
+    this.audioBlocked.set(false);
+    this.audioBlockReason.set(null);
+    if (this.previewWantedUrl && !this.previewPlaying() && !this.paused && this.audioEnabled()) {
+      void this.playPreview(this.previewWantedUrl, { loop: this.previewLoop });
+    } else {
+      this.primeSharedAudio();
+    }
   }
 
   /** Fiche appoggiata sul tavolo: un tick breve, non una fanfara. */
@@ -515,9 +726,11 @@ export class AudioService {
     this.player.startBed(next.file, this.appliedBedLevel, BED_FADE_SECONDS);
   }
 
-  /** Volume del sottofondo: pieno, o 6 dB sotto con la domanda aperta. */
+  /** Volume del sottofondo: pieno, o 6 dB sotto con la domanda aperta, o −12 dB sotto l'anteprima. */
   private bedGain(): number {
-    return BED_LEVEL * bedDuckGain(this.gameType, this.questionOpen);
+    return BED_LEVEL
+      * bedDuckGain(this.gameType, this.questionOpen)
+      * (this.previewActive ? PREVIEW_BED_DUCK_GAIN : 1);
   }
 
   private applyBedLevel(): void {
@@ -540,6 +753,7 @@ export class AudioService {
    * anche gli eventi nuovi e si toglie da sola alla ripresa.
    */
   stopAll(): void {
+    this.stopPreview();
     this.stopSuspense(0.3);
     this.stopClock(0.3);
     this.stopMarbleBed(0.3);
@@ -622,12 +836,26 @@ export class AudioService {
   }
 
   /**
-   * Riprende il contesto dopo un gesto utente o al ritorno sulla scheda.
-   * Il gesto vale anche per gli effetti: si decodificano qui, una volta sola.
+   * Riprende il contesto e l'elemento <audio> condiviso dopo un gesto utente o
+   * al ritorno sulla scheda. Il gesto vale anche per gli effetti: si
+   * decodificano qui, una volta sola. Restituisce true se l'audio è sbloccato.
    */
-  async unlock(): Promise<void> {
-    await this.engine.unlock();
+  async unlock(): Promise<boolean> {
+    if (!this.previewWantedUrl) this.primeSharedAudio();
+    const contextOk = await this.engine.unlock();
     this.warmRoundEffects();
+    if (!contextOk) {
+      this.audioBlocked.set(true);
+      this.audioBlockReason.set('NotAllowedError');
+      return false;
+    }
+    this.unlocked.set(true);
+    this.audioBlocked.set(false);
+    this.audioBlockReason.set(null);
+    if (this.previewWantedUrl && !this.previewPlaying() && !this.paused && this.audioEnabled()) {
+      return this.playPreview(this.previewWantedUrl, { loop: this.previewLoop });
+    }
+    return true;
   }
 
   private warmRoundEffects(): void {
@@ -641,4 +869,11 @@ export class AudioService {
     const ctx = this.engine.context();
     if (ctx) preparaImpulsoStorpiatura(ctx);
   }
+}
+
+function previewErrorName(error: unknown): string {
+  if (error && typeof error === 'object' && 'name' in error) {
+    return String((error as { name?: unknown }).name ?? '');
+  }
+  return error instanceof Error ? error.name : '';
 }

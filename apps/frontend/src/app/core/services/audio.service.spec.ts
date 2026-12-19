@@ -243,3 +243,152 @@ describe('AudioService — giochi muti', () => {
     expect(started()).toEqual(['start-bed:loop/lobby.m4a']);
   });
 });
+
+class FakeSharedAudio {
+  static instances: FakeSharedAudio[] = [];
+  static blocked = false;
+
+  src = '';
+  loop = false;
+  paused = true;
+  currentTime = 0;
+  preload = '';
+  volume = 1;
+  playCalls = 0;
+  pauseCalls = 0;
+  listeners = new Map<string, Array<() => void>>();
+
+  constructor() {
+    FakeSharedAudio.instances.push(this);
+  }
+
+  play(): Promise<void> {
+    this.playCalls++;
+    if (FakeSharedAudio.blocked) {
+      return Promise.reject(Object.assign(new Error('play bloccato'), { name: 'NotAllowedError' }));
+    }
+    this.paused = false;
+    return Promise.resolve();
+  }
+
+  pause(): void {
+    this.pauseCalls++;
+    this.paused = true;
+  }
+
+  addEventListener(type: string, callback: () => void): void {
+    const list = this.listeners.get(type) ?? [];
+    list.push(callback);
+    this.listeners.set(type, list);
+  }
+
+  removeEventListener(type: string, callback: () => void): void {
+    const list = this.listeners.get(type) ?? [];
+    this.listeners.set(type, list.filter((item) => item !== callback));
+  }
+}
+
+/**
+ * PP-03: anteprima musicale con un solo elemento <audio>, loop, duck del letto,
+ * blocco del browser segnalato e ripresa allo sblocco.
+ */
+describe('AudioService — anteprima musicale condivisa', () => {
+  let audio: AudioService;
+  let levels: number[];
+  let originalAudio: typeof Audio;
+
+  beforeEach(() => {
+    FakeSharedAudio.instances = [];
+    FakeSharedAudio.blocked = false;
+    originalAudio = window.Audio;
+    Object.defineProperty(window, 'Audio', { value: FakeSharedAudio, configurable: true });
+    audio = new AudioService();
+    levels = [];
+    const player = (audio as unknown as { player: Record<string, unknown> }).player;
+    player['startBed'] = () => undefined;
+    player['stopBed'] = () => undefined;
+    player['setBedLevel'] = (level: number) => levels.push(level);
+    player['startLoop'] = () => undefined;
+    player['stopLoop'] = () => undefined;
+    player['stopOneShots'] = () => undefined;
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'Audio', { value: originalAudio, configurable: true });
+  });
+
+  it('riusa un solo elemento <audio> per tutte le anteprime, in loop', async () => {
+    await expect(audio.playPreview('/media/music/a.m4a', { loop: true })).resolves.toBe(true);
+    const first = FakeSharedAudio.instances[0];
+    expect(FakeSharedAudio.instances).toHaveLength(1);
+    expect(first.loop).toBe(true);
+    expect(first.paused).toBe(false);
+    expect(first.src).toContain('/media/music/a.m4a');
+    expect(audio.previewPlaying()).toBe(true);
+
+    audio.stopPreview();
+    expect(first.paused).toBe(true);
+    expect(audio.previewPlaying()).toBe(false);
+
+    await audio.playPreview('/media/music/b.m4a', { loop: true });
+    expect(FakeSharedAudio.instances).toHaveLength(1);
+    expect(FakeSharedAudio.instances[0].src).toContain('/media/music/b.m4a');
+  });
+
+  it('abbassa il letto mentre suona l’anteprima e lo riporta alla fermata', async () => {
+    audio.setGameBed('AZZARDO');
+    levels = [];
+
+    await audio.playPreview('/media/music/a.m4a', { loop: true });
+    expect(levels.at(-1)).toBeCloseTo(0.9 * Math.pow(10, -12 / 20), 3);
+
+    audio.stopPreview();
+    expect(levels.at(-1)).toBeCloseTo(0.9, 3);
+  });
+
+  it('segnala il blocco del browser e riprova l’anteprima allo sblocco', async () => {
+    FakeSharedAudio.blocked = true;
+
+    await expect(audio.playPreview('/media/music/a.m4a', { loop: true })).resolves.toBe(false);
+    expect(audio.audioBlocked()).toBe(true);
+    expect(audio.audioBlockReason()).toContain('NotAllowedError');
+    expect(audio.unlocked()).toBe(false);
+    expect(audio.previewPlaying()).toBe(false);
+
+    FakeSharedAudio.blocked = false;
+    await expect(audio.unlock()).resolves.toBe(true);
+    await vi.waitFor(() => expect(audio.previewPlaying()).toBe(true));
+    expect(audio.audioBlocked()).toBe(false);
+    expect(audio.audioBlockReason()).toBeNull();
+    expect(audio.unlocked()).toBe(true);
+    expect(FakeSharedAudio.instances).toHaveLength(1);
+    expect(FakeSharedAudio.instances[0].src).toContain('/media/music/a.m4a');
+  });
+
+  it('la pausa TV ferma l’anteprima e la ripresa la riaccende se ancora in onda', async () => {
+    await audio.playPreview('/media/music/a.m4a', { loop: true });
+
+    audio.pauseBeds();
+    expect(audio.previewPlaying()).toBe(false);
+
+    audio.resumeBeds();
+    await vi.waitFor(() => expect(audio.previewPlaying()).toBe(true));
+
+    audio.stopPreview();
+    audio.pauseBeds();
+    audio.resumeBeds();
+    await Promise.resolve();
+    expect(audio.previewPlaying()).toBe(false);
+  });
+
+  it('stopAll e cambio proprietario fermano l’anteprima', async () => {
+    audio.setOwner('round:1:AZZARDO');
+    await audio.playPreview('/media/music/a.m4a', { loop: true });
+    audio.stopAll();
+    expect(audio.previewPlaying()).toBe(false);
+
+    await audio.playPreview('/media/music/b.m4a', { loop: true });
+    audio.setOwner('round:2:QUIZ');
+    expect(audio.previewPlaying()).toBe(false);
+  });
+});
