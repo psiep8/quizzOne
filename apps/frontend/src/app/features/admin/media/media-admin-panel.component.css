@@ -106,6 +106,50 @@
   font-family: var(--font-mono);
   font-size: 0.72rem;
 }
+.media-progress-text { margin-left: 8px; }
+.media-progress {
+  height: 14px;
+  border: 2px solid var(--coal);
+  background: var(--paper-hi);
+}
+.media-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--acid);
+  border-right: 2px solid var(--coal);
+}
+.media-summary {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--coal);
+  color: var(--paper);
+  border: 2px solid var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.media-stale {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--tomato);
+  color: var(--paper-hi);
+  border: 2px solid var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.media-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 6px 10px;
+  background: var(--paper-hi);
+  border: 2px solid var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+}
+.media-fingerprint { overflow-wrap: anywhere; }
 
 .media-verdict {
   display: flex;
@@ -196,6 +240,40 @@
   border: 2px solid var(--tomato);
 }
 .media-issues ul { margin: 0; padding-left: 18px; font-size: 0.82rem; }
+
+.media-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.media-section-head h3 { margin: 0; }
+.media-anomalies-wrap { max-height: 300px; overflow-y: auto; }
+.media-checks {
+  padding: 8px 10px;
+  background: var(--paper-hi);
+  border: 2px solid var(--coal);
+}
+.media-check-line {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+}
+.media-check-line code { overflow-wrap: anywhere; }
+.media-check-issues {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 0.74rem;
+}
+.media-autoplay-blocked {
+  padding: 4px 6px;
+  background: var(--mustard);
+  border: 2px solid var(--coal);
+  font-weight: 700;
+}
 
 .media-table-wrap {
   overflow-x: auto;

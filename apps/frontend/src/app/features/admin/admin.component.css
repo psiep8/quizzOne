@@ -175,6 +175,26 @@
   margin-left: auto;
 }
 
+.admin-media-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px clamp(14px, 3vw, 30px);
+  background: var(--paper);
+  color: var(--coal);
+  border: 2px solid var(--coal);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-media-summary:hover { background: var(--mustard); }
+.admin-media-summary:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; }
+.admin-media-summary-icon { flex: 0 0 auto; }
+
 .game-status {
   padding: 7px 11px;
   background: var(--bg-2);

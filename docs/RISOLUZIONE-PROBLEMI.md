@@ -12,6 +12,10 @@ Le regole d'oro: **non ricreare la partita**, **non cancellare il database**,
 | **La regia non si abbina** | Inquadra il QR REGIA o scrivi le 6 cifre; dopo 5 errori aspetta un minuto; riapri `/admin` (la sessione è salvata nel browser). | TV → riquadro **REGIA**; `/admin` → **🔒 REGIA NON ABBINATA** |
 | **Nessun suono dalla TV** | Alza il volume della TV; tocca una volta lo schermo (sblocco audio del browser); controlla che il mute non sia attivo; prova `/audio`. | `/audio`; `?audiodebug=1`; volume di sistema |
 | **Musica, foto o Caccia mancanti** | La banca media locale non è nel repository: generala o copiala, poi ricompila backend e frontend. | `npm run check:kit`; `npm run check:musica-audio`; `npm run check:foto-celebrita`; `npm run check:caccia-mappa` |
+| **Il controllo PRIMA DELLA SERATA dice NON PRONTO** | Apri `/admin` → **MEDIA**: leggi “Perché non è pronto”, filtra i mancanti/le anomalie, esporta JSON/CSV, usa **COPIA COMANDI** o **SCARICA MANCANTI** se disponibile. Ripeti finché non compare **PRONTO**. | pannello MEDIA; `npm run contenuti:pre-serata`; `docs/fix/DA-ASCOLTARE.md` |
+| **Un file c'è ma il controllo dice “Non raggiungibile via HTTP”** | Il browser usa `/media/...` servito dal backend: controlla che il backend/kit sia acceso, che `MEDIA_BASE_URL` (o tunnel/dominio) sia giusto e che il file sia davvero nella cartella static servita. | `curl -I http://localhost:8080/media/...`; log backend; `MEDIA_BASE_URL` |
+| **La riga di riepilogo dice DA RICONTROLLARE** | I JSON sono cambiati dopo il controllo: premi **CONTROLLA ORA** nel pannello MEDIA (o rilancia `npm run contenuti:pre-serata`). | `/admin` → lobby/MEDIA; impronta sha nel referto |
+| **Autoplay TV bloccato** | È normale senza un gesto utente: tocca una volta la TV (o usa il pulsante di sblocco audio) prima di partire; il controllo lo segnala ma non è un file rotto. | pannello MEDIA → Riproduzione Playwright; `/admin` → audio TV |
 | **Il bonus Karaoke viene saltato** | Mancano i testi sincronizzati locali o nessun brano ha `syncVerified=true`: `npm run karaoke:testi`, poi controlla/approva la sync dalla scheda **KARAOKE SYNC** (solo sviluppo) o leggi `docs/manutenzione/KARAOKE-SYNC.md`; se manca una clip, controlla il file in `static/media/music/`. | `npm run check:karaoke` |
 | **Una squadra contesta un punteggio** | Apri la tabella **PUNTI** del round e leggi la regola; è la stessa del manuale. Non ricreare la partita. | `/admin` → tabella PUNTI; `docs/manuale-serata.pdf`; `scoring-rules.ts` |
 | **La TV si blocca o si ricarica** | Si ricollega e riprende dal server; se compare **Round ripristinabile**, premi **Riprendi**. | TV → pannello di recupero; `/admin` → diagnostica |
@@ -26,10 +30,12 @@ Le regole d'oro: **non ricreare la partita**, **non cancellare il database**,
 ## Prima di aprire la sala (5 minuti)
 
 1. `/health` risponde `{"status":"ok"}`.
-2. `/tv` mostra il QR e la lobby; `/admin` è abbinata e vede i dispositivi.
-3. Prova dei pulsanti completata su ogni telefono.
-4. Volume TV e un giro di prova di `/audio`.
-5. Backup del database fatto (`npm run db:backup`).
+2. `/admin` → **MEDIA** → **CONTROLLA ORA**: deve dire **PRONTO** (0 anomalie di categoria, 0 round vuoti/ripetizioni, HTTP e Playwright ok); controlla la riga in alto `Media: ...` della lobby della regia. In alternativa da terminale: `npm run contenuti:verifica` (stessa logica, backend acceso).
+3. `/tv` mostra il QR e la lobby; `/admin` è abbinata e vede i dispositivi.
+4. Prova dei pulsanti completata su ogni telefono.
+5. Volume TV e un giro di prova di `/audio`; se il controllo segnala **Autoplay bloccato**, tocca la TV una volta.
+6. Ascolto a mano della lista breve in [`fix/DA-ASCOLTARE.md`](fix/DA-ASCOLTARE.md) e approvazione.
+7. Backup del database fatto (`npm run db:backup`).
 
 Per i dettagli: [`GUIDA-SERATA-LOCALE.md`](GUIDA-SERATA-LOCALE.md),
 [`SETUP-LOCALE.md`](SETUP-LOCALE.md), [`PANNELLO-ADMIN.md`](PANNELLO-ADMIN.md),

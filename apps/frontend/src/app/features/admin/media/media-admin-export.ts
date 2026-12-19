@@ -1,4 +1,4 @@
-import type { MediaCheckResult, MediaItem } from '../../../core/services/media-admin.service';
+import type { MediaCategoryAnomaly, MediaCheckResult, MediaItem } from '../../../core/services/media-admin.service';
 
 export const REASON_LABELS: Record<string, string> = {
   assente: 'File assente',
@@ -6,6 +6,8 @@ export const REASON_LABELS: Record<string, string> = {
   illeggibile: 'Illeggibile',
   durata_anomala: 'Durata anomala',
   formato_errato: 'Formato errato',
+  non_raggiungibile: 'Non raggiungibile via HTTP',
+  silenzio: 'Audio muto (silenzio)',
 };
 
 export function reasonLabel(reason: string | null | undefined): string {
@@ -28,6 +30,16 @@ export function missingToCsv(items: MediaItem[]): string {
   const header = ['id', 'categoria', 'gioco', 'titolo', 'file', 'motivo'];
   const rows = items.map((item) =>
     [item.id, item.category, item.game, item.title, item.file, reasonLabel(item.reason)].map(csvCell).join(';'),
+  );
+  return [header.join(';'), ...rows].join('\r\n') + '\r\n';
+}
+
+/** CSV delle anomalie di categoria (coerenza PP-05, tipologia, soluzioni). */
+export function anomaliesToCsv(anomalies: MediaCategoryAnomaly[]): string {
+  const header = ['id', 'categoria', 'gioco', 'titolo', 'file', 'dettaglio'];
+  const rows = anomalies.map((anomaly) =>
+    [anomaly.id, anomaly.category, anomaly.game, anomaly.title, anomaly.file, anomaly.detail]
+      .map(csvCell).join(';'),
   );
   return [header.join(';'), ...rows].join('\r\n') + '\r\n';
 }

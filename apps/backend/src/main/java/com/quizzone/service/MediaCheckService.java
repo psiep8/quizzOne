@@ -10,9 +10,15 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -24,6 +30,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.HexFormat;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -136,6 +144,37 @@ public class MediaCheckService {
     public record Command(String id, String command) {
     }
 
+    public record CategoryAnomaly(String id, String category, String game, String title, String file, String detail) {
+    }
+
+    public record Simulation(int evenings, int rounds, int emptyRounds, int repeats,
+            List<String> issues, Map<String, Integer> minimums) {
+    }
+
+    public record HttpReport(int checked, int failed, String baseUrl, List<String> failures) {
+    }
+
+    public record PlaybackCheck(String status, int checked, int failed, boolean autoplayBlocked,
+            List<String> failures, String message) {
+    }
+
+    public record UrlCheck(boolean ok, int status, String detail) {
+    }
+
+    @FunctionalInterface
+    public interface UrlProbe {
+        UrlCheck check(String logicalUrl);
+
+        default String baseUrl() {
+            return "";
+        }
+    }
+
+    @FunctionalInterface
+    public interface PlaybackProbe {
+        PlaybackCheck check(Path root, boolean deep, List<String> urls, List<String> audioUrls);
+    }
+
     public record Result(
             String status,
             long checkedAt,
@@ -150,20 +189,60 @@ public class MediaCheckService {
             List<Item> missing,
             List<String> orphans,
             List<Command> commands,
-            Map<String, Integer> metrics) {
+            Map<String, Integer> metrics,
+            String version,
+            String checkedAtIso,
+            String fingerprint,
+            Map<String, String> fingerprints,
+            List<CategoryAnomaly> categoryAnomalies,
+            Simulation simulation,
+            HttpReport http,
+            PlaybackCheck playback,
+            String summary,
+            boolean stale,
+            String staleReason,
+            String progress,
+            int progressPercent) {
 
         public static Result running() {
-            return new Result("RUNNING", System.currentTimeMillis(), false, 0, 0, 0, "giallo", false,
-                    List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
+            return running("controllo in corso", 0);
+        }
+
+        public static Result running(String progress, int progressPercent) {
+            return base("RUNNING", System.currentTimeMillis(), false, 0, 0, 0, "giallo", false,
+                    List.of(), List.of("Controllo in corso"), List.of(), List.of(), List.of(), Map.of(),
+                    progress, progressPercent);
         }
 
         public static Result empty() {
-            return new Result("IDLE", 0L, false, 0, 0, 0, "giallo", false,
-                    List.of(), List.of("Controllo non ancora eseguito"), List.of(), List.of(), List.of(), Map.of());
+            return base("IDLE", 0L, false, 0, 0, 0, "giallo", false,
+                    List.of(), List.of("Controllo non ancora eseguito"), List.of(), List.of(), List.of(), Map.of(),
+                    "in attesa", 0);
+        }
+
+        public static Result error(long checkedAt, boolean deep, String message) {
+            return base("ERROR", checkedAt, deep, 0, 0, 0, "rosso", false,
+                    List.of(), List.of(message), List.of(), List.of(), List.of(), Map.of(),
+                    "errore", 100);
+        }
+
+        static Result base(String status, long checkedAt, boolean deep, int total, int present,
+                int missingCount, String light, boolean ready, List<CategorySummary> categories,
+                List<String> verdictIssues, List<Item> missing, List<String> orphans,
+                List<Command> commands, Map<String, Integer> metrics, String progress, int progressPercent) {
+            return new Result(status, checkedAt, deep, total, present, missingCount, light, ready,
+                    categories, verdictIssues, missing, orphans, commands, metrics,
+                    "", checkedAt > 0 ? Instant.ofEpochMilli(checkedAt).toString() : "", "", Map.of(),
+                    List.of(), new Simulation(0, 0, 0, 0, List.of(), Map.of()),
+                    new HttpReport(0, 0, "", List.of()),
+                    new PlaybackCheck("NON_ESEGUITO", 0, 0, false, List.of(), "Prova non eseguita"),
+                    "", false, null, progress, progressPercent);
         }
     }
 
     private static final long CACHE_TTL_MS = 5_000L;
+    private static final int SIMULATION_EVENINGS = 20;
+    private static final int HTTP_FAILURES_MAX = 50;
 
     private final Path root;
     private final Path questionsDir;
@@ -173,13 +252,23 @@ public class MediaCheckService {
     private final boolean sourceStatic;
     private final boolean sourceFrontend;
     private final boolean defaultDeep;
+    private final UrlProbe urlProbe;
+    private final PlaybackProbe playbackProbe;
+    private final String version;
     private volatile Result lastResult;
     private volatile boolean running;
+    private volatile String progressText = "in attesa";
+    private volatile int progressPercent;
 
     @Autowired
     public MediaCheckService(@Value("${game.media-check.root:}") String configuredRoot,
-            @Value("${spring.web.resources.static-locations:}") String staticLocations) {
-        this(resolveRoot(configuredRoot), false, parseStaticLocations(staticLocations));
+            @Value("${spring.web.resources.static-locations:}") String staticLocations,
+            @Value("${game.media-base-url:}") String mediaBaseUrl,
+            @Value("${server.port:8080}") int serverPort,
+            @Value("${server.address:127.0.0.1}") String serverAddress) {
+        this(resolveRoot(configuredRoot), false, parseStaticLocations(staticLocations),
+                httpProbe(mediaBaseUrl, serverPort, serverAddress),
+                new NodePlaybackProbe(mediaBaseUrl, serverPort, serverAddress));
     }
 
     MediaCheckService(Path root, boolean defaultDeep) {
@@ -187,6 +276,14 @@ public class MediaCheckService {
     }
 
     MediaCheckService(Path root, boolean defaultDeep, List<Path> extraFrontendRoots) {
+        this(root, defaultDeep, extraFrontendRoots,
+                url -> new UrlCheck(true, 200, "probe disattivata"),
+                (path, deep, urls, audioUrls) -> new PlaybackCheck("NON_ESEGUITO", 0, 0, false,
+                        List.of(), "Prova Playwright non eseguita in questo contesto"));
+    }
+
+    MediaCheckService(Path root, boolean defaultDeep, List<Path> extraFrontendRoots,
+            UrlProbe urlProbe, PlaybackProbe playbackProbe) {
         this.root = root.toAbsolutePath().normalize();
         this.questionsDir = this.root.resolve("apps/backend/src/main/resources/questions");
         this.staticDir = this.root.resolve("apps/backend/src/main/resources/static");
@@ -202,6 +299,9 @@ public class MediaCheckService {
         if (roots.isEmpty()) roots.add(publicDir);
         this.frontendRoots = List.copyOf(roots);
         this.defaultDeep = defaultDeep;
+        this.urlProbe = urlProbe;
+        this.playbackProbe = playbackProbe;
+        this.version = readVersion(this.root);
     }
 
     static List<String> requiredBanks() {
@@ -218,41 +318,69 @@ public class MediaCheckService {
 
     /** Esegue il controllo in modo sincrono (usato dai test e dal job asincrono). */
     public Result runNow(boolean deep) {
-        return compute(deep || defaultDeep);
+        markProgress("avvio controllo", 1);
+        Result result = compute(deep || defaultDeep);
+        lastResult = result;
+        return result;
     }
 
     /**
      * Avvia il controllo in background e restituisce subito lo stato. Se un
      * controllo è già in corso non ne avvia un altro; senza {@code refresh}
-     * riusa l'ultimo risultato dello stesso tipo per qualche secondo.
+     * riusa l'ultimo risultato dello stesso tipo per qualche secondo, ma solo
+     * se le impronte dei JSON non sono cambiate.
      */
     public synchronized Result check(boolean deep, boolean refresh) {
         if (running) {
-            return Result.running();
+            return Result.running(progressText, progressPercent);
         }
         Result last = lastResult;
         if (!refresh && last != null && last.deep() == deep && "DONE".equals(last.status())
-                && System.currentTimeMillis() - last.checkedAt() < CACHE_TTL_MS) {
+                && !last.stale() && System.currentTimeMillis() - last.checkedAt() < CACHE_TTL_MS
+                && fingerprintNow().equals(last.fingerprint())) {
             return last;
         }
         running = true;
+        progressText = "avvio controllo";
+        progressPercent = 0;
         CompletableFuture.runAsync(() -> {
             try {
                 lastResult = compute(deep);
             } catch (RuntimeException error) {
-                lastResult = new Result("ERROR", System.currentTimeMillis(), deep, 0, 0, 0, "rosso", false,
-                        List.of(), List.of("Controllo non riuscito: " + error.getMessage()),
-                        List.of(), List.of(), List.of(), Map.of());
+                lastResult = Result.error(System.currentTimeMillis(), deep,
+                        "Controllo non riuscito: " + error.getMessage());
             } finally {
                 running = false;
             }
         });
-        return Result.running();
+        return Result.running(progressText, progressPercent);
     }
 
     public Result snapshot() {
-        if (running) return Result.running();
-        return lastResult == null ? Result.empty() : lastResult;
+        if (running) return Result.running(progressText, progressPercent);
+        Result last = lastResult == null ? Result.empty() : lastResult;
+        if (!"DONE".equals(last.status()) || last.stale()) return last;
+        String current = fingerprintNow();
+        if (current.equals(last.fingerprint())) return last;
+        return invalidate(last);
+    }
+
+    private Result invalidate(Result last) {
+        String reason = "File modificati dopo il controllo: ripetere CONTROLLA ORA";
+        List<String> issues = new ArrayList<>(last.verdictIssues());
+        if (!issues.contains(reason)) issues.add(reason);
+        String summary = summaryLine(last.metrics(), last.categoryAnomalies().size(), false, true);
+        return new Result(last.status(), last.checkedAt(), last.deep(), last.total(), last.present(),
+                last.missingCount(), "rosso", false, last.categories(), List.copyOf(issues),
+                last.missing(), last.orphans(), last.commands(), last.metrics(), last.version(),
+                last.checkedAtIso(), last.fingerprint(), last.fingerprints(), last.categoryAnomalies(),
+                last.simulation(), last.http(), last.playback(), summary, true, reason,
+                "da ricontrollare", 100);
+    }
+
+    private void markProgress(String text, int percent) {
+        progressText = text;
+        progressPercent = Math.max(0, Math.min(100, percent));
     }
 
     public Path root() {
@@ -260,6 +388,7 @@ public class MediaCheckService {
     }
 
     private Result compute(boolean deep) {
+        markProgress("banche e file", 8);
         List<Item> items = new ArrayList<>();
         Map<String, JSONObject> parsed = new LinkedHashMap<>();
         Set<String> referencedMedia = new HashSet<>();
@@ -275,6 +404,25 @@ public class MediaCheckService {
         checkAudioAssets(items, deep);
         List<String> orphans = findOrphans(referencedMedia);
 
+        markProgress("coerenza categorie", 30);
+        List<CategoryAnomaly> anomalies = findCategoryAnomalies(parsed);
+
+        markProgress("simulazione serate", 42);
+        Simulation simulation = simulateEvenings(parsed, people, playableKaraoke, items);
+
+        markProgress("verifica HTTP", 55);
+        HttpReport http = probeHttp(items);
+
+        markProgress("prova di riproduzione", 72);
+        List<String> playbackUrls = collectPlaybackUrls(items, deep, parsed);
+        List<String> audioUrls = collectAudioUrls(items);
+        PlaybackCheck playback = playbackProbe.check(root, deep, playbackUrls, audioUrls);
+        if (playback == null) {
+            playback = new PlaybackCheck("NON_ESEGUITO", 0, 0, false, List.of(),
+                    "Prova Playwright non eseguita in questo contesto");
+        }
+
+        markProgress("verdetto", 90);
         List<Item> missing = items.stream().filter(item -> !"present".equals(item.status())).toList();
         Map<String, int[]> counts = new LinkedHashMap<>();
         for (Item item : items) {
@@ -285,6 +433,14 @@ public class MediaCheckService {
 
         List<String> verdictIssues = new ArrayList<>();
         verdictIssues.addAll(verdictIssues(parsed, missing, extraVerdict, people, playableKaraoke));
+        if (!anomalies.isEmpty()) {
+            verdictIssues.add("coerenza categorie: " + anomalies.size()
+                    + (anomalies.size() == 1 ? " anomalia" : " anomalie") + " (vedi elenco)");
+        }
+        verdictIssues.addAll(simulation.issues());
+        if ("FALLITO".equals(playback.status())) {
+            verdictIssues.add("riproduzione: " + playback.failed() + " file non decodificati in browser headless");
+        }
 
         List<CategorySummary> categories = List.of(
                 summarize(CAT_MUSICA, "Musica", counts, missing),
@@ -302,7 +458,9 @@ public class MediaCheckService {
         List<Command> commands = commandsFor(missing);
         Map<String, Integer> metrics = new LinkedHashMap<>();
         metrics.put("braniMusica", countPresent(items, CAT_MUSICA, ":audio"));
+        metrics.put("braniTotali", countTotal(items, CAT_MUSICA, ":audio"));
         metrics.put("volti", people.withPhoto());
+        metrics.put("voltiTotali", countTotal(items, CAT_INDOVINA_CHI, "person:"));
         metrics.put("indizi", people.withClues());
         metrics.put("testiKaraoke", countPresent(items, CAT_KARAOKE, "lyrics:"));
         metrics.put("canzoniKaraoke", playableKaraoke);
@@ -310,9 +468,29 @@ public class MediaCheckService {
         metrics.put("personaggiMappa", countPresent(items, CAT_CACCIA, ":personaggio:"));
         metrics.put("loop", countPresent(items, CAT_LOOP_SUONI, "loop:"));
         metrics.put("suoni", countPresent(items, CAT_LOOP_SUONI, "suono:"));
-        return new Result("DONE", System.currentTimeMillis(), deep, total, present, missing.size(),
+        metrics.put("audioPresenti", countPresent(items, CAT_LOOP_SUONI, ""));
+        metrics.put("audioTotali", countTotal(items, CAT_LOOP_SUONI, ""));
+        metrics.put("anomalieCategoria", anomalies.size());
+        metrics.put("serateSimulate", simulation.evenings());
+        metrics.put("roundVuoti", simulation.emptyRounds());
+        metrics.put("ripetizioni", simulation.repeats());
+        metrics.put("httpVerificati", http.checked());
+        metrics.put("httpFalliti", http.failed());
+        metrics.put("riproduzioneVerificati", playback.checked());
+        metrics.put("riproduzioneFalliti", playback.failed());
+        metrics.put("autoplayBloccato", playback.autoplayBlocked() ? 1 : 0);
+
+        long checkedAt = System.currentTimeMillis();
+        Map<String, String> fingerprints = fingerprintFiles();
+        String fingerprint = aggregateFingerprint(fingerprints);
+        String summary = summaryLine(metrics, anomalies.size(), ready, false);
+        markProgress("completato", 100);
+        return new Result("DONE", checkedAt, deep, total, present, missing.size(),
                 light, ready, categories, List.copyOf(verdictIssues), List.copyOf(missing),
-                List.copyOf(orphans), List.copyOf(commands), Map.copyOf(metrics));
+                List.copyOf(orphans), List.copyOf(commands), Map.copyOf(metrics),
+                version, Instant.ofEpochMilli(checkedAt).toString(), fingerprint,
+                Map.copyOf(fingerprints), List.copyOf(anomalies), simulation, http, playback,
+                summary, false, null, "completato", 100);
     }
 
     // ------------------------------------------------------------------ banche
@@ -430,9 +608,12 @@ public class MediaCheckService {
                         : checkFile(audioId, CAT_MUSICA, "MUSICA", title + " [" + theme + "]", display, file, AUDIO_EXT, deep));
             }
             String cover = track.optString("albumCover", "").trim();
-            if (!cover.isEmpty()) {
+            String coverId = "music:" + i + ":cover";
+            if (cover.isEmpty()) {
+                items.add(new Item(coverId, CAT_MUSICA, "MUSICA", title + " [copertina]",
+                        "/media/covers/[assente]", "missing", "assente"));
+            } else {
                 String coverDisplay = safeLogical(cover);
-                String coverId = "music:" + i + ":cover";
                 if (!coverDisplay.startsWith("/media/")) {
                     items.add(new Item(coverId, CAT_MUSICA, "MUSICA", title + " [copertina]",
                             "/media/[non-valido]", "missing", "formato_errato"));
@@ -586,6 +767,8 @@ public class MediaCheckService {
         JSONObject indizi = parsed.get("celebrita-indizi.json");
         JSONArray clues = indizi == null ? null : indizi.optJSONArray("persone");
         int withClues = 0;
+        Set<String> clueNamesWithIssues = new HashSet<>();
+        Map<String, Integer> clueCounts = new HashMap<>();
         for (int i = 0; clues != null && i < clues.length(); i++) {
             JSONObject persona = clues.optJSONObject(i);
             if (persona == null) continue;
@@ -598,10 +781,24 @@ public class MediaCheckService {
                     if (clue != null && !clue.optString("testo", "").isBlank()) valid++;
                 }
             }
+            clueCounts.put(normalize(name), valid);
             if (valid >= 4) {
                 withClues++;
             } else {
+                clueNamesWithIssues.add(normalize(name));
                 items.add(new Item("indizi:" + i, CAT_INDOVINA_CHI, "IMAGE_BLUR", name,
+                        "questions/celebrita-indizi.json", "missing", "assente"));
+            }
+        }
+        // Ogni volto della banca ambiti deve avere una voce indizi con almeno 4 indizi.
+        for (int i = 0; persone != null && i < persone.length(); i++) {
+            JSONObject persona = persone.optJSONObject(i);
+            if (persona == null) continue;
+            String name = persona.optString("nome", "").trim();
+            if (name.isBlank()) continue;
+            String key = normalize(name);
+            if (clueCounts.getOrDefault(key, 0) < 4 && !clueNamesWithIssues.contains(key)) {
+                items.add(new Item("ambito:indizi:" + i, CAT_INDOVINA_CHI, "IMAGE_BLUR", name,
                         "questions/celebrita-indizi.json", "missing", "assente"));
             }
         }
@@ -676,9 +873,34 @@ public class MediaCheckService {
                         : checkFile(id, CAT_KARAOKE, "KARAOKE", title, display, file, AUDIO_EXT, deep);
             }
             items.add(clipItem);
-            if (hasText && Boolean.TRUE.equals(lyricAudio.get(titleKey))
+            boolean syncVerified = song.optBoolean("syncVerified", false);
+            if (hasText && syncVerified && Boolean.TRUE.equals(lyricAudio.get(titleKey))
                     && "present".equals(clipItem.status()) && counted.add(titleKey)) {
                 playable++;
+            }
+            // Copertina del brano karaoke dalla stessa banca media locale.
+            JSONObject music = parsed.get("music-themes.json");
+            JSONArray tracks = music == null ? null : music.optJSONArray("tracks");
+            JSONObject match = tracks == null ? null
+                    : findThemeTrack(tracks, song.optString("titolo", ""), song.optString("artista", ""));
+            String cover = match == null ? "" : coverForThemeTrack(parsed, match);
+            String coverId = "karaoke:" + i + ":cover";
+            String coverTitle = title + " [copertina]";
+            String coverDisplay = safeLogical(cover);
+            if (cover.isEmpty()) {
+                items.add(new Item(coverId, CAT_KARAOKE, "KARAOKE", coverTitle,
+                        "/media/covers/[assente]", "missing", "assente"));
+            } else if (!coverDisplay.startsWith("/media/")) {
+                items.add(new Item(coverId, CAT_KARAOKE, "KARAOKE", coverTitle,
+                        "/media/[non-valido]", "missing", "formato_errato"));
+            } else {
+                MediaFile file = resolveMedia(coverDisplay);
+                if (file != null) referenced.add(coverDisplay);
+                items.add(file == null
+                        ? new Item(coverId, CAT_KARAOKE, "KARAOKE", coverTitle,
+                        "/media/[non-valido]", "missing", "formato_errato")
+                        : checkFile(coverId, CAT_KARAOKE, "KARAOKE", coverTitle, coverDisplay,
+                        file, IMAGE_EXT, false));
             }
         }
         return playable;
@@ -856,6 +1078,672 @@ public class MediaCheckService {
             items.add(checkFile("suono:" + name, CAT_LOOP_SUONI, "AUDIO", "Suono " + name,
                     logical, file, AUDIO_EXT, deep));
         }
+    }
+
+    // ------------------------------------------------ coerenza e simulazione
+
+    private List<CategoryAnomaly> findCategoryAnomalies(Map<String, JSONObject> parsed) {
+        List<CategoryAnomaly> out = new ArrayList<>();
+        checkMusicAnomalies(parsed, out);
+        checkQuestionsAnomalies(parsed, out);
+        checkAzzardoAnomalies(parsed, out);
+        checkTimelineAnomalies(parsed, out);
+        checkBombaAnomalies(parsed, out);
+        checkKaraokeAnomalies(parsed, out);
+        return List.copyOf(out);
+    }
+
+    private void anomaly(List<CategoryAnomaly> out, String category, String game, String title,
+            String file, String detail) {
+        out.add(new CategoryAnomaly("anomalia:" + out.size(), category, game, title, file, detail));
+    }
+
+    private void checkMusicAnomalies(Map<String, JSONObject> parsed, List<CategoryAnomaly> out) {
+        JSONObject bank = parsed.get("music-themes.json");
+        if (bank == null) return;
+        JSONArray tracks = bank.optJSONArray("tracks");
+        if (tracks == null) return;
+        Set<String> declared = new LinkedHashSet<>();
+        JSONArray themesArray = bank.optJSONArray("themes");
+        for (int i = 0; themesArray != null && i < themesArray.length(); i++) {
+            String theme = themesArray.optString(i, "").trim();
+            if (!theme.isEmpty()) declared.add(theme);
+        }
+        Set<String> seenTracks = new HashSet<>();
+        Set<String> seenFiles = new HashSet<>();
+        Map<String, String> seenCampaigns = new HashMap<>();
+        for (int i = 0; i < tracks.length(); i++) {
+            JSONObject track = tracks.optJSONObject(i);
+            if (track == null) continue;
+            String title = (track.optString("artist", "").trim() + " — "
+                    + track.optString("title", "").trim()).trim();
+            String theme = track.optString("theme", "").trim();
+            String difficulty = track.optString("difficulty", "").trim();
+            String file = "questions/music-themes.json";
+            if (theme.isEmpty()) {
+                anomaly(out, CAT_MUSICA, "MUSICA", title, file, "tema mancante");
+            } else if (!declared.contains(theme)) {
+                anomaly(out, CAT_MUSICA, "MUSICA", title, file, "tema non valido: " + theme);
+            }
+            double rawYear = track.optDouble("year", Double.NaN);
+            boolean yearOk = Double.isFinite(rawYear) && rawYear == Math.rint(rawYear)
+                    && rawYear >= 1900 && rawYear <= 2100;
+            String era = track.optString("era", "").trim();
+            if (!yearOk) {
+                anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                        "anno non valido: " + track.opt("year"));
+            } else {
+                String expectedEra = musicEraFor((int) rawYear);
+                if (expectedEra != null && !expectedEra.equals(era)) {
+                    anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                            "era incoerente: attesa «" + expectedEra + "», trovata «" + era + "»");
+                } else if (expectedEra == null && !era.isEmpty()) {
+                    anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                            "era non ammessa per anno " + (int) rawYear + ": «" + era + "»");
+                }
+                int decade = track.optInt("decade", Integer.MIN_VALUE);
+                int expectedDecade = ((int) rawYear / 10) * 10;
+                if (decade != expectedDecade) {
+                    anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                            "decennio incoerente: " + track.opt("decade") + " invece di " + expectedDecade);
+                }
+            }
+            if (!Set.of("hit", "medium", "hard").contains(difficulty)) {
+                anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                        "difficoltà non ammessa: " + difficulty);
+            }
+            String work = track.optString("work", "").trim();
+            String workKind = track.optString("workKind", "").trim();
+            if ("Colonne sonore".equals(theme)) {
+                if (work.isEmpty()) {
+                    anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                            "opera mancante per tema Colonne sonore");
+                }
+                if (!Set.of("film", "serie", "cartone").contains(workKind)) {
+                    anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                            "workKind non ammesso: " + workKind);
+                }
+            } else if (!work.isEmpty() || track.has("workKind")) {
+                anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                        "work/workKind fuori da Colonne sonore");
+            }
+            String campaign = track.optString("campaign", "").trim();
+            if ("Pubblicità".equals(theme)) {
+                if (campaign.isEmpty()) {
+                    anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                            "campagna mancante per tema Pubblicità");
+                } else {
+                    Matcher yearMatcher = Pattern.compile("(\\d{4})\\s*\\)\\s*$").matcher(campaign);
+                    int campaignYear = yearMatcher.find() ? Integer.parseInt(yearMatcher.group(1)) : -1;
+                    if (campaignYear < 2006 || campaignYear > 2026) {
+                        anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                                "campagna senza anno 2006-2026: " + campaign);
+                    }
+                    String key = normalize(campaign);
+                    if (seenCampaigns.containsKey(key) && !key.isEmpty()) {
+                        anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                                "campagna duplicata: " + campaign);
+                    } else if (!key.isEmpty()) {
+                        seenCampaigns.put(key, title);
+                    }
+                }
+            } else if (!campaign.isEmpty() || track.has("campaign")) {
+                anomaly(out, CAT_MUSICA, "MUSICA", title, file,
+                        "campagna fuori da Pubblicità");
+            }
+            String key = normalize(track.optString("artist", "")) + "|"
+                    + normalize(track.optString("title", ""));
+            if (!seenTracks.add(key)) {
+                anomaly(out, CAT_MUSICA, "MUSICA", title, file, "brano duplicato nella banca");
+            }
+            String normalizedFile = normalize(track.optString("file", ""));
+            if (!normalizedFile.isEmpty() && !seenFiles.add(normalizedFile)) {
+                anomaly(out, CAT_MUSICA, "MUSICA", title, file, "file audio usato da più brani");
+            }
+        }
+    }
+
+    private static String musicEraFor(int year) {
+        if (year >= 2010) return "Anni 2010-oggi";
+        if (year >= 1990) return "Anni '90-2000";
+        if (year >= 1970) return "Anni '70-'80";
+        return null;
+    }
+
+    private void checkQuestionsAnomalies(Map<String, JSONObject> parsed, List<CategoryAnomaly> out) {
+        JSONObject bank = parsed.get("questions-it.json");
+        JSONArray rows = bank == null ? null : bank.optJSONArray("questions");
+        for (int i = 0; rows != null && i < rows.length(); i++) {
+            JSONObject row = rows.optJSONObject(i);
+            if (row == null) continue;
+            String id = row.optString("id", "q" + i);
+            String type = row.optString("type", "").trim().toUpperCase(Locale.ROOT);
+            String answer = row.optString("correctAnswer", "").trim();
+            String file = "questions/questions-it.json";
+            if (answer.isEmpty()) {
+                anomaly(out, CAT_BANCHE, "QUIZ", id, file, "soluzione mancante");
+                continue;
+            }
+            JSONArray options = row.optJSONArray("options");
+            if (options != null && options.length() > 0) {
+                int occurrences = 0;
+                for (int o = 0; o < options.length(); o++) {
+                    if (normalize(options.optString(o, "")).equals(normalize(answer))) occurrences++;
+                }
+                if (occurrences != 1) {
+                    anomaly(out, CAT_BANCHE, "QUIZ", id, file,
+                            "soluzione non unica nelle opzioni: " + occurrences + " occorrenze");
+                }
+            } else if (!"IMAGE_BLUR".equals(type)) {
+                anomaly(out, CAT_BANCHE, "QUIZ", id, file, "opzioni mancanti: soluzione non verificabile");
+            }
+        }
+    }
+
+    private void checkAzzardoAnomalies(Map<String, JSONObject> parsed, List<CategoryAnomaly> out) {
+        JSONObject bank = parsed.get("azzardo-it.json");
+        if (bank == null) return;
+        JSONArray rows = bank.optJSONArray("items");
+        for (int i = 0; rows != null && i < rows.length(); i++) {
+            JSONObject row = rows.optJSONObject(i);
+            if (row == null) continue;
+            String id = row.optString("id", "azzardo" + i);
+            String question = row.optString("question", "").trim();
+            String file = "questions/azzardo-it.json";
+            if (question.isEmpty()) {
+                anomaly(out, CAT_BANCHE, "AZZARDO", id, file, "domanda mancante");
+            }
+            Object value = row.opt("value");
+            if (!(value instanceof Number) || !Double.isFinite(((Number) value).doubleValue())) {
+                anomaly(out, CAT_BANCHE, "AZZARDO", id, file, "soluzione (value) mancante");
+            }
+        }
+    }
+
+    private void checkTimelineAnomalies(Map<String, JSONObject> parsed, List<CategoryAnomaly> out) {
+        JSONObject bank = parsed.get("timeline-it.json");
+        JSONArray rows = bank == null ? null : bank.optJSONArray("events");
+        Set<String> seen = new HashSet<>();
+        for (int i = 0; rows != null && i < rows.length(); i++) {
+            JSONObject row = rows.optJSONObject(i);
+            if (row == null) continue;
+            String label = row.optString("label", "").trim();
+            String id = "evento:" + (i + 1);
+            String file = "questions/timeline-it.json";
+            if (label.isEmpty() || !row.has("year") || !(row.opt("year") instanceof Number)) {
+                anomaly(out, CAT_BANCHE, "TIMELINE", id, file, "soluzione mancante (label/anno)");
+                continue;
+            }
+            String key = normalize(label) + "|" + row.optInt("year");
+            if (!seen.add(key)) {
+                anomaly(out, CAT_BANCHE, "TIMELINE", label, file, "soluzione duplicata");
+            }
+        }
+    }
+
+    private void checkBombaAnomalies(Map<String, JSONObject> parsed, List<CategoryAnomaly> out) {
+        JSONObject bank = parsed.get("bomba-it.json");
+        JSONArray rows = bank == null ? null : bank.optJSONArray("statements");
+        Set<String> seen = new HashSet<>();
+        for (int i = 0; rows != null && i < rows.length(); i++) {
+            JSONObject row = rows.optJSONObject(i);
+            if (row == null) continue;
+            String id = row.optString("id", "bomba" + i);
+            String statement = row.optString("statement", "").trim();
+            String file = "questions/bomba-it.json";
+            if (statement.isEmpty() || !(row.opt("true") instanceof Boolean)) {
+                anomaly(out, CAT_BANCHE, "BOMBA", id, file, "soluzione mancante");
+                continue;
+            }
+            if (!seen.add(normalize(statement))) {
+                anomaly(out, CAT_BANCHE, "BOMBA", id, file, "soluzione duplicata");
+            }
+        }
+    }
+
+    private void checkKaraokeAnomalies(Map<String, JSONObject> parsed, List<CategoryAnomaly> out) {
+        JSONObject bank = parsed.get("karaoke-bank.json");
+        JSONArray songs = bank == null ? null : bank.optJSONArray("canzoni");
+        if (songs == null) return;
+        Set<String> lyricTitles = new HashSet<>();
+        JSONObject lyrics = parsed.get("lyrics-bonus-it.json");
+        JSONArray manche = lyrics == null ? null : lyrics.optJSONArray("manche");
+        for (int i = 0; manche != null && i < manche.length(); i++) {
+            JSONObject row = manche.optJSONObject(i);
+            if (row == null) continue;
+            JSONArray righe = row.optJSONArray("righe");
+            if (righe != null && righe.length() >= 3) {
+                lyricTitles.add(row.optString("titolo", "").trim().toLowerCase(Locale.ROOT));
+            }
+        }
+        for (int i = 0; i < songs.length(); i++) {
+            JSONObject song = songs.optJSONObject(i);
+            if (song == null) continue;
+            String title = (song.optString("titolo", "").trim() + " — "
+                    + song.optString("artista", "").trim()).trim();
+            String file = "questions/karaoke-bank.json";
+            String titleKey = song.optString("titolo", "").trim().toLowerCase(Locale.ROOT);
+            boolean sync = song.optBoolean("syncVerified", false);
+            boolean clipPresent = filePresent(song.optString("file", "").trim());
+            if (!sync) {
+                anomaly(out, CAT_KARAOKE, "KARAOKE", title, file, "syncVerified mancante");
+            } else {
+                if (!lyricTitles.contains(titleKey) || !clipPresent) {
+                    anomaly(out, CAT_KARAOKE, "KARAOKE", title, file, "syncVerified senza testo o clip");
+                }
+                if (!(song.opt("offsetMs") instanceof Number)) {
+                    anomaly(out, CAT_KARAOKE, "KARAOKE", title, file,
+                            "sincronia stimata mancante (offsetMs)");
+                }
+            }
+        }
+    }
+
+    private boolean filePresent(String logical) {
+        if (logical == null || logical.isBlank()) return false;
+        MediaFile file = logical.startsWith("/media/") ? resolveMedia(logical) : resolveFrontend(logical.replaceFirst("^/", ""));
+        return file != null && file.exists() && file.size() > 0;
+    }
+
+    private Simulation simulateEvenings(Map<String, JSONObject> parsed, PeopleCounts people,
+            int playableKaraoke, List<Item> items) {
+        int empty = 0;
+        int repeats = 0;
+        int rounds = 0;
+        List<String> issues = new ArrayList<>();
+        Map<String, Integer> minimums = new LinkedHashMap<>();
+        minimums.put("musica:round", MUSIC_ROUNDS);
+        minimums.put("musica:manche", MUSIC_MANCHES);
+        for (String theme : MUSIC_ERA_THEMES) minimums.put("musica:era:" + theme, MUSIC_MANCHES);
+        minimums.put("indovina_chi:volti", IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES);
+        minimums.put("indovina_chi:round", IMAGE_BLUR_ROUNDS);
+        minimums.put("karaoke:canzoni", KARAOKE_MANCHES);
+        minimums.put("quiz:domande", QUIZ_ROUNDS * QUIZ_MANCHES);
+        minimums.put("quiz:round", QUIZ_ROUNDS);
+        minimums.put("timeline:eventi", TIMELINE_MIN_EVENTS);
+        minimums.put("azzardo:domande", AZZARDO_LEVELS * AZZARDO_CATEGORIES.size() * (AZZARDO_MANCHES / AZZARDO_CATEGORIES.size()));
+        minimums.put("bomba:affermazioni", BOMBA_MIN_STATEMENTS);
+        minimums.put("true_false:domande", TRUE_FALSE_MIN_QUESTIONS);
+        minimums.put("tennis:domande", TENNIS_MIN_QUESTIONS);
+        minimums.put("ultima_spiaggia:round", ULTIMA_SPIAGGIA_ROUNDS);
+
+        // Pool Musica: temi dichiarati, difficoltà e file presenti.
+        JSONObject music = parsed.get("music-themes.json");
+        Set<String> declaredThemes = new LinkedHashSet<>();
+        JSONArray themesArray = music == null ? null : music.optJSONArray("themes");
+        for (int i = 0; themesArray != null && i < themesArray.length(); i++) {
+            String theme = themesArray.optString(i, "").trim();
+            if (!theme.isEmpty()) declaredThemes.add(theme);
+        }
+        JSONArray tracks = music == null ? null : music.optJSONArray("tracks");
+        Map<String, List<JSONObject>> musicPools = new LinkedHashMap<>();
+        List<String> usableThemes = new ArrayList<>();
+        for (String theme : declaredThemes) {
+            List<JSONObject> pool = new ArrayList<>();
+            for (int i = 0; tracks != null && i < tracks.length(); i++) {
+                JSONObject track = tracks.optJSONObject(i);
+                if (track == null || !musicTrackPlayableInstance(track)) continue;
+                if (MUSIC_ERA_THEMES.contains(theme)) {
+                    if (theme.equals(track.optString("era", "").trim())
+                            && MUSIC_MUSICAL_THEMES.contains(track.optString("theme", "").trim())) {
+                        pool.add(track);
+                    }
+                } else if (theme.equals(track.optString("theme", "").trim())) {
+                    pool.add(track);
+                }
+            }
+            musicPools.put(theme, pool);
+            minimums.put("musica:tema:" + theme, MUSIC_MANCHES);
+            if (musicThemeHoldsRound(pool)) usableThemes.add(theme);
+        }
+
+        List<JSONObject> quizPool = validRows(parsed, "questions-it.json", "questions", row -> {
+            String type = row.optString("type", "").trim().toUpperCase(Locale.ROOT);
+            if (!"QUIZ".equals(type)) return false;
+            return hasUniqueSolution(row);
+        });
+        List<JSONObject> trueFalsePool = validRows(parsed, "questions-it.json", "questions", row ->
+                "TRUE_FALSE".equalsIgnoreCase(row.optString("type", "").trim()) && hasUniqueSolution(row));
+        List<JSONObject> tennisPool = validRows(parsed, "questions-it.json", "questions", row ->
+                "TENNIS_BATTLE".equalsIgnoreCase(row.optString("type", "").trim()) && hasUniqueSolution(row));
+        List<JSONObject> timelinePool = validRows(parsed, "timeline-it.json", "events", row ->
+                !row.optString("label", "").isBlank() && row.opt("year") instanceof Number);
+        List<JSONObject> bombaPool = validRows(parsed, "bomba-it.json", "statements", row ->
+                !row.optString("statement", "").isBlank() && row.opt("true") instanceof Boolean);
+        List<JSONObject> choicePool = validRows(parsed, "bonus-scelte.json", "manche", row ->
+                !row.optString("titolo", "").isBlank() && !row.optString("artista", "").isBlank()
+                        && !row.optString("file", "").isBlank());
+        List<JSONObject> azzardoPool = validRows(parsed, "azzardo-it.json", "items", row ->
+                !row.optString("question", "").isBlank() && row.opt("value") instanceof Number
+                        && AZZARDO_CATEGORIES.contains(row.optString("category", "").trim().toUpperCase(Locale.ROOT))
+                        && row.optInt("level", 2) >= 1 && row.optInt("level", 2) <= AZZARDO_LEVELS);
+        Map<String, Map<String, Integer>> azzardoCounts = new HashMap<>();
+        for (JSONObject row : azzardoPool) {
+            String key = row.optInt("level", 2) + "|" + row.optString("category", "").trim().toUpperCase(Locale.ROOT);
+            azzardoCounts.computeIfAbsent(key, k -> new HashMap<>()).merge("n", 1, Integer::sum);
+        }
+        int azzardoPerPair = AZZARDO_MANCHES / AZZARDO_CATEGORIES.size();
+        boolean azzardoSufficient = true;
+        for (int level = 1; level <= AZZARDO_LEVELS; level++) {
+            for (String category : AZZARDO_CATEGORIES) {
+                int count = azzardoCounts.getOrDefault(level + "|" + category, Map.of()).getOrDefault("n", 0);
+                if (count < azzardoPerPair) azzardoSufficient = false;
+            }
+        }
+        int ultimaRounds = 0;
+        for (Map<String, Integer> bands : ultimaBandsByCategory(parsed).values()) {
+            int min = Integer.MAX_VALUE;
+            for (String band : ULTIMA_SPIAGGIA_BANDS) {
+                min = Math.min(min, bands.getOrDefault(band, 0));
+            }
+            if (min != Integer.MAX_VALUE) ultimaRounds += min;
+        }
+        boolean azzardoPoolOk = azzardoSufficient && !azzardoPool.isEmpty();
+        int musicCapacity = Math.min(MUSIC_ROUNDS, usableThemes.size());
+        repeats = duplicateBankCount(parsed);
+
+        for (int evening = 0; evening < SIMULATION_EVENINGS; evening++) {
+            rounds += MUSIC_ROUNDS + IMAGE_BLUR_ROUNDS + QUIZ_ROUNDS + 1 + 3 + 1
+                    + BOMBA_ROUNDS + 1 + 1 + 1 + ULTIMA_SPIAGGIA_ROUNDS;
+            // Musica: 4 round da 5 brani su temi diversi.
+            if (musicCapacity < MUSIC_ROUNDS) {
+                empty += MUSIC_ROUNDS - musicCapacity;
+            } else {
+                Set<String> usedKeys = new HashSet<>();
+                for (int round = 0; round < MUSIC_ROUNDS; round++) {
+                    String theme = usableThemes.get((evening + round) % usableThemes.size());
+                    List<JSONObject> picked = pickMusicRound(musicPools.getOrDefault(theme, List.of()), usedKeys);
+                    if (picked == null) {
+                        empty++;
+                    } else {
+                        for (JSONObject track : picked) {
+                            String key = normalize(track.optString("artist", "")) + "|"
+                                    + normalize(track.optString("title", ""));
+                            if (!usedKeys.add(key)) repeats++;
+                        }
+                    }
+                }
+            }
+            // Indovina chi: 3 round da 4 volti distinti.
+            if (people.withPhoto() < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES
+                    || people.withClues() < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES) {
+                empty += IMAGE_BLUR_ROUNDS;
+            }
+            // Karaoke: 5 manche da canzoni con testo, clip e syncVerified.
+            if (playableKaraoke < KARAOKE_MANCHES) empty++;
+            // Bonus scelte: 5 manche valide.
+            if (choicePool.size() < KARAOKE_MANCHES) empty++;
+            // Quiz, Arena, Tennis.
+            empty += emptyForPool(quizPool, QUIZ_ROUNDS * QUIZ_MANCHES, QUIZ_ROUNDS);
+            empty += emptyForPool(trueFalsePool, TRUE_FALSE_MIN_QUESTIONS, 1);
+            empty += emptyForPool(tennisPool, TENNIS_MIN_QUESTIONS, 1);
+            // Timeline, Bomba, Azzardo, Ultima spiaggia.
+            empty += emptyForPool(timelinePool, TIMELINE_MIN_EVENTS, 1);
+            empty += emptyForPool(bombaPool, BOMBA_MIN_STATEMENTS, BOMBA_ROUNDS);
+            if (!azzardoPoolOk || azzardoPool.size() < AZZARDO_MANCHES) empty++;
+            if (ultimaRounds < ULTIMA_SPIAGGIA_ROUNDS) empty++;
+        }
+        if (empty > 0) {
+            issues.add("simulazione serate: " + empty + " round vuoti in " + SIMULATION_EVENINGS + " serate");
+        }
+        if (repeats > 0) {
+            issues.add("simulazione serate: " + repeats + " ripetizioni");
+        }
+        return new Simulation(SIMULATION_EVENINGS, rounds, empty, repeats, List.copyOf(issues), Map.copyOf(minimums));
+    }
+
+    private static boolean hasUniqueSolution(JSONObject row) {
+        String answer = row.optString("correctAnswer", "").trim();
+        if (answer.isEmpty()) return false;
+        JSONArray options = row.optJSONArray("options");
+        if (options == null || options.length() == 0) return false;
+        int count = 0;
+        for (int i = 0; i < options.length(); i++) {
+            if (normalize(options.optString(i, "")).equals(normalize(answer))) count++;
+        }
+        return count == 1;
+    }
+
+    private boolean musicTrackPlayableInstance(JSONObject track) {
+        String file = track.optString("file", "").trim();
+        if (!file.startsWith("/media/")) return false;
+        MediaFile media = resolveMedia(file);
+        return media != null && media.exists() && media.size() > 0;
+    }
+
+    private boolean musicThemeHoldsRound(List<JSONObject> pool) {
+        int hit = 0, medium = 0, hard = 0;
+        for (JSONObject track : pool) {
+            switch (track.optString("difficulty", "")) {
+                case "hit" -> hit++;
+                case "medium" -> medium++;
+                case "hard" -> hard++;
+                default -> { }
+            }
+        }
+        return hit >= 2 && medium >= 2 && hard >= 1;
+    }
+
+    private List<JSONObject> pickMusicRound(List<JSONObject> pool, Set<String> usedKeys) {
+        List<JSONObject> out = new ArrayList<>();
+        int[] need = {0, 0, 0};
+        String[] bands = {"hit", "medium", "hard"};
+        int[] wanted = {2, 2, 1};
+        for (int b = 0; b < bands.length; b++) {
+            for (JSONObject track : pool) {
+                if (need[b] >= wanted[b]) break;
+                if (!bands[b].equals(track.optString("difficulty", ""))) continue;
+                String key = normalize(track.optString("artist", "")) + "|" + normalize(track.optString("title", ""));
+                if (usedKeys.contains(key)) continue;
+                out.add(track);
+                need[b]++;
+            }
+            if (need[b] < wanted[b]) return null;
+        }
+        return out;
+    }
+
+    private interface RowFilter {
+        boolean keep(JSONObject row);
+    }
+
+    private List<JSONObject> validRows(Map<String, JSONObject> parsed, String bankName, String arrayKey, RowFilter filter) {
+        JSONObject bank = parsed.get(bankName);
+        JSONArray rows = bank == null ? null : bank.optJSONArray(arrayKey);
+        List<JSONObject> out = new ArrayList<>();
+        for (int i = 0; rows != null && i < rows.length(); i++) {
+            JSONObject row = rows.optJSONObject(i);
+            if (row != null && filter.keep(row)) out.add(row);
+        }
+        return out;
+    }
+
+    private static int emptyForPool(List<JSONObject> pool, int minimum, int emptyRounds) {
+        return pool.size() < minimum ? emptyRounds : 0;
+    }
+
+    private static List<String> keysOf(List<JSONObject> rows, java.util.function.Function<JSONObject, String> keyFn) {
+        List<String> keys = new ArrayList<>();
+        for (JSONObject row : rows) keys.add(keyFn.apply(row));
+        return keys;
+    }
+
+    private static int duplicateCount(List<String> keys, boolean unusedFlag) {
+        Set<String> seen = new HashSet<>();
+        int count = 0;
+        for (String key : keys) {
+            if (key == null || key.isBlank()) continue;
+            if (!seen.add(key)) count++;
+        }
+        return count;
+    }
+
+    private int duplicateBankCount(Map<String, JSONObject> parsed) {
+        int count = 0;
+        List<JSONObject> quiz = validRows(parsed, "questions-it.json", "questions", row ->
+                "QUIZ".equalsIgnoreCase(row.optString("type", "").trim()) && hasUniqueSolution(row));
+        count += duplicateCount(keysOf(quiz, row -> row.optString("id", "")), true);
+        List<JSONObject> timeline = validRows(parsed, "timeline-it.json", "events", row ->
+                !row.optString("label", "").isBlank() && row.opt("year") instanceof Number);
+        count += duplicateCount(keysOf(timeline, row -> normalize(row.optString("label", "")) + "|" + row.optInt("year")), true);
+        List<JSONObject> bomba = validRows(parsed, "bomba-it.json", "statements", row ->
+                !row.optString("statement", "").isBlank() && row.opt("true") instanceof Boolean);
+        count += duplicateCount(keysOf(bomba, row -> normalize(row.optString("statement", ""))), true);
+        return count;
+    }
+
+    private List<String> personIds(Map<String, JSONObject> parsed, boolean withClues) {
+        JSONObject bank = parsed.get(withClues ? "celebrita-indizi.json" : "celebrita-ambiti.json");
+        JSONArray rows = bank == null ? null : bank.optJSONArray("persone");
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; rows != null && i < rows.length(); i++) {
+            JSONObject row = rows.optJSONObject(i);
+            if (row != null) ids.add(normalize(row.optString("nome", "")));
+        }
+        return ids;
+    }
+
+    private Map<String, Map<String, Integer>> ultimaBandsByCategory(Map<String, JSONObject> parsed) {
+        Map<String, Map<String, Integer>> bandsByCategory = new HashMap<>();
+        JSONObject bank = parsed.get("questions-it.json");
+        JSONArray questions = bank == null ? null : bank.optJSONArray("questions");
+        for (int i = 0; questions != null && i < questions.length(); i++) {
+            JSONObject row = questions.optJSONObject(i);
+            if (row == null) continue;
+            if (!"QUIZ".equalsIgnoreCase(row.optString("type", "").trim())) continue;
+            if (!hasUniqueSolution(row)) continue;
+            String band = row.optString("spiaggiaBand", "").trim().toLowerCase(Locale.ROOT);
+            if (band.isEmpty()) continue;
+            String category = row.optString("category", "").trim();
+            if (!category.isEmpty()) {
+                bandsByCategory.computeIfAbsent(category, key -> new HashMap<>())
+                        .merge(band, 1, Integer::sum);
+            }
+        }
+        return bandsByCategory;
+    }
+
+    private HttpReport probeHttp(List<Item> items) {
+        Set<String> urls = new LinkedHashSet<>();
+        for (Item item : items) {
+            if (!"present".equals(item.status())) continue;
+            String url = browserUrl(item.file());
+            if (url != null) urls.add(url);
+        }
+        Map<String, UrlCheck> results = new LinkedHashMap<>();
+        List<String> failures = new ArrayList<>();
+        int checked = 0;
+        int failed = 0;
+        for (String url : urls) {
+            UrlCheck check = urlProbe.check(url);
+            checked++;
+            results.put(url, check);
+            if (check != null && check.ok()) continue;
+            failed++;
+            if (failures.size() < HTTP_FAILURES_MAX) {
+                failures.add(url + (check == null ? "" : " (" + check.detail() + ")"));
+            }
+        }
+        for (int i = 0; i < items.size(); i++) {
+            Item item = items.get(i);
+            String url = browserUrl(item.file());
+            if (url == null) continue;
+            UrlCheck check = results.get(url);
+            if (check != null && !check.ok()) {
+                items.set(i, new Item(item.id(), item.category(), item.game(), item.title(), item.file(),
+                        "missing", "non_raggiungibile"));
+            }
+        }
+        String base = urlProbe.baseUrl() == null ? "" : urlProbe.baseUrl();
+        return new HttpReport(checked, failed, base, List.copyOf(failures));
+    }
+
+    private static String browserUrl(String logical) {
+        if (logical == null) return null;
+        if (logical.startsWith("/media/") || logical.startsWith("/assets/")) return logical;
+        if (logical.startsWith("assets/")) return "/" + logical;
+        return null;
+    }
+
+    private List<String> collectPlaybackUrls(List<Item> items, boolean deep, Map<String, JSONObject> parsed) {
+        List<String> out = new ArrayList<>();
+        if (deep) {
+            for (Item item : items) {
+                if (!"present".equals(item.status())) continue;
+                String url = browserUrl(item.file());
+                if (url != null && isPlayableUrl(url)) out.add(url);
+            }
+        } else {
+            Set<String> seen = new LinkedHashSet<>();
+            addMatching(out, seen, items, "music:", ":audio", 3);
+            addMatching(out, seen, items, "music:", ":cover", 2);
+            addMatching(out, seen, items, "karaoke:", ":clip", 2);
+            addOneFacePerCategory(out, seen, items, parsed);
+            addMatching(out, seen, items, "person:", "", 2);
+            addMatching(out, seen, items, "loop:", "gioco-azzardo", 1);
+            addMatching(out, seen, items, "loop:", "", 1);
+            addMatching(out, seen, items, "suono:", "", 1);
+            addMatching(out, seen, items, "caccia:", ":map", 1);
+            addMatching(out, seen, items, "caccia:", ":chunk", 1);
+        }
+        return List.copyOf(out);
+    }
+
+    private void addOneFacePerCategory(List<String> out, Set<String> seen, List<Item> items,
+            Map<String, JSONObject> parsed) {
+        Map<String, String> urlByName = new HashMap<>();
+        for (Item item : items) {
+            if (!"present".equals(item.status()) || !item.id().startsWith("person:")) continue;
+            String url = browserUrl(item.file());
+            if (url != null) urlByName.put(normalize(item.title()), url);
+        }
+        JSONObject media = parsed.get("media-it.json");
+        JSONArray people = media == null ? null : media.optJSONArray("people");
+        Set<String> categories = new HashSet<>();
+        for (int i = 0; people != null && i < people.length(); i++) {
+            JSONObject person = people.optJSONObject(i);
+            if (person == null) continue;
+            String category = person.optString("category", "").trim();
+            if (category.isEmpty() || categories.contains(category)) continue;
+            String url = urlByName.get(normalize(person.optString("name", "")));
+            if (url != null && seen.add(url)) {
+                categories.add(category);
+                out.add(url);
+            }
+        }
+    }
+
+    private void addMatching(List<String> out, Set<String> seen, List<Item> items,
+            String idPrefix, String idToken, int limit) {
+        int added = 0;
+        for (Item item : items) {
+            if (added >= limit) break;
+            if (!"present".equals(item.status())) continue;
+            if (!item.id().startsWith(idPrefix) || (idToken.isEmpty() || !item.id().contains(idToken))) continue;
+            String url = browserUrl(item.file());
+            if (url == null || !isPlayableUrl(url)) continue;
+            if (seen.add(url)) {
+                out.add(url);
+                added++;
+            }
+        }
+    }
+
+    private static boolean isPlayableUrl(String url) {
+        String ext = extension(url);
+        return AUDIO_EXT.contains(ext) || IMAGE_EXT.contains(ext)
+                || Set.of(".bin", ".json").contains(ext);
+    }
+
+    private List<String> collectAudioUrls(List<Item> items) {
+        List<String> out = new ArrayList<>();
+        for (Item item : items) {
+            if (!"present".equals(item.status())) continue;
+            String url = browserUrl(item.file());
+            if (url == null || !AUDIO_EXT.contains(extension(url))) continue;
+            if (!out.contains(url)) out.add(url);
+        }
+        return List.copyOf(out);
     }
 
     // -------------------------------------------------------------------- orfani
@@ -1116,8 +2004,17 @@ public class MediaCheckService {
         if (allowedExt != null && !allowedExt.contains(extension(display))) {
             return new Item(id, category, game, title, display, "missing", "formato_errato");
         }
-        if (deep && AUDIO_EXT.equals(allowedExt) && file.path() != null && isDurationAnomalous(file.path())) {
-            return new Item(id, category, game, title, display, "missing", "durata_anomala");
+        if (deep && AUDIO_EXT.equals(allowedExt)) {
+            String audioIssue = deepAudioIssue(file);
+            if (audioIssue != null) {
+                return new Item(id, category, game, title, display, "missing", audioIssue);
+            }
+        }
+        if (deep && IMAGE_EXT.equals(allowedExt)) {
+            java.awt.image.BufferedImage image = file.image();
+            if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) {
+                return new Item(id, category, game, title, display, "missing", "formato_errato");
+            }
         }
         return new Item(id, category, game, title, display, "present", null);
     }
@@ -1198,6 +2095,68 @@ public class MediaCheckService {
         return !Double.isFinite(seconds) || seconds <= 0.2 || seconds > 1800;
     }
 
+    private String deepAudioIssue(MediaFile file) {
+        if (file.path() == null) return null;
+        OptionalDouble duration = probeDuration(file.path());
+        if (duration.isEmpty()) return null;
+        double seconds = duration.getAsDouble();
+        if (!Double.isFinite(seconds) || seconds <= 0.2 || seconds > 1800) return "durata_anomala";
+        String codec = probeCodec(file.path());
+        if (codec != null && codec.isBlank()) return "formato_errato";
+        if (isMostlySilent(file.path(), seconds)) return "silenzio";
+        return null;
+    }
+
+    /** null = ffprobe non disponibile; stringa vuota = nessun codec audio. */
+    private String probeCodec(Path file) {
+        try {
+            Process process = new ProcessBuilder("ffprobe", "-v", "error", "-select_streams", "a:0",
+                    "-show_entries", "stream=codec_name", "-of", "default=noprint_wrappers=1:nokey=1",
+                    file.toString()).redirectErrorStream(true).start();
+            boolean ended = process.waitFor(4, TimeUnit.SECONDS);
+            if (!ended) {
+                process.destroyForcibly();
+                return null;
+            }
+            if (process.exitValue() != 0) return "";
+            return new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+        } catch (IOException error) {
+            return null;
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+    }
+
+    private boolean isMostlySilent(Path file, double durationSeconds) {
+        try {
+            Process process = new ProcessBuilder("ffmpeg", "-hide_banner", "-nostats", "-i", file.toString(),
+                    "-vn", "-af", "silencedetect=noise=-50dB:d=0.5", "-f", "null", "-")
+                    .redirectErrorStream(true).start();
+            boolean ended = process.waitFor(4, TimeUnit.SECONDS);
+            if (!ended) {
+                process.destroyForcibly();
+                return false;
+            }
+            String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            Matcher matcher = Pattern.compile("silence_duration:\\s*([0-9.]+)").matcher(out);
+            double silent = 0;
+            while (matcher.find()) {
+                try {
+                    silent += Double.parseDouble(matcher.group(1));
+                } catch (NumberFormatException ignored) {
+                    // Riga non numerica: si ignora.
+                }
+            }
+            return durationSeconds > 0.5 && silent >= durationSeconds * 0.98;
+        } catch (IOException error) {
+            return false;
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
     private record MediaFile(String logical, Path path, ClassPathResource resource) {
         boolean exists() {
             return path != null ? Files.isRegularFile(path) : resource != null && resource.exists();
@@ -1228,6 +2187,20 @@ public class MediaCheckService {
             if (path != null) return Files.readString(path, StandardCharsets.UTF_8);
             if (resource != null) return resource.getContentAsString(StandardCharsets.UTF_8);
             throw new IOException("file assente");
+        }
+
+        java.awt.image.BufferedImage image() {
+            try {
+                if (path != null) return javax.imageio.ImageIO.read(path.toFile());
+                if (resource != null) {
+                    try (var input = resource.getInputStream()) {
+                        return javax.imageio.ImageIO.read(input);
+                    }
+                }
+            } catch (IOException ignored) {
+                // Immagine illeggibile o non decodificabile.
+            }
+            return null;
         }
     }
 
@@ -1321,6 +2294,204 @@ public class MediaCheckService {
     private static int countPresent(List<Item> items, String category, String idToken) {
         return (int) items.stream().filter(item -> item.category().equals(category)
                 && "present".equals(item.status()) && item.id().contains(idToken)).count();
+    }
+
+    private static int countTotal(List<Item> items, String category, String idToken) {
+        return (int) items.stream().filter(item -> item.category().equals(category)
+                && item.id().contains(idToken)).count();
+    }
+
+    private static String summaryLine(Map<String, Integer> metrics, int anomalies, boolean ready, boolean stale) {
+        String state = stale ? "DA RICONTROLLARE" : ready ? "PRONTO" : "NON PRONTO";
+        int brani = metrics.getOrDefault("braniMusica", 0);
+        int braniTot = metrics.getOrDefault("braniTotali", brani);
+        int volti = metrics.getOrDefault("volti", 0);
+        int voltiTot = metrics.getOrDefault("voltiTotali", volti);
+        int audio = metrics.getOrDefault("audioPresenti", 0);
+        int audioTot = metrics.getOrDefault("audioTotali", audio);
+        return "Media: " + state + " \u00b7 " + brani + "/" + braniTot + " brani \u00b7 "
+                + volti + "/" + voltiTot + " volti \u00b7 " + audio + "/" + audioTot
+                + " audio \u00b7 " + anomalies + " anomalie di categoria";
+    }
+
+    private static String readVersion(Path root) {
+        try {
+            Path file = root.resolve("VERSION");
+            if (Files.isRegularFile(file)) {
+                String value = Files.readString(file, StandardCharsets.UTF_8).trim();
+                if (!value.isEmpty()) return value;
+            }
+        } catch (IOException ignored) {
+            // Versione non leggibile: si prova dal manifest.
+        }
+        Package pkg = MediaCheckService.class.getPackage();
+        if (pkg != null && pkg.getImplementationVersion() != null
+                && !pkg.getImplementationVersion().isBlank()) {
+            return pkg.getImplementationVersion().trim();
+        }
+        return "sconosciuta";
+    }
+
+    private Map<String, String> fingerprintFiles() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String name : REQUIRED_BANKS) {
+            MediaFile file = questionFile(name);
+            if (!file.exists()) {
+                out.put(name, "assente");
+                continue;
+            }
+            try {
+                out.put(name, sha256(file.readString()));
+            } catch (IOException error) {
+                out.put(name, "illeggibile");
+            }
+        }
+        return out;
+    }
+
+    private String fingerprintNow() {
+        return aggregateFingerprint(fingerprintFiles());
+    }
+
+    private static String aggregateFingerprint(Map<String, String> fingerprints) {
+        StringBuilder all = new StringBuilder();
+        for (Map.Entry<String, String> entry : fingerprints.entrySet()) {
+            all.append(entry.getKey()).append('=').append(entry.getValue()).append('\n');
+        }
+        return sha256(all.toString());
+    }
+
+    private static String sha256(String text) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception error) {
+            return "";
+        }
+    }
+
+    private static String resolveBaseUrl(String mediaBaseUrl, int serverPort, String serverAddress) {
+        if (mediaBaseUrl != null && !mediaBaseUrl.isBlank()) {
+            String value = mediaBaseUrl.trim();
+            while (value.endsWith("/")) value = value.substring(0, value.length() - 1);
+            return value;
+        }
+        String host = serverAddress == null || serverAddress.isBlank() || "0.0.0.0".equals(serverAddress)
+                ? "127.0.0.1" : serverAddress.trim();
+        return "http://" + host + ":" + serverPort;
+    }
+
+    private static UrlProbe httpProbe(String mediaBaseUrl, int serverPort, String serverAddress) {
+        return new RealUrlProbe(resolveBaseUrl(mediaBaseUrl, serverPort, serverAddress));
+    }
+
+    static final class RealUrlProbe implements UrlProbe {
+        private final String baseUrl;
+        private final HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(2))
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+
+        RealUrlProbe(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
+
+        @Override
+        public String baseUrl() {
+            return baseUrl;
+        }
+
+        @Override
+        public UrlCheck check(String logicalUrl) {
+            String full = baseUrl + logicalUrl;
+            try {
+                HttpRequest head = HttpRequest.newBuilder(URI.create(full))
+                        .timeout(Duration.ofSeconds(4))
+                        .method("HEAD", HttpRequest.BodyPublishers.noBody()).build();
+                HttpResponse<Void> response = client.send(head, HttpResponse.BodyHandlers.discarding());
+                int status = response.statusCode();
+                if (status >= 200 && status < 300) return new UrlCheck(true, status, "HEAD " + status);
+                // HEAD può non essere supportato: si ripiega su GET reale.
+                HttpRequest get = HttpRequest.newBuilder(URI.create(full))
+                        .timeout(Duration.ofSeconds(5))
+                        .GET().build();
+                HttpResponse<Void> getResponse = client.send(get, HttpResponse.BodyHandlers.discarding());
+                int getStatus = getResponse.statusCode();
+                boolean ok = getStatus >= 200 && getStatus < 300;
+                return new UrlCheck(ok, getStatus, (ok ? "GET " : "GET ") + getStatus);
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                return new UrlCheck(false, 0, "interrotto");
+            } catch (Exception error) {
+                return new UrlCheck(false, 0, error.getClass().getSimpleName() + ": " + error.getMessage());
+            }
+        }
+    }
+
+    private static final class NodePlaybackProbe implements PlaybackProbe {
+        private final String baseUrl;
+
+        NodePlaybackProbe(String mediaBaseUrl, int serverPort, String serverAddress) {
+            this.baseUrl = resolveBaseUrl(mediaBaseUrl, serverPort, serverAddress);
+        }
+
+        @Override
+        public PlaybackCheck check(Path root, boolean deep, List<String> urls, List<String> audioUrls) {
+            Path script = root.resolve("scripts/kit/prova-riproduzione.mjs");
+            if (!Files.isRegularFile(script)) {
+                return new PlaybackCheck("NON_ESEGUITO", 0, 0, false, List.of(),
+                        "Script Playwright assente: prova di riproduzione non eseguita");
+            }
+            try {
+                JSONObject request = new JSONObject();
+                request.put("baseUrl", baseUrl);
+                request.put("deep", deep);
+                request.put("urls", new JSONArray(urls));
+                request.put("audioUrls", new JSONArray(audioUrls));
+                Process process = new ProcessBuilder("node", script.toString(), "--json",
+                        deep ? "--tutte" : "--campione")
+                        .directory(root.toFile())
+                        .redirectError(ProcessBuilder.Redirect.DISCARD)
+                        .start();
+                try (var stdin = process.getOutputStream()) {
+                    stdin.write(request.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                boolean ended = process.waitFor(120, TimeUnit.SECONDS);
+                if (!ended) {
+                    process.destroyForcibly();
+                    return new PlaybackCheck("FALLITO", 0, 0, false, List.of("timeout"),
+                            "Prova Playwright oltre il tempo massimo");
+                }
+                String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+                if (out.isEmpty()) {
+                    return new PlaybackCheck("FALLITO", 0, 0, false, List.of("uscita vuota"),
+                            "Prova Playwright senza referto");
+                }
+                JSONObject json = new JSONObject(out);
+                List<String> failures = new ArrayList<>();
+                JSONArray failArray = json.optJSONArray("failures");
+                for (int i = 0; failArray != null && i < failArray.length(); i++) {
+                    failures.add(failArray.optString(i));
+                }
+                return new PlaybackCheck(
+                        json.optString("status", "FALLITO"),
+                        json.optInt("checked", 0),
+                        json.optInt("failed", failures.size()),
+                        json.optBoolean("autoplayBlocked", false),
+                        List.copyOf(failures),
+                        json.optString("message", ""));
+            } catch (IOException error) {
+                return new PlaybackCheck("NON_ESEGUITO", 0, 0, false, List.of(),
+                        "Node/Playwright non disponibile: " + error.getMessage());
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                return new PlaybackCheck("FALLITO", 0, 0, false, List.of("interrotto"),
+                        "Prova Playwright interrotta");
+            } catch (RuntimeException error) {
+                return new PlaybackCheck("FALLITO", 0, 0, false, List.of(error.getMessage() == null ? "errore" : error.getMessage()),
+                        "Prova Playwright non riuscita: " + error.getMessage());
+            }
+        }
     }
 
     private static Path resolveRoot(String configured) {

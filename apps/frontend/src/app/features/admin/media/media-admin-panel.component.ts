@@ -8,6 +8,7 @@ import {
   MediaJobStatus,
 } from '../../../core/services/media-admin.service';
 import {
+  anomaliesToCsv,
   buildCommandsText,
   downloadText,
   formatCheckedAt,
@@ -84,6 +85,18 @@ export class MediaAdminPanelComponent implements OnInit, OnDestroy {
   });
   readonly canDownload = computed(() => this.downloadJobs().length > 0 && !this.jobActive());
   readonly jobLog = computed(() => (this.jobs()?.log ?? []).join('\n'));
+  readonly summary = computed(() => this.result()?.summary ?? '');
+  readonly stale = computed(() => this.result()?.stale === true);
+  readonly anomalies = computed(() => this.result()?.categoryAnomalies ?? []);
+  readonly simulation = computed(() => this.result()?.simulation ?? null);
+  readonly http = computed(() => this.result()?.http ?? null);
+  readonly playback = computed(() => this.result()?.playback ?? null);
+  readonly progressLabel = computed(() => {
+    const r = this.result();
+    if (!r) return 'caricamento';
+    const percent = r.progressPercent ?? 0;
+    return `${r.progress || 'controllo in corso'} · ${percent}%`;
+  });
 
   ngOnInit(): void {
     void this.loadCheck(this.deep(), false);
@@ -170,6 +183,12 @@ export class MediaAdminPanelComponent implements OnInit, OnDestroy {
     const result = this.result();
     if (!result) return;
     downloadText('media-controllo.json', JSON.stringify(result, null, 2), 'application/json');
+  }
+
+  exportAnomaliesCsv(): void {
+    const anomalies = this.anomalies();
+    if (!anomalies.length) return;
+    downloadText('media-anomalie.csv', anomaliesToCsv(anomalies), 'text/csv;charset=utf-8');
   }
 
   async copyCommands(): Promise<void> {

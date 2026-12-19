@@ -36,4 +36,28 @@ class MediaCheckParityTest {
         assertThat(result.metrics().get("chunkMappa")).isEqualTo(report.getInt("chunkMappa"));
         assertThat(result.metrics().get("personaggiMappa")).isEqualTo(report.getInt("personaggiMappa"));
     }
+
+    @Test
+    void ilRefertoCliEsponeGliStessiCampiDelPannello() throws Exception {
+        Path root = Path.of("../..").toAbsolutePath().normalize();
+        Process process = new ProcessBuilder("node", "scripts/kit/controllo-pre-serata.mjs", "--json", "--no-http", "--no-playback", "--no-frontend")
+                .directory(root.toFile())
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start();
+        String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(process.waitFor()).as(out).isZero();
+
+        JSONObject cli = new JSONObject(out);
+        MediaCheckService.Result result = new MediaCheckService(root, false).runNow(false);
+        JSONObject panel = new JSONObject(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(result));
+
+        assertThat(cli.getString("summary")).isEqualTo(panel.getString("summary"));
+        assertThat(cli.getString("version")).isEqualTo(panel.getString("version"));
+        assertThat(cli.getJSONObject("metrics").getInt("braniMusica"))
+                .isEqualTo(panel.getJSONObject("metrics").getInt("braniMusica"));
+        assertThat(cli.getJSONArray("categoryAnomalies").length())
+                .isEqualTo(panel.getJSONArray("categoryAnomalies").length());
+        assertThat(cli.getJSONObject("simulation").getInt("emptyRounds"))
+                .isEqualTo(panel.getJSONObject("simulation").getInt("emptyRounds"));
+    }
 }

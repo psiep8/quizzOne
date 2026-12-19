@@ -49,6 +49,13 @@
     </div>
   </div>
 
+  <button type="button" class="admin-media-summary" data-testid="media-lobby-summary"
+    (click)="selectAdminTab('media')"
+    title="Apri il pannello MEDIA e ripeti il controllo PRIMA DELLA SERATA">
+    <span class="admin-media-summary-icon" aria-hidden="true">🎬</span>
+    <span>{{ mediaSummary() }}</span>
+  </button>
+
   @if (tvAudioBlocked()) {
     <div class="tv-audio-banner" role="alert">audio TV non sbloccato: tocca la TV</div>
   }

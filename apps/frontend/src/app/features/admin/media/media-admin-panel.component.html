@@ -36,7 +36,16 @@
     } @else if (r.status === 'RUNNING' || r.status === 'ERROR') {
       <p class="media-running" role="status" aria-live="polite">
         {{ r.status === 'RUNNING' ? 'Controllo in corso…' : 'Controllo non riuscito.' }}
+        @if (r.status === 'RUNNING') {
+          <span class="media-progress-text">{{ progressLabel() }}</span>
+        }
       </p>
+      @if (r.status === 'RUNNING') {
+        <div class="media-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+          [attr.aria-valuenow]="r.progressPercent ?? 0" [attr.aria-label]="progressLabel()">
+          <span class="media-progress-fill" [style.width.%]="r.progressPercent ?? 0"></span>
+        </div>
+      }
       @if (r.status === 'ERROR' && r.verdictIssues.length) {
         <div class="media-issues" role="alert">
           <ul>
@@ -47,6 +56,14 @@
         </div>
       }
     } @else {
+      @if (r.stale) {
+        <p class="media-stale" role="alert" data-testid="media-stale">
+          <b>DA RICONTROLLARE</b> — {{ r.staleReason || 'I file sono cambiati dopo il controllo: premi CONTROLLA ORA.' }}
+        </p>
+      }
+      @if (summary()) {
+        <p class="media-summary" data-testid="media-summary">{{ summary() }}</p>
+      }
       <div class="media-verdict"
         [class.is-verde]="r.light === 'verde'"
         [class.is-giallo]="r.light === 'giallo'"
@@ -54,15 +71,26 @@
         data-testid="media-verdict">
         <span class="media-light" aria-hidden="true"></span>
         <div class="media-verdict-text">
-          <b class="media-verdict-label">{{ r.ready ? 'PRONTO' : 'NON PRONTO' }}</b>
+          <b class="media-verdict-label">{{ r.stale ? 'DA RICONTROLLARE' : (r.ready ? 'PRONTO' : 'NON PRONTO') }}</b>
           <span>
-            per la serata · {{ r.ready ? 'tutte le soglie minime sono coperte' : 'mancano contenuti o soglie minime' }}
+            @if (r.stale) {
+              per la serata · ripetere il controllo prima di giocare
+            } @else {
+              per la serata · {{ r.ready ? 'tutte le soglie minime sono coperte' : 'mancano contenuti o soglie minime' }}
+            }
           </span>
         </div>
         <span class="media-date">
           Controllo: {{ formatCheckedAt(r.checkedAt) }}
           · {{ r.deep ? 'approfondito' : 'rapido' }}
         </span>
+      </div>
+      <div class="media-meta" aria-label="Versione e impronta del controllo">
+        <span>Versione <b>{{ r.version || '—' }}</b></span>
+        <span>Impronta JSON <code class="media-fingerprint">{{ r.fingerprint || '—' }}</code></span>
+        @if (r.checkedAtIso) {
+          <span>Data ISO <code>{{ r.checkedAtIso }}</code></span>
+        }
       </div>
 
       <div class="media-kpis" aria-label="Riepilogo del controllo">
@@ -81,6 +109,92 @@
             }
           </ul>
         </div>
+      }
+
+      @if (anomalies().length) {
+        <section class="media-anomalies" aria-labelledby="media-anomalies-title">
+          <div class="media-section-head">
+            <h3 id="media-anomalies-title">Anomalie di categoria ({{ anomalies().length }})</h3>
+            <button type="button" class="flow-btn" (click)="exportAnomaliesCsv()">Esporta CSV anomalie</button>
+          </div>
+          <div class="media-table-wrap media-anomalies-wrap">
+            <table class="media-table">
+              <thead>
+                <tr>
+                  <th scope="col">Gioco</th>
+                  <th scope="col">Titolo</th>
+                  <th scope="col">File</th>
+                  <th scope="col">Dettaglio</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (anomaly of anomalies(); track anomaly.id) {
+                  <tr>
+                    <td>{{ anomaly.game }}</td>
+                    <td>{{ anomaly.title }}</td>
+                    <td class="media-file">{{ anomaly.file }}</td>
+                    <td>{{ anomaly.detail }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (simulation(); as sim) {
+        <section class="media-checks" aria-labelledby="media-simulation-title">
+          <h3 id="media-simulation-title">Simulazione serate</h3>
+          <p class="media-check-line">
+            <b>{{ sim.evenings }} serate</b> · {{ sim.rounds }} round · {{ sim.emptyRounds }} round vuoti ·
+            {{ sim.repeats }} ripetizioni
+          </p>
+          @if (sim.issues.length) {
+            <ul class="media-check-issues">
+              @for (issue of sim.issues; track issue) {
+                <li>{{ issue }}</li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      @if (http(); as h) {
+        <section class="media-checks" aria-labelledby="media-http-title">
+          <h3 id="media-http-title">Verifica HTTP</h3>
+          <p class="media-check-line">
+            <b>HTTP {{ h.checked - h.failed }}/{{ h.checked }}</b> URL raggiungibili
+            @if (h.baseUrl) {
+              · base <code>{{ h.baseUrl }}</code>
+            }
+          </p>
+          @if (h.failures.length) {
+            <ul class="media-check-issues">
+              @for (failure of h.failures; track failure) {
+                <li>{{ failure }}</li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      @if (playback(); as p) {
+        <section class="media-checks" aria-labelledby="media-playback-title">
+          <h3 id="media-playback-title">Riproduzione Playwright</h3>
+          <p class="media-check-line">
+            <b>{{ p.status }}</b> · {{ p.checked }} voci · {{ p.failed }} fallite — {{ p.message }}
+          </p>
+          <p class="media-check-line" [class.media-autoplay-blocked]="p.autoplayBlocked">
+            Autoplay TV: {{ p.autoplayBlocked ? 'Autoplay bloccato senza gesto (serve un tocco sulla TV)' : 'ok' }}
+          </p>
+          @if (p.failures.length) {
+            <ul class="media-check-issues">
+              @for (failure of p.failures; track failure) {
+                <li>{{ failure }}</li>
+              }
+            </ul>
+          }
+        </section>
       }
 
       <div class="media-table-wrap">

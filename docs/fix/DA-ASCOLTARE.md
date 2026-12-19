@@ -60,3 +60,20 @@ Nessun file audio è stato modificato: valgono le misure ffprobe/ffmpeg già rip
 
 - Ascolto umano di Musica e Karaoke sulla TV fisica e assenza di click/doppioni percepiti all'orecchio.
 - Prova su browser diversi da Chromium (WebKit non installato in questo ambiente).
+
+## PP-07 — PRIMA DELLA SERATA: lista breve da ascoltare a mano (19/12/2026)
+
+Il controllo del pannello MEDIA e di `npm run contenuti:pre-serata` verifica presenza, durata, codec, decodifica, silenzio, `syncVerified`/`offsetMs` e decodifica in Chromium headless. **Non ascolta**: riconoscibilità, gradevolezza, volume percepito e testi giusti vanno approvati qui da una persona prima della serata.
+
+| # | Cosa ascoltare | File / voce | Esito da approvare |
+| --- | --- | --- | --- |
+| 1 | Karaoke verificato 1: clip e testo a schermo dall'inizio | `La solitudine` — clip in `/media/music/` | ☐ sync e testo giusti |
+| 2 | Karaoke verificato 2: clip e testo a schermo | `Certe notti` | ☐ sync e testo giusti |
+| 3 | Karaoke verificato 3: clip e testo a schermo | `Più bella cosa` | ☐ sync e testo giusti |
+| 4 | Karaoke verificato 4: clip e testo a schermo | `Ogni volta` | ☐ sync e testo giusti |
+| 5 | Karaoke verificato 5: clip e testo a schermo | `Sally` | ☐ sync e testo giusti |
+| 6 | Musica: volume e riconoscibilità di un brano campione per tema | primi 3 brani del campione Playwright | ☐ udibile e riconoscibile |
+| 7 | Azzardo: anteprima musicale e copertina | `gioco-azzardo` + copertina campione | ☐ parte e non copre la voce |
+| 8 | Altri 59 brani Karaoke senza `syncVerified=true` | `karaoke-bank.json` (59 voci segnalate come anomalie) | ☐ completare/approvare o tenere esclusi |
+
+Nota: i 59 brani Karaoke non verificati sono esclusi dal gioco finché non hanno testo+clip+sync approvati; il verdetto PRONTO richiede 5 brani verificati e 0 anomalie.

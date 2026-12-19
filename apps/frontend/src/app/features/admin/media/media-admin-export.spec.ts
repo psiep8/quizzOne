@@ -1,4 +1,4 @@
-import { buildCommandsText, missingToCsv, reasonLabel } from './media-admin-export';
+import { anomaliesToCsv, buildCommandsText, missingToCsv, reasonLabel } from './media-admin-export';
 import type { MediaCheckResult } from '../../../core/services/media-admin.service';
 
 describe('media-admin-export', () => {
@@ -8,6 +8,18 @@ describe('media-admin-export', () => {
     expect(reasonLabel('illeggibile')).toBe('Illeggibile');
     expect(reasonLabel('durata_anomala')).toBe('Durata anomala');
     expect(reasonLabel('formato_errato')).toBe('Formato errato');
+    expect(reasonLabel('non_raggiungibile')).toBe('Non raggiungibile via HTTP');
+    expect(reasonLabel('silenzio')).toBe('Audio muto (silenzio)');
+  });
+
+  it('esporta il CSV delle anomalie di categoria', () => {
+    const csv = anomaliesToCsv([{
+      id: 'anomalia:0', category: 'musica', game: 'MUSICA', title: 'Titolo',
+      file: 'questions/music-themes.json', detail: 'era incoerente; controlla "year"',
+    }]);
+    const lines = csv.split('\r\n');
+    expect(lines[0]).toBe('id;categoria;gioco;titolo;file;dettaglio');
+    expect(lines[1]).toContain('era incoerente; controlla ""year""');
   });
 
   it('esporta il CSV con intestazione e celle protette', () => {

@@ -64,6 +64,29 @@ describe('Admin', () => {
     expect(component).toBeTruthy();
   });
 
+  it('mostra nella lobby della regia la riga di riepilogo PRIMA DELLA SERATA', async () => {
+    const original = mediaAdminDouble.check;
+    mediaAdminDouble.check = () => of({
+      status: 'DONE', checkedAt: 1, deep: false, total: 1, present: 1, missingCount: 0,
+      light: 'verde', ready: true, categories: [], verdictIssues: [], missing: [],
+      orphans: [], commands: [], metrics: {},
+      summary: 'Media: PRONTO · 386/386 brani · 249/249 volti · 80/80 audio · 0 anomalie di categoria',
+    });
+    try {
+      fixture.destroy();
+      fixture = TestBed.createComponent(Admin);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const line = fixture.nativeElement.querySelector('[data-testid="media-lobby-summary"]') as HTMLElement;
+      expect(line).not.toBeNull();
+      expect(line.textContent).toContain('Media: PRONTO · 386/386 brani · 249/249 volti · 80/80 audio · 0 anomalie di categoria');
+    } finally {
+      mediaAdminDouble.check = original;
+    }
+  });
+
   it('should show the round 1-based like the TV', () => {
     expect(component.roundLabel({ roundIndex: 0, roundType: 'QUIZ' })).toBe(1);
     expect(component.roundLabel({ roundIndex: 5, roundType: 'TIMELINE' })).toBe(6);

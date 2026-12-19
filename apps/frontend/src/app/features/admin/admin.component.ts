@@ -20,6 +20,7 @@ import { DEMO_ORDER, DEMO_SCRIPTS } from '../tv/demo-scripts';
 import { buildAdminStats } from './admin-stats';
 import { CacciaAdminPanelComponent } from '../caccia/admin/caccia-admin-panel.component';
 import { MediaAdminPanelComponent } from './media/media-admin-panel.component';
+import { MediaAdminService } from '../../core/services/media-admin.service';
 import { KaraokeSyncPanelComponent } from './karaoke-sync/karaoke-sync-panel.component';
 import { PhotoService, TeamPhoto } from '../../core/services/photo.service';
 import type { RoundScoreHistory } from '../tv/leaderboard/leaderboard-detailed-component/leaderboard-film';
@@ -135,6 +136,11 @@ export class Admin implements OnInit, OnDestroy {
   private audio = inject(AudioService);
   private buttonTests = inject(ButtonTestService);
   private photoApi = inject(PhotoService);
+  private media = inject(MediaAdminService);
+  /** Riga di riepilogo PRIMA DELLA SERATA visibile nella lobby della regia. */
+  readonly mediaSummary = signal('Media: controllo non eseguito · apri MEDIA');
+  private mediaSummaryTimer?: ReturnType<typeof setTimeout>;
+  private mediaSummaryAttempts = 0;
   diagnostics = signal<any | null>(null);
   /** La regia parte dai remoti: è la cosa che il presentatore guarda di più. */
   readonly adminTab = signal<AdminTab>('remoti');
@@ -311,6 +317,7 @@ export class Admin implements OnInit, OnDestroy {
     void this.refreshButtonTest();
     void this.refreshStats();
     void this.refreshPhotos();
+    this.refreshMediaSummary();
     this.diagTimer = setInterval(() => void this.refreshDiagnostics(), 5000);
     this.buttonTestTimer = setInterval(() => void this.refreshButtonTest(), 2500);
 
@@ -1276,11 +1283,48 @@ export class Admin implements OnInit, OnDestroy {
     }
   }
 
+  private refreshMediaSummary(): void {
+    if (this.mediaSummaryTimer) {
+      clearTimeout(this.mediaSummaryTimer);
+      this.mediaSummaryTimer = undefined;
+    }
+    this.media.check(false, false).subscribe({
+      next: (result) => {
+        if (!result) return;
+        if (result.status === 'RUNNING') {
+          this.mediaSummary.set(`Media: controllo in corso${result.progress ? ' · ' + result.progress : '…'}`);
+          if (this.mediaSummaryAttempts < 8) {
+            this.mediaSummaryAttempts++;
+            this.mediaSummaryTimer = setTimeout(() => {
+              this.mediaSummaryTimer = undefined;
+              this.refreshMediaSummary();
+            }, 900);
+          }
+          return;
+        }
+        this.mediaSummaryAttempts = 0;
+        if (result.status === 'DONE' && result.summary) {
+          this.mediaSummary.set(result.summary);
+        } else if (result.status === 'ERROR') {
+          this.mediaSummary.set('Media: controllo non riuscito · apri MEDIA per i dettagli');
+        } else if (result.status === 'DONE') {
+          this.mediaSummary.set(result.ready
+            ? 'Media: PRONTO · controllo completato'
+            : 'Media: NON PRONTO · apri MEDIA per i dettagli');
+        } else {
+          this.mediaSummary.set('Media: controllo non eseguito · apri MEDIA');
+        }
+      },
+      error: () => this.mediaSummary.set('Media: controllo non disponibile · apri MEDIA'),
+    });
+  }
+
   ngOnDestroy() {
     if (this.diagTimer) clearInterval(this.diagTimer);
     if (this.buttonTestTimer) clearInterval(this.buttonTestTimer);
     if (this.stateRetry) clearTimeout(this.stateRetry);
     if (this.pairingAutoTimer) clearTimeout(this.pairingAutoTimer);
+    if (this.mediaSummaryTimer) clearTimeout(this.mediaSummaryTimer);
     
   }
 }

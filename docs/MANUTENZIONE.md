@@ -25,7 +25,7 @@ Tempo: 2–5 min (la prima volta). Verifica: `node --version` ≥ 26.15,
 | Comando | Tempo | Cosa fa | Se è rosso |
 | --- | --- | --- | --- |
 | `npm run contenuti:genera` | 1–3 min | Rigenera loop/effetti audio, normalizza banche e indizi, colonne sonore, tabelle punteggi, schede, galleria e PDF. Non usa la rete (serve Chromium Playwright per i PDF). | Leggi l'ultimo passo stampato: di solito manca `ffmpeg` o un file locale. Correggi e rilancia; è idempotente. |
-| `npm run contenuti:verifica` | 1–3 min | Controlla musica, soluzioni, karaoke, foto, mappa, personaggi, banche, documenti, manuali, versione, temi, punteggi, PDF. | Il primo controllo rosso dice cosa manca. Su un clone pulito i media locali mancanti avvisano: generali o copiali. |
+| `npm run contenuti:verifica` | 1–5 min | Esegue **PRIMA DELLA SERATA** (`scripts/kit/controllo-pre-serata.mjs`: file, coerenza categorie, simulazione 20 serate, HTTP, Playwright, impronte) e poi musica, soluzioni, karaoke, foto, mappa, personaggi, banche, documenti, manuali, versione, temi, punteggi, PDF. | Il primo controllo rosso dice cosa manca. Su un clone pulito i media locali mancanti avvisano: generali o copiali. La prova HTTP vuole il backend acceso sulla porta indicata (o `MEDIA_BASE_URL`). |
 | `npm run karaoke:testi` | 2–5 min | Scarica i testi sincronizzati (rete). | Manca la rete o LRCLIB non risponde: riprova; i testi restano locali. |
 | `node scripts/bonus/prepara-clip.mjs` | 15–30 min | Crea le clip karaoke da 30 s (yt-dlp + ffmpeg). | Manca `yt-dlp` o la rete: installa/riprova. |
 | `npm run scarica:musica` | 10–25 min | Scarica le anteprime mancanti da Deezer. | Rete o brano non trovato: il report in `docs/test-autonomo/dati/musica-scaricata.json` elenca i buchi. |
@@ -40,6 +40,14 @@ Tempo: 2–5 min (la prima volta). Verifica: `node --version` ≥ 26.15,
 | `npm run docs:schede` / `docs:galleria` | 2 s | Rigenera schede e galleria dei manuali. | Manca un'immagine o un testo: leggi il messaggio. |
 | `npm run docs:pdf` | 30–60 s | Rigenera manuali, checklist e presentatore in PDF. | Manca Chromium Playwright: `npx playwright install chromium`. |
 
+### PRIMA DELLA SERATA (pannello MEDIA e riga di comando)
+
+1. Avvia il backend/kit con i media del pacchetto installato. Apri `/admin` → scheda **MEDIA** → **CONTROLLA ORA** (oppure il pulsante equivalente nella lobby: la riga in alto `Media: PRONTO · ...` si aggiorna da sola).
+2. Il verdetto **PRONTO / NON PRONTO** guarda questo pacchetto: presenza e integrità dei file (deep: durata, codec, decodifica immagini, silenzio), coerenza PP-05 (era = f(year), tema, difficoltà, workKind, campagna), copertine Musica/Azzardo/Karaoke, testo+clip+`syncVerified`+`offsetMs` Karaoke, volti con foto e indizi, soluzioni presenti e uniche, simulazione di 20 serate senza round vuoti o ripetizioni, verifica HTTP reale degli URL `/media/...` e `/assets/...` con lo stesso indirizzo del browser, prova Playwright su campione (o tutte le voci con **approfondito**) e autoplay TV senza tocco.
+3. Il referto riporta versione, data, impronta sha256 dei JSON e si invalida da solo (**DA RICONTROLLARE**) se i JSON cambiano dopo il controllo. Esporta JSON/CSV (mancanti e anomalie) dai pulsanti del pannello.
+4. Stessa logica da riga di comando sul PC della serata: `npm run contenuti:pre-serata` (oppure `npm run contenuti:verifica`). Opzioni: `--base-url http://host:porta`, `--tutte` / `--approfondita` per tutte le voci, `--json` per il referto, `--no-http` e `--no-playback` per la sola parità offline. Senza backend acceso la prova HTTP fallisce: accendi prima il server o passa `--no-http`.
+5. **Non è un ascolto**: il controllo misura presenza, durata, decodifica, silenzio e sync stimata. Riconoscibilità, gradevolezza e testi giusti restano nella lista breve **da ascoltare a mano** in [`fix/DA-ASCOLTARE.md`](fix/DA-ASCOLTARE.md), da approvare prima della serata.
+
 Dettagli, licenze e cosa non va nel repository: [`GENERAZIONE-CONTENUTI.md`](GENERAZIONE-CONTENUTI.md).
 
 ## 2. Controlli
@@ -47,6 +55,7 @@ Dettagli, licenze e cosa non va nel repository: [`GENERAZIONE-CONTENUTI.md`](GEN
 | Comando | Tempo | Cosa copre |
 | --- | --- | --- |
 | `npm run check:kit` | 5–15 s | Musica, foto, testi karaoke, mappa presenti e validi |
+| `node scripts/kit/controllo-pre-serata.mjs --json --no-http --no-playback` | 5–15 s | Referto PRIMA DELLA SERATA senza server né browser (stessa forma del pannello; parità in `MediaCheckParityTest`) |
 | `npm run check:musica-audio` | 5–15 s | Ogni brano di `music-themes.json` ha il file e la durata |
 | `npm run check:musica-soluzioni` | 2 s | Opere e campagne dei temi Musica |
 | `npm run check:musica-temi` | 5–15 s | Round simulati e 1000 estrazioni per tema, era/anno, minimi per tema ed era (regole in `CATEGORIE-MUSICA.md`) |

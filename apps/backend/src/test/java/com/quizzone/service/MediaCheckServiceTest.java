@@ -1,5 +1,9 @@
 package com.quizzone.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -418,6 +422,188 @@ class MediaCheckServiceTest {
         assertThat(result.verdictIssues()).anyMatch(issue -> issue.toLowerCase().contains("loop"));
     }
 
+    @Test
+    void ilRefertoEsponeVersioneImprontaRiepilogoESimulazione() throws Exception {
+        fixtureCompleta();
+
+        var result = new MediaCheckService(root, false).runNow(false);
+        JsonNode json = new ObjectMapper().readTree(new ObjectMapper().writeValueAsString(result));
+
+        assertThat(json.path("version").asText()).isNotBlank();
+        assertThat(json.path("checkedAtIso").asText()).isNotBlank();
+        assertThat(json.path("fingerprint").asText()).matches("[0-9a-f]{64}");
+        assertThat(json.path("fingerprints").size()).isGreaterThanOrEqualTo(11);
+        assertThat(json.path("summary").asText())
+                .startsWith("Media: PRONTO")
+                .contains("20/20 brani")
+                .contains("12/12 volti")
+                .contains("80/80 audio")
+                .contains("0 anomalie di categoria");
+        assertThat(json.path("categoryAnomalies").isArray()).isTrue();
+        assertThat(json.path("categoryAnomalies").size()).isZero();
+        assertThat(json.path("simulation").path("evenings").asInt()).isEqualTo(20);
+        assertThat(json.path("simulation").path("emptyRounds").asInt()).isZero();
+        assertThat(json.path("simulation").path("repeats").asInt()).isZero();
+        assertThat(json.path("http").path("checked").isNumber()).isTrue();
+        assertThat(json.path("playback").path("status").asText()).isNotBlank();
+        assertThat(json.path("playback").path("autoplayBlocked").isBoolean()).isTrue();
+        assertThat(json.path("progress").asText()).isNotBlank();
+        assertThat(json.path("progressPercent").asInt()).isEqualTo(100);
+    }
+
+    @Test
+    void leAnomalieDiCategoriaSegnalanoEraTemaDifficoltaEWorkKind() throws Exception {
+        fixtureCompleta();
+        JSONObject music = new JSONObject(Files.readString(questions().resolve("music-themes.json")));
+        JSONArray tracks = music.getJSONArray("tracks");
+        tracks.getJSONObject(0).put("year", 1980).put("decade", 1980).put("era", "Anni '90-2000");
+        tracks.getJSONObject(1).put("theme", "Tema Inesistente");
+        tracks.getJSONObject(2).put("difficulty", "boh");
+        tracks.getJSONObject(3).put("workKind", "boh");
+        Files.writeString(questions().resolve("music-themes.json"), music.toString());
+
+        var result = new MediaCheckService(root, false).runNow(false);
+        JsonNode json = new ObjectMapper().readTree(new ObjectMapper().writeValueAsString(result));
+
+        assertThat(result.ready()).isFalse();
+        assertThat(json.path("categoryAnomalies").size()).isGreaterThanOrEqualTo(4);
+        String details = json.path("categoryAnomalies").toString().toLowerCase();
+        assertThat(details).contains("era");
+        assertThat(details).contains("tema");
+        assertThat(details).contains("difficolt");
+        assertThat(details).contains("workkind");
+        assertThat(json.path("summary").asText()).startsWith("Media: NON PRONTO");
+    }
+
+    @Test
+    void syncVerifiedEsoluzioniPresentiEUnicheSonoControllate() throws Exception {
+        fixtureCompleta();
+        JSONObject karaoke = new JSONObject(Files.readString(questions().resolve("karaoke-bank.json")));
+        karaoke.getJSONArray("canzoni").getJSONObject(0).remove("syncVerified");
+        Files.writeString(questions().resolve("karaoke-bank.json"), karaoke.toString());
+        JSONObject quiz = new JSONObject(Files.readString(questions().resolve("questions-it.json")));
+        JSONArray rows = quiz.getJSONArray("questions");
+        JSONObject first = rows.getJSONObject(0);
+        first.put("options", new JSONArray().put(first.getString("correctAnswer")).put(first.getString("correctAnswer")));
+        rows.getJSONObject(1).remove("correctAnswer");
+        Files.writeString(questions().resolve("questions-it.json"), quiz.toString());
+
+        var result = new MediaCheckService(root, false).runNow(false);
+        JsonNode json = new ObjectMapper().readTree(new ObjectMapper().writeValueAsString(result));
+
+        assertThat(result.ready()).isFalse();
+        String details = json.path("categoryAnomalies").toString().toLowerCase();
+        assertThat(details).contains("syncverified");
+        assertThat(details).contains("soluzione");
+    }
+
+    @Test
+    void laSimulazioneSegnalaRoundVuotiSeNonCiSonoQuattroTemiCompleti() throws Exception {
+        fixtureCompleta();
+        JSONObject music = new JSONObject(Files.readString(questions().resolve("music-themes.json")));
+        JSONArray tracks = music.getJSONArray("tracks");
+        JSONArray kept = new JSONArray();
+        for (int i = 0; i < tracks.length(); i++) {
+            if (!"Tema D".equals(tracks.getJSONObject(i).getString("theme"))) kept.put(tracks.getJSONObject(i));
+        }
+        music.put("tracks", kept);
+        Files.writeString(questions().resolve("music-themes.json"), music.toString());
+
+        var result = new MediaCheckService(root, false).runNow(false);
+        JsonNode json = new ObjectMapper().readTree(new ObjectMapper().writeValueAsString(result));
+
+        assertThat(json.path("simulation").path("emptyRounds").asInt()).isGreaterThan(0);
+        assertThat(json.path("simulation").path("issues").size()).isGreaterThan(0);
+    }
+
+    @Test
+    void unaModificaAiJsonDopoIlControlloInvalidaIlVerdetto() throws Exception {
+        fixtureCompleta();
+        var service = new MediaCheckService(root, false);
+        ObjectMapper mapper = new ObjectMapper();
+
+        assertThat(service.runNow(false).ready()).isTrue();
+        JsonNode fresh = mapper.readTree(mapper.writeValueAsString(service.snapshot()));
+        assertThat(fresh.path("ready").asBoolean()).isTrue();
+        assertThat(fresh.path("stale").asBoolean()).isFalse();
+
+        Files.writeString(questions().resolve("questions-it.json"),
+                Files.readString(questions().resolve("questions-it.json")) + "\n");
+        JsonNode stale = mapper.readTree(mapper.writeValueAsString(service.snapshot()));
+
+        assertThat(stale.path("stale").asBoolean()).isTrue();
+        assertThat(stale.path("ready").asBoolean()).isFalse();
+        assertThat(stale.path("staleReason").asText()).contains("modificat");
+        assertThat(stale.path("summary").asText()).startsWith("Media: DA RICONTROLLARE");
+    }
+
+    @Test
+    void unUrlNonRaggiungibileViaHttpRendeIlFileMancante() throws Exception {
+        fixtureCompleta();
+        MediaCheckService service = new MediaCheckService(root, false, List.of(),
+                url -> url.equals("/media/music/tema-a-0.m4a")
+                        ? new MediaCheckService.UrlCheck(false, 404, "GET 404")
+                        : new MediaCheckService.UrlCheck(true, 200, "HEAD 200"),
+                (path, deep, urls, audioUrls) -> new MediaCheckService.PlaybackCheck(
+                        "OK", 12, 0, false, List.of(), "Campione riprodotto in Chromium headless"));
+
+        var result = service.runNow(false);
+
+        assertThat(result.ready()).isFalse();
+        assertThat(result.http().checked()).isGreaterThan(0);
+        assertThat(result.http().failed()).isEqualTo(1);
+        assertThat(result.missing()).anySatisfy(item -> {
+            assertThat(item.id()).isEqualTo("music:0:audio");
+            assertThat(item.reason()).isEqualTo("non_raggiungibile");
+        });
+    }
+
+    @Test
+    void laProvaDiRiproduzioneFallitaBloccaIlVerdettoELAutoplayBloccatoVieneRiportato() throws Exception {
+        fixtureCompleta();
+        MediaCheckService fallita = new MediaCheckService(root, false, List.of(),
+                url -> new MediaCheckService.UrlCheck(true, 200, "ok"),
+                (path, deep, urls, audioUrls) -> new MediaCheckService.PlaybackCheck(
+                        "FALLITO", 12, 1, false, List.of("/media/music/a.m4a (decode error)"),
+                        "1 voci non decodificate in Chromium headless"));
+        var failed = fallita.runNow(false);
+        assertThat(failed.ready()).isFalse();
+        assertThat(failed.verdictIssues()).anyMatch(issue -> issue.startsWith("riproduzione:"));
+
+        MediaCheckService bloccato = new MediaCheckService(root, false, List.of(),
+                url -> new MediaCheckService.UrlCheck(true, 200, "ok"),
+                (path, deep, urls, audioUrls) -> new MediaCheckService.PlaybackCheck(
+                        "OK", 12, 0, true, List.of(),
+                        "Autoplay TV bloccato senza gesto: lo sblocco utente resta necessario"));
+        var blocked = bloccato.runNow(false);
+        assertThat(blocked.ready()).isTrue();
+        assertThat(blocked.playback().autoplayBlocked()).isTrue();
+        assertThat(blocked.playback().message()).contains("Autoplay TV bloccato");
+    }
+
+    @Test
+    void laSondaHttpRealeUsaHeadEGestisce404() throws Exception {
+        var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/media/ok.jpg", exchange -> {
+            exchange.sendResponseHeaders(200, -1);
+            exchange.close();
+        });
+        server.createContext("/media/missing.jpg", exchange -> {
+            exchange.sendResponseHeaders(404, -1);
+            exchange.close();
+        });
+        server.start();
+        try {
+            String base = "http://127.0.0.1:" + server.getAddress().getPort();
+            var probe = new MediaCheckService.RealUrlProbe(base);
+            assertThat(probe.check("/media/ok.jpg").ok()).isTrue();
+            assertThat(probe.check("/media/missing.jpg").ok()).isFalse();
+            assertThat(probe.check("/media/missing.jpg").status()).isEqualTo(404);
+        } finally {
+            server.stop(0);
+        }
+    }
+
     private Path questions() {
         return root.resolve("apps/backend/src/main/resources/questions");
     }
@@ -443,7 +629,7 @@ class MediaCheckServiceTest {
         scriviDomande(0, 5, 20, 20);
         scriviAzzardo(2, true);
         scriviBomba(10, 0);
-        Files.writeString(questions().resolve("timeline-it.json"), idsJson("events", "t", 18));
+        scriviTimeline();
         scriviScelteBonus(5, 0);
         StringBuilder ambitiJson = new StringBuilder("{\"persone\":[");
         StringBuilder indiziJson = new StringBuilder("{\"persone\":[");
@@ -483,6 +669,7 @@ class MediaCheckServiceTest {
                         .append("\"title\":\"Titolo ").append(slug).append("\",")
                         .append("\"artist\":\"Artista ").append(slug).append("\",")
                         .append("\"theme\":\"").append(themes[t]).append("\",")
+                        .append("\"year\":1965,\"decade\":1960,\"era\":\"\",")
                         .append("\"difficulty\":\"").append(bands[i]).append("\",")
                         .append("\"albumCover\":\"/media/covers/").append(slug).append(".jpg\"}");
                 Files.writeString(staticDir().resolve("media/music/" + slug + ".m4a"), "audio-valido");
@@ -498,9 +685,12 @@ class MediaCheckServiceTest {
         for (int i = 1; i <= 5; i++) {
             if (i > 1) { songs.append(','); lyrics.append(','); }
             String file = "/media/music/karaoke-" + i + ".m4a";
-            songs.append("{\"manche\":").append(i).append(",\"titolo\":\"Canzone ").append(i)
-                    .append("\",\"artista\":\"Artista ").append(i).append("\",\"file\":\"").append(file).append("\"}");
-            lyrics.append("{\"manche\":").append(i).append(",\"titolo\":\"Canzone ").append(i)
+            String songTitle = "Titolo tema-a-" + (i - 1);
+            String songArtist = "Artista tema-a-" + (i - 1);
+            songs.append("{\"manche\":").append(i).append(",\"titolo\":\"").append(songTitle)
+                    .append("\",\"artista\":\"").append(songArtist).append("\",\"file\":\"").append(file)
+                    .append("\",\"offsetMs\":1000,\"syncOffsetMs\":0,\"syncVerified\":true}");
+            lyrics.append("{\"manche\":").append(i).append(",\"titolo\":\"").append(songTitle)
                     .append("\",\"file\":\"").append(file).append("\",\"righe\":[")
                     .append("{\"inizioMs\":0,\"testo\":\"uno\"},{\"inizioMs\":1000,\"testo\":\"due\"},")
                     .append("{\"inizioMs\":2000,\"testo\":\"tre\"}]}");
@@ -568,15 +758,30 @@ class MediaCheckServiceTest {
 
     private static void appendQuestion(StringBuilder rows, String id, String type, String band, String category) {
         if (rows.length() > 0) rows.append(',');
+        String answer = "TRUE_FALSE".equals(type) ? "VERO" : "Risposta " + id;
         rows.append("{\"id\":\"").append(id).append("\",\"type\":\"").append(type)
+                .append("\",\"question\":\"Domanda ").append(id)
+                .append("\",\"options\":[\"").append(answer).append("\",\"Altra ").append(id)
+                .append("\"],\"correctAnswer\":\"").append(answer)
                 .append("\",\"category\":\"").append(category).append('"');
         if (band != null) rows.append(",\"spiaggiaBand\":\"").append(band).append('"');
         rows.append('}');
     }
 
+    private void scriviTimeline() throws Exception {
+        StringBuilder events = new StringBuilder();
+        for (int i = 1; i <= 18; i++) {
+            if (i > 1) events.append(',');
+            events.append("{\"label\":\"Evento ").append(i).append("\",\"year\":").append(1000 + i)
+                    .append(",\"category\":\"Storia\",\"difficulty\":2}");
+        }
+        Files.writeString(questions().resolve("timeline-it.json"),
+                "{\"events\":[" + events + "]}");
+    }
+
     private void scriviAzzardoCanzone() throws Exception {
         Files.writeString(questions().resolve("azzardo-it.json"),
-                "[{\"id\":\"a1\",\"level\":1,\"category\":\"CANZONI\","
+                "[{\"id\":\"a1\",\"level\":1,\"category\":\"CANZONI\",\"value\":2000,"
                         + "\"question\":\"In che anno è uscita Titolo tema-a-0 di Artista tema-a-0?\"}]");
     }
 
@@ -588,6 +793,7 @@ class MediaCheckServiceTest {
                     if (azzardo.length() > 1) azzardo.append(',');
                     azzardo.append("{\"id\":\"a").append(level).append('-').append(category).append('-').append(i)
                             .append("\",\"level\":").append(level)
+                            .append(",\"value\":").append(1000 + level * 10 + i)
                             .append(",\"category\":\"").append(category).append('"');
                     if (conTesto) {
                         azzardo.append(",\"question\":\"Domanda ").append(level).append('-').append(i).append('"');

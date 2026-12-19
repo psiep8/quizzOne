@@ -28,6 +28,40 @@ export interface MediaCommand {
   command: string;
 }
 
+export interface MediaCategoryAnomaly {
+  id: string;
+  category: string;
+  game: string;
+  title: string;
+  file: string;
+  detail: string;
+}
+
+export interface MediaSimulation {
+  evenings: number;
+  rounds: number;
+  emptyRounds: number;
+  repeats: number;
+  issues: string[];
+  minimums: Record<string, number>;
+}
+
+export interface MediaHttpReport {
+  checked: number;
+  failed: number;
+  baseUrl: string;
+  failures: string[];
+}
+
+export interface MediaPlaybackCheck {
+  status: 'OK' | 'FALLITO' | 'NON_ESEGUITO' | string;
+  checked: number;
+  failed: number;
+  autoplayBlocked: boolean;
+  failures: string[];
+  message: string;
+}
+
 export interface MediaCheckResult {
   status: 'IDLE' | 'RUNNING' | 'DONE' | 'ERROR';
   checkedAt: number;
@@ -43,6 +77,19 @@ export interface MediaCheckResult {
   orphans: string[];
   commands: MediaCommand[];
   metrics: Record<string, number>;
+  version?: string;
+  checkedAtIso?: string;
+  fingerprint?: string;
+  fingerprints?: Record<string, string>;
+  categoryAnomalies?: MediaCategoryAnomaly[];
+  simulation?: MediaSimulation;
+  http?: MediaHttpReport;
+  playback?: MediaPlaybackCheck;
+  summary?: string;
+  stale?: boolean;
+  staleReason?: string | null;
+  progress?: string;
+  progressPercent?: number;
 }
 
 export interface MediaJobDef {

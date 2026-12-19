@@ -153,4 +153,66 @@ describe('MediaAdminPanelComponent', () => {
     const labels = [...fixture.nativeElement.querySelectorAll('button')].map((button) => (button as HTMLElement).textContent ?? '');
     expect(labels.some((label) => label.includes('SCARICA MANCANTI'))).toBe(true);
   });
+
+  it('mostra referto PP-07: riepilogo, versione, anomalie, simulazione, HTTP, riproduzione e autoplay', async () => {
+    const extended: any = {
+      ...checkResult,
+      version: '4.0.8',
+      checkedAtIso: '2026-12-19T10:00:00Z',
+      fingerprint: 'a'.repeat(64),
+      fingerprints: { 'questions-it.json': 'b'.repeat(64) },
+      stale: false,
+      staleReason: null,
+      progress: 'completato',
+      progressPercent: 100,
+      summary: 'Media: NON PRONTO · 1/2 brani · 3/4 volti · 80/80 audio · 1 anomalie di categoria',
+      categoryAnomalies: [{
+        id: 'music:0:coerenza', category: 'musica', game: 'MUSICA', title: 'Titolo A',
+        file: 'music-themes.json', detail: 'era incoerente: attesa Anni 2010-oggi',
+      }],
+      simulation: {
+        evenings: 20, rounds: 40, emptyRounds: 0, repeats: 0,
+        issues: [], minimums: { 'musica:Tema A': 5 },
+      },
+      http: { checked: 120, failed: 0, baseUrl: 'http://127.0.0.1:8080', failures: [] },
+      playback: {
+        status: 'OK', checked: 12, failed: 0, autoplayBlocked: false,
+        failures: [], message: 'Campione riprodotto in Chromium headless',
+      },
+      metrics: { braniMusica: 1, anomalieCategoria: 1 },
+    };
+    const { fixture } = await setup({ check: vi.fn(() => of(extended)) });
+    const text = fixture.nativeElement.textContent as string;
+
+    expect(text).toContain('Media: NON PRONTO · 1/2 brani · 3/4 volti · 80/80 audio · 1 anomalie di categoria');
+    expect(text).toContain('4.0.8');
+    expect(text).toContain('a'.repeat(64));
+    expect(text).toContain('era incoerente: attesa Anni 2010-oggi');
+    expect(text).toContain('Simulazione serate');
+    expect(text).toContain('20 serate');
+    expect(text).toContain('HTTP');
+    expect(text).toContain('120/120');
+    expect(text).toContain('Playwright');
+    expect(text).toContain('Autoplay');
+    expect(text).not.toContain('DA RICONTROLLARE');
+  });
+
+  it('segnala il verdetto da ricontrollare se i file sono cambiati e l\'autoplay è bloccato', async () => {
+    const stale: any = {
+      ...checkResult,
+      summary: 'Media: DA RICONTROLLARE · 1/2 brani · 3/4 volti · 80/80 audio · 1 anomalie di categoria',
+      stale: true,
+      staleReason: 'File modificati dopo il controllo: ripetere CONTROLLA ORA',
+      playback: {
+        status: 'OK', checked: 12, failed: 0, autoplayBlocked: true,
+        failures: [], message: 'Autoplay TV bloccato senza gesto: lo sblocco utente resta necessario',
+      },
+    };
+    const { fixture } = await setup({ check: vi.fn(() => of(stale)) });
+    const text = fixture.nativeElement.textContent as string;
+
+    expect(text).toContain('DA RICONTROLLARE');
+    expect(text).toContain('File modificati dopo il controllo');
+    expect(text).toContain('Autoplay bloccato');
+  });
 });
