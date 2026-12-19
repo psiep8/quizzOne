@@ -1439,15 +1439,48 @@ app-attesa { display: block; width: 100%; }
 }
 .azzardo-chip-stack:disabled { opacity: 0.5; }
 
-/* FF-04: la puntata parte solo da qui. Carta e inchiostro, nessun radius. */
-.azzardo-confirm {
-  width: 100%;
-  min-height: 58px;
-  padding: 12px 14px;
-  background: var(--acid);
-  color: var(--on-acid);
+/* PP-04: niente CONFERMA. A 12/12 pausa di 1,5 s con barra e ANNULLA,
+   poi invio automatico; il tasto ANNULLA ferma l'invio e lascia le fiches. */
+.azzardo-auto {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.azzardo-auto-bar {
+  height: 12px;
   border: 3px solid var(--coal);
-  box-shadow: 6px 6px 0 var(--coal);
+  background: var(--paper-hi);
+  box-shadow: 3px 3px 0 var(--coal);
+  overflow: hidden;
+}
+.azzardo-auto-bar span {
+  display: block;
+  height: 100%;
+  background: var(--tomato-ink);
+  transform-origin: left center;
+  animation: azzardoAutoBar 1.5s linear forwards;
+}
+@keyframes azzardoAutoBar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.azzardo-auto-text {
+  margin: 0;
+  color: var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+.azzardo-cancel {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  background: var(--paper-hi);
+  color: var(--coal);
+  border: 3px solid var(--coal);
+  box-shadow: 5px 5px 0 var(--coal);
   font-family: var(--font-mono);
   font-size: 0.86rem;
   font-weight: 800;
@@ -1455,8 +1488,22 @@ app-attesa { display: block; width: 100%; }
   text-transform: uppercase;
   touch-action: manipulation;
 }
-.azzardo-confirm:disabled { background: var(--paper-2); color: var(--ink-dim); box-shadow: 2px 2px 0 var(--coal); }
-.azzardo-confirm:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--coal); }
+.azzardo-cancel:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--coal); }
+.azzardo-sent {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--acid);
+  color: var(--on-acid);
+  border: 3px solid var(--coal);
+  box-shadow: 4px 4px 0 var(--coal);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.azzardo-error { color: var(--tomato-ink); }
 
 .azzardo-chip-remove {
   flex: 0 0 auto;
@@ -1498,7 +1545,7 @@ app-attesa { display: block; width: 100%; }
 }
 .azzardo-bank span { white-space: nowrap; }
 
-/* N-38: contatore delle fiches da puntare, in stile etichetta stampata. */
+/* PP-04: contatore grande delle fiches sul tavolo (N/12). */
 .azzardo-counter {
   display: flex;
   align-items: baseline;
@@ -1519,7 +1566,7 @@ app-attesa { display: block; width: 100%; }
 .azzardo-counter b {
   color: var(--tomato-ink);
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 2.35rem;
   font-weight: 400;
   line-height: 0.9;
 }

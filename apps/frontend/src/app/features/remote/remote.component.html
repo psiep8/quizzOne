@@ -527,10 +527,10 @@
         {{ azzardoState()?.category }} · in {{ azzardoState()?.unit }} ·
         hai {{ azzardoMyPoints() }} punti, credito di manche {{ azzardoMaxBet() }}
       </p>
-      <p class="azzardo-counter" [class.done]="azzardoChipsLeft() === 0"
+      <p class="azzardo-counter" [class.done]="azzardoMaxChips() > 0 && azzardoChipTotal() >= azzardoMaxChips()"
         role="status" aria-live="polite">
-        <span>Fiches da puntare:</span>
-        <b>{{ azzardoChipsLeft() }}</b>
+        <span>Fiches sul tavolo:</span>
+        <b>{{ azzardoChipTotal() }}/{{ azzardoMaxChips() }}</b>
       </p>
       <p class="azzardo-convert azzardo-bank">
         <span>Sul tavolo <b>{{ azzardoChipTotal() }}</b> / {{ azzardoMaxChips() }}</span>
@@ -578,15 +578,24 @@
         }
       </div>
       <p class="azzardo-convert">{{ azzardoConvertHint() }}</p>
-      <button type="button" class="azzardo-confirm"
-        [disabled]="azzardoChipTotal() === 0 || azzardoSent() || !inputReady()"
-        (click)="azzardoConfirmBet()">
-        {{ azzardoSent() ? 'PUNTATA CONFERMATA' : 'CONFERMA LA PUNTATA' }}
-      </button>
+      @if (azzardoError()) {
+      <p class="azzardo-meta azzardo-error" role="alert">{{ azzardoError() }}</p>
+      }
+      @if (azzardoAutoPending()) {
+      <div class="azzardo-auto" role="status" aria-live="polite">
+        <div class="azzardo-auto-bar" aria-hidden="true"><span></span></div>
+        <p class="azzardo-auto-text">Invio automatico fra 1,5 s: puoi ancora togliere una fiche.</p>
+        <button type="button" class="azzardo-cancel" (click)="azzardoCancelAuto()">ANNULLA</button>
+      </div>
+      } @else if (azzardoSent()) {
+      <p class="azzardo-sent" role="status">PUNTATA INVIATA</p>
+      }
       <p class="azzardo-meta">
-        @if (azzardoSent()) { Puntata confermata: al tempo scaduto vale questa. }
-        @else if (azzardoChipTotal() === 0) { Distribuisci le fiches, poi conferma. Senza conferma non si punta. }
-        @else { Controlla le fiches e tocca CONFERMA: senza conferma non si punta. }
+        @if (azzardoSent()) { Puntata inviata: al tempo scaduto vale questa. }
+        @else if (azzardoAutoPending()) { Se non tocchi nulla la puntata parte da sola fra 1,5 s. }
+        @else if (azzardoMaxChips() === 0) { Non hai credito per puntare in questa manche. }
+        @else if (azzardoChipTotal() === 0) { Distribuisci tutte le fiches: a {{ azzardoMaxChips() }}/{{ azzardoMaxChips() }} la puntata parte da sola. }
+        @else { Contatore {{ azzardoChipTotal() }}/{{ azzardoMaxChips() }}: con meno di {{ azzardoMaxChips() }} fiches non si gioca la manche. }
       </p>
       } @else if (azzardoState()?.phase === 'READ') {
       <p class="cavallo-question">{{ azzardoState()?.question }}</p>

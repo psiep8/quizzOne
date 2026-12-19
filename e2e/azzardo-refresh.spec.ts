@@ -177,33 +177,31 @@ test.describe('Azzardo — refresh TV durante la manche', () => {
 
       const stack = phone.locator('.azzardo-chip-stack').first();
       await stack.waitFor({ state: 'visible', timeout: 60_000 });
-      await putChips(phone, 0, 3);
-      // FF-04: toccare le fiches non è una puntata. Al server arriva solo la
-      // conferma esplicita, come in sala.
-      await phone.locator('.azzardo-confirm').evaluate((el) => (el as HTMLElement).click());
+      // PP-04: servono tutte e dodici le fiches; senza CONFERMA, a 12/12 la
+      // puntata parte da sola dopo la pausa di 1,5 s.
+      await putChips(phone, 0, 12);
       await expect.poll(async () => {
         const snapshot = await sync(gameId, token);
         return snapshot?.tvCheckpoint?.state?.phase;
       }, { timeout: 15_000 }).toBe('BET');
       await expect.poll(async () => (await readMode(tv)).ready.find((row) => row.playerName === 'AZ-Refresh')?.chips ?? [])
-        .toEqual([3, 0, 0, 0]);
+        .toEqual([12, 0, 0, 0]);
 
       const before = await readMode(tv);
-      expect(before.ready.find((row) => row.playerName === 'AZ-Refresh')?.chips).toEqual([3, 0, 0, 0]);
+      expect(before.ready.find((row) => row.playerName === 'AZ-Refresh')?.chips).toEqual([12, 0, 0, 0]);
       expect(before.secondsLeft).toBeGreaterThan(0);
       const checkpoint = (await sync(gameId, token)).tvCheckpoint;
-      expect(checkpoint?.state?.stakes).toEqual([{ playerName: 'AZ-Refresh', chips: [3, 0, 0, 0] }]);
+      expect(checkpoint?.state?.stakes).toEqual([{ playerName: 'AZ-Refresh', chips: [12, 0, 0, 0] }]);
 
       await tv.reload();
       await resumeRecovered(tv);
       await expect.poll(async () => (await readMode(tv)).phase, { timeout: 20_000 }).toBe('BET');
       const after = await readMode(tv);
-      expect(after.ready.find((row) => row.playerName === 'AZ-Refresh')?.chips).toEqual([3, 0, 0, 0]);
+      expect(after.ready.find((row) => row.playerName === 'AZ-Refresh')?.chips).toEqual([12, 0, 0, 0]);
       expect(after.secondsLeft).toBeLessThanOrEqual(before.secondsLeft!);
       expect(after.secondsLeft).toBeGreaterThan(0);
-      // N-38: dodici fiches per manche, non dieci. Tre sul tavolo lasciano
-      // nove, e il contatore deve tornare a nove anche dopo il refresh della TV.
-      await expect(phone.locator('.azzardo-counter')).toContainText('9', { timeout: 10_000 });
+      // PP-04: il contatore mostra 12/12 anche dopo il refresh della TV.
+      await expect(phone.locator('.azzardo-counter')).toContainText('12/12', { timeout: 10_000 });
 
       // La manche si chiude col timer vero: il checkpoint del reveal deve
       // riportare gli stessi punti, senza raddoppiarli.

@@ -144,6 +144,14 @@ public class GameWebSocketController {
             return clean;
         }
         if ("AZZARDO_ACTION".equals(status.get("action"))) {
+            // PP-04: il server resta la fonte di verità. A round chiuso (o
+            // durante un altro gioco) la puntata è respinta in modo idempotente.
+            if (!gameStateService.isRoundOpen(gameId)
+                    || !gameStateService.isActiveRoundType(gameId, "AZZARDO")) {
+                Map<String, Object> closed = azzardoRejected(status, "round-closed");
+                publish(gameId, closed);
+                return closed;
+            }
             Map<String, Object> sanitized = sanitizeAzzardo(status);
             publish(gameId, sanitized);
             return sanitized;
@@ -206,17 +214,21 @@ public class GameWebSocketController {
         return value == null ? JSONObject.NULL : value;
     }
 
-    /**
-     * Le fiches sono dodici gettoni distribuiti sulle quattro risposte. Il
-     * server controlla il totale: un telefono non può mandare una puntata
-     * fuori scala e sperare che la TV la accetti. Zero fiches è valido e
-     * annulla la puntata: la TV applica la penalità di chi non punta.
-     */
-    private Map<String, Object> sanitizeAzzardo(Map<String, Object> status) {
+    private Map<String, Object> azzardoRejected(Map<String, Object> status, String reason) {
         Map<String, Object> rejected = new LinkedHashMap<>();
         rejected.put("action", "AZZARDO_REJECTED");
         rejected.put("playerName", String.valueOf(status.getOrDefault("playerName", "")).trim());
-        rejected.put("reason", "invalid-chips");
+        rejected.put("reason", reason);
+        return rejected;
+    }
+
+    /**
+     * Le fiches sono dodici gettoni distribuiti sulle quattro risposte. Il
+     * server controlla il totale: la puntata vale solo con tutte e dodici le
+     * fiches (PP-04). Parziali, zero e fuori scala sono respinti.
+     */
+    private Map<String, Object> sanitizeAzzardo(Map<String, Object> status) {
+        Map<String, Object> rejected = azzardoRejected(status, "invalid-chips");
 
         String playerName = String.valueOf(status.getOrDefault("playerName", "")).trim();
         if (playerName.isEmpty()) {
@@ -250,10 +262,13 @@ public class GameWebSocketController {
                 clean.add(amount);
                 total += amount;
             }
-            // N-38: tutte le fiches vanno puntate, ma il telefono può anche
-            // svuotare il tavolo (zero) per annullare l’ultima puntata.
+            // PP-04: tutte le fiches vanno puntate; con meno di dodici la
+            // puntata è incompleta e viene respinta (fiche mancanti).
             if (total > AZZARDO_CHIPS) {
                 return rejected;
+            }
+            if (total < AZZARDO_CHIPS) {
+                return azzardoRejected(status, "missing-chips");
             }
 
             Map<String, Object> sanitized = new LinkedHashMap<>();
@@ -264,23 +279,7 @@ public class GameWebSocketController {
             return sanitized;
         }
 
-        // Compatibilità con le puntate singole vecchie (100/200/300 punti).
-        Object rawStake = value.get("stake");
-        Object rawChoice = value.get("choice");
-        if (rawStake instanceof Number stake && rawChoice instanceof Number choice) {
-            int amount = stake.intValue();
-            int index = choice.intValue();
-            if (amount < 0 || amount > 200 || index < 0 || index > 5) {
-                return rejected;
-            }
-            Map<String, Object> sanitized = new LinkedHashMap<>();
-            sanitized.put("action", "AZZARDO_ACTION");
-            sanitized.put("playerName", playerName);
-            sanitized.put("kind", "BET");
-            sanitized.put("value", Map.of("stake", amount, "choice", index));
-            return sanitized;
-        }
-
+        // PP-04: le vecchie puntate singole non sono più valide.
         return rejected;
     }
 }

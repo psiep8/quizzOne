@@ -44,7 +44,7 @@ const SELECTORS = [
   '.biglie-marble',
   '.azzardo-chip-stack',
   '.azzardo-stake',
-  '.azzardo-confirm',
+  '.azzardo-cancel',
   '.azzardo-options button',
   '.casino-cell',
   '.casino-stand',

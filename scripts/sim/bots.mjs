@@ -308,11 +308,11 @@ class Bot {
     if (this.answered.has(key)) return;
     this.answered.add(key);
 
-    // I bot giocano a fiches come i telefoni: una pila su un'opzione.
+    // PP-04: i bot giocano come i telefoni, tutte e 12 le fiches da 50 su un'opzione.
     const maxBet = Math.max(0, Number(entry.maxBet) || 0);
-    const maxChips = Math.min(10, Math.floor(maxBet / 20));
-    if (maxChips < 1) return;
-    const count = Math.max(1, Math.round(maxChips * (0.3 + Math.random() * 0.5)));
+    const maxChips = Math.min(12, Math.floor(maxBet / 50));
+    if (maxChips < 12) return;
+    const count = maxChips;
     const choice = Math.floor(Math.random() * options);
     const chips = Array.from({ length: options }, (_, i) => (i === choice ? count : 0));
     const delay = 1200 + Math.floor(Math.random() * 2600);

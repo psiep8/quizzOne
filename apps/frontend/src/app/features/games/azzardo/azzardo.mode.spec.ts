@@ -80,8 +80,8 @@ describe('AzzardoMode — F-27, niente indizio', () => {
   });
 });
 
-describe('AzzardoMode — F-26, puntata automatica', () => {
-  it('la puntata si può cambiare e vale l’ultima', async () => {
+describe('AzzardoMode — PP-04, dodici fiche obbligatorie e duplicati idempotenti', () => {
+  it('accetta solo dodici fiches: parziali e zero non contano, il duplicato non cambia la puntata', async () => {
     vi.useFakeTimers();
     const { mode } = setup();
 
@@ -90,10 +90,20 @@ describe('AzzardoMode — F-26, puntata automatica', () => {
     await started;
 
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [1, 0, 0, 0] } });
-    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 0, 12] } });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      chips: [], ready: false,
+    });
 
-    const anna = mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')!;
-    expect(anna.chips).toEqual([0, 0, 0, 12]);
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 0, 12] } });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')!.chips)
+      .toEqual([0, 0, 0, 12]);
+
+    // Puntata già inviata: un duplicato o una seconda distribuzione non la cambiano.
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 0, 12] } });
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [12, 0, 0, 0] } });
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 0, 0] } });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')!.chips)
+      .toEqual([0, 0, 0, 12]);
 
     mode.cleanup();
     vi.useRealTimers();
@@ -101,15 +111,15 @@ describe('AzzardoMode — F-26, puntata automatica', () => {
 });
 
 describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
-  it('salva la puntata appena una squadra mette le fiches', async () => {
+  it('salva la puntata appena una squadra invia tutte le fiches', async () => {
     const { mode, saved } = setup();
 
     await mode.start();
-    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 3, 0] } });
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 12, 0] } });
 
     const state = saved.at(-1)?.state;
     expect(state.phase).toBe(AzzardoPhase.BET);
-    expect(state.stakes).toEqual([{ playerName: 'Anna', chips: [0, 0, 3, 0] }]);
+    expect(state.stakes).toEqual([{ playerName: 'Anna', chips: [0, 0, 12, 0] }]);
     expect(state.secondsLeft).toBeGreaterThan(0);
 
     mode.cleanup();
@@ -125,7 +135,7 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
     expect(frozen?.state.stakes).toEqual([]);
     expect(frozen?.state.pausedAt).toBeGreaterThan(0);
 
-    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 3, 0] } });
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 12, 0] } });
 
     // A sala ferma la puntata non entra nel tavolo né in un nuovo checkpoint.
     expect(saved.at(-1)).toBe(frozen);
@@ -133,8 +143,8 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
     mode.resume();
     // Alla ripresa il tempo torna a scorrere e la stessa puntata vale come sempre.
     expect(saved.at(-1)?.state.pausedAt).toBeNull();
-    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 3, 0] } });
-    expect(saved.at(-1)?.state.stakes).toEqual([{ playerName: 'Anna', chips: [0, 0, 3, 0] }]);
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [0, 0, 12, 0] } });
+    expect(saved.at(-1)?.state.stakes).toEqual([{ playerName: 'Anna', chips: [0, 0, 12, 0] }]);
 
     mode.cleanup();
   });
@@ -217,7 +227,7 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
         phase: AzzardoPhase.BET,
         secondsLeft: 15,
         savedAt: Date.now() - 6000,
-        stakes: [{ playerName: 'Anna', chips: [0, 0, 3, 0] }],
+        stakes: [{ playerName: 'Anna', chips: [0, 0, 12, 0] }],
       },
     });
 
@@ -226,7 +236,7 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
     expect(data.secondsLeft).toBe(9);
     expect(data.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
       ready: true,
-      chips: [0, 0, 3, 0],
+      chips: [0, 0, 12, 0],
     });
     expect(data.ready.find((row: any) => row.playerName === 'Bruno')).toMatchObject({ ready: false });
 
@@ -266,8 +276,8 @@ describe('AzzardoMode — ripresa dopo un refresh della TV', () => {
   });
 });
 
-describe('AzzardoMode — N-38, dodici fiches e copertura', () => {
-  it('le fiches non puntate si perdono e la manche dopo ne ridà dodici', async () => {
+describe('AzzardoMode — N-38/PP-04, dodici fiches obbligatorie e copertura', () => {
+  it('con meno di dodici fiches a scadenza la squadra non gioca la manche e non si riempie da sola', async () => {
     vi.useFakeTimers();
     const { mode } = setup();
 
@@ -275,53 +285,40 @@ describe('AzzardoMode — N-38, dodici fiches e copertura', () => {
     await vi.advanceTimersByTimeAsync(1300);
     await started;
 
-    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [12, 0, 0, 0] } });
+    // Undici fiches non formano una puntata: nessuna parziale sul tavolo.
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [11, 0, 0, 0] } });
     const betting = mode.getDisplayData();
     expect(betting.chipCap).toBe(12);
     expect(betting.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      chips: [12, 0, 0, 0],
-      chipsBank: 0,
-      chipsRemaining: 0,
-      chipsCap: 12,
+      chips: [], ready: false, chipsBank: 12, chipsRemaining: 12, chipsCap: 12,
     });
 
     await vi.advanceTimersByTimeAsync(30_000);
     const reveal = mode.getDisplayData();
     expect(reveal.phase).toBe(AzzardoPhase.REVEAL);
-    // A fine manche anche le fiches lasciate sul banco sono perse.
-    expect(reveal.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      chips: [12, 0, 0, 0],
-      chipsBank: 0,
-      chipsRemaining: 0,
-    });
     expect(reveal.rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      loss: 500,
+      played: false,
       points: -500,
     });
-    expect(reveal.ready.find((row: any) => row.playerName === 'Bruno')).toMatchObject({
-      chips: [],
-      chipsBank: 0,
-      chipsRemaining: 0,
-    });
+    expect(reveal.rows.find((row: any) => row.playerName === 'Anna')?.chips).toEqual([]);
 
-    // Respiro e nuova manche: nessuna fiche avanzata, si riparte da dodici.
-    // Il respiro è di otto secondi (`TV_TIMING.mancheBreathMs`).
+    // Respiro e nuova manche: dodici fiches di nuovo disponibili.
     await vi.advanceTimersByTimeAsync(7_000);
     await vi.advanceTimersByTimeAsync(9_000);
     const next = mode.getDisplayData();
     expect(next.phase).toBe(AzzardoPhase.BET);
     expect(next.ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      chips: [],
-      ready: false,
-      chipsBank: 12,
-      chipsRemaining: 12,
-      chipsCap: 12,
+      chips: [], ready: false, chipsBank: 12, chipsRemaining: 12, chipsCap: 12,
     });
+    // Con tutte e dodici la puntata entra: sbagliata paga il tetto di 500.
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [12, 0, 0, 0] } });
     expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')).toMatchObject({
-      chips: [12, 0, 0, 0],
-      chipsBank: 0,
-      chipsRemaining: 0,
+      chips: [12, 0, 0, 0], chipsBank: 0, chipsRemaining: 0,
+    });
+    await vi.advanceTimersByTimeAsync(30_000);
+    // Seconda manche: la scala della perdita è già scesa all’80% (12 × 50 × 0,8 = 480).
+    expect(mode.getDisplayData().rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      played: true, win: 0, loss: 480, points: -480,
     });
 
     mode.cleanup();
@@ -377,7 +374,7 @@ describe('AzzardoMode — N-38, dodici fiches e copertura', () => {
     vi.useRealTimers();
   });
 
-  it('zero fiches annulla la puntata e lascia tutte e dodici da giocare', async () => {
+  it('zero fiches non fanno la puntata e lasciano tutte e dodici da giocare', async () => {
     vi.useFakeTimers();
     const { mode } = setup();
 
@@ -392,12 +389,15 @@ describe('AzzardoMode — N-38, dodici fiches e copertura', () => {
       chips: [],
       ready: false,
     });
+    mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [12, 0, 0, 0] } });
+    expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
+      .toEqual([12, 0, 0, 0]);
 
     mode.cleanup();
     vi.useRealTimers();
   });
 
-  it('rifiuta più di dodici fiches e accetta la parziale solo perdendo le altre', async () => {
+  it('rifiuta più di dodici fiches e le parziali: solo dodici fiches fanno la puntata', async () => {
     vi.useFakeTimers();
     const { mode } = setup();
 
@@ -410,13 +410,14 @@ describe('AzzardoMode — N-38, dodici fiches e copertura', () => {
     expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
       .toEqual([12, 0, 0, 0]);
 
+    // Una parziale arrivata dopo non sostituisce la puntata già inviata.
     mode.handlePartyEvent({ action: 'AZZARDO_ACTION', playerName: 'Anna', value: { chips: [1, 0, 0, 0] } });
     expect(mode.getDisplayData().ready.find((row: any) => row.playerName === 'Anna')?.chips)
-      .toEqual([1, 0, 0, 0]);
+      .toEqual([12, 0, 0, 0]);
 
     await vi.advanceTimersByTimeAsync(30_000);
-    // Una fiche su A, zero sulla risposta giusta: le altre undici sono perse.
     expect(mode.getDisplayData().rows.find((row: any) => row.playerName === 'Anna')).toMatchObject({
+      played: true,
       win: 0,
       loss: 500,
       points: -500,

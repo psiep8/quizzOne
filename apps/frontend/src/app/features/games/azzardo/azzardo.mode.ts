@@ -178,7 +178,6 @@ export class AzzardoMode extends GameModeBase {
 
     const playerName = String(event.playerName ?? '').trim();
     if (!playerName || !this.players.includes(playerName)) return;
-    // F-26: ogni tocco aggiorna la puntata; vale l'ultima al tempo scaduto.
     if (this.phase() !== AzzardoPhase.BET) return;
 
     const question = this.questions[this.manche()];
@@ -192,17 +191,16 @@ export class AzzardoMode extends GameModeBase {
     );
     const total = chips.reduce((sum, value) => sum + value, 0);
 
-    // N-38: dodici fiches per manche, tutte da puntare. Le non puntate non
-    // tornano nella manche dopo; il credito in punti resta un secondo limite.
+    // PP-04: la puntata è valida solo con tutte le fiches disponibili
+    // (dodici, o quelle che il credito ammette). Parziali e zero non giocano
+    // la manche e non si riempiono in automatico; il credito resta un limite.
     const maxByCredit = Math.floor(this.bankPoints(playerName) / AZZARDO_CHIP_VALUE);
-    if (total > Math.min(AZZARDO_CHIPS, maxByCredit)) return;
+    const required = Math.min(AZZARDO_CHIPS, maxByCredit);
+    if (required <= 0 || total !== required) return;
 
-    // F-26: togliere tutte le fiches annulla la puntata, non lascia la vecchia.
-    if (total <= 0) {
-      this.stakes.delete(playerName);
-    } else {
-      this.stakes.set(playerName, { chips });
-    }
+    // Puntata già inviata: un duplicato o un secondo invio non cambia nulla.
+    if (this.stakes.has(playerName)) return;
+    this.stakes.set(playerName, { chips });
     this.syncRows();
     this.publish();
     this.saveCheckpoint();

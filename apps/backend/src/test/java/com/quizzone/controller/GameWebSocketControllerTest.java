@@ -30,6 +30,7 @@ class GameWebSocketControllerTest {
     @BeforeEach
     void roundAperto() {
         when(gameState.isRoundOpen(anyLong())).thenReturn(true);
+        when(gameState.isActiveRoundType(anyLong(), eq("AZZARDO"))).thenReturn(true);
     }
 
     @Test
@@ -80,27 +81,64 @@ class GameWebSocketControllerTest {
                 "action", "AZZARDO_ACTION",
                 "playerName", " Anna ",
                 "kind", "BET",
-                "value", Map.of("chips", List.of(2, 0, 1, 0)));
+                "value", Map.of("chips", List.of(10, 0, 2, 0)));
 
         Map<String, Object> result = controller.relayStatus(1L, status);
 
         assertThat(result).containsEntry("action", "AZZARDO_ACTION");
         assertThat(result).containsEntry("playerName", "Anna");
-        assertThat(result.get("value")).isEqualTo(Map.of("chips", List.of(2, 0, 1, 0)));
+        assertThat(result.get("value")).isEqualTo(Map.of("chips", List.of(10, 0, 2, 0)));
     }
 
     @Test
-    void acceptsAnEmptyTableToCancelTheBet() {
-        Map<String, Object> status = Map.of(
+    void rejectsMissingChipsAndEmptyTable() {
+        Map<String, Object> partial = Map.of(
+                "action", "AZZARDO_ACTION",
+                "playerName", "Anna",
+                "kind", "BET",
+                "value", Map.of("chips", List.of(5, 0, 0, 0)));
+        assertThat(controller.relayStatus(1L, partial))
+                .containsEntry("action", "AZZARDO_REJECTED")
+                .containsEntry("reason", "missing-chips");
+
+        Map<String, Object> empty = Map.of(
                 "action", "AZZARDO_ACTION",
                 "playerName", "Anna",
                 "kind", "BET",
                 "value", Map.of("chips", List.of(0, 0, 0, 0)));
+        assertThat(controller.relayStatus(1L, empty))
+                .containsEntry("action", "AZZARDO_REJECTED")
+                .containsEntry("reason", "missing-chips");
+    }
 
-        Map<String, Object> result = controller.relayStatus(1L, status);
+    @Test
+    void rejectsBetAfterRoundClosed() {
+        when(gameState.isRoundOpen(9L)).thenReturn(false);
+        Map<String, Object> status = Map.of(
+                "action", "AZZARDO_ACTION",
+                "playerName", "Anna",
+                "kind", "BET",
+                "value", Map.of("chips", List.of(12, 0, 0, 0)));
 
-        assertThat(result).containsEntry("action", "AZZARDO_ACTION");
-        assertThat(result.get("value")).isEqualTo(Map.of("chips", List.of(0, 0, 0, 0)));
+        Map<String, Object> result = controller.relayStatus(9L, status);
+
+        assertThat(result)
+                .containsEntry("action", "AZZARDO_REJECTED")
+                .containsEntry("reason", "round-closed");
+    }
+
+    @Test
+    void rejectsBetDuringAnotherGame() {
+        when(gameState.isActiveRoundType(10L, "AZZARDO")).thenReturn(false);
+        Map<String, Object> status = Map.of(
+                "action", "AZZARDO_ACTION",
+                "playerName", "Anna",
+                "kind", "BET",
+                "value", Map.of("chips", List.of(12, 0, 0, 0)));
+
+        assertThat(controller.relayStatus(10L, status))
+                .containsEntry("action", "AZZARDO_REJECTED")
+                .containsEntry("reason", "round-closed");
     }
 
     @Test

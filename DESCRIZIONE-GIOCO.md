@@ -337,17 +337,24 @@ fa il gioco.
   domanda, poi l'immagine e il titolo dell'argomento (o la cartina) e le quattro
   risposte; manche e countdown restano in alto.
 - **Telefono:** **dodici fiches da 50 punti** per manche, tutte da puntare con
-  **−** e **+** sulle quattro risposte. La puntata parte da sola e vale l'ultima
-  scelta. Le fiches lasciate sul banco si perdono.
+  **−** e **+** sulle quattro risposte; il tocco lungo aggiunge fiches e si ferma
+  a 12. Non c'è un tasto CONFERMA: il contatore grande mostra `N/12`. A **12/12**
+  parte una pausa di **1,5 secondi** con barra e **ANNULLA**; se non si tocca
+  nulla la puntata parte da sola e il telefono passa a «puntata inviata»,
+  altrimenti basta togliere una fiche per annullare l'invio. Con meno di 12
+  fiches a scadenza la squadra **non gioca la manche** (`played: false`, nessuna
+  puntata parziale, nessun riempimento automatico). Il server è la fonte di
+  verità: rifiuta puntate incomplete o arrivate dopo la chiusura del round e
+  tratta i duplicati in modo idempotente.
 - **Vincita:** `50 × fiche giuste × quota × copertura`, con quota ×2 facile,
   ×3 media, ×4 difficile e copertura ×1,0 su una risposta, ×0,9 su due, ×0,7 su
   tre, ×0,67 su quattro. Tetto di **+500** a manche. Se la risposta giusta non è
   la puntata più alta, la vincita scende di **100 per ogni fiche di scarto**
   dalla seconda.
 - **Perdita:** `50 × fiche sbagliate × 100/80/60/40%`, senza copertura, con la
-  scala che riparte a ogni giro. Le fiches non puntate si sommano alle
-  sbagliate. Tetto di **−500** se la giusta resta vuota, **−450** con una fiche
-  sulla giusta, **−400** con due o più.
+  scala che riparte a ogni giro. Chi non completa le 12 fiches non gioca la
+  manche e paga la penalità di chi non punta. Tetto di **−500** se la giusta
+  resta vuota, **−450** con una fiche sulla giusta, **−400** con due o più.
 - **Estremi:** il round si ferma a **+4000** e **−4000**. Con tutte le fiches
   piazzate il minimo effettivo è **−3160**; chi non punta mai arriva a
   **−4000**. La perdita non porta la classifica sotto zero.

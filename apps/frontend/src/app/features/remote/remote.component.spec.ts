@@ -1523,9 +1523,10 @@ describe('RemoteComponent', () => {
       phase: 'BET',
       manche: 1,
       options: [10, 20, 30],
-      ready: [{ playerName: 'Anna', points: 100, maxBet: 100 }],
+      chipValue: 50,
+      ready: [{ playerName: 'Anna', points: 600, maxBet: 600 }],
     });
-    component.azzardoChips.set([1, 0, 0]);
+    component.azzardoChips.set([12, 0, 0]);
     component.roundActive.set(true);
 
     component.paused.set(true);
@@ -3142,85 +3143,185 @@ describe('RemoteComponent', () => {
     expect(component.gameState()).toBe(PlayerStatus.VOTING);
   });
 
-  it('should not let a player with zero points bet in Azzardo', async () => {
+  it('PP-04: chi ha zero punti non punta; a 12/12 la puntata parte da sola dopo 1,5 s', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
+    vi.useFakeTimers();
+    try {
+      const state = (maxBet: number, points: number) => ({
+        phase: 'BET',
+        manche: 1,
+        total: 4,
+        category: 'STORIA',
+        unit: 'anno',
+        options: [1900, 1910, 1920, 1930],
+        chipValue: 50,
+        ready: [{ playerName: 'Anna', points, maxBet, ready: false }],
+      });
 
-    const state = (maxBet: number, points: number) => ({
-      phase: 'BET',
-      manche: 1,
-      total: 4,
-      category: 'STORIA',
-      unit: 'anno',
-      options: [1900, 1910, 1920, 1930],
-      ready: [{ playerName: 'Anna', points, maxBet, ready: false }],
-    });
+      component.roundActive.set(true);
+      component.azzardoState.set(state(0, 0));
+      component.azzardoPick(0);
+      expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
 
-    component.roundActive.set(true);
-    component.azzardoState.set(state(0, 0));
-    component.azzardoPick(0);
-    expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
+      component.azzardoState.set(state(600, 600));
+      for (let i = 0; i < 11; i += 1) component.azzardoPick(0);
+      expect(component.azzardoChipTotal()).toBe(11);
+      expect(component.azzardoAutoPending()).toBe(false);
+      vi.advanceTimersByTime(5_000);
+      expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
 
-    // FF-04: chi ha punti non manda la puntata da solo; serve la conferma.
-    component.azzardoState.set(state(100, 100));
-    component.azzardoPick(0);
-    expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
-    component.azzardoConfirmBet();
-    const bets = ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION');
-    expect(bets).toHaveLength(1);
-    expect(bets[0].body.value.chips).toEqual([1, 0, 0, 0]);
-
-    // Dopo la conferma la puntata è chiusa: togliere le fiches non la annulla
-    // e una seconda conferma non parte.
-    component.azzardoAddChip(0, -1);
-    component.azzardoConfirmBet();
-    const after = ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION');
-    expect(after).toHaveLength(1);
-    expect(component.azzardoChips()[0]).toBe(1);
+      component.azzardoPick(0);
+      expect(component.azzardoChipTotal()).toBe(12);
+      expect(component.azzardoAutoPending()).toBe(true);
+      expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
+      vi.advanceTimersByTime(1_499);
+      expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
+      vi.advanceTimersByTime(1);
+      const bets = ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION');
+      expect(bets).toHaveLength(1);
+      expect(bets[0].body.value.chips).toEqual([12, 0, 0, 0]);
+      expect(component.azzardoSent()).toBe(true);
+      expect(component.azzardoAutoPending()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
-  it('FF-04: le fiches si spostano una per tocco e la puntata parte solo dalla conferma', async () => {
+  it('PP-04: nessun tasto CONFERMA, contatore grande 7/12, pausa con barra e ANNULLA, invio automatico', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();
-    component.roundActive.set(true);
-    component.azzardoState.set({
-      phase: 'BET',
-      manche: 3,
-      total: 8,
-      options: [10, 20, 30, 40],
-      ready: [{ playerName: 'Anna', points: 600, maxBet: 600 }],
-    });
+    component.closeButtonTest();
+    component.showReady.set(false);
+    component.gameState.set(PlayerStatus.VOTING);
+    component.questionType.set('AZZARDO');
+    vi.useFakeTimers();
+    try {
+      component.roundActive.set(true);
+      component.azzardoState.set({
+        phase: 'BET',
+        manche: 3,
+        total: 8,
+        options: [10, 20, 30, 40],
+        chipValue: 50,
+        ready: [{ playerName: 'Anna', points: 600, maxBet: 600 }],
+      });
 
-    // Dodici fiches su tre caselle: tre su A, due su B, una su C.
-    component.azzardoPick(0);
-    component.azzardoPick(0);
-    component.azzardoPick(0);
-    component.azzardoPick(1);
-    component.azzardoPick(1);
-    component.azzardoPick(2);
+      for (let i = 0; i < 7; i += 1) component.azzardoPick(0);
+      fixture.detectChanges();
+      expect(component.azzardoChipTotal()).toBe(7);
+      expect((fixture.nativeElement.querySelector('.azzardo-counter')?.textContent ?? '').replace(/\s+/g, ' '))
+        .toContain('7/12');
+      expect(fixture.nativeElement.querySelector('.azzardo-confirm')).toBeNull();
+      expect(fixture.nativeElement.textContent).not.toContain('CONFERMA LA PUNTATA');
 
-    expect(component.azzardoChips()).toEqual([3, 2, 1, 0]);
-    expect(component.azzardoChipTotal()).toBe(6);
-    // Nessun invio automatico: il server non ha ancora visto una puntata.
-    expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
+      for (let i = 0; i < 5; i += 1) component.azzardoPick(0);
+      expect(component.azzardoAutoPending()).toBe(true);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.azzardo-confirm')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.azzardo-auto-bar')).toBeTruthy();
+      const cancel = fixture.nativeElement.querySelector('.azzardo-cancel') as HTMLButtonElement | null;
+      expect(cancel?.textContent).toContain('ANNULLA');
 
-    component.azzardoConfirmBet();
-    const bets = ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION');
-    expect(bets).toHaveLength(1);
-    expect(bets[0].body.value.chips).toEqual([3, 2, 1, 0]);
+      // Togliere una fiche durante la pausa ferma l'invio automatico.
+      component.azzardoAddChip(0, -1);
+      expect(component.azzardoAutoPending()).toBe(false);
+      vi.advanceTimersByTime(3_000);
+      expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
 
-    // Senza fiches nessuna puntata, nemmeno con la conferma.
-    const fresh = TestBed.createComponent(RemoteComponent).componentInstance;
-    fresh.tempNickname = 'Bea';
-    await fresh.setNickname();
-    fresh.roundActive.set(true);
-    fresh.azzardoState.set({
-      phase: 'BET', manche: 4, total: 8, options: [10, 20],
-      ready: [{ playerName: 'Bea', points: 600, maxBet: 600 }],
-    });
-    fresh.azzardoConfirmBet();
-    expect(fresh.azzardoSent()).toBe(false);
-    expect(ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION')).toHaveLength(1);
+      // Rimessa la dodicesima, ANNULLA annulla l'invio.
+      component.azzardoAddChip(0, 1);
+      expect(component.azzardoAutoPending()).toBe(true);
+      component.azzardoCancelAuto();
+      expect(component.azzardoAutoPending()).toBe(false);
+      vi.advanceTimersByTime(3_000);
+      expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
+
+      // Ultima pausa lasciata finire: parte da sola una sola volta.
+      component.azzardoAddChip(0, -1);
+      component.azzardoAddChip(0, 1);
+      vi.advanceTimersByTime(1_500);
+      const bets = ws.broadcasted.filter((entry) => entry.body.action === 'AZZARDO_ACTION');
+      expect(bets).toHaveLength(1);
+      expect(bets[0].body.value.chips).toEqual([12, 0, 0, 0]);
+      expect(component.azzardoSent()).toBe(true);
+      fixture.detectChanges();
+      expect(String(fixture.nativeElement.textContent)).toContain('PUNTATA INVIATA');
+      expect(fixture.nativeElement.querySelector('.azzardo-confirm')).toBeNull();
+
+      // Dopo l'invio i tocchi non cambiano più la puntata.
+      component.azzardoAddChip(0, -1);
+      expect(component.azzardoChips()).toEqual([12, 0, 0, 0]);
+      expect(component.azzardoSent()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('FF-04/PP-04: il tocco lungo cattura il puntatore, si ferma a 12 e pointercancel interrompe', async () => {
+    component.tempNickname = 'Anna';
+    await component.setNickname();
+    component.closeButtonTest();
+    component.showReady.set(false);
+    component.gameState.set(PlayerStatus.VOTING);
+    component.questionType.set('AZZARDO');
+    vi.useFakeTimers();
+    try {
+      component.roundActive.set(true);
+      component.azzardoState.set({
+        phase: 'BET', manche: 1, total: 8, options: [10, 20, 30, 40], chipValue: 50,
+        ready: [{ playerName: 'Anna', points: 600, maxBet: 600 }],
+      });
+      fixture.detectChanges();
+
+      const stack = fixture.nativeElement.querySelector('.azzardo-chip-stack') as HTMLElement;
+      const capture = vi.fn();
+      (stack as any).setPointerCapture = capture;
+      const down = new Event('pointerdown', { bubbles: true, cancelable: true });
+      Object.defineProperty(down, 'pointerId', { value: 5 });
+      stack.dispatchEvent(down);
+      expect(capture).toHaveBeenCalledWith(5);
+      expect(component.azzardoChipTotal()).toBe(1);
+
+      // La ripetizione si ferma a 12 e mai oltre: poi parte la pausa di 1,5 s.
+      vi.advanceTimersByTime(400 + 160 * 11);
+      expect(component.azzardoChipTotal()).toBe(12);
+      expect(component.azzardoAutoPending()).toBe(true);
+      vi.advanceTimersByTime(1_000);
+      expect(component.azzardoChipTotal()).toBe(12);
+      expect(ws.broadcasted.some((entry) => entry.body.action === 'AZZARDO_ACTION')).toBe(false);
+      stack.dispatchEvent(new Event('pointercancel'));
+      component.azzardoPressEnd();
+
+      // Pointercancel a metà tocco lungo ferma la ripetizione.
+      const otherFixture = TestBed.createComponent(RemoteComponent);
+      otherFixture.detectChanges();
+      const other = otherFixture.componentInstance;
+      other.nickname.set('Bea');
+      other.closeButtonTest();
+      other.showReady.set(false);
+      other.gameState.set(PlayerStatus.VOTING);
+      other.questionType.set('AZZARDO');
+      other.roundActive.set(true);
+      other.azzardoState.set({
+        phase: 'BET', manche: 1, total: 8, options: [10, 20, 30, 40], chipValue: 50,
+        ready: [{ playerName: 'Bea', points: 600, maxBet: 600 }],
+      });
+      otherFixture.detectChanges();
+      const otherStack = otherFixture.nativeElement.querySelector('.azzardo-chip-stack') as HTMLElement;
+      const otherDown = new Event('pointerdown', { bubbles: true, cancelable: true });
+      Object.defineProperty(otherDown, 'pointerId', { value: 6 });
+      otherStack.dispatchEvent(otherDown);
+      vi.advanceTimersByTime(400 + 160 * 2);
+      expect(other.azzardoChipTotal()).toBe(3);
+      otherStack.dispatchEvent(new Event('pointercancel'));
+      vi.advanceTimersByTime(3_000);
+      expect(other.azzardoChipTotal()).toBe(3);
+      expect(other.azzardoSent()).toBe(false);
+      otherFixture.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('tiene il conto delle dodici fiches e della copertura, con i tetti di 500', async () => {
@@ -4965,10 +5066,10 @@ describe('RemoteComponent', () => {
     const stack = fixture.nativeElement.querySelectorAll('.azzardo-chip-stack')[0] as HTMLElement;
     expect(stack.querySelectorAll('.fiche').length).toBe(2);
     expect(stack.querySelector('.fiche-count')?.textContent).toContain('×2');
-    // N-38: contatore delle fiches ancora da puntare, non un salvadanaio.
+    // PP-04: contatore grande delle fiches sul tavolo, da 0/12 a 12/12.
     const counter = fixture.nativeElement.querySelector('.azzardo-counter') as HTMLElement;
-    expect(counter.textContent).toContain('Fiches da puntare:');
-    expect(counter.textContent).toContain('10');
+    expect(counter.textContent).toContain('Fiches sul tavolo:');
+    expect(counter.textContent).toContain('2/12');
     // Il tocco semplice e la pressione lunga finiscono sullo stesso stato locale.
     expect(stack.getAttribute('aria-label')).toContain('tocco lungo');
 

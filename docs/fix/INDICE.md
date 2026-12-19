@@ -5,7 +5,7 @@ Regola: si lavora **sul primo compito non spuntato**. Un compito alla volta. Lo 
 | # | Fatto | ID | Compito | File |
 |---|---|---|---|---|
 | 1 | [x] | PP-01 | Ruota e Time Buzzer: telefoni bloccati nell'ultima manche (tempi del server vecchi) | `docs/fix/PP-01.md` |
-| 2 | [ ] | PP-04 | Azzardo telefono: 12 fiche obbligatorie, via CONFERMA | `docs/fix/PP-04.md` |
+| 2 | [x] | PP-04 | Azzardo telefono: 12 fiche obbligatorie, via CONFERMA | `docs/fix/PP-04.md` |
 | 3 | [ ] | PP-03 | Azzardo musicale: avvio automatico e copertina | `docs/fix/PP-03.md` |
 | 4 | [ ] | PP-02 | Karaoke: stop a meta' clip e testi sfasati | `docs/fix/PP-02.md` |
 | 5 | [ ] | PP-05 | Musica: categorie incoerenti (era, Coldplay, Pubblicita') | `docs/fix/PP-05.md` |
@@ -22,4 +22,5 @@ Regola: si lavora **sul primo compito non spuntato**. Un compito alla volta. Lo 
 | 16 | [ ] | REL | Release 4.1.0 (vedi `docs/fix/RILASCIO.md`) | `docs/fix/RILASCIO.md` |
 
 ## Note di sessione (scrivi qui blocchi e decisioni)
+- PP-04 (19/12/2026): Azzardo con 12 fiches obbligatorie e nessun tasto CONFERMA: pausa 1,5 s con barra e ANNULLA a 12/12, invio automatico e stato «PUNTATA INVIATA», contatore grande N/12, togliere una fiche annulla l'invio; tocco lungo limitato a 12 con cattura puntatore e `pointercancel`. Modalità: ignora parziali/zero/duplicati, con meno di 12 non gioca la manche (`played:false`) e non cambia i punteggi. Server: rifiuta fiche mancanti (`missing-chips`) e round chiuso/altro gioco (`round-closed`). Aggiornati testi, manuale, sito, tabella Azzardo, PDF, script sim ed E2E. Test verdi: backend 407 (2 fallimenti ambientali preesistenti `MediaCheck*`), frontend suite completa 1381, E2E `azzardo-refresh` 1/1. E2E WebKit FF-04 non eseguito (binario WebKit assente). Dettagli in `docs/fix/note/PP-04.md`.
 - PP-01 (19/12/2026): fonte unica dei tempi (`game-timings.ts` -> `game-timings.json`, `npm run tempi:genera`), rinnovo della scadenza a ogni manche (`openManche`, relay `START_VOTING`, Quiz, Time Buzzer, `POST /games/{id}/round/manche`), telefono che alla scadenza locale chiede lo snapshot invece di chiudere da solo, ricarica a metà manche del Time Buzzer. Test verdi: backend `RoundWindowTest`, `MancheDeadlineTest`, `QuizServiceTest`, `Invarianti1000Test`, `ReliabilityIntegrationTest`, `RoundPauseTest`, `RoundDeadlineTest`, `GameWebSocketControllerTest`; frontend parità tempi, remote 199, TV 197, suite completa 1380. E2E 4 telefoni VERDE (`e2e/pp-01-telefoni.spec.ts`, 2 test in 7,2 min: Ruota e Time Buzzer) dopo il fix di `ReliabilityController.limitedTvCheckpoint` per il checkpoint Time Buzzer (`BonusSessionTest` verde). Suite backend completa: 2 fallimenti ambientali preesistenti (copertine mancanti in `MediaCheckParityTest`/`MediaCheckServiceTest`). Dettagli in `docs/fix/note/PP-01.md`.

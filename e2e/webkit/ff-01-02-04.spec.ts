@@ -212,8 +212,8 @@ async function startRound(browser: Browser, names: string[], type: RoundType): P
   const scene = tv.locator(TV_SCENE[type]);
   await advanceTo(tv, ROUND_INDEX[type] + 1);
   // Safari su iPhone mostra il suggerimento «Installa su iPhone» in basso: è
-  // fisso e copre CONFERMA LA PUNTATA. Si chiude col suo ×, come farebbe un
-  // giocatore, prima di toccare il tavolo.
+  // fisso e copre i pulsanti in fondo al telefono. Si chiude col suo ×, come
+  // farebbe un giocatore, prima di toccare il tavolo.
   for (const phone of phones) {
     const dismiss = phone.locator('.pwa-banner.ios-banner .banner-btn.dismiss');
     if (await dismiss.isVisible().catch(() => false)) {
@@ -281,7 +281,7 @@ test.describe('WebKit iPhone — FF-02a Musica', () => {
 });
 
 test.describe('WebKit iPhone — FF-04 Azzardo', () => {
-  test('dodici fiches su tre caselle, nessun invio automatico, conferma esplicita', async ({ browser }) => {
+  test('dodici fiches su tre caselle, nessuna CONFERMA, pausa di 1,5 s e invio automatico', async ({ browser }) => {
     test.setTimeout(900_000);
     const table = await startRound(browser, ['AZZARDO-1'], 'AZZARDO');
     try {
@@ -293,26 +293,28 @@ test.describe('WebKit iPhone — FF-04 Azzardo', () => {
         throw error;
       });
 
-      // Dodici fiches, quattro su ciascuna delle prime tre caselle.
+      // Undici fiches, quattro su A, quattro su B e tre su C: con meno di 12
+      // non parte nessun invio automatico e non c'è tasto CONFERMA.
       for (let slot = 0; slot < 3; slot += 1) {
-        for (let chip = 0; chip < 4; chip += 1) {
+        const chips = slot < 2 ? 4 : 3;
+        for (let chip = 0; chip < chips; chip += 1) {
           await stacks.nth(slot).tap({ force: true });
           await phone.waitForTimeout(120);
         }
       }
 
-      await expect(phone.locator('.azzardo-counter b')).toHaveText('0', { timeout: 10_000 });
-      const confirm = phone.getByRole('button', { name: /CONFERMA LA PUNTATA/ });
-      await expect(confirm, 'nessuna puntata partita da sola').toBeEnabled();
-      await phone.waitForTimeout(1_200);
-      await expect(confirm, 'nessun invio dopo l attesa').toBeVisible();
+      await expect(phone.locator('.azzardo-counter b')).toHaveText('11/12', { timeout: 10_000 });
+      await expect(phone.locator('.azzardo-confirm')).toHaveCount(0);
+      await expect(phone.locator('.azzardo-sent')).toHaveCount(0);
+      await phone.waitForTimeout(1_700);
+      await expect(phone.locator('.azzardo-sent'), 'undici fiches non bastano').toHaveCount(0);
 
-      // Ogni pulsante abilitato respira di 1,5 px (`mobileAlive`): senza
-      // `force` Playwright aspetta una stabilità che non arriva mai e la
-      // manche scade mentre il tocco è ancora in coda.
-      await confirm.tap({ force: true });
-      await expect(phone.getByRole('button', { name: /PUNTATA CONFERMATA/ }))
-        .toBeVisible({ timeout: 15_000 });
+      // Dodicesima fiche: a 12/12 pausa breve con barra e ANNULLA, poi la
+      // puntata parte da sola e il telefono mostra PUNTATA INVIATA.
+      await stacks.nth(2).tap({ force: true });
+      await expect(phone.locator('.azzardo-counter b')).toHaveText('12/12', { timeout: 10_000 });
+      await expect(phone.locator('.azzardo-sent')).toHaveText(/PUNTATA INVIATA/, { timeout: 10_000 });
+      await expect(phone.locator('.azzardo-confirm')).toHaveCount(0);
       await expect(phone.locator('.fiche-count')).toHaveText(['×4', '×4', '×4']);
     } finally {
       await table.close();

@@ -278,7 +278,7 @@ async function roundUltima(state, clients) {
 async function roundAzzardo(state, clients) {
   await Promise.all(TEAMS.map((name) =>
     stompAction('azzardo-bet', clients[name], {
-      action: 'AZZARDO_ACTION', playerName: name, kind: 'BET', value: { chips: [1, 0, 0, 0] },
+      action: 'AZZARDO_ACTION', playerName: name, kind: 'BET', value: { chips: [12, 0, 0, 0] },
     })));
   await stompAction('azzardo-invalid-chips', clients.Anna, {
     action: 'AZZARDO_ACTION', playerName: 'Anna', kind: 'BET', value: { chips: [6, 6, 6] },

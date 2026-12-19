@@ -557,9 +557,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
   readonly azzardoManches = AZZARDO_MANCHES;
   azzardoChips = signal<number[]>([]);
   azzardoSent = signal(false);
+  /** PP-04: pausa di 1,5 s a 12/12 prima dell'invio automatico. */
+  azzardoAutoPending = signal(false);
+  azzardoError = signal('');
   private azzardoKey = '';
   private azzardoPressDelay?: any;
   private azzardoPressRepeat?: any;
+  private azzardoAutoTimer?: any;
   cavalloState = signal<any>(null);
   cavalloChoice = signal<string | null>(null);
   cavalloCategory = signal<string | null>(null);
@@ -1393,6 +1397,19 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
         case 'AZZARDO_STATE':
           this.applyAzzardoState(status.state);
+          break;
+
+        case 'AZZARDO_REJECTED':
+          if (String(status.playerName ?? '').trim() === String(this.nickname() ?? '').trim()
+              && this.questionType() === 'AZZARDO'
+              && this.azzardoState()?.phase === 'BET'
+              && !this.roundClosed()) {
+            this.cancelAzzardoAutoSend();
+            this.azzardoSent.set(false);
+            this.azzardoError.set(String(status.reason ?? '') === 'missing-chips'
+              ? 'Servono tutte le fiches: la puntata non è partita.'
+              : 'Puntata rifiutata dal server.');
+          }
           break;
 
         case 'SETTE_MEZZO_STATE':
@@ -2664,6 +2681,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
       this.azzardoKey = key;
       // Una pressione rimasta aperta non deve continuare nella manche nuova.
       this.azzardoPressEnd();
+      this.cancelAzzardoAutoSend();
+      this.azzardoError.set('');
       if (state.phase === 'BET') {
         const counts = Array.isArray(this.azzardoMe()?.chips) ? this.azzardoMe().chips : [];
         const options = state.options?.length ?? 0;
@@ -2810,14 +2829,15 @@ export class RemoteComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Le fiches si spostano in locale: al server arriva solo la puntata
-   * confermata. Toccarle non è una puntata (niente invii automatici).
+   * PP-04: le fiches si spostano in locale. A tutte le fiches parte la pausa
+   * di 1,5 s con barra e ANNULLA; se non si tocca nulla l'invio parte da solo
+   * e il telefono passa a «puntata inviata». Togliere una fiche annulla l'invio.
    */
   azzardoAddChip(index: number, delta: number): void {
     const player = this.nickname();
     const state = this.azzardoState();
     if (!player || state?.phase !== 'BET' || !this.azzardoCanBet()) return;
-    // Dopo la conferma la puntata è chiusa: nessun tocco la cambia.
+    // Dopo l'invio la puntata è chiusa: nessun tocco la cambia.
     if (this.azzardoSent()) return;
     if (index < 0 || index >= (state.options?.length ?? 0)) return;
 
@@ -2827,10 +2847,37 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
     chips[index] = Math.max(0, (chips[index] ?? 0) + delta);
     this.azzardoChips.set(chips);
+    this.azzardoError.set('');
+    if (delta < 0) this.cancelAzzardoAutoSend();
     this.vibrate(10);
     if (delta > 0) this.audio.playChip();
-    // FF-04: niente invio automatico. Le fiches si spostano solo in locale;
-    // la puntata parte dal tocco esplicito di CONFERMA.
+    if (delta > 0 && this.azzardoMaxChips() > 0 && this.azzardoChipTotal() === this.azzardoMaxChips()) {
+      this.startAzzardoAutoSend();
+    }
+  }
+
+  private startAzzardoAutoSend(): void {
+    if (this.azzardoAutoTimer) clearTimeout(this.azzardoAutoTimer);
+    this.azzardoAutoPending.set(true);
+    this.azzardoAutoTimer = setTimeout(() => {
+      this.azzardoAutoTimer = undefined;
+      if (!this.azzardoAutoPending()) return;
+      this.azzardoAutoPending.set(false);
+      this.azzardoSendBet();
+    }, 1_500);
+  }
+
+  private cancelAzzardoAutoSend(): void {
+    if (this.azzardoAutoTimer) clearTimeout(this.azzardoAutoTimer);
+    this.azzardoAutoTimer = undefined;
+    this.azzardoAutoPending.set(false);
+  }
+
+  /** ANNULLA durante la pausa: ferma l'invio automatico, le fiches restano
+   * modificabili con il tasto −. */
+  azzardoCancelAuto(): void {
+    this.cancelAzzardoAutoSend();
+    this.vibrate(10);
   }
 
   /**
@@ -2838,10 +2885,11 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * giù. FF-04: il puntatore è catturato dal pulsante, così il rilascio arriva
    * anche se il contenuto cambia sotto il dito (su iOS il pointerup andava
    * perso e la ripetizione riempiva tutte e 12 le fiches sulla prima casella).
+   * PP-04: la ripetizione si ferma a 12, mai oltre.
    */
   azzardoPressStart(index: number, event: Event): void {
     event.preventDefault();
-    if (this.azzardoSent()) return;
+    if (this.azzardoSent() || this.azzardoAutoPending()) return;
     if (this.azzardoPressDelay || this.azzardoPressRepeat) return;
     const target = event.currentTarget as HTMLElement | null;
     const pointerId = (event as PointerEvent).pointerId;
@@ -2853,11 +2901,14 @@ export class RemoteComponent implements OnInit, OnDestroy {
       }
     }
     this.azzardoAddChip(index, 1);
+    if (this.azzardoSent() || this.azzardoAutoPending()) return;
     this.azzardoPressDelay = setTimeout(() => {
+      this.azzardoPressDelay = undefined;
+      if (this.azzardoSent() || this.azzardoAutoPending() || this.azzardoChipsLeft() <= 0) return;
       this.azzardoPressRepeat = setInterval(() => {
         // Una fiche per volta e solo finché ci sono fiches: il tetto ferma
         // la ripetizione anche se il rilascio non arriva.
-        if (this.azzardoChipsLeft() <= 0) {
+        if (this.azzardoSent() || this.azzardoAutoPending() || this.azzardoChipsLeft() <= 0) {
           this.azzardoPressEnd();
           return;
         }
@@ -2873,21 +2924,18 @@ export class RemoteComponent implements OnInit, OnDestroy {
     this.azzardoPressRepeat = undefined;
   }
 
-  /** FF-04: la puntata parte solo da qui, con le fiches scelte. */
-  azzardoConfirmBet(): void {
-    this.azzardoPressEnd();
-    this.azzardoSendBet();
-  }
-
   azzardoSendBet(): void {
     this.azzardoPressEnd();
+    this.cancelAzzardoAutoSend();
     if (!this.inputReady()) return;
     const player = this.nickname();
     const state = this.azzardoState();
     if (!player || state?.phase !== 'BET' || !this.azzardoCanBet()) return;
-    // Senza fiches non c'è puntata: allo scadere il server chiude la manche e
-    // le fiches non giocate sono perse (N-38), non finiscono sulla prima casella.
-    if (this.azzardoChipTotal() <= 0 || this.azzardoSent()) return;
+    if (this.azzardoSent()) return;
+    const maxChips = this.azzardoMaxChips();
+    // PP-04: senza tutte le fiches non c'è puntata; allo scadere la squadra
+    // non gioca la manche e non si riempie in automatico per lei.
+    if (maxChips <= 0 || this.azzardoChipTotal() !== maxChips) return;
 
     const chips = Array.from(
       { length: state.options?.length ?? 0 },
@@ -2895,6 +2943,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     );
 
     this.azzardoSent.set(true);
+    this.azzardoError.set('');
     this.ws.broadcastStatus(this.gameId(), {
       action: WsAction.AZZARDO_ACTION,
       playerName: player,
@@ -4812,6 +4861,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.stopRoundIntroWatch();
     this.azzardoPressEnd();
+    this.cancelAzzardoAutoSend();
     this.invalidateQuizSummary();
     this.cancelTimelineSend();
     this.ws.disconnect();

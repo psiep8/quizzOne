@@ -195,8 +195,10 @@ function html(rows) {
     <p class="kicker">QUIZZONE · AZZARDO · VERSIONE ${VERSION}</p>
     <h1>Tabella completa<br>delle 455 combinazioni</h1>
     <p class="lead">Dodici fiches da ${AZZARDO_CHIP_VALUE} punti, tutte da puntare su quattro risposte.
-    Qui ci sono tutte le distribuzioni possibili e i punti reali di ogni esito, calcolati
-    dalle stesse regole del gioco.</p>
+    La puntata vale solo con tutte e dodici le fiches: a 12/12 il telefono fa una pausa di
+    1,5 secondi con barra e ANNULLA, poi invia da solo; con meno di 12 fiches la squadra non
+    gioca la manche e prende la penalità di chi non punta. Qui ci sono tutte le distribuzioni
+    possibili e i punti reali di ogni esito, calcolati dalle stesse regole del gioco.</p>
     <div class="formula">vincita = max(0, min(500, fiches giuste × 50 × quota × copertura) − primaria sbagliata)<br>
     tetto perdita = 500 se è vuota, 450 con una fiche, 400 con due o più<br>
     perdita = min(tetto perdita, fiches sbagliate × 50 × 100/80/60/40%)<br>
@@ -232,8 +234,9 @@ function html(rows) {
           <tr><td>4-5-3-0</td><td>giusta sulla 4: +320 / −400 = −80</td></tr>
           <tr><td>0-1-11-0</td><td>giusta sulla 1: 0 / −450 = −450<br>giusta sulla 0: 0 / −500 = −500</td></tr>
         </table>
-        <p class="small">Le non puntate non esistono in questa tabella: le 455 righe usano
-        tutte e ${AZZARDO_CHIPS} le fiches. Se la perdita supera i punti posseduti, si paga
+        <p class="small">Le puntate parziali non esistono: la puntata vale solo con tutte e
+        ${AZZARDO_CHIPS} le fiches, e le 455 righe le usano tutte. Con meno di ${AZZARDO_CHIPS}
+        fiches la squadra non gioca la manche. Se la perdita supera i punti posseduti, si paga
         solo quello che si ha; la tabella assume almeno ${AZZARDO_MAX_LOSS_PER_MANCHE} punti.</p>
         <p class="small">Tetti: +${AZZARDO_MAX_WIN_PER_MANCHE} / −${AZZARDO_MAX_LOSS_PER_MANCHE}
         a manche, ma −${AZZARDO_MAX_LOSS_WITH_CORRECT_PER_MANCHE} con una fiche sulla giusta

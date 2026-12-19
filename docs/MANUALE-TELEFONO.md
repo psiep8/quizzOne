@@ -80,7 +80,7 @@ presentatore per sapere che ogni telefono è pronto.
 | **Speed Rush** | Risposte rapide: matematica, colori, bandiere, parole, traduzioni, proverbi, geografia, tap, intruso, ordine, reazione. |
 | **Tennis Battle** | A turno: rispondi prima che scada il tempo del colpo. |
 | **Arena** | **VERO / FALSO** (o le quattro opzioni) una domanda dopo l'altra. |
-| **Azzardo** | Metti tutte e dodici le fiches con **−** e **+** sulle quattro risposte: la puntata parte da sola e vale l’ultima. |
+| **Azzardo** | Metti tutte e dodici le fiches con **−** e **+** sulle quattro risposte. A 12/12 pausa di 1,5 secondi con **ANNULLA**: se non tocchi nulla la puntata parte da sola; togliere una fiche annulla l'invio. Con meno di 12 fiches non giochi la manche. |
 | **Ultima spiaggia** | Scegli il livello (100–500), poi rispondi alla domanda. |
 | **Biglie** | Scegli la tua biglia: una scelta sola, vale per le due gare del round. |
 | **Bonus Caccia al tesoro** | Muoviti con il joystick (in basso c'è solo quello) e passa sopra ai tesori: due premi per partecipante, i non raccolti si perdono. La targhetta col tuo nome, sopra il personaggio, cambia colore e batte più forte quando il tesoro è vicino. |

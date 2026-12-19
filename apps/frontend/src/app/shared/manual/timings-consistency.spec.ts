@@ -36,7 +36,7 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
   SPEED_RUSH: [90],
   TENNIS_BATTLE: [12],
   ARENA: [GAME_TIMINGS.ARENA.seconds, GAME_TIMINGS.ARENA.shrinkAfterSeconds],
-  AZZARDO: [15],
+  AZZARDO: [15, 1.5],
   ULTIMA_SPIAGGIA: [15],
   BIGLIE: [],
   BONUS_KARAOKE: [BONUS_KARAOKE_SECONDS, BONUS_CHOICE_SECONDS],
@@ -57,10 +57,11 @@ const MANCHES_CITED: Record<string, readonly number[]> = {
 };
 
 function numbers(text: string, unit: RegExp): number[] {
-  return [...text.matchAll(unit)].map((match) => Number(match[1]));
+  return [...text.matchAll(unit)].map((match) => Number(match[1].replace(',', '.')));
 }
 
-const SECONDS = /(\d+)\s*(?:secondi|\bs\b)/gi;
+// Accetta anche i decimali con la virgola: «1,5 secondi» è un tempo, non 5.
+const SECONDS = /(\d+(?:,\d+)?)\s*(?:secondi|\bs\b)/gi;
 const MANCHES = /(\d+)\s*manch/gi;
 
 function expectKnown(key: string, text: string): void {

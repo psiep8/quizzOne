@@ -136,8 +136,9 @@
     "kind": "GIOCO",
     "summary": "Otto manche, due giri da quattro categorie. Dodici fiches da 50 su quattro risposte vicine: centra quella esatta e moltiplica per la quota.",
     "how": [
-      "Distribuisci tutte e dodici le fiches entro 30 secondi.",
-      "La puntata parte a ogni tocco; le fiches lasciate sul banco si perdono.",
+      "Distribuisci tutte e dodici le fiches entro 30 secondi: il contatore grande mostra N/12 e non c'è tasto CONFERMA.",
+      "A 12/12 pausa di 1,5 secondi con barra e ANNULLA, poi invio automatico; togliere una fiche annulla l'invio.",
+      "Con meno di 12 fiches a fine tempo non si gioca la manche: penalità di chi non punta.",
       "Al reveal la TV mostra il valore esatto e paga."
     ],
     "score": "Giuste 50 × quota × copertura (×2/×3/×4; 1/0,9/0,7/0,67) · Sbagliate −100%/80%/60%/40% · Tetti ±500 a manche, ±4.000 nel round.",
