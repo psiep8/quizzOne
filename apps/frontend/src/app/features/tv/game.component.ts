@@ -2849,9 +2849,10 @@ export class GameComponent implements OnInit, OnDestroy {
     // TV mostra il verdetto, poi apre la foto successiva e riarma i telefoni;
     // la classifica e la chiusura arrivano solo dopo la terza.
     if (mode.hasNextManche?.()) {
-      // Musica: il reveal di 8 secondi e l'avvio della manche successiva
-      // appartengono alla modalità. La TV non deve programmare un secondo
-      // avanzamento: saltarebbe una manche e falserebbe sfocatura e prenotazioni.
+      // Musica: il reveal di 16 secondi, il fade, il respiro e l'avvio della
+      // manche successiva appartengono alla modalità (NF-02). La TV non deve
+      // programmare un secondo avanzamento: saltarebbe una manche e falserebbe
+      // sfocatura e prenotazioni.
       if (mode.type === 'MUSIC') {
         this.musicConfirmedAdvance = true;
         return;
@@ -2935,9 +2936,9 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Musica: la modalità apre da sola la manche dopo il reveal di 8 secondi.
-   * La TV riallinea round e regia quando arriva il nuovo MUSIC_PHASE, senza
-   * chiamare un secondo `nextManche`.
+   * Musica: la modalità apre da sola la manche dopo il reveal, il fade e il
+   * respiro (NF-02). La TV riallinea round e regia quando arriva il nuovo
+   * MUSIC_PHASE, senza chiamare un secondo `nextManche`.
    */
   private onMusicPhase(status: any): void {
     const mode = this.currentMode();

@@ -23,6 +23,8 @@ import { AudioService } from '../../../core/services/audio.service';
 import { TrackCoverComponent } from '../../../shared/components/track-cover/track-cover.component';
 import { trackArtist, trackCoverUrl, trackPreviewUrl, trackTitle } from '../../../shared/models/track-media';
 import { campaignParts, workKindLabel } from './music.mode';
+import { GAME_TIMINGS } from '../../../shared/models/game-timings';
+import { curvaFadeOutDb, fadeOutGainAt } from './music-fade';
 import { StorpiaturaGrafo, storpiaturaDaUrl } from './musica-storpiatura';
 import {
   DISC_DEGREES_PER_SECOND,
@@ -51,10 +53,14 @@ import {
  * risposta è sbagliata il
  * brano riprende dal punto in cui era arrivato, non da capo.
  *
- * Restano il gain (fade di 60 ms), il compressore di sicurezza e la copertina
- * sfocata come indizio visivo. La manca successiva è già precaricata.
+ * NF-02: a fine reveal il brano sfuma in 1,8 s con una curva lineare in dB
+ * sul gain già presente, poi 1,5 s di respiro (solo letto d'atto) e il brano
+ * dopo entra con un fade-in di 0,3 s. Restano il compressore di sicurezza e la
+ * copertina sfocata come indizio visivo. La manca successiva è già precaricata.
  */
-const FADE_SECONDS = 0.06;
+const STOP_FADE_SECONDS = 0.06;
+const FADE_IN_SECONDS = GAME_TIMINGS.MUSIC.fadeInSeconds;
+const FADE_OUT_SECONDS = GAME_TIMINGS.MUSIC.fadeOutSeconds;
 
 @Component({
   selector: 'app-song',
@@ -108,6 +114,10 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   audioReady = signal(false);
   isPlaying = signal(false);
 
+  /** Tempi mostrati nel tabellone: uno solo, da `game-timings.ts`. */
+  readonly listenSeconds = GAME_TIMINGS.MUSIC.listenSeconds[0];
+  readonly revealSeconds = GAME_TIMINGS.MUSIC.revealSeconds;
+
   constructor() {
     // PP-06: se il brano era partito prima del gesto di sblocco TV, riprova
     // appena AudioService conferma lo sblocco (stesso elemento condiviso).
@@ -115,9 +125,20 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       const unlocked = (this.audioEngine as any).unlocked?.();
       if (!unlocked) return;
       if (this.displayData?.audioPlaying && !this.isPlaying() && this.audio) {
-        void this.playFrom(Number(this.displayData?.audioOffset) || 0);
+        if (this.faseCorrente() === 'FADE') {
+          void this.playFade(
+            Number(this.displayData?.audioOffset) || 0,
+            Number(this.displayData?.phaseRemainingMs) || FADE_OUT_SECONDS * 1000,
+          );
+        } else {
+          void this.playFrom(Number(this.displayData?.audioOffset) || 0);
+        }
       }
     });
+  }
+
+  private faseCorrente(): string {
+    return String(this.displayData?.phase ?? 'IDLE').toUpperCase();
   }
 
   /** T-5: il timbro del reveal dice la forma dell'opera (film, serie, cartone). */
@@ -211,6 +232,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   private audioUnlocked = false;
   private listenToken = '';
   private stopTimeout?: ReturnType<typeof setTimeout>;
+  private fadeTimeout?: ReturnType<typeof setTimeout>;
 
   ngAfterViewInit(): void {
     // La corona esiste anche a brano fermo: barre corte, leggibili.
@@ -244,39 +266,72 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['displayData'] && this.displayData) {
-      const previous = changes['displayData'].previousValue;
-      const previewUrl = trackPreviewUrl(this.displayData);
-      this.aggiornaTempoAscolto(previous);
-      if (previewUrl && previewUrl !== trackPreviewUrl(previous)) {
-        this.initAudio(previewUrl);
-      }
+    if (!(changes['displayData'] && this.displayData)) return;
+    const previous = changes['displayData'].previousValue;
+    const previewUrl = trackPreviewUrl(this.displayData);
+    this.aggiornaTempoAscolto(previous);
+    if (previewUrl && previewUrl !== trackPreviewUrl(previous)) {
+      this.initAudio(previewUrl);
+    }
 
-      const nextUrl = String(this.displayData.nextPreviewUrl ?? '');
-      if (nextUrl) {
-        this.preload(nextUrl);
-      }
+    const nextUrl = String(this.displayData.nextPreviewUrl ?? '');
+    if (nextUrl) {
+      this.preload(nextUrl);
+    }
 
-      // Un taglio (nuova manca, nuovo ascolto, reveal) ricrea il grafo audio
-      // solo se il brano cambia; per lo stesso brano si riparte da zero.
-      const token = [
-        this.displayData.round,
-        this.displayData.manche,
-        this.displayData.listen,
-        this.displayData.phase,
-      ].join('-');
-      if (token !== this.listenToken) {
-        this.listenToken = token;
-        if (this.displayData.audioPlaying) {
-          void this.playFrom(Number(this.displayData.audioOffset) || 0);
-        } else {
-          this.stopAudio();
+    const phase = this.faseCorrente();
+    // NF-02: il letto d'atto torna solo nel respiro fra i brani; durante il
+    // brano (e nel fade) Musica resta in silenzio. Il metodo è opzionale per i
+    // test che usano un finto AudioService.
+    if (phase === 'BREATH') {
+      (this.audioEngine as any).startMusicBreath?.();
+    } else {
+      (this.audioEngine as any).stopMusicBreath?.();
+    }
+
+    // Un taglio (nuova manca, nuovo ascolto, reveal, fade) ricrea il grafo
+    // audio solo se il brano cambia; per lo stesso brano il fade prosegue.
+    const token = [
+      this.displayData.round,
+      this.displayData.manche,
+      this.displayData.listen,
+      this.displayData.phase,
+    ].join('-');
+    const cambiata = token !== this.listenToken;
+    this.listenToken = token;
+    const playing = Boolean(this.displayData.audioPlaying);
+    const offset = Number(this.displayData.audioOffset) || 0;
+
+    if (phase === 'FADE') {
+      if (playing) {
+        if (cambiata || !this.isPlaying()) {
+          const restanti = Number(this.displayData.phaseRemainingMs) || FADE_OUT_SECONDS * 1000;
+          void this.playFade(offset, restanti);
         }
-      } else if (this.displayData.audioPlaying && !this.isPlaying()) {
-        void this.playFrom(Number(this.displayData.audioOffset) || 0);
-      } else if (!this.displayData.audioPlaying && this.isPlaying()) {
+      } else if (this.isPlaying()) {
+        // Pausa durante il fade: stop morbido; alla ripresa si riparte dal
+        // millisecondo salvato con `playFade`.
+        this.stopAudio({ scratch: false });
+      }
+      return;
+    }
+
+    if (phase === 'BREATH') {
+      // Silenzio del brano: niente scratch, resta il letto d'atto.
+      if (this.isPlaying()) this.stopAudio({ scratch: false });
+      return;
+    }
+
+    if (cambiata) {
+      if (playing) {
+        void this.playFrom(offset);
+      } else {
         this.stopAudio();
       }
+    } else if (playing && !this.isPlaying()) {
+      void this.playFrom(offset);
+    } else if (!playing && this.isPlaying()) {
+      this.stopAudio();
     }
   }
 
@@ -361,6 +416,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     if (ctx?.state === 'suspended') await ctx.resume();
 
     try {
+      this.clearFadeTimeout();
       // M-05: la clip parte dal punto scelto per il brano (intro lenta o muta),
       // non sempre da zero. L'offset di ripresa si somma a quel punto.
       const startAt = Math.max(0, Number(this.displayData?.startAt) || 0);
@@ -378,7 +434,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
         const gain = this.gainNode.gain;
         gain.cancelScheduledValues(now);
         gain.setValueAtTime(0.0001, now);
-        gain.linearRampToValueAtTime(1, now + FADE_SECONDS);
+        gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
       }
       const started = await this.audioEngine.playMusic();
       if (!started) return;
@@ -396,6 +452,88 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       if ((error as DOMException)?.name === 'NotAllowedError') return;
       console.error('❌ Play error:', error);
     }
+  }
+
+  /**
+   * NF-02: fade-out di fine reveal sul gain già presente. Se arriva da una
+   * pausa a metà fade, riparte dal punto esatto (offset audio e livello) e
+   * finisce nei millisecondi che restano. Nessun secondo `Audio` o gain.
+   */
+  private async playFade(offsetSeconds: number, remainingMs: number): Promise<void> {
+    if (!this.audio) return;
+    if (!this.audioUnlocked) await this.unlockAudioContext();
+    const ctx = this.audioContext;
+    if (ctx?.state === 'suspended') await ctx.resume();
+
+    try {
+      this.clearFadeTimeout();
+      if (this.stopTimeout) {
+        clearTimeout(this.stopTimeout);
+        this.stopTimeout = undefined;
+      }
+      const totalMs = Math.max(1, FADE_OUT_SECONDS * 1000);
+      const raw = Number(remainingMs);
+      const restanti = Math.max(0, Math.min(totalMs, Number.isFinite(raw) && raw > 0 ? raw : totalMs));
+      const progresso = Math.max(0, Math.min(1, (totalMs - restanti) / totalMs));
+      const startAt = Math.max(0, Number(this.displayData?.startAt) || 0);
+      this.audio.currentTime = startAt + Math.max(0, Number(offsetSeconds) || 0);
+      const now = ctx?.currentTime ?? 0;
+      this.storpiatura?.rivela(ctx?.currentTime);
+
+      if (ctx && this.gainNode) {
+        const gain = this.gainNode.gain;
+        const livello = fadeOutGainAt(progresso);
+        const secondiRestanti = restanti / 1000;
+        gain.cancelScheduledValues(now);
+        if (progresso > 0) {
+          // Ripresa a metà fade: 20 ms per salire dal silenzio al livello
+          // esatto, poi la curva in dB fino a zero; niente click né salto.
+          const rampa = Math.min(0.02, secondiRestanti);
+          gain.setValueAtTime(0, now);
+          gain.linearRampToValueAtTime(livello, now + rampa);
+          gain.setValueCurveAtTime(
+            curvaFadeOutDb(progresso),
+            now + rampa,
+            Math.max(0.001, secondiRestanti - rampa),
+          );
+        } else {
+          gain.setValueAtTime(livello, now);
+          gain.setValueCurveAtTime(curvaFadeOutDb(0), now, Math.max(0.001, secondiRestanti));
+        }
+      }
+
+      const started = await this.audioEngine.playMusic();
+      if (!started) return;
+      this.isPlaying.set(true);
+      this.startScene();
+      this.fadeTimeout = setTimeout(() => this.finishFadeOut(), Math.max(1, Math.round(restanti)));
+    } catch (error) {
+      if ((error as DOMException)?.name === 'NotAllowedError') return;
+      console.error('❌ Play error:', error);
+    }
+  }
+
+  private clearFadeTimeout(): void {
+    if (this.fadeTimeout) clearTimeout(this.fadeTimeout);
+    this.fadeTimeout = undefined;
+  }
+
+  /** Fine del fade: il gain è già a zero, si ferma l'elemento senza scratch. */
+  private finishFadeOut(): void {
+    this.fadeTimeout = undefined;
+    if (!this.audio) {
+      this.isPlaying.set(false);
+      return;
+    }
+    this.audioEngine.stopMusic();
+    if (this.gainNode && this.audioContext) {
+      const now = this.audioContext.currentTime;
+      this.gainNode.gain.cancelScheduledValues(now);
+      this.gainNode.gain.setValueAtTime(0, now);
+    }
+    const wasPlaying = this.isPlaying();
+    this.isPlaying.set(false);
+    if (wasPlaying) this.stopScene();
   }
 
   // ------------------------------------------------------------- Giradischi
@@ -494,7 +632,8 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   /** Taglio con fade di 60 ms in coda: nessun click fra gli ascolti. */
-  private stopAudio(): void {
+  private stopAudio(options: { scratch?: boolean } = {}): void {
+    this.clearFadeTimeout();
     if (!this.audio) {
       this.isPlaying.set(false);
       return;
@@ -506,7 +645,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       const now = ctx.currentTime;
       gain.gain.cancelScheduledValues(now);
       gain.gain.setValueAtTime(gain.gain.value, now);
-      gain.gain.linearRampToValueAtTime(0.0001, now + FADE_SECONDS);
+      gain.gain.linearRampToValueAtTime(0.0001, now + STOP_FADE_SECONDS);
     }
     if (this.stopTimeout) clearTimeout(this.stopTimeout);
     this.stopTimeout = setTimeout(() => {
@@ -516,14 +655,16 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
         this.gainNode.gain.cancelScheduledValues(this.audioContext.currentTime);
         this.gainNode.gain.setValueAtTime(1, this.audioContext.currentTime);
       }
-    }, Math.round(FADE_SECONDS * 1000) + 10);
+    }, Math.round(STOP_FADE_SECONDS * 1000) + 10);
 
     const wasPlaying = this.isPlaying();
     this.isPlaying.set(false);
     if (wasPlaying) {
       // Il disco rallenta, le onde si fermano, la testina si alza.
       this.stopScene();
-      if (!this.destroying) this.audioEngine.playMusicaScratchOut();
+      if (!this.destroying && options.scratch !== false) {
+        this.audioEngine.playMusicaScratchOut();
+      }
     }
   }
 
@@ -562,12 +703,17 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     this.scenaFrame = undefined;
     this.stopAt = null;
     if (this.stopTimeout) clearTimeout(this.stopTimeout);
+    this.clearFadeTimeout();
+    (this.audioEngine as any).stopMusicBreath?.();
     this.teardown();
     // Il contesto è condiviso con gli effetti della TV: non si chiude qui.
     this.audioContext = undefined;
   }
 
   private teardown(): void {
+    this.clearFadeTimeout();
+    if (this.stopTimeout) clearTimeout(this.stopTimeout);
+    this.stopTimeout = undefined;
     this.audioEngine.stopMusic();
     this.sourceNode?.disconnect();
     this.gainNode?.disconnect();
@@ -586,20 +732,24 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   // ------------------------------------------------------------------ Vista
 
   get phaseSeconds(): number {
-    return Math.max(1, Number(this.displayData?.phaseSeconds) || 1);
+    return Math.max(0.1, Number(this.displayData?.phaseSeconds) || 0.1);
   }
 
   get phaseLabel(): string {
     const phase = String(this.displayData?.phase ?? 'IDLE');
     if (phase === 'LISTEN') return 'ASCOLTO';
     if (phase === 'REVEAL') return 'REVEAL';
+    if (phase === 'FADE') return 'SFUMATURA';
+    if (phase === 'BREATH') return 'RESPIRO';
     return 'IN ATTESA';
   }
 
   get phaseHint(): string {
     const phase = String(this.displayData?.phase ?? 'IDLE');
     if (phase === 'LISTEN') return `Prenotati quando vuoi: il brano parte dondolante e si schiarisce · malus −${this.displayData?.malus ?? 0}`;
-    if (phase === 'REVEAL') return 'Brano pulito, soluzione in chiaro';
+    if (phase === 'REVEAL') return 'Brano pulito, soluzione in chiaro: si può cantare';
+    if (phase === 'FADE') return 'La canzone sfuma dolcemente';
+    if (phase === 'BREATH') return 'Respiro: sta per partire il brano dopo';
     return 'La manca sta per partire';
   }
 

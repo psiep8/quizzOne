@@ -11,7 +11,7 @@
       "readingPerCharMs": 60
     },
     "MUSIC": {
-      "roundSeconds": 190,
+      "roundSeconds": 245,
       "mancheSeconds": 30
     },
     "IMAGE_BLUR": {

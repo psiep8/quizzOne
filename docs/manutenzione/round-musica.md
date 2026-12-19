@@ -1,13 +1,16 @@
 # Round — Musica
 
-> **Versione di gioco 4.0.5 — 16 dicembre 2026.** 5 manche da 30 s di ascolto
-> continuo, 8 s di reveal, storpiatura 0–8/8–20/20–30 s, 11 temi (3 ere + 8
-> famiglie), 386 brani.
+> **Versione di gioco 4.0.8 — 19 dicembre 2026 (NF-02).** 5 manche da 30 s di
+> ascolto continuo, 16 s di reveal + 1,8 s di fade-out + 1,5 s di respiro fra
+> le manche (0,3 s di fade-in sul brano dopo), storpiatura 0–8/8–20/20–30 s,
+> 11 temi (3 ere + 8 famiglie), 386 brani.
 
 ## Cosa dice il codice
 
-- `GAME_TIMINGS.MUSIC`: 5 manche, `listenSeconds: [30]`, `revealSeconds: 8`.
-- Avanzamento manche: dopo la conferma giusta la TV non programma un proprio timeout; il reveal di 8 s di `MusicMode` apre la manche successiva. La TV riallinea round (`PLAYING`), timer e `START_VOTING` dal callback locale `onBroadcast` (`MUSIC_PHASE`), senza dipendere dall'eco WebSocket, che resta solo come ripiego. Un unico timer annullabile legato alla manche corrente evita salti su avanzamenti manuali o scadenze (MT-B32).
+- `GAME_TIMINGS.MUSIC`: 5 manche, `listenSeconds: [30]`, `revealSeconds: 16`, `fadeOutSeconds: 1.8`, `breathSeconds: 1.5`, `fadeInSeconds: 0.3`; `MUSIC_ROUND_SECONDS` = 245 s.
+- Fasi `MusicMode`: `LISTEN` 30 s → `REVEAL` 16 s → `FADE` 1,8 s → `BREATH` 1,5 s (solo fra le manche, non dopo la quinta) → prossima `LISTEN`. `revealed` resta vero in `REVEAL`, `FADE` e `BREATH`.
+- Audio NF-02: un solo elemento audio e il gain della catena Web Audio della TV (`song.component.ts`). A fine reveal `curvaFadeOutDb` (257 punti, lineare in dB da 0 a −60 dB, ultimo punto 0 esatto) scorre sul gain esistente; in `BREATH` il solo letto d'atto risale via `AudioService.startMusicBreath()`/`stopMusicBreath()`; il brano dopo parte con `fadeInSeconds` (0,3 s) da 0,0001 a 1. Pausa/ripresa e ricarica TV nel fade riprendono dal punto salvato (`phaseRemainingMs` nel checkpoint) con 20 ms di rampa dal silenzio.
+- Avanzamento manche: dopo la conferma giusta la TV non programma un proprio timeout; `MusicMode` apre la manche successiva solo dopo reveal, fade e respiro (o chiude il round dopo il fade della quinta). La TV riallinea round (`PLAYING`), timer e `START_VOTING` dal callback locale `onBroadcast` (`MUSIC_PHASE`), senza dipendere dall'eco WebSocket, che resta solo come ripiego. Un unico timer annullabile legato alla manche corrente evita salti su avanzamenti manuali o scadenze (MT-B32).
 - Storpiatura: `musica-storpiatura.ts` applica la curva 0–8 s (massima),
   8–20 s (media), 20–30 s (pulita); `?storpiatura=0` la spegne.
 - Punti: +200 per risposta giusta, −50 per risposta sbagliata; il secondo

@@ -123,7 +123,10 @@ test('i punti vengono da scoring-rules.ts e i tempi da game-timings.ts', () => {
     'seconds: 130',
     'shrinkAfterSeconds: 20',
     'listenSeconds: [30]',
-    'revealSeconds: 8',
+    'revealSeconds: 16',
+    'fadeOutSeconds: 1.8',
+    'breathSeconds: 1.5',
+    'fadeInSeconds: 0.3',
     'seconds: 45',
     'clueEverySeconds: 15',
     'mancheSeconds: 60',
@@ -136,6 +139,7 @@ test('i punti vengono da scoring-rules.ts e i tempi da game-timings.ts', () => {
   assert.ok(perSlug.arena.durata.includes('130 secondi'));
   assert.ok(perSlug.arena.durata.includes('20 secondi'));
   assert.ok(perSlug.musica.durata.includes('30 secondi'));
+  assert.ok(perSlug.musica.durata.includes('16 s di reveal'));
   assert.ok(perSlug['indovina-chi'].durata.includes('45 secondi'));
   assert.ok(perSlug['indovina-chi'].durata.includes('15 secondi'));
   assert.ok(perSlug['ruota-della-fortuna'].durata.includes('60 secondi'));

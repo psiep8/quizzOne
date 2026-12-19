@@ -38,12 +38,15 @@ describe('M-04: tempi per atto', () => {
         + 3
       ),
     );
+    // NF-02: ogni manche ha ascolto, reveal, fade-out; fra le manche il respiro.
     expect(roundSeconds('MUSIC', 8)).toBe(
       GAME_TIMINGS.MUSIC.manches * (
         GAME_TIMINGS.MUSIC.listenSeconds[0]
         + GAME_TIMINGS.MUSIC.revealSeconds
-      ),
+        + GAME_TIMINGS.MUSIC.fadeOutSeconds
+      ) + (GAME_TIMINGS.MUSIC.manches - 1) * GAME_TIMINGS.MUSIC.breathSeconds,
     );
+    expect(roundSeconds('MUSIC', 8)).toBe(245);
     expect(roundSeconds('IMAGE_BLUR', 8)).toBe(
       GAME_TIMINGS.IMAGE_BLUR.manches
         * (GAME_TIMINGS.IMAGE_BLUR.seconds + GAME_TIMINGS.IMAGE_BLUR.revealSeconds),

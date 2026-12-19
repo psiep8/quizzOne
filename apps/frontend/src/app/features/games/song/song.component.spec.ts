@@ -11,7 +11,12 @@ function fakeParam(initial = 0) {
     setValueAtTime: vi.fn((value: number) => { param.value = value; }),
     linearRampToValueAtTime: vi.fn(),
     exponentialRampToValueAtTime: vi.fn(),
+    setValueCurveAtTime: vi.fn((curve: Float32Array, start: number, duration: number) => {
+      param.curve = { values: Array.from(curve), start, duration };
+      param.value = curve[curve.length - 1];
+    }),
     setTargetAtTime: vi.fn(),
+    curve: null as null | { values: number[]; start: number; duration: number },
   };
   return param;
 }
@@ -212,7 +217,7 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(rivela).toHaveBeenCalled();
   });
 
-  it('ogni ascolto riparte da zero con un fade di 60 ms in testa', async () => {
+  it('NF-02: ogni ascolto riparte da zero con un fade-in di 0,3 s', async () => {
     const song = component as any;
     wire(song);
     song.initAudio('/media/music/a.m4a');
@@ -222,8 +227,100 @@ describe('Song — audio pulito della partita Musica', () => {
 
     expect(song.audio.currentTime).toBe(0);
     const gain = song.gainNode.gain;
-    expect(gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, 0.06);
+    expect(gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, 0.3);
     expect(song.isPlaying()).toBe(true);
+  });
+
+  it('NF-02: a fine reveal sfuma in 1,8 s lineare in dB senza ripartire e senza scratch', async () => {
+    vi.useFakeTimers();
+    const song = component as any;
+    const ctx = wire(song);
+    song.initAudio('/media/music/a.m4a');
+    song.audio.currentTime = 0;
+    song.displayData = { phase: 'FADE', revealed: true, audioPlaying: true, startAt: 0 };
+
+    await song.playFade(16, 1800);
+
+    // Stesso brano, stessa posizione: non riparte da zero e non chiama un secondo audio.
+    expect(song.audio.currentTime).toBe(16);
+    expect(song.audio.play).toHaveBeenCalledTimes(1);
+    expect(FakeAudio.created).toHaveLength(1);
+    const gain = song.gainNode.gain;
+    expect(gain.curve, 'curva di fade-out assente').toBeTruthy();
+    expect(gain.curve.duration).toBeCloseTo(1.8, 3);
+    expect(gain.curve.start).toBeCloseTo(ctx.currentTime, 3);
+    const valori: number[] = gain.curve.values;
+    expect(valori[0]).toBeCloseTo(1, 3);
+    expect(valori.at(-1)).toBe(0);
+    for (let i = 1; i < valori.length; i += 1) {
+      expect(valori[i], `curva non monotona al punto ${i}`).toBeLessThanOrEqual(valori[i - 1]);
+    }
+    // Lineare in dB: tra i punti, 20·log10 del guadagno scende a passo costante.
+    const dbInizio = 20 * Math.log10(valori[0]);
+    const dbFine = 20 * Math.log10(valori[valori.length - 2]);
+    const passi = valori.length - 2;
+    for (let i = 0; i <= passi; i += 1) {
+      const atteso = dbInizio + ((dbFine - dbInizio) * i) / passi;
+      expect(Math.abs(20 * Math.log10(valori[i]) - atteso)).toBeLessThan(0.01);
+    }
+    expect(song.isPlaying()).toBe(true);
+    expect(song.audioEngine.playMusicaScratchIn).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1800);
+    expect(song.audioEngine.stopMusic).toHaveBeenCalled();
+    expect(song.isPlaying()).toBe(false);
+    expect(song.audioEngine.playMusicaScratchOut).not.toHaveBeenCalled();
+  });
+
+  it('NF-02: riprendendo il fade a metà, il guadagno riparte dal livello giusto e finisce nel tempo residuo', async () => {
+    vi.useFakeTimers();
+    const song = component as any;
+    wire(song);
+    song.initAudio('/media/music/a.m4a');
+    song.displayData = { phase: 'FADE', revealed: true, audioPlaying: true, startAt: 0 };
+
+    await song.playFade(16.2, 1440);
+
+    const gain = song.gainNode.gain;
+    expect(gain.curve, 'curva di ripresa assente').toBeTruthy();
+    // 20 ms di rampa dal silenzio al livello del 20% del fade, poi 1,42 s di curva.
+    expect(gain.curve.duration).toBeCloseTo(1.42, 3);
+    expect(gain.curve.start).toBeCloseTo(0.02, 3);
+    expect(gain.curve.values[0]).toBeCloseTo(Math.pow(10, -12 / 20), 3);
+    expect(gain.linearRampToValueAtTime).toHaveBeenCalledWith(Math.pow(10, -12 / 20), 0.02);
+    expect(song.audio.currentTime).toBe(16.2);
+    vi.advanceTimersByTime(1439);
+    expect(song.isPlaying()).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(song.isPlaying()).toBe(false);
+  });
+
+  it('NF-02: in respiro ferma il brano senza scratch e non tiene due audio accesi', async () => {
+    vi.useFakeTimers();
+    const song = component as any;
+    wire(song);
+    song.initAudio('/media/music/a.m4a');
+    song.displayData = { phase: 'FADE', revealed: true, audioPlaying: true, startAt: 0 };
+    await song.playFade(16, 1800);
+    vi.advanceTimersByTime(1800);
+    song.audioEngine.playMusicaScratchOut.mockClear();
+
+    // Nuovo brano dopo il respiro: prima si ferma il vecchio, poi si prepara il nuovo.
+    song.displayData = {
+      round: 1, manche: 2, listen: 1, phase: 'LISTEN', audioPlaying: true,
+      audioOffset: 0, previewUrl: '/media/music/b.m4a', nextPreviewUrl: '', revealed: false, startAt: 0,
+    };
+    song.ngOnChanges({
+      displayData: {
+        previousValue: { round: 1, manche: 1, listen: 1, phase: 'BREATH', previewUrl: '/media/music/a.m4a' },
+        currentValue: song.displayData,
+      },
+    });
+    await Promise.resolve();
+
+    expect(song.audioEngine.stopMusic).toHaveBeenCalled();
+    expect(song.audioEngine.playMusicaScratchOut).not.toHaveBeenCalled();
+    expect(song.audioEngine.prepareMusic).toHaveBeenCalledWith('/media/music/b.m4a');
   });
 
   it('taglia con un fade di 60 ms in coda', () => {

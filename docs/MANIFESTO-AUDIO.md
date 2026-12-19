@@ -270,7 +270,7 @@ Regola di riproduzione (solo TV; il telefono non suona sottofondi):
 2. **Sottofondo del gioco**: se il gioco ne ha uno, sostituisce la base d'atto
    con la dissolvenza; a fine gioco si torna alla base d'atto. Mai due brani
    insieme, mai uno stacco secco.
-3. **Senza sottofondo proprio**: Musica suona nel silenzio; il Time Buzzer usa il loop dell'orologeria; i
+3. **Senza sottofondo proprio**: Musica suona nel silenzio; nel respiro fra due brani risale il solo letto d'atto. Il Time Buzzer usa il loop dell'orologeria; i
    flash hanno sirene ed effetti loro; Quiz e Indovina chi tengono la base
    d'atto abbassata di altri 6 dB mentre c'è la domanda.
 4. Il ducking sotto la voce resta com'è.
@@ -282,11 +282,14 @@ la prenotazione è aperta per tutta la durata. Nei primi **8 secondi** è molto
 storpiato: filtro chiuso a 450 Hz, bassi in più, riverbero sintetico di 1,8 s,
 delay modulato e saturazione. Poi si apre fino a **20 secondi** e torna pulito
 entro **28-30**. Nessun pitch shift, nessuno stutter, nessun riavvio: il filtro
-e gli effetti cambiano, la canzone continua. Dopo la soluzione, **8 secondi**
-di brano pulito dall'inizio.
+e gli effetti cambiano, la canzone continua. Dopo la soluzione, **16 secondi**
+di brano pulito dall'inizio (la sala può cantare); poi il brano sfuma in **1,8 s**
+con una curva lineare in dB, **1,5 s** di respiro col solo letto d'atto e il
+brano dopo entra con un fade-in di **0,3 s**, senza tagli né sovrapposizioni.
 
 Regola: `playbackRate` resta **1**, il brano non gira mai al contrario e non
-si ferma mai fra un ascolto e l'altro.
+si ferma mai fra un ascolto e l'altro; il fade di fine reveal usa il gain già
+presente nella catena Web Audio della TV, con un solo elemento audio.
 
 ### Base d'atto (5 file)
 

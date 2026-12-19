@@ -20,6 +20,11 @@ const SECONDS_CITED: Record<string, readonly number[]> = {
   MUSIC: [
     ...GAME_TIMINGS.MUSIC.listenSeconds,
     GAME_TIMINGS.MUSIC.revealSeconds,
+    GAME_TIMINGS.MUSIC.fadeOutSeconds,
+    GAME_TIMINGS.MUSIC.breathSeconds,
+    GAME_TIMINGS.MUSIC.fadeInSeconds,
+    // La storpiatura resta 0–8 / 8–20 / 20–30 s: i manuali citano i secondi forti.
+    8, 20, 28,
   ],
   IMAGE_BLUR: [GAME_TIMINGS.IMAGE_BLUR.seconds, GAME_TIMINGS.IMAGE_BLUR.clueEverySeconds],
   WHEEL_OF_FORTUNE: [

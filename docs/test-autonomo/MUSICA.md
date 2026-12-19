@@ -7,7 +7,7 @@
 > aperta per tutti i trenta secondi. Se la risposta è sbagliata il brano
 > riprende da dove si era fermato. Il brano giusto
 > vale **+200** in qualunque punto; una risposta sbagliata a voce (brano, titolo
-> o autore) costa **−50**. Il reveal è di otto secondi di brano pulito. La TV, prima delle bolle dei temi, tiene i dieci
+> o autore) costa **−50**. Il reveal è di sedici secondi di brano pulito (NF-02), poi il brano sfuma in 1,8 s, c'è 1,5 s di respiro col letto d'atto e il brano dopo entra in 0,3 s. La TV, prima delle bolle dei temi, tiene i dieci
 > temi fermi per quattro secondi.
 >
 > **Audio della banca.** I file `.m4a` non sono versionati. Con

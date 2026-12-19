@@ -243,6 +243,39 @@ describe('AudioService — giochi muti', () => {
 
     expect(started()).toEqual(['start-bed:loop/lobby.m4a']);
   });
+
+  it('NF-02: il respiro accende il letto d\'atto e il ritorno in Musica lo rispegne', () => {
+    audio.setActBed(2);
+    audio.setGameBed('MUSIC');
+    calls.length = 0;
+
+    audio.startMusicBreath();
+    expect(started()).toEqual(['start-bed:loop/atto-2.m4a']);
+    calls.length = 0;
+
+    audio.startMusicBreath();
+    expect(calls).toEqual([]);
+
+    audio.stopMusicBreath();
+    expect(calls).toContain('stop-bed');
+    expect(started()).toEqual([]);
+  });
+
+  it('NF-02: un gioco nuovo azzera il respiro e non si fa sostituire il proprio letto', () => {
+    audio.setActBed(2);
+    audio.setGameBed('MUSIC');
+    audio.startMusicBreath();
+    calls.length = 0;
+
+    audio.setGameBed('BIGLIE');
+    expect(started()).toEqual(['start-bed:loop/gioco-biglie.m4a']);
+    calls.length = 0;
+
+    // Se il respiro fosse rimasto acceso, il cambio atto sostituirebbe il loop
+    // delle Biglie con il letto d'atto.
+    audio.setActBed(3);
+    expect(started()).toEqual([]);
+  });
 });
 
 class FakeSharedAudio {

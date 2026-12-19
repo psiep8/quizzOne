@@ -1427,7 +1427,7 @@ describe('GameComponent', () => {
       })),
     };
 
-    it('Musica: un solo avanzamento a 8 s e riallineamento locale senza eco WebSocket', async () => {
+    it('Musica: un solo avanzamento dopo reveal, fade e respiro, con riallineamento locale senza eco WebSocket', async () => {
       vi.useFakeTimers();
       try {
         const mode = new MusicMode();
@@ -1444,10 +1444,18 @@ describe('GameComponent', () => {
         // Il vecchio timer TV da 3 s non deve più aprire la manche in anticipo.
         await vi.advanceTimersByTimeAsync(3_000);
         expect(mode.getDisplayData()).toMatchObject({ manche: 1, phase: 'REVEAL' });
-
-        // Al termine del reveal di 8 s la modalità apre la manche 2 e il
-        // callback locale riallinea round, timer e regia senza eco WebSocket.
         await vi.advanceTimersByTimeAsync(5_000);
+        expect(mode.getDisplayData()).toMatchObject({ manche: 1, phase: 'REVEAL' });
+
+        // NF-02: finiti i 16 s di reveal il brano sfuma per 1,8 s...
+        await vi.advanceTimersByTimeAsync(8_000);
+        expect(mode.getDisplayData()).toMatchObject({ manche: 1, phase: 'FADE', revealed: true });
+        // ...poi 1,5 s di respiro col letto d'atto...
+        await vi.advanceTimersByTimeAsync(1_800);
+        expect(mode.getDisplayData()).toMatchObject({ manche: 1, phase: 'BREATH', revealed: true });
+        // ...e solo allora la modalità apre la manche 2; il callback locale
+        // riallinea round, timer e regia senza eco WebSocket.
+        await vi.advanceTimersByTimeAsync(1_500);
         expect(mode.getDisplayData()).toMatchObject({ manche: 2, phase: 'LISTEN' });
         expect(component.round()?.status).toBe(GamePhase.PLAYING);
         expect(component.timer()).toBe(30);

@@ -16,7 +16,7 @@ e fallisce se questo documento non combacia più.
 | Gioco | Durata | Come nasce |
 | --- | --- | --- |
 | Quiz | 1'44" | 4 manche da 15 s più lettura fino a 5 s, 3 s di attesa e 3 s di reveal |
-| Musica | 3'10" | 5 manche: 30 s di ascolto continuo con prenotazione aperta + 8 s di reveal |
+| Musica | 4'05" | 5 manche: 30 s di ascolto continuo con prenotazione aperta + 16 s di reveal + 1,8 s di fade-out; 1,5 s di respiro fra le manche |
 | Indovina chi | 4'00" | 4 manche da 45 s più 15 s di reveal, un indizio ogni 15 s |
 | Ruota della fortuna | 2'05" | 3 s di presentazione, 2 manche da 60 s, 6 s di frase dopo ogni manche |
 | Timeline | 0'45" | un timer per round |
@@ -35,11 +35,11 @@ Con otto squadre in sala e con venti, per vedere quanto pesa la Bomba:
 
 | Atto | Con 8 squadre | Con 20 squadre |
 | --- | --- | --- |
-| 1 | 19'55" | 19'55" |
-| 2 | 22'18" | 22'18" |
+| 1 | 20'50" | 20'50" |
+| 2 | 23'13" | 23'13" |
 | 3 | 19'46" | 19'46" |
-| 4 | 19'53" | 23'53" |
-| 5 | 18'37" | 22'37" |
+| 4 | 20'48" | 24'48" |
+| 5 | 19'32" | 23'32" |
 
 L'atto 1 apre con la Musica e chiude con l'Ultima spiaggia; l'atto 5 cresce con
 la seconda Bomba: con venti squadre è il più lungo.
@@ -48,11 +48,11 @@ la seconda Bomba: con venti squadre è il più lungo.
 
 | Squadre | Quaranta round |
 | --- | --- |
-| 4 | 97'49" |
-| 8 | 100'29" |
-| 10 | 101'49" |
-| 14 | 104'29" |
-| 20 | 108'29" |
+| 4 | 101'29" |
+| 8 | 104'09" |
+| 10 | 105'29" |
+| 14 | 108'09" |
+| 20 | 112'09" |
 
 Solo la Bomba dipende dalla sala: 30 s di lettura + 20 s per squadra, due volte nella serata.
 Tutto il resto è uguale con quattro o con venti squadre. A questi minuti vanno
@@ -63,13 +63,13 @@ cinque classifiche rapide e le cinque dettagliate.
 
 - Prima di ogni gioco la TV mostra il cartello «MODALITÀ ESTRATTA» per
   **8 secondi**: è fuori dal tempo di gioco qui sopra.
-- Un atto sta fra i **18 e i 22 minuti** di gioco con otto squadre: se la
+- Un atto sta fra i **18 e i 23 minuti** di gioco con otto squadre: se la
   scaletta si allunga, il tempo si perde nelle pause, non nei round.
 - La lettura è già contata: in ogni manche del Quiz (prima compresa) dura da
   2,5 a 5 s con il cronometro fermo e i telefoni bloccati; nell'Azzardo sono
   8 s fra le manche. La domanda è a schermo e leggibile, e il 3-2-1 non si
   ripete.
-- Tennis (5') e Musica (3'10") sono i due round da non aprire a fine serata se
+- Tennis (5') e Musica (4'05") sono i due round da non aprire a fine serata se
   la sala è stanca.
 - Con venti squadre l'atto 4 e l'atto 5 crescono di quattro minuti l'uno per la
   Bomba: sono i due momenti in cui conviene avere il presentatore libero.

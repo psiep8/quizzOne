@@ -344,7 +344,7 @@ export const RIGHE_TEMPI = [
     gioco: 'MUSICA',
     manche: () => `${GAME_TIMINGS.MUSIC.manches} brani`,
     tempo: () => `${GAME_TIMINGS.MUSIC.listenSeconds[0]} s di ascolto continuo`,
-    note: () => 'La prenotazione è aperta per tutto l\'ascolto.',
+    note: () => `La prenotazione è aperta per tutto l'ascolto; ${GAME_TIMINGS.MUSIC.revealSeconds} s di reveal, ${String(GAME_TIMINGS.MUSIC.fadeOutSeconds).replace('.', ',')} s di fade-out e ${String(GAME_TIMINGS.MUSIC.breathSeconds).replace('.', ',')} s di respiro fra i brani.`,
   },
   {
     gioco: 'RUOTA',

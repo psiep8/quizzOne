@@ -605,6 +605,8 @@ export const AUDIO_EVENT_FOR_METHOD = {
   startClock: 'clock',
   startMarbleBed: 'marbleRoll',
   startAmbient: 'ambient',
+  // NF-02: il respiro di Musica riaccende il solo letto d'atto, come il tappeto.
+  startMusicBreath: 'ambient',
   playCacciaScelta: 'cacciaScelta',
   playCacciaConferma: 'cacciaConferma',
   playCacciaPasso: 'cacciaPasso',

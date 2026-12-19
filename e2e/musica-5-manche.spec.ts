@@ -234,7 +234,7 @@ test.describe('Musica: cinque manche in un round', () => {
         titles.push(text);
         await expect(tv.locator('.song-reveal .reveal-artist')).toHaveText(/\S/);
 
-        // Il reveal dura otto secondi e la manca dopo parte da sola.
+        // NF-02: il reveal dura 16 s, poi 1,8 s di fade, 1,5 s di respiro e la manca dopo parte da sola.
       }
 
       // Quinta manca chiusa: il round finisce e la serata riparte da sola.

@@ -61,6 +61,30 @@ Nessun file audio è stato modificato: valgono le misure ffprobe/ffmpeg già rip
 - Ascolto umano di Musica e Karaoke sulla TV fisica e assenza di click/doppioni percepiti all'orecchio.
 - Prova su browser diversi da Chromium (WebKit non installato in questo ambiente).
 
+## NF-02 — Musica: reveal lungo, fade-out, respiro e ingresso morbido (19/12/2026)
+
+Costanti facili da cambiare in `apps/frontend/src/app/shared/models/game-timings.ts` → `GAME_TIMINGS.MUSIC`: `revealSeconds: 16`, `fadeOutSeconds: 1.8` (★ 1,5–2 s), `breathSeconds: 1.5`, `fadeInSeconds: 0.3`.
+
+### Cosa deve sentire una persona
+
+1. **Reveal di 16 secondi**: dopo la soluzione titolo, artista, anno e copertina restano a schermo e il brano pulito continua per tutto il reveal; la sala ha il tempo di cantare.
+2. **Fade-out di fine reveal (1,8 s)**: il brano cala con una curva lineare in dB fino al silenzio, senza stop secco, clic o tagli; il reveal resta visibile durante la sfumatura.
+3. **Respiro (1,5 s)**: fra due brani non si sente più la canzone, risale il solo letto d'atto; nessuna coda del brano precedente e nessun anticipo del successivo.
+4. **Ingresso del brano dopo (0,3 s)**: l'anteprima successiva parte morbida, senza pick iniziale né sovrapposizione con la precedente.
+5. **Pausa/ripresa TV durante il fade**: mettere in pausa a metà sfumatura e riprendere; il livello deve ripartire da dove era, senza clic né salti di posizione. Ricaricare la TV durante fade o respiro deve riprendere la stessa fase e lo stesso punto.
+6. **Stesse regole per tutti i temi**: Colonne sonore, Pubblicità, vinile e storpiatura usano gli stessi tempi; la curva di storpiatura 0–8/8–20/20–30 s non cambia, il fade riguarda solo la fine del reveal.
+
+### Misure headless (non ascolto)
+
+- `scripts/checks/nf-02-forma-onda.test.mjs`: forma d'onda renderizzata in Chromium headless (OfflineAudioContext), nessun picco oltre la sorgente, discesa monotona in dB durante il fade, silenzio di respiro ≤ 1,5 s + 200 ms, nessuna sovrapposizione fra i due toni, fade-in di 0,3 s.
+- `music.mode.spec.ts` e `song.component.spec.ts`: tempi, fasi, pausa/ripristino nel fade, curva sul gain esistente, un solo elemento audio.
+- `framesOver50 = 0` resta misurato da `e2e/musica-storpiatura.spec.ts` (CPU 4×).
+
+### NON verificato dall'agente
+
+- Ascolto umano di timbro, morbidezza percepita del fade-out/respiro/fade-in e assenza di clic sulle casse della TV.
+- Prova su TV fisica e browser diversi da Chromium (WebKit non installato in questo ambiente).
+
 ## PP-07 — PRIMA DELLA SERATA: lista breve da ascoltare a mano (19/12/2026)
 
 Il controllo del pannello MEDIA e di `npm run contenuti:pre-serata` verifica presenza, durata, codec, decodifica, silenzio, `syncVerified`/`offsetMs` e decodifica in Chromium headless. **Non ascolta**: riconoscibilità, gradevolezza, volume percepito e testi giusti vanno approvati qui da una persona prima della serata.

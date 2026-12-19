@@ -112,12 +112,12 @@
       "comeSiGioca": [
         "Ascolta il brano: 30 secondi di fila, senza pause. Parte ovattato e si apre piano.",
         "Tocca PRENOTA E RISPONDI quando riconosci la canzone.",
-        "Dì brano, titolo o artista al presentatore: la TV svela la soluzione.",
-        "La regia conferma; un errore a voce chiude la manche per la squadra."
+        "Dì brano, titolo o artista al presentatore: la TV svela la soluzione e la regia conferma; un errore a voce chiude la manche per la squadra.",
+        "Dopo la soluzione, 16 secondi di brano pulito per cantare: poi sfuma, respiro e brano dopo."
       ],
       "dalTelefono": "Tocca PRENOTA E RISPONDI in qualsiasi momento dei 30 secondi di ascolto.",
       "punti": "Brano giusto: +200. Risposta sbagliata a voce: −50. Cinque manche per round: da −250 a +1000. La partita va da −1000 a +4000.",
-      "durata": "5 brani da 30 secondi per round · 4 round in serata",
+      "durata": "5 brani da 30 secondi + 16 s di reveal per round · 4 round in serata",
       "immagine": {
         "tv": "Schermata TV di Indovina la canzone: giradischi, brano in ascolto e tabellone dei punti",
         "telefono": "Telefono di Indovina la canzone: pulsante PRENOTA E RISPONDI durante l'ascolto"

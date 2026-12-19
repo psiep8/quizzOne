@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
-import { MusicMode } from './music.mode';
-import { GAME_TIMINGS } from '../../../shared/models/game-timings';
+import { MusicMode, MUSIC_ROUND_SECONDS } from './music.mode';
+import { GAME_DEADLINES, GAME_TIMINGS } from '../../../shared/models/game-timings';
 
 const SONGS = [
   { title: 'Prima', artist: 'Artista A', year: '1990', previewUrl: '/a.m4a', albumCover: '/a.jpg' },
@@ -13,6 +13,9 @@ const SONGS = [
 
 const LISTEN = GAME_TIMINGS.MUSIC.listenSeconds[0];
 const REVEAL = GAME_TIMINGS.MUSIC.revealSeconds;
+const FADE_OUT = GAME_TIMINGS.MUSIC.fadeOutSeconds;
+const BREATH = GAME_TIMINGS.MUSIC.breathSeconds;
+const FADE_IN = GAME_TIMINGS.MUSIC.fadeInSeconds;
 
 function createMode(checkpoints: any[] = [], ticks: number[] = []): MusicMode {
   let timerEnds = 0;
@@ -42,9 +45,37 @@ async function runToReveal(mode: MusicMode): Promise<void> {
   await vi.advanceTimersByTimeAsync(LISTEN * 1000);
 }
 
+async function runToFade(mode: MusicMode): Promise<void> {
+  await runToReveal(mode);
+  await vi.advanceTimersByTimeAsync(REVEAL * 1000);
+}
+
+async function runToNextManche(mode: MusicMode): Promise<void> {
+  await runToFade(mode);
+  await vi.advanceTimersByTimeAsync(FADE_OUT * 1000);
+  await vi.advanceTimersByTimeAsync(BREATH * 1000);
+}
+
 describe('MusicMode — un round da cinque manche', () => {
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('NF-02: i tempi stanno in game-timings.ts e il round dura 245 s', () => {
+    expect(GAME_TIMINGS.MUSIC.revealSeconds).toBe(16);
+    expect(GAME_TIMINGS.MUSIC.fadeOutSeconds).toBeGreaterThanOrEqual(1.5);
+    expect(GAME_TIMINGS.MUSIC.fadeOutSeconds).toBeLessThanOrEqual(2);
+    expect(GAME_TIMINGS.MUSIC.breathSeconds).toBe(1.5);
+    expect(GAME_TIMINGS.MUSIC.fadeInSeconds).toBe(0.3);
+    expect(FADE_OUT).toBe(GAME_TIMINGS.MUSIC.fadeOutSeconds);
+    expect(BREATH).toBe(GAME_TIMINGS.MUSIC.breathSeconds);
+    expect(FADE_IN).toBe(GAME_TIMINGS.MUSIC.fadeInSeconds);
+    expect(MUSIC_ROUND_SECONDS).toBe(245);
+    expect(MUSIC_ROUND_SECONDS).toBe(
+      GAME_TIMINGS.MUSIC.manches * (LISTEN + REVEAL + FADE_OUT) + (GAME_TIMINGS.MUSIC.manches - 1) * BREATH,
+    );
+    expect(GAME_DEADLINES.MUSIC.roundSeconds).toBe(MUSIC_ROUND_SECONDS);
+    expect(GAME_DEADLINES.MUSIC.mancheSeconds).toBe(LISTEN);
   });
 
   it('l’ascolto dura trenta secondi di fila e la prenotazione è già aperta', async () => {
@@ -136,30 +167,185 @@ describe('MusicMode — un round da cinque manche', () => {
       revealed: true,
       audioPlaying: true,
       songTitle: 'Prima',
-      phaseSeconds: 8,
+      phaseSeconds: 16,
       audioOffset: 0,
     });
 
     mode.cleanup();
   });
 
-  it('dopo il reveal di 8 secondi parte la manca successiva', async () => {
+  it('NF-02: il reveal dura 16 s, poi 1,8 s di fade, 1,5 s di respiro e la manca dopo', async () => {
     vi.useFakeTimers();
     const mode = createMode();
 
     await mode.start();
     await runToReveal(mode);
 
-    expect(mode.getDisplayData()).toMatchObject({ manche: 1, phase: 'REVEAL', revealed: true });
-    expect(mode.getDisplayData().songTitle).toBe('Prima');
-    expect(mode.getDisplayData().artist).toBe('Artista A');
+    expect(mode.getDisplayData()).toMatchObject({
+      manche: 1,
+      phase: 'REVEAL',
+      phaseSeconds: REVEAL,
+      audioPlaying: true,
+      revealed: true,
+      songTitle: 'Prima',
+      artist: 'Artista A',
+    });
+    await vi.advanceTimersByTimeAsync(REVEAL * 1000 - 1);
+    expect(mode.getDisplayData().phase).toBe('REVEAL');
+    await vi.advanceTimersByTimeAsync(1);
 
-    await vi.advanceTimersByTimeAsync(REVEAL * 1000);
+    // A fine reveal la canzone sfuma: l'audio resta acceso, il reveal a schermo.
+    expect(mode.getDisplayData()).toMatchObject({
+      manche: 1,
+      phase: 'FADE',
+      phaseSeconds: FADE_OUT,
+      audioPlaying: true,
+      revealed: true,
+      songTitle: 'Prima',
+    });
+    expect(mode.getDisplayData().audioOffset).toBeCloseTo(REVEAL, 2);
 
-    expect(mode.getDisplayData()).toMatchObject({ manche: 2, phase: 'LISTEN', revealed: false });
+    await vi.advanceTimersByTimeAsync(FADE_OUT * 1000);
+
+    // Respiro: silenzio del brano, letto d'atto, soluzione ancora a schermo.
+    expect(mode.getDisplayData()).toMatchObject({
+      manche: 1,
+      phase: 'BREATH',
+      phaseSeconds: BREATH,
+      audioPlaying: false,
+      revealed: true,
+      songTitle: 'Prima',
+    });
+
+    await vi.advanceTimersByTimeAsync(BREATH * 1000);
+
+    expect(mode.getDisplayData()).toMatchObject({
+      manche: 2,
+      phase: 'LISTEN',
+      phaseSeconds: LISTEN,
+      audioPlaying: true,
+      revealed: false,
+    });
     expect(mode.getDisplayData().previewUrl).toBe('/b.m4a');
     expect(mode.getDisplayData().songTitle).toBe('');
     expect(mode.getTimerValue()).toBe(30);
+
+    mode.cleanup();
+  });
+
+  it('NF-02: la pausa durante il fade congela il tempo e riprende senza salti', async () => {
+    vi.useFakeTimers();
+    const mode = createMode();
+
+    await mode.start();
+    await runToFade(mode);
+    await vi.advanceTimersByTimeAsync(600);
+
+    const prima = mode.getDisplayData();
+    expect(prima.phase).toBe('FADE');
+    expect(prima.audioPlaying).toBe(true);
+    const rimanente = prima.phaseRemainingMs;
+    expect(rimanente).toBeGreaterThan(1000);
+    expect(rimanente).toBeLessThan(1300);
+
+    mode.pause();
+    const inPausa = mode.getDisplayData();
+    expect(inPausa).toMatchObject({ phase: 'FADE', audioPlaying: false, revealed: true });
+    expect(inPausa.phaseRemainingMs).toBe(rimanente);
+    expect(inPausa.timer).toBe(prima.timer);
+
+    // La pausa non consuma il fade.
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(mode.getDisplayData()).toMatchObject({ phase: 'FADE', phaseRemainingMs: rimanente });
+
+    mode.resume();
+    const ripreso = mode.getDisplayData();
+    expect(ripreso).toMatchObject({ phase: 'FADE', audioPlaying: true, revealed: true });
+    expect(ripreso.phaseRemainingMs).toBe(rimanente);
+
+    await vi.advanceTimersByTimeAsync(rimanente - 1);
+    expect(mode.getDisplayData().phase).toBe('FADE');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(mode.getDisplayData().phase).toBe('BREATH');
+
+    mode.cleanup();
+  });
+
+  it('NF-02: il checkpoint riprende durante fade e respiro con i millisecondi salvati', () => {
+    vi.useFakeTimers();
+    const checkpoints: any[] = [];
+    const mode = createMode(checkpoints);
+    return (async () => {
+      await mode.start();
+      await runToFade(mode);
+      await vi.advanceTimersByTimeAsync(500);
+      mode.pause();
+      const saved = checkpoints.at(-1);
+      expect(saved.state).toMatchObject({ manche: 1, phase: 'FADE', revealed: true });
+      expect(saved.state.remainingMs).toBeGreaterThan(1000);
+      expect(saved.state.remainingMs).toBeLessThan(1400);
+
+      const restored = createMode();
+      restored.restore(0, {
+        revision: 1,
+        state: {
+          ...saved.state,
+          savedAt: Date.now() - 200,
+        },
+      });
+      const after = restored.getDisplayData();
+      expect(after).toMatchObject({
+        manche: 1,
+        phase: 'FADE',
+        phaseSeconds: FADE_OUT,
+        audioPlaying: true,
+        revealed: true,
+        previewUrl: '/a.m4a',
+        songTitle: 'Prima',
+      });
+      expect(after.phaseRemainingMs).toBe(saved.state.remainingMs - 200);
+      expect(after.audioOffset).toBeCloseTo(REVEAL + (FADE_OUT * 1000 - after.phaseRemainingMs) / 1000, 3);
+
+      restored.cleanup();
+      mode.cleanup();
+    })();
+  });
+
+  it('NF-02: ripristinare durante il respiro non riaccende l’audio e passa alla manca dopo', async () => {
+    vi.useFakeTimers();
+    const mode = createMode();
+
+    await mode.start();
+    const now = Date.now();
+    mode.restore(0, {
+      revision: 1,
+      state: {
+        round: 2,
+        theme: 'Rock',
+        manche: 1,
+        phase: 'BREATH',
+        secondsLeft: 2,
+        remainingMs: 1500,
+        savedAt: now - 300,
+        wrongPlayers: [],
+        revealed: true,
+      },
+    });
+    const breath = mode.getDisplayData();
+    expect(breath).toMatchObject({
+      manche: 1,
+      phase: 'BREATH',
+      phaseSeconds: BREATH,
+      audioPlaying: false,
+      revealed: true,
+      songTitle: 'Prima',
+    });
+    expect(breath.phaseRemainingMs).toBe(1200);
+
+    await vi.advanceTimersByTimeAsync(1199);
+    expect(mode.getDisplayData().phase).toBe('BREATH');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(mode.getDisplayData()).toMatchObject({ manche: 2, phase: 'LISTEN', audioPlaying: true });
 
     mode.cleanup();
   });
@@ -176,6 +362,12 @@ describe('MusicMode — un round da cinque manche', () => {
       await runToReveal(mode);
       seen.push(String(mode.getDisplayData().songTitle));
       await vi.advanceTimersByTimeAsync(REVEAL * 1000);
+      expect(mode.getDisplayData().phase).toBe('FADE');
+      await vi.advanceTimersByTimeAsync(FADE_OUT * 1000);
+      if (manche < 5) {
+        expect(mode.getDisplayData().phase).toBe('BREATH');
+        await vi.advanceTimersByTimeAsync(BREATH * 1000);
+      }
     }
 
     expect(timerEnds()).toBe(1);

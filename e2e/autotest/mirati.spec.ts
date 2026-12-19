@@ -193,13 +193,14 @@ test('PRENOTAZIONI: Musica, Indovina chi, Ruota', async ({ browser }) => {
       if (manche < 5) {
         if (manche === 2) {
           // Dopo una risposta giusta la TV apre da sola la manche 3 alla fine
-          // del reveal: non chiamare nextManche, o il timer del reveal manda
-          // uno START_VOTING in ritardo e azzera la prenotazione della manche 3.
+          // del reveal (NF-02: 16 s + 1,8 s di fade + 1,5 s di respiro): non
+          // chiamare nextManche, o il timer del reveal manda uno START_VOTING
+          // in ritardo e azzera la prenotazione della manche 3.
           await waitDisplay(
             tv,
             (display) => display.phase === 'LISTEN' && display.buzzing === true
               && Number(display.manche) === 3,
-            12_000,
+            30_000,
           );
           await tv.waitForTimeout(300);
         } else {

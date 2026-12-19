@@ -25,10 +25,15 @@ export const GAME_TIMINGS = {
     // Un round = cinque manche (cinque brani), tutte sullo stesso tema.
     // Ogni manca si ascolta per trenta secondi di fila: il brano parte molto
     // storpiato, si apre fino a venti e torna pulito entro trenta, mentre la
-    // prenotazione resta aperta. Il reveal è di otto secondi di brano pulito.
+    // prenotazione resta aperta. NF-02: il reveal è di sedici secondi di brano
+    // pulito per cantare; poi sfuma in 1,8 s (curva lineare in dB), 1,5 s di
+    // respiro col letto d'atto, e il brano dopo entra in 0,3 s.
     manches: 5,
     listenSeconds: [30],
-    revealSeconds: 8,
+    revealSeconds: 16,
+    fadeOutSeconds: 1.8,
+    breathSeconds: 1.5,
+    fadeInSeconds: 0.3,
   },
     IMAGE_BLUR: {
     // Quattro manche, una per ambito: 45 s per rispondere e 15 s di reveal.
@@ -101,7 +106,8 @@ export const GAME_DEADLINES = {
     readingBaseMs: 1500,
     readingPerCharMs: 60,
   },
-  MUSIC: { roundSeconds: 190, mancheSeconds: 30 },
+  // NF-02: 5 manche × (30 ascolto + 16 reveal + 1,8 fade) + 4 respiri da 1,5 s.
+  MUSIC: { roundSeconds: 245, mancheSeconds: 30 },
   IMAGE_BLUR: { roundSeconds: 240, mancheSeconds: 45 },
   WHEEL_OF_FORTUNE: { roundSeconds: 125, mancheSeconds: 60 },
   TIMELINE: { roundSeconds: 45, mancheSeconds: 45 },

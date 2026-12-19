@@ -8,7 +8,7 @@ import { AudioEngine } from './audio-engine';
 import { SoundPlayer } from './sound-player';
 import { marbleRollStyle } from './marble-roll';
 import { BED_LOOPS, type BedLoopId } from './bed-loops';
-import { bedDuckGain, bedForGame, bedsForAct, type BedTrack } from './bed-map';
+import { actBed, bedDuckGain, bedForGame, bedsForAct, type BedTrack } from './bed-map';
 import { preparaImpulsoStorpiatura } from '../../features/games/song/musica-storpiatura';
 import { AudioChannels, type AudioChannelEntry } from './audio-channels';
 
@@ -54,6 +54,8 @@ export class AudioService {
   private bedLoop: BedTrack | null = BED_LOOPS.lobby;
   /** Atto in corso: decide la base dei giochi che non hanno un brano loro. */
   private act: number | null = null;
+  /** NF-02: respiro fra due brani di Musica: suona solo il letto d'atto. */
+  private musicBreath = false;
   /** Tipo di gioco in onda: serve alla regola dei −6 dB della domanda. */
   private gameType: string | null = null;
   /** Domanda aperta: Quiz e Indovina chi abbassano la base finché è aperta. */
@@ -171,6 +173,7 @@ export class AudioService {
   /** Reset della serata: azzera loop, sottofondo e memoria di ripresa. */
   resetAudio(): void {
     this.paused = false;
+    this.musicBreath = false;
     this.stopPreview();
     this.stopMusic();
     this.stopClip();
@@ -184,6 +187,7 @@ export class AudioService {
    * resta acceso oltre la scena che lo ha chiesto.
    */
   endSession(): void {
+    this.musicBreath = false;
     this.stopPreview();
     this.stopMusic();
     this.stopClip();
@@ -969,6 +973,7 @@ export class AudioService {
    */
   setGameBed(gameType: string | null | undefined): void {
     this.gameType = gameType ?? null;
+    this.musicBreath = false;
     // Un gioco nuovo apre senza domanda: la regola dei −6 dB riparte da zero.
     this.questionOpen = false;
     this.applyBed(bedForGame(gameType, this.act));
@@ -981,9 +986,26 @@ export class AudioService {
    */
   setActBed(act: number | null | undefined): void {
     this.act = act ?? null;
-    this.applyBed(bedForGame(this.gameType, this.act));
+    this.applyBed(this.musicBreath ? actBed(this.act) : bedForGame(this.gameType, this.act));
     // Un atto nuovo porta i suoi file: base e giochi in memoria prima che servano.
     this.preloadAct(this.act);
+  }
+
+  /**
+   * NF-02: pausa di respiro di Musica. Fra due brani il canale voce è muto e
+   * risale il solo letto d'atto; il brano dopo riporta Musica nel silenzio con
+   * `stopMusicBreath()`.
+   */
+  startMusicBreath(): void {
+    if (this.musicBreath) return;
+    this.musicBreath = true;
+    this.applyBed(actBed(this.act));
+  }
+
+  stopMusicBreath(): void {
+    if (!this.musicBreath) return;
+    this.musicBreath = false;
+    this.applyBed(bedForGame(this.gameType, this.act));
   }
 
   /**
@@ -1058,6 +1080,7 @@ export class AudioService {
    */
   stopAll(): void {
     this.stopPreview();
+    this.stopMusicBreath();
     this.stopMusic();
     this.stopClip();
     this.stopSuspense(0.3);

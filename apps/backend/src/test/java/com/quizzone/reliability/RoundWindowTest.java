@@ -34,7 +34,8 @@ class RoundWindowTest {
         Map<String, Long> rounds = new LinkedHashMap<>();
         // NF-01: 4 manche con lettura (tetto 5 s), attesa e reveal.
         rounds.put("QUIZ", 4 * (15 + 5 + 3 + 3L));
-        rounds.put("MUSIC", 5 * (30 + 8L));
+        // NF-02: 5 manche (30 s ascolto + 16 s reveal + 18/10 s fade) + 4 respiri da 15/10 s.
+        rounds.put("MUSIC", 5 * (30 + 16L) + 5 * 18L / 10 + 4 * 15L / 10);
         rounds.put("IMAGE_BLUR", 4 * (45 + 15L));
         rounds.put("WHEEL_OF_FORTUNE", 125L);
         rounds.put("TIMELINE", 45L);

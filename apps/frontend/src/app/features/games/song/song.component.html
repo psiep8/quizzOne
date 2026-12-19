@@ -87,7 +87,7 @@
       </div>
       <div class="ledger-row">
         <span class="ledger-key">ASCOLTO</span>
-        <strong class="ledger-value">{{ displayData?.phase === 'REVEAL' ? 8 : 30 }} s</strong>
+        <strong class="ledger-value">{{ displayData?.revealed || displayData?.phase === 'FADE' || displayData?.phase === 'BREATH' ? revealSeconds : listenSeconds }} s</strong>
       </div>
       <div class="ledger-row ledger-row--points">
         <span class="ledger-key">VALORE</span>
@@ -112,8 +112,8 @@
       <span class="phase-cell-value">SEMPRE</span>
       <span class="phase-cell-label">PRENOTA QUANDO VUOI</span>
     </div>
-    <div class="phase-cell" [class.is-on]="displayData?.phase === 'REVEAL'">
-      <span class="phase-cell-value">8 s</span>
+    <div class="phase-cell" [class.is-on]="displayData?.phase === 'REVEAL' || displayData?.phase === 'FADE' || displayData?.phase === 'BREATH'">
+      <span class="phase-cell-value">{{ revealSeconds }} s</span>
       <span class="phase-cell-label">REVEAL</span>
     </div>
   </div>
