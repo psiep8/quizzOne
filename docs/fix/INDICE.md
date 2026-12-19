@@ -1,0 +1,25 @@
+# INDICE — stato dei compiti (aggiornalo dopo OGNI compito)
+
+Regola: si lavora **sul primo compito non spuntato**. Un compito alla volta. Lo stato sta QUI e nei commit, non nella chat.
+
+| # | Fatto | ID | Compito | File |
+|---|---|---|---|---|
+| 1 | [ ] | PP-01 | Ruota e Time Buzzer: telefoni bloccati nell'ultima manche (tempi del server vecchi) | `docs/fix/PP-01.md` |
+| 2 | [ ] | PP-04 | Azzardo telefono: 12 fiche obbligatorie, via CONFERMA | `docs/fix/PP-04.md` |
+| 3 | [ ] | PP-03 | Azzardo musicale: avvio automatico e copertina | `docs/fix/PP-03.md` |
+| 4 | [ ] | PP-02 | Karaoke: stop a meta' clip e testi sfasati | `docs/fix/PP-02.md` |
+| 5 | [ ] | PP-05 | Musica: categorie incoerenti (era, Coldplay, Pubblicita') | `docs/fix/PP-05.md` |
+| 6 | [ ] | PP-06 | Stessi controlli su tutti i giochi a piu' manche e audio TV | `docs/fix/PP-06.md` |
+| 7 | [ ] | PP-07 | Pannello PRIMA DELLA SERATA (controllo media e categorie) | `docs/fix/PP-07.md` |
+| 8 | [ ] | NF-01 | Quiz: lettura prima del timer in ogni manche | `docs/fix/NF-01.md` |
+| 9 | [ ] | NF-02 | Musica: rivelazione piu' lunga, fade-out, respiro | `docs/fix/NF-02.md` |
+| 10 | [ ] | NF-03 | Speed Rush: classifica senza arrivi + conto alla rovescia | `docs/fix/NF-03.md` |
+| 11 | [ ] | NF-04 | Tennis: difficolta' riparte a ogni game | `docs/fix/NF-04.md` |
+| 12 | [ ] | NF-05 | Arena: salti vicino al centro | `docs/fix/NF-05.md` |
+| 13 | [ ] | NF-06 | Indovina chi: reveal sempre con foto nitida | `docs/fix/NF-06.md` |
+| 14 | [ ] | NF-07 | Domande: niente doppioni o collegate | `docs/fix/NF-07.md` |
+| 15 | [ ] | PP-08 | TV: audio sempre attivo anche se non in primo piano | `docs/fix/PP-08.md` |
+| 16 | [ ] | REL | Release 4.1.0 (vedi `docs/fix/RILASCIO.md`) | `docs/fix/RILASCIO.md` |
+
+## Note di sessione (scrivi qui blocchi e decisioni)
+- 
