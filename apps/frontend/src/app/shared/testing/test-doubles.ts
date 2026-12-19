@@ -287,7 +287,7 @@ export class FakeGameService {
   readonly quizAnswersSent: number[] = [];
   quizFailNext = false;
 
-  startQuizManche(_gameId: number, manche: number): Observable<any> {
+  startQuizManche(_gameId: number, manche: number, _roundStartId?: string, _secondsLeft?: number, _readingMs?: number): Observable<any> {
     this.quizManches.push(manche);
     return of({ mancheIndex: manche });
   }

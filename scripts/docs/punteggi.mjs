@@ -126,7 +126,7 @@ const RIGHE = [
     note: () =>
       `${GAME_TIMINGS.QUIZ.manches} manche da ${GAME_TIMINGS.QUIZ.mancheSeconds} s; pesi ` +
       `${quizWeight('facile')}/${quizWeight('medio')}/${quizWeight('difficile')}, l'ultima prende il resto; ` +
-      'respiro 4,5 s.',
+      'lettura 2,5–5 s prima del timer.',
   },
   {
     gioco: 'INDOVINA CHI',

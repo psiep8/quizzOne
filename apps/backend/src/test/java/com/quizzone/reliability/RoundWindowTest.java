@@ -32,7 +32,8 @@ class RoundWindowTest {
     /** Durata reale del round, come nei tempi del gioco (`docs/TEMPI-SERATA.md`). */
     private static Map<String, Long> roundSeconds() {
         Map<String, Long> rounds = new LinkedHashMap<>();
-        rounds.put("QUIZ", 4 * (15 + 3L) + 3 * 8);
+        // NF-01: 4 manche con lettura (tetto 5 s), attesa e reveal.
+        rounds.put("QUIZ", 4 * (15 + 5 + 3 + 3L));
         rounds.put("MUSIC", 5 * (30 + 8L));
         rounds.put("IMAGE_BLUR", 4 * (45 + 15L));
         rounds.put("WHEEL_OF_FORTUNE", 125L);

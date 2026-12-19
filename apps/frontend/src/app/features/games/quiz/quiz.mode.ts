@@ -13,22 +13,25 @@ interface QuizManche {
   maxPoints: number;
 }
 
-import { GAME_TIMINGS } from '../../../shared/models/game-timings';
-import { TV_TIMING } from '../../tv/tv-timing';
+import { GAME_TIMINGS, quizReadingMs } from '../../../shared/models/game-timings';
 
 const MANCHES = GAME_TIMINGS.QUIZ.manches;
 const MANCHE_SECONDS = GAME_TIMINGS.QUIZ.mancheSeconds;
+const READING_MAX_SECONDS = GAME_TIMINGS.QUIZ.readingMaxMs / 1000;
 const REVEAL_SECONDS = 3;
-/** Il respiro fra le manche: la domanda dopo è a schermo, il timer è fermo. */
-const MANCHE_BREATH_MS = TV_TIMING.mancheBreathMs;
 /**
  * Dopo l'ultima risposta il palco resta fermo più a lungo: la sala legge la
  * soluzione prima che partano i risultati del round.
  */
 const FINAL_BREATH_MS = 6000;
-/** Durata di gioco di un round: manche, reveal e i respiri fra le manche. */
+/** Evita di dichiarare un'apertura se la scadenza server arriva dopo il cambio scena. */
+const READING_FALLBACK_SECONDS = MANCHE_SECONDS;
+/**
+ * Durata di gioco di un round: in ogni manche la lettura (al massimo), il
+ * tempo di risposta, l'attesa e il reveal. NF-01.
+ */
 export const QUIZ_ROUND_SECONDS =
-  MANCHES * (MANCHE_SECONDS + REVEAL_SECONDS) + (MANCHES - 1) * (MANCHE_BREATH_MS / 1000);
+  MANCHES * (MANCHE_SECONDS + READING_MAX_SECONDS + REVEAL_DELAY_MS / 1000 + REVEAL_SECONDS);
 
 /**
  * Quiz — quattro manches da quindici secondi.
@@ -63,6 +66,7 @@ export class QuizMode extends GameModeBase {
   private answersGeneration = 0;
 
   private clock?: ReturnType<typeof setInterval>;
+  private readingClock?: ReturnType<typeof setInterval>;
   private advanceHandle?: ReturnType<typeof setTimeout>;
   /** Quanto dura ancora il respiro fra le manche, per il checkpoint. */
   private readingEndsAt = 0;
@@ -83,6 +87,7 @@ export class QuizMode extends GameModeBase {
     this.answeredThisManche.clear();
     this.revision = 0;
     this.mancheDeadlineAt = 0;
+    this.readingEndsAt = 0;
     this.pauseStartedAt = 0;
     this.clearTimers();
   }
@@ -96,7 +101,7 @@ export class QuizMode extends GameModeBase {
     this.finished.set(false);
     this.answeredThisManche.clear();
     await this.runPreGameSequence(10000);
-    await this.startManche(0);
+    await this.startManche(0, this.readingFor(0));
   }
 
   /** Le manches hanno un cronometro proprio: il timer della base resta fermo. */
@@ -111,7 +116,10 @@ export class QuizMode extends GameModeBase {
   protected onResume(): void {
     if (this.pauseStartedAt > 0) {
       // Il tempo di pausa non consuma la manche: la scadenza si sposta in avanti.
-      this.mancheDeadlineAt += this.serverNow() - this.pauseStartedAt;
+      // Vale anche per la lettura in corso: il conto resta fermo finché la TV è in pausa.
+      const delta = this.serverNow() - this.pauseStartedAt;
+      if (this.mancheDeadlineAt > 0) this.mancheDeadlineAt += delta;
+      if (this.isReading() && this.readingEndsAt > 0) this.readingEndsAt += delta;
       this.pauseStartedAt = 0;
     }
     this.emitCheckpoint();
@@ -121,12 +129,14 @@ export class QuizMode extends GameModeBase {
   protected onStop(): void {
     this.answersGeneration++;
     this.clearTimers();
+    this.isReading.set(false);
     this.setQuestionOpen(false);
   }
 
   protected onCleanup(): void {
     this.answersGeneration++;
     this.clearTimers();
+    this.isReading.set(false);
     this.setQuestionOpen(false);
     this.questions = [];
     this.answers.set([]);
@@ -182,10 +192,17 @@ export class QuizMode extends GameModeBase {
     return 2;
   }
 
+  /** Quanta lettura serve alla manche: dipende dai caratteri di domanda e risposte. */
+  private readingFor(index: number): number {
+    const current = this.questions[index];
+    return current ? quizReadingMs(current.question, current.options) : GAME_TIMINGS.QUIZ.readingMinMs;
+  }
+
   /**
-   * Apre una manche. Con `readingMs` la domanda resta prima in lettura (N-12):
-   * a schermo, cronometro fermo e manche non ancora aperta sul server, così chi
-   * risponde durante la lettura non prende punti.
+   * Apre una manche. Con `readingMs` la domanda e le risposte restano prima in
+   * lettura (NF-01): a schermo, cronometro fermo e telefoni bloccati con il
+   * conto LEGGI. Il server conosce già la manche e lo sblocco: TV e telefoni
+   * leggono la stessa scadenza e un voto prima dello sblocco viene rifiutato.
    */
   private async startManche(index: number, readingMs = 0): Promise<void> {
     this.clearTimers();
@@ -196,44 +213,74 @@ export class QuizMode extends GameModeBase {
     this.secondsLeft = MANCHE_SECONDS;
     this.timer.set(MANCHE_SECONDS);
     this.mancheDeadlineAt = 0;
+    this.readingEndsAt = 0;
     this.config.onTimerTick?.(MANCHE_SECONDS);
 
-    const open = async () => {
-      this.isReading.set(false);
-      this.readingEndsAt = 0;
-      // Il server apre la manche e restituisce la scadenza: il cronometro
-      // parte da quella, non dal momento in cui la TV ha disegnato la scena.
-      const announced = await this.announceManche(index);
-      if (this.finished() || this.mancheIndex() !== index) return;
-      this.applyServerDeadline(announced);
-      this.startClock();
-      void this.broadcastState();
-      this.emitCheckpoint();
-      this.setQuestionOpen(true);
-    };
-
     if (readingMs <= 0) {
-      await open();
+      this.isReading.set(false);
+      await this.openMancheNow(index);
       return;
     }
 
     this.isReading.set(true);
-    this.readingEndsAt = Date.now() + readingMs;
+    this.readingEndsAt = this.serverNow() + readingMs;
     this.setQuestionOpen(false);
     void this.broadcastState();
     this.emitCheckpoint();
-    this.advanceHandle = setTimeout(() => void open(), readingMs);
+
+    // Il server apre la manche in lettura e restituisce lo sblocco autorevole.
+    const announced = await this.announceManche(index, undefined, readingMs);
+    if (this.finished() || this.mancheIndex() !== index || !this.isReading()) return;
+    const unlockAt = Number(announced?.unlockAt);
+    if (Number.isFinite(unlockAt) && unlockAt > 0) this.readingEndsAt = unlockAt;
+    const deadlineAt = Number(announced?.deadlineAt);
+    if (Number.isFinite(deadlineAt) && deadlineAt > 0) this.mancheDeadlineAt = deadlineAt;
+    void this.broadcastState();
+    this.emitCheckpoint();
+    this.startReadingWatch(index);
+  }
+
+  /** Conta la lettura sull'orologio del server: la pausa la ferma, non la salta. */
+  private startReadingWatch(index: number): void {
+    this.clearReadingClock();
+    const tick = () => {
+      if (this.isPaused() || this.finished() || this.mancheIndex() !== index || !this.isReading()) return;
+      if (this.serverNow() < this.readingEndsAt) return;
+      this.clearReadingClock();
+      this.isReading.set(false);
+      this.readingEndsAt = 0;
+      void this.openMancheNow(index);
+    };
+    tick();
+    this.readingClock = setInterval(tick, 100);
+  }
+
+  private async openMancheNow(index: number): Promise<void> {
+    // Se l'annuncio di lettura non ha risposto (rete), si apre adesso sul
+    // server: senza annuncio i voti verrebbero rifiutati.
+    let announced: any = null;
+    if (this.mancheDeadlineAt <= 0) {
+      announced = await this.announceManche(index);
+      if (this.finished() || this.mancheIndex() !== index) return;
+    }
+    if (this.mancheDeadlineAt <= 0) this.applyServerDeadline(announced, READING_FALLBACK_SECONDS);
+    this.startClock();
+    void this.broadcastState();
+    this.emitCheckpoint();
+    this.setQuestionOpen(true);
   }
 
   /**
    * Il server deve sapere quale manche è aperta prima di accettare voti.
    * Con `secondsLeft` la manche si riapre con il tempo che le resta: dopo un
-   * refresh i punti non ripartono pieni.
+   * refresh i punti non ripartono pieni. Con `readingMs` il server fissa lo
+   * sblocco e rifiuta i voti arrivati prima.
    */
-  private async announceManche(index: number, secondsLeft?: number): Promise<any> {
+  private async announceManche(index: number, secondsLeft?: number, readingMs?: number): Promise<any> {
     try {
-      if (secondsLeft == null) return await this.config.startQuizManche?.(index);
-      return await this.config.startQuizManche?.(index, secondsLeft);
+      if (readingMs != null) return await this.config.startQuizManche?.(index, undefined, readingMs);
+      if (secondsLeft != null) return await this.config.startQuizManche?.(index, secondsLeft);
+      return await this.config.startQuizManche?.(index);
     } catch {
       // Senza annuncio i voti vengono rifiutati: la TV mostra comunque la manche.
       return null;
@@ -320,7 +367,8 @@ export class QuizMode extends GameModeBase {
       if (last) {
         this.finish();
       } else {
-        void this.startManche(this.mancheIndex() + 1, MANCHE_BREATH_MS);
+        const next = this.mancheIndex() + 1;
+        void this.startManche(next, this.readingFor(next));
       }
     }, last ? FINAL_BREATH_MS : REVEAL_SECONDS * 1000);
   }
@@ -328,6 +376,8 @@ export class QuizMode extends GameModeBase {
   private finish(): void {
     if (this.finished()) return;
     this.finished.set(true);
+    this.isReading.set(false);
+    this.readingEndsAt = 0;
     this.setQuestionOpen(false);
     this.clearTimers();
     this.revealed.set(true);
@@ -348,8 +398,14 @@ export class QuizMode extends GameModeBase {
     this.clock = undefined;
   }
 
+  private clearReadingClock(): void {
+    if (this.readingClock) clearInterval(this.readingClock);
+    this.readingClock = undefined;
+  }
+
   private clearTimers(): void {
     this.clearClock();
+    this.clearReadingClock();
     if (this.advanceHandle) clearTimeout(this.advanceHandle);
     this.advanceHandle = undefined;
     this.revealPending.set(false);
@@ -421,8 +477,13 @@ export class QuizMode extends GameModeBase {
     this.isPaused.set(false);
 
     if (stage === 'reading') {
-      // Il respiro riparte da dove era rimasto: la manche non si apre prima.
-      const left = Math.max(0, Number(state.readingLeftMs) || 0) - elapsed * 1000;
+      // La lettura riparte dallo sblocco del server: la manche non si apre prima.
+      const savedUnlockAt = Number(state.unlockAt);
+      const left = state.paused === true
+        ? Math.max(0, Number(state.readingLeftMs) || 0)
+        : Number.isFinite(savedUnlockAt) && savedUnlockAt > 0
+          ? Math.max(0, savedUnlockAt - this.serverNow())
+          : Math.max(0, Number(state.readingLeftMs) || 0) - elapsed * 1000;
       void this.startManche(index, left);
       return;
     }
@@ -504,8 +565,10 @@ export class QuizMode extends GameModeBase {
         stage: this.isReading()
           ? 'reading'
           : this.mancheReveal() ? 'reveal' : this.revealPending() ? 'suspense' : 'play',
-        // Respiri già in corso: al recupero si riapre la manche solo alla fine.
-        readingLeftMs: this.isReading() ? Math.max(0, this.readingEndsAt - Date.now()) : 0,
+        // Lettura già in corso: al recupero si riapre la manche solo alla fine.
+        readingLeftMs: this.isReading() ? Math.max(0, this.readingEndsAt - this.serverNow()) : 0,
+        unlockAt: this.isReading() ? this.readingEndsAt : 0,
+        deadlineAt: this.mancheDeadlineAt,
         answers: this.answers(),
         answeredThisManche: [...this.answeredThisManche],
       },
@@ -573,6 +636,8 @@ export class QuizMode extends GameModeBase {
       answersLocked: locked,
       correctAnswer: this.revealed() ? (current?.correctAnswer ?? null) : null,
       isReading: this.isReading(),
+      readingLeftMs: this.isReading() ? Math.max(0, this.readingEndsAt - this.serverNow()) : 0,
+      unlockAt: this.isReading() ? this.readingEndsAt : 0,
       deadlineAt: this.mancheDeadlineAt,
     };
   }

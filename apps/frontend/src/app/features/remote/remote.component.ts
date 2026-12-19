@@ -309,6 +309,13 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * accetta ancora voti. I tasti restano spenti finché la manche non apre.
    */
   quizReading = signal(false);
+  /** Secondi che mancano allo sblocco della manche (conto «LEGGI… Ns»). */
+  readonly quizReadingLeft = signal(0);
+  /** Scadenza server dello sblocco e della manche, in attesa della lettura. */
+  private quizUnlockAt = 0;
+  private quizPendingDeadline = 0;
+  private quizReadingTimer?: ReturnType<typeof setInterval>;
+  private quizReadingGen = 0;
   /** Esito dell'ultima manche Quiz: la TV lo pubblica al reveal. */
   quizResult = signal<{ correctAnswer: string; isCorrect: boolean; points: number; answered: boolean } | null>(null);
   /** Barra Quiz: 100 all'apertura, 0 alla scadenza assoluta del server. */
@@ -1015,6 +1022,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.leaderboardMine.set(null);
           this.roundDeadlineAt.set(0);
           this.quizReading.set(false);
+          this.stopQuizReading();
           this.quizTimeUp.set(false);
           this.quizResult.set(null);
           this.armQuizDeadline(0);
@@ -1093,8 +1101,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.roundClosed.set(false);
           this.roundDeadlineAt.set(Number((status as any).roundDeadlineAt ?? (status as any).deadlineAt ?? 0));
           this.closeManual(true, true);
-          // Un round nuovo non eredita il respiro di lettura del precedente.
+          // Un round nuovo non eredita la lettura del precedente.
           this.quizReading.set(false);
+          this.stopQuizReading();
           // Il voto del gioco precedente non appartiene al nuovo Quiz, anche
           // se il suo numero di manche coincide con quello appena annunciato.
           if (status.type === 'QUIZ' && this.questionType() !== 'QUIZ') {
@@ -1186,7 +1195,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
           // START_VOTING di un Quiz arriva quando la prima manche è già aperta:
           // non deve però spegnere un respiro di lettura già iniziato (un
           // messaggio in ritardo riaprirebbe i tasti sulla manche chiusa).
-          if (status.type !== 'QUIZ') this.quizReading.set(false);
+          if (status.type !== 'QUIZ') {
+            this.quizReading.set(false);
+            this.stopQuizReading();
+          }
           // Il round viaggia sul messaggio, non sempre nel payload: senza
           // salvarlo, un SHOW_QUESTION in ritardo sembra di un altro round.
           if (status.round) this.roundNumber.set(Number(status.round));
@@ -1206,10 +1218,23 @@ export class RemoteComponent implements OnInit, OnDestroy {
 
         case 'QUIZ_STATE': {
           if (!this.acceptQuizAnnouncement(status)) return;
-          // La TV dichiara il respiro fra le manche: la domanda si legge, ma il
-          // server non ha ancora aperto la manche e rifiuterebbe ogni voto.
+          // NF-01: la TV dichiara la lettura della manche. La domanda si legge,
+          // il server non accetta ancora voti e lo sblocco è quello del server.
           const reading = !!status.state?.isReading;
-          this.quizReading.set(reading);
+          if (reading) {
+            const rawUnlock = Number(status.state?.unlockAt);
+            const rawLeft = Number(status.state?.readingLeftMs);
+            const unlockAt = Number.isFinite(rawUnlock) && rawUnlock > 0
+              ? rawUnlock
+              : Number.isFinite(rawLeft) && rawLeft > 0
+                ? this.reliability.serverNow() + rawLeft
+                : 0;
+            this.quizReading.set(true);
+            this.startQuizReading(unlockAt, Number(status.state?.deadlineAt ?? 0));
+          } else {
+            this.quizReading.set(false);
+            this.stopQuizReading();
+          }
           this.clearQuizLegacyBlock(status.roundStartId);
           this.clearQuizCheck(status.roundStartId);
           if (this.quizRecoveryBlocked) {
@@ -1275,8 +1300,9 @@ export class RemoteComponent implements OnInit, OnDestroy {
           // La scadenza della manche arriva dalla TV insieme allo stato: la
           // stessa che chiude la barra in TV, corretta con lo scarto d'orologio.
           if (status.state?.mancheReveal || status.state?.revealed || status.state?.revealPending) {
+            this.stopQuizReading();
             this.armQuizDeadline(0);
-          } else {
+          } else if (!reading) {
             this.armQuizDeadline(Number(status.state?.deadlineAt ?? 0));
           }
           if (status.state?.mancheReveal || status.state?.revealed || status.state?.revealPending) {
@@ -2223,9 +2249,67 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private clearQuizClock(): void {
     if (this.quizBarTimer) clearInterval(this.quizBarTimer);
     this.quizBarTimer = undefined;
+    this.stopQuizReading();
     this.quizDeadlineAt = 0;
     this.quizTimeUp.set(false);
     this.quizBarPercent.set(100);
+  }
+
+  private clearQuizReadingTimer(): void {
+    if (this.quizReadingTimer) clearInterval(this.quizReadingTimer);
+    this.quizReadingTimer = undefined;
+  }
+
+  /** Avvia la lettura: il conto scende fino allo sblocco del server. */
+  private startQuizReading(unlockAt: number, deadlineAt: number): void {
+    this.clearQuizReadingTimer();
+    this.quizReadingGen++;
+    this.quizUnlockAt = Number.isFinite(unlockAt) && unlockAt > 0 ? unlockAt : 0;
+    this.quizPendingDeadline = Number.isFinite(deadlineAt) && deadlineAt > 0 ? deadlineAt : 0;
+    this.quizTimeUp.set(false);
+    this.quizBarPercent.set(100);
+    this.updateQuizReadingLeft();
+    if (!this.quizUnlockAt) return;
+    this.armQuizReadingTimer();
+  }
+
+  private armQuizReadingTimer(): void {
+    const gen = this.quizReadingGen;
+    this.clearQuizReadingTimer();
+    this.quizReadingTimer = setInterval(() => {
+      if (gen !== this.quizReadingGen) return;
+      if (this.paused()) return;
+      if (this.reliability.serverNow() < this.quizUnlockAt) {
+        this.updateQuizReadingLeft();
+        return;
+      }
+      this.finishQuizReading();
+    }, 100);
+  }
+
+  private updateQuizReadingLeft(): void {
+    const left = this.quizUnlockAt - this.reliability.serverNow();
+    this.quizReadingLeft.set(this.quizUnlockAt > 0 ? Math.max(0, Math.ceil(left / 1000)) : 0);
+  }
+
+  /** Allo sblocco i tasti si riaccendono e la barra parte dalla scadenza server. */
+  private finishQuizReading(): void {
+    const deadline = this.quizPendingDeadline;
+    this.clearQuizReadingTimer();
+    this.quizReadingGen++;
+    this.quizUnlockAt = 0;
+    this.quizPendingDeadline = 0;
+    this.quizReadingLeft.set(0);
+    this.quizReading.set(false);
+    if (deadline > 0) this.armQuizDeadline(deadline);
+  }
+
+  private stopQuizReading(): void {
+    this.clearQuizReadingTimer();
+    this.quizReadingGen++;
+    this.quizUnlockAt = 0;
+    this.quizPendingDeadline = 0;
+    this.quizReadingLeft.set(0);
   }
 
   private armQuizDeadline(deadline: number): void {
@@ -2263,10 +2347,20 @@ export class RemoteComponent implements OnInit, OnDestroy {
   private pauseQuizBar(): void {
     if (this.quizBarTimer) clearInterval(this.quizBarTimer);
     this.quizBarTimer = undefined;
+    this.clearQuizReadingTimer();
   }
 
   /** Alla ripresa la scadenza si sposta del tempo passato in pausa. */
   private resumeQuizBar(pausedMs: number): void {
+    if (this.quizReading() && this.quizUnlockAt > 0) {
+      // La lettura riprende dal tempo che era rimasto, non dal tempo in pausa.
+      this.quizUnlockAt += pausedMs;
+      if (this.quizPendingDeadline > 0) this.quizPendingDeadline += pausedMs;
+      this.quizReadingGen++;
+      this.updateQuizReadingLeft();
+      this.armQuizReadingTimer();
+      return;
+    }
     if (!this.quizDeadlineAt || this.quizTimeUp()) return;
     this.quizDeadlineAt += pausedMs;
     this.updateQuizBar();
@@ -4602,6 +4696,28 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // rifiutato con `already-answered`.
     const payload = snapshot.payload ?? round?.payload;
     const quizCheckpoint = snapshot.tvCheckpoint?.mode === 'QUIZ' ? snapshot.tvCheckpoint?.state : null;
+    if (type === 'QUIZ' && quizCheckpoint?.stage === 'reading') {
+      // NF-01: telefono ricaricato durante la lettura. I tasti restano spenti
+      // e il conto riparte dallo sblocco del server: nessun voto parte adesso.
+      const rawUnlock = Number(quizCheckpoint.unlockAt);
+      const rawLeft = Number(quizCheckpoint.readingLeftMs);
+      const unlockAt = Number.isFinite(rawUnlock) && rawUnlock > 0
+        ? rawUnlock
+        : this.reliability.serverNow() + Math.max(0, Number.isFinite(rawLeft) ? rawLeft : 0);
+      this.invalidateQuizSummary();
+      this.clearQuizCheck(this.quizRoundStartId);
+      this.stopQuizReading();
+      this.quizReading.set(true);
+      this.quizManche.set(Math.max(this.quizManche(), (Number(quizCheckpoint.mancheIndex) || 0) + 1));
+      this.startQuizReading(unlockAt, Number(quizCheckpoint.deadlineAt) || 0);
+      this.questionType.set('QUIZ');
+      this.roundActive.set(true);
+      this.roundClosed.set(false);
+      this.hasAnswered.set(false);
+      this.selectedAnswer.set(null);
+      this.gameState.set(PlayerStatus.VOTING);
+      return;
+    }
     if (type === 'QUIZ' && (quizCheckpoint?.stage === 'suspense' || quizCheckpoint?.stage === 'reveal')) {
       this.invalidateQuizSummary();
       this.gameState.set(PlayerStatus.WAITING);
@@ -4876,6 +4992,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
       clearInterval(this.quizBarTimer);
       this.quizBarTimer = undefined;
     }
+    this.clearQuizReadingTimer();
     if (this.bombaFlashTimer) clearTimeout(this.bombaFlashTimer);
     if (this.hapticTimer) {
       clearTimeout(this.hapticTimer);

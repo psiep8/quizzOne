@@ -54,7 +54,7 @@ describe('Quiz', () => {
     expect(buttons[1].disabled).toBe(true);
   });
 
-  it('N-18: la barra scende con il timer e sparisce nel respiro', async () => {
+  it('NF-01: durante la lettura mostra domanda, risposte e timer fermo', async () => {
     fixture.componentRef.setInput('displayData', {
       question: 'Qual è la capitale d’Italia?',
       options: ['Roma', 'Milano'],
@@ -83,9 +83,13 @@ describe('Quiz', () => {
       mancheSeconds: 15,
       totalManches: 4,
     });
+    fixture.componentRef.setInput('timer', 15);
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(element.querySelector('.quiz-timer')).toBeNull();
+    const barraFerma = element.querySelector('.quiz-timer') as HTMLElement;
+    expect(barraFerma).toBeTruthy();
+    expect(barraFerma.getAttribute('aria-valuenow')).toBe('15');
+    expect(element.querySelectorAll('.quiz-option-btn')).toHaveLength(2);
   });
 
   it('should label the options from A to D', () => {

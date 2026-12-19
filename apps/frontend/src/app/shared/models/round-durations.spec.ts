@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACT_DECKS, SCHEDULE } from '../schedule';
-import { GAME_DEADLINES, GAME_TIMINGS, ROUND_TOLERANCE_SECONDS } from './game-timings';
-import { TV_TIMING } from '../../features/tv/tv-timing';
+import { GAME_DEADLINES, GAME_TIMINGS, ROUND_TOLERANCE_SECONDS, quizReadingMs } from './game-timings';
+import { REVEAL_DELAY_MS } from './scoring-rules';
 import {
   actSeconds,
   formatDuration,
@@ -29,10 +29,14 @@ describe('M-04: tempi per atto', () => {
   });
 
   it('Quiz, Musica e Indovina chi seguono i tempi ufficiali', () => {
-    // Manche, reveal e il respiro fra una manche e l'altra (N-12).
+    // NF-01: ogni manche ha lettura (al massimo), gioco, attesa e reveal.
     expect(roundSeconds('QUIZ', 8)).toBe(
-      GAME_TIMINGS.QUIZ.manches * (GAME_TIMINGS.QUIZ.mancheSeconds + 3)
-        + (GAME_TIMINGS.QUIZ.manches - 1) * (TV_TIMING.mancheBreathMs / 1000),
+      GAME_TIMINGS.QUIZ.manches * (
+        GAME_TIMINGS.QUIZ.mancheSeconds
+        + GAME_TIMINGS.QUIZ.readingMaxMs / 1000
+        + REVEAL_DELAY_MS / 1000
+        + 3
+      ),
     );
     expect(roundSeconds('MUSIC', 8)).toBe(
       GAME_TIMINGS.MUSIC.manches * (
@@ -101,6 +105,29 @@ describe('M-04: tempi per atto', () => {
  * lì e questo test fallisce se le due copie divergono o se un gioco cambia
  * durata senza aggiornare la tabella.
  */
+describe('NF-01: lettura prima del timer in ogni manche', () => {
+  it('la lettura va da 2,5 a 5 s: 1,5 s più 0,06 s per carattere di domanda e risposte', () => {
+    expect(quizReadingMs('', [])).toBe(GAME_TIMINGS.QUIZ.readingMinMs);
+    // 40 caratteri: 1,5 s + 2,4 s = 3,9 s.
+    expect(quizReadingMs('Q'.repeat(20), ['A'.repeat(10), 'B'.repeat(10)])).toBe(3900);
+    // 50 caratteri: 1,5 s + 3 s = 4,5 s.
+    expect(quizReadingMs('Q'.repeat(20), ['A'.repeat(30)])).toBe(4500);
+    // Domanda lunga: il tetto è 5 s.
+    expect(quizReadingMs('Q'.repeat(100), ['A'.repeat(20)])).toBe(GAME_TIMINGS.QUIZ.readingMaxMs);
+  });
+
+  it('la configurazione dichiara tutte le costanti della lettura', () => {
+    expect(GAME_TIMINGS.QUIZ.readingBaseMs).toBe(1500);
+    expect(GAME_TIMINGS.QUIZ.readingPerCharMs).toBe(60);
+    expect(GAME_TIMINGS.QUIZ.readingMinMs).toBe(2500);
+    expect(GAME_TIMINGS.QUIZ.readingMaxMs).toBe(5000);
+    expect(GAME_DEADLINES.QUIZ.readingMinMs).toBe(GAME_TIMINGS.QUIZ.readingMinMs);
+    expect(GAME_DEADLINES.QUIZ.readingMaxMs).toBe(GAME_TIMINGS.QUIZ.readingMaxMs);
+    expect(GAME_DEADLINES.QUIZ.readingBaseMs).toBe(GAME_TIMINGS.QUIZ.readingBaseMs);
+    expect(GAME_DEADLINES.QUIZ.readingPerCharMs).toBe(GAME_TIMINGS.QUIZ.readingPerCharMs);
+  });
+});
+
 describe('PP-01: tempi condivisi fra TV, telefoni e server', () => {
   const BACKEND_JSON = '../backend/src/main/resources/game-timings.json';
 

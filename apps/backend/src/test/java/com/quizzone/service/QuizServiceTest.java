@@ -232,6 +232,60 @@ class QuizServiceTest {
     }
 
     @Test
+    void laLetturaRifiutaLeRispostePrimaDelloSblocco() throws Exception {
+        long gameId = 910_012L;
+        apriRound(gameId, DUE_DOMANDE);
+        JSONObject state = quiz.startMancheReading(gameId, 0, 3000, roundId(gameId));
+
+        long unlockAt = state.getLong("unlockAt");
+        long deadlineAt = state.getLong("deadlineAt");
+        assertThat(unlockAt - System.currentTimeMillis()).isBetween(2_400L, 3_000L);
+        assertThat(deadlineAt - unlockAt).isEqualTo(QuizService.MANCHE_MS);
+        assertThat(state.getLong("startedAt")).isEqualTo(unlockAt);
+
+        // Prima dello sblocco il server rifiuta il voto.
+        QuizService.Outcome early = answer(gameId, "Anna", 1);
+        assertThat(early.accepted()).isFalse();
+        assertThat(early.reason()).isEqualTo("reading");
+
+        // Dopo lo sblocco il voto entra e il tempo parte dallo sblocco, non
+        // dalla comparsa: la quota è ancora quasi piena.
+        Thread.sleep(3_050L);
+        QuizService.Outcome after = answer(gameId, "Anna", 1);
+        assertThat(after.accepted()).isTrue();
+        assertThat(after.result().getInt("points")).isBetween(360, 400);
+    }
+
+    @Test
+    void laLetturaRestaFraDueEcinqueSecondi() {
+        long shortId = 910_013L;
+        apriRound(shortId, DUE_DOMANDE);
+        long shortUnlock = quiz.startMancheReading(shortId, 0, 100, roundId(shortId)).getLong("unlockAt");
+        assertThat(shortUnlock - System.currentTimeMillis()).isBetween(2_300L, 2_500L);
+
+        long longId = 910_014L;
+        apriRound(longId, DUE_DOMANDE);
+        long longUnlock = quiz.startMancheReading(longId, 0, 60_000, roundId(longId)).getLong("unlockAt");
+        assertThat(longUnlock - System.currentTimeMillis()).isBetween(4_500L, 5_100L);
+    }
+
+    @Test
+    void laPausaSpostaAncheLoSbloccoELaScadenzaDellaManche() {
+        long gameId = 910_015L;
+        apriRound(gameId, DUE_DOMANDE);
+        JSONObject before = quiz.startMancheReading(gameId, 0, 3000, roundId(gameId));
+        long unlockBefore = before.getLong("unlockAt");
+        long deadlineBefore = before.getLong("deadlineAt");
+
+        quiz.shiftForPause(gameId, 5000L);
+
+        JSONObject after = quiz.summary(gameId);
+        assertThat(after.getLong("unlockAt")).isEqualTo(unlockBefore + 5000L);
+        assertThat(after.getLong("deadlineAt")).isEqualTo(deadlineBefore + 5000L);
+        assertThat(answer(gameId, "Anna", 1).reason()).isEqualTo("reading");
+    }
+
+    @Test
     void unRoundChiusoNonAccettaPiuVoti() {
         long gameId = 910_008L;
         apriRound(gameId, DUE_DOMANDE);

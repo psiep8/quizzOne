@@ -53,6 +53,7 @@ public class PartyGamesController {
     private final QuestionHistoryService questionHistory;
 
     private static final String BUZZER_BLOB = "time-buzzer-start";
+    private static final String QUIZ_BLOB = "quiz";
     /** Ripiego se il payload del round non dichiara la durata della manche. */
     private final StateBlobService stateBlobs;
 
@@ -521,6 +522,13 @@ public class PartyGamesController {
             stateBlobs.load(gameId, BUZZER_BLOB).map(JSONObject::new).ifPresent(start -> {
                 start.put("startedAt", start.optLong("startedAt", 0L) + shiftedMs);
                 stateBlobs.save(gameId, BUZZER_BLOB, start.toString());
+            });
+            // NF-01: la pausa sposta anche lo sblocco e la scadenza della manche Quiz.
+            stateBlobs.load(gameId, QUIZ_BLOB).map(JSONObject::new).ifPresent(state -> {
+                for (String field : new String[]{"startedAt", "unlockAt", "deadlineAt"}) {
+                    if (state.has(field)) state.put(field, state.optLong(field, 0L) + shiftedMs);
+                }
+                stateBlobs.save(gameId, QUIZ_BLOB, state.toString());
             });
         }
         speedRushService.resume(gameId);

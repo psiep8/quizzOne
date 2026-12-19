@@ -9,6 +9,12 @@ export const GAME_TIMINGS = {
   QUIZ: {
     manches: 4,
     mancheSeconds: 15,
+    // NF-01: lettura di domanda e risposte prima del timer in ogni manche.
+    // clamp(readingMinMs, readingBaseMs + readingPerCharMs × caratteri, readingMaxMs)
+    readingMinMs: 2500,
+    readingMaxMs: 5000,
+    readingBaseMs: 1500,
+    readingPerCharMs: 60,
   },
   ARENA: {
     // Vero/Falso continuo: 130 s di round, il cerchio si stringe dopo 20 s.
@@ -53,6 +59,23 @@ export const GAME_TIMINGS = {
   },
 } as const;
 
+/**
+ * NF-01: lettura della manche prima che parta il timer, in millisecondi.
+ *
+ * <p>Conta i caratteri della domanda e delle risposte: 1,5 s più 0,06 s per
+ * carattere, con un minimo di 2,5 s e un massimo di 5 s. La usano la TV per
+ * la lettura e il server per rifiutare i voti prima dello sblocco.</p>
+ */
+export function quizReadingMs(
+  question: string | null | undefined,
+  options: ReadonlyArray<string> | null | undefined,
+): number {
+  const chars = String(question ?? '').length
+    + (Array.isArray(options) ? options.reduce((total, option) => total + String(option ?? '').length, 0) : 0);
+  const raw = GAME_TIMINGS.QUIZ.readingBaseMs + GAME_TIMINGS.QUIZ.readingPerCharMs * chars;
+  return Math.round(Math.max(GAME_TIMINGS.QUIZ.readingMinMs, Math.min(GAME_TIMINGS.QUIZ.readingMaxMs, raw)));
+}
+
 /** Tolleranza di rete e reveal concessa dal server oltre la durata dichiarata. */
 export const ROUND_TOLERANCE_SECONDS = 30;
 
@@ -69,7 +92,15 @@ export const ROUND_TOLERANCE_SECONDS = 30;
  * - Bomba: lettura + un turno per squadra; `maxTeams` copre la sala più grande.
  */
 export const GAME_DEADLINES = {
-  QUIZ: { roundSeconds: 96, mancheSeconds: 15 },
+  // NF-01: 4 manche da 15 s, lettura al massimo (5 s), attesa (3 s) e reveal (3 s).
+  QUIZ: {
+    roundSeconds: 104,
+    mancheSeconds: 15,
+    readingMinMs: 2500,
+    readingMaxMs: 5000,
+    readingBaseMs: 1500,
+    readingPerCharMs: 60,
+  },
   MUSIC: { roundSeconds: 190, mancheSeconds: 30 },
   IMAGE_BLUR: { roundSeconds: 240, mancheSeconds: 45 },
   WHEEL_OF_FORTUNE: { roundSeconds: 125, mancheSeconds: 60 },

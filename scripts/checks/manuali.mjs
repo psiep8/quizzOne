@@ -209,7 +209,7 @@ export function scanManuals(root = ROOT) {
     // Quiz — N-17 / N-18: quattro manches da 15 s, 1000 divisi per difficoltà.
     expectIncludes(problems, path, 'Quiz', quiz, '4 MANCHE');
     expectIncludes(problems, path, 'Quiz', quiz, '15 SEC');
-    expectIncludes(problems, path, 'Quiz', quiz, '4,5 secondi');
+    expectIncludes(problems, path, 'Quiz', quiz, '2,5 a 5 secondi');
     expectIncludes(problems, path, 'Quiz', quiz, '1.000');
     expectIncludes(problems, path, 'Quiz', quiz, '167 / 167 / 333 / 333');
     expectIncludes(problems, path, 'Quiz', quiz, '111 / 222 / 333 / 334');

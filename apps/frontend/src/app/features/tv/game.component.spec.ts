@@ -33,7 +33,7 @@ import { GamePhase } from '../../shared/enums/game-phase';
 import { WsAction } from '../../shared/enums/ws-action';
 import { bonusEntranceFor } from '../../shared/bonus-entrances';
 import { BonusEntrance } from '../bonus/bonus-entrance/bonus-entrance.component';
-import { GAME_TIMINGS } from '../../shared/models/game-timings';
+import { GAME_TIMINGS, quizReadingMs } from '../../shared/models/game-timings';
 import { QuizMode } from '../games/quiz/quiz.mode';
 import { MusicMode } from '../games/song/music.mode';
 import { ImageBlurMode } from '../games/image-blur/image-blur.mode';
@@ -3355,6 +3355,13 @@ describe('GameComponent', () => {
     vi.useFakeTimers();
     try {
       await mode.start();
+      // NF-01: la prima manche nasce in lettura, il timer è fermo e la domanda
+      // si apre davvero solo allo sblocco.
+      expect(mode.getDisplayData().isReading).toBe(true);
+      expect(audio.played).not.toContain('question-open');
+      await vi.advanceTimersByTimeAsync(
+        quizReadingMs('Qual è la capitale d’Italia?', ['Milano', 'Roma']) + 50,
+      );
       expect(audio.played).toContain('question-open');
 
       // Scaduto il tempo la TV legge la soluzione: la base d'atto torna piena.

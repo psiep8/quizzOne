@@ -3,8 +3,12 @@
   "toleranceSeconds": 30,
   "rounds": {
     "QUIZ": {
-      "roundSeconds": 96,
-      "mancheSeconds": 15
+      "roundSeconds": 104,
+      "mancheSeconds": 15,
+      "readingMinMs": 2500,
+      "readingMaxMs": 5000,
+      "readingBaseMs": 1500,
+      "readingPerCharMs": 60
     },
     "MUSIC": {
       "roundSeconds": 190,

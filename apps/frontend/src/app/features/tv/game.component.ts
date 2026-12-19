@@ -2405,8 +2405,8 @@ export class GameComponent implements OnInit, OnDestroy {
         const response = await firstValueFrom(this.gameService.finishSpeedRush(this.currentGameId()!));
         return Array.isArray(response?.results) ? response.results : [];
       },
-      startQuizManche: async (manche: number, secondsLeft?: number) => firstValueFrom(
-        this.gameService.startQuizManche(this.currentGameId()!, manche, quizRoundStartId, secondsLeft),
+      startQuizManche: async (manche: number, secondsLeft?: number, readingMs?: number) => firstValueFrom(
+        this.gameService.startQuizManche(this.currentGameId()!, manche, quizRoundStartId, secondsLeft, readingMs),
       ),
       loadQuizAnswers: async () => firstValueFrom(this.gameService.quizAnswers(this.currentGameId()!)),
       bomba: {

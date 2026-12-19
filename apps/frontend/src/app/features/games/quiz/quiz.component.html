@@ -3,7 +3,7 @@
     <span class="quiz-manche-tag">MANCHE {{ displayData.manche || 1 }}/{{ displayData.totalManches || 4 }}</span>
   </div>
 
-  @if (!displayData.isReading && !displayData.answersLocked && !displayData.revealed && !displayData.mancheReveal) {
+  @if (!displayData.answersLocked && !displayData.revealed && !displayData.mancheReveal) {
     <div
       class="quiz-timer"
       role="progressbar"
@@ -20,7 +20,7 @@
     <h2 class="quiz-question">{{ displayData.question }}</h2>
   }
 
-  @if (!displayData.isReading && !displayData.revealed) {
+  @if (!displayData.revealed) {
     <div class="quiz-options-grid">
       @for (option of (displayData.options || safeOptions); track option; let i = $index) {
         <button

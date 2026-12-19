@@ -97,7 +97,7 @@
       ],
       "dalTelefono": "Tocca A, B, C o D. Non c'è prenotazione: si risponde e si attende la TV.",
       "punti": "Giusto: +quota × secondi/15. Sbagliato: −quota × secondi/15. Nessuna risposta: 0. La difficoltà divide i 1000 punti del round fra le quattro manches: il round va da −1000 a +1000.",
-      "durata": "4 manches da 15 secondi · 5 round in serata",
+      "durata": "4 manches da 15 secondi; lettura di 2,5–5 secondi prima del timer · 5 round in serata",
       "immagine": {
         "tv": "Schermata TV del QUIZ: domanda a quattro risposte con il cronometro",
         "telefono": "Telefono del QUIZ: quattro tasti A, B, C e D per rispondere"

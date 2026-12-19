@@ -1071,6 +1071,8 @@ public class GameStateService {
     private static final int BOMBA_READING_SECONDS;
     private static final int BOMBA_TURN_SECONDS;
     private static final int BOMBA_MAX_TEAMS;
+    private static final long QUIZ_READING_MIN_MS;
+    private static final long QUIZ_READING_MAX_MS;
 
     static {
         JSONObject rounds = GAME_TIMINGS.optJSONObject("rounds");
@@ -1086,6 +1088,9 @@ public class GameStateService {
         BOMBA_READING_SECONDS = bomba == null ? 0 : bomba.optInt("readingSeconds", 0);
         BOMBA_TURN_SECONDS = bomba == null ? 0 : bomba.optInt("turnSeconds", 0);
         BOMBA_MAX_TEAMS = bomba == null ? 0 : bomba.optInt("maxTeams", 0);
+        JSONObject quiz = rounds == null ? null : rounds.optJSONObject("QUIZ");
+        QUIZ_READING_MIN_MS = quiz == null ? 2_500L : quiz.optLong("readingMinMs", 2_500L);
+        QUIZ_READING_MAX_MS = quiz == null ? 5_000L : quiz.optLong("readingMaxMs", 5_000L);
         if (ROUND_SECONDS.isEmpty() || MANCHE_SECONDS.isEmpty()) {
             throw new IllegalStateException("game-timings.json senza tempi di gioco");
         }
@@ -1100,6 +1105,15 @@ public class GameStateService {
         } catch (IOException failure) {
             throw new IllegalStateException("game-timings.json illeggibile", failure);
         }
+    }
+
+    /** NF-01: limiti della lettura Quiz, dalla stessa fonte dei tempi di gioco. */
+    public static long quizReadingMinMs() {
+        return QUIZ_READING_MIN_MS;
+    }
+
+    public static long quizReadingMaxMs() {
+        return QUIZ_READING_MAX_MS;
     }
 
     /** Durata dichiarata del round; la Bomba copre la sala più grande. */

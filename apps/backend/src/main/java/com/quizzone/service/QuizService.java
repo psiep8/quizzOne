@@ -67,6 +67,66 @@ public class QuizService {
         return gameState.withRoundLock(gameId, () -> startMancheLocked(gameId, manche, remainingSeconds, expectedRoundStartId));
     }
 
+    /**
+     * NF-01: apre la manche in lettura. La domanda e le risposte sono già in
+     * TV, il timer parte solo allo sblocco: prima di `unlockAt` il server
+     * rifiuta i voti con `reading` e lo sblocco non cambia se la TV ripete
+     * l'annuncio sulla stessa manche.
+     */
+    public synchronized JSONObject startMancheReading(long gameId, int manche, long readingMs, String expectedRoundStartId) {
+        return gameState.withRoundLock(gameId,
+                () -> startMancheReadingLocked(gameId, manche, readingMs, expectedRoundStartId));
+    }
+
+    private JSONObject startMancheReadingLocked(long gameId, int manche, long readingMs, String expectedRoundStartId) {
+        if (!gameState.isActiveRoundType(gameId, "QUIZ")) return null;
+
+        JSONObject snapshot = gameState.snapshot(gameId);
+        String roundKey = snapshot.optString("roundKey", "");
+        String roundStartId = gameState.currentRoundStartId(gameId).orElse("");
+        if (roundStartId.isBlank() || !roundStartId.equals(expectedRoundStartId)) return null;
+        int index = Math.max(0, manche);
+        long now = System.currentTimeMillis();
+
+        JSONObject stored = load(gameId);
+        if (stored != null && stored.optString("roundStartId").isBlank()) {
+            if (roundKey.equals(stored.optString("roundKey"))) return legacyBlockedSummary();
+            archiveLegacy(gameId, stored, roundKey);
+        }
+        if (stored != null && roundStartId.equals(stored.optString("roundStartId"))
+                && stored.optInt("mancheIndex", -1) > index) return summary(stored);
+        if (stored != null
+                && roundStartId.equals(stored.optString("roundStartId"))
+                && stored.optInt("mancheIndex", -1) == index
+                && stored.optLong("deadlineAt", 0L) > now) {
+            return summary(stored);
+        }
+
+        JSONArray answers = new JSONArray();
+        if (stored != null && roundStartId.equals(stored.optString("roundStartId"))) {
+            JSONArray previous = stored.optJSONArray("answers");
+            if (previous != null) answers = previous;
+        }
+
+        long minMs = GameStateService.quizReadingMinMs();
+        long maxMs = Math.max(minMs, GameStateService.quizReadingMaxMs());
+        long reading = Math.max(minMs, Math.min(maxMs, readingMs));
+        long unlockAt = now + reading;
+        long deadlineAt = unlockAt + MANCHE_MS;
+        JSONObject state = new JSONObject()
+                .put("roundKey", roundKey)
+                .put("roundStartId", roundStartId)
+                .put("mancheIndex", index)
+                .put("startedAt", unlockAt)
+                .put("unlockAt", unlockAt)
+                .put("readingMs", reading)
+                .put("deadlineAt", deadlineAt)
+                .put("answers", answers);
+        gameState.openManche(gameId, "QUIZ");
+        save(gameId, state);
+        return summary(state);
+    }
+
     private JSONObject startMancheLocked(long gameId, int manche, long remainingSeconds, String expectedRoundStartId) {
         // Solo un round Quiz aperto può aprire una manche: un annuncio in
         // ritardo di un altro gioco non deve lasciare uno stato orfano.
@@ -105,17 +165,36 @@ public class QuizService {
         }
 
         long remaining = Math.max(0L, Math.min(MANCHE_MS, remainingSeconds * 1000L));
+        long startedAt = now - (MANCHE_MS - remaining);
         JSONObject state = new JSONObject()
                 .put("roundKey", roundKey)
                 .put("roundStartId", roundStartId)
                 .put("mancheIndex", index)
-                .put("startedAt", now - (MANCHE_MS - remaining))
+                .put("startedAt", startedAt)
+                .put("unlockAt", startedAt)
+                .put("readingMs", 0L)
                 .put("deadlineAt", now + remaining)
                 .put("answers", answers);
         // PP-01: ogni manche del Quiz rinnova la scadenza del round sul server.
         gameState.openManche(gameId, "QUIZ");
         save(gameId, state);
         return summary(state);
+    }
+
+    /**
+     * NF-01: la pausa ferma anche lo sblocco e la scadenza della manche Quiz.
+     */
+    public synchronized void shiftForPause(long gameId, long shiftedMs) {
+        if (shiftedMs <= 0) return;
+        JSONObject stored = load(gameId);
+        if (stored == null) return;
+        boolean changed = false;
+        for (String field : new String[]{"startedAt", "unlockAt", "deadlineAt"}) {
+            if (!stored.has(field)) continue;
+            stored.put(field, stored.optLong(field, 0L) + shiftedMs);
+            changed = true;
+        }
+        if (changed) save(gameId, stored);
     }
 
     /** Registra il voto del telefono: un solo voto per giocatore e manche. */
@@ -142,6 +221,7 @@ public class QuizService {
         if (!roundStartId.equals(expectedRoundStartId) || manche != expectedManche) {
             return Outcome.rejected("manche-stale");
         }
+        if (now < stored.optLong("unlockAt", 0L)) return Outcome.rejected("reading");
         if (now > stored.optLong("deadlineAt", 0L)) return Outcome.rejected("manche-closed");
         JSONArray answers = stored.optJSONArray("answers");
         if (answers == null) answers = new JSONArray();
@@ -221,6 +301,8 @@ public class QuizService {
                 .put("roundStartId", "")
                 .put("mancheIndex", -1)
                 .put("startedAt", 0L)
+                .put("unlockAt", 0L)
+                .put("readingMs", 0L)
                 .put("deadlineAt", 0L)
                 .put("serverTime", System.currentTimeMillis())
                 .put("answers", new JSONArray());
@@ -236,6 +318,8 @@ public class QuizService {
                 .put("roundStartId", state.optString("roundStartId", ""))
                 .put("mancheIndex", state.optInt("mancheIndex", 0))
                 .put("startedAt", state.optLong("startedAt", 0L))
+                .put("unlockAt", state.optLong("unlockAt", 0L))
+                .put("readingMs", state.optLong("readingMs", 0L))
                 .put("deadlineAt", state.optLong("deadlineAt", 0L))
                 .put("serverTime", System.currentTimeMillis())
                 .put("answers", answers == null ? new JSONArray() : answers);

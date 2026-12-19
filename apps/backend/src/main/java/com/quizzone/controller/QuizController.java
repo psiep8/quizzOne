@@ -46,11 +46,18 @@ public class QuizController {
         if (!(rawRound instanceof String roundStartId) || roundStartId.isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("error", "quiz-context-required"));
         }
+        Object rawReading = body.get("readingMs");
         Object rawSeconds = body.get("secondsLeft");
         long remaining = rawSeconds instanceof Number seconds ? seconds.longValue() : -1L;
-        JSONObject state = remaining < 0
-                ? quizService.startManche(gameId, number.intValue(), roundStartId)
-                : quizService.startManche(gameId, number.intValue(), remaining, roundStartId);
+        JSONObject state;
+        if (rawReading instanceof Number reading) {
+            // NF-01: la TV apre la manche in lettura e il server fissa lo sblocco.
+            state = quizService.startMancheReading(gameId, number.intValue(), reading.longValue(), roundStartId);
+        } else {
+            state = remaining < 0
+                    ? quizService.startManche(gameId, number.intValue(), roundStartId)
+                    : quizService.startManche(gameId, number.intValue(), remaining, roundStartId);
+        }
         if (state == null) return ResponseEntity.status(409).body(Map.of("error", "round-stale"));
         if (state.has("recoveryBlocked")) {
             return ResponseEntity.status(409).body(Map.of("error", state.getString("recoveryBlocked")));

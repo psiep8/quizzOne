@@ -73,7 +73,7 @@ export interface GameModeConfig {
   startSpeedRush?: (players: string[]) => Promise<any>;
   finishSpeedRush?: () => Promise<any[]>;
   /** Quiz: la TV annuncia la manche (con i secondi rimasti in ripresa) e rilegge le risposte. */
-  startQuizManche?: (manche: number, secondsLeft?: number) => Promise<any>;
+  startQuizManche?: (manche: number, secondsLeft?: number, readingMs?: number) => Promise<any>;
   loadQuizAnswers?: () => Promise<any>;
   /** Identità dell'apertura Quiz recuperata dallo snapshot. */
   quizRoundStartId?: string;

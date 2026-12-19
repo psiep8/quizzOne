@@ -137,7 +137,8 @@ Regole che valgono sempre:
 **Ruolo:** il gioco di cultura generale puro, il più frequente della serata.
 
 - **TV:** quattro domande a scelta multipla, una per manche, quattro manche da
-  **15 secondi** ciascuna. La domanda resta leggibile prima che parta il timer.
+  **15 secondi** ciascuna. In ogni manche, prima compresa, domanda e risposte
+  restano a schermo per una lettura da 2,5 a 5 secondi con il timer fermo.
 - **Telefono:** quattro tasti **A / B / C / D**. Un tocco solo: la risposta non
   si cambia.
 - **Punti:** il round vale **1000 punti in tutto**, divisi fra le quattro
