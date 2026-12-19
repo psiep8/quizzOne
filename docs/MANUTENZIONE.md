@@ -49,6 +49,8 @@ Dettagli, licenze e cosa non va nel repository: [`GENERAZIONE-CONTENUTI.md`](GEN
 | `npm run check:kit` | 5–15 s | Musica, foto, testi karaoke, mappa presenti e validi |
 | `npm run check:musica-audio` | 5–15 s | Ogni brano di `music-themes.json` ha il file e la durata |
 | `npm run check:musica-soluzioni` | 2 s | Opere e campagne dei temi Musica |
+| `npm run check:musica-temi` | 5–15 s | Round simulati e 1000 estrazioni per tema, era/anno, minimi per tema ed era (regole in `CATEGORIE-MUSICA.md`) |
+| `npm run check:categorie-giochi` | 2 s | Categorie coerenti nei round di Quiz, Indovina chi, Azzardo, Timeline; report in `CATEGORIE-GIOCHI.md` |
 | `npm run check:karaoke` | 2 s | Banca, testi, clip e verifica sync Karaoke (elenco in `manutenzione/KARAOKE-SYNC.md`) |
 | `npm run check:foto-celebrita` | 2 s | Foto, slug, orfani, crediti |
 | `npm run check:volti-render` | 20–30 s | Tutti i 249 volti resi in Chromium e WebKit |
@@ -73,7 +75,7 @@ correggilo con un test che dimostri il caso.
 | --- | --- | --- |
 | `npm test` | 2–4 min | Frontend, kit, sito, launcher, documenti, selettori, versione, manuali, temi, punteggi, PDF, galleria, schede |
 | `npm run test:backend` | 2–4 min | 65 classi Spring (318 test, 1 saltato), inclusi payload telefoni e banche |
-| `npm run test:sim` | 1–2 min | Simulazioni Sette e Mezzo/Azzardo/serata, audit musica, versioni, docs, Caccia, epoche |
+| `npm run test:sim` | 1–2 min | Simulazioni Sette e Mezzo/Azzardo/serata, audit musica, categorie dei giochi, versioni, docs, Caccia, epoche |
 | `npm run caccia:test` | 5–15 s | Unit test Python della Caccia |
 | `npm run test:kit` / `test:sito` / `test:launcher` / `test:guscio` | 10–60 s | Kit, Functions, core Launcher, guscio Electron |
 | `npm run build:frontend` / `build:prod` | 10–60 s | Build Angular (dev / produzione) |

@@ -6,7 +6,8 @@ import { auditMusicThemes } from '../audit-banche.mjs';
  * La banca Musica versionata (`music-themes.json`) è la fonte che il gioco
  * serve: il test tiene ferme le regole che l'audit --ci deve far rispettare.
  */
-const THEMES = [
+const ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
+const FAMILY_THEMES = [
   'Rock',
   'Pop',
   'Italiano',
@@ -14,11 +15,10 @@ const THEMES = [
   'Latino & tormentoni',
   'Rap & trap',
   'Colonne sonore',
-  "Anni '70-'80",
-  "Anni '90-2000",
-  'Anni 2010-oggi',
+  'Pubblicità',
 ];
-const ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
+const MUSICAL_FAMILY_THEMES = ['Italiano', 'Rock', 'Dance & disco', 'Pop', 'Latino & tormentoni', 'Rap & trap'];
+const THEMES = [...ERA_THEMES, ...FAMILY_THEMES];
 const MIX = ['hit', 'hit', 'medium', 'medium', 'hard'];
 
 function eraFor(year) {
@@ -28,9 +28,9 @@ function eraFor(year) {
   return '';
 }
 
-/** Un brano per ogni posto del mix: 5 brani, artisti tutti diversi. */
-function tracksFor(themeIndex, theme) {
-  const year = theme === "Anni 2010-oggi" ? 2015 : theme === "Anni '90-2000" ? 2000 : 1980;
+/** Cinque brani per tema di famiglia; gli altri tre temi d'epoca sono pool musicali. */
+function tracksForFamily(themeIndex, theme) {
+  const year = theme === 'Pubblicità' ? 2016 : 1982;
   return MIX.map((difficulty, index) => {
     const ordinal = themeIndex * 5 + index;
     const track = {
@@ -48,7 +48,28 @@ function tracksFor(themeIndex, theme) {
       track.work = `Opera ${ordinal}`;
       track.workKind = 'film';
     }
+    // F-2: la pubblicità porta la sua campagna con l'anno dentro.
+    if (theme === 'Pubblicità') {
+      track.campaign = `Marca ${ordinal} — campagna ${ordinal} (2018)`;
+    }
     return track;
+  });
+}
+
+function eraTracks(eraIndex, era) {
+  const year = era === 'Anni 2010-oggi' ? 2014 : era === "Anni '90-2000" ? 1996 : 1982;
+  return MIX.map((difficulty, index) => {
+    const ordinal = 40 + eraIndex * 5 + index;
+    return {
+      file: `/media/music/brano-${ordinal}.m4a`,
+      title: `Brano ${ordinal}`,
+      artist: `Artista ${ordinal}`,
+      year,
+      decade: Math.floor(year / 10) * 10,
+      era,
+      theme: 'Italiano',
+      difficulty,
+    };
   });
 }
 
@@ -56,8 +77,11 @@ function fullBank() {
   return {
     themes: THEMES,
     eraThemes: ERA_THEMES,
-    familyThemes: THEMES.filter((theme) => !ERA_THEMES.includes(theme)),
-    tracks: THEMES.flatMap((theme, index) => tracksFor(index, theme)),
+    familyThemes: FAMILY_THEMES,
+    tracks: [
+      ...FAMILY_THEMES.flatMap((theme, index) => tracksForFamily(index, theme)),
+      ...ERA_THEMES.flatMap((era, index) => eraTracks(index, era)),
+    ],
   };
 }
 
@@ -68,8 +92,8 @@ test('la banca Musica completa passa senza problemi', () => {
   const report = audit(fullBank());
   assert.deepEqual(report.problems, []);
   assert.deepEqual(report.missing, []);
-  assert.equal(report.total, 50);
-  assert.equal(report.artists, 50);
+  assert.equal(report.total, 55);
+  assert.equal(report.artists, 55);
 });
 
 test("un brano senza tema o senza decennio fa fallire l'audit", () => {
@@ -94,6 +118,19 @@ test("un'era che non combacia con l'anno è un problema", () => {
   bank.tracks[0].decade = 2010;
   const report = audit(bank);
   assert.ok(report.problems.some((row) => /era «Anni '70-'80»/.test(row.detail)));
+});
+
+test("i temi d'epoca contano solo i temi musicali, mai Pubblicità o Colonne sonore", () => {
+  const bank = fullBank();
+  const report = audit(bank);
+  let nonMusicali = 0;
+  for (const era of ERA_THEMES) {
+    const expected = bank.tracks.filter((track) => track.era === era && MUSICAL_FAMILY_THEMES.includes(track.theme)).length;
+    const excluded = bank.tracks.filter((track) => track.era === era && !MUSICAL_FAMILY_THEMES.includes(track.theme)).length;
+    nonMusicali += excluded;
+    assert.equal(report.themes[era], expected, `${era}: conteggio comprensivo di Pubblicità/Colonne sonore`);
+  }
+  assert.ok(nonMusicali > 0, 'la banca finta deve avere brani non musicali nella stessa era');
 });
 
 test('un tema con artisti ripetuti non regge il mix 2+2+1', () => {
@@ -138,7 +175,7 @@ test('una banca con un tema in meno di quelli dichiarati fa fallire l\'audit', (
   bank.themes = bank.themes.filter((theme) => theme !== 'Rock');
   const report = audit(bank);
   assert.ok(report.problems.some((row) => row.theme === 'Rock' && /famiglia dichiarata/.test(row.detail)));
-  assert.ok(report.problems.some((row) => /temi 9/.test(row.detail)));
+  assert.ok(report.problems.some((row) => /temi 10/.test(row.detail)));
 });
 
 test('i brani anni 60 con era vuota per scelta non sono un errore', () => {

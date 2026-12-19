@@ -1,10 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   ERA_THEMES,
   FAMILY_THEMES,
+  MUSICAL_FAMILY_THEMES,
+  auditMusicBank,
+  eraFor,
   loadBank,
   simulateEvenings,
+  simulateThemeDraws,
   songKey,
   themePools,
   themeStats,
@@ -16,8 +21,8 @@ import {
  * I numeri che contano: undici temi (tre epoche + otto famiglie), ogni tema
  * regge un round completo (2 hit + 2 medi + 1 difficile, artisti e soluzioni
  * distinti), e una serata da 4 round non ripete né tema né brano. Le soglie per
- * tema sono in `scripts/banche/musica-conteggi.json`: qui si controlla che la
- * banca non perda pezzi e che ogni tema resti giocabile.
+ * tema e per era sono in `scripts/banche/musica-conteggi.json`: qui si controlla
+ * che la banca non perda pezzi e che ogni tema resti giocabile.
  */
 const bank = loadBank();
 const pools = themePools(bank);
@@ -82,5 +87,123 @@ test('C: tre serate da 4 round non ripetono tema né brano e hanno 5 artisti per
       assert.equal(round.songs.length, 5);
       assert.equal(new Set(round.songs.map((label) => label.split(' — ')[0])).size, 5, 'artista doppio');
     }
+  }
+});
+
+test("PP-05: i temi d'epoca pescano solo dai temi musicali (mai Pubblicità o Colonne sonore)", () => {
+  assert.deepEqual(
+    [...MUSICAL_FAMILY_THEMES].sort(),
+    ['Dance & disco', 'Italiano', 'Latino & tormentoni', 'Pop', 'Rap & trap', 'Rock'],
+  );
+  for (const theme of ERA_THEMES) {
+    const pool = pools.get(theme);
+    assert.ok(pool.length > 0, `${theme}: pool vuota`);
+    for (const track of pool) {
+      assert.ok(MUSICAL_FAMILY_THEMES.includes(track.theme),
+        `${theme}: ${track.artist} — ${track.title} ha tema ${track.theme}`);
+      assert.ok(track.era === theme, `${theme}: ${track.artist} — ${track.title} ha era ${track.era}`);
+    }
+    assert.ok(pool.every((track) => track.theme !== 'Pubblicità' && track.theme !== 'Colonne sonore'));
+  }
+});
+
+test('PP-05: Coldplay e i brani pop-rock stanno in Pop, non in Rock', () => {
+  const coldplay = bank.tracks.filter((track) => /coldplay/i.test(track.artist));
+  assert.equal(coldplay.length, 5);
+  for (const track of coldplay) {
+    assert.equal(track.theme, 'Pop', `${track.title} è ancora in ${track.theme}`);
+    assert.ok(pools.get('Pop').includes(track));
+    assert.ok(!pools.get('Rock').includes(track));
+  }
+  assert.ok(!pools.get('Rock').some((track) => /coldplay/i.test(track.artist)));
+});
+
+test("PP-05: ogni brano ha un tema di famiglia e un'era coerente con l'anno", () => {
+  assert.deepEqual(FAMILY_THEMES, [
+    'Colonne sonore',
+    'Dance & disco',
+    'Italiano',
+    'Latino & tormentoni',
+    'Pop',
+    'Pubblicità',
+    'Rap & trap',
+    'Rock',
+  ]);
+  assert.equal(eraFor(1969), null);
+  assert.equal(eraFor(1970), "Anni '70-'80");
+  assert.equal(eraFor(1989), "Anni '70-'80");
+  assert.equal(eraFor(1990), "Anni '90-2000");
+  assert.equal(eraFor(2009), "Anni '90-2000");
+  assert.equal(eraFor(2010), 'Anni 2010-oggi');
+
+  for (const track of bank.tracks) {
+    assert.ok(FAMILY_THEMES.includes(track.theme), `tema non di famiglia: ${track.title} (${track.theme})`);
+    assert.ok(!ERA_THEMES.includes(track.theme), `tema d'epoca usato come theme: ${track.title}`);
+    const expected = eraFor(track.year);
+    assert.equal(track.era || null, expected, `era incoerente per ${track.artist} — ${track.title} (${track.year})`);
+  }
+
+  const report = auditMusicBank(bank, { draws: 0 });
+  assert.equal(report.ok, true, report.problems.join('\n'));
+  assert.equal(report.themeCounts['Anni \'70-\'80'], pools.get("Anni '70-'80").length);
+});
+
+test('PP-05: auditMusicBank rifiuta era mancante, era sbagliata, doppioni e tema sconosciuto', () => {
+  assert.equal(auditMusicBank(bank, { draws: 0 }).ok, true);
+
+  const missingEra = structuredClone(bank);
+  const modern = missingEra.tracks.find((track) => track.year >= 1970);
+  modern.era = '';
+  const missingReport = auditMusicBank(missingEra, { draws: 0 });
+  assert.equal(missingReport.ok, false);
+  assert.ok(missingReport.problems.some((problem) => /senza era/.test(problem)));
+
+  const wrongEra = structuredClone(bank);
+  const modern2 = wrongEra.tracks.find((track) => track.year >= 2010);
+  modern2.era = "Anni '70-'80";
+  const wrongReport = auditMusicBank(wrongEra, { draws: 0 });
+  assert.equal(wrongReport.ok, false);
+  assert.ok(wrongReport.problems.some((problem) => /era incoerente/.test(problem)));
+
+  const duplicate = structuredClone(bank);
+  duplicate.tracks.push({ ...duplicate.tracks[0] });
+  const duplicateReport = auditMusicBank(duplicate, { draws: 0 });
+  assert.equal(duplicateReport.ok, false);
+  assert.ok(duplicateReport.problems.some((problem) => /doppio/.test(problem)));
+
+  const unknown = structuredClone(bank);
+  unknown.tracks[0].theme = 'Jazz';
+  const unknownReport = auditMusicBank(unknown, { draws: 0 });
+  assert.equal(unknownReport.ok, false);
+  assert.ok(unknownReport.problems.some((problem) => /tema sconosciuto/.test(problem)));
+});
+
+test('PP-05: 1000 estrazioni per ogni tema non pescano mai brani fuori regola', () => {
+  const report = simulateThemeDraws(bank, { draws: 1000 });
+  assert.equal(report.draws, 1000);
+  assert.equal(report.themes, ERA_THEMES.length + FAMILY_THEMES.length);
+  assert.deepEqual(report.errors, []);
+  for (const theme of ERA_THEMES) {
+    const pool = pools.get(theme);
+    assert.ok(pool.every((track) => MUSICAL_FAMILY_THEMES.includes(track.theme) && track.era === theme));
+  }
+  for (const theme of FAMILY_THEMES) {
+    const pool = pools.get(theme);
+    assert.ok(pool.every((track) => track.theme === theme));
+  }
+});
+
+test('PP-05: minimi per tema ed era dopo le esclusioni', () => {
+  const counts = JSON.parse(readFileSync(new URL('../../scripts/banche/musica-conteggi.json', import.meta.url), 'utf8'));
+  assert.ok(counts.minimiEra, 'mancano i minimi per era in musica-conteggi.json');
+  for (const [theme, minimum] of Object.entries(counts.minimiEra)) {
+    assert.ok(ERA_THEMES.includes(theme), `minimo d'era su tema sconosciuto: ${theme}`);
+    assert.ok(pools.get(theme).length >= minimum,
+      `${theme}: ${pools.get(theme).length} brani musicali, minimo ${minimum}`);
+  }
+  for (const [theme, minimum] of Object.entries(counts.minimi)) {
+    if (!FAMILY_THEMES.includes(theme)) continue;
+    const count = bank.tracks.filter((track) => track.theme === theme).length;
+    assert.ok(count >= minimum, `${theme}: ${count} brani, minimo ${minimum}`);
   }
 });

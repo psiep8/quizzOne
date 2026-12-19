@@ -59,6 +59,23 @@ test('il catalogo non scende sotto i brani dichiarati per tema', () => {
   );
 });
 
+test('PP-05: il catalogo dichiara e rispetta i minimi per tema e per era dopo le esclusioni', () => {
+  const { bank, counts } = load();
+  assert.ok(counts.minimiEra, 'mancano i minimi per era in musica-conteggi.json');
+  const FAMIGLIE_MUSICALI = ['Italiano', 'Rock', 'Dance & disco', 'Pop', 'Latino & tormentoni', 'Rap & trap'];
+  const ERA = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
+  for (const era of ERA) {
+    const minimo = counts.minimiEra[era];
+    assert.ok(Number.isInteger(minimo) && minimo > 0, `minimo d'era mancante per ${era}`);
+    const trovati = bank.tracks.filter((track) => track.era === era && FAMIGLIE_MUSICALI.includes(track.theme));
+    assert.ok(trovati.length >= minimo, `${era}: ${trovati.length} brani musicali, minimo ${minimo}`);
+  }
+  for (const theme of FAMIGLIE_MUSICALI) {
+    const trovati = bank.tracks.filter((track) => track.theme === theme).length;
+    assert.ok(trovati >= counts.minimi[theme], `${theme}: ${trovati} brani in banca, minimo ${counts.minimi[theme]}`);
+  }
+});
+
 test('Pubblicità ha esattamente i 30 spot dichiarati', () => {
   const { catalog, counts } = load();
   const actual = countsByTheme(catalog.tracks);

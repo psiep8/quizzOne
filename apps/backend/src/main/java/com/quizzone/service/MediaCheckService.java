@@ -69,6 +69,9 @@ public class MediaCheckService {
      */
     static final int MUSIC_ROUNDS = 4;
     static final int MUSIC_MANCHES = 5;
+    private static final List<String> MUSIC_ERA_THEMES = List.of("Anni '70-'80", "Anni '90-2000", "Anni 2010-oggi");
+    private static final Set<String> MUSIC_MUSICAL_THEMES = Set.of(
+            "Italiano", "Rock", "Dance & disco", "Pop", "Latino & tormentoni", "Rap & trap");
     static final int IMAGE_BLUR_ROUNDS = 3;
     static final int IMAGE_BLUR_MANCHES = 4;
     static final int KARAOKE_MANCHES = 5;
@@ -394,6 +397,15 @@ public class MediaCheckService {
     }
 
     // ------------------------------------------------------------------ musica
+
+    private static void addMusicBand(int[] row, String difficulty) {
+        switch (difficulty) {
+            case "hit" -> row[0]++;
+            case "medium" -> row[1]++;
+            case "hard" -> row[2]++;
+            default -> { }
+        }
+    }
 
     private void checkMusic(List<Item> items, Map<String, JSONObject> parsed, Set<String> referenced, boolean deep) {
         JSONObject bank = parsed.get("music-themes.json");
@@ -894,17 +906,20 @@ public class MediaCheckService {
             JSONArray tracks = music.optJSONArray("tracks");
             for (int i = 0; tracks != null && i < tracks.length(); i++) {
                 JSONObject track = tracks.optJSONObject(i);
-                String theme = track == null ? "" : track.optString("theme", "");
+                String theme = track == null ? "" : track.optString("theme", "").trim();
+                String era = track == null ? "" : track.optString("era", "").trim();
                 String display = track == null ? "" : safeLogical(track.optString("file", ""));
                 MediaFile file = display.startsWith("/media/") ? resolveMedia(display) : null;
                 if (file == null || !file.exists() || file.size() == 0) continue;
                 usable++;
-                int[] row = bands.computeIfAbsent(theme, key -> new int[3]);
-                switch (track.optString("difficulty", "")) {
-                    case "hit" -> row[0]++;
-                    case "medium" -> row[1]++;
-                    case "hard" -> row[2]++;
-                    default -> { }
+                if (themes.contains(theme)) {
+                    addMusicBand(bands.computeIfAbsent(theme, key -> new int[3]), track.optString("difficulty", ""));
+                }
+                // I temi d'epoca contano solo i sei temi musicali: Pubblicità e
+                // Colonne sonore non entrano mai nella pool d'epoca.
+                if (themes.contains(era) && MUSIC_ERA_THEMES.contains(era)
+                        && MUSIC_MUSICAL_THEMES.contains(theme)) {
+                    addMusicBand(bands.computeIfAbsent(era, key -> new int[3]), track.optString("difficulty", ""));
                 }
             }
             int usableThemes = 0;
@@ -912,9 +927,9 @@ public class MediaCheckService {
                 int[] row = bands.getOrDefault(theme, new int[3]);
                 if (row[0] >= 2 && row[1] >= 2 && row[2] >= 1) usableThemes++;
             }
-            if (usableThemes < Math.min(MUSIC_ROUNDS, themes.size())) {
-                issues.add("musica: temi completi " + usableThemes + ", servono almeno "
-                        + Math.min(MUSIC_ROUNDS, themes.size()) + " (2 hit + 2 medium + 1 hard per tema)");
+            if (usableThemes < themes.size()) {
+                issues.add("musica: temi completi " + usableThemes + " su " + themes.size()
+                        + ", ogni tema deve reggere 2 hit + 2 medium + 1 hard");
             }
             if (usable < MUSIC_ROUNDS * MUSIC_MANCHES) {
                 issues.add("musica: brani utilizzabili " + usable + ", servono almeno "

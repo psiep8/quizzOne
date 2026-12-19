@@ -8,9 +8,11 @@
  * Regole:
  *  - theme è una sola famiglia per brano (Italiano, Rock, Dance & disco, Pop,
  *    Latino & tormentoni, Rap & trap, Colonne sonore, Pubblicità);
- *  - era si deriva dall'anno REALE di uscita, non dall'anno del file:
- *      '70-80 = 1970-1989, '90-2000 = 1990-2009, 2010-oggi = 2010+;
- *    i brani anni '60 restano raggiungibili solo dalle famiglie (era null).
+ *  - era si deriva dall'anno REALE di uscita del brano, non dall'anno del film
+ *    o dello spot: '70-80 = 1970-1989, '90-2000 = 1990-2009, 2010-oggi = 2010+;
+ *    i brani anteriori al 1970 restano raggiungibili solo dalle famiglie (era null);
+ *  - i temi d'epoca pescano solo dai sei temi musicali (mai Pubblicità o
+ *    Colonne sonore, che restano nei loro round dedicati).
  *  - decade è l'anno d'inizio del decennio reale.
  *  - work/workKind vivono nel catalogo (fonte) e, dove mancano, si conservano
  *    dal file già prodotto: una rigenerazione non deve mai perdere la soluzione
@@ -48,6 +50,15 @@ const FAMILY_THEMES = [
 ];
 const THEMES = [...ERA_THEMES, ...FAMILY_THEMES];
 const DIFFICULTIES = ['hit', 'medium', 'hard'];
+/** I temi musicali che alimentano anche i tre temi d'epoca. */
+const MUSICAL_FAMILY_THEMES = [
+  'Italiano',
+  'Rock',
+  'Dance & disco',
+  'Pop',
+  'Latino & tormentoni',
+  'Rap & trap',
+];
 
 /**
  * Campi che non si generano dai tag: la loro fonte è il catalogo e, se lì non
@@ -104,6 +115,22 @@ function loadWrittenSolutions(file) {
     }
   }
   return written;
+}
+
+/**
+ * Tutti i brani già prodotti, non solo le soluzioni. Servono da ripiego quando
+ * `media-it.json` è incompleto (in questo clone contiene solo 24 brani su 386):
+ * una rigenerazione non deve perdere file, copertina o brani già in banca.
+ */
+function loadPreviousTracks(file) {
+  if (!fs.existsSync(file)) return new Map();
+  const bank = loadJson(file);
+  const tracks = new Map();
+  for (const track of Array.isArray(bank.tracks) ? bank.tracks : []) {
+    if (!track?.title || !track?.artist) continue;
+    tracks.set(trackKey(track.title, track.artist), track);
+  }
+  return tracks;
 }
 
 function matchMedia(entry, music) {
@@ -185,11 +212,31 @@ function solutionComplete(theme, track) {
 
 const catalog = loadJson(CATALOG_PATH);
 const media = loadJson(MEDIA_PATH);
-const music = media.music ?? [];
+const previousTracks = loadPreviousTracks(OUT_PATH);
+// Prima i brani già prodotti (file e copertina restano quelli), poi l'indice
+// media per i brani nuovi o mancanti nel file prodotto.
+const music = [
+  ...previousTracks.values().map((track) => ({
+    title: track.title,
+    artist: track.artist,
+    file: track.file,
+    albumCover: track.albumCover,
+  })),
+  ...(media.music ?? []),
+];
 const written = loadWrittenSolutions(OUT_PATH);
 
 if (!Array.isArray(catalog.tracks) || catalog.tracks.length === 0) {
   fail('catalogo Musica vuoto');
+}
+
+// Un brano già in banca che sparisce dal catalogo sarebbe una perdita silenziosa
+// alla rigenerazione: meglio fermarsi e segnalarlo.
+const catalogKeys = new Set(catalog.tracks.map((entry) => trackKey(entry.title, entry.artist)));
+for (const [key, track] of previousTracks) {
+  if (!catalogKeys.has(key)) {
+    fail(`brano del file prodotto sparito dal catalogo: ${track.artist} - ${track.title}`);
+  }
 }
 
 const tracks = [];
@@ -199,7 +246,7 @@ const seenFiles = new Set();
 for (const entry of catalog.tracks) {
   const theme = String(entry.theme ?? '').trim();
   if (!theme) fail(`brano senza tema: ${entry.artist} - ${entry.title}`);
-  if (!THEMES.includes(theme)) fail(`tema sconosciuto "${theme}" per ${entry.artist} - ${entry.title}`);
+  if (!FAMILY_THEMES.includes(theme)) fail(`tema sconosciuto o non di famiglia "${theme}" per ${entry.artist} - ${entry.title}`);
   const year = Number(entry.year);
   if (!Number.isInteger(year) || year < 1900) {
     fail(`brano senza anno valido: ${entry.artist} - ${entry.title}`);
@@ -228,7 +275,10 @@ for (const entry of catalog.tracks) {
   }
   seenFiles.add(item.file);
 
-  tracks.push({
+  const previousTrack = previousTracks.get(trackKey(entry.title, entry.artist));
+  const albumCover = String(item.albumCover ?? previousTrack?.albumCover ?? '').trim();
+  const startAt = previousTrack?.startAt ?? entry.startAt;
+  const track = {
     file: item.file,
     title: entry.title,
     artist: entry.artist,
@@ -238,7 +288,10 @@ for (const entry of catalog.tracks) {
     theme,
     difficulty,
     ...solutions,
-  });
+  };
+  if (albumCover) track.albumCover = albumCover;
+  if (startAt !== undefined) track.startAt = startAt;
+  tracks.push(track);
 }
 
 if (unmatched.length > 0) {
@@ -246,9 +299,21 @@ if (unmatched.length > 0) {
   for (const row of unmatched) console.warn(`   - ${row}`);
 }
 
+for (const track of tracks) {
+  const expected = eraFor(track.year);
+  if (expected && track.era !== expected) {
+    fail(`era incoerente per ${track.artist} - ${track.title}: ${track.era} invece di ${expected}`);
+  }
+  if (!expected && track.era) {
+    fail(`era su brano fuori dalle tre ere: ${track.artist} - ${track.title}`);
+  }
+}
+
 for (const theme of THEMES) {
   const allowed = SOLUTIONS_BY_THEME[theme] ?? [];
-  const pool = tracks.filter((track) => (ERA_THEMES.includes(theme) ? track.era === theme : track.theme === theme));
+  const pool = tracks.filter((track) => (ERA_THEMES.includes(theme)
+    ? track.era === theme && MUSICAL_FAMILY_THEMES.includes(track.theme)
+    : track.theme === theme));
   if (pool.length < 5) fail(`tema "${theme}": ${pool.length} brani, servono almeno 5`);
   if (!canField(pool)) {
     fail(`tema "${theme}": non regge il mix 2 hit + 2 medi + 1 difficile con artisti distinti`);
@@ -299,7 +364,9 @@ if (next !== original) fs.writeFileSync(OUT_PATH, next, 'utf8');
 const counts = Object.fromEntries(
   THEMES.map((theme) => [
     theme,
-    tracks.filter((track) => (ERA_THEMES.includes(theme) ? track.era === theme : track.theme === theme)).length,
+    tracks.filter((track) => (ERA_THEMES.includes(theme)
+      ? track.era === theme && MUSICAL_FAMILY_THEMES.includes(track.theme)
+      : track.theme === theme)).length,
   ]),
 );
 

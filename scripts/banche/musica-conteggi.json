@@ -1,15 +1,20 @@
 {
   "version": 1,
-  "nota": "Minimi per tema del catalogo Musica e brani in catalogo che non entrano nella banca generata. Aggiornare questo file solo con un motivo scritto nel registro: serve a far fallire un merge che perde brani (F-1).",
+  "nota": "Minimi per tema del catalogo Musica, minimi per era dopo l'esclusione di Pubblicità e Colonne sonore, e brani in catalogo che non entrano nella banca generata. Aggiornare questo file solo con un motivo scritto nel registro: serve a far fallire un merge che perde brani (F-1) o che svuota un'era (PP-05).",
   "minimi": {
     "Italiano": 66,
-    "Rock": 45,
+    "Rock": 35,
     "Dance & disco": 45,
     "Pop": 45,
     "Latino & tormentoni": 45,
     "Rap & trap": 45,
     "Colonne sonore": 45,
     "Pubblicità": 30
+  },
+  "minimiEra": {
+    "Anni '70-'80": 56,
+    "Anni '90-2000": 109,
+    "Anni 2010-oggi": 132
   },
   "esatti": {
     "Pubblicità": 30

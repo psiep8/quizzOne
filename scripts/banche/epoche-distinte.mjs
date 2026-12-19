@@ -509,12 +509,22 @@ for (const persona of scelte) {
       if (!scelta.verificata) process.stderr.write(`  ATTENZIONE non trovata nella voce: ${persona.nome}\n`);
     }
     const giaUguale = persona.indizi[1].testo === scelta.frase;
-    if (scrivi && !giaUguale) {
+    const verificato = scelta.verificata !== undefined ? scelta.verificata : true;
+    const attualeClue = persona.indizi[1];
+    // PP-05: l'indizio d'epoca resta nel suo posto e con il suo tipo/livello
+    // (secondo indizio, ampio, tipo epoca). Normalizzare anche quando il testo
+    // è già valido evita che un tipo sbagliato sopravviva a una rigenerazione.
+    const needsUpdate = !giaUguale
+      || attualeClue.tipo !== 'epoca'
+      || attualeClue.livello !== 'ampio'
+      || attualeClue.verificato !== verificato;
+    if (scrivi && needsUpdate) {
       persona.indizi[1] = {
-        ...persona.indizi[1],
+        ...attualeClue,
         testo: scelta.frase,
-        verificato: scelta.verificata !== undefined ? scelta.verificata : true,
+        verificato,
         tipo: 'epoca',
+        livello: 'ampio',
       };
     }
     // Anche quando il testo è già quello giusto: il seme deve contenere le

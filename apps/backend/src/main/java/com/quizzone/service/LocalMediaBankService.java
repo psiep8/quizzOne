@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 
 /**
  * Banca media locale: canzoni, copertine e volti già dentro il backend.
@@ -35,6 +36,10 @@ public class LocalMediaBankService {
      * Brano della banca Musica con i tag della serata: famiglia (`theme`) e
      * era reale di uscita, più la difficoltà usata per il mix del round.
      */
+    /** I sei temi musicali: alimentano anche i temi d'epoca (mai Pubblicità o Colonne sonore). */
+    private static final Set<String> MUSICAL_FAMILY_THEMES = Set.of(
+            "Italiano", "Rock", "Dance & disco", "Pop", "Latino & tormentoni", "Rap & trap");
+
     public record TaggedTrack(String title, String artist, String year, String albumCover, String file,
             String theme, String era, String decade, String difficulty, double startAt,
             String work, String workKind, String campaign) {
@@ -374,7 +379,9 @@ public class LocalMediaBankService {
                         item.optString("campaign", "").trim());
                 taggedTracks.add(track);
                 tracksByTheme.computeIfAbsent(track.theme(), key -> new ArrayList<>()).add(track);
-                if (!track.era().isBlank()) {
+                // I temi d'epoca pescano solo dai temi musicali: Pubblicità e
+                // Colonne sonore restano nei loro round dedicati.
+                if (!track.era().isBlank() && MUSICAL_FAMILY_THEMES.contains(track.theme())) {
                     tracksByEra.computeIfAbsent(track.era(), key -> new ArrayList<>()).add(track);
                 }
             }

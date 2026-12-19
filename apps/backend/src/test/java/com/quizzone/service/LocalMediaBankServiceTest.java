@@ -3,6 +3,8 @@ package com.quizzone.service;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -20,5 +22,23 @@ class LocalMediaBankServiceTest {
         assertThat(bank.namesWithClues()).as("volti della banca indizi").isNotEmpty();
         assertThat(bank.clues(bank.namesWithClues().get(0))).as("quattro indizi").hasSize(4);
         assertThat(bank.hasMusicThemes()).as("temi Musica versionati").isTrue();
+    }
+
+    @Test
+    void leEpochePescanoSoloDaiTemiMusicali() {
+        LocalMediaBankService bank = new LocalMediaBankService(
+                "", new ClassPathResource("questions/media-it-assente.json"));
+        List<String> musicali = List.of(
+                "Italiano", "Rock", "Dance & disco", "Pop", "Latino & tormentoni", "Rap & trap");
+
+        for (String era : MusicRoundService.ERA_THEMES) {
+            assertThat(bank.byEra(era)).as("pool d'epoca " + era).isNotEmpty();
+            assertThat(bank.byEra(era)).as("pool d'epoca " + era)
+                    .allSatisfy(track -> {
+                        assertThat(musicali).as("tema musicale di " + track.title()).contains(track.theme());
+                        assertThat(track.theme()).isNotIn("Pubblicità", "Colonne sonore");
+                        assertThat(track.era()).isEqualTo(era);
+                    });
+        }
     }
 }

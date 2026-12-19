@@ -95,11 +95,11 @@ Note:
 | Voce | Dettaglio |
 | --- | --- |
 | **Comandi** | `python scripts/banche/aggiungi-musica.py [--dry-run]` · `python scripts/banche/aggiungi-copertine-musica.py [--limit N] [--dry-run]` · `node scripts/banche/tagga-musica.mjs` · `node scripts/banche/start-at-musica.mjs [--write]` · `node scripts/banche/work-colonne-sonore.mjs` · `npm run scarica:musica` |
-| **Prerequisiti** | Python con `requests`/`Pillow` (vedi `requirements.txt`), Node, `ffmpeg`/`ffprobe`, rete verso Deezer/iTunes/Wikipedia. `media-it.json` locale per `tagga-musica` e `start-at-musica`. |
+| **Prerequisiti** | Python con `requests`/`Pillow` (vedi `requirements.txt`), Node, `ffmpeg`/`ffprobe`, rete verso Deezer/iTunes/Wikipedia. `media-it.json` locale per `tagga-musica` e `start-at-musica`; se è incompleto, `tagga-musica` riusa i brani già in `music-themes.json` per file e copertina. |
 | **Tempo** | `aggiungi-musica` 386 brani: ~10–25 min (rete); copertine ~5–15 min; `tagga-musica` pochi secondi; `start-at-musica` ~1–2 min; `work-colonne-sonore` istantaneo. |
-| **Idempotenza** | Sì: i download saltano i file già presenti; `tagga-musica` conserva `work`/`workKind`/`campaign` dal file già prodotto; `work-colonne-sonore` non cambia un byte alla seconda corsa. |
-| **Dove scrive** | `apps/backend/src/main/resources/questions/music-themes.json` (versionato, 386 brani, 11 temi); `media-it.json` (ignorato); `static/media/music/*.m4a` e `static/media/covers/*.jpg` (ignorati); `docs/test-autonomo/dati/musica-scaricata.json` (ignorato); `docs/DOMANDE-DA-REVISIONARE.md` con `start-at-musica --write`. |
-| **Come si controlla** | `npm run check:musica-audio` (senza `--require` avvisa; `--require` fallisce se manca un file), `npm run check:musica-soluzioni`, `node scripts/checks/musica-temi.mjs`, `node --test scripts/checks/musica-*.test.mjs`, `npm run test:sim`. |
+| **Idempotenza** | Sì: i download saltano i file già presenti; `tagga-musica` conserva `work`/`workKind`/`campaign` e anche `file`/`albumCover`/`startAt` dal file già prodotto (senza perdere brani se l'indice media è incompleto; si ferma se un brano in banca sparisce dal catalogo); `work-colonne-sonore` non cambia un byte alla seconda corsa. |
+| **Dove scrive** | `apps/backend/src/main/resources/questions/music-themes.json` (versionato, 386 brani, 11 temi); `media-it.json` (ignorato); `static/media/music/*.m4a` e `static/media/covers/*.jpg` (ignorati); `docs/test-autonomo/dati/musica-scaricata.json` (ignorato); `docs/DOMANDE-DA-REVISIONARE.md` con `start-at-musica --write`; `docs/CATEGORIE-GIOCHI.md` con `check:categorie-giochi --write`. |
+| **Come si controlla** | `npm run check:musica-audio` (senza `--require` avvisa; `--require` fallisce se manca un file), `npm run check:musica-soluzioni`, `npm run check:musica-temi` (round simulati e 1000 estrazioni per tema, `era` coerente con `year`, nessun doppione, minimi per tema ed era dopo le esclusioni; esce 1 se rosso), `npm run check:categorie-giochi` (report per gioco Quiz/Indovina chi/Azzardo/Timeline), `node --test scripts/checks/musica-*.test.mjs`, `npm run test:sim`. |
 | **Non va nel repo** | Tutti gli audio e le copertine in `static/media/`, `media-it.json`, il report di download, `bonus-scelte.json`. |
 | **Origine/licenza da verificare** | Anteprime 30 s Deezer/iTunes: **non sono libere da diritti** per un uso pubblico; copertine dai cataloghi; testi dei temi in casa. Da verificare a cura del proprietario prima di pubblicare o usare in locale pubblico. |
 
@@ -121,6 +121,18 @@ Note:
   `docs/DOMANDE-DA-REVISIONARE.md`; non modifica l'audio.
 - `work-colonne-sonore.mjs` aggiunge `work`/`workKind` ai brani Colonne sonore
   (film/serie/cartone).
+- Regole di classificazione: [`CATEGORIE-MUSICA.md`](CATEGORIE-MUSICA.md) (un
+  tema di famiglia per brano, `era = f(year)` con l'eccezione dichiarata dei 13
+  brani pre-1970, temi d'epoca solo dai 6 temi musicali, Rock/Pop); casi dubbi
+  in [`REVISIONE-CATEGORIE.md`](REVISIONE-CATEGORIE.md) (copia anche in radice)
+  con colonna «Decisione». `scripts/banche/musica-conteggi.json` dichiara i
+  minimi per tema e per era dopo le esclusioni.
+- `aggiungi-musica.py` valida il catalogo prima di scaricare (tema di famiglia,
+  anno di uscita, difficoltà, niente doppioni, campagna completa per Pubblicità
+  e campi opera/tipo coerenti per Colonne sonore) e conserva tutte le voci già
+  presenti in `media-it.json`.
+- `epoche-distinte.mjs` normalizza `tipo: epoca`, `livello: ampio` e
+  `verificato` dell'indizio d'epoca anche quando il testo è già quello giusto.
 
 ## 4. Volti e Indovina chi (Celebrità)
 
@@ -246,12 +258,14 @@ Note:
 | --- | --- |
 | `npm test` | Frontend, kit, sito, launcher, documenti, selettori E2E, versione, manuali, temi, punteggi, PDF, galleria, schede |
 | `npm run test:backend` | 65 classi di test Spring (318 test, 1 saltato), inclusi payload telefoni e banche |
-| `npm run test:sim` | Simulazioni Sette e Mezzo/Azzardo/serata, audit musica, versioni, docs, Caccia, epoche |
+| `npm run test:sim` | Simulazioni Sette e Mezzo/Azzardo/serata, audit musica, categorie dei giochi, versioni, docs, Caccia, epoche |
 | `npm run caccia:test` | Unit test Python della Caccia |
 | `npm run audit:banche -- --ci` | Banche: doppioni, campi, copertura, Ultima spiaggia |
 | `npm run check:kit` | Musica, foto, testi karaoke, mappa presenti e validi |
 | `npm run check:musica-audio` | Ogni brano di `music-themes.json` ha il file e la durata giusta |
 | `npm run check:musica-soluzioni` | Soluzioni dei temi Musica complete |
+| `npm run check:musica-temi` | Round simulati e 1000 estrazioni per tema, era/anno, minimi per tema ed era |
+| `npm run check:categorie-giochi` | Categorie coerenti nei round di Quiz, Indovina chi, Azzardo, Timeline (report per gioco) |
 | `npm run check:karaoke` | Banca, testi e clip Karaoke |
 | `npm run check:foto-celebrita` | Foto, slug, orfani, crediti |
 | `npm run check:volti-render` | Ogni volto renderizzato in Chromium e WebKit (249 × 2) |
@@ -274,7 +288,8 @@ Note:
   `caccia:palata`, `caccia:configura`, `caccia:personaggi`) restano comandi
   separati descritti sopra.
 - **`npm run contenuti:verifica`** — esegue in sequenza i controlli dei
-  contenuti: `check:musica-audio`, `check:musica-soluzioni`, `check:karaoke`,
+  contenuti: `check:musica-audio`, `check:musica-soluzioni`, `check:musica-temi`,
+  `check:categorie-giochi`, `check:karaoke`,
   `check:foto-celebrita`, `check:caccia-mappa`, `check:caccia-personaggi`,
   `node scripts/audit-banche.mjs --ci`, `check:docs`, `check:manuali`, `check:versione`,
   `check:temi`, `docs:punteggi`, `docs:pdf:check`. `check:volti-render` è

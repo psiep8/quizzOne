@@ -44,7 +44,7 @@
     "e2e:sito": "playwright test --config apps/sito/playwright.config.ts",
     "test:frontend": "npm run test --workspace quizzone-fe",
     "test:backend": "node scripts/mvn.mjs test",
-    "test:sim": "node --test scripts/sim/sette-mezzo.test.mjs scripts/sim/azzardo.test.mjs scripts/sim/serata-contract.test.mjs scripts/sim/timeline-round.test.mjs scripts/checks/audit-musica.test.mjs scripts/checks/sette-mezzo-format.test.mjs scripts/checks/regola-banco.test.mjs scripts/sim/sette-mezzo-alternative.test.mjs scripts/checks/protocollo-sette-mezzo.test.mjs scripts/checks/musica-temi.test.mjs scripts/checks/versione.test.mjs scripts/checks/docs.test.mjs scripts/checks/caccia-personaggi.test.mjs scripts/checks/caccia-mappa.test.mjs scripts/checks/epoche-idempotenti.mjs scripts/checks/musica-idempotente.test.mjs scripts/checks/musica-audio.test.mjs scripts/checks/musica-conteggi.test.mjs scripts/docs/galleria.test.mjs scripts/docs/schede.test.mjs",
+    "test:sim": "node --test scripts/sim/sette-mezzo.test.mjs scripts/sim/azzardo.test.mjs scripts/sim/serata-contract.test.mjs scripts/sim/timeline-round.test.mjs scripts/checks/audit-musica.test.mjs scripts/checks/sette-mezzo-format.test.mjs scripts/checks/regola-banco.test.mjs scripts/sim/sette-mezzo-alternative.test.mjs scripts/checks/protocollo-sette-mezzo.test.mjs scripts/checks/musica-temi.test.mjs scripts/checks/categorie-giochi.test.mjs scripts/checks/versione.test.mjs scripts/checks/docs.test.mjs scripts/checks/caccia-personaggi.test.mjs scripts/checks/caccia-mappa.test.mjs scripts/checks/epoche-idempotenti.mjs scripts/checks/musica-idempotente.test.mjs scripts/checks/musica-audio.test.mjs scripts/checks/musica-conteggi.test.mjs scripts/docs/galleria.test.mjs scripts/docs/schede.test.mjs",
     "tabella:azzardo": "node --experimental-strip-types scripts/sim/azzardo-table.mjs",
     "test:e2e": "playwright test",
     "e2e:fix": "node scripts/e2e/run.mjs fix",
@@ -59,6 +59,8 @@
     "karaoke:testi": "node scripts/bonus/scarica-testi.mjs --dal-banca",
     "karaoke:testi:check": "node scripts/bonus/scarica-testi.mjs --dal-banca --check",
     "check:musica-audio": "node scripts/checks/musica-audio.mjs",
+    "check:musica-temi": "node scripts/checks/musica-temi.mjs",
+    "check:categorie-giochi": "node scripts/checks/categorie-giochi.mjs",
     "check:docs": "node scripts/checks/docs.mjs",
     "docs:galleria": "node scripts/docs/galleria.mjs",
     "tempi:genera": "node --experimental-strip-types scripts/checks/tempi-gioco.mjs",
@@ -90,7 +92,7 @@
     "indizi:genera": "node scripts/banche/genera-indizi.mjs",
     "check:kit": "node scripts/checks/musica-audio.mjs --require",
     "contenuti:genera": "node scripts/audio/generate-loops.mjs && node scripts/audio/render-vinyl.mjs && node scripts/audio/render-slot.mjs && node scripts/audio/render-marble-roll.mjs && node scripts/audio/render-caccia.mjs && node scripts/audio/process-audio.mjs && node scripts/banche/aggiungi-celebrita.mjs && node scripts/banche/normalizza-indizi.mjs && node scripts/banche/work-colonne-sonore.mjs && node scripts/normalizza-banche.mjs --write && npm run docs:punteggi -- --scrivi && npm run docs:schede && npm run docs:galleria && npm run docs:pdf",
-    "contenuti:verifica": "npm run check:musica-audio && npm run check:musica-soluzioni && npm run check:karaoke && npm run check:foto-celebrita && npm run check:caccia-mappa && npm run check:caccia-personaggi && node scripts/audit-banche.mjs --ci && npm run check:docs && npm run check:manuali && npm run check:versione && npm run check:temi && npm run docs:punteggi && npm run docs:pdf:check",
+    "contenuti:verifica": "npm run check:musica-audio && npm run check:musica-soluzioni && npm run check:musica-temi && npm run check:categorie-giochi && npm run check:karaoke && npm run check:foto-celebrita && npm run check:caccia-mappa && npm run check:caccia-personaggi && node scripts/audit-banche.mjs --ci && npm run check:docs && npm run check:manuali && npm run check:versione && npm run check:temi && npm run docs:punteggi && npm run docs:pdf:check",
     "predev": "node scripts/checks/musica-audio.mjs --require"
   },
   "devDependencies": {

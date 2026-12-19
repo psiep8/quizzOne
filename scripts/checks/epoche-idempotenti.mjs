@@ -237,6 +237,32 @@ conCartella((cartella) => {
   if (dopo !== mestiereEnumerato[0].intro) errori.push(`l'epoca dell'enumerazione non è quella attesa: ${dopo}`);
 });
 
+// PP-05: anche se il testo è già quello giusto, l'indizio d'epoca deve avere
+// tipo epoca, livello ampio e verificato; gli altri campi restano intatti e il
+// secondo giro non cambia più il file.
+conCartella((cartella) => {
+  const { banca, cache } = prepara(cartella, [scrittrici[2]]);
+  const dati = JSON.parse(readFileSync(banca, 'utf8'));
+  dati.persone[0].indizi[1] = {
+    livello: 'specifico',
+    testo: scrittrici[2].epoca,
+    fonte: 'https://it.wikipedia.org/wiki/Emily_Bront%C3%AB',
+    tipo: 'carriera',
+    extra: 'da conservare',
+  };
+  writeFileSync(banca, `${JSON.stringify(dati, null, 2)}\n`, 'utf8');
+  giro(banca, cache);
+  const dopoPrimo = sha(banca);
+  const clue = JSON.parse(readFileSync(banca, 'utf8')).persone[0].indizi[1];
+  if (clue.testo !== scrittrici[2].epoca) errori.push('PP-05: il testo valido è stato cambiato');
+  if (clue.tipo !== 'epoca') errori.push(`PP-05: tipo non normalizzato (${clue.tipo})`);
+  if (clue.livello !== 'ampio') errori.push(`PP-05: livello non normalizzato (${clue.livello})`);
+  if (clue.verificato !== true) errori.push(`PP-05: verificato non normalizzato (${clue.verificato})`);
+  if (clue.extra !== 'da conservare') errori.push('PP-05: campo extra perso');
+  giro(banca, cache);
+  if (sha(banca) !== dopoPrimo) errori.push('PP-05: la normalizzazione non è idempotente');
+});
+
 if (errori.length) {
   for (const errore of errori) console.error(`EPOCHE — no: ${errore}`);
   process.exit(1);

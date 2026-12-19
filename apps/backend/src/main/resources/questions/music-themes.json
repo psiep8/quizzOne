@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-26T17:28:01",
+  "generatedAt": "2026-12-19T16:29:08",
   "source": "scripts/banche/tagga-musica.mjs",
   "themes": [
     "Anni '70-'80",
@@ -78,8 +78,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "work": "Dirty Dancing",
       "difficulty": "hit",
+      "work": "Dirty Dancing",
       "workKind": "film",
       "albumCover": "/media/covers/bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.jpg"
     },
@@ -104,8 +104,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "work": "Titanic",
       "difficulty": "hit",
+      "work": "Titanic",
       "workKind": "film",
       "albumCover": "/media/covers/celine-dion-my-heart-will-go-on.jpg"
     },
@@ -130,8 +130,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "work": "Kiss Me Licia",
       "difficulty": "medium",
+      "work": "Kiss Me Licia",
       "workKind": "cartone",
       "albumCover": "/media/covers/cristina-d-avena-kiss-me-licia.jpg"
     },
@@ -143,8 +143,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "work": "Occhi di gatto",
       "difficulty": "medium",
+      "work": "Occhi di gatto",
       "workKind": "cartone",
       "albumCover": "/media/covers/cristina-d-avena-occhi-di-gatto.jpg"
     },
@@ -195,8 +195,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "work": "Il re leone",
       "difficulty": "medium",
+      "work": "Il re leone",
       "workKind": "film",
       "albumCover": "/media/covers/elton-john-circle-of-life.jpg"
     },
@@ -208,8 +208,8 @@
       "decade": 2020,
       "era": "Anni 2010-oggi",
       "theme": "Colonne sonore",
-      "work": "Encanto",
       "difficulty": "medium",
+      "work": "Encanto",
       "workKind": "film",
       "albumCover": "/media/covers/carolina-gaitan-la-gaita-mauro-castillo-adassa-rhenzy-feliz--we-don-t-talk-about-bruno.jpg"
     },
@@ -221,8 +221,8 @@
       "decade": 1960,
       "era": null,
       "theme": "Colonne sonore",
-      "work": "Il buono, il brutto, il cattivo",
       "difficulty": "hard",
+      "work": "Il buono, il brutto, il cattivo",
       "workKind": "film",
       "albumCover": "/media/covers/ennio-morricone-the-good-the-bad-and-the-ugly-titles.jpg"
     },
@@ -286,8 +286,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Colonne sonore",
-      "work": "Inception",
       "difficulty": "hard",
+      "work": "Inception",
       "workKind": "film",
       "albumCover": "/media/covers/hans-zimmer-time.jpg"
     },
@@ -299,8 +299,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "work": "Beverly Hills Cop",
       "difficulty": "medium",
+      "work": "Beverly Hills Cop",
       "workKind": "film",
       "albumCover": "/media/covers/harold-faltermeyer-axel-f.jpg"
     },
@@ -351,8 +351,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Colonne sonore",
-      "work": "Frozen - Il regno di ghiaccio",
       "difficulty": "hit",
+      "work": "Frozen - Il regno di ghiaccio",
       "workKind": "film",
       "albumCover": "/media/covers/idina-menzel-let-it-go.jpg"
     },
@@ -377,8 +377,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "work": "Flashdance",
       "difficulty": "hit",
+      "work": "Flashdance",
       "workKind": "film",
       "albumCover": "/media/covers/irene-cara-flashdance-what-a-feeling.jpg"
     },
@@ -481,8 +481,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "work": "Footloose",
       "difficulty": "medium",
+      "work": "Footloose",
       "workKind": "film",
       "albumCover": "/media/covers/kenny-loggins-footloose.jpg"
     },
@@ -624,8 +624,8 @@
       "decade": 2010,
       "era": "Anni 2010-oggi",
       "theme": "Colonne sonore",
-      "work": "Il Trono di Spade",
       "difficulty": "medium",
+      "work": "Il Trono di Spade",
       "workKind": "serie",
       "albumCover": "/media/covers/ramin-djawadi-game-of-thrones-theme-armin-van-buuren-radio-edit.jpg"
     },
@@ -637,8 +637,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "work": "Toy Story",
       "difficulty": "medium",
+      "work": "Toy Story",
       "workKind": "film",
       "albumCover": "/media/covers/randy-newman-you-ve-got-a-friend-in-me.jpg"
     },
@@ -650,8 +650,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "work": "Ghostbusters",
       "difficulty": "hit",
+      "work": "Ghostbusters",
       "workKind": "film",
       "albumCover": "/media/covers/ray-parker-jr-ghostbusters.jpg"
     },
@@ -689,8 +689,8 @@
       "decade": 1980,
       "era": "Anni '70-'80",
       "theme": "Colonne sonore",
-      "work": "Rocky III",
       "difficulty": "hit",
+      "work": "Rocky III",
       "workKind": "film",
       "albumCover": "/media/covers/survivor-eye-of-the-tiger.jpg"
     },
@@ -702,8 +702,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "work": "Friends",
       "difficulty": "hit",
+      "work": "Friends",
       "workKind": "serie",
       "albumCover": "/media/covers/the-rembrandts-i-ll-be-there-for-you.jpg"
     },
@@ -715,8 +715,8 @@
       "decade": 1990,
       "era": "Anni '90-2000",
       "theme": "Colonne sonore",
-      "work": "The Bodyguard",
       "difficulty": "hit",
+      "work": "The Bodyguard",
       "workKind": "film",
       "albumCover": "/media/covers/whitney-houston-i-will-always-love-you.jpg"
     },
@@ -2635,6 +2635,28 @@
       "albumCover": "/media/covers/billie-eilish-birds-of-a-feather.jpg"
     },
     {
+      "file": "/media/music/blondie-call-me.m4a",
+      "title": "Call Me",
+      "artist": "Blondie",
+      "year": 1980,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Pop",
+      "difficulty": "medium",
+      "albumCover": "/media/covers/blondie-call-me.jpg"
+    },
+    {
+      "file": "/media/music/bob-marley-the-wailers-no-woman-no-cry.m4a",
+      "title": "No Woman, No Cry",
+      "artist": "Bob Marley & The Wailers",
+      "year": 1974,
+      "decade": 1970,
+      "era": "Anni '70-'80",
+      "theme": "Pop",
+      "difficulty": "medium",
+      "albumCover": "/media/covers/bob-marley-the-wailers-no-woman-no-cry.jpg"
+    },
+    {
       "file": "/media/music/britney-spears-toxic.m4a",
       "title": "Toxic",
       "artist": "Britney Spears",
@@ -2644,6 +2666,61 @@
       "theme": "Pop",
       "difficulty": "hard",
       "albumCover": "/media/covers/britney-spears-toxic.jpg"
+    },
+    {
+      "file": "/media/music/coldplay-a-sky-full-of-stars.m4a",
+      "title": "A Sky Full of Stars",
+      "artist": "Coldplay",
+      "year": 2014,
+      "decade": 2010,
+      "era": "Anni 2010-oggi",
+      "theme": "Pop",
+      "difficulty": "hit",
+      "albumCover": "/media/covers/coldplay-a-sky-full-of-stars.jpg"
+    },
+    {
+      "file": "/media/music/coldplay-fix-you.m4a",
+      "title": "Fix You",
+      "artist": "Coldplay",
+      "year": 2005,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pop",
+      "difficulty": "medium",
+      "albumCover": "/media/covers/coldplay-fix-you.jpg"
+    },
+    {
+      "file": "/media/music/coldplay-the-scientist.m4a",
+      "title": "The Scientist",
+      "artist": "Coldplay",
+      "year": 2002,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pop",
+      "difficulty": "medium",
+      "albumCover": "/media/covers/coldplay-the-scientist.jpg"
+    },
+    {
+      "file": "/media/music/coldplay-viva-la-vida.m4a",
+      "title": "Viva La Vida",
+      "artist": "Coldplay",
+      "year": 2008,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pop",
+      "difficulty": "hit",
+      "albumCover": "/media/covers/coldplay-viva-la-vida.jpg"
+    },
+    {
+      "file": "/media/music/coldplay-yellow.m4a",
+      "title": "Yellow",
+      "artist": "Coldplay",
+      "year": 2000,
+      "decade": 2000,
+      "era": "Anni '90-2000",
+      "theme": "Pop",
+      "difficulty": "hit",
+      "albumCover": "/media/covers/coldplay-yellow.jpg"
     },
     {
       "file": "/media/music/dua-lipa-don-t-start-now.m4a",
@@ -2710,6 +2787,17 @@
       "theme": "Pop",
       "difficulty": "medium",
       "albumCover": "/media/covers/elton-john-your-song.jpg"
+    },
+    {
+      "file": "/media/music/eurythmics-sweet-dreams-are-made-of-this.m4a",
+      "title": "Sweet Dreams (Are Made of This)",
+      "artist": "Eurythmics",
+      "year": 1983,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Pop",
+      "difficulty": "hit",
+      "albumCover": "/media/covers/eurythmics-sweet-dreams-are-made-of-this.jpg"
     },
     {
       "file": "/media/music/fleetwood-mac-everywhere.m4a",
@@ -2965,6 +3053,17 @@
       "albumCover": "/media/covers/one-direction-what-makes-you-beautiful.jpg"
     },
     {
+      "file": "/media/music/prince-the-revolution-purple-rain.m4a",
+      "title": "Purple Rain",
+      "artist": "Prince",
+      "year": 1984,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Pop",
+      "difficulty": "medium",
+      "albumCover": "/media/covers/prince-the-revolution-purple-rain.jpg"
+    },
+    {
       "file": "/media/music/rihanna-diamonds.m4a",
       "title": "Diamonds",
       "artist": "Rihanna",
@@ -3053,6 +3152,17 @@
       "albumCover": "/media/covers/the-weeknd-blinding-lights.jpg"
     },
     {
+      "file": "/media/music/tina-turner-the-best.m4a",
+      "title": "The Best",
+      "artist": "Tina Turner",
+      "year": 1989,
+      "decade": 1980,
+      "era": "Anni '70-'80",
+      "theme": "Pop",
+      "difficulty": "medium",
+      "albumCover": "/media/covers/tina-turner-the-best.jpg"
+    },
+    {
       "file": "/media/music/whitney-houston-i-wanna-dance-with-somebody-who-loves-me.m4a",
       "title": "I Wanna Dance with Somebody (Who Loves Me)",
       "artist": "Whitney Houston",
@@ -3105,7 +3215,7 @@
       "artist": "Domenico Modugno",
       "year": 1958,
       "decade": 1950,
-      "era": "",
+      "era": null,
       "theme": "Pubblicità",
       "difficulty": "hit",
       "campaign": "Amazon Prime Video — «Vola con noi», Sanremo (2021)",
@@ -3201,7 +3311,7 @@
       "artist": "Lou Johnson",
       "year": 1964,
       "decade": 1960,
-      "era": "",
+      "era": null,
       "theme": "Pubblicità",
       "difficulty": "hard",
       "campaign": "Amazon Prime — «Separation», It’s on Prime (2023)",
@@ -3381,7 +3491,7 @@
       "artist": "Tony Dallara",
       "year": 1957,
       "decade": 1950,
-      "era": "",
+      "era": null,
       "theme": "Pubblicità",
       "difficulty": "hit",
       "campaign": "Coca-Cola — «Pool Boy», Taste the Feeling (2017)",
@@ -3941,28 +4051,6 @@
       "albumCover": "/media/covers/ac-dc-thunderstruck.jpg"
     },
     {
-      "file": "/media/music/blondie-call-me.m4a",
-      "title": "Call Me",
-      "artist": "Blondie",
-      "year": 1980,
-      "decade": 1980,
-      "era": "Anni '70-'80",
-      "theme": "Rock",
-      "difficulty": "medium",
-      "albumCover": "/media/covers/blondie-call-me.jpg"
-    },
-    {
-      "file": "/media/music/bob-marley-the-wailers-no-woman-no-cry.m4a",
-      "title": "No Woman, No Cry",
-      "artist": "Bob Marley & The Wailers",
-      "year": 1974,
-      "decade": 1970,
-      "era": "Anni '70-'80",
-      "theme": "Rock",
-      "difficulty": "medium",
-      "albumCover": "/media/covers/bob-marley-the-wailers-no-woman-no-cry.jpg"
-    },
-    {
       "file": "/media/music/bon-jovi-livin-on-a-prayer.m4a",
       "title": "Livin' on a Prayer",
       "artist": "Bon Jovi",
@@ -3972,61 +4060,6 @@
       "theme": "Rock",
       "difficulty": "hit",
       "albumCover": "/media/covers/bon-jovi-livin-on-a-prayer.jpg"
-    },
-    {
-      "file": "/media/music/coldplay-a-sky-full-of-stars.m4a",
-      "title": "A Sky Full of Stars",
-      "artist": "Coldplay",
-      "year": 2014,
-      "decade": 2010,
-      "era": "Anni 2010-oggi",
-      "theme": "Rock",
-      "difficulty": "hit",
-      "albumCover": "/media/covers/coldplay-a-sky-full-of-stars.jpg"
-    },
-    {
-      "file": "/media/music/coldplay-fix-you.m4a",
-      "title": "Fix You",
-      "artist": "Coldplay",
-      "year": 2005,
-      "decade": 2000,
-      "era": "Anni '90-2000",
-      "theme": "Rock",
-      "difficulty": "medium",
-      "albumCover": "/media/covers/coldplay-fix-you.jpg"
-    },
-    {
-      "file": "/media/music/coldplay-the-scientist.m4a",
-      "title": "The Scientist",
-      "artist": "Coldplay",
-      "year": 2002,
-      "decade": 2000,
-      "era": "Anni '90-2000",
-      "theme": "Rock",
-      "difficulty": "medium",
-      "albumCover": "/media/covers/coldplay-the-scientist.jpg"
-    },
-    {
-      "file": "/media/music/coldplay-viva-la-vida.m4a",
-      "title": "Viva La Vida",
-      "artist": "Coldplay",
-      "year": 2008,
-      "decade": 2000,
-      "era": "Anni '90-2000",
-      "theme": "Rock",
-      "difficulty": "hit",
-      "albumCover": "/media/covers/coldplay-viva-la-vida.jpg"
-    },
-    {
-      "file": "/media/music/coldplay-yellow.m4a",
-      "title": "Yellow",
-      "artist": "Coldplay",
-      "year": 2000,
-      "decade": 2000,
-      "era": "Anni '90-2000",
-      "theme": "Rock",
-      "difficulty": "hit",
-      "albumCover": "/media/covers/coldplay-yellow.jpg"
     },
     {
       "file": "/media/music/deep-purple-smoke-on-the-water.m4a",
@@ -4060,17 +4093,6 @@
       "theme": "Rock",
       "difficulty": "medium",
       "albumCover": "/media/covers/dire-straits-sultans-of-swing.jpg"
-    },
-    {
-      "file": "/media/music/eurythmics-sweet-dreams-are-made-of-this.m4a",
-      "title": "Sweet Dreams (Are Made of This)",
-      "artist": "Eurythmics",
-      "year": 1983,
-      "decade": 1980,
-      "era": "Anni '70-'80",
-      "theme": "Rock",
-      "difficulty": "hit",
-      "albumCover": "/media/covers/eurythmics-sweet-dreams-are-made-of-this.jpg"
     },
     {
       "file": "/media/music/foo-fighters-everlong.m4a",
@@ -4170,17 +4192,6 @@
       "theme": "Rock",
       "difficulty": "medium",
       "albumCover": "/media/covers/pink-floyd-wish-you-were-here.jpg"
-    },
-    {
-      "file": "/media/music/prince-the-revolution-purple-rain.m4a",
-      "title": "Purple Rain",
-      "artist": "Prince",
-      "year": 1984,
-      "decade": 1980,
-      "era": "Anni '70-'80",
-      "theme": "Rock",
-      "difficulty": "medium",
-      "albumCover": "/media/covers/prince-the-revolution-purple-rain.jpg"
     },
     {
       "file": "/media/music/queen-another-one-bites-the-dust.m4a",
@@ -4346,17 +4357,6 @@
       "theme": "Rock",
       "difficulty": "hard",
       "albumCover": "/media/covers/the-rolling-stones-sympathy-for-the-devil.jpg"
-    },
-    {
-      "file": "/media/music/tina-turner-the-best.m4a",
-      "title": "The Best",
-      "artist": "Tina Turner",
-      "year": 1989,
-      "decade": 1980,
-      "era": "Anni '70-'80",
-      "theme": "Rock",
-      "difficulty": "medium",
-      "albumCover": "/media/covers/tina-turner-the-best.jpg"
     },
     {
       "file": "/media/music/u2-beautiful-day.m4a",

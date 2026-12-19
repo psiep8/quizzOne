@@ -647,6 +647,15 @@ function auditCelebritaIndizi(indizi, ambitiFile) {
  */
 const MUSIC_ERA_THEMES = ["Anni '70-'80", "Anni '90-2000", 'Anni 2010-oggi'];
 const MUSIC_DIFFICULTIES = ['hit', 'medium', 'hard'];
+/** I temi musicali: sono gli unici che entrano nei temi d'epoca. */
+const MUSIC_MUSICAL_THEMES = new Set([
+  'Italiano',
+  'Rock',
+  'Dance & disco',
+  'Pop',
+  'Latino & tormentoni',
+  'Rap & trap',
+]);
 /** T-5: le tre forme dell'opera del tema «Colonne sonore». */
 const MUSIC_WORK_KINDS = ['film', 'serie', 'cartone'];
 const MUSIC_MANCHES = 5;
@@ -822,7 +831,9 @@ function auditMusicThemes(bank, media, options = {}) {
 
   const counts = {};
   for (const theme of themes) {
-    const pool = tracks.filter((track) => (MUSIC_ERA_THEMES.includes(theme) ? track.era === theme : track.theme === theme));
+    const pool = tracks.filter((track) => (MUSIC_ERA_THEMES.includes(theme)
+      ? track.era === theme && MUSIC_MUSICAL_THEMES.has(track.theme)
+      : track.theme === theme));
     counts[theme] = pool.length;
     if (pool.length < MUSIC_MANCHES) {
       problems.push({ theme, detail: `${pool.length} brani, servono almeno ${MUSIC_MANCHES}` });

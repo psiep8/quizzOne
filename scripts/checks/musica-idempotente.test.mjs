@@ -36,39 +36,52 @@ const THEMES = [
   'Colonne sonore',
   'Pubblicità',
 ];
+const FAMILY_THEMES = [
+  'Italiano',
+  'Rock',
+  'Dance & disco',
+  'Pop',
+  'Latino & tormentoni',
+  'Rap & trap',
+  'Colonne sonore',
+  'Pubblicità',
+];
 const MIX = ['hit', 'hit', 'medium', 'medium', 'hard'];
 
-function yearFor(theme) {
-  if (theme === 'Pubblicità') return 2016;
-  if (theme === 'Anni 2010-oggi') return 2014;
-  if (theme === "Anni '90-2000") return 1996;
-  return 1982;
+function addTrack(catalog, media, ordinal, theme, year, difficulty, extra = {}) {
+  const title = `Brano ${ordinal}`;
+  const artist = `Artista ${ordinal}`;
+  catalog.tracks.push({ title, artist, year, theme, difficulty, ...extra });
+  media.music.push({ file: `/media/music/brano-${ordinal}.m4a`, title, artist, albumCover: '/x.jpg' });
 }
 
-/** Gli undici temi da cinque brani: artisti distinti e mix 2 hit + 2 medi + 1 difficile. */
+/** Otto famiglie e tre ere: ogni pool ha cinque brani con mix 2 hit + 2 medi + 1 difficile. */
 function fixture({ workInCatalog = true } = {}) {
   const catalog = { version: 1, themes: THEMES, tracks: [] };
   const media = { music: [] };
-  THEMES.forEach((theme, themeIndex) => {
+  FAMILY_THEMES.forEach((theme, themeIndex) => {
     MIX.forEach((difficulty, index) => {
       const ordinal = themeIndex * 5 + index;
-      const title = `Brano ${ordinal}`;
-      const artist = `Artista ${ordinal}`;
-      const entry = {
-        title,
-        artist,
-        year: yearFor(theme),
-        theme,
-        difficulty,
-      };
+      const year = theme === 'Pubblicità' ? 2016 : 1982;
+      const extra = {};
       if (theme === 'Colonne sonore' && workInCatalog) {
-        entry.work = `Opera ${ordinal}`;
-        entry.workKind = 'film';
+        extra.work = `Opera ${ordinal}`;
+        extra.workKind = 'film';
       }
       // F-2: la campagna è la soluzione del tema Pubblicità, con l'anno dentro.
-      if (theme === 'Pubblicità') entry.campaign = `Marca — spot ${ordinal} (2016)`;
-      catalog.tracks.push(entry);
-      media.music.push({ file: `/media/music/brano-${ordinal}.m4a`, title, artist, albumCover: '/x.jpg' });
+      if (theme === 'Pubblicità') extra.campaign = `Marca — spot ${ordinal} (2016)`;
+      addTrack(catalog, media, ordinal, theme, year, difficulty, extra);
+    });
+  });
+  // I temi d'epoca pescano solo dai temi musicali: due pool in più (anni '90 e
+  // 2010) oltre ai brani del 1982 già presenti nelle famiglie musicali.
+  [
+    { era: "Anni '90-2000", year: 1996 },
+    { era: 'Anni 2010-oggi', year: 2014 },
+  ].forEach(({ year }, eraIndex) => {
+    MIX.forEach((difficulty, index) => {
+      const ordinal = 40 + eraIndex * 5 + index;
+      addTrack(catalog, media, ordinal, 'Italiano', year, difficulty);
     });
   });
   return { catalog, media };
@@ -147,8 +160,8 @@ test('M-1: le opere del catalogo restano nel file prodotto', () => {
     const colonne = bank.tracks.filter((track) => track.theme === 'Colonne sonore');
     assert.equal(colonne.length, 5);
     for (const track of colonne) {
-      // Il catalogo scrive l'opera col numero del brano nel titolo: «Brano 45» →
-      // «Opera 45». L'ordine del file prodotto non c'entra.
+      // Il catalogo scrive l'opera col numero del brano nel titolo: «Brano 30» →
+      // «Opera 30». L'ordine del file prodotto non c'entra.
       const ordinal = track.title.split(' ')[1];
       assert.equal(track.work, `Opera ${ordinal}`);
       assert.equal(track.workKind, 'film');
@@ -184,4 +197,38 @@ test('M-1: senza opera né nel catalogo né nel file il generatore fallisce', ()
   } finally {
     rmSync(paths.dir, { recursive: true, force: true });
   }
+});
+
+test('PP-05: rigenerare con indice media incompleto non perde brani, file o copertine', () => {
+  withFolder((paths) => {
+    const first = run(paths);
+    assert.equal(first.status, 0, first.stderr);
+    const before = JSON.parse(readFileSync(paths.outPath, 'utf8')).tracks;
+    assert.equal(before.length, 50);
+    const media = JSON.parse(readFileSync(paths.mediaPath, 'utf8'));
+    writeFileSync(paths.mediaPath, JSON.stringify({ ...media, music: [] }, null, 2), 'utf8');
+    const second = run(paths);
+    assert.equal(second.status, 0, second.stderr);
+    const after = JSON.parse(readFileSync(paths.outPath, 'utf8')).tracks;
+    assert.equal(after.length, before.length);
+    for (const track of before) {
+      const saved = after.find((row) => row.title === track.title && row.artist === track.artist);
+      assert.ok(saved, `brano sparito: ${track.title}`);
+      assert.equal(saved.file, track.file);
+      assert.equal(saved.albumCover, '/x.jpg');
+    }
+  });
+});
+
+test('PP-05: un brano già in banca che sparisce dal catalogo fa fallire il generatore', () => {
+  withFolder((paths) => {
+    const first = run(paths);
+    assert.equal(first.status, 0, first.stderr);
+    const catalog = JSON.parse(readFileSync(paths.catalogPath, 'utf8'));
+    catalog.tracks.shift();
+    writeFileSync(paths.catalogPath, JSON.stringify(catalog, null, 2), 'utf8');
+    const second = run(paths);
+    assert.notEqual(second.status, 0);
+    assert.match(second.stderr, /sparito dal catalogo/);
+  });
 });
