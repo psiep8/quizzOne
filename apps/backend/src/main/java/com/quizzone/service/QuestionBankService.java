@@ -3,7 +3,9 @@ package com.quizzone.service;
 import com.quizzone.dto.MusicTrackDto;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
@@ -153,7 +155,14 @@ public class QuestionBankService {
     private final AzzardoMediaService azzardoMediaService;
     private final LocalMediaBankService localMedia;
     private final MusicRoundService musicRounds;
-    private final Random random = new Random();
+    private final Random random;
+    private final Resource questionsResource;
+    private final Resource azzardoResource;
+    private final Resource bombaResource;
+
+    /** Manche di un round Quiz / Indovina chi: lette anche dalla simulazione. */
+    static final int QUIZ_MANCHES = 4;
+    static final int IMAGE_BLUR_MANCHES = 4;
 
     /** Sotto questo numero di domande l'arena finisce le scorte della categoria. */
     private static final int MIN_ARENA_QUESTIONS = 10;
@@ -183,9 +192,9 @@ public class QuestionBankService {
             double value, double step) {
     }
 
-    private static final List<String> AZZARDO_CATEGORIES =
+    static final List<String> AZZARDO_CATEGORIES =
             List.of("CELEBRITÀ", "CANZONI", "PAESI", "STORIA");
-    private static final int AZZARDO_MANCHES = 8;
+    static final int AZZARDO_MANCHES = 8;
 
     /** Tenuta minima se il file della banca manca: una domanda per categoria e livello. */
     private static final List<AzzardoQuestion> AZZARDO_EMERGENCY = List.of(
@@ -222,18 +231,41 @@ public class QuestionBankService {
     /** Quanti proverbi ricordare da una serata alla successiva. */
     private static final int PROVERBS_HISTORY = 12;
     /** Quanti proverbi ricordare da una serata alla successiva. */
+    @Autowired
     public QuestionBankService(TMDBImageService tmdbImageService,
             AppleMusicCuratorService appleMusicCuratorService,
             CelebrityImageService celebrityImageService,
             AzzardoMediaService azzardoMediaService,
             LocalMediaBankService localMedia,
             MusicRoundService musicRounds) {
+        this(tmdbImageService, appleMusicCuratorService, celebrityImageService,
+                azzardoMediaService, localMedia, musicRounds,
+                new ClassPathResource("questions/questions-it.json"),
+                new ClassPathResource("questions/azzardo-it.json"),
+                new ClassPathResource("questions/bomba-it.json"), new Random());
+    }
+
+    /** Stesso generatore con risorse e seme espliciti, per simulazione e test. */
+    QuestionBankService(TMDBImageService tmdbImageService,
+            AppleMusicCuratorService appleMusicCuratorService,
+            CelebrityImageService celebrityImageService,
+            AzzardoMediaService azzardoMediaService,
+            LocalMediaBankService localMedia,
+            MusicRoundService musicRounds,
+            Resource questionsResource,
+            Resource azzardoResource,
+            Resource bombaResource,
+            Random random) {
         this.tmdbImageService = tmdbImageService;
         this.appleMusicCuratorService = appleMusicCuratorService;
         this.celebrityImageService = celebrityImageService;
         this.azzardoMediaService = azzardoMediaService;
         this.localMedia = localMedia;
         this.musicRounds = musicRounds;
+        this.questionsResource = questionsResource;
+        this.azzardoResource = azzardoResource;
+        this.bombaResource = bombaResource;
+        this.random = random;
         this.bank = loadBank();
         this.azzardoQuestions = loadAzzardo();
         this.bombaStatements = loadBombaStatements();
@@ -1003,6 +1035,7 @@ public class QuestionBankService {
             "Sport, Motori");
     // Quattro manche da 500: il round vale 2000, da −2000 a +2000.
     private static final int[] IMAGE_BLUR_MANCHE_POINTS = { 500, 500, 500, 500 };
+    // La lunghezza dell'array resta la fonte del minimo: IMAGE_BLUR_MANCHES è solo l'accesso.
 
     /**
      * Volto da indovinare: il pool è la banca Celebrità — oltre centosettanta
@@ -1636,8 +1669,8 @@ public class QuestionBankService {
     }
 
     private List<BankQuestion> loadBank() {
-        ClassPathResource resource = new ClassPathResource("questions/questions-it.json");
-        if (!resource.exists()) {
+        Resource resource = questionsResource;
+        if (resource == null || !resource.exists()) {
             System.out.println("⚠️ Banca domande assente: il gioco usa solo le domande di emergenza.");
             return List.of();
         }
@@ -1683,8 +1716,8 @@ public class QuestionBankService {
      * cambiano un dettaglio solo (anno, luogo, nome), mai un fatto assurdo.
      */
     private List<BombaStatement> loadBombaStatements() {
-        ClassPathResource resource = new ClassPathResource("questions/bomba-it.json");
-        if (!resource.exists()) {
+        Resource resource = bombaResource;
+        if (resource == null || !resource.exists()) {
             System.out.println("⚠️ Banca Bomba assente: il tabellone usa le affermazioni di riserva.");
             return List.of();
         }
@@ -1723,8 +1756,8 @@ public class QuestionBankService {
      */
     /** Argomenti «quali di questi…?»: 25 salvi e 10 bombe per voce. */
     private List<BombaTopic> loadBombaTopics() {
-        ClassPathResource resource = new ClassPathResource("questions/bomba-it.json");
-        if (!resource.exists()) {
+        Resource resource = bombaResource;
+        if (resource == null || !resource.exists()) {
             return List.of();
         }
         try (InputStream stream = resource.getInputStream()) {
@@ -1768,8 +1801,8 @@ public class QuestionBankService {
     }
 
     private List<AzzardoQuestion> loadAzzardo() {
-        ClassPathResource resource = new ClassPathResource("questions/azzardo-it.json");
-        if (!resource.exists()) {
+        Resource resource = azzardoResource;
+        if (resource == null || !resource.exists()) {
             System.out.println("⚠️ Banca Azzardo assente: uso la tenuta minima.");
             return AZZARDO_EMERGENCY;
         }

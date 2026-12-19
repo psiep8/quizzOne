@@ -4,7 +4,9 @@ import com.quizzone.reliability.QuestionUsageService;
 import com.quizzone.reliability.StateBlobService;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
@@ -67,14 +69,30 @@ public class PartyGameService {
     private final QuestionUsageService questionUsage;
 
     private final List<TimelineEvent> events;
+    private final Resource timelineResource;
+    /** Storico in memoria quando il servizio gira per la simulazione pre-serata. */
+    private final Set<String> localUsed = ConcurrentHashMap.newKeySet();
 
     private final Map<Long, TimelineRound> timelineRounds = new ConcurrentHashMap<>();
     private final Map<Long, Map<String, TimelineSubmission>> timelineAnswers = new ConcurrentHashMap<>();
-    private final Random random = new Random();
+    private final Random random;
 
+    @Autowired
     public PartyGameService(StateBlobService stateBlobs, QuestionUsageService questionUsage) {
+        this(stateBlobs, questionUsage, new ClassPathResource("questions/timeline-it.json"), new Random());
+    }
+
+    /** Generatore reale senza database, per la simulazione pre-serata. */
+    PartyGameService(Resource timelineResource, Random random) {
+        this(null, null, timelineResource, random);
+    }
+
+    private PartyGameService(StateBlobService stateBlobs, QuestionUsageService questionUsage,
+            Resource timelineResource, Random random) {
         this.stateBlobs = stateBlobs;
         this.questionUsage = questionUsage;
+        this.timelineResource = timelineResource;
+        this.random = random;
         this.events = loadTimeline();
         System.out.println("Banca party: " + events.size() + " eventi timeline.");
     }
@@ -124,14 +142,14 @@ public class PartyGameService {
         // categorie invece di ripescare carte già viste.
         List<TimelineEvent> available = new ArrayList<>();
         for (TimelineEvent event : pool) {
-            if (!questionUsage.isUsed(gameId, timelineKey(event))) {
+            if (!usageUsed(gameId, timelineKey(event))) {
                 available.add(event);
             }
         }
         if (available.size() < size) {
             for (TimelineEvent event : events) {
                 if (available.contains(event)) continue;
-                if (!questionUsage.isUsed(gameId, timelineKey(event))) {
+                if (!usageUsed(gameId, timelineKey(event))) {
                     available.add(event);
                 }
             }
@@ -145,7 +163,7 @@ public class PartyGameService {
             repeatedContent = true;
         }
         for (TimelineEvent event : ordered) {
-            questionUsage.claim(gameId, timelineKey(event), null, "TIMELINE", null);
+            usageClaim(gameId, timelineKey(event));
         }
 
         List<Integer> ids = new ArrayList<>();
@@ -461,8 +479,11 @@ public class PartyGameService {
     public void forget(long gameId) {
         timelineRounds.remove(gameId);
         timelineAnswers.remove(gameId);
-        stateBlobs.forget(gameId, TIMELINE_BLOB);
-        stateBlobs.forget(gameId, TIMELINE_ANSWERS_BLOB);
+        localUsed.removeIf(key -> key.startsWith(gameId + "|"));
+        if (stateBlobs != null) {
+            stateBlobs.forget(gameId, TIMELINE_BLOB);
+            stateBlobs.forget(gameId, TIMELINE_ANSWERS_BLOB);
+        }
     }
 
     // ------------------------------------------------------------- Persistenza
@@ -472,7 +493,7 @@ public class PartyGameService {
      * processo: dopo un riavvio le risposte già date restano valide.
      */
     private void hydrateTimeline(long gameId) {
-        if (timelineRounds.containsKey(gameId)) {
+        if (timelineRounds.containsKey(gameId) || stateBlobs == null) {
             return;
         }
         Optional<String> blob = stateBlobs.load(gameId, TIMELINE_BLOB);
@@ -530,6 +551,7 @@ public class PartyGameService {
     }
 
     private void persistTimeline(long gameId) {
+        if (stateBlobs == null) return;
         TimelineRound round = timelineRounds.get(gameId);
         if (round != null) {
             JSONArray ordered = new JSONArray();
@@ -573,7 +595,7 @@ public class PartyGameService {
     }
 
     private List<TimelineEvent> loadTimeline() {
-        JSONArray rows = loadArray("questions/timeline-it.json", "events");
+        JSONArray rows = loadArray(timelineResource, "events");
         List<TimelineEvent> loaded = new ArrayList<>();
         for (int index = 0; index < rows.length(); index++) {
             JSONObject row = rows.optJSONObject(index);
@@ -591,10 +613,9 @@ public class PartyGameService {
         return List.copyOf(loaded);
     }
 
-    private JSONArray loadArray(String resourcePath, String field) {
-        ClassPathResource resource = new ClassPathResource(resourcePath);
-        if (!resource.exists()) {
-            System.out.println("⚠️ " + resourcePath + " assente: il gioco resta senza dati.");
+    private JSONArray loadArray(Resource resource, String field) {
+        if (resource == null || !resource.exists()) {
+            System.out.println("⚠️ timeline-it.json assente: il gioco resta senza dati.");
             return new JSONArray();
         }
         try (InputStream stream = resource.getInputStream()) {
@@ -602,8 +623,21 @@ public class PartyGameService {
             JSONObject root = new JSONObject(json);
             return root.optJSONArray(field) == null ? new JSONArray() : root.optJSONArray(field);
         } catch (Exception error) {
-            System.out.println("⚠️ " + resourcePath + " illeggibile: " + error.getMessage());
+            System.out.println("⚠️ timeline-it.json illeggibile: " + error.getMessage());
             return new JSONArray();
+        }
+    }
+
+    private boolean usageUsed(long gameId, String key) {
+        return questionUsage != null ? questionUsage.isUsed(gameId, key)
+                : localUsed.contains(gameId + "|" + key);
+    }
+
+    private void usageClaim(long gameId, String key) {
+        if (questionUsage != null) {
+            questionUsage.claim(gameId, key, null, "TIMELINE", null);
+        } else {
+            localUsed.add(gameId + "|" + key);
         }
     }
 }

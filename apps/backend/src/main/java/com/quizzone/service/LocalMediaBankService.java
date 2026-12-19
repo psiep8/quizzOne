@@ -2,6 +2,7 @@ package com.quizzone.service;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -82,12 +83,25 @@ public class LocalMediaBankService {
     private final List<String> namesWithClues = new ArrayList<>();
     private final String configuredBaseUrl;
     private final Resource mediaResource;
+    private final Resource musicThemesResource;
+    private final Resource cluesResource;
 
+    @Autowired
     public LocalMediaBankService(
             @Value("${game.media-base-url:}") String mediaBaseUrl,
             @Value("${game.media-index:classpath:questions/media-it.json}") Resource mediaResource) {
+        this(mediaBaseUrl, mediaResource,
+                new ClassPathResource("questions/music-themes.json"),
+                new ClassPathResource("questions/celebrita-indizi.json"));
+    }
+
+    /** Stesse regole di caricamento, con risorse esplicite (simulazione e test). */
+    LocalMediaBankService(String mediaBaseUrl, Resource mediaResource,
+            Resource musicThemesResource, Resource cluesResource) {
         this.configuredBaseUrl = mediaBaseUrl == null ? "" : mediaBaseUrl.trim();
         this.mediaResource = mediaResource;
+        this.musicThemesResource = musicThemesResource;
+        this.cluesResource = cluesResource;
         load();
     }
 
@@ -326,8 +340,8 @@ public class LocalMediaBankService {
      * così il tema non duplica i dati del download.
      */
     private void loadMusicThemes() {
-        ClassPathResource resource = new ClassPathResource("questions/music-themes.json");
-        if (!resource.exists()) {
+        Resource resource = musicThemesResource;
+        if (resource == null || !resource.exists()) {
             System.out.println("Banca Musica assente (music-themes.json): si usa il ripiego a brano singolo.");
             return;
         }
@@ -397,8 +411,8 @@ public class LocalMediaBankService {
      * dalla biografia, come prima.
      */
     private void loadClues() {
-        ClassPathResource resource = new ClassPathResource("questions/celebrita-indizi.json");
-        if (!resource.exists()) {
+        Resource resource = cluesResource;
+        if (resource == null || !resource.exists()) {
             return;
         }
         try (InputStream stream = resource.getInputStream()) {

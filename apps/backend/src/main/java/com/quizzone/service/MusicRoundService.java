@@ -54,7 +54,7 @@ public class MusicRoundService {
     private final KaraokeService karaoke;
     /** Tema fissato dai soli test E2E; vuoto in serata. */
     private final MusicThemePin themePin;
-    private final Random random = new Random();
+    private final Random random;
 
     /** Ultimo stato noto per partita: si rilegge dal database solo al primo uso. */
     private final Map<Long, RoundState> states = new ConcurrentHashMap<>();
@@ -64,16 +64,27 @@ public class MusicRoundService {
 
     public MusicRoundService(LocalMediaBankService media, StateBlobService stateBlobs,
             KaraokeService karaoke) {
-        this(media, stateBlobs, karaoke, MusicThemePin.off());
+        this(media, stateBlobs, karaoke, MusicThemePin.off(), new Random());
     }
 
     @Autowired
     public MusicRoundService(LocalMediaBankService media, StateBlobService stateBlobs,
             KaraokeService karaoke, MusicThemePin themePin) {
+        this(media, stateBlobs, karaoke, themePin, new Random());
+    }
+
+    /** Generatore reale senza persistenza, per la simulazione pre-serata. */
+    MusicRoundService(LocalMediaBankService media, KaraokeService karaoke, Random random) {
+        this(media, null, karaoke, MusicThemePin.off(), random);
+    }
+
+    private MusicRoundService(LocalMediaBankService media, StateBlobService stateBlobs,
+            KaraokeService karaoke, MusicThemePin themePin, Random random) {
         this.media = media;
         this.stateBlobs = stateBlobs;
         this.karaoke = karaoke;
         this.themePin = themePin;
+        this.random = random;
     }
 
     /**
@@ -171,7 +182,7 @@ public class MusicRoundService {
     /** Cancella lo stato della partita (nuova serata sullo stesso id). */
     public void forget(long gameId) {
         states.remove(gameId);
-        stateBlobs.forget(gameId, BLOB);
+        if (stateBlobs != null) stateBlobs.forget(gameId, BLOB);
     }
 
     private String payload(String theme, int round, List<LocalMediaBankService.TaggedTrack> picked) {
@@ -351,6 +362,11 @@ public class MusicRoundService {
         if (known != null) {
             return known;
         }
+        if (stateBlobs == null) {
+            RoundState empty = new RoundState(List.of(), List.of());
+            states.put(gameId, empty);
+            return empty;
+        }
         Optional<String> blob = stateBlobs.load(gameId, BLOB);
         if (blob.isEmpty()) {
             RoundState empty = new RoundState(List.of(), List.of());
@@ -381,6 +397,7 @@ public class MusicRoundService {
     }
 
     private void persist(long gameId, RoundState state) {
+        if (stateBlobs == null) return;
         stateBlobs.save(gameId, BLOB, new JSONObject()
                 .put("themes", new JSONArray(state.themes()))
                 .put("songs", new JSONArray(state.songs()))

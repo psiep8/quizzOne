@@ -99,6 +99,12 @@ public class KaraokeService {
         this(readFileRoot(bankPath), readFileRoot(lyricsPath), bankPath, null);
     }
 
+    /** Banca e testi da risorse esplicite (simulazione pre-serata). */
+    KaraokeService(org.springframework.core.io.Resource bankResource,
+            org.springframework.core.io.Resource lyricsResource, LocalMediaBankService localMedia) {
+        this(readResourceRoot(bankResource), readResourceRoot(lyricsResource), null, localMedia);
+    }
+
     private KaraokeService(JSONObject bankRoot, JSONObject lyricsRoot, Path writableBank,
             LocalMediaBankService localMedia) {
         this.bankRoot = bankRoot == null ? new JSONObject() : bankRoot;
@@ -300,6 +306,11 @@ public class KaraokeService {
     private static JSONObject readClasspathRoot(String path) {
         ClassPathResource resource = new ClassPathResource(path);
         if (!resource.exists()) return null;
+        return readResourceRoot(resource);
+    }
+
+    private static JSONObject readResourceRoot(org.springframework.core.io.Resource resource) {
+        if (resource == null || !resource.exists()) return null;
         try (InputStream stream = resource.getInputStream()) {
             return new JSONObject(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
         } catch (Exception ignored) {

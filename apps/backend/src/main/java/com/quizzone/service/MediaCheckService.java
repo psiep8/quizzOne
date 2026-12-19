@@ -6,6 +6,8 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -408,7 +410,7 @@ public class MediaCheckService {
         List<CategoryAnomaly> anomalies = findCategoryAnomalies(parsed);
 
         markProgress("simulazione serate", 42);
-        Simulation simulation = simulateEvenings(parsed, people, playableKaraoke, items);
+        Simulation simulation = simulateEvenings(parsed);
 
         markProgress("verifica HTTP", 55);
         HttpReport http = probeHttp(items);
@@ -1345,143 +1347,25 @@ public class MediaCheckService {
         return file != null && file.exists() && file.size() > 0;
     }
 
-    private Simulation simulateEvenings(Map<String, JSONObject> parsed, PeopleCounts people,
-            int playableKaraoke, List<Item> items) {
+    private Simulation simulateEvenings(Map<String, JSONObject> parsed) {
         int empty = 0;
-        int repeats = 0;
+        int repeats = duplicateBankCount(parsed);
         int rounds = 0;
-        List<String> issues = new ArrayList<>();
         Map<String, Integer> minimums = new LinkedHashMap<>();
-        minimums.put("musica:round", MUSIC_ROUNDS);
-        minimums.put("musica:manche", MUSIC_MANCHES);
-        for (String theme : MUSIC_ERA_THEMES) minimums.put("musica:era:" + theme, MUSIC_MANCHES);
-        minimums.put("indovina_chi:volti", IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES);
-        minimums.put("indovina_chi:round", IMAGE_BLUR_ROUNDS);
-        minimums.put("karaoke:canzoni", KARAOKE_MANCHES);
-        minimums.put("quiz:domande", QUIZ_ROUNDS * QUIZ_MANCHES);
-        minimums.put("quiz:round", QUIZ_ROUNDS);
-        minimums.put("timeline:eventi", TIMELINE_MIN_EVENTS);
-        minimums.put("azzardo:domande", AZZARDO_LEVELS * AZZARDO_CATEGORIES.size() * (AZZARDO_MANCHES / AZZARDO_CATEGORIES.size()));
-        minimums.put("bomba:affermazioni", BOMBA_MIN_STATEMENTS);
-        minimums.put("true_false:domande", TRUE_FALSE_MIN_QUESTIONS);
-        minimums.put("tennis:domande", TENNIS_MIN_QUESTIONS);
-        minimums.put("ultima_spiaggia:round", ULTIMA_SPIAGGIA_ROUNDS);
-
-        // Pool Musica: temi dichiarati, difficoltà e file presenti.
-        JSONObject music = parsed.get("music-themes.json");
-        Set<String> declaredThemes = new LinkedHashSet<>();
-        JSONArray themesArray = music == null ? null : music.optJSONArray("themes");
-        for (int i = 0; themesArray != null && i < themesArray.length(); i++) {
-            String theme = themesArray.optString(i, "").trim();
-            if (!theme.isEmpty()) declaredThemes.add(theme);
-        }
-        JSONArray tracks = music == null ? null : music.optJSONArray("tracks");
-        Map<String, List<JSONObject>> musicPools = new LinkedHashMap<>();
-        List<String> usableThemes = new ArrayList<>();
-        for (String theme : declaredThemes) {
-            List<JSONObject> pool = new ArrayList<>();
-            for (int i = 0; tracks != null && i < tracks.length(); i++) {
-                JSONObject track = tracks.optJSONObject(i);
-                if (track == null || !musicTrackPlayableInstance(track)) continue;
-                if (MUSIC_ERA_THEMES.contains(theme)) {
-                    if (theme.equals(track.optString("era", "").trim())
-                            && MUSIC_MUSICAL_THEMES.contains(track.optString("theme", "").trim())) {
-                        pool.add(track);
-                    }
-                } else if (theme.equals(track.optString("theme", "").trim())) {
-                    pool.add(track);
-                }
-            }
-            musicPools.put(theme, pool);
-            minimums.put("musica:tema:" + theme, MUSIC_MANCHES);
-            if (musicThemeHoldsRound(pool)) usableThemes.add(theme);
-        }
-
-        List<JSONObject> quizPool = validRows(parsed, "questions-it.json", "questions", row -> {
-            String type = row.optString("type", "").trim().toUpperCase(Locale.ROOT);
-            if (!"QUIZ".equals(type)) return false;
-            return hasUniqueSolution(row);
-        });
-        List<JSONObject> trueFalsePool = validRows(parsed, "questions-it.json", "questions", row ->
-                "TRUE_FALSE".equalsIgnoreCase(row.optString("type", "").trim()) && hasUniqueSolution(row));
-        List<JSONObject> tennisPool = validRows(parsed, "questions-it.json", "questions", row ->
-                "TENNIS_BATTLE".equalsIgnoreCase(row.optString("type", "").trim()) && hasUniqueSolution(row));
-        List<JSONObject> timelinePool = validRows(parsed, "timeline-it.json", "events", row ->
-                !row.optString("label", "").isBlank() && row.opt("year") instanceof Number);
-        List<JSONObject> bombaPool = validRows(parsed, "bomba-it.json", "statements", row ->
-                !row.optString("statement", "").isBlank() && row.opt("true") instanceof Boolean);
-        List<JSONObject> choicePool = validRows(parsed, "bonus-scelte.json", "manche", row ->
-                !row.optString("titolo", "").isBlank() && !row.optString("artista", "").isBlank()
-                        && !row.optString("file", "").isBlank());
-        List<JSONObject> azzardoPool = validRows(parsed, "azzardo-it.json", "items", row ->
-                !row.optString("question", "").isBlank() && row.opt("value") instanceof Number
-                        && AZZARDO_CATEGORIES.contains(row.optString("category", "").trim().toUpperCase(Locale.ROOT))
-                        && row.optInt("level", 2) >= 1 && row.optInt("level", 2) <= AZZARDO_LEVELS);
-        Map<String, Map<String, Integer>> azzardoCounts = new HashMap<>();
-        for (JSONObject row : azzardoPool) {
-            String key = row.optInt("level", 2) + "|" + row.optString("category", "").trim().toUpperCase(Locale.ROOT);
-            azzardoCounts.computeIfAbsent(key, k -> new HashMap<>()).merge("n", 1, Integer::sum);
-        }
-        int azzardoPerPair = AZZARDO_MANCHES / AZZARDO_CATEGORIES.size();
-        boolean azzardoSufficient = true;
-        for (int level = 1; level <= AZZARDO_LEVELS; level++) {
-            for (String category : AZZARDO_CATEGORIES) {
-                int count = azzardoCounts.getOrDefault(level + "|" + category, Map.of()).getOrDefault("n", 0);
-                if (count < azzardoPerPair) azzardoSufficient = false;
-            }
-        }
-        int ultimaRounds = 0;
-        for (Map<String, Integer> bands : ultimaBandsByCategory(parsed).values()) {
-            int min = Integer.MAX_VALUE;
-            for (String band : ULTIMA_SPIAGGIA_BANDS) {
-                min = Math.min(min, bands.getOrDefault(band, 0));
-            }
-            if (min != Integer.MAX_VALUE) ultimaRounds += min;
-        }
-        boolean azzardoPoolOk = azzardoSufficient && !azzardoPool.isEmpty();
-        int musicCapacity = Math.min(MUSIC_ROUNDS, usableThemes.size());
-        repeats = duplicateBankCount(parsed);
-
-        for (int evening = 0; evening < SIMULATION_EVENINGS; evening++) {
-            rounds += MUSIC_ROUNDS + IMAGE_BLUR_ROUNDS + QUIZ_ROUNDS + 1 + 3 + 1
-                    + BOMBA_ROUNDS + 1 + 1 + 1 + ULTIMA_SPIAGGIA_ROUNDS;
-            // Musica: 4 round da 5 brani su temi diversi.
-            if (musicCapacity < MUSIC_ROUNDS) {
-                empty += MUSIC_ROUNDS - musicCapacity;
-            } else {
-                Set<String> usedKeys = new HashSet<>();
-                for (int round = 0; round < MUSIC_ROUNDS; round++) {
-                    String theme = usableThemes.get((evening + round) % usableThemes.size());
-                    List<JSONObject> picked = pickMusicRound(musicPools.getOrDefault(theme, List.of()), usedKeys);
-                    if (picked == null) {
-                        empty++;
-                    } else {
-                        for (JSONObject track : picked) {
-                            String key = normalize(track.optString("artist", "")) + "|"
-                                    + normalize(track.optString("title", ""));
-                            if (!usedKeys.add(key)) repeats++;
-                        }
-                    }
-                }
-            }
-            // Indovina chi: 3 round da 4 volti distinti.
-            if (people.withPhoto() < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES
-                    || people.withClues() < IMAGE_BLUR_ROUNDS * IMAGE_BLUR_MANCHES) {
-                empty += IMAGE_BLUR_ROUNDS;
-            }
-            // Karaoke: 5 manche da canzoni con testo, clip e syncVerified.
-            if (playableKaraoke < KARAOKE_MANCHES) empty++;
-            // Bonus scelte: 5 manche valide.
-            if (choicePool.size() < KARAOKE_MANCHES) empty++;
-            // Quiz, Arena, Tennis.
-            empty += emptyForPool(quizPool, QUIZ_ROUNDS * QUIZ_MANCHES, QUIZ_ROUNDS);
-            empty += emptyForPool(trueFalsePool, TRUE_FALSE_MIN_QUESTIONS, 1);
-            empty += emptyForPool(tennisPool, TENNIS_MIN_QUESTIONS, 1);
-            // Timeline, Bomba, Azzardo, Ultima spiaggia.
-            empty += emptyForPool(timelinePool, TIMELINE_MIN_EVENTS, 1);
-            empty += emptyForPool(bombaPool, BOMBA_MIN_STATEMENTS, BOMBA_ROUNDS);
-            if (!azzardoPoolOk || azzardoPool.size() < AZZARDO_MANCHES) empty++;
-            if (ultimaRounds < ULTIMA_SPIAGGIA_ROUNDS) empty++;
+        List<String> issues = new ArrayList<>();
+        try {
+            EveningSimulator.Outcome outcome = new EveningSimulator(
+                    bankResource("music-themes.json"), bankResource("media-it.json"),
+                    bankResource("celebrita-indizi.json"), bankResource("questions-it.json"),
+                    bankResource("azzardo-it.json"), bankResource("bomba-it.json"),
+                    bankResource("timeline-it.json"), bankResource("karaoke-bank.json"),
+                    bankResource("lyrics-bonus-it.json")).simulate(SIMULATION_EVENINGS);
+            rounds = outcome.rounds();
+            empty = outcome.emptyRounds();
+            repeats += outcome.repeats();
+            minimums.putAll(outcome.minimums());
+        } catch (RuntimeException error) {
+            issues.add("simulazione serate: errore del generatore reale: " + error.getMessage());
         }
         if (empty > 0) {
             issues.add("simulazione serate: " + empty + " round vuoti in " + SIMULATION_EVENINGS + " serate");
@@ -1490,6 +1374,14 @@ public class MediaCheckService {
             issues.add("simulazione serate: " + repeats + " ripetizioni");
         }
         return new Simulation(SIMULATION_EVENINGS, rounds, empty, repeats, List.copyOf(issues), Map.copyOf(minimums));
+    }
+
+    private Resource bankResource(String name) {
+        if (!sourceQuestions) {
+            ClassPathResource resource = new ClassPathResource("questions/" + name);
+            if (resource.exists()) return resource;
+        }
+        return new FileSystemResource(questionsDir.resolve(name));
     }
 
     private static boolean hasUniqueSolution(JSONObject row) {
@@ -1502,45 +1394,6 @@ public class MediaCheckService {
             if (normalize(options.optString(i, "")).equals(normalize(answer))) count++;
         }
         return count == 1;
-    }
-
-    private boolean musicTrackPlayableInstance(JSONObject track) {
-        String file = track.optString("file", "").trim();
-        if (!file.startsWith("/media/")) return false;
-        MediaFile media = resolveMedia(file);
-        return media != null && media.exists() && media.size() > 0;
-    }
-
-    private boolean musicThemeHoldsRound(List<JSONObject> pool) {
-        int hit = 0, medium = 0, hard = 0;
-        for (JSONObject track : pool) {
-            switch (track.optString("difficulty", "")) {
-                case "hit" -> hit++;
-                case "medium" -> medium++;
-                case "hard" -> hard++;
-                default -> { }
-            }
-        }
-        return hit >= 2 && medium >= 2 && hard >= 1;
-    }
-
-    private List<JSONObject> pickMusicRound(List<JSONObject> pool, Set<String> usedKeys) {
-        List<JSONObject> out = new ArrayList<>();
-        int[] need = {0, 0, 0};
-        String[] bands = {"hit", "medium", "hard"};
-        int[] wanted = {2, 2, 1};
-        for (int b = 0; b < bands.length; b++) {
-            for (JSONObject track : pool) {
-                if (need[b] >= wanted[b]) break;
-                if (!bands[b].equals(track.optString("difficulty", ""))) continue;
-                String key = normalize(track.optString("artist", "")) + "|" + normalize(track.optString("title", ""));
-                if (usedKeys.contains(key)) continue;
-                out.add(track);
-                need[b]++;
-            }
-            if (need[b] < wanted[b]) return null;
-        }
-        return out;
     }
 
     private interface RowFilter {
@@ -1556,10 +1409,6 @@ public class MediaCheckService {
             if (row != null && filter.keep(row)) out.add(row);
         }
         return out;
-    }
-
-    private static int emptyForPool(List<JSONObject> pool, int minimum, int emptyRounds) {
-        return pool.size() < minimum ? emptyRounds : 0;
     }
 
     private static List<String> keysOf(List<JSONObject> rows, java.util.function.Function<JSONObject, String> keyFn) {
@@ -1601,26 +1450,6 @@ public class MediaCheckService {
             if (row != null) ids.add(normalize(row.optString("nome", "")));
         }
         return ids;
-    }
-
-    private Map<String, Map<String, Integer>> ultimaBandsByCategory(Map<String, JSONObject> parsed) {
-        Map<String, Map<String, Integer>> bandsByCategory = new HashMap<>();
-        JSONObject bank = parsed.get("questions-it.json");
-        JSONArray questions = bank == null ? null : bank.optJSONArray("questions");
-        for (int i = 0; questions != null && i < questions.length(); i++) {
-            JSONObject row = questions.optJSONObject(i);
-            if (row == null) continue;
-            if (!"QUIZ".equalsIgnoreCase(row.optString("type", "").trim())) continue;
-            if (!hasUniqueSolution(row)) continue;
-            String band = row.optString("spiaggiaBand", "").trim().toLowerCase(Locale.ROOT);
-            if (band.isEmpty()) continue;
-            String category = row.optString("category", "").trim();
-            if (!category.isEmpty()) {
-                bandsByCategory.computeIfAbsent(category, key -> new HashMap<>())
-                        .merge(band, 1, Integer::sum);
-            }
-        }
-        return bandsByCategory;
     }
 
     private HttpReport probeHttp(List<Item> items) {

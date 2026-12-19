@@ -435,8 +435,8 @@ class MediaCheckServiceTest {
         assertThat(json.path("fingerprints").size()).isGreaterThanOrEqualTo(11);
         assertThat(json.path("summary").asText())
                 .startsWith("Media: PRONTO")
-                .contains("20/20 brani")
-                .contains("12/12 volti")
+                .contains("25/25 brani")
+                .contains("40/40 volti")
                 .contains("80/80 audio")
                 .contains("0 anomalie di categoria");
         assertThat(json.path("categoryAnomalies").isArray()).isTrue();
@@ -514,6 +514,34 @@ class MediaCheckServiceTest {
 
         assertThat(json.path("simulation").path("emptyRounds").asInt()).isGreaterThan(0);
         assertThat(json.path("simulation").path("issues").size()).isGreaterThan(0);
+    }
+
+    @Test
+    void laSimulazioneUsaIlGeneratoreRealeERispettaLeCanzoniRiservateAlKaraoke() throws Exception {
+        fixtureCompleta();
+        assertThat(new MediaCheckService(root, false).runNow(false).simulation().emptyRounds()).isZero();
+
+        // Tema A resta con 2 hit, 2 medium e 1 hard, ma sono proprio i cinque
+        // brani del Karaoke: il generatore reale li riserva al bonus, quindi
+        // non bastano per il quarto round di Musica. Una copia delle regole
+        // che guarda solo 2/2/1 direbbe ancora zero round vuoti.
+        JSONObject music = new JSONObject(Files.readString(questions().resolve("music-themes.json")));
+        JSONArray kept = new JSONArray();
+        JSONArray tracks = music.getJSONArray("tracks");
+        for (int i = 0; i < tracks.length(); i++) {
+            if (!tracks.getJSONObject(i).getString("file").contains("extra-tema-a-")) {
+                kept.put(tracks.getJSONObject(i));
+            }
+        }
+        assertThat(kept.length()).isEqualTo(20);
+        music.put("tracks", kept);
+        Files.writeString(questions().resolve("music-themes.json"), music.toString());
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.simulation().emptyRounds()).isEqualTo(20);
+        assertThat(result.simulation().issues()).anyMatch(issue -> issue.contains("round vuoti"));
+        assertThat(result.simulation().minimums()).containsEntry("musica:manche", MusicRoundService.MANCHES);
     }
 
     @Test
@@ -634,11 +662,13 @@ class MediaCheckServiceTest {
         StringBuilder ambitiJson = new StringBuilder("{\"persone\":[");
         StringBuilder indiziJson = new StringBuilder("{\"persone\":[");
         StringBuilder mediaJson = new StringBuilder("{\"music\":[],\"people\":[");
-        for (int i = 1; i <= 12; i++) {
+        for (int i = 1; i <= 40; i++) {
             if (i > 1) { ambitiJson.append(','); indiziJson.append(','); mediaJson.append(','); }
             String nome = "Mario Testa " + i;
+            int ambito = ((i - 1) % 4) + 1;
             ambitiJson.append("{\"nome\":\"").append(nome).append("\"}");
-            indiziJson.append("{\"nome\":\"").append(nome).append("\",\"ambito\":1,\"indizi\":[")
+            indiziJson.append("{\"nome\":\"").append(nome).append("\",\"ambito\":").append(ambito)
+                    .append(",\"indizi\":[")
                     .append("{\"testo\":\"uno\"},{\"testo\":\"due\"},{\"testo\":\"tre\"},{\"testo\":\"quattro\"}]}");
             mediaJson.append("{\"name\":\"").append(nome).append("\",\"file\":\"/media/people/mario-")
                     .append(i).append(".jpg\"}");
@@ -652,6 +682,8 @@ class MediaCheckServiceTest {
         Files.writeString(questions().resolve("media-it.json"), mediaJson.toString());
 
         // Musica: quattro temi, ognuno con un round completo (2 hit, 2 medium, 1 hard).
+        // Tema A ha anche cinque brani extra: i cinque titoli del Karaoke restano
+        // riservati al bonus e il generatore reale deve comunque trovare un round.
         String[] themes = {"Tema A", "Tema B", "Tema C", "Tema D"};
         StringBuilder themesJson = new StringBuilder("{\"themes\":[");
         for (int t = 0; t < themes.length; t++) {
@@ -662,15 +694,18 @@ class MediaCheckServiceTest {
         String[] bands = {"hit", "hit", "medium", "medium", "hard"};
         StringBuilder tracks = new StringBuilder();
         for (int t = 0; t < themes.length; t++) {
-            for (int i = 0; i < bands.length; i++) {
-                String slug = "tema-" + (char) ('a' + t) + "-" + i;
+            int extra = t == 0 ? 5 : 0;
+            for (int i = 0; i < bands.length + extra; i++) {
+                String slug = i < 5
+                        ? "tema-" + (char) ('a' + t) + "-" + i
+                        : "extra-tema-a-" + (i - 5);
                 if (tracks.length() > 0) tracks.append(',');
                 tracks.append("{\"file\":\"/media/music/").append(slug).append(".m4a\",")
                         .append("\"title\":\"Titolo ").append(slug).append("\",")
                         .append("\"artist\":\"Artista ").append(slug).append("\",")
                         .append("\"theme\":\"").append(themes[t]).append("\",")
                         .append("\"year\":1965,\"decade\":1960,\"era\":\"\",")
-                        .append("\"difficulty\":\"").append(bands[i]).append("\",")
+                        .append("\"difficulty\":\"").append(bands[i % bands.length]).append("\",")
                         .append("\"albumCover\":\"/media/covers/").append(slug).append(".jpg\"}");
                 Files.writeString(staticDir().resolve("media/music/" + slug + ".m4a"), "audio-valido");
                 Files.writeString(staticDir().resolve("media/covers/" + slug + ".jpg"), "cover-valida");
@@ -761,8 +796,14 @@ class MediaCheckServiceTest {
         String answer = "TRUE_FALSE".equals(type) ? "VERO" : "Risposta " + id;
         rows.append("{\"id\":\"").append(id).append("\",\"type\":\"").append(type)
                 .append("\",\"question\":\"Domanda ").append(id)
-                .append("\",\"options\":[\"").append(answer).append("\",\"Altra ").append(id)
-                .append("\"],\"correctAnswer\":\"").append(answer)
+                .append("\",\"options\":[\"").append(answer).append('"');
+        if ("TRUE_FALSE".equals(type)) {
+            rows.append(",\"FALSO\"");
+        } else {
+            rows.append(",\"Altra ").append(id).append("\",\"Terza ").append(id)
+                    .append("\",\"Quarta ").append(id).append('"');
+        }
+        rows.append("],\"correctAnswer\":\"").append(answer)
                 .append("\",\"category\":\"").append(category).append('"');
         if (band != null) rows.append(",\"spiaggiaBand\":\"").append(band).append('"');
         rows.append('}');
@@ -796,7 +837,8 @@ class MediaCheckServiceTest {
                             .append(",\"value\":").append(1000 + level * 10 + i)
                             .append(",\"category\":\"").append(category).append('"');
                     if (conTesto) {
-                        azzardo.append(",\"question\":\"Domanda ").append(level).append('-').append(i).append('"');
+                        azzardo.append(",\"question\":\"Domanda ").append(level).append('-').append(category)
+                                .append('-').append(i).append('"');
                     }
                     azzardo.append('}');
                 }
