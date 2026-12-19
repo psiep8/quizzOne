@@ -68,6 +68,12 @@ export const GAME_TIMINGS = {
     safetySeconds: 150,
     countdownSeconds: 20,
   },
+  TENNIS_BATTLE: {
+    // NF-04: a ogni game (bella e killer point compresi) gli scambi ripartono
+    // da zero: facili fino a 1, medie fino a 4, difficili da 5 in poi.
+    mediumAfterShots: 2,
+    hardAfterShots: 5,
+  },
 } as const;
 
 /**

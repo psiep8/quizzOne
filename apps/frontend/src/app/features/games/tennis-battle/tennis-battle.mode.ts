@@ -2,10 +2,15 @@ import { WsAction } from '../../../shared/enums/ws-action';
 import { signal } from '@angular/core';
 import { GameModeBase } from '../../../shared/models/game-mode-base.class';
 import { GameModeResult, GameModeType } from '../../../shared/models/game-mode-type';
+import { GAME_TIMINGS } from '../../../shared/models/game-timings';
 import { TENNIS_LOSS, TENNIS_WIN } from '../../../shared/models/scoring-rules';
 
 type Side = 'a' | 'b';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
+/** NF-04: soglie per il passaggio di difficoltà, in scambi di una squadra. */
+export const TENNIS_MEDIUM_AFTER_SHOTS = GAME_TIMINGS.TENNIS_BATTLE.mediumAfterShots;
+export const TENNIS_HARD_AFTER_SHOTS = GAME_TIMINGS.TENNIS_BATTLE.hardAfterShots;
+const DIFFICULTY_BANDS: Difficulty[] = ['EASY', 'MEDIUM', 'HARD'];
 /**
  * Come viaggia il disco. Quattro traiettorie di base e quattro legate al tempo
  * di risposta: chi risponde piano lancia un disco pesante, chi risponde secco
@@ -240,17 +245,21 @@ export function applyPoint(court: Court, scorerSide: Side): Court {
   const scorer = court[scorerSide];
   const loser = court[loserSide];
   const point = nextPoint(court, scorerSide);
+  // NF-04: a ogni game nuovo (compresa la bella) e all'inizio del killer point
+  // gli scambi ripartono da zero per entrambe le squadre: EASY → MEDIUM → HARD.
+  const restartsGame = point.scorerGames > scorer.games || point.killerPoint;
   const updated: Court = {
     ...court,
     [scorerSide]: {
       ...scorer,
       score: point.scorerScore,
       games: point.scorerGames,
+      shots: restartsGame ? 0 : scorer.shots,
     },
     [loserSide]: {
       ...loser,
       score: point.loserScore,
-      shots: loser.shots + 1,
+      shots: restartsGame ? 0 : loser.shots + 1,
     },
     killerPoint: point.killerPoint,
   };
@@ -291,6 +300,8 @@ export class TennisBattleMode extends GameModeBase {
   protected onInitialize(): void {
     this.courts.set([]);
     this.finished = false;
+    this.usedQuestions = new Set<string>();
+    this.lastQuestionText = '';
     this.questions = this.buildQuestions();
   }
 
@@ -459,15 +470,17 @@ export class TennisBattleMode extends GameModeBase {
     if (this.questions.length === 0) this.questions = this.buildQuestions();
 
     // Nessuna domanda due volte nello stesso round: si pesca solo fra quelle
-    // non ancora uscite. Se il blocco è finito si riparte (banca esaurita).
+    // non ancora uscite. Se il blocco è finito si riparte (banca esaurita),
+    // così il gioco non si blocca mai.
     let available = this.questions.filter((q) => !this.usedQuestions.has(q.text));
     if (available.length === 0) {
       this.usedQuestions.clear();
       available = this.questions;
     }
 
-    const pool = available.filter((q) => q.difficulty === difficulty);
-    const source = pool.length > 0 ? pool : available;
+    // NF-04: se la fascia richiesta è esaurita si scala a quella vicina
+    // (EASY→MEDIUM, HARD→MEDIUM, MEDIUM→EASY prima di HARD) senza ripetere.
+    const source = this.difficultySource(available, difficulty);
     let index = Math.floor(Math.random() * source.length);
     if (source.length > 1 && source[index].text === this.lastQuestionText) {
       index = (index + 1) % source.length;
@@ -477,6 +490,19 @@ export class TennisBattleMode extends GameModeBase {
     this.usedQuestions.add(picked.text);
     this.lastQuestionText = picked.text;
     return this.shuffleQuestion(picked);
+  }
+
+  /** Domande della fascia richiesta o, se vuota, della fascia più vicina. */
+  private difficultySource(available: TennisQuestion[], difficulty: Difficulty): TennisQuestion[] {
+    const target = DIFFICULTY_BANDS.indexOf(difficulty);
+    const bands = DIFFICULTY_BANDS
+      .map((band, index) => ({ band, index, distance: Math.abs(index - target) }))
+      .sort((a, b) => a.distance - b.distance || a.index - b.index);
+    for (const { band } of bands) {
+      const pool = available.filter((q) => q.difficulty === band);
+      if (pool.length > 0) return pool;
+    }
+    return available;
   }
 
   /** Le opzioni vengono mescolate a ogni tiro: la risposta non è sempre la A. */
@@ -491,13 +517,13 @@ export class TennisBattleMode extends GameModeBase {
   }
 
   /**
-   * Fasce di difficoltà: facile solo nei primi due scambi, poi medie e, dal
-   * quinto scambio, solo difficili. La salita è volutamente più rapida di
-   * prima (era EASY fino al terzo e HARD dall'ottavo).
+   * Fasce di difficoltà: facile fino a uno scambio, poi medie e, dal quinto
+   * scambio, difficili. Le soglie stanno in `GAME_TIMINGS.TENNIS_BATTLE` e
+   * valgono per il game in corso, perché `shots` riparte da zero a ogni game.
    */
   difficultyFor(shots: number): Difficulty {
-    if (shots < 2) return 'EASY';
-    if (shots < 5) return 'MEDIUM';
+    if (shots < TENNIS_MEDIUM_AFTER_SHOTS) return 'EASY';
+    if (shots < TENNIS_HARD_AFTER_SHOTS) return 'MEDIUM';
     return 'HARD';
   }
 
@@ -670,6 +696,15 @@ export class TennisBattleMode extends GameModeBase {
     this.eventCounter = Number(state.eventCounter) || 0;
     this.finished = state.finished === true;
     this.revealed.set(state.revealed === true);
+    // NF-04: le domande già usate non tornano nemmeno dopo la ricarica; nei
+    // checkpoint vecchi si ricavano da quelle in campo e dall'ultima uscita.
+    this.usedQuestions = new Set<string>(
+      Array.isArray(state.usedQuestions) ? state.usedQuestions.map((row: any) => String(row)) : [],
+    );
+    for (const row of [...this.courts(), ...this.pendingCourts]) {
+      if (row.question?.text) this.usedQuestions.add(row.question.text);
+    }
+    if (this.lastQuestionText) this.usedQuestions.add(this.lastQuestionText);
 
     this.timer.set(Math.max(0, Math.round(Number(secondsLeft) || 0)));
     this.isActive.set(true);
@@ -730,6 +765,7 @@ export class TennisBattleMode extends GameModeBase {
         pendingCourts: this.pendingCourts,
         eventCounter: this.eventCounter,
         lastQuestionText: this.lastQuestionText,
+        usedQuestions: [...this.usedQuestions],
         finished: this.finished,
         revealed: this.revealed(),
         savedAt: Date.now(),

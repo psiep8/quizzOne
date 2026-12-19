@@ -364,3 +364,210 @@ describe('TennisBattleMode — ripresa dopo un refresh della TV', () => {
     mode.cleanup();
   });
 });
+
+describe('NF-04 — difficoltà per game e pool', () => {
+  const makeBank = () => {
+    const rows: any[] = [];
+    for (const difficulty of ['EASY', 'MEDIUM', 'HARD'] as const) {
+      for (let index = 0; index < 20; index += 1) {
+        rows.push({
+          text: `${difficulty}-${index}`,
+          options: ['A', 'B', 'C', 'D'],
+          correctIndex: 0,
+          difficulty,
+        });
+      }
+    }
+    return rows;
+  };
+
+  it('chiude il game e azzera shots per entrambe, anche il terzo game (la bella)', () => {
+    const { mode } = setup();
+    const bella = court(0, 'Anna', 'Bruno', {
+      a: side('Anna', { score: 40, games: 1, shots: 5 }),
+      b: side('Bruno', { score: 30, games: 1, shots: 4 }),
+    });
+
+    const chiuso = applyPoint(bella, 'a');
+
+    expect(chiuso.a.games).toBe(2);
+    expect(chiuso.winner).toBe('Anna');
+    expect(chiuso.a.shots).toBe(0);
+    expect(chiuso.b.shots).toBe(0);
+    expect(mode.difficultyFor(chiuso.a.shots)).toBe('EASY');
+    expect(mode.difficultyFor(chiuso.b.shots)).toBe('EASY');
+    mode.cleanup();
+  });
+
+  it('sul 40-40 il killer point riparte da shots 0 e da EASY', () => {
+    const { mode } = setup();
+    const pari = applyPoint(court(0, 'Anna', 'Bruno', {
+      a: side('Anna', { score: 30, shots: 4 }),
+      b: side('Bruno', { score: 40, shots: 5 }),
+    }), 'a');
+
+    expect(pari.killerPoint).toBe(true);
+    expect(pari.a.shots).toBe(0);
+    expect(pari.b.shots).toBe(0);
+    expect(mode.difficultyFor(pari.a.shots)).toBe('EASY');
+    expect(mode.difficultyFor(pari.b.shots)).toBe('EASY');
+
+    const deciso = applyPoint(pari, 'a');
+    expect(deciso.a.games).toBe(1);
+    expect(deciso.a.shots).toBe(0);
+    expect(deciso.b.shots).toBe(0);
+    mode.cleanup();
+  });
+
+  it('game 1, 2 e 3 (bella) e killer point ripartono da EASY', async () => {
+    vi.useFakeTimers();
+    const { mode } = setup({ loadTennisQuestions: async () => makeBank() });
+    try {
+      await mode.restore(200, {
+        revision: 1,
+        state: {
+          courts: [court(0, 'Anna', 'Bruno', {
+            a: side('Anna', { score: 40, games: 0, shots: 5 }),
+            b: side('Bruno', { score: 0, games: 0, shots: 5 }),
+          })],
+          savedAt: Date.now(),
+        },
+      });
+      const next = async (side: 'a' | 'b') => {
+        (mode as any).concede(0, side);
+        await vi.advanceTimersByTimeAsync(1400);
+        return (mode as any).courts()[0];
+      };
+
+      // Game 1 chiuso da Anna: il game 2 riparte con shots 0 e domanda EASY.
+      let campo = await next('b');
+      expect(campo.a.games).toBe(1);
+      expect(campo.a.shots).toBe(0);
+      expect(campo.b.shots).toBe(0);
+      expect(campo.question?.difficulty).toBe('EASY');
+
+      // Game 2 vinto da Bruno: 1-1, il terzo game (la bella) riparte EASY.
+      (mode as any).courts.update((courts: any[]) => courts.map((row) => row.id === 0
+        ? {
+          ...row,
+          a: { ...row.a, score: 0, shots: 4 },
+          b: { ...row.b, score: 40, shots: 5 },
+        }
+        : row));
+      campo = await next('a');
+      expect(campo.a.games).toBe(1);
+      expect(campo.b.games).toBe(1);
+      expect(campo.a.shots).toBe(0);
+      expect(campo.b.shots).toBe(0);
+      expect(campo.question?.difficulty).toBe('EASY');
+
+      // Killer point nella bella: 40-40 armato, si riparte da EASY e shots 0.
+      (mode as any).courts.update((courts: any[]) => courts.map((row) => row.id === 0
+        ? {
+          ...row,
+          a: { ...row.a, score: 30, shots: 4 },
+          b: { ...row.b, score: 40, shots: 5 },
+          killerPoint: false,
+        }
+        : row));
+      campo = await next('b');
+      expect(campo.killerPoint).toBe(true);
+      expect(campo.a.shots).toBe(0);
+      expect(campo.b.shots).toBe(0);
+      expect(campo.question?.difficulty).toBe('EASY');
+
+      // Il punto decisivo chiude la bella e la partita, senza trascinare shots.
+      campo = await next('b');
+      expect(campo.a.games).toBe(2);
+      expect(campo.winner).toBe('Anna');
+      expect(campo.a.shots).toBe(0);
+      expect(campo.b.shots).toBe(0);
+    } finally {
+      mode.cleanup();
+      vi.useRealTimers();
+    }
+  });
+
+  it('riavvio a metà game: il checkpoint riprende la difficoltà del game in corso, non HARD', async () => {
+    vi.useFakeTimers();
+    const first = setup({ loadTennisQuestions: async () => makeBank() });
+    const second = setup({ loadTennisQuestions: async () => makeBank() });
+    try {
+      await first.mode.restore(200, {
+        revision: 1,
+        state: {
+          courts: [court(0, 'Anna', 'Bruno', {
+            a: side('Anna', { score: 40, games: 0, shots: 5 }),
+            b: side('Bruno', { score: 0, games: 0, shots: 5 }),
+          })],
+          savedAt: Date.now(),
+        },
+      });
+      (first.mode as any).concede(0, 'b');
+      await vi.advanceTimersByTimeAsync(1400);
+      const saved = first.saved.at(-1)?.state;
+      expect(saved.courts[0].a.shots).toBe(0);
+      expect(saved.courts[0].b.shots).toBe(0);
+      expect(saved.courts[0].question?.difficulty).toBe('EASY');
+
+      await second.mode.restore(180, { revision: 2, state: saved });
+      (second.mode as any).concede(0, 'b');
+      await vi.advanceTimersByTimeAsync(1400);
+      const campo = (second.mode as any).courts()[0];
+      expect(campo.question?.difficulty).toBe('EASY');
+      expect(campo.question?.difficulty).not.toBe('HARD');
+    } finally {
+      first.mode.cleanup();
+      second.mode.cleanup();
+      vi.useRealTimers();
+    }
+  });
+
+  it('se una fascia è vuota scala alla vicina senza ripetere e non blocca il gioco', () => {
+    const { mode } = setup();
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const q = (text: string, difficulty: 'EASY' | 'MEDIUM' | 'HARD') => ({
+      text,
+      options: ['A', 'B', 'C', 'D'],
+      correctIndex: 0,
+      difficulty,
+    });
+    try {
+      (mode as any).questions = [q('E1', 'EASY'), q('E2', 'EASY'), q('M1', 'MEDIUM'), q('H1', 'HARD')];
+      (mode as any).usedQuestions = new Set<string>();
+      const next = (difficulty: string) => (mode as any).nextQuestion(difficulty).text;
+
+      const prime = [next('EASY'), next('EASY')];
+      expect(new Set(prime)).toEqual(new Set(['E1', 'E2']));
+      expect(next('EASY')).toBe('M1');
+      expect(next('MEDIUM')).toBe('H1');
+      expect(next('HARD')).toBeTruthy();
+
+      (mode as any).questions = [q('M2', 'MEDIUM'), q('E3', 'EASY'), q('H2', 'HARD')];
+      (mode as any).usedQuestions = new Set<string>();
+      expect(next('HARD')).toBe('H2');
+      expect(next('HARD')).toBe('M2');
+      expect(next('HARD')).toBe('E3');
+    } finally {
+      mode.cleanup();
+      spy.mockRestore();
+    }
+  });
+
+  it('il pool del round copre 3 game su 4 campi senza ripetere domande', async () => {
+    const { mode } = setup({ loadTennisQuestions: async () => makeBank() });
+    await mode.restore(200, {
+      revision: 1,
+      state: { courts: [court(0, 'Anna', 'Bruno')], savedAt: Date.now() },
+    });
+    const seen = new Set<string>();
+    for (let index = 0; index < 48; index += 1) {
+      const difficulty = index % 3 === 0 ? 'EASY' : index % 3 === 1 ? 'MEDIUM' : 'HARD';
+      const picked = (mode as any).nextQuestion(difficulty);
+      expect(seen.has(picked.text)).toBe(false);
+      seen.add(picked.text);
+    }
+    expect(seen.size).toBe(48);
+    mode.cleanup();
+  });
+});
