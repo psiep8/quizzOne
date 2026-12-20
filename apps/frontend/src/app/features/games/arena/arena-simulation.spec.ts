@@ -1,7 +1,8 @@
 import {
-  EDGE_START_DISTANCE,
   movementFor,
+  rankArenaByDistance,
   simulateArena,
+  simulateArenaMatch,
 } from './arena-simulation';
 
 describe('Arena — simulazione N-47', () => {
@@ -26,11 +27,42 @@ describe('Arena — simulazione N-47', () => {
     expect(rates[0].averageSurvivalSeconds).toBeLessThan(rates[2].averageSurvivalSeconds);
   });
 
-  it('chi parte dal bordo recupera più in fretta con la regola proporzionale', () => {
-    const fixed = simulateArena({ accuracy: 0.6, rule: 'fixed', startDistance: EDGE_START_DISTANCE });
-    const proportional = simulateArena({ accuracy: 0.6, rule: 'proportional', startDistance: EDGE_START_DISTANCE });
-    expect(proportional.averageSurvivalSeconds).toBeGreaterThan(fixed.averageSurvivalSeconds);
-    // Tre risposte giuste di fila avvicinano di più al centro.
-    expect(movementFor(80, true, 'proportional')).toBeLessThan(movementFor(80, true, 'fixed'));
+  it('chi parte dal bordo avanza di più e arretra di meno con la regola proporzionale', () => {
+    const fixedForward = movementFor(80, true, 'fixed');
+    const proportionalForward = movementFor(80, true, 'proportional');
+    expect(proportionalForward).toBeLessThan(fixedForward);
+    const fixedBackward = movementFor(80, false, 'fixed');
+    const proportionalBackward = movementFor(80, false, 'proportional');
+    expect(proportionalBackward).toBeLessThan(fixedBackward);
+  });
+});
+
+describe('Arena — obiettivo NF-05', () => {
+  it('con il 70% di risposte giuste la mediana dei turni per il centro sale di almeno il 40% e almeno una squadra su 4 arriva al centro nel 60% delle partite', () => {
+    const previous = simulateArenaMatch({ accuracy: 0.7, games: 1000, seed: 2026, rule: 'previous' });
+    const current = simulateArenaMatch({ accuracy: 0.7, games: 1000, seed: 2026, rule: 'proportional' });
+    expect(previous.medianTurnsToCenter).not.toBeNull();
+    expect(current.medianTurnsToCenter).not.toBeNull();
+    expect(current.medianTurnsToCenter!).toBeGreaterThanOrEqual(previous.medianTurnsToCenter! * 1.4);
+    expect(current.centerRate).toBeGreaterThanOrEqual(0.6);
+    expect(current.centerRate).toBeLessThan(previous.centerRate);
+  });
+
+  it('senza arrivi il piazzamento è per distanza: primo unico se le distanze differiscono, pari merito solo a parità esatta', () => {
+    const distinct = rankArenaByDistance([
+      { playerName: 'Anna', distance: 40 },
+      { playerName: 'Bruno', distance: 25 },
+      { playerName: 'Carla', distance: 60 },
+    ]);
+    expect(distinct.map((row) => row.playerName)).toEqual(['Bruno', 'Anna', 'Carla']);
+    expect(distinct.map((row) => row.position)).toEqual([1, 2, 3]);
+    expect(distinct.filter((row) => row.position === 1)).toHaveLength(1);
+
+    const tied = rankArenaByDistance([
+      { playerName: 'Anna', distance: 25 },
+      { playerName: 'Bruno', distance: 25 },
+      { playerName: 'Carla', distance: 60 },
+    ]);
+    expect(tied.map((row) => row.position)).toEqual([1, 1, 3]);
   });
 });

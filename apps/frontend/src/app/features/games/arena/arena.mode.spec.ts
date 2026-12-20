@@ -22,7 +22,7 @@ describe('ArenaMode', () => {
     mode.cleanup();
   });
 
-  it('avanza verso il centro e arretra della metà dopo un errore', async () => {
+  it('avanza con passo corto e arretra di più dopo un errore vicino al centro', async () => {
     vi.useFakeTimers();
     const mode = new ArenaMode();
     mode.setConfig({ type: 'ARENA', payload: {}, gameId: 1, activePlayers: ['Anna', 'Bruno'] });
@@ -30,11 +30,11 @@ describe('ArenaMode', () => {
     await mode.start();
 
     mode.applyArenaAnswer('Anna', true);
-    // N-47: al 30% del raggio l'avanti vale 5 × (0,6 + 0,8 × 0,3) = 4,2.
-    expect(mode.getDisplayData().teams[0].distance).toBeCloseTo(25.8, 6);
+    // NF-05: al 30% del raggio l'avanti vale 5 × (0,25 + 1,15 × 0,3^0,7) = 3,72544.
+    expect(mode.getDisplayData().teams[0].distance).toBeCloseTo(26.274558, 6);
     mode.applyArenaAnswer('Anna', false);
-    // Al 25,8% l'indietro vale 6 × (1,4 − 0,8 × 0,258) = 7,1616.
-    expect(mode.getDisplayData().teams[0].distance).toBeCloseTo(32.9616, 6);
+    // Al 26,27% l'indietro vale 6 × (1,5 − 0,7 × 0,26274558) = 7,89647.
+    expect(mode.getDisplayData().teams[0].distance).toBeCloseTo(34.171027, 6);
     mode.cleanup();
   });
 
@@ -199,7 +199,7 @@ describe('ArenaMode', () => {
     expect(restored.applyArenaAnswer('Anna', false, -10, 7)).toBe(false);
     expect(restored.getDisplayData().teams[0].distance).toBe(before.teams[0].distance);
     expect(restored.applyArenaAnswer('Anna', false, -10, 8)).toBe(true);
-    expect(restored.getDisplayData().teams[0].distance).toBeCloseTo(50.22006528, 6);
+    expect(restored.getDisplayData().teams[0].distance).toBeCloseTo(52.14564787, 6);
     restored.cleanup();
   });
 
@@ -266,6 +266,36 @@ describe('ArenaMode', () => {
     expect(anna?.position).toBe(1);
     expect(bruno?.position).toBe(2);
     expect(result.winners[0]).toBe('Anna');
+    mode.cleanup();
+  });
+
+  it('senza arrivi il piazzamento segue la distanza dal centro e il primo è uno solo', async () => {
+    vi.useFakeTimers();
+    const mode = new ArenaMode();
+    mode.setConfig({ type: 'ARENA', payload: {}, gameId: 1, activePlayers: ['Anna', 'Bruno', 'Carla'] });
+    mode.initialize({});
+    mode.restore(1, {
+      revision: 1,
+      state: {
+        teams: [
+          { playerName: 'Anna', distance: 20, eliminated: false, score: 0 },
+          { playerName: 'Bruno', distance: 10, eliminated: false, score: 0 },
+          { playerName: 'Carla', distance: 5, eliminated: false, score: 0 },
+        ],
+        eliminatedPlayers: [],
+        inactivityTotals: [],
+        deferredInactivity: [],
+        appliedAnswerSeqs: [],
+      },
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+
+    const result = mode.getDisplayData();
+    expect(result.gameEnded).toBe(true);
+    expect(result.teams.map((team) => team.playerName)).toEqual(['Carla', 'Bruno', 'Anna']);
+    expect(result.teams.map((team) => team.position)).toEqual([1, 2, 3]);
+    expect(result.teams.filter((team) => team.position === 1).map((team) => team.playerName)).toEqual(['Carla']);
+    expect(result.winners[0]).toBe('Carla');
     mode.cleanup();
   });
 

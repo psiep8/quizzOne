@@ -313,7 +313,7 @@
       "comeSiGioca": [
         "Ogni telefono riceve una domanda diversa: vero/falso oppure quattro opzioni.",
         "Rispondi il prima possibile: +10 se giusta, −10 se sbagliata.",
-        "Dopo 20 secondi il cerchio si stringe; chi resta fuori è eliminato.",
+        "Più ti avvicini al centro, più il passo avanti è corto e più l'errore allontana; dopo 20 secondi il cerchio si stringe e chi resta fuori è eliminato.",
         "Il piazzamento finale non assegna altri punti."
       ],
       "dalTelefono": "Tocca VERO o FALSO, oppure una delle quattro opzioni. Il server valida ogni risposta.",

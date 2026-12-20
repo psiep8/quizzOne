@@ -101,7 +101,9 @@ Note alle celle:
   da **−1000** a **+1000**. Chi non prenota prende 0.
 - **Arena:** non è limitata dalle costanti: il numero di risposte rapide in 130 s
   non è fissato. Il round somma **+10 / −10** per risposta; il piazzamento non
-  assegna punti.
+  assegna punti. Il movimento dipende dalla distanza dal centro: vicino al centro
+  la risposta giusta avvicina di poco e l'errore allontana di molto; senza arrivi
+  il piazzamento si decide per distanza dal centro.
 
 ## 2. Dove N cambia davvero: le distribuzioni
 

@@ -287,10 +287,9 @@ export class ArenaMode extends GameModeBase {
     const team = currentTeams.get(teamKey);
     if (!team || team.eliminated) return;
 
-    // N-47: il salto dipende dalla distanza dal centro. Chi è al bordo avanza
-    // di più e arretra di meno; chi è al centro avanza poco e viene spinto
-    // fuori con decisione. Chi non risponde resta con la penalità di
-    // inattività del server, invariata.
+    // NF-05: il salto dipende dalla distanza dal centro. Verso il centro il
+    // passo è sempre più corto; un errore vicino al centro allontana di molto.
+    // Chi non risponde resta con la penalità di inattività del server, invariata.
     const movement = arenaMovement(team.distance, isCorrect);
     currentTeams.set(teamKey, {
       ...team,

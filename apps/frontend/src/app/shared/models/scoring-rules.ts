@@ -265,7 +265,7 @@ export const SCORING_RULES: Record<GameModeType, ScoringRule> = {
     correct: '+10 a risposta',
     wrong: '−10 a risposta',
     missed: '0 (nessun malus)',
-    note: 'Vero/Falso continuo per 130 secondi: ogni risposta giusta vale +10, ogni risposta sbagliata −10. Il piazzamento finale non assegna punti; dopo 20 secondi il cerchio si stringe e chi resta fuori è eliminato.',
+    note: 'Vero/Falso continuo per 130 secondi: ogni risposta giusta vale +10, ogni risposta sbagliata −10. Il piazzamento finale non assegna punti; dopo 20 secondi il cerchio si stringe e chi resta fuori è eliminato. Verso il centro il passo avanti è sempre più corto e un errore allontana di più.',
   },
 };
 

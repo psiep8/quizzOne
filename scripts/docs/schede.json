@@ -148,11 +148,11 @@
     "slug": "arena",
     "name": "ARENA BATTLE ROYALE",
     "kind": "GIOCO",
-    "summary": "Ogni telefono riceve una domanda diversa, il server la assegna e la valida. Dopo 20 secondi il cerchio si stringe: chi resta fuori è eliminato.",
+    "summary": "Ogni telefono riceve una domanda diversa, il server la assegna e la valida. Più ti avvicini al centro, più il passo avanti è corto; dopo 20 secondi il cerchio si stringe: chi resta fuori è eliminato.",
     "how": [
       "Rispondi Vero o Falso il più in fretta possibile.",
       "Ogni 1,5 secondi arriva la domanda successiva.",
-      "Resta dentro il cerchio fino alla fine del round."
+      "Più sei vicino al centro, più il passo avanti è corto e più l'errore allontana; resta dentro il cerchio fino alla fine del round."
     ],
     "score": "Risposta +10 / −10 · Piazzamento 0 · Nessun malus per chi non risponde.",
     "photos": ["manuale/arena-tv.png", "manuale/arena-telefono.png"]

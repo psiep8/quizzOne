@@ -204,14 +204,14 @@ const GAME_COPY: Record<GameModeType, EntryCopy> = {
   ARENA: {
     name: 'ARENA BATTLE ROYALE',
     icon: '🏟️',
-    summary: 'Battle royale a domande rapide dentro un cerchio che si chiude.',
-    objective: 'Restare dentro il cerchio e rispondere correttamente alle domande rapide.',
+    summary: 'Battle royale a domande rapide dentro un cerchio che si chiude: più ti avvicini al centro, più il passo è corto.',
+    objective: 'Restare dentro il cerchio e rispondere correttamente per avvicinarsi al centro; vicino al centro un errore allontana di molto.',
     phone: [
       'Rispondi il prima possibile: vero/falso oppure quattro opzioni.',
       'Risposta giusta +10, risposta sbagliata −10.',
-      'Se il cerchio ti supera sei eliminato.',
+      'Più ti avvicini al centro, più il passo avanti è corto; l’errore allontana di più. Se il cerchio ti supera sei eliminato.',
     ],
-    tip: 'Ogni risposta giusta vale +10, ogni risposta sbagliata −10: il piazzamento finale non assegna punti. Dopo 20 secondi il cerchio si stringe.',
+    tip: 'Ogni risposta giusta vale +10, ogni risposta sbagliata −10: il piazzamento finale non assegna punti. Dopo 20 secondi il cerchio si stringe; verso il centro il passo avanti è sempre più corto e l’errore allontana di più.',
   },
   ULTIMA_SPIAGGIA: {
     name: 'ULTIMA SPIAGGIA',

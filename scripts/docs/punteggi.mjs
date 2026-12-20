@@ -248,7 +248,7 @@ const RIGHE = [
     gioco: 'ARENA',
     corretta: () => '+10 a risposta',
     errore: () => '−10 a risposta',
-    note: () => '130 s; cerchio più stretto dopo 20 s; il piazzamento non dà punti.', // `manuale`: durata e restringimento non sono nei due file.
+    note: () => '130 s; cerchio più stretto dopo 20 s; verso il centro passi più corti e arretramenti più lunghi; il piazzamento non dà punti.', // `manuale`: durata, restringimento e movimento non sono nei due file.
   },
 ];
 
