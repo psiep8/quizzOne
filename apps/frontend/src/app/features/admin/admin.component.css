@@ -119,7 +119,7 @@
 .admin-scroll[data-admin-tab="remoti"] .diag-panel.tab-remoti { display: flex; }
 .media-admin-wrap { padding: 0 clamp(10px, 2vw, 24px) 24px; }
 
-/* PP-03: avviso alla regia quando la TV non ha l'audio sbloccato. */
+/* PP-08: stato audio TV in regia (ATTIVO / BLOCCATO). */
 .tv-audio-banner {
   flex: 0 0 auto;
   margin: 10px clamp(14px, 3vw, 30px);
@@ -132,6 +132,11 @@
   font-size: 0.84rem;
   font-weight: 800;
   letter-spacing: 0.04em;
+}
+
+.tv-audio-banner.active {
+  background: var(--mint);
+  color: var(--coal);
 }
 
 /* NF-07: pool insufficiente, il round è stato completato con il ripiego. */

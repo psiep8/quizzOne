@@ -199,8 +199,18 @@ export class Admin implements OnInit, OnDestroy {
   readonly pairingBusy = signal(false);
   /** Pausa globale: il pulsante unico diventa RIPRENDI. */
   readonly paused = signal(false);
-  /** PP-03: la TV ha segnalato che il browser tiene l'audio bloccato. */
-  readonly tvAudioBlocked = signal(false);
+  /** PP-08: ultimo stato audio annunciato dalla TV (unlocked/blocked/state). */
+  private readonly tvAudioStatus = signal<{ unlocked: boolean; blocked: boolean; state: string } | null>(null);
+  /** Il banner segue lo stato reale dell'AudioContext, non solo l'errore di play(). */
+  readonly tvAudioBlocked = computed(() => {
+    const status = this.tvAudioStatus();
+    if (!status) return false;
+    if (status.state) return status.state !== 'running';
+    return status.blocked === true || status.unlocked === false;
+  });
+  readonly tvAudioLabel = computed(() =>
+    this.tvAudioBlocked() ? 'Audio TV: BLOCCATO (tocca la TV)' : 'Audio TV: ATTIVO',
+  );
   /**
    * Un solo pulsante primario, in basso, che dice cosa farà davvero.
    * In serata il presentatore non deve cercare il comando giusto fra dodici.
@@ -384,7 +394,11 @@ export class Admin implements OnInit, OnDestroy {
           }
 
           case WsAction.AUDIO_STATE:
-            this.tvAudioBlocked.set(status.blocked === true);
+            this.tvAudioStatus.set({
+              unlocked: status.unlocked === true,
+              blocked: status.blocked === true,
+              state: typeof status.state === 'string' ? status.state : '',
+            });
             break;
 
           case 'GAME_PAUSED':

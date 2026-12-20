@@ -56,9 +56,10 @@
     <span>{{ mediaSummary() }}</span>
   </button>
 
-  @if (tvAudioBlocked()) {
-    <div class="tv-audio-banner" role="alert">audio TV non sbloccato: tocca la TV</div>
-  }
+  <div class="tv-audio-banner" [class.active]="!tvAudioBlocked()"
+    [attr.role]="tvAudioBlocked() ? 'alert' : 'status'">
+    {{ tvAudioLabel() }}
+  </div>
 
   @if (poolWarning(); as warning) {
     <div class="pool-warning-banner" role="alert" data-testid="pool-warning">

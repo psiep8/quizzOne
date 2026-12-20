@@ -426,23 +426,41 @@ describe('Admin', () => {
     expect(component.correctAnswer()).toBeNull();
   });
 
-  it('PP-03: mostra il banner esatto quando l’audio della TV è bloccato e lo toglie allo sblocco', async () => {
+  it('PP-08: mostra Audio TV ATTIVO / BLOCCATO in base allo stato reale dell’AudioContext', async () => {
+    const banner = () => fixture.nativeElement.querySelector('.tv-audio-banner') as HTMLElement | null;
+
+    // Contesto sospeso: la TV non sta riproducendo, anche se il browser non ha
+    // lanciato un errore di play().
+    ws.status$.next({ action: 'AUDIO_STATE', unlocked: true, blocked: false, reason: null, state: 'suspended' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.tvAudioBlocked()).toBe(true);
+    expect(banner()?.getAttribute('role')).toBe('alert');
+    expect(banner()?.textContent?.trim()).toBe('Audio TV: BLOCCATO (tocca la TV)');
+
+    // Contesto interrotto (es. chiamata di sistema): ancora bloccato.
+    ws.status$.next({ action: 'AUDIO_STATE', unlocked: true, blocked: false, reason: null, state: 'interrupted' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.tvAudioBlocked()).toBe(true);
+    expect(banner()?.textContent?.trim()).toBe('Audio TV: BLOCCATO (tocca la TV)');
+
+    // Contesto in esecuzione: audio TV attivo.
+    ws.status$.next({ action: 'AUDIO_STATE', unlocked: true, blocked: false, reason: null, state: 'running' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.tvAudioBlocked()).toBe(false);
+    expect(banner()?.getAttribute('role')).toBe('status');
+    expect(banner()?.textContent?.trim()).toBe('Audio TV: ATTIVO');
+    expect(banner()?.classList.contains('active')).toBe(true);
+
+    // Messaggio vecchio senza `state`: valgono unlocked/blocked.
     ws.status$.next({ action: 'AUDIO_STATE', unlocked: false, blocked: true, reason: 'NotAllowedError' });
     await fixture.whenStable();
     fixture.detectChanges();
-
     expect(component.tvAudioBlocked()).toBe(true);
-    const banner = fixture.nativeElement.querySelector('.tv-audio-banner') as HTMLElement;
-    expect(banner).toBeTruthy();
-    expect(banner.getAttribute('role')).toBe('alert');
-    expect(banner.textContent?.trim()).toBe('audio TV non sbloccato: tocca la TV');
-
-    ws.status$.next({ action: 'AUDIO_STATE', unlocked: true, blocked: false, reason: null });
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(component.tvAudioBlocked()).toBe(false);
-    expect(fixture.nativeElement.querySelector('.tv-audio-banner')).toBeNull();
+    expect(banner()?.textContent?.trim()).toBe('Audio TV: BLOCCATO (tocca la TV)');
+    expect(banner()?.getAttribute('role')).toBe('alert');
   });
 
   it('NF-07: mostra il poolWarning del round e lo toglie alla chiusura', async () => {
