@@ -18,10 +18,17 @@ export class AudioEngine {
   private enabled = true;
   private volume = 1;
   /**
-   * Il contesto nasce solo dopo un gesto dell'utente: prima il browser lo
-   * terrebbe sospeso e scriverebbe un avviso in console a ogni pagina.
+   * Il contesto nasce dopo un gesto dell'utente, oppure subito sulla TV: il
+   * Launcher apre il browser con `--autoplay-policy=no-user-gesture-required`,
+   * quindi lì può partire anche senza tocco. In un browser normale resta
+   * sospeso finché non arriva un gesto.
    */
-  private gestureSeen = false;
+  private contextAllowed = false;
+  /** La TV sta suonando: un controllo periodico riprende il contesto sospeso. */
+  private watch = false;
+  private monitor?: ReturnType<typeof setInterval>;
+  private stateHandler?: (state: string) => void;
+  private resumeInFlight?: Promise<void>;
 
   /** Contesto condiviso: anche il Quiz musicale ci appende i suoi filtri. */
   context(): AudioContext | undefined {
@@ -97,21 +104,47 @@ export class AudioEngine {
     master.gain.linearRampToValueAtTime(this.enabled ? this.volume : 0, now + 0.03);
   }
 
+  /** Chiamato quando cambia lo stato reale dell'AudioContext (anche `none`). */
+  setStateHandler(handler?: (state: string) => void): void {
+    this.stateHandler = handler;
+    handler?.(this.contextNode?.state ?? 'none');
+  }
+
+  /**
+   * PP-08: la TV tiene il contesto audio in riproduzione senza dipendere dalla
+   * visibilità. Il controllo periodico e `statechange` riprendono con resume()
+   * un contesto suspended/interrupted; qui non si chiama mai suspend().
+   */
+  watchPlayback(): void {
+    this.watch = true;
+    // Sulla TV il contesto può nascere senza gesto (Launcher con autoplay
+    // policy): se il browser lo rifiuta resta sospeso e si ritenta.
+    this.contextAllowed = true;
+    const ctx = this.ensure();
+    this.startMonitor();
+    if (ctx && this.isPausedState(ctx.state)) void this.resumeContext(ctx);
+    this.applyGain();
+  }
+
+  stopWatch(): void {
+    this.watch = false;
+    if (this.monitor !== undefined) {
+      clearInterval(this.monitor);
+      this.monitor = undefined;
+    }
+  }
+
   /**
    * Riprende il contesto dopo un gesto utente o al ritorno sulla scheda.
    * Restituisce true se il contesto è pronto (o non esiste un AudioContext da
    * riprendere), false se il browser lo tiene ancora sospeso.
    */
   async unlock(): Promise<boolean> {
-    this.gestureSeen = true;
+    this.contextAllowed = true;
     const ctx = this.ensure();
     if (!ctx) return true;
-    if (ctx.state === 'suspended') {
-      try {
-        await ctx.resume();
-      } catch {
-        // Il browser vuole un gesto: ci riprovano i listener globali.
-      }
+    if (this.isPausedState(ctx.state)) {
+      await this.resumeContext(ctx);
     }
     this.applyGain();
     return ctx.state === 'running';
@@ -139,18 +172,68 @@ export class AudioEngine {
     window.addEventListener('touchstart', unlock, true);
 
     document.addEventListener('visibilitychange', () => {
-      // Al ritorno sulla scheda si riprende solo ciò che era già sbloccato:
-      // da sola la visibilità non è un gesto e non può creare il contesto.
-      if (document.visibilityState === 'visible' && this.gestureSeen) {
+      // PP-08: la visibilità non decide più l'audio. Questo richiamo serve solo
+      // al telefono/browser normale per ritentare lo sblocco già tentato.
+      if (document.visibilityState === 'visible' && this.contextAllowed) {
         void this.unlock();
       }
     });
   }
 
+  private isPausedState(state: string): boolean {
+    return state === 'suspended' || state === 'interrupted';
+  }
+
+  /** Una sola resume() per volta: tante chiamate in volo non servono. */
+  private resumeContext(ctx: AudioContext): Promise<void> {
+    if (!this.isPausedState(ctx.state)) return Promise.resolve();
+    if (this.resumeInFlight) return this.resumeInFlight;
+    let attempt: Promise<void>;
+    try {
+      attempt = Promise.resolve(ctx.resume())
+        .catch(() => undefined)
+        .finally(() => {
+          if (this.resumeInFlight === attempt) this.resumeInFlight = undefined;
+          this.emitState();
+        });
+    } catch {
+      return Promise.resolve();
+    }
+    this.resumeInFlight = attempt;
+    return attempt;
+  }
+
+  private startMonitor(): void {
+    if (this.monitor !== undefined) return;
+    // 500 ms: il controllo periodico riprende il contesto entro 1 s anche se
+    // il browser non manda `statechange` o lo manda in ritardo.
+    this.monitor = setInterval(() => {
+      const ctx = this.contextNode;
+      if (!this.watch || !ctx || !this.isPausedState(ctx.state)) return;
+      void this.resumeContext(ctx);
+    }, 500);
+  }
+
+  private emitState(): void {
+    this.stateHandler?.(this.contextNode?.state ?? 'none');
+  }
+
+  private attachStateListener(ctx: AudioContext): void {
+    ctx.addEventListener('statechange', () => {
+      this.emitState();
+      // Ogni evento statechange con contesto sospeso/interrotto prova subito
+      // resume(), senza aspettare il prossimo controllo periodico.
+      if (this.watch && this.isPausedState(ctx.state)) {
+        void this.resumeContext(ctx);
+      }
+    });
+  }
+
   private ensure(): AudioContext | undefined {
-    // Senza un gesto l'AudioContext resterebbe sospeso e il browser lo
-    // segnalerebbe come violazione dell'autoplay: si aspetta il primo tocco.
-    if (!this.gestureSeen) return undefined;
+    // Senza un gesto (o senza la TV che ha chiesto watchPlayback) il contesto
+    // non nasce: nei browser normali resterebbe sospeso e in console arriverebbe
+    // l'avviso dell'autoplay a ogni pagina.
+    if (!this.contextAllowed) return undefined;
     try {
       if (!this.contextNode) {
         const Ctx = window.AudioContext || (window as any).webkitAudioContext;
@@ -168,9 +251,12 @@ export class AudioEngine {
         this.tvNode = this.contextNode.createGain();
         this.tvNode.connect(this.masterNode);
         this.tvNode.connect(this.roomNode);
+        this.attachStateListener(this.contextNode);
+        this.emitState();
       }
-      if (this.contextNode.state === 'suspended') {
-        void this.contextNode.resume().catch(() => undefined);
+      if (this.isPausedState(this.contextNode.state) && !this.resumeInFlight) {
+        // La TV ritenta da sola; fuori dalla TV aspetta unlock()/guardia.
+        if (this.watch) void this.resumeContext(this.contextNode);
       }
       return this.contextNode;
     } catch {

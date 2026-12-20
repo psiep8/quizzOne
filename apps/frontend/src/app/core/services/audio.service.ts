@@ -108,6 +108,8 @@ export class AudioService {
   /** True quando il browser ha rifiutato play(): la regia mostra il banner. */
   readonly audioBlocked = signal(false);
   readonly audioBlockReason = signal<string | null>(null);
+  /** PP-08: stato reale dell'AudioContext della TV ('running', 'suspended', ...). */
+  readonly contextState = signal<string>('none');
   /** Anteprima musicale dell'Azzardo in onda in questo momento. */
   readonly previewPlaying = signal(false);
   /** Ultima riproduzione per evento: serve alla distanza minima del catalogo. */
@@ -127,6 +129,14 @@ export class AudioService {
       loopPosition: (event) => this.player.loopPosition(event),
     });
     this.engine.setVolume(1);
+    this.engine.setStateHandler((state) => {
+      this.contextState.set(state);
+      if (state === 'running') {
+        this.unlocked.set(true);
+        this.audioBlocked.set(false);
+        this.audioBlockReason.set(null);
+      }
+    });
     // Il primo gesto sblocca il contesto e decodifica gli effetti del rullo:
     // al loro primo uso non pagano più la decodifica nel frame (N-10b).
     this.engine.armUnlock(() => {
@@ -183,10 +193,20 @@ export class AudioService {
   }
 
   /**
+   * PP-08: la TV chiede di tenere l'audio vivo indipendentemente dalla
+   * visibilità. Il contesto nasce anche senza gesto (con il flag del Launcher)
+   * e un controllo periodico/statechange lo riprende se risulta sospeso.
+   */
+  startTvAudio(): void {
+    this.engine.watchPlayback();
+  }
+
+  /**
    * Uscita dalla TV (`ngOnDestroy`, cambio rotta, `beforeunload`): nessun loop
    * resta acceso oltre la scena che lo ha chiesto.
    */
   endSession(): void {
+    this.engine.stopWatch();
     this.musicBreath = false;
     this.stopPreview();
     this.stopMusic();

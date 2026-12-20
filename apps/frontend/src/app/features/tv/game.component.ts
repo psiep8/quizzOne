@@ -674,6 +674,8 @@ export class GameComponent implements OnInit, OnDestroy {
       const unlocked = this.audioService.unlocked();
       const blocked = this.audioService.audioBlocked();
       const reason = this.audioService.audioBlockReason();
+      // Legge anche lo stato reale del contesto, per il banner della regia.
+      this.audioService.contextState?.();
       this.broadcastAudioState(unlocked, blocked, reason);
     });
 
@@ -864,6 +866,9 @@ export class GameComponent implements OnInit, OnDestroy {
     this.perfMode.set(new URLSearchParams(window.location.search).get('perf') === '1');
     this.manualHand.set(this.manualHandFromSearch(window.location.search));
     this.startAliveMonitor();
+    // PP-08: l'audio della TV non dipende dalla visibilità né dal tocco
+    // iniziale quando il Launcher concede l'autoplay.
+    this.audioService.startTvAudio();
 
     // La simulazione usa una scaletta dedicata: non tocca la serata vera.
     const params = new URLSearchParams(window.location.search);
@@ -1545,6 +1550,7 @@ export class GameComponent implements OnInit, OnDestroy {
       unlocked: !!unlocked,
       blocked: !!blocked,
       reason: reason ?? null,
+      state: this.audioService.contextState?.() ?? 'none',
     });
   }
 

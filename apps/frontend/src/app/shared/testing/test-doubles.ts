@@ -349,6 +349,8 @@ export class FakeAudioService {
   readonly unlocked = signal(false);
   readonly audioBlocked = signal(false);
   readonly audioBlockReason = signal<string | null>(null);
+  readonly contextState = signal<string>('none');
+  startTvCalls = 0;
   readonly previewPlaying = signal(false);
   readonly preview: { url: string | null; loop: boolean } = { url: null, loop: false };
   unlockCalls = 0;
@@ -530,6 +532,10 @@ export class FakeAudioService {
 
   output(): AudioNode | undefined {
     return undefined;
+  }
+
+  startTvAudio(): void {
+    this.startTvCalls++;
   }
 
   unlock(): Promise<boolean> {
