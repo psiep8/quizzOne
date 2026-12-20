@@ -205,7 +205,9 @@ export class Admin implements OnInit, OnDestroy {
   readonly tvAudioBlocked = computed(() => {
     const status = this.tvAudioStatus();
     if (!status) return false;
-    if (status.state) return status.state !== 'running';
+    // Un AudioContext attivo non basta: se un play() è stato rifiutato
+    // (NotAllowedError) la TV resta bloccata finché non riesce a riprodurre.
+    if (status.state && status.state !== 'running') return true;
     return status.blocked === true || status.unlocked === false;
   });
   readonly tvAudioLabel = computed(() =>

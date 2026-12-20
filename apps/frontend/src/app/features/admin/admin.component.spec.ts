@@ -454,6 +454,13 @@ describe('Admin', () => {
     expect(banner()?.textContent?.trim()).toBe('Audio TV: ATTIVO');
     expect(banner()?.classList.contains('active')).toBe(true);
 
+    // Contesto attivo ma play() rifiutato: l'audio resta bloccato.
+    ws.status$.next({ action: 'AUDIO_STATE', unlocked: true, blocked: true, reason: 'NotAllowedError', state: 'running' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.tvAudioBlocked()).toBe(true);
+    expect(banner()?.textContent?.trim()).toBe('Audio TV: BLOCCATO (tocca la TV)');
+
     // Messaggio vecchio senza `state`: valgono unlocked/blocked.
     ws.status$.next({ action: 'AUDIO_STATE', unlocked: false, blocked: true, reason: 'NotAllowedError' });
     await fixture.whenStable();

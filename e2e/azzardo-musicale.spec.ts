@@ -268,12 +268,17 @@ test.describe('PP-03 — Azzardo musicale: anteprima e copertina', () => {
       await pairAdmin(admin, gameId, await pairingCode(gameId));
       const banner = admin.locator('.tv-audio-banner');
       await expect(banner).toBeVisible({ timeout: 20_000 });
-      expect((await banner.textContent())?.trim()).toBe('audio TV non sbloccato: tocca la TV');
+      // PP-08: la regia chiede lo stato alla connessione e mostra il banner
+      // finché l'AudioContext della TV non è davvero in esecuzione.
+      await expect(banner).toHaveText('Audio TV: BLOCCATO (tocca la TV)', { timeout: 20_000 });
+      await expect(banner).toHaveAttribute('role', 'alert');
 
       await tv.evaluate(() => { (window as any).__allowPlay = true; });
       await tv.locator('app-azzardo .az-play').click({ force: true });
       await expect(tv.locator('app-azzardo .az-play')).toContainText('PAUSA', { timeout: 20_000 });
-      await expect(banner).toHaveCount(0, { timeout: 20_000 });
+      await expect(banner).toHaveText('Audio TV: ATTIVO', { timeout: 20_000 });
+      await expect(banner).toHaveAttribute('role', 'status');
+      await expect(banner).toHaveClass(/active/);
     } finally {
       for (const context of contexts) await context.close().catch(() => undefined);
     }
