@@ -249,8 +249,10 @@ Note:
 - `docs:pdf` rigenera manuali, checklist e presentatore; `docs:pdf:check`
   confronta le date di modifica.
 - `kit:contenuti` verifica che nel jar e nel frontend ci siano testi, musica,
-  foto e mappa; `kit:manifest` crea il manifest; `kit:pacchetto` lo zip;
-  `kit:verifica-download` prova il download dal server locale.
+  foto e mappa e blocca le copertine segnaposto (marca JPEG `quizzone-segnaposto`
+  o copie identiche usate per artisti diversi); `kit:manifest` crea il manifest;
+  `kit:pacchetto` lo zip; `kit:verifica-download` prova il download dal server
+  locale.
 
 ## 8. Comandi di verifica trasversali
 

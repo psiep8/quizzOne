@@ -246,8 +246,9 @@ export async function costruisciPacchetto({
     const contenuti = verificaContenuti({ root, jar: jarReale, frontend: frontendReale });
     if (!contenuti.ok) {
       throw new Error(
-        'Contenuti mancanti nel kit:\n  - ' + contenuti.problemi.join('\n  - ')
+        'Contenuti mancanti o non validi nel kit:\n  - ' + contenuti.problemi.join('\n  - ')
           + '\nRigenera con npm run karaoke:testi e python scripts/generate-questions/generate_media.py, '
+          + 'sostituisci le copertine segnaposto con copertine vere, '
           + 'poi ricompila il backend con node scripts/mvn.mjs -DskipTests package.',
       );
     }

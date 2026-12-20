@@ -30,9 +30,11 @@ class MediaCheckParityTest {
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .start();
         String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertThat(process.waitFor()).as(out).isZero();
+        int exitCode = process.waitFor();
+        assertThat(exitCode).as(out).isIn(0, 1);
 
         JSONObject script = new JSONObject(out);
+        assertThat(exitCode).as(out).isEqualTo(script.getBoolean("ok") ? 0 : 1);
         JSONObject report = script.getJSONObject("report");
         MediaCheckService.Result result = new MediaCheckService(root, false).runNow(false);
 

@@ -8,12 +8,17 @@
  * dal repository pubblico (`.gitignore`), quindi la verifica guarda il disco
  * della macchina che prepara il pacchetto.</p>
  *
+ * <p>Blocca anche le copertine segnaposto: i JPEG con il commento
+ * `quizzone-segnaposto` scritto da `aggiungi-copertine-musica.py` e le copie
+ * identiche usate per artisti diversi.</p>
+ *
  * <pre>
  * npm run kit:contenuti
  * node scripts/kit/verifica-contenuti.mjs --jar apps/backend/target/quizzone-be-<versione>.jar
  * </pre>
  */
 
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,6 +88,59 @@ function percorsoMedia(radice, url) {
   return join(radice, 'apps/backend/src/main/resources/static', String(url).replace(/^\/+/, ''));
 }
 
+const MARCA_SEGNAPOSTO = Buffer.from('quizzone-segnaposto');
+
+/**
+ * Trova le copertine segnaposto: JPEG marcati dal generatore oppure lo stesso
+ * file identico usato per artisti diversi (segnaposto copiato al posto delle
+ * copertine vere). Le copertine dello stesso album condivise dallo stesso
+ * artista restano valide.
+ */
+export function trovaCopertineSegnaposto(radice, voci) {
+  const problemi = [];
+  const perPercorso = new Map();
+  const usiPerHash = new Map();
+  for (const voce of voci) {
+    const percorsoRel = String(voce?.albumCover ?? '').trim();
+    if (!percorsoRel) continue;
+    const assoluto = percorsoMedia(radice, percorsoRel);
+    if (!file(assoluto)) continue;
+    let info = perPercorso.get(percorsoRel);
+    if (!info) {
+      const dati = readFileSync(assoluto);
+      info = {
+        hash: createHash('sha256').update(dati).digest('hex'),
+        segnaposto: dati.includes(MARCA_SEGNAPOSTO),
+      };
+      perPercorso.set(percorsoRel, info);
+      if (info.segnaposto) {
+        problemi.push(
+          `copertine segnaposto: ${percorsoRel} è un segnaposto (marca quizzone-segnaposto nel JPEG); ` +
+            'metti una copertina vera',
+        );
+      }
+    }
+    if (!usiPerHash.has(info.hash)) {
+      usiPerHash.set(info.hash, { percorsi: new Set(), artisti: new Set() });
+    }
+    const uso = usiPerHash.get(info.hash);
+    uso.percorsi.add(percorsoRel);
+    const artista = String(voce.artist ?? voce.artista ?? voce.nome ?? '').trim().toLowerCase();
+    if (artista) uso.artisti.add(artista);
+  }
+  for (const [hash, uso] of usiPerHash) {
+    if (uso.artisti.size <= 1) continue;
+    const elenco = [...uso.percorsi];
+    const esempi = elenco.slice(0, 3).join(', ');
+    const extra = elenco.length > 3 ? ` e altre ${elenco.length - 3}` : '';
+    problemi.push(
+      `copertine segnaposto: ${elenco.length} file con lo stesso contenuto (${hash.slice(0, 8)}…) ` +
+        `usati per ${uso.artisti.size} artisti diversi (${esempi}${extra}); sostituiscili con copertine vere`,
+    );
+  }
+  return problemi;
+}
+
 /** Restituisce problemi e un riepilogo leggibile dei contenuti trovati. */
 export function verificaContenuti({ root = RADICE, jar, frontend } = {}) {
   const radice = resolve(root);
@@ -145,6 +203,10 @@ export function verificaContenuti({ root = RADICE, jar, frontend } = {}) {
     problemi.push(`musica: ${fileMusica} file in static/media/music, ${Math.max(music.length, braniTemi.length)} in banca`);
   }
   if (fileFoto < people.length) problemi.push(`foto: ${fileFoto} file in static/media/people, ${people.length} in banca`);
+
+  // Copertine: i segnaposto (marca JPEG o copie identiche tra artisti diversi)
+  // non devono entrare nel kit.
+  problemi.push(...trovaCopertineSegnaposto(radice, [...music, ...braniTemi]));
 
   // Mappa: indice della Caccia e mappa Palata (la stessa che usa il frontend).
   if (!file(join(mappe, 'index.json'))) {
