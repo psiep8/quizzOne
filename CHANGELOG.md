@@ -115,6 +115,19 @@
   e refresh 1/1, Karaoke sync 1/1 e 5 manche 1/1. In regia il banner
   `Audio TV: BLOCCATO` resta acceso anche con AudioContext attivo ma `play()`
   rifiutato (`NotAllowedError`).
+- **Pubblicazione 4.1.0 in produzione (20 dicembre).** Kit 4.1.0 caricato su R2
+  nella release immutabile `releases/4.1.0-be6becc53336b609` (623 file,
+  468.210.017 byte; 625 oggetti compresi i due manifest, `manifest.json`
+  corrente per ultimo); sito pubblicato su Cloudflare Pages; Launcher Windows
+  x64 4.1.0 con Electron 45.8.1:
+  `quizzone-launcher-4.1.0-win-x64.zip` (153.963.277 byte, sha256
+  `d21f4f34585096c74a8a4cd6308e2ce5a9640a951e03266bbf745eeee13ff381`),
+  caricato in R2 `launcher/…` e registrato in KV `launcher` (percorso, byte e
+  sha256). Verifiche: `/`, `/privacy`, `/giochi`, `/guida` rispondono 200 e
+  sono uguali ai file locali (privacy «versione 4.1.0»); manifest R2 corrente
+  uguale al manifest di release (versione 4.1.0); jar scaricato da R2 con lo
+  sha256 del manifest; zip del Launcher scaricato da R2 con lo stesso sha256;
+  `app.asar` versione 4.1.0.
 
 ## 18 dicembre 2026 — Rilascio 4.0.8 (Caccia in verticale)
 
