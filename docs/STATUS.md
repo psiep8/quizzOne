@@ -36,6 +36,20 @@
   gioco, Arena, Indovina chi, Ruota, Time Buzzer, Azzardo e Karaoke. Dettagli
   per ID in `CHANGELOG.md` e `docs/fix/note/`; misure e verifiche manuali in
   `docs/fix/DA-ASCOLTARE.md`.
+- **Pubblicazione 4.1.0 in produzione (20/12).** Sito, kit e Launcher
+  pubblicati in produzione: kit 4.1.0 su R2 nella release immutabile
+  `releases/4.1.0-be6becc53336b609` (623 file, 468.210.017 byte; 625 oggetti
+  compresi i due manifest, `manifest.json` corrente per ultimo), deploy del
+  sito su Cloudflare Pages, Launcher Windows x64 4.1.0
+  `quizzone-launcher-4.1.0-win-x64.zip` (Electron 45.8.1, 153.963.277 byte,
+  sha256
+  `d21f4f34585096c74a8a4cd6308e2ce5a9640a951e03266bbf745eeee13ff381`)
+  caricato in R2 `launcher/…` e registrato in KV `launcher` con percorso, byte
+  e sha256. Verifiche: `/`, `/privacy`, `/giochi`, `/guida` rispondono 200 e
+  sono uguali ai file locali (privacy «versione 4.1.0»); manifest R2 corrente
+  uguale al manifest di release (versione 4.1.0); jar scaricato da R2 con lo
+  sha256 del manifest; zip del Launcher scaricato da R2 con lo stesso sha256;
+  `app.asar` versione 4.1.0.
 - **Rilascio 4.0.7 — ripresa completa dei bonus sul server (17/12).** La sessione del bonus
   dell'atto vive sul server (`bonus-session`): tipo, atto, stato della scena
   (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e
@@ -126,10 +140,11 @@
   249 foto, 386 copertine, 64 testi karaoke, mappa Palata e 16 sprite
   personaggio presenti su questa macchina e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
-  release R2 `4.0.8-d78e61b85ef3d53b`, Launcher Windows x64 4.0.8
-  (`launcher/quizzone-launcher-4.0.8-win-x64.zip`, 153.961.765 byte, sha256
-  `fa1ea800…`) registrato in KV `launcher`; core con `cloudflared` 2026.12.0;
-  invio e-mail Resend e Turnstile provati il 7 dicembre 2026.
+  release R2 `4.1.0-be6becc53336b609` (623 file, 468.210.017 byte), Launcher
+  Windows x64 4.1.0 (`launcher/quizzone-launcher-4.1.0-win-x64.zip`,
+  153.963.277 byte, sha256 `d21f4f34…`) registrato in KV `launcher`; core con
+  `cloudflared` 2026.12.0; invio e-mail Resend e Turnstile provati il 7
+  dicembre 2026.
 - **Launcher 4.0.8 (18/12).** Versione del Launcher allineata a quella di
   gioco in `package.json`, lock, `main.mjs`, `cli.mjs` e `diagnostica.mjs`,
   ora controllata anche da `check:versione` (16 file). La barra di avanzamento

@@ -235,11 +235,11 @@ telefono.
 ## 5. Stato attuale
 
 - Sito pubblico su `https://quizzone.party` con release R2
-  `4.0.8-d78e61b85ef3d53b`; home con 13 giochi e 5 bonus.
+  `4.1.0-be6becc53336b609`; home con 13 giochi e 5 bonus.
 - Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows; Launcher Windows
-  x64 4.0.8 in `launcher/quizzone-launcher-4.0.8-win-x64.zip` (153.961.765
-  byte, sha256 `fa1ea800…`), riferimento in KV `launcher`; `/api/launcher` e
-  download firmato rispondono 200.
+  x64 4.1.0 in `launcher/quizzone-launcher-4.1.0-win-x64.zip` (153.963.277
+  byte, sha256 `d21f4f34…`), riferimento in KV `launcher`; lo zip riscaricato
+  da R2 ha lo stesso sha256.
 - Invio e-mail Resend e flusso Turnstile provati il 7 dicembre 2026.
 - Avvio headless del Launcher su dati puliti verificato; manca la prova su un PC
   Windows x64 fisico con TV e secondo schermo.
