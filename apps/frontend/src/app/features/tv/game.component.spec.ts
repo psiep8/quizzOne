@@ -225,36 +225,37 @@ describe('GameComponent', () => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
   }
 
-  it('la scheda nascosta ferma anche un round normale, e al ritorno lo riprende', () => {
+  it('PP-08: la scheda nascosta non ferma il round né l’audio della TV', () => {
     const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
     const game = TestBed.inject(GameService) as unknown as FakeGameService;
     const pause = vi.fn();
     const resume = vi.fn();
     component.currentMode.set({ type: 'QUIZ', pause, resume } as any);
     component.currentGameId.set(1);
+    audio.played.length = 0;
 
     setHidden(true);
     document.dispatchEvent(new Event('visibilitychange'));
 
-    // Nessuno guarda: il round si ferma anche sul server, non solo in TV.
-    expect(component.isPaused()).toBe(true);
-    expect(pause).toHaveBeenCalledTimes(1);
-    expect(game.pauseCalls).toEqual([1]);
-    expect(audio.played).toContain('pause-beds');
+    // La TV continua a giocare e a suonare anche quando l'admin è in primo piano.
+    expect(component.isPaused()).toBe(false);
+    expect(pause).not.toHaveBeenCalled();
+    expect(game.pauseCalls).toEqual([]);
+    expect(audio.played).not.toContain('pause-beds');
+    expect(audio.played).not.toContain('resume-beds');
 
     setHidden(false);
     document.dispatchEvent(new Event('visibilitychange'));
 
-    // La pausa l'ha aperta la scheda nascosta: al ritorno si chiude da sola.
     expect(component.isPaused()).toBe(false);
-    expect(resume).toHaveBeenCalledTimes(1);
-    expect(game.resumeCalls).toEqual([1]);
-    expect(audio.played).toContain('resume-beds');
+    expect(resume).not.toHaveBeenCalled();
+    expect(game.resumeCalls).toEqual([]);
+    expect(audio.played).not.toContain('resume-beds');
 
     delete (document as any).hidden;
   });
 
-  it('senza round né bonus la scheda nascosta non apre una pausa', () => {
+  it('PP-08: nemmeno senza round né bonus la scheda nascosta tocca la pausa', () => {
     component.currentGameId.set(1);
     component.currentMode.set(null);
     component.bonusActive.set(false);

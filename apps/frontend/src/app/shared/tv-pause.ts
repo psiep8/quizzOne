@@ -5,11 +5,11 @@
  * attese: senza un punto solo, ciascuno doveva ricordarsi di fermare
  * intervalli, timeout e animazioni. Qui la pausa è una cosa sola: `setPaused`
  * ferma il cronometro e le attese, e alla ripresa li riarma da dove erano,
- * senza cambiare tempi, regole o esiti. La scheda nascosta vale come una
- * pausa senza cartello: ferma le stesse cose, così un bonus o una fase non
- * finiscono mentre nessuno guarda la TV. Gli agganci `suspend`/`resume`
- * servono alle animazioni proprie (la ruota del Casino, il loop della corsa),
- * che non sono né un intervallo né un timeout.
+ * senza cambiare tempi, regole o esiti. PP-08: la scheda nascosta NON è una
+ * pausa: la TV continua a giocare e a suonare anche quando la regia è in primo
+ * piano. Gli agganci `suspend`/`resume` servono alle animazioni proprie (la
+ * ruota del Casino, il loop della corsa), che non sono né un intervallo né un
+ * timeout.
  */
 
 /** Attesa in corso: il tempo residuo si conserva attraverso la pausa. */
@@ -29,8 +29,6 @@ export interface TvPauseHooks {
 
 export class TvPause {
   private paused = false;
-  /** Scheda nascosta: ferma come la pausa, ma la TV non mostra il cartello. */
-  private hidden = false;
   /** Stato effettivo già applicato: gli agganci scattano solo sul cambio. */
   private stopped = false;
   private clock?: ReturnType<typeof setInterval>;
@@ -38,19 +36,17 @@ export class TvPause {
   private timers: PausableTimer[] = [];
 
   constructor(private readonly hooks: TvPauseHooks = {}) {
-    if (typeof document === 'undefined') return;
-    this.hidden = document.hidden === true;
-    this.stopped = this.hidden;
-    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    // PP-08: nessun ascolto di visibilitychange. La scheda nascosta non ferma
+    // la TV, né i suoi timer né le sue animazioni.
   }
 
   get isPaused(): boolean {
     return this.paused;
   }
 
-  /** Pausa del presentatore o scheda nascosta: in entrambi i casi è fermo. */
+  /** Solo la pausa del presentatore ferma la TV. */
   get isSuspended(): boolean {
-    return this.paused || this.hidden;
+    return this.paused;
   }
 
   setPaused(value: boolean): void {
@@ -83,26 +79,16 @@ export class TvPause {
     return () => this.cancelTimer(timer);
   }
 
-  /** Chiusura del componente: niente più tick, attese né ascolto della scheda. */
+  /** Chiusura del componente: niente più tick né attese. */
   dispose(): void {
     this.clearClock();
     for (const timer of this.timers) {
       if (timer.id) clearTimeout(timer.id);
     }
     this.timers = [];
-    if (typeof document !== 'undefined') {
-      document.removeEventListener('visibilitychange', this.onVisibilityChange);
-    }
   }
 
-  private readonly onVisibilityChange = (): void => {
-    const hidden = typeof document !== 'undefined' && document.hidden === true;
-    if (hidden === this.hidden) return;
-    this.hidden = hidden;
-    this.sync();
-  };
-
-  /** Applica lo stato effettivo una volta sola, anche se pausa e scheda si sommano. */
+  /** Applica lo stato effettivo una volta sola. */
   private sync(): void {
     const stopped = this.isSuspended;
     if (stopped === this.stopped) return;

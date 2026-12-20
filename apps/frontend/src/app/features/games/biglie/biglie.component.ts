@@ -1437,7 +1437,7 @@ export class Biglie implements OnInit, OnDestroy {
 
   private resumeRace(): void {
     if (!this.suspended) return;
-    // La pausa del presentatore e una scheda nascosta vincono sulla ripresa.
+    // PP-08: solo la pausa del presentatore vince sulla ripresa.
     if (this.pause.isSuspended) return;
     this.suspended = false;
     this.lastFrame = 0;

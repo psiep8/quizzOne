@@ -546,31 +546,15 @@ export class GameComponent implements OnInit, OnDestroy {
   readonly teamReadiness = teamReadiness;
   readonly pageVisible = signal(!document.hidden);
 
-  /** Pausa aperta dalla scheda nascosta: al ritorno si chiude da sola. */
-  private hiddenPause = false;
-
   /**
-   * Scheda nascosta: si ferma anche il round normale, non solo bonus e Biglie.
-   * La pausa passa dal server, così la deadline non scade mentre nessuno
-   * guarda; al ritorno si riprende solo ciò che ha fermato la scheda, mai una
-   * pausa voluta dal presentatore.
+   * PP-08: la scheda nascosta non ferma la TV. Prima qui si apriva una pausa
+   * automatica sul server e si sospendevano i suoni; ora la partita continua
+   * e l'audio resta acceso anche con la regia in primo piano. La pausa resta
+   * solo quella voluta dal presentatore.
    */
   @HostListener('document:visibilitychange')
   onVisibilityChange(): void {
     this.pageVisible.set(!document.hidden);
-
-    if (document.hidden) {
-      const gameId = this.currentGameId();
-      if (gameId && !this.isPaused() && (this.currentMode() || this.bonusActive())) {
-        this.hiddenPause = true;
-        this.togglePause();
-      }
-      return;
-    }
-
-    if (!this.hiddenPause) return;
-    this.hiddenPause = false;
-    if (this.isPaused()) this.togglePause();
   }
   private presenceTimer?: ReturnType<typeof setInterval>;
   private buttonTestTimer?: ReturnType<typeof setInterval>;
@@ -3631,7 +3615,6 @@ export class GameComponent implements OnInit, OnDestroy {
     const gameId = this.currentGameId();
     const wasPaused = this.isPaused();
     const mode = this.roundRecapOpen() ? null : this.currentMode();
-    this.hiddenPause = false;
     this.stage.setPaused(false);
     if (wasPaused && mode) {
       mode.resume();

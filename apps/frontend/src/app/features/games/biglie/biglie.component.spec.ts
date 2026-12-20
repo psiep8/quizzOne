@@ -400,14 +400,14 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
     fixture.destroy();
   });
 
-  it('ferma la corsa quando la TV va in secondo piano e la riprende senza salti', () => {
+  it('PP-08: la corsa non si ferma quando la TV va in secondo piano', () => {
     vi.useFakeTimers();
     const { component, fixture } = mount();
     const audio = TestBed.inject(AudioService);
     const stopBed = vi.spyOn(audio, 'stopMarbleBed');
     const startBed = vi.spyOn(audio, 'startMarbleBed');
     const cancel = vi.spyOn(globalThis, 'cancelAnimationFrame');
-    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(77 as any);
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(77 as any);
 
     // Gara già partita, loop in corso e rotolamento acceso.
     const internal = component as any;
@@ -420,19 +420,18 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
     setHidden(true);
     document.dispatchEvent(new Event('visibilitychange'));
 
-    // TV in secondo piano: frame annullato e sottofondo spento.
-    expect(cancel).toHaveBeenCalledWith(42);
-    expect(internal.frame).toBe(0);
-    expect(stopBed).toHaveBeenCalled();
+    // La TV continua a girare: nessun frame annullato, nessun silenzio.
+    expect(cancel).not.toHaveBeenCalled();
+    expect(internal.frame).toBe(42);
+    expect(internal.suspended).toBe(false);
+    expect(stopBed).not.toHaveBeenCalled();
+    expect(startBed).not.toHaveBeenCalled();
 
     setHidden(false);
     document.dispatchEvent(new Event('visibilitychange'));
-
-    // Al ritorno il primo frame vale dt 0: la biglia non salta avanti.
-    expect(internal.lastFrame).toBe(0);
-    expect(internal.physicsAccumulator).toBe(0);
-    expect(startBed).toHaveBeenCalled();
-    expect(internal.frame).toBe(77);
+    expect(internal.lastFrame).toBe(1_000_000);
+    expect(internal.physicsAccumulator).toBe(120);
+    expect(internal.frame).toBe(42);
 
     delete (document as any).hidden;
     vi.restoreAllMocks();
@@ -532,7 +531,7 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
     fixture.destroy();
   });
 
-  it('la scheda nascosta ferma anche il cronometro delle fasi', () => {
+  it('PP-08: la scheda nascosta non ferma il cronometro delle fasi', () => {
     vi.useFakeTimers();
     const { component, fixture } = mount();
     vi.advanceTimersByTime(800);
@@ -542,18 +541,15 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
 
     setHidden(true);
     document.dispatchEvent(new Event('visibilitychange'));
-    vi.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(1000);
 
-    // Nessuno guarda la TV: l'intro resta ferma invece di scadere in secondo piano.
-    expect(component.secondsLeft()).toBe(before);
-    expect(component.phase()).toBe('INTRO');
+    // La TV continua a giocare anche in secondo piano.
+    expect(component.secondsLeft()).toBeLessThan(before);
 
     setHidden(false);
     document.dispatchEvent(new Event('visibilitychange'));
     vi.advanceTimersByTime(1000);
-
-    // Al ritorno il conto riparte da dove era, un secondo alla volta.
-    expect(component.secondsLeft()).toBe(before - 1);
+    expect(component.secondsLeft()).toBeLessThan(before - 1);
 
     delete (document as any).hidden;
     vi.useRealTimers();
@@ -730,7 +726,7 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
     paused.fixture.destroy();
   });
 
-  it('la corsa non riparte se resta la pausa o la scheda è nascosta', () => {
+  it('PP-08: la corsa si ferma solo con la pausa del presentatore, non con la scheda nascosta', () => {
     vi.useFakeTimers();
     const { component, fixture } = mount();
     const audio = TestBed.inject(AudioService);
@@ -744,50 +740,34 @@ describe('Biglie — ripresa dopo un refresh della TV', () => {
     internal.countdownLeft = 0;
     internal.frame = 42;
 
-    // Scheda nascosta con la gara in corso: il loop si ferma.
+    // Scheda nascosta con la gara in corso: il loop non si ferma.
     setHidden(true);
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(cancel).toHaveBeenCalledWith(42);
-    expect(internal.frame).toBe(0);
+    expect(cancel).not.toHaveBeenCalled();
+    expect(internal.frame).toBe(42);
+    expect(internal.suspended).toBe(false);
 
-    // La pausa arriva mentre la scheda è nascosta e poi finisce: la scheda
-    // nascosta da sola basta a tenere la corsa ferma.
+    // La pausa del presentatore resta l'unica cosa che ferma la corsa.
     fixture.componentRef.setInput('paused', true);
-    fixture.detectChanges();
-    fixture.componentRef.setInput('paused', false);
     fixture.detectChanges();
     expect(internal.suspended).toBe(true);
     expect(internal.frame).toBe(0);
     expect(startBed).not.toHaveBeenCalled();
 
-    // Tornano visibili scheda e pausa: solo ora la corsa riparte, da dt 0.
-    setHidden(false);
-    document.dispatchEvent(new Event('visibilitychange'));
-    expect(internal.suspended).toBe(false);
-    expect(internal.lastFrame).toBe(0);
-    expect(internal.physicsAccumulator).toBe(0);
-    expect(startBed).toHaveBeenCalled();
-    expect(internal.frame).toBe(321);
-
-    // Ora è la pausa a restare: la scheda torna visibile ma la gara non riparte.
-    fixture.componentRef.setInput('paused', true);
-    fixture.detectChanges();
-    setHidden(true);
-    document.dispatchEvent(new Event('visibilitychange'));
-    expect(internal.suspended).toBe(true);
-    expect(internal.frame).toBe(0);
-    setHidden(false);
-    document.dispatchEvent(new Event('visibilitychange'));
-    expect(internal.suspended).toBe(true);
-    expect(internal.frame).toBe(0);
-    expect(startBed).toHaveBeenCalledTimes(1);
-
-    // Finita la pausa, con la scheda visibile, la corsa riparte.
     fixture.componentRef.setInput('paused', false);
     fixture.detectChanges();
     expect(internal.suspended).toBe(false);
+    expect(internal.lastFrame).toBe(0);
+    expect(internal.physicsAccumulator).toBe(0);
+    expect(startBed).toHaveBeenCalledTimes(1);
     expect(internal.frame).toBe(321);
-    expect(startBed).toHaveBeenCalledTimes(2);
+
+    // La scheda nascosta non aggiunge una seconda pausa.
+    setHidden(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(internal.suspended).toBe(false);
+    expect(internal.frame).toBe(321);
+    expect(startBed).toHaveBeenCalledTimes(1);
 
     delete (document as any).hidden;
     vi.restoreAllMocks();
