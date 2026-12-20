@@ -335,6 +335,9 @@ export class MusicMode extends GameModeBase {
   protected onConfirmCorrect(_result: GameModeResult): void {
     this.stopAllTimers();
     this.audioPlaying.set(false);
+    // La prenotazione aveva messo in pausa la modalità: il reveal che parte
+    // subito dopo la conferma deve correre, non restare fermo su isPaused.
+    this.isPaused.set(false);
     // Il reveal parte subito, pulito, senza filtro e dall'inizio del brano.
     this.startReveal();
   }

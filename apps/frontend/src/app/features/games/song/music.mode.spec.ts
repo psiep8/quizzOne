@@ -171,6 +171,11 @@ describe('MusicMode — un round da cinque manche', () => {
       audioOffset: 0,
     });
 
+    // Regressione PP-08: la pausa della prenotazione non deve fermare il
+    // reveal appena confermato (l'intervallo di fase legge isPaused).
+    await vi.advanceTimersByTimeAsync(REVEAL * 1000);
+    expect(mode.getDisplayData()).toMatchObject({ manche: 1, phase: 'FADE', revealed: true });
+
     mode.cleanup();
   });
 
