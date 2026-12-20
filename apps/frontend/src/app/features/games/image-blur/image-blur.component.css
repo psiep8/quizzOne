@@ -96,6 +96,14 @@
   letter-spacing: 0.08em;
 }
 
+.blur-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
 /*
  * Il riquadro ha un rapporto fisso e l'immagine usa object-fit: contain:
  * qualunque sia la proporzione della foto, non viene mai tagliata.
@@ -112,6 +120,81 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Reveal: layout fisso a due colonne, foto grande a sinistra e pannello con
+   nome e squadra a destra. La foto resta un fratello del pannello, mai sotto
+   un overlay; su schermo stretto il pannello va sotto. */
+.image-blur-layout.is-reveal {
+  justify-content: center;
+  padding: clamp(16px, 3vh, 32px);
+}
+
+.image-blur-layout.is-reveal .blur-stage {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(300px, 430px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3.4vw, 48px);
+}
+
+.image-blur-layout.is-reveal .blur-main-container {
+  width: auto;
+  height: min(62vh, 560px, calc(46vw / var(--frame-ratio, 1.3333)));
+  max-height: none;
+  max-width: none;
+  aspect-ratio: var(--frame-ratio, 4 / 3);
+}
+
+.reveal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 16px);
+  width: min(36vw, 430px);
+  min-width: 0;
+}
+
+.reveal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.reveal-meta span {
+  padding: 4px 9px;
+  border: 2px solid var(--coal);
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.95vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reveal-manche {
+  background: var(--coal);
+  color: var(--paper-hi);
+}
+
+.reveal-category {
+  background: var(--paper-hi);
+  color: var(--coal);
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 1 / 1) {
+  .image-blur-layout.is-reveal .blur-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(12px, 2.4vh, 22px);
+  }
+
+  .image-blur-layout.is-reveal .blur-main-container {
+    height: min(44vh, 360px, calc(86vw / var(--frame-ratio, 1.3333)));
+  }
+
+  .reveal-panel {
+    width: min(100%, 560px);
+  }
 }
 
 /* L'immagine resta nascosta finché non è caricata: quando compare ha già la
@@ -183,35 +266,43 @@
 }
 
 .reveal-answer {
-  padding: clamp(10px, 2vh, 18px) clamp(20px, 5vw, 48px);
-  background: var(--acid);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 16px);
+  padding: clamp(18px, 2.8vh, 28px) clamp(18px, 2.6vw, 30px);
+  background: var(--paper);
   color: var(--coal);
   border: 3px solid var(--coal);
-  box-shadow: 7px 7px 0 var(--tomato);
+  box-shadow: 10px 10px 0 var(--tomato);
   flex-shrink: 0;
 }
 
 .reveal-team {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--coal);
+  display: inline-block;
+  align-self: flex-start;
+  padding: 7px 11px;
+  background: var(--coal);
+  color: var(--paper-hi);
   font-family: var(--font-mono);
-  font-size: clamp(0.62rem, 1.1vw, 0.82rem);
+  font-size: clamp(0.72rem, 1.25vw, 0.95rem);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-align: center;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-align: left;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .reveal-answer h2 {
   margin: 0;
   color: var(--coal);
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 3.4vw, 1.9rem);
+  font-size: clamp(2rem, 5vw, 4.2rem);
   font-weight: 400;
-  line-height: 1;
-  text-align: center;
+  line-height: 0.92;
+  text-align: left;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .blur-placeholder {

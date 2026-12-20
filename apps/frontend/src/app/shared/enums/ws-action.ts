@@ -42,6 +42,8 @@ export const WsAction = {
   ROUND_INTRO: 'ROUND_INTRO',
   /** La TV apre una fase del Quiz musicale: brano, scelta o reveal. */
   MUSIC_PHASE: 'MUSIC_PHASE',
+  /** NF-06: esito del reveal di Indovina chi con la soluzione a manche chiusa. */
+  IMAGE_BLUR_REVEAL: 'IMAGE_BLUR_REVEAL',
   SHOW_QUESTION: 'SHOW_QUESTION',
   START_VOTING: 'START_VOTING',
   PLAYER_PRENOTATO: 'PLAYER_PRENOTATO',

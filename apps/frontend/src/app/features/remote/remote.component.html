@@ -286,6 +286,15 @@
     @if (quizCheckRetrying()) {
     <p class="quiz-check-status" role="status" aria-live="polite">Verifica in corso…</p>
     }
+    @if (imageReveal(); as reveal) {
+    <div class="image-reveal-card" role="status" aria-live="polite">
+      <span class="image-reveal-kicker">INDOVINA CHI · MANCHE {{ reveal.manche }}</span>
+      <strong class="image-reveal-title">{{ reveal.winner ? reveal.winner.toUpperCase() + ' HA INDOVINATO' : 'NESSUNO HA INDOVINATO' }}</strong>
+      @if (reveal.answer) {
+      <span class="image-reveal-answer">Soluzione: {{ reveal.answer }}</span>
+      }
+    </div>
+    } @else {
     @switch (gameState()) {
     @case ('WAITING') {
     @if (roundRecapMine(); as recap) {
@@ -1207,6 +1216,7 @@
       }
       <p>Resta a guardare la TV: il gioco continua.</p>
     </div>
+    }
     }
     }
   </div>

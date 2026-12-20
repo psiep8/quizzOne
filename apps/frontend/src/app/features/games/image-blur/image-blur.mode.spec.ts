@@ -297,6 +297,108 @@ describe('ImageBlurMode — pausa e reveal', () => {
 
     mode.cleanup();
   });
+
+  it('a fine tempo senza vincitore svela comunque la risposta con la foto nitida', async () => {
+    vi.useFakeTimers();
+    const saved: any[] = [];
+    const manches = [
+      { manche: 1, imageUrl: '/a.jpg', correctAnswer: 'Sophia Loren', clues: ['attrice'], points: 500 },
+      { manche: 2, imageUrl: '/b.jpg', correctAnswer: 'Mina', clues: ['cantante'], points: 500 },
+    ];
+    const mode = new ImageBlurMode();
+    mode.setConfig({
+      type: 'IMAGE_BLUR', payload: { manches }, gameId: 1, activePlayers: ['Anna'],
+      onTvCheckpoint: (checkpoint) => saved.push(checkpoint),
+    });
+    mode.initialize({ manches });
+    await mode.start();
+
+    await vi.advanceTimersByTimeAsync(46_000);
+
+    expect(mode.isRevealed()).toBe(true);
+    expect(mode.getDisplayData()).toMatchObject({
+      manche: 1,
+      correctAnswer: 'Sophia Loren',
+      revealedBy: null,
+      blurAmount: 0,
+    });
+    expect(mode.canBuzz()).toBe(false);
+    expect(saved.at(-1)?.state).toMatchObject({ phase: 'reveal', revealedBy: null, mancheIndex: 0 });
+
+    mode.nextManche();
+    expect(saved.at(-1)?.state).toMatchObject({ phase: 'play', revealedBy: null, mancheIndex: 1 });
+    mode.cleanup();
+  });
+
+  it('salva il reveal nel checkpoint e la ripresa rimostra foto e nome senza riaprire il timer', async () => {
+    vi.useFakeTimers();
+    const saved: any[] = [];
+    const payload = { imageUrl: '/a.jpg', correctAnswer: 'Sophia Loren', clues: ['attrice'], points: 500 };
+    const first = new ImageBlurMode();
+    first.setConfig({
+      type: 'IMAGE_BLUR', payload, gameId: 1, activePlayers: ['Anna'],
+      onTvCheckpoint: (checkpoint) => saved.push(checkpoint),
+    });
+    first.initialize(payload);
+    await first.start();
+    first.handleBuzz('Anna');
+    first.confirmCorrect('Anna');
+    expect(saved.at(-1)?.state).toMatchObject({ phase: 'reveal', revealedBy: 'Anna' });
+
+    const restored = new ImageBlurMode();
+    const timerEnd = vi.fn();
+    restored.setConfig({
+      type: 'IMAGE_BLUR', payload, gameId: 1, activePlayers: ['Anna'], onTimerEnd: timerEnd,
+    });
+    restored.initialize(payload);
+    restored.restore(12, { revision: 2, state: saved.at(-1).state });
+
+    expect(restored.isRevealed()).toBe(true);
+    expect(restored.getDisplayData()).toMatchObject({
+      correctAnswer: 'Sophia Loren',
+      revealedBy: 'Anna',
+      blurAmount: 0,
+    });
+    expect(restored.getTimerValue()).toBe(0);
+    expect(restored.canBuzz()).toBe(false);
+    restored.pause();
+    restored.resume();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(timerEnd).not.toHaveBeenCalled();
+    expect(restored.getDisplayData().correctAnswer).toBe('Sophia Loren');
+
+    restored.cleanup();
+    first.cleanup();
+  });
+
+  it('la ripresa in reveal senza vincitore mostra la manche salvata e nessun vincitore', () => {
+    const manches = [
+      { manche: 1, correctAnswer: 'Sophia Loren', imageUrl: '/c.jpg', clues: ['a'] },
+      { manche: 2, correctAnswer: 'Mina', imageUrl: '/d.jpg', clues: ['b'] },
+    ];
+    const mode = new ImageBlurMode();
+    mode.setConfig({ type: 'IMAGE_BLUR', payload: { manches }, gameId: 1, activePlayers: ['Anna'] });
+    mode.initialize({ manches });
+
+    mode.restore(20, {
+      revision: 3,
+      state: {
+        phase: 'reveal', revealedBy: null, mancheIndex: 1,
+        blurElapsedSeconds: 45, clueIndex: 3, savedAt: Date.now(),
+      },
+    });
+
+    expect(mode.isRevealed()).toBe(true);
+    expect(mode.getDisplayData()).toMatchObject({
+      manche: 2,
+      correctAnswer: 'Mina',
+      revealedBy: null,
+      blurAmount: 0,
+    });
+    expect(mode.getTimerValue()).toBe(0);
+    expect(mode.canBuzz()).toBe(false);
+    mode.cleanup();
+  });
 });
 
 describe('ImageBlurMode — la domanda apre e chiude il sottofondo', () => {

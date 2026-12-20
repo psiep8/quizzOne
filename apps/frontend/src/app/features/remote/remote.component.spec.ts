@@ -251,6 +251,49 @@ describe('RemoteComponent', () => {
     expect(component.hasAnswered()).toBe(false);
   });
 
+  it('Indovina chi: il reveal porta ai telefoni lo stesso esito con la soluzione solo a manche chiusa', () => {
+    component.nickname.set('Anna');
+    ws.status$.next({
+      action: 'SHOW_QUESTION', type: 'IMAGE_BLUR', round: 7, manche: 1,
+      payload: JSON.stringify({ manche: 1, mancheTotal: 4 }),
+    });
+    ws.status$.next({
+      action: 'START_VOTING', type: 'IMAGE_BLUR', round: 7, manche: 1,
+      payload: JSON.stringify({ correctAnswer: 'Sophia Loren' }),
+    });
+    fixture.detectChanges();
+    expect(String(fixture.nativeElement.textContent)).not.toContain('Sophia Loren');
+    expect(component.gameState()).toBe(PlayerStatus.VOTING);
+
+    ws.status$.next({
+      action: 'IMAGE_BLUR_REVEAL', type: 'IMAGE_BLUR', round: 7, manche: 1,
+      winner: null, revealedAnswer: 'Sophia Loren',
+    });
+    fixture.detectChanges();
+    let text = String(fixture.nativeElement.textContent);
+    expect(text).toContain('NESSUNO HA INDOVINATO');
+    expect(text).toContain('Sophia Loren');
+
+    ws.status$.next({
+      action: 'IMAGE_BLUR_REVEAL', type: 'IMAGE_BLUR', round: 7, manche: 1,
+      winner: 'Anna', revealedAnswer: 'Sophia Loren',
+    });
+    fixture.detectChanges();
+    text = String(fixture.nativeElement.textContent);
+    expect(text).toContain('ANNA HA INDOVINATO');
+    expect(text).not.toContain('NESSUNO HA INDOVINATO');
+
+    ws.status$.next({
+      action: 'START_VOTING', type: 'IMAGE_BLUR', round: 7, manche: 2,
+      payload: JSON.stringify({ manche: 2 }),
+    });
+    fixture.detectChanges();
+    text = String(fixture.nativeElement.textContent);
+    expect(text).not.toContain('ANNA HA INDOVINATO');
+    expect(text).not.toContain('NESSUNO HA INDOVINATO');
+    expect(text).not.toContain('Sophia Loren');
+  });
+
   it('BIGLIE: il primo stato della gara toglie il timbro ROUND FINITO', async () => {
     component.tempNickname = 'Anna';
     await component.setNickname();

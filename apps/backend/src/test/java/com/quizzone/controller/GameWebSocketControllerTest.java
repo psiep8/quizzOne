@@ -213,6 +213,35 @@ class GameWebSocketControllerTest {
     }
 
     @Test
+    void rilanciaLesitoDelRevealDiIndovinaChiConLaSoluzioneSoloDopoLaChiusura() {
+        Map<String, Object> reveal = controller.relayStatus(1L, Map.of(
+                "action", "IMAGE_BLUR_REVEAL",
+                "type", "IMAGE_BLUR",
+                "round", 5,
+                "manche", 2,
+                "winner", "Anna",
+                "revealedAnswer", "Sophia Loren",
+                "solution", "Segreto",
+                "correctAnswer", "Segreto",
+                "rawPayload", "{}"));
+        assertThat(reveal)
+                .containsEntry("action", "IMAGE_BLUR_REVEAL")
+                .containsEntry("type", "IMAGE_BLUR")
+                .containsEntry("round", 5)
+                .containsEntry("manche", 2)
+                .containsEntry("winner", "Anna")
+                .containsEntry("revealedAnswer", "Sophia Loren")
+                .doesNotContainKeys("solution", "correctAnswer", "rawPayload");
+
+        Map<String, Object> normal = controller.relayStatus(1L, Map.of(
+                "action", "SHOW_QUESTION",
+                "type", "IMAGE_BLUR",
+                "revealedAnswer", "Sophia Loren",
+                "correctAnswer", "Sophia Loren"));
+        assertThat(normal).doesNotContainKeys("revealedAnswer", "correctAnswer");
+    }
+
+    @Test
     void relaysChristmasToggle() {
         Map<String, Object> result = controller.relayStatus(1L, Map.of(
                 "action", "CHRISTMAS_TOGGLE",

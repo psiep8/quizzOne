@@ -83,7 +83,7 @@ class WebSocketActionWhitelistTest {
     void laTvPuoPubblicareQuelloCheMandaDavvero() {
         assertThat(WebSocketConfig.TV_ACTIONS).contains(
                 "BUTTON_TEST_PING", "BIGLIE_STATE", "CASINO_STATE", "CAVALLO_STATE",
-                "MUSIC_PHASE", "ADMIN_STATE", "TIME_BUZZER_START");
+                "MUSIC_PHASE", "ADMIN_STATE", "TIME_BUZZER_START", "IMAGE_BLUR_REVEAL");
         assertThat(WebSocketConfig.ADMIN_ACTIONS).contains("ADMIN_SHOW_INTRO", "CHRISTMAS_TOGGLE");
         assertThat(WebSocketConfig.REMOTE_ACTIONS).contains("BUTTON_TEST_PING", "PLAYER_AVATAR",
                 "CACCIA_JOIN", "CACCIA_POS");

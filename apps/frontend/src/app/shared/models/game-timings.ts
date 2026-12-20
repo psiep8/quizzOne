@@ -36,10 +36,11 @@ export const GAME_TIMINGS = {
     fadeInSeconds: 0.3,
   },
     IMAGE_BLUR: {
-    // Quattro manche, una per ambito: 45 s per rispondere e 15 s di reveal.
+    // NF-06: quattro manche, una per ambito: 45 s per rispondere e 8 s di
+    // reveal con foto nitida e nome, sempre (anche senza vincitore).
     manches: 4,
     seconds: 45,
-    revealSeconds: 15,
+    revealSeconds: 8,
     // F-18: un nuovo indizio ogni quindici secondi.
     clueEverySeconds: 15,
   },
@@ -120,7 +121,8 @@ export const GAME_DEADLINES = {
   },
   // NF-02: 5 manche × (30 ascolto + 16 reveal + 1,8 fade) + 4 respiri da 1,5 s.
   MUSIC: { roundSeconds: 245, mancheSeconds: 30 },
-  IMAGE_BLUR: { roundSeconds: 240, mancheSeconds: 45 },
+  // NF-06: 4 manche × (45 s + 8 s di reveal).
+  IMAGE_BLUR: { roundSeconds: 212, mancheSeconds: 45 },
   WHEEL_OF_FORTUNE: { roundSeconds: 125, mancheSeconds: 60 },
   TIMELINE: { roundSeconds: 45, mancheSeconds: 45 },
   TIME_BUZZER: { roundSeconds: 105, mancheSeconds: 20 },

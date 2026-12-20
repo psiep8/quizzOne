@@ -832,6 +832,16 @@ app-image-blur .blur-main-container .blur-img {
   max-height: 100%;
   object-fit: contain;
 }
+/* NF-06: nel reveal la foto è più grande e resta accanto al pannello fisso. */
+app-image-blur .image-blur-layout.is-reveal .blur-main-container {
+  height: min(62vh, 560px, calc(46vw / var(--frame-ratio, 1.3333))) !important;
+  max-width: none;
+}
+@media (max-width: 900px), (orientation: portrait) {
+  app-image-blur .image-blur-layout.is-reveal .blur-main-container {
+    height: min(44vh, 360px, calc(86vw / var(--frame-ratio, 1.3333))) !important;
+  }
+}
 
 
 /* ============================================================

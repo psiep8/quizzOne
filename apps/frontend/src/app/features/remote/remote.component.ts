@@ -334,6 +334,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   /** Indovina chi: manche e round a cui appartiene il pulsante PRENOTATI. */
   imageManche = signal(0);
   private imageRound = 0;
+  /** NF-06: esito del reveal (vincente o nessuno) e soluzione a manche chiusa. */
+  imageReveal = signal<{ round: number; manche: number; winner: string | null; answer: string } | null>(null);
   /** La manca a cui appartiene la scena a schermo: la porta la prenotazione. */
   private sceneManche = 0;
   /** Ultima manche per cui è arrivato un MUSIC_PHASE: coordina la race con START_VOTING. */
@@ -1018,6 +1020,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
         }
 
         case 'ROUND_INTRO':
+          this.imageReveal.set(null);
           // La TV ha scelto il gioco del round nuovo e sta montando la scena:
           // il telefono lascia subito il gioco precedente, senza restare sulla
           // schermata vecchia (o su «ROUND FINITO») mentre in TV si gioca già.
@@ -1093,6 +1096,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           break;
 
         case 'SHOW_QUESTION':
+          if (status.type !== 'IMAGE_BLUR') this.imageReveal.set(null);
           // Il bonus Sette e Mezzo è autorità finché è in scena: un quiz
           // rimasto in volo dal round precedente non deve coprirlo.
           if (this.setteEMezzoBonusInPlay() && status.type !== 'SETTE_E_MEZZO') return;
@@ -1145,6 +1149,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
             // prenotazione il telefono restava bloccato per tutto il round.
             const manche = Number(status.manche) || 1;
             const round = Number(status.round) || this.roundNumber();
+            const reveal = this.imageReveal();
+            if (reveal && (reveal.round !== round || reveal.manche !== manche)) {
+              this.imageReveal.set(null);
+            }
             this.sceneManche = manche;
             if (round !== this.imageRound || manche !== this.imageManche()) {
               this.imageRound = round;
@@ -1224,6 +1232,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
             this.imageRound = Number(status.round) || this.roundNumber();
             this.imageManche.set(Number(status.manche) || 1);
             this.sceneManche = Number(status.manche) || 1;
+            const reveal = this.imageReveal();
+            if (reveal && (reveal.round !== this.imageRound || reveal.manche !== this.imageManche())) {
+              this.imageReveal.set(null);
+            }
           }
           this.onStartVoting(status.type, status.payload);
           break;
@@ -1510,8 +1522,34 @@ export class RemoteComponent implements OnInit, OnDestroy {
           break;
         }
 
+        case 'IMAGE_BLUR_REVEAL': {
+          if (!this.acceptRoundAnnouncement(status)) return;
+          const round = Number(status.round) || this.roundNumber();
+          const manche = Number(status.manche) || 1;
+          // Un esito vecchio non deve coprire la manche o il round nuovo.
+          if (round > 0 && this.roundNumber() > 0 && round < this.roundNumber()) return;
+          if (this.imageReveal() && round === this.roundNumber()
+              && manche < this.imageManche()) return;
+          const winner = String(status.winner ?? '').trim() || null;
+          const answer = String(status.revealedAnswer ?? '').trim();
+          this.roundActive.set(true);
+          this.roundIntro.set(false);
+          this.roundClosed.set(false);
+          this.questionType.set('IMAGE_BLUR');
+          if (round) {
+            this.roundNumber.set(round);
+            this.imageRound = round;
+          }
+          this.imageManche.set(manche);
+          this.sceneManche = manche;
+          this.imageReveal.set({ round, manche, winner, answer });
+          this.gameState.set(PlayerStatus.WAITING_FOR_OTHER);
+          break;
+        }
+
         case 'ROUND_ENDED':
         case 'REVEAL':
+          this.imageReveal.set(null);
           // Il bonus Sette e Mezzo vive fuori dai round backend: la chiusura
           // del QUIZ precedente, recapitata in ritardo o riletta dal backlog
           // di `/sync` a ogni riconnessione, non deve spegnere la mano aperta

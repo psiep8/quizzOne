@@ -1476,7 +1476,7 @@ describe('GameComponent', () => {
       }
     });
 
-    it('Indovina chi: la conferma giusta apre una sola volta la manche dopo 6 s', async () => {
+    it('Indovina chi: la conferma giusta mostra il reveal per 8 s e apre una sola volta la manche dopo', async () => {
       vi.useFakeTimers();
       try {
         const mode = new ImageBlurMode();
@@ -1484,17 +1484,28 @@ describe('GameComponent', () => {
         mode.initialize(blurPayload);
         await mode.start();
         mode.handleBuzz('Anna');
+        ws.broadcasted.length = 0;
 
         component.confirmCorrect();
         expect(component.round()?.status).toBe(GamePhase.REVEAL);
+        expect(component.showResultPopup()).toBe(false);
+        expect(component.revealPending()).toBe(false);
+        expect(mode.getDisplayData()).toMatchObject({
+          manche: 1, correctAnswer: 'Soluzione 1', revealedBy: 'Anna', blurAmount: 0,
+        });
+        const reveal = ws.broadcasted.find((entry) => entry.body.action === 'IMAGE_BLUR_REVEAL');
+        expect(reveal?.body).toMatchObject({ winner: 'Anna', revealedAnswer: 'Soluzione 1', manche: 1 });
 
         await vi.advanceTimersByTimeAsync(3_000);
         expect(mode.getDisplayData().manche).toBe(1);
-        await vi.advanceTimersByTimeAsync(3_000);
+        expect(mode.getDisplayData().correctAnswer).toBe('Soluzione 1');
+        await vi.advanceTimersByTimeAsync(4_000);
+        expect(mode.getDisplayData().manche).toBe(1);
+        await vi.advanceTimersByTimeAsync(1_000);
         expect(mode.getDisplayData().manche).toBe(2);
         expect(component.round()?.status).toBe(GamePhase.PLAYING);
 
-        await vi.advanceTimersByTimeAsync(6_000);
+        await vi.advanceTimersByTimeAsync(8_000);
         expect(mode.getDisplayData().manche).toBe(2);
         mode.cleanup();
       } finally {
@@ -1518,7 +1529,7 @@ describe('GameComponent', () => {
         expect(mode.getDisplayData().manche).toBe(2);
         expect(ws.broadcasted.filter((entry) => entry.body.action === WsAction.START_VOTING)).toHaveLength(1);
 
-        await vi.advanceTimersByTimeAsync(6_000);
+        await vi.advanceTimersByTimeAsync(9_000);
         expect(mode.getDisplayData().manche).toBe(2);
         expect(ws.broadcasted.filter((entry) => entry.body.action === WsAction.START_VOTING)).toHaveLength(1);
         mode.cleanup();
@@ -1527,7 +1538,7 @@ describe('GameComponent', () => {
       }
     });
 
-    it('Indovina chi: AVANTI durante il reveal di scadenza azzera revealPending e riapre il timer', async () => {
+    it('Indovina chi: AVANTI durante il reveal di scadenza riapre la manche senza popup né attesa', async () => {
       vi.useFakeTimers();
       try {
         const mode = new ImageBlurMode();
@@ -1535,31 +1546,32 @@ describe('GameComponent', () => {
         mode.initialize(blurPayload);
         await mode.start();
         component.stagePhase.set('live');
+        ws.broadcasted.length = 0;
 
-        // Scadenza della manche: parte il reveal di 6 s con il timer spento.
+        // Scadenza della manche: il reveal parte subito con il timer spento.
         await vi.advanceTimersByTimeAsync(GAME_TIMINGS.IMAGE_BLUR.seconds * 1000 + 1_000);
-        expect(component.revealPending()).toBe(true);
+        expect(component.revealPending()).toBe(false);
+        expect(component.showResultPopup()).toBe(false);
         expect(component.timerVisible()).toBe(false);
-
-        // Stato del popup timeout presente prima dell'AVANTI manuale.
-        component.resultType.set('correct');
-        component.resultPoints.set(0);
-        component.resultPlayerName.set('Tempo Scaduto!');
-        component.showResultPopup.set(true);
+        expect(mode.getDisplayData()).toMatchObject({
+          manche: 1, correctAnswer: 'Soluzione 1', revealedBy: null, blurAmount: 0,
+        });
+        expect(ws.broadcasted.some((entry) =>
+          entry.body.action === 'IMAGE_BLUR_REVEAL'
+          && entry.body.winner == null
+          && entry.body.revealedAnswer === 'Soluzione 1')).toBe(true);
 
         ws.status$.next({ action: WsAction.ADMIN_NEXT_MANCHE });
 
         expect(mode.getDisplayData().manche).toBe(2);
         expect(component.revealPending()).toBe(false);
         expect(component.showResultPopup()).toBe(false);
-        expect(component.resultPlayerName()).toBe('');
-        expect(component.resultPoints()).toBe(0);
         expect(component.round()?.status).toBe(GamePhase.PLAYING);
         expect(component.timer()).toBe(45);
         expect(component.timerVisible()).toBe(true);
 
         // Il vecchio timer di scadenza, annullato, non salta alla manche 3.
-        await vi.advanceTimersByTimeAsync(6_000);
+        await vi.advanceTimersByTimeAsync(9_000);
         expect(mode.getDisplayData().manche).toBe(2);
         mode.cleanup();
       } finally {
@@ -1567,25 +1579,183 @@ describe('GameComponent', () => {
       }
     });
 
-    it('Indovina chi: la scadenza apre una sola manche dopo il reveal di 6 s', async () => {
+    it('Indovina chi: la scadenza mostra il reveal con NESSUNO per 8 s e poi apre la manche dopo', async () => {
       vi.useFakeTimers();
       try {
         const mode = new ImageBlurMode();
         attachMode(mode, 'IMAGE_BLUR', blurPayload);
         mode.initialize(blurPayload);
         await mode.start();
+        ws.broadcasted.length = 0;
 
         await vi.advanceTimersByTimeAsync(GAME_TIMINGS.IMAGE_BLUR.seconds * 1000 + 1_000);
-        expect(component.revealPending()).toBe(true);
-        expect(mode.getDisplayData().manche).toBe(1);
+        expect(component.revealPending()).toBe(false);
+        expect(component.showResultPopup()).toBe(false);
+        expect(component.timerVisible()).toBe(false);
+        expect(mode.getDisplayData()).toMatchObject({
+          manche: 1, correctAnswer: 'Soluzione 1', revealedBy: null, blurAmount: 0,
+        });
+        expect(ws.broadcasted.find((entry) => entry.body.action === 'IMAGE_BLUR_REVEAL')?.body)
+          .toMatchObject({ winner: null, revealedAnswer: 'Soluzione 1', manche: 1 });
 
-        await vi.advanceTimersByTimeAsync(5_000);
+        await vi.advanceTimersByTimeAsync(7_000);
         expect(mode.getDisplayData().manche).toBe(1);
+        expect(mode.getDisplayData().correctAnswer).toBe('Soluzione 1');
         await vi.advanceTimersByTimeAsync(1_000);
         expect(mode.getDisplayData().manche).toBe(2);
         expect(component.revealPending()).toBe(false);
         expect(component.round()?.status).toBe(GamePhase.PLAYING);
         mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Indovina chi: ultima manche, il round resta in reveal 8 s con foto e nome, poi chiude', async () => {
+      vi.useFakeTimers();
+      try {
+        const single = { type: 'IMAGE_BLUR', manches: [blurPayload.manches[0]] };
+        const mode = new ImageBlurMode();
+        attachMode(mode, 'IMAGE_BLUR', single);
+        mode.initialize(single);
+        await mode.start();
+        mode.handleBuzz('Anna');
+        ws.broadcasted.length = 0;
+        const leaderboardSpy = vi.spyOn(component as any, 'checkLeaderboardDisplay').mockImplementation(() => undefined);
+
+        component.confirmCorrect();
+        expect(mode.isRevealed()).toBe(true);
+        expect(component.showResultPopup()).toBe(false);
+        expect(component.revealPending()).toBe(false);
+        expect(component.round()?.status).toBe(GamePhase.REVEAL);
+        expect(ws.broadcasted.some((entry) => entry.body.action === 'IMAGE_BLUR_REVEAL')).toBe(true);
+        expect(ws.broadcasted.some((entry) => entry.body.action === WsAction.ROUND_ENDED)).toBe(false);
+
+        await vi.advanceTimersByTimeAsync(7_000);
+        expect(ws.broadcasted.some((entry) => entry.body.action === WsAction.ROUND_ENDED)).toBe(false);
+        expect(component.showResultPopup()).toBe(false);
+        await vi.advanceTimersByTimeAsync(1_500);
+        expect(ws.broadcasted.some((entry) => entry.body.action === WsAction.ROUND_ENDED)).toBe(true);
+        expect(leaderboardSpy).toHaveBeenCalled();
+        leaderboardSpy.mockRestore();
+        mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Indovina chi: all’ultima manche a tempo scaduto nessuno vince e il reveal resta 8 s', async () => {
+      vi.useFakeTimers();
+      try {
+        const single = { type: 'IMAGE_BLUR', manches: [blurPayload.manches[0]] };
+        const mode = new ImageBlurMode();
+        attachMode(mode, 'IMAGE_BLUR', single);
+        mode.initialize(single);
+        await mode.start();
+        ws.broadcasted.length = 0;
+        const leaderboardSpy = vi.spyOn(component as any, 'checkLeaderboardDisplay').mockImplementation(() => undefined);
+        const addPoints = vi.spyOn(leaderboard, 'addPoints');
+
+        await vi.advanceTimersByTimeAsync(GAME_TIMINGS.IMAGE_BLUR.seconds * 1000 + 1_000);
+        expect(component.showResultPopup()).toBe(false);
+        expect(component.revealPending()).toBe(false);
+        expect(component.round()?.status).toBe(GamePhase.REVEAL);
+        expect(mode.getDisplayData()).toMatchObject({
+          correctAnswer: 'Soluzione 1', revealedBy: null, blurAmount: 0,
+        });
+        expect(ws.broadcasted.find((entry) => entry.body.action === 'IMAGE_BLUR_REVEAL')?.body)
+          .toMatchObject({ winner: null, revealedAnswer: 'Soluzione 1' });
+        expect(ws.broadcasted.some((entry) => entry.body.action === WsAction.ROUND_ENDED)).toBe(false);
+        expect(addPoints).not.toHaveBeenCalled();
+
+        await vi.advanceTimersByTimeAsync(7_000);
+        expect(ws.broadcasted.some((entry) => entry.body.action === WsAction.ROUND_ENDED)).toBe(false);
+        await vi.advanceTimersByTimeAsync(1_500);
+        expect(ws.broadcasted.some((entry) => entry.body.action === WsAction.ROUND_ENDED)).toBe(true);
+        expect(leaderboardSpy).toHaveBeenCalled();
+        leaderboardSpy.mockRestore();
+        mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Indovina chi: la pausa nel reveal ferma il conto e la ripresa rimostra foto e nome', async () => {
+      vi.useFakeTimers();
+      try {
+        const mode = new ImageBlurMode();
+        attachMode(mode, 'IMAGE_BLUR', blurPayload);
+        mode.initialize(blurPayload);
+        await mode.start();
+        mode.handleBuzz('Anna');
+        ws.broadcasted.length = 0;
+
+        component.confirmCorrect();
+        await vi.advanceTimersByTimeAsync(2_000);
+        component.togglePause();
+        expect(component.isPaused()).toBe(true);
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(mode.getDisplayData()).toMatchObject({
+          manche: 1, correctAnswer: 'Soluzione 1', revealedBy: 'Anna', blurAmount: 0,
+        });
+        expect(ws.broadcasted.filter((entry) => entry.body.action === WsAction.START_VOTING)).toHaveLength(0);
+
+        component.togglePause();
+        expect(component.isPaused()).toBe(false);
+        await vi.advanceTimersByTimeAsync(5_900);
+        expect(mode.getDisplayData().manche).toBe(1);
+        expect(mode.getDisplayData().correctAnswer).toBe('Soluzione 1');
+        await vi.advanceTimersByTimeAsync(200);
+        expect(mode.getDisplayData().manche).toBe(2);
+        expect(ws.broadcasted.filter((entry) => entry.body.action === WsAction.START_VOTING)).toHaveLength(1);
+        mode.cleanup();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Indovina chi: la ripresa dopo un refresh nel reveal rimostra foto e nome e programma la manche dopo', async () => {
+      vi.useFakeTimers();
+      try {
+        TestBed.inject(RoundManagerService).restoreRound(5);
+        component.currentGameId.set(1);
+        component.recoveredRound.set({
+          type: 'IMAGE_BLUR', label: 'Indovina chi', secondsLeft: 12, resumable: true, paused: false,
+        });
+        (component as any).recoveredPayload = blurPayload;
+        (component as any).recoveredTvCheckpoint = {
+          type: 'IMAGE_BLUR',
+          value: {
+            mode: 'IMAGE_BLUR', revision: 1,
+            state: {
+              phase: 'reveal', revealedBy: 'Anna', mancheIndex: 0,
+              blurElapsedSeconds: 45, clueIndex: 0, savedAt: Date.now(),
+            },
+          },
+        };
+        ws.broadcasted.length = 0;
+
+        await component.resumeRecoveredRound();
+
+        const mode = component.currentMode() as any;
+        expect(mode?.type).toBe('IMAGE_BLUR');
+        expect(mode?.isRevealed()).toBe(true);
+        expect(mode?.getDisplayData()).toMatchObject({
+          manche: 1, correctAnswer: 'Soluzione 1', revealedBy: 'Anna', blurAmount: 0,
+        });
+        expect(component.round()?.status).toBe(GamePhase.REVEAL);
+        expect(component.showResultPopup()).toBe(false);
+        expect(component.revealPending()).toBe(false);
+        expect(ws.broadcasted.find((entry) => entry.body.action === 'IMAGE_BLUR_REVEAL')?.body)
+          .toMatchObject({ winner: 'Anna', revealedAnswer: 'Soluzione 1', manche: 1 });
+
+        await vi.advanceTimersByTimeAsync(7_000);
+        expect(mode?.getDisplayData().manche).toBe(1);
+        expect(mode?.getDisplayData().correctAnswer).toBe('Soluzione 1');
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(mode?.getDisplayData().manche).toBe(2);
+        expect(component.round()?.status).toBe(GamePhase.PLAYING);
+        mode?.cleanup();
       } finally {
         vi.useRealTimers();
       }

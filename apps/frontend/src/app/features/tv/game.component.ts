@@ -78,6 +78,7 @@ import { ALIVE_SEED, AliveDirective, AliveRuntime, aliveBubbles } from './alive'
 import { TV_TIMING, countdownNumbers, stageFor, type StagePhase } from './tv-timing';
 import { REVEAL_DELAY_MS, scoringRuleFor } from '../../shared/models/scoring-rules';
 import { ROUNDS_PER_ACT } from '../../shared/schedule';
+import { GAME_TIMINGS } from '../../shared/models/game-timings';
 
 /**
  * Quante fotografie delle presenze devono mancare prima di togliere una squadra
@@ -89,8 +90,8 @@ const TV_SESSION_RETRY_MS = 800;
 const TV_SESSION_RECOVERY_MS = 4000;
 /** Ruota: la frase resta in scena perché il presentatore la dica. */
 const WHEEL_REVEAL_MS = 6000;
-/** Indovina chi: la foto chiara e i due nomi restano in scena prima del recap. */
-const IMAGE_BLUR_REVEAL_MS = 6000;
+/** Indovina chi: foto nitida e nome restano in scena prima della manche dopo (NF-06). */
+const IMAGE_BLUR_REVEAL_MS = GAME_TIMINGS.IMAGE_BLUR.revealSeconds * 1000;
 import { BonusType, BONUS_LABELS, BONUS_TYPES } from '../../shared/models/bonus-type';
 
 /** Stato che il telefono sa applicare, per ogni round con eventi in diretta. */
@@ -635,6 +636,16 @@ export class GameComponent implements OnInit, OnDestroy {
   private resetReloadInFlight = false;
   /** Unico timer che apre la manche successiva dopo conferma o scadenza. */
   private mancheAdvanceTimer?: ReturnType<typeof setTimeout>;
+  /** Avanzamento manche in attesa: la pausa lo congela e la ripresa lo riprende. */
+  private pendingMancheAdvance?: {
+    mode: IGameMode;
+    advance: () => void;
+    modeToken?: object;
+    manche: number;
+    remainingMs: number;
+    deadline: number;
+    timer?: ReturnType<typeof setTimeout>;
+  };
   /** Ultima manche di Musica annunciata dal mode: evita doppi avanzamenti. */
   private musicAnnouncedManche = 0;
   /** Il reveal di Musica in corso nasce da una conferma giusta. */
@@ -2732,24 +2743,14 @@ export class GameComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Indovina chi: la manche scaduta non chiude tutto il round, apre la
-    // successiva. La terza scaduta chiude davvero il round.
-    if (mode.type === 'IMAGE_BLUR' && mode.hasNextManche?.()) {
+    // NF-06: Indovina chi apre sempre il reveal (vincitore o NESSUNO), con
+    // foto nitida e nome, e poi passa alla manche dopo o chiude il round.
+    if (mode.type === 'IMAGE_BLUR') {
       this.audioService.stopClock();
       this.audioService.stopSuspense();
       this.audioService.playTimeUp();
       this.isSpinning.set(false);
-      this.revealPending.set(true);
-      this.scheduleMancheAdvance(mode, IMAGE_BLUR_REVEAL_MS, () => {
-        this.revealPending.set(false);
-        this.showTimeoutPopup();
-        this.audioService.playReveal();
-        mode.nextManche?.();
-        this.timer.set(mode.getTimerValue());
-        const current = this.round();
-        if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
-        this.publishNextManche(mode);
-      }, modeToken);
+      this.startImageBlurReveal(mode, modeToken);
       return;
     }
 
@@ -2781,7 +2782,7 @@ export class GameComponent implements OnInit, OnDestroy {
         this.round.set({ ...currentRound, status: GamePhase.REVEAL });
       }
 
-      if (mode.type === 'IMAGE_BLUR' || mode.type === 'WHEEL_OF_FORTUNE') {
+      if (mode.type === 'WHEEL_OF_FORTUNE') {
         this.showTimeoutPopup();
       }
 
@@ -2790,9 +2791,7 @@ export class GameComponent implements OnInit, OnDestroy {
       this.roundManager.completeRound(mode.type);
       this.traceRound('round chiuso', { type: mode.type });
       this.checkLeaderboardDisplay();
-    }, mode.type === 'IMAGE_BLUR' ? IMAGE_BLUR_REVEAL_MS
-      : mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS
-      : REVEAL_DELAY_MS);
+    }, mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS : REVEAL_DELAY_MS);
   }
 
   /**
@@ -2844,6 +2843,11 @@ export class GameComponent implements OnInit, OnDestroy {
     const playerName = mode.getDisplayData().buzzedPlayer;
     if (!playerName) return;
 
+    // NF-06: nel reveal di Indovina chi una seconda conferma non deve
+    // riassegnare punti né riaprire il verdetto.
+    if (mode.type === 'IMAGE_BLUR'
+        && (mode.isRevealed?.() || this.round()?.status === GamePhase.REVEAL)) return;
+
     const elapsedMs = (mode.timerDuration * 1000) - (this.timer() * 1000);
     const realPoints = mode.pointsFor(true, elapsedMs);
     // La Ruota svela il proverbio: resta in scena il tempo di dirlo, prima
@@ -2864,6 +2868,14 @@ export class GameComponent implements OnInit, OnDestroy {
     // Il brano pulito parte subito: la conferma non deve più aspettare una
     // intro filtrata di quattro secondi.
     this.audioService.playCorrect();
+
+    // NF-06: Indovina chi mostra il reveal con foto e nome per 8 s, senza
+    // popup che coprono la foto; l'avanzamento o la chiusura arrivano dopo.
+    if (mode.type === 'IMAGE_BLUR') {
+      this.isSpinning.set(false);
+      this.startImageBlurReveal(mode);
+      return;
+    }
 
     const currentRound = this.round();
     if (currentRound) {
@@ -2929,17 +2941,34 @@ export class GameComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
       this.checkLeaderboardDisplay();
-    }, mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS
-      : mode.type === 'IMAGE_BLUR' ? IMAGE_BLUR_REVEAL_MS
-      : REVEAL_DELAY_MS);
+    }, mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS : REVEAL_DELAY_MS);
   }
 
   /** Annulla l'avanzamento automatico di manche ancora in volo. */
   private cancelMancheAdvance(): void {
+    if (this.pendingMancheAdvance?.timer) clearTimeout(this.pendingMancheAdvance.timer);
+    this.pendingMancheAdvance = undefined;
     if (this.mancheAdvanceTimer) {
       clearTimeout(this.mancheAdvanceTimer);
       this.mancheAdvanceTimer = undefined;
     }
+  }
+
+  /** NF-06: la pausa congela il tempo che resta prima della manche dopo. */
+  private freezeMancheAdvance(): void {
+    const pending = this.pendingMancheAdvance;
+    if (!pending?.timer) return;
+    clearTimeout(pending.timer);
+    pending.timer = undefined;
+    this.mancheAdvanceTimer = undefined;
+    pending.remainingMs = Math.max(0, pending.deadline - Date.now());
+  }
+
+  /** NF-06: la ripresa riarma il tempo rimasto dell'avanzamento manche. */
+  private resumeMancheAdvance(): void {
+    const pending = this.pendingMancheAdvance;
+    if (!pending || pending.timer) return;
+    this.armMancheAdvance(pending, pending.remainingMs);
   }
 
   /** Manche corrente dichiarata dalla modalità (0 se non disponibile). */
@@ -2962,14 +2991,91 @@ export class GameComponent implements OnInit, OnDestroy {
     modeToken?: object,
   ): void {
     this.cancelMancheAdvance();
-    const manche = this.currentMancheOf(mode);
-    this.mancheAdvanceTimer = setTimeout(() => {
+    const pending = {
+      mode,
+      advance,
+      modeToken,
+      manche: this.currentMancheOf(mode),
+      remainingMs: delayMs,
+      deadline: 0,
+    };
+    this.pendingMancheAdvance = pending;
+    this.armMancheAdvance(pending, delayMs);
+  }
+
+  private armMancheAdvance(
+    pending: NonNullable<GameComponent['pendingMancheAdvance']>,
+    delayMs: number,
+  ): void {
+    pending.deadline = Date.now() + delayMs;
+    pending.timer = setTimeout(() => {
+      pending.timer = undefined;
       this.mancheAdvanceTimer = undefined;
-      if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
-      if (modeToken && modeToken !== this.activeModeToken) return;
-      if (manche > 0 && this.currentMancheOf(mode) !== manche) return;
-      advance();
+      if (this.pendingMancheAdvance === pending) this.pendingMancheAdvance = undefined;
+      if (this.destroyRef.destroyed || this.currentMode() !== pending.mode) return;
+      if (pending.modeToken && pending.modeToken !== this.activeModeToken) return;
+      if (pending.manche > 0 && this.currentMancheOf(pending.mode) !== pending.manche) return;
+      pending.advance();
     }, delayMs);
+    this.mancheAdvanceTimer = pending.timer;
+  }
+
+  /**
+   * NF-06: il reveal di Indovina chi, con o senza vincitore. La foto è già
+   * nitida perché la base ha chiuso la manche; qui si annuncia l'esito ai
+   * telefoni e si programma la manche dopo (o la chiusura del round).
+   */
+  private startImageBlurReveal(mode: IGameMode, modeToken?: object): void {
+    if (mode.type !== 'IMAGE_BLUR') return;
+    this.revealPending.set(false);
+    this.showResultPopup.set(false);
+    this.isSpinning.set(false);
+    const currentRound = this.round();
+    this.round.set({ ...(currentRound ?? ({} as GameRound)), status: GamePhase.REVEAL });
+    this.broadcastImageBlurReveal(mode);
+
+    if (mode.hasNextManche?.()) {
+      this.scheduleMancheAdvance(mode, IMAGE_BLUR_REVEAL_MS, () => {
+        mode.nextManche?.();
+        this.timer.set(mode.getTimerValue());
+        const current = this.round();
+        if (current) this.round.set({ ...current, status: GamePhase.PLAYING });
+        this.audioService.playReveal();
+        this.publishNextManche(mode);
+      }, modeToken);
+      return;
+    }
+
+    const winner = String((mode.getDisplayData?.() as any)?.revealedBy ?? '').trim();
+    this.scheduleMancheAdvance(mode, IMAGE_BLUR_REVEAL_MS, () => {
+      this.ws.broadcastStatus(this.currentGameId()!, {
+        action: WsAction.ROUND_ENDED,
+        ...(winner ? { winner } : {}),
+      });
+      this.roundManager.completeRound(mode.type);
+      this.traceRound('round chiuso', { type: mode.type });
+      this.checkLeaderboardDisplay();
+    }, modeToken);
+  }
+
+  /** Manda ai telefoni l'esito del reveal: soluzione solo a manche chiusa. */
+  private broadcastImageBlurReveal(mode: IGameMode): void {
+    const gameId = this.currentGameId();
+    if (!gameId) return;
+    const data = mode.getDisplayData?.() as any;
+    const winner = String(data?.revealedBy ?? '').trim() || null;
+    const answer = String(data?.correctAnswer ?? '').trim();
+    const manche = Number(data?.manche) || 0;
+    const mancheTotal = Number(data?.mancheTotal) || 0;
+    this.ws.broadcastStatus(gameId, {
+      action: WsAction.IMAGE_BLUR_REVEAL,
+      type: mode.type,
+      round: this.roundManager.getCurrentRound(),
+      ...(manche > 0 ? { manche } : {}),
+      ...(mancheTotal > 0 ? { mancheTotal } : {}),
+      winner,
+      revealedAnswer: answer,
+    });
   }
 
   /**
@@ -3529,6 +3635,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.stage.setPaused(false);
     if (wasPaused && mode) {
       mode.resume();
+      this.resumeMancheAdvance();
       if (this.roundClockApplies(mode)) this.audioService.startClock(this.timer());
       this.resumeRoundSuspense();
     }
@@ -3558,6 +3665,7 @@ export class GameComponent implements OnInit, OnDestroy {
       if (mode) {
         this.syncPauseToServer(false);
         mode.resume();
+        this.resumeMancheAdvance();
       }
       this.isPaused.set(false);
       if (!mode && this.bonusActive() && this.bonusType() === 'CACCIA') this.saveBonusPaused(false);
@@ -3589,6 +3697,7 @@ export class GameComponent implements OnInit, OnDestroy {
       if (mode) {
         this.syncPauseToServer(true);
         mode.pause();
+        this.freezeMancheAdvance();
       }
       this.isPaused.set(true);
       // La Caccia non ha un checkpoint proprio: la pausa resta nella sessione
@@ -5234,6 +5343,12 @@ export class GameComponent implements OnInit, OnDestroy {
     // salvato basta a far ritrovare il gioco a chi rientra.
     const pending = this.recoveredRound();
     const mode = this.currentMode();
+    // Durante il reveal di Indovina chi si ripete l'esito con la soluzione:
+    // un telefono rientrato deve ritrovare foto, nome e squadra.
+    if (mode?.type === 'IMAGE_BLUR' && mode.isRevealed?.() && this.showQuestion()) {
+      this.broadcastImageBlurReveal(mode);
+      return;
+    }
     const type = mode
       ? (this.showQuestion() ? mode.type : null)
       : (this.isPaused() && pending?.paused ? pending.type : null);
@@ -5334,6 +5449,11 @@ export class GameComponent implements OnInit, OnDestroy {
         return;
       }
     } else await mode.start();
+    if (mode.type === 'IMAGE_BLUR' && mode.isRevealed?.()) {
+      // NF-06: ricarica TV nel reveal, si riprende con foto nitida e nome e il
+      // tempo del reveal riparte da capo.
+      this.startImageBlurReveal(mode);
+    }
     if (pending.paused) {
       this.ws.broadcastStatus(this.currentGameId(), { action: WsAction.GAME_RESUMED });
     }

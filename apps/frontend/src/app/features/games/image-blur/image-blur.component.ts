@@ -23,6 +23,17 @@ export class ImageBlur implements OnChanges {
   fallbackActive = false;
   private lastImageUrl = '';
 
+  /** Soluzione svelata: foto nitida e pannello fisso con nome e squadra. */
+  isReveal(): boolean {
+    return Boolean(this.displayData?.correctAnswer);
+  }
+
+  /** Riga dell'esito: chi ha indovinato, oppure nessuno. */
+  revealLabel(): string {
+    const winner = String(this.displayData?.revealedBy ?? '').trim();
+    return winner ? `${winner} HA INDOVINATO` : 'NESSUNO HA INDOVINATO';
+  }
+
   /**
    * La foto da mostrare. Se quella locale manca (404) si passa al ripiego
    * remoto dello stesso personaggio, senza lasciare la TV sul segnaposto.

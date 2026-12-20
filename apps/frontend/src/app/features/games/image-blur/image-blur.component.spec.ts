@@ -48,17 +48,51 @@ describe('ImageBlur', () => {
     expect(component.isPortrait).toBe(true);
   });
 
-  it('sul reveal mostra la squadra e il personaggio', async () => {
+  it('sul reveal mostra la squadra e il personaggio nel pannello accanto alla foto nitida', async () => {
     fixture.componentRef.setInput('displayData', {
       imageUrl: 'https://image.tmdb.org/t/p/w500/foo.jpg',
       blurAmount: 0,
       correctAnswer: 'Sophia Loren',
       revealedBy: 'Anna',
+      manche: 2, mancheTotal: 4, categoryLabel: 'Cinema',
     });
     fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
 
-    expect(fixture.nativeElement.querySelector('.reveal-team').textContent).toContain('Anna');
-    expect(fixture.nativeElement.querySelector('.reveal-answer h2').textContent).toContain('Sophia Loren');
+    const img = element.querySelector('.blur-img') as HTMLImageElement;
+    expect(img.style.filter).toBe('blur(0px)');
+    expect(element.querySelector('.image-blur-layout')?.classList.contains('is-reveal')).toBe(true);
+    expect(element.querySelector('.blur-stage .blur-main-container')).not.toBeNull();
+    const panel = element.querySelector('.blur-stage .reveal-panel') as HTMLElement;
+    expect(panel).not.toBeNull();
+    expect(panel.querySelector('.reveal-team')?.textContent).toContain('Anna');
+    expect(panel.querySelector('.reveal-team')?.textContent).toContain('HA INDOVINATO');
+    expect(panel.querySelector('.reveal-answer h2')?.textContent).toContain('Sophia Loren');
+    expect(element.querySelector('.clue-card')).toBeNull();
+    expect(element.querySelector('.timer-circle')).toBeNull();
+  });
+
+  it('sul reveal senza vincitore mostra NESSUNO HA INDOVINATO con foto nitida e pannello fisso', async () => {
+    fixture.componentRef.setInput('displayData', {
+      imageUrl: 'https://image.tmdb.org/t/p/w500/foo.jpg',
+      blurAmount: 0,
+      correctAnswer: 'Sophia Loren',
+      revealedBy: null,
+      manche: 3, mancheTotal: 4, categoryLabel: 'Sport, Motori',
+    });
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+
+    const img = element.querySelector('.blur-img') as HTMLImageElement;
+    expect(img.style.filter).toBe('blur(0px)');
+    expect(element.querySelector('.image-blur-layout')?.classList.contains('is-reveal')).toBe(true);
+    expect(element.querySelector('.blur-stage .blur-main-container')).not.toBeNull();
+    const panel = element.querySelector('.blur-stage .reveal-panel') as HTMLElement;
+    expect(panel).not.toBeNull();
+    expect(panel.querySelector('.reveal-team')?.textContent?.trim()).toBe('NESSUNO HA INDOVINATO');
+    expect(panel.querySelector('.reveal-answer h2')?.textContent?.trim()).toBe('Sophia Loren');
+    expect(panel.querySelector('.reveal-meta')?.textContent).toContain('MANCHE 3/4');
+    expect(element.querySelector('.clue-card')).toBeNull();
   });
 
   it('se la foto principale non arriva passa al ripiego remoto', async () => {

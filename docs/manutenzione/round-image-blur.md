@@ -1,16 +1,25 @@
 # Round — Indovina chi (Image Blur)
 
-> **Versione di gioco 4.0.5 — 16 dicembre 2026.** 4 manche da 45 s, 500 punti
-> per manche, un indizio ogni 15 s, sfocatura da 40 a 0.
+> **Versione di gioco 4.0.8 — 20 dicembre 2026.** 4 manche da 45 s, 500 punti
+> per manche, un indizio ogni 15 s, sfocatura da 40 a 0; 8 s di reveal con foto
+> nitida e nome, sempre (anche senza vincitore).
 
 ## Cosa dice il codice
 
-- `GAME_TIMINGS.IMAGE_BLUR`: 4 manche, 45 s, 15 s di reveal, un indizio ogni
-  15 s. Il reveal TV tra le manche usa `IMAGE_BLUR_REVEAL_MS` = 6 s.
+- `GAME_TIMINGS.IMAGE_BLUR`: 4 manche, 45 s, 8 s di reveal, un indizio ogni
+  15 s; il round dura 212 s (3'32"). Il reveal TV usa `IMAGE_BLUR_REVEAL_MS` =
+  `revealSeconds × 1000` = 8 s.
+- NF-06: il reveal parte sempre, anche a tempo scaduto senza vincitore. La TV
+  mostra la foto nitida accanto a un pannello fisso (nome grande e «X HA
+  INDOVINATO» / «NESSUNO HA INDOVINATO»), senza popup né `.reveal-suspense`;
+  `IMAGE_BLUR_REVEAL` porta l'esito ai telefoni (soluzione solo a manche
+  chiusa). Il checkpoint salva `phase: 'reveal'` e `revealedBy`, così la
+  ripresa dopo una ricarica TV ritrova foto e nome e rilancia il reveal.
 - Avanzamento manche: un unico timer TV annullabile (`scheduleMancheAdvance`)
   gestisce conferma giusta e scadenza; il callback è legato alla manche
   corrente e viene cancellato su avanzamento manuale, reset e destroy, così i
-  timeout vecchi non saltano una manche (MT-B32).
+  timeout vecchi non saltano una manche (MT-B32). La pausa congela il tempo
+  rimasto dell'avanzamento (`freezeMancheAdvance`) e la ripresa lo riarma.
 - Sfocatura: `blurFor(seconds) = 40 × (1 − (seconds/45)^0.55)`, quindi 40
   all'inizio, 0 a 45 s; il timer e la sfocatura usano lo stesso tempo.
 - La soluzione (`correctAnswer`) è nei dati della TV solo dopo il reveal; il
@@ -38,10 +47,13 @@
 - `image-blur.component.spec.ts`: foto, fallback, segnaposto.
 - `ImageBlurManchePayloadTest` (backend): il nome non è nel payload del
   telefono; 5 test, 1 saltato.
+- `e2e/nf-06-indovina-chi.spec.ts` (NF-06, 20/12): 4 telefoni, manche
+  indovinata e non, geometria del rettangolo foto con `elementFromPoint`,
+  durata del reveal, pausa e ricarica TV nel reveal, telefoni con esito e
+  soluzione solo a manche chiusa.
 - `e2e/autotest/mirati.spec.ts` (Indovina chi): 4 manche, prenotazione,
-  verdetto, doppia prenotazione, conferma senza prenotazione. Nuova esecuzione
-  17/12: 2/2 test passati in 6,6 min (PRENOTAZIONI 3,8 min), Indovina chi 4/4
-  con un solo avanzamento dopo la conferma giusta.
+  verdetto, doppia prenotazione, conferma senza prenotazione (esecuzione
+  17/12, prima di NF-06).
 - `e2e/ingressi.spec.ts` — «la cornice di Indovina chi non si allarga»:
   **passato** (16/12): `cls=0`, `shift=0`, nodi `span.label` e `span.dot` a
   0; cornice coerente con la foto 960×1280.

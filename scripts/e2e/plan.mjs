@@ -15,6 +15,7 @@ export const WEIGHTS_MINUTES = {
   'timeline-b5-n23.spec.ts': 5.5,
   'quiz-quattro-manche.spec.ts': 6.5,
   'nf-01-quiz-lettura.spec.ts': 3.5,
+  'nf-06-indovina-chi.spec.ts': 3.5,
   'liste-squadre.spec.ts': 4.4,
   't3-speed-arena.spec.ts': 2.5,
   'classifica-film.spec.ts': 3.7,

@@ -143,6 +143,24 @@ public class GameWebSocketController {
             publish(gameId, clean);
             return clean;
         }
+        if ("IMAGE_BLUR_REVEAL".equals(status.get("action"))) {
+            // NF-06: l'esito del reveal viaggia solo a manche chiusa, con la
+            // soluzione esplicita e senza campi nascosti dal payload.
+            Map<String, Object> clean = new LinkedHashMap<>();
+            clean.put("action", "IMAGE_BLUR_REVEAL");
+            if (status.get("type") instanceof String type && !type.isBlank()) {
+                clean.put("type", type);
+            }
+            copyNumber(status, clean, "round");
+            copyNumber(status, clean, "manche");
+            copyNumber(status, clean, "mancheTotal");
+            String winner = status.get("winner") instanceof String value ? value.trim() : "";
+            clean.put("winner", winner.isEmpty() ? null : winner);
+            String answer = status.get("revealedAnswer") instanceof String value ? value.trim() : "";
+            clean.put("revealedAnswer", answer);
+            publish(gameId, clean);
+            return clean;
+        }
         if ("AZZARDO_ACTION".equals(status.get("action"))) {
             // PP-04: il server resta la fonte di verità. A round chiuso (o
             // durante un altro gioco) la puntata è respinta in modo idempotente.
@@ -176,6 +194,11 @@ public class GameWebSocketController {
         messaging.convertAndSend("/topic/game/" + gameId + "/status", (Object) message);
     }
 
+    private void copyNumber(Map<String, Object> from, Map<String, Object> to, String key) {
+        Object value = from.get(key);
+        if (value instanceof Number number) to.put(key, number);
+    }
+
     /** Rimuove le soluzioni anche dagli oggetti annidati o serializzati in JSON. */
     private Map<String, Object> cleanStatus(Map<String, Object> status) {
         JSONObject clean = (JSONObject) cleanValue(new JSONObject(status), false);
@@ -197,7 +220,7 @@ public class GameWebSocketController {
                     || object.has("songs") || object.has("previewUrl") || object.has("songTitle");
             JSONObject clean = new JSONObject();
             for (String key : object.keySet()) {
-                if (!Set.of("correctAnswer", "correctIndex", "explanation", "explain", "solution", "rawPayload", "proverb").contains(key)
+                if (!Set.of("correctAnswer", "correctIndex", "explanation", "explain", "solution", "revealedAnswer", "rawPayload", "proverb").contains(key)
                         // T-5: `work`/`workKind` sono la soluzione del tema
                         // Colonne sonore, come il titolo del brano.
                         // F-2: anche `campaign` è soluzione, come l'opera.

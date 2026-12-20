@@ -23,8 +23,9 @@ export class ImageBlurMode extends GameModeBase {
   readonly type: GameModeType = 'IMAGE_BLUR';
   /** Ogni manche dura 45 secondi: un indizio ogni 15. */
   readonly timerDuration = GAME_TIMINGS.IMAGE_BLUR.seconds;
-  /** Quattro manche da 45 s. */
-  readonly roundSeconds = GAME_TIMINGS.IMAGE_BLUR.manches * GAME_TIMINGS.IMAGE_BLUR.seconds;
+  /** Quattro manche da 45 s più 8 s di reveal ciascuna. */
+  readonly roundSeconds = GAME_TIMINGS.IMAGE_BLUR.manches
+    * (GAME_TIMINGS.IMAGE_BLUR.seconds + GAME_TIMINGS.IMAGE_BLUR.revealSeconds);
   readonly requiresBubbles = false;
   readonly requiresBuzz = true;
 
@@ -127,6 +128,33 @@ export class ImageBlurMode extends GameModeBase {
   restore(secondsLeft: number, snapshot?: unknown): void {
     const checkpoint = snapshot as { revision?: number; state?: any } | null | undefined;
     const state = checkpoint?.state ?? {};
+    const savedManche = Number(state.mancheIndex);
+    const savedIndex = Number.isInteger(savedManche) && savedManche >= 0 ? savedManche : 0;
+
+    // Reveal già iniziato (conferma giusta o tempo scaduto): si torna sulla
+    // manche chiusa con foto nitida e nome, senza riaprire timer o prenotazioni.
+    if (String(state.phase ?? '') === 'reveal') {
+      this.applyManche(savedIndex);
+      this.preloadNext(this.mancheIndex());
+      const winner = typeof state.revealedBy === 'string' && state.revealedBy.trim()
+        ? state.revealedBy.trim()
+        : null;
+      this.lastWinner.set(winner);
+      this.revealed.set(true);
+      this.currentBlur.set(0);
+      this.blurElapsedSeconds = this.timerDuration;
+      this.buzzedPlayer.set(null);
+      this.isActive.set(false);
+      this.isPaused.set(false);
+      this.timer.set(0);
+      this.stopTimer();
+      this.stopBlurEffect();
+      this.stopClueEffect();
+      this.setQuestionOpen(false);
+      this.saveCheckpoint();
+      return;
+    }
+
     const savedElapsed = Number(state.blurElapsedSeconds);
     const savedAt = Number(state.savedAt);
     const elapsed = Number.isFinite(savedElapsed) && savedElapsed >= 0
@@ -144,15 +172,15 @@ export class ImageBlurMode extends GameModeBase {
     const clue = Math.max(Number.isInteger(rawClue) && rawClue >= 0 ? rawClue : 0, derived);
     this.clueIndex.set(this.clues.length ? Math.min(this.clues.length - 1, clue) : 0);
 
-    const savedManche = Number(state.mancheIndex);
-    if (Number.isInteger(savedManche) && savedManche > 0) {
-      this.applyManche(savedManche);
+    if (savedIndex > 0) {
+      this.applyManche(savedIndex);
       this.preloadNext(this.mancheIndex());
       this.blurElapsedSeconds = Math.min(this.timerDuration, Math.floor(elapsed));
       this.currentBlur.set(this.blurFor(this.blurElapsedSeconds));
       this.clueIndex.set(this.clues.length ? Math.min(this.clues.length - 1, clue) : 0);
     }
 
+    this.lastWinner.set(null);
     this.revealed.set(false);
     this.buzzedPlayer.set(null);
     this.isActive.set(true);
@@ -170,7 +198,7 @@ export class ImageBlurMode extends GameModeBase {
     return Math.max(0, 40 * (1 - Math.pow(progress, 0.55)));
   }
 
-  /** Il punto raggiunto (sfocatura e indizio) per la ripresa dopo un refresh. */
+  /** Il punto raggiunto (sfocatura, indizio e fase) per la ripresa dopo un refresh. */
   private saveCheckpoint(): void {
     this.config.onTvCheckpoint?.({
       type: this.type,
@@ -179,9 +207,20 @@ export class ImageBlurMode extends GameModeBase {
         mancheIndex: this.mancheIndex(),
         blurElapsedSeconds: this.blurElapsedSeconds,
         clueIndex: this.clueIndex(),
+        phase: this.revealed() ? 'reveal' : 'play',
+        revealedBy: this.revealed() ? this.lastWinner() : null,
         savedAt: Date.now(),
       },
     });
+  }
+
+  /** Durante il reveal pausa e ripresa non riaprono timer né effetti. */
+  override resume(): void {
+    if (this.revealed()) {
+      this.isPaused.set(false);
+      return;
+    }
+    super.resume();
   }
 
   protected onPause(): void {
@@ -190,6 +229,7 @@ export class ImageBlurMode extends GameModeBase {
   }
 
   protected onResume(): void {
+    if (this.revealed()) return;
     this.startBlurEffect();
     this.startClueEffect();
     // Risposta sbagliata o pausa finita: si torna a guardare la foto. La
@@ -215,7 +255,10 @@ export class ImageBlurMode extends GameModeBase {
   }
 
   protected onTimeout(): void {
-    
+    // Nessuno ha indovinato: la base ha già fermato la manche; si salva il
+    // reveal (senza vincitore) perché una ricarica TV lo ritrovi.
+    this.lastWinner.set(null);
+    this.saveCheckpoint();
   }
 
   protected onBuzz(_playerName: string): void {
@@ -232,10 +275,12 @@ export class ImageBlurMode extends GameModeBase {
 
   protected onConfirmCorrect(result: GameModeResult): void {
     this.lastWinner.set(result.playerName);
+    this.saveCheckpoint();
   }
 
   protected onConfirmWrong(_result: GameModeResult): void {
     this.lastWinner.set(null);
+    this.saveCheckpoint();
   }
 
   protected validateAnswer(_answer: any, _timeMs: number): any {

@@ -1,60 +1,77 @@
-<div class="image-blur-layout">
-  <h1 class="blur-title">RICONOSCI LA CELEBRITÀ?</h1>
+<div class="image-blur-layout" [class.is-reveal]="isReveal()">
+  @if (!isReveal()) {
+    <h1 class="blur-title">RICONOSCI LA CELEBRITÀ?</h1>
 
-  @if (displayData.manche) {
-    <div class="blur-meta">
-      <span class="blur-manche">MANCHE {{ displayData.manche }}/{{ displayData.mancheTotal }}</span>
-      <span class="blur-category">{{ displayData.categoryLabel }}</span>
-      <span class="blur-points">+{{ displayData.manchePoints }} PT</span>
-    </div>
-  }
-
-  @if (displayData.buzzedPlayer) {
-    <div class="reservation-alert">
-      <span class="alert-name">{{ displayData.buzzedPlayer }}</span>
-      <span class="alert-text">SI È PRENOTATO!</span>
-    </div>
-  }
-
-  <div class="blur-main-container" [class.portrait]="isPortrait"
-    [style.aspect-ratio]="frameRatio()">
-    @if (!imgError && currentUrl()) {
-      <img
-        [src]="getSafeUrl(currentUrl())"
-        [class.loaded]="imgLoaded"
-        [style.filter]="'blur(' + (displayData.blurAmount || 0) + 'px)'"
-        referrerpolicy="no-referrer"
-        decoding="async"
-        class="blur-img" (load)="onImgLoad($event)" (error)="onImgError()">
-    } @else {
-      <div class="blur-placeholder">
-        <span>{{ initial() }}</span>
-        <small>IMMAGINE NON DISPONIBILE</small>
+    @if (displayData.manche) {
+      <div class="blur-meta">
+        <span class="blur-manche">MANCHE {{ displayData.manche }}/{{ displayData.mancheTotal }}</span>
+        <span class="blur-category">{{ displayData.categoryLabel }}</span>
+        <span class="blur-points">+{{ displayData.manchePoints }} PT</span>
       </div>
+    }
+
+    @if (displayData.buzzedPlayer) {
+      <div class="reservation-alert">
+        <span class="alert-name">{{ displayData.buzzedPlayer }}</span>
+        <span class="alert-text">SI È PRENOTATO!</span>
+      </div>
+    }
+  }
+
+  <div class="blur-stage">
+    <div class="blur-main-container" [class.portrait]="isPortrait"
+      [style.aspect-ratio]="frameRatio()"
+      [style.--frame-ratio]="frameRatio() ?? 4 / 3">
+      @if (!imgError && currentUrl()) {
+        <img
+          [src]="getSafeUrl(currentUrl())"
+          [class.loaded]="imgLoaded || isReveal()"
+          [style.filter]="'blur(' + (displayData.blurAmount || 0) + 'px)'"
+          referrerpolicy="no-referrer"
+          decoding="async"
+          class="blur-img" (load)="onImgLoad($event)" (error)="onImgError()">
+      } @else {
+        <div class="blur-placeholder">
+          <span>{{ initial() }}</span>
+          <small>IMMAGINE NON DISPONIBILE</small>
+        </div>
+      }
+    </div>
+
+    @if (isReveal()) {
+      <aside class="reveal-panel">
+        @if (displayData.manche || displayData.categoryLabel) {
+          <div class="reveal-meta">
+            @if (displayData.manche) {
+              <span class="reveal-manche">MANCHE {{ displayData.manche }}/{{ displayData.mancheTotal }}</span>
+            }
+            @if (displayData.categoryLabel) {
+              <span class="reveal-category">{{ displayData.categoryLabel }}</span>
+            }
+          </div>
+        }
+        <div class="reveal-answer">
+          <span class="reveal-team">{{ revealLabel() }}</span>
+          <h2>{{ displayData.correctAnswer }}</h2>
+        </div>
+      </aside>
     }
   </div>
 
-  @if (timerVisible) {
-    <div class="timer-dot-container">
-      <div class="timer-circle">
-        <span class="timer-value">{{ timer }}s</span>
+  @if (!isReveal()) {
+    @if (timerVisible) {
+      <div class="timer-dot-container">
+        <div class="timer-circle">
+          <span class="timer-value">{{ timer }}s</span>
+        </div>
       </div>
-    </div>
-  }
+    }
 
-  @if (displayData.clue) {
-    <div class="clue-card">
-      <span class="clue-label">INDIZIO {{ displayData.clueIndex }} / {{ displayData.clueTotal }}</span>
-      <p class="clue-text">{{ displayData.clue }}</p>
-    </div>
-  }
-
-  @if (displayData.correctAnswer) {
-    <div class="reveal-answer">
-      @if (displayData.revealedBy) {
-        <span class="reveal-team">{{ displayData.revealedBy }} HA INDOVINATO</span>
-      }
-      <h2>{{ displayData.correctAnswer }}</h2>
-    </div>
+    @if (displayData.clue) {
+      <div class="clue-card">
+        <span class="clue-label">INDIZIO {{ displayData.clueIndex }} / {{ displayData.clueTotal }}</span>
+        <p class="clue-text">{{ displayData.clue }}</p>
+      </div>
+    }
   }
 </div>

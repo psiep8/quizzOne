@@ -36,7 +36,8 @@ class RoundWindowTest {
         rounds.put("QUIZ", 4 * (15 + 5 + 3 + 3L));
         // NF-02: 5 manche (30 s ascolto + 16 s reveal + 18/10 s fade) + 4 respiri da 15/10 s.
         rounds.put("MUSIC", 5 * (30 + 16L) + 5 * 18L / 10 + 4 * 15L / 10);
-        rounds.put("IMAGE_BLUR", 4 * (45 + 15L));
+        // NF-06: 4 manche con 8 s di reveal ciascuna.
+        rounds.put("IMAGE_BLUR", 4 * (45 + 8L));
         rounds.put("WHEEL_OF_FORTUNE", 125L);
         rounds.put("TIMELINE", 45L);
         rounds.put("TIME_BUZZER", 3 * (5 + 20 + 5 + 5L));
