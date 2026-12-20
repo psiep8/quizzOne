@@ -77,6 +77,7 @@ import { StageRunner } from './stage-runner';
 import { ALIVE_SEED, AliveDirective, AliveRuntime, aliveBubbles } from './alive';
 import { TV_TIMING, countdownNumbers, stageFor, type StagePhase } from './tv-timing';
 import { REVEAL_DELAY_MS, scoringRuleFor } from '../../shared/models/scoring-rules';
+import { TvKeepAlive } from './tv-keepalive';
 import { ROUNDS_PER_ACT } from '../../shared/schedule';
 import { GAME_TIMINGS } from '../../shared/models/game-timings';
 
@@ -283,6 +284,8 @@ export class GameComponent implements OnInit, OnDestroy {
   timer = signal(0);
   isPaused = signal(false);
 
+  /** PP-08: wake lock schermo e Web Lock per la TV in secondo piano. */
+  private readonly keepAlive = new TvKeepAlive();
   /** Vita continua: bolle e livelli, con la riduzione automatica sotto i 50 fps. */
   readonly alive = new AliveRuntime();
   readonly aliveFps = signal(60);
@@ -873,6 +876,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.perfMode.set(new URLSearchParams(window.location.search).get('perf') === '1');
     this.manualHand.set(this.manualHandFromSearch(window.location.search));
     this.startAliveMonitor();
+    this.keepAlive.start();
     // PP-08: l'audio della TV non dipende dalla visibilità né dal tocco
     // iniziale quando il Launcher concede l'autoplay.
     this.audioService.startTvAudio();
@@ -1296,6 +1300,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.destroyed = true;
+    this.keepAlive.dispose();
     this.cancelMancheAdvance();
     if (this.aliveFrame !== undefined) cancelAnimationFrame(this.aliveFrame);
     if (this.introTimer) clearTimeout(this.introTimer);
