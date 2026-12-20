@@ -81,7 +81,7 @@ public class PartyGamesController {
     public List<Map<String, Object>> tennisQuestions(@PathVariable("gameId") Long gameId,
             @RequestParam(name = "difficulty", defaultValue = "MIXED") String difficulty,
             @RequestParam(name = "count", defaultValue = "12") int count) {
-        List<Map<String, Object>> rows = questionBank.quizBatch(difficulty,
+        List<Map<String, Object>> rows = questionBank.quizBatch(gameId, difficulty,
                 Math.max(1, Math.min(60, count)),
                 question -> !questionHistory.isUsed(gameId, bankKey(question)));
         for (Map<String, Object> row : rows) {
@@ -96,7 +96,7 @@ public class PartyGamesController {
             @RequestParam(name = "category", defaultValue = "") String category,
             @RequestParam(name = "count", defaultValue = "8") int count) {
         // Otto domande a testa: il blocco copre tutte le squadre della serata.
-        List<Map<String, Object>> rows = questionBank.cavalloQuestions(category,
+        List<Map<String, Object>> rows = questionBank.cavalloQuestions(gameId, category,
                 Math.max(1, Math.min(60, count)),
                 question -> !questionHistory.isUsed(gameId, bankKey(question)));
         for (Map<String, Object> row : rows) {

@@ -16,7 +16,8 @@
       "year": 800,
       "category": "Storia",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Incoronazione_di_Carlo_Magno"
+      "source": "https://it.wikipedia.org/wiki/Incoronazione_di_Carlo_Magno",
+      "gruppo": "carlo-magno"
     },
     {
       "label": "Battaglia di Hastings",
@@ -58,7 +59,8 @@
       "year": 1989,
       "category": "Storia",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Muro_di_Berlino"
+      "source": "https://it.wikipedia.org/wiki/Muro_di_Berlino",
+      "gruppo": "muro-berlino"
     },
     {
       "label": "Vasco da Gama arriva in India",
@@ -72,7 +74,8 @@
       "year": 1869,
       "category": "Geografia e Viaggi",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Canale_di_Suez"
+      "source": "https://it.wikipedia.org/wiki/Canale_di_Suez",
+      "gruppo": "canale-suez"
     },
     {
       "label": "Naufragio del Titanic",
@@ -100,7 +103,8 @@
       "year": 1953,
       "category": "Geografia e Viaggi",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Everest"
+      "source": "https://it.wikipedia.org/wiki/Everest",
+      "gruppo": "everest"
     },
     {
       "label": "Apertura del Tunnel della Manica",
@@ -114,7 +118,8 @@
       "year": 2021,
       "category": "Geografia e Viaggi",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Ever_Given"
+      "source": "https://it.wikipedia.org/wiki/Ever_Given",
+      "gruppo": "canale-suez"
     },
     {
       "label": "Copernico pubblica le rivoluzioni celesti",
@@ -128,14 +133,16 @@
       "year": 1687,
       "category": "Scienza e Spazio",
       "difficulty": 4,
-      "source": "https://it.wikipedia.org/wiki/Philosophiae_Naturalis_Principia_Mathematica"
+      "source": "https://it.wikipedia.org/wiki/Philosophiae_Naturalis_Principia_Mathematica",
+      "gruppo": "isaac-newton"
     },
     {
       "label": "Einstein pubblica la relatività ristretta",
       "year": 1905,
       "category": "Scienza e Spazio",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Relativit%C3%A0_ristretta"
+      "source": "https://it.wikipedia.org/wiki/Relativit%C3%A0_ristretta",
+      "gruppo": "einstein-relativita"
     },
     {
       "label": "Scoperta della penicillina",
@@ -170,14 +177,16 @@
       "year": 2012,
       "category": "Scienza e Spazio",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Bosone_di_Higgs"
+      "source": "https://it.wikipedia.org/wiki/Bosone_di_Higgs",
+      "gruppo": "bosone-higgs"
     },
     {
       "label": "Inizio della pandemia di COVID-19",
       "year": 2020,
       "category": "Scienza e Spazio",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Pandemia_di_COVID-19"
+      "source": "https://it.wikipedia.org/wiki/Pandemia_di_COVID-19",
+      "nonCollegare": true
     },
     {
       "label": "Prime Olimpiadi moderne ad Atene",
@@ -191,21 +200,24 @@
       "year": 1903,
       "category": "Sport",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Tour_de_France_1903"
+      "source": "https://it.wikipedia.org/wiki/Tour_de_France_1903",
+      "gruppo": "tour-de-france"
     },
     {
       "label": "Primo Mondiale di calcio in Uruguay",
       "year": 1930,
       "category": "Sport",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_1930"
+      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_1930",
+      "gruppo": "mondiale-1930"
     },
     {
       "label": "Jesse Owens vince quattro ori a Berlino",
       "year": 1936,
       "category": "Sport",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Jesse_Owens"
+      "source": "https://it.wikipedia.org/wiki/Jesse_Owens",
+      "nonCollegare": true
     },
     {
       "label": "Olimpiadi di Roma",
@@ -233,7 +245,8 @@
       "year": 2021,
       "category": "Sport",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Campionato_europeo_maschile_di_calcio_2020"
+      "source": "https://it.wikipedia.org/wiki/Campionato_europeo_maschile_di_calcio_2020",
+      "gruppo": "italia-calcio"
     },
     {
       "label": "Prima proiezione cinematografica dei fratelli Lumière",
@@ -443,7 +456,8 @@
       "year": 1929,
       "category": "Arte e Architettura",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Museum_of_Modern_Art"
+      "source": "https://it.wikipedia.org/wiki/Museum_of_Modern_Art",
+      "gruppo": "new-york-musei"
     },
     {
       "label": "Picasso dipinge Guernica",
@@ -464,7 +478,8 @@
       "year": 1215,
       "category": "Politica e Attualità",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Magna_Carta"
+      "source": "https://it.wikipedia.org/wiki/Magna_Carta",
+      "gruppo": "magna-carta"
     },
     {
       "label": "Dichiarazione d'indipendenza degli Stati Uniti",
@@ -492,7 +507,8 @@
       "year": 1948,
       "category": "Politica e Attualità",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Costituzione_della_Repubblica_Italiana"
+      "source": "https://it.wikipedia.org/wiki/Costituzione_della_Repubblica_Italiana",
+      "gruppo": "costituzione-italiana"
     },
     {
       "label": "Trattato di Maastricht",
@@ -541,7 +557,8 @@
       "year": 1950,
       "category": "Motori",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_Formula_1_1950"
+      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_Formula_1_1950",
+      "gruppo": "primo-mondiale-f1-1950"
     },
     {
       "label": "Debutta la Volkswagen Golf",
@@ -569,7 +586,8 @@
       "year": 2021,
       "category": "Motori",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Max_Verstappen"
+      "source": "https://it.wikipedia.org/wiki/Max_Verstappen",
+      "gruppo": "f1-2021"
     },
     {
       "label": "Nasce la Coca-Cola",
@@ -688,14 +706,16 @@
       "year": 1952,
       "category": "Anime e manga",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Astro_Boy"
+      "source": "https://it.wikipedia.org/wiki/Astro_Boy",
+      "gruppo": "astro-boy"
     },
     {
       "label": "Debutta l'anime Astro Boy",
       "year": 1963,
       "category": "Anime e manga",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Astro_Boy"
+      "source": "https://it.wikipedia.org/wiki/Astro_Boy",
+      "gruppo": "astro-boy"
     },
     {
       "label": "Inizia il manga Doraemon",
@@ -751,7 +771,8 @@
       "year": 1958,
       "category": "Gaming e Tecnologia",
       "difficulty": 4,
-      "source": "https://it.wikipedia.org/wiki/Tennis_for_Two"
+      "source": "https://it.wikipedia.org/wiki/Tennis_for_Two",
+      "gruppo": "tennis"
     },
     {
       "label": "Primo collegamento ARPANET",
@@ -772,7 +793,8 @@
       "year": 1983,
       "category": "Gaming e Tecnologia",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Mario_Bros."
+      "source": "https://it.wikipedia.org/wiki/Mario_Bros.",
+      "gruppo": "mario-bros"
     },
     {
       "label": "Tim Berners-Lee presenta il World Wide Web",
@@ -800,14 +822,16 @@
       "year": 1453,
       "category": "Storia",
       "difficulty": 4,
-      "source": "https://it.wikipedia.org/wiki/Assedio_di_Costantinopoli_(1453)"
+      "source": "https://it.wikipedia.org/wiki/Assedio_di_Costantinopoli_(1453)",
+      "gruppo": "caduta-costantinopoli"
     },
     {
       "label": "Incoronazione di Napoleone",
       "year": 1804,
       "category": "Storia",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Incoronazione_di_Napoleone"
+      "source": "https://it.wikipedia.org/wiki/Incoronazione_di_Napoleone",
+      "gruppo": "napoleone"
     },
     {
       "label": "Presa di Roma",
@@ -835,7 +859,8 @@
       "year": 1961,
       "category": "Storia",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Muro_di_Berlino"
+      "source": "https://it.wikipedia.org/wiki/Muro_di_Berlino",
+      "gruppo": "muro-berlino"
     },
     {
       "label": "Dissoluzione dell'Unione Sovietica",
@@ -933,7 +958,8 @@
       "year": 1915,
       "category": "Scienza e Spazio",
       "difficulty": 4,
-      "source": "https://it.wikipedia.org/wiki/Relativit%C3%A0_generale"
+      "source": "https://it.wikipedia.org/wiki/Relativit%C3%A0_generale",
+      "gruppo": "einstein-relativita"
     },
     {
       "label": "Scoperta della fissione nucleare",
@@ -968,35 +994,40 @@
       "year": 1970,
       "category": "Sport",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_1970"
+      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_1970",
+      "gruppo": "italia-calcio"
     },
     {
       "label": "Nadia Comăneci ottiene il primo 10 alle Olimpiadi",
       "year": 1976,
       "category": "Sport",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Nadia_Com%C4%83neci"
+      "source": "https://it.wikipedia.org/wiki/Nadia_Com%C4%83neci",
+      "nonCollegare": true
     },
     {
       "label": "L'Italia vince i Mondiali di calcio in Spagna",
       "year": 1982,
       "category": "Sport",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_1982"
+      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_1982",
+      "gruppo": "italia-calcio"
     },
     {
       "label": "L'Italia ospita i Mondiali di calcio",
       "year": 1990,
       "category": "Sport",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_1990"
+      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_1990",
+      "gruppo": "italia-calcio"
     },
     {
       "label": "L'Italia vince i Mondiali di calcio in Germania",
       "year": 2006,
       "category": "Sport",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_2006"
+      "source": "https://it.wikipedia.org/wiki/Campionato_mondiale_di_calcio_2006",
+      "gruppo": "italia-calcio"
     },
     {
       "label": "Il Portogallo vince il Campionato europeo",
@@ -1052,7 +1083,8 @@
       "year": 2001,
       "category": "Cinema, Serie TV",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Il_Signore_degli_Anelli_-_La_Compagnia_dell'Anello"
+      "source": "https://it.wikipedia.org/wiki/Il_Signore_degli_Anelli_-_La_Compagnia_dell'Anello",
+      "gruppo": "signore-anelli"
     },
     {
       "label": "Esce Inception",
@@ -1136,14 +1168,16 @@
       "year": 1975,
       "category": "Musica",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Bohemian_Rhapsody"
+      "source": "https://it.wikipedia.org/wiki/Bohemian_Rhapsody",
+      "gruppo": "bohemian-rhapsody"
     },
     {
       "label": "Esce Thriller di Michael Jackson",
       "year": 1982,
       "category": "Musica",
       "difficulty": 2,
-      "source": "https://it.wikipedia.org/wiki/Thriller_(album_Michael_Jackson)"
+      "source": "https://it.wikipedia.org/wiki/Thriller_(album_Michael_Jackson)",
+      "gruppo": "michael-jackson"
     },
     {
       "label": "Esce Nevermind dei Nirvana",
@@ -1213,21 +1247,24 @@
       "year": 1959,
       "category": "Arte e Architettura",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Solomon_R._Guggenheim_Museum"
+      "source": "https://it.wikipedia.org/wiki/Solomon_R._Guggenheim_Museum",
+      "gruppo": "new-york-musei"
     },
     {
       "label": "Apre il museo Guggenheim di Bilbao",
       "year": 1997,
       "category": "Arte e Architettura",
       "difficulty": 3,
-      "source": "https://it.wikipedia.org/wiki/Guggenheim_Museum_Bilbao"
+      "source": "https://it.wikipedia.org/wiki/Guggenheim_Museum_Bilbao",
+      "gruppo": "guggenheim-bilbao"
     },
     {
       "label": "Incendio di Notre-Dame a Parigi",
       "year": 2019,
       "category": "Arte e Architettura",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Cattedrale_di_Notre-Dame"
+      "source": "https://it.wikipedia.org/wiki/Cattedrale_di_Notre-Dame",
+      "nonCollegare": true
     },
     {
       "label": "Proclamazione del Regno d'Italia",
@@ -1269,7 +1306,8 @@
       "year": 2009,
       "category": "Politica e Attualità",
       "difficulty": 4,
-      "source": "https://it.wikipedia.org/wiki/Trattato_di_Lisbona"
+      "source": "https://it.wikipedia.org/wiki/Trattato_di_Lisbona",
+      "nonCollegare": true
     },
     {
       "label": "Referendum sulla Brexit",
@@ -1437,7 +1475,8 @@
       "year": 1954,
       "category": "Lingua e Letteratura",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Il_Signore_degli_Anelli"
+      "source": "https://it.wikipedia.org/wiki/Il_Signore_degli_Anelli",
+      "gruppo": "signore-anelli"
     },
     {
       "label": "Esce Il nome della rosa",
@@ -1521,7 +1560,8 @@
       "year": 1985,
       "category": "Gaming e Tecnologia",
       "difficulty": 1,
-      "source": "https://it.wikipedia.org/wiki/Super_Mario_Bros."
+      "source": "https://it.wikipedia.org/wiki/Super_Mario_Bros.",
+      "gruppo": "mario-bros"
     },
     {
       "label": "Nintendo lancia il Game Boy",

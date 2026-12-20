@@ -141,7 +141,7 @@ final class EveningSimulator {
             // Indovina chi: tre round veri da quattro manche ciascuno.
             Set<String> imagePayloads = new HashSet<>();
             for (int round = 0; round < MediaCheckService.IMAGE_BLUR_ROUNDS; round++) {
-                String payload = questions.generateQuestionJson(null, "IMAGE_BLUR", "medio",
+                String payload = questions.generateQuestionJson(gameId, "IMAGE_BLUR", "medio",
                         key -> !imagePayloads.contains(key));
                 JSONObject json = payload == null ? null : new JSONObject(payload);
                 JSONArray manches = json == null ? null : json.optJSONArray("manches");
@@ -155,7 +155,7 @@ final class EveningSimulator {
             // Quiz: cinque round veri da quattro manche, con deduplica reale.
             Set<String> quizUsed = new HashSet<>();
             for (int round = 0; round < MediaCheckService.QUIZ_ROUNDS; round++) {
-                String payload = questions.generateQuestionJson(null, "QUIZ", "medio",
+                String payload = questions.generateQuestionJson(gameId, "QUIZ", "medio",
                         key -> !quizUsed.contains(key));
                 JSONObject json = payload == null ? null : new JSONObject(payload);
                 JSONArray manches = json == null ? null : json.optJSONArray("questions");
@@ -174,8 +174,8 @@ final class EveningSimulator {
 
             // Arena: un round da venti Vero/Falso dal generatore reale.
             Set<String> arenaUsed = new HashSet<>();
-            List<QuestionBankService.ArenaQuestion> arena = questions.generateArenaBatch(null,
-                    MediaCheckService.TRUE_FALSE_MIN_QUESTIONS,
+            List<QuestionBankService.ArenaQuestion> arena = questions.generateArenaBatch(gameId,
+                    null, MediaCheckService.TRUE_FALSE_MIN_QUESTIONS,
                     candidate -> !arenaUsed.contains(candidate.key())
                             && (candidate.answerKey().isBlank() || !arenaUsed.contains(candidate.answerKey())));
             if (arena.size() < MediaCheckService.TRUE_FALSE_MIN_QUESTIONS) {
@@ -189,7 +189,7 @@ final class EveningSimulator {
 
             // Tennis: blocco reale da venti domande miste.
             Set<String> tennisUsed = new HashSet<>();
-            List<Map<String, Object>> tennis = questions.quizBatch("MIXED",
+            List<Map<String, Object>> tennis = questions.quizBatch(gameId, "MIXED",
                     MediaCheckService.TENNIS_MIN_QUESTIONS,
                     question -> !tennisUsed.contains(QuestionHistoryService.key(
                             question.question(), question.correctAnswer(), question.category())));
@@ -239,7 +239,7 @@ final class EveningSimulator {
             boolean azzardoOk = true;
             for (int level = 1; level <= 3; level++) {
                 String difficulty = level == 1 ? "facile" : level == 3 ? "difficile" : "medio";
-                String payload = questions.generateQuestionJson(null, "AZZARDO", difficulty,
+                String payload = questions.generateQuestionJson(gameId, "AZZARDO", difficulty,
                         key -> !azzardoUsed.contains(key));
                 JSONObject json = payload == null ? null : new JSONObject(payload);
                 JSONArray manches = json == null ? null : json.optJSONArray("questions");
@@ -263,7 +263,7 @@ final class EveningSimulator {
             for (int round = 0; round < MediaCheckService.ULTIMA_SPIAGGIA_ROUNDS; round++) {
                 String payload;
                 try {
-                    payload = questions.generateQuestionJson(null, "ULTIMA_SPIAGGIA", "medio",
+                    payload = questions.generateQuestionJson(gameId, "ULTIMA_SPIAGGIA", "medio",
                             key -> !ultimaUsed.contains(key));
                 } catch (IllegalStateException exhausted) {
                     ultimaOk = false;

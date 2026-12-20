@@ -134,6 +134,21 @@
   letter-spacing: 0.04em;
 }
 
+/* NF-07: pool insufficiente, il round è stato completato con il ripiego. */
+.pool-warning-banner {
+  flex: 0 0 auto;
+  margin: 10px clamp(14px, 3vw, 30px);
+  padding: 10px 14px;
+  background: var(--mustard);
+  color: var(--on-mustard);
+  border: 3px solid var(--coal);
+  box-shadow: 6px 6px 0 var(--coal);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
 .header.admin-header {
   flex: 0 0 auto;
   display: flex;

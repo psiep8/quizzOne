@@ -235,7 +235,7 @@ public class GameController {
             }
         } else {
             // La deduplica la fa la banca: se la domanda è già uscita ne pesca un'altra.
-            aiPayload = questionBank.generateQuestionJson(category, type, difficulty,
+            aiPayload = questionBank.generateQuestionJson(gameId, category, type, difficulty,
                     key -> !questionHistory.isUsed(gameId, key));
             // Arena non ha una domanda nel payload: le sue domande vengono
             // prenotate una per dispositivo da /arena-question. Il wrapper è
@@ -246,7 +246,7 @@ public class GameController {
                 // istante si ripesca, invece di mostrarla due volte.
                 String questionKey = QuestionBankService.payloadDedupeKey(aiPayload);
                 if (!questionHistory.claim(gameId, questionKey, questionKey, type)) {
-                    aiPayload = questionBank.generateQuestionJson(category, type, difficulty,
+                    aiPayload = questionBank.generateQuestionJson(gameId, category, type, difficulty,
                             key -> !questionHistory.isUsed(gameId, key));
                     questionKey = QuestionBankService.payloadDedupeKey(aiPayload);
                     if (!questionHistory.claim(gameId, questionKey, questionKey, type)) {
@@ -336,11 +336,11 @@ public class GameController {
         QuestionBankService.ArenaQuestion question = pollForBand(gameId, category, band);
 
         if (question == null) {
-            question = pickForBand(questionBank.generateArenaBatch(category, 10, isAvailable), band, preferTrue);
+            question = pickForBand(questionBank.generateArenaBatch(gameId, category, 10, isAvailable), band, preferTrue);
 
             if (question == null) {
                 List<QuestionBankService.ArenaQuestion> anyCategory = questionBank
-                        .generateArenaBatch(null, 10, isAvailable);
+                        .generateArenaBatch(gameId, null, 10, isAvailable);
                 question = pickForBand(anyCategory, band, preferTrue);
                 if (question == null) {
                     question = pickPreferredSide(anyCategory, preferTrue);
@@ -352,9 +352,9 @@ public class GameController {
         }
 
         if (question == null) {
-            question = questionBank.fallbackArenaQuestion(category, isAvailable)
-                    .or(() -> questionBank.fallbackArenaQuestion(isAvailable))
-                    .or(() -> questionBank.fallbackArenaQuestion(candidate -> true))
+            question = questionBank.fallbackArenaQuestion(gameId, category, isAvailable)
+                    .or(() -> questionBank.fallbackArenaQuestion(gameId, isAvailable))
+                    .or(() -> questionBank.fallbackArenaQuestion(gameId, candidate -> true))
                     .orElseThrow(() -> new RuntimeException(
                             "Nessuna domanda disponibile per la categoria " + category));
         }
@@ -648,7 +648,7 @@ public class GameController {
         // Il pacchetto del round esce in ordine di difficolta: la rampa facile ->
         // media -> difficile e gia rispettata quando i telefoni pescano dal pool.
         List<QuestionBankService.ArenaQuestion> generated = new ArrayList<>(questionBank
-                .generateArenaBatch(category, wanted, isAvailable));
+                .generateArenaBatch(gameId, category, wanted, isAvailable));
         generated.sort(Comparator.comparingInt(candidate -> bandOrder(candidate.difficulty())));
 
         for (QuestionBankService.ArenaQuestion candidate : generated) {
@@ -769,6 +769,7 @@ public class GameController {
         questionPoolService.clear(gameId);
         ultimaSpiaggiaLevelService.clear(gameId);
         partyGameService.forget(gameId);
+        questionBank.forgetGame(gameId);
         questionBank.forgetMusicRound(gameId);
         bombaService.reset(gameId);
         scoreboard.forget(gameId);
@@ -788,6 +789,7 @@ public class GameController {
     @PostMapping("/{gameId}/arena/reset")
     public Map<String, Object> resetArena(@PathVariable("gameId") Long gameId) {
         questionHistory.forget(gameId);
+        questionBank.forgetGame(gameId);
         questionPoolService.clear(gameId);
         ultimaSpiaggiaLevelService.clear(gameId);
         return Map.of("reset", true, "gameId", gameId);

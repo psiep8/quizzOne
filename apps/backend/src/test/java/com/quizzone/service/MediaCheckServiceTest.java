@@ -654,7 +654,9 @@ class MediaCheckServiceTest {
         for (String bank : banks) {
             Files.writeString(questions().resolve(bank), "{}\n");
         }
-        scriviDomande(0, 5, 20, 20);
+        // NF-07: Quiz e Ultima spiaggia pescano dallo stesso mazzo nella
+        // stessa serata, senza riusare domande: servono almeno 45 QUIZ.
+        scriviDomande(0, 10, 20, 20);
         scriviAzzardo(2, true);
         scriviBomba(10, 0);
         scriviTimeline();
@@ -793,9 +795,14 @@ class MediaCheckServiceTest {
 
     private static void appendQuestion(StringBuilder rows, String id, String type, String band, String category) {
         if (rows.length() > 0) rows.append(',');
-        String answer = "TRUE_FALSE".equals(type) ? "VERO" : "Risposta " + id;
+        // NF-07: ogni domanda finta deve avere testo e risposta distinti, come
+        // nella banca vera; altrimenti il filtro dei collegamenti le blocca.
+        String unique = id.replaceAll("[^a-z0-9]", "");
+        String answer = "TRUE_FALSE".equals(type) ? "VERO" : "Risultato" + unique;
         rows.append("{\"id\":\"").append(id).append("\",\"type\":\"").append(type)
                 .append("\",\"question\":\"Domanda ").append(id)
+                .append(" univoco").append(unique).append(" dettaglio").append(unique)
+                .append(" elemento").append(unique).append(" fattore").append(unique)
                 .append("\",\"options\":[\"").append(answer).append('"');
         if ("TRUE_FALSE".equals(type)) {
             rows.append(",\"FALSO\"");
@@ -813,7 +820,11 @@ class MediaCheckServiceTest {
         StringBuilder events = new StringBuilder();
         for (int i = 1; i <= 18; i++) {
             if (i > 1) events.append(',');
-            events.append("{\"label\":\"Evento ").append(i).append("\",\"year\":").append(1000 + i)
+            String unique = "evento" + i;
+            events.append("{\"label\":\"Evento ").append(i)
+                    .append(" univoco").append(unique).append(" dettaglio").append(unique)
+                    .append(" elemento").append(unique).append(" fattore").append(unique)
+                    .append("\",\"year\":").append(1000 + i)
                     .append(",\"category\":\"Storia\",\"difficulty\":2}");
         }
         Files.writeString(questions().resolve("timeline-it.json"),
@@ -828,17 +839,23 @@ class MediaCheckServiceTest {
 
     private void scriviAzzardo(int perCoppia, boolean conTesto) throws Exception {
         StringBuilder azzardo = new StringBuilder("[");
+        List<String> categories = List.of("CELEBRITÀ", "CANZONI", "PAESI", "STORIA");
         for (int level = 1; level <= 3; level++) {
-            for (String category : List.of("CELEBRITÀ", "CANZONI", "PAESI", "STORIA")) {
+            for (int categoryIndex = 0; categoryIndex < categories.size(); categoryIndex++) {
+                String category = categories.get(categoryIndex);
                 for (int i = 0; i < perCoppia; i++) {
                     if (azzardo.length() > 1) azzardo.append(',');
-                    azzardo.append("{\"id\":\"a").append(level).append('-').append(category).append('-').append(i)
+                    String id = "a" + level + categoryIndex + "x" + i;
+                    azzardo.append("{\"id\":\"").append(id)
                             .append("\",\"level\":").append(level)
-                            .append(",\"value\":").append(1000 + level * 10 + i)
+                            .append(",\"value\":").append(1000 + level * 100 + categoryIndex * 20 + i * 3)
                             .append(",\"category\":\"").append(category).append('"');
                     if (conTesto) {
+                        String unique = "azzardo" + id;
                         azzardo.append(",\"question\":\"Domanda ").append(level).append('-').append(category)
-                                .append('-').append(i).append('"');
+                                .append('-').append(i).append(" univoco").append(unique)
+                                .append(" dettaglio").append(unique).append(" elemento").append(unique)
+                                .append(" fattore").append(unique).append('"');
                     }
                     azzardo.append('}');
                 }

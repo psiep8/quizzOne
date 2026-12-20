@@ -40,7 +40,11 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class PartyGameService {
 
-    public record TimelineEvent(String label, int year, String category, int difficulty) {
+    public record TimelineEvent(String label, int year, String category, int difficulty, String group,
+            boolean nonCollegare) {
+        public TimelineEvent(String label, int year, String category, int difficulty) {
+            this(label, year, category, difficulty, null, false);
+        }
     }
 
     /** L'ordine inviato resta con la risposta: serve al telefono dopo un refresh. */
@@ -75,6 +79,8 @@ public class PartyGameService {
 
     private final Map<Long, TimelineRound> timelineRounds = new ConcurrentHashMap<>();
     private final Map<Long, Map<String, TimelineSubmission>> timelineAnswers = new ConcurrentHashMap<>();
+    /** NF-07: eventi già usciti per partita, con le entità per il filtro collegamenti. */
+    private final Map<Long, List<QuestionConnections.Ref>> timelineLedger = new ConcurrentHashMap<>();
     private final Random random;
 
     @Autowired
@@ -155,16 +161,20 @@ public class PartyGameService {
             }
         }
 
-        List<TimelineEvent> ordered = sampleTimeline(available, size, category);
+        QuestionConnections.Picker picker = new QuestionConnections.Picker(
+                timelineLedger.getOrDefault(gameId, List.of()));
+        List<TimelineEvent> ordered = sampleTimeline(available, size, category, picker);
         boolean repeatedContent = false;
         if (ordered.size() < size) {
             // Banca davvero esaurita: non si finge che sia tutto nuovo, lo dichiara la TV.
-            ordered = sampleTimeline(events, size, category);
+            ordered = sampleTimeline(events, size, category, picker);
             repeatedContent = true;
         }
         for (TimelineEvent event : ordered) {
             usageClaim(gameId, timelineKey(event));
+            picker.add(timelineRef(event));
         }
+        rememberTimeline(gameId, picker.selected());
 
         List<Integer> ids = new ArrayList<>();
         for (int index = 0; index < ordered.size(); index++) {
@@ -223,7 +233,25 @@ public class PartyGameService {
      * uno senza il mix dichiarato. Solo alla fine si rilassano i vincoli, così
      * il round resta comunque della dimensione dell'atto.
      */
-    private List<TimelineEvent> sampleTimeline(List<TimelineEvent> pool, int count, String category) {
+    private QuestionConnections.Ref timelineRef(TimelineEvent event) {
+        return new QuestionConnections.Ref("timeline:" + timelineKey(event), event.label(), "",
+                event.category(), event.group(), event.nonCollegare());
+    }
+
+    private void rememberTimeline(long gameId, List<QuestionConnections.Ref> refs) {
+        if (refs.isEmpty()) return;
+        List<QuestionConnections.Ref> existing = new ArrayList<>(
+                timelineLedger.getOrDefault(gameId, List.of()));
+        Set<String> ids = new HashSet<>();
+        for (QuestionConnections.Ref ref : existing) ids.add(ref.id());
+        for (QuestionConnections.Ref ref : refs) {
+            if (ids.add(ref.id())) existing.add(ref);
+        }
+        timelineLedger.put(gameId, List.copyOf(existing));
+    }
+
+    private List<TimelineEvent> sampleTimeline(List<TimelineEvent> pool, int count, String category,
+            QuestionConnections.Picker picker) {
         List<TimelineEvent> source = new ArrayList<>(pool);
         Collections.shuffle(source, random);
 
@@ -238,18 +266,23 @@ public class PartyGameService {
 
         for (int[] band : bands) {
             if (picked.size() >= count) break;
-            TimelineEvent candidate = bestCandidate(source, picked, band, true, true, category);
-            if (candidate == null) candidate = bestCandidate(source, picked, band, false, true, category);
-            if (candidate == null) candidate = bestCandidate(source, picked, band, false, false, category);
-            if (candidate != null) picked.add(candidate);
+            TimelineEvent candidate = bestCandidate(source, picked, band, true, true, category, picker);
+            if (candidate == null) candidate = bestCandidate(source, picked, band, false, true, category, picker);
+            if (candidate == null) candidate = bestCandidate(source, picked, band, false, false, category, picker);
+            if (candidate != null) {
+                picked.add(candidate);
+                picker.add(timelineRef(candidate));
+            }
         }
 
         // Eventi in meno rispetto alle bande (banca corta o date ravvicinate):
-        // si completa con il primo evento non ancora scelto.
+        // si completa con il primo evento non ancora scelto e non collegato.
         if (picked.size() < count) {
             for (TimelineEvent candidate : source) {
                 if (picked.contains(candidate)) continue;
+                if (!picker.allows(timelineRef(candidate))) continue;
                 picked.add(candidate);
+                picker.add(timelineRef(candidate));
                 if (picked.size() >= count) break;
             }
         }
@@ -264,9 +297,10 @@ public class PartyGameService {
      * `distinctCategory` evita due eventi della stessa categoria nello stesso mazzo.
      */
     private TimelineEvent bestCandidate(List<TimelineEvent> source, List<TimelineEvent> picked, int[] band,
-            boolean gap, boolean distinctCategory, String category) {
+            boolean gap, boolean distinctCategory, String category, QuestionConnections.Picker picker) {
         for (TimelineEvent candidate : source) {
             if (picked.contains(candidate)) continue;
+            if (!picker.allows(timelineRef(candidate))) continue;
             boolean inBand = false;
             for (int value : band) {
                 inBand = inBand || candidate.difficulty() == value;
@@ -290,6 +324,7 @@ public class PartyGameService {
         // il primo che rispetta gli altri vincoli.
         for (TimelineEvent candidate : source) {
             if (picked.contains(candidate)) continue;
+            if (!picker.allows(timelineRef(candidate))) continue;
             boolean inBand = false;
             for (int value : band) {
                 inBand = inBand || candidate.difficulty() == value;
@@ -479,6 +514,7 @@ public class PartyGameService {
     public void forget(long gameId) {
         timelineRounds.remove(gameId);
         timelineAnswers.remove(gameId);
+        timelineLedger.remove(gameId);
         localUsed.removeIf(key -> key.startsWith(gameId + "|"));
         if (stateBlobs != null) {
             stateBlobs.forget(gameId, TIMELINE_BLOB);
@@ -510,7 +546,9 @@ public class PartyGameService {
                     continue;
                 }
                 ordered.add(new TimelineEvent(row.optString("label", ""), row.optInt("year", 0),
-                        row.optString("category", "Storia"), row.optInt("difficulty", 3)));
+                        row.optString("category", "Storia"), row.optInt("difficulty", 3),
+                        row.has("gruppo") ? row.optString("gruppo", null) : null,
+                        row.optBoolean("nonCollegare", false)));
             }
             Map<Integer, Integer> ranks = new HashMap<>();
             JSONObject ranksJson = json.optJSONObject("ranks");
@@ -556,8 +594,11 @@ public class PartyGameService {
         if (round != null) {
             JSONArray ordered = new JSONArray();
             for (TimelineEvent event : round.ordered()) {
-                ordered.put(new JSONObject().put("label", event.label()).put("year", event.year())
-                        .put("category", event.category()).put("difficulty", event.difficulty()));
+                JSONObject row = new JSONObject().put("label", event.label()).put("year", event.year())
+                        .put("category", event.category()).put("difficulty", event.difficulty());
+                if (event.group() != null && !event.group().isBlank()) row.put("gruppo", event.group());
+                if (event.nonCollegare()) row.put("nonCollegare", true);
+                ordered.put(row);
             }
             JSONObject ranks = new JSONObject();
             round.ranks().forEach((id, rank) -> ranks.put(String.valueOf(id), rank));
@@ -608,7 +649,9 @@ public class PartyGameService {
                 continue;
             }
             int difficulty = Math.max(1, Math.min(5, row.optInt("difficulty", 3)));
-            loaded.add(new TimelineEvent(label, year, row.optString("category", "Storia"), difficulty));
+            String group = row.optString("gruppo", "").trim();
+            loaded.add(new TimelineEvent(label, year, row.optString("category", "Storia"), difficulty,
+                    group.isEmpty() ? null : group, row.optBoolean("nonCollegare", false)));
         }
         return List.copyOf(loaded);
     }

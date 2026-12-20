@@ -136,6 +136,221 @@ function normalizeText(value) {
     .trim();
 }
 
+// NF-07: stesse regole e soglie di QuestionConnections.java. Le domande
+// collegate non devono uscire nello stesso round né nella stessa serata.
+const CONNECTION_JACCARD_THRESHOLD = 0.60;
+const CONNECTION_TRIGRAM_THRESHOLD = 0.90;
+const CONNECTION_MIN_SHARED_ENTITIES = 2;
+const CONNECTION_NUMBER_ENTITY_DIGITS = 3;
+const CONNECTION_STOPWORDS = new Set([
+  'a', 'ad', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'con', 'col', 'coi', 'da', 'dal', 'dallo', 'dalla',
+  'dai', 'dagli', 'dalle', 'di', 'del', 'dello', 'della', 'dei', 'degli', 'delle', 'e', 'ed', 'o', 'od',
+  'ma', 'se', 'che', 'chi', 'cui', 'non', 'ne', 'per', 'tra', 'fra', 'su', 'sul', 'sullo', 'sulla',
+  'sui', 'sugli', 'sulle', 'in', 'nel', 'nello', 'nella', 'nei', 'negli', 'nelle', 'il', 'lo', 'la',
+  'i', 'gli', 'le', 'un', 'uno', 'una', 'sono', 'era', 'erano', 'fu', 'furono', 'ha', 'hanno',
+  'aveva', 'avevano', 'essere', 'stato', 'stata', 'stati', 'state', 'come', 'dove', 'quando', 'quale',
+  'quali', 'quanti', 'quante', 'quanto', 'quanta', 'cosa', 'perche', 'piu', 'meno', 'molto', 'dopo',
+  'prima', 'durante', 'contro', 'senza', 'sopra', 'sotto', 'anche', 'ancora', 'gia', 'mai', 'sempre',
+  'ogni', 'tutto', 'tutti', 'tutta', 'tutte', 'questo', 'questa', 'questi', 'queste', 'quello', 'quella',
+  'quelli', 'quelle', 'suo', 'sua', 'suoi', 'sue', 'loro', 'si', 'ci', 'vi', 'ti', 'mi', 'me', 'te',
+  'lui', 'lei', 'noi', 'voi', 'qual',
+]);
+const CONNECTION_GENERIC_ANSWERS = new Set(['vero', 'falso']);
+
+function connectionTokens(value) {
+  return normalizeText(value).split(' ').filter((token) => token.length >= 2 && !CONNECTION_STOPWORDS.has(token));
+}
+
+function connectionTrigrams(value) {
+  const compact = normalizeText(value).replaceAll(' ', '');
+  const result = new Set();
+  for (let index = 0; index + 2 < compact.length; index += 1) result.add(compact.slice(index, index + 3));
+  return result;
+}
+
+function jaccardSets(first, second) {
+  if (first.size === 0 && second.size === 0) return 1;
+  if (first.size === 0 || second.size === 0) return 0;
+  let common = 0;
+  for (const value of first) if (second.has(value)) common += 1;
+  return common / (first.size + second.size - common);
+}
+
+function containsTokenPhrase(haystack, needle) {
+  if (needle.length === 0) return false;
+  for (let index = 0; index + needle.length <= haystack.length; index += 1) {
+    let same = true;
+    for (let offset = 0; offset < needle.length; offset += 1) {
+      if (haystack[index + offset] !== needle[offset]) { same = false; break; }
+    }
+    if (same) return true;
+  }
+  return false;
+}
+
+function connectionProfile(row, kind) {
+  const question = String(row.question ?? row.label ?? '');
+  const answer = row.answer ?? '';
+  const questionTokens = connectionTokens(question);
+  const answerTokens = connectionTokens(answer);
+  const entities = new Set();
+  for (const token of answerTokens) {
+    if (!CONNECTION_GENERIC_ANSWERS.has(token) && !/^\d+$/.test(token)) entities.add(token);
+  }
+  for (const match of question.matchAll(/[A-ZÀ-Ý][a-zA-ZÀ-Ý'’-]+/g)) {
+    if (match.index === 0) continue;
+    const entity = normalizeText(match[0]);
+    if (entity.length >= 2 && !CONNECTION_STOPWORDS.has(entity)
+        && !CONNECTION_GENERIC_ANSWERS.has(entity)) entities.add(entity);
+  }
+  for (const match of question.matchAll(/\d+/g)) {
+    if (match[0].length >= CONNECTION_NUMBER_ENTITY_DIGITS) entities.add(match[0]);
+  }
+  return {
+    kind,
+    id: String(row.id ?? ''),
+    question,
+    answer: String(answer ?? ''),
+    answerNorm: normalizeText(answer),
+    answerTokens,
+    questionTokens,
+    questionTokenSet: new Set(questionTokens),
+    questionTrigrams: connectionTrigrams(question),
+    entities,
+    category: String(row.category ?? ''),
+    group: normalizeText(row.gruppo ?? ''),
+    groupRaw: String(row.gruppo ?? ''),
+    nonCollegare: row.nonCollegare === true,
+  };
+}
+
+function connectionReason(first, second) {
+  if (first.group && first.group === second.group) return `gruppo comune «${first.groupRaw}»`;
+  const genericFirst = CONNECTION_GENERIC_ANSWERS.has(first.answerNorm);
+  const genericSecond = CONNECTION_GENERIC_ANSWERS.has(second.answerNorm);
+  if (first.answerNorm && !genericFirst && first.answerNorm === second.answerNorm) {
+    return `stessa risposta «${first.answer}»`;
+  }
+  if (first.nonCollegare || second.nonCollegare) return null;
+  if (containsTokenPhrase(second.questionTokens, first.answerTokens)) {
+    return `la risposta «${first.answer}» compare nel testo dell'altra`;
+  }
+  if (containsTokenPhrase(first.questionTokens, second.answerTokens)) {
+    return `la risposta «${second.answer}» compare nel testo dell'altra`;
+  }
+  const common = [...first.entities].filter((entity) => second.entities.has(entity)).sort();
+  if (common.length >= CONNECTION_MIN_SHARED_ENTITIES
+      && common.some((entity) => /[a-z]/.test(entity))) {
+    return `entità comuni: ${common.join(', ')}`;
+  }
+  const tokenSimilarity = jaccardSets(first.questionTokenSet, second.questionTokenSet);
+  if (tokenSimilarity >= CONNECTION_JACCARD_THRESHOLD) {
+    return `testo simile (Jaccard ${tokenSimilarity.toFixed(2)})`;
+  }
+  const trigramSimilarity = jaccardSets(first.questionTrigrams, second.questionTrigrams);
+  if (trigramSimilarity >= CONNECTION_TRIGRAM_THRESHOLD) {
+    return `trigrammi simili (Jaccard ${trigramSimilarity.toFixed(2)})`;
+  }
+  return null;
+}
+
+function formatAzzardoNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return String(value ?? '');
+  return Number.isInteger(number) ? String(number) : String(number);
+}
+
+/** Elenca tutte le coppie collegate di Quiz/True-False/Tennis, Azzardo e Timeline. */
+function auditConnections(quizBank, timelineBank, azzardoBank) {
+  const profiles = [];
+  for (const row of quizBank.questions ?? []) {
+    // Indovina chi ripete lo stesso testo per persone diverse: non è un collegamento di fatto.
+    const exemption = row.nonCollegare === true || row.type === 'IMAGE_BLUR';
+    profiles.push(connectionProfile({ ...row, answer: row.correctAnswer ?? '',
+      nonCollegare: exemption }, 'quiz'));
+  }
+  (Array.isArray(azzardoBank) ? azzardoBank : azzardoBank.questions ?? []).forEach((row, index) => {
+    profiles.push(connectionProfile({
+      ...row,
+      id: `azzardo#${index + 1}`,
+      question: row.question,
+      answer: formatAzzardoNumber(row.value),
+    }, 'azzardo'));
+  });
+  (timelineBank.events ?? []).forEach((row, index) => {
+    profiles.push(connectionProfile({
+      ...row,
+      id: `timeline#${index + 1}`,
+      question: row.label,
+      answer: '',
+    }, 'timeline'));
+  });
+
+  const pairs = [];
+  const byKind = {};
+  const byReason = {};
+  let grouped = 0;
+  let duplicates = 0;
+  for (let firstIndex = 0; firstIndex < profiles.length; firstIndex += 1) {
+    for (let secondIndex = firstIndex + 1; secondIndex < profiles.length; secondIndex += 1) {
+      const first = profiles[firstIndex];
+      const second = profiles[secondIndex];
+      const reason = connectionReason(first, second);
+      if (!reason) continue;
+      const kindKey = `${first.kind}/${second.kind}`;
+      byKind[kindKey] = (byKind[kindKey] ?? 0) + 1;
+      const reasonKey = reason.replace(/«.*/, '').trim();
+      byReason[reasonKey] = (byReason[reasonKey] ?? 0) + 1;
+      const sameCategoryDuplicate = first.category.toLowerCase() === second.category.toLowerCase()
+        && first.answerNorm && !CONNECTION_GENERIC_ANSWERS.has(first.answerNorm)
+        && first.answerNorm === second.answerNorm;
+      if (sameCategoryDuplicate) duplicates += 1;
+      if (first.group && first.group === second.group) grouped += 1;
+      pairs.push({
+        a: { id: first.id, kind: first.kind, question: first.question, answer: first.answer, category: first.category },
+        b: { id: second.id, kind: second.kind, question: second.question, answer: second.answer, category: second.category },
+        reason,
+        sameCategoryDuplicate,
+        grouped: Boolean(first.group && first.group === second.group),
+      });
+    }
+  }
+  return { total: profiles.length, pairs: pairs.length, byKind, byReason, grouped, duplicates, rows: pairs };
+}
+
+function renderConnectionsMarkdown(connections) {
+  const lines = [];
+  lines.push('# Collegamenti fra domande (NF-07)');
+  lines.push('');
+  lines.push('Generato da `node scripts/audit-banche.mjs --write` con le stesse regole e soglie');
+  lines.push('di `QuestionConnections.java`: stessa risposta, risposta nel testo dell\'altra, ≥2 entità');
+  lines.push(`distintive comuni, Jaccard token-set ≥ ${CONNECTION_JACCARD_THRESHOLD.toFixed(2)}, trigrammi ≥ ${CONNECTION_TRIGRAM_THRESHOLD.toFixed(2)}, gruppo comune.`);
+  lines.push('');
+  lines.push(`Domande/eventi controllati: **${connections.total}**. Coppie collegate: **${connections.pairs}**`);
+  lines.push(`(con gruppo comune: ${connections.grouped}; stessa categoria e stessa risposta: ${connections.duplicates}).`);
+  lines.push('');
+  lines.push('| Tipo | Coppie |');
+  lines.push('| --- | --- |');
+  for (const [kind, count] of sortedEntries(new Map(Object.entries(connections.byKind)))) {
+    lines.push(`| ${kind} | ${count} |`);
+  }
+  lines.push('');
+  lines.push('Le coppie con un `gruppo` comune sono marcate nei JSON e non escono insieme; per le altre');
+  lines.push('il filtro di estrazione le blocca comunque nello stesso round e nella stessa serata.');
+  lines.push('');
+  lines.push('## Coppie collegate');
+  lines.push('');
+  lines.push('| ID A | Testo A | ID B | Testo B | Motivo |');
+  lines.push('| --- | --- | --- | --- | --- |');
+  const escape = (value) => String(value ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
+  for (const row of connections.rows) {
+    const label = (item) => `${escape(item.question)}${item.answer ? ` → ${escape(item.answer)}` : ''}`;
+    lines.push(`| \`${escape(row.a.id)}\` | ${label(row.a)} | \`${escape(row.b.id)}\` | ${label(row.b)} | ${escape(row.reason)}${row.grouped ? ' (gruppo)' : ''} |`);
+  }
+  lines.push('');
+  return lines.join('\n');
+}
+
 function normalizeDifficulty(value) {
   const key = String(value ?? '').trim().toLowerCase();
   if (key === 'easy') return 'facile';
@@ -1236,6 +1451,7 @@ const report = {
   timeline: auditTimeline(timelineBank),
   azzardo: auditAzzardo(azzardoBank),
   ultimaSpiaggia: auditUltimaSpiaggia(auditQuestions(quizBank)),
+  connections: auditConnections(quizBank, timelineBank, azzardoBank),
   celebrities: auditCelebrities(mediaBank),
   celebritaAmbiti: auditCelebritaAmbiti(celebritaAmbiti, mediaBank),
   celebritaIndizi: auditCelebritaIndizi(celebritaIndizi, celebritaAmbiti),
@@ -1270,11 +1486,17 @@ if (asJson) {
   console.log('Ruota:', report.wheel.total, 'frasi, doppioni:', report.wheel.duplicates.length, 'segnalazioni:', report.wheel.issues.length);
   console.log('Bomba:', report.bomba.total, 'affermazioni, doppioni:', report.bomba.duplicates.length, 'campi mancanti:', report.bomba.missing.length, 'dubbi:', report.bomba.doubts.length);
   console.log('Bomba F-23:', report.bomba.topics, 'argomenti, fasce:', JSON.stringify(report.bomba.byDifficulty), 'problemi:', report.bomba.topicIssues.length);
+  console.log('Collegamenti:', report.connections.pairs, 'coppie collegate,',
+    report.connections.grouped, 'con gruppo comune,',
+    report.connections.duplicates, 'stessa categoria e stessa risposta');
   const byIssue = countBy(report.quiz.issues, (row) => row.type);
   for (const [type, total] of sortedEntries(byIssue)) console.log(`  ${type}: ${total}`);
 }
 
 if (writeReport) {
+  const connectionsTarget = join(rootDir, 'docs', 'manutenzione', 'COLLEGAMENTI-DOMANDE.md');
+  writeFileSync(connectionsTarget, renderConnectionsMarkdown(report.connections), 'utf8');
+  console.log('Report collegamenti scritto in docs/manutenzione/COLLEGAMENTI-DOMANDE.md');
   if (!mediaBank) {
     // In CI la banca media non c'è: un report con celebrities/music a zero
     // cancellerebbe i conteggi buoni e farebbe fallire check:docs.
@@ -1333,4 +1555,4 @@ if (args.has('--ci')) {
 }
 
 // Esportati per il test della banca Musica (`scripts/checks/audit-musica.test.mjs`).
-export { auditMusicThemes, musicThemeHoldsMix, musicEraFor };
+export { auditMusicThemes, musicThemeHoldsMix, musicEraFor, auditConnections, connectionReason };

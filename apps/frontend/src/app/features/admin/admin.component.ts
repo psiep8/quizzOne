@@ -275,6 +275,16 @@ export class Admin implements OnInit, OnDestroy {
   demoPreview = signal<string>('INTRO');
   gameState = signal<'WAITING' | 'ACTIVE' | 'ROUND_ENDED'>('WAITING');
   payload = signal<any>(null);
+  /** NF-07: avviso alla regia quando la banca non basta e il round usa il ripiego. */
+  readonly poolWarning = computed<string | null>(() => {
+    const raw = this.payload();
+    if (!raw) return null;
+    const direct = typeof raw.poolWarning === 'string' ? raw.poolWarning.trim() : '';
+    if (direct) return direct;
+    const inner = raw.payload && typeof raw.payload === 'object' ? raw.payload : null;
+    const nested = typeof inner?.poolWarning === 'string' ? inner.poolWarning.trim() : '';
+    return nested || null;
+  });
   gameIdInput = signal<number>(Number(localStorage.getItem('activeGameId')) || 1);
   /** Squadra in corso di espulsione e messaggio per il presentatore. */
   readonly expelBusy = signal<string | null>(null);

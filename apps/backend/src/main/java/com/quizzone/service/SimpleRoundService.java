@@ -47,13 +47,13 @@ public class SimpleRoundService {
         }
 
         String category = categories.get(random.nextInt(categories.size())).getName();
-        String payload = questionBank.generateQuestionJson(category, "QUIZ", difficulty,
+        String payload = questionBank.generateQuestionJson(game.getId(), category, "QUIZ", difficulty,
                 key -> !questionHistory.isUsed(game.getId(), key));
 
         String questionKey = QuestionBankService.payloadDedupeKey(payload);
         if (!questionHistory.claim(game.getId(), questionKey, questionKey, "QUIZ")) {
             // La domanda era già uscita: si ripesca una volta sola.
-            payload = questionBank.generateQuestionJson(category, "QUIZ", difficulty,
+            payload = questionBank.generateQuestionJson(game.getId(), category, "QUIZ", difficulty,
                     key -> !questionHistory.isUsed(game.getId(), key));
             questionKey = QuestionBankService.payloadDedupeKey(payload);
             if (!questionHistory.claim(game.getId(), questionKey, questionKey, "QUIZ")) {

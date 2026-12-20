@@ -52,7 +52,8 @@
         "Il Muro di Berlino"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "muro-berlino"
     },
     {
       "id": "quiz-storia-04",
@@ -68,7 +69,8 @@
         "Robespierre"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "napoleone"
     },
     {
       "id": "quiz-storia-05",
@@ -91,16 +93,17 @@
       "category": "Storia",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Chi fu il primo imperatore romano?",
-      "correctAnswer": "Augusto",
+      "question": "Quale re d'Inghilterra firmò la Magna Carta nel 1215?",
+      "correctAnswer": "Giovanni Senza Terra",
       "options": [
-        "Augusto",
-        "Traiano",
-        "Giulio Cesare",
-        "Nerone"
+        "Riccardo Cuor di Leone",
+        "Giovanni Senza Terra",
+        "Enrico VIII",
+        "Carlo I"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "magna-carta"
     },
     {
       "id": "quiz-storia-07",
@@ -182,7 +185,8 @@
         "1991"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "muro-berlino"
     },
     {
       "id": "quiz-storia-12",
@@ -230,7 +234,8 @@
         "Trafalgar"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "napoleone"
     },
     {
       "id": "quiz-storia-15",
@@ -350,13 +355,13 @@
       "category": "Storia",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Quale città fu capitale dell'Impero bizantino?",
-      "correctAnswer": "Costantinopoli",
+      "question": "Quale condottiero cartaginese attraversò le Alpi con gli elefanti?",
+      "correctAnswer": "Annibale",
       "options": [
-        "Antiochia",
-        "Trebisonda",
-        "Costantinopoli",
-        "Nicea in Bitinia"
+        "Annibale",
+        "Scipione l'Africano",
+        "Giulio Cesare",
+        "Mitridate"
       ],
       "theme": null,
       "explanation": null
@@ -407,7 +412,8 @@
         "Gli Olmechi"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "machu-picchu"
     },
     {
       "id": "tf-storia-01",
@@ -449,7 +455,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "battaglia-lepanto"
     },
     {
       "id": "tf-storia-04",
@@ -477,7 +484,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "tordesillas"
     },
     {
       "id": "tf-storia-06",
@@ -519,7 +527,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "napoleone"
     },
     {
       "id": "tf-storia-09",
@@ -547,7 +556,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "muro-berlino"
     },
     {
       "id": "tf-storia-11",
@@ -568,8 +578,8 @@
       "category": "Storia",
       "type": "TRUE_FALSE",
       "difficulty": "facile",
-      "question": "Giulio Cesare fu il primo imperatore romano.",
-      "correctAnswer": "FALSO",
+      "question": "Augusto fu il primo imperatore romano.",
+      "correctAnswer": "VERO",
       "options": [
         "VERO",
         "FALSO"
@@ -645,7 +655,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "carlo-magno"
     },
     {
       "id": "tf-storia-18",
@@ -659,7 +670,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "battaglia-lepanto"
     },
     {
       "id": "tf-storia-19",
@@ -673,7 +685,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "tordesillas"
     },
     {
       "id": "tf-storia-20",
@@ -704,7 +717,8 @@
         "Canberra"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "canberra-australia"
     },
     {
       "id": "quiz-geografia-02",
@@ -738,7 +752,8 @@
         "Il Cervino"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "everest"
     },
     {
       "id": "quiz-geografia-04",
@@ -898,7 +913,8 @@
         "Africa"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "sahara"
     },
     {
       "id": "quiz-geografia-14",
@@ -1044,7 +1060,8 @@
         "Il lago Titicaca"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "mar-morto"
     },
     {
       "id": "quiz-geografia-23",
@@ -1083,13 +1100,13 @@
       "category": "Geografia e Viaggi",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Quale deserto si estende nel nord del Cile?",
-      "correctAnswer": "L'Atacama",
+      "question": "Quale deserto si trova nel sud-ovest degli Stati Uniti?",
+      "correctAnswer": "Il Mojave",
       "options": [
-        "Il Namib",
         "Il Mojave",
-        "Il Thar",
-        "L'Atacama"
+        "Il Gobi",
+        "Il Kalahari",
+        "Il Namib"
       ],
       "theme": "Geografia",
       "explanation": null
@@ -1134,7 +1151,8 @@
         "FALSO"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "sahara"
     },
     {
       "id": "tf-geografia-04",
@@ -1204,7 +1222,8 @@
         "FALSO"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "canberra-australia"
     },
     {
       "id": "tf-geografia-09",
@@ -1218,7 +1237,8 @@
         "FALSO"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "monte-bianco"
     },
     {
       "id": "tf-geografia-10",
@@ -1274,7 +1294,8 @@
         "FALSO"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "canada-capitale"
     },
     {
       "id": "tf-geografia-14",
@@ -1316,7 +1337,8 @@
         "FALSO"
       ],
       "theme": "Geografia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "monte-bianco"
     },
     {
       "id": "tf-geografia-17",
@@ -1429,13 +1451,13 @@
       "category": "Scienza e Spazio",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quante ossa ha in media il corpo di un adulto?",
-      "correctAnswer": "206",
+      "question": "Quale vitamina si trova in abbondanza nelle arance?",
+      "correctAnswer": "La vitamina C",
       "options": [
-        "156",
-        "206",
-        "106",
-        "306"
+        "La vitamina A",
+        "La vitamina C",
+        "La vitamina D",
+        "La vitamina K"
       ],
       "theme": "Scienza",
       "explanation": null
@@ -1454,7 +1476,8 @@
         "L'idrogeno"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "fotosintesi"
     },
     {
       "id": "quiz-scienza-06",
@@ -1502,7 +1525,8 @@
         "Niels Bohr"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "einstein-relativita"
     },
     {
       "id": "quiz-scienza-09",
@@ -1534,20 +1558,21 @@
         "Il neutrino tau"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "bosone-higgs"
     },
     {
       "id": "quiz-scienza-11",
       "category": "Scienza e Spazio",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quanti pianeti ha il sistema solare?",
-      "correctAnswer": "Otto",
+      "question": "Quante lune ha la Terra?",
+      "correctAnswer": "Una",
       "options": [
-        "Sette",
-        "Otto",
-        "Nove",
-        "Dieci"
+        "Una",
+        "Due",
+        "Tre",
+        "Quattro"
       ],
       "theme": "Spazio",
       "explanation": null
@@ -1583,7 +1608,8 @@
         "Il watt"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "isaac-newton"
     },
     {
       "id": "quiz-scienza-14",
@@ -1777,7 +1803,8 @@
         "Il protone"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "carica-elettrica"
     },
     {
       "id": "quiz-scienza-26",
@@ -1849,7 +1876,8 @@
         "FALSO"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "velocita-luce"
     },
     {
       "id": "tf-scienza-05",
@@ -1975,7 +2003,8 @@
         "FALSO"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "velocita-luce"
     },
     {
       "id": "tf-scienza-15",
@@ -1989,7 +2018,8 @@
         "FALSO"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "carica-elettrica"
     },
     {
       "id": "tf-scienza-16",
@@ -2003,7 +2033,8 @@
         "FALSO"
       ],
       "theme": "Scienza",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "bosone-higgs"
     },
     {
       "id": "tf-scienza-17",
@@ -2136,13 +2167,13 @@
       "category": "Natura e Animali",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quale felino è il più veloce sulla terraferma?",
-      "correctAnswer": "Il ghepardo",
+      "question": "Quale animale costruisce dighe lungo i fiumi?",
+      "correctAnswer": "Il castoro",
       "options": [
-        "Il leopardo",
-        "Il ghepardo",
-        "La tigre",
-        "Il leone"
+        "Il castoro",
+        "La lontra",
+        "Il topo",
+        "Il riccio"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2280,13 +2311,13 @@
       "category": "Natura e Animali",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Quale mammifero ha la gestazione più lunga tra quelli terrestri?",
-      "correctAnswer": "L'elefante",
+      "question": "Quale mammifero marino usa l'ecolocalizzazione per orientarsi?",
+      "correctAnswer": "Il delfino",
       "options": [
-        "Il cammello",
-        "Il rinoceronte",
-        "L'elefante",
-        "La giraffa"
+        "Il delfino",
+        "Lo squalo bianco",
+        "Il polpo",
+        "La tartaruga marina"
       ],
       "theme": "Animali",
       "explanation": null
@@ -2623,8 +2654,8 @@
       "category": "Natura e Animali",
       "type": "TRUE_FALSE",
       "difficulty": "medio",
-      "question": "Le api producono miele dal nettare dei fiori.",
-      "correctAnswer": "VERO",
+      "question": "I pipistrelli sono uccelli.",
+      "correctAnswer": "FALSO",
       "options": [
         "VERO",
         "FALSO"
@@ -2637,7 +2668,7 @@
       "category": "Natura e Animali",
       "type": "TRUE_FALSE",
       "difficulty": "medio",
-      "question": "Il ghepardo è il felino più veloce sulla terraferma.",
+      "question": "Il pinguino imperatore vive in Antartide.",
       "correctAnswer": "VERO",
       "options": [
         "VERO",
@@ -2762,20 +2793,21 @@
         "Il badminton"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "tennis"
     },
     {
       "id": "quiz-sport-03",
       "category": "Sport",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quale nazione ha vinto più Coppe del Mondo di calcio?",
-      "correctAnswer": "Il Brasile",
+      "question": "Quale sport si gioca con una racchetta e un volano?",
+      "correctAnswer": "Il badminton",
       "options": [
-        "La Germania",
-        "L'Italia",
-        "L'Argentina",
-        "Il Brasile"
+        "Il badminton",
+        "Il tennis tavolo",
+        "Lo squash",
+        "Il padel"
       ],
       "theme": null,
       "explanation": null
@@ -2810,7 +2842,8 @@
         "Rosa"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "tour-de-france"
     },
     {
       "id": "quiz-sport-06",
@@ -2827,7 +2860,8 @@
         "Quattro"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "italia-calcio"
     },
     {
       "id": "quiz-sport-07",
@@ -3020,23 +3054,25 @@
         "L'Italia"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "italia-calcio"
     },
     {
       "id": "quiz-sport-19",
       "category": "Sport",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Chi detiene il record del mondo dei 100 metri piani maschili?",
-      "correctAnswer": "Usain Bolt",
+      "question": "Quale nazionale ha vinto il primo campionato mondiale di calcio nel 1930?",
+      "correctAnswer": "L'Uruguay",
       "options": [
-        "Tyson Gay",
-        "Usain Bolt",
-        "Asafa Powell",
-        "Yohan Blake"
+        "Il Brasile",
+        "L'Argentina",
+        "L'Uruguay",
+        "L'Italia"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "mondiale-1930"
     },
     {
       "id": "quiz-sport-20",
@@ -3133,7 +3169,8 @@
         "Max Verstappen"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "f1-2021"
     },
     {
       "id": "quiz-sport-26",
@@ -3347,7 +3384,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "tour-de-france"
     },
     {
       "id": "tf-sport-14",
@@ -3668,13 +3706,13 @@
       "category": "Cinema, Serie TV",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "In quale città immaginaria è ambientata Stranger Things?",
-      "correctAnswer": "Hawkins",
+      "question": "In quale film d'animazione un anziano fa volare la casa con dei palloncini?",
+      "correctAnswer": "Up",
       "options": [
-        "Silent Hill",
-        "Derry",
-        "Riverdale",
-        "Hawkins"
+        "Up",
+        "Coco",
+        "Wall-E",
+        "Ratatouille"
       ],
       "theme": "Serie TV",
       "explanation": null
@@ -4403,13 +4441,13 @@
       "category": "TV e Spettacolo",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Quale conduttore ha presentato il Festival di Sanremo per cinque edizioni consecutive fino al 2024?",
-      "correctAnswer": "Amadeus",
+      "question": "Quale attore ha interpretato a lungo Don Matteo nella serie TV italiana?",
+      "correctAnswer": "Terence Hill",
       "options": [
-        "Amadeus",
-        "Carlo Conti",
-        "Pippo Baudo",
-        "Fabio Fazio"
+        "Terence Hill",
+        "Lino Banfi",
+        "Gigi Proietti",
+        "Massimo Ranieri"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -4646,13 +4684,13 @@
       "category": "TV e Spettacolo",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Quale attore interpreta il Dottor House nella serie House?",
-      "correctAnswer": "Hugh Laurie",
+      "question": "Quale attore interpreta Walter White nella serie Breaking Bad?",
+      "correctAnswer": "Bryan Cranston",
       "options": [
-        "Michael Sheen",
-        "Hugh Grant",
-        "Benedict Cumberbatch",
-        "Hugh Laurie"
+        "Bryan Cranston",
+        "Aaron Paul",
+        "Bob Odenkirk",
+        "Giancarlo Esposito"
       ],
       "theme": "Spettacolo",
       "explanation": null
@@ -5069,7 +5107,8 @@
         "I Beatles"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "hey-jude"
     },
     {
       "id": "quiz-musica-06",
@@ -5134,7 +5173,8 @@
         "The Wall (album)"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "pink-floyd"
     },
     {
       "id": "quiz-musica-10",
@@ -5786,7 +5826,8 @@
         "Donatello"
       ],
       "theme": "Arte",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "michelangelo"
     },
     {
       "id": "quiz-arte-08",
@@ -5859,13 +5900,13 @@
       "category": "Arte e Architettura",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Quale artista scolpì il David di marmo a Firenze?",
-      "correctAnswer": "Michelangelo",
+      "question": "Quale pittore olandese dipinse La ronda di notte?",
+      "correctAnswer": "Rembrandt",
       "options": [
-        "Donatello",
-        "Michelangelo",
-        "Gian Lorenzo Bernini",
-        "Benvenuto Cellini"
+        "Johannes Vermeer",
+        "Rembrandt",
+        "Vincent van Gogh",
+        "Pieter Bruegel il Vecchio"
       ],
       "theme": "Arte",
       "explanation": null
@@ -5891,13 +5932,13 @@
       "category": "Arte e Architettura",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Chi ha progettato la cupola di Santa Maria del Fiore?",
-      "correctAnswer": "Filippo Brunelleschi",
+      "question": "Chi dipinse Il giardino delle delizie?",
+      "correctAnswer": "Hieronymus Bosch",
       "options": [
-        "Donatello",
-        "Giotto",
-        "Leon Battista Alberti",
-        "Filippo Brunelleschi"
+        "Hieronymus Bosch",
+        "Pieter Bruegel il Vecchio",
+        "Jan van Eyck",
+        "Rembrandt"
       ],
       "theme": "Architettura",
       "explanation": null
@@ -5988,13 +6029,13 @@
       "category": "Arte e Architettura",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Quale movimento artistico fondò Filippo Tommaso Marinetti?",
-      "correctAnswer": "Il futurismo",
+      "question": "Quale artista realizzò la Fontana dei Quattro Fiumi a Roma?",
+      "correctAnswer": "Gian Lorenzo Bernini",
       "options": [
-        "Il dadaismo",
-        "Il futurismo",
-        "Il simbolismo",
-        "Il surrealismo"
+        "Francesco Borromini",
+        "Gian Lorenzo Bernini",
+        "Michelangelo",
+        "Andrea Palladio"
       ],
       "theme": "Arte",
       "explanation": null
@@ -6004,13 +6045,13 @@
       "category": "Arte e Architettura",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Chi scolpì la Pietà di San Pietro?",
-      "correctAnswer": "Michelangelo",
+      "question": "Quale architetto progettò la cattedrale di San Paolo a Londra?",
+      "correctAnswer": "Christopher Wren",
       "options": [
-        "Gian Lorenzo Bernini",
-        "Jacopo Sansovino",
-        "Michelangelo",
-        "Andrea del Verrocchio"
+        "Christopher Wren",
+        "Inigo Jones",
+        "Antoni Gaudí",
+        "Le Corbusier"
       ],
       "theme": "Arte",
       "explanation": null
@@ -6332,7 +6373,8 @@
         "1950"
       ],
       "theme": "Politica",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "costituzione-italiana"
     },
     {
       "id": "quiz-politica-02",
@@ -6502,13 +6544,13 @@
       "category": "Politica e Attualità",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quanti Stati membri ha l'Unione europea dal 2013?",
-      "correctAnswer": "27",
+      "question": "Come si chiama la camera alta del Parlamento italiano?",
+      "correctAnswer": "Il Senato",
       "options": [
-        "27",
-        "25",
-        "28",
-        "30"
+        "La Camera dei deputati",
+        "Il Senato",
+        "Il Consiglio di Stato",
+        "La Corte dei conti"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6534,13 +6576,13 @@
       "category": "Politica e Attualità",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "In che anno è entrata in vigore la Costituzione italiana?",
-      "correctAnswer": "1948",
+      "question": "Quante firme servono per una proposta di legge di iniziativa popolare?",
+      "correctAnswer": "50.000",
       "options": [
-        "1946",
-        "1948",
-        "1947",
-        "1950"
+        "5.000",
+        "10.000",
+        "50.000",
+        "100.000"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6566,13 +6608,13 @@
       "category": "Politica e Attualità",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Chi nomina il Presidente del Consiglio in Italia?",
-      "correctAnswer": "Il Presidente della Repubblica",
+      "question": "Quale organo elegge il Presidente della Repubblica in Italia?",
+      "correctAnswer": "Il Parlamento in seduta comune",
       "options": [
-        "Il corpo elettorale",
+        "Il Consiglio dei ministri",
+        "Il Parlamento in seduta comune",
         "La Corte costituzionale",
-        "Il Parlamento con voto diretto",
-        "Il Presidente della Repubblica"
+        "I presidenti delle Regioni"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6615,13 +6657,13 @@
       "category": "Politica e Attualità",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Quale trattato ha istituito l'Unione europea?",
-      "correctAnswer": "Il trattato di Maastricht",
+      "question": "Quale trattato del 1951 istituì la Comunità europea del carbone e dell'acciaio?",
+      "correctAnswer": "Il trattato di Parigi",
       "options": [
-        "Il trattato di Lisbona",
-        "L'Atto unico europeo",
         "Il trattato di Roma",
-        "Il trattato di Maastricht"
+        "Il trattato di Parigi",
+        "Il trattato di Maastricht",
+        "Il trattato di Lisbona"
       ],
       "theme": "Politica",
       "explanation": null
@@ -6688,7 +6730,8 @@
         "139"
       ],
       "theme": "Politica",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "costituzione-italiana"
     },
     {
       "id": "quiz-politica-25",
@@ -6762,7 +6805,8 @@
         "FALSO"
       ],
       "theme": "Politica",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "costituzione-italiana"
     },
     {
       "id": "tf-politica-04",
@@ -7052,7 +7096,8 @@
         "Cinque"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "michael-schumacher"
     },
     {
       "id": "quiz-motori-05",
@@ -7101,7 +7146,8 @@
         "Sebastian Vettel"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "michael-schumacher"
     },
     {
       "id": "quiz-motori-08",
@@ -7135,7 +7181,8 @@
         "Alberto Ascari"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "primo-mondiale-f1-1950"
     },
     {
       "id": "quiz-motori-10",
@@ -7151,20 +7198,21 @@
         "Lewis Hamilton"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "f1-2021"
     },
     {
       "id": "quiz-motori-11",
       "category": "Motori",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quale casa automobilistica ha per simbolo il cavallino rampante?",
-      "correctAnswer": "La Ferrari",
+      "question": "Quale marchio automobilistico ha sede a Stoccarda?",
+      "correctAnswer": "Mercedes-Benz",
       "options": [
-        "La Maserati",
-        "La Ferrari",
-        "La Lamborghini",
-        "La Porsche"
+        "Mercedes-Benz",
+        "Lamborghini",
+        "Maserati",
+        "Porsche"
       ],
       "theme": null,
       "explanation": null
@@ -7190,13 +7238,13 @@
       "category": "Motori",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quale scuderia ha vinto più titoli costruttori in Formula 1?",
-      "correctAnswer": "La Ferrari",
+      "question": "In quale paese si trova il circuito di Spa-Francorchamps?",
+      "correctAnswer": "Il Belgio",
       "options": [
-        "La McLaren",
-        "La Williams",
-        "La Mercedes",
-        "La Ferrari"
+        "La Francia",
+        "Il Belgio",
+        "La Germania",
+        "I Paesi Bassi"
       ],
       "theme": null,
       "explanation": null
@@ -7206,13 +7254,13 @@
       "category": "Motori",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Come si chiama la gara di durata più celebre in Francia?",
-      "correctAnswer": "La 24 Ore di Le Mans",
+      "question": "Quale circuito ospita il Gran Premio di Gran Bretagna di Formula 1?",
+      "correctAnswer": "Silverstone",
       "options": [
-        "La 24 Ore di Le Mans",
-        "Il Gran Premio di Francia",
-        "La Parigi-Dakar",
-        "Il Rally di Monte Carlo"
+        "Silverstone",
+        "Monza",
+        "Spa-Francorchamps",
+        "Hockenheim"
       ],
       "theme": null,
       "explanation": null
@@ -7295,7 +7343,8 @@
         "1961"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "primo-mondiale-f1-1950"
     },
     {
       "id": "quiz-motori-20",
@@ -7643,7 +7692,8 @@
         "FALSO"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "michael-schumacher"
     },
     {
       "id": "tf-motori-19",
@@ -7778,13 +7828,13 @@
       "type": "QUIZ",
       "difficulty": "medio",
       "spiaggiaBand": "medio-difficile",
-      "question": "Quale vino piemontese si produce con uve Nebbiolo?",
-      "correctAnswer": "Il Barolo",
+      "question": "Quale salume italiano è tipico di Parma?",
+      "correctAnswer": "Il prosciutto",
       "options": [
-        "Il Prosecco",
-        "Il Chianti",
-        "Il Barolo",
-        "Il Nero d'Avola"
+        "Il prosciutto",
+        "La mortadella",
+        "La bresaola",
+        "Il salame"
       ],
       "theme": "Cibo",
       "explanation": null
@@ -8044,7 +8094,8 @@
         "Il caciocavallo"
       ],
       "theme": "Cibo",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "mozzarella-bufala"
     },
     {
       "id": "quiz-cibo-24",
@@ -8489,7 +8540,8 @@
         "Giuseppe Ungaretti"
       ],
       "theme": "Letteratura",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "infinito-leopardi"
     },
     {
       "id": "quiz-lingua-10",
@@ -8985,7 +9037,8 @@
         "Eiichiro Oda"
       ],
       "theme": "Anime",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "dragon-ball-autore"
     },
     {
       "id": "quiz-anime-02",
@@ -9100,7 +9153,8 @@
         "Tokyo Ghoul"
       ],
       "theme": "Manga",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "death-note"
     },
     {
       "id": "quiz-anime-09",
@@ -9149,7 +9203,8 @@
         "Rumiko Takahashi"
       ],
       "theme": "Anime",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "dragon-ball-autore"
     },
     {
       "id": "quiz-anime-13",
@@ -9188,13 +9243,13 @@
       "category": "Anime e manga",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Come si chiama il protagonista di One Piece?",
-      "correctAnswer": "Monkey D. Luffy",
+      "question": "Quale frutto del diavolo permette di allungare il corpo come gomma?",
+      "correctAnswer": "Il Gom Gom",
       "options": [
-        "Roronoa Zoro",
-        "Sanji il cuoco",
-        "Nami la navigatrice",
-        "Monkey D. Luffy"
+        "Il Gom Gom",
+        "Il Foco Foco",
+        "Il Mera Mera",
+        "Il Gura Gura"
       ],
       "theme": "Anime",
       "explanation": null
@@ -9229,7 +9284,8 @@
         "Monster"
       ],
       "theme": "Manga",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "astro-boy"
     },
     {
       "id": "quiz-anime-18",
@@ -9285,13 +9341,13 @@
       "category": "Anime e manga",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Quale manga sportivo ha come protagonista Hanamichi Sakuragi?",
-      "correctAnswer": "Slam Dunk",
+      "question": "Quale studio ha animato la serie Neon Genesis Evangelion?",
+      "correctAnswer": "Gainax",
       "options": [
-        "Haikyuu!!",
-        "Slam Dunk",
-        "Kuroko no Basket",
-        "Captain Tsubasa"
+        "Gainax",
+        "Kyoto Animation",
+        "Madhouse",
+        "Toei Animation"
       ],
       "theme": "Manga",
       "explanation": null
@@ -9333,13 +9389,13 @@
       "category": "Anime e manga",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Quale anime ha come protagonisti Edward e Alphonse Elric?",
-      "correctAnswer": "Fullmetal Alchemist",
+      "question": "Quale anime ha come protagonista un eroe che sconfigge i nemici con un solo pugno?",
+      "correctAnswer": "One Punch Man",
       "options": [
-        "Fullmetal Alchemist",
-        "Claymore (manga)",
-        "Fate/stay night",
-        "Sword Art Online"
+        "One Punch Man",
+        "My Hero Academia",
+        "Mob Psycho 100",
+        "Demon Slayer"
       ],
       "theme": "Anime",
       "explanation": null
@@ -9372,7 +9428,8 @@
         "FALSO"
       ],
       "theme": "Anime",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "dragon-ball-autore"
     },
     {
       "id": "tf-anime-02",
@@ -9753,7 +9810,8 @@
         "Facebook"
       ],
       "theme": "Gaming",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "twitter-uccellino"
     },
     {
       "id": "quiz-gaming-08",
@@ -9769,20 +9827,21 @@
         "Fortnite"
       ],
       "theme": "Gaming",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "fortnite"
     },
     {
       "id": "quiz-gaming-09",
       "category": "Gaming e Tecnologia",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quale azienda produce PlayStation?",
-      "correctAnswer": "Sony",
+      "question": "Quale console portatile ha due schermi e un touch screen?",
+      "correctAnswer": "Nintendo DS",
       "options": [
-        "Sony",
-        "Sega",
-        "Nintendo",
-        "Microsoft"
+        "Game Boy Advance",
+        "Nintendo DS",
+        "Nintendo 3DS",
+        "PSP"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9808,13 +9867,13 @@
       "category": "Gaming e Tecnologia",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quale azienda ha creato la console PlayStation?",
-      "correctAnswer": "Sony",
+      "question": "Quale dispositivo si usa per spostare il cursore sullo schermo?",
+      "correctAnswer": "Il mouse",
       "options": [
-        "Sega",
-        "Sony",
-        "Nintendo",
-        "Microsoft"
+        "Il mouse",
+        "Il modem",
+        "Lo scanner",
+        "Il router"
       ],
       "theme": "Gaming",
       "explanation": null
@@ -9833,7 +9892,8 @@
         "LinkedIn"
       ],
       "theme": "Gaming",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "twitter-uccellino"
     },
     {
       "id": "quiz-gaming-13",
@@ -9979,7 +10039,8 @@
         "Warzone"
       ],
       "theme": "Gaming",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "fortnite"
     },
     {
       "id": "quiz-gaming-23",
@@ -10011,7 +10072,8 @@
         "802.11n"
       ],
       "theme": "Tecnologia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "wifi-6"
     },
     {
       "id": "quiz-gaming-25",
@@ -10611,13 +10673,13 @@
       "category": "Curiosità",
       "type": "QUIZ",
       "difficulty": "difficile",
-      "question": "Quante ossa compongono la mano umana?",
-      "correctAnswer": "27",
+      "question": "Qual è il numero atomico dell'oro?",
+      "correctAnswer": "79",
       "options": [
-        "32",
-        "27",
-        "40",
-        "18"
+        "47",
+        "79",
+        "82",
+        "92"
       ],
       "theme": null,
       "explanation": null
@@ -10732,7 +10794,8 @@
         "226"
       ],
       "theme": null,
-      "explanation": null
+      "explanation": null,
+      "gruppo": "ossa-corpo-adulto"
     },
     {
       "id": "tf-curiosita-01",
@@ -11176,7 +11239,8 @@
         "Ieoh Ming Pei"
       ],
       "theme": "Architettura",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "new-york-musei"
     },
     {
       "id": "quiz-lingua-letteratura-01",
@@ -11199,13 +11263,13 @@
       "category": "Lingua e Letteratura",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Quale autore ha scritto il romanzo Il sentiero dei nidi di ragno?",
-      "correctAnswer": "Italo Calvino",
+      "question": "Quale poeta italiano scrisse la raccolta Ossi di seppia?",
+      "correctAnswer": "Eugenio Montale",
       "options": [
-        "Italo Calvino",
-        "Elio Vittorini",
-        "Cesare Pavese",
-        "Beppe Fenoglio"
+        "Giuseppe Ungaretti",
+        "Eugenio Montale",
+        "Salvatore Quasimodo",
+        "Umberto Saba"
       ],
       "theme": "Letteratura",
       "explanation": null
@@ -11512,7 +11576,8 @@
         "La Sicilia"
       ],
       "theme": "Viaggi",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "sicilia"
     },
     {
       "id": "quiz-geografia-viaggi-10",
@@ -11800,7 +11865,8 @@
         "L'anidride carbonica"
       ],
       "theme": "Natura",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "fotosintesi"
     },
     {
       "id": "quiz-natura-natura-03",
@@ -11999,13 +12065,13 @@
       "category": "Cibo e Gastronomia",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Quale salsa si prepara con burro, farina e latte?",
-      "correctAnswer": "La besciamella",
+      "question": "Quale dolce siciliano è preparato con ricotta e canditi?",
+      "correctAnswer": "La cassata",
       "options": [
-        "Il ragù",
-        "La salsa di soia",
-        "La maionese",
-        "La besciamella"
+        "La cassata",
+        "Il cannolo",
+        "La panna cotta",
+        "Il panettone"
       ],
       "theme": "Gastronomia",
       "explanation": null
@@ -12655,13 +12721,13 @@
       "category": "Anime e manga",
       "type": "QUIZ",
       "difficulty": "facile",
-      "question": "Quale manga ha come protagonista Son Goku?",
-      "correctAnswer": "Dragon Ball",
+      "question": "Quale manga racconta le avventure di una studentessa e di un mezzo demone con le orecchie da cane?",
+      "correctAnswer": "Inuyasha",
       "options": [
-        "Yu-Gi-Oh!",
-        "Dragon Ball",
-        "Bleach",
-        "Naruto"
+        "Inuyasha",
+        "Ranma ½",
+        "Yu Yu Hakusho",
+        "Rurouni Kenshin"
       ],
       "theme": "Manga",
       "explanation": null
@@ -12863,13 +12929,13 @@
       "category": "Gaming e Tecnologia",
       "type": "QUIZ",
       "difficulty": "medio",
-      "question": "Quale formato di immagine supporta la trasparenza?",
-      "correctAnswer": "PNG",
+      "question": "Qual è il formato di file tipico di un foglio di calcolo Microsoft Excel?",
+      "correctAnswer": "XLSX",
       "options": [
-        "PNG",
-        "BMP",
-        "JPG",
-        "TXT"
+        "XLSX",
+        "DOCX",
+        "PPTX",
+        "PDF"
       ],
       "theme": "Tecnologia",
       "explanation": null
@@ -12904,7 +12970,8 @@
         "DES"
       ],
       "theme": "Tecnologia",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "rsa"
     },
     {
       "id": "tf-arte-architettura-12",
@@ -13128,7 +13195,8 @@
         "FALSO"
       ],
       "theme": "Viaggi",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "machu-picchu"
     },
     {
       "id": "tf-geografia-viaggi-22",
@@ -13240,7 +13308,8 @@
         "FALSO"
       ],
       "theme": "Viaggi",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "machu-picchu"
     },
     {
       "id": "tf-geografia-viaggi-30",
@@ -14712,7 +14781,8 @@
         "Mar Rosso",
         "Adriatico"
       ],
-      "explanation": null
+      "explanation": null,
+      "gruppo": "mar-morto"
     },
     {
       "id": "ah-hard-24",
@@ -14742,7 +14812,8 @@
         "Ottawa",
         "Vancouver"
       ],
-      "explanation": null
+      "explanation": null,
+      "gruppo": "canada-capitale"
     },
     {
       "id": "ah-hard-27",
@@ -14757,7 +14828,8 @@
         "226",
         "206"
       ],
-      "explanation": null
+      "explanation": null,
+      "gruppo": "ossa-corpo-adulto"
     },
     {
       "id": "ah-hard-28",
@@ -14772,7 +14844,8 @@
         "Watt",
         "Pascal"
       ],
-      "explanation": null
+      "explanation": null,
+      "gruppo": "isaac-newton"
     },
     {
       "id": "ah-hard-29",
@@ -14878,7 +14951,8 @@
         "1992"
       ],
       "theme": "Gaming",
-      "explanation": null
+      "explanation": null,
+      "gruppo": "mario-bros"
     },
     {
       "id": "quiz-curiosita-40",
@@ -15148,7 +15222,8 @@
         "Corsica"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Sicilia"
+      "explanation": "Wikipedia it: Sicilia",
+      "gruppo": "sicilia"
     },
     {
       "id": "spiaggia-geografia-media-01",
@@ -15267,7 +15342,8 @@
         "246"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Scheletro umano"
+      "explanation": "Wikipedia it: Scheletro umano",
+      "gruppo": "ossa-corpo-adulto"
     },
     {
       "id": "spiaggia-scienza-facile-02",
@@ -15403,7 +15479,8 @@
         "Il neutrino"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Bosone di Higgs"
+      "explanation": "Wikipedia it: Bosone di Higgs",
+      "gruppo": "bosone-higgs"
     },
     {
       "id": "spiaggia-scienza-difficile-02",
@@ -16168,7 +16245,8 @@
         "I Beatles"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Yesterday (brano musicale)"
+      "explanation": "Wikipedia it: Yesterday (brano musicale)",
+      "gruppo": "yesterday"
     },
     {
       "id": "spiaggia-musica-media-01",
@@ -16202,7 +16280,8 @@
         "The Division Bell"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: The Dark Side of the Moon"
+      "explanation": "Wikipedia it: The Dark Side of the Moon",
+      "gruppo": "pink-floyd"
     },
     {
       "id": "spiaggia-musica-mediodifficile-01",
@@ -16287,7 +16366,8 @@
         "Michelangelo"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: David (Michelangelo)"
+      "explanation": "Wikipedia it: David (Michelangelo)",
+      "gruppo": "michelangelo"
     },
     {
       "id": "spiaggia-arte-facile-02",
@@ -16389,7 +16469,8 @@
         "Zaha Hadid"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Museo Guggenheim Bilbao"
+      "explanation": "Wikipedia it: Museo Guggenheim Bilbao",
+      "gruppo": "guggenheim-bilbao"
     },
     {
       "id": "spiaggia-arte-mediodifficile-02",
@@ -16440,7 +16521,8 @@
         "Bernini"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Cupola di San Pietro"
+      "explanation": "Wikipedia it: Cupola di San Pietro",
+      "gruppo": "michelangelo"
     },
     {
       "id": "spiaggia-politica-facile-01",
@@ -16678,7 +16760,8 @@
         "Niki Lauda"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Michael Schumacher"
+      "explanation": "Wikipedia it: Michael Schumacher",
+      "gruppo": "michael-schumacher"
     },
     {
       "id": "spiaggia-motori-media-01",
@@ -16746,7 +16829,8 @@
         "Valtteri Bottas"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Campionato mondiale di Formula 1 2021"
+      "explanation": "Wikipedia it: Campionato mondiale di Formula 1 2021",
+      "gruppo": "f1-2021"
     },
     {
       "id": "spiaggia-motori-difficile-01",
@@ -16899,7 +16983,8 @@
         "La mozzarella di bufala"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Mozzarella di bufala campana"
+      "explanation": "Wikipedia it: Mozzarella di bufala campana",
+      "gruppo": "mozzarella-bufala"
     },
     {
       "id": "spiaggia-cibo-mediodifficile-02",
@@ -17018,7 +17103,8 @@
         "Gabriele D'Annunzio"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: L'infinito"
+      "explanation": "Wikipedia it: L'infinito",
+      "gruppo": "infinito-leopardi"
     },
     {
       "id": "spiaggia-lingua-media-01",
@@ -17171,7 +17257,8 @@
         "Il Diario Nero"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: Death Note"
+      "explanation": "Wikipedia it: Death Note",
+      "gruppo": "death-note"
     },
     {
       "id": "spiaggia-anime-mediofacile-02",
@@ -17443,7 +17530,8 @@
         "802.11g"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: IEEE 802.11ax"
+      "explanation": "Wikipedia it: IEEE 802.11ax",
+      "gruppo": "wifi-6"
     },
     {
       "id": "spiaggia-gaming-difficile-02",
@@ -17460,7 +17548,8 @@
         "AES"
       ],
       "theme": null,
-      "explanation": "Wikipedia it: RSA (crittografia)"
+      "explanation": "Wikipedia it: RSA (crittografia)",
+      "gruppo": "rsa"
     },
     {
       "id": "spiaggia-curiosita-facile-01",

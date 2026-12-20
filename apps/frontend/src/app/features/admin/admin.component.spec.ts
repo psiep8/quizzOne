@@ -444,4 +444,28 @@ describe('Admin', () => {
     expect(component.tvAudioBlocked()).toBe(false);
     expect(fixture.nativeElement.querySelector('.tv-audio-banner')).toBeNull();
   });
+
+  it('NF-07: mostra il poolWarning del round e lo toglie alla chiusura', async () => {
+    const warning = 'Pool insufficiente per «Storia»: completato con la categoria affine «Geografia e Viaggi».';
+    ws.status$.next({
+      action: 'SHOW_QUESTION',
+      type: 'QUIZ',
+      payload: JSON.stringify({ correctAnswer: 'Roma', poolWarning: warning }),
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.poolWarning()).toBe(warning);
+    const banner = fixture.nativeElement.querySelector('.pool-warning-banner') as HTMLElement;
+    expect(banner).toBeTruthy();
+    expect(banner.getAttribute('role')).toBe('alert');
+    expect(banner.textContent).toContain(warning);
+
+    ws.status$.next({ action: 'ROUND_ENDED' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.poolWarning()).toBeNull();
+    expect(fixture.nativeElement.querySelector('.pool-warning-banner')).toBeNull();
+  });
 });

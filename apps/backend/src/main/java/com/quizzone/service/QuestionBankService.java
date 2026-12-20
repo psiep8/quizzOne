@@ -1,6 +1,7 @@
 package com.quizzone.service;
 
 import com.quizzone.dto.MusicTrackDto;
+import com.quizzone.service.QuestionConnections.Ref;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
@@ -25,6 +27,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 /**
@@ -68,7 +71,12 @@ public class QuestionBankService {
      */
     public record BankQuestion(String id, String category, String type, String difficulty,
             String band, String question, String correctAnswer, List<String> options,
-            String explanation) {
+            String explanation, String group, boolean nonCollegare) {
+        public BankQuestion(String id, String category, String type, String difficulty,
+                String band, String question, String correctAnswer, List<String> options,
+                String explanation) {
+            this(id, category, type, difficulty, band, question, correctAnswer, options, explanation, null, false);
+        }
     }
 
     private static final String[] PROVERBS = {
@@ -145,7 +153,16 @@ public class QuestionBankService {
                     "VERO", List.of("VERO", "FALSO"), "Alla pressione atmosferica standard."),
             new BankQuestion("em-3", "Arte e Architettura", "QUIZ", "facile", null, "Chi ha dipinto la Gioconda?",
                     "Leonardo da Vinci",
-                    List.of("Michelangelo", "Raffaello", "Leonardo da Vinci", "Caravaggio"), null)
+                    List.of("Michelangelo", "Raffaello", "Leonardo da Vinci", "Caravaggio"), null),
+            new BankQuestion("em-4", "Lingua e Letteratura", "QUIZ", "facile", null,
+                    "Chi ha scritto la Divina Commedia?", "Dante Alighieri",
+                    List.of("Petrarca", "Dante Alighieri", "Boccaccio", "Manzoni"), null),
+            new BankQuestion("em-5", "Scienza e Spazio", "QUIZ", "facile", null,
+                    "Qual è il pianeta più vicino al Sole?", "Mercurio",
+                    List.of("Venere", "Marte", "Mercurio", "Giove"), null),
+            new BankQuestion("em-6", "Natura e Animali", "QUIZ", "facile", null,
+                    "Quante zampe ha un ragno?", "Otto",
+                    List.of("Sei", "Otto", "Dieci", "Dodici"), null)
     );
 
     private final List<BankQuestion> bank;
@@ -189,7 +206,11 @@ public class QuestionBankService {
 
     /** Banca di Azzardo: una domanda numerica per categoria e livello. */
     private record AzzardoQuestion(int level, String category, String question, String unit,
-            double value, double step) {
+            double value, double step, String group, boolean nonCollegare) {
+        AzzardoQuestion(int level, String category, String question, String unit,
+                double value, double step) {
+            this(level, category, question, unit, value, step, null, false);
+        }
     }
 
     static final List<String> AZZARDO_CATEGORIES =
@@ -214,6 +235,13 @@ public class QuestionBankService {
 
     /** Banca caricata da questions/azzardo-it.json. */
     private final List<AzzardoQuestion> azzardoQuestions;
+
+    /** Domande già estratte nella serata per gameId (NF-07): oltre al testo, il fatto collegato. */
+    private final Map<Long, List<QuestionConnections.Ref>> gameLedger = new ConcurrentHashMap<>();
+    /** Profili normalizzati in cache: le estrazioni ripetute non ricalcolano il testo. */
+    private final Map<BankQuestion, QuestionConnections.Profile> bankProfiles = new ConcurrentHashMap<>();
+    private final Map<AzzardoQuestion, QuestionConnections.Profile> azzardoProfiles = new ConcurrentHashMap<>();
+    private final Map<String, String> factKeyCache = new ConcurrentHashMap<>();
 
     /** Banca caricata da questions/bomba-it.json. */
     private final List<BombaStatement> bombaStatements;
@@ -286,17 +314,38 @@ public class QuestionBankService {
      */
     public String generateQuestionJson(String category, String type, String difficulty,
             Predicate<String> isAvailable) {
+        return generateQuestionJsonInternal(null, category, type, difficulty, isAvailable);
+    }
+
+    /** Variante con partita: lo stesso filtro evita anche i collegamenti nella serata. */
+    public String generateQuestionJson(long gameId, String category, String type, String difficulty) {
+        return generateQuestionJson(gameId, category, type, difficulty, key -> true);
+    }
+
+    public String generateQuestionJson(long gameId, String category, String type, String difficulty,
+            Predicate<String> isAvailable) {
+        return generateQuestionJsonInternal(gameId, category, type, difficulty, isAvailable);
+    }
+
+    /** Scorciatoia per i giochi senza categoria (Image Blur, Quiz, Azzardo, Ultima spiaggia). */
+    public String generateQuestionJson(long gameId, String type, String difficulty,
+            Predicate<String> isAvailable) {
+        return generateQuestionJsonInternal(gameId, null, type, difficulty, isAvailable);
+    }
+
+    private String generateQuestionJsonInternal(Long gameId, String category, String type, String difficulty,
+            Predicate<String> isAvailable) {
         String requested = type == null ? "QUIZ" : type.toUpperCase(Locale.ROOT);
 
         return switch (requested) {
             case "WHEEL_OF_FORTUNE", "WHEEL_FORTUNE", "PROVERB" -> pickRandomProverb(isAvailable);
             case "MUSIC" -> musicPayload();
             case "ARENA" -> arenaWrapper();
-            case "ULTIMA_SPIAGGIA" -> ultimaSpiaggiaPayload(category, isAvailable);
-            case "AZZARDO" -> azzardoPayload(category, difficulty, isAvailable);
-            case "IMAGE_BLUR" -> celebrityPayload(category, isAvailable);
-            case "QUIZ" -> quizPayload(category, isAvailable);
-            default -> fromBank(category, requested, isAvailable);
+            case "ULTIMA_SPIAGGIA" -> ultimaSpiaggiaPayload(category, isAvailable, gameId);
+            case "AZZARDO" -> azzardoPayload(category, difficulty, isAvailable, gameId);
+            case "IMAGE_BLUR" -> celebrityPayload(category, isAvailable, gameId);
+            case "QUIZ" -> quizPayload(category, isAvailable, gameId);
+            default -> fromBank(category, requested, isAvailable, gameId);
         };
     }
 
@@ -305,27 +354,54 @@ public class QuestionBankService {
      * Il nome "batch" resta perché è la forma usata dal pool.
      */
     public List<ArenaQuestion> generateArenaBatch(String category, int count, Predicate<ArenaQuestion> isAvailable) {
-        List<BankQuestion> candidates = new ArrayList<>();
+        return generateArenaBatch((Long) null, category, count, isAvailable);
+    }
+
+    public List<ArenaQuestion> generateArenaBatch(long gameId, String category, int count,
+            Predicate<ArenaQuestion> isAvailable) {
+        return generateArenaBatch(Long.valueOf(gameId), category, count, isAvailable);
+    }
+
+    private List<ArenaQuestion> generateArenaBatch(Long gameId, String category, int count,
+            Predicate<ArenaQuestion> isAvailable) {
+        QuestionConnections.Picker picker = picker(gameId);
+        List<BankQuestion> primary = new ArrayList<>();
+        List<BankQuestion> secondary = new ArrayList<>();
         for (BankQuestion question : allQuestions()) {
             // Arena è solo Vero/Falso: una domanda con quattro opzioni non è
             // giocabile sul telefono mentre il cerchio si stringe.
             if (!"TRUE_FALSE".equals(question.type())) {
                 continue;
             }
-            if (category != null && !question.category().equalsIgnoreCase(category)) {
-                continue;
+            if (category == null || question.category().equalsIgnoreCase(category)) {
+                primary.add(question);
+            } else {
+                secondary.add(question);
             }
-            candidates.add(question);
         }
 
-        Collections.shuffle(candidates, random);
+        List<ArenaQuestion> accepted = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        acceptArenaCandidates(primary, count, isAvailable, picker, accepted, seen);
+        if (accepted.size() < count && !secondary.isEmpty()) {
+            acceptArenaCandidates(secondary, count, isAvailable, picker, accepted, seen);
+        }
+        remember(gameId, picker.selected());
+        return accepted;
+    }
+
+    private void acceptArenaCandidates(List<BankQuestion> candidates, int count,
+            Predicate<ArenaQuestion> isAvailable, QuestionConnections.Picker picker,
+            List<ArenaQuestion> accepted, Set<String> seen) {
+        List<BankQuestion> shuffled = new ArrayList<>(candidates);
+        Collections.shuffle(shuffled, random);
 
         // La banca non ha lo stesso numero di VERO e FALSO: servirla così com'è
         // renderebbe conveniente indovinare sempre VERO. Il pacchetto arena
         // alterna le due risposte, così in partita il 50% resta vero.
         List<BankQuestion> trueQuestions = new ArrayList<>();
         List<BankQuestion> falseQuestions = new ArrayList<>();
-        for (BankQuestion question : candidates) {
+        for (BankQuestion question : shuffled) {
             if ("VERO".equalsIgnoreCase(question.correctAnswer())) {
                 trueQuestions.add(question);
             } else if ("FALSO".equalsIgnoreCase(question.correctAnswer())) {
@@ -353,11 +429,13 @@ public class QuestionBankService {
             }
         }
 
-        List<ArenaQuestion> accepted = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
         for (BankQuestion question : balanced) {
             if (accepted.size() >= count) {
                 break;
+            }
+            QuestionConnections.Profile profile = profile(question);
+            if (!picker.allows(profile)) {
+                continue;
             }
             Optional<String> payload = toPayload(question);
             if (payload.isEmpty()) {
@@ -374,31 +452,54 @@ public class QuestionBankService {
                     QuestionHistoryService.key(question.question(), question.correctAnswer(), question.category()),
                     answerKey,
                     normalizeArenaDifficulty(question.difficulty()));
-            if (seen.add(arena.key()) && isAvailable.test(arena)) {
+            if (seen.add(arena.key()) && isAvailable.test(arena) && picker.add(profile)) {
                 accepted.add(arena);
             }
         }
-        return accepted;
     }
 
     /** Una domanda arena non ancora uscita, preferendo la categoria richiesta. */
     public Optional<ArenaQuestion> generateArenaQuestion(String category, Predicate<ArenaQuestion> isAvailable) {
+        return generateArenaQuestion((Long) null, category, isAvailable);
+    }
+
+    public Optional<ArenaQuestion> generateArenaQuestion(long gameId, String category,
+            Predicate<ArenaQuestion> isAvailable) {
+        return generateArenaQuestion(Long.valueOf(gameId), category, isAvailable);
+    }
+
+    private Optional<ArenaQuestion> generateArenaQuestion(Long gameId, String category,
+            Predicate<ArenaQuestion> isAvailable) {
         if (category != null) {
-            List<ArenaQuestion> sameCategory = generateArenaBatch(category, 1, isAvailable);
+            List<ArenaQuestion> sameCategory = generateArenaBatch(gameId, category, 1, isAvailable);
             if (!sameCategory.isEmpty()) {
                 return Optional.of(sameCategory.get(0));
             }
         }
-        List<ArenaQuestion> anyCategory = generateArenaBatch(null, 1, isAvailable);
+        List<ArenaQuestion> anyCategory = generateArenaBatch(gameId, null, 1, isAvailable);
         return anyCategory.isEmpty() ? Optional.empty() : Optional.of(anyCategory.get(0));
     }
 
     public Optional<ArenaQuestion> fallbackArenaQuestion(String category, Predicate<ArenaQuestion> isAvailable) {
-        return generateArenaQuestion(category, isAvailable);
+        return fallbackArenaQuestion((Long) null, category, isAvailable);
+    }
+
+    public Optional<ArenaQuestion> fallbackArenaQuestion(long gameId, String category,
+            Predicate<ArenaQuestion> isAvailable) {
+        return fallbackArenaQuestion(Long.valueOf(gameId), category, isAvailable);
+    }
+
+    private Optional<ArenaQuestion> fallbackArenaQuestion(Long gameId, String category,
+            Predicate<ArenaQuestion> isAvailable) {
+        return generateArenaQuestion(gameId, category, isAvailable);
     }
 
     public Optional<ArenaQuestion> fallbackArenaQuestion(Predicate<ArenaQuestion> isAvailable) {
-        return generateArenaQuestion(null, isAvailable);
+        return fallbackArenaQuestion((Long) null, null, isAvailable);
+    }
+
+    public Optional<ArenaQuestion> fallbackArenaQuestion(long gameId, Predicate<ArenaQuestion> isAvailable) {
+        return fallbackArenaQuestion(Long.valueOf(gameId), null, isAvailable);
     }
 
     /** Chiave di deduplica per un payload già costruito. */
@@ -497,48 +598,74 @@ public class QuestionBankService {
      */
     public List<Map<String, Object>> quizBatch(String difficulty, int count,
             Predicate<BankQuestion> isAvailable) {
-        List<BankQuestion> candidates = new ArrayList<>();
+        return quizBatch((Long) null, difficulty, count, isAvailable);
+    }
+
+    public List<Map<String, Object>> quizBatch(long gameId, String difficulty, int count,
+            Predicate<BankQuestion> isAvailable) {
+        return quizBatch(Long.valueOf(gameId), difficulty, count, isAvailable);
+    }
+
+    private List<Map<String, Object>> quizBatch(Long gameId, String difficulty, int count,
+            Predicate<BankQuestion> isAvailable) {
+        int wanted = Math.max(1, Math.min(60, count));
+        QuestionConnections.Picker picker = picker(gameId);
+        List<Map<String, Object>> rows = new ArrayList<>();
+
+        // Tennis ha una banca dedicata di domande corte: se manca qualcosa si
+        // completa con i QUIZ normali, non viceversa.
+        List<BankQuestion> tennis = new ArrayList<>();
         for (BankQuestion question : allQuestions()) {
-            if (!isAvailable.test(question)) {
-                continue;
-            }
-            // Tennis ha una banca dedicata di domande corte: se manca
-            // qualcosa si completa con i QUIZ normali, non viceversa.
             if (!"TENNIS_BATTLE".equals(question.type()) || question.options().size() != 4) {
                 continue;
             }
-            if (difficulty != null && !difficulty.isBlank()
-                    && !"MIXED".equalsIgnoreCase(difficulty)
+            if (difficulty != null && !difficulty.isBlank() && !"MIXED".equalsIgnoreCase(difficulty)
                     && !question.difficulty().equalsIgnoreCase(difficulty)) {
                 continue;
             }
-            candidates.add(question);
+            tennis.add(question);
         }
+        Collections.shuffle(tennis, random);
+        addTennisRows(rows, tennis, wanted, isAvailable, picker);
 
-        if (candidates.size() < count) {
+        if (rows.size() < wanted) {
+            List<BankQuestion> quiz = new ArrayList<>();
             for (BankQuestion question : allQuestions()) {
-                if (!isAvailable.test(question)) {
-                    continue;
-                }
                 if (!"QUIZ".equals(question.type()) || question.options().size() != 4) {
                     continue;
                 }
-                if (difficulty != null && !difficulty.isBlank()
-                        && !"MIXED".equalsIgnoreCase(difficulty)
+                if (difficulty != null && !difficulty.isBlank() && !"MIXED".equalsIgnoreCase(difficulty)
                         && !question.difficulty().equalsIgnoreCase(difficulty)
                         && !tennisDifficulty(question.difficulty()).equalsIgnoreCase(difficulty)) {
                     continue;
                 }
-                candidates.add(question);
+                quiz.add(question);
             }
+            Collections.shuffle(quiz, random);
+            addTennisRows(rows, quiz, wanted, isAvailable, picker);
         }
 
-        Collections.shuffle(candidates, random);
+        if (rows.size() < wanted) {
+            List<BankQuestion> emergency = new ArrayList<>(emergencyQuizCandidates());
+            Collections.shuffle(emergency, random);
+            addTennisRows(rows, emergency, wanted, isAvailable, picker);
+        }
+        remember(gameId, picker.selected());
+        return rows;
+    }
 
-        List<Map<String, Object>> rows = new ArrayList<>();
+    private void addTennisRows(List<Map<String, Object>> rows, List<BankQuestion> candidates, int wanted,
+            Predicate<BankQuestion> isAvailable, QuestionConnections.Picker picker) {
         for (BankQuestion question : candidates) {
-            if (rows.size() >= count) {
-                break;
+            if (rows.size() >= wanted) {
+                return;
+            }
+            if (!isAvailable.test(question)) {
+                continue;
+            }
+            QuestionConnections.Profile profile = profile(question);
+            if (!picker.allows(profile) || !picker.add(profile)) {
+                continue;
             }
             rows.add(Map.of(
                     "question", question.question(),
@@ -547,7 +674,6 @@ public class QuestionBankService {
                     "correctIndex", Math.max(0, question.options().indexOf(question.correctAnswer())),
                     "difficulty", tennisDifficulty(question.difficulty())));
         }
-        return rows;
     }
 
     /**
@@ -562,20 +688,34 @@ public class QuestionBankService {
     /** Variante con filtro: il Cavallo non ripete domande già uscite. */
     public List<Map<String, Object>> cavalloQuestions(String category, int count,
             Predicate<BankQuestion> isAvailable) {
+        return cavalloQuestions((Long) null, category, count, isAvailable);
+    }
+
+    public List<Map<String, Object>> cavalloQuestions(long gameId, String category, int count,
+            Predicate<BankQuestion> isAvailable) {
+        return cavalloQuestions(Long.valueOf(gameId), category, count, isAvailable);
+    }
+
+    private List<Map<String, Object>> cavalloQuestions(Long gameId, String category, int count,
+            Predicate<BankQuestion> isAvailable) {
         int wanted = Math.max(1, Math.min(60, count));
+        QuestionConnections.Picker picker = picker(gameId);
         List<BankQuestion> hard = new ArrayList<>();
         List<BankQuestion> medium = new ArrayList<>();
-        List<BankQuestion> otherCategories = new ArrayList<>();
+        List<BankQuestion> otherHard = new ArrayList<>();
+        List<BankQuestion> otherMedium = new ArrayList<>();
 
         for (BankQuestion question : allQuestions()) {
-            if (!isCavalloPlayable(question) || !isAvailable.test(question)) {
+            if (!isCavalloPlayable(question)) {
                 continue;
             }
             boolean sameCategory = category == null || category.isBlank()
                     || question.category().equalsIgnoreCase(category);
             if (!sameCategory) {
                 if (isHardDifficulty(question.difficulty())) {
-                    otherCategories.add(question);
+                    otherHard.add(question);
+                } else {
+                    otherMedium.add(question);
                 }
                 continue;
             }
@@ -586,18 +726,24 @@ public class QuestionBankService {
             }
         }
 
-        Collections.shuffle(hard, random);
-        Collections.shuffle(medium, random);
-        Collections.shuffle(otherCategories, random);
-
-        List<BankQuestion> pool = new ArrayList<>(hard);
-        pool.addAll(medium);
-        pool.addAll(otherCategories);
+        List<BankQuestion> pool = new ArrayList<>();
+        for (List<BankQuestion> group : List.of(hard, medium, otherHard, otherMedium)) {
+            Collections.shuffle(group, random);
+            pool.addAll(group);
+        }
+        pool.addAll(emergencyQuizCandidates());
 
         List<Map<String, Object>> rows = new ArrayList<>();
         for (BankQuestion question : pool) {
             if (rows.size() >= wanted) {
                 break;
+            }
+            if (!isAvailable.test(question)) {
+                continue;
+            }
+            QuestionConnections.Profile profile = profile(question);
+            if (!picker.allows(profile) || !picker.add(profile)) {
+                continue;
             }
             List<String> options = new ArrayList<>(question.options());
             Collections.shuffle(options, random);
@@ -609,6 +755,7 @@ public class QuestionBankService {
                     "category", question.category(),
                     "difficulty", question.difficulty()));
         }
+        remember(gameId, picker.selected());
         return rows;
     }
 
@@ -894,22 +1041,105 @@ public class QuestionBankService {
         return bank.isEmpty() ? EMERGENCY : bank;
     }
 
+    private List<Ref> playedFor(Long gameId) {
+        if (gameId == null || gameId <= 0) {
+            return List.of();
+        }
+        synchronized (gameLedger) {
+            return List.copyOf(gameLedger.getOrDefault(gameId, List.of()));
+        }
+    }
+
+    private void remember(Long gameId, Collection<Ref> refs) {
+        if (gameId == null || gameId <= 0 || refs == null || refs.isEmpty()) {
+            return;
+        }
+        synchronized (gameLedger) {
+            List<Ref> existing = new ArrayList<>(gameLedger.getOrDefault(gameId, List.of()));
+            Set<String> ids = new HashSet<>();
+            for (Ref ref : existing) {
+                if (ref.id() != null) ids.add(ref.id());
+            }
+            for (Ref ref : refs) {
+                if (ref == null || (ref.id() != null && !ids.add(ref.id()))) {
+                    continue;
+                }
+                existing.add(ref);
+            }
+            gameLedger.put(gameId, List.copyOf(existing));
+        }
+    }
+
+    /** Reset partita: la memoria dei collegamenti riparte da zero. */
+    public void forgetGame(long gameId) {
+        gameLedger.remove(gameId);
+    }
+
+    private QuestionConnections.Picker picker(Long gameId) {
+        return new QuestionConnections.Picker(playedFor(gameId));
+    }
+
+    private Ref ref(BankQuestion question) {
+        boolean exemption = question.nonCollegare() || "IMAGE_BLUR".equals(question.type());
+        return new Ref(question.id(), question.question(), question.correctAnswer(),
+                question.category(), question.group(), exemption);
+    }
+
+    private QuestionConnections.Profile profile(BankQuestion question) {
+        return bankProfiles.computeIfAbsent(question, current -> QuestionConnections.profile(ref(current)));
+    }
+
+    private QuestionConnections.Profile profile(AzzardoQuestion question) {
+        return azzardoProfiles.computeIfAbsent(question, current -> QuestionConnections.profile(
+                new Ref("az:" + QuestionHistoryService.normalize(current.category()) + ":" + current.level()
+                        + ":" + QuestionHistoryService.normalize(current.question()),
+                        current.question(), formatNumber(current.value()), current.category(),
+                        current.group(), current.nonCollegare())));
+    }
+
+    private String factKey(BankQuestion question) {
+        String cacheKey = question.id() + "\u0000" + question.category() + "\u0000"
+                + question.question() + "\u0000" + question.correctAnswer();
+        return factKeyCache.computeIfAbsent(cacheKey, ignored -> QuestionHistoryService.key(
+                question.question(), question.correctAnswer(), question.category()));
+    }
+
+    private List<BankQuestion> emergencyQuizCandidates() {
+        List<BankQuestion> result = new ArrayList<>();
+        for (BankQuestion question : EMERGENCY) {
+            if ("QUIZ".equals(question.type()) && question.options().size() == 4) {
+                result.add(question);
+            }
+        }
+        return result;
+    }
+
     /**
      * Azzardo: otto manche, due giri da quattro categorie (celebrità, canzoni,
      * paesi, storia) con quattro opzioni numeriche vicine tra loro. Il livello
      * arriva dalla difficoltà del round: 1 facile, 2 media, 3 difficile.
      */
-    private String azzardoPayload(String category, String difficulty, Predicate<String> isAvailable) {
+    private String azzardoPayload(String category, String difficulty, Predicate<String> isAvailable, Long gameId) {
         int level = levelForDifficulty(difficulty);
         JSONArray questions = new JSONArray();
         Set<String> used = new HashSet<>();
+        QuestionConnections.Picker picker = picker(gameId);
+        String warning = null;
 
         for (int lap = 0; lap < AZZARDO_MANCHES / AZZARDO_CATEGORIES.size(); lap++) {
             for (String wanted : AZZARDO_CATEGORIES) {
-                azzardoQuestion(wanted, level, used)
-                        .ifPresent(question -> questions.put(azzardoQuestionPayload(question)));
+                Optional<AzzardoQuestion> chosen = azzardoQuestion(wanted, level, used, picker, isAvailable);
+                if (chosen.isEmpty()) {
+                    continue;
+                }
+                AzzardoQuestion question = chosen.get();
+                if (!question.category().equalsIgnoreCase(wanted) || question.level() != level) {
+                    warning = "Pool Azzardo insufficiente: completato con domande di altre categorie o livelli.";
+                }
+                questions.put(azzardoQuestionPayload(question));
             }
         }
+        remember(gameId, picker.selected());
 
         JSONObject payload = new JSONObject();
         payload.put("type", "AZZARDO");
@@ -918,6 +1148,9 @@ public class QuestionBankService {
         payload.put("question", "Azzardo: otto manche");
         payload.put("category", category == null ? "" : category);
         payload.put("questions", questions);
+        if (warning != null) {
+            payload.put("poolWarning", warning);
+        }
         payload.put("explain", "Otto manche numeriche, due giri da quattro categorie. Dodici fiches da 50 punti "
                 + "vanno puntate tutte: le fiches giuste pagano 50 x quota (2, 3 o 4) x copertura "
                 + "(1 risposta 1,0; 2 0,2; 3 0,1; 4 0,05), le sbagliate perdono una parte che scende "
@@ -925,36 +1158,68 @@ public class QuestionBankService {
         return payload.toString();
     }
 
-    /** Una domanda della categoria e del livello richiesti, pescata a caso. */
-    private Optional<AzzardoQuestion> azzardoQuestion(String category, int level, Set<String> used) {
+    /** Una domanda della categoria e del livello richiesti, senza collegamenti con quelle già uscite. */
+    private Optional<AzzardoQuestion> azzardoQuestion(String category, int level, Set<String> used,
+            QuestionConnections.Picker picker, Predicate<String> isAvailable) {
+        List<AzzardoQuestion> source = azzardoQuestions.isEmpty() ? AZZARDO_EMERGENCY : azzardoQuestions;
+        Optional<AzzardoQuestion> chosen = pickAzzardo(source, used, picker, isAvailable,
+                question -> question.level() == level && question.category().equalsIgnoreCase(category));
+        if (chosen.isEmpty()) {
+            chosen = pickAzzardo(source, used, picker, isAvailable, question -> question.level() == level);
+        }
+        if (chosen.isEmpty()) {
+            chosen = pickAzzardo(source, used, picker, isAvailable,
+                    question -> question.category().equalsIgnoreCase(category));
+        }
+        if (chosen.isEmpty()) {
+            chosen = pickAzzardo(source, used, picker, isAvailable, question -> true);
+        }
+        if (chosen.isEmpty()) {
+            chosen = pickAzzardo(AZZARDO_EMERGENCY, used, picker, isAvailable, question -> true);
+        }
+        if (chosen.isEmpty()) {
+            // Ultima rete di sicurezza: mai un round Azzardo incompleto.
+            List<AzzardoQuestion> fallback = new ArrayList<>(AZZARDO_EMERGENCY);
+            Collections.shuffle(fallback, random);
+            chosen = fallback.stream().filter(question -> !used.contains(question.question())).findFirst();
+        }
+        chosen.ifPresent(question -> {
+            used.add(question.question());
+            picker.add(profile(question));
+        });
+        return chosen;
+    }
+
+    private Optional<AzzardoQuestion> pickAzzardo(List<AzzardoQuestion> source, Set<String> used,
+            QuestionConnections.Picker picker, Predicate<String> isAvailable,
+            Predicate<AzzardoQuestion> filter) {
         List<AzzardoQuestion> pool = new ArrayList<>();
-        for (AzzardoQuestion question : azzardoQuestions) {
-            if (question.level() == level && question.category().equalsIgnoreCase(category)
-                    && !used.contains(question.question())) {
+        for (AzzardoQuestion question : source) {
+            if (!filter.test(question) || used.contains(question.question())) {
+                continue;
+            }
+            String key = QuestionHistoryService.key(question.question(), formatNumber(question.value()),
+                    question.category());
+            if (!isAvailable.test(key)) {
+                continue;
+            }
+            QuestionConnections.Profile profile = profile(question);
+            if (picker.allows(profile)) {
                 pool.add(question);
             }
         }
         if (pool.isEmpty()) {
-            for (AzzardoQuestion question : azzardoQuestions) {
-                if (question.level() == level && !used.contains(question.question())) {
-                    pool.add(question);
-                }
-            }
-        }
-        if (pool.isEmpty()) {
-            for (AzzardoQuestion question : azzardoQuestions) {
-                if (!used.contains(question.question())) {
-                    pool.add(question);
-                }
-            }
-        }
-        if (pool.isEmpty()) {
-            pool.addAll(azzardoQuestions);
+            return Optional.empty();
         }
         Collections.shuffle(pool, random);
-        Optional<AzzardoQuestion> chosen = pool.isEmpty() ? Optional.empty() : Optional.of(pool.get(0));
-        chosen.ifPresent(question -> used.add(question.question()));
-        return chosen;
+        return Optional.of(pool.get(0));
+    }
+
+    private static String formatNumber(double value) {
+        if (Double.isFinite(value) && value == Math.rint(value)) {
+            return Long.toString((long) value);
+        }
+        return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
     }
 
     private JSONObject azzardoQuestionPayload(AzzardoQuestion question) {
@@ -1005,26 +1270,47 @@ public class QuestionBankService {
         return Math.round(value * 100) / 100.0;
     }
 
-    private String fromBank(String category, String type, Predicate<String> isAvailable) {
-        Optional<String> sameCategory = pickPayload(category, type, isAvailable);
+    private String fromBank(String category, String type, Predicate<String> isAvailable, Long gameId) {
+        QuestionConnections.Picker picker = picker(gameId);
+        Optional<String> sameCategory = pickPayload(category, type, isAvailable, picker);
         if (sameCategory.isPresent()) {
+            remember(gameId, picker.selected());
             return sameCategory.get();
         }
-        return pickPayload(null, type, isAvailable)
-                .orElseGet(() -> emergencyPayload(type, category));
+        Optional<String> fallback = pickPayload(null, type, isAvailable, picker);
+        String payload = fallback.orElseGet(() -> emergencyPayload(type, category));
+        if (fallback.isPresent() && category != null && !category.isBlank()) {
+            payload = withPoolWarning(payload,
+                    "Pool insufficiente per «" + category + "»: completato con una domanda di un'altra categoria.");
+        }
+        remember(gameId, picker.selected());
+        return payload;
     }
 
     /** Mescola i candidati e restituisce il primo payload con domanda non ancora uscita. */
-    private Optional<String> pickPayload(String category, String type, Predicate<String> isAvailable) {
+    private Optional<String> pickPayload(String category, String type, Predicate<String> isAvailable,
+            QuestionConnections.Picker picker) {
         List<BankQuestion> shuffled = candidates(category, type);
         Collections.shuffle(shuffled, random);
         for (BankQuestion question : shuffled) {
+            QuestionConnections.Profile profile = profile(question);
+            if (!picker.allows(profile)) {
+                continue;
+            }
             Optional<String> payload = toPayload(question);
-            if (payload.isPresent() && isAvailable.test(payloadDedupeKey(payload.get()))) {
+            if (payload.isPresent() && isAvailable.test(payloadDedupeKey(payload.get())) && picker.add(profile)) {
                 return payload;
             }
         }
         return Optional.empty();
+    }
+
+    private static String withPoolWarning(String payload, String warning) {
+        try {
+            return new JSONObject(payload).put("poolWarning", warning).toString();
+        } catch (Exception ignored) {
+            return payload;
+        }
     }
 
     /** I quattro ambiti della banca Celebrità, nell'ordine delle manche. */
@@ -1045,7 +1331,8 @@ public class QuestionBankService {
      * media, dove nessuna immagine è disponibile offline. Senza banca indizi si
      * torna alle domande fisse, come prima.
      */
-    private String celebrityPayload(String category, Predicate<String> isAvailable) {
+    private String celebrityPayload(String category, Predicate<String> isAvailable, Long gameId) {
+        QuestionConnections.Picker picker = picker(gameId);
         List<String> people = new ArrayList<>(localMedia.namesWithClues());
         // BUG-INDOVINA-01: con la banca volti installata si pesca solo chi ha
         // una foto locale. Prima il pool comprendeva anche le persone senza
@@ -1054,7 +1341,7 @@ public class QuestionBankService {
             people.removeIf(name -> localMedia.person(name).isEmpty());
         }
         if (people.isEmpty()) {
-            return fromBank(category, "IMAGE_BLUR", isAvailable);
+            return fromBank(category, "IMAGE_BLUR", isAvailable, gameId);
         }
 
         // Una persona per ambito: quattro manche con categorie davvero diverse.
@@ -1082,7 +1369,7 @@ public class QuestionBankService {
         List<String> chosen = new ArrayList<>(4);
         for (int ambit = 1; ambit <= 4; ambit++) {
             for (String name : byAmbit.get(ambit)) {
-                if (!chosen.contains(name)) {
+                if (!chosen.contains(name) && picker.allows(voltoRef(name))) {
                     chosen.add(name);
                     break;
                 }
@@ -1090,22 +1377,24 @@ public class QuestionBankService {
         }
         for (String name : spare) {
             if (chosen.size() >= 4) break;
-            if (!chosen.contains(name)) chosen.add(name);
+            if (!chosen.contains(name) && picker.allows(voltoRef(name))) chosen.add(name);
         }
         for (String name : people) {
             if (chosen.size() >= 4) break;
-            if (!chosen.contains(name)) chosen.add(name);
+            if (!chosen.contains(name) && picker.allows(voltoRef(name))) chosen.add(name);
         }
         if (chosen.size() < 4) {
-            return fromBank(category, "IMAGE_BLUR", isAvailable);
+            return fromBank(category, "IMAGE_BLUR", isAvailable, gameId);
         }
 
+        List<QuestionConnections.Ref> chosenRefs = new ArrayList<>();
         JSONArray manches = new JSONArray();
         for (int index = 0; index < 4; index++) {
             String name = chosen.get(index);
             BankQuestion question = new BankQuestion(
                     "volto:" + name, "Celebrità", "IMAGE_BLUR", "facile", "",
-                    "Chi è questa persona?", name, List.of(), null);
+                    "Chi è questa persona?", name, List.of(), null, null, true);
+            chosenRefs.add(ref(question));
             Optional<String> single = toPayload(question);
             if (single.isEmpty()) continue;
             JSONObject manche = new JSONObject(single.get());
@@ -1120,7 +1409,7 @@ public class QuestionBankService {
             manches.put(manche);
         }
         if (manches.length() < 4) {
-            return fromBank(category, "IMAGE_BLUR", isAvailable);
+            return fromBank(category, "IMAGE_BLUR", isAvailable, gameId);
         }
 
         JSONObject payload = new JSONObject(manches.getJSONObject(0).toString());
@@ -1135,9 +1424,16 @@ public class QuestionBankService {
         // Stessa deduplica delle altre modalità: se il pacchetto di quattro volti è
         // già uscito si ripiega sulla banca fissa invece di ripeterlo.
         if (isAvailable.test(payloadDedupeKey(serialized))) {
+            picker.addAll(chosenRefs);
+            remember(gameId, picker.selected());
             return serialized;
         }
-        return fromBank(category, "IMAGE_BLUR", isAvailable);
+        return fromBank(category, "IMAGE_BLUR", isAvailable, gameId);
+    }
+
+    private static QuestionConnections.Ref voltoRef(String name) {
+        return new QuestionConnections.Ref("volto:" + name, "Chi è questa persona?", name, "Celebrità",
+                null, true);
     }
 
     /** Categoria della banca media → uno dei tre ambiti delle manche. */
@@ -1272,10 +1568,10 @@ public class QuestionBankService {
      * livello mai consumato nelle occorrenze precedenti della stessa partita.
      * Il payload contiene le cinque domande, una per livello.
      */
-    private String ultimaSpiaggiaPayload(String category, Predicate<String> isAvailable) {
+    private String ultimaSpiaggiaPayload(String category, Predicate<String> isAvailable, Long gameId) {
         List<String> categories = ultimaSpiaggiaCategories();
         if (categories.isEmpty()) {
-            return emergencyPayload("ULTIMA_SPIAGGIA", category);
+            return ultimaSpiaggiaFallback(category, isAvailable, gameId);
         }
 
         Collections.shuffle(categories, random);
@@ -1288,11 +1584,11 @@ public class QuestionBankService {
             }
         }
 
-        // Si usa la prima categoria che abbia cinque domande nuove: le
-        // occorrenze successive avranno una nuova estrazione e nuovi livelli
-        // residui per ogni squadra.
+        // Si usa la prima categoria che abbia cinque domande nuove e non
+        // collegate: le occorrenze successive avranno una nuova estrazione.
         for (String candidate : categories) {
-            JSONObject round = ultimaSpiaggiaRound(1, candidate, isAvailable, new HashSet<>());
+            QuestionConnections.Picker picker = picker(gameId);
+            JSONObject round = ultimaSpiaggiaRound(1, candidate, isAvailable, new HashSet<>(), picker);
             if (round == null) {
                 continue;
             }
@@ -1305,24 +1601,28 @@ public class QuestionBankService {
             // Un solo round: il campo resta per la compatibilità e per la
             // chiave di deduplica dell'intero pacchetto di cinque domande.
             payload.put("rounds", new JSONArray().put(round));
+            if (category != null && !category.isBlank() && !candidate.equalsIgnoreCase(category)) {
+                payload.put("poolWarning", "Pool insufficiente per «" + category
+                        + "»: Ultima spiaggia completata con la categoria affine «" + candidate + "».");
+            }
             payload.put("explain", "Una categoria per occorrenza. Ogni squadra sceglie un livello "
                     + "da 100 a 500 mai usato nelle occorrenze precedenti; giusta paga il livello, "
                     + "sbagliata o scaduta costa metà.");
+            remember(gameId, picker.selected());
             return payload.toString();
         }
 
-        throw new IllegalStateException("Banca insufficiente per Ultima spiaggia: "
-                + "serve una categoria con cinque domande nuove per i cinque livelli.");
+        return ultimaSpiaggiaFallback(category, isAvailable, gameId);
     }
 
     private JSONObject ultimaSpiaggiaRound(int roundNumber, String category,
-            Predicate<String> isAvailable, Set<String> used) {
+            Predicate<String> isAvailable, Set<String> used, QuestionConnections.Picker picker) {
         JSONArray questions = new JSONArray();
         Set<String> roundUsed = new HashSet<>(used);
 
         for (int index = 0; index < ULTIMA_SPIAGGIA_LEVELS.length; index++) {
             BankQuestion picked = pickUltimaSpiaggiaQuestion(
-                    category, ULTIMA_SPIAGGIA_BANDS[index], isAvailable, roundUsed);
+                    category, ULTIMA_SPIAGGIA_BANDS[index], isAvailable, roundUsed, picker);
             if (picked == null) {
                 return null;
             }
@@ -1384,7 +1684,7 @@ public class QuestionBankService {
      * chiamante prova un'altra categoria.
      */
     private BankQuestion pickUltimaSpiaggiaQuestion(String category, String band,
-            Predicate<String> isAvailable, Set<String> used) {
+            Predicate<String> isAvailable, Set<String> used, QuestionConnections.Picker picker) {
         List<BankQuestion> pool = ultimaSpiaggiaPool(category);
 
         List<BankQuestion> sameBand = new ArrayList<>();
@@ -1397,16 +1697,99 @@ public class QuestionBankService {
         }
         Collections.shuffle(sameBand, random);
         for (BankQuestion question : sameBand) {
-            if (isFresh(question, isAvailable, used)) {
+            if (!isFresh(question, isAvailable, used)) {
+                continue;
+            }
+            QuestionConnections.Profile profile = profile(question);
+            if (picker.allows(profile) && picker.add(profile)) {
                 return question;
             }
         }
         return null;
     }
 
+    private String ultimaSpiaggiaFallback(String requested, Predicate<String> isAvailable, Long gameId) {
+        QuestionConnections.Picker picker = picker(gameId);
+        List<BankQuestion> preferred = new ArrayList<>();
+        List<BankQuestion> other = new ArrayList<>();
+        for (BankQuestion question : allQuestions()) {
+            if (!"QUIZ".equals(question.type()) || question.options().size() != 4) {
+                continue;
+            }
+            if (requested != null && !requested.isBlank() && question.category().equalsIgnoreCase(requested)) {
+                preferred.add(question);
+            } else {
+                other.add(question);
+            }
+        }
+        Collections.shuffle(preferred, random);
+        Collections.shuffle(other, random);
+        List<BankQuestion> pool = new ArrayList<>(preferred);
+        pool.addAll(other);
+        pool.addAll(emergencyQuizCandidates());
+
+        Set<String> used = new HashSet<>();
+        List<BankQuestion> picked = new ArrayList<>();
+        for (BankQuestion question : pool) {
+            if (picked.size() >= 5) break;
+            if (!isFresh(question, isAvailable, used)) continue;
+            QuestionConnections.Profile profile = profile(question);
+            if (!picker.allows(profile) || !picker.add(profile)) continue;
+            picked.add(question);
+            used.add(QuestionHistoryService.key(question.question(), question.correctAnswer(), question.category()));
+            used.add(questionTextKey(question));
+        }
+        // Rete di sicurezza: mai un round Ultima spiaggia incompleto.
+        for (BankQuestion question : emergencyQuizCandidates()) {
+            if (picked.size() >= 5) break;
+            if (picked.contains(question)) continue;
+            picked.add(question);
+        }
+        // Se anche la banca di riserva fosse troppo corta, si completa con le
+        // domande già in banca senza mai lasciare il round a metà.
+        for (BankQuestion question : allQuestions()) {
+            if (picked.size() >= 5) break;
+            if (picked.contains(question)) continue;
+            if ("QUIZ".equals(question.type()) && question.options().size() == 4) {
+                picked.add(question);
+            }
+        }
+
+        String roundCategory = requested != null && !requested.isBlank()
+                ? requested : picked.get(0).category();
+        JSONArray questions = new JSONArray();
+        for (int index = 0; index < Math.min(5, picked.size()); index++) {
+            BankQuestion question = picked.get(index);
+            List<String> options = new ArrayList<>(question.options());
+            Collections.shuffle(options, random);
+            questions.put(new JSONObject()
+                    .put("level", ULTIMA_SPIAGGIA_LEVELS[index])
+                    .put("difficulty", question.band() == null ? question.difficulty() : question.band())
+                    .put("question", question.question())
+                    .put("category", question.category())
+                    .put("options", new JSONArray(options))
+                    .put("correctAnswer", question.correctAnswer()));
+        }
+        JSONObject round = new JSONObject()
+                .put("round", 1)
+                .put("category", roundCategory)
+                .put("questions", questions);
+        JSONObject payload = new JSONObject();
+        payload.put("type", "ULTIMA_SPIAGGIA");
+        payload.put("category", roundCategory);
+        payload.put("question", "Ultima spiaggia");
+        payload.put("questions", questions);
+        payload.put("rounds", new JSONArray().put(round));
+        payload.put("poolWarning", "Pool Ultima spiaggia insufficiente: completato con domande di altre categorie o di riserva.");
+        payload.put("explain", "Una categoria per occorrenza. Ogni squadra sceglie un livello "
+                + "da 100 a 500 mai usato nelle occorrenze precedenti; giusta paga il livello, "
+                + "sbagliata o scaduta costa metà.");
+        remember(gameId, picker.selected());
+        return payload.toString();
+    }
+
     private boolean isFresh(BankQuestion question, Predicate<String> isAvailable, Set<String> used) {
-        String key = QuestionHistoryService.key(
-                question.question(), question.correctAnswer(), question.category());
+        String key = factKey(question);
         return !used.contains(key) && !used.contains(questionTextKey(question)) && isAvailable.test(key);
     }
 
@@ -1421,34 +1804,59 @@ public class QuestionBankService {
      * punti del mix (vedi {@link QuizService#manchePoints}), cosi quattro
      * risposte esatte a tempo zero valgono esattamente 1000 punti.
      */
-    private String quizPayload(String category, Predicate<String> isAvailable) {
+    private String quizPayload(String category, Predicate<String> isAvailable, Long gameId) {
         String[] pattern = QUIZ_PATTERNS[random.nextInt(QUIZ_PATTERNS.length)];
         List<BankQuestion> picked = new ArrayList<>();
         Set<String> used = new HashSet<>();
+        QuestionConnections.Picker picker = picker(gameId);
+        String warning = null;
 
         for (String difficulty : pattern) {
-            BankQuestion question = pickQuizQuestion(category, difficulty, isAvailable, used);
+            BankQuestion question = pickQuizQuestion(category, difficulty, isAvailable, used, picker);
             if (question == null) {
-                question = pickQuizQuestion(null, difficulty, isAvailable, used);
+                question = pickQuizQuestion(null, difficulty, isAvailable, used, picker);
             }
             if (question == null) {
                 // Banca corta: si accetta anche una difficolta diversa, ma la
                 // domanda resta nuova e giocabile.
-                question = pickQuizQuestion(category, null, isAvailable, used);
+                question = pickQuizQuestion(category, null, isAvailable, used, picker);
             }
             if (question == null) {
-                question = pickQuizQuestion(null, null, isAvailable, used);
+                question = pickQuizQuestion(null, null, isAvailable, used, picker);
             }
             if (question == null) {
-                break;
+                continue;
+            }
+            if (category != null && !category.isBlank() && !question.category().equalsIgnoreCase(category)) {
+                warning = "Pool insufficiente per «" + category
+                        + "»: completato con domande di una categoria affine.";
             }
             picked.add(question);
-            used.add(QuestionHistoryService.key(question.question(), question.correctAnswer(), question.category()));
+            used.add(factKey(question));
         }
 
-        if (picked.isEmpty()) {
-            return emergencyPayload("QUIZ", category);
+        // Riempimento dalla banca di riserva: il round resta sempre da quattro.
+        if (picked.size() < QUIZ_QUESTIONS) {
+            List<BankQuestion> emergency = new ArrayList<>(emergencyQuizCandidates());
+            Collections.shuffle(emergency, random);
+            for (BankQuestion question : emergency) {
+                if (picked.size() >= QUIZ_QUESTIONS) break;
+                String key = factKey(question);
+                if (used.contains(key) || !isAvailable.test(key)) continue;
+                QuestionConnections.Profile profile = profile(question);
+                if (!picker.allows(profile) || !picker.add(profile)) continue;
+                picked.add(question);
+                used.add(key);
+            }
+            warning = "Pool insufficiente per «" + (category == null ? "Quiz" : category)
+                    + "»: completato con domande di riserva.";
         }
+        // Rete di sicurezza estrema: mai un round Quiz incompleto.
+        for (BankQuestion question : emergencyQuizCandidates()) {
+            if (picked.size() >= QUIZ_QUESTIONS) break;
+            if (!picked.contains(question)) picked.add(question);
+        }
+        remember(gameId, picker.selected());
 
         List<String> difficulties = new ArrayList<>();
         for (BankQuestion question : picked) {
@@ -1482,6 +1890,9 @@ public class QuestionBankService {
         payload.put("difficulty", normalizeQuizDifficulty(picked.get(0).difficulty()));
         payload.put("questions", questions);
         payload.put("manches", questions.length());
+        if (warning != null) {
+            payload.put("poolWarning", warning);
+        }
         payload.put("explain", "Quattro manches: ogni domanda vale fino a 1000 diviso per il peso "
                 + "della sua difficolta. Rispondere subito vale il massimo, il tempo taglia i punti.");
         return payload.toString();
@@ -1489,7 +1900,7 @@ public class QuestionBankService {
 
     /** Una domanda Quiz mai usata, preferendo la categoria e la difficolta richieste. */
     private BankQuestion pickQuizQuestion(String category, String difficulty,
-            Predicate<String> isAvailable, Set<String> used) {
+            Predicate<String> isAvailable, Set<String> used, QuestionConnections.Picker picker) {
         List<BankQuestion> candidates = new ArrayList<>();
         for (BankQuestion question : allQuestions()) {
             if (!"QUIZ".equals(question.type()) || question.options().size() != 4
@@ -1502,19 +1913,27 @@ public class QuestionBankService {
             if (difficulty != null && !question.difficulty().equalsIgnoreCase(difficulty)) {
                 continue;
             }
-            String key = QuestionHistoryService.key(question.question(), question.correctAnswer(), question.category());
+            String key = factKey(question);
             if (used.contains(key)) {
                 continue;
             }
-            Optional<String> payload = toPayload(question);
-            if (payload.isPresent() && isAvailable.test(payloadDedupeKey(payload.get()))) {
-                candidates.add(question);
+            QuestionConnections.Profile profile = profile(question);
+            if (!picker.allows(profile)) {
+                continue;
             }
+            if (!isAvailable.test(key)) {
+                continue;
+            }
+            candidates.add(question);
         }
         if (candidates.isEmpty()) {
             return null;
         }
-        return candidates.get(random.nextInt(candidates.size()));
+        BankQuestion chosen = candidates.get(random.nextInt(candidates.size()));
+        if (!picker.add(profile(chosen))) {
+            return null;
+        }
+        return chosen;
     }
 
     private String normalizeQuizDifficulty(String difficulty) {
@@ -1691,6 +2110,7 @@ public class QuestionBankService {
                             options.add(rawOptions.optString(option));
                         }
                     }
+                    String group = item.optString("gruppo", "").trim();
                     loaded.add(new BankQuestion(
                             item.optString("id", "q" + index),
                             item.optString("category", ""),
@@ -1700,7 +2120,9 @@ public class QuestionBankService {
                             item.optString("question", ""),
                             item.optString("correctAnswer", ""),
                             List.copyOf(options),
-                            item.optString("explanation", null)));
+                            item.optString("explanation", null),
+                            group.isEmpty() ? null : group,
+                            item.optBoolean("nonCollegare", false)));
                 }
             }
             System.out.println("Banca domande caricata: " + loaded.size() + " domande.");
@@ -1818,13 +2240,16 @@ public class QuestionBankService {
                 if (question.isBlank()) {
                     continue;
                 }
+                String group = item.optString("gruppo", "").trim();
                 loaded.add(new AzzardoQuestion(
                         item.optInt("level", 2),
                         item.optString("category", ""),
                         question,
                         item.optString("unit", ""),
                         item.optDouble("value", 0),
-                        item.optDouble("step", 1)));
+                        item.optDouble("step", 1),
+                        group.isEmpty() ? null : group,
+                        item.optBoolean("nonCollegare", false)));
             }
             System.out.println("Banca Azzardo caricata: " + loaded.size() + " domande.");
             return List.copyOf(loaded);
