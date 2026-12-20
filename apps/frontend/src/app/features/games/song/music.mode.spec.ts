@@ -385,6 +385,22 @@ describe('MusicMode — un round da cinque manche', () => {
     mode.cleanup();
   });
 
+  it('PP-08: con timer rallentati la fase cambia al tick successivo recuperando il tempo reale', async () => {
+    vi.useFakeTimers();
+    const mode = createMode();
+
+    await mode.start();
+    expect(mode.getDisplayData().phase).toBe('LISTEN');
+
+    // Simula un timer di pagina rallentato: passano 30,05 s reali ma arriva
+    // un solo tick del controllo. La fase deve cambiare subito, non contare i tick.
+    vi.setSystemTime(Date.now() + 30_050);
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(mode.getDisplayData().phase).toBe('REVEAL');
+    mode.cleanup();
+  });
+
   it('il checkpoint riprende round, manca e secondi giusti', async () => {
     vi.useFakeTimers();
     const checkpoints: any[] = [];

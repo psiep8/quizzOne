@@ -109,6 +109,65 @@ describe('GameComponent', () => {
     }
   });
 
+  it('PP-08: il 3-2-1 recupera il tempo reale se il timer della pagina rallenta', () => {
+    vi.useFakeTimers();
+    try {
+      const stage = component as unknown as {
+        stagePhase: { set(phase: string): void };
+        onStagePhase(phase: string): void;
+      };
+      stage.stagePhase.set('breath');
+      stage.onStagePhase('countdown');
+      expect(component.stageCountdown()).toBe(3);
+
+      // Passano 1,5 s reali e arriva un tick da 1 s: la TV salta al numero giusto
+      // (2,5 s totali → 1) invece di contare un tick alla volta (2).
+      vi.setSystemTime(Date.now() + 1_500);
+      vi.advanceTimersByTime(1_000);
+      expect(component.stageCountdown()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('PP-08: l’attesa automatica recupera il tempo reale se i tick rallentano', async () => {
+    vi.useFakeTimers();
+    try {
+      const tv = component as unknown as { startAutoAdvance(): void };
+      const next = vi.spyOn(component, 'adminNextRound').mockImplementation(() => {});
+      tv.startAutoAdvance();
+      expect(component.autoAdvanceSeconds()).toBe(30);
+
+      vi.setSystemTime(Date.now() + 10_500);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(component.autoAdvanceSeconds()).toBeLessThanOrEqual(20);
+
+      vi.setSystemTime(Date.now() + 25_000);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(next).toHaveBeenCalled();
+      expect(component.autoAdvanceSeconds()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('PP-08: il timer della pausa d’atto recupera il tempo reale e non conta i tick', () => {
+    vi.useFakeTimers();
+    try {
+      component.currentGameId.set(1);
+      component.setActPauseSeconds(180);
+      (component as any).startActPause();
+      expect(component.actPauseLeft()).toBe(180);
+
+      vi.setSystemTime(Date.now() + 10_500);
+      vi.advanceTimersByTime(1_000);
+      expect(component.actPauseLeft()).toBeLessThanOrEqual(170);
+      component.resumeAct();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('Timeline senza ticchettio: la TV non accende il clock del timer', () => {
     const tv = component as unknown as {
       roundClockApplies(mode: any): boolean;

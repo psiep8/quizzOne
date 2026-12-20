@@ -102,7 +102,6 @@ export class MusicMode extends GameModeBase {
   private phaseRemainingMs = 0;
   private phaseEndsAt = 0;
   private phaseEndHandler: (() => void) | null = null;
-  private phaseTimeout?: ReturnType<typeof setTimeout>;
   private countdown?: ReturnType<typeof setInterval>;
 
   private roundNumber = 1;
@@ -235,30 +234,30 @@ export class MusicMode extends GameModeBase {
       this.timer.set(shown);
       this.config.onTimerTick?.(shown);
     }
-    // Passo corto per far scendere il numero vicino al confine del secondo
-    // anche nelle fasi da 1,5–1,8 s; il timeout vero usa i millisecondi.
+    // PP-08: un solo intervallo allineato a `phaseEndsAt` (Date.now()). Se in
+    // background i tick rallentano, al successivo si legge il tempo reale e la
+    // fase cambia subito invece di contare i tick.
     this.countdown = setInterval(() => {
       if (this.isPaused()) return;
       const remaining = Math.max(0, this.phaseEndsAt - Date.now());
       this.phaseRemainingMs = remaining;
+      if (remaining <= 0) {
+        this.phaseRemainingMs = 0;
+        this.stopClock();
+        end();
+        return;
+      }
       const next = Math.max(0, Math.ceil(remaining / 1000));
       if (next !== this.timer()) {
         this.timer.set(next);
         this.config.onTimerTick?.(next);
       }
-    }, 200);
-    this.phaseTimeout = setTimeout(() => {
-      this.phaseRemainingMs = 0;
-      this.stopClock();
-      end();
-    }, ms);
+    }, 100);
   }
 
   private stopClock(): void {
     if (this.countdown) clearInterval(this.countdown);
     this.countdown = undefined;
-    if (this.phaseTimeout) clearTimeout(this.phaseTimeout);
-    this.phaseTimeout = undefined;
   }
 
   private stopAllTimers(): void {

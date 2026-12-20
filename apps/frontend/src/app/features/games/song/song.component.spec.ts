@@ -266,16 +266,40 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(song.isPlaying()).toBe(true);
     expect(song.audioEngine.playMusicaScratchIn).not.toHaveBeenCalled();
 
-    vi.advanceTimersByTime(1800);
+    ctx.currentTime = 1.8;
+    await vi.advanceTimersByTimeAsync(100);
     expect(song.audioEngine.stopMusic).toHaveBeenCalled();
     expect(song.isPlaying()).toBe(false);
     expect(song.audioEngine.playMusicaScratchOut).not.toHaveBeenCalled();
   });
 
+  it('PP-08: il fade-out finisce sul clock audio, non sul timer della pagina', async () => {
+    vi.useFakeTimers();
+    const song = component as any;
+    const ctx = wire(song);
+    song.initAudio('/media/music/a.m4a');
+    song.displayData = { phase: 'FADE', revealed: true, audioPlaying: true, startAt: 0 };
+    song.audioEngine.stopMusic.mockClear();
+
+    await song.playFade(16, 1800);
+
+    // Timer della pagina molto in ritardo: il clock audio è ancora a 0 s,
+    // quindi il brano non deve essere già stato fermato.
+    vi.advanceTimersByTime(10_000);
+    expect(song.audioEngine.stopMusic).not.toHaveBeenCalled();
+    expect(song.isPlaying()).toBe(true);
+
+    // Il clock audio arriva a fine fade: ora sì, si ferma.
+    ctx.currentTime = 1.8;
+    await vi.advanceTimersByTimeAsync(100);
+    expect(song.audioEngine.stopMusic).toHaveBeenCalled();
+    expect(song.isPlaying()).toBe(false);
+  });
+
   it('NF-02: riprendendo il fade a metà, il guadagno riparte dal livello giusto e finisce nel tempo residuo', async () => {
     vi.useFakeTimers();
     const song = component as any;
-    wire(song);
+    const ctx = wire(song);
     song.initAudio('/media/music/a.m4a');
     song.displayData = { phase: 'FADE', revealed: true, audioPlaying: true, startAt: 0 };
 
@@ -289,9 +313,11 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(gain.curve.values[0]).toBeCloseTo(Math.pow(10, -12 / 20), 3);
     expect(gain.linearRampToValueAtTime).toHaveBeenCalledWith(Math.pow(10, -12 / 20), 0.02);
     expect(song.audio.currentTime).toBe(16.2);
-    vi.advanceTimersByTime(1439);
+    ctx.currentTime = 1.439;
+    await vi.advanceTimersByTimeAsync(50);
     expect(song.isPlaying()).toBe(true);
-    vi.advanceTimersByTime(1);
+    ctx.currentTime = 1.44;
+    await vi.advanceTimersByTimeAsync(50);
     expect(song.isPlaying()).toBe(false);
   });
 
@@ -323,10 +349,10 @@ describe('Song — audio pulito della partita Musica', () => {
     expect(song.audioEngine.prepareMusic).toHaveBeenCalledWith('/media/music/b.m4a');
   });
 
-  it('taglia con un fade di 60 ms in coda', () => {
+  it('taglia con un fade di 60 ms in coda misurato sul clock audio', async () => {
     vi.useFakeTimers();
     const song = component as any;
-    wire(song);
+    const ctx = wire(song);
     song.initAudio('/media/music/a.m4a');
     song.audio.paused = false;
     song.isPlaying.set(true);
@@ -335,6 +361,9 @@ describe('Song — audio pulito della partita Musica', () => {
 
     expect(song.gainNode.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0.0001, 0.06);
     vi.advanceTimersByTime(80);
+    expect(song.audio.pause).not.toHaveBeenCalled();
+    ctx.currentTime = 0.06;
+    await vi.advanceTimersByTimeAsync(50);
     expect(song.audio.pause).toHaveBeenCalled();
     expect(song.isPlaying()).toBe(false);
   });

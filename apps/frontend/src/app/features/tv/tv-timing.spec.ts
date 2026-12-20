@@ -122,6 +122,27 @@ describe('StageRunner — ordine delle fasi, pausa, cancellazione', () => {
     expect(phases.at(-1)).toBe('live');
   }, 10_000);
 
+  it('PP-08: con timer rallentati recupera il tempo reale invece di contare i tick', async () => {
+    let clock = 0;
+    let sleeps = 0;
+    const phases: StagePhase[] = [];
+    const stage = new StageRunner({
+      onPhase: (phase) => phases.push(phase),
+      sleep: async () => { sleeps++; clock += 1000; },
+      now: () => clock,
+    });
+
+    const arrived = await stage.play([
+      { phase: 'entrance', ms: 500 },
+      { phase: 'live', ms: 0 },
+    ]);
+
+    expect(arrived).toBe(true);
+    expect(phases).toEqual(['entrance', 'live']);
+    // Un solo tick da 1 s copre i 500 ms: non servono cinque passi da 100 ms.
+    expect(sleeps).toBe(1);
+  });
+
   it('una scena nuova cancella la sequenza vecchia', async () => {
     const { stage, phases } = runner();
     const old = stage.play([

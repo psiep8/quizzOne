@@ -330,6 +330,8 @@ export class GameComponent implements OnInit, OnDestroy {
   /** Seme degli ingressi per partita: lo decide il server, la TV lo ricorda. */
   private readonly bonusSeedByGame = new Map<number, number>();
   private countdownTimer?: ReturnType<typeof setInterval>;
+  /** PP-08: istante di partenza del 3-2-1 sul clock reale. */
+  private countdownStartedAt = 0;
   /** Canali audio attivi: pannello di sala dietro `?audiodebug=1`. */
   readonly audioDebug = signal(
     new URLSearchParams(window.location.search).get('audiodebug') === '1',
@@ -399,6 +401,11 @@ export class GameComponent implements OnInit, OnDestroy {
   actPauseSeconds = signal(180);
   actPauseLeft = signal(180);
   private actPauseTimer?: ReturnType<typeof setInterval>;
+  private actPauseDeadlineAt = 0;
+  /** PP-08: scadenza reale dell'attesa automatica e tempo congelato in pausa. */
+  private autoAdvanceDeadlineAt = 0;
+  private autoAdvanceRemainingMs = 0;
+  private autoAdvancePaused = false;
   /** La flash aperta dopo la pausa deve far partire il primo round del nuovo atto. */
   private flashResumePending = false;
   roundInfo = signal<string>('');
@@ -3374,9 +3381,13 @@ export class GameComponent implements OnInit, OnDestroy {
 
   private runActPauseTimer(): void {
     this.clearActPauseTimer();
-    if (this.actPauseSeconds() <= 0) return;
+    const seconds = this.actPauseSeconds();
+    if (seconds <= 0) return;
+    // PP-08: il conto legge la scadenza reale; se un tick tarda, al successivo
+    // recupera i secondi passati invece di sottrarre uno solo.
+    this.actPauseDeadlineAt = Date.now() + this.actPauseLeft() * 1000;
     this.actPauseTimer = setInterval(() => {
-      const left = Math.max(0, this.actPauseLeft() - 1);
+      const left = Math.max(0, Math.ceil((this.actPauseDeadlineAt - Date.now()) / 1000));
       this.actPauseLeft.set(left);
       if (left === 0) this.clearActPauseTimer();
     }, 1000);
@@ -4415,17 +4426,35 @@ export class GameComponent implements OnInit, OnDestroy {
     this.cancelAutoAdvance();
     // F-12: almeno 30 secondi di riepilogo prima del gioco successivo; la
     // pausa ferma il conto e la ripresa lo fa ripartire da dove era.
+    const totalMs = 30_000;
     this.autoAdvanceSeconds.set(30);
+    this.autoAdvanceRemainingMs = totalMs;
+    this.autoAdvancePaused = false;
+    this.autoAdvanceDeadlineAt = Date.now() + totalMs;
     this.autoAdvanceTimer = setInterval(() => {
       if (this.isShowingLeaderboard() || this.demoType()) {
         this.cancelAutoAdvance();
         return;
       }
-      if (this.isPaused()) return;
+      if (this.isPaused()) {
+        if (!this.autoAdvancePaused) {
+          this.autoAdvancePaused = true;
+          this.autoAdvanceRemainingMs = Math.max(0, this.autoAdvanceDeadlineAt - Date.now());
+        }
+        return;
+      }
+      if (this.autoAdvancePaused) {
+        this.autoAdvancePaused = false;
+        this.autoAdvanceDeadlineAt = Date.now() + this.autoAdvanceRemainingMs;
+      }
 
-      const next = this.autoAdvanceSeconds() - 1;
-      this.autoAdvanceSeconds.set(Math.max(0, next));
-      if (next <= 0) {
+      // PP-08: scadenza reale, non un decremento per tick. Se il timer rallenta
+      // in background, al tick successivo il conto salta al valore giusto.
+      const remaining = Math.max(0, this.autoAdvanceDeadlineAt - Date.now());
+      this.autoAdvanceRemainingMs = remaining;
+      const next = Math.ceil(remaining / 1000);
+      this.autoAdvanceSeconds.set(next);
+      if (remaining <= 0) {
         this.audioService.playCountdownBong();
         this.cancelAutoAdvance();
         this.adminNextRound();
@@ -4454,6 +4483,9 @@ export class GameComponent implements OnInit, OnDestroy {
       clearInterval(this.autoAdvanceTimer);
       this.autoAdvanceTimer = undefined;
     }
+    this.autoAdvancePaused = false;
+    this.autoAdvanceRemainingMs = 0;
+    this.autoAdvanceDeadlineAt = 0;
     this.autoAdvanceSeconds.set(0);
   }
 
@@ -4691,20 +4723,27 @@ export class GameComponent implements OnInit, OnDestroy {
     if (phase !== 'countdown') return;
 
     const numbers = countdownNumbers();
+    const step = Math.max(1, TV_TIMING.countdownStepMs);
+    this.countdownStartedAt = Date.now();
     this.stageCountdown.set(numbers[0]);
     this.audioService.playCountdownTick();
     let index = 0;
     this.countdownTimer = setInterval(() => {
-      index += 1;
-      if (index < numbers.length) {
+      // PP-08: il numero dipende dal tempo reale trascorso. Se il timer è
+      // rallentato, al tick successivo si allinea subito al secondo giusto.
+      const elapsed = Math.max(0, Date.now() - this.countdownStartedAt);
+      const next = Math.min(numbers.length - 1, Math.floor(elapsed / step));
+      if (next > index) {
+        index = next;
         this.stageCountdown.set(numbers[index]);
         this.audioService.playCountdownTick();
-        return;
       }
       // Ultimo secondo: il via lo suona il passaggio a `live`.
-      if (this.countdownTimer) clearInterval(this.countdownTimer);
-      this.countdownTimer = undefined;
-    }, TV_TIMING.countdownStepMs);
+      if (elapsed >= numbers.length * step) {
+        if (this.countdownTimer) clearInterval(this.countdownTimer);
+        this.countdownTimer = undefined;
+      }
+    }, step);
   }
 
   /** Fuori dalla sequenza la TV torna alla scena normale, senza cartelli. */

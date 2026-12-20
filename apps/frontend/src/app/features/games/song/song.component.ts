@@ -231,8 +231,9 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
 
   private audioUnlocked = false;
   private listenToken = '';
-  private stopTimeout?: ReturnType<typeof setTimeout>;
-  private fadeTimeout?: ReturnType<typeof setTimeout>;
+  /** PP-08: scadenze legate a `AudioContext.currentTime`, non ai timer pagina. */
+  private fadeTimer?: { cancelled: boolean; timeout?: ReturnType<typeof setTimeout> };
+  private stopTimer?: { cancelled: boolean; timeout?: ReturnType<typeof setTimeout> };
 
   ngAfterViewInit(): void {
     // La corona esiste anche a brano fermo: barre corte, leggibili.
@@ -417,6 +418,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
 
     try {
       this.clearFadeTimeout();
+      this.clearStopTimer();
       // M-05: la clip parte dal punto scelto per il brano (intro lenta o muta),
       // non sempre da zero. L'offset di ripresa si somma a quel punto.
       const startAt = Math.max(0, Number(this.displayData?.startAt) || 0);
@@ -467,10 +469,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
 
     try {
       this.clearFadeTimeout();
-      if (this.stopTimeout) {
-        clearTimeout(this.stopTimeout);
-        this.stopTimeout = undefined;
-      }
+      this.clearStopTimer();
       const totalMs = Math.max(1, FADE_OUT_SECONDS * 1000);
       const raw = Number(remainingMs);
       const restanti = Math.max(0, Math.min(totalMs, Number.isFinite(raw) && raw > 0 ? raw : totalMs));
@@ -506,21 +505,63 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       if (!started) return;
       this.isPlaying.set(true);
       this.startScene();
-      this.fadeTimeout = setTimeout(() => this.finishFadeOut(), Math.max(1, Math.round(restanti)));
+      if (ctx) {
+        this.armAudioClock(ctx, restanti / 1000, () => this.finishFadeOut(), 'fade');
+      } else {
+        this.fadeTimer = { cancelled: false, timeout: setTimeout(() => this.finishFadeOut(), Math.max(1, Math.round(restanti))) };
+      }
     } catch (error) {
       if ((error as DOMException)?.name === 'NotAllowedError') return;
       console.error('❌ Play error:', error);
     }
   }
 
+  /**
+   * PP-08: la scadenza si misura su `ctx.currentTime`. Il timer page serve
+   * solo a ricontrollare; se è rallentato, al controllo dopo il tempo audio
+   * giusto la scadenza scatta comunque in base al clock audio.
+   */
+  private armAudioClock(
+    ctx: AudioContext,
+    seconds: number,
+    callback: () => void,
+    slot: 'fade' | 'stop',
+  ): void {
+    const token: { cancelled: boolean; timeout?: ReturnType<typeof setTimeout> } = { cancelled: false };
+    const endsAt = ctx.currentTime + Math.max(0, seconds);
+    if (slot === 'fade') this.fadeTimer = token;
+    else this.stopTimer = token;
+    const check = () => {
+      if (token.cancelled) return;
+      if (ctx.currentTime >= endsAt - 0.000001) {
+        token.timeout = undefined;
+        callback();
+        return;
+      }
+      token.timeout = setTimeout(check, 20);
+    };
+    token.timeout = setTimeout(check, 20);
+  }
+
   private clearFadeTimeout(): void {
-    if (this.fadeTimeout) clearTimeout(this.fadeTimeout);
-    this.fadeTimeout = undefined;
+    const timer = this.fadeTimer;
+    this.fadeTimer = undefined;
+    if (!timer) return;
+    timer.cancelled = true;
+    if (timer.timeout) clearTimeout(timer.timeout);
+  }
+
+  private clearStopTimer(): void {
+    const timer = this.stopTimer;
+    this.stopTimer = undefined;
+    if (!timer) return;
+    timer.cancelled = true;
+    if (timer.timeout) clearTimeout(timer.timeout);
   }
 
   /** Fine del fade: il gain è già a zero, si ferma l'elemento senza scratch. */
   private finishFadeOut(): void {
-    this.fadeTimeout = undefined;
+    this.fadeTimer = undefined;
     if (!this.audio) {
       this.isPlaying.set(false);
       return;
@@ -634,6 +675,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   /** Taglio con fade di 60 ms in coda: nessun click fra gli ascolti. */
   private stopAudio(options: { scratch?: boolean } = {}): void {
     this.clearFadeTimeout();
+    this.clearStopTimer();
     if (!this.audio) {
       this.isPlaying.set(false);
       return;
@@ -647,15 +689,19 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       gain.gain.setValueAtTime(gain.gain.value, now);
       gain.gain.linearRampToValueAtTime(0.0001, now + STOP_FADE_SECONDS);
     }
-    if (this.stopTimeout) clearTimeout(this.stopTimeout);
-    this.stopTimeout = setTimeout(() => {
+    const stop = () => {
       this.audioEngine.stopMusic();
       if (!this.audio) return;
       if (this.gainNode && this.audioContext) {
         this.gainNode.gain.cancelScheduledValues(this.audioContext.currentTime);
         this.gainNode.gain.setValueAtTime(1, this.audioContext.currentTime);
       }
-    }, Math.round(STOP_FADE_SECONDS * 1000) + 10);
+    };
+    if (ctx) {
+      this.armAudioClock(ctx, STOP_FADE_SECONDS, stop, 'stop');
+    } else {
+      this.stopTimer = { cancelled: false, timeout: setTimeout(stop, Math.round(STOP_FADE_SECONDS * 1000) + 10) };
+    }
 
     const wasPlaying = this.isPlaying();
     this.isPlaying.set(false);
@@ -702,7 +748,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     if (this.scenaFrame) cancelAnimationFrame(this.scenaFrame);
     this.scenaFrame = undefined;
     this.stopAt = null;
-    if (this.stopTimeout) clearTimeout(this.stopTimeout);
+    this.clearStopTimer();
     this.clearFadeTimeout();
     (this.audioEngine as any).stopMusicBreath?.();
     this.teardown();
@@ -712,8 +758,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
 
   private teardown(): void {
     this.clearFadeTimeout();
-    if (this.stopTimeout) clearTimeout(this.stopTimeout);
-    this.stopTimeout = undefined;
+    this.clearStopTimer();
     this.audioEngine.stopMusic();
     this.sourceNode?.disconnect();
     this.gainNode?.disconnect();

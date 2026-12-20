@@ -4,9 +4,12 @@ import type { StagePhase, StageStep } from './tv-timing';
 export interface StageHooks {
   onPhase: (phase: StagePhase, step: StageStep) => void;
   sleep?: (ms: number) => Promise<void>;
+  /** Orologio di riferimento: in TV `performance.now()`, nei test è finto. */
+  now?: () => number;
 }
 
 const slice = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const defaultNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /**
  * Esegue la sequenza scenica di un round.
@@ -62,6 +65,7 @@ export class StageRunner {
 
   private async waitFor(ms: number, run: number): Promise<boolean> {
     const sleep = this.hooks.sleep ?? slice;
+    const now = this.hooks.now ?? defaultNow;
     let left = ms;
     while (left > 0) {
       if (run !== this.generation) return false;
@@ -71,8 +75,14 @@ export class StageRunner {
         continue;
       }
       const piece = Math.min(100, left);
+      const started = now();
       await sleep(piece);
-      left -= piece;
+      if (run !== this.generation) return false;
+      if (this.suspended) continue;
+      // PP-08: se il timer è rallentato, al tick successivo si scala il tempo
+      // reale trascorso (anche 1 s per un passo da 100 ms), non il passo finto.
+      const elapsed = now() - started;
+      left -= Math.max(piece, elapsed);
     }
     return run === this.generation;
   }
