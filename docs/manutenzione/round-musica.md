@@ -1,6 +1,6 @@
 # Round — Musica
 
-> **Versione di gioco 4.0.8 — 19 dicembre 2026 (NF-02).** 5 manche da 30 s di
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.** 5 manche da 30 s di
 > ascolto continuo, 16 s di reveal + 1,8 s di fade-out + 1,5 s di respiro fra
 > le manche (0,3 s di fade-in sul brano dopo), storpiatura 0–8/8–20/20–30 s,
 > 11 temi (3 ere + 8 famiglie), 386 brani.

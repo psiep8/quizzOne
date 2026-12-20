@@ -227,7 +227,7 @@ test('le sezioni in cima spiegano telefono, risposte, classifiche e punti', () =
     'Risposte a tempo',
     'prima risposta',
     'ultimo invio',
-    'ultima puntata',
+    'tutte e 12 le fiches',
     'Risposte simultanee',
     'Abilità e fortuna',
     'Bonus velocità',

@@ -42,7 +42,7 @@ export async function leggiCodaLog(percorso, righe = 200, fsPromises = fs) {
 }
 
 export async function raccogliDiagnostica({
-  versione = '4.0.8',
+  versione = '4.1.0',
   piattaforma = process.platform,
   versioneNode = process.version,
   stato,

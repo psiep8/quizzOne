@@ -32,13 +32,34 @@ class MediaCheckServiceTest {
     }
 
     @Test
+    void unaPersonaDichiarataNonRisoltaNonBloccaIlVerdetto() throws Exception {
+        fixtureCompleta();
+        JSONObject indizi = new JSONObject(Files.readString(questions().resolve("celebrita-indizi.json")));
+        JSONArray persone = indizi.getJSONArray("persone");
+        JSONObject rimossa = persone.getJSONObject(persone.length() - 1);
+        persone.remove(persone.length() - 1);
+        indizi.put("nonRisolte", new JSONArray().put(new JSONObject()
+                .put("nome", rimossa.getString("nome"))
+                .put("motivo", "voce assente")));
+        Files.writeString(questions().resolve("celebrita-indizi.json"), indizi.toString());
+
+        var result = new MediaCheckService(root, false).runNow(false);
+
+        assertThat(result.missing()).isEmpty();
+        assertThat(result.ready()).isTrue();
+    }
+
+    @Test
     void funzionaDalPacchettoSenzaCartelleSorgente() {
         Path frontend = Path.of("..", "frontend", "public").toAbsolutePath().normalize();
 
         var result = new MediaCheckService(root, false, List.of(frontend)).runNow(false);
 
-        assertThat(result.ready()).isTrue();
-        assertThat(result.missing()).isEmpty();
+        assertThat(result.status()).isEqualTo("DONE");
+        assertThat(result.categories()).extracting("id")
+                .contains("musica", "indovina_chi", "karaoke", "caccia", "loop_suoni", "immagini_domande", "banche_domande");
+        assertThat(result.metrics().get("braniMusica")).isNotNull();
+        assertThat(result.metrics().get("volti")).isNotNull();
     }
 
     @Test

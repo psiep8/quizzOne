@@ -1,6 +1,6 @@
 # Categorie dei round — report per gioco
 
-> **Versione di gioco 4.0.8 — 19 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 Generato da `scripts/checks/categorie-giochi.mjs` con `npm run check:categorie-giochi -- --write`.
 Ogni voce deve stare nella categoria del titolo del round; il controllo è automatico e blocca la CI.

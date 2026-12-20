@@ -1,6 +1,6 @@
 {
   "name": "quizzone-launcher",
-  "version": "4.0.8",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
   "description": "Launcher desktop di quizzOne: download verificato, pre-volo, TV, tunnel e regia.",

@@ -1,5 +1,121 @@
 # Changelog
 
+## 20 dicembre 2026 — Rilascio 4.1.0 (correzioni serata, audio TV e banche)
+
+- **PP-01 — Ruota della fortuna e Time Buzzer: telefoni bloccati
+  nell'ultima manche.** Fonte unica dei tempi (`game-timings.ts` →
+  `game-timings.json`, letto da `GameStateService`); la scadenza del round si
+  rinnova a ogni manche (`openManche`, relay `START_VOTING`, Quiz, Time Buzzer,
+  `POST /games/{id}/round/manche`); il telefono alla scadenza chiede lo
+  snapshot al server invece di chiudersi da solo e il Time Buzzer riarma il
+  tasto dopo una ricarica a metà manche. E2E 4 telefoni `pp-01-telefoni.spec.ts`
+  2/2 (7,2 min): Ruota con manche 2 oltre i 105 s e Time Buzzer con 3 manche e
+  ricarica.
+- **PP-04 — Azzardo al telefono: 12 fiche obbligatorie, via CONFERMA.**
+  Il contatore grande mostra N/12; a 12/12 parte una pausa di 1,5 s con barra
+  e ANNULLA, poi la puntata si invia da sola; togliere una fiche annulla
+  l'invio. Con meno di 12 fiche la manche non si gioca e il server rifiuta
+  invii parziali, duplicati o a round chiuso. Aggiornati testi, manuale, sito,
+  tabella Azzardo ed E2E `azzardo-refresh` 1/1.
+- **PP-03 — Azzardo musicale: avvio automatico e copertina.** Anteprima su
+  `<audio>` condiviso con loop, duck del letto −12 dB, retry dopo lo sblocco e
+  stop a fine/reveal/READ/pausa; la TV pubblica `AUDIO_STATE` e la regia mostra
+  il banner audio (PP-08). Banca locale cerca anche i temi
+  musicali, controllo MEDIA segnala `azzardo:<i>:cover`, fallback copertina
+  grafico. E2E `azzardo-musicale` 3/3 (2,2 min).
+- **PP-02 — Karaoke: stop a metà clip e testi allineati.** Stop a fine riga
+  fra 10 e 20 s (target 15 s), verdetto a 30 s come il manuale, `syncOffsetMs`
+  applicato in un solo punto e `syncVerified` obbligatorio per entrare in
+  scaletta (5 brani verificati, 59 esclusi da ascoltare a mano); nuovo
+  `POST /karaoke/sync` con scheda sviluppo KARAOKE SYNC (±100 ms). E2E
+  `karaoke-sync` 1/1 (50 s) e karaoke 5 manche 1/1 (3,6 min).
+- **PP-05 — Musica: categorie coerenti.** Pool d'epoca solo dai 6 temi
+  musicali, `era = f(year)` con eccezione dichiarata dei 13 pre-1970, 10 brani
+  Rock spostati in Pop (Coldplay e 5 casi di confine documentati in
+  `REVISIONE-CATEGORIE.md`). `check:musica-temi` esteso (1000 estrazioni per
+  tema, era/anno, doppioni, minimi) e nuovo `check:categorie-giochi` per Quiz,
+  Indovina chi, Azzardo e Timeline; banca rigenerata a 386 brani.
+- **PP-06 — Stessi controlli su tutti i giochi a più manche e audio TV.**
+  Rinnovo scadenza manche in TV per Azzardo, Ultima Spiaggia, Tennis Battle e
+  Biglie; Musica e Karaoke passano dall'unico `AudioService` (un solo
+  proprietario, pausa/stop/reset/sblocco); modulo `track-media` e
+  `TrackCoverComponent` con fallback unico per copertine Musica, Azzardo e
+  Karaoke.
+- **PP-07 — Pannello PRIMA DELLA SERATA.** Il pannello MEDIA e la CLI
+  unificata (`contenuti:pre-serata`, `contenuti:verifica`) riportano
+  versione/data/impronte, invalidazione `DA RICONTROLLARE`, simulazione di 20
+  serate, HTTP reale, prova Playwright con autoplay TV, controllo integrità
+  profondo (durata/codec/silenzio, immagini, copertine, Karaoke, volti,
+  soluzioni) ed export CSV delle anomalie di categoria; riga di riepilogo
+  nella lobby regia e nel pannello MEDIA.
+- **PP-08 — TV: audio sempre attivo anche con la regia in primo piano.**
+  Tolta la pausa per scheda nascosta (`hiddenPause`/`hidden`); `AudioEngine`
+  crea e tiene vivo il contesto con controllo ogni 500 ms e su `statechange`
+  (`resume()` su `suspended`/`interrupted`); fade/stop Musica e timer TV
+  allineati a `Date.now()`/`AudioContext.currentTime`; `TvKeepAlive` con wake
+  lock e Web Lock `quizzone-tv`; il Launcher apre la TV con Chrome/Edge in
+  modalità app (`--app=<url>/tv`, profilo `tv-profile`, 5 flag anti-throttling,
+  Firefox non supportato) e la regia mostra il banner «Audio TV: ATTIVO» /
+  «Audio TV: BLOCCATO (tocca la TV)»; un `play()` rifiutato con `NotAllowedError`
+  tiene il banner su BLOCCATO anche se l'AudioContext è attivo. E2E
+  `pp-08-audio-tv` 1/1 (1,9 min) e `azzardo-musicale` 3/3 (2,2 min).
+- **NF-01 — Quiz: lettura prima del timer in ogni manche.** Tutte e 4 le
+  manche leggono la domanda con timer fermo per `clamp(2,5 s; 1,5 s + 0,06 s ×
+  caratteri; 5 s)`; TV con domanda e risposte, telefoni bloccati con
+  «LEGGI… Ns», sblocco simultaneo sullo `unlockAt`/`deadlineAt` del server,
+  lettura ripristinata da refresh e fermata dalla pausa. Round Quiz 104 s; E2E
+  `nf-01-quiz-lettura` 1/1 (3,2 min, 4 telefoni).
+- **NF-02 — Musica: reveal lungo, fade-out, respiro.** Reveal 16 s, fade-out
+  1,8 s lineare in dB sul gain del contesto audio, respiro 1,5 s col solo letto
+  d'atto e fade-in 0,3 s del brano successivo; fasi LISTEN→REVEAL→FADE→BREATH
+  con checkpoint e ripresa anche a metà fade. Round Musica 245 s; prova forma
+  d'onda headless e E2E storpiatura con `framesOver50=0`.
+- **NF-03 — Speed Rush: classifica senza arrivi e conto alla rovescia.**
+  Classifica unica nel server per arrivo/progresso (pari merito con punti
+  medi), rete di sicurezza 150 s e conto alla rovescia 20 s dal primo arrivo,
+  chiusura immediata se arrivano tutti; orologio del server condiviso con TV e
+  telefoni, pausa e riavvio compresi. Round 170 s; E2E `t3-speed-arena`
+  4 telefoni 1/1 (1,9 min).
+- **NF-04 — Tennis Battle: difficoltà riparte a ogni game.** Ogni game e il
+  killer point ripartono da EASY (`shots` azzerato in `applyPoint`, soglie
+  2/5 in `GAME_TIMINGS.TENNIS_BATTLE`); `usedQuestions` persistito nel
+  checkpoint e scalato alla fascia vicina senza ripetere.
+- **NF-05 — Arena: salti vicino al centro.** Nuova regola di movimento
+  (avanti `5·(0,25+1,15·d^0,7)`, indietro `6·(1,5−0,7·d)` in `arena-motion.ts`),
+  simulazione a 1,5 s e partita a 4 squadre; 71,8% di partite con almeno un
+  arrivo e turno mediano al primo arrivo 46 contro 26. Aggiornati manuali,
+  schede e sito.
+- **NF-06 — Indovina chi: reveal sempre con foto nitida.** Reveal di 8 s anche
+  con «NESSUNO HA INDOVINATO», foto nitida dal primo frame in layout fisso,
+  checkpoint `phase:'reveal'` con ripresa dopo pausa/ricarica, niente popup
+  sopra la foto; al telefono la soluzione compare solo dopo la chiusura del
+  reveal (`IMAGE_BLUR_REVEAL`). Round 212 s; E2E `nf-06-indovina-chi` 1/1
+  (2,2 min, 4 telefoni) e cornice con `framesOver50=0`.
+- **NF-07 — Domande: niente doppioni o collegate.** Filtro condiviso
+  `QuestionConnections` (Jaccard ≥ 0,60, trigrammi ≥ 0,90, ≥2 entità
+  distintive, numeri ≥3 cifre) su tutti i punti di estrazione, ledger per
+  serata, `gruppo`/`nonCollegare` nei JSON, riempimento da categoria affine e
+  `poolWarning` in regia; audit esteso con report
+  `docs/manutenzione/COLLEGAMENTI-DOMANDE.md`. Riscritti 37 doppioni e segnati
+  5 Timeline `nonCollegare`; `audit:banche --ci` con 0 doppioni e 0
+  segnalazioni.
+- **Rilascio 4.1.0.** Versione portata a 4.1.0 in `VERSION`, pacchetti, pom,
+  Docker, compose di servizio, script di avvio e Launcher; intestazioni dei
+  documenti vivi, privacy del sito, checklist, presentatore e manuali
+  aggiornati; rigenerati schede, galleria, tabelle PUNTEGGI e TEMPI, sito
+  (`giochi.json`, `giochi.html`), tabella Azzardo e PDF (`docs:pdf`).
+  Verifica finale 20/12: `npm test` verde (frontend 1478 passati/2 saltati),
+  `test:backend` 457 test (0 falliti, 1 saltato), `test:sim` 107/107,
+  `caccia:test` 9/9, `audit:banche --ci` OK, `build:prod` OK, `kit:pacchetto`
+  e `kit:manifest` 4.1.0 (623 file, hash verificati), tutti i `check:*` verdi
+  (`check:volti-render` su Chromium 249/249; WebKit non installato). E2E
+  mirati verdi: Quiz NF-01 1/1, Musica 5 manche 1/1, Speed Rush+Arena 4
+  telefoni 1/1, Tennis in gioco 1/1 (`ultima-penalita` BUG-ULTIMA-01),
+  Indovina chi NF-06 1/1, Ruota+Time Buzzer PP-01 2/2, Azzardo musicale 3/3
+  e refresh 1/1, Karaoke sync 1/1 e 5 manche 1/1. In regia il banner
+  `Audio TV: BLOCCATO` resta acceso anche con AudioContext attivo ma `play()`
+  rifiutato (`NotAllowedError`).
+
 ## 18 dicembre 2026 — Rilascio 4.0.8 (Caccia in verticale)
 
 - **Caccia in verticale (18 dicembre).** Il telefono usa tutto lo schermo con

@@ -768,6 +768,14 @@ public class MediaCheckService {
         }
         JSONObject indizi = parsed.get("celebrita-indizi.json");
         JSONArray clues = indizi == null ? null : indizi.optJSONArray("persone");
+        Set<String> nonRisolte = new HashSet<>();
+        JSONArray nonRisolteRows = indizi == null ? null : indizi.optJSONArray("nonRisolte");
+        for (int i = 0; nonRisolteRows != null && i < nonRisolteRows.length(); i++) {
+            JSONObject row = nonRisolteRows.optJSONObject(i);
+            if (row == null) continue;
+            String name = row.optString("nome", "").trim();
+            if (!name.isBlank()) nonRisolte.add(normalize(name));
+        }
         int withClues = 0;
         Set<String> clueNamesWithIssues = new HashSet<>();
         Map<String, Integer> clueCounts = new HashMap<>();
@@ -799,7 +807,8 @@ public class MediaCheckService {
             String name = persona.optString("nome", "").trim();
             if (name.isBlank()) continue;
             String key = normalize(name);
-            if (clueCounts.getOrDefault(key, 0) < 4 && !clueNamesWithIssues.contains(key)) {
+            if (clueCounts.getOrDefault(key, 0) < 4 && !clueNamesWithIssues.contains(key)
+                    && !nonRisolte.contains(key)) {
                 items.add(new Item("ambito:indizi:" + i, CAT_INDOVINA_CHI, "IMAGE_BLUR", name,
                         "questions/celebrita-indizi.json", "missing", "assente"));
             }

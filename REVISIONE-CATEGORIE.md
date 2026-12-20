@@ -1,6 +1,6 @@
 # Revisione categorie Musica
 
-> **Versione di gioco 4.0.8 — 19 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 Casi ambigui di classificazione emersi in PP-05. «Tema attuale» è la
 classificazione presente in banca prima dell'applicazione del default;

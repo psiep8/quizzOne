@@ -1,6 +1,6 @@
 # quizzOne — Guida del presentatore
 
-> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 > Per chi conduce la serata. Dice **cosa vedi**, **cosa premi** e **cosa succede**
 > prima, durante e dopo ogni round. Il copione con le frasi da dire è in

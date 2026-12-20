@@ -1,6 +1,6 @@
 # Audit Celebrità — ambito primario
 
-> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 Generato da `scripts/checks/audit-celebrita.mjs` il 2026-11-30.
 Fonte: introduzione della voce su it.wikipedia; l'occupazione nominata per prima decide il gruppo.

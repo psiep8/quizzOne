@@ -105,7 +105,7 @@ async function lrclibDurationMs(title, artist) {
     const url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(artist)}&track_name=${encodeURIComponent(title)}`;
     const response = await fetch(url, {
       signal: AbortSignal.timeout(8_000),
-      headers: { 'User-Agent': 'quizzOne-check-karaoke/4.0.8' },
+      headers: { 'User-Agent': 'quizzOne-check-karaoke/4.1.0' },
     });
     if (!response.ok) {
       result = { status: 'unavailable', reason: `LRCLIB HTTP ${response.status}` };

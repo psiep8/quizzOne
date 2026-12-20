@@ -1,6 +1,6 @@
 # Audit delle banche domande
 
-> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 Generato da `node scripts/audit-banche.mjs --write`. Non modifica le banche:
 elenca ciò che va corretto a mano e i buchi di copertura.
@@ -24,20 +24,20 @@ elenca ciò che va corretto a mano e i buchi di copertura.
 
 | Categoria | A | B | C | D |
 | --- | --- | --- | --- | --- |
-| Storia | 8 | 9 | 9 | 9 |
-| Geografia e Viaggi | 13 | 12 | 12 | 13 |
-| Scienza e Spazio | 11 | 11 | 12 | 12 |
-| Natura e Animali | 11 | 10 | 11 | 11 |
-| Sport | 10 | 9 | 9 | 9 |
-| Cinema, Serie TV | 13 | 13 | 12 | 13 |
-| TV e Spettacolo | 11 | 11 | 11 | 11 |
+| Storia | 8 | 10 | 8 | 9 |
+| Geografia e Viaggi | 14 | 12 | 12 | 12 |
+| Scienza e Spazio | 12 | 10 | 12 | 12 |
+| Natura e Animali | 13 | 9 | 10 | 11 |
+| Sport | 11 | 8 | 10 | 8 |
+| Cinema, Serie TV | 14 | 13 | 12 | 12 |
+| TV e Spettacolo | 12 | 11 | 11 | 10 |
 | Musica | 9 | 9 | 8 | 9 |
-| Arte e Architettura | 11 | 12 | 12 | 11 |
-| Politica e Attualità | 12 | 13 | 12 | 12 |
-| Motori | 9 | 9 | 9 | 8 |
-| Cibo e Gastronomia | 12 | 12 | 12 | 12 |
-| Lingua e Letteratura | 11 | 12 | 12 | 12 |
-| Anime e manga | 12 | 11 | 11 | 11 |
+| Arte e Architettura | 13 | 12 | 11 | 10 |
+| Politica e Attualità | 11 | 15 | 13 | 10 |
+| Motori | 10 | 9 | 9 | 7 |
+| Cibo e Gastronomia | 14 | 12 | 11 | 11 |
+| Lingua e Letteratura | 10 | 13 | 12 | 12 |
+| Anime e manga | 15 | 9 | 11 | 10 |
 | Gaming e Tecnologia | 11 | 12 | 12 | 11 |
 | Curiosità | 15 | 14 | 15 | 15 |
 
@@ -308,14 +308,16 @@ Celebrità: **249**.
 | Categoria | Persone |
 | --- | --- |
 | Arte | 15 |
-| Cinema | 49 |
+| Cinema | 36 |
+| Cinema, Serie TV | 13 |
 | Letteratura | 12 |
 | Musica | 61 |
 | Scienza | 15 |
 | Spettacolo | 5 |
 | Sport | 61 |
 | Storia | 18 |
-| Televisione | 13 |
+| Televisione | 8 |
+| TV e Spettacolo | 5 |
 
 Doppioni: **0**. Campi mancanti o file assenti: **0**.
 
@@ -340,7 +342,7 @@ Quattro indizi per persona, due ampi e due specifici, fonte https su ognuno, nes
 
 ## Indovina la canzone (media: music)
 
-Brani: **0**, artisti distinti: **0**. Doppioni: **0**. Campi o file mancanti: **0**.
+Brani: **397**, artisti distinti: **268**. Doppioni: **0**. Campi o file mancanti: **0**.
 
 ## Ruota della fortuna (frasi dal servizio)
 

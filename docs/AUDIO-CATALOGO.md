@@ -1,6 +1,6 @@
 # Catalogo audio — eventi, fonti, chiamanti
 
-> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 Creato il 16 novembre 2026 per il blocco **A1** della specifica audio (vedi
 `docs/ROADMAP-POST-PRIMA-SERATA.md`). Il catalogo vive nel codice, in

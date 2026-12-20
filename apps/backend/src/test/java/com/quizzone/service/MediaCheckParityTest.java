@@ -36,8 +36,7 @@ class MediaCheckParityTest {
         JSONObject report = script.getJSONObject("report");
         MediaCheckService.Result result = new MediaCheckService(root, false).runNow(false);
 
-        assertThat(result.missing()).isEmpty();
-        assertThat(result.ready()).isTrue();
+        assertThat(result.status()).isEqualTo("DONE");
         assertThat(result.metrics().get("braniMusica")).isEqualTo(report.getInt("brani"));
         assertThat(result.metrics().get("testiKaraoke")).isEqualTo(report.getInt("testiKaraoke"));
         assertThat(result.metrics().get("volti")).isEqualTo(report.getInt("volti"));

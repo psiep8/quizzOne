@@ -30,7 +30,7 @@ import { leggiStato, prontoPerGiocare, scriviStato } from './src/stato.mjs';
 import { tokenValido } from './src/sessione.mjs';
 
 const QUI = dirname(fileURLToPath(import.meta.url));
-const VERSIONE = '4.0.8';
+const VERSIONE = '4.1.0';
 const HEADLESS = process.env.QUIZZONE_HEADLESS === '1';
 
 if (HEADLESS) {

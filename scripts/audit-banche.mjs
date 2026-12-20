@@ -27,6 +27,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readVersion } from './versione.mjs';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const questionsDir = join(rootDir, 'apps', 'backend', 'src', 'main', 'resources', 'questions');
@@ -1250,7 +1251,8 @@ function renderMarkdown(report) {
   lines.push('# Audit delle banche domande');
   lines.push('');
 
-  lines.push('> **Versione di gioco 3.2.0 — 30 novembre 2026.**');
+  const oggi = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  lines.push(`> **Versione di gioco ${readVersion()} — ${oggi}.**`);
   lines.push('');
   lines.push('Generato da `node scripts/audit-banche.mjs --write`. Non modifica le banche:');
   lines.push('elenca ciò che va corretto a mano e i buchi di copertura.');

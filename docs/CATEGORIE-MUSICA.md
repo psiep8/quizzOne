@@ -1,6 +1,6 @@
 # Categorie della Musica
 
-> **Versione di gioco 4.0.8 — 19 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 Regole di classificazione dei brani della banca `music-themes.json` (386 brani,
 8 temi di famiglia, 3 temi d'epoca). Sono le stesse regole imposte da

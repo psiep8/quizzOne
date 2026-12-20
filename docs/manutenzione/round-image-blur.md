@@ -1,6 +1,6 @@
 # Round — Indovina chi (Image Blur)
 
-> **Versione di gioco 4.0.8 — 20 dicembre 2026.** 4 manche da 45 s, 500 punti
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.** 4 manche da 45 s, 500 punti
 > per manche, un indizio ogni 15 s, sfocatura da 40 a 0; 8 s di reveal con foto
 > nitida e nome, sempre (anche senza vincitore).
 

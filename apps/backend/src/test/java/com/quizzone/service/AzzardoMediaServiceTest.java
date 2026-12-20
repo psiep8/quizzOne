@@ -4,8 +4,10 @@ import com.quizzone.dto.MusicTrackDto;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 
@@ -158,8 +160,16 @@ class AzzardoMediaServiceTest {
     @Test
     void laCanzoneDellaBancaTemiLocaleHaLaPreviewELaCopertinaAssenteNonMandaUrlRotta() {
         // Clone pulito: media-it.json non c'è, ma music-themes.json è versionato.
+        // La copertina di prova non esiste nel pacchetto: l'URL non deve uscire.
+        String themes = "{\"themes\":[\"Rock\"],\"tracks\":[{"
+                + "\"title\":\"Bohemian Rhapsody\",\"artist\":\"Queen\",\"year\":1975,"
+                + "\"file\":\"/media/music/queen-bohemian-rhapsody.m4a\","
+                + "\"albumCover\":\"/media/covers/copertina-assente-test.jpg\","
+                + "\"theme\":\"Rock\",\"era\":\"\",\"decade\":1970,\"difficulty\":\"hit\"}]}";
         LocalMediaBankService bank = new LocalMediaBankService(
-                "", new ClassPathResource("questions/media-it-assente.json"));
+                "", new ClassPathResource("questions/media-it-assente.json"),
+                new ByteArrayResource(themes.getBytes(StandardCharsets.UTF_8)),
+                new ByteArrayResource("{\"persone\":[]}".getBytes(StandardCharsets.UTF_8)));
         AzzardoMediaService service = new AzzardoMediaService(images, music, bank, true);
 
         JSONObject result = service.forQuestion("CANZONI",

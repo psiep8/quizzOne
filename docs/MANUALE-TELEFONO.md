@@ -1,6 +1,6 @@
 # quizzOne — Manuale del telefono
 
-> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 > Per le squadre. Il telefono è il pulsante della serata: scegli, prenota, rispondi.
 > Descrive l'app così come funziona oggi; se un'etichetta cambia, questo file va

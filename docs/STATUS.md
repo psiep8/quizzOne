@@ -1,15 +1,41 @@
 # quizzOne — stato corrente
 
-> **Versione di gioco 4.0.8 — 18 dicembre 2026.** Stato dopo la manutenzione
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.** Stato dopo la manutenzione
 > totale del 16 dicembre 2026 (ramo `manutenzione/4.0.5`, tag `v4.0.5`), il
 > rilascio di sicurezza 4.0.6, il rilascio 4.0.7 (ripresa completa dei bonus
-> sul server, tag `v4.0.7`) del 17 dicembre 2026 e il rilascio 4.0.8 (Caccia
-> in verticale) del 18 dicembre 2026. Il registro storico
+> sul server, tag `v4.0.7`) del 17 dicembre 2026, il rilascio 4.0.8 (Caccia
+> in verticale) del 18 dicembre 2026 e il rilascio 4.1.0 (correzioni serata,
+> audio TV e banche domande) del 20 dicembre 2026. Il registro storico
 > delle prove è in [`archivio/REGISTRO-PROVE.md`](archivio/REGISTRO-PROVE.md) e
 > [`archivio/fix/REGISTRO-V10.md`](archivio/fix/REGISTRO-V10.md).
 
 ## Pronto e verificato
 
+- **Rilascio 4.1.0 — correzioni serata, audio TV e banche domande (20/12).**
+  Chiusi i 15 compiti di `docs/fix/INDICE.md`: PP-01 (tempi server rinnovati
+  a ogni manche per Ruota e Time Buzzer), PP-04 (Azzardo con 12 fiche
+  obbligatorie e invio automatico), PP-03 (Azzardo musicale con avvio
+  automatico e copertina), PP-02 (Karaoke con stop a metà clip e sync
+  verificata), PP-05 (categorie Musica coerenti), PP-06 (stessi controlli su
+  tutti i giochi a più manche e audio TV), PP-07 (pannello PRIMA DELLA SERATA
+  e controllo media unificato), PP-08 (TV con audio sempre attivo anche con la
+  regia davanti, Launcher con Chrome/Edge in finestra app e banner audio in
+  regia); NF-01 (lettura Quiz prima del timer), NF-02 (Musica con reveal 16 s,
+  fade-out, respiro e fade-in), NF-03 (Speed Rush con classifica per
+  arrivo/progresso e conto alla rovescia), NF-04 (Tennis con difficoltà
+  ripartita a ogni game), NF-05 (Arena con salti vicino al centro), NF-06
+  (Indovina chi con reveal sempre e foto nitida), NF-07 (banche senza
+  doppioni né domande collegate). Versione portata a 4.1.0 in tutti i file
+  controllati da `check:versione`; manuali, schede, galleria, PUNTEGGI, TEMPI,
+  sito, tabella Azzardo e PDF rigenerati. Verifica finale 20/12: `npm test`
+  verde (frontend 1478 passati/2 saltati), backend 457 test (0 falliti,
+  1 saltato), `test:sim` 107/107, `caccia:test` 9/9, `audit:banche --ci` OK,
+  `build:prod` OK, `kit:pacchetto`/`kit:manifest` 4.1.0 (623 file, hash ok),
+  tutti i `check:*` verdi (`volti-render` Chromium 249/249; WebKit non
+  installato) ed E2E mirati verdi per Quiz, Musica, Speed Rush, Tennis in
+  gioco, Arena, Indovina chi, Ruota, Time Buzzer, Azzardo e Karaoke. Dettagli
+  per ID in `CHANGELOG.md` e `docs/fix/note/`; misure e verifiche manuali in
+  `docs/fix/DA-ASCOLTARE.md`.
 - **Rilascio 4.0.7 — ripresa completa dei bonus sul server (17/12).** La sessione del bonus
   dell'atto vive sul server (`bonus-session`): tipo, atto, stato della scena
   (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e
@@ -178,7 +204,11 @@
 - Montaggio iniziale della scena Indovina chi con CPU lenta: il budget frame
   dopo il montaggio è 0 frame oltre 50 ms, ma il montaggio della scena resta
   da provare in sala (MT-B17, comune alla shell TV).
-- Prova su un PC Windows x64 fisico del Launcher con TV e secondo schermo.
+- Prova su un PC Windows x64 fisico del Launcher con TV e secondo schermo
+  (PP-08: regia in primo piano per 3 round, banner **Audio TV: ATTIVO**).
+- Ascolto a mano e approvazione della lista in
+  [`fix/DA-ASCOLTARE.md`](fix/DA-ASCOLTARE.md) (Karaoke PP-02 con 5 brani
+  verificati e 59 esclusi, Musica/Azzardo/Karaoke PP-03/PP-06, audio TV PP-08).
 - Prova da un telefono fisico in 4G con tunnel reale e serata completa con
   20 telefoni.
 - Firma e notarizzazione dei binari (procedura in

@@ -1,6 +1,6 @@
 # Guida al Launcher
 
-> **Versione di gioco 4.0.8 — 18 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 Il Launcher è il programma del PC della serata. Attiva il kit, scarica e
 verifica i file, accende server e tunnel, apre la TV a schermo intero e apre la

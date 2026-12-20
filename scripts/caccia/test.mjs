@@ -7,8 +7,13 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
 const portable = join(root, '.tools', 'python313', 'python.exe');
+const venvCandidates = process.platform === 'win32'
+  ? [portable, join(root, '.tools', 'venv-caccia', 'Scripts', 'python.exe')]
+  : [join(root, '.tools', 'venv-caccia', 'bin', 'python'), join(root, '.tools', 'venv-caccia', 'Scripts', 'python.exe')];
+const locale = venvCandidates.find((candidate) => existsSync(candidate));
 const command = process.env.CACCIA_PYTHON
-  || (process.platform === 'win32' && existsSync(portable) ? portable : process.platform === 'win32' ? 'python' : 'python3');
+  || locale
+  || (process.platform === 'win32' ? 'python' : 'python3');
 
 const result = spawnSync(
   command,

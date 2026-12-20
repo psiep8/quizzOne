@@ -1,6 +1,6 @@
 # Domande e regole da revisionare
 
-> **Versione di gioco 4.0.8 —  18 dicembre 2026.**
+> **Versione di gioco 4.1.0 — 20 dicembre 2026.**
 
 Qui finisce tutto ciò che l'audit automatico non può decidere: fatti dubbi,
 domande con due risposte difendibili, distrattori che possono ingannare più del
