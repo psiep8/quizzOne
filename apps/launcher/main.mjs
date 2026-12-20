@@ -21,6 +21,7 @@ import { frontendCompleto, percorsiEsecuzione } from './src/kitfiles.mjs';
 import { originiConsentite } from './src/origini.mjs';
 import { preflight } from './src/preflight.mjs';
 import { chiediCodiceRegia, creaSegretoRegia, leggiGiocoAttivo, urlGiocatori, urlRegia, urlTv } from './src/regia.mjs';
+import { apriBrowserTv } from './src/tv-browser.mjs';
 import { creaRelay } from './src/relay.mjs';
 import { indirizziLan, urlRiserva } from './src/rete.mjs';
 import { apriSessione, scaricaTutto, riparaTutto } from './src/sessione.mjs';
@@ -47,6 +48,7 @@ let manifest = null;
 let server = null;
 let relay = null;
 let tvWindow = null;
+let tvBrowser = null;
 let adminWindow = null;
 let bloccoSospensione = null;
 let preflightEsito = null;
@@ -69,6 +71,13 @@ function pulisciErrore(errore) {
     .replace(/([?&](?:token|s|secret)=)[^&\s]+/gi, '$1[omesso]')
     .replace(/(TUNNEL_TOKEN[=:]\s*)\S+/gi, '$1[omesso]')
     .replace(/(--token\s+)\S+/gi, '$1[omesso]');
+}
+
+function tvIsOpen() {
+  return Boolean(
+    (tvBrowser && tvBrowser.exitCode === null)
+    || (tvWindow && !tvWindow.isDestroyed()),
+  );
 }
 
 function statoPubblico() {
@@ -108,7 +117,7 @@ function statoPubblico() {
     conferme,
     servizi: {
       server: Boolean(server),
-      tv: Boolean(tvWindow),
+      tv: tvIsOpen(),
       relay: relay?.stato() ?? null,
       sospensione: Boolean(bloccoSospensione),
     },
@@ -294,6 +303,31 @@ function apriFinestraTv() {
   // Con il tunnel aperto la TV stessa deve usare l'origine pubblica: così il
   // QR dei telefoni non punta a 127.0.0.1. Senza tunnel resta il locale.
   const base = relay?.url || server.url;
+  if (tvBrowser && tvBrowser.exitCode === null) {
+    return tvBrowser;
+  }
+  const schermi = screen.getAllDisplays();
+  const bersaglio = schermi[1] ?? screen.getPrimaryDisplay();
+  // PP-08: la TV è una finestra browser app separata (Chrome/Edge) con profilo
+  // proprio e flag che impediscono occlusion tracking, backgrounding e
+  // throttling. La regia resta un'altra finestra/processo.
+  const esito = apriBrowserTv({
+    url: urlTv(base, stato.controlSecret),
+    cartella: percorsiApp.radice,
+    schermo: bersaglio.bounds,
+  });
+  if (esito.ok) {
+    tvBrowser = esito.figlio;
+    tvBrowser.on?.('exit', () => {
+      if (tvBrowser === esito.figlio) tvBrowser = null;
+    });
+    tvBrowser.on?.('error', (errore) => {
+      nota(`Browser TV non avviato: ${pulisciErrore(errore)}`);
+      if (tvBrowser === esito.figlio) tvBrowser = null;
+    });
+    return tvBrowser;
+  }
+  nota(`${esito.motivo} Apro la TV nella finestra Electron.`);
   if (tvWindow && !tvWindow.isDestroyed()) {
     tvWindow.setFullScreen(true);
     tvWindow.focus();
@@ -302,8 +336,6 @@ function apriFinestraTv() {
     });
     return tvWindow;
   }
-  const schermi = screen.getAllDisplays();
-  const bersaglio = schermi[1] ?? screen.getPrimaryDisplay();
   tvWindow = new BrowserWindow({
     x: bersaglio.bounds.x,
     y: bersaglio.bounds.y,
@@ -372,7 +404,7 @@ async function aggiornaQr() {
     color: { dark: '#15150f', light: '#f1e4c9' },
   };
   qr.giocatori = { url: giocatori, dataUrl: await QRCode.toDataURL(giocatori, opzioni) };
-  if (!tvWindow || tvWindow.isDestroyed()) {
+  if (!tvIsOpen()) {
     qr.regia = { errore: 'La TV non è ancora aperta: premi GIOCA.' };
     return;
   }
@@ -503,6 +535,14 @@ async function fermaInfrastruttura() {
     await fermaServer(server).catch(() => undefined);
     server = null;
   }
+  if (tvBrowser) {
+    try {
+      if (tvBrowser.exitCode === null) tvBrowser.kill();
+    } catch {
+      /* già chiuso */
+    }
+    tvBrowser = null;
+  }
   for (const finestra of [tvWindow, adminWindow]) {
     if (finestra && !finestra.isDestroyed()) finestra.close();
   }
@@ -583,9 +623,7 @@ function registraIpc() {
   });
   invoca('launcher:gioca', async () => {
     if (!preflightEsito?.pronto) throw new Error('Pre-volo non superato: GIOCA resta spento.');
-    const finestra = apriFinestraTv();
-    finestra.setFullScreen(true);
-    finestra.focus();
+    apriFinestraTv();
     // La TV crea la partita: appena è pronta serve il codice regia corretto.
     await aggiornaQr();
     return statoPubblico();

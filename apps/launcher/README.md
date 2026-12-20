@@ -47,7 +47,8 @@ SmartScreen. Il download dal sito usa `launcher/…` su R2 e il metadata
   conferme audio/schermo non sono a posto;
 - avvia il server Java del kit con il frontend esterno e il tunnel Cloudflare
   nominato del kit;
-- apre la TV a schermo intero e mostra i QR di giocatori e regia;
+- apre la TV a schermo intero in una finestra browser separata (Chrome o Edge, modalità app `--app=<url>/tv`, profilo `tv-profile` e flag anti-throttling/autoplay) e mostra i QR di giocatori e regia; se Chrome/Edge mancano usa una finestra Electron di ripiego;
+- **Firefox non è supportato per la TV**: non accetta `--app`, `--user-data-dir` con questi flag né `--disable-features=CalculateNativeWinOcclusion`; per la TV servono Chrome o Edge (su Windows Edge è già presente);
 - blocca la sospensione con `powerSaveBlocker`;
 - alla chiusura ferma i processi e salva un backup con rotazione;
 - la diagnostica redige token, firme, segreti ed e-mail.
