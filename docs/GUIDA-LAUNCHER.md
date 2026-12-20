@@ -146,8 +146,11 @@ finestre TV/regia.
    dalla TV**.
 5. **AVVIA SERVER E TUNNEL**: il piede passa a `server acceso`. Se il tunnel non
    parte, il Launcher lo scrive negli avvisi e resta la rete locale.
-6. **GIOCA**: la TV si apre a schermo intero sul secondo schermo (se c'è) e
-   mostra la lobby.
+6. **GIOCA**: la TV si apre a schermo intero sul secondo schermo (se c'è) in una
+   finestra browser app separata (Chrome o Edge, profilo `tv-profile`) e mostra
+   la lobby. Non usare Firefox e non tenere la TV in una scheda né ridotta a
+   icona: con la regia davanti l'audio deve restare attivo. In regia il banner
+   dice **Audio TV: ATTIVO** o **Audio TV: BLOCCATO (tocca la TV)**.
 7. Sulla finestra TV premi **APRI LOBBY**: nasce la partita **PARTITA #N**. Il
    Launcher aggiorna da solo i QR e il codice della regia (ogni 2 minuti).
 8. Apri la regia: **APRI REGIA** dal Launcher (finestra sul PC, già abbinata)
@@ -264,7 +267,7 @@ Cartella dati (Windows): `%LOCALAPPDATA%\quizzOne`. Contiene:
 | La regia non si apre | Premi **APRI REGIA** dal Launcher; da telefono inquadra il QR Regia aggiornato, oppure scrivi le 6 cifre |
 | Codice regia rifiutato | È scaduto o già usato: leggi il codice nuovo nel Launcher; dopo 5 errori attendi 1 minuto |
 | La TV non si vede | Schermo esteso (`Win+P`); la TV si apre sul secondo schermo, altrimenti sul primo |
-| Nessun suono | Uscita audio TV, volume TV, **PROVA AUDIO**, poi **ATTIVA AUDIO** in TV |
+| Nessun suono | Uscita audio TV, volume TV, **PROVA AUDIO**, poi **ATTIVA AUDIO** in TV; in regia leggi **Audio TV: ATTIVO / BLOCCATO (tocca la TV)**; tieni la TV in una finestra separata, non ridotta a icona (Firefox non è supportato: servono Chrome o Edge) |
 | La TV si chiude o si blocca | In Launcher premi **GIOCA**: la TV si riapre e riprende dal server |
 | PC riavviato a metà | Riapri il Launcher, **AVVIA SERVER E TUNNEL**, **GIOCA**; i telefoni rientrano |
 

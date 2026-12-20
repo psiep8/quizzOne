@@ -53,7 +53,9 @@ describe('Catalogo audio', () => {
   it('non lascia fuori nessun metodo play*/start* del servizio', () => {
     // Anteprima, brano Musica e clip Karaoke riproducono un URL arbitrario,
     // non un suono del catalogo: non hanno un evento associato per scelta.
-    const fuoriCatalogo = new Set(['playPreview', 'playClip', 'playMusic']);
+    // startTvAudio (PP-08) accende il controllo del contesto audio, senza
+    // riprodurre un suono suo.
+    const fuoriCatalogo = new Set(['playPreview', 'playClip', 'playMusic', 'startTvAudio']);
     const methods = Object.getOwnPropertyNames(AudioService.prototype).filter(
       (name) => /^(play|start)[A-Z]/.test(name) && !fuoriCatalogo.has(name),
     );

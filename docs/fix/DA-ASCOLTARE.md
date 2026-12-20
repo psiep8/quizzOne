@@ -2,6 +2,28 @@
 
 L'agente non può ascoltare l'audio: qui trovano posto le misure fatte sui file e l'elenco di ciò che deve sentire una persona. Aggiornare dopo ogni intervento audio.
 
+## PP-08 — TV in secondo piano: audio continuo con la regia davanti (20/12/2026)
+
+### Verifica manuale da fare a mano (l'agente non può ascoltare)
+
+1. **Preparazione**: PC con TV su **secondo monitor/HDMI** (schermo esteso), Launcher aggiornato, Chrome o Edge installato. Apri la serata dal Launcher con **GIOCA**: la TV deve comparire in una finestra browser app separata sul secondo schermo, a schermo intero. Non usare Firefox e non tenere la TV in una scheda.
+2. **Regia davanti**: apri la regia (finestra separata o telefono) e clicca sulla finestra admin; la finestra TV resta dietro/coperta. In regia il banner deve dire **Audio TV: ATTIVO** (se dice **BLOCCATO (tocca la TV)**, tocca la TV una volta e ricontrolla).
+3. **Tre round di fila**: gioca almeno **3 round** (meglio se includono Musica, Quiz e un gioco con loop) tenendo la regia in primo piano e la TV coperta. L'audio TV deve restare continuo: loop di sottofondo, brani Musica, effetti di risposta e cambio fase senza silenzi, stacchi o riavvii; il timer e le fasi devono restare allineati alla TV.
+4. **Finestra ridotta a icona**: prova a ridurre a icona la finestra TV e poi a ripristinarla: l'audio non deve fermarsi e la partita non deve andare in pausa da sola. (La pausa voluta dal presentatore resta l'unica pausa.)
+5. **Fade e respiro Musica**: durante il reveal di Musica ascolta il fade-out di 1,8 s, il respiro di 1,5 s e l'ingresso morbido del brano dopo; nessun clic o taglio secco.
+6. **Ritorno in primo piano**: clicca sulla TV e verifica che l'audio resti continuo e che il banner in regia resti **Audio TV: ATTIVO**.
+
+### Misure headless fatte dall'agente (non ascolto)
+
+- `e2e/pp-08-audio-tv.spec.ts`: due pagine nello stesso contesto (`/tv` e `/admin`), admin in primo piano e TV coperta simulata; AnalyserNode sul master TV: livello minimo 0,0009 e medio 0,096 durante 5 s di ascolto; LISTEN→REVEAL e REVEAL→FADE entro ±300 ms; curva di fade-out di 1,8 s con inizio uguale al clock dell'AudioContext.
+- Unitari: scheda nascosta non mette in pausa la TV; `AudioContext` sospeso/interrotto viene ripreso entro 1 s; timer TV e fade Musica allineati al clock reale/audio; wake lock e Web Lock `quizzone-tv`; Launcher con flag Chrome/Edge e profilo `tv-profile`.
+- Limite noto: **Firefox non supporta i flag TV** (`--app`, `--user-data-dir` con questi flag, `--disable-features=CalculateNativeWinOcclusion`); per la TV servono Chrome o Edge.
+
+### NON verificato dall'agente
+
+- Ascolto umano su TV fisica con secondo monitor/HDMI, click sulla regia e 3 round continui.
+- Assenza di clic/stacchi percepiti all'orecchio e comportamento su browser diversi da Chromium (WebKit non installato in questo ambiente).
+
 ## PP-02 — Karaoke: stop a metà clip e testi sincronizzati (19/12/2026)
 
 ### Cosa deve sentire una persona (5 brani con verifica oggettiva, `syncOffsetMs: 0`)

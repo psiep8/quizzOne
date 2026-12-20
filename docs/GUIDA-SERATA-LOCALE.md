@@ -125,6 +125,14 @@ altro telefono).
 
 ## 5. Collegare la TV
 
+> **La TV va su una finestra/monitor a parte (aperta dal Launcher).** Se usi una
+> sola finestra con due schede, tieni la TV in una finestra separata e non
+> ridurla a icona. Il Launcher apre la TV in una finestra browser app (Chrome o
+> Edge) con profilo separato `tv-profile` e i flag che impediscono al browser di
+> rallentarla quando la regia è in primo piano. **Firefox non è supportato per
+> la TV**: non accetta questi flag; usa Chrome o Edge (su Windows Edge è già
+> presente).
+
 ### 5.1 HDMI (consigliato)
 
 1. Cavo HDMI dal PC alla TV; sorgente HDMI giusta.
@@ -136,6 +144,8 @@ altro telefono).
 5. **Overscan**: se QR, contatore o dock sono tagliati, TV su `Just Scan` /
    `Screen Fit` / `1:1`; altrimenti zoom del browser 80–90%.
 6. Browser a **schermo intero (F11)**, sospensione e screensaver **disattivati**.
+   Se usi il Launcher, la finestra TV si apre già a schermo intero sul secondo
+   schermo; non ridurla a icona e non spostarla in una scheda.
 
 ### 5.2 Screen cast (se non hai cavo)
 
@@ -230,7 +240,9 @@ Il manuale delle squadre è in [`MANUALE-TELEFONO.md`](MANUALE-TELEFONO.md).
   vibrazione e collegamento. Il primo round resta bloccato finché tutti non
   hanno finito, salvo **AVVIA COMUNQUE**.
 - **Audio**: premi **ATTIVA AUDIO** nell'intro e verifica **AUDIO ATTIVO**;
-  volume TV a metà. La regia audio è su `/audio`.
+  volume TV a metà. In regia il banner dice **Audio TV: ATTIVO** oppure **Audio
+  TV: BLOCCATO (tocca la TV)**: se è BLOCCATO, tocca una volta la finestra TV.
+  La regia audio è su `/audio`.
 - **Reset**: il pulsante 🔄 è nella barra della TV e compare solo con
   `/tv?debug=1`; in regia **non** c'è un reset generale. A fine serata la TV
   offre **RESETTA PARTITA** nella schermata finale. Non resettare a serata
@@ -266,7 +278,7 @@ Il manuale delle squadre è in [`MANUALE-TELEFONO.md`](MANUALE-TELEFONO.md).
 | Codice non accettato | scaduto, già usato, bloccato | leggi il nuovo codice in TV; attendi 1 minuto |
 | Dispositivi online = 0 | rete o server | controlla IP, firewall e `/health` |
 | Animazioni a scatti | PC debole o cast | HDMI, chiudi altri programmi |
-| Audio assente | uscita sbagliata, browser muto, audio non attivato | uscita TV, volume, ATTIVA AUDIO |
+| Audio assente | uscita sbagliata, browser muto, audio non attivato, TV in una scheda o ridotta a icona | uscita TV, volume, ATTIVA AUDIO; finestra TV separata e non ridotta a icona; in regia **Audio TV: ATTIVO / BLOCCATO (tocca la TV)** |
 | La TV si blocca | — | ricarica `/tv`: si riconnette e riprende dal server |
 | Server riavviato | — | i codici si rigenerano; la partita ricarica dal database; i telefoni rientrano |
 
