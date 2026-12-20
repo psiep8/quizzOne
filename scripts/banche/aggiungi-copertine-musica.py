@@ -7,7 +7,8 @@ si cerca su iTunes (la stessa fonte delle anteprime), poi su Deezer; se nessuna
 delle due risponde si disegna un segnaposto carta/inchiostro, così la TV non
 resta mai con il punto interrogativo. Un segnaposto (marca JPEG o copia identica
 usata per artisti diversi) vale come copertina mancante: al giro dopo si cerca
-di nuovo.
+di nuovo. Restano valide le copertine vere condivise da artisti diversi
+elencate con un motivo in `scripts/kit/copertine-condivise.json`.
 
 Le immagini finiscono in `static/media/covers/`, come i brani: la cartella
 `static/media/` è ignorata da git (file grandi, si copiano a mano). Il percorso
@@ -108,11 +109,32 @@ def pick_deezer(gm, title: str, artist: str) -> dict | None:
 
 
 MARCA_SEGNAPOSTO = b"quizzone-segnaposto"
+CONDIVISE = os.path.join(ROOT, "scripts", "kit", "copertine-condivise.json")
+
+
+def copertine_condivise() -> set[str]:
+    """Hash allowlist delle copertine vere condivise da artisti diversi: vale
+    solo la voce con hash sha256 valido e un motivo scritto (la stessa regola
+    di `scripts/kit/verifica-contenuti.mjs`)."""
+    try:
+        with open(CONDIVISE, encoding="utf-8") as handle:
+            dati = json.load(handle)
+    except Exception:
+        return set()
+    ammesse: set[str] = set()
+    for voce in dati.get("condivise") or []:
+        hash_hex = str(voce.get("hash") or "").strip().lower()
+        motivo = str(voce.get("motivo") or "").strip()
+        if re.fullmatch(r"[0-9a-f]{64}", hash_hex) and motivo:
+            ammesse.add(hash_hex)
+    return ammesse
 
 
 def copertine_segnaposto(voci: list[tuple[str, str]]) -> set[str]:
     """Percorsi JPEG segnaposto: marca del generatore o copie identiche usate
-    per artisti diversi (la stessa regola di `scripts/kit/verifica-contenuti.mjs`)."""
+    per artisti diversi (la stessa regola di `scripts/kit/verifica-contenuti.mjs`),
+    salvo le copertine condivise ammesse con motivo nell'allowlist."""
+    ammesse = copertine_condivise()
     per_file: dict[str, tuple[str, bool]] = {}
     artisti_per_hash: dict[str, set[str]] = {}
     for percorso, artista in voci:
@@ -128,7 +150,7 @@ def copertine_segnaposto(voci: list[tuple[str, str]]) -> set[str]:
     return {
         percorso
         for percorso, (hash_hex, marcato) in per_file.items()
-        if marcato or len(artisti_per_hash[hash_hex]) > 1
+        if marcato or (len(artisti_per_hash[hash_hex]) > 1 and hash_hex not in ammesse)
     }
 
 

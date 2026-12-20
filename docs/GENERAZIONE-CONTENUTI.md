@@ -113,7 +113,10 @@ Note:
   per prove su banca finta.
 - `aggiungi-musica.py` scarica i brani mancanti del catalogo e li unisce a
   `media-it.json`; `aggiungi-copertine-musica.py` cerca la copertina su iTunes
-  poi Deezer e disegna un segnaposto carta/inchiostro se non la trova.
+  poi Deezer e disegna un segnaposto carta/inchiostro se non la trova. Un
+  segnaposto (marca o copia identica tra artisti diversi) viene ricercato di
+  nuovo al giro dopo, salvo sia elencato con un motivo in
+  `scripts/kit/copertine-condivise.json`.
 - `scarica-audio-musica.mjs` (`scarica:musica`) riempie i file mancanti citati da
   `music-themes.json` usando Deezer; `--dry-run`, `--limit N`, `--only "Vasco"`.
 - `start-at-musica.mjs` misura il silenzio iniziale con `ffmpeg silencedetect`,
@@ -250,9 +253,11 @@ Note:
   confronta le date di modifica.
 - `kit:contenuti` verifica che nel jar e nel frontend ci siano testi, musica,
   foto e mappa e blocca le copertine segnaposto (marca JPEG `quizzone-segnaposto`
-  o copie identiche usate per artisti diversi); `kit:manifest` crea il manifest;
-  `kit:pacchetto` lo zip; `kit:verifica-download` prova il download dal server
-  locale.
+  o copie identiche usate per artisti diversi). Se la stessa copertina vera
+  appartiene a un album con più artisti, aggiungi il suo hash sha256 in
+  `scripts/kit/copertine-condivise.json` con il motivo: una voce senza motivo
+  non viene accettata. `kit:manifest` crea il manifest; `kit:pacchetto` lo zip;
+  `kit:verifica-download` prova il download dal server locale.
 
 ## 8. Comandi di verifica trasversali
 

@@ -10,7 +10,9 @@
  *
  * <p>Blocca anche le copertine segnaposto: i JPEG con il commento
  * `quizzone-segnaposto` scritto da `aggiungi-copertine-musica.py` e le copie
- * identiche usate per artisti diversi.</p>
+ * identiche usate per artisti diversi. Una copertina vera condivisa da artisti
+ * diversi (per esempio un album con più artisti) si accetta con una voce
+ * motivata in `scripts/kit/copertine-condivise.json`.</p>
  *
  * <pre>
  * npm run kit:contenuti
@@ -89,15 +91,67 @@ function percorsoMedia(radice, url) {
 }
 
 const MARCA_SEGNAPOSTO = Buffer.from('quizzone-segnaposto');
+export const FILE_COPERTINE_CONDIVISE = 'scripts/kit/copertine-condivise.json';
+
+/**
+ * Allowlist delle copertine vere condivise da artisti diversi: mappa
+ * hash sha256 → motivo. Una voce senza motivo o con hash non valido non
+ * accetta nulla e diventa un problema, così l'eccezione resta scritta e
+ * verificabile. File assente = nessuna eccezione.
+ */
+export function leggiCopertineCondivise(radice, problemi = []) {
+  const percorso = join(radice, FILE_COPERTINE_CONDIVISE);
+  if (!file(percorso)) return new Map();
+  let dati;
+  try {
+    dati = JSON.parse(readFileSync(percorso, 'utf8'));
+  } catch (error) {
+    problemi.push(`copertine condivise: ${FILE_COPERTINE_CONDIVISE} non leggibile (${error.message})`);
+    return new Map();
+  }
+  const voci = Array.isArray(dati?.condivise) ? dati.condivise : null;
+  if (!voci) {
+    problemi.push(`copertine condivise: ${FILE_COPERTINE_CONDIVISE} deve avere l'elenco "condivise"`);
+    return new Map();
+  }
+  const accettate = new Map();
+  for (const [indice, voce] of voci.entries()) {
+    const hash = String(voce?.hash ?? '').trim().toLowerCase();
+    const motivo = String(voce?.motivo ?? '').trim();
+    if (!/^[0-9a-f]{64}$/.test(hash)) {
+      problemi.push(
+        `copertine condivise: voce ${indice + 1} in ${FILE_COPERTINE_CONDIVISE} senza hash sha256 valido ` +
+          '(64 caratteri esadecimali)',
+      );
+      continue;
+    }
+    if (!motivo) {
+      problemi.push(
+        `copertine condivise: voce ${indice + 1} (${hash.slice(0, 8)}…) in ${FILE_COPERTINE_CONDIVISE} senza motivo; ` +
+          'scrivi perché la copertina è condivisa da artisti diversi',
+      );
+      continue;
+    }
+    if (accettate.has(hash)) {
+      problemi.push(`copertine condivise: hash ${hash.slice(0, 8)}… ripetuto in ${FILE_COPERTINE_CONDIVISE}`);
+      continue;
+    }
+    accettate.set(hash, motivo);
+  }
+  return accettate;
+}
 
 /**
  * Trova le copertine segnaposto: JPEG marcati dal generatore oppure lo stesso
  * file identico usato per artisti diversi (segnaposto copiato al posto delle
  * copertine vere). Le copertine dello stesso album condivise dallo stesso
- * artista restano valide.
+ * artista restano valide; una copia condivisa tra artisti diversi passa solo
+ * se il suo hash è nell'allowlist con un motivo. La marca del generatore resta
+ * sempre bloccata.
  */
-export function trovaCopertineSegnaposto(radice, voci) {
+export function trovaCopertineSegnaposto(radice, voci, { condivise } = {}) {
   const problemi = [];
+  const ammesse = condivise instanceof Map ? condivise : leggiCopertineCondivise(radice, problemi);
   const perPercorso = new Map();
   const usiPerHash = new Map();
   for (const voce of voci) {
@@ -130,12 +184,15 @@ export function trovaCopertineSegnaposto(radice, voci) {
   }
   for (const [hash, uso] of usiPerHash) {
     if (uso.artisti.size <= 1) continue;
+    if (ammesse.has(hash)) continue;
     const elenco = [...uso.percorsi];
     const esempi = elenco.slice(0, 3).join(', ');
     const extra = elenco.length > 3 ? ` e altre ${elenco.length - 3}` : '';
     problemi.push(
       `copertine segnaposto: ${elenco.length} file con lo stesso contenuto (${hash.slice(0, 8)}…) ` +
-        `usati per ${uso.artisti.size} artisti diversi (${esempi}${extra}); sostituiscili con copertine vere`,
+        `usati per ${uso.artisti.size} artisti diversi (${esempi}${extra}); sostituiscili con copertine vere ` +
+        `oppure, se è davvero la stessa copertina di un album con più artisti, aggiungi in ` +
+        `${FILE_COPERTINE_CONDIVISE} l'hash sha256 ${hash} con il motivo`,
     );
   }
   return problemi;

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "nota": "Copertine vere condivise da artisti diversi (per esempio un album o una compilation con più artisti). Ogni voce ha l'hash sha256 completo del JPEG e un motivo scritto: una voce senza motivo non viene accettata. Togli la voce quando la copertina non è più condivisa. Lo stesso file lo legge anche scripts/banche/aggiungi-copertine-musica.py.",
+  "condivise": []
+}
