@@ -68,7 +68,7 @@ test('senza sonde.rete il preflight usa la sonda di rete interna', async () => {
   assert.deepEqual(url, ['https://quizzone.test/api/health']);
 });
 
-test('senza conferma audio GIOCA resta spento', async () => {
+test('senza conferma audio GIOCA resta disponibile e mostra un avviso', async () => {
   const stato = creaStato();
   registraPacchetto(stato, MANIFEST, MANIFEST.packages[0]);
   const esito = await preflight({
@@ -85,8 +85,9 @@ test('senza conferma audio GIOCA resta spento', async () => {
       media: async () => ({ ok: true, dettaglio: 'ok' }),
     },
   });
-  assert.equal(esito.pronto, false);
-  assert.ok(esito.bloccanti.some((c) => c.id === 'audio'));
+  assert.equal(esito.pronto, true);
+  assert.equal(esito.bloccanti.some((c) => c.id === 'audio'), false);
+  assert.equal(esito.checks.find((c) => c.id === 'audio').stato, 'attenzione');
 });
 
 test('rete, server e spazio mancanti sono errori bloccanti', async () => {

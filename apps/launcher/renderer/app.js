@@ -152,7 +152,7 @@
     $('gioca').disabled = occupato || !stato.preflight?.pronto;
     $('ferma').disabled = occupato || (!stato.servizi?.server && !stato.servizi?.relay);
     $('apri-regia').disabled = !stato.codiceRegia?.code;
-    $('prova-audio').disabled = !stato.servizi?.server;
+    $('prova-audio').disabled = occupato;
 
     const qrGiocatori = $('qr-giocatori');
     if (stato.qr?.giocatori?.dataUrl) {
@@ -259,7 +259,7 @@
     $('audio').addEventListener('change', () => void esegui(api.confermaAudio($('audio').checked), 'Aggiorno il pre-volo…'));
     $('prova-audio').addEventListener('click', () => {
       void api.provaAudio();
-      nota('Suono di prova inviato al PC. Se la TV è muta, alza il volume o scegli l’uscita giusta, poi riprova.');
+      nota('Beep di sistema inviato al PC. Verifica l’audio della TV dopo averla aperta con GIOCA.');
     });
     $('apri-regia').addEventListener('click', () => void esegui(api.apriRegia(), 'Apro la regia…'));
     $('diagnostica').addEventListener('click', async () => {

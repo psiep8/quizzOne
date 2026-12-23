@@ -120,6 +120,7 @@ test('guscio Electron headless: preload, stato e renderer senza Node', { timeout
     assert.equal(await pagina.locator('#attiva').isDisabled(), true);
     assert.equal(await pagina.locator('#scarica').isDisabled(), true);
     assert.equal(await pagina.locator('#gioca').isDisabled(), true);
+    assert.equal(await pagina.locator('#prova-audio').isDisabled(), false);
     assert.match(await pagina.locator('#pacchetti').textContent(), /Nessun manifest/);
     assert.equal(
       await pagina.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),

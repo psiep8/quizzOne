@@ -43,8 +43,9 @@ SmartScreen. Il download dal sito usa `launcher/…` su R2 e il metadata
 - scambia il codice kit con un token dispositivo via `/api/dispositivo`;
 - scarica i pacchetti a pezzi, con `Range`, `.part` e sha256;
 - RIPARA riscarica solo i file che non tornano;
-- GIOCA resta spento finché manifest, pacchetti, rete, server, spazio e le
-  conferme audio/schermo non sono a posto;
+- GIOCA resta spento finché manifest, pacchetti, rete, server e spazio non
+  sono a posto; la prova audio del PC e il secondo schermo sono avvisi, non
+  bloccano l'avvio. L'audio TV si verifica dopo aver aperto GIOCA;
 - avvia il server Java del kit con il frontend esterno e il tunnel Cloudflare
   nominato del kit;
 - apre la TV a schermo intero in una finestra browser separata (Chrome o Edge, modalità app `--app=<url>/tv`, profilo `tv-profile` e flag anti-throttling/autoplay) e mostra i QR di giocatori e regia; se Chrome/Edge mancano usa una finestra Electron di ripiego;

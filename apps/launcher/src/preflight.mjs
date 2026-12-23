@@ -1,10 +1,9 @@
 /**
  * Pre-volo: quello che deve essere vero prima di accendere GIOCA.
  *
- * <p>Le misure vere sono rete, server e spazio. Audio e secondo schermo sono
- * conferme: il Launcher non può sapere se la TV è muta o se il proiettore è
- * acceso, quindi lo chiede e non lo inventa. Finché una conferma manca, GIOCA
- * resta spento.</p>
+ * <p>Rete, server e spazio sono controlli bloccanti. Audio e secondo schermo
+ * sono avvisi: il beep del Launcher verifica il PC, mentre l'audio TV si può
+ * controllare solo dopo aver aperto la TV con GIOCA.</p>
  */
 
 import { promises as fs } from 'node:fs';
@@ -151,8 +150,14 @@ export async function preflight({
   const audioConfermato = Boolean(conferme.audio);
   checks.push(
     audioConfermato
-      ? check('audio', 'Audio TV', 'ok', 'Confermato: la TV ha fatto sentire il suono di prova.')
-      : check('audio', 'Audio TV', 'manuale', 'Premi «Prova audio» sulla TV e conferma di averlo sentito.'),
+      ? check('audio', 'Prova audio sul PC', 'ok', 'Hai confermato di aver sentito il beep di sistema.')
+      : check(
+          'audio',
+          'Prova audio sul PC',
+          'attenzione',
+          'Facoltativo: il beep verifica il PC. Controlla l’audio della TV dopo averla aperta con GIOCA.',
+          false,
+        ),
   );
 
   const schermi = conferme.schermi;

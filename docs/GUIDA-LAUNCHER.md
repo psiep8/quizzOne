@@ -24,8 +24,8 @@ sezione 6). Le regole e i pulsanti sono in [`PANNELLO-ADMIN.md`](PANNELLO-ADMIN.
 2. Scarica il Launcher dal sito e aprilo.
 3. Incolla il codice kit e premi **ATTIVA**.
 4. Premi **SCARICA TUTTO / AGGIORNA** e aspetta il 100%.
-5. Fai il pre-volo: **PROVA AUDIO**, spunta la conferma, **AVVIA SERVER E
-   TUNNEL**, poi **GIOCA**.
+5. Fai il pre-volo: **AVVIA SERVER E TUNNEL**, poi **GIOCA**. La prova audio
+   del PC è facoltativa; controlla l'audio della TV dopo averla aperta.
 6. Sulla TV premi **APRI LOBBY**. Sulla destra compare il QR **Regia** con il
    codice a 6 cifre: premi **APRI REGIA** (sul PC) oppure inquadra il QR dal
    telefono del presentatore.
@@ -95,8 +95,8 @@ sospensione bloccata/libera`.
 ### 4.3 · Pre-volo
 
 L'elenco mostra ✓ (ok), ✗ (bloccante) o un avviso. **GIOCA** si accende solo
-quando tutti i controlli bloccanti sono verdi: Manifest, Pacchetti, Rete (sito
-raggiungibile), Server di gioco, Spazio disco, Audio TV.
+quando i controlli bloccanti sono verdi: Manifest, Pacchetti, Rete (sito
+raggiungibile), Server di gioco e Spazio disco.
 
 | Controllo | Tipo | Come si risolve |
 | --- | --- | --- |
@@ -104,12 +104,13 @@ raggiungibile), Server di gioco, Spazio disco, Audio TV.
 | Rete | bloccante | Controlla la connessione a internet |
 | Server di gioco | bloccante | **AVVIA SERVER E TUNNEL** |
 | Spazio disco | bloccante | Libera spazio |
-| Audio TV | bloccante | **PROVA AUDIO** e spunta **Ho sentito il suono dalla TV** |
+| Prova audio sul PC | avviso | Facoltativa: **PROVA AUDIO PC** e spunta **Ho sentito il beep sul PC**. Dopo **GIOCA**, verifica l'audio dalla TV |
 | Secondo schermo | avviso | Collega la TV (la TV e la regia useranno lo stesso schermo) |
 | Immagini e mappe | avviso | Il gioco parte, ma controlla la cartella media |
 | Tunnel per i telefoni | avviso | Senza tunnel i telefoni devono stare sulla stessa Wi-Fi |
 
-Pulsanti: **PROVA AUDIO** (suono di prova sul PC verso la TV), **AVVIA SERVER
+Pulsanti: **PROVA AUDIO PC** (beep di sistema sul PC; l'audio TV si verifica
+dopo averla aperta), **AVVIA SERVER
 E TUNNEL**, **RIFAI CONTROLLI**, **GIOCA**, **FERMA**. Solo **AVVIA SERVER E
 TUNNEL** spegne e riaccende l'infrastruttura; **FERMA** ferma server, tunnel e
 finestre TV/regia.
@@ -142,22 +143,20 @@ finestre TV/regia.
 2. Apri il Launcher. Se è la prima volta: codice kit → **ATTIVA**.
 3. **SCARICA TUTTO / AGGIORNA**: aspetta il 100%. Se il disco è pieno o la rete
    cade, il download riprende da dove era rimasto.
-4. **PROVA AUDIO**: deve uscire il suono dalla TV. Spunta **Ho sentito il suono
-   dalla TV**.
-5. **AVVIA SERVER E TUNNEL**: il piede passa a `server acceso`. Se il tunnel non
+4. **AVVIA SERVER E TUNNEL**: il piede passa a `server acceso`. Se il tunnel non
    parte, il Launcher lo scrive negli avvisi e resta la rete locale.
-6. **GIOCA**: la TV si apre a schermo intero sul secondo schermo (se c'è) in una
+5. **GIOCA**: la TV si apre a schermo intero sul secondo schermo (se c'è) in una
    finestra browser app separata (Chrome o Edge, profilo `tv-profile`) e mostra
    la lobby. Non usare Firefox e non tenere la TV in una scheda né ridotta a
    icona: con la regia davanti l'audio deve restare attivo. In regia il banner
    dice **Audio TV: ATTIVO** o **Audio TV: BLOCCATO (tocca la TV)**.
-7. Sulla finestra TV premi **APRI LOBBY**: nasce la partita **PARTITA #N**. Il
+6. Sulla finestra TV premi **APRI LOBBY**: nasce la partita **PARTITA #N**. Il
    Launcher aggiorna da solo i QR e il codice della regia (ogni 2 minuti).
-8. Apri la regia: **APRI REGIA** dal Launcher (finestra sul PC, già abbinata)
+7. Apri la regia: **APRI REGIA** dal Launcher (finestra sul PC, già abbinata)
    oppure inquadra il QR **Regia** dal telefono del presentatore.
-9. Fai inquadrare il QR **Giocatori** alle squadre. Ognuna fa nome, colore,
+8. Fai inquadrare il QR **Giocatori** alle squadre. Ognuna fa nome, colore,
    prova del telefono e arriva a **SEI IN SALA**.
-10. In regia controlla **PARTITA #**, **Dispositivi online** e **Prova dei
+9. In regia controlla **PARTITA #**, **Dispositivi online** e **Prova dei
     pulsanti**, poi premi **▶️ PARTI**.
 
 In TV la regia non mostra più il QR: si apre solo dal Launcher o dal telefono
@@ -260,14 +259,14 @@ Cartella dati (Windows): `%LOCALAPPDATA%\quizzOne`. Contiene:
 | Windows blocca il Launcher | **Altre informazioni** → **Esegui comunque** (non è firmato) |
 | ATTIVA non si accende o rifiuta il codice | Il codice kit ha 6 caratteri e non contiene 0 né 1; non è il codice dell'e-mail |
 | Download interrotto o file danneggiato | **SCARICA TUTTO / AGGIORNA** riprende; **RIPARA** riscarica solo i file rotti |
-| GIOCA spento | Guarda il pre-volo: manca un controllo bloccante (pacchetti, rete, server, spazio, audio) |
+| GIOCA spento | Guarda il pre-volo: manca un controllo bloccante (pacchetti, rete, server o spazio) |
 | Server non parte | Porta 8080 occupata: cambia `porta` in `config.json`; oppure controlla `log/server.log` |
 | Tunnel non parte | Resta la rete locale: il QR Giocatori usa l'IP del PC; controlla internet e riprova con **AVVIA SERVER E TUNNEL** |
 | Il telefono non apre il QR | Stessa Wi-Fi del PC o tunnel attivo; spegni i dati mobili se usi il Wi-Fi; evita la rete ospiti del locale |
 | La regia non si apre | Premi **APRI REGIA** dal Launcher; da telefono inquadra il QR Regia aggiornato, oppure scrivi le 6 cifre |
 | Codice regia rifiutato | È scaduto o già usato: leggi il codice nuovo nel Launcher; dopo 5 errori attendi 1 minuto |
 | La TV non si vede | Schermo esteso (`Win+P`); la TV si apre sul secondo schermo, altrimenti sul primo |
-| Nessun suono | Uscita audio TV, volume TV, **PROVA AUDIO**, poi **ATTIVA AUDIO** in TV; in regia leggi **Audio TV: ATTIVO / BLOCCATO (tocca la TV)**; tieni la TV in una finestra separata, non ridotta a icona (Firefox non è supportato: servono Chrome o Edge) |
+| Nessun suono | Controlla uscita audio e volume TV, poi **ATTIVA AUDIO** nella TV; in regia leggi **Audio TV: ATTIVO / BLOCCATO (tocca la TV)**; tieni la TV in una finestra separata, non ridotta a icona (Firefox non è supportato: servono Chrome o Edge) |
 | La TV si chiude o si blocca | In Launcher premi **GIOCA**: la TV si riapre e riprende dal server |
 | PC riavviato a metà | Riapri il Launcher, **AVVIA SERVER E TUNNEL**, **GIOCA**; i telefoni rientrano |
 
