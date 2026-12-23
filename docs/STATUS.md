@@ -169,11 +169,12 @@
   421 clip musicali/karaoke, 249 foto, 414 copertine, 64 testi karaoke,
   mappa Palata e 16 sprite personaggio, presenti e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
-  release R2 Windows x64 `4.1.0-083131a23a6b9187` (794 file, 470.436.797 byte)
-  e ARM64 `4.1.0-162d24fae327a4f2` (747 file, 448.299.603 byte), selezionate
-  dal sito per OS e processore; Launcher Windows x64 e ARM64 4.1.0 (zip in R2
-  e riferimenti in KV `launcher`); core con `cloudflared` 2026.12.0; invio
-  e-mail Resend e Turnstile provati il 7 dicembre 2026.
+  release R2 Windows x64 `4.1.0-06ff0699dbac7f92` (674 file, 457.687.731
+  byte) e ARM64 `4.1.0-e2586397d2fc9cba` (627 file, 435.550.537 byte),
+  selezionate dal sito per OS e processore e con l'etichetta regia corretta;
+  Launcher Windows x64 e ARM64 4.1.0 (zip in R2 e riferimenti in KV
+  `launcher`); core con `cloudflared` 2026.12.0; invio e-mail Resend e
+  Turnstile provati il 7 dicembre 2026.
 - **Launcher 4.0.8 (18/12).** Versione del Launcher allineata a quella di
   gioco in `package.json`, lock, `main.mjs`, `cli.mjs` e `diagnostica.mjs`,
   ora controllata anche da `check:versione` (16 file). La barra di avanzamento

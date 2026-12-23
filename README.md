@@ -362,7 +362,8 @@ Il registro storico dei difetti delle due serate (F01–F55, N-01…N-55) è in 
 
 **Pronto**
 
-- Sito pubblico su `https://quizzone.party` e release R2 `4.1.0-083131a23a6b9187`, con la home che descrive i 13 giochi e i 5 bonus.
+- Sito pubblico su `https://quizzone.party`; i kit Windows x64 e ARM64 sono
+  selezionati per OS e processore e includono l'etichetta corretta del round 1.
 - Core R2 con runtime Java e `cloudflared` 2026.12.0 nativi per Windows x64 e
   ARM64; i manifest separati sono selezionati per OS e processore.
 - Launcher Windows x64 4.1.0 pubblicato in R2 (`launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`, 153.963.399 byte, sha256 `df607f5f…`) e registrato in KV `launcher`; lo zip riscaricato da R2 ha lo stesso sha256.

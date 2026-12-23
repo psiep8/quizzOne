@@ -5,6 +5,10 @@
 - La regia mostra il gioco corretto della scaletta: l'apertura è MUSICA,
   seguita da QUIZ. Il round era già partito correttamente; l'etichetta iniziale
   mostrava QUIZ per un valore predefinito errato.
+- Pubblicati i kit aggiornati con l'etichetta corretta: Windows x64
+  `4.1.0-06ff0699dbac7f92` (674 file, 457.687.731 byte) e Windows ARM64
+  `4.1.0-e2586397d2fc9cba` (627 file, 435.550.537 byte), registrati in KV
+  `kit-platforms`.
 - Corretto il kit Windows x64 che includeva per errore un runtime Java Linux:
   nuova release `4.1.0-083131a23a6b9187` con Java 25 e `cloudflared` Windows x64,
   verificati PE x64 e assenza di librerie Linux.

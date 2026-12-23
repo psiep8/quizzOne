@@ -241,10 +241,11 @@ telefono.
 ## 5. Stato attuale
 
 - Sito pubblico su `https://quizzone.party` con release R2 x64
-  `4.1.0-083131a23a6b9187` (794 file, 470.436.797 byte) e release Windows ARM64
-  `4.1.0-162d24fae327a4f2` (747 file, 448.299.603 byte); entrambe includono le
-  64 manche karaoke e le 414 copertine. `KIT_KV` `kit-platforms` associa ogni
-  coppia OS/CPU al proprio manifest immutabile.
+  `4.1.0-06ff0699dbac7f92` (674 file, 457.687.731 byte) e release Windows
+  ARM64 `4.1.0-e2586397d2fc9cba` (627 file, 435.550.537 byte); entrambe
+  includono l'etichetta corretta MUSICA → QUIZ, le 64 manche karaoke e le 414
+  copertine. `KIT_KV` `kit-platforms` associa ogni coppia OS/CPU al proprio
+  manifest immutabile.
 - Kit R2 con runtime Java e `cloudflared` 2026.12.0 Windows x64/ARM64.
   Launcher x64 `launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`
   (153.963.399 byte, sha256 `df607f5f…`) e ARM64
