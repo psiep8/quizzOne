@@ -266,18 +266,21 @@ function vociCartella(radice, cartella, modoSpeciale) {
   return voci;
 }
 
-function trovaCloudflared(root, piattaforma = process.platform) {
-  const compatibile = (percorso) => piattaforma === 'win32'
-    ? /\.exe$/i.test(percorso)
-    : !/\.exe$/i.test(percorso);
+export function trovaCloudflared(root = RADICE, piattaforma = process.platform, arch = process.arch) {
+  const compatibile = (percorso) => {
+    if (!existsSync(percorso)) return false;
+    if (piattaforma !== 'win32') return !/\.exe$/i.test(percorso);
+    return /\.exe$/i.test(percorso) && architetturaPe(percorso) === arch;
+  };
   const candidati = [
     process.env.CLOUDFLARED,
+    join(root, '.tools', `cloudflared-${arch}.exe`),
     join(root, '.tools', 'cloudflared', 'cloudflared.exe'),
     join(root, '.tools', 'cloudflared', 'cloudflared'),
     join(root, '.tools', 'cloudflared.exe'),
     join(root, '.tools', 'cloudflared'),
   ].filter(Boolean);
-  return candidati.find((percorso) => existsSync(percorso) && compatibile(percorso)) ?? null;
+  return candidati.find(compatibile) ?? null;
 }
 
 function estensioneCloudflared(percorso, piattaforma) {
@@ -361,7 +364,7 @@ export async function costruisciPacchetto({
     }
   }
 
-  const binarioCloudflared = cloudflared ? resolve(cloudflared) : trovaCloudflared(root, piattaforma);
+  const binarioCloudflared = cloudflared ? resolve(cloudflared) : trovaCloudflared(root, piattaforma, arch);
   if (binarioCloudflared && !estensioneCloudflared(binarioCloudflared, piattaforma)) {
     throw new Error(`cloudflared non compatibile con ${piattaforma}: ${binarioCloudflared}`);
   }

@@ -10,7 +10,8 @@
     "cli": "node cli.mjs",
     "test": "node --test test/*.test.mjs",
     "test:guscio": "node --test test-guscio/*.test.mjs",
-    "dist:win": "electron-builder --win zip --x64"
+    "dist:win": "electron-builder --win zip --x64",
+    "dist:win:arm64": "electron-builder --win zip --arm64"
   },
   "dependencies": {
     "qrcode": "^1.5.4"

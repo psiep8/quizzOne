@@ -335,11 +335,12 @@ Prima di una serata si ascolta la sala a volume vero: la checklist è in `docs/S
 ## 11. Serata di prova
 
 > **Stato 23 dicembre 2026.** Sito e release R2 sono online su
-> `https://quizzone.party` con la release `4.1.0-083131a23a6b9187`; il
-> Launcher Windows x64 4.1.0 è pubblicato in R2
+> `https://quizzone.party` con le build Windows x64 e ARM64; il
+> Launcher Windows x64 e ARM64 4.1.0 è pubblicato in R2
 > (`launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`,
-> sha256 `df607f5f…`) e
-> registrato in KV `launcher`. Il core include `cloudflared` 2026.12.0; per la
+> sha256 `df607f5f…`; `launcher/quizzone-launcher-4.1.0-win-arm64.zip`,
+> sha256 `73817bce…`) e registrato in KV `launcher`. Il core include
+> `cloudflared` 2026.12.0; per la
 > prima serata resta comunque più sicuro il percorso locale qui sotto finché il
 > Launcher non è provato su un PC fisico. Dettagli in
 > [`docs/STATUS.md`](docs/STATUS.md).
@@ -362,8 +363,10 @@ Il registro storico dei difetti delle due serate (F01–F55, N-01…N-55) è in 
 **Pronto**
 
 - Sito pubblico su `https://quizzone.party` e release R2 `4.1.0-083131a23a6b9187`, con la home che descrive i 13 giochi e i 5 bonus.
-- Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows x64.
+- Core R2 con runtime Java e `cloudflared` 2026.12.0 nativi per Windows x64 e
+  ARM64; i manifest separati sono selezionati per OS e processore.
 - Launcher Windows x64 4.1.0 pubblicato in R2 (`launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`, 153.963.399 byte, sha256 `df607f5f…`) e registrato in KV `launcher`; lo zip riscaricato da R2 ha lo stesso sha256.
+- Launcher Windows ARM64 4.1.0 pubblicato in R2 (`launcher/quizzone-launcher-4.1.0-win-arm64.zip`, 151.575.017 byte, sha256 `73817bce…`) e registrato in KV `launcher`.
 - Scaletta di 40 round in 5 atti, 13 modalità e 5 bonus sparsi nei round degli atti.
 - Ingresso con QR, squadre con token, ripresa dopo refresh o cambio dispositivo; la TV e la regia riprendono la maggior parte dei giochi e dei bonus dopo un refresh (matrice in `docs/archivio/fix/REGISTRO-V10.md`).
 - Manuale dei giochi sul telefono, apribile solo fuori dai round.

@@ -6,14 +6,16 @@
   nuova release `4.1.0-083131a23a6b9187` con Java 25 e `cloudflared` Windows x64,
   verificati PE x64 e assenza di librerie Linux.
 - Pagina del kit e Launcher rilevano OS e CPU e li inviano alle API. Le API
-  rifiutano i target non pubblicati, senza fallback a Windows x64; al momento
-  il kit e il Launcher disponibili sono solo Windows x64.
+  scelgono manifest e Launcher per il target esatto, senza fallback a Windows
+  x64. Pubblicato anche il kit Windows ARM64 `4.1.0-162d24fae327a4f2` (747 file,
+  448.299.603 byte), con Java 25 Microsoft e `cloudflared` 2026.12.0 ARM64.
 - Ricostruito il Launcher Windows x64 e pubblicato in R2 come
   `launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip` (153.963.399
   byte, sha256 `df607f5fdfd8fc949d1d3bcdc4ce8c9211dc90f285e16353c837c072e0aa5de6`),
-  registrato in KV `launcher`. Verifiche: 42 test sito, 64 test Launcher e
-  guscio Electron headless passati; manifest R2 e zip del Launcher scaricati
-  e verificati.
+  e il Launcher ARM64 `launcher/quizzone-launcher-4.1.0-win-arm64.zip`
+  (151.575.017 byte, sha256 `73817bce0a791319f50c16663870efd1ef5acf91d54cf1e46d819f25c0f4665a`),
+  entrambi registrati in KV `launcher`. I manifest per architettura sono
+  registrati in `kit-platforms`; manifest R2 e zip dei Launcher verificati.
 
 ## 20 dicembre 2026 — Rilascio 4.1.0 (correzioni serata, audio TV e banche)
 

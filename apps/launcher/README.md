@@ -30,13 +30,14 @@ node --test apps/launcher/test/*.test.mjs
 
 ```bash
 npm install
-npm run dist:win
-# -> dist/quizzone-launcher-4.0.8-win-x64.zip
+npm run dist:win       # Windows x64
+npm run dist:win:arm64 # Windows ARM64
+# -> dist/quizzone-launcher-4.1.0-win-{x64,arm64}.zip
 ```
 
-Il pacchetto è Windows x64, non firmato: Windows mostrerà l'avviso
-SmartScreen. Il download dal sito usa `launcher/…` su R2 e il metadata
-`launcher` in KV.
+I pacchetti Windows x64 e ARM64 sono non firmati: Windows mostrerà l'avviso
+SmartScreen. Il download dal sito seleziona la CPU del Launcher; i rispettivi
+artefatti sono registrati nel metadata `launcher` in KV.
 
 ## Cosa fa
 

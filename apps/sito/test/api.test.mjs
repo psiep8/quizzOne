@@ -44,26 +44,30 @@ function kvFinto() {
 }
 
 function r2Finto(file = {}) {
+  const releaseX64 = 'releases/4.0.0-aaaaaaaaaaaaaaaa';
+  const manifestBase = {
+    schema: 1,
+    version: '4.0.0',
+    generatedAt: '2026-12-06T00:00:00.000Z',
+    totalBytes: CONTENUTO.length,
+    packages: [
+      {
+        id: 'core',
+        name: 'Gioco e regia',
+        what: 'Server e regia',
+        required: true,
+        bytes: CONTENUTO.length,
+        files: [{ path: 'core/demo.bin', bytes: CONTENUTO.length, sha256: SHA }],
+      },
+    ],
+  };
   const files = new Map(
     Object.entries({
-      'manifest.json': JSON.stringify({
-        schema: 1,
-        version: '4.0.0',
-        generatedAt: '2026-12-06T00:00:00.000Z',
-        totalBytes: CONTENUTO.length,
-        packages: [
-          {
-            id: 'core',
-            name: 'Gioco e regia',
-            what: 'Server e regia',
-            required: true,
-            bytes: CONTENUTO.length,
-            files: [{ path: 'core/demo.bin', bytes: CONTENUTO.length, sha256: SHA }],
-          },
-        ],
-      }),
+      'manifest.json': JSON.stringify(manifestBase),
+      [`${releaseX64}/manifest.json`]: JSON.stringify({ ...manifestBase, release: releaseX64 }),
       'core/demo.bin': CONTENUTO,
       'launcher/quizzone-launcher-4.0.0-win-x64.zip': LAUNCHER,
+      'launcher/quizzone-launcher-4.0.0-win-arm64.zip': LAUNCHER,
       ...file,
     }).map(([chiave, valore]) => [chiave, Buffer.isBuffer(valore) ? valore : Buffer.from(valore)]),
   );
@@ -101,6 +105,11 @@ function r2Finto(file = {}) {
 
 function ambiente(extra = {}) {
   const outbox = [];
+  const kitKv = kvFinto();
+  kitKv.mappa.set('kit-platforms', {
+    valore: JSON.stringify({ 'windows:x64': 'releases/4.0.0-aaaaaaaaaaaaaaaa' }),
+    scade: null,
+  });
   return {
     SITO_DEV: '1',
     SITO_ENV: 'development',
@@ -114,7 +123,7 @@ function ambiente(extra = {}) {
     CF_ZONE_ID: 'zona-di-prova',
     KIT_ZONE: 'play.example.test',
     KIT_PORT: '8080',
-    KIT_KV: kvFinto(),
+    KIT_KV: kitKv,
     KIT: r2Finto(),
     __outbox: outbox,
     ...extra,
@@ -319,6 +328,24 @@ test('manifest richiede token e dispositivo, e firma i download', async () => {
   }
 });
 
+test('manifest seleziona la release associata a Windows ARM64', async () => {
+  const env = ambiente();
+  const attivazione = await attiva(env);
+  const releaseArm = 'releases/4.0.0-bbbbbbbbbbbbbbbb';
+  env.KIT.files.set(`${releaseArm}/manifest.json`, Buffer.from(JSON.stringify(manifestRelease(releaseArm))));
+  const piattaforme = await env.KIT_KV.get('kit-platforms', 'json');
+  piattaforme['windows:arm64'] = releaseArm;
+  await env.KIT_KV.put('kit-platforms', JSON.stringify(piattaforme));
+
+  const risposta = await chiama(manifest, env, {
+    method: 'GET',
+    url: `${ORIGINE}/api/manifest?kit=${attivazione.dati.kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(attivazione.dati.deviceToken)}&os=windows&arch=arm64`,
+  });
+  assert.equal(risposta.status, 200, JSON.stringify(risposta.dati));
+  assert.equal(risposta.dati.release, releaseArm);
+  assert.equal(risposta.dati.download.release, releaseArm);
+});
+
 test('download: firma, scadenza e appartenenza al manifest', async () => {
   const env = ambiente();
   const attivazione = await attiva(env);
@@ -395,6 +422,7 @@ test('una release precedente resta scaricabile dopo lo switch del manifest', asy
   env.KIT.files.set('manifest.json', Buffer.from(JSON.stringify(manifestNuovo)));
   env.KIT.files.set(`${nuova}/manifest.json`, Buffer.from(JSON.stringify(manifestNuovo)));
   env.KIT.files.set(`${nuova}/core/demo.bin`, nuovoContenuto);
+  await env.KIT_KV.put('kit-platforms', JSON.stringify({ 'windows:x64': nuova }));
 
   const dati = await chiama(manifest, env, {
     method: 'GET',
@@ -473,7 +501,14 @@ test('il Launcher non restituisce un binario di un sistema o processore diverso'
   const deviceId = 'a'.repeat(32);
   const token = attivazione.dati.deviceToken;
 
-  for (const target of ['os=windows', 'os=windows&arch=arm64', 'os=macos&arch=universal']) {
+  const arm = await chiama(launcher, env, {
+    method: 'GET',
+    url: `${ORIGINE}/api/launcher?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}&os=windows&arch=arm64`,
+  });
+  assert.equal(arm.status, 200, JSON.stringify(arm.dati));
+  assert.equal(new URL(arm.dati.url, ORIGINE).searchParams.get('path'), 'launcher/quizzone-launcher-4.0.0-win-arm64.zip');
+
+  for (const target of ['os=windows', 'os=windows&arch=x86', 'os=macos&arch=universal']) {
     const esito = await chiama(launcher, env, {
       method: 'GET',
       url: `${ORIGINE}/api/launcher?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}&${target}`,

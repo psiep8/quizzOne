@@ -65,15 +65,20 @@
   PE x64 e assenza di librerie Linux `.so`. Nuova release
   `4.1.0-083131a23a6b9187` (794 file, 470.436.797 byte). Il sito identifica OS
   e CPU; pagina e Launcher inviano entrambi OS+architettura alle API, che
-  rifiutano target diversi: Windows x64 è l'unico kit
-  pubblicato; Mac, Windows ARM e Linux non ricevono un pacchetto Windows
-  incompatibile finché non vengono pubblicati i rispettivi artefatti.
-  Ricostruito e pubblicato anche il Launcher Windows x64 4.1.0
+  selezionano una release immutabile per target. Creato anche il kit Windows
+  ARM64 con Java 25 Microsoft e `cloudflared` 2026.12.0 compilato dal tag
+  ufficiale: PE ARM64, avvio nativo del runtime e del tunnel verificati.
+  Release `4.1.0-162d24fae327a4f2` (747 file, 448.299.603 byte), registrata
+  in KV `kit-platforms` insieme alla release x64. Mac e Linux non ricevono un
+  pacchetto Windows finché non vengono pubblicati i rispettivi artefatti.
+  Ricostruiti e pubblicati i Launcher Windows x64 e ARM64 4.1.0. x64:
   (`launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`, 153.963.399
   byte, sha256 `df607f5fdfd8fc949d1d3bcdc4ce8c9211dc90f285e16353c837c072e0aa5de6`),
-  registrato in KV e riscaricato da R2 con hash uguale. Verifiche: test sito
-  42/42, Launcher 64/64, guscio 1/1; `check:docs`, `check:versione` e
-  `git diff --check` ok.
+  ARM64: `launcher/quizzone-launcher-4.1.0-win-arm64.zip` (151.575.017 byte,
+  sha256 `73817bce0a791319f50c16663870efd1ef5acf91d54cf1e46d819f25c0f4665a`).
+  Registrati in KV e riscaricati da R2 con hash uguale. Test mirati sito,
+  Launcher e packaging verdi; `check:docs`, `check:versione` e `git diff --check`
+  ok.
 - **Rilascio 4.0.7 — ripresa completa dei bonus sul server (17/12).** La sessione del bonus
   dell'atto vive sul server (`bonus-session`): tipo, atto, stato della scena
   (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e
@@ -160,15 +165,15 @@
 - **Audio**: 59 effetti e 21 loop in `apps/frontend/public/assets/audio`
   (23,04 MB totali, 21,95 MB di loop), tutti in `.m4a`; crediti in
   `docs/CREDITI-AUDIO.md`.
-- **Contenuti (anche in produzione nella release 4.1.0-01ce3f088bd2123a)**:
+- **Contenuti (presenti nelle release Windows x64 e ARM64 pubblicate)**:
   421 clip musicali/karaoke, 249 foto, 414 copertine, 64 testi karaoke,
   mappa Palata e 16 sprite personaggio, presenti e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
-  release R2 `4.1.0-01ce3f088bd2123a` (743 file, 483.160.399 byte), Launcher
-  Windows x64 4.1.0 (`launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`,
-  153.963.399 byte, sha256 `df607f5f…`) registrato in KV `launcher`; core con
-  `cloudflared` 2026.12.0; invio e-mail Resend e Turnstile provati il 7
-  dicembre 2026.
+  release R2 Windows x64 `4.1.0-083131a23a6b9187` (794 file, 470.436.797 byte)
+  e ARM64 `4.1.0-162d24fae327a4f2` (747 file, 448.299.603 byte), selezionate
+  dal sito per OS e processore; Launcher Windows x64 e ARM64 4.1.0 (zip in R2
+  e riferimenti in KV `launcher`); core con `cloudflared` 2026.12.0; invio
+  e-mail Resend e Turnstile provati il 7 dicembre 2026.
 - **Launcher 4.0.8 (18/12).** Versione del Launcher allineata a quella di
   gioco in `package.json`, lock, `main.mjs`, `cli.mjs` e `diagnostica.mjs`,
   ora controllata anche da `check:versione` (16 file). La barra di avanzamento

@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { comandoRuntime, costruisciPacchetto, MODULI_RUNTIME, trovaJavaHome } from './pacchetto.mjs';
+import { comandoRuntime, costruisciPacchetto, MODULI_RUNTIME, trovaCloudflared, trovaJavaHome } from './pacchetto.mjs';
 import { elencoZip, estraiVoce } from './zip.mjs';
 import { verifyManifest } from './crea-manifest.mjs';
 
@@ -112,6 +112,22 @@ test('seleziona il JDK della piattaforma target e non quello host', () => {
   } finally {
     if (javaHomeOriginale === undefined) delete process.env.JAVA_HOME;
     else process.env.JAVA_HOME = javaHomeOriginale;
+    rmSync(radice, { recursive: true, force: true });
+  }
+});
+
+test('sceglie cloudflared per l’architettura Windows target', () => {
+  const radice = mkdtempSync(join(tmpdir(), 'quizzone-cloudflared-'));
+  try {
+    const tools = join(radice, '.tools');
+    mkdirSync(tools, { recursive: true });
+    const x64 = join(tools, 'cloudflared.exe');
+    const arm64 = join(tools, 'cloudflared-arm64.exe');
+    scriviPe(x64, 'x64');
+    scriviPe(arm64, 'arm64');
+    assert.equal(trovaCloudflared(radice, 'win32', 'x64'), x64);
+    assert.equal(trovaCloudflared(radice, 'win32', 'arm64'), arm64);
+  } finally {
     rmSync(radice, { recursive: true, force: true });
   }
 });

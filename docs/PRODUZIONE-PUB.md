@@ -14,7 +14,7 @@ in 4G. I dettagli storici e le specifiche superate sono in
 | --- | --- | --- |
 | **Sito** | Cloudflare Pages + Functions (`apps/sito/`) | Home, guida, Privacy, Contatti, Crediti, attivazione kit, manifest e download firmati |
 | **Kit** | R2 privato (`quizzone-kit`) | File del core (jar, frontend, runtime Java, `cloudflared`) più manifest con byte e sha256 |
-| **Launcher** | R2 `launcher/…` | Guscio Electron Windows x64 che scarica il kit, avvia server, TV e tunnel |
+| **Launcher** | R2 `launcher/…` | Guscio Electron Windows x64/ARM64 che scarica il kit, avvia server, TV e tunnel |
 | **Gioco** | PC della serata (kit + tunnel) **oppure** VPS con Caddy e Docker | TV, regia, telefoni, WebSocket, database H2/MySQL |
 
 **Cloudflare Pages non esegue Spring Boot**: non può ospitare il gioco. Il sito
@@ -218,19 +218,21 @@ telefono.
 
 ## 4. Kit, Launcher e firma
 
-- **Kit**: `kit:pacchetto -- --platform win32 --arch x64` crea lo zip con il
-  runtime `jlink` e `cloudflared` per Windows x64 (2026.12.0 nel pacchetto
-  pubblicato), più `manifest.json`. La build seleziona e verifica il target:
-  non pubblicare runtime host o di un'altra architettura. Il sito rileva OS e
-  CPU e non ripiega su un download incompatibile; al momento è pubblicato solo
-  Windows x64, gli altri target restano disabilitati finché non hanno artefatti.
+- **Kit**: `kit:pacchetto -- --platform win32 --arch x64` o
+  `kit:pacchetto -- --platform win32 --arch arm64` crea il runtime `jlink` e
+  include `cloudflared` dello stesso target (2026.12.0). La build seleziona e
+  verifica l'architettura PE di Java e del tunnel: non pubblicare runtime host
+  o di un'altra CPU. Il sito e il Launcher inviano OS+architettura; `/api/manifest`
+  usa `KIT_KV` `kit-platforms` per scegliere la release immutabile esatta e
+  rifiuta i target non registrati. Sono pubblicati Windows x64 e ARM64; macOS e
+  Linux restano disabilitati finché non hanno artefatti.
   `--senza-runtime` e `--senza-contenuti` servono solo ai test.
 - **Launcher**: Electron con `contextIsolation`, `nodeIntegration: false`,
   renderer sandboxed, CSP senza `unsafe-eval`, IPC con lista chiusa. Il core è
   testato con `node --test apps/launcher/test/*.test.mjs`; il guscio headless
   con `node --test apps/launcher/test-guscio/*.test.mjs`.
-- **Firma**: il Launcher Windows x64 è confezionato e pubblicato in R2, ma non è
-  firmato né notarizzato. La procedura (Authenticode, Developer ID + notarizzazione
+- **Firma**: i Launcher Windows x64 e ARM64 sono confezionati e pubblicati in R2,
+  ma non sono firmati né notarizzati. La procedura (Authenticode, Developer ID + notarizzazione
   macOS, GPG per AppImage, checklist di rilascio) è in
   [`archivio/FIRMA-RILASCIO.md`](archivio/FIRMA-RILASCIO.md). Regola: firmare
   prima di creare zip/installer; timestamp sempre; password del certificato solo
@@ -238,13 +240,17 @@ telefono.
 
 ## 5. Stato attuale
 
-- Sito pubblico su `https://quizzone.party` con release R2
-  `4.1.0-083131a23a6b9187` (23 dicembre 2026: 794 file, 470.436.797 byte,
-  64 manche karaoke complete e 414 copertine); home con 13 giochi e 5 bonus.
-- Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows x64; Launcher Windows
-  x64 4.1.0 in `launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`
-  (153.963.399 byte, sha256 `df607f5f…`), riferimento in KV `launcher`; lo zip riscaricato
-  da R2 ha lo stesso sha256.
+- Sito pubblico su `https://quizzone.party` con release R2 x64
+  `4.1.0-083131a23a6b9187` (794 file, 470.436.797 byte) e release Windows ARM64
+  `4.1.0-162d24fae327a4f2` (747 file, 448.299.603 byte); entrambe includono le
+  64 manche karaoke e le 414 copertine. `KIT_KV` `kit-platforms` associa ogni
+  coppia OS/CPU al proprio manifest immutabile.
+- Kit R2 con runtime Java e `cloudflared` 2026.12.0 Windows x64/ARM64.
+  Launcher x64 `launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`
+  (153.963.399 byte, sha256 `df607f5f…`) e ARM64
+  `launcher/quizzone-launcher-4.1.0-win-arm64.zip` (151.575.017 byte,
+  sha256 `73817bce…`), entrambi registrati in KV `launcher` e riscaricati da R2
+  con hash uguale.
 - Invio e-mail Resend e flusso Turnstile provati il 7 dicembre 2026.
 - Avvio headless del Launcher su dati puliti verificato; manca la prova su un PC
   Windows x64 fisico con TV e secondo schermo.
