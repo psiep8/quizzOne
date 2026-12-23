@@ -58,6 +58,16 @@
   (sha256 identico al manifest) e il manifest corrente, e 200 su `/`,
   `/giochi`, `/guida`, `/privacy`, `/kit`, `/api/health`. I file del PDF
   presentatore sono già aggiornati con il copione dei 13 giochi e dei 5 bonus.
+- **Fix runtime e selezione piattaforma (23/12).** La diagnostica del Launcher
+  Windows mostrava `UnixFileSystem.initIDs`: il kit distribuito conteneva il
+  runtime Java Linux creato nell'ambiente WSL. Ricostruito il kit con runtime
+  Java 25 e `cloudflared` Windows x64; verificati `java.exe`/`cloudflared.exe`
+  PE x64 e assenza di librerie Linux `.so`. Nuova release
+  `4.1.0-083131a23a6b9187` (794 file, 470.436.797 byte). Il sito identifica OS
+  e CPU e API/Launcher rifiutano target diversi: Windows x64 è l'unico kit
+  pubblicato; Mac, Windows ARM e Linux non ricevono un pacchetto Windows
+  incompatibile finché non vengono pubblicati i rispettivi artefatti. Test
+  mirati: 53/53; `check:docs`, `check:versione` e `git diff --check` ok.
 - **Rilascio 4.0.7 — ripresa completa dei bonus sul server (17/12).** La sessione del bonus
   dell'atto vive sul server (`bonus-session`): tipo, atto, stato della scena
   (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e

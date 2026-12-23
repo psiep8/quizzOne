@@ -44,18 +44,18 @@ export async function frontendCompleto({ manifest, cartella, fsPromises = fs } =
 export function percorsiEsecuzione({ manifest, cartella, piattaforma = process.platform } = {}) {
   const jar = trovaFile(manifest, /^core\/server\/[^/]+\.jar$/i);
   const indice = trovaFile(manifest, /^core\/frontend\/index\.html$/i);
-  const java = trovaFile(manifest, new RegExp(`^core/runtime/bin/java(?:\\.exe)?$`, 'i'));
+  const javaRelativo = piattaforma === 'win32' ? 'core/runtime/bin/java.exe' : 'core/runtime/bin/java';
+  const java = trovaFile(manifest, new RegExp(`^${javaRelativo.replaceAll('.', '\\.')}$`, 'i'));
   const cloudflared = trovaFile(manifest, /^core\/tools\/cloudflared(?:\.exe)?$/i);
-  const javaAtteso = piattaforma === 'win32' ? /java\.exe$/i : /\/java$/i;
   return {
     jar: jar ? percorsoDaManifest(cartella, jar) : null,
     frontend: indice ? percorsoDaManifest(cartella, 'core/frontend') : null,
-    java: java && javaAtteso.test(java) ? percorsoDaManifest(cartella, java) : java ? percorsoDaManifest(cartella, java) : null,
+    java: java ? percorsoDaManifest(cartella, java) : null,
     cloudflared: cloudflared ? percorsoDaManifest(cartella, cloudflared) : null,
     mancanti: [
       !jar && 'core/server/*.jar',
       !indice && 'core/frontend/index.html',
-      !java && 'core/runtime/bin/java',
+      !java && javaRelativo,
       !cloudflared && 'core/tools/cloudflared',
     ].filter(Boolean),
   };

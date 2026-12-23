@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { comandoRuntime, costruisciPacchetto, MODULI_RUNTIME } from './pacchetto.mjs';
+import { comandoRuntime, costruisciPacchetto, MODULI_RUNTIME, trovaJavaHome } from './pacchetto.mjs';
 import { elencoZip, estraiVoce } from './zip.mjs';
 import { verifyManifest } from './crea-manifest.mjs';
 
@@ -11,7 +11,7 @@ function fixture() {
   const radice = mkdtempSync(join(tmpdir(), 'quizzone-pacchetto-'));
   const jar = join(radice, 'target', 'quizzone-be-4.0.0.jar');
   const frontend = join(radice, 'dist', 'browser');
-  const cloudflared = join(radice, 'cloudflared.exe');
+  const cloudflared = join(radice, `cloudflared${process.platform === 'win32' ? '.exe' : ''}`);
   mkdirSync(join(radice, 'target'), { recursive: true });
   mkdirSync(frontend, { recursive: true });
   writeFileSync(jar, Buffer.from('jar vero finto'));
@@ -27,6 +27,16 @@ function jlinkFinto({ outDir }) {
   writeFileSync(join(outDir, 'bin', process.platform === 'win32' ? 'java.exe' : 'java'), 'runtime');
   writeFileSync(join(outDir, 'lib', 'modules'), 'moduli');
   return { status: 0 };
+}
+
+function scriviPe(percorso, arch) {
+  const machine = { ia32: 0x014c, x64: 0x8664, arm64: 0xaa64 }[arch];
+  const dati = Buffer.alloc(70);
+  dati.write('MZ', 0, 'ascii');
+  dati.writeUInt32LE(64, 0x3c);
+  dati.write('PE\u0000\u0000', 64, 'binary');
+  dati.writeUInt16LE(machine, 68);
+  writeFileSync(percorso, dati);
 }
 
 test('lo zip del core contiene server, frontend, runtime e manifest', async () => {
@@ -51,7 +61,7 @@ test('lo zip del core contiene server, frontend, runtime e manifest', async () =
     assert.ok(nomi.includes('core/server/quizzone-be-4.0.0.jar'));
     assert.ok(nomi.includes('core/frontend/index.html'));
     assert.ok(nomi.includes('core/runtime/bin/' + (process.platform === 'win32' ? 'java.exe' : 'java')));
-    assert.ok(nomi.includes('core/tools/cloudflared.exe'));
+    assert.ok(nomi.includes(`core/tools/cloudflared${process.platform === 'win32' ? '.exe' : ''}`));
     assert.ok(nomi.includes('manifest.json'));
     assert.ok(nomi.includes('core/LEGGIMI.txt'));
 
@@ -72,6 +82,63 @@ test('il runtime usa la lista di moduli dichiarata', () => {
   assert.ok(comando.argomenti.includes(MODULI_RUNTIME.join(',')));
   assert.ok(MODULI_RUNTIME.includes('java.base'));
   assert.ok(MODULI_RUNTIME.includes('jdk.unsupported'));
+});
+
+test('seleziona il JDK della piattaforma target e non quello host', () => {
+  const radice = mkdtempSync(join(tmpdir(), 'quizzone-jdks-'));
+  const javaHomeOriginale = process.env.JAVA_HOME;
+  delete process.env.JAVA_HOME;
+  try {
+    for (const [nome, binari] of [
+      ['jdk-linux', ['java', 'jlink']],
+      ['jdk-windows', ['java.exe', 'jlink.exe']],
+      ['jdk-windows-arm', ['java.exe', 'jlink.exe']],
+    ]) {
+      const bin = join(radice, '.tools', nome, 'bin');
+      mkdirSync(bin, { recursive: true });
+      for (const eseguibile of binari) {
+        if (nome === 'jdk-windows-arm' && eseguibile === 'java.exe') {
+          scriviPe(join(bin, eseguibile), 'arm64');
+        } else if (nome === 'jdk-windows' && eseguibile === 'java.exe') {
+          scriviPe(join(bin, eseguibile), 'x64');
+        } else {
+          writeFileSync(join(bin, eseguibile), '');
+        }
+      }
+    }
+    assert.equal(trovaJavaHome(radice, 'win32', 'x64'), join(radice, '.tools', 'jdk-windows'));
+    assert.equal(trovaJavaHome(radice, 'linux'), join(radice, '.tools', 'jdk-linux'));
+    assert.equal(trovaJavaHome(radice, 'win32', 'arm64'), join(radice, '.tools', 'jdk-windows-arm'));
+  } finally {
+    if (javaHomeOriginale === undefined) delete process.env.JAVA_HOME;
+    else process.env.JAVA_HOME = javaHomeOriginale;
+    rmSync(radice, { recursive: true, force: true });
+  }
+});
+
+test('non confeziona un runtime host dentro un kit Windows', async () => {
+  const { radice, jar, frontend, cloudflared } = fixture();
+  try {
+    await assert.rejects(
+      () => costruisciPacchetto({
+        root: radice,
+        versione: '4.0.0',
+        jar,
+        frontend,
+        cloudflared,
+        piattaforma: 'win32',
+        arch: 'x64',
+        jlink: 'jlink-finto',
+        eseguiJlink: jlinkFinto,
+        outDir: join(radice, 'out'),
+        staging: join(radice, 'staging'),
+        richiediContenuti: false,
+      }),
+      /Il runtime creato non è per win32/,
+    );
+  } finally {
+    rmSync(radice, { recursive: true, force: true });
+  }
 });
 
 test('senza jar il comando si ferma e dice cosa compilare', async () => {

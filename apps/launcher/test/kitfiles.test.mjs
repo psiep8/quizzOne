@@ -31,6 +31,23 @@ test('i percorsi del kit si ricavano dal manifest, non da nomi fissi', () => {
   assert.deepEqual(percorsi.mancanti, []);
 });
 
+test('non usa un runtime Java creato per un altro sistema operativo', () => {
+  const manifestLinux = {
+    packages: [{
+      files: [
+        { path: 'core/runtime/bin/java', bytes: 1, sha256: 'a'.repeat(64) },
+      ],
+    }],
+  };
+  const percorsi = percorsiEsecuzione({
+    manifest: manifestLinux,
+    cartella: 'C:/dati/kit',
+    piattaforma: 'win32',
+  });
+  assert.equal(percorsi.java, null);
+  assert.deepEqual(percorsi.mancanti, ['core/server/*.jar', 'core/frontend/index.html', 'core/runtime/bin/java.exe', 'core/tools/cloudflared']);
+});
+
 test('il frontend è completo solo se ci sono tutti i file dichiarati nel manifest', async () => {
   const cartella = mkdtempSync(join(tmpdir(), 'quizzone-frontend-'));
   const manifest = {

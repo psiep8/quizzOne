@@ -1,5 +1,7 @@
 'use strict';
 
+import { rilevaPiattaforma } from './piattaforma.js';
+
 /*
  * La macchina a passi del kit, lato browser.
  *
@@ -20,6 +22,7 @@
     token: null,
     email: '',
     os: null,
+    arch: null,
     manifest: null,
     turnstile: null,
   };
@@ -125,16 +128,6 @@
     return id;
   }
 
-  function sistema() {
-    const ua = navigator.userAgent.toLowerCase();
-    if (/iphone|ipad|ipod|android/.test(ua)) return 'mobile';
-    const piattaforma = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
-    if (piattaforma.includes('win')) return 'windows';
-    if (piattaforma.includes('mac')) return 'macos';
-    if (piattaforma.includes('linux')) return 'linux';
-    return 'altro';
-  }
-
   function salvaSessione() {
     memoria.set(
       SESSIONE,
@@ -231,12 +224,18 @@
       nota('info-launcher', 'Il Launcher si scarica dal PC che collegherai alla TV.');
       return;
     }
+    if (!state.arch) {
+      nota('info-launcher', 'Non riesco a rilevare il processore. Apri il sito con un browser aggiornato sul PC della TV.');
+      link.setAttribute('aria-disabled', 'true');
+      link.tabIndex = -1;
+      return;
+    }
     try {
-      const dati = await api(`/api/launcher?${parametri({ os: state.os })}`);
+      const dati = await api(`/api/launcher?${parametri({ os: state.os, arch: state.arch })}`);
       link.href = dati.url;
       link.removeAttribute('aria-disabled');
       link.tabIndex = 0;
-      link.textContent = `Scarica per ${state.os.toUpperCase()}`;
+      link.textContent = `Scarica per ${state.os.toUpperCase()} · ${state.arch.toUpperCase()}`;
       const hash = dati.sha256 ? ` · sha256 ${dati.sha256.slice(0, 12)}…` : '';
       nota('info-launcher', `${formattaByte(dati.bytes)}${hash}`);
     } catch (errore) {
@@ -251,7 +250,9 @@
     const pulsante = $('controlla');
     if (pulsante) pulsante.disabled = true;
     try {
-      state.os = sistema();
+      const target = await rilevaPiattaforma(navigator);
+      state.os = target.os;
+      state.arch = target.arch;
       if (state.os === 'mobile') {
         segna('os', false, 'Questo è un telefono: il kit si scarica sul PC collegato alla TV.');
         segna('ram', null, 'Memoria: non serve su questo dispositivo');
@@ -263,7 +264,13 @@
       if (state.os === 'altro') {
         segna('os', false, 'Sistema non riconosciuto: scegli Windows, macOS o Linux dal Launcher.');
       } else {
-        segna('os', true, `Sistema: ${state.os}`);
+        segna('os', Boolean(state.arch), state.arch
+          ? `Sistema: ${state.os} · processore ${state.arch}`
+          : `Sistema: ${state.os} · processore non rilevato (apri il sito in Chrome o Edge aggiornato)`);
+      }
+      if (!state.arch) {
+        nota('esito-controlli', 'Processore non rilevato: per sicurezza non scarichiamo un kit di un altro sistema.', 'ko');
+        return;
       }
 
       const ram = navigator.deviceMemory;
@@ -289,7 +296,7 @@
         return;
       }
 
-      state.manifest = await api(`/api/manifest?${parametri()}`);
+      state.manifest = await api(`/api/manifest?${parametri({ os: state.os, arch: state.arch })}`);
       disegnaManifest(state.manifest);
 
       let liberi = null;

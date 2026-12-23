@@ -76,9 +76,35 @@ export function leggiVersione(root = RADICE) {
   return readFileSync(join(root, 'VERSION'), 'utf8').trim();
 }
 
-/** Cerca un JDK: `JAVA_HOME`, poi `.tools/jdk-*` (il portatile del repo). */
-export function trovaJavaHome(root = RADICE) {
-  if (process.env.JAVA_HOME && existsSync(process.env.JAVA_HOME)) return resolve(process.env.JAVA_HOME);
+function eseguibile(nome, piattaforma = process.platform) {
+  return piattaforma === 'win32' ? `${nome}.exe` : nome;
+}
+
+function architetturaPe(percorso) {
+  const dati = readFileSync(percorso);
+  if (dati.length < 70 || dati.toString('ascii', 0, 2) !== 'MZ') return null;
+  const intestazione = dati.readUInt32LE(0x3c);
+  if (intestazione + 6 > dati.length || dati.toString('ascii', intestazione, intestazione + 4) !== 'PE\u0000\u0000') {
+    return null;
+  }
+  return new Map([[0x014c, 'ia32'], [0x8664, 'x64'], [0xaa64, 'arm64']]).get(dati.readUInt16LE(intestazione + 4)) ?? null;
+}
+
+/** Cerca un JDK adatto alla piattaforma del runtime: `JAVA_HOME`, poi `.tools/jdk-*`. */
+export function trovaJavaHome(root = RADICE, piattaforma = process.platform, arch = process.arch) {
+  const java = eseguibile('java', piattaforma);
+  const jlink = eseguibile('jlink', piattaforma);
+  const compatibile = (home) => {
+    const binario = join(home, 'bin', java);
+    if (!existsSync(binario) || !existsSync(join(home, 'bin', jlink))) return false;
+    return piattaforma !== 'win32' || architetturaPe(binario) === arch;
+  };
+  if (
+    process.env.JAVA_HOME &&
+    compatibile(process.env.JAVA_HOME)
+  ) {
+    return resolve(process.env.JAVA_HOME);
+  }
   const tools = join(root, '.tools');
   if (!existsSync(tools)) return null;
   const candidati = readdirSync(tools)
@@ -87,22 +113,15 @@ export function trovaJavaHome(root = RADICE) {
     .reverse();
   for (const nome of candidati) {
     const home = join(tools, nome);
-    if (existsSync(join(home, 'bin', eseguibile('java'))) || existsSync(join(home, 'bin', 'java'))) return home;
+    if (compatibile(home)) return home;
   }
   return null;
 }
 
-function eseguibile(nome) {
-  return process.platform === 'win32' ? `${nome}.exe` : nome;
-}
-
-export function trovaJlink(javaHome) {
+export function trovaJlink(javaHome, piattaforma = process.platform) {
   if (!javaHome) return null;
-  for (const nome of [eseguibile('jlink'), 'jlink']) {
-    const percorso = join(javaHome, 'bin', nome);
-    if (existsSync(percorso)) return percorso;
-  }
-  return null;
+  const percorso = join(javaHome, 'bin', eseguibile('jlink', piattaforma));
+  return existsSync(percorso) ? percorso : null;
 }
 
 export function comandoRuntime({ jlink, outDir, moduli = MODULI_RUNTIME }) {
@@ -135,6 +154,61 @@ export function creaRuntime({ jlink, outDir, moduli = MODULI_RUNTIME, esegui = s
 
 function esisteJava(runtime) {
   return existsSync(join(runtime, 'bin', 'java')) || existsSync(join(runtime, 'bin', 'java.exe'));
+}
+
+function eseguiJlinkWindowsDaWsl({ comando, argomenti, outDir }) {
+  const esitoWindows = spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-Command', '[System.IO.Path]::GetTempPath()'],
+    { encoding: 'utf8' },
+  );
+  if (esitoWindows.error || esitoWindows.status !== 0) {
+    throw new Error(`Non riesco a trovare la cartella temporanea Windows: ${esitoWindows.error?.message ?? esitoWindows.stderr}`);
+  }
+  const tempWindows = esitoWindows.stdout.trim().replace(/[\\/]+$/, '');
+  const nomeRuntime = `quizzone-jlink-${process.pid}-${Date.now()}`;
+  const outputWindows = `${tempWindows}\\${nomeRuntime}`;
+  const converti = (percorso, direzione) => {
+    const esito = spawnSync('wslpath', [direzione, percorso], { encoding: 'utf8' });
+    if (esito.error || esito.status !== 0) {
+      throw new Error(`Non riesco a convertire il percorso del runtime: ${esito.error?.message ?? esito.stderr}`);
+    }
+    return esito.stdout.trim();
+  };
+  const comandoWindows = converti(comando, '-w');
+  const outputLinux = converti(outputWindows, '-u');
+  const argomentiWindows = [...argomenti];
+  const indiceOutput = argomentiWindows.indexOf('--output');
+  if (indiceOutput < 0 || !argomentiWindows[indiceOutput + 1]) {
+    throw new Error('Argomenti jlink senza cartella --output.');
+  }
+  argomentiWindows[indiceOutput + 1] = outputWindows;
+  const quotaPowerShell = (valore) => `'${String(valore).replace(/'/g, "''")}'`;
+  const comandoPowerShell = [
+    '&',
+    quotaPowerShell(comandoWindows),
+    ...argomentiWindows.map(quotaPowerShell),
+    '; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }',
+  ].join(' ');
+  let esito;
+  try {
+    esito = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', comandoPowerShell], {
+      stdio: 'inherit',
+    });
+    if (esito.error) throw new Error(`jlink Windows non si avvia: ${esito.error.message}`);
+    if (esito.status !== 0) throw new Error(`jlink Windows è uscito con codice ${esito.status}`);
+    cpSync(outputLinux, outDir, { recursive: true });
+    return { status: 0 };
+  } finally {
+    rmSync(outputLinux, { recursive: true, force: true });
+  }
+}
+
+function eseguiJlinkPiattaforma({ comando, argomenti, outDir, piattaforma }) {
+  if (piattaforma === 'win32' && process.platform !== 'win32' && process.env.WSL_DISTRO_NAME) {
+    return eseguiJlinkWindowsDaWsl({ comando, argomenti, outDir });
+  }
+  return spawnSync(comando, argomenti, { stdio: 'inherit' });
 }
 
 function copia(origine, destinazione) {
@@ -192,7 +266,10 @@ function vociCartella(radice, cartella, modoSpeciale) {
   return voci;
 }
 
-function trovaCloudflared(root) {
+function trovaCloudflared(root, piattaforma = process.platform) {
+  const compatibile = (percorso) => piattaforma === 'win32'
+    ? /\.exe$/i.test(percorso)
+    : !/\.exe$/i.test(percorso);
   const candidati = [
     process.env.CLOUDFLARED,
     join(root, '.tools', 'cloudflared', 'cloudflared.exe'),
@@ -200,7 +277,11 @@ function trovaCloudflared(root) {
     join(root, '.tools', 'cloudflared.exe'),
     join(root, '.tools', 'cloudflared'),
   ].filter(Boolean);
-  return candidati.find((percorso) => existsSync(percorso)) ?? null;
+  return candidati.find((percorso) => existsSync(percorso) && compatibile(percorso)) ?? null;
+}
+
+function estensioneCloudflared(percorso, piattaforma) {
+  return piattaforma === 'win32' ? /\.exe$/i.test(percorso) : !/\.exe$/i.test(percorso);
 }
 
 /**
@@ -213,8 +294,10 @@ export async function costruisciPacchetto({
   jar,
   frontend,
   cloudflared,
-  javaHome = trovaJavaHome(root),
-  jlink = trovaJlink(javaHome),
+  piattaforma = process.platform,
+  arch = process.arch,
+  javaHome = trovaJavaHome(root, piattaforma, arch),
+  jlink = trovaJlink(javaHome, piattaforma),
   moduli = MODULI_RUNTIME,
   eseguiJlink,
   contenuti,
@@ -234,7 +317,7 @@ export async function costruisciPacchetto({
   }
   if (!senzaRuntime && !jlink) {
     throw new Error(
-      'jlink non trovato: serve un JDK 25 completo (non solo il JRE).\n' +
+      `jlink per ${piattaforma} non trovato: serve un JDK 25 completo per la piattaforma target (non solo il JRE).\n` +
         'Imposta JAVA_HOME oppure metti il JDK in .tools/jdk-*. Per una prova senza runtime: --senza-runtime.',
     );
   }
@@ -262,13 +345,31 @@ export async function costruisciPacchetto({
 
   if (!senzaRuntime) {
     const runtimeDir = join(staging, 'core', 'runtime');
-    creaRuntime({ jlink, outDir: runtimeDir, moduli, esegui: eseguiJlink ?? spawnSync });
+    creaRuntime({
+      jlink,
+      outDir: runtimeDir,
+      moduli,
+      esegui: eseguiJlink ?? ((opzioni) => eseguiJlinkPiattaforma({ ...opzioni, piattaforma })),
+    });
     materializzaSymlink(runtimeDir);
+    const javaAtteso = join(runtimeDir, 'bin', eseguibile('java', piattaforma));
+    if (!existsSync(javaAtteso)) {
+      throw new Error(`Il runtime creato non è per ${piattaforma}: manca ${javaAtteso}`);
+    }
+    if (piattaforma === 'win32' && architetturaPe(javaAtteso) !== arch) {
+      throw new Error(`Il runtime Java non è per Windows ${arch}: ${javaAtteso}`);
+    }
   }
 
-  const binarioCloudflared = cloudflared ? resolve(cloudflared) : trovaCloudflared(root);
+  const binarioCloudflared = cloudflared ? resolve(cloudflared) : trovaCloudflared(root, piattaforma);
+  if (binarioCloudflared && !estensioneCloudflared(binarioCloudflared, piattaforma)) {
+    throw new Error(`cloudflared non compatibile con ${piattaforma}: ${binarioCloudflared}`);
+  }
+  if (binarioCloudflared && piattaforma === 'win32' && architetturaPe(binarioCloudflared) !== arch) {
+    throw new Error(`cloudflared non è per Windows ${arch}: ${binarioCloudflared}`);
+  }
   if (binarioCloudflared && existsSync(binarioCloudflared)) {
-    const nome = /\.exe$/i.test(binarioCloudflared) || process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared';
+    const nome = piattaforma === 'win32' ? 'cloudflared.exe' : 'cloudflared';
     copia(binarioCloudflared, join(staging, 'core', 'tools', nome));
   }
 
@@ -347,6 +448,8 @@ if (isMain) {
       jar: argomento('--jar') || undefined,
       frontend: argomento('--frontend') || undefined,
       cloudflared: argomento('--cloudflared') || undefined,
+      piattaforma: argomento('--platform') || process.platform,
+      arch: argomento('--arch') || process.arch,
       javaHome: argomento('--java-home') || undefined,
       contenuti: argomento('--contenuti') || undefined,
       outDir: argomento('--out') ? resolve(argomento('--out')) : undefined,

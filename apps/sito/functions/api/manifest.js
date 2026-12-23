@@ -12,7 +12,7 @@ import {
 } from '../_lib/core.js';
 
 /**
- * GET /api/manifest?kit=ABC123&device=…&token=…
+ * GET /api/manifest?kit=ABC123&device=…&token=…&os=windows&arch=x64
  * Restituisce l'elenco dei file e una firma valida 15 minuti per scaricarli.
  */
 export async function onRequestGet({ request, env }) {
@@ -21,6 +21,11 @@ export async function onRequestGet({ request, env }) {
     const kitCode = String(url.searchParams.get('kit') || '').toUpperCase();
     const deviceId = String(url.searchParams.get('device') || '').toLowerCase();
     const token = String(url.searchParams.get('token') || '');
+    const os = String(url.searchParams.get('os') || '').toLowerCase();
+    const arch = String(url.searchParams.get('arch') || '').toLowerCase();
+    if (os !== 'windows' || arch !== 'x64') {
+      throw new ErroreHttp(404, `Il kit per ${os || 'sistema'} ${arch || 'processore'} non è ancora pubblicato.`, 'kit');
+    }
 
     const kit = await leggiKit(env, kitCode);
     if (!kit) throw new ErroreHttp(404, 'Kit non trovato.', 'kit');

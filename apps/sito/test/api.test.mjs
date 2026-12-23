@@ -302,13 +302,21 @@ test('manifest richiede token e dispositivo, e firma i download', async () => {
 
   const valido = await chiama(manifest, env, {
     method: 'GET',
-    url: `${ORIGINE}/api/manifest?kit=${kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(deviceToken)}`,
+    url: `${ORIGINE}/api/manifest?kit=${kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(deviceToken)}&os=windows&arch=x64`,
   });
   assert.equal(valido.status, 200, JSON.stringify(valido.dati));
   assert.equal(valido.dati.download.base, '/api/download');
   assert.ok(Number(valido.dati.download.e) > Math.floor(Date.now() / 1000));
   assert.match(valido.dati.download.s, /^[a-f0-9]{64}$/);
   assert.equal(JSON.stringify(valido.dati).includes('@'), false);
+
+  for (const target of ['os=macos&arch=universal', 'os=windows&arch=arm64', 'os=linux&arch=x64']) {
+    const nonDisponibile = await chiama(manifest, env, {
+      method: 'GET',
+      url: `${ORIGINE}/api/manifest?kit=${kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(deviceToken)}&${target}`,
+    });
+    assert.equal(nonDisponibile.status, 404, target);
+  }
 });
 
 test('download: firma, scadenza e appartenenza al manifest', async () => {
@@ -352,7 +360,7 @@ test('download usa la release immutabile e il manifest espone il pin', async () 
 
   const dati = await chiama(manifest, env, {
     method: 'GET',
-    url: `${ORIGINE}/api/manifest?kit=${attivazione.dati.kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(attivazione.dati.deviceToken)}`,
+    url: `${ORIGINE}/api/manifest?kit=${attivazione.dati.kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(attivazione.dati.deviceToken)}&os=windows&arch=x64`,
   });
   assert.equal(dati.status, 200, JSON.stringify(dati.dati));
   assert.equal(dati.dati.release, release);
@@ -390,7 +398,7 @@ test('una release precedente resta scaricabile dopo lo switch del manifest', asy
 
   const dati = await chiama(manifest, env, {
     method: 'GET',
-    url: `${ORIGINE}/api/manifest?kit=${attivazione.dati.kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(attivazione.dati.deviceToken)}`,
+    url: `${ORIGINE}/api/manifest?kit=${attivazione.dati.kitCode}&device=${'a'.repeat(32)}&token=${encodeURIComponent(attivazione.dati.deviceToken)}&os=windows&arch=x64`,
   });
   assert.equal(dati.status, 200, JSON.stringify(dati.dati));
   assert.equal(dati.dati.download.release, nuova);
@@ -442,18 +450,36 @@ test('il Launcher si scarica solo con un dispositivo valido', async () => {
 
   const esito = await chiama(launcher, env, {
     method: 'GET',
-    url: `${ORIGINE}/api/launcher?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}&os=windows`,
+    url: `${ORIGINE}/api/launcher?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}&os=windows&arch=x64`,
   });
   assert.equal(esito.status, 200, JSON.stringify(esito.dati));
   assert.ok(esito.dati.url.startsWith('/api/download?'));
+  assert.equal(esito.dati.os, 'windows');
+  assert.equal(esito.dati.arch, 'x64');
 
   env.KIT.files.delete('launcher/quizzone-launcher-4.0.0-win-x64.zip');
   const senza = await chiama(launcher, env, {
     method: 'GET',
-    url: `${ORIGINE}/api/launcher?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}&os=windows`,
+    url: `${ORIGINE}/api/launcher?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}&os=windows&arch=x64`,
   });
   assert.equal(senza.status, 404);
   assert.equal(senza.dati.code, 'launcher');
+});
+
+test('il Launcher non restituisce un binario di un sistema o processore diverso', async () => {
+  const env = ambiente();
+  const attivazione = await attiva(env);
+  const kitCode = attivazione.dati.kitCode;
+  const deviceId = 'a'.repeat(32);
+  const token = attivazione.dati.deviceToken;
+
+  for (const target of ['os=windows', 'os=windows&arch=arm64', 'os=macos&arch=universal']) {
+    const esito = await chiama(launcher, env, {
+      method: 'GET',
+      url: `${ORIGINE}/api/launcher?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}&${target}`,
+    });
+    assert.notEqual(esito.status, 200, target);
+  }
 });
 
 test('la revoca toglie il dispositivo e il manifest lo rifiuta', async () => {
@@ -477,7 +503,7 @@ test('la revoca toglie il dispositivo e il manifest lo rifiuta', async () => {
 
   const dopo = await chiama(manifest, env, {
     method: 'GET',
-    url: `${ORIGINE}/api/manifest?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}`,
+    url: `${ORIGINE}/api/manifest?kit=${kitCode}&device=${deviceId}&token=${encodeURIComponent(token)}&os=windows&arch=x64`,
   });
   assert.equal(dopo.status, 401);
 });

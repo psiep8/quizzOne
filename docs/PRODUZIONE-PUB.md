@@ -56,7 +56,7 @@ npm run check:kit                       # musica, foto, testi, mappa presenti
 npm run build:prod
 node scripts/mvn.mjs -DskipTests package
 npm run kit:contenuti
-npm run kit:pacchetto
+npm run kit:pacchetto -- --platform win32 --arch x64
 ```
 
 Output attesi:
@@ -218,8 +218,12 @@ telefono.
 
 ## 4. Kit, Launcher e firma
 
-- **Kit**: `kit:pacchetto` crea lo zip deterministico con runtime `jlink` e
-  `cloudflared` (2026.12.0 nel pacchetto pubblicato), più `manifest.json`.
+- **Kit**: `kit:pacchetto -- --platform win32 --arch x64` crea lo zip con il
+  runtime `jlink` e `cloudflared` per Windows x64 (2026.12.0 nel pacchetto
+  pubblicato), più `manifest.json`. La build seleziona e verifica il target:
+  non pubblicare runtime host o di un'altra architettura. Il sito rileva OS e
+  CPU e non ripiega su un download incompatibile; al momento è pubblicato solo
+  Windows x64, gli altri target restano disabilitati finché non hanno artefatti.
   `--senza-runtime` e `--senza-contenuti` servono solo ai test.
 - **Launcher**: Electron con `contextIsolation`, `nodeIntegration: false`,
   renderer sandboxed, CSP senza `unsafe-eval`, IPC con lista chiusa. Il core è
@@ -235,11 +239,9 @@ telefono.
 ## 5. Stato attuale
 
 - Sito pubblico su `https://quizzone.party` con release R2
-  `4.1.0-01ce3f088bd2123a` (23 dicembre 2026: 743 file, 483.160.399 byte,
+  `4.1.0-083131a23a6b9187` (23 dicembre 2026: 794 file, 470.436.797 byte,
   64 manche karaoke complete e 414 copertine); home con 13 giochi e 5 bonus.
-  La release precedente `4.1.0-be6becc53336b609` resta in R2 per i download
-  già iniziati.
-- Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows; Launcher Windows
+- Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows x64; Launcher Windows
   x64 4.1.0 in `launcher/quizzone-launcher-4.1.0-win-x64.zip` (153.963.277
   byte, sha256 `d21f4f34…`), riferimento in KV `launcher`; lo zip riscaricato
   da R2 ha lo stesso sha256.
