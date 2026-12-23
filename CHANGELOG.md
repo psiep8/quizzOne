@@ -2,6 +2,12 @@
 
 ## 23 dicembre 2026 — Fix runtime e rilevamento piattaforma del Launcher
 
+- Riconnessioni telefoniche Android/iPhone: `JOIN_GAME` ripetuto non riproduce
+  più il rumorino di ingresso alla TV. Il suono resta solo per una squadra nuova
+  o rientrata dopo espulsione; i rientri senza cambio identità continuano a
+  riallineare stato e punti.
+- Pubblicati i kit della correzione: Windows x64
+  `4.1.0-d37a6b6b2ee53da9` e Windows ARM64 `4.1.0-7c0b623f56e76b44`.
 - La regia mostra il gioco corretto della scaletta: l'apertura è MUSICA,
   seguita da QUIZ. Il round era già partito correttamente; l'etichetta iniziale
   mostrava QUIZ per un valore predefinito errato.

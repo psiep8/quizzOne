@@ -1066,14 +1066,20 @@ export class GameComponent implements OnInit, OnDestroy {
         // cambiando nome è la stessa squadra, con la sua palette e i suoi punti.
         const deviceId = String(status.deviceId ?? '').trim();
         const previousName = deviceId ? this.deviceNames.get(deviceId) : undefined;
+        const isRename = Boolean(previousName && previousName !== normalizedName);
         if (previousName && previousName !== normalizedName) {
           this.renameTeam(previousName, normalizedName);
         }
         if (deviceId) this.deviceNames.set(deviceId, normalizedName);
         this.expelledPlayers.delete(normalizedName);
         this.persistExpelled();
-        this.presencePlayers.update((names) => names.includes(normalizedName) ? names : [...names, normalizedName]);
-        this.audioService.playJoin();
+        const alreadyPresent = this.presencePlayers().includes(normalizedName);
+        const newTeam = !alreadyPresent && !isRename;
+        this.presencePlayers.update((names) => alreadyPresent ? names : [...names, normalizedName]);
+        // JOIN_GAME viene ritrasmesso ad ogni riconnessione Android/iPhone.
+        // Ripubblica lo stato e aggiorna presenza, ma suona «join» solo se la
+        // squadra entra davvero per la prima volta o rientra dopo espulsione.
+        if (newTeam) this.audioService.playJoin();
         // Palette assegnata all'ingresso: chi non sceglie il colore non resta
         // nell'acido uguale a tutti e il tema del round vinto si vede.
         this.theme.ensureTeamTheme(normalizedName);

@@ -2587,6 +2587,8 @@ describe('GameComponent', () => {
 
   it('tiene palette e punti al telefono che rientra con un nome diverso', () => {
     const theme = component.theme;
+    const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
+    audio.played.length = 0;
     ws.status$.next({ action: WsAction.JOIN_GAME, playerName: 'Anna', deviceId: 'dev-1' });
     const anna = theme.themeForTeam('Anna');
     leaderboard.addPoints('Anna', 60, true);
@@ -2598,6 +2600,7 @@ describe('GameComponent', () => {
     expect(leaderboard.getPlayerStats('Anna')).toBeNull();
     expect(component.presencePlayers()).toContain('Anna Sofia');
     expect(component.presencePlayers()).not.toContain('Anna');
+    expect(audio.played.filter((entry) => entry === 'join')).toHaveLength(1);
   });
 
   it('non porta i punti dell’espulsa se lo stesso telefono rientra con un altro nome', () => {
@@ -3321,6 +3324,18 @@ describe('GameComponent', () => {
     await fixture.whenStable();
 
     expect(component.presencePlayers()).toEqual(['Anna']);
+  });
+
+  it('non ripete il suono JOIN quando Android/iPhone si riconnettono', async () => {
+    const audio = TestBed.inject(AudioService) as unknown as FakeAudioService;
+    audio.played.length = 0;
+
+    ws.status$.next({ action: 'JOIN_GAME', playerName: 'Anna', deviceId: 'dev-anna' });
+    ws.status$.next({ action: 'JOIN_GAME', playerName: 'Anna', deviceId: 'dev-anna' });
+    ws.status$.next({ action: 'JOIN_GAME', playerName: 'Anna', deviceId: 'dev-anna' });
+    await fixture.whenStable();
+
+    expect(audio.played.filter((entry) => entry === 'join')).toHaveLength(1);
   });
 
   it('should register a joining player with zero points', async () => {

@@ -241,8 +241,8 @@ telefono.
 ## 5. Stato attuale
 
 - Sito pubblico su `https://quizzone.party` con release R2 x64
-  `4.1.0-06ff0699dbac7f92` (674 file, 457.687.731 byte) e release Windows
-  ARM64 `4.1.0-e2586397d2fc9cba` (627 file, 435.550.537 byte); entrambe
+  `4.1.0-d37a6b6b2ee53da9` (674 file, 457.687.787 byte) e release Windows
+  ARM64 `4.1.0-7c0b623f56e76b44` (627 file, 435.550.593 byte); entrambe
   includono l'etichetta corretta MUSICA → QUIZ, le 64 manche karaoke e le 414
   copertine. `KIT_KV` `kit-platforms` associa ogni coppia OS/CPU al proprio
   manifest immutabile.

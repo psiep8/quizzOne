@@ -169,8 +169,8 @@
   421 clip musicali/karaoke, 249 foto, 414 copertine, 64 testi karaoke,
   mappa Palata e 16 sprite personaggio, presenti e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
-  release R2 Windows x64 `4.1.0-06ff0699dbac7f92` (674 file, 457.687.731
-  byte) e ARM64 `4.1.0-e2586397d2fc9cba` (627 file, 435.550.537 byte),
+  release R2 Windows x64 `4.1.0-d37a6b6b2ee53da9` (674 file, 457.687.787
+  byte) e ARM64 `4.1.0-7c0b623f56e76b44` (627 file, 435.550.593 byte),
   selezionate dal sito per OS e processore e con l'etichetta regia corretta;
   Launcher Windows x64 e ARM64 4.1.0 (zip in R2 e riferimenti in KV
   `launcher`); core con `cloudflared` 2026.12.0; invio e-mail Resend e
