@@ -50,6 +50,14 @@
   uguale al manifest di release (versione 4.1.0); jar scaricato da R2 con lo
   sha256 del manifest; zip del Launcher scaricato da R2 con lo stesso sha256;
   `app.asar` versione 4.1.0.
+- **Aggiornamento karaoke in produzione (23/12).** Ricompilati jar e kit 4.1.0 con
+  le 64 manche karaoke complete, 64 `syncVerified` e 414 copertine; pubblicata
+  la release immutabile `releases/4.1.0-01ce3f088bd2123a` (743 file,
+  483.160.399 byte; 745 oggetti compresi i due manifest, `manifest.json`
+  corrente per ultimo) e rifatto il deploy di Pages. Verificati su R2 il jar
+  (sha256 identico al manifest) e il manifest corrente, e 200 su `/`,
+  `/giochi`, `/guida`, `/privacy`, `/kit`, `/api/health`. I file del PDF
+  presentatore sono già aggiornati con il copione dei 13 giochi e dei 5 bonus.
 - **Rilascio 4.0.7 — ripresa completa dei bonus sul server (17/12).** La sessione del bonus
   dell'atto vive sul server (`bonus-session`): tipo, atto, stato della scena
   (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e
@@ -136,11 +144,11 @@
 - **Audio**: 59 effetti e 21 loop in `apps/frontend/public/assets/audio`
   (23,04 MB totali, 21,95 MB di loop), tutti in `.m4a`; crediti in
   `docs/CREDITI-AUDIO.md`.
-- **Contenuti locali (fuori dal repository)**: 411 clip musicali/karaoke,
-  249 foto, 386 copertine, 64 testi karaoke, mappa Palata e 16 sprite
-  personaggio presenti su questa macchina e verificati.
+- **Contenuti (anche in produzione nella release 4.1.0-01ce3f088bd2123a)**:
+  421 clip musicali/karaoke, 249 foto, 414 copertine, 64 testi karaoke,
+  mappa Palata e 16 sprite personaggio, presenti e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
-  release R2 `4.1.0-be6becc53336b609` (623 file, 468.210.017 byte), Launcher
+  release R2 `4.1.0-01ce3f088bd2123a` (743 file, 483.160.399 byte), Launcher
   Windows x64 4.1.0 (`launcher/quizzone-launcher-4.1.0-win-x64.zip`,
   153.963.277 byte, sha256 `d21f4f34…`) registrato in KV `launcher`; core con
   `cloudflared` 2026.12.0; invio e-mail Resend e Turnstile provati il 7

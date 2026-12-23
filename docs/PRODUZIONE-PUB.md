@@ -235,7 +235,10 @@ telefono.
 ## 5. Stato attuale
 
 - Sito pubblico su `https://quizzone.party` con release R2
-  `4.1.0-be6becc53336b609`; home con 13 giochi e 5 bonus.
+  `4.1.0-01ce3f088bd2123a` (23 dicembre 2026: 743 file, 483.160.399 byte,
+  64 manche karaoke complete e 414 copertine); home con 13 giochi e 5 bonus.
+  La release precedente `4.1.0-be6becc53336b609` resta in R2 per i download
+  già iniziati.
 - Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows; Launcher Windows
   x64 4.1.0 in `launcher/quizzone-launcher-4.1.0-win-x64.zip` (153.963.277
   byte, sha256 `d21f4f34…`), riferimento in KV `launcher`; lo zip riscaricato

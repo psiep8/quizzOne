@@ -11,7 +11,8 @@
       "manche": 1,
       "syncOffsetMs": 0,
       "syncVerified": true,
-      "originalDurationMs": 235000
+      "originalDurationMs": 235000,
+      "albumCover": "/media/covers/laura-pausini-la-solitudine.jpg"
     },
     {
       "titolo": "Certe notti",
@@ -22,7 +23,8 @@
       "manche": 2,
       "syncOffsetMs": 0,
       "syncVerified": true,
-      "originalDurationMs": 260000
+      "originalDurationMs": 260000,
+      "albumCover": "/media/covers/ligabue-certe-notti.jpg"
     },
     {
       "titolo": "Più bella cosa",
@@ -33,7 +35,8 @@
       "manche": 3,
       "syncOffsetMs": 0,
       "syncVerified": true,
-      "originalDurationMs": 266000
+      "originalDurationMs": 266000,
+      "albumCover": "/media/covers/eros-ramazzotti-piu-bella-cosa.jpg"
     },
     {
       "titolo": "Ogni volta",
@@ -44,7 +47,8 @@
       "manche": 4,
       "syncOffsetMs": 0,
       "syncVerified": true,
-      "originalDurationMs": 257000
+      "originalDurationMs": 257000,
+      "albumCover": "/media/covers/vasco-rossi-ogni-volta.jpg"
     },
     {
       "titolo": "Sally",
@@ -55,7 +59,8 @@
       "manche": 5,
       "syncOffsetMs": 0,
       "syncVerified": true,
-      "originalDurationMs": 283000
+      "originalDurationMs": 283000,
+      "albumCover": "/media/covers/vasco-rossi-sally.jpg"
     },
     {
       "titolo": "Poetica",
@@ -65,7 +70,8 @@
       "offsetMs": 55020,
       "manche": 6,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/cesare-cremonini-poetica.jpg"
     },
     {
       "titolo": "L'anno che verrà",
@@ -75,7 +81,8 @@
       "offsetMs": 174970,
       "manche": 7,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lucio-dalla-l-anno-che-verra.jpg"
     },
     {
       "titolo": "La canzone del sole",
@@ -85,7 +92,8 @@
       "offsetMs": 63610,
       "manche": 8,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lucio-battisti-la-canzone-del-sole.jpg"
     },
     {
       "titolo": "Gianna",
@@ -95,7 +103,8 @@
       "offsetMs": 178240,
       "manche": 9,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/rino-gaetano-gianna.jpg"
     },
     {
       "titolo": "Sinceramente",
@@ -105,7 +114,8 @@
       "offsetMs": 91330,
       "manche": 10,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/annalisa-sinceramente.jpg"
     },
     {
       "titolo": "La noia",
@@ -115,7 +125,8 @@
       "offsetMs": 250,
       "manche": 11,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/angelina-mango-la-noia.jpg"
     },
     {
       "titolo": "Soldi",
@@ -125,7 +136,8 @@
       "offsetMs": 76210,
       "manche": 12,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/mahmood-soldi.jpg"
     },
     {
       "titolo": "Come nelle favole",
@@ -135,7 +147,8 @@
       "offsetMs": 17350,
       "manche": 13,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/vasco-rossi-come-nelle-favole.jpg"
     },
     {
       "titolo": "Balliamo sul mondo",
@@ -145,7 +158,8 @@
       "offsetMs": 197410,
       "manche": 14,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/ligabue-balliamo-sul-mondo.jpg"
     },
     {
       "titolo": "Ho messo via",
@@ -155,7 +169,8 @@
       "offsetMs": 111890,
       "manche": 15,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/ligabue-ho-messo-via.jpg"
     },
     {
       "titolo": "Eri bellissima",
@@ -165,7 +180,8 @@
       "offsetMs": 127680,
       "manche": 16,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/ligabue-eri-bellissima.jpg"
     },
     {
       "titolo": "Marmellata #25",
@@ -175,7 +191,8 @@
       "offsetMs": 38090,
       "manche": 17,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/cesare-cremonini-marmellata-25.jpg"
     },
     {
       "titolo": "4 marzo 1943",
@@ -185,7 +202,8 @@
       "offsetMs": 158790,
       "manche": 18,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lucio-dalla-4-marzo-1943.jpg"
     },
     {
       "titolo": "Attenti al lupo",
@@ -195,7 +213,8 @@
       "offsetMs": 65830,
       "manche": 19,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lucio-dalla-attenti-al-lupo.jpg"
     },
     {
       "titolo": "Piazza Grande",
@@ -205,7 +224,8 @@
       "offsetMs": 101280,
       "manche": 20,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lucio-dalla-piazza-grande.jpg"
     },
     {
       "titolo": "Il mio canto libero",
@@ -215,7 +235,8 @@
       "offsetMs": 242690,
       "manche": 21,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lucio-battisti-il-mio-canto-libero.jpg"
     },
     {
       "titolo": "Acqua azzurra acqua chiara",
@@ -225,7 +246,8 @@
       "offsetMs": 106590,
       "manche": 22,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lucio-battisti-acqua-azzurra-acqua-chiara.jpg"
     },
     {
       "titolo": "Con il nastro rosa",
@@ -235,7 +257,8 @@
       "offsetMs": 156060,
       "manche": 23,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lucio-battisti-con-il-nastro-rosa.jpg"
     },
     {
       "titolo": "A mano a mano",
@@ -245,7 +268,8 @@
       "offsetMs": 138410,
       "manche": 24,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/rino-gaetano-a-mano-a-mano.jpg"
     },
     {
       "titolo": "Ma il cielo è sempre più blu",
@@ -255,7 +279,8 @@
       "offsetMs": 184290,
       "manche": 25,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/rino-gaetano-ma-il-cielo-e-sempre-piu-blu.jpg"
     },
     {
       "titolo": "Nuntereggae più",
@@ -265,7 +290,8 @@
       "offsetMs": 241670,
       "manche": 26,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/rino-gaetano-nuntereggae-piu.jpg"
     },
     {
       "titolo": "E ritorno da te",
@@ -275,7 +301,8 @@
       "offsetMs": 147420,
       "manche": 27,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/laura-pausini-e-ritorno-da-te.jpg"
     },
     {
       "titolo": "Simili",
@@ -285,7 +312,8 @@
       "offsetMs": 115820,
       "manche": 28,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/laura-pausini-simili.jpg"
     },
     {
       "titolo": "Terra promessa",
@@ -295,7 +323,8 @@
       "offsetMs": 83950,
       "manche": 29,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/eros-ramazzotti-terra-promessa.jpg"
     },
     {
       "titolo": "Un'emozione per sempre",
@@ -305,7 +334,8 @@
       "offsetMs": 52790,
       "manche": 30,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/eros-ramazzotti-un-emozione-per-sempre.jpg"
     },
     {
       "titolo": "Bellissima",
@@ -315,7 +345,8 @@
       "offsetMs": 160690,
       "manche": 31,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/annalisa-bellissima.jpg"
     },
     {
       "titolo": "Mon amour",
@@ -325,7 +356,8 @@
       "offsetMs": 19340,
       "manche": 32,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/annalisa-mon-amour.jpg"
     },
     {
       "titolo": "Maschio",
@@ -335,7 +367,8 @@
       "offsetMs": 154380,
       "manche": 33,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/annalisa-maschio.jpg"
     },
     {
       "titolo": "L'essenziale",
@@ -345,7 +378,8 @@
       "offsetMs": 24590,
       "manche": 34,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/marco-mengoni-l-essenziale.jpg"
     },
     {
       "titolo": "Due vite",
@@ -355,7 +389,8 @@
       "offsetMs": 15850,
       "manche": 35,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/marco-mengoni-due-vite.jpg"
     },
     {
       "titolo": "Cambia un uomo",
@@ -365,7 +400,8 @@
       "offsetMs": 79510,
       "manche": 36,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/marco-mengoni-cambia-un-uomo.jpg"
     },
     {
       "titolo": "Giornate perse",
@@ -375,7 +411,8 @@
       "offsetMs": 68460,
       "manche": 37,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/marco-mengoni-giornate-perse.jpg"
     },
     {
       "titolo": "Luce (tramonti a nord est)",
@@ -385,7 +422,8 @@
       "offsetMs": 237160,
       "manche": 38,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/elisa-luce-tramonti-a-nord-est.jpg"
     },
     {
       "titolo": "Eppure sentire (un senso di te)",
@@ -395,7 +433,8 @@
       "offsetMs": 137310,
       "manche": 39,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/elisa-eppure-sentire-un-senso-di-te.jpg"
     },
     {
       "titolo": "Gli ostacoli del cuore",
@@ -405,7 +444,8 @@
       "offsetMs": 55250,
       "manche": 40,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/elisa-gli-ostacoli-del-cuore.jpg"
     },
     {
       "titolo": "Sere nere",
@@ -415,7 +455,8 @@
       "offsetMs": 164560,
       "manche": 41,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/tiziano-ferro-sere-nere.jpg"
     },
     {
       "titolo": "Ti scatterò una foto",
@@ -425,7 +466,8 @@
       "offsetMs": 230620,
       "manche": 42,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/tiziano-ferro-ti-scattero-una-foto.jpg"
     },
     {
       "titolo": "Il regalo più grande",
@@ -435,7 +477,8 @@
       "offsetMs": 146500,
       "manche": 43,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/tiziano-ferro-il-regalo-piu-grande.jpg"
     },
     {
       "titolo": "Alla mia età",
@@ -445,7 +488,8 @@
       "offsetMs": 167860,
       "manche": 44,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/tiziano-ferro-alla-mia-eta.jpg"
     },
     {
       "titolo": "Non me lo so spiegare",
@@ -455,7 +499,8 @@
       "offsetMs": 186840,
       "manche": 45,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/tiziano-ferro-non-me-lo-so-spiegare.jpg"
     },
     {
       "titolo": "Estate",
@@ -465,7 +510,8 @@
       "offsetMs": 151950,
       "manche": 46,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/negramaro-estate.jpg"
     },
     {
       "titolo": "Parlami d'amore",
@@ -475,7 +521,8 @@
       "offsetMs": 107020,
       "manche": 47,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/negramaro-parlami-d-amore.jpg"
     },
     {
       "titolo": "Mentre tutto scorre",
@@ -485,7 +532,8 @@
       "offsetMs": 133240,
       "manche": 48,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/negramaro-mentre-tutto-scorre.jpg"
     },
     {
       "titolo": "Fino all'imbrunire",
@@ -495,7 +543,8 @@
       "offsetMs": 140800,
       "manche": 49,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/negramaro-fino-all-imbrunire.jpg"
     },
     {
       "titolo": "Occhi",
@@ -505,7 +554,8 @@
       "offsetMs": 175100,
       "manche": 50,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/zucchero-occhi.jpg"
     },
     {
       "titolo": "Baila (sexy thing)",
@@ -515,7 +565,8 @@
       "offsetMs": 35780,
       "manche": 51,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/zucchero-baila-sexy-thing.jpg"
     },
     {
       "titolo": "Vedo nero",
@@ -525,7 +576,8 @@
       "offsetMs": 134530,
       "manche": 52,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/zucchero-vedo-nero.jpg"
     },
     {
       "titolo": "Rolling Stones",
@@ -535,7 +587,8 @@
       "offsetMs": 12050,
       "manche": 53,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/achille-lauro-rolling-stones.jpg"
     },
     {
       "titolo": "Canto d'amore",
@@ -545,7 +598,8 @@
       "offsetMs": 6640,
       "manche": 54,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/angelina-mango-canto-d-amore-con-marco-mengoni.jpg"
     },
     {
       "titolo": "Blu celeste",
@@ -555,7 +609,8 @@
       "offsetMs": 82770,
       "manche": 55,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/blanco-blu-celeste.jpg"
     },
     {
       "titolo": "Brividi",
@@ -565,7 +620,8 @@
       "offsetMs": 136610,
       "manche": 56,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/mahmood-blanco-brividi.jpg"
     },
     {
       "titolo": "Un briciolo di allegria",
@@ -575,7 +631,8 @@
       "offsetMs": 115750,
       "manche": 57,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/blanco-un-briciolo-di-allegria.jpg"
     },
     {
       "titolo": "Cenere",
@@ -585,7 +642,8 @@
       "offsetMs": 79870,
       "manche": 58,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/lazza-cenere.jpg"
     },
     {
       "titolo": "Tango",
@@ -595,7 +653,8 @@
       "offsetMs": 122630,
       "manche": 59,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/tananai-tango.jpg"
     },
     {
       "titolo": "Mille",
@@ -605,7 +664,8 @@
       "offsetMs": 85490,
       "manche": 60,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/fedez-mille.jpg"
     },
     {
       "titolo": "La dolce vita",
@@ -615,7 +675,8 @@
       "offsetMs": 75480,
       "manche": 61,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/fedez-tananai-mara-sattei-la-dolce-vita.jpg"
     },
     {
       "titolo": "Italodisco",
@@ -625,7 +686,8 @@
       "offsetMs": 12590,
       "manche": 62,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/the-kolors-italodisco.jpg"
     },
     {
       "titolo": "Ciao ciao",
@@ -635,7 +697,8 @@
       "offsetMs": 37020,
       "manche": 63,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/la-rappresentante-di-lista-ciao-ciao.jpg"
     },
     {
       "titolo": "Chiamami per nome",
@@ -645,7 +708,8 @@
       "offsetMs": 94080,
       "manche": 64,
       "syncOffsetMs": 0,
-      "syncVerified": false
+      "syncVerified": true,
+      "albumCover": "/media/covers/francesca-michielin-chiamami-per-nome.jpg"
     }
   ]
 }

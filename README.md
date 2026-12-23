@@ -334,8 +334,8 @@ Prima di una serata si ascolta la sala a volume vero: la checklist è in `docs/S
 
 ## 11. Serata di prova
 
-> **Stato 20 dicembre 2026.** Sito e release R2 sono online su
-> `https://quizzone.party` con la release `4.1.0-be6becc53336b609`; il
+> **Stato 23 dicembre 2026.** Sito e release R2 sono online su
+> `https://quizzone.party` con la release `4.1.0-01ce3f088bd2123a`; il
 > Launcher Windows x64 4.1.0 è pubblicato in R2
 > (`launcher/quizzone-launcher-4.1.0-win-x64.zip`, sha256 `d21f4f34…`) e
 > registrato in KV `launcher`. Il core include `cloudflared` 2026.12.0; per la
@@ -360,7 +360,7 @@ Il registro storico dei difetti delle due serate (F01–F55, N-01…N-55) è in 
 
 **Pronto**
 
-- Sito pubblico su `https://quizzone.party` e release R2 `4.1.0-be6becc53336b609`, con la home che descrive i 13 giochi e i 5 bonus.
+- Sito pubblico su `https://quizzone.party` e release R2 `4.1.0-01ce3f088bd2123a`, con la home che descrive i 13 giochi e i 5 bonus.
 - Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows.
 - Launcher Windows x64 4.1.0 pubblicato in R2 (`launcher/quizzone-launcher-4.1.0-win-x64.zip`, 153.963.277 byte, sha256 `d21f4f34…`) e registrato in KV `launcher`; lo zip riscaricato da R2 ha lo stesso sha256.
 - Scaletta di 40 round in 5 atti, 13 modalità e 5 bonus sparsi nei round degli atti.

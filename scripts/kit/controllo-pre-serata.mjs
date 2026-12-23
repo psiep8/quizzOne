@@ -615,8 +615,8 @@ export async function controlloPreSerata(options = {}) {
       });
     }
     const match = findTrack(musicTracks, song?.titolo, song?.artista);
-    const cover = String(match?.albumCover ?? '').trim();
-    if (!match || !cover || !filePresent(root, cover)) {
+    const cover = String(match?.albumCover ?? song?.albumCover ?? song?.cover ?? '').trim();
+    if (!cover || !filePresent(root, cover)) {
       missing.push({
         id: `karaoke:${index}:cover`, category: 'karaoke', game: 'KARAOKE',
         title: `${title} [copertina]`, file: cover || '/media/covers/[assente]',
