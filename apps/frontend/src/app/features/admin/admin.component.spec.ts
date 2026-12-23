@@ -276,10 +276,14 @@ describe('Admin', () => {
     });
   });
 
-  it('N-02b: prima del primo round il pulsante unico propone ROUND 1', () => {
+  it('prima del primo round mostra la modalità della scaletta e poi quella successiva', () => {
     component.diagnostics.set({ roundIndex: 0, roundType: null, status: 'CREATED' });
     expect(component.hasPlayedRound()).toBe(false);
-    expect(component.primaryAction().label).toBe('AVVIA ROUND 1 · QUIZ');
+    expect(component.currentQuestionType()).toBe('MUSIC');
+    expect(component.primaryAction().label).toBe('AVVIA ROUND 1 · MUSIC');
+
+    component.diagnostics.set({ roundIndex: 0, roundType: 'MUSIC', status: 'RUNNING' });
+    expect(component.primaryAction().label).toBe('AVVIA ROUND 2 · QUIZ');
   });
 
   it('tiene i remoti in testa e cambia scheda', () => {

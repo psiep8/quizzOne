@@ -2,6 +2,9 @@
 
 ## 23 dicembre 2026 — Fix runtime e rilevamento piattaforma del Launcher
 
+- La regia mostra il gioco corretto della scaletta: l'apertura è MUSICA,
+  seguita da QUIZ. Il round era già partito correttamente; l'etichetta iniziale
+  mostrava QUIZ per un valore predefinito errato.
 - Corretto il kit Windows x64 che includeva per errore un runtime Java Linux:
   nuova release `4.1.0-083131a23a6b9187` con Java 25 e `cloudflared` Windows x64,
   verificati PE x64 e assenza di librerie Linux.

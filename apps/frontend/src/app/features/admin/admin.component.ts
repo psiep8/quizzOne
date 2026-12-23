@@ -18,6 +18,7 @@ import { ButtonTestService, ButtonTestSnapshot } from '../../core/services/butto
 import { teamReadiness } from '../../shared/models/team-readiness';
 import { DEMO_ORDER, DEMO_SCRIPTS } from '../tv/demo-scripts';
 import { buildAdminStats } from './admin-stats';
+import { SCHEDULE } from '../../shared/schedule';
 import { CacciaAdminPanelComponent } from '../caccia/admin/caccia-admin-panel.component';
 import { MediaAdminPanelComponent } from './media/media-admin-panel.component';
 import { MediaAdminService } from '../../core/services/media-admin.service';
@@ -228,7 +229,9 @@ export class Admin implements OnInit, OnDestroy {
     const hasRound = Boolean(diag?.roundType) || (Number.isFinite(current) && current > 0);
     const played = hasRound && Number.isFinite(current) ? current + 1 : 0;
     const next = played + 1;
-    const type = this.currentQuestionType();
+    const type = this.gameState() === 'ACTIVE' && MANCHE_GAMES.has(this.currentQuestionType())
+      ? this.currentQuestionType()
+      : SCHEDULE[next - 1] ?? this.currentQuestionType();
     if (this.gameState() === 'ROUND_ENDED') {
       return { label: `CHIUDI RIEPILOGO · ROUND ${played || next}`, kind: 'next' };
     }
@@ -277,7 +280,7 @@ export class Admin implements OnInit, OnDestroy {
   wrongPoints = signal<number | null>(null);
   solution = signal<string | null>(null);
   scoringRules = signal<ScoringRule | null>(null);
-  currentQuestionType = signal<string>('QUIZ');
+  currentQuestionType = signal<string>(SCHEDULE[0]);
   karaokeState = signal<any | null>(null);
   buzzedPlayer = signal<string | null>(null);
   showAdminControls = signal(false);
