@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { apiJson, apriTunnel, attivaKit, ErroreApi, scaricaManifest } from '../src/api.mjs';
+import { apiJson, apriTunnel, attivaKit, ErroreApi, piattaformaHost, scaricaManifest } from '../src/api.mjs';
 import {
   cartellaDati,
   configurazionePredefinita,
@@ -92,8 +92,24 @@ test('manifest e tunnel usano query e corpi previsti', async () => {
     }
     return new Response(JSON.stringify({ host: 'abc234.play.quizzone.it', token: 'tunnel-token' }), { status: 200 });
   };
-  await scaricaManifest({ sito: SITO, kitCode: 'ABC234', deviceId: DEVICE, token: 'd1.1.abc', fetchImpl: fetchFinto });
-  assert.match(richieste[0].url, /\/api\/manifest\?kit=ABC234&device=a{32}&token=d1\.1\.abc$/);
+  await scaricaManifest({
+    sito: SITO,
+    kitCode: 'ABC234',
+    deviceId: DEVICE,
+    token: 'd1.1.abc',
+    platform: 'win32',
+    arch: 'x64',
+    fetchImpl: fetchFinto,
+  });
+  const urlManifest = new URL(richieste[0].url);
+  assert.equal(urlManifest.pathname, '/api/manifest');
+  assert.deepEqual(Object.fromEntries(urlManifest.searchParams), {
+    kit: 'ABC234',
+    device: DEVICE,
+    token: 'd1.1.abc',
+    os: 'windows',
+    arch: 'x64',
+  });
 
   const tunnel = await apriTunnel({
     sito: SITO,
@@ -111,4 +127,11 @@ test('manifest e tunnel usano query e corpi previsti', async () => {
     () => apriTunnel({ sito: SITO, kitCode: 'ABC234', deviceId: DEVICE, token: 'd1.1.abc', fetchImpl: hostStrano }),
     (errore) => errore.code === 'tunnel',
   );
+});
+
+test('il Launcher rileva il sistema e la CPU del processo', () => {
+  assert.deepEqual(piattaformaHost({ platform: 'win32', arch: 'arm64' }), { os: 'windows', arch: 'arm64' });
+  assert.deepEqual(piattaformaHost({ platform: 'win32', arch: 'x64' }), { os: 'windows', arch: 'x64' });
+  assert.deepEqual(piattaformaHost({ platform: 'darwin', arch: 'arm64' }), { os: 'macos', arch: 'universal' });
+  assert.deepEqual(piattaformaHost({ platform: 'linux', arch: 'x64' }), { os: 'linux', arch: 'x64' });
 });

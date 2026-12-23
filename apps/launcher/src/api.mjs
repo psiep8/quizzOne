@@ -16,6 +16,11 @@ export class ErroreApi extends Error {
   }
 }
 
+export function piattaformaHost({ platform = process.platform, arch = process.arch } = {}) {
+  const os = { win32: 'windows', darwin: 'macos', linux: 'linux' }[platform] ?? 'altro';
+  return { os, arch: os === 'macos' ? 'universal' : String(arch ?? '').toLowerCase() };
+}
+
 function urlSito(sito, percorso) {
   return new URL(percorso, sito.endsWith('/') ? sito : `${sito}/`);
 }
@@ -77,8 +82,18 @@ export async function attivaKit({
   return dati;
 }
 
-export async function scaricaManifest({ sito, kitCode, deviceId, token, fetchImpl = fetch, timeoutMs }) {
-  const query = new URLSearchParams({ kit: kitCode, device: deviceId, token });
+export async function scaricaManifest({
+  sito,
+  kitCode,
+  deviceId,
+  token,
+  platform = process.platform,
+  arch = process.arch,
+  fetchImpl = fetch,
+  timeoutMs,
+}) {
+  const target = piattaformaHost({ platform, arch });
+  const query = new URLSearchParams({ kit: kitCode, device: deviceId, token, os: target.os, arch: target.arch });
   return apiJson({
     sito,
     percorso: `/api/manifest?${query.toString()}`,

@@ -1,5 +1,20 @@
 # Changelog
 
+## 23 dicembre 2026 — Fix runtime e rilevamento piattaforma del Launcher
+
+- Corretto il kit Windows x64 che includeva per errore un runtime Java Linux:
+  nuova release `4.1.0-083131a23a6b9187` con Java 25 e `cloudflared` Windows x64,
+  verificati PE x64 e assenza di librerie Linux.
+- Pagina del kit e Launcher rilevano OS e CPU e li inviano alle API. Le API
+  rifiutano i target non pubblicati, senza fallback a Windows x64; al momento
+  il kit e il Launcher disponibili sono solo Windows x64.
+- Ricostruito il Launcher Windows x64 e pubblicato in R2 come
+  `launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip` (153.963.399
+  byte, sha256 `df607f5fdfd8fc949d1d3bcdc4ce8c9211dc90f285e16353c837c072e0aa5de6`),
+  registrato in KV `launcher`. Verifiche: 42 test sito, 64 test Launcher e
+  guscio Electron headless passati; manifest R2 e zip del Launcher scaricati
+  e verificati.
+
 ## 20 dicembre 2026 — Rilascio 4.1.0 (correzioni serata, audio TV e banche)
 
 - **PP-01 — Ruota della fortuna e Time Buzzer: telefoni bloccati

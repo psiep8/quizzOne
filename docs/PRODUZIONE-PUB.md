@@ -242,8 +242,8 @@ telefono.
   `4.1.0-083131a23a6b9187` (23 dicembre 2026: 794 file, 470.436.797 byte,
   64 manche karaoke complete e 414 copertine); home con 13 giochi e 5 bonus.
 - Core R2 con `cloudflared` 2026.12.0 e runtime Java Windows x64; Launcher Windows
-  x64 4.1.0 in `launcher/quizzone-launcher-4.1.0-win-x64.zip` (153.963.277
-  byte, sha256 `d21f4f34…`), riferimento in KV `launcher`; lo zip riscaricato
+  x64 4.1.0 in `launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`
+  (153.963.399 byte, sha256 `df607f5f…`), riferimento in KV `launcher`; lo zip riscaricato
   da R2 ha lo stesso sha256.
 - Invio e-mail Resend e flusso Turnstile provati il 7 dicembre 2026.
 - Avvio headless del Launcher su dati puliti verificato; manca la prova su un PC

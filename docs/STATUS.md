@@ -64,10 +64,16 @@
   Java 25 e `cloudflared` Windows x64; verificati `java.exe`/`cloudflared.exe`
   PE x64 e assenza di librerie Linux `.so`. Nuova release
   `4.1.0-083131a23a6b9187` (794 file, 470.436.797 byte). Il sito identifica OS
-  e CPU e API/Launcher rifiutano target diversi: Windows x64 è l'unico kit
+  e CPU; pagina e Launcher inviano entrambi OS+architettura alle API, che
+  rifiutano target diversi: Windows x64 è l'unico kit
   pubblicato; Mac, Windows ARM e Linux non ricevono un pacchetto Windows
-  incompatibile finché non vengono pubblicati i rispettivi artefatti. Test
-  mirati: 53/53; `check:docs`, `check:versione` e `git diff --check` ok.
+  incompatibile finché non vengono pubblicati i rispettivi artefatti.
+  Ricostruito e pubblicato anche il Launcher Windows x64 4.1.0
+  (`launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`, 153.963.399
+  byte, sha256 `df607f5fdfd8fc949d1d3bcdc4ce8c9211dc90f285e16353c837c072e0aa5de6`),
+  registrato in KV e riscaricato da R2 con hash uguale. Verifiche: test sito
+  42/42, Launcher 64/64, guscio 1/1; `check:docs`, `check:versione` e
+  `git diff --check` ok.
 - **Rilascio 4.0.7 — ripresa completa dei bonus sul server (17/12).** La sessione del bonus
   dell'atto vive sul server (`bonus-session`): tipo, atto, stato della scena
   (fase, tempi, carte, domande, punto della clip), punti già maturati, pausa e
@@ -159,8 +165,8 @@
   mappa Palata e 16 sprite personaggio, presenti e verificati.
 - **Sito e distribuzione**: sito pubblico su `https://quizzone.party`,
   release R2 `4.1.0-01ce3f088bd2123a` (743 file, 483.160.399 byte), Launcher
-  Windows x64 4.1.0 (`launcher/quizzone-launcher-4.1.0-win-x64.zip`,
-  153.963.277 byte, sha256 `d21f4f34…`) registrato in KV `launcher`; core con
+  Windows x64 4.1.0 (`launcher/quizzone-launcher-4.1.0-win-x64-platform-20261223.zip`,
+  153.963.399 byte, sha256 `df607f5f…`) registrato in KV `launcher`; core con
   `cloudflared` 2026.12.0; invio e-mail Resend e Turnstile provati il 7
   dicembre 2026.
 - **Launcher 4.0.8 (18/12).** Versione del Launcher allineata a quella di
