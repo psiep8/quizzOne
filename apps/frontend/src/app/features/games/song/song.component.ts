@@ -19,7 +19,7 @@ import {
   effect,
 } from '@angular/core';
 import {CommonModule} from '@angular/common';
-import { AudioService } from '../../../core/services/audio.service';
+import { AudioService, seekAudioWhenReady } from '../../../core/services/audio.service';
 import { TrackCoverComponent } from '../../../shared/components/track-cover/track-cover.component';
 import { trackArtist, trackCoverUrl, trackPreviewUrl, trackTitle } from '../../../shared/models/track-media';
 import { campaignParts, workKindLabel } from './music.mode';
@@ -422,7 +422,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       // M-05: la clip parte dal punto scelto per il brano (intro lenta o muta),
       // non sempre da zero. L'offset di ripresa si somma a quel punto.
       const startAt = Math.max(0, Number(this.displayData?.startAt) || 0);
-      this.audio.currentTime = startAt + Math.max(0, Number(offsetSeconds) || 0);
+      seekAudioWhenReady(this.audio, startAt + Math.max(0, Number(offsetSeconds) || 0));
       // La ripresa continua dalla stessa curva: il tempo ascoltato è
       // cumulativo, non riparte da zero a ogni prenotazione.
       const tempo = this.tempoBase + Math.max(0, Number(offsetSeconds) || 0);
@@ -475,7 +475,7 @@ export class Song implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       const restanti = Math.max(0, Math.min(totalMs, Number.isFinite(raw) && raw > 0 ? raw : totalMs));
       const progresso = Math.max(0, Math.min(1, (totalMs - restanti) / totalMs));
       const startAt = Math.max(0, Number(this.displayData?.startAt) || 0);
-      this.audio.currentTime = startAt + Math.max(0, Number(offsetSeconds) || 0);
+      seekAudioWhenReady(this.audio, startAt + Math.max(0, Number(offsetSeconds) || 0));
       const now = ctx?.currentTime ?? 0;
       this.storpiatura?.rivela(ctx?.currentTime);
 

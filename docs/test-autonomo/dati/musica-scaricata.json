@@ -1,17 +1,17 @@
 {
-  "quando": "2026-12-10T01:41:24.402Z",
+  "quando": "2026-12-24T11:41:14.401Z",
   "nota": "Anteprime Deezer da circa 30 secondi, convertite in m4a, solo per i file mancanti. I file audio non sono versionati.",
   "scaricati": [
     {
       "brano": "Actarus — UFO Robot",
       "file": "/media/music/actarus-ufo-robot.m4a",
-      "trovato": "Actarus — UFO Robot",
+      "trovato": "Actarus — Ufo Robot",
       "secondi": 30
     },
     {
       "brano": "Aerosmith — I Don't Want to Miss a Thing",
       "file": "/media/music/aerosmith-i-don-t-want-to-miss-a-thing.m4a",
-      "trovato": "Aerosmith — I Don't Want to Miss a Thing",
+      "trovato": "Aerosmith — I Don't Want To Miss A Thing",
       "secondi": 30
     },
     {
@@ -23,13 +23,13 @@
     {
       "brano": "Bill Medley & Jennifer Warnes — (I've Had) The Time of My Life",
       "file": "/media/music/bill-medley-jennifer-warnes-i-ve-had-the-time-of-my-life.m4a",
-      "trovato": "Bill Medley & Jennifer Warnes — (I've Had) The Time of My Life",
+      "trovato": "Bill Medley — (I've Had) The Time of My Life (From \"Dirty Dancing\" Soundtrack)",
       "secondi": 30
     },
     {
       "brano": "Bryan Adams — (Everything I Do) I Do It for You",
       "file": "/media/music/bryan-adams-everything-i-do-i-do-it-for-you.m4a",
-      "trovato": "Bryan Adams — (Everything I Do) I Do It for You",
+      "trovato": "Bryan Adams — (Everything I Do) I Do It For You",
       "secondi": 30
     },
     {
@@ -41,7 +41,7 @@
     {
       "brano": "Céline Dion & Peabo Bryson — Beauty and the Beast",
       "file": "/media/music/celine-dion-peabo-bryson-beauty-and-the-beast.m4a",
-      "trovato": "Céline Dion & Peabo Bryson — Beauty and the Beast",
+      "trovato": "Céline Dion — Beauty and the Beast (from the Soundtrack \"Beauty and the Beast\")",
       "secondi": 30
     },
     {
@@ -59,7 +59,7 @@
     {
       "brano": "Dave Porter — Breaking Bad Main Title Theme",
       "file": "/media/music/dave-porter-breaking-bad-main-title-theme-extended-version.m4a",
-      "trovato": "Dave Porter — Breaking Bad (Main Title Theme) [Extended Version]",
+      "trovato": "Dave Porter — Breaking Bad Main Title Theme (Extended)",
       "secondi": 30
     },
     {
@@ -77,13 +77,13 @@
     {
       "brano": "Encanto - Cast — We Don't Talk About Bruno",
       "file": "/media/music/carolina-gaitan-la-gaita-mauro-castillo-adassa-rhenzy-feliz--we-don-t-talk-about-bruno.m4a",
-      "trovato": "Carolina Gaitán - La Gaita, Mauro Castillo, Adassa, Rhenzy Feliz, Diane Guerrero, Stephanie Beatriz & Encanto - Cast — We Don't Talk About Bruno",
+      "trovato": "Sunfly House Band — We Don't Talk About Bruno (from Encanto) (Originally Performed by Encanto Cast / Carolina Gaitan)",
       "secondi": 30
     },
     {
       "brano": "Ennio Morricone — The Good, the Bad and the Ugly",
       "file": "/media/music/ennio-morricone-the-good-the-bad-and-the-ugly-titles.m4a",
-      "trovato": "Ennio Morricone — The Good the Bad and the Ugly",
+      "trovato": "Ennio Morricone — The Good, The Bad And The Ugly (2004 Remaster)",
       "secondi": 30
     },
     {
@@ -119,19 +119,19 @@
     {
       "brano": "Harold Faltermeyer — Axel F",
       "file": "/media/music/harold-faltermeyer-axel-f.m4a",
-      "trovato": "Harold Faltermeyer — Axel F",
+      "trovato": "Harold Faltermeyer — Axel F (From \"Beverly Hills Cop\" Soundtrack)",
       "secondi": 30
     },
     {
       "brano": "Henry Mancini — The Pink Panther Theme",
       "file": "/media/music/henry-mancini-the-pink-panther-theme.m4a",
-      "trovato": "Henry Mancini — The Pink Panther Theme",
+      "trovato": "Henry Mancini & His Orchestra — The Pink Panther Theme (From \"The Pink Panther\")",
       "secondi": 30
     },
     {
       "brano": "Huey Lewis and the News — The Power of Love",
       "file": "/media/music/huey-lewis-and-the-news-the-power-of-love.m4a",
-      "trovato": "Huey Lewis and the News — The Power of Love",
+      "trovato": "Huey Lewis And The News — Power of Love",
       "secondi": 30
     },
     {
@@ -143,13 +143,13 @@
     {
       "brano": "Idina Menzel — Let It Go",
       "file": "/media/music/idina-menzel-let-it-go.m4a",
-      "trovato": "Idina Menzel — Let It Go",
+      "trovato": "Idina Menzel — Let It Go (From \"Frozen\"/Soundtrack Version)",
       "secondi": 30
     },
     {
       "brano": "Irene Cara — Flashdance... What a Feeling",
       "file": "/media/music/irene-cara-flashdance-what-a-feeling.m4a",
-      "trovato": "Irene Cara — Flashdance...What a Feeling",
+      "trovato": "Irene Cara — Flashdance... What A Feeling",
       "secondi": 30
     },
     {
@@ -161,7 +161,7 @@
     {
       "brano": "John Williams — Jurassic Park Theme",
       "file": "/media/music/john-williams-jurassic-park-theme.m4a",
-      "trovato": "Filarmonica di Vienna & John Williams — Jurassic Park: Theme (From \"Jurassic Park\")",
+      "trovato": "John Williams — Theme From Jurassic Park",
       "secondi": 30
     },
     {
@@ -173,7 +173,7 @@
     {
       "brano": "John Williams — The Imperial March",
       "file": "/media/music/john-williams-the-imperial-march.m4a",
-      "trovato": "John Williams & The Skywalker Symphony Orchestra — The Imperial March (From \"Star Wars, Episode V: The Empire Strikes Back\")",
+      "trovato": "John Williams — Star Wars, Episode V \"The Empire Strikes Back\": The Imperial March",
       "secondi": 30
     },
     {
@@ -185,13 +185,13 @@
     {
       "brano": "Kate Bush — Running Up That Hill",
       "file": "/media/music/kate-bush-running-up-that-hill-a-deal-with-god-2018-remaster.m4a",
-      "trovato": "Kate Bush — Running Up That Hill (A Deal With God) [2018 Remaster]",
+      "trovato": "Kate Bush — Running Up That Hill (A Deal With God)",
       "secondi": 30
     },
     {
       "brano": "Kenny Loggins — Danger Zone",
       "file": "/media/music/kenny-loggins-danger-zone.m4a",
-      "trovato": "Kenny Loggins — Danger Zone",
+      "trovato": "Kenny Loggins — Danger Zone (From \"Top Gun\" Original Soundtrack)",
       "secondi": 30
     },
     {
@@ -209,13 +209,13 @@
     {
       "brano": "Lalo Schifrin — Mission: Impossible Theme",
       "file": "/media/music/lalo-schifrin-mission-impossible-theme.m4a",
-      "trovato": "John E. Davis & Lalo Schifrin — Mission: Impossible Theme",
+      "trovato": "Lalo Schifrin — Mission: Impossible",
       "secondi": 30
     },
     {
       "brano": "Lea Salonga & Brad Kane — A Whole New World",
       "file": "/media/music/lea-salonga-brad-kane-a-whole-new-world.m4a",
-      "trovato": "Lea Salonga & Brad Kane — A Whole New World",
+      "trovato": "Lea Salonga — A Whole New World",
       "secondi": 30
     },
     {
@@ -227,7 +227,7 @@
     {
       "brano": "Mark Snow — The X-Files Theme",
       "file": "/media/music/mark-snow-the-x-files-theme.m4a",
-      "trovato": "Mark Snow & Chris Carter — Materia Primoris: The X-Files Theme (Main Title)",
+      "trovato": "Mark Snow — Materia Primoris: The X-Files Theme (Main Title)",
       "secondi": 30
     },
     {
@@ -245,19 +245,19 @@
     {
       "brano": "Nino Rota — The Godfather Waltz",
       "file": "/media/music/nino-rota-the-godfather-waltz.m4a",
-      "trovato": "Nino Rota & Carlo Savina — The Godfather Waltz",
+      "trovato": "Nino Rota — The Godfather Waltz",
       "secondi": 30
     },
     {
       "brano": "Phantom Planet — California",
       "file": "/media/music/phantom-planet-california.m4a",
-      "trovato": "Phantom Planet — CALIFORNIA (the OC theme)",
+      "trovato": "Phantom Planet — California (Tchad Blake Mix)",
       "secondi": 30
     },
     {
       "brano": "Ramin Djawadi — Game of Thrones Theme",
       "file": "/media/music/ramin-djawadi-game-of-thrones-theme-armin-van-buuren-radio-edit.m4a",
-      "trovato": "Ramin Djawadi — Game of Thrones Theme (Armin van Buuren Radio Edit)",
+      "trovato": "Ramin Djawadi — Game Of Thrones Theme (Armin van Buuren Remix)",
       "secondi": 30
     },
     {
@@ -269,7 +269,7 @@
     {
       "brano": "Ray Parker Jr. — Ghostbusters",
       "file": "/media/music/ray-parker-jr-ghostbusters.m4a",
-      "trovato": "Ray Parker Jr. — Ghostbusters",
+      "trovato": "Ray Parker, Jr. — Ghostbusters",
       "secondi": 30
     },
     {
@@ -293,7 +293,7 @@
     {
       "brano": "The Rembrandts — I'll Be There for You",
       "file": "/media/music/the-rembrandts-i-ll-be-there-for-you.m4a",
-      "trovato": "The Rembrandts — I'll Be There for You",
+      "trovato": "The Rembrandts — I'll Be There for You (Theme from Friends) (Single Version)",
       "secondi": 30
     },
     {
@@ -311,7 +311,7 @@
     {
       "brano": "Alice Deejay — Better Off Alone",
       "file": "/media/music/alice-deejay-better-off-alone.m4a",
-      "trovato": "Alice Deejay — Better Off Alone",
+      "trovato": "Various Musique — Better Off Alone (Originally By Alice Deejay)",
       "secondi": 30
     },
     {
@@ -323,7 +323,7 @@
     {
       "brano": "Bee Gees — Stayin' Alive",
       "file": "/media/music/bee-gees-stayin-alive.m4a",
-      "trovato": "Bee Gees — Stayin' Alive",
+      "trovato": "Bee Gees — Stayin Alive",
       "secondi": 30
     },
     {
@@ -611,7 +611,7 @@
     {
       "brano": "Tiziano Ferro — Il regalo più grande",
       "file": "/media/music/tiziano-ferro-il-regalo-piu-grande.m4a",
-      "trovato": "Tiziano Ferro — Il Regalo Più Grande",
+      "trovato": "Sal Da Vinci — Il Regalo Più Grande (feat. Tiziano Ferro)",
       "secondi": 30
     },
     {
@@ -683,7 +683,7 @@
     {
       "brano": "Zucchero — Come il sole all'improvviso",
       "file": "/media/music/zucchero-come-il-sole-all-improvviso.m4a",
-      "trovato": "Zucchero — Come Il Sole All' Improvviso",
+      "trovato": "Zucchero — Come Il Sole All'Improvviso (Remastered 2017)",
       "secondi": 30
     },
     {
@@ -881,7 +881,7 @@
     {
       "brano": "Pedro Capó & Farruko — Calma (Remix)",
       "file": "/media/music/pedro-capo-farruko-calma-remix.m4a",
-      "trovato": "Pedro Capó — Calma",
+      "trovato": "Pedro Capó — Calma (Alan Walker Remix)",
       "secondi": 30
     },
     {
@@ -989,7 +989,7 @@
     {
       "brano": "a-ha — Take On Me",
       "file": "/media/music/a-ha-take-on-me.m4a",
-      "trovato": "a-ha — Take on Me",
+      "trovato": "a-ha — Take On Me (MTV Unplugged)",
       "secondi": 30
     },
     {
@@ -1337,7 +1337,7 @@
     {
       "brano": "Fedez & J-Ax — Italiana",
       "file": "/media/music/fedez-j-ax-italiana.m4a",
-      "trovato": "Italiana — Italiana (Tribute to J-AX & Fedez) (Harp Version)",
+      "trovato": "Italiana — Italiana (Tribute to J-AX & Fedez) (Flute Version)",
       "secondi": 30
     },
     {
@@ -2034,6 +2034,282 @@
       "brano": "Vinicio Capossela — Che coss'è l'amor",
       "file": "/media/music/vinicio-capossela-che-coss-e-l-amor.m4a",
       "trovato": "Vinicio Capossela — Che cossè l'amor (2018 Remaster)",
+      "secondi": 30
+    },
+    {
+      "brano": "Danny Elfman — The Simpsons Theme",
+      "file": "/media/music/danny-elfman-the-simpsons-theme.m4a",
+      "trovato": "Dominik Hauser — The Simpsons-Theme from the Television Series (Danny Elfman) Single",
+      "secondi": 30
+    },
+    {
+      "brano": "Avicii — Wake Me Up",
+      "file": "/media/music/avicii-wake-me-up.m4a",
+      "trovato": "Avicii — Wake Me Up",
+      "secondi": 30
+    },
+    {
+      "brano": "Benny Benassi — Satisfaction",
+      "file": "/media/music/benny-benassi-the-biz-satisfaction.m4a",
+      "trovato": "Benny Benassi — Satisfaction",
+      "secondi": 30
+    },
+    {
+      "brano": "CeCe Peniston — Finally",
+      "file": "/media/music/cece-peniston-finally.m4a",
+      "trovato": "Cece Peniston — Finally",
+      "secondi": 30
+    },
+    {
+      "brano": "Corona — The Rhythm of the Night",
+      "file": "/media/music/corona-the-rhythm-of-the-night.m4a",
+      "trovato": "Corona — The Rhythm Of The Night",
+      "secondi": 30
+    },
+    {
+      "brano": "Daft Punk — Around the World",
+      "file": "/media/music/daft-punk-around-the-world.m4a",
+      "trovato": "Daft Punk — Around the World",
+      "secondi": 30
+    },
+    {
+      "brano": "Daft Punk — Get Lucky",
+      "file": "/media/music/daft-punk-pharrell-williams-nile-rodgers-get-lucky.m4a",
+      "trovato": "Daft Punk — Get lucky",
+      "secondi": 30
+    },
+    {
+      "brano": "Daft Punk — One More Time",
+      "file": "/media/music/daft-punk-one-more-time.m4a",
+      "trovato": "Daft Punk — One More Time",
+      "secondi": 30
+    },
+    {
+      "brano": "Daft Punk — Veridis Quo",
+      "file": "/media/music/daft-punk-veridis-quo.m4a",
+      "trovato": "Daft Punk — Veridis Quo",
+      "secondi": 30
+    },
+    {
+      "brano": "Daft Punk & Julian Casablancas — Instant Crush",
+      "file": "/media/music/daft-punk-julian-casablancas-instant-crush.m4a",
+      "trovato": "Daft Punk — Instant Crush (feat. Julian Casablancas)",
+      "secondi": 30
+    },
+    {
+      "brano": "Darude — Sandstorm",
+      "file": "/media/music/darude-sandstorm.m4a",
+      "trovato": "Darude — Sandstorm",
+      "secondi": 30
+    },
+    {
+      "brano": "David Guetta — Titanium",
+      "file": "/media/music/david-guetta-titanium-feat-sia.m4a",
+      "trovato": "David Guetta — Titanium (feat. Sia)",
+      "secondi": 30
+    },
+    {
+      "brano": "Earth, Wind & Fire — September",
+      "file": "/media/music/earth-wind-fire-september.m4a",
+      "trovato": "Earth, Wind & Fire — September",
+      "secondi": 30
+    },
+    {
+      "brano": "Donna Summer — Hot Stuff",
+      "file": "/media/music/donna-summer-hot-stuff.m4a",
+      "trovato": "Donna Summer — Hot Stuff",
+      "secondi": 30
+    },
+    {
+      "brano": "Eiffel 65 — Blue (Da Ba Dee)",
+      "file": "/media/music/eiffel-65-blue-da-ba-dee-gabry-ponte-video-edit.m4a",
+      "trovato": "Eiffel 65 — Blue (Da Ba Dee) (Video Edit)",
+      "secondi": 30
+    },
+    {
+      "brano": "Eric Prydz — Call on Me",
+      "file": "/media/music/eric-prydz-call-on-me.m4a",
+      "trovato": "Eric Prydz — Call on Me",
+      "secondi": 30
+    },
+    {
+      "brano": "Faithless — Insomnia",
+      "file": "/media/music/faithless-insomnia.m4a",
+      "trovato": "Faithless — Insomnia",
+      "secondi": 30
+    },
+    {
+      "brano": "Gala — Freed from Desire",
+      "file": "/media/music/gala-freed-from-desire.m4a",
+      "trovato": "Gala — Freed From Desire",
+      "secondi": 30
+    },
+    {
+      "brano": "Gabry Ponte — Geordie",
+      "file": "/media/music/gabry-ponte-geordie-radio-mix.m4a",
+      "trovato": "Gabry Ponte — Geordie (Radio)",
+      "secondi": 30
+    },
+    {
+      "brano": "Gigi D'Agostino — L'amour toujours",
+      "file": "/media/music/gigi-d-agostino-l-amour-toujours.m4a",
+      "trovato": "Gigi D'Agostino — L'Amour Toujours",
+      "secondi": 30
+    },
+    {
+      "brano": "Gigi D'Agostino — The Riddle",
+      "file": "/media/music/gigi-d-agostino-the-riddle.m4a",
+      "trovato": "Gigi D'Agostino — The Riddle",
+      "secondi": 30
+    },
+    {
+      "brano": "Gloria Gaynor — I Will Survive",
+      "file": "/media/music/gloria-gaynor-i-will-survive.m4a",
+      "trovato": "Gloria Gaynor — I Will Survive",
+      "secondi": 30
+    },
+    {
+      "brano": "Haddaway — What Is Love",
+      "file": "/media/music/haddaway-what-is-love-7-mix.m4a",
+      "trovato": "Haddaway — What Is Love (7” Mix)",
+      "secondi": 30
+    },
+    {
+      "brano": "Kylie Minogue — Can't Get You Out of My Head",
+      "file": "/media/music/kylie-minogue-can-t-get-you-out-of-my-head.m4a",
+      "trovato": "Kylie Minogue — Can't Get You out of My Head",
+      "secondi": 30
+    },
+    {
+      "brano": "Martin Garrix — Animals",
+      "file": "/media/music/martin-garrix-animals.m4a",
+      "trovato": "Martin Garrix — Animals",
+      "secondi": 30
+    },
+    {
+      "brano": "K-Klass — Rhythm Is a Mystery",
+      "file": "/media/music/k-klass-rhythm-is-a-mystery.m4a",
+      "trovato": "K-Klass — Rhythm Is a Mystery",
+      "secondi": 30
+    },
+    {
+      "brano": "Modjo — Lady (Hear Me Tonight)",
+      "file": "/media/music/modjo-lady-hear-me-tonight.m4a",
+      "trovato": "Modjo — Lady (Hear Me Tonight)",
+      "secondi": 30
+    },
+    {
+      "brano": "Robert Miles — Children",
+      "file": "/media/music/robert-miles-children.m4a",
+      "trovato": "Robert Miles — Children",
+      "secondi": 30
+    },
+    {
+      "brano": "Prezioso feat. Marvin — Tell Me Why",
+      "file": "/media/music/prezioso-tell-me-why-radio-edit-mix-feat-marvin.m4a",
+      "trovato": "Prezioso — Tell Me Why (Radio Edit Mix)",
+      "secondi": 30
+    },
+    {
+      "brano": "Robin S — Show Me Love",
+      "file": "/media/music/robin-s-show-me-love.m4a",
+      "trovato": "Robin S — Show Me Love",
+      "secondi": 30
+    },
+    {
+      "brano": "Snap! — Rhythm Is a Dancer",
+      "file": "/media/music/snap-rhythm-is-a-dancer.m4a",
+      "trovato": "Snap! — Rhythm Is a Dancer",
+      "secondi": 30
+    },
+    {
+      "brano": "Sash! — Encore une fois",
+      "file": "/media/music/sash-encore-une-fois.m4a",
+      "trovato": "Sash! — Encore Une Fois (Future Breeze Edit)",
+      "secondi": 30
+    },
+    {
+      "brano": "Technotronic — Pump Up the Jam",
+      "file": "/media/music/technotronic-pump-up-the-jam.m4a",
+      "trovato": "Technotronic — Pump Up The Jam",
+      "secondi": 30
+    },
+    {
+      "brano": "Swedish House Mafia — Don't You Worry Child",
+      "file": "/media/music/swedish-house-mafia-don-t-you-worry-child-feat-john-martin-radio-edit.m4a",
+      "trovato": "Swedish House Mafia — Don't You Worry Child",
+      "secondi": 30
+    },
+    {
+      "brano": "The Black Eyed Peas — I Gotta Feeling",
+      "file": "/media/music/black-eyed-peas-i-gotta-feeling.m4a",
+      "trovato": "Black Eyed Peas — I Gotta Feeling",
+      "secondi": 30
+    },
+    {
+      "brano": "The Bucketheads — The Bomb! (These Sounds Fall into My Mind)",
+      "file": "/media/music/the-bucketheads-the-bomb-these-sounds-fall-into-my-mind.m4a",
+      "trovato": "The Bucketheads — The Bomb (These Sounds Fall Into My Mind)",
+      "secondi": 30
+    },
+    {
+      "brano": "Zombie Nation — Kernkraft 400",
+      "file": "/media/music/zombie-nation-kernkraft-400.m4a",
+      "trovato": "Zombie Nation — Kernkraft 400",
+      "secondi": 30
+    },
+    {
+      "brano": "Vengaboys — Boom, Boom, Boom, Boom!!",
+      "file": "/media/music/vengaboys-boom-boom-boom-boom.m4a",
+      "trovato": "Vengaboys — Boom, Boom, Boom, Boom!!",
+      "secondi": 30
+    },
+    {
+      "brano": "Angelina Mango — Canto d'amore",
+      "file": "/media/music/angelina-mango-canto-d-amore-con-marco-mengoni.m4a",
+      "trovato": "Angelina Mango — Canto d’amore (con Marco Mengoni)",
+      "secondi": 30
+    },
+    {
+      "brano": "Angelina Mango — La noia",
+      "file": "/media/music/angelina-mango-la-noia.m4a",
+      "trovato": "Angelina Mango — la noia",
+      "secondi": 30
+    },
+    {
+      "brano": "Achille Lauro — ROLLING STONES",
+      "file": "/media/music/achille-lauro-rolling-stones.m4a",
+      "trovato": "Achille Lauro — ROLLING STONES",
+      "secondi": 30
+    },
+    {
+      "brano": "Annalisa — Bellissima",
+      "file": "/media/music/annalisa-bellissima.m4a",
+      "trovato": "Annalisa — Bellissima",
+      "secondi": 30
+    },
+    {
+      "brano": "Annalisa — Esibizionista",
+      "file": "/media/music/annalisa-esibizionista.m4a",
+      "trovato": "Annalisa — Esibizionista",
+      "secondi": 30
+    },
+    {
+      "brano": "Annalisa — Maschio",
+      "file": "/media/music/annalisa-maschio.m4a",
+      "trovato": "Annalisa — Maschio",
+      "secondi": 30
+    },
+    {
+      "brano": "Annalisa — Mon Amour",
+      "file": "/media/music/annalisa-mon-amour.m4a",
+      "trovato": "Annalisa — Mon Amour",
+      "secondi": 30
+    },
+    {
+      "brano": "Annalisa — Sinceramente",
+      "file": "/media/music/annalisa-sinceramente.m4a",
+      "trovato": "Annalisa — Sinceramente",
       "secondi": 30
     }
   ],

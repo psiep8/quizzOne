@@ -27,6 +27,32 @@ const PREVIEW_BED_DUCK_GAIN = Math.pow(10, PREVIEW_BED_DUCK_DB / 20);
 const SILENT_AUDIO_SRC =
   'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 /**
+ * Porta l'elemento al secondo richiesto appena i metadata sono pronti.
+ * Assegnare `currentTime` prima dei metadata lancia `InvalidStateError` e
+ * lascia la clip ferma al primo fotogramma (Karaoke e Musica mute).
+ */
+export function seekAudioWhenReady(element: HTMLAudioElement, seconds: number): void {
+  const target = Math.max(0, Number(seconds) || 0);
+  const apply = () => {
+    try {
+      element.currentTime = target;
+    } catch {
+      // Elemento non pronto: il brano parte comunque dall'inizio.
+    }
+  };
+  // `readyState` 0 = nessun metadata: si aspetta `loadedmetadata`. I finti
+  // degli unit test non espongono `readyState` (undefined) e vanno avanti.
+  if (element.readyState === undefined || element.readyState >= 1) {
+    apply();
+    return;
+  }
+  const onReady = () => {
+    element.removeEventListener('loadedmetadata', onReady);
+    apply();
+  };
+  element.addEventListener('loadedmetadata', onReady);
+}
+/**
  * Effetti che suonano a ogni cambio scena: si decodificano al primo gesto,
  * così non pagano il loro costo nel frame in cui devono partire (N-10b).
  */
@@ -452,11 +478,7 @@ export class AudioService {
       element.src = cleanUrl;
       this.clipLoadedUrl = cleanUrl;
     }
-    try {
-      element.currentTime = Math.max(0, Number(fromSeconds) || 0);
-    } catch {
-      // elemento non pronto
-    }
+    seekAudioWhenReady(element, fromSeconds);
     return element;
   }
 

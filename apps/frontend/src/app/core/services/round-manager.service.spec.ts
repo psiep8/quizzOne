@@ -27,6 +27,43 @@ describe('RoundManagerService', () => {
     service = new RoundManagerService();
   });
 
+  it('RIGIOCA ROUND riapre l’ultimo round senza spostare il cursore', () => {
+    const types: GameModeType[] = [];
+    for (let i = 0; i < 3; i++) {
+      const type = service.startNewRound();
+      types.push(type);
+      service.completeRound(type);
+    }
+    expect(service.getCurrentRound()).toBe(3);
+    expect(service.currentRoundType()).toBe(types[2]);
+    expect(service.isCurrentRoundCompleted()).toBe(true);
+
+    expect(service.reopenCurrentRound()).toBe(types[2]);
+
+    expect(service.getCurrentRound()).toBe(3);
+    expect(service.currentRoundType()).toBe(types[2]);
+    expect(service.isCurrentRoundCompleted()).toBe(false);
+  });
+
+  it('ROUND INDIETRO torna al round precedente e lo riapre', () => {
+    const types: GameModeType[] = [];
+    for (let i = 0; i < 3; i++) {
+      const type = service.startNewRound();
+      types.push(type);
+      service.completeRound(type);
+    }
+
+    expect(service.stepBackRound()).toBe(types[1]);
+    expect(service.getCurrentRound()).toBe(2);
+    expect(service.currentRoundType()).toBe(types[1]);
+    expect(service.isCurrentRoundCompleted()).toBe(false);
+
+    // Al primo round non si torna indietro.
+    service.restoreRound(1);
+    expect(service.stepBackRound()).toBeNull();
+    expect(service.getCurrentRound()).toBe(1);
+  });
+
   it('should start from round zero', () => {
     expect(service.getCurrentRound()).toBe(0);
     expect(service.getTotalRounds()).toBe(40);

@@ -2398,7 +2398,8 @@ describe('GameComponent', () => {
       songTitle: 'Sally',
       artist: 'Vasco Rossi',
       year: 1996,
-      songs: [{ title: 'Sally', artist: 'Vasco Rossi', previewUrl: '/media/music/vasco-sally.m4a' }],
+      campaign: 'Spot Coca-Cola',
+      songs: [{ title: 'Sally', artist: 'Vasco Rossi', previewUrl: '/media/music/vasco-sally.m4a', year: 1996, campaign: 'Spot Coca-Cola' }],
     });
 
     expect(safe).not.toHaveProperty('previewUrl');
@@ -2407,6 +2408,7 @@ describe('GameComponent', () => {
     expect(safe).not.toHaveProperty('songTitle');
     expect(safe).not.toHaveProperty('artist');
     expect(safe).not.toHaveProperty('year');
+    expect(safe).not.toHaveProperty('campaign');
     expect(safe.songs[0]).toEqual({});
     expect(JSON.stringify(safe)).not.toContain('/media/music/');
     // Il resto dello stato serve alla scena e resta intatto.
@@ -2732,7 +2734,7 @@ describe('GameComponent', () => {
     expect(leaderboard.getPlayerStats('Anna Sofia')?.totalPoints).toBe(0);
   });
 
-  it('libera e ricorda anche la palette scelta dal telefono', () => {
+  it('libera la palette scelta dal telefono e non fa rientrare l’espulsa', () => {
     const theme = component.theme;
     ws.status$.next({ action: WsAction.SELECT_THEME, theme: 'deep-ocean', playerName: 'Anna' });
     ws.status$.next({ action: WsAction.JOIN_GAME, playerName: 'Anna' });
@@ -2741,12 +2743,13 @@ describe('GameComponent', () => {
     ws.status$.next({ action: WsAction.PLAYER_REMOVED, playerName: 'Anna' });
     expect(theme.themeForTeam('Anna')).toBe('editorial-acid');
 
-    // Al rientro la scelta torna, senza che il telefono la rimandi.
+    // L'espulsa non rientra da sola con un nuovo JOIN: serve un reset.
     ws.status$.next({ action: WsAction.JOIN_GAME, playerName: 'Anna' });
-    expect(theme.themeForTeam('Anna')).toBe('deep-ocean');
+    expect(theme.themeForTeam('Anna')).toBe('editorial-acid');
+    expect(component.presencePlayers()).not.toContain('Anna');
   });
 
-  it('fa rientrare la squadra espulsa con la stessa palette', () => {
+  it('non fa rientrare la squadra espulsa con la stessa palette', () => {
     const theme = component.theme;
     ws.status$.next({ action: WsAction.JOIN_GAME, playerName: 'Anna' });
     const anna = theme.themeForTeam('Anna');
@@ -2754,7 +2757,8 @@ describe('GameComponent', () => {
     ws.status$.next({ action: WsAction.PLAYER_REMOVED, playerName: 'Anna' });
     ws.status$.next({ action: WsAction.JOIN_GAME, playerName: 'Anna' });
 
-    expect(theme.themeForTeam('Anna')).toBe(anna);
+    expect(theme.themeForTeam('Anna')).not.toBe(anna);
+    expect(component.presencePlayers()).not.toContain('Anna');
   });
 
   it('non libera la palette di una squadra espulsa che ha già punti', () => {
@@ -3481,6 +3485,119 @@ describe('GameComponent', () => {
     }
   });
 
+  it('RIAVVIA BONUS cancella anche le vecchie chiusure senza tipo nell’atto', async () => {
+    const rounds = TestBed.inject(RoundManagerService);
+    localStorage.setItem('bonusClosed:5', JSON.stringify([0, 1]));
+    component.currentGameId.set(5);
+    rounds.restoreRound(3);
+    const start = vi.spyOn(component, 'startBonus').mockResolvedValue(undefined);
+
+    await (component as any).restartBonus('CAVALLO');
+
+    expect(start).toHaveBeenCalledWith('CAVALLO');
+    expect((component as any).isBonusClosed(5, 0, 'CAVALLO')).toBe(false);
+    expect((component as any).isBonusClosed(5, 0, 'SETTE_E_MEZZO')).toBe(false);
+    // La chiusura degli altri atti resta intatta.
+    expect((component as any).isBonusClosed(5, 1, 'CAVALLO')).toBe(true);
+  });
+
+  it('RIGIOCA ROUND riapre lo stesso indice e riporta la classifica a prima del round', async () => {
+    vi.useFakeTimers();
+    try {
+      const rounds = TestBed.inject(RoundManagerService);
+      component.currentGameId.set(5);
+      rounds.restoreRound(4);
+      leaderboard.replaceAll([{ playerName: 'Anna', totalPoints: 100, correctAnswers: 1, wrongAnswers: 0 }]);
+      (component as any).rememberRoundStartSnapshot(3, [
+        { playerName: 'Anna', totalPoints: 100, correctAnswers: 1, wrongAnswers: 0 },
+      ]);
+      leaderboard.addPoints('Anna', 50, false, false);
+      const ai = TestBed.inject(AiGeneratorService);
+      const calls: any[][] = [];
+      vi.spyOn(ai, 'triggerNewAiRound').mockImplementation((...args: any[]) => {
+        calls.push(args);
+        return throwError(() => new Error('stop nel test'));
+      });
+
+      const replay = component.replayCurrentRound();
+      await vi.advanceTimersByTimeAsync(8_000);
+      await replay;
+
+      expect(rounds.getCurrentRound()).toBe(4);
+      expect(rounds.isCurrentRoundCompleted()).toBe(false);
+      expect(leaderboard.getPlayerStats('Anna')?.totalPoints).toBe(100);
+      expect(calls).toHaveLength(1);
+      expect(calls[0][4]).toBe(4);
+      expect(calls[0][5]).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('RIGIOCA ROUND riapre i bonus dell’atto bersaglio e lascia chiusi gli atti precedenti', async () => {
+    vi.useFakeTimers();
+    try {
+      const rounds = TestBed.inject(RoundManagerService);
+      component.currentGameId.set(5);
+      rounds.restoreRound(10);
+      localStorage.setItem('bonusClosed:5', JSON.stringify(['0:SETTE_E_MEZZO', '1:CACCIA', '2:CAVALLO']));
+      (component as any).serverBonus = { act: 1, type: 'CACCIA', status: 'CLOSED' };
+      leaderboard.replaceAll([{ playerName: 'Anna', totalPoints: 100, correctAnswers: 1, wrongAnswers: 0 }]);
+      (component as any).rememberRoundStartSnapshot(9, [
+        { playerName: 'Anna', totalPoints: 100, correctAnswers: 1, wrongAnswers: 0 },
+      ]);
+      leaderboard.addPoints('Anna', 50, false, false);
+      const ai = TestBed.inject(AiGeneratorService);
+      vi.spyOn(ai, 'triggerNewAiRound').mockReturnValue(throwError(() => new Error('stop nel test')));
+
+      const replay = component.replayCurrentRound();
+      await vi.advanceTimersByTimeAsync(8_000);
+      await replay;
+
+      expect(rounds.getCurrentRound()).toBe(10);
+      expect(leaderboard.getPlayerStats('Anna')?.totalPoints).toBe(100);
+      expect((component as any).isBonusClosed(5, 0, 'SETTE_E_MEZZO')).toBe(true);
+      expect((component as any).isBonusClosed(5, 1, 'CACCIA')).toBe(false);
+      expect((component as any).isBonusClosed(5, 2, 'CAVALLO')).toBe(false);
+      expect((component as any).serverBonus).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ROUND INDIETRO torna al round precedente, riapre l’indice giusto e azzera i punti da lì in poi', async () => {
+    vi.useFakeTimers();
+    try {
+      const rounds = TestBed.inject(RoundManagerService);
+      component.currentGameId.set(5);
+      rounds.restoreRound(5);
+      (component as any).rememberRoundStartSnapshot(3, [
+        { playerName: 'Anna', totalPoints: 100, correctAnswers: 1, wrongAnswers: 0 },
+      ]);
+      leaderboard.replaceAll([{ playerName: 'Anna', totalPoints: 180, correctAnswers: 2, wrongAnswers: 0 }]);
+      const ai = TestBed.inject(AiGeneratorService);
+      const calls: any[][] = [];
+      vi.spyOn(ai, 'triggerNewAiRound').mockImplementation((...args: any[]) => {
+        calls.push(args);
+        return throwError(() => new Error('stop nel test'));
+      });
+
+      const back = component.goBackOneRound();
+      await vi.advanceTimersByTimeAsync(8_000);
+      await back;
+
+      expect(rounds.getCurrentRound()).toBe(4);
+      expect(rounds.isCurrentRoundCompleted()).toBe(false);
+      expect(leaderboard.getPlayerStats('Anna')?.totalPoints).toBe(100);
+      expect(calls).toHaveLength(1);
+      expect(calls[0][2]).toBe(rounds.currentRoundType());
+      expect(calls[0][4]).toBe(4);
+      expect(calls[0][5]).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('Q-01: la diagnostica dice quale guardia ha bloccato il bonus', async () => {
     component.bonusActive.set(true);
     component.bonusType.set('CAVALLO');
@@ -4182,7 +4299,7 @@ describe('GameComponent — la Caccia dentro il bonus', () => {
     expect((component as any).startScheduledBonus()).toBe(false);
 
     expect(finish).not.toHaveBeenCalled();
-    expect((component as any).closedBonusActsOf(5).has(0)).toBe(true);
+    expect((component as any).isBonusClosed(5, 0, 'CACCIA')).toBe(true);
     expect(component.lastBonusAction()).toContain('nessun tavolo');
   });
 

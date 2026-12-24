@@ -395,6 +395,8 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
   private passoAccum = 1.7;
   private passoVariante = 0;
   private passoFase = 0;
+  /** Vero dopo che questa pagina ha visto una caccia attiva. */
+  private roundVisto = false;
 
   readonly tempoLabel = computed(() => {
     const secondi = Math.max(0, this.secondi());
@@ -427,6 +429,10 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe(() => {
         if (this.joinRichiesto && !this.entrato()) this.tentaJoin();
       });
+    // Reset della partita o sessione revocata: la mappa non esiste più, il
+    // telefono torna alla pagina di gioco invece di restare fermo sulla caccia.
+    this.reliability.sessionRevoked$?.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.tornaAlGioco());
     void this.avvia(player);
   }
 
@@ -562,6 +568,20 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /** Esce dalla caccia e torna dove il telefono era prima dell'AVVIA. */
+  private tornaAlGioco(): void {
+    if (this.timer) clearInterval(this.timer);
+    if (this.attesaTimer) clearInterval(this.attesaTimer);
+    if (this.joinTimer) clearTimeout(this.joinTimer);
+    this.timer = undefined;
+    this.attesaTimer = undefined;
+    this.joinTimer = undefined;
+    this.roundVisto = false;
+    const back = sessionStorage.getItem('cacciaReturn') || '/play';
+    sessionStorage.removeItem('cacciaReturn');
+    void this.router.navigateByUrl(back);
+  }
+
   private async ricarica(player: string): Promise<void> {
     const state = await new Promise<CacciaPrivateState>((resolve, reject) => {
       this.api.state(this.gameId, player).subscribe({
@@ -591,13 +611,19 @@ export class CacciaPlayComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     if (state.active === false) {
-      // Nessun round ancora aperto: non è una partita finita, è una lobby vuota.
+      // Dopo una caccia attiva lo stato vuoto è un reset o una revoca: si
+      // esce dalla mappa. Prima dell'AVVIA è solo una lobby vuota.
+      if (this.roundVisto) {
+        this.tornaAlGioco();
+        return;
+      }
       this.inAttesa.set(true);
       this.fase.set('LOBBY');
       this.secondi.set(0);
       return;
     }
     if (state.players && state.found) {
+      this.roundVisto = true;
       this.inAttesa.set(false);
       this.fase.set(state.phase);
       this.secondi.set(Number(state.secondsLeft) || 0);

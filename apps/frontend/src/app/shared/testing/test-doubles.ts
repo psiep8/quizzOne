@@ -323,8 +323,14 @@ export class FakeGameService {
 }
 
 export class FakeAiGeneratorService {
-  readonly calls: Array<{ gameId: number | null; category: string; type: string; difficulty: string; round?: number }> =
-    [];
+  readonly calls: Array<{
+    gameId: number | null;
+    category: string;
+    type: string;
+    difficulty: string;
+    round?: number;
+    restartRound?: number | null;
+  }> = [];
 
   triggerNewAiRound(
     gameId: number | null,
@@ -332,8 +338,9 @@ export class FakeAiGeneratorService {
     type: string,
     difficulty: string,
     round?: number,
+    restartRound?: number | null,
   ): Observable<any> {
-    this.calls.push({ gameId, category, type, difficulty, round });
+    this.calls.push({ gameId, category, type, difficulty, round, restartRound });
     return of({
       id: 1,
       status: 'ACTIVE',

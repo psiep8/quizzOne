@@ -1987,4 +1987,8 @@ app-attesa { display: block; width: 100%; }
   text-transform: uppercase;
 }
 
+/* Bomba: tutte le caselle raggiungibili col pollice, senza schiacciarle. */
+.bomba-cells { height: auto; min-height: 0; overflow: visible; }
+.bomba-cells .bomba-cell { flex: 0 0 auto; min-height: 0; }
+
 /* ------------------------------------------------- I quattro passi */

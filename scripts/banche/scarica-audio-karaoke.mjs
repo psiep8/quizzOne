@@ -77,7 +77,8 @@ function makeClip(tmpRoot, startSeconds, searchText, target) {
   const section = `*${startSeconds.toFixed(2)}-${end.toFixed(2)}`;
   execFileSync('yt-dlp', [
     '--no-warnings', '-q',
-    '-f', 'bestaudio/best',
+    // Su alcuni client YouTube l'audio Opus non parte (403): l'm4a 140 è lo stesso brano e stabile.
+    '-f', '140/bestaudio[ext=m4a]/bestaudio/best',
     // Il video deve arrivare almeno alla fine della sezione: senza questo
     // filtro un risultato corto (Festivalbar, live tagliato) fa fallire la clip.
     '--match-filter', `duration > ${Math.ceil(end + 1)}`,

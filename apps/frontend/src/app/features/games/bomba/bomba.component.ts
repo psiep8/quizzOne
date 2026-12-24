@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bb-wrap">
+    <div class="bb-wrap" [class.many]="cells.length > 20" [class.dense]="cells.length > 30" [style.--bb-cols]="boardCols">
       @if (explosion) {
         <div class="bb-boom" role="status">
           <div class="bb-boom-word">BOOM</div>
@@ -134,6 +134,35 @@ import { CommonModule } from '@angular/common';
     .bb-cell-names { font-family: var(--font-mono); font-size: .82rem; letter-spacing: .06em; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bb-empty { grid-column: 1 / -1; padding: 20px; text-align: center; font-family: var(--font-mono); font-size: .8rem; color: var(--ink-dim); }
 
+    /* Oltre 20 caselle il tabellone prende tutta l'altezza e resta leggibile:
+       colonne e righe si dividono lo spazio, il titolo non finisce mai fuori. */
+    .bb-wrap.many { justify-content: flex-start; gap: clamp(4px, .8vh, 10px); }
+    .bb-wrap.many .bb-head,
+    .bb-wrap.many .bb-prompt,
+    .bb-wrap.many .bb-reading,
+    .bb-wrap.many .bb-event,
+    .bb-wrap.many .bb-disarmed,
+    .bb-wrap.many .bb-foot,
+    .bb-wrap.many .bb-penalties { flex: 0 0 auto; }
+    .bb-wrap.many .bb-prompt { padding: 6px 12px; font-size: clamp(.85rem, 1.4vw, 1.2rem); }
+    .bb-wrap.many .bb-prompt.reading { padding: 8px 16px; font-size: clamp(1.1rem, 2.4vw, 1.9rem); }
+    .bb-wrap.many .bb-board {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: min(1400px, 97vw);
+      gap: clamp(4px, .8vw, 8px);
+      grid-template-columns: repeat(var(--bb-cols, 5), minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+    }
+    .bb-wrap.many .bb-cell { min-height: 0; padding: 5px 7px; gap: 2px; box-shadow: 2px 2px 0 var(--coal); }
+    .bb-wrap.many .bb-cell-top { flex: 0 0 auto; }
+    .bb-wrap.many .bb-cell-label { flex: 1 1 auto; min-height: 0; font-size: clamp(.72rem, .95vw, .92rem); -webkit-line-clamp: 3; }
+    .bb-wrap.many .bb-cell-names { font-size: .68rem; }
+    .bb-wrap.dense .bb-cell { padding: 4px 5px; }
+    .bb-wrap.dense .bb-cell-id { min-width: 16px; height: 16px; font-size: .5rem; }
+    .bb-wrap.dense .bb-cell-label { font-size: clamp(.62rem, .82vw, .78rem); line-height: 1.05; }
+    .bb-wrap.dense .bb-cell-names { font-size: .58rem; }
+
     .bb-foot { display: flex; align-items: center; gap: 10px; }
     .bb-foot-label { color: var(--acid); font-family: var(--font-mono); font-size: .82rem; font-weight: 700; letter-spacing: .18em; }
     .bb-foot-value { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; }
@@ -156,6 +185,7 @@ import { CommonModule } from '@angular/common';
 
     @media (max-width: 900px) {
       .bb-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .bb-wrap.many .bb-board { grid-template-columns: repeat(var(--bb-cols, 5), minmax(0, 1fr)); }
     }
   `],
 })
@@ -169,6 +199,15 @@ export class Bomba {
 
   get usedCount(): number {
     return this.cells.filter((cell) => cell.used).length;
+  }
+
+  /** Colonne del tabellone: più caselle ci sono, più fitte diventano. */
+  get boardCols(): number {
+    const count = this.cells.length;
+    if (count <= 20) return 5;
+    if (count <= 30) return 6;
+    if (count <= 40) return 7;
+    return 8;
   }
 
   /** Tabellone non ancora arrivato: la scena mostra solo la preparazione. */

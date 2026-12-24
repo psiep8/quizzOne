@@ -184,6 +184,7 @@ export class DemoStageComponent implements OnChanges, OnDestroy {
   next(): void {
     const beats = this.script?.beats ?? [];
     if (this.beatIndex() + 1 >= beats.length) {
+      this.clear();
       this.finished.emit();
       return;
     }
@@ -205,8 +206,10 @@ export class DemoStageComponent implements OnChanges, OnDestroy {
   private schedule(): void {
     this.clear();
     const beats = this.script?.beats ?? [];
-    if (this.beatIndex() + 1 >= beats.length) return;
-    this.timer = setTimeout(() => this.next(), this.beat.ms);
+    if (!beats.length) return;
+    // Anche l'ultima battuta ha la sua durata: alla fine la demo si chiude
+    // da sola e il round in attesa parte senza aspettare il timer massimo.
+    this.timer = setTimeout(() => this.next(), beats[this.beatIndex()]?.ms ?? 0);
   }
 
   private clear(): void {

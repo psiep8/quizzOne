@@ -1099,6 +1099,22 @@ export class Admin implements OnInit, OnDestroy {
     this.vibrate(30);
   }
 
+  /** Rigioca il round corrente dall'inizio: i punti del round vengono azzerati. */
+  replayRound(): void {
+    if (this.pairingNeeded()) return;
+    if (!window.confirm('Rigiocare il round corrente? I punti di questo round vengono azzerati.')) return;
+    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_REPLAY_ROUND });
+    this.vibrate(30);
+  }
+
+  /** Torna al round precedente e lo rigioca: i punti da quel round in poi vengono azzerati. */
+  previousRound(): void {
+    if (this.pairingNeeded()) return;
+    if (!window.confirm('Tornare al round precedente? I punti del round precedente e di quello corrente vengono azzerati.')) return;
+    this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_PREVIOUS_ROUND });
+    this.vibrate(30);
+  }
+
   showLeaderboard(): void {
     this.ws.broadcastStatus(this.activeGameId(), { action: WsAction.ADMIN_SHOW_LEADERBOARD });
     this.vibrate(30);

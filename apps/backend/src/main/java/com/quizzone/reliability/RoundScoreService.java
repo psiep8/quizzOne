@@ -114,6 +114,48 @@ public class RoundScoreService {
         stateBlobs.forget(gameId, LEGACY_BLOB);
     }
 
+    /**
+     * Cancella lo storico dal round indicato in poi: la regia ha riavvolto
+     * la scaletta e quei round verranno rigiocati.
+     */
+    public void forgetFrom(long gameId, int fromRoundIndex) {
+        if (fromRoundIndex < 0) return;
+        synchronized (lock(gameId)) {
+            removeFromBlob(gameId, LEGACY_BLOB, fromRoundIndex);
+            for (int chunk = 0; chunk < CHUNKS; chunk++) {
+                removeFromBlob(gameId, blobKey(chunk), fromRoundIndex);
+            }
+        }
+    }
+
+    private void removeFromBlob(long gameId, String key, int fromRoundIndex) {
+        var loaded = stateBlobs.load(gameId, key);
+        if (loaded.isEmpty()) return;
+        JSONObject rounds = roundMap(new JSONObject(loaded.get()));
+        boolean removed = false;
+        for (String roundKey : new ArrayList<>(rounds.keySet())) {
+            try {
+                if (Integer.parseInt(roundKey) >= fromRoundIndex) {
+                    rounds.remove(roundKey);
+                    removed = true;
+                }
+            } catch (NumberFormatException ignored) {
+                // Una chiave corrotta non blocca la pulizia delle altre.
+            }
+        }
+        if (!removed) return;
+        if (rounds.isEmpty()) {
+            stateBlobs.forget(gameId, key);
+            return;
+        }
+        JSONArray ordered = new JSONArray();
+        for (Integer index : orderedIndexes(rounds)) {
+            JSONObject round = rounds.optJSONObject(String.valueOf(index));
+            if (round != null) ordered.put(round);
+        }
+        stateBlobs.save(gameId, key, new JSONObject().put("rounds", ordered).toString());
+    }
+
     private Object lock(long gameId) {
         return locks.computeIfAbsent(gameId, key -> new Object());
     }

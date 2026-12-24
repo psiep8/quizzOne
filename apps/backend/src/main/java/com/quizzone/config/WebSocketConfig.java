@@ -51,7 +51,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             "ADMIN_SHOW_LEADERBOARD", "ADMIN_TOGGLE_PAUSE", "ADMIN_SHOW_DEMO", "ADMIN_HIDE_DEMO",
             "ADMIN_SHOW_INTRO", "ADMIN_START_BONUS", "ADMIN_STOP_BONUS", "CHRISTMAS_TOGGLE",
             "ADMIN_RESTART_BONUS", "ADMIN_RESUME_ACT", "ADMIN_ACT_PAUSE_SECONDS", "ADMIN_KARAOKE_RESULT",
-            "ADMIN_CLOSE_LEADERBOARD", "ADMIN_RESET_GAME");
+            "ADMIN_CLOSE_LEADERBOARD", "ADMIN_RESET_GAME", "ADMIN_REPLAY_ROUND",
+            "ADMIN_PREVIOUS_ROUND");
     /** Azioni che può pubblicare solo la TV di regia; la lobby resta in ascolto (MT-B19). */
     static final Set<String> TV_ACTIONS = Set.of("SHOW_QUESTION", "START_VOTING", "PLAYER_PRENOTATO",
             "ROUND_ENDED", "ROUND_RECAP", "ROUND_RECAP_END", "LEADERBOARD_SHOWN", "LEADERBOARD_CLOSED",

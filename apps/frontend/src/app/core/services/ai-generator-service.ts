@@ -20,6 +20,7 @@ export class AiGeneratorService {
     type: string,
     difficulty: string,
     round?: number,
+    restartRound?: number | null,
   ): Observable<any> {
     let params = new HttpParams()
       .set('category', category)
@@ -28,6 +29,10 @@ export class AiGeneratorService {
     // Il round della scaletta, non l'indice salvato: la TV può saltare un
     // gioco e l'atto deve restare quello giusto anche per Timeline.
     if (round != null && round > 0) params = params.set('round', String(round));
+    // Rigioca o torna indietro: il backend riapre questo indice e scarta i successivi.
+    if (restartRound != null && restartRound >= 0) {
+      params = params.set('restartRound', String(restartRound));
+    }
 
     return this.http.get(`${this.baseUrl}/${gameId}/generate-ai-round`, { params });
   }

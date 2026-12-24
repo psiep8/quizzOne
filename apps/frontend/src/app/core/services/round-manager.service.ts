@@ -125,9 +125,9 @@ export class RoundManagerService {
     this.saveProgress();
   }
 
-  /** Tipo previsto dalla scaletta per il round corrente (indice 0-based). */
-  extractGameType(): GameModeType {
-    const round = this.roundConfig().currentRound;
+  /** Tipo previsto dalla scaletta per l'indice 0-based indicato. */
+  private typeAt(index: number): GameModeType {
+    const round = Math.max(0, index);
     if (this.simulation) {
       return SIMULATION_DECK[Math.min(round, SIMULATION_DECK.length - 1)];
     }
@@ -137,6 +137,58 @@ export class RoundManagerService {
     const act = Math.min(ACT_DECKS.length - 1, Math.floor(round / ROUNDS_PER_ACT));
     const deck = ACT_DECKS[act];
     return deck[round % deck.length];
+  }
+
+  /** Tipo previsto dalla scaletta per il round corrente (indice 0-based). */
+  extractGameType(): GameModeType {
+    return this.typeAt(this.roundConfig().currentRound);
+  }
+
+  /** Tipo del round attualmente aperto (l'ultimo della scaletta), senza avanzare. */
+  currentRoundType(): GameModeType | null {
+    const config = this.roundConfig();
+    if (config.currentRound <= 0) return null;
+    return this.typeAt(config.currentRound - 1);
+  }
+
+  /** True se il round corrente risulta già chiuso nella scaletta. */
+  isCurrentRoundCompleted(): boolean {
+    const config = this.roundConfig();
+    return config.currentRound > 0 && config.completedRounds.length >= config.currentRound;
+  }
+
+  /**
+   * Riapre il round corrente per rigiocarlo: toglie la sua chiusura dalla
+   * scaletta senza spostare il cursore. Restituisce il tipo da rigiocare.
+   */
+  reopenCurrentRound(): GameModeType | null {
+    const config = this.roundConfig();
+    if (config.currentRound <= 0) return null;
+    this.roundConfig.set({
+      ...config,
+      completedRounds: config.completedRounds.slice(0, Math.max(0, config.currentRound - 1)),
+      nextRoundType: null,
+    });
+    this.saveProgress();
+    return this.typeAt(config.currentRound - 1);
+  }
+
+  /**
+   * Sposta la scaletta al round precedente e lo riapre. Restituisce il tipo
+   * del round da rigiocare, o null se si è già al primo round.
+   */
+  stepBackRound(): GameModeType | null {
+    const config = this.roundConfig();
+    if (config.currentRound <= 1) return null;
+    const target = config.currentRound - 1;
+    this.roundConfig.set({
+      ...config,
+      currentRound: target,
+      completedRounds: config.completedRounds.slice(0, Math.max(0, target - 1)),
+      nextRoundType: null,
+    });
+    this.saveProgress();
+    return this.typeAt(target - 1);
   }
 
   /**
@@ -167,10 +219,32 @@ export class RoundManagerService {
    * il seme sceglie in quale round interno cade, e la scelta resta per tutta la
    * serata. I punti entrano in classifica alla chiusura del bonus stesso.
    */
+  /** Tipo del bonus chiuso o da chiudere per l'atto appena concluso. */
   bonusAfterRound(): BonusType | null {
     if (this.simulation) return null;
     const config = this.roundConfig();
     return bonusForRound(config.bonusSlots, config.currentRound)?.type ?? null;
+  }
+
+  /**
+   * Atti i cui bonus tornano disponibili quando si riavvolge al round indicato
+   * (0-based): l'atto del round bersaglio e tutti i successivi. Nella serata di
+   * prova ogni bonus vive in un atto a sé, quindi si riaprono solo gli slot
+   * che cadono dal round bersaglio in poi.
+   */
+  bonusActsToReopen(roundIndex: number): number[] {
+    const firstRound = Math.max(1, Math.trunc(roundIndex) + 1 || 1);
+    if (this.simulation) return [];
+    if (this.prova) {
+      return this.roundConfig().bonusSlots
+        .filter((slot) => slot.round >= firstRound)
+        .map((slot) => slot.act);
+    }
+    const firstAct = Math.min(
+      ACT_DECKS.length - 1,
+      Math.floor((firstRound - 1) / ROUNDS_PER_ACT),
+    );
+    return Array.from({ length: ACT_DECKS.length - firstAct }, (_, offset) => firstAct + offset);
   }
 
   /**

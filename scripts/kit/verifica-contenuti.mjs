@@ -93,6 +93,34 @@ function percorsoMedia(radice, url) {
 const MARCA_SEGNAPOSTO = Buffer.from('quizzone-segnaposto');
 export const FILE_COPERTINE_CONDIVISE = 'scripts/kit/copertine-condivise.json';
 
+/** Sotto questa dimensione una clip da 30 s non può essere un brano vero. */
+export const SOGLIA_TONO_BYTES = 160_000;
+const MARCA_TONO = Buffer.from('quizzOne test tone');
+
+/**
+ * Clip sintetiche di prova in static/media/music: toni da 30 s scritti da
+ * `scripts/autotest/genera-media-prova.mjs`. Un kit con queste clip manda in
+ * sala un rumore continuo al posto delle canzoni, quindi va bloccato.
+ */
+export function trovaToniDiProva(radice) {
+  const problemi = [];
+  const cartella = join(radice, 'apps/backend/src/main/resources/static/media/music');
+  if (!existsSync(cartella)) return problemi;
+  for (const voce of readdirSync(cartella, { withFileTypes: true })) {
+    if (!voce.isFile() || !/\.(m4a|mp3|ogg|wav)$/i.test(voce.name)) continue;
+    const percorso = join(cartella, voce.name);
+    const dimensione = statSync(percorso).size;
+    const dati = readFileSync(percorso);
+    if (dimensione < SOGLIA_TONO_BYTES || dati.includes(MARCA_TONO)) {
+      problemi.push(
+        `musica: ${voce.name} è un tono di prova sintetico (${dimensione} byte); ` +
+          'sostituiscilo con la clip vera prima di creare il kit',
+      );
+    }
+  }
+  return problemi;
+}
+
 /**
  * Allowlist delle copertine vere condivise da artisti diversi: mappa
  * hash sha256 → motivo. Una voce senza motivo o con hash non valido non
@@ -260,6 +288,10 @@ export function verificaContenuti({ root = RADICE, jar, frontend } = {}) {
     problemi.push(`musica: ${fileMusica} file in static/media/music, ${Math.max(music.length, braniTemi.length)} in banca`);
   }
   if (fileFoto < people.length) problemi.push(`foto: ${fileFoto} file in static/media/people, ${people.length} in banca`);
+
+  // Clip sintetiche di prova: un kit con i toni al posto delle canzoni manda
+  // un rumore continuo in sala.
+  problemi.push(...trovaToniDiProva(radice));
 
   // Copertine: i segnaposto (marca JPEG o copie identiche tra artisti diversi)
   // non devono entrare nel kit.

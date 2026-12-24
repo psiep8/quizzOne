@@ -243,6 +243,41 @@ describe('Admin', () => {
     });
   });
 
+  it('RIGIOCA ROUND chiede conferma e manda il comando alla TV', () => {
+    ws.broadcasted.length = 0;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    try {
+      component.replayRound();
+      expect(confirm).toHaveBeenCalledWith('Rigiocare il round corrente? I punti di questo round vengono azzerati.');
+    } finally {
+      confirm.mockRestore();
+    }
+    expect(ws.broadcasted.at(-1)?.body).toEqual({ action: 'ADMIN_REPLAY_ROUND' });
+  });
+
+  it('ROUND INDIETRO chiede conferma e manda il comando alla TV', () => {
+    ws.broadcasted.length = 0;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    try {
+      component.previousRound();
+      expect(confirm).toHaveBeenCalledWith('Tornare al round precedente? I punti del round precedente e di quello corrente vengono azzerati.');
+    } finally {
+      confirm.mockRestore();
+    }
+    expect(ws.broadcasted.at(-1)?.body).toEqual({ action: 'ADMIN_PREVIOUS_ROUND' });
+  });
+
+  it('se la conferma viene annullata, RIGIOCA ROUND non manda comandi', () => {
+    ws.broadcasted.length = 0;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    try {
+      component.replayRound();
+    } finally {
+      confirm.mockRestore();
+    }
+    expect(ws.broadcasted).toHaveLength(0);
+  });
+
   it('N-01: il codice a sei cifre si invia da solo, senza premere ABBINA', async () => {
     const reliability = TestBed.inject(ReliabilityService) as unknown as FakeReliabilityService;
     const target = { value: '123' } as HTMLInputElement;

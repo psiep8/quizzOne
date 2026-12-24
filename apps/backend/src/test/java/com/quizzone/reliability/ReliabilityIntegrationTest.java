@@ -652,10 +652,23 @@ class ReliabilityIntegrationTest {
         assertThat(wheelSync.body()).contains("Indizio").doesNotContain("SEGRETO", "proverb");
 
         var music = sessions.register(521L, "music", "REMOTE", "Anna", null);
-        gameState.startRound(521L, "MUSIC", 1, "music", "{\"songTitle\":\"TITOLO\",\"artist\":\"ARTISTA\",\"previewUrl\":\"/TITOLO.mp3\",\"albumCover\":\"/ARTISTA.jpg\",\"year\":1999}");
+        gameState.startRound(521L, "MUSIC", 1, "music", "{\"songTitle\":\"TITOLO\",\"artist\":\"ARTISTA\",\"previewUrl\":\"/TITOLO.mp3\",\"albumCover\":\"/ARTISTA.jpg\",\"year\":1999,\"campaign\":\"MARCA\",\"songs\":[{\"title\":\"TITOLO\",\"artist\":\"ARTISTA\",\"previewUrl\":\"/TITOLO.mp3\",\"year\":1999,\"campaign\":\"MARCA\"}]}");
         var musicSync = request("GET", "/games/521/sync", music.sessionToken(), null, null);
         assertThat(musicSync.statusCode()).isEqualTo(200);
-        assertThat(musicSync.body()).doesNotContain("TITOLO", "ARTISTA", "previewUrl", "albumCover", "1999");
+        assertThat(musicSync.body()).doesNotContain("TITOLO", "ARTISTA", "previewUrl", "albumCover", "1999", "MARCA", "campaign");
+    }
+
+    @Test
+    void syncTvRiceveSempreLeSongsComplete() throws Exception {
+        var tv = sessions.register(522L, "tv-songs", "TV", null, null);
+        gameState.startRound(522L, "MUSIC", 1, "music-songs", """
+                {"type":"MUSIC","theme":"Italiano","songs":[{"title":"Sally","artist":"Vasco Rossi","previewUrl":"/media/music/vasco-rossi-sally.m4a","albumCover":"/media/covers/vasco-rossi-sally.jpg","year":1996,"campaign":"Spot"}]}
+                """);
+        var sync = request("GET", "/games/522/sync", tv.sessionToken(), null, null);
+        assertThat(sync.statusCode()).isEqualTo(200);
+        // La TV non perde mai i dati delle song: titolo, artista, anno,
+        // copertina, campagna e clip restano nello snapshot anche dopo un sync.
+        assertThat(sync.body()).contains("Sally", "Vasco Rossi", "vasco-rossi-sally.m4a", "vasco-rossi-sally.jpg", "1996", "Spot");
     }
 
     @Test
@@ -746,8 +759,9 @@ class ReliabilityIntegrationTest {
         assertThat(request("POST", base + "/round", lobbyTv, null, "{}").statusCode()).isEqualTo(403);
         var lobbySync = request("GET", base + "/sync?sinceSeq=0", lobbyTv, null, null);
         assertThat(lobbySync.statusCode()).as(lobbySync.body()).isEqualTo(200);
-        assertThat(json.readTree(lobbySync.body()).path("snapshot").toString())
-                .doesNotContain("correctAnswer");
+        // La TV di lobby non ha i comandi della regia, ma lo snapshot resta
+        // completo: i dati delle song non devono mancare nemmeno a lei.
+        assertThat(lobbySync.body()).contains("Capitale?");
 
         // TV aperta col segreto: codice di regia e payload con le soluzioni.
         var regia = request("POST", base + "/session", null, secret,

@@ -323,11 +323,24 @@ public class CacciaService {
     }
 
     public void reset(long gameId) {
+        clear(gameId, false);
+    }
+
+    /**
+     * Reset dalla TV (nuova partita): oltre allo stato si congedano i telefoni,
+     * altrimenti restano sulla mappa di una caccia che non esiste più.
+     */
+    public void resetAndLeave(long gameId) {
+        clear(gameId, true);
+    }
+
+    private void clear(long gameId, boolean leavePlayers) {
         Round round = rounds.remove(gameId);
         if (round != null) {
             synchronized (round) {
                 round.active = false;
                 cancel(round);
+                if (leavePlayers) publishNav(round, "BACK");
             }
         }
         stateBlobs.forget(gameId, BLOB);

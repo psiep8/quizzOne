@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AUDIO_EVENTS } from './audio-catalog';
-import { AudioService } from './audio.service';
+import { AudioService, seekAudioWhenReady } from './audio.service';
 
 /**
  * La pausa della TV deve zittire tutto, non solo il tappeto: la musica si ferma
@@ -466,5 +466,27 @@ describe('AudioService — anteprima musicale condivisa', () => {
     const karaoke = readFileSync('src/app/features/bonus/karaoke/karaoke-bonus.component.ts', 'utf8');
     expect(song).not.toMatch(/new Audio\s*\(/);
     expect(karaoke).not.toMatch(/new Audio\s*\(/);
+  });
+
+  it('seekAudioWhenReady aspetta i metadata quando readyState è 0', () => {
+    const listeners = new Map<string, Array<() => void>>();
+    const element = {
+      readyState: 0,
+      currentTime: 0,
+      addEventListener: (type: string, callback: () => void) => {
+        listeners.set(type, [...(listeners.get(type) ?? []), callback]);
+      },
+      removeEventListener: (type: string, callback: () => void) => {
+        listeners.set(type, (listeners.get(type) ?? []).filter((item) => item !== callback));
+      },
+    };
+
+    seekAudioWhenReady(element as unknown as HTMLAudioElement, 12);
+    expect(element.currentTime).toBe(0);
+
+    element.readyState = 1;
+    for (const callback of listeners.get('loadedmetadata') ?? []) callback();
+    expect(element.currentTime).toBe(12);
+    expect(listeners.get('loadedmetadata')).toHaveLength(0);
   });
 });

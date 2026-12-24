@@ -88,6 +88,10 @@ export const WsAction = {
   ADMIN_CONFIRM_WRONG: 'ADMIN_CONFIRM_WRONG',
   ADMIN_NEXT_ROUND: 'ADMIN_NEXT_ROUND',
   ADMIN_START_ROUND: 'ADMIN_START_ROUND',
+  /** Rigioca il round corrente dall'inizio, azzerandone i punti. */
+  ADMIN_REPLAY_ROUND: 'ADMIN_REPLAY_ROUND',
+  /** Torna al round precedente e lo rigioca, azzerandone i punti. */
+  ADMIN_PREVIOUS_ROUND: 'ADMIN_PREVIOUS_ROUND',
   ADMIN_NEXT_MANCHE: 'ADMIN_NEXT_MANCHE',
   ADMIN_SHOW_LEADERBOARD: 'ADMIN_SHOW_LEADERBOARD',
   /** Chiude la classifica a schermo senza aprire un nuovo round. */

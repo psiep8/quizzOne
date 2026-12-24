@@ -186,6 +186,11 @@ export class LeaderboardService {
     this.persistence = sink;
   }
 
+  /** Forza l'invio della classifica corrente al server (usato dal riavvolgi round). */
+  persist(): void {
+    this.persistence?.(this.getLeaderboard());
+  }
+
   /** La TV ascolta qui: serve a contare solo i punti del round aperto. */
   setPointListener(listener: ((playerName: string, points: number) => void) | null): void {
     this.pointsListener = listener;

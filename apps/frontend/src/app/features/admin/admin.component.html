@@ -32,6 +32,14 @@
           [disabled]="pairingNeeded()" title="Apre il prossimo round della scaletta">
           ⏭ PROSSIMO ROUND
         </button>
+        <button class="flow-quick-btn" type="button" (click)="replayRound()"
+          [disabled]="pairingNeeded()" title="Rigioca il round corrente dall'inizio, azzerandone i punti">
+          ↺ RIGIOCA ROUND
+        </button>
+        <button class="flow-quick-btn" type="button" (click)="previousRound()"
+          [disabled]="pairingNeeded()" title="Torna al round precedente e lo rigioca, azzerandone i punti">
+          ◀ ROUND INDIETRO
+        </button>
         <button class="flow-quick-btn pause" type="button" (click)="toggleGamePause()"
           [disabled]="pairingNeeded()" [attr.aria-pressed]="paused()"
           [title]="paused() ? 'Riprende timer, telefoni e scena' : 'Ferma timer, telefoni e scena'">

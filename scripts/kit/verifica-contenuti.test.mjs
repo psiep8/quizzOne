@@ -4,7 +4,39 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { trovaCopertineSegnaposto } from './verifica-contenuti.mjs';
+import { trovaCopertineSegnaposto, trovaToniDiProva } from './verifica-contenuti.mjs';
+
+function clip(radice, nome, contenuto) {
+  const cartella = join(radice, 'apps/backend/src/main/resources/static/media/music');
+  mkdirSync(cartella, { recursive: true });
+  writeFileSync(join(cartella, nome), contenuto);
+}
+
+test('blocca i toni di prova nel media: musica con dimensione da tono di prova', () => {
+  const radice = mkdtempSync(join(tmpdir(), 'quizzone-toni-'));
+  try {
+    clip(radice, 'tono.m4a', Buffer.alloc(124_000, 1));
+    clip(radice, 'brano.m4a', Buffer.alloc(500_000, 2));
+    const problemi = trovaToniDiProva(radice);
+    assert.equal(problemi.length, 1);
+    assert.match(problemi[0], /tono\.m4a/);
+    assert.match(problemi[0], /tono di prova/);
+  } finally {
+    rmSync(radice, { recursive: true, force: true });
+  }
+});
+
+test('blocca i toni di prova nel media: anche una clip grande con la marca di prova', () => {
+  const radice = mkdtempSync(join(tmpdir(), 'quizzone-toni-'));
+  try {
+    clip(radice, 'marcato.m4a', Buffer.concat([Buffer.alloc(200_000, 1), Buffer.from('quizzOne test tone (not the real song)')]));
+    const problemi = trovaToniDiProva(radice);
+    assert.equal(problemi.length, 1);
+    assert.match(problemi[0], /marcato\.m4a/);
+  } finally {
+    rmSync(radice, { recursive: true, force: true });
+  }
+});
 
 function hashDi(contenuto) {
   return createHash('sha256').update(contenuto).digest('hex');

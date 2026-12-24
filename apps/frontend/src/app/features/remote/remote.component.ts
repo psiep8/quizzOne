@@ -369,6 +369,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
   roundDeadlineAt = signal(0);
   /** Il round è chiuso: il telefono si blocca subito, senza aspettare il turno. */
   roundClosed = signal(false);
+  /** La scadenza del server è passata: le carte Timeline non si toccano più. */
+  roundExpired = signal(false);
   /** Punti e posto del round appena chiuso, mentre la TV mostra il riepilogo. */
   readonly roundRecapMine = signal<{ delta: number; position: number | null; leader: boolean } | null>(null);
   /** Podio del round: la card resta sul telefono fino al gioco successivo. */
@@ -529,6 +531,12 @@ export class RemoteComponent implements OnInit, OnDestroy {
   // ---- Giochi simultanei: stato locale del telefono ----
   timelineCards = signal<Array<{ id: number; label: string }>>([]);
   timelineOrder = signal<number[]>([]);
+  /** Carte Timeline visibili solo con round aperto e non ancora scaduto. */
+  readonly timelineCardsOpen = computed(() =>
+    this.questionType() === 'TIMELINE'
+      && this.roundActive()
+      && !this.roundClosed()
+      && !this.roundExpired());
   private timelineSendHandle?: ReturnType<typeof setTimeout>;
   private timelineRoundId = '';
   /** Il giocatore ha spostato una carta in questo round, anche solo per rimetterla. */
@@ -1027,6 +1035,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           if (!this.acceptRoundAnnouncement(status)) return;
           this.roundActive.set(true);
           this.roundIntro.set(true);
+          this.roundExpired.set(false);
           // Il numero annunciato è il confine: lo snapshot chiesto durante
           // l'attesa non può aprire un round più vecchio di questo.
           const introRound = Number(status.round);
@@ -1119,6 +1128,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.roundActive.set(true);
           this.roundIntro.set(false);
           this.roundClosed.set(false);
+          this.roundExpired.set(false);
           this.roundDeadlineAt.set(Number((status as any).roundDeadlineAt ?? (status as any).deadlineAt ?? 0));
           this.closeManual(true, true);
           // Un round nuovo non eredita la lettura del precedente.
@@ -1213,6 +1223,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.roundActive.set(true);
           this.roundIntro.set(false);
           this.roundClosed.set(false);
+          this.roundExpired.set(false);
           this.roundDeadlineAt.set(Number((status as any).roundDeadlineAt ?? (status as any).deadlineAt ?? 0));
           this.closeManual(true, true);
           this.isBlocked.set(false);
@@ -1387,6 +1398,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           const serverDeadline = Number((status as any).deadlineAt ?? 0);
           if (serverDeadline > 0) {
             this.roundDeadlineAt.set(serverDeadline);
+            this.roundExpired.set(false);
             if (!this.roundActive() || this.roundClosed()) {
               this.roundActive.set(true);
               this.roundClosed.set(false);
@@ -1535,6 +1547,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.roundActive.set(true);
           this.roundIntro.set(false);
           this.roundClosed.set(false);
+          this.roundExpired.set(false);
           this.questionType.set('IMAGE_BLUR');
           if (round) {
             this.roundNumber.set(round);
@@ -1576,6 +1589,10 @@ export class RemoteComponent implements OnInit, OnDestroy {
           this.setteMezzoState.set(null);
           this.setteMezzoStand.set(false);
           this.timelineOrder.set([]);
+          this.timelineCards.set([]);
+          this.timelineRoundId = '';
+          this.timelineTouched = false;
+          this.roundExpired.set(false);
           // T-3: l'eliminazione Arena resta a schermo anche a round chiuso;
           // la azzera solo l'apertura del round successivo.
           this.invalidateArenaQuestion();
@@ -1623,7 +1640,8 @@ export class RemoteComponent implements OnInit, OnDestroy {
           break;
 
         case 'PLAYER_REMOVED':
-          if (status.playerName && status.playerName === this.nickname()) {
+          if (status.playerName
+              && String(status.playerName).trim().toLowerCase() === String(this.nickname() ?? '').trim().toLowerCase()) {
             this.handleRemoved();
           }
           break;
@@ -1632,7 +1650,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
           if (this.nickname() && (!Array.isArray(status.players)
               || status.players.length === 0
               || status.players.some((name: unknown) =>
-                String(name).toLowerCase() === this.nickname()!.toLowerCase()))) {
+                String(name).trim().toLowerCase() === String(this.nickname() ?? '').trim().toLowerCase()))) {
             this.handleGameReset();
           }
           break;
@@ -1685,6 +1703,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
             // spenti mentre il server lo ha già riaperto.
             if (this.roundDeadlineAt() > 0) {
               this.roundDeadlineAt.update((deadline) => deadline + pausedMs);
+              this.roundExpired.set(false);
             }
             this.resumeQuizBar(pausedMs);
             this.pauseStartedAt = 0;
@@ -2499,6 +2518,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
       const deadline = this.roundDeadlineAt();
       if (!deadline || !this.roundActive() || this.paused() || this.resyncing()) return;
       if (this.reliability.serverNow() < deadline) return;
+      this.roundExpired.set(true);
       if (this.deadlineSyncedFor === deadline) return;
       this.deadlineSyncedFor = deadline;
       void this.reliability.sync(true).finally(() => {
@@ -2566,6 +2586,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // stato anche quando l'annuncio arriva da un percorso di ripresa.
     this.roundActive.set(true);
     this.roundClosed.set(false);
+    this.roundExpired.set(false);
     this.gameState.set(PlayerStatus.VOTING);
     this.questionType.set(type as any);
     // La scadenza del Quiz appartiene al Quiz: un round di un altro gioco
@@ -3574,6 +3595,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
    * il payload è arrivato senza items, così non restano carte del round prima.
    */
   private applyTimelinePayload(payload: any, resetOrder: boolean, fallbackRoundId = ''): Array<{ id: number; label: string }> {
+    if (this.roundClosed() || this.roundExpired() || !this.roundActive()) return [];
     const data = this.parsePayload(payload);
     const cards: Array<{ id: number; label: string }> = Array.isArray(data?.items) ? data.items : [];
     const providedRoundId = typeof data?.roundId === 'string' ? data.roundId : '';
@@ -3601,6 +3623,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
   }
 
   orderedCards(): Array<{ id: number; label: string }> {
+    if (!this.timelineCardsOpen()) return [];
     const cards = this.timelineCards();
     const order = this.timelineOrder();
     return order
@@ -4603,6 +4626,7 @@ export class RemoteComponent implements OnInit, OnDestroy {
     // appena rientrata, lasciando il telefono su «ROUND FINITO» col STAI spento.
     const bonusInPlay = this.setteEMezzoBonusInPlay();
     this.roundDeadlineAt.set(bonusInPlay ? 0 : deadline);
+    if (!bonusInPlay) this.roundExpired.set(false);
     const pausedAt = Number(snapshot.pausedAt ?? 0);
     // Durante la pausa la deadline non si muove: confrontarla con l'ora
     // corrente farebbe chiudere un round che era ancora aperto allo stop.

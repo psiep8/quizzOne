@@ -132,6 +132,8 @@ type TvPhase = 'IDLE' | 'SPINNING' | 'SELECTED' | 'QUESTION' | typeof GamePhase.
 
 /** Punti del round aperto: il verdetto del vincitore deve sopravvivere al refresh. */
 const ROUND_POINTS_KEY = 'roundPoints';
+/** Fotografia della classifica all'apertura di ogni round: serve a rigiocarlo. */
+const ROUND_START_SNAPSHOTS_KEY = 'roundStartSnapshots';
 /** Scrittura di classifica in coda (debounce 250 ms) non ancora confermata. */
 const PENDING_LEADERBOARD_KEY = 'leaderboardPending';
 
@@ -450,6 +452,12 @@ export class GameComponent implements OnInit, OnDestroy {
   private roundStartTotals = new Map<string, number>();
   /** La fotografia esiste: una mappa vuota è valida (nessuno aveva punti). */
   private roundStartKnown = false;
+  /** Classifica completa com'era all'apertura del round corrente. */
+  private roundStartEntries: PlayerScore[] | null = null;
+  /** Riapertura da regia (rigioca / indietro): la scaletta non avanza. */
+  private replayingRound = false;
+  /** Ripresa dopo refresh della Caccia: riattacca anche lo stato FINE. */
+  private cacciaRecoveryPending = false;
   /** Tema del vincitore del round chiuso; null = acido. */
   private roundWinnerTheme: AppTheme | null = null;
 
@@ -1062,6 +1070,9 @@ export class GameComponent implements OnInit, OnDestroy {
       // 🤝 Nuovo giocatore si è unito
       if (status.action === WsAction.JOIN_GAME && status.playerName) {
         const normalizedName = status.playerName.trim();
+        // Una squadra espulsa non rientra da sola: serve una partita nuova o
+        // un reset, altrimenti il telefono espulso ricompare come doppione.
+        if (this.isExpelled(normalizedName)) return;
         // Il telefono si presenta con un identificativo stabile: se rientra
         // cambiando nome è la stessa squadra, con la sua palette e i suoi punti.
         const deviceId = String(status.deviceId ?? '').trim();
@@ -1071,8 +1082,6 @@ export class GameComponent implements OnInit, OnDestroy {
           this.renameTeam(previousName, normalizedName);
         }
         if (deviceId) this.deviceNames.set(deviceId, normalizedName);
-        this.expelledPlayers.delete(normalizedName);
-        this.persistExpelled();
         const alreadyPresent = this.presencePlayers().includes(normalizedName);
         const newTeam = !alreadyPresent && !isRename;
         this.presencePlayers.update((names) => alreadyPresent ? names : [...names, normalizedName]);
@@ -1103,7 +1112,9 @@ export class GameComponent implements OnInit, OnDestroy {
       // restano in classifica perché non si cancellano senza una decisione.
       if (status.action === WsAction.PLAYER_REMOVED && status.playerName) {
         const expelled = String(status.playerName).trim();
-        this.presencePlayers.update((names) => names.filter((name) => name !== expelled));
+        const expelledKey = this.normalizeTeamName(expelled);
+        this.presencePlayers.update((names) =>
+          names.filter((name) => this.normalizeTeamName(name) !== expelledKey));
         this.expelledPlayers.add(expelled);
         this.persistExpelled();
         this.buttonTestSnapshot.update((snapshot) => this.visibleButtonTest(snapshot));
@@ -1117,7 +1128,7 @@ export class GameComponent implements OnInit, OnDestroy {
         // La squadra espulsa esce dal gioco: se lo stesso telefono rientra con
         // un altro nome non deve portarsi dietro i punti che sono rimasti qui.
         for (const [deviceId, playerName] of this.deviceNames) {
-          if (playerName === expelled) this.deviceNames.delete(deviceId);
+          if (this.normalizeTeamName(playerName) === expelledKey) this.deviceNames.delete(deviceId);
         }
       }
 
@@ -1173,6 +1184,10 @@ export class GameComponent implements OnInit, OnDestroy {
         this.confirmWrong();
       } else if (status.action === 'ADMIN_NEXT_ROUND') {
         this.adminNextRound();
+      } else if (status.action === WsAction.ADMIN_REPLAY_ROUND) {
+        void this.replayCurrentRound();
+      } else if (status.action === WsAction.ADMIN_PREVIOUS_ROUND) {
+        void this.goBackOneRound();
       } else if (status.action === WsAction.ADMIN_NEXT_MANCHE) {
         // Canzone e Indovina chi: il via alla manche successiva lo decide il
         // presentatore. La nuova manche va riannunciata a telefoni e regia,
@@ -1255,6 +1270,7 @@ export class GameComponent implements OnInit, OnDestroy {
         // `resume` arriva dal server quando la mano è già creata (banco E2E): la
         // scena parte da quelle carte invece di rifare la mano da zero.
         if (status.type) {
+          this.cacciaRecoveryPending = false;
           void this.startBonus(
             status.type,
             status.resume ?? null,
@@ -1344,10 +1360,8 @@ export class GameComponent implements OnInit, OnDestroy {
     const names = diagnostics.presence
       .filter((device: any) => device?.connected && device?.role === 'REMOTE' && device?.playerName)
       .map((device: any) => String(device.playerName).trim())
-      .filter((name: string) => name.length > 0);
+      .filter((name: string) => name.length > 0 && !this.isExpelled(name));
     this.presencePlayers.set(Array.from(new Set<string>(names)));
-    for (const name of this.presencePlayers()) this.expelledPlayers.delete(name);
-    this.persistExpelled();
     this.assignTeamThemes(this.presencePlayers());
     this.forgetAbsentTeams();
   }
@@ -1366,7 +1380,8 @@ export class GameComponent implements OnInit, OnDestroy {
       const raw = localStorage.getItem(`quizzone.expelled.${gameId}`);
       if (!raw) return;
       for (const name of JSON.parse(raw) as string[]) {
-        if (name) this.expelledPlayers.add(name);
+        const cleaned = String(name ?? '').trim();
+        if (cleaned) this.expelledPlayers.add(cleaned);
       }
     } catch {
       // Storage non disponibile: resta il filtro in memoria.
@@ -1383,13 +1398,27 @@ export class GameComponent implements OnInit, OnDestroy {
     }
   }
 
+  private normalizeTeamName(name: unknown): string {
+    return String(name ?? '').trim().toLowerCase();
+  }
+
+  /** Confronto senza maiuscole e spazi: la regia e il server non li allineano. */
+  private isExpelled(name: unknown): boolean {
+    const key = this.normalizeTeamName(name);
+    if (!key) return false;
+    for (const expelled of this.expelledPlayers) {
+      if (this.normalizeTeamName(expelled) === key) return true;
+    }
+    return false;
+  }
+
   /** Prova pulsanti senza le squadre espulse dalla regia. */
   private visibleButtonTest(snapshot: ButtonTestSnapshot | null): ButtonTestSnapshot | null {
     if (!snapshot) return null;
-    const present = new Set(this.presencePlayers());
+    const present = new Set(this.presencePlayers().map((name) => this.normalizeTeamName(name)));
     const teams = snapshot.teams.filter((team) =>
-      !this.expelledPlayers.has(team.playerName)
-      && (present.size === 0 || present.has(team.playerName)));
+      !this.isExpelled(team.playerName)
+      && (present.size === 0 || present.has(this.normalizeTeamName(team.playerName))));
     return {
       ...snapshot,
       teams,
@@ -1614,14 +1643,98 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   private beginRoundScoring(): void {
     this.roundPoints.clear();
-    // Fotografia dei totali: senza questa il riepilogo mostrerebbe il totale
-    // di serata come se fosse il guadagno del round.
+    // Fotografia completa della classifica: il riepilogo usa i totali e la
+    // rigioca round riporta la classifica esattamente a questo punto.
+    this.roundStartEntries = this.leaderboardService.entries().map((entry) => ({ ...entry }));
+    this.rememberRoundStartSnapshot(this.openRoundIndex(), this.roundStartEntries);
     this.roundStartTotals = new Map(
-      this.leaderboardService.getLeaderboard().map((player) => [player.playerName, player.totalPoints]),
+      this.roundStartEntries.map((player) => [player.playerName, player.totalPoints]),
     );
     this.roundStartKnown = true;
     this.roundScoring = true;
     this.persistRoundPoints();
+  }
+
+  /** Salva la fotografia d'inizio round su disco, per poter tornare indietro. */
+  private rememberRoundStartSnapshot(roundIndex: number | null, entries: PlayerScore[]): void {
+    const gameId = this.currentGameId();
+    if (!gameId || roundIndex == null || roundIndex < 0) return;
+    try {
+      const all = this.readRoundStartSnapshots(gameId);
+      all.rounds[String(roundIndex)] = entries.map((entry) => ({
+        playerName: entry.playerName,
+        totalPoints: entry.totalPoints,
+        correctAnswers: entry.correctAnswers,
+        wrongAnswers: entry.wrongAnswers,
+      }));
+      const keys = Object.keys(all.rounds)
+        .map((key) => Number(key))
+        .filter((key) => Number.isInteger(key))
+        .sort((a, b) => a - b);
+      // Le fotografie vecchie non servono: restano le ultime 40 della partita.
+      for (const key of keys.slice(0, Math.max(0, keys.length - 40))) {
+        delete all.rounds[String(key)];
+      }
+      localStorage.setItem(ROUND_START_SNAPSHOTS_KEY, JSON.stringify(all));
+    } catch {
+      // Storage pieno o negato: resta la fotografia in memoria del round corrente.
+    }
+  }
+
+  private readRoundStartSnapshots(gameId: number | null): { gameId: number | null; rounds: Record<string, any[]> } {
+    if (!gameId) return { gameId: null, rounds: {} };
+    try {
+      const raw = JSON.parse(localStorage.getItem(ROUND_START_SNAPSHOTS_KEY) ?? 'null');
+      if (raw && Number(raw.gameId) === Number(gameId)
+          && raw.rounds && typeof raw.rounds === 'object' && !Array.isArray(raw.rounds)) {
+        return { gameId, rounds: raw.rounds };
+      }
+    } catch {
+      // Storage illeggibile: nessuna fotografia disponibile.
+    }
+    return { gameId, rounds: {} };
+  }
+
+  private roundStartSnapshotFor(gameId: number | null, roundIndex: number): PlayerScore[] | null {
+    const all = this.readRoundStartSnapshots(gameId);
+    const rows = all.rounds[String(roundIndex)];
+    if (!Array.isArray(rows)) return null;
+    const entries: PlayerScore[] = [];
+    for (const row of rows) {
+      const playerName = String(row?.playerName ?? '').trim();
+      if (!playerName) continue;
+      entries.push({
+        playerName,
+        totalPoints: Number(row?.totalPoints) || 0,
+        correctAnswers: Number(row?.correctAnswers) || 0,
+        wrongAnswers: Number(row?.wrongAnswers) || 0,
+        position: 0,
+      });
+    }
+    return entries;
+  }
+
+  private removeRoundStartSnapshotsFrom(gameId: number | null, fromRoundIndex: number): void {
+    if (!gameId) return;
+    const all = this.readRoundStartSnapshots(gameId);
+    let changed = false;
+    for (const key of Object.keys(all.rounds)) {
+      const index = Number(key);
+      if (Number.isInteger(index) && index >= fromRoundIndex) {
+        delete all.rounds[key];
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    try {
+      if (Object.keys(all.rounds).length > 0) {
+        localStorage.setItem(ROUND_START_SNAPSHOTS_KEY, JSON.stringify(all));
+      } else {
+        localStorage.removeItem(ROUND_START_SNAPSHOTS_KEY);
+      }
+    } catch {
+      // Storage negato: la fotografia resterà solo in memoria.
+    }
   }
 
   /**
@@ -1641,6 +1754,7 @@ export class GameComponent implements OnInit, OnDestroy {
         points: [...this.roundPoints],
         // Base del riepilogo: un refresh a metà round non deve gonfiare i delta.
         start: [...this.roundStartTotals],
+        entries: this.roundStartEntries,
       }));
     } catch {
       // Quota piena: resta la memoria della sessione, che copre il caso comune.
@@ -1667,6 +1781,17 @@ export class GameComponent implements OnInit, OnDestroy {
         .filter((row: unknown) => Array.isArray(row) && String(row[0] ?? '').trim())
         .map((row: [string, unknown]) => [String(row[0]).trim(), Number(row[1]) || 0]),
     );
+    this.roundStartEntries = Array.isArray(stored.entries)
+      ? stored.entries
+          .filter((row: any) => row && String(row.playerName ?? '').trim())
+          .map((row: any) => ({
+            playerName: String(row.playerName).trim(),
+            totalPoints: Number(row.totalPoints) || 0,
+            correctAnswers: Number(row.correctAnswers) || 0,
+            wrongAnswers: Number(row.wrongAnswers) || 0,
+            position: 0,
+          }))
+      : null;
     this.roundPoints.clear();
     for (const row of stored.points) {
       if (!Array.isArray(row)) continue;
@@ -1928,13 +2053,14 @@ export class GameComponent implements OnInit, OnDestroy {
       await this.startNewRoundNow(forcedType);
     } finally {
       this.openingRound = false;
+      this.replayingRound = false;
     }
   }
 
   /** Corpo di `startNewRound`, separato per delimitare la finestra di apertura. */
   private async startNewRoundNow(forcedType?: GameModeType) {
-    // Test locale: se la serata era finita, il gioco scelto riapre il palco.
-    if (forcedType) this.gameOverNotice.set(false);
+    // Test locale o rigioca/indietro: se la serata era finita, il palco riapre.
+    if (forcedType || this.replayingRound) this.gameOverNotice.set(false);
     this.openingRoundType.set(null);
     if (this.phase() === GamePhase.INTRO) this.dismissIntro();
     // N-13: il primo round non parte mentre i telefoni stanno ancora
@@ -1951,11 +2077,17 @@ export class GameComponent implements OnInit, OnDestroy {
     // altrimenti la TV resta bloccata sulla classifica e la regia non riesce
     // più ad andare avanti.
     if (this.isShowingLeaderboard()) this.closeLeaderboard();
+    if (this.roundRecapOpen()) {
+      this.roundRecapOpen.set(false);
+      this.roundRecapRows.set([]);
+      const recapGameId = this.currentGameId();
+      if (recapGameId != null) this.ws.broadcastStatus(recapGameId, { action: WsAction.ROUND_RECAP_END });
+    }
 
     if (this.isSpinning()) return;
     this.cancelAutoAdvance();
 
-    if (!forcedType && this.roundManager.isGameOver()) {
+    if (!forcedType && !this.replayingRound && this.roundManager.isGameOver()) {
       // Un alert blocca la TV e copre la dock: a serata finita il palco resta
       // raggiungibile, con le due uscite scritte sul pannello.
       this.gameOverNotice.set(true);
@@ -1977,7 +2109,14 @@ export class GameComponent implements OnInit, OnDestroy {
     }
 
 
-    const extractedType = this.roundManager.startNewRound(forcedType);
+    let extractedType: GameModeType;
+    if (this.replayingRound) {
+      const replayType = this.roundManager.currentRoundType();
+      if (!replayType) return;
+      extractedType = replayType;
+    } else {
+      extractedType = this.roundManager.startNewRound(forcedType);
+    }
     this.openingRoundType.set(extractedType);
     this.traceRound('round aperto', { type: extractedType });
     // I telefoni devono lasciare il gioco precedente adesso, non quando la
@@ -2015,7 +2154,7 @@ export class GameComponent implements OnInit, OnDestroy {
 
     // Prima apparizione del gioco nella serata: parla la demo, poi il round apre.
     // Solo nella serata vera: in prova e simulazione la demo fermerebbe la sala.
-    if (!forcedType && this.firstAppearance(extractedType)) {
+    if (!this.replayingRound && !forcedType && this.firstAppearance(extractedType)) {
       this.pendingRoundOpen = () => void this.openRound(extractedType);
       this.startDemo(extractedType);
       return;
@@ -2047,6 +2186,7 @@ export class GameComponent implements OnInit, OnDestroy {
           extractedType,
           this.azzardoDifficulty(extractedType),
           this.roundManager.getCurrentRound(),
+          this.replayingRound ? this.openRoundIndex() : null,
         )
       );
 
@@ -2087,7 +2227,9 @@ export class GameComponent implements OnInit, OnDestroy {
         if (selected) this.selectedCategoryId.set(selected.id);
       }
 
-      let activePlayers = this.leaderboardService.getLeaderboard().map(p => p.playerName);
+      let activePlayers = this.leaderboardService.getLeaderboard()
+        .map(p => p.playerName)
+        .filter(name => !this.isExpelled(name));
       // Anche chi ha 0 punti (o è appena entrato) deve giocare: unisco la
       // classifica con i telefoni presenti sul backend. Altrimenti Bomba e
       // gli altri mode a squadre partono con un solo nome dopo un reset e il
@@ -2105,7 +2247,7 @@ export class GameComponent implements OnInit, OnDestroy {
           .filter((device: any) => device?.playerName
             && (device.role === 'REMOTE' || device.role === 'TV'))
           .map((device: any) => String(device.playerName).trim())
-          .filter((playerName: string) => playerName.length > 0);
+          .filter((playerName: string) => playerName.length > 0 && !this.isExpelled(playerName));
         this.presencePlayers.set(presentPlayers);
         this.assignTeamThemes(presentPlayers);
         activePlayers = Array.from(new Set([...activePlayers, ...presentPlayers]));
@@ -2948,6 +3090,7 @@ export class GameComponent implements OnInit, OnDestroy {
     // tiene la frase più a lungo, così il presentatore la dice.
     setTimeout(() => {
       if (this.destroyRef.destroyed || this.currentMode() !== mode) return;
+      if (this.bonusActive() || this.bonusEntrance()) return;
       this.checkLeaderboardDisplay();
     }, mode.type === 'WHEEL_OF_FORTUNE' ? WHEEL_REVEAL_MS : REVEAL_DELAY_MS);
   }
@@ -3211,6 +3354,9 @@ export class GameComponent implements OnInit, OnDestroy {
    * 📊 Controlla e mostra classifica
    */
   private checkLeaderboardDisplay() {
+    // Un bonus già in scena ha la precedenza: un timeout del round vecchio
+    // non deve aprire la classifica o avanzare sopra il bonus.
+    if (this.bonusActive() || this.bonusEntrance()) return;
     // Il round è chiuso: il verdetto si calcola adesso, prima che parta il bonus.
     this.settleRoundWinner();
     this.audioService.stopAll();
@@ -3442,7 +3588,7 @@ export class GameComponent implements OnInit, OnDestroy {
     const karaoke = this.karaokeStatus();
     if (bonus === 'KARAOKE' && karaoke && !karaoke.ok) {
       this.markBonusAct('KARAOKE', 'CLOSED');
-      this.rememberClosedBonus(this.currentGameId(), act);
+      this.rememberClosedBonus(this.currentGameId(), act, 'KARAOKE');
       this.lastBonusAction.set(`KARAOKE saltato: ${karaoke.pronte}/${karaoke.minimo} testi pronti`);
       console.warn('[BONUS] Karaoke saltato: testi incompleti', karaoke);
       return false;
@@ -3450,18 +3596,143 @@ export class GameComponent implements OnInit, OnDestroy {
     // Anche la Caccia senza tavoli si salta in automatico, senza round perso.
     if (bonus === 'CACCIA' && !this.bonusPlayers().length) {
       this.markBonusAct('CACCIA', 'CLOSED');
-      this.rememberClosedBonus(this.currentGameId(), act);
+      this.rememberClosedBonus(this.currentGameId(), act, 'CACCIA');
       this.lastBonusAction.set('CACCIA saltata: nessun tavolo collegato');
       console.warn('[BONUS] Caccia saltata: nessun tavolo collegato');
       return false;
     }
-    if (this.closedBonusActsOf(this.currentGameId()).has(act)) return false;
+    if (this.isBonusClosed(this.currentGameId(), act, bonus)) return false;
     // Un bonus già segnato sul server (avviato in questa schermata o prima di
     // un refresh) non riparte da capo: la ripresa la gestisce `offerBonusRecovery`.
-    if (this.serverBonus?.act === act) return false;
+    if (this.serverBonus?.act === act && this.serverBonus?.type === bonus) return false;
 
+    this.cacciaRecoveryPending = false;
     void this.startBonus(bonus);
     return true;
+  }
+
+  private canRewindRound(): boolean {
+    if (this.openingRound || this.closingRound || this.isSpinning()) return false;
+    if (this.bonusActive() || this.bonusEntrance()) return false;
+    return this.roundManager.getCurrentRound() > 0;
+  }
+
+  /**
+   * RIGIOCA ROUND: riapre lo stesso round della scaletta dall'inizio e
+   * riporta la classifica a prima del round.
+   */
+  async replayCurrentRound(): Promise<void> {
+    if (!this.canRewindRound()) return;
+    const gameId = this.currentGameId();
+    const roundIndex = this.openRoundIndex();
+    if (!gameId || roundIndex == null) return;
+    if (!this.roundManager.reopenCurrentRound()) return;
+    this.cancelAutoAdvance();
+    this.rollbackRoundPoints(roundIndex);
+    this.replayingRound = true;
+    try {
+      await this.startNewRound();
+    } finally {
+      this.replayingRound = false;
+    }
+  }
+
+  /**
+   * ROUND INDIETRO: torna al round precedente e lo rigioca, azzerando i punti
+   * dal round bersaglio in poi.
+   */
+  async goBackOneRound(): Promise<void> {
+    if (!this.canRewindRound()) return;
+    if (this.roundManager.getCurrentRound() < 2) return;
+    const gameId = this.currentGameId();
+    if (!gameId) return;
+    const targetIndex = this.roundManager.getCurrentRound() - 2;
+    if (!this.roundManager.stepBackRound()) return;
+    this.cancelAutoAdvance();
+    this.rollbackRoundPoints(targetIndex);
+    this.replayingRound = true;
+    try {
+      await this.startNewRound();
+    } finally {
+      this.replayingRound = false;
+    }
+  }
+
+  /**
+   * Riporta la classifica a prima del round indicato: usa la fotografia
+   * salvata all'apertura, oppure sottrae i punti registrati nello storico.
+   */
+  private rollbackRoundPoints(roundIndex: number): void {
+    const gameId = this.currentGameId();
+    const snapshot = this.roundStartSnapshotFor(gameId, roundIndex);
+    if (snapshot) {
+      this.leaderboardService.replaceAll(snapshot);
+    } else {
+      const subtract = new Map<string, number>();
+      for (const [name, points] of this.roundPoints) {
+        subtract.set(name, (subtract.get(name) ?? 0) + points);
+      }
+      for (const [index, round] of this.roundHistoryCache) {
+        if (index < roundIndex) continue;
+        for (const row of round.entries ?? []) {
+          const name = String(row?.playerName ?? '').trim();
+          if (!name) continue;
+          subtract.set(name, (subtract.get(name) ?? 0) + (Number(row?.points) || 0));
+        }
+      }
+      for (const [name, points] of subtract) {
+        if (points) this.leaderboardService.addPoints(name, -points, false, false);
+      }
+    }
+    this.leaderboardService.persist();
+    this.roundPoints.clear();
+    this.roundScoring = false;
+    this.roundStartKnown = false;
+    this.roundStartEntries = null;
+    this.clearPersistedRoundPoints();
+    this.reopenClosedBonusesFromRound(gameId, roundIndex);
+    this.removeRoundStartSnapshotsFrom(gameId, roundIndex);
+    for (const index of [...this.roundHistoryCache.keys()]) {
+      if (index >= roundIndex) this.roundHistoryCache.delete(index);
+    }
+    this.leaderboardHistory.update((history) => history
+      ? { ...history, rounds: (history.rounds ?? []).filter((round) => Number(round.roundIndex) < roundIndex) }
+      : history);
+  }
+
+  /**
+   * Riavvolge un round: i bonus degli atti riavvolti tornano disponibili, così
+   * punti e chiusure si possono rigiocare. Il segno del server viene azzerato
+   * dal backend quando rigioca il round; qui si allinea la memoria locale.
+   */
+  private reopenClosedBonusesFromRound(gameId: number | null, roundIndex: number): void {
+    if (!gameId) return;
+    const acts = new Set(this.roundManager.bonusActsToReopen(roundIndex));
+    if (!acts.size) return;
+    const keys = this.closedBonusKeysOf(gameId);
+    let changed = false;
+    for (const key of [...keys]) {
+      const act = Number(key.split(':')[0]);
+      if (acts.has(act)) {
+        keys.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) {
+      try {
+        if (keys.size > 0) {
+          localStorage.setItem(`bonusClosed:${gameId}`, JSON.stringify([...keys]));
+        } else {
+          localStorage.removeItem(`bonusClosed:${gameId}`);
+        }
+      } catch {
+        // Storage negato: la riapertura vale comunque per questa schermata.
+      }
+    }
+    if (this.serverBonus && acts.has(this.serverBonus.act)) {
+      this.serverBonus = null;
+      this.pendingBonusScores = null;
+    }
   }
 
   private closingRound = false;
@@ -3479,6 +3750,12 @@ export class GameComponent implements OnInit, OnDestroy {
   private activeClosingRoundAttempt = 0;
 
   adminNextRound(forcedType?: GameModeType): void {
+    // Una demo della prima apparizione sta aspettando di aprire il round:
+    // AVANTI la chiude e lascia partire quel round, senza saltarlo.
+    if (this.pendingRoundOpen) {
+      this.closeDemo();
+      return;
+    }
     // Mentre il round sta aprendo il rullo non è ancora arrivato al via:
     // chiudere qui lascerebbe la TV con `isSpinning` acceso e timer zero.
     // Lo stesso vale per l'apertura in corso: un tocco in più non apre un
@@ -3503,6 +3780,8 @@ export class GameComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const gameId = this.currentGameId();
+    const mode = this.currentMode();
     const advance = () => {
       // Anche quando il round si salta senza classifica il verdetto si chiude
       // qui: altrimenti i punti del bonus successivo entrerebbero nel conteggio.
@@ -3512,10 +3791,17 @@ export class GameComponent implements OnInit, OnDestroy {
       this.isShowingLeaderboard.set(false);
       this.pendingLeaderboardType.set(null);
       this.stopDemo();
+      // AVANTI su un round ancora aperto: il round va chiuso in scaletta e il
+      // bonus programmato per il suo atto deve partire, non essere saltato.
+      if (!forcedType && !this.localTestMode && mode) {
+        if (!this.roundManager.isCurrentRoundCompleted()) {
+          this.roundManager.completeRound(mode.type);
+          this.traceRound('round chiuso', { type: mode.type });
+        }
+        if (this.startScheduledBonus()) return;
+      }
       void this.startNewRound(forcedType);
     };
-    const gameId = this.currentGameId();
-    const mode = this.currentMode();
     // AVANTI durante un round ancora aperto: prima si chiude il round sul
     // server, poi si apre il successivo. Senza questa chiusura il backend
     // restava sul gioco saltato e il round dopo partiva con un indice sfasato.
@@ -3970,27 +4256,43 @@ export class GameComponent implements OnInit, OnDestroy {
    */
   private async startCacciaBonus(): Promise<void> {
     this.cacciaStopped = false;
+    const resuming = this.cacciaRecoveryPending;
+    this.cacciaRecoveryPending = false;
     const gameId = this.currentGameId();
     if (!gameId) return;
+    const teams = this.bonusPlayers();
+    const teamKeys = new Set(teams.map((name) => this.normalizeTeamName(name)));
     // Prima lo stato del server: una caccia già in corso o già finita si
     // riattacca alla sua scena, anche se i tavoli locali non sono ancora
-    // arrivati dopo il refresh.
+    // arrivati dopo il refresh. Uno stato di una serata o di altre squadre
+    // non vale: quello è un residuo da ignorare, non una caccia da riaprire.
     try {
       const state: any = await firstValueFrom(this.cacciaApi.state(gameId));
-      const players = Array.isArray(state?.players) ? state.players.length : 0;
-      const found = Array.isArray(state?.found) ? state.found.length : 0;
-      if (state?.phase && (players > 0 || found > 0)) {
+      const players = Array.isArray(state?.players) ? state.players : [];
+      const found = Array.isArray(state?.found) ? state.found : [];
+      const belongsToTeams = teamKeys.size === 0 || players.length === 0
+        || players.some((row: any) => teamKeys.has(this.normalizeTeamName(row?.name ?? row?.playerName)));
+      if (state?.phase && (players.length > 0 || found.length > 0) && belongsToTeams) {
         const finished = state.phase === 'FINE';
-        this.cacciaRunning = !finished;
-        this.cacciaStopped = finished;
-        return;
+        if (finished && !resuming) {
+          // Nuovo avvio dopo una caccia conclusa: lo stato FINE sul server
+          // riattaccherebbe solo la classifica vecchia. Si azzera e si riparte.
+          try {
+            await firstValueFrom(this.cacciaApi.reset(gameId));
+          } catch {
+            // Reset non confermato: il flusso normale prova comunque a partire.
+          }
+        } else {
+          this.cacciaRunning = !finished;
+          this.cacciaStopped = finished;
+          return;
+        }
       }
     } catch {
       // Nessuna caccia avviata per questa partita: si parte adesso.
     }
     // Senza tavoli la mappa non ha squadre: il bonus si salta come il Karaoke
     // senza testi, invece di andare in scena con zero omini.
-    const teams = this.bonusPlayers();
     if (!teams.length) {
       this.skipCacciaBonus('CACCIA saltata: nessun tavolo collegato');
       return;
@@ -4043,7 +4345,7 @@ export class GameComponent implements OnInit, OnDestroy {
   private skipCacciaBonus(reason: string): void {
     const act = this.roundManager.bonusActIndex();
     this.markBonusAct('CACCIA', 'CLOSED');
-    if (act >= 0) this.rememberClosedBonus(this.currentGameId(), act);
+    if (act >= 0) this.rememberClosedBonus(this.currentGameId(), act, 'CACCIA');
     this.lastBonusAction.set(reason);
     this.cacciaStopped = true;
     this.cacciaRunning = false;
@@ -4112,18 +4414,14 @@ export class GameComponent implements OnInit, OnDestroy {
     // Il bonus non era chiuso e pagato: il segno locale non deve bloccare la ripresa.
     const act = this.roundManager.bonusActIndex();
     const gameId = this.currentGameId();
+    this.cacciaRecoveryPending = false;
     if (gameId && act >= 0) {
       // Anche la sessione completa sul server riparte da zero.
       this.reliability.saveBonusSession({ act, type, status: 'STARTED', reset: true });
     }
     if (gameId && act >= 0) {
-      const closed = this.closedBonusActsOf(gameId);
-      closed.delete(act);
-      try {
-        localStorage.setItem(`bonusClosed:${gameId}`, JSON.stringify([...closed]));
-      } catch {
-        // Storage negato: la riapertura esplicita resta valida per questa schermata.
-      }
+      // Solo il bonus indicato torna disponibile: gli altri dello stesso atto restano chiusi.
+      this.forgetClosedBonus(gameId, act, type);
     }
     // Il checkpoint del bonus non deve ripresentarsi al prossimo refresh.
     this.reliability.saveTvCheckpoint({
@@ -4201,7 +4499,16 @@ export class GameComponent implements OnInit, OnDestroy {
       });
       this.markBonusAct(closed, 'CLOSED');
       // Pagato: nemmeno uno snapshot vecchio deve riaprirlo.
-      this.rememberClosedBonus(this.currentGameId(), this.roundManager.bonusActIndex());
+      const closedAct = this.roundManager.bonusActIndex() >= 0
+        ? this.roundManager.bonusActIndex()
+        : (this.serverBonus?.act ?? -1);
+      this.rememberClosedBonus(this.currentGameId(), closedAct, closed);
+      // Chiuso il bonus dell'atto, anche quello programmato per lo stesso giro
+      // è considerato concluso (in serata i due tipi coincidono).
+      const scheduledForAct = this.roundManager.bonusAfterRound();
+      if (scheduledForAct && scheduledForAct !== closed) {
+        this.rememberClosedBonus(this.currentGameId(), closedAct, scheduledForAct);
+      }
       // La mano del Sette e Mezzo non deve tornare sul tavolo chiuso.
       if (closed === 'SETTE_E_MEZZO') this.reliability.saveSetteMezzoState(null);
     }
@@ -4312,10 +4619,6 @@ export class GameComponent implements OnInit, OnDestroy {
     // Il bonus vive fuori dal round: il suo atto è quello del server, mentre la
     // scaletta locale è già tornata a zero quando il bonus è in scena.
     const act = this.serverBonus?.act ?? this.roundManager.bonusActIndex();
-    // Un bonus già chiuso e pagato non torna, anche se arriva una sessione
-    // vecchia o uno snapshot resta a metà della chiusura.
-    if (this.serverBonus?.status === 'CLOSED' && this.serverBonus.act === act) return;
-    if (this.closedBonusActsOf(this.currentGameId()).has(act)) return;
 
     const session = snapshot?.bonusSession;
     const sessionType = String(session?.type ?? '');
@@ -4355,8 +4658,16 @@ export class GameComponent implements OnInit, OnDestroy {
       }
     }
     if (!type) return;
+    // Un bonus già chiuso e pagato non torna, ma il controllo vale per il suo
+    // tipo: lo stesso atto con un altro bonus non deve restare bloccato.
+    const closedForType = this.serverBonus?.status === 'CLOSED'
+      && this.serverBonus.act === act
+      && this.serverBonus.type === type;
+    if (closedForType) return;
+    if (this.isBonusClosed(this.currentGameId(), act, type)) return;
     // La pausa era nella sala al momento del refresh: si torna con la sala ferma.
     if (paused || state?.paused === true) this.isPaused.set(true);
+    this.cacciaRecoveryPending = type === 'CACCIA';
     void this.startBonus(type, state);
   }
 
@@ -4378,31 +4689,62 @@ export class GameComponent implements OnInit, OnDestroy {
    * la scrittura sul server può arrivare dopo uno snapshot stantio: il denaro
    * dei bonus non si rigioca per una risposta fuori ordine.
    */
-  private closedBonusActsOf(gameId: number | null): Set<number> {
-    const acts = new Set<number>();
-    if (!gameId) return acts;
+  private closedBonusKeysOf(gameId: number | null): Set<string> {
+    const keys = new Set<string>();
+    if (!gameId) return keys;
     try {
       const raw = JSON.parse(localStorage.getItem(`bonusClosed:${gameId}`) ?? '[]');
       if (Array.isArray(raw)) {
         for (const value of raw) {
-          const act = Number(value);
-          if (Number.isInteger(act) && act >= 0) acts.add(act);
+          if (typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value))) {
+            const act = Number(value);
+            if (Number.isInteger(act) && act >= 0) keys.add(`${act}:*`);
+            continue;
+          }
+          if (typeof value === 'string') {
+            const match = /^(\d+):(\*|[A-Z_]+)$/.exec(value);
+            if (match) keys.add(`${Number(match[1])}:${match[2]}`);
+          }
         }
       }
     } catch {
       // Storage illeggibile: si riparte senza memoria, come prima.
     }
-    return acts;
+    return keys;
   }
 
-  private rememberClosedBonus(gameId: number | null, act: number): void {
-    if (!gameId || act < 0) return;
-    const acts = this.closedBonusActsOf(gameId);
-    acts.add(act);
+  /** Chiusura registrata per quel tipo di bonus (i vecchi segni senza tipo valgono come wildcard). */
+  private isBonusClosed(gameId: number | null, act: number, type: string): boolean {
+    if (!gameId || act < 0 || !type) return false;
+    const keys = this.closedBonusKeysOf(gameId);
+    return keys.has(`${act}:${type}`) || keys.has(`${act}:*`);
+  }
+
+  private rememberClosedBonus(gameId: number | null, act: number, type: string): void {
+    if (!gameId || act < 0 || !type) return;
+    const keys = this.closedBonusKeysOf(gameId);
+    keys.add(`${act}:${type}`);
     try {
-      localStorage.setItem(`bonusClosed:${gameId}`, JSON.stringify([...acts]));
+      localStorage.setItem(`bonusClosed:${gameId}`, JSON.stringify([...keys]));
     } catch {
       // Quota piena: resta la memoria della sessione, che copre il caso comune.
+    }
+  }
+
+  private forgetClosedBonus(gameId: number | null, act: number, type: string): void {
+    if (!gameId || act < 0 || !type) return;
+    const keys = this.closedBonusKeysOf(gameId);
+    keys.delete(`${act}:${type}`);
+    // RIAVVIA BONUS riapre anche i bonus chiusi con il vecchio segno senza tipo.
+    keys.delete(`${act}:*`);
+    try {
+      if (keys.size > 0) {
+        localStorage.setItem(`bonusClosed:${gameId}`, JSON.stringify([...keys]));
+      } else {
+        localStorage.removeItem(`bonusClosed:${gameId}`);
+      }
+    } catch {
+      // Storage negato: la riapertura esplicita resta valida per questa schermata.
     }
   }
 
@@ -4417,7 +4759,8 @@ export class GameComponent implements OnInit, OnDestroy {
   /** Giocatori in classifica + telefoni presenti, usati dai bonus. */
   bonusPlayers(): string[] {
     const ranked = this.leaderboardService.getLeaderboard().map((player) => player.playerName);
-    return Array.from(new Set([...ranked, ...this.presencePlayers()]));
+    return Array.from(new Set([...ranked, ...this.presencePlayers()]))
+      .filter((name) => !this.isExpelled(name));
   }
 
   bonusLabel(): string {
@@ -4545,6 +4888,7 @@ export class GameComponent implements OnInit, OnDestroy {
     this.roundRecapLabel.set('');
     this.roundStartTotals.clear();
     this.roundStartKnown = false;
+    this.roundStartEntries = null;
     this.timer.set(0);
     // Se si parte con un bonus mentre la TV è in pausa, l'audio non deve
     // restare muto: la pausa finisce insieme al round che l'aveva aperta.
@@ -4598,9 +4942,42 @@ export class GameComponent implements OnInit, OnDestroy {
 
   /** Il server ha già resettato: pulizia locale e ricarica della TV. */
   private applyServerReset(): void {
+    const gameId = this.currentGameId();
     this.theme.resetTeamThemes();
     this.roundManager.resetGame();
     this.leaderboardService.reset();
+    // Una partita nuova non eredita memoria della precedente: demo già viste,
+    // bonus chiusi, espulse, punti del round e ingressi dei bonus tornano via.
+    if (gameId) {
+      try {
+        localStorage.removeItem(`demoSeen:${gameId}`);
+        localStorage.removeItem(`bonusClosed:${gameId}`);
+        localStorage.removeItem(`quizzone.expelled.${gameId}`);
+        localStorage.removeItem(ROUND_POINTS_KEY);
+        localStorage.removeItem(ROUND_START_SNAPSHOTS_KEY);
+        localStorage.removeItem(PENDING_LEADERBOARD_KEY);
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const key = sessionStorage.key(i);
+          if (key?.startsWith(`bonusEntrance:${gameId}:`)) sessionStorage.removeItem(key);
+        }
+      } catch {
+        // Storage non disponibile: la memoria della scheda si azzera comunque.
+      }
+    }
+    this.demoSeen = undefined;
+    this.expelledPlayers.clear();
+    this.expelledLoadedFor = 0;
+    this.serverBonus = null;
+    this.pendingBonusScores = null;
+    this.bonusScoresMap.clear();
+    this.presencePlayers.set([]);
+    this.deviceNames.clear();
+    this.seenInPresence.clear();
+    this.presenceMisses.clear();
+    this.roundPoints.clear();
+    this.leaderboardPendingSeq++;
+    this.cacciaRunning = false;
+    this.ws.clearLastStates();
     this.reloadPage();
   }
 
@@ -4629,7 +5006,7 @@ export class GameComponent implements OnInit, OnDestroy {
    * esce e il round che aspettava di partire parte subito. Senza questo, la
    * chiusura dalla regia lasciava il round in attesa in memoria e la TV ferma.
    */
-  private closeDemo(): void {
+  closeDemo(): void {
     const pending = this.pendingRoundOpen;
     this.pendingRoundOpen = undefined;
     this.stopDemo();
@@ -4988,13 +5365,13 @@ export class GameComponent implements OnInit, OnDestroy {
     const copy: any = { ...(state as any) };
     // T-5: `work`/`workKind` sono la soluzione del tema Colonne sonore: nessun
     // telefono li riceve prima della fine, come titolo e artista.
-    for (const field of ['previewUrl', 'nextPreviewUrl', 'albumCover', 'songTitle', 'artist', 'year', 'work', 'workKind']) {
+    for (const field of ['previewUrl', 'nextPreviewUrl', 'albumCover', 'songTitle', 'artist', 'year', 'work', 'workKind', 'campaign']) {
       delete copy[field];
     }
     if (Array.isArray(copy.songs)) {
       copy.songs = copy.songs.map((song: any) => {
         if (!song || typeof song !== 'object') return song;
-        const { title, artist, previewUrl, albumCover, work, workKind, ...rest } = song;
+        const { title, artist, previewUrl, albumCover, year, work, workKind, campaign, ...rest } = song;
         return rest;
       });
     }

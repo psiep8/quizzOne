@@ -566,7 +566,7 @@
 }
 
 @if (demoType(); as demo) {
-  <app-demo-stage [key]="demo" [regia]="regiaMode()" (closed)="skipDemo()" />
+  <app-demo-stage [key]="demo" [regia]="regiaMode()" (closed)="skipDemo()" (finished)="closeDemo()" />
 }
 
 @if (showResetModal()) {

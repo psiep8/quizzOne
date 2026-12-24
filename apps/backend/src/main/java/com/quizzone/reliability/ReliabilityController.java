@@ -475,22 +475,30 @@ public class ReliabilityController {
                 roundScores.history(gameId).optJSONArray("rounds")));
         snapshot.put("presence", sessions.presence(gameId));
         Object identity = request.getAttribute("quizzone.session");
-        // Telefono e TV senza regia ricevono lo snapshot ripulito: le soluzioni
-        // restano fuori dal payload, dagli eventi e dal round corrente.
-        boolean limited = identity instanceof DeviceSessionEntity session
-                && ("REMOTE".equals(session.getRole())
-                        || ("TV".equals(session.getRole()) && !session.regiaAttiva()));
-        if (limited) {
+        // Solo il telefono riceve lo snapshot ripulito: le soluzioni restano
+        // fuori da payload, eventi e round corrente. La TV (anche di lobby)
+        // deve sempre avere lo snapshot completo: dopo refresh e sync le
+        // mancavano titolo, artista, copertina e clip delle canzoni, quindi
+        // Musica ripartiva senza dati delle song.
+        DeviceSessionEntity session = identity instanceof DeviceSessionEntity found ? found : null;
+        String role = session == null ? "" : String.valueOf(session.getRole());
+        boolean remote = "REMOTE".equals(role);
+        boolean regiaTv = "TV".equals(role) && session.regiaAttiva();
+        boolean admin = "ADMIN".equals(role);
+        if (remote) {
             boolean music = "MUSIC".equals(snapshot.optString("roundType"));
             snapshot.put("payload", sanitizePayload(snapshot.opt("payload"), music));
             JSONObject round = snapshot.optJSONObject("currentRound");
             if (round != null) round.put("payload", sanitizePayload(round.opt("payload"), "MUSIC".equals(round.optString("type"))));
             sync.put("events", sanitizePayload(sync.getJSONArray("events"), false));
-            // La mano Sette e Mezzo, il checkpoint TV e la sessione bonus
-            // contengono la carta coperta, il mazzo ordinato o le risposte:
-            // la TV regia li usa per riprendere il bonus, telefono e lobby no.
-            // Fa eccezione il checkpoint Arena, che non ha domande né risposte:
-            // telefono e lobby lo ricevono ridotto a squadre e ordine di uscita.
+        }
+        // La mano Sette e Mezzo, il checkpoint TV e la sessione bonus
+        // contengono la carta coperta, il mazzo ordinato o le risposte:
+        // la TV regia li usa per riprendere il bonus, telefono e lobby no.
+        // I dati delle song restano invece completi per ogni TV, anche in lobby.
+        // Fa eccezione il checkpoint Arena, che non ha domande né risposte:
+        // telefono e lobby lo ricevono ridotto a squadre e ordine di uscita.
+        if (!regiaTv && !admin) {
             snapshot.put("setteMezzoState", JSONObject.NULL);
             snapshot.put("tvCheckpoint", limitedTvCheckpoint(snapshot.opt("tvCheckpoint")));
             snapshot.put("bonusSession", JSONObject.NULL);
@@ -642,7 +650,8 @@ public class ReliabilityController {
             for (String key : object.keySet()) {
                 if (!java.util.Set.of("correctAnswer", "correctIndex", "explanation", "explain", "solution", "rawPayload", "proverb").contains(key)
                         // T-5: l'opera è soluzione del tema Colonne sonore.
-                        && !(musicPayload && java.util.Set.of("songTitle", "title", "artist", "previewUrl", "albumCover", "year", "work", "workKind").contains(key)))
+                        // F-2: la campagna è la soluzione di Pubblicità.
+                        && !(musicPayload && java.util.Set.of("songTitle", "title", "artist", "previewUrl", "nextPreviewUrl", "albumCover", "year", "work", "workKind", "campaign").contains(key)))
                     clean.put(key, sanitizePayload(object.opt(key), musicPayload));
             }
             return clean;

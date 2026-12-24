@@ -40,7 +40,7 @@ public class SecurityConfig {
             "script-src 'self' 'unsafe-inline'",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob: https:",
-            "media-src 'self' blob: https:",
+            "media-src 'self' data: blob: https:",
             "font-src 'self' data:",
             "connect-src 'self' ws: wss:",
             "worker-src 'self' blob:",

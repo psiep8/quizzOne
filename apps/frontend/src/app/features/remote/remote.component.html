@@ -376,6 +376,7 @@
     }
     }
     @case ('TIMELINE') {
+    @if (timelineCardsOpen()) {
     <div class="timeline-remote">
       <p class="tl-order-legend">Più antico ↑ · Più recente ↓</p>
       <div class="tl-drag-list" (pointermove)="onDragMove($event)" (pointerup)="endDrag()" (pointercancel)="endDrag()">
@@ -392,6 +393,14 @@
       </div>
       <p class="tl-pair-hint">Trascina per ordinare: l'ordine viene inviato da solo.</p>
     </div>
+    } @else {
+    <app-attesa
+      contesto="gioco"
+      taglio="compatto"
+      testo="Timeline chiusa"
+      dettaglio="Guarda la TV: il round è finito"
+      [tocco]="false" />
+    }
     }
     @case ('TIME_BUZZER') {
     <div class="buzz-remote">

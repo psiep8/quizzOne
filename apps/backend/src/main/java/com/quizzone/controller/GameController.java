@@ -16,6 +16,7 @@ import com.quizzone.reliability.ButtonTestService;
 import com.quizzone.repository.GameRepository;
 import com.quizzone.repository.GameRoundRepository;
 import com.quizzone.service.BombaService;
+import com.quizzone.service.CacciaService;
 import com.quizzone.service.GameService;
 import com.quizzone.service.QuestionHistoryService;
 import com.quizzone.service.QuestionPoolService;
@@ -54,6 +55,7 @@ public class GameController {
     private final IdempotencyService idempotencyService;
     private final UltimaSpiaggiaLevelService ultimaSpiaggiaLevelService;
     private final BombaService bombaService;
+    private final CacciaService cacciaService;
     private final StateBlobService stateBlobs;
     private final ScoreboardService scoreboard;
     private final RoundScoreService roundScores;
@@ -72,8 +74,9 @@ public class GameController {
             GameStateService gameStateService,
             IdempotencyService idempotencyService,
             UltimaSpiaggiaLevelService ultimaSpiaggiaLevelService,
-            BombaService bombaService, StateBlobService stateBlobs, ScoreboardService scoreboard,
-            RoundScoreService roundScores, DeviceSessionService deviceSessions, ButtonTestService buttonTests) {
+            BombaService bombaService, CacciaService cacciaService, StateBlobService stateBlobs,
+            ScoreboardService scoreboard, RoundScoreService roundScores,
+            DeviceSessionService deviceSessions, ButtonTestService buttonTests) {
         this.gameRepo = gameRepo;
         this.gameRoundRepository = gameRoundRepository;
         this.simpleRoundService = simpleRoundService;
@@ -87,6 +90,7 @@ public class GameController {
         this.idempotencyService = idempotencyService;
         this.ultimaSpiaggiaLevelService = ultimaSpiaggiaLevelService;
         this.bombaService = bombaService;
+        this.cacciaService = cacciaService;
         this.stateBlobs = stateBlobs;
         this.scoreboard = scoreboard;
         this.roundScores = roundScores;
@@ -197,7 +201,7 @@ public class GameController {
 
     /** Compatibilità per i chiamanti Java che non conoscono il round della scaletta. */
     public GameRound generateAiRound(Long gameId, String category, String type, String difficulty) {
-        return generateAiRound(gameId, category, type, difficulty, null);
+        return generateAiRound(gameId, category, type, difficulty, null, null);
     }
 
     @GetMapping("/{gameId}/generate-ai-round")
@@ -205,14 +209,24 @@ public class GameController {
             @RequestParam("category") String category,
             @RequestParam("type") String type,
             @RequestParam("difficulty") String difficulty,
-            @RequestParam(value = "round", required = false) Integer scheduleRound) {
+            @RequestParam(value = "round", required = false) Integer scheduleRound,
+            @RequestParam(value = "restartRound", required = false) Integer restartRound) {
 
-        // Il prossimo indice è il massimo esistente + 1, non il conteggio: un
-        // round saltato con AVANTI non crea una riga e il conteggio farebbe
-        // ricollidere l'indice con quello del round precedente.
-        int roundIndex = gameRoundRepository.findFirstByGameIdOrderByRoundIndexDesc(gameId)
-                .map(round -> round.getRoundIndex() + 1)
-                .orElse(0);
+        // Riapertura esplicita dalla regia (rigioca round / round indietro):
+        // il round torna allo stesso indice e i successivi vengono scartati,
+        // così scaletta, storico punti e stato server restano allineati.
+        boolean restarting = restartRound != null && restartRound >= 0;
+        int roundIndex;
+        if (restarting) {
+            roundIndex = Math.min(127, restartRound);
+        } else {
+            // Il prossimo indice è il massimo esistente + 1, non il conteggio: un
+            // round saltato con AVANTI non crea una riga e il conteggio farebbe
+            // ricollidere l'indice con quello del round precedente.
+            roundIndex = gameRoundRepository.findFirstByGameIdOrderByRoundIndexDesc(gameId)
+                    .map(round -> round.getRoundIndex() + 1)
+                    .orElse(0);
+        }
         // La TV conosce il round della scaletta anche quando il presentatore
         // salta qualche gioco: l'atto non va dedotto dall'indice salvato, che
         // resta indietro. Senza il parametro resta il calcolo storico.
@@ -263,6 +277,15 @@ public class GameController {
 
         Game game = gameRepo.findById(gameId)
                 .orElseThrow(() -> new RuntimeException("Gioco non trovato"));
+
+        // La cancellazione avviene solo dopo aver generato il nuovo round: se
+        // la banca domande o il generatore falliscono, lo storico resta intatto.
+        if (restarting) {
+            gameRoundRepository.deleteByGameIdAndRoundIndexGreaterThanEqual(gameId, roundIndex);
+            roundScores.forgetFrom(gameId, roundIndex);
+            // I bonus degli atti riavvolti tornano disponibili insieme ai punti.
+            gameStateService.forgetBonusAct(gameId);
+        }
 
         GameRound round = new GameRound();
         round.setGame(game);
@@ -772,6 +795,7 @@ public class GameController {
         questionBank.forgetGame(gameId);
         questionBank.forgetMusicRound(gameId);
         bombaService.reset(gameId);
+        cacciaService.resetAndLeave(gameId);
         scoreboard.forget(gameId);
         roundScores.forget(gameId);
         stateBlobs.forget(gameId, "time-buzzer-start");
